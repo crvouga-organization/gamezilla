@@ -49,6 +49,7 @@ export type StateEnv = Pick<
   AnyWireEnv,
   'core' | 'sendSync' | 'notify' | 'flushOutbound'
 > & {
+  readonly reduced?: RoomState;
   readonly receipts: Pick<Receipts, 'end' | 'commit'>;
   readonly persist: Pick<
     RoomClientPersist,
@@ -143,7 +144,7 @@ function appendWelcome(
   suffix: readonly LogEntry[]
 ): void {
   const core = env.core;
-  appendCommitted(core, suffix);
+  appendCommitted(core, suffix, undefined, env.reduced);
   env.persist.appendCommitted(suffix);
   rebase(core);
   if (msg.lastSeq !== core.lastSeq) {
@@ -187,7 +188,7 @@ function appendBatch(
   suffix: readonly LogEntry[]
 ) {
   const core = env.core;
-  appendCommitted(core, suffix);
+  appendCommitted(core, suffix, undefined, env.reduced);
   env.persist.appendCommitted(suffix);
   if (
     commandId !== undefined &&

@@ -6,6 +6,7 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/turn-game-shared#src",
+        "@product/game-analysis-shared#src",
         "@product/game-session-shared#src"
       ]
     }

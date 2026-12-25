@@ -303,3 +303,14 @@ test('application code cannot import tooling artwork', () => {
     )
   ).not.toHaveLength(0);
 });
+
+test('only the SQLite worker imports a validated transaction asset', () => {
+  const owner = 'platform/sql/sql-client-sqlite-web-client';
+  const path = 'src/sqlite-worker-entry.ts';
+  const text = 'import(sqliteProgramUrl(program.module))';
+  expect(contractViolations(owner, [{ path, text }])).toEqual([]);
+  expect(
+    contractViolations(owner, [{ path, text: 'import(program.module)' }])
+  ).toHaveLength(1);
+  expect(errors(text)).toHaveLength(1);
+});

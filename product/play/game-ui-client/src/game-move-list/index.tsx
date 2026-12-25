@@ -485,11 +485,15 @@ function TurnItem(props: GameMoveListProps & { turn: Turn }): JSX.Element {
 }
 
 function createTurns(props: GameMoveListProps) {
+  const all = createMemo(() => turnsOf(props.moves, props.perTurn));
+  const shown = createMemo(() =>
+    props.layout === 'table' ? null : turnOf(props.current, props.perTurn)
+  );
   return createMemo(() => {
-    const all = turnsOf(props.moves, props.perTurn);
-    if (props.layout === 'table') return all;
-    const shown = turnOf(props.current, props.perTurn);
-    return all.filter((turn) => turn.number === shown);
+    const number = shown();
+    return number === null
+      ? all()
+      : all().filter((turn) => turn.number === number);
   });
 }
 

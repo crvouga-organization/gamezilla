@@ -1,4 +1,4 @@
-import { companionSearch } from '@product/game-session-shared/companion-search';
+import { companionSearch } from '@product/game-analysis-shared/companion-search';
 import { decodeQuoridor } from './quoridor';
 import {
   evaluateQuoridor,
@@ -7,6 +7,15 @@ import {
   quoridorReplies,
 } from './quoridor-bot';
 
+function validOutcome(value: object) {
+  return (
+    'win' in value &&
+    typeof value.win === 'boolean' &&
+    'winningReply' in value &&
+    (value.winningReply === null || typeof value.winningReply === 'string')
+  );
+}
+
 function valid(value: unknown): value is QuoridorEvaluation {
   if (!value || typeof value !== 'object') return false;
   return (
@@ -14,10 +23,7 @@ function valid(value: unknown): value is QuoridorEvaluation {
     typeof value.action === 'string' &&
     'score' in value &&
     Number.isFinite(value.score) &&
-    'win' in value &&
-    typeof value.win === 'boolean' &&
-    'winningReply' in value &&
-    (value.winningReply === null || typeof value.winningReply === 'string') &&
+    validOutcome(value) &&
     'routes' in value &&
     Array.isArray(value.routes) &&
     value.routes.every(Number.isFinite)

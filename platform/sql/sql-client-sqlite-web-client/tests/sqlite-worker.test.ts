@@ -1,8 +1,10 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createNoopLogger } from '@platform/logger-shared/logger';
-import { runSqlStatements } from '@platform/sql-client-shared/statements';
-import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
+import {
+  runSqlStatements,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import { MEMORY_VFS_NAME } from '@platform/sql-client-sqlite-web-shared/memory-backend';
 import {
   createSqliteWorkerRpc,

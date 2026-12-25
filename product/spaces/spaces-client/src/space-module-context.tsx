@@ -3,7 +3,7 @@ import type { SpaceModule } from '@product/spaces-shared/space-module';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, untrack } from 'solid-js';
 
-export type SpaceRoomModule = SpaceModule;
+export type SpaceRoomModule = SpaceModule & { readonly gameRegistry?: string };
 
 const SpaceModuleContext =
   defineContext<Accessor<SpaceRoomModule | undefined>>('SpaceModule');

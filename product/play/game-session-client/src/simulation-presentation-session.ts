@@ -45,8 +45,8 @@ function startPresentationLoop(
   refresh: () => void,
   dispatch: SimulationDispatch
 ): () => void {
-  let position: string | null = null;
-  let encoded: unknown = null;
+  let previous: SimulationPresentation | undefined;
+  dispatch.setVisible(options.visibility?.isVisible() ?? true);
   return observeLivePosition({
     frames: options.frames,
     ...(options.visibility !== undefined && { visibility: options.visibility }),
@@ -57,24 +57,32 @@ function startPresentationLoop(
       !options.watching() &&
       (options.seated?.() ?? true),
     refresh,
-    release: () => replica.release(),
-    changed: options.changed,
+    release: () => {
+      dispatch.setVisible(false);
+      replica.release();
+    },
+    changed: (next) => {
+      if (previous === next) return;
+      previous = next;
+      options.changed(next);
+    },
     sample: () => {
+      dispatch.setVisible(true);
       dispatch.checkHealth();
       const stale = !options.isReady() || replica.isStale();
-      if (!stale) {
-        replica.pump();
-        const state = replica.sample();
-        if (state !== null && state !== encoded) {
-          encoded = state;
-          position = options.simulation.codec.encode(state);
-        }
-      }
-      return {
-        position,
-        paused: stale || replica.isPaused(),
-        stale,
-      };
+      if (!stale) replica.pump();
+      const position = stale
+        ? (previous?.position ?? null)
+        : dispatch.samplePosition();
+      const paused = stale || replica.isPaused();
+      if (
+        previous &&
+        previous.stale === stale &&
+        previous.paused === paused &&
+        previous.position === position
+      )
+        return previous;
+      return { position, paused, stale };
     },
   });
 }

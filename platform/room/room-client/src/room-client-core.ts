@@ -122,11 +122,12 @@ export function appendCommitted<
 >(
   core: ClientCore<S, C, E, Identity>,
   batch: readonly LogEntry<E>[],
-  replaySkips?: ReadonlySet<number>
+  replaySkips?: ReadonlySet<number>,
+  reduced?: S
 ): void {
   if (batch.length === 0) return;
   const a: Assert = hotAssert();
-  let state = core.committed;
+  let state = reduced ?? core.committed;
   let lastSeq = core.lastSeq;
   for (let i = 0; i < batch.length; i++) {
     const e = present(batch[i], 'batch[i]');
@@ -136,9 +137,10 @@ export function appendCommitted<
       { lastSeq, got: e.seq }
     );
     if (
-      replaySkips
+      reduced === undefined &&
+      (replaySkips
         ? !replaySkips.has(i)
-        : !RoomCacheInvalidated.is(e.event) && !RoomEventWithheld.is(e.event)
+        : !RoomCacheInvalidated.is(e.event) && !RoomEventWithheld.is(e.event))
     )
       state = core.module.reduce(state, e.event);
     core.entries.push(e);

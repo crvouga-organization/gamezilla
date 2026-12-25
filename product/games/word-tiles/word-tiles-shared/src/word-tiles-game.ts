@@ -8,10 +8,10 @@ import {
   prepareWordTiles,
   WORD_TILES_REASONS,
   WORD_TILES_RULES,
-  wordTilesBots,
   wordTilesRecord,
   wordTilesSideLabel,
 } from './word-tiles-rules';
+import { scheduledWordTilesBots } from './word-tiles-scheduled';
 import { WORD_TILES_STARTER } from './word-tiles-starter';
 
 function definition(seats: keyof typeof WORD_TILES_RULES) {
@@ -20,7 +20,7 @@ function definition(seats: keyof typeof WORD_TILES_RULES) {
     rules,
     capabilities: {
       'vs-human': {},
-      'vs-bot': { bots: wordTilesBots },
+      'vs-bot': { bots: scheduledWordTilesBots },
       matchmaking: {
         namespace: `${rules.id}/`,
         clockChoices: true as const,

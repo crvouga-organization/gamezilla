@@ -174,3 +174,12 @@ export function attachQueryProjector(db: object, projector: Projector): void {
 export function queryProjector(db: object): Projector | undefined {
   return projectors.get(db);
 }
+
+export type TransactionProgram = {
+  readonly module: string;
+  readonly input: unknown;
+};
+export type ProgramResult = Readonly<Record<string, unknown>>;
+export type ProgramRunner = (
+  program: TransactionProgram
+) => Promise<ProgramResult | null>;

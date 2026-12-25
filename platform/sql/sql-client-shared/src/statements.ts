@@ -1,7 +1,7 @@
 import { assertSqlIdentifier } from '@platform/sql-shared/assert-sql-identifier';
 import { raw, type Sql, unsafe } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
-import type { SqlClient, SqlTx } from './interface';
+import type { ProgramRunner, SqlClient, SqlTx } from './interface';
 
 export const SQL_BATCH_LIMIT = 32;
 
@@ -84,3 +84,5 @@ export async function runWithSqlSavepoint(args: {
     return false;
   }
 }
+
+export const transactionPrograms = new WeakMap<SqlClient, ProgramRunner>();

@@ -249,3 +249,13 @@ export function keyMoments(
     )
     .map((verdict) => verdict.ply);
 }
+
+export type BotSearch = (
+  turn: {
+    position: string;
+    strength: BotDifficulty;
+    hand: string | null;
+    random: () => number;
+  },
+  done: (move: string | null) => void
+) => (() => void) | null;

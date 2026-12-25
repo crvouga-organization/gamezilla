@@ -1,4 +1,4 @@
-import type { Clock } from '@platform/clock-shared/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 
 const ACTOR_PROTOCOL_VERSION = 1;
 
@@ -33,13 +33,22 @@ export type ActorContext<E> = {
   readonly emit: (event: E) => void;
 };
 
+export type ActorRuntime<E> = {
+  readonly clock: Clock;
+  readonly timers: Timers;
+  readonly signal: AbortSignal;
+  readonly publish: (event: E) => boolean;
+};
+
 export type ActorDefinition<I, O, E = never> = {
   readonly name: string;
   readonly input: (value: unknown) => value is I;
   readonly output: (value: unknown) => value is O;
   readonly transferOutput?: (output: O) => readonly Transferable[];
   readonly event?: (value: unknown) => value is E;
-  readonly create: () => (input: I, context: ActorContext<E>) => O | Promise<O>;
+  readonly create: (
+    runtime?: ActorRuntime<E>
+  ) => (input: I, context: ActorContext<E>) => O | Promise<O>;
 };
 
 export type ActorRef<I, O, E = never> = {
@@ -56,7 +65,11 @@ export type ActorRef<I, O, E = never> = {
   readonly remote: boolean;
 };
 
-export type ActorEntry = (port: ActorPort, clock?: Clock) => void;
+export type ActorEntry = (
+  port: ActorPort,
+  clock?: Clock,
+  timers?: Timers
+) => void;
 
 export function envelope(value: unknown) {
   if (

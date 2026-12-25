@@ -439,8 +439,6 @@ export function hashedSqliteWorker(
   };
 }
 
-// Build separately so a database worker can load the exact application code
-// used by its requesting tab, even when another version owns the database.
 export function sqliteTransactionProgram(options: {
   repoRoot: string;
   sqlWorkersDir: string;

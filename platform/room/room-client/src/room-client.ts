@@ -22,7 +22,7 @@ import {
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import type { RoomClientConfig } from './room-client-config';
+import type { RoomClientConfig, RoomStateActor } from './room-client-config';
 import type { ClientCore } from './room-client-core';
 import { applyDispatch, createClientCore } from './room-client-core';
 import type { RoomClientPersist } from './room-client-persist';
@@ -212,18 +212,20 @@ export class RoomClient<
     this.captureStatus();
   }
 
-  private createInbox(name: string | undefined) {
+  private createInbox(actor: RoomStateActor | undefined) {
     const { identity, effects } = this.core;
-    return name && typeof identity === 'string' && effects === null
-      ? new RoomInbox({
-          name,
-          identity,
-          env: this.env,
-          timers: this.timers,
-          local: (frame) => this.applyWire(frame),
-          welcomed: (before) => this.afterWelcome(before),
-        })
-      : null;
+    if (!actor || typeof identity !== 'string') return null;
+    if (typeof actor === 'string' && effects !== null) return null;
+    return new RoomInbox({
+      name: typeof actor === 'string' ? actor : actor.committed,
+      registry: typeof actor === 'string' ? null : actor.registry,
+      clock: this.clock,
+      identity,
+      env: this.env,
+      timers: this.timers,
+      local: (frame) => this.applyWire(frame),
+      welcomed: (before) => this.afterWelcome(before),
+    });
   }
 
   private loadRecovery() {

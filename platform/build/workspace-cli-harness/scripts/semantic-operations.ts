@@ -30,7 +30,7 @@ const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ],
   [
     '@product/game-board-ui-client',
-    /^(?:diagrams|composition|four-in-line|letters|paths|race|rally|rally\/instructions)$/,
+    /^(?:diagrams|composition|four-in-line|letters|paths|paths\/background|race|rally|rally\/instructions)$/,
   ],
   [
     '@product/game-ui-client',
@@ -58,7 +58,7 @@ export function isSemanticModule(name: string): boolean {
 
 const OPERATIONS = new Set(
   [
-    'renderAuthorizationReturn issueEvidence renderPublicDocuments identityArtwork captureScreen renderToolDocument compileOpening compileTokenTables sampleBrandMark portraitArtwork recentTasks usePerspective useScreenReport usePreferenceTasks createFeedbackReader afterFirstRender useOpening useBrowserOpening useAfterOpeningReveal useParticipant useFeedback useCompanionBusy useEventTime useOpenExternalUrl bonusMark retrieval settingTopic usePaddleGuidance spaceCardOthers useSpaceCardsComplete roundInstruction useShotHistory participantMark quoridorPlayerName squareDescription preloadMatchPosition useOperation useOutcome useLessonResult useResultReveal useDestinations useReturn changeDestination useActivityNavigation useContinuation',
+    'createPathBackgroundRenderer renderAuthorizationReturn issueEvidence renderPublicDocuments identityArtwork captureScreen renderToolDocument compileOpening compileTokenTables sampleBrandMark portraitArtwork recentTasks usePerspective useScreenReport usePreferenceTasks createFeedbackReader afterFirstRender useOpening useBrowserOpening useAfterOpeningReveal useParticipant useFeedback useCompanionBusy useEventTime useOpenExternalUrl bonusMark retrieval settingTopic usePaddleGuidance spaceCardOthers useSpaceCardsComplete roundInstruction useShotHistory participantMark quoridorPlayerName squareDescription preloadMatchPosition useOperation useOutcome useLessonResult useResultReveal useDestinations useReturn changeDestination useActivityNavigation useContinuation',
     'useAvailableTasks useFindTask useDeviceBack usePathname useNavigationState useLocalSearchParams useOptionalRouter useRouter',
     'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
     'explained enableSubjectActions createFailureHandler createReportHost captureEvidence copyPicture savePicture renderReport openNotificationSession',

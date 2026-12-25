@@ -18,6 +18,7 @@ export type {
   ActorHost,
   ActorPort,
   ActorRef,
+  ActorRuntime,
 } from './actor-protocol';
 
 const runtime: { host?: ActorHost } = {};
@@ -56,7 +57,7 @@ class Reference<I, O, E> implements ActorRef<I, O, E> {
   private readonly jobs = new Map<number, Job<O, E>>();
   private readonly listeners = new Set<(event: E) => void>();
   constructor(
-    private readonly definition: ActorDefinition<I, O, E>,
+    private readonly definition: Omit<ActorDefinition<I, O, E>, 'create'>,
     private readonly port: ActorPort,
     private readonly capacity: number,
     readonly remote: boolean
@@ -92,15 +93,24 @@ class Reference<I, O, E> implements ActorRef<I, O, E> {
         this.ready = true;
         return;
       }
-      const job = this.jobs.get(msg.id);
-      if (!this.ready || !job) throw new Error('Unexpected actor reply');
-      this.deliver(job, msg);
+      if (!this.ready) throw new Error('Unexpected actor reply');
+      this.route(msg);
     } catch (error) {
       this.fail(
         error instanceof Error ? error : new Error('Actor protocol failure')
       );
     }
   };
+  private route(msg: NonNullable<ReturnType<typeof envelope>>) {
+    if (msg.kind === 'publication') {
+      this.publish(undefined, msg.data);
+      if (!this.stopped) this.port.post({ kind: 'ack', id: msg.id });
+      return;
+    }
+    const job = this.jobs.get(msg.id);
+    if (!job) throw new Error('Unexpected actor reply');
+    this.deliver(job, msg);
+  }
   private deliver(
     job: Job<O, E>,
     msg: NonNullable<ReturnType<typeof envelope>>
@@ -114,10 +124,10 @@ class Reference<I, O, E> implements ActorRef<I, O, E> {
     job.detach();
     this.jobs.delete(msg.id);
   }
-  private publish(job: Job<O, E>, data: unknown) {
-    if (job.cancelled) return;
+  private publish(job: Job<O, E> | undefined, data: unknown) {
+    if (job?.cancelled) return;
     if (!this.definition.event?.(data)) throw new Error('Invalid actor event');
-    job.onEvent?.(data);
+    job?.onEvent?.(data);
     for (const listener of this.listeners) listener(data);
   }
   readonly ask: ActorRef<I, O, E>['ask'] = (input, options) =>
@@ -175,4 +185,16 @@ export function openActor<I, O, E = never>(
     capacity,
     port != null
   );
+}
+
+export function openRemoteActor<I, O, E = never>(
+  contract: Omit<ActorDefinition<I, O, E>, 'create'>
+): ActorRef<I, O, E> | null {
+  assert.nonEmptyString(contract.name, 'actor name required');
+  try {
+    const port = runtime.host?.(contract.name);
+    return port ? new Reference(contract, port, MAX_ACTOR_PENDING, true) : null;
+  } catch {
+    return null;
+  }
 }

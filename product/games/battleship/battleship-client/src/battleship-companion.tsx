@@ -23,7 +23,7 @@ import type { Water } from '@product/battleship-board-client/waters';
 import {
   analyzeBattle,
   battleshipSearch,
-} from '@product/battleship-shared/battleship-analysis';
+} from '@product/battleship-shared/battleship-analysis.actor';
 import {
   boardFor,
   type CellCoordinates,

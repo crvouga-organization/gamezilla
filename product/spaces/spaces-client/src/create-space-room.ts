@@ -108,6 +108,7 @@ export class SpaceRoomFactory {
       onClose: () => stopSchedules(),
       topic,
       module: this.seatedModule(params, clientId),
+      ...spaceRoomActor(module.gameRegistry),
       storage: clientStorage,
       transport: params.transport,
       identity: myId,
@@ -190,4 +191,10 @@ function initialDeviceState(
     }),
     ...SpaceDeviceControlAttr.roster([{ id: memberId, clientId: viewingId }]),
   };
+}
+
+function spaceRoomActor(registry: string | undefined) {
+  return registry === undefined
+    ? {}
+    : { stateActor: { committed: 'space-room', registry } };
 }

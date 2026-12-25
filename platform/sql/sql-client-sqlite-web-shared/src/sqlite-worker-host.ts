@@ -1,13 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type {
+  ProgramResult,
   RunResult,
   SqlClient,
+  TransactionProgram,
 } from '@platform/sql-client-shared/interface';
 import { runSqlStatements } from '@platform/sql-client-shared/statements';
-import type {
-  ProgramResult,
-  TransactionProgram,
-} from '@platform/sql-client-shared/transaction-program';
 import type {
   SqliteWorkerOp,
   SqliteWorkerOpenResult,
@@ -257,6 +255,12 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     }
   }
 
+  private projectQuery(request: SqliteWorkerRequest<'query'>) {
+    if ('projection' in request.args)
+      return this.projections.run(request.args, (wire) => this.queryOp(wire));
+    return this.queryOp(request.args);
+  }
+
   private async dispatch(
     request: SqliteWorkerRequest
   ): Promise<SqliteWorkerResult> {
@@ -264,11 +268,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       case 'open':
         return this.open(request.args.dbName);
       case 'query':
-        if ('projection' in request.args)
-          return this.projections.run(request.args, (wire) =>
-            this.queryOp(wire)
-          );
-        return this.queryOp(request.args);
+        return this.projectQuery(request);
       case 'run':
         return this.runOp(request.args);
       case 'program':

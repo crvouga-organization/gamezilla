@@ -1,4 +1,4 @@
-import { companionSearch } from '@product/game-session-shared/companion-search';
+import { companionSearch } from '@product/game-analysis-shared/companion-search';
 import { type ConnectFour, decodeConnectFour } from './connect-four';
 import { type DropEvaluation, evaluateDrops } from './connect-four-bot';
 import { isDefaultConfig } from './connect-four-config';
@@ -8,9 +8,9 @@ import type { ConnectFourStep } from './connect-four-steps';
 import { evaluateVariantSteps } from './connect-four-variant-bot';
 
 export type Choice = DropEvaluation & ConnectFourStep;
-export function choicesFor(game: ConnectFour, quick: boolean): Choice[] {
+export function choicesFor(game: ConnectFour, depth: 3 | 5): Choice[] {
   if (!isDefaultConfig(game.config)) return evaluateVariantSteps(game);
-  return evaluateDrops(game, quick ? 3 : 5).map((drop) => ({
+  return evaluateDrops(game, depth).map((drop) => ({
     ...drop,
     kind: 'drop',
   }));
@@ -28,20 +28,32 @@ export function analyzeConnectFour(
   const exact = mode === 'finished' ? exactEndgame(game) : null;
   return exact
     ? { exact: true, choices: exact }
-    : { exact: false, choices: choicesFor(game, mode === 'quick') };
+    : { exact: false, choices: choicesFor(game, mode === 'quick' ? 3 : 5) };
+}
+
+function validDrop(value: object) {
+  return (
+    'kind' in value &&
+    (value.kind === 'drop' || value.kind === 'pop') &&
+    'column' in value &&
+    Number.isSafeInteger(value.column) &&
+    'score' in value &&
+    Number.isFinite(value.score)
+  );
 }
 
 function validChoice(value: unknown, exact: boolean) {
-  if (!value || typeof value !== 'object' || !('forced' in value)) return false;
   if (
-    !('kind' in value) ||
-    (value.kind !== 'drop' && value.kind !== 'pop') ||
-    !('column' in value) ||
-    !Number.isSafeInteger(value.column) ||
-    !('score' in value) ||
-    !Number.isFinite(value.score)
+    !value ||
+    typeof value !== 'object' ||
+    !('forced' in value) ||
+    !validDrop(value)
   )
     return false;
+  return validScore(value, exact);
+}
+
+function validScore(value: { forced: unknown }, exact: boolean) {
   const decisive = value.forced === 'win' || value.forced === 'loss';
   if (exact)
     return !('mateInPlies' in value) && (decisive || value.forced === 'draw');

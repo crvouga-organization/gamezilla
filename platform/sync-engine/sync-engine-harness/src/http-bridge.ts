@@ -7,8 +7,8 @@ import type {
 import { validateWireQueryBatch } from '@platform/sync-engine-client/post-query-batch';
 import type { QueryRequest } from '@platform/sync-engine-client/subscription-runtime';
 import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
-import { SyncHttpRateLimitError } from '@platform/sync-engine-client/sync-http-rate-limit-error';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import { SyncHttpRateLimitError } from '@platform/sync-engine-wire-client/sync-http-rate-limit-error';
 import type { EndpointId } from '@platform/test-runtime-shared/network-state';
 import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 import type { EdgeFaultController } from './edge-faults';

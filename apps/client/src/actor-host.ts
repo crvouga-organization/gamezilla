@@ -13,7 +13,14 @@ const names = new Set(
   ).map(actorName)
 );
 export function installBrowserActors(timers: Timers, clock: Clock) {
-  const pooled = new Set(['chess-computation', 'study-pgn', 'sokoban-relay']);
+  const pooled = new Set([
+    'chess-computation',
+    'study-pgn',
+    'sokoban-relay',
+    'battleship-analysis',
+    'connect-four-analysis',
+    'quoridor-analysis',
+  ]);
   const host = browserActorHost(workerUrl, names, timers, { pooled });
   const { open, inspect } = inspectableHost(host, clock);
   const remove = installActorHost(open);

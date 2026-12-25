@@ -35,6 +35,7 @@
     "./path-grid-board/path-grid-board.example": "./src/path-grid-board/path-grid-board.example.tsx",
     "./path-grid-pointer": "./src/path-grid-pointer.ts",
     "./paths": "./src/paths.tsx",
+    "./paths/background": "./src/path-grid-board/canvas-draw.ts",
     "./puzzle-grid": "./src/puzzle-grid/index.tsx",
     "./puzzle-grid/puzzle-grid.example": "./src/puzzle-grid/puzzle-grid.example.tsx",
     "./race": "./src/race/index.tsx",

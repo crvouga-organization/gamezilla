@@ -2,7 +2,7 @@ import {
   type ActorDefinition,
   type ActorRef,
   actorEntry,
-  openActor,
+  openRemoteActor,
 } from '@platform/actor-shared/actor';
 import type {
   CompanionSuggestion,
@@ -36,6 +36,24 @@ type Format<T> = {
   hint: (position: string, value: T) => CompanionSuggestion | null;
 };
 
+function validMode(value: unknown) {
+  return (
+    value === 'quick' ||
+    value === 'standard' ||
+    value === 'finished' ||
+    value === 'hint'
+  );
+}
+
+function validAction(value: unknown) {
+  return (
+    value === null ||
+    typeof value === 'string' ||
+    (Array.isArray(value) &&
+      value.every((item: unknown) => typeof item === 'string'))
+  );
+}
+
 function input(value: unknown): value is Search {
   if (
     !value ||
@@ -45,14 +63,12 @@ function input(value: unknown): value is Search {
     !('kind' in value)
   )
     return false;
+  return validRequest(value);
+}
+
+function validRequest(value: { kind: unknown }) {
   if (value.kind === 'evaluate')
-    return (
-      'mode' in value &&
-      (value.mode === 'quick' ||
-        value.mode === 'standard' ||
-        value.mode === 'finished' ||
-        value.mode === 'hint')
-    );
+    return 'mode' in value && validMode(value.mode);
   return (
     value.kind === 'reply' &&
     'strength' in value &&
@@ -70,14 +86,7 @@ function definition<T>(engine: Engine<T>): ActorDefinition<Search, Result<T>> {
       if (value.kind === 'evaluation')
         return 'value' in value && engine.valid(value.value);
       return (
-        value.kind === 'reply' &&
-        'action' in value &&
-        (value.action === null ||
-          typeof value.action === 'string' ||
-          (Array.isArray(value.action) &&
-            value.action.every(
-              (action: unknown) => typeof action === 'string'
-            )))
+        value.kind === 'reply' && 'action' in value && validAction(value.action)
       );
     },
     create: () => (request) =>
@@ -93,24 +102,14 @@ function definition<T>(engine: Engine<T>): ActorDefinition<Search, Result<T>> {
   };
 }
 
-// A task owns its worker. Closing it also interrupts synchronous searches.
-// Request one position at a time so cancellation cannot queue a whole game.
 function run<T, R>(
   actor: ActorDefinition<Search, Result<T>>,
   work: (ref: ActorRef<Search, Result<T>>, active: () => boolean) => Promise<R>,
   done: (value: R) => void,
   failure: R
 ) {
-  let ref: ActorRef<Search, Result<T>>;
-  try {
-    ref = openActor(actor);
-    if (!ref.remote) {
-      ref.stop();
-      return null;
-    }
-  } catch {
-    return null;
-  }
+  const ref = openRemoteActor(actor);
+  if (!ref) return null;
   let active = true;
   const stop = () => {
     active = false;
@@ -152,6 +151,22 @@ function reviewPositions<T>(
 
 export function companionSearch<T>(engine: Engine<T>) {
   const actor = definition(engine);
+  const reply: CompanionTasks['reply'] = (position, strength, random, done) => {
+    if (!engine.reply || strength === 'easy') return null;
+    return run(
+      actor,
+      async (ref, active) => {
+        const result = await ref.ask({ kind: 'reply', position, strength });
+        if (!active() || result.kind !== 'reply') return null;
+        const { action } = result;
+        return action === null || typeof action === 'string'
+          ? action
+          : (engine.pick?.(action, random) ?? null);
+      },
+      done,
+      null
+    );
+  };
   function tasks(format: Format<T>): CompanionTasks {
     return {
       review(request, emit, done) {
@@ -174,23 +189,8 @@ export function companionSearch<T>(engine: Engine<T>) {
           null
         );
       },
-      reply(position, strength, random, done) {
-        if (!engine.reply || strength === 'easy') return null;
-        return run(
-          actor,
-          async (ref, active) => {
-            const result = await ref.ask({ kind: 'reply', position, strength });
-            if (!active() || result.kind !== 'reply') return null;
-            const { action } = result;
-            return action === null || typeof action === 'string'
-              ? action
-              : (engine.pick?.(action, random) ?? null);
-          },
-          done,
-          null
-        );
-      },
+      reply,
     };
   }
-  return { entry: actorEntry(actor), tasks };
+  return { entry: actorEntry(actor), tasks, reply };
 }

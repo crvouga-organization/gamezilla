@@ -1,5 +1,8 @@
+import type { ActorRuntime } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
+import { isPlainRecord } from '@platform/message-shared/message';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
+import type { SimulationSnapshotPayload } from './simulation-messages';
 import { SimulationPlayhead } from './simulation-playhead';
 
 const ARRIVALS = 48;
@@ -130,4 +133,78 @@ export class SimulationSpectatorPlayback {
       ),
     };
   }
+}
+
+export type SpectatorPosition = {
+  readonly epoch: string;
+  readonly revision: number;
+  readonly tick: number;
+  readonly position: string;
+};
+
+export function spectatorPosition(value: unknown): value is SpectatorPosition {
+  return (
+    isPlainRecord(value) &&
+    typeof value['epoch'] === 'string' &&
+    Number.isSafeInteger(value['revision']) &&
+    Number.isFinite(value['tick']) &&
+    typeof value['position'] === 'string'
+  );
+}
+
+export function spectatorStream(
+  runtime: ActorRuntime<SpectatorPosition>,
+  simulation: RegisteredSimulation,
+  playback: SimulationSpectatorPlayback
+) {
+  const { timers, clock, signal, publish } = runtime;
+  const rate = Math.min(120, Math.max(60, simulation.timing.tickRate));
+  assert.positive(rate, 'spectator sampling rate must be positive');
+  const interval = 1000 / rate;
+  let timer: unknown;
+  let anchor: {
+    snapshot: SimulationSnapshotPayload;
+    at: number;
+    start: number;
+  } | null = null;
+
+  const stop = () => {
+    timers.clearInterval(timer);
+    timer = undefined;
+    anchor = null;
+  };
+  signal.addEventListener('abort', stop, { once: true });
+  function sample(snapshot: SimulationSnapshotPayload, at: number) {
+    const frame = playback.sample(at);
+    if (!frame) return null;
+    return {
+      epoch: snapshot.epoch,
+      revision: snapshot.revision,
+      tick: frame.tick,
+      position: simulation.codec.encode(frame.state),
+    };
+  }
+  function advance() {
+    if (!anchor || signal.aborted) return;
+    const { snapshot, at, start } = anchor;
+    const now = clock.now();
+    const elapsed = Math.max(0, now - start);
+    if (elapsed > 1000) return stop();
+    const next = sample(snapshot, at + elapsed);
+    if (!next || (publish(next) && next.tick >= snapshot.tick)) return stop();
+  }
+  function start(snapshot: SimulationSnapshotPayload, at: number) {
+    assert.number(at, 'spectator origin must be finite');
+    const frame = sample(snapshot, at);
+    if (!frame || frame.tick >= snapshot.tick) stop();
+    else {
+      const now = clock.now();
+      anchor = { snapshot, at, start: now };
+      if (timer === undefined) {
+        timer = timers.setInterval(advance, interval);
+      }
+    }
+    return frame;
+  }
+  return { start, stop };
 }

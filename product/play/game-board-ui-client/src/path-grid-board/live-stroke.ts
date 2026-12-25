@@ -1,6 +1,7 @@
 import type { PathTone } from '@product/game-ui-client/game-tile/board-art';
 import { createEffect, createMemo, untrack } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
+import type { BackgroundPainter } from './canvas-draw';
 import { center, extent, runs } from './geometry';
 
 function activePair(
@@ -151,6 +152,7 @@ export type LiveStrokeFrame = {
 };
 
 export type LiveStroke = {
+  openBackgroundPainter?: () => BackgroundPainter | null;
   openings?: Map<string, () => boolean>;
   restore?: () => void;
   syncLabels?: () => void;

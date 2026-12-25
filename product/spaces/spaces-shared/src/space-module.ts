@@ -79,6 +79,12 @@ import {
 
 export type SpaceModule = RoomModule<RoomState, Message, Message, string> & {
   readonly recoverLocalEffects: (state: RoomState) => readonly RoomEffect[];
+  readonly startScheduledCommand?: (
+    state: RoomState,
+    payload: Message,
+    at: number,
+    complete: (command: Message | null) => void
+  ) => (() => void) | null;
   readonly prepareLocalCommand: (
     state: RoomState,
     payload: Message,
@@ -367,11 +373,29 @@ export function createSpaceModule(
     ],
     recoverLocalEffects: (state) =>
       games.flatMap((game) => [...(game.recoverLocalEffects?.(state) ?? [])]),
+    startScheduledCommand: scheduledCommands(games, random),
     prepareLocalCommand: (state, payload, at) =>
       games.reduce(
         (command, game) =>
           game.prepareLocalCommand?.(state, command, at, random) ?? command,
         payload
       ),
+  };
+}
+
+function scheduledCommands(
+  games: ReturnType<typeof gameModules>,
+  random: Random
+): NonNullable<SpaceModule['startScheduledCommand']> {
+  return (state, payload, at, complete) => {
+    for (const game of games) {
+      const stop = game.startScheduledCommand?.(state, payload, {
+        at,
+        random,
+        complete,
+      });
+      if (stop) return stop;
+    }
+    return null;
   };
 }

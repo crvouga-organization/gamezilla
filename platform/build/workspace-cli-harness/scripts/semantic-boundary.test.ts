@@ -24,6 +24,7 @@ describe('semantic contracts', () => {
 });
 
 test.each([
+  "import { drawBackground } from '@product/game-board-ui-client/path-grid-board/canvas-draw'",
   "import type { PathGridBoardProps } from '@product/game-board-ui-client/path-grid-board'",
   "import { PathPuzzle } from '@product/game-board-ui-client/paths'; const v=<PathPuzzle style={{color:'red'}}/>",
   "import { warehouseArt } from '@product/sokoban-board-client/piece'",
@@ -39,6 +40,12 @@ test.each([
   "import { QuoridorPosition } from '@product/quoridor-board-client/position'; const el=<QuoridorPosition transition='slide'/>",
 ])('rejects presentation overrides for a wall board with %s', (text) => {
   expect(errors(text)).toHaveLength(1);
+});
+
+test('path actors may create the background renderer', () => {
+  const api = '@product/game-board-ui-client/paths/background';
+  const call = 'createPathBackgroundRenderer';
+  expect(errors(`import { ${call} } from '${api}'; ${call}()`)).toEqual([]);
 });
 
 test('only the design system places session status', () => {

@@ -1,7 +1,7 @@
 import { setupI18n } from '@lingui/core';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
-import { DENSE_NUMBERLINK } from './numberlink-extremes.example';
 import { NumberlinkPlayer } from './numberlink-player';
+import { DENSE_NUMBERLINK } from './numberlink-player.example';
 
 const definition = JSON.stringify(DENSE_NUMBERLINK);
 const state = JSON.stringify({

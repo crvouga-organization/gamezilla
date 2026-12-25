@@ -1,6 +1,6 @@
-import { type ActorRef, openActor } from '@platform/actor-shared/actor';
+import { type ActorRef, openRemoteActor } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
-import type { Timers } from '@platform/clock-shared/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { RoomState } from '@platform/room-shared/types';
 import type { ServerToClientWire } from '@platform/room-shared/wire';
 import {
@@ -10,7 +10,11 @@ import {
   type Work,
 } from './room-actor';
 import { rebase } from './room-client-core';
-import type { StateEnv } from './room-client-wire';
+import {
+  applyCommitted,
+  applyWelcome,
+  type StateEnv,
+} from './room-client-wire';
 
 const MAX_BUFFERED_FRAMES = 256;
 const ROOM_WORK_TIMEOUT_MS = 1000;
@@ -18,6 +22,8 @@ const ROOM_WORK_TIMEOUT_MS = 1000;
 type Remote = ActorRef<Work, Projection, never>;
 type Options = {
   name: string;
+  registry: string | null;
+  clock: Clock;
   identity: string;
   env: StateEnv;
   timers: Timers;
@@ -109,19 +115,9 @@ export class RoomInbox {
     assert.ok(!this.disabled, 'disabled room actor cannot open');
     const { name, env } = this.options;
     if (this.actor) return this.actor;
-    try {
-      const actor = openActor(roomDefinition(name, env.core.module));
-      if (actor.remote) {
-        this.actor = actor;
-        return actor;
-      }
-      actor.stop();
-    } catch {
-      this.disabled = true;
-      return null;
-    }
-    this.disabled = true;
-    return null;
+    this.actor = openRemoteActor(roomDefinition(name, env.core.module));
+    this.disabled = this.actor === null;
+    return this.actor;
   }
   private async drain() {
     assert.ok(!this.busy, 'room inbox must have a single reader');
@@ -146,15 +142,15 @@ export class RoomInbox {
       this.timer = null;
       if (!result || !matchesCursor(work, result)) return this.fallback();
       this.frames.delete(frame);
-      publish(env, frame, result, work.queue.length);
+      publishFrame(env, work, result);
       if (actor !== this.actor) return;
-      this.seed = env.core.committed;
+      this.seed = result.committed;
       if (frame.kind === 'welcome') this.options.welcomed(work.lastSeq);
     }
     this.busy = false;
   }
   private work(frame: StateFrame): Work {
-    const { env, identity } = this.options;
+    const { env, identity, registry, clock } = this.options;
     const { lastSeq, synced, hasSyncedState, committed, queue } = env.core;
     const seed = this.seed === committed ? null : committed;
     return {
@@ -163,7 +159,9 @@ export class RoomInbox {
       lastSeq,
       synced,
       hasSyncedState,
-      queue: queue.slice(),
+      registry,
+      at: clock.now(),
+      queue: registry === null ? queue.slice() : [],
       frame,
     };
   }
@@ -198,4 +196,12 @@ function updateHistory(
     core.logView = null;
     persist.appendCommitted(entries);
   }
+}
+
+function publishFrame(env: StateEnv, work: Work, result: Projection) {
+  const { frame, registry, queue } = work;
+  if (registry === null) return publish(env, frame, result, queue.length);
+  const local = { ...env, reduced: result.committed };
+  if (frame.kind === 'welcome') applyWelcome(local, frame);
+  else applyCommitted(local, frame);
 }

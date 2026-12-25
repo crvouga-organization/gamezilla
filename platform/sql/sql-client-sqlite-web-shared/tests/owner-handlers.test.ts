@@ -3,7 +3,7 @@ import type {
   PreparedStatement,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
+import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import type {
   ActiveTx,
   OwnerHandlerDeps,

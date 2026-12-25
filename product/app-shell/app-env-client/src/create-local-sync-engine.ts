@@ -9,7 +9,7 @@ import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { WebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
-import { registerMergeProgram } from '@platform/sync-engine-client/merge-program';
+import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type {
   GetFreshAuthToken,

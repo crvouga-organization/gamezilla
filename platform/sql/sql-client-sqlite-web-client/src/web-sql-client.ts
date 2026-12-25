@@ -1,3 +1,4 @@
+import { transactionPrograms } from '@platform/sql-client-shared/statements';
 // @io-wall-ok random
 
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
@@ -14,7 +15,6 @@ import {
   type SqlClient,
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
 import type {
   CreateOwnerRuntimeArgs,
   TransportOwnerRuntimeFactory,

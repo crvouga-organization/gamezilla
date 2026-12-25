@@ -18,14 +18,13 @@ import {
 import {
   decodeSync,
   encodedUpload,
+  syncLimitError,
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
 import { postQueriesVia } from './post-query-batch';
 import type { QueryRequest } from './subscription-runtime';
 import { createBlobTransport } from './sync-blob-transport';
-import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
-import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
 import { SyncHttpServerError } from './sync-http-server-error';
 
 export type SyncHttpFetch = (
@@ -257,20 +256,6 @@ async function throwForUnauthorized(response: Response): Promise<never> {
   );
 }
 
-function retryAfterMsOf(response: Response): number {
-  const retryHeader = response.headers.get('Retry-After');
-  return retryHeader !== null && /^\d+$/.test(retryHeader)
-    ? Number(retryHeader) * 1_000
-    : 2_000;
-}
-
-async function throwForPayloadTooLarge(response: Response): Promise<never> {
-  const json = await readJsonRecord(response);
-  throw new SyncHttpPayloadTooLargeError(
-    typeof json.maxBytes === 'number' ? json.maxBytes : null
-  );
-}
-
 async function throwForServerError(
   response: Response,
   path: string
@@ -295,9 +280,11 @@ async function throwForFailure(
 ): Promise<void> {
   await throwIfBlobRefused(response);
   if (response.status === 401) await throwForUnauthorized(response);
-  if (response.status === 429)
-    throw new SyncHttpRateLimitError(retryAfterMsOf(response));
-  if (response.status === 413) await throwForPayloadTooLarge(response);
+  if (response.status === 429 || response.status === 413)
+    throw syncLimitError(
+      response,
+      response.status === 413 ? (await readJsonRecord(response)).maxBytes : null
+    );
   if (response.status >= 500) await throwForServerError(response, path);
   if (!response.ok) await throwForFailedStatus(response, path);
 }

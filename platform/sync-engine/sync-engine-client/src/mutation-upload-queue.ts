@@ -22,6 +22,8 @@ import {
   type StoredMutation,
   toWireRow,
 } from '@platform/sync-engine-snapshots-client/stored-mutation-rows';
+import { SyncHttpPayloadTooLargeError } from '@platform/sync-engine-wire-client/sync-http-payload-too-large-error';
+import { parseRateLimitRetryMs } from '@platform/sync-engine-wire-client/sync-http-rate-limit-error';
 import { prepareUpload } from '@platform/sync-engine-wire-client/sync-wire-client';
 import {
   oversizedVerdict,
@@ -37,8 +39,6 @@ import {
   readPushPositions,
   topicsWithSkippedPushes,
 } from './scope-progress';
-import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
-import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 import { createPendingChangeTiming } from './sync-reachability';
 import type { TableChangeBus } from './table-change-bus';
 

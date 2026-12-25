@@ -1,7 +1,7 @@
 import {
   type ActorDefinition,
   actorEntry,
-  openActor,
+  openRemoteActor,
 } from '@platform/actor-shared/actor';
 import type { Timers } from '@platform/clock-shared/types';
 import {
@@ -59,9 +59,9 @@ async function remoteReplay(
   entries: readonly LogEntry[],
   timers: Timers
 ): Promise<number[] | null> {
-  const actor = openActor(replay);
+  const actor = openRemoteActor(replay);
+  if (!actor) return null;
   try {
-    if (!actor.remote) return null;
     const timeout = timers.setTimeout(actor.stop, 1000);
     try {
       return await actor.ask(entries);

@@ -3,8 +3,10 @@ import type { GameRecordMetadata } from '@platform/turn-game-shared/game-rules';
 import { battleshipAutomation } from '@product/battleship-shared/battleship-automation';
 import { CELLS, cellLabel } from '@product/battleship-shared/battleship-board';
 import { chooseBattleshipShot } from '@product/battleship-shared/battleship-bot';
-import { battleshipGameShared } from '@product/battleship-shared/battleship-game';
-import { battleshipNoticeText } from '@product/battleship-shared/battleship-notice-text';
+import {
+  battleshipGameShared,
+  battleshipNoticeText,
+} from '@product/battleship-shared/battleship-game';
 import { battleshipRecord } from '@product/battleship-shared/battleship-record';
 import { rules } from './battleship-oracle';
 

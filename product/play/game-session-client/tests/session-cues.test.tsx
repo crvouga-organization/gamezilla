@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
@@ -179,7 +179,7 @@ function presentationWith(cues: GameCues): GamePresentation<JSX.Element> {
   };
 }
 
-function mountReview(actions: string) {
+function mountReview(actions: string, rules = turns) {
   const played = (moves: string): GameSession => ({
     ...started,
     fen: 'fixture:' + (moves || '0'),
@@ -198,7 +198,7 @@ function mountReview(actions: string) {
   }
   render(() => (
     <TurnGamesProvider
-      rules={turns}
+      rules={rules}
       presentations={[presentationWith(() => [])]}
     >
       <Review />
@@ -459,4 +459,27 @@ test('useGameCues resolves rules.forPosition once per gameId across live frame u
   flush();
   expect(lookups).toEqual(['fixture:1', 'fixture:1']);
   expect(heard).toHaveLength(8);
+});
+
+test('equivalent session snapshots reuse review replay and public move history', () => {
+  const replay = mock(fixtureRules.replay);
+  const moves = mock(fixtureRules.moves);
+  const tracked: GameRules = { ...fixtureRules, replay, moves };
+  const rules = createTurnGames([{ rules: tracked, capabilities: {} }]);
+  const { review, update } = mountReview('abc', rules);
+  expect(review.fen()).toBe('fixture:abc');
+  const log = review.playedMoves();
+  replay.mockClear();
+  moves.mockClear();
+  for (let i = 0; i < 10; i++) {
+    update('abc');
+    review.fen();
+    review.playedMoves();
+  }
+  expect([replay.mock.calls.length, moves.mock.calls.length]).toEqual([0, 0]);
+  expect(review.playedMoves()).toBe(log);
+  update('abd');
+  expect(review.fen()).toBe('fixture:abd');
+  expect(review.playedMoves()).not.toBe(log);
+  expect(moves).toHaveBeenCalledTimes(1);
 });

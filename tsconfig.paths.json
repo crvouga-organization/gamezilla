@@ -652,6 +652,9 @@
       "@product/friends-harness/*": ["./product/friends/friends-harness/src/*"],
       "@product/friends-server/*": ["./product/friends/friends-server/src/*"],
       "@product/friends-shared/*": ["./product/friends/friends-shared/src/*"],
+      "@product/game-analysis-shared/*": [
+        "./product/play/game-analysis-shared/src/*"
+      ],
       "@product/game-assistant-shared/*": [
         "./product/play/game-assistant-shared/src/*"
       ],

@@ -3,12 +3,16 @@ import {
   type ActorRef,
   openActor,
 } from '@platform/actor-shared/actor';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import { analyze } from './word-tiles-analysis-worker';
+import type { WordTilesChoices } from './word-tiles-bot';
 import type { ExchangePlan, RackBenchmark } from './word-tiles-equity';
 import type { WordLookup } from './word-tiles-lexicon-codec';
 import type { GeneratedMove } from './word-tiles-moves';
 import type { rackComparison } from './word-tiles-rack-review';
 
 type Request =
+  | { kind: 'bot'; position: string; hand: string; difficulty: BotDifficulty }
   | { kind: 'prepare'; key: string }
   | { kind: 'hint' | 'benchmark'; position: string; hand: string }
   | {
@@ -24,6 +28,7 @@ export type TurnAnalysis = {
   comparison: ReturnType<typeof rackComparison>;
 };
 type Result =
+  | { kind: 'bot'; choices: WordTilesChoices }
   | { kind: 'prepare'; lookup: WordLookup | null }
   | { kind: 'hint'; move: GeneratedMove | null; exchange: ExchangePlan | null }
   | { kind: 'benchmark'; benchmark: RackBenchmark }
@@ -37,11 +42,20 @@ function review(data: Record<string, unknown>) {
     (rack === null || (typeof rack === 'string' && /^[A-Z?]{0,7}$/.test(rack)))
   );
 }
+function botHand(data: Record<string, unknown>) {
+  return (
+    typeof data['hand'] === 'string' &&
+    (data['difficulty'] === 'easy' ||
+      data['difficulty'] === 'medium' ||
+      data['difficulty'] === 'hard')
+  );
+}
 function input(data: unknown): data is Request {
   if (!record(data)) return false;
   const kind = data['kind'];
   if (kind === 'prepare') return typeof data['key'] === 'string';
   if (typeof data['position'] !== 'string') return false;
+  if (kind === 'bot') return botHand(data);
   if (kind === 'review') return review(data);
   return (
     (kind === 'hint' || kind === 'benchmark') &&
@@ -126,9 +140,20 @@ function analysis(value: unknown) {
     comparison(value['comparison'])
   );
 }
+function validChoices(choices: unknown) {
+  return (
+    choices === null ||
+    typeof choices === 'string' ||
+    (Array.isArray(choices) &&
+      choices.length > 0 &&
+      choices.every((choice: unknown) => typeof choice === 'string'))
+  );
+}
 function output(data: unknown): data is Result {
   if (!record(data)) return false;
   switch (data['kind']) {
+    case 'bot':
+      return validChoices(data['choices']);
     case 'prepare':
       return lookup(data['lookup']);
     case 'hint':
@@ -152,7 +177,6 @@ export const wordTilesDefinition: ActorDefinition<Request, Result> = {
   create:
     () =>
     async (request, { signal }) => {
-      const { analyze } = await import('./word-tiles-analysis-worker');
       signal.throwIfAborted();
       return analyze(request, signal);
     },

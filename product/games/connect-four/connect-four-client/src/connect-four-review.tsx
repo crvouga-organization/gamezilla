@@ -51,7 +51,7 @@ function advantage(drop: ReviewedChoice): number {
 }
 
 export function columnRatings(game: ConnectFour) {
-  return choicesFor(game, false)
+  return choicesFor(game, 5)
     .sort((a, b) => a.column - b.column)
     .map((choice) => ({
       label: choiceLabel(choice),

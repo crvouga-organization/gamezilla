@@ -4,7 +4,7 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
+import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import type { Value } from '@platform/sql-shared/sql';
 import { isOpRequest } from './broker-message-guards';
 import type { OwnerLane, RunExclusive } from './owner-queue';
@@ -404,20 +404,8 @@ async function dispatchTxRequest(
       return handleTxQuery(deps, request);
     case 'txRun':
       return handleTxRun(deps, request);
-    case 'txProgram': {
-      const { txId } = checkedPayload(request, isTxIdPayload);
-      const tx = requireTx(deps, txId);
-      if (
-        tx.origin !== requestOrigin(request) ||
-        !isOpRequest(request, 'txProgram')
-      )
-        throw new Error('SQLite transaction origin mismatch');
-      const run = transactionPrograms.get(tx.client);
-      if (!run) throw new Error('SQLite transaction program unavailable');
-      const result = await run(request.payload.program);
-      requireTx(deps, txId);
-      return { id: request.id, ok: true, result };
-    }
+    case 'txProgram':
+      return handleTxProgram(deps, request);
     case 'txRunBatch':
       return handleTxRunBatch(deps, request);
     case 'commitTx':
@@ -482,4 +470,22 @@ async function finishTx(
   }
   if (emit) deps.emitChanged(txId, requestOrigin(request) ?? tx.origin);
   return { id: request.id, ok: true, result: null };
+}
+
+async function handleTxProgram(
+  deps: OwnerHandlerDeps,
+  request: RpcRequest
+): Promise<RpcResponse> {
+  const { txId } = checkedPayload(request, isTxIdPayload);
+  const tx = requireTx(deps, txId);
+  if (
+    tx.origin !== requestOrigin(request) ||
+    !isOpRequest(request, 'txProgram')
+  )
+    throw new Error('SQLite transaction origin mismatch');
+  const run = transactionPrograms.get(tx.client);
+  if (!run) throw new Error('SQLite transaction program unavailable');
+  const result = await run(request.payload.program);
+  requireTx(deps, txId);
+  return { id: request.id, ok: true, result };
 }

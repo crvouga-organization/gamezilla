@@ -2,7 +2,9 @@ import type {
   GameNoticeText,
   GameSide,
 } from '@platform/turn-game-shared/game-rules';
+import { scheduledReplies } from '@product/game-analysis-shared/scheduled-bots';
 import { defineGame } from '@product/game-session-shared/game-definition';
+import { quoridorSearch } from './quoridor-analysis';
 import {
   quoridorBots,
   quoridorFourRules,
@@ -38,7 +40,7 @@ function definition(rules: typeof quoridorRules, fourPlayer: boolean) {
     rules,
     capabilities: {
       'vs-human': { localPlayers: true },
-      'vs-bot': { bots: quoridorBots },
+      'vs-bot': { bots: scheduledReplies(quoridorBots, quoridorSearch.reply) },
       matchmaking: {
         clockChoices: true as const,
         namespace: `${rules.id}/`,

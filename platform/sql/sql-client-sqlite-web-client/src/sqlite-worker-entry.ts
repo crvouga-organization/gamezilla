@@ -1,9 +1,9 @@
 // @io-wall-ok dynamic
-import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type {
   ProgramResult,
+  SqlClient,
   TransactionProgram,
-} from '@platform/sql-client-shared/transaction-program';
+} from '@platform/sql-client-shared/interface';
 import {
   isOpfsSahPoolSupported,
   OpfsSahPoolBackend,
@@ -23,17 +23,19 @@ function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
   throw new Error('Durable SQLite requires OPFS sync access handles');
 }
 
+function sqliteProgramUrl(name: string) {
+  if (!/^program-[A-Za-z0-9_-]+\.js$/.test(name))
+    throw new Error('Invalid SQLite program name');
+  return '/sql-workers/programs/' + name;
+}
+
 async function runProgram(
   tx: SqlClient,
   program: TransactionProgram
 ): Promise<ProgramResult | null> {
-  if (!/^program-[A-Za-z0-9_-]+\.js$/.test(program.module))
-    throw new Error('Invalid SQLite program name');
-  const url = '/sql-workers/programs/' + program.module;
   const loaded: {
     run: (tx: SqlClient, input: unknown) => Promise<ProgramResult>;
-  } | null = await import(/* @vite-ignore */ url).catch(() => null);
-  // A missing asset (e.g. offline after an update) cannot have run any SQL.
+  } | null = await import(sqliteProgramUrl(program.module)).catch(() => null);
   if (!loaded) return null;
   return loaded.run(tx, program.input);
 }

@@ -86,8 +86,8 @@ export class SimulationReplica {
       request === undefined || typeof request === 'function',
       'frame requester must be callable'
     );
-    if (!request && this.remoteFrame)
-      this.spectator.resume(this.remoteFrame.tick, this.options.clock.now());
+    if (!request && this.rendered && this.options.watching())
+      this.spectator.resume(this.rendered.tick, this.options.clock.now());
     this.requestFrame = request;
     this.remoteFrame = null;
   }
@@ -100,7 +100,7 @@ export class SimulationReplica {
       return;
     assert.nonNegativeInteger(frame.tick, 'prepared tick must be nonnegative');
     this.remoteFrame = frame.watched;
-    if (!frame.watched)
+    if (!frame.watched && !frame.position)
       this.timeline.restorePrediction(frame.states, frame.pending);
   }
 
@@ -264,6 +264,7 @@ export class SimulationReplica {
   }
 
   pump(): void {
+    if (!this.held.size) return;
     const snapshot = this.latest;
     const now = this.options.clock.now();
     if (
@@ -356,6 +357,12 @@ export class SimulationReplica {
     );
   }
 
+  displaySpectator({ epoch, tick }: Rendered): void {
+    assert.number(tick, 'spectator tick must be finite');
+    this.measureIfDue(this.options.clock.now());
+    this.rendered = { epoch, tick };
+  }
+
   sampledTick(): number | null {
     return this.rendered?.tick ?? null;
   }
@@ -375,7 +382,7 @@ export class SimulationReplica {
   private watched(epoch: string, now: number): { state: unknown } | null {
     assert.number(now, 'spectator sample timestamp must be finite');
     if (!this.options.watching()) return null;
-    this.requestFrame?.(0);
+    if (this.remoteFrame) this.requestFrame?.(0);
     const watched = this.remoteFrame ?? this.spectator.sample(now);
     if (watched !== null) this.rendered = { epoch, tick: watched.tick };
     return watched;

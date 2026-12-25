@@ -5,6 +5,7 @@ import {
   actorEntry,
   installActorHost,
   openActor,
+  openRemoteActor,
 } from '../src/actor';
 import { controlledActorHost } from '../src/actor-harness';
 import { actorPool } from '../src/actor-pool';
@@ -173,5 +174,57 @@ test('actors can hand off output ownership while leaving input intact', async ()
     expect(bytes.byteLength).toBe(0);
   } finally {
     ref.stop();
+  }
+});
+
+test('scheduled publications have one credit independent of requests and stop with the actor', async () => {
+  const { clock, timers } = createHarnessClock();
+  const offered: boolean[] = [];
+  const received: number[] = [];
+  const ticker: ActorDefinition<number, number, number> = {
+    ...counter,
+    create(runtime) {
+      if (!runtime) throw new Error('missing clock');
+      const handle = runtime.timers.setInterval(() => {
+        offered.push(runtime.publish(runtime.clock.now()));
+      }, 10);
+      runtime.signal.addEventListener('abort', () =>
+        runtime.timers.clearInterval(handle)
+      );
+      return (value) => value;
+    },
+  };
+  const [client, server] = localPorts();
+  actorEntry(ticker)(server, clock, timers);
+  const ref = openActor(ticker, { host: () => client });
+  ref.subscribe((value) => received.push(value));
+  await ref.ask(1);
+  clock.advance(10);
+  clock.advance(10);
+  expect(offered).toEqual([true, false]);
+  await ref.ask(2);
+  clock.advance(10);
+  await ref.ask(3);
+  expect(received).toEqual([10, 30]);
+  ref.stop();
+  clock.advance(10);
+  expect(offered).toEqual([true, false, true]);
+});
+
+test('remote-only contracts never instantiate a local handler', async () => {
+  const { name, input, output } = counter;
+  const contract = { name, input, output, event: number };
+  expect(openRemoteActor(contract)).toBeNull();
+  const restore = installActorHost(() => {
+    const [caller, worker] = localPorts();
+    actorEntry(counter)(worker);
+    return caller;
+  });
+  try {
+    const ref = openRemoteActor(contract);
+    expect(await ref?.ask(3)).toBe(3);
+    ref?.stop();
+  } finally {
+    restore();
   }
 });

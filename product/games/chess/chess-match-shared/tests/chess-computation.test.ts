@@ -4,7 +4,7 @@ import {
   ChessGameReviewer,
   type ChessVerdict,
 } from '@product/chess-companion-shared/game-review';
-import { chessComputation } from '../src/chess-computation';
+import { chessComputation } from '../src/chess-computation.actor';
 import { chessRules as rules } from '../src/chess-rules';
 
 const actions = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];

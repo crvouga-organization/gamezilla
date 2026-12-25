@@ -1,5 +1,6 @@
 import { parseAction } from './word-tiles-action';
 import type { Request, Result, TurnAnalysis } from './word-tiles-analysis';
+import { wordTilesChoices } from './word-tiles-bot';
 import {
   DEFAULT_LEXICON_KEY,
   type Lexicon,
@@ -49,21 +50,21 @@ export async function analyze(
   request: Request,
   signal: AbortSignal
 ): Promise<Result> {
-  if (request.kind === 'prepare') {
-    const list = await loadLocalLexicon(request.key);
-    signal.throwIfAborted();
-    if (list.trie.words !== list.identity.words)
-      throw new Error('Incomplete word list');
-    return {
-      kind: 'prepare',
-      lookup:
-        request.key === DEFAULT_LEXICON_KEY ? await verifiedLookup() : null,
-    };
-  }
+  if (request.kind === 'prepare') return prepareLexicon(request.key, signal);
   const position = decodePosition(request.position);
   if (!position) throw new Error('Invalid Word Tiles position');
   const lexicon = await loadLocalLexicon(position.lexicon);
   signal.throwIfAborted();
+  if (request.kind === 'bot')
+    return {
+      kind: 'bot',
+      choices: wordTilesChoices({
+        position,
+        lexicon,
+        hand: request.hand,
+        difficulty: request.difficulty,
+      }),
+    };
   if (request.kind === 'review')
     return {
       kind: 'review',
@@ -84,5 +85,19 @@ export async function analyze(
     kind: 'hint',
     move,
     exchange: move ? null : bestExchangePlan(rack, bag),
+  };
+}
+
+async function prepareLexicon(
+  key: string,
+  signal: AbortSignal
+): Promise<Result> {
+  const list = await loadLocalLexicon(key);
+  signal.throwIfAborted();
+  if (list.trie.words !== list.identity.words)
+    throw new Error('Incomplete word list');
+  return {
+    kind: 'prepare',
+    lookup: key === DEFAULT_LEXICON_KEY ? await verifiedLookup() : null,
   };
 }

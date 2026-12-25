@@ -5,7 +5,7 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
+import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
 import { createTransactionChain } from '@platform/sql-client-sqlite-shared/transaction-chain';
 import type { Sql, Value } from '@platform/sql-shared/sql';

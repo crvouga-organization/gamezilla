@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { PathPuzzle } from '@product/game-board-ui-client/paths';
 import { DenseDragExample } from '@product/numberlink-client/numberlink-drag.example';
-import { DENSE_NUMBERLINK } from '@product/numberlink-client/numberlink-extremes.example';
+import { DENSE_NUMBERLINK } from '@product/numberlink-client/numberlink-player.example';
 import {
   connectedPairs,
   createNumberlinkPreview,

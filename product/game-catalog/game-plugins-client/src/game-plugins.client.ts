@@ -4,7 +4,6 @@ import { connectFourGameClient } from '@product/connect-four-client/connect-four
 import type { GameClientRegistration } from '@product/game-menu-client/game-client';
 import { assertGameClientDefinitions } from '@product/game-menu-client/game-client';
 import { assertGameModes } from '@product/game-menu-client/game-frame-contract';
-import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { heartsGameClient } from '@product/hearts-client/hearts-game-client';
 import {
   lightCyclesDuelClient,
@@ -28,6 +27,7 @@ import {
   wordTiles4GameClient,
   wordTilesGameClient,
 } from '@product/word-tiles-client/word-tiles-game-client';
+import { gameRegistry } from './game-registry';
 
 export const GAME_CLIENT_DEFINITIONS = [
   chessGameClient,
@@ -51,4 +51,4 @@ export const GAME_CLIENT_DEFINITIONS = [
 assertGameRegistry(GAME_CLIENT_DEFINITIONS);
 assertGameClientDefinitions('GAME_CLIENT_DEFINITIONS', GAME_CLIENT_DEFINITIONS);
 assertGameModes('GAME_CLIENT_DEFINITIONS', GAME_CLIENT_DEFINITIONS);
-assertMatchingGameIds(GAME_DEFINITIONS, GAME_CLIENT_DEFINITIONS);
+assertMatchingGameIds(gameRegistry, GAME_CLIENT_DEFINITIONS);

@@ -86,10 +86,10 @@ function EarlierMoves(props: { readonly count: number }): JSX.Element {
 function moveName(
   ply: number,
   label: string,
-  record: FrameRecord,
+  heading: string | undefined,
   side: string | undefined
 ): string {
-  const word = record.moveHeading ?? '';
+  const word = heading ?? '';
   const move = word === '' ? label : `${word.toLowerCase()} ${label}`;
   return side === undefined
     ? t`Move ${ply} · ${move}`
@@ -102,18 +102,22 @@ function RecordMoves(
   }
 ): JSX.Element {
   const first = createMemo(() => firstListed(props.record));
+  const labels = createMemo(() => props.record.moves);
+  const movers = createMemo(() => props.record.movers);
+  const heading = createMemo(() => props.record.moveHeading);
+  const verdicts = createMemo(() => props.companionReview?.verdicts);
   const moves = createMemo((): readonly RecordedMove[] =>
-    props.record.moves
+    labels()
       .slice(first(), first() + LISTED_MOVES)
       .map((label, index) => {
         const ply = first() + index + 1;
-        const mover = props.record.movers[ply - 1];
+        const mover = movers()[ply - 1];
         return {
           ply,
           label,
           participant: mover?.participant,
-          grade: notableGrade(props.companionReview?.verdicts[ply - 1]),
-          accessibleName: moveName(ply, label, props.record, mover?.sideLabel),
+          grade: notableGrade(verdicts()?.[ply - 1]),
+          accessibleName: moveName(ply, label, heading(), mover?.sideLabel),
           testId: `game-session-review-move-${ply}`,
         };
       })

@@ -1,17 +1,12 @@
 import type { ActorDefinition } from '@platform/actor-shared/actor';
 import { MOVE_GRADES } from '@platform/turn-game-shared/game-companion';
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
-import {
-  type ChessSuggestion,
-  suggestChessMove,
-} from '@product/chess-companion-shared/companion-suggestion';
-import {
-  ChessGameReviewer,
-  type ChessReviewMove,
-  type ChessVerdict,
+import type { ChessSuggestion } from '@product/chess-companion-shared/companion-suggestion';
+import type {
+  ChessReviewMove,
+  ChessVerdict,
 } from '@product/chess-companion-shared/game-review';
-import { type ChessReply, searchChessReply } from './chess-bots';
-import { ChessSecondLook } from './chess-second-look';
+import type { ChessReply } from './chess-bots';
 
 export type Search =
   | {
@@ -135,35 +130,12 @@ function event(value: unknown): value is ChessVerdict {
   );
 }
 
-export const chessComputation: ActorDefinition<Search, Result, ChessVerdict> = {
+export const chessContract: Omit<
+  ActorDefinition<Search, Result, ChessVerdict>,
+  'create'
+> = {
   name: 'chess-computation',
   input,
   output,
   event,
-  create:
-    () =>
-    (request, { signal, emit }) => {
-      if (request.kind === 'hint')
-        return { kind: 'hint', suggestion: suggestChessMove(request.position) };
-      if (request.kind === 'reply')
-        return {
-          kind: 'reply',
-          choice: searchChessReply(
-            request.position,
-            request.strength,
-            () => true
-          ),
-        };
-      const { moves, from, quick } = request;
-      const reviewer = quick
-        ? new ChessSecondLook(moves, from)
-        : new ChessGameReviewer(moves, { from });
-      for (let i = 0; i < reviewer.total; i++) {
-        signal.throwIfAborted();
-        const verdict = reviewer.next();
-        if (!verdict) throw new Error('Incomplete chess review');
-        emit(verdict);
-      }
-      return { kind: 'review', count: reviewer.total };
-    },
 };

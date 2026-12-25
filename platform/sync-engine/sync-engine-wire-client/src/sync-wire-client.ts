@@ -1,4 +1,4 @@
-import { type ActorRef, openActor } from '@platform/actor-shared/actor';
+import { type ActorRef, openRemoteActor } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
 import {
   MAX_QUERY_BATCH,
@@ -6,6 +6,8 @@ import {
   type QueryRequestItem,
 } from '@platform/sync-engine-shared/v2';
 import { raceUntilAborted } from '@platform/sync-engine-snapshots-client/race-until-aborted';
+import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
+import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
 import { processWire, syncWire } from './sync-wire';
 
 type Task = Parameters<typeof processWire>[0];
@@ -14,20 +16,17 @@ const runtime: { worker?: ActorRef<Task, Result> } = {};
 
 async function run(task: Task, signal?: AbortSignal): Promise<Result> {
   signal?.throwIfAborted();
-  let actor = runtime.worker;
+  const actor = runtime.worker ?? openRemoteActor(syncWire);
+  if (!actor) return processWire(task);
   try {
-    actor ??= openActor(syncWire);
-    if (!actor.remote) return processWire(task);
     runtime.worker = actor;
     return await actor.ask(task, signal ? { signal } : undefined);
   } catch {
     signal?.throwIfAborted();
-    if (actor && runtime.worker === actor && actor.pending() === 0) {
+    if (runtime.worker === actor && actor.pending() === 0) {
       actor.stop();
       delete runtime.worker;
     }
-  } finally {
-    if (actor && !actor.remote) actor.stop();
   }
   return processWire(task);
 }
@@ -99,4 +98,16 @@ export async function decodeSync(
   if (result.kind === 'invalid') throw new Error(result.message);
   if (result.kind !== 'decode') throw new Error('Invalid sync reply');
   return result.value;
+}
+
+export function syncLimitError(response: Response, maxBytes: unknown) {
+  if (response.status === 413)
+    return new SyncHttpPayloadTooLargeError(
+      typeof maxBytes === 'number' ? maxBytes : null
+    );
+  assert.equals(response.status, 429, 'expected a sync rate limit');
+  const retry = response.headers.get('Retry-After');
+  return new SyncHttpRateLimitError(
+    retry !== null && /^\d+$/.test(retry) ? Number(retry) * 1000 : 2000
+  );
 }

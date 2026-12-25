@@ -1,12 +1,10 @@
 import type {
+  ProgramResult,
   ProjectedQuery,
   ProjectionResult,
   RunResult,
-} from '@platform/sql-client-shared/interface';
-import type {
-  ProgramResult,
   TransactionProgram,
-} from '@platform/sql-client-shared/transaction-program';
+} from '@platform/sql-client-shared/interface';
 import type { Value } from '@platform/sql-shared/sql';
 
 export type SqlWire = {

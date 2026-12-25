@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import { actorEntry, installActorHost } from '@platform/actor-shared/actor';
-import { localPorts } from '@platform/actor-shared/actor-protocol';
+import { envelope, localPorts } from '@platform/actor-shared/actor-protocol';
 import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { simulationActor } from '@product/game-simulation-shared/simulation-actor';
 import { SimulationDispatch } from '@product/game-simulation-shared/simulation-dispatch';
 import {
@@ -96,3 +97,75 @@ test.each(['closed', 'stalled'])(
     }
   }
 );
+
+function installSpectator() {
+  const { clock, timers } = createHarnessClock();
+  const simulation = present(
+    raceGame.registration.simulation,
+    'race simulation'
+  );
+  let requests = 0;
+  const uninstall = installActorHost((name) => {
+    const [caller, worker] = localPorts();
+    actorEntry(simulationActor(name, simulation))(worker, clock, timers);
+    return {
+      ...caller,
+      post(value, transfer) {
+        if (envelope(value)?.kind === 'ask') requests++;
+        caller.post(value, transfer);
+      },
+    };
+  });
+  return { clock, simulation, uninstall, requests: () => requests };
+}
+
+test('spectator playback advances and encodes in the actor with no render requests', async () => {
+  const { clock, simulation, uninstall, requests } = installSpectator();
+  let accepted = Promise.withResolvers<void>();
+  const options = {
+    simulation: {
+      ...simulation,
+      codec: {
+        ...simulation.codec,
+        encode: () => {
+          throw new Error('UI encoded a streamed position');
+        },
+      },
+    },
+    clock,
+    gameId: raceGame.registration.rules.id,
+    generation: () => 'race',
+    watching: () => true,
+    isReady: () => true,
+    accepted: () => accepted.resolve(),
+    measure: () => {},
+    send: () => 'sent',
+  };
+  const replica = new SimulationReplica(options);
+  const dispatch = new SimulationDispatch(options, replica);
+  try {
+    dispatch.receive(snapshot(1));
+    await accepted.promise;
+    clock.advance(50);
+    accepted = Promise.withResolvers<void>();
+    dispatch.receive(snapshot(10));
+    await accepted.promise;
+    const position = dispatch.samplePosition();
+    const tick = present(replica.sampledTick(), 'first spectator tick');
+    expect(clock.nextDueAt()).not.toBeNull();
+    clock.advance(17);
+    await Promise.resolve();
+    expect(dispatch.samplePosition()).toBe(position);
+    expect(replica.sampledTick()).toBeGreaterThan(tick);
+    for (let i = 0; i < 120; i++) dispatch.samplePosition();
+    expect(requests()).toBe(2);
+    dispatch.setVisible(false);
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    expect(clock.nextDueAt()).toBeNull();
+    expect(requests()).toBe(3);
+  } finally {
+    dispatch.reset();
+    uninstall();
+  }
+  expect(clock.nextDueAt()).toBeNull();
+});

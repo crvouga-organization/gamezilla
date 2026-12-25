@@ -1,9 +1,20 @@
+import type { GameNoticeText } from '@platform/turn-game-shared/game-rules';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { battleshipAutomation } from './battleship-automation';
 import { battleshipBots } from './battleship-bot';
-import { battleshipNoticeText } from './battleship-notice-text';
+import { BATTLESHIP_REASON } from './battleship-position';
 import { battleshipRecord } from './battleship-record';
 import { battleshipRules } from './battleship-rules';
+
+const side: GameNoticeText['side'] = (of) =>
+  of === 'white' ? 'Blue fleet' : 'Red fleet';
+export const battleshipNoticeText = {
+  timeoutDraw: (flagged) =>
+    `${side(flagged)} ran out of time, but the other side cannot win.`,
+  side,
+  ending: (reason) =>
+    reason === BATTLESHIP_REASON ? 'Sank the whole fleet.' : undefined,
+} satisfies GameNoticeText;
 
 export const battleshipGameShared = defineGame({
   rules: battleshipRules,

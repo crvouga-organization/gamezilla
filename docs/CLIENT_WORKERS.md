@@ -1,15 +1,14 @@
 # Client worker checklist
 
-Keep input and rendering responsive during sync, gameplay, analysis and imports. Start with **F01** and **A01**. The 110 ranked candidates below are estimates from source review. Some describe future features. Confirm the path runs on the target client before scheduling a migration.
+Keep input and rendering responsive during sync, play, analysis and imports. Start with **F01** and **A01**. Confirm each estimated hotspot on the target client.
 
 [Actors](#actor-abstraction) · [Foundation](#foundation) · [1–15](#exceptional-return) · [16–35](#very-high-return) · [36–60](#high-return) · [61–90](#medium-return) · [91–110](#low-return) · [Verification](#verification) · [Work log](#work-log)
 
 ## Tracking progress
 
-- Keep IDs stable as priorities change. Add new candidates after W110 with a fresh ID. Use the checkboxes as the source of truth.
-- Claim an item in the [work log](#work-log) with an owner, date, status and next action. One row can cover several IDs. Record blockers or a reason to revisit deferred work.
-- Check an item when its decision is verified. Record **moved**, **optimized in place**, **kept on main** or **already covered**, with a change or decision link and evidence. Leave deferred work unchecked. Reopen a decision if a regression changes the evidence.
-- For a migration, link the relevant tests and before/after measurements in the same change. Update the log when a PR lands or the decision changes. Never include raw player data, tokens or private traces.
+- Keep IDs stable. Add new candidates after W110. Check only verified decisions. Reopen on regressions.
+- Log owner, date, decision, tests, measurements and next action. Group related IDs. Use **moved**, **optimized in place**, **kept on main** or **already covered**. Leave deferred work unchecked.
+- Update on landing or when decisions change. Keep player data, tokens and private traces out.
 
 ## Delivery order
 
@@ -76,7 +75,7 @@ The package lint checks production client, shared and isomorphic sources. Only n
 
 ### Ownership and starting points
 
-Keep DOM access, input capture, accessibility, navigation, browser-only authentication, immediate feedback, visual interpolation and rendering on the UI thread. Never synchronously wait for a worker to draw a frame.
+Keep DOM access, input capture, accessibility, navigation, browser-only authentication, immediate feedback and final composition on the UI thread. Never synchronously wait for a worker to draw a frame.
 
 | Area | Starting points | Boundary to preserve |
 |---|---|---|
@@ -90,8 +89,8 @@ Keep DOM access, input capture, accessibility, navigation, browser-only authenti
 
 Prioritize these first. Move related steps together when that avoids copying results back through the UI.
 
-- [ ] **W01** Merge incoming sync rows and reconcile the local database.
-- [ ] **W02** Replay pending mutations and rebase optimistic state after merges.
+- [x] **W01** Merge sync rows and reconcile results in the SQLite owner when available.
+- [x] **W02** Replay pending mutations and rebase in the same SQLite transaction.
 - [ ] **W03** Run bot search and game engine evaluation for local opponents.
 - [x] **W04** Calculate local query result hashes near SQLite.
 - [x] **W05** Compare watched SQL results and publish only changed rows.
@@ -110,12 +109,12 @@ Prioritize these first. Move related steps together when that avoids copying res
 
 Schedule after the relevant worker boundary is in place.
 
-- [ ] **W16** Apply committed room events in sequence.
+- [x] **W16** Apply committed match and space events in sequence.
 - [ ] **W17** Restore room snapshots and persisted event histories.
 - [ ] **W18** Reconcile pending room commands after acceptance or rejection.
 - [ ] **W19** Decode realtime snapshots and reject stale epochs.
 - [ ] **W20** Sequence and transmit player inputs while preserving capture timestamps.
-- [ ] **W21** [Pong and Light Cycles](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) interpolate in the actor. Decouple sample requests from rendering and measure spectator frame pacing on devices.
+- [x] **W21** Schedule and encode spectator frames independently of rendering in Pong and Light Cycles. Track device timing under V11.
 - [ ] **W22** Reconstruct historical games from stored moves.
 - [ ] **W23** Index historical positions and group matching continuations.
 - [ ] **W24** Derive push topics from held rows and update affected subscriptions.
@@ -220,6 +219,7 @@ Default to keeping these on the main thread. Revisit only when a trace implicate
 - [ ] **W108** Theme calculations.
 - [ ] **W109** Individual sound playback decisions.
 - [ ] **W110** Simple UI state machines.
+- [x] **W111** Cache dense Numberlink backgrounds in a drawing actor. Keep active strokes local.
 
 ## Verification
 
@@ -260,6 +260,8 @@ Add the latest update first. Use one row per change or decision and link durable
 
 | Date | IDs | Owner | Status or decision | Change, tests and measurements | Next action or blocker |
 |---|---|---|---|---|---|
+| 2026-12-25 | W01–W03, W16–W18, W44, W111 | Codex | Moved SQLite merges, room updates, four solo bots and dense paths. Reused review state. | [Evidence](CLIENT_WORKER_EVIDENCE.md) | Check OPFS, rejoin and graphics on devices. |
+| 2026-12-25 | W21, W106 | Codex | Moved playback and suppressed redundant updates | [Virtual and bundled workers](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Measure frame pacing on hardware. |
 | 2026-12-25 | A11, W13 | Codex | Moved | [Chess parity](CLIENT_WORKER_EVIDENCE.md#computation-and-data), 475,817-byte worker chunk (75,453 gzip). [Pong](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) matched local output for 100 repeated snapshots. Median dispatch 0.002 ms, round trip 0.028 ms, inline 0.003 ms. | Measure real frame pacing on devices. |
 | 2026-12-25 | W06, W14 | Codex | Warm browser requests moved | [Dispatch and fallback](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Retry timing and upload ownership remain with sync. |
 | 2026-12-25 | A15, W02, W06, W11 | Codex | Partial | [Actor inspection](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) and [sync measurements](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Profile the complete transaction and verify browser frame impact. |

@@ -1,4 +1,7 @@
-import type { ActorDefinition } from '@platform/actor-shared/actor';
+import type {
+  ActorDefinition,
+  ActorRuntime,
+} from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
 import {
   isMessageEnvelope,
@@ -25,6 +28,9 @@ import {
 import {
   SimulationSpectatorPlayback,
   type SpectatedFrame,
+  type SpectatorPosition,
+  spectatorPosition,
+  spectatorStream,
 } from './simulation-spectator-playback';
 
 export type SimulationWork = {
@@ -34,6 +40,7 @@ export type SimulationWork = {
   readonly at: number;
   readonly target: number;
   readonly watching: boolean;
+  readonly stream?: boolean;
 };
 
 export type PreparedSimulation = {
@@ -45,6 +52,7 @@ export type PreparedSimulation = {
   readonly states: readonly unknown[];
   readonly pending: readonly SimulationInput<unknown>[];
   readonly watched: SpectatedFrame | null;
+  readonly position?: SpectatorPosition | null;
 };
 
 function validOrigin(origin: unknown) {
@@ -78,6 +86,7 @@ function validWork(value: unknown): value is SimulationWork {
     Number.isFinite(value['at']) &&
     Number.isSafeInteger(value['target']) &&
     typeof value['watching'] === 'boolean' &&
+    (value['stream'] === undefined || typeof value['stream'] === 'boolean') &&
     validOrigin(value['origin']) &&
     validSignal(value['message'])
   );
@@ -131,7 +140,8 @@ function validResult(value: unknown): value is PreparedSimulation | null {
       Number.isSafeInteger(value['revision']) &&
       validPrediction(value) &&
       validPending(value['pending']) &&
-      validSpectator(value['watched']))
+      validSpectator(value['watched']) &&
+      (value['position'] == null || spectatorPosition(value['position'])))
   );
 }
 
@@ -139,13 +149,19 @@ class SimulationWorker {
   private latest: SimulationSnapshotPayload | null = null;
   private timeline: ReturnType<typeof replicaTimeline> | null = null;
   private readonly spectator;
+  private readonly stream;
 
-  constructor(private readonly simulation: RegisteredSimulation) {
+  constructor(
+    private readonly simulation: RegisteredSimulation,
+    runtime?: ActorRuntime<SpectatorPosition>
+  ) {
     assert.positive(
       simulation.timing.tickRate,
       'worker tick rate must be positive'
     );
     this.spectator = new SimulationSpectatorPlayback(simulation);
+    this.stream =
+      runtime && spectatorStream(runtime, simulation, this.spectator);
   }
 
   private snapshot(message: Message, work: SimulationWork) {
@@ -156,6 +172,7 @@ class SimulationWorker {
     if (state === null) return null;
     if (startsNewPlayback(this.latest, snapshot)) {
       this.timeline = null;
+      this.stream?.stop();
       this.spectator.reset();
     }
     this.latest = snapshot;
@@ -205,8 +222,17 @@ class SimulationWorker {
     return states;
   }
 
-  private playback(tick: number, work: SimulationWork) {
+  private playback(snapshot: SimulationSnapshotPayload, work: SimulationWork) {
+    const { tick } = snapshot;
     assert.nonNegativeInteger(tick, 'playback tick must be nonnegative');
+    if (this.stream && work.stream && work.watching && !snapshot.paused)
+      return {
+        states: [],
+        pending: [],
+        watched: null,
+        position: this.stream.start(snapshot, work.at),
+      };
+    this.stream?.stop();
     if (work.watching)
       return {
         states: [],
@@ -240,7 +266,7 @@ class SimulationWorker {
       state,
       predicted,
       agreed,
-      ...this.playback(snapshot.tick, work),
+      ...this.playback(snapshot, work),
     };
   }
 }
@@ -248,13 +274,18 @@ class SimulationWorker {
 export function simulationActor(
   name: string,
   simulation: RegisteredSimulation
-): ActorDefinition<SimulationWork, PreparedSimulation | null> {
+): ActorDefinition<
+  SimulationWork,
+  PreparedSimulation | null,
+  SpectatorPosition
+> {
   return {
     name,
     input: validWork,
     output: validResult,
-    create: () => {
-      const worker = new SimulationWorker(simulation);
+    event: spectatorPosition,
+    create: (runtime) => {
+      const worker = new SimulationWorker(simulation, runtime);
       return (work) => worker.run(work);
     },
   };
