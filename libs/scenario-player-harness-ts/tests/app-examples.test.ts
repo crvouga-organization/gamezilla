@@ -14,9 +14,10 @@ import { playReplays } from '../src/play-replays';
 import { withScratchFolder } from '../src/scratch-folder';
 
 const featureUri = 'specs/app-shell/app-shell.feature';
+const PACKAGE = '@libs/runtime-harness-ts';
 const { ctx, steps } = present(
   featureExamples(readFileSync(join(REPOSITORY, featureUri), 'utf8'), {
-    packageName: '@libs/runtime-harness-ts',
+    packageName: PACKAGE,
     featureUri,
   })[0],
   'an application feature'
@@ -62,10 +63,7 @@ const requests = [
     fidelity: null,
     replay: {
       ...scenario,
-      target: scenario.target.replace(
-        'runtime-harness-ts',
-        '../runtime-harness-ts'
-      ),
+      target: scenario.target.replace(PACKAGE, PACKAGE.replace('/', '/../')),
     },
   },
 ] as const;

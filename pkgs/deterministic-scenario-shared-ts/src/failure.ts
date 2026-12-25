@@ -47,7 +47,7 @@ const SHAPE_LIMIT = 200;
 const SOURCE_FRAME =
   /at (?:async )?(?:(?<name>[^\s(]+)[^(]*\()?.*?(?<file>(?:apps|libs|pkgs|product|platform)\/[^:)]+\.[cm]?tsx?)(?::(?<line>\d+))?/;
 const TEST_INFRASTRUCTURE_FILE =
-  /^(?:apps|libs|pkgs)\/[^/]*(?:harness|deterministic-scenario|exploratory-testing|regression-testing)[^/]*\/|\/tests\//;
+  /^(?:apps|libs|pkgs|platform\/[^/]+|product\/(?:games\/)?[^/]+)\/[^/]*(?:harness|deterministic-scenario|exploratory-testing|regression-testing)[^/]*\/|\/tests\//;
 
 const recordedWorkspacePaths = new Map(Object.entries<string>(stackWorkspaces));
 

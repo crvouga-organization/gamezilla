@@ -17,6 +17,7 @@ import {
   resolveRemoteHits,
   wallArtifactQuery,
 } from '@libs/tools-harness-ts/turbo-preflight';
+import { workspaceGlobs } from '@libs/tools-harness-ts/workspace-globs';
 import { REPO_ROOT } from '../scripts/spec-constants';
 import type { TaskVerdict } from './evaluate';
 
@@ -62,11 +63,7 @@ function rootExcludeFilters(taskArgs: readonly string[]): readonly string[] {
     (a) => !a.startsWith('//') && !a.startsWith('--') && !a.includes('#')
   );
   if (!bare) return [];
-  const filters = [
-    '--filter=./apps/*',
-    '--filter=./libs/*',
-    '--filter=./pkgs/*',
-  ];
+  const filters = workspaceGlobs(REPO_ROOT).map((glob) => `--filter=./${glob}`);
   if (taskArgs.some((a) => a.startsWith('//'))) filters.push('--filter=//');
   return filters;
 }
