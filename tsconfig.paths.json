@@ -490,6 +490,9 @@
       "@product/account-privacy-shared/*": [
         "./product/profile/account-privacy-shared/src/*"
       ],
+      "@product/app-actors-client/*": [
+        "./product/app-shell/app-actors-client/src/*"
+      ],
       "@product/app-config-client/*": [
         "./product/app-shell/app-config-client/src/*"
       ],

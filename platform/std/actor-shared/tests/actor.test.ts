@@ -228,3 +228,40 @@ test('remote-only contracts never instantiate a local handler', async () => {
     restore();
   }
 });
+
+test('warm modules use spare capacity, and pressure drains leases without interrupting active work', async () => {
+  const { timers } = createHarnessClock();
+  const closed: number[] = [];
+  let next = 0;
+  const pool = actorPool({
+    timers,
+    limit: 2,
+    backlog: 2,
+    idleMs: 100,
+    open: () => ({ id: ++next }),
+    close: (slot) => closed.push(slot.id),
+  });
+  const warm: number[] = [];
+  pool.warm((slot) => warm.push(slot.id));
+  const signal = new AbortController().signal;
+  const a = await pool.acquire(signal);
+  expect(a.resource.id).toBe(warm[0]);
+  const b = await pool.acquire(signal);
+  pool.setPressure(true);
+  pool.warm((slot) => warm.push(slot.id));
+  expect(warm).toEqual([1]);
+  const queued = pool.acquire(signal);
+  expect(closed).toEqual([]);
+  a.release(true);
+  expect(closed).toEqual([1]);
+  expect(pool.stats().waiting).toBe(1);
+  pool.setPressure(false);
+  const c = await queued;
+  expect(c.resource.id).toBe(3);
+  b.release(true);
+  c.release(true);
+  pool.setPressure(true);
+  expect(pool.stats().idle).toBe(1);
+  pool.dispose();
+  expect(closed).toHaveLength(3);
+});

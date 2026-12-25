@@ -9,7 +9,6 @@
     },
     "src": {
       "dependsOn": [
-        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/browser-client#src",
         "@platform/bun-test-solid-client#src",

@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { installActorHost, openActor } from '@platform/actor-shared/actor';
+import {
+  installActorHost,
+  openActor,
+  prepareActor,
+} from '@platform/actor-shared/actor';
 import { browserActorHost } from '@platform/browser-client/actor-transport';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 
@@ -66,9 +70,12 @@ test('a reused computation worker gets a fresh mailbox and isolated state', asyn
     timeoutMs: 3000,
     pooled: names,
   });
+  const remove = installActorHost(host, host.warm);
   try {
+    prepareActor('counter');
     for (const value of [2, 7, 9]) {
-      const ref = openActor(definition('counter'), { host });
+      const ref = openActor(definition('counter'));
+      expect(ref.remote).toBe(true);
       expect(await ref.ask(value)).toBe(value);
       ref.stop();
     }
@@ -77,6 +84,7 @@ test('a reused computation worker gets a fresh mailbox and isolated state', asyn
     host.dispose();
     await expect(pending).rejects.toThrow('disposed');
   } finally {
+    remove();
     host.dispose();
   }
 });

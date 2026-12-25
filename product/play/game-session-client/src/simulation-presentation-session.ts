@@ -22,7 +22,7 @@ type PresentationOptions = {
   readonly clock: Clock;
   readonly frames?: FrameScheduler;
   readonly visibility?: PresentationVisibility;
-  readonly framed?: (intervalMs: number) => void;
+  readonly framed?: (intervalMs: number, workMs: number) => void;
   readonly generation: () => string | undefined;
   readonly origin?: () => SimulationOrigin;
   readonly onDevice?: boolean;
@@ -50,7 +50,10 @@ function startPresentationLoop(
   return observeLivePosition({
     frames: options.frames,
     ...(options.visibility !== undefined && { visibility: options.visibility }),
-    ...(options.framed !== undefined && { framed: options.framed }),
+    ...(options.framed !== undefined && {
+      framed: options.framed,
+      now: () => options.clock.now(),
+    }),
     playing: (shown) =>
       !shown.paused &&
       !shown.stale &&

@@ -3,6 +3,7 @@ import {
   type ActorRef,
   actorEntry,
   openRemoteActor,
+  prepareActor,
 } from '@platform/actor-shared/actor';
 import type {
   CompanionSuggestion,
@@ -169,6 +170,7 @@ export function companionSearch<T>(engine: Engine<T>) {
   };
   function tasks(format: Format<T>): CompanionTasks {
     return {
+      prepare: () => prepareActor(actor.name),
       review(request, emit, done) {
         return run(actor, reviewPositions(request, format, emit), done, false);
       },

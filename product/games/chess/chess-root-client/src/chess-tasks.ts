@@ -9,6 +9,7 @@ import type {
 } from '@product/chess-companion-shared/game-review';
 import {
   chessReply,
+  prepareChessTask,
   runChessTask as run,
 } from '@product/chess-match-shared/chess-reply';
 import { describeChessHint } from './chess-hints';
@@ -21,6 +22,7 @@ export function chessTasks(
   ) => (verdict: ChessVerdict) => MoveVerdict
 ): CompanionTasks {
   return {
+    prepare: prepareChessTask,
     review(request, emit, done) {
       const moves = convert(request.moves);
       const from = request.from ?? 0;

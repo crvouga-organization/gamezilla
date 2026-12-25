@@ -34,16 +34,33 @@ function documentVisibility(): PresentationVisibility {
   };
 }
 
-export function observeLivePosition(options: {
+type LiveOptions = {
   frames?: FrameScheduler | undefined;
   visibility?: PresentationVisibility;
-  framed?: (intervalMs: number) => void;
+  framed?: (intervalMs: number, workMs: number) => void;
+  now?: () => number;
   playing?: (sample: LivePosition) => boolean;
   sample: () => LivePosition;
   changed: (sample: LivePosition) => void;
   refresh: () => void;
   release: () => void;
-}): () => void {
+};
+
+function present(options: LiveOptions, at: number, previous: number) {
+  const start = options.now?.();
+  const sample = options.sample();
+  const playing = options.playing?.(sample) !== false;
+  options.changed(sample);
+  if (playing && Number.isFinite(previous)) {
+    const end = options.now?.();
+    const work =
+      start === undefined || end === undefined ? Number.NaN : end - start;
+    options.framed?.(at - previous, work);
+  }
+  return playing ? at : Number.NaN;
+}
+
+export function observeLivePosition(options: LiveOptions): () => void {
   const frames = options.frames ?? documentFrames(document);
   let handle: number | null = null;
   let stopped = false;
@@ -63,10 +80,7 @@ export function observeLivePosition(options: {
   const frame = (at: number) => {
     handle = null;
     if (stopped || !visible()) return;
-    if (!Number.isNaN(previous)) options.framed?.(at - previous);
-    const sample = options.sample();
-    previous = options.playing?.(sample) === false ? Number.NaN : at;
-    options.changed(sample);
+    previous = present(options, at, previous);
     scheduleFrame();
   };
   nextFrame.callback = frame;

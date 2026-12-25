@@ -132,6 +132,7 @@ export type RecapRequest = {
 export type CompanionHabits = Readonly<Record<string, number>>;
 
 export type CompanionTasks = {
+  readonly prepare?: () => void;
   readonly review: (
     request: ReviewRequest,
     emit: (verdict: MoveVerdict) => void,

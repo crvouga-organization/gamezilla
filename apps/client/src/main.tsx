@@ -3,6 +3,7 @@
 import { browserSyncFetch } from '@platform/browser-client/sync-post';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import { installBrowserActors } from '@product/app-actors-client/actor-host';
 import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
 import {
   createClient,
@@ -27,12 +28,7 @@ import {
   useBrowserOpening,
 } from '@product/ui-shell-client/opening';
 import { createEffect, onCleanup } from 'solid-js';
-import { installBrowserActors } from './actor-host';
 import { loadPlatformPorts } from './load-platform-ports';
-
-const actors = installBrowserActors(wallTimers, monotonicClock);
-export const inspectClientActors = actors.inspect;
-if (import.meta.hot) import.meta.hot.dispose(actors.dispose);
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();
@@ -49,6 +45,16 @@ const clientEnv = wallClientEnv({
   room: wallSpaceRoomTransport(http.fetch),
   offline,
 });
+
+const actors = installBrowserActors(
+  wallTimers,
+  monotonicClock,
+  clientEnv.frame
+);
+export const inspectClientActors = actors.inspect;
+export const inspectActorDelivery = actors.inspectDelivery;
+sync?.warm();
+if (import.meta.hot) import.meta.hot.dispose(actors.dispose);
 
 const root = document.getElementById('root');
 if (root === null) {

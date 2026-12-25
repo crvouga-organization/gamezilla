@@ -90,6 +90,7 @@
     "@platform/ui-testing-bun-webview-shared": "workspace:*",
     "@platform/ui-testing-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
+    "@product/app-actors-client": "workspace:*",
     "@product/app-config-shared": "workspace:*",
     "@product/app-env-client": "workspace:*",
     "@product/app-module-shared": "workspace:*",

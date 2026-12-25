@@ -131,6 +131,7 @@ export function browserSyncFetch(send: Send) {
     channel = undefined;
   }
   function warm() {
+    if (disabled || channel) return;
     try {
       channel = openActor(syncPost(send));
       if (!channel.remote) {
@@ -162,5 +163,5 @@ export function browserSyncFetch(send: Send) {
     if ('networkError' in result) throw new TypeError(result.networkError);
     return new Response(result.body, result);
   };
-  return { fetch, dispose };
+  return { fetch, dispose, warm };
 }

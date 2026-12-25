@@ -40,6 +40,10 @@ function setup(send: Parameters<typeof syncPost>[0]) {
   return {
     direct,
     send: service.fetch,
+    prepare() {
+      service.warm();
+      return ready.promise;
+    },
     async warm() {
       await service.fetch(url, init);
       await ready.promise;
@@ -104,4 +108,17 @@ test('an active request can be cancelled without queuing unrelated writes behind
   controller.abort();
   await expect(pending).rejects.toThrow();
   await cancelled.promise;
+});
+
+test('repeated warmup sends no traffic and routes the first eligible POST through the actor', async () => {
+  let requests = 0;
+  using fixture = setup(async () => {
+    requests++;
+    return Response.json('remote');
+  });
+  await Promise.all([fixture.prepare(), fixture.prepare()]);
+  expect(requests).toBe(0);
+  expect(await (await fixture.send(url, init)).json()).toBe('remote');
+  expect(requests).toBe(1);
+  expect(fixture.direct).toEqual([]);
 });

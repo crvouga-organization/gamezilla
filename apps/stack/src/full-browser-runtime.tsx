@@ -1,7 +1,9 @@
 // @io-wall-ok clock
 
+import { browserSyncFetch } from '@platform/browser-client/sync-post';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import { installBrowserActors } from '@product/app-actors-client/actor-host';
 import type { AnimationFramePort } from '@product/app-env-client/client-env';
 import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
 import {
@@ -58,20 +60,33 @@ type RuntimeInstance = {
   readonly client: ReturnType<typeof createClient>;
 };
 
-const runtimeHolder: { current?: RuntimeInstance } = {};
+const runtimeHolder: {
+  current?: RuntimeInstance;
+  preparing?: Promise<void>;
+} = {};
 
-export async function prepareFullBrowserRuntime(
+export function prepareFullBrowserRuntime(
   http: BrowserHttpTransport,
   frame?: AnimationFramePort | undefined
 ): Promise<void> {
-  if (runtimeHolder.current !== undefined) return;
+  if (runtimeHolder.current !== undefined) return Promise.resolve();
+  return (runtimeHolder.preparing ??= startRuntime(http, frame).finally(() => {
+    delete runtimeHolder.preparing;
+  }));
+}
+
+async function startRuntime(
+  http: BrowserHttpTransport,
+  frame?: AnimationFramePort
+) {
   let offline: ReturnType<typeof wallOfflineNetworkController> | undefined;
+  const sync = browserSyncFetch(http.fetch);
   const staged = await stageFullRuntime({
     createEnv: () => {
       const created = wallOfflineNetworkController();
       offline = created;
       return wallClientEnv({
-        http,
+        http: sync,
         room: wallSpaceRoomTransport(http.fetch),
         offline: created,
         ...(frame === undefined ? {} : { frame }),
@@ -83,12 +98,29 @@ export async function prepareFullBrowserRuntime(
           'full browser runtime built a client before its offline port'
         );
       }
-      return createClient(env, {
-        subs: APP_SUB_CLIENTS,
-        loadApp: () => appSubs.load().then((loaded) => loaded.APP),
-        poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
-        offlineController: offline,
-      });
+      const actors = installBrowserActors(
+        wallTimers,
+        monotonicClock,
+        env.frame
+      );
+      const dispose = () => {
+        sync.dispose();
+        actors.dispose();
+      };
+      try {
+        sync.warm();
+        const client = createClient(env, {
+          subs: APP_SUB_CLIENTS,
+          loadApp: () => appSubs.load().then((loaded) => loaded.APP),
+          poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
+          offlineController: offline,
+        });
+        if (import.meta.hot) import.meta.hot.dispose(dispose);
+        return client;
+      } catch (error) {
+        dispose();
+        throw error;
+      }
     },
   });
   runtimeHolder.current = { env: staged.env, client: staged.client };

@@ -41,6 +41,7 @@
     "@platform/http-client-shared": "workspace:*",
     "@platform/polyfill-shared": "workspace:*",
     "@platform/ui-recovery-client": "workspace:*",
+    "@product/app-actors-client": "workspace:*",
     "@product/app-root-client": "workspace:*",
     "@product/app-shell-client": "workspace:*",
     "@product/app-shell-shared": "workspace:*",

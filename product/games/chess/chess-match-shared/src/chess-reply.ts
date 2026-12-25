@@ -1,7 +1,11 @@
-import { openRemoteActor } from '@platform/actor-shared/actor';
+import { openRemoteActor, prepareActor } from '@platform/actor-shared/actor';
 import type { CompanionTasks } from '@platform/turn-game-shared/game-companion';
 import type { ChessVerdict } from '@product/chess-companion-shared/game-review';
 import { chessContract, type Result, type Search } from './chess-computation';
+
+export function prepareChessTask() {
+  prepareActor(chessContract.name);
+}
 
 export function runChessTask(
   request: Search,

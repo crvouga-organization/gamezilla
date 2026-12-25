@@ -111,6 +111,8 @@ const ARRIVING: FrameCompanion = {
 
 function useLoadedCompanion(accompanied: Accessor<Accompanied | null>) {
   const presentation = useGamePresentation();
+  const frame = useOptionalFramePort();
+  const timers = useTimers();
   const [companion, setCompanion] = createSignal<
     GameCompanion | 'failed' | null
   >(null);
@@ -123,10 +125,14 @@ function useLoadedCompanion(accompanied: Accessor<Accompanied | null>) {
   );
   createEffect(taught, (game) => {
     let left = false;
+    let cancel: (() => void) | undefined;
     setCompanion(null);
     game?.companion?.().then(
       (loaded) => {
-        if (!left) setCompanion(loaded);
+        if (left) return;
+        setCompanion(loaded);
+        const prepare = loaded.tasks?.prepare;
+        if (prepare && !left) cancel = afterPaint(frame, timers, prepare);
       },
       () => {
         if (!left) setCompanion('failed');
@@ -134,6 +140,7 @@ function useLoadedCompanion(accompanied: Accessor<Accompanied | null>) {
     );
     return () => {
       left = true;
+      cancel?.();
     };
   });
   return { taught, companion };

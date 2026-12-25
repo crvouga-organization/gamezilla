@@ -1,3 +1,4 @@
+import { frameCadence } from '@platform/clock-shared/frame-cadence';
 import { recordExperience } from '@platform/observability-shared/experience-metrics';
 import { createMetric } from '@platform/observability-shared/metric-contract';
 import type { SimulationReplicaSample } from '@product/game-simulation-shared/simulation-replica';
@@ -135,7 +136,32 @@ const resyncs = createMetric({
   dimensions,
 });
 
-const DROPPED_FRAME_MS = 1.5 * (1000 / 60);
+function missedBudget(name: string, description: string) {
+  return createMetric({
+    name,
+    description,
+    unit: '{event}',
+    type: 'counter',
+    dimensions,
+  });
+}
+
+const overFast = missedBudget(
+  'game.simulation.work.over.two',
+  'Live presentation callbacks taking at least 2 ms'
+);
+const overTail = missedBudget(
+  'game.simulation.work.over.four',
+  'Live presentation callbacks taking at least 4 ms'
+);
+const slowInput = missedBudget(
+  'game.simulation.input.over.target',
+  'Control changes waiting at least 25 ms for a presented position'
+);
+const missedRefresh = missedBudget(
+  'game.simulation.refresh.missed',
+  'Estimated missed refreshes at the observed display cadence'
+);
 
 export function simulationReplicaMeasures(mode: 'room' | 'matched' | 'local') {
   const attributes = { 'game.mode': mode };
@@ -146,8 +172,10 @@ export function simulationReplicaMeasures(mode: 'room' | 'matched' | 'local') {
       inputAcknowledgment(milliseconds / 1000, attributes);
     for (const error of sample.predictionErrors)
       predictionError(error, attributes);
-    for (const milliseconds of sample.inputRenderMs)
+    for (const milliseconds of sample.inputRenderMs) {
       inputRender(milliseconds / 1000, attributes);
+      if (milliseconds >= 25) slowInput(1, attributes);
+    }
     snapshotAge(sample.snapshotAgeMs / 1000, attributes);
     pendingInputs(sample.pendingInputs, attributes);
     if (sample.presentationDelayMs !== null)
@@ -166,11 +194,16 @@ export function simulationReplicaMeasures(mode: 'room' | 'matched' | 'local') {
 
 export function simulationFrameMeasures(mode: 'room' | 'matched' | 'local') {
   const attributes = { 'game.mode': mode };
-  return (intervalMs: number): void => {
+  const missed = frameCadence();
+  return (intervalMs: number, workMs = 0): void => {
     recordExperience('play-frame', intervalMs);
     frameInterval(intervalMs / 1000, attributes);
     frames(1, attributes);
-    if (intervalMs > DROPPED_FRAME_MS) droppedFrames(1, attributes);
+    if (intervalMs > 25) droppedFrames(1, attributes);
+    const skipped = missed(intervalMs);
+    if (skipped > 0) missedRefresh(skipped, attributes);
+    if (workMs >= 2) overFast(1, attributes);
+    if (workMs >= 4) overTail(1, attributes);
   };
 }
 

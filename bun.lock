@@ -118,6 +118,7 @@
         "@platform/http-client-shared": "workspace:*",
         "@platform/polyfill-shared": "workspace:*",
         "@platform/ui-recovery-client": "workspace:*",
+        "@product/app-actors-client": "workspace:*",
         "@product/app-root-client": "workspace:*",
         "@product/app-shell-client": "workspace:*",
         "@product/app-shell-shared": "workspace:*",
@@ -301,6 +302,7 @@
         "@platform/ui-testing-bun-webview-shared": "workspace:*",
         "@platform/ui-testing-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
+        "@product/app-actors-client": "workspace:*",
         "@product/app-config-shared": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-shared": "workspace:*",
@@ -4230,6 +4232,21 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
+      },
+    },
+    "product/app-shell/app-actors-client": {
+      "name": "@product/app-actors-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/actor-shared": "workspace:*",
+        "@platform/browser-client": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
       },
     },
     "product/app-shell/app-config-client": {
@@ -11575,6 +11592,8 @@
     "@product/account-privacy-server": ["@product/account-privacy-server@workspace:product/profile/account-privacy-server"],
 
     "@product/account-privacy-shared": ["@product/account-privacy-shared@workspace:product/profile/account-privacy-shared"],
+
+    "@product/app-actors-client": ["@product/app-actors-client@workspace:product/app-shell/app-actors-client"],
 
     "@product/app-config-client": ["@product/app-config-client@workspace:product/app-shell/app-config-client"],
 

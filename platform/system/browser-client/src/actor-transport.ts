@@ -133,6 +133,19 @@ function clientPort(
   };
 }
 
+function computationPool(url: string, timers: Timers) {
+  const cores =
+    typeof navigator === 'undefined' ? 1 : navigator.hardwareConcurrency;
+  return actorPool({
+    open: () => startWorker(url, 'computation'),
+    close: (worker) => worker.terminate(),
+    limit: cores >= 6 ? 2 : 1,
+    backlog: 8,
+    idleMs: 15_000,
+    timers,
+  });
+}
+
 export function browserActorHost(
   url: string,
   names: ReadonlySet<string>,
@@ -141,19 +154,14 @@ export function browserActorHost(
     timeoutMs = STARTUP_TIMEOUT_MS,
     pooled = new Set(),
   }: { timeoutMs?: number; pooled?: ReadonlySet<string> } = {}
-): ActorHost & { dispose: () => void } {
+): ActorHost & {
+  dispose: () => void;
+  warm: (name: string) => void;
+  setPressure: (constrained: boolean) => void;
+} {
   let disposed = false;
   const active = new Set<Failure>();
-  const cores =
-    typeof navigator === 'undefined' ? 1 : navigator.hardwareConcurrency;
-  const pool = actorPool({
-    open: () => startWorker(url, 'computation'),
-    close: (worker) => worker.terminate(),
-    limit: cores >= 6 ? 2 : 1,
-    backlog: 8,
-    idleMs: 15_000,
-    timers,
-  });
+  const pool = computationPool(url, timers);
   const host: ActorHost = (name) => {
     if (
       disposed ||
@@ -180,6 +188,16 @@ export function browserActorHost(
     }
   };
   return Object.assign(host, {
+    setPressure: (constrained: boolean) => pool.setPressure(constrained),
+    warm(name: string) {
+      if (disposed || !names.has(name) || !pooled.has(name) || !hasWorkers())
+        return;
+      try {
+        pool.warm((worker) => worker.postMessage({ name, warm: true }));
+      } catch {
+        return;
+      }
+    },
     dispose() {
       disposed = true;
       for (const fail of active) fail(new Error('Actor host disposed'));
@@ -193,7 +211,15 @@ export function serveActorWorker(
 ): void {
   globalThis.addEventListener(
     'message',
-    ({ data }: MessageEvent<{ name: string; port: MessagePort }>) => {
+    ({
+      data,
+    }: MessageEvent<
+      { name: string; port: MessagePort } | { name: string; warm: true }
+    >) => {
+      if ('warm' in data) {
+        void load(data.name).catch(() => undefined);
+        return;
+      }
       const port = endpoint(data.port, () => data.port.postMessage(null));
       void load(data.name)
         .then((entry) => entry(port))

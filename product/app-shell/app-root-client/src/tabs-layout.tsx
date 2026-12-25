@@ -32,6 +32,7 @@ import {
 } from 'solid-js';
 import { useAppSubs } from './app-subs-context';
 import { AppTabBar } from './app-tab-bar';
+import { SettingsScreen } from './more';
 import { OpeningRoute } from './opening-route';
 import {
   assertKeepAliveDeckInvariants,
@@ -40,7 +41,6 @@ import {
   monotonicPerfNow,
   scheduleTabSwitchFrameCheck,
 } from './perf-assertions';
-import { SettingsScreen } from './settings-screen';
 
 const PersistentTabDeckContext = createContext<boolean>(false);
 

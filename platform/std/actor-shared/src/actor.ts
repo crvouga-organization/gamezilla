@@ -21,13 +21,24 @@ export type {
   ActorRuntime,
 } from './actor-protocol';
 
-const runtime: { host?: ActorHost } = {};
+type Prepare = (name: string) => void;
+const runtime: { host?: ActorHost; prepare?: Prepare } = {};
 
-export function installActorHost(host: ActorHost): () => void {
+export function prepareActor(name: string): void {
+  runtime.prepare?.(name);
+}
+
+export function installActorHost(
+  host: ActorHost,
+  prepare?: Prepare
+): () => void {
   if (runtime.host) throw new Error('Actor host already installed');
   runtime.host = host;
+  if (prepare) runtime.prepare = prepare;
   return () => {
-    if (runtime.host === host) delete runtime.host;
+    if (runtime.host !== host) return;
+    delete runtime.host;
+    delete runtime.prepare;
   };
 }
 

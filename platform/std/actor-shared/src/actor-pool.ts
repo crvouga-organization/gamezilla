@@ -35,6 +35,39 @@ class Pool<T extends object> {
   private readonly live = new Set<T>();
   private readonly waiting = new Set<Ticket<T>>();
   private disposed = false;
+  private constrained = false;
+  private capacity() {
+    return this.constrained ? 1 : this.options.limit;
+  }
+  setPressure(constrained: boolean) {
+    assert.ok(
+      this.live.size <= this.options.limit,
+      'pool capacity must hold on pressure changes'
+    );
+    if (this.disposed || this.constrained === constrained) return;
+    this.constrained = constrained;
+    for (const item of this.idle.keys()) {
+      if (this.live.size <= this.capacity()) break;
+      this.retire(item);
+    }
+    this.schedule();
+  }
+  warm(prepare: (resource: T) => void) {
+    if (
+      this.disposed ||
+      this.constrained ||
+      this.waiting.size ||
+      this.live.size > this.idle.size
+    )
+      return;
+    const item = this.take();
+    try {
+      prepare(item);
+      this.put(item, true);
+    } catch {
+      this.retire(item);
+    }
+  }
   private retire(resource: T) {
     if (this.idle.has(resource))
       this.options.timers.clearTimeout(this.idle.get(resource));
@@ -55,7 +88,7 @@ class Pool<T extends object> {
   }
   private schedule() {
     for (const next of this.waiting) {
-      if (!this.idle.size && this.live.size >= this.options.limit) return;
+      if (!this.idle.size && this.live.size >= this.capacity()) return;
       this.waiting.delete(next);
       try {
         next.grant(lease(this.take(), this));
@@ -68,7 +101,7 @@ class Pool<T extends object> {
   }
   put(resource: T, reuse: boolean) {
     if (!this.live.has(resource)) return;
-    if (!reuse) this.retire(resource);
+    if (!reuse || this.live.size > this.capacity()) this.retire(resource);
     else
       this.idle.set(
         resource,

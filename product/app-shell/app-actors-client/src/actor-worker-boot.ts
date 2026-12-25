@@ -7,7 +7,7 @@ import {
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
 
 const entries = import.meta.glob<ActorEntry>(
-  '../../../{platform,product}/**/src/*.actor.ts',
+  '../../../../{platform,product}/**/src/*.actor.ts',
   { import: 'default' }
 );
 serveActorWorker(async (name) => {
