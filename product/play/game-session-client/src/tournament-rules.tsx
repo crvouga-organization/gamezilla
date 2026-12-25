@@ -48,11 +48,32 @@ export function FormatChoice(props: {
       options={[
         {
           key: 'round-robin',
+          art: {
+            lines:
+              'M6 15a10 10 0 0 1 17-6M26 17a10 10 0 0 1-17 6M23 5v5h-5M9 27v-5h5',
+            accent: 'M13 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+          },
           label: t`Round robin`,
           testid: 'tournament-format-round-robin',
         },
-        { key: 'arena', label: t`Arena`, testid: 'tournament-format-arena' },
-        { key: 'swiss', label: t`Swiss`, testid: 'tournament-format-swiss' },
+        {
+          key: 'arena',
+          art: {
+            lines: 'M6 25L24 7M8 7l18 18M5 19l8 8M27 19l-8 8',
+            accent: 'M4 4l8 2-6 6zM28 4l-2 8-6-6z',
+          },
+          label: t`Arena`,
+          testid: 'tournament-format-arena',
+        },
+        {
+          key: 'swiss',
+          art: {
+            lines: 'M6 7h6l8 9h6M6 25h6l8-9M6 16h5',
+            accent: 'M21 4h6v6h-6zM21 22h6v6h-6z',
+          },
+          label: t`Swiss`,
+          testid: 'tournament-format-swiss',
+        },
       ]}
     />
   );

@@ -27,7 +27,7 @@ function shortLabel(text: string): string {
 }
 
 function optionValueLabel(
-  option: GameOptionGroup,
+  option: GameOptionGroup<JSX.Element>,
   position: string
 ): { readonly text: string; readonly changed: boolean } {
   if (option.kind === 'count') {
@@ -46,7 +46,7 @@ function optionValueLabel(
 }
 
 function rulesSummary(
-  groups: readonly GameOptionGroup[],
+  groups: readonly GameOptionGroup<JSX.Element>[],
   position: string
 ): string | undefined {
   if (groups.length === 0) return undefined;
@@ -58,7 +58,7 @@ function rulesSummary(
 
 export function primaryRuleOption(
   options: FrameOptions | null
-): GameOptionGroup | null {
+): GameOptionGroup<JSX.Element> | null {
   if (options === null) return null;
   return (
     options.groups.find(
@@ -95,7 +95,7 @@ export function FramePrimaryOption(props: {
 }
 
 function FrameOptionsSection(props: {
-  readonly groups: readonly GameOptionGroup[];
+  readonly groups: readonly GameOptionGroup<JSX.Element>[];
   readonly position: string;
   readonly editable: boolean;
   readonly onChoose: Props['onChoose'];
@@ -230,7 +230,7 @@ export function FrameAgreedSections(props: {
   readonly excludeOptionId?: string | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
-  const groups = (): readonly GameOptionGroup[] => {
+  const groups = (): readonly GameOptionGroup<JSX.Element>[] => {
     const all = props.options?.groups ?? [];
     return props.excludeOptionId === undefined
       ? all

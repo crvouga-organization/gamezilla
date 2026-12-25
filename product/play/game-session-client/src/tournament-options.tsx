@@ -14,13 +14,14 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@product/turn-game-client/turn-games-context';
+import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { GameFrameOptions } from './game-frame-options';
 
 type Game = {
   definition: GamePositionRules;
   initial: string;
-  groups: readonly GameOptionGroup[];
+  groups: readonly GameOptionGroup<JSX.Element>[];
 };
 
 function useOptions(gameId: () => string) {

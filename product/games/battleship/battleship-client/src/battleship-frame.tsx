@@ -11,7 +11,11 @@ import {
   requireTwoPlayerSide,
   TWO_PLAYER_SIDES,
 } from '@platform/turn-game-shared/game-rules';
-import { boardFor, PRESETS } from '@product/battleship-shared/battleship-board';
+import {
+  boardFor,
+  fleetArt,
+  PRESETS,
+} from '@product/battleship-shared/battleship-board';
 import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
 import {
   BATTLESHIP_PREFIX,
@@ -59,6 +63,9 @@ function hullCount(
     encode: (value) => `hull${length}=${value}`,
   };
 }
+function fleet(value: Parameters<typeof fleetArt>[0], label: () => string) {
+  return { value, label, art: fleetArt(value) };
+}
 function preset(value: string, label: () => string) {
   return { value, label };
 }
@@ -72,14 +79,14 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
       label: () => t`Board and fleet`,
       default: PRESETS.classic,
       options: [
-        preset(PRESETS.quick, () => t`Quick · 8×8 · 4–3–2`),
-        preset(PRESETS.classic, () => t`Classic · 10×10 · 5–4–3–3–2`),
-        preset(
+        fleet(PRESETS.quick, () => t`Quick · 8×8 · 4–3–2`),
+        fleet(PRESETS.classic, () => t`Classic · 10×10 · 5–4–3–3–2`),
+        fleet(
           PRESETS.russian,
           () => t`Russian · 10×10 · 10 ships, no touching`
         ),
-        preset(PRESETS.armada, () => t`Armada · 12×12 · 9 ships`),
-        preset('custom', () => t`Custom fleet`),
+        fleet(PRESETS.armada, () => t`Armada · 12×12 · 9 ships`),
+        fleet('custom', () => t`Custom fleet`),
       ],
       read: (position) => {
         const key = boardFor(battle(position).mode).key;

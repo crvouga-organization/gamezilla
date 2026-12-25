@@ -1,6 +1,6 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { Checkbox } from '@platform/ui-client/checkbox';
-import { Chip } from '@platform/ui-client/chip';
+import { Chip, type ChoiceArtwork, ChoiceMark } from '@platform/ui-client/chip';
 import { ChipGroup } from '@platform/ui-client/chip-group';
 import { CheckIcon } from '@platform/ui-client/icons';
 import { Pressable } from '@platform/ui-client/pressable';
@@ -20,7 +20,7 @@ import type {
   SelectValue,
 } from '@platform/ui-shared/select-types';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import {
   type ChoicePurpose,
   compareTogether,
@@ -133,9 +133,21 @@ export function Membership(
   );
 }
 
+export type { ChoiceArtwork } from '@platform/ui-client/chip';
+
+function useChoiceArtwork(
+  options: () => readonly { art?: ChoiceArtwork | undefined }[]
+) {
+  const complete = createMemo(() =>
+    options().every(({ art }) => art?.lines && art.accent)
+  );
+  return (art: ChoiceArtwork | undefined, compact: boolean) =>
+    complete() && art ? <ChoiceMark art={art} compact={compact} /> : undefined;
+}
 export type Alternative<K extends string, Label = string> = {
   key: K;
   label: Label;
+  art?: ChoiceArtwork | undefined;
   testid?: string | undefined;
 };
 
@@ -144,6 +156,7 @@ type Alternatives<K extends string, Label = string> = Named & {
 };
 
 type GroupedChoice = {
+  purpose?: 'gallery';
   title: string;
   value: string;
   label: JSX.Element;
@@ -166,6 +179,7 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
       />
       <ResponsiveSurface
         title={props.title}
+        size={props.purpose === 'gallery' ? 'large' : 'medium'}
         visible={open()}
         onClose={close}
         presentation={surfacePolicy.panel(layout(), 'grouped')}
@@ -188,6 +202,7 @@ export function SetupChoice<K extends string>(
   if ('children' in props) return <SetupPicker {...props} />;
   const { layout } = useThemeLayout();
   const placement = () => surfacePolicy.choice(layout(), props.options.length);
+  const mark = useChoiceArtwork(() => props.options);
   const presentation = () => {
     const surface = placement();
     return surface === 'inline' ? undefined : surface;
@@ -204,8 +219,11 @@ export function SetupChoice<K extends string>(
           surfacePresentation={presentation()}
           surfaceTitle={props.label ?? props.accessibleName}
           triggerDataSet={{ ...props.dataSet, value: props.value }}
-          options={props.options.map(({ key, label, testid }) => ({
+          options={props.options.map(({ key, label, testid, art }) => ({
             value: key,
+            get preview() {
+              return mark(art, false);
+            },
             label,
             dataSet: testid ? { testid } : undefined,
           }))}
@@ -217,7 +235,10 @@ export function SetupChoice<K extends string>(
     >
       <ChipGroup
         inline
-        options={props.options}
+        options={props.options.map((item) => ({
+          ...item,
+          icon: mark(item.art, true),
+        }))}
         selected={props.value}
         onSelect={props.change}
         disabled={props.disabled}
@@ -233,6 +254,7 @@ export function SetupChoice<K extends string>(
 export function Choice<K extends string>(
   props: Alternatives<K> & Value<K> & { purpose: ChoicePurpose }
 ): JSX.Element {
+  const mark = useChoiceArtwork(() => props.options);
   const together = () =>
     props.accessibleName !== undefined &&
     compareTogether(props.purpose, props.options.length);
@@ -241,7 +263,10 @@ export function Choice<K extends string>(
       when={together()}
       fallback={
         <ChipGroup
-          options={props.options}
+          options={props.options.map((item) => ({
+            ...item,
+            icon: mark(item.art, true),
+          }))}
           selected={props.value}
           onSelect={props.change}
           disabled={props.disabled}

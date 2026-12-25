@@ -1,5 +1,6 @@
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import {
+  ArenaSetup,
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
@@ -9,16 +10,21 @@ import {
   LIGHT_CYCLES_SEATS,
   lightCyclesConfig,
 } from '@product/light-cycles-shared/light-cycles-config';
-import type { Course } from '@product/light-cycles-shared/light-cycles-course';
+import {
+  type Course,
+  courseChoice,
+} from '@product/light-cycles-shared/light-cycles-course';
 import { lightCyclesPositionCodec } from '@product/light-cycles-shared/light-cycles-position';
 import {
   initialLightCyclesState,
   type LightCyclesState,
 } from '@product/light-cycles-shared/light-cycles-state';
 import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
+import { createSignal } from 'solid-js';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { LightCyclesBoardView } from './light-cycles-board-view';
+import { lightCyclesFrame } from './light-cycles-frame';
 import {
   lightCyclesDuelClient,
   lightCyclesQuadClient,
@@ -133,4 +139,23 @@ export const QuadSpeedway: Story = {
 export const QuadStormZone: Story = {
   render: (args, context) => renderMode(4)(args, context),
   args: { position: position(4, 210, { arena: 'storm' }) },
+};
+
+/** Compare the seven arena layouts before a duel. */
+export const ArenaPicker: Story = {
+  render: () => {
+    const [course, setCourse] = createSignal<Course>({});
+    return (
+      <ArenaSetup
+        gameId="light-cycles"
+        title="Light Cycles"
+        goal="Outlast the other rider."
+        options={lightCyclesFrame(2).options}
+        position={position(2, 0, course())}
+        choose={(choice) =>
+          setCourse(courseChoice(course(), choice) ?? course())
+        }
+      />
+    );
+  },
 };

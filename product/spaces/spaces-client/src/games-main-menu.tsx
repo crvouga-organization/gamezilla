@@ -106,6 +106,7 @@ function gameModes(
           {
             key: each.id,
             label: each.mode.name,
+            emblem: each.mode.emblem,
             players: each.players,
             actions: each.actions,
           },

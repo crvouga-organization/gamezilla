@@ -1,3 +1,4 @@
+import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 import { FrameStory } from './game-frame-board.example';
@@ -7,6 +8,7 @@ import {
   BOT,
   frameArgs,
   playSeat,
+  setup,
   status,
 } from './game-frame-story.example';
 
@@ -61,6 +63,41 @@ export function GameSetupPlace(props: {
         },
         onRandomSetup: props.onRandomSetup,
         onChooseSetup: props.onChooseSetup ?? fn(() => Promise.resolve()),
+      }}
+    />
+  );
+}
+
+export function ArenaSetup(props: {
+  gameId: string;
+  title: string;
+  goal: string;
+  options: readonly GameOptionGroup<JSX.Element>[];
+  position: string;
+  choose: (choice: string) => void;
+}) {
+  return (
+    <FrameStory
+      gameId={props.gameId}
+      session={frameArgs()}
+      changes={{
+        title: props.title,
+        goal: props.goal,
+        entry: { clock: false, local: true, levels: [] },
+        get setup() {
+          return setup([], {
+            options: {
+              groups: props.options,
+              players: null,
+              clock: null,
+              position: props.position,
+              editable: true,
+            },
+          });
+        },
+        onChoose: async (input) => {
+          if (input.operation === 'rules') props.choose(input.choice);
+        },
       }}
     />
   );

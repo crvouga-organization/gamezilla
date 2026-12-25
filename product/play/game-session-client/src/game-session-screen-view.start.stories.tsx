@@ -201,8 +201,8 @@ export const KingOfTheHill: Story = {
       value={{
         gameName: 'Quoridor',
         segments: [
-          { key: 'classic', label: 'Classic' },
-          { key: 'hill', label: 'King of the Hill' },
+          { key: 'classic', label: 'Classic', emblem: 'duel' },
+          { key: 'hill', label: 'King of the Hill', emblem: 'hill' },
         ],
         selected: 'hill',
         onSelect: fn(),

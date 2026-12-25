@@ -111,7 +111,7 @@ export type FrameOptions = {
     readonly min: number;
     readonly max: number;
   } | null;
-  readonly groups: readonly GameOptionGroup[];
+  readonly groups: readonly GameOptionGroup<JSX.Element>[];
   readonly position: string;
   readonly editable: boolean;
   readonly clock: {

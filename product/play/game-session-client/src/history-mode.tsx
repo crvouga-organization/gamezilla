@@ -3,7 +3,10 @@ import {
   Choice,
   SetupChoice,
 } from '@platform/ui-semantic-client/semantic-selection';
-import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
+import {
+  GameSetupModeContext,
+  modeArtwork,
+} from '@product/spaces-client/game-setup-mode';
 import { createMemo, createSignal, Show, useContext } from 'solid-js';
 
 export function useHistoryMode(initial: () => string, tournaments = false) {
@@ -23,6 +26,7 @@ export function useHistoryMode(initial: () => string, tournaments = false) {
   const options = () =>
     modes().map((segment) => ({
       ...segment,
+      art: modeArtwork(segment),
       testid: prefix + '-' + segment.key,
     }));
   const change = (id: string) => select({ from: initial(), id });

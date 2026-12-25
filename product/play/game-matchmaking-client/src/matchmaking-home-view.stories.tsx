@@ -334,8 +334,8 @@ export const KingOfTheHill: Story = {
       value={{
         gameName: 'Quoridor',
         segments: [
-          { key: 'classic', label: 'Classic' },
-          { key: 'hill', label: 'King of the Hill' },
+          { key: 'classic', label: 'Classic', emblem: 'duel' },
+          { key: 'hill', label: 'King of the Hill', emblem: 'hill' },
         ],
         selected: 'hill',
         onSelect: fn(),
@@ -446,8 +446,22 @@ function wordTilesSearch(players: 3 | 4): Story {
           players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
       },
     },
-    render: (args) =>
-      renderStory({ gameId: games.wordTiles + '-' + players })(args),
+    render: (args) => (
+      <GameSetupModeContext
+        value={{
+          gameName: 'Word Tiles',
+          segments: [2, 3, 4].map((count) => ({
+            key: String(count),
+            label: count + ' players',
+            players: count,
+          })),
+          selected: String(players),
+          onSelect: fn(),
+        }}
+      >
+        {renderStory({ gameId: games.wordTiles + '-' + players })(args)}
+      </GameSetupModeContext>
+    ),
     args: {
       title: players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
       goal: 'Build words on the board. The highest score wins.',

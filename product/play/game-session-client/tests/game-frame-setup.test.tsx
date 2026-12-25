@@ -237,3 +237,52 @@ test('someone who may not set the game up reads every option, with no control', 
   expect(screen.getByText('3')).toBeTruthy();
   expect(screen.getByText('Small')).toBeTruthy();
 });
+
+for (const complete of [true, false]) {
+  test(`setup only shows a gallery for a complete preview set (${complete})`, () => {
+    const chosen: string[] = [];
+    const preview = (position: string) => [
+      <span aria-hidden="true">{position}</span>,
+    ];
+    renderWithI18n(() => (
+      <TaskContext>
+        <GameFrameOptions
+          options={[
+            {
+              kind: 'choice',
+              id: 'arena',
+              label: () => 'Arena',
+              default: 'a',
+              options: [
+                { value: 'a', label: () => 'Open', preview },
+                {
+                  value: 'b',
+                  label: () => 'Maze',
+                  ...(complete ? { preview } : {}),
+                },
+              ],
+              read: () => 'a',
+              encode: (value) => 'course-' + value,
+            },
+          ]}
+          position="track"
+          editable
+          apply={async (value) => {
+            chosen.push(value);
+          }}
+        />
+      </TaskContext>
+    ));
+    const trigger = screen.getByTestId('game-session-option-arena');
+    expect(trigger.textContent?.includes('track')).toBe(complete);
+    if (complete) {
+      fireEvent.click(trigger);
+      expect(screen.getAllByText('track')).toHaveLength(3);
+    } else {
+      expect(screen.getAllByRole('radio')).toHaveLength(2);
+    }
+    fireEvent.click(screen.getByTestId('game-session-option-arena-b'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(chosen).toEqual(['course-b']);
+  });
+}

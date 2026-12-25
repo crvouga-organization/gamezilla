@@ -29,6 +29,7 @@ import type { MultiplayerRatingView } from './multiplayer-ratings';
 import { MultiplayerRatingsView } from './multiplayer-ratings-view';
 import {
   ClockBudget,
+  type GamePreset,
   MultiplayerTimeControlView,
 } from './multiplayer-time-control-view';
 import { ReturnOffer } from './return-to-game-offer';
@@ -39,7 +40,7 @@ export type MultiplayerFindChoice = {
   readonly players: number;
   readonly timed: boolean;
   readonly customIncrement?: boolean | undefined;
-  readonly presets?: readonly { id: string; name: string }[] | undefined;
+  readonly presets?: readonly GamePreset[] | undefined;
   readonly timeControl: string;
   readonly fresh?: boolean | undefined;
   readonly stakes?: PlayStakes | undefined;

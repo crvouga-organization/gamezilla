@@ -12,6 +12,7 @@ import {
 import { Quantity } from '@platform/ui-semantic-client/semantic-field';
 import { Related } from '@platform/ui-semantic-client/semantic-section';
 import {
+  type ChoiceArtwork,
   ChoiceOption,
   SetupChoice,
 } from '@platform/ui-semantic-client/semantic-selection';
@@ -117,9 +118,11 @@ export function ClockBudget(props: {
   );
 }
 
+export type GamePreset = { id: string; name: string; art?: ChoiceArtwork };
+
 function PresetSection(props: {
   readonly help: JSX.Element;
-  readonly presets: readonly { id: string; name: string }[];
+  readonly presets: readonly GamePreset[];
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
@@ -136,6 +139,7 @@ function PresetSection(props: {
         dataSet={{ testid: 'multiplayer-presets' }}
         options={props.presets.map((preset) => ({
           key: preset.id,
+          art: preset.art,
           label: `${preset.name} · ${timeControlChoiceText(preset.id)}`,
           testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
         }))}
@@ -163,7 +167,7 @@ function StillSettling(props: {
 type TimeControlProps = {
   readonly modeName?: string | undefined;
   readonly customIncrement?: boolean | undefined;
-  readonly presets?: readonly { id: string; name: string }[] | undefined;
+  readonly presets?: readonly GamePreset[] | undefined;
   readonly timeControl: string;
   readonly ratings: readonly MultiplayerRatingView[];
   readonly onChoose: (timeControl: string) => void;

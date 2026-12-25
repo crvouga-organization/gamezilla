@@ -1,3 +1,5 @@
+export { TrailPreview } from '../trail-arena/index';
+
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { type KeyHint, KeyHints } from '@platform/ui-client/key-hints';
