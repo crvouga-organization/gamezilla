@@ -17,7 +17,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
 import type { SpaceRoomModule } from './space-module-context';
-import { SPACE_ROOM_COMPOSER } from './space-room-composer';
+import { SPACE_ROOM_COMPOSER, withGameRegistry } from './space-room-composer';
 
 export type LoadedGamesRuntime = {
   readonly spaceRoomModule: SpaceRoomModule | undefined;
@@ -110,11 +110,14 @@ export function GamesBootstrapRuntime(props: {
   const spaceRoomModule = createMemo<SpaceRoomModule | undefined>(() => {
     const loaded = composer();
     if (loaded === undefined) return undefined;
-    return loaded.composeSpaceRoomModule(props.games, {
-      now: clock.now,
-      random,
-      authority: false,
-    });
+    return withGameRegistry(
+      loaded.composeSpaceRoomModule(props.games, {
+        now: clock.now,
+        random,
+        authority: false,
+      }),
+      props.games
+    );
   });
   const rules = createMemo(() =>
     createTurnGames(

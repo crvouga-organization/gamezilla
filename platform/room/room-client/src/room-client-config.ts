@@ -12,6 +12,10 @@ import type {
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { RoomStatus } from './room-readable';
 
+export type RoomStateActor =
+  | string
+  | { readonly committed: string; readonly registry: string };
+
 export type RoomClientConfig<
   S extends RoomState,
   C extends RoomCommandPayload,
@@ -19,7 +23,7 @@ export type RoomClientConfig<
   Identity,
 > = {
   topic: string;
-  stateActor?: string;
+  stateActor?: RoomStateActor;
   module: RoomModule<S, C, E, Identity>;
   storage: ClientRoomStorage;
   transport: ClientTransport;

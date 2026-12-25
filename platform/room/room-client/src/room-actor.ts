@@ -28,6 +28,8 @@ export type StateFrame = Extract<
   { kind: 'welcome' | 'committed' }
 >;
 export type Work = {
+  at: number;
+  registry: string | null;
   identity: string;
   seed: RoomState | null;
   lastSeq: number;
@@ -55,12 +57,19 @@ function validFrame(raw: unknown) {
   const frame = parseServerToClientWire(raw);
   return frame?.kind === 'welcome' || frame?.kind === 'committed';
 }
+function validContext(value: Record<string, unknown>) {
+  return (
+    typeof value['identity'] === 'string' &&
+    Number.isFinite(value['at']) &&
+    (value['registry'] === null || typeof value['registry'] === 'string')
+  );
+}
 function validWork(value: unknown): value is Work {
   if (!isPlainRecord(value)) return false;
 
   return (
     validFrame(value['frame']) &&
-    typeof value['identity'] === 'string' &&
+    validContext(value) &&
     (value['seed'] === null || isPlainRecord(value['seed'])) &&
     Number.isSafeInteger(value['lastSeq']) &&
     typeof value['synced'] === 'boolean' &&
@@ -203,4 +212,28 @@ function capture(core: StateEnv['core']) {
     },
   };
   return { env, actions };
+}
+
+export function committedRoomActorEntry(
+  name: string,
+  registry: string,
+  compose: (now: () => number) => Module
+) {
+  const definition: ActorDefinition<Work, Projection> = {
+    name,
+    input: (value): value is Work =>
+      validWork(value) &&
+      value.registry === registry &&
+      value.queue.length === 0,
+    output: validProjection,
+    create: () => {
+      let at = 0;
+      const reduce = owner(compose(() => at));
+      return (work) => {
+        at = work.at;
+        return reduce(work);
+      };
+    },
+  };
+  return actorEntry(definition);
 }
