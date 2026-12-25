@@ -284,7 +284,7 @@ test('skips generated files and macro surfaces in runUnusedExportsRefactor', () 
   const root = mkdtempSync(join(tmpdir(), 'refactor-skip-'));
   writeFileSync(
     join(root, 'package.json'),
-    JSON.stringify({ workspaces: ['pkgs/*'] })
+    JSON.stringify({ workspaces: ['platform/*/*'] })
   );
   try {
     mkdirSync(join(root, 'platform/db/demo-shared/src/generated'), {

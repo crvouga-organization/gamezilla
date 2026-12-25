@@ -203,13 +203,13 @@ test('a token below its own destination directory is already in the new layout',
 
 test('keeps pointing at the packages installed in the root', () => {
   const { git, run, write, read } = fixture();
-  write('pkgs/x/src/bin.ts', "join(dir, '../../../node_modules/.bin/tool');");
+  const source = (depth: number) =>
+    `join(dir, '${'../'.repeat(depth)}node_modules/.bin/tool');`;
+  write('pkgs/x/src/bin.ts', source(3));
   git('add', '.');
   const result = run('--write');
   expect(result.code, result.stderr).toBe(0);
-  expect(read(`${newPackage}/src/bin.ts`)).toBe(
-    "join(dir, '../../../../../node_modules/.bin/tool');"
-  );
+  expect(read(`${newPackage}/src/bin.ts`)).toBe(source(5));
 });
 
 test('leaves a path to the folder of all old packages alone and reports it', () => {

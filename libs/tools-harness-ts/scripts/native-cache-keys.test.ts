@@ -25,6 +25,9 @@ function writeFixtureFile(root: string, path: string, text: string): void {
 }
 
 function writeRootFiles(root: string): void {
+  const workspaces = workspaceGlobs(ROOT);
+  for (const glob of workspaces)
+    mkdirSync(join(root, dirname(glob)), { recursive: true });
   const write = (path: string, text: string) =>
     writeFixtureFile(root, path, text);
   write('.gitignore', 'node_modules/\n.turbo/\n');
@@ -34,7 +37,7 @@ function writeRootFiles(root: string): void {
       name: 'fixture',
       private: true,
       packageManager: `bun@${Bun.version}`,
-      workspaces: workspaceGlobs(ROOT),
+      workspaces,
       scripts: { 'task:tokens:generate': 'bun tokens.ts' },
     })
   );

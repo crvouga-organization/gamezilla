@@ -17,12 +17,12 @@ import {
   visualScenarios,
 } from '../storybook/scenarios';
 
+const indexed = (path: string) =>
+  posix.relative('pkgs/ui-root-harness-ts', path);
+
 const APP_BAR = {
   id: 'screens-shell-app-bar--spaces-current',
-  importPath: posix.relative(
-    'pkgs/ui-root-harness-ts',
-    'libs/app-root-client-ts/src/app-bar-view.stories.tsx'
-  ),
+  importPath: indexed('libs/app-root-client-ts/src/app-bar-view.stories.tsx'),
   tags: ['viewport-desktop'],
 };
 
@@ -111,7 +111,9 @@ test('storybook responsive tags own phone and desktop evidence for game componen
   for (const { id, slice } of stories) {
     const story = {
       id,
-      importPath: `../ui-root-client-ts/src/${slice}/${slice}.stories.tsx`,
+      importPath: indexed(
+        `pkgs/ui-root-client-ts/src/${slice}/${slice}.stories.tsx`
+      ),
       tags: ['viewport-responsive'],
     };
     const scenarios = visualScenarios(story);
@@ -191,8 +193,9 @@ test('globals combinations cross every value in declaration order', () => {
 test('a globals-matrix story owns one scenario per combination and width', () => {
   const story = {
     id: 'space-in-game--screen',
-    importPath:
-      '../space-ui-client-ts/src/space-in-game-template/space-in-game-template.stories.tsx',
+    importPath: indexed(
+      'pkgs/space-ui-client-ts/src/space-in-game-template/space-in-game-template.stories.tsx'
+    ),
     tags: ['viewport-responsive'],
   };
   const scenarios = visualScenarios(story);

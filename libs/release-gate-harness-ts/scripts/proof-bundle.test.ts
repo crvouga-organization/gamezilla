@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { type ProofBundle, writeProofBundle } from './proof-bundle';
 
@@ -44,27 +44,29 @@ function commit(root: string, name: string): void {
   );
 }
 
+const ROOM = 'pkgs/room-formal-harness-ts/formal';
+const DATABASE = 'pkgs/db-schema-root-harness-ts/formal';
+const INDEXES = 'pkgs/db-indexes-formal-harness-ts/formal';
+const SESSIONS = 'libs/game-session-formal-harness-ts/formal';
+const MATCHMAKING = 'pkgs/matchmaking-formal-harness-ts/formal';
+const OUTBOX = 'pkgs/outbox-formal-harness-ts/formal';
+const folderOf = (formal: string): string => basename(dirname(formal));
+
 function formalFixtures(root: string): void {
-  const room = 'pkgs/room-formal-harness-ts/formal';
-  const database = 'pkgs/db-schema-root-harness-ts/formal';
-  const indexes = 'pkgs/db-indexes-formal-harness-ts/formal';
-  const sessions = 'libs/game-session-formal-harness-ts/formal';
-  const matchmaking = 'pkgs/matchmaking-formal-harness-ts/formal';
-  const outbox = 'pkgs/outbox-formal-harness-ts/formal';
-  file(root, `${room}/lean/Authority.lean`);
-  file(root, `${room}/tla/Room.tla`);
-  file(root, `${database}/tla/Migration.tla`);
-  file(root, `${indexes}/lean/indexproofs/plan.lean`);
-  file(root, `${indexes}/tla/reconcile.tla`);
-  file(root, `${sessions}/lean/sessionproofs/compaction.lean`);
-  file(root, `${sessions}/tla/session.tla`);
-  file(root, `${matchmaking}/lean/mmproofs/plan.lean`);
-  file(root, `${matchmaking}/tla/matchmaking.tla`);
-  file(root, `${matchmaking}/tla/partitions.tla`);
-  file(root, `${outbox}/lean/outboxproofs/missing.lean`);
-  file(root, `${outbox}/tla/delivery.tla`);
-  file(root, `${outbox}/tla/rounds.tla`);
-  json(root, `${room}/assurance-case.json`, {
+  file(root, `${ROOM}/lean/Authority.lean`);
+  file(root, `${ROOM}/tla/Room.tla`);
+  file(root, `${DATABASE}/tla/Migration.tla`);
+  file(root, `${INDEXES}/lean/indexproofs/plan.lean`);
+  file(root, `${INDEXES}/tla/reconcile.tla`);
+  file(root, `${SESSIONS}/lean/sessionproofs/compaction.lean`);
+  file(root, `${SESSIONS}/tla/session.tla`);
+  file(root, `${MATCHMAKING}/lean/mmproofs/plan.lean`);
+  file(root, `${MATCHMAKING}/tla/matchmaking.tla`);
+  file(root, `${MATCHMAKING}/tla/partitions.tla`);
+  file(root, `${OUTBOX}/lean/outboxproofs/missing.lean`);
+  file(root, `${OUTBOX}/tla/delivery.tla`);
+  file(root, `${OUTBOX}/tla/rounds.tla`);
+  json(root, `${ROOM}/assurance-case.json`, {
     invariants: [
       {
         id: 'ROOM-AUTHORITY',
@@ -79,7 +81,7 @@ function formalFixtures(root: string): void {
     ],
     rawDiff: 'RAW-DIFF-MUST-STAY-OUT',
   });
-  json(root, `${database}/assurance-case.json`, {
+  json(root, `${DATABASE}/assurance-case.json`, {
     invariants: [{ id: 'DB-ATOMICITY', claim: 'bounded-model-checking' }],
   });
 }
@@ -147,10 +149,10 @@ function expectManifest(bundle: ProofBundle): void {
   expect(bundle.formal).toMatchObject([
     { tla: 1, lean: 1, certificate: { claims: [{ id: 'ROOM-AUTHORITY' }] } },
     { tla: 1, lean: 0, certificate: { claims: [{ id: 'DB-ATOMICITY' }] } },
-    { package: 'db-indexes-formal-harness-ts', tla: 1, lean: 1 },
-    { package: 'game-session-formal-harness-ts', tla: 1, lean: 1 },
-    { package: 'matchmaking-formal-harness-ts', tla: 2, lean: 1 },
-    { package: 'outbox-formal-harness-ts', tla: 2, lean: 1 },
+    { package: folderOf(INDEXES), tla: 1, lean: 1 },
+    { package: folderOf(SESSIONS), tla: 1, lean: 1 },
+    { package: folderOf(MATCHMAKING), tla: 2, lean: 1 },
+    { package: folderOf(OUTBOX), tla: 2, lean: 1 },
   ]);
   expect(bundle.guardrails).toMatchObject({
     rules: 2,

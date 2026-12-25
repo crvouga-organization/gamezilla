@@ -31,7 +31,7 @@ function fixture(root: string): void {
   write('package.json', {
     name: 'fixture',
     packageManager: `bun@${Bun.version}`,
-    workspaces: ['libs/*'],
+    workspaces: ['libs/release-gate-harness-ts'],
   });
   write('libs/release-gate-harness-ts/package.json', {
     name: '@libs/release-gate-harness-ts',
@@ -100,6 +100,7 @@ test('generated catalog timestamps do not change check hashes, but source copy d
     );
     writeFileSync(catalog, '"POT-Creation-Date: 2026-11-30 06:30+0000\\n"');
     const planned = hashes(root);
+    expect(Object.keys(planned)).toHaveLength(TASKS.length);
     writeFileSync(catalog, '"POT-Creation-Date: 2026-11-30 06:39+0000\\n"');
     expect(hashes(root)).toEqual(planned);
     writeFileSync(

@@ -91,6 +91,9 @@ function makeSnapshotWithModal(): GeometrySnapshot {
   };
 }
 
+const indexed = (path: string) =>
+  posix.relative('pkgs/ui-root-harness-ts', path);
+
 const fixtures = [
   'libs/auth-client-ts',
   'product/play/chess-client',
@@ -275,18 +278,20 @@ describe('Stage 1 orchestrator & presets', () => {
   });
 });
 
+const ACCOUNT_STORY = {
+  id: 'account',
+  importPath: indexed('libs/auth-client-ts/src/account.stories.tsx'),
+};
+
 describe('changed story selection', () => {
   test('story edits avoid scoring unrelated siblings', () => {
     const matched = matchChangedStoryIds(
       ['libs/auth-client-ts/src/account.stories.tsx'],
       [
-        {
-          id: 'account',
-          importPath: '../../libs/auth-client-ts/src/account.stories.tsx',
-        },
+        ACCOUNT_STORY,
         {
           id: 'devices',
-          importPath: '../../libs/auth-client-ts/src/devices.stories.tsx',
+          importPath: indexed('libs/auth-client-ts/src/devices.stories.tsx'),
         },
       ]
     );
@@ -300,17 +305,18 @@ describe('changed story selection', () => {
         'pkgs/ui-root-client-ts/src/button/index.tsx',
       ],
       [
-        {
-          id: 'account',
-          importPath: '../../libs/auth-client-ts/src/account.stories.tsx',
-        },
+        ACCOUNT_STORY,
         {
           id: 'button',
-          importPath: '../ui-root-client-ts/src/button/button.stories.tsx',
+          importPath: indexed(
+            'pkgs/ui-root-client-ts/src/button/button.stories.tsx'
+          ),
         },
         {
           id: 'other',
-          importPath: '../../product/play/other-client/src/account.stories.tsx',
+          importPath: indexed(
+            'product/play/other-client/src/account.stories.tsx'
+          ),
         },
       ]
     );
