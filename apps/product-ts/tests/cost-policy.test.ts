@@ -20,6 +20,11 @@ import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
 import { renderWranglerConfig } from '@libs/infra-shared-ts/wrangler';
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  readWorkspaces,
+  workspaceFiles,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { MAX_DATABASE_BYTES } from '@pkgs/observability-cli-shared-ts/db-physical-hygiene';
 import { Glob } from 'bun';
 import { isJsonRecord } from '../scripts/json-shape';
@@ -220,16 +225,17 @@ test('nothing inside a Durable Object holds it awake on an interval', async () =
 
 test('only the scheduled round answers with the status its CPU is measured by', async () => {
   const answering: string[] = [];
-  for (const directory of ['apps/product-api-ts/src/', 'libs/', 'pkgs/'])
-    for await (const file of new Glob('**/src/**/*.ts').scan(
-      REPO + directory
-    )) {
-      if (/node_modules|\.cache/.test(file)) continue;
-      const source = await text(REPO + directory + file);
-      const status = new RegExp(
-        `(?:status:\\s*|(?:body|json|text)\\([^)]*,\\s*)${String(PLACED_ROUND_STATUS)}\\b`
-      );
-      if (status.test(source)) answering.push(directory + file);
-    }
+  const status = new RegExp(
+    `(?:status:\\s*|(?:body|json|text)\\([^)]*,\\s*)${String(PLACED_ROUND_STATUS)}\\b`
+  );
+  const workspaces = readWorkspaces(REPO).filter(
+    (workspace) =>
+      workspaceTier(workspace) !== 'apps' ||
+      workspace.path === 'apps/product-api-ts'
+  );
+  const files = workspaceFiles(workspaces, '**/src/**/*.ts');
+  expect(files.length).toBeGreaterThan(1_000);
+  for (const file of files)
+    if (status.test(await text(REPO + file))) answering.push(file);
   expect(answering).toEqual([]);
 });

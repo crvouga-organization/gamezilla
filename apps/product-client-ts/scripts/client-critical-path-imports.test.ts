@@ -212,6 +212,7 @@ describe('client-critical-path walk', () => {
   });
 
   test('walkCriticalPath reports denylist static imports', () => {
+    const denied = '@pkgs/harness-console-client-ts/product-harness-screen';
     const root = mkdtempSync(join(tmpdir(), 'crit-walk-'));
     writeFileSync(
       join(root, 'package.json'),
@@ -222,19 +223,13 @@ describe('client-critical-path walk', () => {
     const entry = join(root, 'apps/product-client-ts/src/main.tsx');
     const shell = join(src, 'app.tsx');
     writeFileSync(entry, `import { App } from './shell/app';\n`);
-    writeFileSync(
-      shell,
-      `import { ProductHarnessScreen } from '@pkgs/harness-console-client-ts/product-harness-screen';\n`
-    );
+    writeFileSync(shell, `import { ProductHarnessScreen } from '${denied}';\n`);
     const { violations } = walkCriticalPath({
       entryAbs: entry,
       repoRoot: root,
       aliases: [],
     });
-    expect(violations.length).toBeGreaterThan(0);
-    expect(
-      violations.some((v) => v.specifier.includes('harness-console'))
-    ).toBe(true);
+    expect(violations.map(({ specifier }) => specifier)).toContain(denied);
   });
 });
 
