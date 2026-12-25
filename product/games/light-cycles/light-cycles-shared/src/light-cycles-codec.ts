@@ -166,7 +166,7 @@ function decodeVersion(token: string): CourseHeader | null {
   return COURSES.get(token) ?? decodeExtendedVersion(token);
 }
 const FIELDS = 15;
-const GLIDE_STEPS = 1000;
+export const GLIDE_STEPS = 1000;
 const PHASES: Readonly<Record<LightCyclesPhase, string>> = {
   countdown: 'c',
   running: 'r',

@@ -1,5 +1,5 @@
 import type { SimulationCodec } from '@platform/turn-game-shared/simulation';
-import { lightCyclesCodec } from './light-cycles-codec';
+import { GLIDE_STEPS, lightCyclesCodec } from './light-cycles-codec';
 import {
   LIGHT_CYCLES_SEATS,
   type LightCyclesRiderCount,
@@ -168,6 +168,34 @@ function decodeUncachedLightCyclesPosition(
   }
 }
 
+// Reuse validated simulation frames, including their expanded trails. Match
+// the wire precision for interpolated positions before handing them to the board.
+let rendered: { position: string; state: LightCyclesState } | undefined;
+
+export function lightCyclesSimulationCodec(
+  mode: LightCyclesMode
+): SimulationCodec<LightCyclesState> {
+  const codec = lightCyclesPositionCodec(mode);
+  return {
+    decode: codec.decode,
+    encode(state) {
+      const position = codec.encode(state);
+      const glide = state.glide;
+      rendered = {
+        position,
+        state:
+          glide === undefined
+            ? state
+            : {
+                ...state,
+                glide: Math.round(glide * GLIDE_STEPS) / GLIDE_STEPS,
+              },
+      };
+      return position;
+    },
+  };
+}
+
 function createLightCyclesPositionDecoder(): (
   position: string
 ) => LightCyclesState | null {
@@ -176,6 +204,7 @@ function createLightCyclesPositionDecoder(): (
   let previousPosition: string | undefined;
   let previousState: LightCyclesState | null = null;
   return (position: string) => {
+    if (position === rendered?.position) return rendered.state;
     if (position === latestPosition) return latestState;
     if (position === previousPosition) return previousState;
     const decoded = decodeUncachedLightCyclesPosition(position);

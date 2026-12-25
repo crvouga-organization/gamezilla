@@ -6,6 +6,7 @@ import {
   observeLivePosition,
   type PresentationVisibility,
 } from '@product/game-sensory-client/live-position';
+import { SimulationDispatch } from '@product/game-simulation-shared/simulation-dispatch';
 import { RequestSimulationSnapshot } from '@product/game-simulation-shared/simulation-messages';
 import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import type { SimulationOrigin } from '@product/game-simulation-shared/simulation-replica-origin';
@@ -16,6 +17,7 @@ export type SimulationPresentation = LivePosition;
 type Synced = { generation: string | undefined; ready: boolean };
 
 type PresentationOptions = {
+  readonly gameId?: string;
   readonly simulation: RegisteredSimulation;
   readonly clock: Clock;
   readonly frames?: FrameScheduler;
@@ -40,7 +42,8 @@ type PresentationOptions = {
 function startPresentationLoop(
   options: PresentationOptions,
   replica: SimulationReplica,
-  refresh: () => void
+  refresh: () => void,
+  dispatch: SimulationDispatch
 ): () => void {
   let position: string | null = null;
   let encoded: unknown = null;
@@ -57,6 +60,7 @@ function startPresentationLoop(
     release: () => replica.release(),
     changed: options.changed,
     sample: () => {
+      dispatch.checkHealth();
       const stale = !options.isReady() || replica.isStale();
       if (!stale) {
         replica.pump();
@@ -88,21 +92,16 @@ export function connectSimulationPresentation(options: PresentationOptions) {
   const replica = new SimulationReplica({
     simulation: options.simulation,
     clock: options.clock,
-    send: options.send,
+    send: (message): string | null => dispatch.send(message),
     measure: options.measure,
     ...(options.origin === undefined ? {} : { origin: options.origin }),
     ...(options.onDevice === undefined ? {} : { onDevice: options.onDevice }),
     watching: options.watching,
   });
-  const unsubscribe = options.subscribeSignal((message) => {
-    const generation = options.generation();
-    if (
-      options.isReady() &&
-      generation !== undefined &&
-      replica.receive(message, generation)
-    )
-      options.accepted?.(message);
-  });
+  const dispatch = new SimulationDispatch(options, replica);
+  const unsubscribe = options.subscribeSignal((message) =>
+    dispatch.receive(message)
+  );
   const synced: Synced = {
     generation: options.generation(),
     ready: options.isReady(),
@@ -112,15 +111,16 @@ export function connectSimulationPresentation(options: PresentationOptions) {
     if (generation === undefined || !options.isReady()) return;
     synced.generation = generation;
     synced.ready = true;
+    dispatch.reset();
     replica.resynchronize();
     options.send(RequestSimulationSnapshot({ version: 1 }));
   };
   const unsubscribeRoom = subscribeSimulationRoom(
     options,
-    { replica, synced },
+    { replica, synced, dispatch },
     refresh
   );
-  const stopFrames = startPresentationLoop(options, replica, refresh);
+  const stopFrames = startPresentationLoop(options, replica, refresh, dispatch);
   return {
     replica,
     refresh,
@@ -128,6 +128,7 @@ export function connectSimulationPresentation(options: PresentationOptions) {
       stopFrames();
       unsubscribe();
       unsubscribeRoom();
+      dispatch.reset();
       replica.reset();
     },
   };
@@ -135,10 +136,14 @@ export function connectSimulationPresentation(options: PresentationOptions) {
 
 function subscribeSimulationRoom(
   options: PresentationOptions,
-  view: { readonly replica: SimulationReplica; readonly synced: Synced },
+  view: {
+    readonly replica: SimulationReplica;
+    readonly synced: Synced;
+    readonly dispatch: SimulationDispatch;
+  },
   refresh: () => void
 ): () => void {
-  const { replica, synced } = view;
+  const { replica, synced, dispatch } = view;
   return options.subscribeRoom(() => {
     const generation = options.generation();
     const ready = options.isReady();
@@ -146,7 +151,9 @@ function subscribeSimulationRoom(
       synced.generation !== generation || synced.ready !== ready;
     synced.generation = generation;
     synced.ready = ready;
-    if (!ready || generation === undefined) replica.reset();
-    else if (invalidated || replica.isStale()) refresh();
+    if (!ready || generation === undefined) {
+      dispatch.reset();
+      replica.reset();
+    } else if (invalidated || replica.isStale()) refresh();
   });
 }

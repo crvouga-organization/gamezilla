@@ -170,6 +170,31 @@ export class RollbackTimeline<S, I> {
     return null;
   }
 
+  trimPrediction(tick: number): void {
+    assert.ok(tick >= this.base.tick, 'cannot trim confirmed state');
+    if (this.dirtyFrom <= this.presentTick() && tick < this.presentTick())
+      this.states.length = tick - this.base.tick + 1;
+  }
+
+  workTo(tick: number): number {
+    const present = this.presentTick();
+    return Math.max(present, tick) - Math.min(present, this.dirtyFrom - 1);
+  }
+
+  restorePrediction(
+    states: readonly S[],
+    pending: readonly SimulationInput<I>[]
+  ): void {
+    assert.ok(
+      states.length <= this.options.maxRollbackTicks,
+      'prediction exceeds rollback window'
+    );
+    // An input may have been captured while this window was in flight.
+    if (JSON.stringify(this.pending()) !== JSON.stringify(pending)) return;
+    this.states = [this.base.state, ...states];
+    this.dirtyFrom = Number.POSITIVE_INFINITY;
+  }
+
   advanceTo(tick: number): number {
     this.resolve();
     const limit = Math.min(

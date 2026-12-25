@@ -38,6 +38,16 @@ export class SimulationInputTiming {
     return durations;
   }
 
+  acknowledgeAll(
+    acknowledged: Readonly<Record<string, number>>,
+    at: number
+  ): number[] {
+    const samples: number[] = [];
+    for (const side of this.players.keys())
+      samples.push(...this.acknowledge(side, acknowledged[side] ?? 0, at));
+    return samples;
+  }
+
   clear(): void {
     this.players.clear();
   }
