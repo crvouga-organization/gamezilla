@@ -59,6 +59,12 @@ function exactAliases(
   });
 }
 
+function hasConditionalSubpath(pkg: AliasPackage): boolean {
+  return Object.entries(pkg.exports).some(
+    ([key, target]) => key.startsWith('./') && isJsonRecord(target)
+  );
+}
+
 export function pathAliases(
   packages: readonly AliasPackage[]
 ): Record<string, string[]> {
@@ -67,6 +73,7 @@ export function pathAliases(
   for (const pkg of sorted) {
     if (!isTypeScript(pkg) || pkg.sources.size === 0) continue;
     if (DESIGN_SYSTEM_PACKAGES.has(pkg.dir)) continue;
+    if (hasConditionalSubpath(pkg)) continue;
     const wildcard = `${pkg.name}/*`;
     assert.ok(
       paths[wildcard] === undefined,
