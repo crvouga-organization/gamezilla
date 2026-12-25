@@ -1,4 +1,7 @@
 import { expect, test } from 'bun:test';
+import { installActorHost } from '@platform/async-shared/actor';
+import { localPorts } from '@platform/async-shared/actor-protocol';
+import entry from '@product/game-puzzle-client/catalogue-decode.actor';
 import { catalogueSourceStream } from '@product/game-puzzle-client/catalogue-source-stream';
 
 const HEADER = 'Id,Position,Line';
@@ -44,7 +47,7 @@ test('a plain file passes through byte for byte', async () => {
 });
 
 test('a byte order mark and carriage returns on the header are accepted', async () => {
-  const plain = new TextEncoder().encode(`﻿${HEADER}\r\na,b,c\r\n`);
+  const plain = new TextEncoder().encode(`\uFEFF${HEADER}\r\na,b,c\r\n`);
   const file = new File([plain], 'a.csv');
   expect(await drain(catalogueSourceStream(file, SOURCE, never))).toEqual(
     plain
@@ -97,4 +100,98 @@ test('stopping aborts the read', async () => {
   await chunks.next();
   controller.abort(new Error('stopped'));
   await expect(Array.fromAsync(chunks)).rejects.toThrow('stopped');
+});
+
+function instrumentHost() {
+  const calls = { asks: 0, stops: 0 };
+  const remove = installActorHost((name) => {
+    expect(name).toBe('catalogue-decode');
+    const [client, server] = localPorts();
+    entry(server);
+    return {
+      listen: client.listen,
+      post(message) {
+        calls.asks++;
+        client.post(message);
+      },
+      close() {
+        calls.stops++;
+        client.close();
+      },
+    };
+  });
+  return { calls, remove };
+}
+
+test('a paused upload requests one bounded block and cancellation closes the actor', async () => {
+  const { calls, remove } = instrumentHost();
+  try {
+    const plain = new Uint8Array(16 * 1024 * 1024).fill(97);
+    plain.set(new TextEncoder().encode(HEADER + '\n'));
+    const file = new File(
+      [new Uint8Array(Bun.zstdCompressSync(plain))],
+      'pile.zst'
+    );
+    const reader = catalogueSourceStream(file, SOURCE, never).getReader();
+    expect(calls.asks).toBe(0);
+    const first = await reader.read();
+    expect(first.value?.length).toBe(128 * 1024);
+    await Promise.resolve();
+    expect(calls.asks).toBe(1);
+    await reader.cancel();
+    expect(calls.stops).toBe(1);
+    expect(calls.asks).toBe(1);
+  } finally {
+    remove();
+  }
+});
+
+test('abort during a pending decode rejects the read and stops its actor', async () => {
+  const { calls, remove } = instrumentHost();
+  try {
+    const abort = new AbortController();
+    const file = new File(
+      [new Uint8Array(Bun.zstdCompressSync(csvOf(500)))],
+      'pile.zst'
+    );
+    const pending = catalogueSourceStream(file, SOURCE, abort.signal)
+      .getReader()
+      .read();
+    await Promise.resolve();
+    expect(calls.asks).toBe(1);
+    abort.abort(new Error('stopped'));
+    await expect(pending).rejects.toThrow('stopped');
+    expect(calls.stops).toBe(1);
+  } finally {
+    remove();
+  }
+});
+
+test('rejects a truncated final block, an excessive window and a mismatched compressed header', async () => {
+  const packed = new Uint8Array(Bun.zstdCompressSync(csvOf(60000)));
+  for (const bytes of [
+    packed.slice(0, -1),
+    new Uint8Array([40, 181, 47, 253, 0, 160, 1, 0, 0]),
+    new Uint8Array(Bun.zstdCompressSync('wrong,header\n')),
+  ]) {
+    await expect(
+      drain(catalogueSourceStream(new File([bytes], 'pile.zst'), SOURCE, never))
+    ).rejects.toThrow();
+  }
+});
+
+test('local fallback streams concatenated frames across device slice boundaries', async () => {
+  const plain = csvOf(60000);
+  const packed = new Uint8Array(Bun.zstdCompressSync(plain));
+  const count = Math.ceil(1100000 / packed.length);
+  const file = new File(
+    Array.from({ length: count }, () => packed),
+    'pile.ZST'
+  );
+  let total = 0;
+  for await (const chunk of catalogueSourceStream(file, SOURCE, never)) {
+    expect(chunk.length).toBeLessThanOrEqual(128 * 1024);
+    total += chunk.length;
+  }
+  expect(total).toBe(plain.length * count);
 });
