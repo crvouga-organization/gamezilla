@@ -9,17 +9,7 @@ interface DiffEntry {
 }
 
 function diffEntries(root: string, before: string, after: string): DiffEntry[] {
-  const tokens = git(
-    root,
-    '-c',
-    'diff.renameLimit=0',
-    'diff',
-    '-M',
-    '--name-status',
-    '-z',
-    before,
-    after
-  )
+  const tokens = git(root, 'diff', '-M', '--name-status', '-z', before, after)
     .split('\0')
     .slice(0, -1)
     .values();
@@ -73,6 +63,7 @@ function followedHistory(
     root,
     '-c',
     'diff.renameLimit=0',
+    '--literal-pathspecs',
     'log',
     '--follow',
     '--format=%H %s',
