@@ -165,6 +165,11 @@ const matchRoomRestarts = defineAction<MatchWorld>({
   },
 });
 
+export const nextRequestArrivesAgain = nextRequestAfter(
+  'nextRequestArrivesAgain',
+  'request arrives again'
+);
+
 export const FAULT_ACTIONS: readonly CatalogAction<MatchWorld>[] = [
   nextRequest('nextRequestIsLost', { kind: 'request is lost' }),
   nextRequest('nextAnswerIsLost', { kind: 'answer is lost' }),
@@ -172,7 +177,7 @@ export const FAULT_ACTIONS: readonly CatalogAction<MatchWorld>[] = [
     kind: 'connection breaks after the answer',
   }),
   nextRequestAfter('nextRequestIsLate', 'request is late'),
-  nextRequestAfter('nextRequestArrivesAgain', 'request arrives again'),
+  nextRequestArrivesAgain,
   deviceGoesOffline,
   deviceComesBack,
   nextConflicts('nextSavesConflict', 'command'),

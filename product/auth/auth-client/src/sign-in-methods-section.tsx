@@ -1,7 +1,8 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import type {
-  OauthProviderId,
-  SignInMethodId,
+import {
+  OAUTH_PROVIDER_IDS,
+  type OauthProviderId,
+  type SignInMethodId,
 } from '@platform/sign-in-shared/sign-in-method';
 import {
   Collection,
@@ -142,11 +143,15 @@ function MethodsArriving(props: {
         )}
       </For>
       <Show when={props.providers.length === 0}>
-        <Entry
-          behavior="read"
-          title={<Trans>Loading your sign-in methods…</Trans>}
-          description={<Trans>Checking…</Trans>}
-        />
+        <For each={OAUTH_PROVIDER_IDS}>
+          {() => (
+            <Entry
+              behavior="read"
+              title={<Trans>Loading your sign-in methods…</Trans>}
+              description={<Trans>Checking…</Trans>}
+            />
+          )}
+        </For>
       </Show>
     </Collection>
   );

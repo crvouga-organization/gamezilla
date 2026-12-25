@@ -52,6 +52,7 @@ import type {
   JourneyHost,
   JourneyWorld,
 } from '@product/app-shell-harness/journey-types';
+import type { MatchCheck } from '@product/app-shell-harness/matchmaking-health';
 import type { EnvFile, EnvOrigins } from '@product/infra-shared/env-file';
 import { envOrigins } from '@product/infra-shared/env-file';
 import {
@@ -73,6 +74,8 @@ const SSO_CALLBACK_PATH = '/sso-callback';
 const RUN_ID = wallClock.now().toString(36);
 
 export type LiveWorld = JourneyWorld & {
+  readonly anotherPlayer: () => JourneyHost;
+  matchCheck?: MatchCheck;
   readonly hostView: () => Device['view'];
   readonly ctx: ScenarioContext;
   readonly env: SecretsEnv;
@@ -459,20 +462,22 @@ export function useLiveWorld(target?: LiveTarget): void {
   setWorld<LiveScenario>({
     create: (ctx) => {
       const origins = liveOrigins(env, target);
-      const scenario = browsing(
-        target ?? {
-          webOrigin: origins.web,
-          apiOrigin: origins.api,
-          googleAuthorizationOrigin: 'https://accounts.google.com',
-          oauthCallbackOrigin: env.oauthCallbackOrigin,
-          http,
-        },
-        ctx.testId,
-        store
-      );
+      const endpoint = target ?? {
+        webOrigin: origins.web,
+        apiOrigin: origins.api,
+        googleAuthorizationOrigin: 'https://accounts.google.com',
+        oauthCallbackOrigin: env.oauthCallbackOrigin,
+        http,
+      };
+      const scenario = browsing(endpoint, ctx.testId, store);
       const cleanups: (() => Promise<void>)[] = [];
       return Promise.resolve({
         ctx,
+        anotherPlayer: () => {
+          const player = browsing(endpoint, ctx.testId, null);
+          cleanups.push(player.close);
+          return player.host;
+        },
         hostView: scenario.hostView,
         env,
         deployed: () => envFile(env.env),

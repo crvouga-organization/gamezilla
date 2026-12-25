@@ -11,7 +11,9 @@ spec:
     critical journey and every game's own health check passed: signing in,
     finding or making a game, playing moves that the other player sees and
     that are still there afterwards, going offline and coming back, and
-    ending the game. Each game is checked on its own. A check that did not
+    ending the game. Each matchmaking game must deliver the same ongoing match to
+    every seat within five seconds of the last search. Each game is checked
+    on its own. A check that did not
     run is not a pass.
   ratioMetric:
     counter: false

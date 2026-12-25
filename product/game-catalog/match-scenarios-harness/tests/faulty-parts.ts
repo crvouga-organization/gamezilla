@@ -58,39 +58,46 @@ export function afterCommands(
   });
 }
 
+type Deliver = (ctx: Delivery) => ReturnType<Consumer['handler']>;
+
+function alterDeliveries(
+  ids: readonly string[],
+  alter: (deliver: Deliver) => Deliver
+): MatchParts {
+  function wrap(consumer: Consumer): Consumer {
+    if (!ids.includes(consumer.id)) return consumer;
+    const { prepareAndBind, handler } = consumer;
+    if (prepareAndBind !== undefined)
+      return {
+        ...consumer,
+        prepareAndBind: async (ctx, payload) =>
+          alter(await prepareAndBind(ctx, payload)),
+      };
+    return {
+      ...consumer,
+      handler: (ctx, payload) =>
+        alter((delivery) => handler(delivery, payload))(ctx),
+    };
+  }
+  return serving(({ consumers }) => ({ consumers: consumers.map(wrap) }));
+}
+
 export function afterDeliveries(
   ids: readonly string[],
   spoil: (ctx: Delivery) => Promise<unknown>
 ): MatchParts {
-  const spoiled = (consumer: Consumer): Consumer => ({
-    ...consumer,
-    handler: async (ctx, payload) => {
-      const result = await consumer.handler(ctx, payload);
-      await spoil(ctx);
-      return result;
-    },
+  return alterDeliveries(ids, (deliver) => async (ctx) => {
+    const result = await deliver(ctx);
+    await spoil(ctx);
+    return result;
   });
-  return serving(({ consumers }) => ({
-    consumers: consumers.map((consumer) =>
-      ids.includes(consumer.id) ? spoiled(consumer) : consumer
-    ),
-  }));
 }
 
 export function duringDeliveries(
   ids: readonly string[],
   change: (ctx: Delivery) => Delivery
 ): MatchParts {
-  return serving(({ consumers }) => ({
-    consumers: consumers.map((consumer) =>
-      ids.includes(consumer.id)
-        ? {
-            ...consumer,
-            handler: (ctx, payload) => consumer.handler(change(ctx), payload),
-          }
-        : consumer
-    ),
-  }));
+  return alterDeliveries(ids, (deliver) => (ctx) => deliver(change(ctx)));
 }
 
 export function withoutDeliveries(...ids: readonly string[]): MatchParts {

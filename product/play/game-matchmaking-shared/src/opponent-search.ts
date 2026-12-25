@@ -44,6 +44,7 @@ import {
 } from './multiplayer-space-access';
 import { OpponentRequested } from './opponent-requested';
 import { publishMatchGame } from './publish-match-game';
+import { isMonitorAccount } from './ready-opponent-pools';
 import { readOngoingGames, reconcileLiveGames } from './reconcile-live-games';
 import {
   projectOpponentSearch,
@@ -106,11 +107,15 @@ async function searchedRatingFor(
 function searchData(
   control: MatchChoice,
   rules: TurnGames,
-  asked: { readonly rating: number; readonly stakes: PlayStakes }
+  asked: {
+    readonly rating: number;
+    readonly stakes: PlayStakes;
+    readonly monitor: boolean;
+  }
 ) {
   return asKeywordRecord(
     {
-      [OPPONENT_POOL_KEY]: opponentPool(control.id, rules),
+      [OPPONENT_POOL_KEY]: opponentPool(control.id, rules, asked.monitor),
       [OPPONENT_RATING_KEY]: asked.rating,
       [OPPONENT_TIME_CONTROL_KEY]: control.id,
       ...(asked.stakes === 'casual'
@@ -153,6 +158,9 @@ async function queueSearch(
     ownerId: ctx.env.actorId,
     requestId: input.requestId,
     data: searchData(control, rules, {
+      monitor:
+        ctx.env.synthetic === true &&
+        (await isMonitorAccount(ctx.tx, ctx.env.actorId)),
       rating: searchedRating,
       stakes: input.stakes ?? 'rated',
     }),

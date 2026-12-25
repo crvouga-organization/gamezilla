@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { SvgFinish } from '@platform/ui-client/create-icon';
+import { SwapText } from '@platform/ui-client/text';
 import {
   CycleHull,
   TRAIL_PALETTE,
@@ -282,9 +283,15 @@ export function ArenaOverlay(props: {
       <Show when={props.overlay}>
         {(overlay) => (
           <div class={styles['banner']}>
-            <span class={styles['title']}>{overlay().title}</span>
+            <span class={styles['title']}>
+              <SwapText>{overlay().title}</SwapText>
+            </span>
             <Show when={overlay().detail}>
-              {(detail) => <span class={styles['detail']}>{detail()}</span>}
+              {(detail) => (
+                <span class={styles['detail']}>
+                  <SwapText>{detail()}</SwapText>
+                </span>
+              )}
             </Show>
           </div>
         )}
