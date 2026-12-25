@@ -6,6 +6,24 @@
     "count": 1
   },
   {
+    "file": ".gitignore",
+    "find": "pkgs/ui-testing/.cache/\npkgs/simulation/.cache/\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": ".gitignore",
+    "find": "libs/chess/.cache/\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": ".gitignore",
+    "find": "pkgs/postgres/.postgres/\n\n",
+    "replace": "",
+    "count": 1
+  },
+  {
     "file": "biome.json",
     "find": "      \"!qa\",\n      \"!!pkgs/postgres/.postgres\"\n",
     "replace": "      \"!qa\"\n",
@@ -343,7 +361,7 @@
   },
   {
     "file": "libs/tools-harness-ts/scripts/package-names.test.ts",
-    "find": "\nconst flat = (\n  name: string,\n  category: string,\n  language: string,\n  tier = 'pkgs'\n): NamedPackage => ({\n  dir: `${tier}/${name}`,\n  name: `@${tier}/${name}`,\n  category,\n  language,\n});\n\nconst checkFlat = (one: NamedPackage) =>\n  packageNameViolations([one], flatPackageViolations);\n\ndescribe('the flat layout: a name spells runtime, then language', () => {\n  test('suffix parsing', () => {\n    expect(languageOfName('@pkgs/clock-shared-swift')).toBe('swift');\n    expect(languageOfName('@pkgs/codegen-root-server-ts')).toBe('typescript');\n    expect(languageOfName('@pkgs/game-protocol')).toBeUndefined();\n    expect(withoutLanguageSuffix('@pkgs/clock-shared-swift')).toBe(\n      '@pkgs/clock-shared'\n    );\n    expect(categoryOfName('@libs/chess-puzzle-client-ts')).toBe('client');\n    expect(categoryOfName('@pkgs/sql-client-root-shared-ts')).toBe(\n      'isomorphic'\n    );\n    expect(categoryOfName('@pkgs/clock-shared-swift')).toBe('isomorphic');\n    expect(categoryOfName('@pkgs/friends-root-server-rust')).toBe('server');\n    expect(categoryOfName('@apps/product-api-ts')).toBe('server');\n    expect(categoryOfName('@apps/admin-api-ts')).toBe('server');\n    expect(categoryOfName('@libs/other-api-ts')).toBeUndefined();\n    expect(categoryOfName('@libs/harness-ts')).toBe('harness');\n    expect(categoryOfName('@pkgs/glicko2-ts')).toBeUndefined();\n  });\n\n  test('conforming names pass', () => {\n    expect(\n      checkFlat(flat('codegen-root-server-ts', 'server', 'typescript'))\n    ).toEqual([]);\n    expect(\n      checkFlat(flat('clock-shared-swift', 'isomorphic', 'swift'))\n    ).toEqual([]);\n    expect(checkFlat(flat('sync-contracts', 'isomorphic', 'neutral'))).toEqual(\n      []\n    );\n    expect(checkFlat(flat('client-swift', 'client', 'swift', 'apps'))).toEqual(\n      []\n    );\n    expect(\n      checkFlat(flat('product-ts', 'harness', 'typescript', 'apps'))\n    ).toEqual([]);\n  });\n\n  test('the runtime suffix spells the category, before the language suffix', () => {\n    expect(checkFlat(flat('x-client-ts', 'server', 'typescript'))).toEqual([\n      '@pkgs/x-client-ts is server, so its name ends in -server before any language suffix',\n    ]);\n    expect(\n      checkFlat(flat('tools-ts', 'harness', 'typescript', 'libs'))\n    ).toEqual([\n      '@libs/tools-ts is harness, so its name ends in -harness before any language suffix',\n    ]);\n  });\n\n  test('every package ends in its language suffix: none means no language', () => {\n    expect(checkFlat(flat('new-shared', 'isomorphic', 'typescript'))).toEqual([\n      '@pkgs/new-shared is typescript, so its name ends in -ts',\n    ]);\n    expect(checkFlat(flat('product', 'harness', 'typescript', 'apps'))).toEqual(\n      ['@apps/product is typescript, so its name ends in -ts']\n    );\n    expect(checkFlat(flat('clock-shared', 'isomorphic', 'swift'))).toEqual([\n      '@pkgs/clock-shared is swift, so its name ends in -swift',\n    ]);\n  });\n\n  test('a name never spells a language it does not declare', () => {\n    expect(\n      checkFlat(flat('a-shared-swift', 'isomorphic', 'typescript'))\n    ).toEqual([\n      '@pkgs/a-shared-swift is typescript but its name spells swift (-swift)',\n    ]);\n    expect(\n      checkFlat(flat('sync-contracts-ts', 'isomorphic', 'neutral'))\n    ).toEqual([\n      '@pkgs/sync-contracts-ts is language-neutral, so its name ends in no language suffix (not -ts)',\n    ]);\n  });\n});\n\ndescribe('the flat layout: scope, directory and uniqueness', () => {\n  test('the scope is the tier directory and the rest is the directory name', () => {\n    const named = flat('a-shared-ts', 'isomorphic', 'typescript');\n    expect(checkFlat({ ...named, dir: 'libs/a-shared-ts' })).toEqual([\n      'libs/a-shared-ts: @pkgs/a-shared-ts lives in libs/a-shared-ts, so it is named @libs/a-shared-ts',\n    ]);\n    expect(checkFlat({ ...named, dir: 'pkgs/b-shared-ts' })).toEqual([\n      'pkgs/b-shared-ts: @pkgs/a-shared-ts lives in pkgs/b-shared-ts, so it is named @pkgs/b-shared-ts',\n    ]);\n  });\n\n  test('names are scoped lower-kebab-case', () => {\n    for (const name of [\n      'a-shared-ts',\n      '@pkgs/A-shared-ts',\n      '@pkgs/a_shared-ts',\n      '@other/a-shared-ts',\n      7,\n    ])\n      expect(\n        checkFlat({\n          dir: 'pkgs/a-shared-ts',\n          name,\n          category: 'isomorphic',\n          language: 'typescript',\n        })\n      ).toEqual([expect.stringContaining('is not @pkgs/<lower-kebab-case>')]);\n  });\n\n  test('two packages never share a name', () => {\n    const one = flat('value-shared-ts', 'isomorphic', 'typescript');\n    expect(\n      packageNameViolations(\n        [one, { ...one, dir: 'pkgs/value-shared-ts-copy' }],\n        flatPackageViolations\n      )\n    ).toContain(\n      '@pkgs/value-shared-ts is the name of both pkgs/value-shared-ts and pkgs/value-shared-ts-copy'\n    );\n  });\n});\n",
+    "find": "\nconst flat = (\n  name: string,\n  category: string,\n  language: string,\n  tier = 'pkgs'\n): NamedPackage => ({\n  dir: `${tier}/${name}`,\n  name: `@${tier}/${name}`,\n  category,\n  language,\n});\n\nconst checkFlat = (one: NamedPackage) =>\n  packageNameViolations([one], flatPackageViolations);\n\ndescribe('the flat layout: a name spells runtime, then language', () => {\n  test('suffix parsing', () => {\n    expect(languageOfName('@pkgs/clock-shared-swift')).toBe('swift');\n    expect(languageOfName('@pkgs/codegen-root-server-ts')).toBe('typescript');\n    expect(languageOfName('@pkgs/game-protocol')).toBeUndefined();\n    expect(withoutLanguageSuffix('@pkgs/clock-shared-swift')).toBe(\n      '@pkgs/clock-shared'\n    );\n    expect(categoryOfName('@libs/chess-puzzle-client-ts')).toBe('client');\n    expect(categoryOfName('@pkgs/sql-client-root-shared-ts')).toBe(\n      'isomorphic'\n    );\n    expect(categoryOfName('@pkgs/clock-shared-swift')).toBe('isomorphic');\n    expect(categoryOfName('@pkgs/friends-root-server-rust')).toBe('server');\n    expect(categoryOfName('@apps/product-api-ts')).toBe('server');\n    expect(categoryOfName('@apps/admin-api-ts')).toBe('server');\n    expect(categoryOfName('@libs/other-api-ts')).toBeUndefined();\n    expect(categoryOfName('@libs/harness-ts')).toBe('harness');\n    expect(categoryOfName('@pkgs/glicko2-ts')).toBeUndefined();\n  });\n\n  test('conforming names pass', () => {\n    expect(\n      checkFlat(flat('codegen-root-server-ts', 'server', 'typescript'))\n    ).toEqual([]);\n    expect(\n      checkFlat(flat('clock-shared-swift', 'isomorphic', 'swift'))\n    ).toEqual([]);\n    expect(checkFlat(flat('sync-contracts', 'isomorphic', 'neutral'))).toEqual(\n      []\n    );\n    expect(checkFlat(flat('client-swift', 'client', 'swift', 'apps'))).toEqual(\n      []\n    );\n    expect(\n      checkFlat(flat('product-ts', 'harness', 'typescript', 'apps'))\n    ).toEqual([]);\n  });\n\n  test('the runtime suffix spells the category, before the language suffix', () => {\n    expect(checkFlat(flat('x-client-ts', 'server', 'typescript'))).toEqual([\n      '@pkgs/x-client-ts is server, so its name ends in -server before any language suffix',\n    ]);\n    expect(\n      checkFlat(flat('tools-ts', 'harness', 'typescript', 'libs'))\n    ).toEqual([\n      '@libs/tools-ts is harness, so its name ends in -harness before any language suffix',\n    ]);\n  });\n});\n\ndescribe('the flat layout: language suffixes', () => {\n  test('every package ends in its language suffix: none means no language', () => {\n    expect(checkFlat(flat('new-shared', 'isomorphic', 'typescript'))).toEqual([\n      '@pkgs/new-shared is typescript, so its name ends in -ts',\n    ]);\n    expect(checkFlat(flat('product', 'harness', 'typescript', 'apps'))).toEqual(\n      ['@apps/product is typescript, so its name ends in -ts']\n    );\n    expect(checkFlat(flat('clock-shared', 'isomorphic', 'swift'))).toEqual([\n      '@pkgs/clock-shared is swift, so its name ends in -swift',\n    ]);\n  });\n\n  test('a name never spells a language it does not declare', () => {\n    expect(\n      checkFlat(flat('a-shared-swift', 'isomorphic', 'typescript'))\n    ).toEqual([\n      '@pkgs/a-shared-swift is typescript but its name spells swift (-swift)',\n    ]);\n    expect(\n      checkFlat(flat('sync-contracts-ts', 'isomorphic', 'neutral'))\n    ).toEqual([\n      '@pkgs/sync-contracts-ts is language-neutral, so its name ends in no language suffix (not -ts)',\n    ]);\n  });\n});\n\ndescribe('the flat layout: scope, directory and uniqueness', () => {\n  test('the scope is the tier directory and the rest is the directory name', () => {\n    const named = flat('a-shared-ts', 'isomorphic', 'typescript');\n    expect(checkFlat({ ...named, dir: 'libs/a-shared-ts' })).toEqual([\n      'libs/a-shared-ts: @pkgs/a-shared-ts lives in libs/a-shared-ts, so it is named @libs/a-shared-ts',\n    ]);\n    expect(checkFlat({ ...named, dir: 'pkgs/b-shared-ts' })).toEqual([\n      'pkgs/b-shared-ts: @pkgs/a-shared-ts lives in pkgs/b-shared-ts, so it is named @pkgs/b-shared-ts',\n    ]);\n  });\n\n  test('names are scoped lower-kebab-case', () => {\n    for (const name of [\n      'a-shared-ts',\n      '@pkgs/A-shared-ts',\n      '@pkgs/a_shared-ts',\n      '@other/a-shared-ts',\n      7,\n    ])\n      expect(\n        checkFlat({\n          dir: 'pkgs/a-shared-ts',\n          name,\n          category: 'isomorphic',\n          language: 'typescript',\n        })\n      ).toEqual([expect.stringContaining('is not @pkgs/<lower-kebab-case>')]);\n  });\n\n  test('two packages never share a name', () => {\n    const one = flat('value-shared-ts', 'isomorphic', 'typescript');\n    expect(\n      packageNameViolations(\n        [one, { ...one, dir: 'pkgs/value-shared-ts-copy' }],\n        flatPackageViolations\n      )\n    ).toContain(\n      '@pkgs/value-shared-ts is the name of both pkgs/value-shared-ts and pkgs/value-shared-ts-copy'\n    );\n  });\n});\n",
     "replace": "",
     "count": 1
   },
@@ -531,6 +549,30 @@
     "file": "pkgs/chess-board-root-client-ts/tests/browser.css",
     "find": "@source \"../../**/*.{ts,tsx}\";",
     "replace": "@source \"../../../../../product/**/*.{ts,tsx}\";\n@source \"../../../../../platform/**/*.{ts,tsx}\";",
+    "count": 1
+  },
+  {
+    "file": "pkgs/logger-shared-ts/src/logger.ts",
+    "find": "'@pkgs/observability.log-event'",
+    "replace": "'@platform/observability.log-event'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/logger-shared-ts/tests/logger.test.ts",
+    "find": "'@pkgs/observability.log-event'",
+    "replace": "'@platform/observability.log-event'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/identity-scope.ts",
+    "find": "'@pkgs/observability.identity-scope'",
+    "replace": "'@platform/observability.identity-scope'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/log.ts",
+    "find": "'@pkgs/observability.log-event'",
+    "replace": "'@platform/observability.log-event'",
     "count": 1
   }
 ]

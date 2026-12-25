@@ -10,16 +10,16 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 
 function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'spec-inputs-'));
-  for (const dir of ['libs/example', 'specs/example'])
+  for (const dir of ['product/play/example', 'specs/example'])
     mkdirSync(join(root, dir), { recursive: true });
   writeFileSync(
     join(root, 'package.json'),
-    JSON.stringify({ workspaces: ['libs/*'] })
+    JSON.stringify({ workspaces: ['product/*/*'] })
   );
   writeFileSync(
-    join(root, 'libs/example/package.json'),
+    join(root, 'product/play/example/package.json'),
     JSON.stringify({
-      name: '@libs/example',
+      name: '@product/example',
       specDomains: ['example'],
       specParts: 8,
     })
@@ -35,7 +35,7 @@ function fixture(): string {
 function fingerprints(root: string): string[] {
   return Array.from({ length: 8 }, (_, i) =>
     readFileSync(
-      join(root, `libs/example/.cache/spec-inputs/part-${i}.json`),
+      join(root, `product/play/example/.cache/spec-inputs/part-${i}.json`),
       'utf8'
     )
   );
@@ -69,13 +69,17 @@ test('an edit invalidates its owned part while unrelated spec verdicts remain re
   const root = fixture();
   try {
     writeSpecInputs(root);
-    expect(specInputProblems(join(root, 'libs/example'), root)).toEqual([]);
+    expect(specInputProblems(join(root, 'product/play/example'), root)).toEqual(
+      []
+    );
     const before = fingerprints(root);
     writeFileSync(
       join(root, 'specs/example/first.feature'),
       'Feature: first\n  Scenario: changed\n    Given another person\n'
     );
-    expect(specInputProblems(join(root, 'libs/example'), root)).toHaveLength(1);
+    expect(
+      specInputProblems(join(root, 'product/play/example'), root)
+    ).toHaveLength(1);
     writeSpecInputs(root);
     const after = fingerprints(root);
     expect(after.filter((value, i) => value !== before[i])).toHaveLength(1);
@@ -123,9 +127,9 @@ test('model changes invalidate the partitions that exercise the product route', 
   try {
     mkdirSync(join(root, 'specs/app-shell'), { recursive: true });
     writeFileSync(
-      join(root, 'libs/example/package.json'),
+      join(root, 'product/play/example/package.json'),
       JSON.stringify({
-        name: '@libs/example',
+        name: '@product/example',
         specDomains: ['example', 'app-shell'],
         specParts: 8,
       })

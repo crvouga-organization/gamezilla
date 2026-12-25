@@ -6,5 +6,93 @@
   {
     "file": "libs/tools-harness-ts/reorg/reorg-fixture.ts",
     "reason": "Builds the invented old layout those tests move."
+  },
+  {
+    "file": ".gitleaks.toml",
+    "reason": "Secret scans read the whole history, so each finding is also listed at the path it had before the reorganization."
+  },
+  {
+    "file": ".gitguardian.yaml",
+    "reason": "Secret scans read the whole history, so the chess fixture snapshots are also ignored at their path before the reorganization."
+  },
+  {
+    "file": ".gitignore",
+    "reason": "Checkouts from before the reorganization still hold ignored files, secrets among them, under the old application folders."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/goal/known-bugs/bun-dev-chess-puzzle-load-file-root.json",
+    "reason": "Historical bug record: the summary names the libs/chess package that had already been removed when the bug was found."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/goal/known-bugs/first-party-mit-grant.json",
+    "reason": "Historical bug record: the summary names the package that carried the wrong licence, since removed."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/goal/known-bugs/flattened-checker-cache-dependencies.json",
+    "reason": "Historical bug record: the summary names the packages whose removal left stale cache inputs behind."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/goal/known-bugs/health-stale-spec-bridge-paths.json",
+    "reason": "Historical bug record: the summary names the module paths that had moved away and broke the bridge."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/goal/known-bugs/known-bug-proof-in-renamed-package.json",
+    "reason": "Historical bug record: the summary names the two paths whose package had been renamed away."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/goal/known-bugs/turbo-strips-tofu-secrets.json",
+    "reason": "Historical bug record: the summary quotes the task id that failed, of a package since renamed."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/goal/known-bugs/verify-published-hit-left-for-turbo.json",
+    "reason": "Historical bug record: the summary quotes the task id of the timed out cache hit, of a package since removed."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/goal/known-bugs/webview-input-wrapper-noop.json",
+    "reason": "Historical bug record: the summary names the package that owned the text input at the time."
+  },
+  {
+    "file": "pkgs/observability-archive-shared-ts/src/otlp-metric-points.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of archived metric points is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-root-server-ts/src/browser-otlp.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of browser telemetry is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-root-server-ts/src/metrics-aggregate-export.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of aggregated metrics is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/diagnostic-log.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of diagnostic spans is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/log.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of log records is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/metric-contract.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of metrics is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/otlp-gauge.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of gauges is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/process-failure.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of process failure records is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/span.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of spans is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-runtime-shared-ts/src/guarded-log-exporter.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of guarded log records is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/observability-runtime-shared-ts/src/signals.ts",
+    "reason": "The OpenTelemetry instrumentation scope name of runtime metrics is stored in the telemetry archive; renaming it would split their history."
   }
 ]

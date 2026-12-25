@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
-import { readdirSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 import ts from 'typescript';
+import { tiers } from './tsconfig-lists';
+import { repositoryWorkspace } from './workspace-model';
 
 const root = join(import.meta.dirname, '../../..');
+const workspace = repositoryWorkspace();
 const ambientSources = new Set([
   join(root, 'pkgs/ts-reset-shared-ts/src/ts-reset.ts'),
   join(root, 'pkgs/ui-root-client-ts/src/lingui-augmentation.ts'),
@@ -13,15 +15,27 @@ function nearestProject(source: string): string | undefined {
   return ts.findConfigFile(dirname(join(root, source)), ts.sys.fileExists);
 }
 
+function tierProject(source: string): string {
+  return join(root, source.split('/')[0] ?? '', 'tsconfig.json');
+}
+
+function isClientSource(file: string): boolean {
+  const [dir = '', source] = file
+    .slice(root.length + 1)
+    .split(`${sep}src${sep}`);
+  const owner = workspace.byDir.get(dir.replaceAll(sep, '/'));
+  return source !== undefined && owner?.category === 'client';
+}
+
 // regression: storybook-docgen-loads-repository-project
 test('Pong board metadata uses its source project instead of every repository test', () => {
-  expect(nearestProject('libs/pong-client-ts/src/pong-board.tsx')).toBe(
-    join(root, 'libs/tsconfig.json')
-  );
+  const board = 'libs/pong-client-ts/src/pong-board.tsx';
+  expect(nearestProject(board)).toBe(tierProject(board));
 });
 
 test('every story owner scopes metadata roots to production sources and declarations', () => {
-  for (const tier of ['libs', 'pkgs']) {
+  let stories = 0;
+  for (const tier of tiers(workspace.globs)) {
     const metadataProject = join(root, tier, 'tsconfig.json');
     const config = ts.readConfigFile(metadataProject, ts.sys.readFile);
     expect(config.error).toBeUndefined();
@@ -36,27 +50,30 @@ test('every story owner scopes metadata roots to production sources and declarat
       (file) =>
         !(
           file.startsWith(dirname(metadataProject) + sep) &&
-          /-client-ts[\\/]src[\\/]/.test(file)
+          isClientSource(file)
         ) &&
         !file.endsWith('.d.ts') &&
         !ambientSources.has(file)
     );
     expect(unrelated).toEqual([]);
-    for (const name of readdirSync(join(root, tier))) {
-      if (!name.endsWith('-client-ts')) continue;
-      const source = join(root, tier, name, 'src');
-      if (!ts.sys.directoryExists(source)) continue;
-      const stories = ts.sys.readDirectory(
+    for (const { dir, category, language } of workspace.packages) {
+      if (category !== 'client' || language !== 'typescript') continue;
+      const source = join(root, dir, 'src');
+      if (!dir.startsWith(`${tier}/`) || !ts.sys.directoryExists(source))
+        continue;
+      const components = ts.sys.readDirectory(
         source,
         ['.tsx'],
         [],
         ['**/*.stories.tsx']
       );
-      if (!stories.length) continue;
+      if (!components.length) continue;
       expect(ts.findConfigFile(source, ts.sys.fileExists)).toBe(
         metadataProject
       );
-      for (const story of stories) expect(sources.has(story)).toBe(true);
+      for (const story of components) expect(sources.has(story)).toBe(true);
+      stories += components.length;
     }
   }
+  expect(stories).toBeGreaterThan(100);
 });

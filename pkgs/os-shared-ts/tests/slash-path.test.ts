@@ -3,11 +3,11 @@ import { posix, win32 } from 'node:path';
 import { lastSegment, slashPath } from '@pkgs/os-shared-ts/slash-path';
 
 test('a relative path reads the same on every OS', () => {
-  expect(slashPath(win32.relative('C:\\repo', 'C:\\repo\\libs\\a\\b.ts'))).toBe(
-    'libs/a/b.ts'
-  );
-  expect(slashPath(posix.relative('/repo', '/repo/libs/a/b.ts'))).toBe(
-    'libs/a/b.ts'
+  expect(
+    slashPath(win32.relative('C:\\repo', 'C:\\repo\\product\\a\\b.ts'))
+  ).toBe('product/a/b.ts');
+  expect(slashPath(posix.relative('/repo', '/repo/product/a/b.ts'))).toBe(
+    'product/a/b.ts'
   );
 });
 

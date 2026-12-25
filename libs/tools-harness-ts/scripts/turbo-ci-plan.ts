@@ -76,14 +76,14 @@ const TASK_COST_FLOORS: Readonly<Record<string, number>> =
 
 function largeTypeCheck(taskId: string): boolean {
   return (
-    taskId.endsWith('harness-ts#tc') ||
+    /harness(?:-ts)?#tc$/.test(taskId) ||
     (taskId.startsWith('@apps/') && taskId.endsWith('#tc'))
   );
 }
 
 function typeCostFloor(taskId: string): number {
   if (largeTypeCheck(taskId)) return 40;
-  if (taskId.endsWith('-harness-ts#test')) return 30;
+  if (/-harness(?:-ts)?#test$/.test(taskId)) return 30;
   if (taskId.endsWith('#tc')) return 20;
   if (taskId.includes('#test')) return 18;
   if (taskId.endsWith('#lint')) return 6;
@@ -156,7 +156,7 @@ function assignedRunnerSet(
   if (task.taskId.endsWith('#lint'))
     return lintRunnerSet(cost, runnerCount, sets);
   if (largeTypeCheck(task.taskId)) return sets.typeChecks;
-  if (task.taskId.endsWith('-client-ts#tc')) return sets.clientChecks;
+  if (/-client(?:-ts)?#tc$/.test(task.taskId)) return sets.clientChecks;
   if (
     (task.taskId.endsWith('#test') || task.taskId.includes('#test:unit:')) &&
     cost >= 30
@@ -184,7 +184,7 @@ function balancedRunner(loads: readonly number[]) {
 
 function uiOrHarness(taskId: string): boolean {
   return (
-    taskId.startsWith('@apps/') || /[-\/](client|harness)-ts#/.test(taskId)
+    taskId.startsWith('@apps/') || /[-\/](client|harness)(?:-ts)?#/.test(taskId)
   );
 }
 
