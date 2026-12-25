@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/clock-client#src",
         "@platform/keyword-shared#src",
         "@platform/kv-client#src",

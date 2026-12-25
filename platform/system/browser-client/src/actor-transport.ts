@@ -3,9 +3,9 @@ import type {
   ActorEntry,
   ActorHost,
   ActorPort,
-} from '@platform/async-shared/actor';
-import { actorPool } from '@platform/async-shared/actor-pool';
-import { envelope } from '@platform/async-shared/actor-protocol';
+} from '@platform/actor-shared/actor';
+import { actorPool } from '@platform/actor-shared/actor-pool';
+import { envelope } from '@platform/actor-shared/actor-protocol';
 import type { Timers } from '@platform/clock-shared/types';
 import { hasWorkers, startWorker } from './web-tab-workers';
 

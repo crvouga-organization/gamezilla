@@ -1,5 +1,5 @@
+import { type ActorRef, openActor } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
-import { type ActorRef, openActor } from '@platform/async-shared/actor';
 import type { Message } from '@platform/message-shared/message';
 import {
   type PreparedSimulation,

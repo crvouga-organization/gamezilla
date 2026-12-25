@@ -1,4 +1,4 @@
-import type { ActorDefinition } from '@platform/async-shared/actor';
+import type { ActorDefinition } from '@platform/actor-shared/actor';
 import { MOVE_GRADES } from '@platform/turn-game-shared/game-companion';
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
 import {

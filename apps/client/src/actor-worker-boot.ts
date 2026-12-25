@@ -1,8 +1,10 @@
-import type { ActorEntry } from '@platform/async-shared/actor';
+import type { ActorEntry } from '@platform/actor-shared/actor';
 import {
   actorName,
   serveActorWorker,
 } from '@platform/browser-client/actor-transport';
+
+import { monotonicClock } from '@platform/clock-shared/wall';
 
 const entries = import.meta.glob<ActorEntry>(
   '../../../{platform,product}/**/src/*.actor.ts',
@@ -15,5 +17,6 @@ serveActorWorker(async (name) => {
   const load = matches[0]?.[1];
   if (matches.length !== 1 || !load)
     throw new Error('Missing or ambiguous actor entry');
-  return load();
+  const entry = await load();
+  return (port) => entry(port, monotonicClock);
 });

@@ -15,7 +15,11 @@ import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
-import { MAX_SQLITE_VARS, type MergeGroup, planGroups } from './merge-plan';
+import {
+  MAX_SQLITE_VARS,
+  type MergeGroup,
+  planGroups,
+} from '@platform/sync-engine-wire-client/merge-plan';
 import type { PreparedTables } from './merge-preparation';
 
 const TABLE_NAME_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;

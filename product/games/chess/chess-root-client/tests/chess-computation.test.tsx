@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { i18n } from '@lingui/core';
-import { type ActorHost, installActorHost } from '@platform/async-shared/actor';
+import { type ActorHost, installActorHost } from '@platform/actor-shared/actor';
 import type {
   CompanionSuggestion,
   MoveVerdict,

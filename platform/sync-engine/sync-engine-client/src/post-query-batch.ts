@@ -6,10 +6,13 @@ import type {
 import {
   extractResponses,
   validateWireQueryBatch,
-} from './query-wire-response';
-import { encodedQuery, queryChunks } from './sync-wire-client';
+} from '@platform/sync-engine-wire-client/query-wire-response';
+import {
+  encodedQuery,
+  queryChunks,
+} from '@platform/sync-engine-wire-client/sync-wire-client';
 
-export { validateWireQueryBatch } from './query-wire-response';
+export { validateWireQueryBatch } from '@platform/sync-engine-wire-client/query-wire-response';
 
 const MAX_CONCURRENT_BATCHES = 3;
 

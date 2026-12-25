@@ -12,8 +12,8 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
-    "@platform/async-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/ui-client": "workspace:*",

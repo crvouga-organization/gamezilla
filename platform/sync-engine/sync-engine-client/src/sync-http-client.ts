@@ -15,6 +15,11 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
+import {
+  decodeSync,
+  encodedUpload,
+} from '@platform/sync-engine-wire-client/sync-wire-client';
+import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
 import { postQueriesVia } from './post-query-batch';
 import type { QueryRequest } from './subscription-runtime';
@@ -22,8 +27,6 @@ import { createBlobTransport } from './sync-blob-transport';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
 import { SyncHttpServerError } from './sync-http-server-error';
-import { decodeSync, encodedUpload } from './sync-wire-client';
-import { validMutationResponse } from './valid-mutation-response';
 
 export type SyncHttpFetch = (
   input: RequestInfo | URL,

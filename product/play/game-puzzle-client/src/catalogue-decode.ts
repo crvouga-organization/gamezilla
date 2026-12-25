@@ -1,4 +1,4 @@
-import { type ActorDefinition, openActor } from '@platform/async-shared/actor';
+import { type ActorDefinition, openActor } from '@platform/actor-shared/actor';
 import { zstdDecoded } from '@product/puzzle-import-shared/catalogue-zstd-stream';
 import { readCatalogueFile } from './catalogue-file-reading';
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { installActorHost } from '@platform/async-shared/actor';
-import { localPorts } from '@platform/async-shared/actor-protocol';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import entry from '@product/game-puzzle-client/catalogue-decode.actor';
 import { catalogueSourceStream } from '@product/game-puzzle-client/catalogue-source-stream';
 

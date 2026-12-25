@@ -2,7 +2,7 @@ import {
   type ActorDefinition,
   type ActorRef,
   openActor,
-} from '@platform/async-shared/actor';
+} from '@platform/actor-shared/actor';
 import type { ExchangePlan, RackBenchmark } from './word-tiles-equity';
 import type { WordLookup } from './word-tiles-lexicon-codec';
 import type { GeneratedMove } from './word-tiles-moves';

@@ -1,5 +1,5 @@
+import { type ActorRef, openActor } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
-import { type ActorRef, openActor } from '@platform/async-shared/actor';
 import {
   MAX_QUERY_BATCH,
   type MutationRequestItem,
@@ -17,7 +17,8 @@ async function run(task: Task, signal?: AbortSignal): Promise<Result> {
   let actor = runtime.worker;
   try {
     actor ??= openActor(syncWire);
-    if (actor.remote) runtime.worker = actor;
+    if (!actor.remote) return processWire(task);
+    runtime.worker = actor;
     return await actor.ask(task, signal ? { signal } : undefined);
   } catch {
     signal?.throwIfAborted();

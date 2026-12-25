@@ -1,9 +1,9 @@
-import { assert } from '@platform/assert-shared/singleton';
 import {
   type ActorDefinition,
   type ActorRef,
   openActor,
-} from '@platform/async-shared/actor';
+} from '@platform/actor-shared/actor';
+import { assert } from '@platform/assert-shared/singleton';
 import type { Timers } from '@platform/clock-shared/types';
 
 const BULK_FRAME_LENGTH = 16 * 1024;

@@ -4,10 +4,12 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/turn-game-shared#src",
         "@platform/uuid-shared#src",
-        "@product/game-session-shared#src"
+        "@product/game-session-shared#src",
+        "@product/game-simulation-shared#src"
       ]
     }
   }

@@ -1,13 +1,13 @@
+import type {
+  MutationBatchResponse as MutationUploadResult,
+  MutationRequestItem as MutationUploadRow,
+} from '@platform/sync-engine-shared/v2';
 import {
   MAX_MUTATIONS_BODY_BYTES,
   type MutationRequestItem,
   type MutationVerdict,
   PAYLOAD_TOO_LARGE,
 } from '@platform/sync-engine-shared/v2';
-import type {
-  MutationUploadResult,
-  MutationUploadRow,
-} from './mutation-upload-queue';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;

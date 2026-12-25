@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { installActorHost } from '@platform/async-shared/actor';
-import { localPorts } from '@platform/async-shared/actor-protocol';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
@@ -13,8 +13,8 @@ import {
 } from '@platform/sync-engine-client/merge';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-change-sql-client';
+import serveMerge from '@platform/sync-engine-wire-client/sync-merge-plan.actor';
 import { stopMergePreparation } from '../src/merge-preparation';
-import serveMerge from '../src/sync-merge-plan.actor';
 
 const puzzleBoards = defineTable({
   domain: 'puzzle',

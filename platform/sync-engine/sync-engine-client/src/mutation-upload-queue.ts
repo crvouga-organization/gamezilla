@@ -22,6 +22,11 @@ import {
   type StoredMutation,
   toWireRow,
 } from '@platform/sync-engine-snapshots-client/stored-mutation-rows';
+import { prepareUpload } from '@platform/sync-engine-wire-client/sync-wire-client';
+import {
+  oversizedVerdict,
+  validMutationResponse,
+} from '@platform/sync-engine-wire-client/valid-mutation-response';
 import { MutationRetries } from './cancel-unaccepted-mutation';
 import {
   buildUploadAckStatements,
@@ -35,12 +40,7 @@ import {
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 import { createPendingChangeTiming } from './sync-reachability';
-import { prepareUpload } from './sync-wire-client';
 import type { TableChangeBus } from './table-change-bus';
-import {
-  oversizedVerdict,
-  validMutationResponse,
-} from './valid-mutation-response';
 
 export { storeRejection } from './mutation-status';
 

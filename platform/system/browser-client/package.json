@@ -14,7 +14,7 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@platform/async-shared": "workspace:*",
+    "@platform/actor-shared": "workspace:*",
     "@platform/browser-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*"
   },

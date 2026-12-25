@@ -29,8 +29,9 @@ import { createEffect, onCleanup } from 'solid-js';
 import { installBrowserActors } from './actor-host';
 import { loadPlatformPorts } from './load-platform-ports';
 
-const uninstallActors = installBrowserActors(wallTimers);
-if (import.meta.hot) import.meta.hot.dispose(uninstallActors);
+const actors = installBrowserActors(wallTimers, monotonicClock);
+export const inspectClientActors = actors.inspect;
+if (import.meta.hot) import.meta.hot.dispose(actors.dispose);
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();

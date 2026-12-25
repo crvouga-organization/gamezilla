@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { present } from '@platform/assert-shared/present';
-import { installActorHost } from '@platform/async-shared/actor';
-import { localPorts } from '@platform/async-shared/actor-protocol';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import decodeEntry from '../src/room-decode.actor';
 import { Socket, websocketRig } from './reference-websocket';

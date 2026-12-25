@@ -1,4 +1,4 @@
-import { type ActorDefinition, openActor } from '@platform/async-shared/actor';
+import { type ActorDefinition, openActor } from '@platform/actor-shared/actor';
 import {
   type ChessLine,
   readNotation,

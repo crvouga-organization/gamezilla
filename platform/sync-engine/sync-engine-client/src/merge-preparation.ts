@@ -1,4 +1,4 @@
-import { type ActorRef, openActor } from '@platform/async-shared/actor';
+import { type ActorRef, openActor } from '@platform/actor-shared/actor';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
@@ -6,7 +6,7 @@ import {
   type MergeBatch,
   type MergeGroup,
   mergePlan,
-} from './merge-plan';
+} from '@platform/sync-engine-wire-client/merge-plan';
 import { prefetchTableColumns } from './merge-upsert';
 
 const BULK_ROWS = 512;
@@ -84,4 +84,15 @@ export async function prepareBulkMerge(
     stopMergePreparation(db);
     return undefined;
   }
+}
+
+type MergeGate = { chain: Promise<void> };
+const mergeGates = new WeakMap<object, MergeGate>();
+
+export function mergeGateFor(db: object): MergeGate {
+  const existing = mergeGates.get(db);
+  if (existing !== undefined) return existing;
+  const created: MergeGate = { chain: Promise.resolve() };
+  mergeGates.set(db, created);
+  return created;
 }

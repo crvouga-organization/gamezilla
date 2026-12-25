@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { installActorHost } from '@platform/async-shared/actor';
-import { envelope, localPorts } from '@platform/async-shared/actor-protocol';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { envelope, localPorts } from '@platform/actor-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { MutationUploadQueue } from '@platform/sync-engine-client/mutation-upload-queue';
 import { postQueryBatch } from '@platform/sync-engine-client/post-query-batch';
 import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
-import entry from '@platform/sync-engine-client/sync-wire.actor';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import entry from '@platform/sync-engine-wire-client/sync-wire.actor';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
 
 function wireClient(afterWrite: () => void) {

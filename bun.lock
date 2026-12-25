@@ -109,8 +109,8 @@
         "@capacitor/network": "9.0.2",
         "@capacitor/share": "9.0.2",
         "@capgo/capacitor-updater": "9.1.2",
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/device-capacitor-client": "workspace:*",
@@ -1672,7 +1672,7 @@
         "@platform/assert-shared": "workspace:*",
       },
       "devDependencies": {
-        "@platform/async-shared": "workspace:*",
+        "@platform/actor-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/pubsub-contract-harness": "workspace:*",
@@ -1703,8 +1703,8 @@
       "name": "@platform/pubsub-websocket-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
@@ -1843,8 +1843,8 @@
       "name": "@platform/room-adapter-web-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
         "@platform/pubsub-websocket-shared": "workspace:*",
@@ -1863,8 +1863,8 @@
       "name": "@platform/room-client",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/attribute-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
@@ -2873,6 +2873,19 @@
         "typescript": "catalog:",
       },
     },
+    "platform/std/actor-shared": {
+      "name": "@platform/actor-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/std/assert-shared": {
       "name": "@platform/assert-shared",
       "version": "0.0.0",
@@ -3115,6 +3128,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@opentelemetry/api": "catalog:",
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
@@ -3131,6 +3145,7 @@
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
+        "@platform/sync-engine-wire-client": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
@@ -3296,11 +3311,26 @@
         "typescript": "catalog:",
       },
     },
+    "platform/sync-engine/sync-engine-wire-client": {
+      "name": "@platform/sync-engine-wire-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/actor-shared": "workspace:*",
+        "@platform/assert-shared": "workspace:*",
+        "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/system/browser-client": {
       "name": "@platform/browser-client",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/async-shared": "workspace:*",
+        "@platform/actor-shared": "workspace:*",
         "@platform/browser-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
       },
@@ -6761,8 +6791,8 @@
       "name": "@product/chess-match-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
         "@product/chess-companion-shared": "workspace:*",
@@ -6935,8 +6965,8 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@product/chess-board-client": "workspace:*",
@@ -7014,7 +7044,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
-        "@platform/async-shared": "workspace:*",
+        "@platform/actor-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -7289,8 +7319,8 @@
       "name": "@product/light-cycles-simulation-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@product/game-simulation-shared": "workspace:*",
         "@product/light-cycles-shared": "workspace:*",
       },
@@ -7448,8 +7478,8 @@
       "name": "@product/pong-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
@@ -7562,8 +7592,8 @@
       "name": "@product/sokoban-board-client",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
@@ -7746,6 +7776,7 @@
       "name": "@product/word-tiles-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
@@ -8775,6 +8806,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/async-shared": "workspace:*",
@@ -9067,6 +9099,7 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/logger-shared": "workspace:*",
@@ -9267,8 +9300,8 @@
       "name": "@product/game-simulation-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
@@ -11051,6 +11084,8 @@
 
     "@platform/a11y-shared": ["@platform/a11y-shared@workspace:platform/ui/a11y-shared"],
 
+    "@platform/actor-shared": ["@platform/actor-shared@workspace:platform/std/actor-shared"],
+
     "@platform/alloy-server": ["@platform/alloy-server@workspace:platform/spec-languages/alloy-server"],
 
     "@platform/alloy-shared": ["@platform/alloy-shared@workspace:platform/spec-languages/alloy-shared"],
@@ -11430,6 +11465,8 @@
     "@platform/sync-engine-shared": ["@platform/sync-engine-shared@workspace:platform/sync-engine/sync-engine-shared"],
 
     "@platform/sync-engine-snapshots-client": ["@platform/sync-engine-snapshots-client@workspace:platform/sync-engine/sync-engine-snapshots-client"],
+
+    "@platform/sync-engine-wire-client": ["@platform/sync-engine-wire-client@workspace:platform/sync-engine/sync-engine-wire-client"],
 
     "@platform/tailwind-harness": ["@platform/tailwind-harness@workspace:platform/ui/tailwind-harness"],
 

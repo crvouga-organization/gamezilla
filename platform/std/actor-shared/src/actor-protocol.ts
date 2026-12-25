@@ -1,3 +1,5 @@
+import type { Clock } from '@platform/clock-shared/types';
+
 const ACTOR_PROTOCOL_VERSION = 1;
 
 export function readyFrame(name: string) {
@@ -53,7 +55,7 @@ export type ActorRef<I, O, E = never> = {
   readonly remote: boolean;
 };
 
-export type ActorEntry = (port: ActorPort) => void;
+export type ActorEntry = (port: ActorPort, clock?: Clock) => void;
 
 export function envelope(value: unknown) {
   if (

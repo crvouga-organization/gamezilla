@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
-    "@platform/async-shared": "workspace:*",
+    "@platform/actor-shared": "workspace:*",
     "@platform/clock-client": "workspace:*",
     "@platform/keyword-shared": "workspace:*",
     "@platform/kv-client": "workspace:*",

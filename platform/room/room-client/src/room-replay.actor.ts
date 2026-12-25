@@ -2,7 +2,7 @@ import {
   type ActorDefinition,
   actorEntry,
   openActor,
-} from '@platform/async-shared/actor';
+} from '@platform/actor-shared/actor';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   isMessageEnvelope,

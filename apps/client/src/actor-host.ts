@@ -1,22 +1,25 @@
-import { installActorHost } from '@platform/async-shared/actor';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { inspectableHost } from '@platform/actor-shared/actor-inspection';
 import {
   actorName,
   browserActorHost,
 } from '@platform/browser-client/actor-transport';
-import type { Timers } from '@platform/clock-shared/types';
-import workerUrl from './actor-worker?worker&url';
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import workerUrl from './actor-worker-boot?worker&url';
 
 const names = new Set(
   Object.keys(
     import.meta.glob('../../../{platform,product}/**/src/*.actor.ts')
   ).map(actorName)
 );
-export function installBrowserActors(timers: Timers): () => void {
+export function installBrowserActors(timers: Timers, clock: Clock) {
   const pooled = new Set(['chess-computation', 'study-pgn', 'sokoban-relay']);
   const host = browserActorHost(workerUrl, names, timers, { pooled });
-  const remove = installActorHost(host);
-  return () => {
+  const { open, inspect } = inspectableHost(host, clock);
+  const remove = installActorHost(open);
+  function dispose() {
     remove();
     host.dispose();
-  };
+  }
+  return { dispose, inspect };
 }

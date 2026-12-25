@@ -1,4 +1,4 @@
-import { type ActorDefinition, actorEntry } from '@platform/async-shared/actor';
+import { type ActorDefinition, actorEntry } from '@platform/actor-shared/actor';
 import { type HubFrame, parseHubFrame } from './wire';
 
 export type DecodedHubFrame =

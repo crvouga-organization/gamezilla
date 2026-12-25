@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
-        "@platform/async-shared#src",
         "@platform/lingui-solid-client#src",
         "@platform/turn-game-shared#src",
         "@product/chess-board-client#src",

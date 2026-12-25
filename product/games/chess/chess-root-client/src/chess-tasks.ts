@@ -1,4 +1,4 @@
-import { openActor } from '@platform/async-shared/actor';
+import { openActor } from '@platform/actor-shared/actor';
 import type {
   CompanionTasks,
   MoveVerdict,

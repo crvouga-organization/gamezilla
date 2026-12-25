@@ -260,6 +260,7 @@ Add the latest update first. Use one row per change or decision and link durable
 
 | Date | IDs | Owner | Status or decision | Change, tests and measurements | Next action or blocker |
 |---|---|---|---|---|---|
+| 2026-12-25 | A15, W02, W06, W11 | Codex | Partial | [Actor inspection](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) and [sync measurements](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Profile the complete transaction and verify browser frame impact. |
 | 2026-12-25 | W08, W32, W41, W61–W65 | Codex | Moved dictionary work and optimized local search and grouping | [Tests and profiles](CLIENT_WORKER_EVIDENCE.md#computation-and-data) | Measure cold dictionaries and uncapped pickers. |
 | 2026-12-25 | A01, A03, A05, A08–A10, A18 | Codex | Implemented | [Ownership, protocol and tests](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) | Profile cold startup and recovery on devices. |
 | 2026-12-25 | W01–W06, W09–W14, W16–W20, W24–W25 | Codex | Partial | [Sync and realtime results](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Verify frame times, ownership loss and reconnect. |

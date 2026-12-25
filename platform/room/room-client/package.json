@@ -17,8 +17,8 @@
     "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
-    "@platform/async-shared": "workspace:*",
     "@platform/attribute-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/keyword-shared": "workspace:*",

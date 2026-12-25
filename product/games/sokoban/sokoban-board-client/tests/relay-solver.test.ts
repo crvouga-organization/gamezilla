@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { installActorHost, openActor } from '@platform/async-shared/actor';
+import { installActorHost, openActor } from '@platform/actor-shared/actor';
 import {
   readDepot,
   shifts,

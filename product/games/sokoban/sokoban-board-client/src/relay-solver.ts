@@ -2,7 +2,7 @@ import {
   type ActorDefinition,
   type ActorRef,
   openActor,
-} from '@platform/async-shared/actor';
+} from '@platform/actor-shared/actor';
 import { frameSchema } from '@product/sokoban-mechanics-shared/relay-frame';
 import {
   readDepot,

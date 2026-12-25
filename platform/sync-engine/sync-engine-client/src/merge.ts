@@ -13,26 +13,27 @@ import type {
   QueryRow,
   ResultSnapshotWire,
 } from '@platform/sync-engine-shared/v2';
-import type { SnapshotKind } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import {
   deniedSnapshotWrite,
   entitySnapshotWrite,
   readSnapshotRow,
   resultSnapshotWrite,
+  type SnapshotKind,
   upsertSnapshot,
 } from '@platform/sync-engine-snapshots-client/query-snapshots';
-import type {
-  RetainedResult,
-  RetentionLimits,
-} from '@platform/sync-engine-snapshots-client/result-retention';
 import {
   chooseEvictions,
   deleteEvictedResults,
+  type RetainedResult,
+  type RetentionLimits,
   readRetainedResults,
 } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { MutationRegistrySource } from './framework-options';
-import { mergeGateFor } from './merge-gate';
-import { type PreparedTables, prepareBulkMerge } from './merge-preparation';
+import {
+  mergeGateFor,
+  type PreparedTables,
+  prepareBulkMerge,
+} from './merge-preparation';
 import {
   assertCompleteNewRowImages,
   bindTxToDb,

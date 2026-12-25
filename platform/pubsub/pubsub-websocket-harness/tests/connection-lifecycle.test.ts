@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { present } from '@platform/assert-shared/present';
-import { installActorHost } from '@platform/async-shared/actor';
-import { localPorts } from '@platform/async-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createNoopLogger, type Logger } from '@platform/logger-shared/logger';
 import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';

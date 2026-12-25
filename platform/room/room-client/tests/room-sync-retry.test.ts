@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { installActorHost } from '@platform/async-shared/actor';
-import { localPorts } from '@platform/async-shared/actor-protocol';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';

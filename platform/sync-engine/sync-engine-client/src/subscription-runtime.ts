@@ -16,6 +16,7 @@ import {
 import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { waitForFirstAnswers } from './first-answers';
 import { detachScope } from './merge';
 import * as queryRetry from './query-network-retry';
 import { createQueryRetryOutcomes } from './query-retry-outcomes';
@@ -307,11 +308,7 @@ export class SubscriptionRuntime {
   }
 
   waitForScopes(scopes?: readonly string[]): Promise<void> {
-    const wanted = scopes === undefined ? null : new Set(scopes);
-    const waits = [...this.entries.values()]
-      .filter((entry) => wanted === null || wanted.has(entry.scope))
-      .map((entry) => entry.firstSync);
-    return Promise.all(waits).then(() => undefined);
+    return waitForFirstAnswers(this.entries, scopes);
   }
 
   subscribe(spec: QuerySubscriptionSpec): QuerySubscription {
@@ -447,10 +444,13 @@ export class SubscriptionRuntime {
   }
 
   private sweepTargets(pending: PendingSweep): Entry[] {
-    const active = this.listSweepEntries();
-    return pending === 'all'
-      ? active
-      : active.filter((entry) => pending.has(entry.scope));
+    if (pending === 'all') return this.listSweepEntries();
+    if (pending.size === 1) {
+      const [scope] = pending;
+      const entry = scope === undefined ? undefined : this.entries.get(scope);
+      return entry && !entry.stopped && entry.refs > 0 ? [entry] : [];
+    }
+    return this.listSweepEntries(pending);
   }
 
   private async runSweep(
@@ -464,7 +464,7 @@ export class SubscriptionRuntime {
     const ctx = this.sweepContext();
     try {
       this.activity.begin(this.inFlightScopes);
-      this.options.onSweepStarted?.(active.map((entry) => entry.scope));
+      this.options.onSweepStarted?.(this.inFlightScopes.slice());
       await runSubscriptionSweep(ctx, active);
       if (ctx.isRunning()) this.commitSweep(pending, active);
     } catch (error) {
@@ -516,8 +516,13 @@ export class SubscriptionRuntime {
       this.activity.retry(scope, retryAfterMs);
   }
 
-  private listSweepEntries(): Entry[] {
-    return [...this.entries.values()].filter((e) => !e.stopped && e.refs > 0);
+  private listSweepEntries(scopes?: ReadonlySet<string>): Entry[] {
+    const active: Entry[] = [];
+    for (const entry of this.entries.values()) {
+      if (entry.stopped || entry.refs === 0) continue;
+      if (!scopes || scopes.has(entry.scope)) active.push(entry);
+    }
+    return active;
   }
 
   private emitSubscriptionsChange(): void {

@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/attribute-shared#src",
         "@platform/clock-shared#src",

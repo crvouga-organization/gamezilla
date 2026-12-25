@@ -1,4 +1,4 @@
-import type { ActorDefinition } from '@platform/async-shared/actor';
+import type { ActorDefinition } from '@platform/actor-shared/actor';
 import {
   MAX_QUERY_BATCH,
   MAX_QUERY_BODY_BYTES,

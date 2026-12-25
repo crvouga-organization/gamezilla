@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
+import { openActor } from '@platform/actor-shared/actor';
 import { present } from '@platform/assert-shared/present';
-import { openActor } from '@platform/async-shared/actor';
 import { simulationActor } from '@product/game-simulation-shared/simulation-actor';
 import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
 import {

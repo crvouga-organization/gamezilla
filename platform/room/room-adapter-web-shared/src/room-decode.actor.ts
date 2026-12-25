@@ -1,4 +1,4 @@
-import { type ActorDefinition, actorEntry } from '@platform/async-shared/actor';
+import { type ActorDefinition, actorEntry } from '@platform/actor-shared/actor';
 
 export function decodeRoom(raw: string): unknown {
   try {

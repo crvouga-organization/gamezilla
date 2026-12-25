@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
-import { openActor } from '@platform/async-shared/actor';
-import { localPorts } from '@platform/async-shared/actor-protocol';
+import { openActor } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import entry from '../src/word-tiles.actor';
 import * as analysis from '../src/word-tiles-analysis';
 import { wordTilesDefinition } from '../src/word-tiles-analysis';

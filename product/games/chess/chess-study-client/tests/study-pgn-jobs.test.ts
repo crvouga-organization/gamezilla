@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { installActorHost, openActor } from '@platform/async-shared/actor';
-import { localPorts } from '@platform/async-shared/actor-protocol';
+import { installActorHost, openActor } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { readNotation, writePgn } from '@product/chess-rules-shared/notation';
 import { START } from '../src/study-lines';
 import {

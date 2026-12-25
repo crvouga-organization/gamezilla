@@ -262,3 +262,42 @@ test('foreground skips waking all scopes when push is connected and sync happene
     await runtime.stopAndDrain();
   }
 });
+
+test('targeted wakes skip detached scopes and preserve registration order across coalesced wakes', async () => {
+  const seen: string[][] = [];
+  const runtime = new SubscriptionRuntime({
+    actorId: () => 'actor',
+    db: emptyDb,
+    postQueries: async (batch) =>
+      batch.map(() => ({ status: 'not_modified' as const })),
+    getMergeDeps: () => mergeDeps,
+    onError: (error) => {
+      throw error;
+    },
+    onSynced: () => undefined,
+    onSweepStarted: (scopes) => seen.push([...scopes]),
+    timers: createHarnessClock().timers,
+    coalesceMs: 0,
+    reconcileIntervalMs: 0,
+  });
+  const subs = ['a', 'b', 'c'].map((name) =>
+    runtime.subscribe({ name, params: {} })
+  );
+  const keys = runtime.listActive().map((entry) => entry.scope);
+  const first = present(keys[0], 'first');
+  const last = present(keys[2], 'last');
+  runtime.start();
+  try {
+    await runtime.waitForScopes([first, first, last, 'missing']);
+    runtime.wakeScope(last);
+    for (let i = 0; i < 100 && seen.length < 2; i++) await Promise.resolve();
+    runtime.wakeScopes([last, first, last, 'missing']);
+    for (let i = 0; i < 100 && seen.length < 3; i++) await Promise.resolve();
+    present(subs[2], 'last subscription').unsubscribe();
+    runtime.wakeScope(last);
+    for (let i = 0; i < 100; i++) await Promise.resolve();
+    expect(seen).toEqual([keys, [last], [first, last]]);
+  } finally {
+    await runtime.stopAndDrain();
+  }
+});

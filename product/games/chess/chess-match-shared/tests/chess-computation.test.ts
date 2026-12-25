@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { openActor } from '@platform/async-shared/actor';
+import { openActor } from '@platform/actor-shared/actor';
 import {
   ChessGameReviewer,
   type ChessVerdict,

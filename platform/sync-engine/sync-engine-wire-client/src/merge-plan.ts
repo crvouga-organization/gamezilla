@@ -1,5 +1,5 @@
+import type { ActorDefinition } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
-import type { ActorDefinition } from '@platform/async-shared/actor';
 import { sqliteWireValue } from '@platform/sync-engine-shared/sqlite-wire-value';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 

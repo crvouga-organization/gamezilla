@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
+import { installActorHost, openActor } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { present } from '@platform/assert-shared/present';
-import { installActorHost, openActor } from '@platform/async-shared/actor';
-import { localPorts } from '@platform/async-shared/actor-protocol';
 import { simulationActor } from '@product/game-simulation-shared/simulation-actor';
 import {
   SimulationInputRelayed,
