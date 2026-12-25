@@ -1,4 +1,8 @@
 import type { RunResult } from '@platform/sql-client-shared/interface';
+import type {
+  ProjectedQuery,
+  ProjectionResult,
+} from '@platform/sql-client-shared/query-projection';
 import type { SerializedError, SqlWire } from './rpc';
 
 export type SqliteWorkerOp = keyof SqliteWorkerOps;
@@ -9,8 +13,8 @@ export type SqliteWorkerOps = {
     readonly result: SqliteWorkerOpenResult;
   };
   readonly query: {
-    readonly args: SqlWire;
-    readonly result: Record<string, unknown>[];
+    readonly args: SqlWire | ProjectedQuery;
+    readonly result: ProjectionResult;
   };
   readonly run: {
     readonly args: SqlWire;

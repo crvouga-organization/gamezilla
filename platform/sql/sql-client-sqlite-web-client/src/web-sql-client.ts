@@ -1,4 +1,5 @@
 // @io-wall-ok random
+
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { webTabChannels } from '@platform/browser-client/web-tab-channels';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
@@ -12,6 +13,7 @@ import {
   type SqlClient,
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
+import { attachQueryProjector } from '@platform/sql-client-shared/query-projection';
 import type {
   CreateOwnerRuntimeArgs,
   TransportOwnerRuntimeFactory,
@@ -499,6 +501,14 @@ export function createWebSqlClient(
         mode,
       }),
   };
+  attachQueryProjector(client, {
+    version: () => crypto.randomUUID(),
+    // Best-effort release must never reconnect a detached page.
+    read: (query) =>
+      query.projection.kind === 'forget'
+        ? transport.request('query', query)
+        : gate.use(() => transport.request('query', query)),
+  });
   attachLifecycle(client, transport, options, gate);
   return client;
 }

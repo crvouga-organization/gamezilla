@@ -1,4 +1,8 @@
 import type { RunResult } from '@platform/sql-client-shared/interface';
+import type {
+  ProjectedQuery,
+  ProjectionResult,
+} from '@platform/sql-client-shared/query-projection';
 import type { Value } from '@platform/sql-shared/sql';
 
 export type SqlWire = {
@@ -63,7 +67,7 @@ type OpPayloadMap = {
   connect: { readonly liveness?: string };
   disconnect: Record<string, never>;
   heartbeat: Record<string, never>;
-  query: SqlWire;
+  query: SqlWire | ProjectedQuery;
   run: SqlWire;
   prepare: SqlWire;
   stmtQuery: { readonly stmtId: string; readonly params: readonly Value[] };
@@ -89,7 +93,7 @@ type OpResultMap = {
   connect: ConnectResult;
   disconnect: null;
   heartbeat: null;
-  query: readonly Record<string, unknown>[];
+  query: ProjectionResult | readonly Record<string, unknown>[];
   run: RunResult;
   prepare: { readonly stmtId: string };
   stmtQuery: readonly Record<string, unknown>[];
