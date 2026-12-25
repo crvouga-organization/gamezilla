@@ -1,4 +1,3 @@
-import { assert } from '@platform/assert-shared/singleton';
 import { ATTR } from '@platform/observability-shared/attributes';
 import {
   activeSpan,
@@ -34,6 +33,7 @@ import {
   type PreparedTables,
   prepareBulkMerge,
 } from './merge-preparation';
+import { tryMergeProgram } from './merge-program';
 import {
   assertCompleteNewRowImages,
   bindTxToDb,
@@ -47,10 +47,9 @@ import {
   healOptimisticPeerOrphans,
 } from './optimistic-peer-rows';
 import {
-  consumePreloadedPending,
   prepareRebaseDeps,
   readPendingMutations,
-  replayPendingMutations,
+  rebasePending,
   setPreloadedPending,
 } from './replay-savepoint';
 import {
@@ -130,33 +129,12 @@ export async function touchScopeMeta(
   `);
 }
 
-async function rebasePending(
-  tx: SqlClient,
-  deps: Pick<MergeApplierDeps, 'registry' | 'env' | 'clientId'>,
-  changed: Set<string>,
-  replay: 'all' | 'marked' = 'all'
-): Promise<boolean> {
-  const pending =
-    consumePreloadedPending(tx, replay) ??
-    (await readPendingMutations(tx, deps.clientId, replay));
-  activeSpan()?.setAttribute(ATTR.APP_SYNC_BATCH_SIZE, pending.length);
-  if (pending.length === 0) return false;
-  for (const row of pending) {
-    assert.ok(row.id.length > 0, 'sync_engine_mutations id must be non-empty');
-    assert.ok(
-      row.name.length > 0,
-      'sync_engine_mutations name must be non-empty'
-    );
-  }
-  await replayPendingMutations({ tx, deps, pending, changed, replay });
-  return true;
-}
-
 export async function reapplyPendingAfterWipe(
   deps: MergeApplierDeps,
   replay: 'all' | 'marked' = 'all'
 ): Promise<void> {
   await withMergeSingleFlight(deps.db, async () => {
+    if (await tryMergeProgram(deps, { kind: 'wipe', replay })) return;
     await prepareRebaseDeps(deps, replay);
     const changed = new Set<string>();
     await deps.db.transaction(async (tx) => {
@@ -272,6 +250,13 @@ async function runMerge(
     ATTR.APP_SYNC_TABLES,
     Object.keys(input.tables).length
   );
+  const { isCurrent: _current, onRebasedPending: _pending, ...wire } = input;
+  const remote = await tryMergeProgram(
+    deps,
+    { kind: 'full', input: wire },
+    input
+  );
+  if (remote) return remote;
   let applied = false;
   const changed = new Set<string>();
   const nonEmptyTables = Object.entries(input.tables)
@@ -357,11 +342,20 @@ export async function applyRowImages(
   push?: RowPush
 ): Promise<'applied' | 'stale'> {
   let applied = false;
-  const { filtered, nonEmptyEntries } = filterRowImageTables(
-    deps.env.deviceId,
-    tables
-  );
   await withMergeSingleFlight(deps.db, async () => {
+    const remote = await tryMergeProgram(deps, {
+      kind: 'images',
+      tables,
+      push,
+    });
+    if (remote) {
+      applied = remote === 'applied';
+      return;
+    }
+    const { filtered, nonEmptyEntries } = filterRowImageTables(
+      deps.env.deviceId,
+      tables
+    );
     await prepareRebaseDeps(deps);
     const changed = new Set<string>();
     await deps.db.transaction(async (tx) => {

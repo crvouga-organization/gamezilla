@@ -3,6 +3,10 @@ import type {
   ProjectionResult,
   RunResult,
 } from '@platform/sql-client-shared/interface';
+import type {
+  ProgramResult,
+  TransactionProgram,
+} from '@platform/sql-client-shared/transaction-program';
 import type { Value } from '@platform/sql-shared/sql';
 
 export type SqlWire = {
@@ -43,6 +47,7 @@ export type RpcOp =
   | 'beginTx'
   | 'txQuery'
   | 'txRun'
+  | 'txProgram'
   | 'txRunBatch'
   | 'commitTx'
   | 'rollbackTx'
@@ -76,6 +81,7 @@ type OpPayloadMap = {
   beginTx: { readonly priority?: 'foreground' };
   txQuery: { readonly txId: string; readonly sql: SqlWire };
   txRun: { readonly txId: string; readonly sql: SqlWire };
+  txProgram: { readonly txId: string; readonly program: TransactionProgram };
   txRunBatch: {
     readonly txId: string;
     readonly statements: readonly SqlWire[];
@@ -89,6 +95,12 @@ type OpPayloadMap = {
   releaseOwner: Record<string, never>;
 };
 
+export type BeginTxResult = {
+  readonly txId: string;
+  readonly supportsProgram?: true;
+  readonly supportsRunBatch?: true;
+};
+
 type OpResultMap = {
   connect: ConnectResult;
   disconnect: null;
@@ -99,9 +111,10 @@ type OpResultMap = {
   stmtQuery: readonly Record<string, unknown>[];
   stmtRun: RunResult;
   finalize: null;
-  beginTx: { readonly txId: string; readonly supportsRunBatch?: true };
+  beginTx: BeginTxResult;
   txQuery: readonly Record<string, unknown>[];
   txRun: RunResult;
+  txProgram: ProgramResult | null;
   txRunBatch: null;
   commitTx: null;
   rollbackTx: null;

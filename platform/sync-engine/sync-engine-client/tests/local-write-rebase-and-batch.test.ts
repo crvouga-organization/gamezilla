@@ -3,6 +3,7 @@ import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
@@ -14,11 +15,18 @@ import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema
 import {
   applyFullMerge,
   applyRowImages,
+  reapplyPendingAfterWipe,
 } from '@platform/sync-engine-client/merge';
+import {
+  type MergeProgramInput,
+  registerMergeProgram,
+} from '@platform/sync-engine-client/merge-program';
+import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-change-sql-client';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 
 const notes = defineTable({
   domain: 'rebase',
@@ -224,6 +232,194 @@ test('optimistic local write batches mutation choice and peer-row bookkeeping in
         'sync_engine_optimistic_peer_rows',
       ],
     ]);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+function isMergeInput(value: unknown): value is MergeProgramInput {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'identity' in value &&
+    'clientId' in value &&
+    'work' in value &&
+    'nowIso' in value &&
+    'gamesLoaded' in value
+  );
+}
+function programDb(
+  raw: SqlClient,
+  execute: (
+    tx: SqlClient,
+    input: MergeProgramInput
+  ) => Promise<Record<string, unknown> | null>
+): SqlClient {
+  return {
+    connect: () => raw.connect(),
+    disconnect: () => raw.disconnect(),
+    prepare: (q) => raw.prepare(q),
+    query: (q) => raw.query(q),
+    run: (q) => raw.run(q),
+    transaction: (fn) =>
+      raw.transaction(async (tx) => {
+        transactionPrograms.set(tx, async (program) => {
+          if (!isMergeInput(program.input))
+            throw new Error('Missing merge input');
+          return execute(tx, structuredClone(program.input));
+        });
+        return fn(tx);
+      }),
+  };
+}
+
+test('database program rebases in sequence with live reads, isolates refusals and ignores other owners', async () => {
+  const { raw, env, createId } = await openFixture();
+  try {
+    const replay = defineMutation({
+      name: saveNote.name,
+      args: saveNote.args,
+      async run({ tx, env }, args) {
+        const [held] = await tx.query(
+          sql<{
+            body: string;
+          }>`SELECT body FROM rebase_notes WHERE id = ${args.id}`
+        );
+        await tx.run(
+          sql`UPDATE rebase_notes SET body=${held?.body + ':' + args.body} WHERE id=${args.id}`
+        );
+        if (args.body === 'refused') throw new MutationError('no', 'denied');
+        expect(env.actorId).toBe('alice');
+      },
+    });
+    for (const body of ['first', 'refused', 'last', 'foreign']) {
+      const client = createMutationClient({
+        db: raw,
+        env,
+        ids: { clientId: body === 'foreign' ? 'other' : 'device-1' },
+        connectivity: { isOnline: () => true },
+        createId,
+      });
+      expect((await client.mutate(saveNote, { id: 'n1', body })).ok).toBe(true);
+    }
+    let programs = 0;
+    const db = programDb(raw, async (tx, input) => {
+      programs++;
+      return runMergeProgram(tx, input, createId, async () => ({
+        registry: { [saveNote.name]: replay },
+        services: {},
+      }));
+    });
+    const bus = createTableChangeBus();
+    const events: string[][] = [];
+    bus.subscribe((tables) => events.push([...tables]));
+    registerMergeProgram(env, 'program-test.js', false);
+    const deps = {
+      db,
+      bus,
+      env,
+      clientId: 'device-1',
+      registry: async () => {
+        throw new Error('main registry loaded');
+      },
+    };
+    let rebases = 0;
+    const full = {
+      scopeHash: 'a',
+      checkpoint: '2',
+      hash: 'h2',
+      tables: { rebase_notes: [noteRow('server')] },
+      onRebasedPending: () => {
+        rebases++;
+      },
+    };
+    expect(await applyFullMerge(deps, full)).toBe('applied');
+    expect(
+      await raw.query(sql<{ body: string }>`SELECT body FROM rebase_notes`)
+    ).toEqual([{ body: 'server:first:last' }]);
+    expect(
+      await applyRowImages(deps, { rebase_notes: [noteRow('peer')] })
+    ).toBe('applied');
+    expect(
+      await raw.query(sql<{ body: string }>`SELECT body FROM rebase_notes`)
+    ).toEqual([{ body: 'peer:first:last' }]);
+    let checks = 0;
+    expect(
+      await applyFullMerge(deps, {
+        ...full,
+        checkpoint: '3',
+        isCurrent: () => ++checks === 1,
+      })
+    ).toBe('stale');
+    expect(
+      await raw.query(sql<{ body: string }>`SELECT body FROM rebase_notes`)
+    ).toEqual([{ body: 'peer:first:last' }]);
+    expect(
+      await raw.query(
+        sql<{
+          last_checkpoint: string;
+        }>`SELECT last_checkpoint FROM sync_engine_scope_meta WHERE scope_hash='a'`
+      )
+    ).toEqual([{ last_checkpoint: '2' }]);
+    expect(await applyFullMerge(deps, full)).toBe('stale');
+    await raw.run(
+      sql`UPDATE sync_engine_mutations SET cache_replay_required=1 WHERE seq=1`
+    );
+    await reapplyPendingAfterWipe(deps, 'marked');
+    await reapplyPendingAfterWipe(deps, 'marked');
+    expect(
+      await raw.query(sql<{ body: string }>`SELECT body FROM rebase_notes`)
+    ).toEqual([{ body: 'peer:first:last:first' }]);
+    expect(programs).toBe(6);
+    expect(rebases).toBe(1);
+    expect(events).toEqual([
+      ['rebase_notes'],
+      ['rebase_notes'],
+      ['rebase_notes'],
+    ]);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+test('missing program falls back before writes, lost response rolls back without a retry', async () => {
+  const { raw, env, createId } = await openFixture();
+  try {
+    let calls = 0;
+    const db = programDb(raw, async (tx, input) => {
+      if (++calls === 1) return null;
+      await runMergeProgram(tx, input, createId, async () => ({
+        registry: {},
+        services: {},
+      }));
+      throw new Error('lost reply');
+    });
+    registerMergeProgram(env, 'program-test.js', false);
+    const deps = {
+      db,
+      env,
+      clientId: 'device-1',
+      registry: {},
+      bus: createTableChangeBus(),
+    };
+    const full = {
+      scopeHash: 'a',
+      checkpoint: '1',
+      hash: 'h',
+      tables: { rebase_notes: [noteRow('first')] },
+    };
+    expect(await applyFullMerge(deps, full)).toBe('applied');
+    await expect(
+      applyFullMerge(deps, {
+        ...full,
+        checkpoint: '2',
+        tables: { rebase_notes: [noteRow('second')] },
+      })
+    ).rejects.toThrow('lost reply');
+    expect(calls).toBe(2);
+    expect(
+      await raw.query(sql<{ body: string }>`SELECT body FROM rebase_notes`)
+    ).toEqual([{ body: 'first' }]);
   } finally {
     await raw.disconnect();
   }

@@ -4,11 +4,12 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
+import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
 import type { Value } from '@platform/sql-shared/sql';
 import { isOpRequest } from './broker-message-guards';
 import type { OwnerLane, RunExclusive } from './owner-queue';
 import { laneOfSql } from './owner-queue';
-import type { RpcRequest, RpcResponse, SqlWire } from './rpc';
+import type { BeginTxResult, RpcRequest, RpcResponse, SqlWire } from './rpc';
 import { RPC_ERROR_TX_ABORTED, serializeError, withErrorCode } from './rpc';
 import { isSqlWire, sqlBatchFromWire, sqlFromWire } from './sql-wire';
 import { workerProjections } from './sqlite-worker-client';
@@ -157,7 +158,7 @@ async function handleBeginTx(
   const lane: OwnerLane = isForegroundBeginTx(request.payload)
     ? 'foreground-transaction'
     : 'transaction';
-  const result = await new Promise<{ txId: string; supportsRunBatch?: true }>(
+  const result = await new Promise<BeginTxResult>(
     (resolveBegin, rejectBegin) => {
       void deps
         .runExclusive(async () => {
@@ -188,6 +189,7 @@ async function handleBeginTx(
             deps.touchTxIdle(activeTx);
             resolveBegin({
               txId: id,
+              ...(transactionPrograms.has(bypass) && { supportsProgram: true }),
               ...(activeTx.client.runBatch && { supportsRunBatch: true }),
             });
             await deps.getTxGate();
@@ -358,6 +360,7 @@ async function dispatchNonStatementRequest(
     case 'beginTx':
     case 'txQuery':
     case 'txRun':
+    case 'txProgram':
     case 'txRunBatch':
     case 'commitTx':
     case 'rollbackTx':
@@ -401,6 +404,20 @@ async function dispatchTxRequest(
       return handleTxQuery(deps, request);
     case 'txRun':
       return handleTxRun(deps, request);
+    case 'txProgram': {
+      const { txId } = checkedPayload(request, isTxIdPayload);
+      const tx = requireTx(deps, txId);
+      if (
+        tx.origin !== requestOrigin(request) ||
+        !isOpRequest(request, 'txProgram')
+      )
+        throw new Error('SQLite transaction origin mismatch');
+      const run = transactionPrograms.get(tx.client);
+      if (!run) throw new Error('SQLite transaction program unavailable');
+      const result = await run(request.payload.program);
+      requireTx(deps, txId);
+      return { id: request.id, ok: true, result };
+    }
     case 'txRunBatch':
       return handleTxRunBatch(deps, request);
     case 'commitTx':

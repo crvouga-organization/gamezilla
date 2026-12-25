@@ -27,6 +27,7 @@ import { OfflinePreferenceProvider } from './offline-preference';
 import { ProductApp } from './product-app';
 import { buildRouteTable } from './route-table';
 import { buildAppRoutes } from './routes';
+import { wallCreateId } from './wall-create-id';
 
 export { deferredModule } from '@platform/async-shared/deferred';
 
@@ -84,6 +85,10 @@ function createAppRouter(
 export function createClient(env: ClientEnv, args: CreateClientArgs): Client {
   const network = createOfflineClientEnv(env, args.offlineController);
   const syncEnginePool = createAppSyncEnginePool({
+    useAppReplay:
+      env.createId === wallCreateId &&
+      'shipped' in env.moderation.current &&
+      env.moderation.current.shipped === true,
     loadMutations: async () => await (await args.loadApp()).mutations(),
     ...(args.poolGlobalKey === undefined
       ? {}

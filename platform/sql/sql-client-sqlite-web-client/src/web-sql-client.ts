@@ -14,6 +14,7 @@ import {
   type SqlClient,
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
+import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
 import type {
   CreateOwnerRuntimeArgs,
   TransportOwnerRuntimeFactory,
@@ -329,6 +330,12 @@ function openWebTx(
     prepare,
     transaction: async (innerFn) => innerFn(tx),
   };
+  if (recordOf(begin)['supportsProgram'] === true) {
+    transactionPrograms.set(tx, async (program) => {
+      const result = await transport.request('txProgram', { txId, program });
+      return result === null ? null : recordOf(result);
+    });
+  }
   if (recordOf(begin)['supportsRunBatch'] === true) {
     tx.runBatch = async (statements) => {
       await transport.request('txRunBatch', {

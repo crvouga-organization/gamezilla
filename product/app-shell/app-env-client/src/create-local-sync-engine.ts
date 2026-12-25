@@ -9,6 +9,7 @@ import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { WebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { registerMergeProgram } from '@platform/sync-engine-client/merge-program';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type {
   GetFreshAuthToken,
@@ -75,6 +76,7 @@ export type CreateAppLocalSyncEngineArgs = {
   readonly lifecycle?: AppLifecycle | undefined;
   readonly moderation: ModerationRules;
   readonly mutationRegistry?: MutationRegistry | undefined;
+  readonly useAppReplay?: boolean;
   readonly loadMutationRegistry?: (() => Promise<MutationRegistry>) | undefined;
   readonly openSqlClient?: OpenSqlClient | undefined;
   readonly syncLease?: SyncLeasePort | undefined;
@@ -89,11 +91,12 @@ export type CreateAppLocalSyncEngineArgs = {
 
 export type CreateAppLocalSyncEnginePoolArgs = Omit<
   CreateAppLocalSyncEngineArgs,
-  'mutationRegistry' | 'loadMutationRegistry'
+  'mutationRegistry' | 'loadMutationRegistry' | 'useAppReplay'
 >;
 
+declare const __SQLITE_TRANSACTION_PROGRAM__: string | undefined;
 function mutationEnv(args: CreateAppLocalSyncEngineArgs, app: ComposedSubs) {
-  return {
+  const env = {
     ...localSyncActor({
       accountId: args.auth.getAccountId(),
       deviceId: args.auth.getDeviceId() ?? '',
@@ -105,6 +108,20 @@ function mutationEnv(args: CreateAppLocalSyncEngineArgs, app: ComposedSubs) {
     contentRules: args.moderation.current(),
     turnGames: app.turnGames,
   };
+  if (
+    typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string' &&
+    args.useAppReplay &&
+    args.mutationRegistry === undefined &&
+    'sqliteReplay' in app.mutations &&
+    app.mutations.sqliteReplay === true
+  ) {
+    registerMergeProgram(
+      env,
+      __SQLITE_TRANSACTION_PROGRAM__,
+      app.turnGames.games.length > 0
+    );
+  }
+  return env;
 }
 
 function sessionQuerySpecs(

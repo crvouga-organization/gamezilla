@@ -5,6 +5,7 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
+import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
 import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
 import { createTransactionChain } from '@platform/sql-client-sqlite-shared/transaction-chain';
 import type { Sql, Value } from '@platform/sql-shared/sql';
@@ -120,6 +121,7 @@ async function requestRows<T extends Record<string, unknown>>(
 type WorkerClientOptions = {
   readonly rpc: SqliteWorkerRpc;
   readonly onDisconnect: () => Promise<void>;
+  readonly supportsProgram?: boolean;
   readonly supportsRunBatch?: boolean;
 };
 
@@ -167,6 +169,10 @@ function workerConnection(args: WorkerClientOptions): SqliteWorkerSqlClient {
       await rpc.request('importBytes', { bytes });
     },
   };
+  if (args.supportsProgram)
+    transactionPrograms.set(client, (program) =>
+      rpc.request('program', program)
+    );
   if (args.supportsRunBatch) {
     client.runBatch = async (statements) => {
       await rpc.request('runBatch', {

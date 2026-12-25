@@ -283,8 +283,10 @@ export const APP: typeof FullApp & ComposedSubs = {
   turnGames: BOOT_TURN_GAMES,
   puzzleContents: BOOT_PUZZLE_CONTENTS,
   surfacedMutationNames: SURFACED_MUTATION_NAMES,
-  mutations: () =>
-    import('./app-subs-mutations').then((mod) => mod.loadAppMutations()),
+  mutations: Object.assign(
+    () => import('./app-subs-mutations').then((mod) => mod.loadAppMutations()),
+    { sqliteReplay: true }
+  ),
 };
 
 export { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';

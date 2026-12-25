@@ -101,7 +101,9 @@ function createDeferredModerationRules(): ModerationRules {
     return pending;
   };
   return {
-    current: () => loaded?.current() ?? PASS_THROUGH_MODERATION,
+    current: Object.assign(() => loaded?.current() ?? PASS_THROUGH_MODERATION, {
+      shipped: true,
+    }),
     at: (atMs) => loaded?.at(atMs) ?? PASS_THROUGH_MODERATION,
     subscribe: (listener) => {
       listeners.add(listener);

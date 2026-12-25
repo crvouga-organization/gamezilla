@@ -26,10 +26,11 @@ export async function memoryBackend(): Promise<SqliteWorkerBackend> {
 export function createFakeWorker(
   backend: SqliteWorkerBackend,
   onTerminate?: () => void,
-  trace?: { requests: SqliteWorkerRequest[]; legacy: boolean }
+  trace?: { requests: SqliteWorkerRequest[]; legacy: boolean },
+  program?: Parameters<typeof createSqliteWorkerHost>[1]
 ): SqliteWorkerHandle {
   const channel = new MessageChannel();
-  const host = createSqliteWorkerHost(backend);
+  const host = createSqliteWorkerHost(backend, program);
   const detach = attachSqliteWorkerHost(channel.port2, {
     handle: async (request) => {
       trace?.requests.push(request);
@@ -75,7 +76,10 @@ export function createFakeWorker(
   };
 }
 
-export async function openBatchFixture(legacy = false) {
+export async function openBatchFixture(
+  legacy = false,
+  program?: Parameters<typeof createSqliteWorkerHost>[1]
+) {
   const requests: SqliteWorkerRequest[] = [];
   const backend = await memoryBackend();
   const logger = createNoopLogger();
@@ -91,7 +95,7 @@ export async function openBatchFixture(legacy = false) {
         timers,
         logger,
         spawnWorker: () =>
-          createFakeWorker(backend, undefined, { requests, legacy }),
+          createFakeWorker(backend, undefined, { requests, legacy }, program),
       }),
   });
   await client.run(

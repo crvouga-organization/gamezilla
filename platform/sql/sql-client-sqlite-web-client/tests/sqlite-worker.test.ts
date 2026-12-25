@@ -2,6 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import { transactionPrograms } from '@platform/sql-client-shared/transaction-program';
 import { MEMORY_VFS_NAME } from '@platform/sql-client-sqlite-web-shared/memory-backend';
 import {
   createSqliteWorkerRpc,
@@ -435,5 +436,31 @@ describe('createSqliteWorkerSqlOwner worker errors', () => {
     expect(failed.message).toContain('SQLite worker failed to load');
     expect(failed.message).toContain("Unexpected token '<'");
     expect(owner.getOpenInfo()).toBeNull();
+  });
+});
+
+test('owner runs a program in one worker call, rolls back failures and negotiates older workers', async () => {
+  await using db = await openBatchFixture(false, async (tx, program) => {
+    await tx.run(insertRow(1));
+    const rows = await tx.query(sql<{ id: number }>`SELECT id FROM batch_rows`);
+    if (program.input === 'fail') throw new Error('program error');
+    return { rows };
+  });
+  const execute = (input: string) =>
+    db.client.transaction(async (tx) => {
+      const run = transactionPrograms.get(tx);
+      if (!run) throw new Error('missing program');
+      return run({ module: 'program-test.js', input });
+    });
+  await expect(execute('fail')).rejects.toThrow('program error');
+  expect(await execute('success')).toEqual({ rows: [{ id: 1 }] });
+  expect(
+    db.requests.map((request) =>
+      request.op === 'run' ? request.args.sql : request.op
+    )
+  ).toEqual(['BEGIN', 'program', 'ROLLBACK', 'BEGIN', 'program', 'COMMIT']);
+  await using old = await openBatchFixture(true, async () => ({}));
+  await old.client.transaction(async (tx) => {
+    expect(transactionPrograms.has(tx)).toBe(false);
   });
 });
