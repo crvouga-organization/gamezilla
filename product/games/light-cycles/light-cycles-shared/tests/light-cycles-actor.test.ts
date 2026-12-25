@@ -14,6 +14,24 @@ import {
   lightCyclesStart,
 } from '@product/light-cycles-shared/light-cycles-position';
 
+const work = {
+  epoch: 'race',
+  at: 0,
+  watching: true,
+  origin: { seed: 'race', bots: [] },
+  target: 0,
+};
+
+function raceSnapshot(position: string) {
+  return {
+    version: 1,
+    epoch: 'race',
+    paused: false,
+    acknowledged: {},
+    state: position,
+  } as const;
+}
+
 test('Light Cycles actors unpack trails and buffer spectator frames for every seat count', async () => {
   for (const [count, game] of [
     [2, lightCyclesDuelShared],
@@ -29,20 +47,7 @@ test('Light Cycles actors unpack trails and buffer spectator frames for every se
     const ref = openActor(
       simulationActor(game.registration.rules.id + '-simulation', simulation)
     );
-    const work = {
-      epoch: 'race',
-      at: 0,
-      watching: true,
-      origin: { seed: 'race', bots: [] },
-      target: 0,
-    };
-    const snapshot = {
-      version: 1,
-      epoch: 'race',
-      paused: false,
-      acknowledged: {},
-      state: position,
-    } as const;
+    const snapshot = raceSnapshot(position);
     try {
       const frame = await ref.ask({
         ...work,

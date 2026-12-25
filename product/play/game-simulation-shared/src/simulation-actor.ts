@@ -46,15 +46,8 @@ export type PreparedSimulation = {
   readonly watched: SpectatorWindow | null;
 };
 
-function validWork(value: unknown): value is SimulationWork {
-  if (!isPlainRecord(value)) return false;
-  const message = value['message'];
-  const origin = value['origin'];
+function validOrigin(origin: unknown) {
   return (
-    typeof value['epoch'] === 'string' &&
-    Number.isFinite(value['at']) &&
-    Number.isSafeInteger(value['target']) &&
-    typeof value['watching'] === 'boolean' &&
     isPlainRecord(origin) &&
     typeof origin['seed'] === 'string' &&
     Array.isArray(origin['bots']) &&
@@ -63,12 +56,29 @@ function validWork(value: unknown): value is SimulationWork {
         isPlainRecord(bot) &&
         typeof bot['side'] === 'string' &&
         ['easy', 'medium', 'hard'].includes(String(bot['difficulty']))
-    ) &&
-    (message === null ||
-      (isMessageEnvelope(message) &&
-        (SimulationStateChanged.is(message) ||
-          SimulationInputRelayed.is(message) ||
-          SubmitSimulationInput.is(message))))
+    )
+  );
+}
+
+function validSignal(message: unknown) {
+  return (
+    message === null ||
+    (isMessageEnvelope(message) &&
+      (SimulationStateChanged.is(message) ||
+        SimulationInputRelayed.is(message) ||
+        SubmitSimulationInput.is(message)))
+  );
+}
+
+function validWork(value: unknown): value is SimulationWork {
+  return (
+    isPlainRecord(value) &&
+    typeof value['epoch'] === 'string' &&
+    Number.isFinite(value['at']) &&
+    Number.isSafeInteger(value['target']) &&
+    typeof value['watching'] === 'boolean' &&
+    validOrigin(value['origin']) &&
+    validSignal(value['message'])
   );
 }
 
@@ -90,26 +100,37 @@ function validWindow(value: unknown) {
   );
 }
 
+function validPending(value: unknown) {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (input: unknown) =>
+        isPlainRecord(input) &&
+        typeof input['playerId'] === 'string' &&
+        Number.isSafeInteger(input['sequence']) &&
+        Number.isSafeInteger(input['tick']) &&
+        'value' in input
+    )
+  );
+}
+
+function validPrediction(value: Record<string, unknown>) {
+  return (
+    Array.isArray(value['states']) &&
+    value['states'].every(isPlainRecord) &&
+    typeof value['agreed'] === 'boolean' &&
+    (value['predicted'] === null || isPlainRecord(value['predicted']))
+  );
+}
+
 function validResult(value: unknown): value is PreparedSimulation | null {
   return (
     value === null ||
     (isPlainRecord(value) &&
-      Number.isSafeInteger(value['tick']) &&
+      validFrame(value) &&
       Number.isSafeInteger(value['revision']) &&
-      isPlainRecord(value['state']) &&
-      Array.isArray(value['states']) &&
-      value['states'].every(isPlainRecord) &&
-      typeof value['agreed'] === 'boolean' &&
-      (value['predicted'] === null || isPlainRecord(value['predicted'])) &&
-      Array.isArray(value['pending']) &&
-      value['pending'].every(
-        (input: unknown) =>
-          isPlainRecord(input) &&
-          typeof input['playerId'] === 'string' &&
-          Number.isSafeInteger(input['sequence']) &&
-          Number.isSafeInteger(input['tick']) &&
-          'value' in input
-      ) &&
+      validPrediction(value) &&
+      validPending(value['pending']) &&
       validWindow(value['watched']))
   );
 }
@@ -145,6 +166,37 @@ class SimulationWorker {
     return comparison ?? { predicted: null, agreed: false };
   }
 
+  private applyInput(message: Message, epoch: string): boolean {
+    if (
+      !SimulationInputRelayed.is(message) &&
+      !SubmitSimulationInput.is(message)
+    )
+      return false;
+    const { playerId, sequence, tick, value } = message.payload;
+    const parsed = this.simulation.parseInput(value);
+    if (
+      this.latest?.epoch !== epoch ||
+      message.payload.epoch !== epoch ||
+      parsed === null ||
+      !this.timeline
+    )
+      return false;
+    this.timeline.insert({ playerId, sequence, tick, value: parsed });
+    return SimulationInputRelayed.is(message);
+  }
+
+  private predict(tick: number, target: number): unknown[] {
+    const timeline = this.timeline;
+    if (!timeline) return [];
+    const { tickRate, snapshotRate } = this.simulation.timing;
+    const horizon = tick + Math.ceil(tickRate / snapshotRate) + 3;
+    const end = timeline.advanceTo(Math.max(horizon, target));
+    const states: unknown[] = [];
+    for (let next = tick + 1; next <= end; next++)
+      states.push(timeline.heldAt(next));
+    return states;
+  }
+
   run(work: SimulationWork): PreparedSimulation | null {
     const { message, epoch, at, target, watching } = work;
     let predicted: unknown = null;
@@ -154,43 +206,17 @@ class SimulationWorker {
       if (!accepted) return null;
       predicted = accepted.predicted;
       agreed = accepted.agreed;
-    }
+    } else if (message && !this.applyInput(message, epoch)) return null;
     const snapshot = this.latest;
-    if (!snapshot || snapshot.epoch !== epoch) return null;
-    const timeline = this.timeline;
-    if (
-      message &&
-      (SimulationInputRelayed.is(message) || SubmitSimulationInput.is(message))
-    ) {
-      const {
-        playerId,
-        sequence,
-        tick,
-        value,
-        epoch: sentEpoch,
-      } = message.payload;
-      const parsed = this.simulation.parseInput(value);
-      if (sentEpoch !== epoch || parsed === null || !timeline) return null;
-      timeline.insert({ playerId, sequence, tick, value: parsed });
-      if (SubmitSimulationInput.is(message)) return null;
-    }
-    const states: unknown[] = [];
-    if (timeline && !watching) {
-      // Cover the next snapshot interval plus the initial network input lead.
-      const { tickRate, snapshotRate } = this.simulation.timing;
-      const horizon = snapshot.tick + Math.ceil(tickRate / snapshotRate) + 3;
-      const end = timeline.advanceTo(Math.max(horizon, target));
-      for (let tick = snapshot.tick + 1; tick <= end; tick++)
-        states.push(timeline.heldAt(tick));
-    }
+    if (snapshot?.epoch !== epoch) return null;
     return {
       tick: snapshot.tick,
       revision: snapshot.revision,
       state: this.state,
       predicted,
       agreed,
-      states,
-      pending: timeline?.pending() ?? [],
+      states: watching ? [] : this.predict(snapshot.tick, target),
+      pending: this.timeline?.pending() ?? [],
       watched: watching ? this.spectator.window(at) : null,
     };
   }
