@@ -135,7 +135,7 @@ export function TournamentOptions(props: {
             options={[
               {
                 key: 'any',
-                label: t`Any competitive variant`,
+                label: t`Any variant`,
                 testid: 'tournament-rules-any',
               },
               {

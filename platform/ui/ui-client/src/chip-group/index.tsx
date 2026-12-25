@@ -100,7 +100,9 @@ function SingleChips<K extends string>(props: {
             disabled={option.disabled === true}
             class={[
               CHIP_CLASS,
-              { 'flex-1 min-w-0 self-stretch min-h-11': props.group.inline },
+              {
+                'flex-1 min-w-0 self-stretch min-h-11 px-1': props.group.inline,
+              },
             ]}
             {...dataAttrs({ component: 'Chip', ...optionDataSet(option) })}
             render={(part, state) => (

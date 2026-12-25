@@ -47,6 +47,12 @@
   padding: var(--ui-space-2) var(--ui-space-5) var(--ui-space-5);
   min-width: 0;
 }
+@media (max-width: 22rem) {
+  .trigger,
+  .body {
+    padding-inline: var(--ui-space-2);
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .trigger:hover {
     background: var(--ui-color-surface-muted);
