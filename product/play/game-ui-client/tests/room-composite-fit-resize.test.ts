@@ -1,4 +1,4 @@
-import { expect, spyOn, test } from 'bun:test';
+import { expect, mock, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
@@ -268,10 +268,14 @@ function createManualResizeHarness() {
   const cancelSpy = spyOn(window, 'cancelAnimationFrame').mockImplementation(
     () => undefined
   );
+  const flushFrames = () => {
+    for (const cb of frames.splice(0)) cb(0);
+  };
   return {
     disconnected: () => disconnected,
+    flushFrames,
     flushFramesAndResize: () => {
-      for (const cb of frames.splice(0)) cb(0);
+      flushFrames();
       for (const observer of observers) observer.deliver();
     },
     restore: () => {
@@ -486,7 +490,7 @@ test('createViewportSquareFit settles in one initial pass on mount without redun
     flush();
     await Promise.resolve();
     expect(limit()).toBeGreaterThan(0);
-    expect(stageReads).toBe(2);
+    expect(stageReads).toBe(1);
   } finally {
     dispose();
     stage.remove();
@@ -498,6 +502,110 @@ test('createViewportSquareFit settles in one initial pass on mount without redun
       configurable: true,
       value: originalHeight,
     });
+  }
+});
+
+function mountComposite(box: HTMLElement, surface: HTMLElement) {
+  return createRoot((stop) => {
+    createCompositeFit(
+      () => box,
+      () => surface
+    );
+    return stop;
+  });
+}
+
+test('a burst of board changes that still fit needs one box sample, no child measurements and no zoom writes', async () => {
+  const harness = createManualResizeHarness();
+  const { fixed, box, surface } = buildFixedStageElements(false);
+  const control = document.createElement('button');
+  surface.append(control);
+  let width = 390;
+  const clientWidth = mock(() => width);
+  const clientHeight = mock(() => 480);
+  const childHeight = mock(() => 44);
+  Object.defineProperties(box, {
+    clientWidth: { get: clientWidth },
+    clientHeight: { get: clientHeight },
+    scrollWidth: { value: 370 },
+    scrollHeight: { value: 460 },
+  });
+  Object.defineProperty(control, 'offsetHeight', { get: childHeight });
+  const remove = spyOn(surface.style, 'removeProperty');
+  const dispose = mountComposite(box, surface);
+  try {
+    flush();
+    await Promise.resolve();
+    harness.flushFramesAndResize();
+    clientWidth.mockClear();
+    clientHeight.mockClear();
+    width = 380;
+    control.setAttribute('aria-expanded', 'true');
+    control.setAttribute('data-layout', 'compact');
+    await Promise.resolve();
+    harness.flushFrames();
+    expect(clientWidth).toHaveBeenCalledTimes(1);
+    expect(clientHeight).toHaveBeenCalledTimes(1);
+    expect(childHeight).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  } finally {
+    dispose();
+    remove.mockRestore();
+    fixed.remove();
+    harness.restore();
+  }
+});
+
+test('a vertically shrinking composite stays zoomed through resize and hide until disposal', async () => {
+  const { fixed, box, surface } = buildFixedStageElements(false);
+  let height = 480;
+  let reads = 0;
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { get: () => height },
+    scrollHeight: {
+      get: () => {
+        reads++;
+        return Math.round(600 * Number(surface.style.zoom || 1));
+      },
+    },
+  });
+  Object.defineProperties(surface, {
+    scrollWidth: { value: 390 },
+    scrollHeight: { value: 600 },
+  });
+  const resize = () =>
+    window.dispatchEvent(new (eventConstructor(window))('resize'));
+  const remove = spyOn(surface.style, 'removeProperty');
+  const dispose = mountComposite(box, surface);
+  try {
+    flush();
+    await Promise.resolve();
+    expect(Number(surface.style.zoom)).toBeCloseTo(479 / 600);
+    for (let step = 1; step <= 8; step++) {
+      height = 480 - step * 10;
+      resize();
+      expect(Number(surface.style.zoom)).toBeCloseTo((height - 1) / 600);
+    }
+    height = 0;
+    resize();
+    expect(Number(surface.style.zoom)).toBeCloseTo(399 / 600);
+    height = 380;
+    resize();
+    expect(Number(surface.style.zoom)).toBeCloseTo(379 / 600);
+    expect(remove).not.toHaveBeenCalled();
+    expect(reads).toBe(10);
+    surface.setAttribute('data-layout', 'wide');
+    await Promise.resolve();
+    dispose();
+    resize();
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    expect(surface.style.zoom).toBe('');
+    expect(reads).toBe(10);
+  } finally {
+    dispose();
+    remove.mockRestore();
+    fixed.remove();
   }
 });
 

@@ -57,12 +57,32 @@ function isRoundingStep(
   );
 }
 
-export function boardRoomFit(
-  room: Parameters<typeof boardRoomLimit>[0] & {
-    heightAt: (width: number) => number;
-    allowWrappedChrome?: boolean;
-  }
+type BoardRoom = Parameters<typeof boardRoomLimit>[0] & {
+  heightAt: (width: number) => number;
+  allowWrappedChrome?: boolean;
+};
+
+function narrowerLimit(
+  room: BoardRoom,
+  board: { readonly width: number; readonly height: number },
+  previousGuidance: number
 ): number | undefined {
+  // With two square samples and unchanged guidance, subtract that fixed
+  // height. The next ordinary probe still verifies wrapping and rounding.
+  const guidance = board.height - board.width;
+  if (room.allowWrappedChrome && guidance > 0 && guidance === previousGuidance)
+    return Math.max(
+      room.smallest ?? SMALLEST_BOARD,
+      Math.floor(room.height - room.chrome - guidance)
+    );
+  return boardRoomLimit({
+    ...room,
+    boardWidth: board.width,
+    boardHeight: board.height,
+  });
+}
+
+export function boardRoomFit(room: BoardRoom): number | undefined {
   let board = { width: room.boardWidth, height: room.boardHeight };
   let limit = boardRoomLimit(room);
   let stepped = false;
@@ -75,13 +95,10 @@ export function boardRoomFit(
       limit = Math.max(room.smallest ?? SMALLEST_BOARD, limit - ROUNDING_STEP);
       continue;
     }
-    board = { width: limit, height };
     if (height + room.chrome <= room.height) return limit;
-    limit = boardRoomLimit({
-      ...room,
-      boardWidth: board.width,
-      boardHeight: board.height,
-    });
+    const previousGuidance = board.height - board.width;
+    board = { width: limit, height };
+    limit = narrowerLimit(room, board, previousGuidance);
   }
   return limit;
 }
@@ -112,27 +129,29 @@ export function createBoardRoomFitter(): (
   };
 }
 
-function wholeHeight(
-  element: HTMLElement,
-  round: (height: number) => number,
-  fallback: number
-): number {
+function cellHeight(element: HTMLElement): number {
+  const client = element.clientHeight;
   const exact = element.getBoundingClientRect().height;
-  return exact > 0 ? round(exact) : fallback;
+  return exact > 0 ? Math.min(client, Math.floor(exact)) : client;
 }
 
 function boardContentHeight(surface: HTMLElement): number {
   const offset = surface.offsetHeight;
-  if (surface.scrollHeight > offset) return surface.scrollHeight;
+  const scroll = surface.scrollHeight;
+  if (scroll > offset) return scroll;
   if (surface.style.zoom !== '') return offset;
   return surface.getBoundingClientRect().height || offset;
 }
 
-function createRoomProbe(stage: HTMLElement, surface: HTMLElement) {
+function createRoomProbe(
+  stage: HTMLElement,
+  surface: HTMLElement,
+  initialHeight: number
+) {
   const prior = stage.style.getPropertyValue('--game-board-room');
   let current = prior;
   let applied: number | undefined;
-  let lastHeight: number | undefined;
+  let lastHeight = initialHeight;
   return {
     heightAt(width: number): number {
       applied = width;
@@ -140,13 +159,15 @@ function createRoomProbe(stage: HTMLElement, surface: HTMLElement) {
       if (current !== next) {
         current = next;
         stage.style.setProperty('--game-board-room', next);
+        lastHeight = boardContentHeight(surface);
       }
-      lastHeight = boardContentHeight(surface);
       return lastHeight;
     },
-    lastHeight: (): number | undefined => lastHeight,
+    lastHeight: (): number | undefined =>
+      applied === undefined ? undefined : lastHeight,
     finish(limit: number | undefined): void {
-      if (applied === undefined || applied === limit) return;
+      if (applied === undefined || applied === limit || current === prior)
+        return;
       if (prior === '') stage.style.removeProperty('--game-board-room');
       else stage.style.setProperty('--game-board-room', prior);
     },
@@ -355,12 +376,7 @@ function readRoomSample(
 ): ProportionalSample {
   return {
     width: parts.box.clientWidth,
-    height: fixedCell
-      ? parts.box.clientHeight
-      : Math.min(
-          cell.clientHeight,
-          wholeHeight(cell, Math.floor, cell.clientHeight)
-        ),
+    height: fixedCell ? parts.box.clientHeight : cellHeight(cell),
     boardWidth: drawnBoardWidth(parts.surface),
     boardHeight: boardContentHeight(parts.surface),
     smallest: smallestIn(style),
@@ -413,7 +429,7 @@ function probeRoomFit(args: {
   readonly fixedCell: boolean;
 }): number | undefined {
   const { parts, fit, proportional, sample, fixedCell } = args;
-  const probe = createRoomProbe(parts.stage, parts.surface);
+  const probe = createRoomProbe(parts.stage, parts.surface, sample.boardHeight);
   const limit = fit({
     ...sample,
     allowWrappedChrome: parts.stage.dataset['viewportFit'] === 'square',

@@ -160,6 +160,127 @@ test('a tight thinking line is marked before first paint and kept mounted across
   }
 });
 
+test('sibling titles are measured together before the first compact style is applied', async () => {
+  const env = installControlledObservers();
+  try {
+    const first = requireTitleLine(
+      render(() => <GameTurnPill title="Player one" />).container
+    );
+    const second = requireTitleLine(
+      render(() => <GameTurnPill title="Player two" />).container
+    );
+    const metrics = { width: 100, height: 32, scrollHeight: 55 };
+    setLineMetrics(first, metrics);
+    setLineMetrics(second, metrics);
+    const seen: boolean[] = [];
+    Object.defineProperty(second, 'scrollHeight', {
+      get: () => {
+        seen.push(first.hasAttribute('data-tight'));
+        return metrics.scrollHeight;
+      },
+    });
+    await Promise.resolve();
+    expect(seen).toEqual([false]);
+    expect(first.hasAttribute('data-tight')).toBe(true);
+    expect(second.hasAttribute('data-tight')).toBe(true);
+  } finally {
+    env.restore();
+  }
+});
+
+test('widening a tight title never removes compact styling from the live line to measure it', async () => {
+  const env = installControlledObservers();
+  try {
+    const view = render(() => (
+      <GameTurnPill
+        live
+        emphasis="thinking"
+        title={
+          <span>
+            <span class="sr-only">Black. </span>Waiting for a move.
+          </span>
+        }
+      />
+    ));
+    const line = requireTitleLine(view.container);
+    setLineMetrics(line, { width: 160, height: 32, scrollHeight: 55 });
+    await Promise.resolve();
+    expect(line.hasAttribute('data-tight')).toBe(true);
+    const observer = new MutationObserver(() => undefined);
+    observer.observe(line, { attributeFilter: ['data-tight'] });
+    const normal = line.querySelector<HTMLElement>(
+      '[data-turn-pill-line="measure"]'
+    );
+    if (!normal) throw new Error('Missing normal-size title');
+    expect(normal.dataset['words']).toBe('Waiting for a move.');
+    setLineMetrics(normal, { width: 180, height: 32, scrollHeight: 55 });
+    for (let width = 161; width <= 180; width++)
+      ControlledResizeObserver.latest?.emit(line, width, 44);
+    expect(observer.takeRecords()).toHaveLength(0);
+    observer.disconnect();
+    expect(requireTitleLine(view.container)).toBe(line);
+    expect(view.container.querySelector('[role="status"]')?.textContent).toBe(
+      'Black. Waiting for a move.'
+    );
+    expect(normal.closest('[aria-hidden="true"][inert]')).toBeTruthy();
+    setLineMetrics(normal, { width: 350, height: 32, scrollHeight: 32 });
+    ControlledResizeObserver.latest?.emit(line, 350, 44);
+    expect(requireTitleLine(view.container).hasAttribute('data-tight')).toBe(
+      false
+    );
+  } finally {
+    env.restore();
+  }
+});
+
+test('spoken-only announcements skip visual fitting', () => {
+  const env = installControlledObservers();
+  try {
+    const view = render(() => (
+      <GameTurnPill live spokenOnly title="Your turn." />
+    ));
+    expect(view.container.querySelector('[role="status"]')?.textContent).toBe(
+      'Your turn.'
+    );
+    expect(ControlledResizeObserver.latest).toBeUndefined();
+  } finally {
+    env.restore();
+  }
+});
+
+test('hidden titles recheck at the same width and disposed observers ignore deliveries', async () => {
+  const env = installControlledObservers();
+  try {
+    const view = render(() => <GameTurnPill title="Your turn." />);
+    const line = requireTitleLine(view.container);
+    setLineMetrics(line, { width: 175, height: 32, scrollHeight: 32 });
+    await Promise.resolve();
+    let reads = 0;
+    Object.defineProperty(line, 'scrollHeight', {
+      get: () => {
+        reads++;
+        return 55;
+      },
+    });
+    const observer = ControlledResizeObserver.latest;
+    if (!observer) throw new Error('Missing title observer');
+    observer.emit(line, 175, 32);
+    observer.emit(line, 0, 0);
+    expect(reads).toBe(0);
+    observer.emit(line, 175, 32);
+    expect(reads).toBe(1);
+    expect(requireTitleLine(view.container).hasAttribute('data-tight')).toBe(
+      true
+    );
+    view.unmount();
+    observer.emit(line, 220, 32);
+    env.flushFrames();
+    expect(reads).toBe(1);
+  } finally {
+    env.restore();
+  }
+});
+
 function requireTitleLine(container: HTMLElement): HTMLElement {
   const line = container.querySelector<HTMLElement>(
     '[data-turn-pill-line="title"]'

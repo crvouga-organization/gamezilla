@@ -13,24 +13,25 @@ import {
 import { type Participant, Side } from '../game-seat-swatch/index';
 import glance from '../game-session-layout/game-session-layout.module.css';
 import styles from '../game-ui.module.css';
-
-export function markTight(line: HTMLElement): void {
-  if (line.hasAttribute('data-tight')) line.removeAttribute('data-tight');
-  if (line.scrollHeight > line.clientHeight + 1)
-    line.setAttribute('data-tight', '');
-}
+import fitStyles from './line-fit.module.css';
 
 function needsTight(line: HTMLElement): boolean {
-  const had = line.hasAttribute('data-tight');
-  if (had) line.removeAttribute('data-tight');
-  const tight = line.scrollHeight > line.clientHeight + 1;
-  if (had) line.setAttribute('data-tight', '');
-  return tight;
+  const normal = line.hasAttribute('data-tight')
+    ? (line.querySelector<HTMLElement>('[data-turn-pill-line="measure"]') ??
+      line)
+    : line;
+  return normal.scrollHeight > normal.clientHeight + 1;
+}
+
+export function markTight(line: HTMLElement): void {
+  line.toggleAttribute('data-tight', needsTight(line));
 }
 
 function lineWidthOf(target: HTMLElement, entry?: ResizeObserverEntry): number {
-  const observed = entry?.borderBoxSize[0]?.inlineSize;
-  if (observed !== undefined && observed > 0) return Math.round(observed);
+  if (entry)
+    return Math.round(
+      entry.borderBoxSize[0]?.inlineSize ?? entry.contentRect.width
+    );
   const measured = Math.round(target.getBoundingClientRect().width);
   return measured > 0 ? measured : target.clientWidth;
 }
@@ -39,18 +40,22 @@ function createLineObserver(
   line: HTMLElement,
   measure: (target: HTMLElement, entry?: ResizeObserverEntry) => void
 ): () => void {
+  let active = true;
   const observer = new ResizeObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.target instanceof HTMLElement) measure(entry.target, entry);
-    }
+    const entry = entries.at(-1);
+    if (active && entry?.target === line) measure(line, entry);
   });
   observer.observe(line);
-  return () => observer.disconnect();
+  return () => {
+    active = false;
+    observer.disconnect();
+  };
 }
 
 type LineFitState = {
-  readonly widths: WeakMap<Element, number>;
+  width: number | undefined;
   initialPass: boolean;
+  readonly onInitialTight: () => void;
   readonly onTightFlip: (tight: boolean, width: number) => void;
 };
 
@@ -61,12 +66,13 @@ function measureLine(
 ): number | undefined {
   const width = lineWidthOf(target, entry);
   if (width <= 0) {
+    state.width = undefined;
     state.initialPass = false;
     return undefined;
   }
-  const previous = state.widths.get(target);
+  const previous = state.width;
   if (previous === width) return width;
-  state.widths.set(target, width);
+  state.width = width;
   if (
     previous !== undefined &&
     width < previous &&
@@ -76,7 +82,8 @@ function measureLine(
   const prePaint = entry === undefined && state.initialPass;
   state.initialPass = false;
   if (prePaint) {
-    markTight(target);
+    // Solid flushes all first-paint changes together after the fit readers.
+    if (needsTight(target)) state.onInitialTight();
     return width;
   }
   const wasTight = target.hasAttribute('data-tight');
@@ -85,19 +92,18 @@ function measureLine(
   return width;
 }
 
+type FitLine = (
+  line: HTMLElement,
+  seededWidth: number | undefined,
+  onInitialTight: () => void
+) => void;
+
 function createLineFit(
   onTightFlip: (tight: boolean, width: number) => void
-): (line: HTMLElement, seededWidth?: number) => void {
+): FitLine {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
-  const state: LineFitState = {
-    widths: new WeakMap<Element, number>(),
-    initialPass: true,
-    onTightFlip,
-  };
   let cancelSettle: (() => void) | undefined;
   let stopObserve: (() => void) | undefined;
-  const measure = (target: HTMLElement, entry?: ResizeObserverEntry) =>
-    measureLine(state, target, entry);
   const disconnect = (): void => {
     cancelSettle?.();
     cancelSettle = undefined;
@@ -105,13 +111,17 @@ function createLineFit(
     stopObserve = undefined;
   };
   onCleanup(disconnect);
-  return (line, seededWidth) => {
+  return (line, seededWidth, onInitialTight) => {
     disconnect();
-    if (seededWidth !== undefined) {
-      state.widths.set(line, seededWidth);
-      state.initialPass = false;
-    } else {
-      state.initialPass = true;
+    const state: LineFitState = {
+      width: seededWidth,
+      initialPass: seededWidth === undefined,
+      onInitialTight,
+      onTightFlip,
+    };
+    const measure = (target: HTMLElement, entry?: ResizeObserverEntry) =>
+      measureLine(state, target, entry);
+    if (seededWidth === undefined) {
       const view = line.ownerDocument.defaultView;
       if (view !== null) {
         cancelSettle = settleBeforePaint(view, () => measure(line), {
@@ -260,15 +270,19 @@ function TitleLine(props: {
   readonly entry: TitleLineEntry;
   readonly source: GameTurnPillProps & { yours: boolean; thinking?: boolean };
   readonly plain: boolean;
-  readonly fit: (line: HTMLElement, seededWidth?: number) => void;
+  readonly fit: FitLine;
 }): JSX.Element {
+  const [compact, setCompact] = createSignal(props.entry.tight);
+  const [source, setSource] = createSignal<HTMLSpanElement>();
   return (
     <div
-      ref={(line) => props.fit(line, props.entry.seededWidth)}
+      ref={(line) =>
+        props.fit(line, props.entry.seededWidth, () => setCompact(true))
+      }
       data-turn-pill-line="title"
-      data-tight={props.entry.tight ? '' : undefined}
+      data-tight={compact() ? '' : undefined}
       class={[
-        'text',
+        'text relative',
         {
           textLabel: !props.plain,
           textCaption: props.plain,
@@ -277,7 +291,7 @@ function TitleLine(props: {
         },
       ]}
     >
-      <span>
+      <span ref={setSource}>
         {props.entry.epoch === 0
           ? props.entry.shown.said
           : untrack(() =>
@@ -287,11 +301,60 @@ function TitleLine(props: {
               })
             )}
       </span>
+      <Show when={compact() && source()}>
+        {(span) => (
+          <NormalLine
+            source={span()}
+            thinking={props.entry.shown.thinking === true}
+            plain={props.plain}
+          />
+        )}
+      </Show>
     </div>
   );
 }
 
-function createTitleLine(words: () => TitleWords) {
+function visibleWords(source: HTMLElement): string {
+  if (!source.querySelector('.sr-only, [hidden]')) return source.textContent;
+  const copy = source.cloneNode(true);
+  if (!(copy instanceof HTMLElement)) return '';
+  for (const hidden of copy.querySelectorAll('.sr-only, [hidden]'))
+    hidden.remove();
+  return copy.textContent;
+}
+
+// Measure the original clamp without restyling the live line. Generated
+// content keeps the text and controls in the status unique.
+function NormalLine(props: {
+  source: HTMLElement;
+  thinking: boolean;
+  plain: boolean;
+}): JSX.Element {
+  return (
+    <div
+      class={fitStyles['sample']}
+      data-turn-pill-words=""
+      aria-hidden="true"
+      inert
+    >
+      <div
+        class={props.plain ? 'text textCaption' : 'text textLabel'}
+        data-turn-pill-line="measure"
+        data-words={visibleWords(props.source)}
+      >
+        <Show when={props.thinking}>
+          <span class={styles['thinking']}>
+            <span />
+            <span />
+            <span />
+          </span>
+        </Show>
+      </div>
+    </div>
+  );
+}
+
+function createTitleLine(words: () => TitleWords, spokenOnly: boolean) {
   const [tightFlip, setTightFlip] = createSignal<TightFlip | null>(null);
   const titleLine = createMemo<TitleLineEntry>(() => {
     const shown = words();
@@ -306,6 +369,7 @@ function createTitleLine(words: () => TitleWords) {
     }
     return { shown, epoch: 0, tight: false, seededWidth: undefined };
   });
+  if (spokenOnly) return { titleLine, fit: () => undefined };
   const fit = createLineFit((tight, width) => {
     const current = untrack(words);
     setTightFlip((previous) => ({
@@ -325,7 +389,10 @@ function PillWords(
   const plain = (): boolean => props.look === 'plain';
   const words = createTitleWords(props);
   const detailWords = createDetailWords(props);
-  const { titleLine, fit } = createTitleLine(words);
+  const { titleLine, fit } = createTitleLine(
+    words,
+    untrack(() => props.spokenOnly === true)
+  );
   return (
     <div
       class={`${styles['turnWords']} box min-w-0`}
@@ -393,7 +460,7 @@ export function GameTurnPill(props: GameTurnPillProps): JSX.Element {
 
 function SpokenPill(props: GameTurnPillProps): JSX.Element {
   const words = (): JSX.Element => (
-    <PillWords {...props} yours={props.emphasis === 'yours'} />
+    <PillWords {...props} spokenOnly yours={props.emphasis === 'yours'} />
   );
   const attrs = () => ({
     'data-tone': props.tone ?? 'neutral',
@@ -485,6 +552,7 @@ function ShownPill(props: GameTurnPillProps): JSX.Element {
         >
           <PillWords
             {...props}
+            spokenOnly={false}
             yours={yours()}
             thinking={props.emphasis === 'thinking' && tone() === 'neutral'}
           />

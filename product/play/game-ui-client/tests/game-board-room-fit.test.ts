@@ -64,6 +64,33 @@ test('a board that redraws in the same room is not laid out again', () => {
   expect(tries).toBeGreaterThan(measured);
 });
 
+test('a square board with fixed guidance converges after a sample and a verification', () => {
+  const probes: number[] = [];
+  const room = {
+    width: 480,
+    height: 360,
+    chrome: 0,
+    boardWidth: 480,
+    boardHeight: 600,
+    allowWrappedChrome: true,
+  };
+  const fit = boardRoomFit({
+    ...room,
+    heightAt: (width) => {
+      probes.push(width);
+      return width + 120;
+    },
+  });
+  expect(fit).toBe(240);
+  expect(probes).toEqual([288, 240]);
+
+  const wrapped = boardRoomFit({
+    ...room,
+    heightAt: (width) => width + (width < 250 ? 144 : 120),
+  });
+  expect(wrapped).toBe(216);
+});
+
 // regression: full-disc-board-fit-gives-up
 test('a board a pixel narrower at the same height still narrows to fit', () => {
   const room = {
