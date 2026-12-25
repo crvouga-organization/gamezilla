@@ -12,6 +12,7 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { TournamentRoute } from './tournament-route';
 import type { GameHistoryRecord, useGameRecords } from './use-game-records';
+import { useStandingsReplay } from './use-standings-replay';
 import { competitiveGame } from './weekly-standings';
 import { WeeklyStandings, type WeeklyView } from './weekly-standings-view';
 
@@ -41,6 +42,7 @@ function WeeklyPage(page: { route: StandingsProps }) {
   const props = page.route;
   const rules = useTurnGames();
   const presentation = useGamePresentation();
+  const open = useStandingsReplay(props);
   return (
     <>
       <DefineSpaceTitle title={t`Weekly standings`} />
@@ -68,10 +70,7 @@ function WeeklyPage(page: { route: StandingsProps }) {
           return variant ? game.name() + ' · ' + variant : game.name();
         }}
         choose={props.choose}
-        open={(game) => {
-          const record = props.model.spaceRecord(game);
-          if (record) props.select(record);
-        }}
+        open={open}
       />
     </>
   );

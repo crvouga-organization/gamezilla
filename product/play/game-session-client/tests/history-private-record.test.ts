@@ -41,7 +41,8 @@ test('space replays show only the current player’s hand and setup', () => {
     dispose,
   }));
   try {
-    const record = () => model.spaceRecord(game);
+    const record = () =>
+      model.spaceRecord({ game, actions: [], moves: [], turnTimes: undefined });
     expect(record()).toMatchObject({ setup: 'A', hand: 'a' });
     change('bob');
     flush();

@@ -12,7 +12,10 @@ import type {
   HintSearch,
   MoveVerdict,
 } from '@platform/turn-game-shared/game-companion';
-import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type {
+  GameSide,
+  RecordedMove,
+} from '@platform/turn-game-shared/game-rules';
 import type { HintStep } from '@platform/turn-game-shared/hint-area';
 import { standingWords } from '@product/game-companion-shared/companion-conversation';
 import {
@@ -24,10 +27,7 @@ import {
   type GameSession,
   gameSessionAwaitingSetup,
 } from '@product/game-session-shared/game-session-state';
-import {
-  useGamePresentation,
-  useTurnGames,
-} from '@product/turn-game-client/turn-games-context';
+import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
   createEffect,
@@ -165,20 +165,20 @@ function tookHint(found: Accompanied, hint: Hint | null): boolean {
   );
 }
 
+type ReviewTurn = Guided & { readonly moves: readonly RecordedMove[] };
+
 function reviewMove(
   timers: ReturnType<typeof useTimers>,
-  rules: ReturnType<typeof useTurnGames>,
-  { game, side, guide, retained }: Guided & { readonly retained: number },
+  { game, side, guide, moves }: ReviewTurn,
+  retained: number,
   done: (verdicts: MoveVerdict[]) => void
 ) {
   return readAfter(timers, SETTLE_MS, () => {
-    const turns = rules.turnsForPosition(game.fen);
-    const played = game.moves.map((move) => move.uci);
     const verdicts: MoveVerdict[] = [];
     const request = {
-      moves: turns?.moves(game.fen, '', played) ?? [],
+      moves,
       viewer: side,
-      from: Math.max(retained, played.length - game.sides.length),
+      from: Math.max(retained, game.moves.length - game.sides.length),
       quick: true,
     };
     const emit = (verdict: MoveVerdict) => verdicts.push(verdict);
@@ -217,12 +217,11 @@ function sharedPlies(lines: PastLines, game: GameSession): number {
 }
 
 function useCompanionSession(
-  guided: Accessor<Guided | null>,
+  guided: Accessor<ReviewTurn | null>,
   hint: Accessor<Hint | null>,
   store: ConstructorParameters<typeof CompanionSession>[0]
 ): Accessor<Observation | null> {
   const timers = useTimers();
-  const rules = useTurnGames();
   const [said, setSaid] = createSignal<Observation | null>(null);
   const session = new CompanionSession(store, encouragement);
   let previous: GameSession | undefined;
@@ -265,7 +264,7 @@ function useCompanionSession(
     meet(found);
     const retained = sharedPlies(pastLines, found.game);
     if (found.game.moves.length === retained) return undefined;
-    return reviewMove(timers, rules, { ...found, retained }, (verdicts) =>
+    return reviewMove(timers, found, retained, (verdicts) =>
       judge(found, verdicts)
     );
   });
@@ -459,7 +458,21 @@ function useHinting(guided: Accessor<Guided | null>) {
   return { asked, hint, ask, seeking };
 }
 
-export function useLiveCompanion(model: AccompaniedModel) {
+function useReviewTurn(
+  guided: Accessor<Guided | null>,
+  recordedMoves: Accessor<readonly RecordedMove[] | undefined>
+) {
+  return createMemo(() => {
+    const found = guided();
+    const moves = found && recordedMoves();
+    return found && moves ? { ...found, moves } : null;
+  });
+}
+
+export function useLiveCompanion(
+  model: AccompaniedModel,
+  recordedMoves: Accessor<readonly RecordedMove[] | undefined>
+) {
   const accompanied = createMemo(() => accompaniedGame(model));
   const { taught, companion } = useLoadedCompanion(accompanied);
   const memory = useCompanionMemory();
@@ -480,7 +493,8 @@ export function useLiveCompanion(model: AccompaniedModel) {
     { equals: samePosition }
   );
   const { asked, hint, ask, seeking } = useHinting(guided);
-  const said = useCompanionSession(guided, asked, memory);
+  const turn = useReviewTurn(guided, recordedMoves);
+  const said = useCompanionSession(turn, asked, memory);
   const spoken = (found: Guided): Line => {
     const words = said();
     return words?.line === lineKey(found.game)
