@@ -241,9 +241,8 @@ test('someone who may not set the game up reads every option, with no control', 
 for (const complete of [true, false]) {
   test(`setup only shows a gallery for a complete preview set (${complete})`, () => {
     const chosen: string[] = [];
-    const preview = (position: string) => [
-      <span aria-hidden="true">{position}</span>,
-    ];
+    const [position] = createSignal('track');
+    const preview = (track: string) => [track];
     renderWithI18n(() => (
       <TaskContext>
         <GameFrameOptions
@@ -265,7 +264,7 @@ for (const complete of [true, false]) {
               encode: (value) => 'course-' + value,
             },
           ]}
-          position="track"
+          position={position()}
           editable
           apply={async (value) => {
             chosen.push(value);

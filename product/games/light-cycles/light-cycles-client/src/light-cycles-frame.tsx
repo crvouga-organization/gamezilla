@@ -150,10 +150,10 @@ function coursePreview(read: PositionReader, key: string) {
         : course.circuit
           ? CIRCUIT_NAMES
           : ['single'];
-    assert.inRange(count, 2, 4, 'preview rider count');
     return rotation.map((_, index) => {
       const arena = { width, height, ...course, round: index + 1 };
       const layout = courseLayout(arena);
+      assert.inRange(count, 2, 4, 'preview rider count');
       const starts = Array.from({ length: count }, (_, seat) =>
         lightCyclesSpawn(arena, count, seat, index + 1)
       );

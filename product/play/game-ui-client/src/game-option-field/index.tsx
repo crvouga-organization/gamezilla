@@ -99,7 +99,7 @@ function PreviewCard(props: {
       ]}
       aria-pressed={props.selected ? 'true' : 'false'}
       data-testid={props.item.testId}
-      onClick={props.choose}
+      onClick={() => props.choose()}
     >
       <span class={['grid w-full gap-2', { 'grid-cols-3': group() }]}>
         <For each={images()}>
