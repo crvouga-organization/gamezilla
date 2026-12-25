@@ -11,6 +11,7 @@ import type {
   LogEntry,
   RoomCommand,
   RoomCommandPayload,
+  RoomEffect,
   RoomEvent,
   RoomModule,
   RoomState,
@@ -178,7 +179,10 @@ export function rebase<
   C extends RoomCommandPayload,
   E extends RoomEvent,
   Identity,
->(core: ClientCore<S, C, E, Identity>): void {
+>(
+  core: ClientCore<S, C, E, Identity>,
+  collect?: [string, readonly RoomEffect[]][]
+): void {
   const { queue, optimistic, effects } = core;
   const module = queuedCommandModule(core);
   optimistic.clear();
@@ -190,6 +194,7 @@ export function rebase<
     if (!res.ok) continue;
     optimistic.set(q.id, res.events);
     effects?.remember(q.id, res.effects ?? []);
+    if (res.effects?.length) collect?.push([q.id, res.effects]);
     display = reduceAll(module, display, res.events);
   }
   core.display = display;

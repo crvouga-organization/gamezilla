@@ -1,6 +1,7 @@
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import type { Kv } from '@platform/kv-shared/interface';
+import type { RoomSeat } from '@platform/room-client/room-actor';
 import { RoomClient, type RoomStatus } from '@platform/room-client/room-client';
 import type { KeyValueClientRoomStorage } from '@platform/room-client/storage';
 import {
@@ -9,7 +10,6 @@ import {
 } from '@platform/room-shared/builtin';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
-  RoomCommand,
   RoomCommandPayload,
   RoomError,
   RoomEvent,
@@ -20,13 +20,8 @@ import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
 } from '@product/spaces-device-shared/space-device-state';
-import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
-import {
-  SpaceDeviceCommand,
-  UseSpaceDevice,
-} from '@product/spaces-shared/space-device-control';
-import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { untrack } from 'solid-js';
+import { seatedSpaceModule } from './seated-space-module';
 import {
   prepareSpaceDeviceCommand,
   spaceDeviceCanControl,
@@ -63,15 +58,6 @@ async function openStorageOrFallBackToMemory(
   }
 }
 
-function withHostSeat(state: RoomState, myId: string, clock: Clock): RoomState {
-  const seats = SpaceMembersRoomAttr.seats.from(state);
-  const joinedAt = new Date(clock.now()).toISOString();
-  return {
-    ...state,
-    ...SpaceMembersRoomAttr.seats({ ...seats, [myId]: { joinedAt } }),
-  };
-}
-
 export class SpaceRoomFactory {
   constructor(
     private readonly clock: Clock,
@@ -85,6 +71,7 @@ export class SpaceRoomFactory {
     const { spaceId, hostsSpace, module, myId } = params;
     const readPresenceId = params.clientId;
     const clientId = readPresenceId && (() => untrack(readPresenceId));
+    const seat = () => ({ host: hostsSpace, clientId: clientId?.() ?? null });
     const topic = `space:${spaceId}`;
     const clientStorage = await openStorageOrFallBackToMemory(
       params,
@@ -92,23 +79,15 @@ export class SpaceRoomFactory {
     );
 
     let stopSchedules = (): void => {};
-    const prepare = (
-      state: RoomState,
-      payload: RoomCommandPayload,
-      status: RoomStatus
-    ) =>
-      clientId === undefined
-        ? payload
-        : prepareSpaceDeviceCommand(state, payload, {
-            memberId: myId,
-            clientId: clientId(),
-            status,
-          });
+    const prepare = deviceCommand(myId, clientId);
     const room = await RoomClient.open({
       onClose: () => stopSchedules(),
       topic,
-      module: this.seatedModule(params, clientId),
-      ...spaceRoomActor(module.gameRegistry),
+      module: {
+        ...seatedSpaceModule(module, seat, () => this.clock.now()),
+        initial: () => initialDeviceState(module.initial(), myId, clientId?.()),
+      },
+      ...spaceRoomActor(module.gameRegistry, seat),
       storage: clientStorage,
       transport: params.transport,
       identity: myId,
@@ -138,40 +117,17 @@ export class SpaceRoomFactory {
       });
     return room;
   }
-
-  private seatedModule(
-    params: CreateSpaceRoomParams,
-    clientId: (() => string) | undefined
-  ): SpaceRoomModule {
-    const { module, hostsSpace, myId } = params;
-    return {
-      ...module,
-      initial: () => initialDeviceState(module.initial(), myId, clientId?.()),
-      decide: (state, command, identity) => {
-        const result = module.decide(
-          hostsSpace ? withHostSeat(state, myId, this.clock) : state,
-          clientId === undefined
-            ? command
-            : {
-                ...command,
-                clientId: issuingDeviceId(command, clientId()),
-              },
-          identity
-        );
-        return UseSpaceDevice.is(command.payload) && result.ok
-          ? { ok: true, events: [] }
-          : result;
-      },
-    };
-  }
 }
 
-function issuingDeviceId(command: RoomCommand, presenceId: string): string {
-  const deviceId = spaceDeviceClientId(presenceId);
-  return SpaceDeviceCommand.is(command.payload) &&
-    command.payload.payload.clientId === deviceId
-    ? deviceId
-    : presenceId;
+function deviceCommand(memberId: string, clientId: (() => string) | undefined) {
+  return (state: RoomState, payload: RoomCommandPayload, status: RoomStatus) =>
+    clientId === undefined
+      ? payload
+      : prepareSpaceDeviceCommand(state, payload, {
+          memberId,
+          clientId: clientId(),
+          status,
+        });
 }
 
 function initialDeviceState(
@@ -193,8 +149,8 @@ function initialDeviceState(
   };
 }
 
-function spaceRoomActor(registry: string | undefined) {
+function spaceRoomActor(registry: string | undefined, seat: () => RoomSeat) {
   return registry === undefined
     ? {}
-    : { stateActor: { committed: 'space-room', registry } };
+    : { stateActor: { name: 'space-room', registry, seat } };
 }

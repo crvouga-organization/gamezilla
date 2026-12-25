@@ -1,119 +1,82 @@
 import { type ActorDefinition, actorEntry } from '@platform/actor-shared/actor';
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
-import {
-  isMessageEnvelope,
-  isPlainRecord,
-} from '@platform/message-shared/message';
-import type { QueuedCommand } from '@platform/room-shared/core-storage';
+import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomState,
 } from '@platform/room-shared/types';
-import {
-  parseServerToClientWire,
-  type ServerToClientWire,
-} from '@platform/room-shared/wire';
 import { createClientCore, rebase } from './room-client-core';
 import {
+  type Overlay,
+  type Projection,
+  type RoomSeat,
+  roomPatch,
+  validProjection,
+  validWork,
+  type Work,
+} from './room-client-protocol';
+import {
+  ackQueued,
   applyCommitted,
   applyWelcome,
   type StateEnv,
 } from './room-client-wire';
 
-type Module = RoomModule<RoomState, RoomCommandPayload, RoomEvent, string>;
-export type StateFrame = Extract<
-  ServerToClientWire,
-  { kind: 'welcome' | 'committed' }
->;
-export type Work = {
-  at: number;
-  registry: string | null;
-  identity: string;
-  seed: RoomState | null;
-  lastSeq: number;
-  synced: boolean;
-  hasSyncedState: boolean;
-  queue: QueuedCommand[];
-  frame: StateFrame;
-};
-export type Projection = {
-  committed: RoomState;
-  display: RoomState;
-  optimistic: [string, RoomEvent[]][];
-  lastSeq: number;
-  synced: boolean;
-  hasSyncedState: boolean;
-  appended: number;
-  reset: boolean;
-  invalidated: boolean;
-  ack: boolean;
-  sync: boolean;
-  flush: boolean;
-  notify: boolean;
-};
-function validFrame(raw: unknown) {
-  const frame = parseServerToClientWire(raw);
-  return frame?.kind === 'welcome' || frame?.kind === 'committed';
-}
-function validContext(value: Record<string, unknown>) {
-  return (
-    typeof value['identity'] === 'string' &&
-    Number.isFinite(value['at']) &&
-    (value['registry'] === null || typeof value['registry'] === 'string')
-  );
-}
-function validWork(value: unknown): value is Work {
-  if (!isPlainRecord(value)) return false;
+export type {
+  Projection,
+  RoomSeat,
+  StateFrame,
+  Work,
+} from './room-client-protocol';
 
-  return (
-    validFrame(value['frame']) &&
-    validContext(value) &&
-    (value['seed'] === null || isPlainRecord(value['seed'])) &&
-    Number.isSafeInteger(value['lastSeq']) &&
-    typeof value['synced'] === 'boolean' &&
-    typeof value['hasSyncedState'] === 'boolean' &&
-    Array.isArray(value['queue']) &&
-    value['queue'].every(
-      (q: unknown) =>
-        isPlainRecord(q) &&
-        typeof q['id'] === 'string' &&
-        typeof q['ts'] === 'number' &&
-        isMessageEnvelope(q['payload'])
-    )
-  );
+type Module = RoomModule<RoomState, RoomCommandPayload, RoomEvent, string>;
+type Core = StateEnv['core'];
+
+export class LocalDecisionRequired extends Error {}
+
+function restorePending(core: Core, work: Work) {
+  if (work.queue.length === 0 && core.queue.length === 0) return;
+  const known = new Map(core.queue.map((q) => [q.id, q]));
+  const previous = new Map(core.optimistic);
+  core.optimistic.clear();
+  core.queue = work.queue.map((pending) => {
+    if (typeof pending === 'string') {
+      const events = previous.get(pending);
+      if (events) core.optimistic.set(pending, events);
+      return present(known.get(pending), 'known pending command');
+    }
+    if (pending.events) core.optimistic.set(pending.command.id, pending.events);
+    return pending.command;
+  });
 }
-function validProjection(value: unknown): value is Projection {
-  return (
-    isPlainRecord(value) &&
-    isPlainRecord(value['committed']) &&
-    isPlainRecord(value['display']) &&
-    Number.isSafeInteger(value['lastSeq']) &&
-    Number.isSafeInteger(value['appended']) &&
-    [
-      'synced',
-      'hasSyncedState',
-      'reset',
-      'invalidated',
-      'ack',
-      'sync',
-      'flush',
-      'notify',
-    ].every((key) => typeof value[key] === 'boolean') &&
-    Array.isArray(value['optimistic']) &&
-    value['optimistic'].every(
-      (pair: unknown) =>
-        Array.isArray(pair) &&
-        typeof pair[0] === 'string' &&
-        Array.isArray(pair[1]) &&
-        pair[1].every(isMessageEnvelope)
-    )
-  );
+
+function overlay(core: Core): Overlay | 'local' {
+  const before = new Map(core.optimistic);
+  const effects: Overlay['effects'] = [];
+  try {
+    rebase(core, effects);
+  } catch (error) {
+    if (!(error instanceof LocalDecisionRequired)) throw error;
+    return 'local';
+  }
+  const predictions: Overlay['predictions'] = [];
+  for (const { id } of core.queue) {
+    const events = core.optimistic.get(id);
+    if (!plainDeepEqual(before.get(id), events))
+      predictions.push([id, events ?? null]);
+  }
+  return {
+    display: roomPatch(core.committed, core.display),
+    predictions,
+    effects,
+  };
 }
 
 function owner(module: Module) {
-  let current: StateEnv['core'] | undefined;
+  let current: Core | undefined;
   return (work: Work): Projection => {
     if (work.seed !== null) {
       current = createClientCore({
@@ -131,27 +94,27 @@ function owner(module: Module) {
         core.lastSeq === work.lastSeq,
       'room actor requires a matching cursor'
     );
+    const before = core.committed;
     core.synced = work.synced;
     core.hasSyncedState = work.hasSyncedState;
-    if (
-      work.seed !== null ||
-      core.queue.length !== work.queue.length ||
-      core.queue.some((command, index) => command.id !== work.queue[index]?.id)
-    ) {
-      core.queue = work.queue.slice();
-      rebase(core);
+    restorePending(core, work);
+    const { env, actions, needsRebase } = capture(core);
+    const frame = work.frame;
+    if (frame.kind === 'welcome') applyWelcome(env, frame);
+    else if (frame.kind === 'committed') applyCommitted(env, frame);
+    else {
+      ackQueued(env, frame.commandId);
+      actions.ack = true;
+      actions.notify = true;
     }
-    const { env, actions } = capture(core);
-    if (work.frame.kind === 'welcome') applyWelcome(env, work.frame);
-    else applyCommitted(env, work.frame);
     const appended = core.entries.length;
     core.entries = [];
     return {
       ...actions,
       appended,
-      committed: core.committed,
-      display: core.display,
-      optimistic: [...core.optimistic],
+      baseSeq: work.lastSeq,
+      committed: actions.reset ? [] : roomPatch(before, core.committed),
+      overlay: needsRebase() && !actions.reset ? overlay(core) : null,
       lastSeq: core.lastSeq,
       synced: core.synced,
       hasSyncedState: core.hasSyncedState,
@@ -161,11 +124,13 @@ function owner(module: Module) {
 
 export function roomDefinition(
   name: string,
-  module: Module
+  module: Module,
+  registry: string | null = null
 ): ActorDefinition<Work, Projection> {
   return {
     name,
-    input: validWork,
+    input: (value): value is Work =>
+      validWork(value) && value.registry === registry,
     output: validProjection,
     create: () => owner(module),
   };
@@ -175,10 +140,10 @@ export function roomActorEntry(name: string, module: Module) {
   return actorEntry(roomDefinition(name, module));
 }
 
-function capture(core: StateEnv['core']) {
+function capture(core: Core) {
+  let reconcile = false;
   const actions = {
     reset: false,
-    invalidated: false,
     ack: false,
     sync: false,
     flush: false,
@@ -186,10 +151,11 @@ function capture(core: StateEnv['core']) {
   };
   const env: StateEnv = {
     core,
+    reconcile: () => {
+      reconcile = true;
+    },
     receipts: {
-      end: () => {
-        actions.invalidated = true;
-      },
+      end: () => {},
       commit: () => {
         actions.ack = true;
       },
@@ -211,26 +177,31 @@ function capture(core: StateEnv['core']) {
       actions.notify = true;
     },
   };
-  return { env, actions };
+  return { env, actions, needsRebase: () => reconcile };
 }
 
-export function committedRoomActorEntry(
+export function registeredRoomActorEntry(
   name: string,
   registry: string,
-  compose: (now: () => number) => Module
+  compose: (now: () => number, seat: () => RoomSeat) => Module
 ) {
   const definition: ActorDefinition<Work, Projection> = {
     name,
     input: (value): value is Work =>
-      validWork(value) &&
-      value.registry === registry &&
-      value.queue.length === 0,
+      validWork(value) && value.registry === registry,
     output: validProjection,
     create: () => {
       let at = 0;
-      const reduce = owner(compose(() => at));
+      let seat: RoomSeat | null = null;
+      const reduce = owner(
+        compose(
+          () => at,
+          () => present(seat, 'room seat')
+        )
+      );
       return (work) => {
         at = work.at;
+        seat = work.seat;
         return reduce(work);
       };
     },
