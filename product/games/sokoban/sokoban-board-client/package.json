@@ -4,20 +4,25 @@
   "private": true,
   "exports": {
     "./warehouse": "./src/warehouse.ts",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./relay-replay": "./src/relay-replay.tsx"
   },
   "scripts": {
     "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
-    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/ui-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@product/game-board-ui-client": "workspace:*",
     "@product/game-ui-client": "workspace:*",
+    "@product/sokoban-mechanics-shared": "workspace:*",
+    "@product/sokoban-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
