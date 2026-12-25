@@ -1,15 +1,22 @@
-// @io-wall-ok process
-import { execFileSync } from 'node:child_process';
+// @io-wall-ok environment process
+import { execFileSync, spawnSync } from 'node:child_process';
 import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import type { FileCoverage } from 'istanbul-lib-coverage';
 
 const root = findWorkspaceRoot(import.meta.dirname);
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+const RENAME_LIMIT = 30_000;
+
+function gitIn(cwd: string, args: readonly string[]): string {
+  return execFileSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: MAX_OUTPUT_BYTES,
+  });
+}
 
 export function git(...args: string[]): string {
-  return execFileSync('git', args, {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  return gitIn(root, args);
 }
 
 export function addedLines(diff: string): Set<number> {
@@ -118,33 +125,108 @@ function rangeFromCheckedOutMerge({
   return first + '..' + checkout;
 }
 
-export function changedFiles(ref: string) {
-  const paths = git(
-    'diff',
-    '--no-renames',
-    '--name-only',
-    '-z',
-    ref,
-    '--'
-  ).split('\0');
-  const untracked = new Set(
-    git('ls-files', '--others', '--exclude-standard', '-z').split('\0')
+type ChangeSource = {
+  readonly ref: string;
+  readonly cwd: string;
+  readonly renameLimit: number;
+};
+
+function renameAwareDiff(
+  { ref, cwd, renameLimit }: ChangeSource,
+  options: readonly string[],
+  paths: readonly string[]
+): string {
+  const { error, status, stdout, stderr } = spawnSync(
+    'git',
+    [
+      '--literal-pathspecs',
+      'diff',
+      '--no-ext-diff',
+      '--find-renames',
+      '-l' + String(renameLimit),
+      ...options,
+      ref,
+      '--',
+      ...paths,
+    ],
+    {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: MAX_OUTPUT_BYTES,
+      env: { ...process.env, LC_ALL: 'C' },
+    }
   );
-  const changed = new Set(paths);
+  if (error) throw error;
+  if (status !== 0) throw new Error('Cannot compare ' + ref + ': ' + stderr);
+  if (stderr.includes('rename detection was skipped'))
+    throw new Error(
+      'Git skipped rename detection for ' + ref + ': ' + stderr.trim()
+    );
+  return stdout;
+}
+
+function changedPaths(source: ChangeSource): Map<string, readonly string[]> {
+  const fields = renameAwareDiff(source, ['--name-status', '-z'], [])
+    .split('\0')
+    .values();
+  const changed = new Map<string, readonly string[]>();
+  for (const status of fields) {
+    if (status === '') break;
+    const { value: base } = fields.next();
+    const head = status.startsWith('R') ? fields.next().value : base;
+    if (!base || !head) throw new Error('Invalid change listing');
+    changed.set(head, base === head ? [head] : [base, head]);
+  }
+  return changed;
+}
+
+export function changedFiles(
+  ref: string,
+  { cwd = root, renameLimit = RENAME_LIMIT } = {}
+) {
+  const source = { ref, cwd, renameLimit };
+  const changed = changedPaths(source);
+  const untracked = new Set(
+    gitIn(cwd, ['ls-files', '--others', '--exclude-standard', '-z']).split('\0')
+  );
   return (path: string) => {
     if (untracked.has(path)) return undefined;
-    if (!changed.has(path)) return new Set<number>();
-    return addedLines(
-      git(
-        'diff',
-        '--no-renames',
-        '--no-ext-diff',
-        '--text',
-        '-U0',
-        ref,
-        '--',
-        path
-      )
-    );
+    const paths = changed.get(path);
+    return paths
+      ? addedLines(renameAwareDiff(source, ['--text', '-U0'], paths))
+      : new Set<number>();
   };
+}
+
+export function intersectsChanges(
+  first: number,
+  last: number,
+  lines: ReadonlySet<number>
+): boolean {
+  if (
+    !Number.isSafeInteger(first) ||
+    !Number.isSafeInteger(last) ||
+    last < first ||
+    last - first > 1_000_000
+  )
+    throw new Error('Invalid statement range');
+  for (let line = first; line <= last; line++) if (lines.has(line)) return true;
+  return false;
+}
+
+export function collectChanged(
+  file: FileCoverage,
+  lines: Set<number> | undefined,
+  misses: string[]
+): readonly [number, number] {
+  let total = 0;
+  let hit = 0;
+  for (const [id, range] of Object.entries(file.statementMap)) {
+    if (lines && !intersectsChanges(range.start.line, range.end.line, lines))
+      continue;
+    total++;
+    if ((file.s[id] ?? 0) > 0) hit++;
+    else misses.push(file.path + '#' + String(range.start.line));
+  }
+  return [hit, total];
 }
