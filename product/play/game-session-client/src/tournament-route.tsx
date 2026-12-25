@@ -493,6 +493,13 @@ export function TournamentView(page: {
             {formatName(model.selected())} · {model.name(model.game())}
           </>
         }
+        actions={
+          <TournamentRules
+            swiss={model.selected() === 'swiss'}
+            arena={model.arena()}
+            seats={model.seats()}
+          />
+        }
         description={
           model.size().min === model.size().max
             ? t`Private to this space · ${model.size().min} players`
@@ -501,13 +508,7 @@ export function TournamentView(page: {
       >
         <Show when={model.entry()}>
           {(entry) => (
-            <TournamentSummary
-              swiss={model.selected() === 'swiss'}
-              arena={model.arena()}
-              seats={model.seats()}
-              entry={entry()}
-              timed={model.timed()}
-            />
+            <TournamentSummary entry={entry()} timed={model.timed()} />
           )}
         </Show>
         <Feedback actions={actions} />
@@ -518,7 +519,6 @@ export function TournamentView(page: {
           me={props.myId}
           modeControl={props.modeControl}
         />
-        <TournamentRules arena={model.arena()} seats={model.seats()} />
         <History model={model} route={props} />
       </Activity>
     </>

@@ -72,7 +72,6 @@ export const NewArena: Story = {
       'tournament-duration',
       'tournament-duration-30'
     );
-    await press(canvasElement, 'tournament-rules');
     await press(canvasElement, 'tournament-create');
     await expect(args.onSend).toHaveBeenCalledWith({
       operation: 'create',
@@ -80,6 +79,7 @@ export const NewArena: Story = {
       durationMinutes: 30,
       game: games.connectFour,
     });
+    await press(canvasElement, 'tournament-rules');
   },
 };
 
@@ -118,7 +118,7 @@ export const NewFourPlayerArena: Story = {
   play: async ({ canvasElement }) => {
     await choose(canvasElement, 'tournament-format', 'tournament-format-arena');
     await press(canvasElement, 'tournament-rules');
-    const rule = await within(canvasElement).findByText(
+    const rule = await within(canvasElement.ownerDocument.body).findByText(
       /Resigning ends your Arena run/
     );
     await waitFor(() => expect(rule).toBeVisible());

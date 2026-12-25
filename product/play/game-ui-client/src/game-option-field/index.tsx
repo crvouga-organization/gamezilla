@@ -1,7 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@platform/lingui-solid-client/macro';
 import { NumberStepper } from '@platform/ui-client/number-stepper';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -164,7 +162,7 @@ function CountOption(props: { field: GameOptionCountField }): JSX.Element {
 export function GameOptionField(props: GameOptionFieldProps): JSX.Element {
   return (
     <div
-      class="box min-w-0"
+      class="box min-w-0 py-1"
       data-kind={props.kind}
       data-readonly={props.readOnly === true ? 'true' : undefined}
       {...dataAttrs({ component: 'GameOptionField', ...props.dataSet })}
@@ -282,15 +280,6 @@ function CountRule(props: { rule: Named & GameRuleCount }) {
       min={min()}
       max={max()}
       onChange={draft.change}
-      message={{
-        text: (
-          <Phrase purpose="citation" testId={`${id()}-range`}>
-            <Trans>
-              Choose from {min()} to {max()}.
-            </Trans>
-          </Phrase>
-        ),
-      }}
     />
   );
 }

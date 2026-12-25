@@ -2,10 +2,12 @@ import { CodeBlock } from '@platform/ui-client/code-block';
 import { Collapsible } from '@platform/ui-client/collapsible';
 import { DisclosureCard } from '@platform/ui-client/disclosure-card';
 import { PlacedHeading } from '@platform/ui-client/heading';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { Code, P, SwapText, Text } from '@platform/ui-client/text';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack } from 'solid-js';
+import { createSignal, Show, untrack } from 'solid-js';
 import {
   type ContentPurpose,
   changeMeaning,
@@ -150,16 +152,64 @@ export function Diagnostic(
   );
 }
 
-/** Secondary information or work that can be set aside without leaving the primary task. */
-export function Details(props: {
+type DetailsProps = {
   purpose: DetailPurpose;
   title: string;
   children: JSX.Element;
   dataSet?: Tracking | undefined;
   toggleTestId?: string | undefined;
-}): JSX.Element {
+};
+
+function HelpDetails(props: DetailsProps): JSX.Element {
+  const layout = useLayoutMode();
+  const [open, setOpen] = createSignal(false);
+  return (
+    <>
+      <IconButton
+        size="sm"
+        label={props.title}
+        aria-haspopup="dialog"
+        aria-expanded={open()}
+        dataSet={
+          props.toggleTestId === undefined
+            ? undefined
+            : { testid: props.toggleTestId }
+        }
+        onClick={() => setOpen(true)}
+      >
+        <CircleQuestionIcon size="sm" tone="secondary" />
+      </IconButton>
+      <ResponsiveSurface
+        visible={open()}
+        title={props.title}
+        size="small"
+        presentation={detailPlan('help', layout()).presentation}
+        onClose={() => setOpen(false)}
+        dataSet={props.dataSet}
+      >
+        {props.children}
+      </ResponsiveSurface>
+    </>
+  );
+}
+
+/**
+ * Put optional explanations in the question mark beside the related control
+ * or in a Collection's help slot. The localized title names the trigger and
+ * dialog. Keep the trigger outside links, labels and other buttons.
+ * Keep actions, warnings, consent, live state and essential instructions visible.
+ *
+ * @example
+ * ```tsx
+ * <Details purpose="help" title={t`Play style`}>
+ *   <Narrative purpose="body"><Trans>Shown on your profile as a badge.</Trans></Narrative>
+ * </Details>
+ * ```
+ */
+export function Details(props: DetailsProps): JSX.Element {
   const layout = useLayoutMode();
   const initial = untrack(() => detailPlan(props.purpose, layout()));
+  if (initial.presentation) return <HelpDetails {...props} />;
   if (initial.task) {
     return (
       <DisclosureCard
@@ -185,6 +235,7 @@ export function Details(props: {
 
 import {
   CircleCheckIcon,
+  CircleQuestionIcon,
   DatabaseIcon,
   Trash2Icon,
 } from '@platform/ui-client/icons';

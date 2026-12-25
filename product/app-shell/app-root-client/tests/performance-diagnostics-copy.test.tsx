@@ -3,6 +3,7 @@ import { DiagnosticsSection } from '@product/app-root-client/diagnostics-section
 import { PerformanceSettingsScreenView } from '@product/app-root-client/performance-screen-view';
 import { EMPTY_PERF_SNAPSHOT } from '@product/app-root-shared/types';
 import { cleanup, screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
 
 afterEach(cleanup);
@@ -15,6 +16,9 @@ test('PerformanceSettingsScreenView describes the monitor in plain user language
       onEnabledChange={() => undefined}
     />
   ));
+  expect(screen.queryByText(/Shows frame rate/)).toBeNull();
+  screen.getByRole('button', { name: 'Performance monitor' }).click();
+  flush();
   expect(
     screen.getByText(
       'Shows frame rate and responsiveness at the top of the screen.'

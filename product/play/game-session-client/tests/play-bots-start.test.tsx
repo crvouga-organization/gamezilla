@@ -200,7 +200,7 @@ function soloBotSetupPart2(): void {
     );
     const card = screen.getByTestId('play-bots-black-choices');
     expect(card.dataset['component']).toBe('GameOpponentCard');
-    expect(card.textContent).toContain('I play a steady game.');
+    expect(card.textContent).not.toContain('I play a steady game.');
     expect(screen.getByTestId('play-bots-black-person').textContent).toBe(
       'Bot (medium)'
     );
@@ -214,6 +214,8 @@ function soloBotSetupPart2(): void {
     expect(filled()).toEqual(['game-session-start']);
     fireEvent.click(screen.getByTestId('game-session-options'));
     expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
+    fireEvent.click(screen.getByTestId('play-bots-opponent-help'));
+    expect(screen.getByText(/I play a steady game/)).toBeVisible();
   });
 }
 

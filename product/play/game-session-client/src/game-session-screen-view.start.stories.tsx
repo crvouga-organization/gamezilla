@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -133,6 +134,30 @@ export const PlayBot: Story = {
   },
 };
 
+/** Four seats with the other three filled by bots at the selected difficulty. */
+export const HeartsBots: Story = {
+  args: {
+    title: 'Hearts',
+    goal: 'Avoid the hearts and the queen of spades. The lowest score wins.',
+    ruleReminder: 'Follow suit if you can.',
+    sides: ['white', 'black', 'red', 'blue'],
+  },
+  render: (args) => (
+    <FrameStory session={args} mode="vs-bot" gameId={games.hearts} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('play-bots-guide')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    await expect(canvas.getByTestId('play-bots-difficulty')).toHaveTextContent(
+      'Medium'
+    );
+    await expect(canvas.getByTestId('game-session-start')).toBeEnabled();
+  },
+};
+
 /** Starting against bots was refused: the reason stays, and Start game tries again. */
 export const PlayBotRefused: Story = {
   args: { error: 'The host is offline.' },
@@ -155,6 +180,7 @@ export const KingOfTheHill: Story = {
   args: {
     title: 'Quoridor: King of the Hill',
     goal: 'Reach the central hill first. Walls slow the others down.',
+    ruleReminder: 'Leave every player a path to the hill.',
     sides: ['white', 'black', 'red', 'blue'],
   },
   render: (args) => (

@@ -1,14 +1,12 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
-import { Button } from '@platform/ui-client/button';
 import { Checkbox } from '@platform/ui-client/checkbox';
 import { Chip } from '@platform/ui-client/chip';
 import { ChipGroup } from '@platform/ui-client/chip-group';
-import { createFocusTarget } from '@platform/ui-client/focus';
-import { CheckIcon, ChevronDownIcon } from '@platform/ui-client/icons';
+import { CheckIcon } from '@platform/ui-client/icons';
 import { Pressable } from '@platform/ui-client/pressable';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { SegmentedControl } from '@platform/ui-client/segmented-control';
-import { Select } from '@platform/ui-client/select';
+import { Select, SelectDialogTrigger } from '@platform/ui-client/select';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import {
   ProgressionList,
@@ -155,51 +153,27 @@ type GroupedChoice = {
 function SetupPicker(props: GroupedChoice): JSX.Element {
   const layout = useLayoutMode();
   const [open, setOpen] = createSignal(false);
-  const anchor = createFocusTarget();
-  const close = () => {
-    setOpen(false);
-    if (layout() === 'wide') anchor.focus({ preventScroll: true });
-  };
-  const trigger = (press: () => void, controls?: () => string | undefined) => (
-    <Button
-      title={props.label}
-      size="lg"
-      fullWidth
-      intent="neutral"
-      variant="outline"
-      endIcon={<ChevronDownIcon size="md" />}
-      aria-haspopup="dialog"
-      aria-expanded={open()}
-      aria-controls={controls?.()}
-      focusTarget={anchor.target}
-      onClick={press}
-      dataSet={{ ...props.dataSet, value: props.value }}
-    />
-  );
+  const close = () => setOpen(false);
   return (
-    <Show
-      when={layout() === 'compact'}
-      fallback={
-        <Popover
-          label={props.title}
-          open={open()}
-          onOpenChange={setOpen}
-          anchorWidth="fill"
-          trigger={(button) =>
-            trigger(button.onPress, () => button['aria-controls'])
-          }
-        >
-          <StackVertical gap="md" padding="md">
-            {props.children(close)}
-          </StackVertical>
-        </Popover>
-      }
-    >
-      {trigger(() => setOpen(true))}
-      <ResponsiveSurface title={props.title} visible={open()} onClose={close}>
-        <StackVertical gap="md">{props.children(close)}</StackVertical>
+    <>
+      <SelectDialogTrigger
+        title={props.title}
+        label={props.label}
+        open={open()}
+        onOpen={() => setOpen(true)}
+        dataSet={{ ...props.dataSet, value: props.value }}
+      />
+      <ResponsiveSurface
+        title={props.title}
+        visible={open()}
+        onClose={close}
+        presentation={layout() === 'wide' ? 'modal' : 'responsive'}
+      >
+        <StackVertical gap="lg" dataSet={{ 'setup-picker': 'grouped' }}>
+          {props.children(close)}
+        </StackVertical>
       </ResponsiveSurface>
-    </Show>
+    </>
   );
 }
 
@@ -208,16 +182,12 @@ export function SetupChoice<K extends string>(
   props: (Alternatives<K, JSX.Element> & Value<K>) | GroupedChoice
 ): JSX.Element {
   if ('children' in props) return <SetupPicker {...props} />;
-  const layout = useLayoutMode();
   return (
     <Select
+      size="lg"
       label={props.label}
       aria-label={props.accessibleName}
-      surfaceTitle={
-        layout() === 'compact'
-          ? (props.label ?? props.accessibleName)
-          : undefined
-      }
+      surfaceTitle={props.label ?? props.accessibleName}
       triggerDataSet={{ ...props.dataSet, value: props.value }}
       options={props.options.map(({ key, label, testid }) => ({
         value: key,

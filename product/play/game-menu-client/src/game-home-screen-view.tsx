@@ -1,6 +1,10 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { GameCues } from '@platform/turn-game-shared/game-cue';
 import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import type { CompanionSpeaker } from '@product/game-companion-client/guidance';
 import {
   type GameMenuChoice,
@@ -129,6 +133,7 @@ function ownChoices(
 function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
+  const { t } = useLingui();
   const lessonStanding = useLessonStanding(() => props.game);
   const choices = createMemo((): GameMenuChoice[] => {
     const rows = props.game.choices.map((choice) =>
@@ -146,7 +151,19 @@ function GameMenuHub(props: {
       dataSet={{ testid: Handles.gameChoices }}
       title={props.game.title}
       gameId={props.game.gameId}
-      subtitle={props.game.subtitle}
+      help={
+        <Show when={props.game.subtitle}>
+          {(subtitle) => (
+            <Details
+              purpose="help"
+              title={t`About this game`}
+              toggleTestId="game-menu-help"
+            >
+              <Narrative purpose="body">{subtitle()}</Narrative>
+            </Details>
+          )}
+        </Show>
+      }
       players={props.game.players}
       choices={choices()}
       opening={props.game.opening}

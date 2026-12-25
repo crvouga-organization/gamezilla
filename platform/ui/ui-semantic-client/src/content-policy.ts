@@ -205,6 +205,7 @@ export function peoplePolicy(audience: Audience) {
 }
 
 export type DetailPurpose =
+  | 'help'
   | 'diagnostics'
   | 'archive'
   | 'reference'
@@ -213,6 +214,13 @@ export type DetailPurpose =
 
 export function detailPlan(purpose: DetailPurpose, layout: LayoutMode) {
   switch (purpose) {
+    case 'help':
+      return {
+        task: false,
+        initiallyOpen: false,
+        presentation:
+          layout === 'wide' ? ('modal' as const) : ('responsive' as const),
+      };
     case 'configuration':
       return { task: true, initiallyOpen: layout === 'wide' };
     case 'alternatives':

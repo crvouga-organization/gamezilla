@@ -49,6 +49,8 @@ Use `rg` for known names. For structural matches use `bun agent search --ast 'fu
 
 Use `@platform/ui-semantic-client` and [shared tokens](../platform/ui/ui-shared/src/design-tokens.json) for type, gaps, contrast, elevation and motion. Compose `Page`, `Directory` or `Edit` with one title, one primary action and a scrolling body. Confirm destructive work. Label fields, retain drafts and expose recovery inline. Dialogs contain Tab and return focus on close. Respect reduced motion.
 
+Use `<Details purpose="help">` (?) for optional explanations. Keep warnings and errors visible.
+
 Use `GameScreen` or `PuzzleScreen` with `GameBoardStage`. Fit both axes. Keep commands clear of cells and aim for 44 px targets. Pair colors with labels. Support keyboard play and announce turns once. Spectators can inspect without submitting.
 
 Add a production story per distinct state with behavior checks. `bun run storybook:states --build --path product/<context>/<pkg>` lists undrawn UI; `bun run storybook:triage --build` ranks screens. Run `bun run experience:coverage --policy full` with configured identity. Use `bun product/developer-tools/ui-quality-harness/scripts/experience.ts --help` for replay and comparisons. Inspect Screens in `bun run walkthrough review`. Rivals: `bun run competitive help`.

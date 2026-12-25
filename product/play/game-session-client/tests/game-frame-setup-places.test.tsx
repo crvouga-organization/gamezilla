@@ -114,9 +114,10 @@ function theLobbyPart4(): void {
     );
     const mode = screen.getByTestId('game-session-mode');
     expect(mode.querySelector('h1')?.textContent).toBe('Counting race');
-    expect(mode.textContent).toContain(
-      'Count to ten before the other side does.'
-    );
+    const goal = 'Count to ten before the other side does.';
+    expect(screen.queryByText(goal)).toBeNull();
+    fireEvent.click(screen.getByTestId('game-session-guide'));
+    expect(screen.getByText(goal)).toBeVisible();
     expect(mode.textContent).toContain('Untimed');
     expect(screen.getByTestId('game-session-unrated').textContent).toBe(
       'Unrated'

@@ -26,6 +26,10 @@ import { SelectLabel, SelectTrigger } from '../select-trigger/index';
 import { TextInput } from '../text-input/index';
 import { useUiCue } from '../theme-context/index';
 
+import { useLayoutMode } from '../use-layout-mode';
+
+export { SelectDialogTrigger } from '../select-trigger/index';
+
 function resolveTitle(
   surfaceTitle: JSX.Element | undefined,
   label: JSX.Element | undefined,
@@ -250,6 +254,7 @@ function SelectPresentation(props: {
   title: JSX.Element;
 }): JSX.Element {
   const { t } = useLingui();
+  const layout = useLayoutMode();
   return (
     <Show
       when={props.detailed}
@@ -269,6 +274,7 @@ function SelectPresentation(props: {
       {props.trigger()}
       <ResponsiveSurface
         visible={props.open}
+        presentation={layout() === 'wide' ? 'modal' : 'responsive'}
         cues={{ open: 'picker-open' }}
         onClose={() => props.setOpen(false)}
         title={props.title}

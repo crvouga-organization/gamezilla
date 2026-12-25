@@ -86,6 +86,9 @@ test.each(widths)(
     ).toBeVisible();
     expect(sent).toEqual([]);
     fireEvent.click(screen.getByTestId('friend-time'));
+    expect(screen.getByTestId('friend-time-3+2')).toHaveTextContent('3 + 2');
+    expect(screen.getByTestId('friend-time-5+0')).toHaveTextContent('5 min');
+    expect(screen.getByTestId('friend-time-10+0')).toHaveTextContent('10 min');
     fireEvent.click(screen.getByTestId('friend-time-3+2'));
     noCustomFields();
     expect(openTable()).not.toBeDisabled();
@@ -146,9 +149,9 @@ test('a game without clocks opens an untimed table with no time choices', () => 
     'Time control',
     'Untimed',
     'Custom',
-    '3+2',
-    '5+0',
-    '10+0',
+    '3 + 2',
+    '5 min',
+    '10 min',
   ])
     expect(screen.queryByText(label)).toBeNull();
   noCustomFields();

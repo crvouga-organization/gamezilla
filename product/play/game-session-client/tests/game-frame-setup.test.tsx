@@ -199,9 +199,8 @@ test('the host steps a count option, which applies the choice it encodes', async
   const options = renderOptions(true);
   const value = screen.getByTestId('game-session-option-target-score-value');
   expect(value.getAttribute('aria-valuenow')).toBe('3');
-  expect(
-    screen.getByTestId('game-session-option-target-score-range').textContent
-  ).toBe('Choose from 1 to 9.');
+  expect(value.getAttribute('aria-valuemin')).toBe('1');
+  expect(value.getAttribute('aria-valuemax')).toBe('9');
   fireEvent.click(
     screen.getByTestId('game-session-option-target-score-increase')
   );

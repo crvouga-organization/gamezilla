@@ -1,7 +1,10 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Attempt } from '@product/game-companion-client/review';
@@ -328,6 +331,19 @@ function SprintBest(props: {
   );
 }
 
+function PracticeRules(props: { mode: SprintMode }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Details
+      purpose="help"
+      title={props.mode === 'survival' ? t`Survival rules` : t`Sprint rules`}
+      toggleTestId="puzzle-practice-rules"
+    >
+      {props.mode === 'survival' ? <SurvivalRules /> : <SprintRules />}
+    </Details>
+  );
+}
+
 function SprintRules(): JSX.Element {
   return (
     <Narrative purpose="guidance">
@@ -418,14 +434,13 @@ export function PuzzleSprint(props: {
         <SprintSetup
           mode={mode}
           result={result()?.summary ?? null}
+          help={
+            <Show when={!result()}>
+              <PracticeRules mode={mode} />
+            </Show>
+          }
           report={
-            <Show
-              when={result()}
-              keyed
-              fallback={
-                mode === 'survival' ? <SurvivalRules /> : <SprintRules />
-              }
-            >
+            <Show when={result()} keyed>
               {(report) => (
                 <RunResults report={report} retry={() => state.retry(report)} />
               )}

@@ -6,6 +6,7 @@ import {
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import {
+  Details,
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
@@ -59,6 +60,18 @@ function botLine(level: BotDifficulty | undefined): string {
   }
 }
 
+function OpponentHelp(props: { level: BotDifficulty | undefined }) {
+  return (
+    <Details
+      purpose="help"
+      title={t`About this opponent`}
+      toggleTestId="play-bots-opponent-help"
+    >
+      <Narrative purpose="body">{botLine(props.level)}</Narrative>
+    </Details>
+  );
+}
+
 function BotOpponent(
   props: { readonly session: Props } & {
     readonly seat: FrameSetupSeat;
@@ -82,8 +95,15 @@ function BotOpponent(
         />
       }
       name={<SeatName seat={props.seat} people={props.session.people} />}
-      seat={<SeatFacts seat={props.seat} />}
-      message={props.speaks ? botLine(level()) : undefined}
+      seat={
+        <>
+          <SeatFacts seat={props.seat} />
+          <Show when={props.speaks}>
+            <OpponentHelp level={level()} />
+          </Show>
+        </>
+      }
+      message={undefined}
       id={
         offered() === null
           ? `play-bots-${side()}`

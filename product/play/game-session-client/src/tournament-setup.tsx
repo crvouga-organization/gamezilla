@@ -15,7 +15,7 @@ import {
   createTournamentOptions,
   TournamentOptions,
 } from './tournament-options';
-import { FormatChoice, FormatRules } from './tournament-rules';
+import { FormatChoice } from './tournament-rules';
 import { createStartDelay, StartDelay } from './tournament-schedule';
 import type { Actions } from './use-tournament-actions';
 
@@ -68,11 +68,6 @@ function TournamentSetupForm(props: {
       {props.modeControl?.()}
       <Section purpose="description">
         <FormatChoice format={model.format()} change={model.setFormat} />
-        <FormatRules
-          seats={model.seats()}
-          arena={model.arena()}
-          swiss={model.selected() === 'swiss'}
-        />
       </Section>
       <Show when={model.arena()}>
         <ArenaDuration minutes={draft.minutes()} change={draft.setMinutes} />
@@ -120,11 +115,6 @@ export function CreateTournament(props: {
       when={props.actions.host() && model.available()}
       fallback={
         <Section purpose="introduction">
-          <FormatRules
-            seats={model.seats()}
-            arena={model.arena()}
-            swiss={model.selected() === 'swiss'}
-          />
           <Narrative purpose="metadata">
             <Trans>
               Ask the space host to open registration for a game with friends.

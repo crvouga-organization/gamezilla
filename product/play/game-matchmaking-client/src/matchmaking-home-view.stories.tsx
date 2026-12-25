@@ -224,10 +224,10 @@ export const LongContent: Story = {
 export const RatingNotSettled: Story = {
   args: { ratings: [{ pool: 'game', rating: 1534, games: 4 }] },
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
-      await within(canvasElement).findByTestId(
-        'multiplayer-rating-game-settles'
-      )
+      await canvas.findByTestId('multiplayer-rating-game-settles')
     ).toBeVisible();
   },
 };
@@ -247,10 +247,8 @@ export const LastGameRecord: Story = {
 export const HowItWorks: Story = {
   args: TIMED,
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: /How it works/ })
-    );
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
       await canvas.findByText('Casual or rated, you choose')
     ).toBeVisible();
@@ -261,13 +259,15 @@ export const HowItWorks: Story = {
 export const Casual: Story = {
   args: { ...TIMED, find: { ...TIMED.find, stakes: 'casual' } },
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
     await expect(
       await canvas.findByTestId('multiplayer-stakes')
     ).toHaveAttribute('data-value', 'casual');
+    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
       canvas.getByTestId('multiplayer-stakes-note')
     ).toHaveTextContent('Your rating stays the same, win or lose.');
+    await userEvent.keyboard('{Escape}');
     await userEvent.click(canvas.getByTestId('multiplayer-stakes'));
     await userEvent.click(
       await within(canvasElement.ownerDocument.body).findByRole('option', {
@@ -275,6 +275,7 @@ export const Casual: Story = {
       })
     );
     await expect(args.onChooseStakes).toHaveBeenCalledWith('rated');
+    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
       canvas.getByTestId('multiplayer-stakes-note')
     ).toHaveTextContent(
@@ -308,10 +309,10 @@ export const Ratings: Story = {
     await userEvent.click(
       await canvas.findByTestId('multiplayer-clock-select')
     );
+    await userEvent.click(await canvas.findByTestId('multiplayer-clock-guide'));
     await expect(
       await canvas.findByTestId('multiplayer-rating-blitz-value')
     ).toHaveTextContent('1623');
-    await expect(await canvas.findByTestId('multiplayer-guide')).toBeVisible();
   },
 };
 
@@ -401,6 +402,14 @@ export const ChessIncrement: Story = {
 };
 
 export const FleetPresets: Story = {
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Battleship',
+    },
+  },
   args: {
     ...TIMED,
     title: 'Battleship',
@@ -433,6 +442,15 @@ export const FleetPresets: Story = {
 
 function wordTilesSearch(players: 3 | 4): Story {
   return {
+    parameters: {
+      storyRoute: {
+        pathname: '/space/story-room',
+        tab: false,
+        spaceBody: 'shell',
+        spaceTitle:
+          players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
+      },
+    },
     render: (args) =>
       renderStory({ gameId: games.wordTiles + '-' + players })(args),
     args: {
@@ -475,6 +493,7 @@ export const SettledRatings: Story = {
     await userEvent.click(
       await canvas.findByTestId('multiplayer-clock-select')
     );
+    await userEvent.click(await canvas.findByTestId('multiplayer-clock-guide'));
     await expect(
       await canvas.findByTestId('multiplayer-rating-rapid-games')
     ).toHaveTextContent('32 rated games');
@@ -500,6 +519,7 @@ export const NothingRatedYet: Story = {
     await userEvent.click(
       await canvas.findByTestId('multiplayer-clock-select')
     );
+    await userEvent.click(await canvas.findByTestId('multiplayer-clock-guide'));
     await expect(
       await canvas.findByTestId('multiplayer-rating-settles')
     ).toHaveTextContent('It goes after 12 rated games.');

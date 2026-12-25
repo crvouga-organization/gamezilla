@@ -219,8 +219,8 @@ function renderTournament(options: MountOptions) {
   return { ...result, sent };
 }
 
-test('create tournament is a solid primary CTA and scoring and rules is a disclosure card after the setup form', () => {
-  const { container } = renderTournament({ host: true });
+test('creation keeps its primary action and combines format and scoring in help', () => {
+  renderTournament({ host: true });
 
   const create = screen.getByTestId('tournament-create');
   expect(create).toHaveAttribute('data-component', 'Button');
@@ -232,24 +232,13 @@ test('create tournament is a solid primary CTA and scoring and rules is a disclo
   const rulesToggle = screen.getByTestId('tournament-rules');
   expect(rulesToggle.tagName).toBe('BUTTON');
   expect(rulesToggle).toHaveAttribute('aria-expanded', 'false');
-  expect(
-    rulesToggle.closest('[data-component="DisclosureCard"]')
-  ).not.toBeNull();
-
-  expect(
-    create.compareDocumentPosition(rulesToggle) &
-      Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
-
-  expect(
-    container.querySelectorAll(
-      '[data-component="Button"][data-variant="ghost"]'
-    )
-  ).toHaveLength(0);
+  expect(rulesToggle).toHaveAttribute('aria-haspopup', 'dialog');
+  expect(screen.queryByText(/Each group of 2 plays once/)).toBeNull();
 
   fireEvent.click(rulesToggle);
   flush();
   expect(rulesToggle).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText(/Each group of 2 plays once/)).toBeVisible();
   expect(
     screen.getByText(/Win 3 · Shared win 2 · Draw 1 · Loss 0/)
   ).toBeInTheDocument();

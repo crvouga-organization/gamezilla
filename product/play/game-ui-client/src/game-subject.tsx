@@ -1,4 +1,8 @@
 import { t } from '@lingui/core/macro';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo } from 'solid-js';
 import { GameSetupDetails } from './game-lobby/index';
@@ -355,6 +359,7 @@ type Conditions =
       play: 'ranked';
       timed: boolean;
       phase: 'choice' | 'searching';
+      choosingStakes?: boolean;
       /** A casual match leaves ratings alone; rated unless it says otherwise. */
       stakes?: 'casual' | 'rated' | undefined;
     }
@@ -378,7 +383,7 @@ function timeTerms(terms: Conditions): JSX.Element {
         <Phrase purpose="citation" testId="multiplayer-find-clock">
           <Trans>Untimed</Trans>
         </Phrase>
-        {'\u00a0· '}
+        {terms.choosingStakes ? null : '\u00a0· '}
       </>
     );
   }
@@ -431,14 +436,32 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
  * or a `Casual match`, never `Ranked match · Rated`.
  */
 export function PlayConditions(
-  props: Conditions & { name: JSX.Element; goal?: JSX.Element }
+  props: Conditions & {
+    name: JSX.Element;
+    goal?: JSX.Element;
+    help?: JSX.Element;
+  }
 ): JSX.Element {
+  const choosing = () => props.play === 'ranked' && props.choosingStakes;
   const rated = () => props.play === 'ranked';
   const key = () => modeKey(props);
   return (
     <GameModeCard
       title={props.name}
-      summary={props.goal}
+      summary={props.phase === 'searching' ? props.goal : undefined}
+      help={
+        props.help ?? (
+          <Show when={props.phase !== 'searching' && props.goal}>
+            <Details
+              purpose="help"
+              title={t`How to play`}
+              toggleTestId={key() + '-guide'}
+            >
+              <Narrative purpose="body">{props.goal}</Narrative>
+            </Details>
+          </Show>
+        )
+      }
       eyebrow={
         <Show
           when={rated()}
@@ -450,7 +473,9 @@ export function PlayConditions(
           }
         >
           {timeTerms(props)}
-          <Stakes terms={props} />
+          <Show when={!choosing()}>
+            <Stakes terms={props} />
+          </Show>
         </Show>
       }
       dataSet={

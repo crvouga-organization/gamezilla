@@ -3,6 +3,11 @@ import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createSignal, Show } from 'solid-js';
 import { ClockTimeFields, validClock } from './clock-time-fields';
 
+export function clockLabel(minutes: number, increment: number) {
+  if (minutes === 0) return t`Untimed`;
+  return increment === 0 ? t`${minutes} min` : t`${minutes} + ${increment}`;
+}
+
 const clocks = [
   { key: 'none', minutes: 0, increment: 0 },
   { key: '3+2', minutes: 3, increment: 2 },
@@ -54,9 +59,9 @@ export function ClockChoice(props: {
           ...(props.choices.flexible
             ? [{ key: 'any', label: t`Any clock`, testid: prefix + 'any' }]
             : []),
-          ...clocks.map(({ key, minutes }) => ({
+          ...clocks.map(({ key, minutes, increment }) => ({
             key,
-            label: minutes === 0 ? t`Untimed` : key,
+            label: clockLabel(minutes, increment),
             testid: prefix + key,
           })),
           { key: 'custom', label: t`Custom`, testid: prefix + 'custom' },

@@ -2,7 +2,7 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import type { JSX } from '@solidjs/web';
 import type { ComponentDataSet } from './component-id';
 
-export type SelectSize = 'sm' | 'md';
+export type SelectSize = 'sm' | 'md' | 'lg';
 
 export type SelectValue = string | number;
 

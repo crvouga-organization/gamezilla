@@ -39,11 +39,47 @@ export function SelectLabel(props: { label: JSX.Element }): JSX.Element {
   );
 }
 
-function triggerClass(compact: boolean): string {
+function triggerClass(size: SelectSize): string {
+  const compact = size === 'sm';
   return [
     'input inputTrigger hitTarget',
+    size === 'lg' ? 'inputTriggerLarge' : '',
     compact ? 'min-h-8 gap-2 px-3 py-1' : 'min-h-11 gap-2 px-4 py-2',
   ].join(' ');
+}
+
+/** A select field whose choices are grouped controls in a dialog. */
+export function SelectDialogTrigger(props: {
+  title: string;
+  label: JSX.Element;
+  open: boolean;
+  onOpen: () => void;
+  dataSet: ComponentDataSet;
+}): JSX.Element {
+  const titleId = createUniqueId();
+  const valueId = createUniqueId();
+  return (
+    <button
+      type="button"
+      class={triggerClass('lg')}
+      {...dataAttrs({ component: 'SelectTrigger', ...props.dataSet })}
+      aria-labelledby={`${titleId} ${valueId}`}
+      aria-haspopup="dialog"
+      aria-expanded={props.open ? 'true' : 'false'}
+      onClick={() => props.onOpen()}
+    >
+      <span hidden id={titleId}>
+        {props.title}
+      </span>
+      <span
+        id={valueId}
+        class="text controlLabel flex-1 min-w-0 shrink textBody text-text"
+      >
+        {props.label}
+      </span>
+      <ChevronDownIcon size={iconPixels(20)} />
+    </button>
+  );
 }
 
 export function SelectTrigger<T extends SelectValue>(
@@ -71,7 +107,7 @@ export function SelectTrigger<T extends SelectValue>(
           />
         );
       }}
-      class={triggerClass(compact())}
+      class={triggerClass(props.size)}
       {...dataAttrs({ component: 'SelectTrigger', ...props.dataSet })}
       type="button"
       disabled={props.disabled}

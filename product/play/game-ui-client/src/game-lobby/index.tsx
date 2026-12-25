@@ -32,6 +32,7 @@ export type GameModeCardProps = {
   title: JSX.Element;
   /** One or two plain sentences on what is played and how it is won. */
   summary?: JSX.Element | undefined;
+  help?: JSX.Element;
   /** What is agreed, at a glance: up to three tiles in one row. */
   facts?: readonly GameModeFact[] | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -42,8 +43,7 @@ export type GameModeCardProps = {
  * search: the mode over the game's name, a line on the game, and what is
  * agreed (players, clock, rated or not) as a row of tiles. The game's
  * picture (`GameSubject`) stands beside its name, so the lobby opens
- * with the same face as the game's menu. It only reads; nothing on it is
- * pressed.
+ * with the same face as the game's menu. Optional rules are available from the help button.
  *
  * @example
  * ```tsx
@@ -63,6 +63,7 @@ export function GameModeCard(props: GameModeCardProps): JSX.Element {
       class={styles['mode']}
       {...dataAttrs({ component: 'GameModeCard', ...props.dataSet })}
     >
+      <div class={styles['modeHelp']}>{props.help}</div>
       <div class={styles['modeHead']}>
         <Show when={motif()}>
           {(picture) => (

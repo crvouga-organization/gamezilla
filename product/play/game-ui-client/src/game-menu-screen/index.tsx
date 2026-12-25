@@ -54,6 +54,8 @@ export type GameMenuScreenProps = {
   gameId: string;
   /** One line under the name: what the game is. */
   subtitle?: JSX.Element | undefined;
+  /** Optional help button beside the game name and player count. */
+  help?: JSX.Element;
   /** How many people one game seats, said after the subtitle; left out for a game played alone. */
   players?: number | undefined;
   /**
@@ -148,6 +150,7 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
             )}
           </Show>
         </div>
+        {props.help}
       </header>
       <ul class={styles['grid']}>
         <For each={choiceKeys()}>

@@ -1,9 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
 import { games } from '@product/game-ui-client/fixtures/game-ids';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mountScreen } from './matchmaking-screen-fixture';
 
 afterEach(cleanup);
+
+function closeHelp() {
+  fireEvent.keyDown(document, { key: 'Escape' });
+}
 
 const WIDTHS = [390, 1440];
 
@@ -19,10 +23,10 @@ test('a game with clock choices opens clock presets on demand, the chosen one pr
       .getByTestId('multiplayer-time-control-5-0')
       .getAttribute('aria-pressed')
   ).toBe('true');
-  expect(screen.getByRole('button', { name: '5+0 · 5 min' })).toBe(
+  expect(screen.getByRole('button', { name: '5 min' })).toBe(
     screen.getByTestId('multiplayer-time-control-5-0')
   );
-  expect(screen.getByRole('button', { name: '3+2 · 3 min + 2 sec' })).toBe(
+  expect(screen.getByRole('button', { name: '3 min + 2 sec' })).toBe(
     screen.getByTestId('multiplayer-time-control-3-2')
   );
   screen.getByTestId('multiplayer-time-control-10-0').click();
@@ -30,8 +34,8 @@ test('a game with clock choices opens clock presets on demand, the chosen one pr
     'data-value',
     '10+0'
   );
-  expect(screen.getByTestId('multiplayer-find-rated').textContent).toBe(
-    'Rated match'
+  expect(screen.getByTestId('multiplayer-stakes').textContent).toContain(
+    'Rated'
   );
   // regression: matchmaking-clock-said-twice
   expect(screen.queryByTestId('multiplayer-find-clock')).toBeNull();
@@ -55,13 +59,15 @@ test('what is played opens the screen as one compact card, and the one command i
     const conditions = screen.getByTestId('multiplayer-find-conditions');
     expect(conditions.getAttribute('data-component')).toBe('GameModeCard');
     expect(conditions.querySelector('[data-component="Badge"]')).toBeNull();
-    expect(conditions.querySelector('button')).toBeNull();
+    expect(conditions.querySelector('button')).toBe(
+      screen.getByTestId('multiplayer-guide')
+    );
     expect(conditions.querySelector('dl')).toBeNull();
-    expect(conditions.querySelector('[aria-hidden="true"]')).toBeNull();
+
     expect(conditions.querySelector('h1')?.textContent).toBe('Connect Four');
-    expect(conditions.textContent).toContain('Rated match');
+    expect(conditions.textContent).not.toContain('Rated match');
     expect(conditions.textContent).not.toContain('Ranked');
-    expect(conditions.textContent).toContain('Four in a row wins.');
+    expect(conditions.textContent).not.toContain('Four in a row wins.');
     expect(screen.getByTestId('multiplayer-find-clock').textContent).toBe(
       'Untimed'
     );
@@ -77,6 +83,7 @@ test('what is played opens the screen as one compact card, and the one command i
     expect(screen.queryByText('This search finds')).toBeNull();
     expect(screen.queryByTestId('multiplayer-find-space')).toBeNull();
     screen.getByTestId('multiplayer-guide').click();
+    expect(screen.getByText('Four in a row wins.')).toBeVisible();
     const note = screen.getByTestId('multiplayer-find-space');
     expect(dock?.contains(note)).toBe(false);
     expect(note.textContent).toContain('opens in this space');
@@ -115,6 +122,7 @@ test('the guide is available on demand without crowding setup', () => {
 // regression: provisional-rating-said-three-ways
 test('a provisional rating keeps its "?" quietly, explained once under it', () => {
   mountScreen({ stage: 'idle' });
+  screen.getByTestId('multiplayer-guide').click();
   const value = screen.getByTestId('multiplayer-rating-game-value');
   expect(value.textContent).toBe('1512?');
   const mark = [...value.querySelectorAll('span')].find(
@@ -134,6 +142,7 @@ test('a provisional rating keeps its "?" quietly, explained once under it', () =
 // regression: provisional-rating-loud
 test('a provisional rating has no tag and no bar, and a settled one no "?"', () => {
   const view = mountScreen({ stage: 'idle' });
+  screen.getByTestId('multiplayer-guide').click();
   const row = screen.getByTestId('multiplayer-rating-game');
   expect(row.querySelector('[data-component="ProgressBar"]')).toBeNull();
   expect(screen.getByTestId('multiplayer-rating-game-games').textContent).toBe(
@@ -150,23 +159,20 @@ test('a provisional rating has no tag and no bar, and a settled one no "?"', () 
 });
 
 // regression: matchmaking-first-visit-reads-as-error
-test('a first visit says quietly there is no game here yet, above the search it offers', () => {
+test('a first visit explains the empty match history in help', () => {
   const view = mountScreen({
     stage: 'idle',
     props: {
       find: { players: 2, timed: false, timeControl: '5+0', fresh: true },
     },
   });
+  screen.getByTestId('multiplayer-guide').click();
   const told = screen.getByTestId('multiplayer-unavailable');
   expect(told.textContent).toBe(
     'No match here yet. Your first search starts one.'
   );
   expect(told.closest('[data-component="Notice"]')).toBeNull();
   expect(told.querySelector('[role="status"]')).not.toBeNull();
-  expect(
-    told.compareDocumentPosition(screen.getByTestId('multiplayer-find')) &
-      Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
   view.set({ find: { players: 2, timed: false, timeControl: '5+0' } });
   expect(screen.queryByTestId('multiplayer-unavailable')).toBeNull();
 });
@@ -247,27 +253,19 @@ test('the search is one lobby column in reading order, with no column beside it'
     ).toBeNull();
     expect(container.querySelector('[data-component="GameLayout"]')).toBeNull();
     const card = screen.getByTestId('multiplayer-find-conditions');
-    const ratings = screen
-      .getByTestId('multiplayer-rating-game')
-      .closest('[data-component="MenuSection"]');
     const guide = screen.getByTestId('multiplayer-guide');
-    expect(ratings?.parentElement).toBe(card.parentElement);
-    expect(guide.parentElement).toBe(card.parentElement);
-    expect(guide.getAttribute('aria-expanded')).toBe('false');
+    expect(card.contains(guide)).toBe(true);
+    expect(screen.queryByTestId('multiplayer-rating-game')).toBeNull();
     cleanup();
   }
 });
 
 // regression: matchmaking-rating-focal-point
-test('the rating is a row under the search, never what the screen leads with', () => {
+test('the rating is a row in setup help', () => {
   const { container } = mountScreen({ stage: 'idle' });
-  const card = screen.getByTestId('multiplayer-find-conditions');
+  screen.getByTestId('multiplayer-guide').click();
   const rating = screen.getByTestId('multiplayer-rating-game-value');
-  expect(card.contains(rating)).toBe(false);
   expect(rating.closest('[data-component="MenuRow"]')).not.toBeNull();
-  expect(
-    card.compareDocumentPosition(rating) & Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
   const filled = [
     ...container.querySelectorAll('button[data-variant="solid"]'),
   ].map((button) => button.getAttribute('data-testid'));
@@ -279,8 +277,13 @@ test('the chosen clock is said per player in plain words, and follows the pace a
     stage: 'idle',
     props: { find: { players: 2, timed: true, timeControl: '5+0' } },
   });
-  const budget = () =>
-    screen.getByTestId('multiplayer-clock-budget').textContent;
+  expect(screen.queryByTestId('multiplayer-clock-budget')).toBeNull();
+  const budget = () => {
+    screen.getByTestId('multiplayer-guide').click();
+    const text = screen.getByTestId('multiplayer-clock-budget').textContent;
+    closeHelp();
+    return text;
+  };
   expect(budget()).toBe('5 min each. No time added per move.');
   screen.getByTestId('multiplayer-clock-select').click();
   screen.getByTestId('multiplayer-more-clocks').click();
@@ -298,10 +301,11 @@ test('the chosen clock is said per player in plain words, and follows the pace a
   screen.getByTestId('multiplayer-time-control-2-1').click();
   expect(budget()).toContain('About 11 min in total');
   view.set({ find: { players: 4, timed: false, timeControl: '2+1' } });
+  screen.getByTestId('multiplayer-guide').click();
   expect(screen.queryByTestId('multiplayer-clock-budget')).toBeNull();
 });
 
-test('a game with clocks says each rating beside its speed, and what a "?" means once', () => {
+test('speed headings stay clear and clock help explains all ratings once', () => {
   const view = mountScreen({
     stage: 'idle',
     props: {
@@ -313,14 +317,20 @@ test('a game with clocks says each rating beside its speed, and what a "?" means
     },
   });
   screen.getByTestId('multiplayer-clock-select').click();
-  const blitz = screen.getByTestId('multiplayer-rating-blitz');
-  expect(blitz.getAttribute('data-component')).toBe('MenuSection');
-  expect(blitz.querySelector('h2, h3, h4')?.textContent).toBe(
-    'Blitz·1623·41 rated games'
-  );
+  const blitz = screen
+    .getByTestId('multiplayer-time-control-5-0')
+    .closest('[data-component="MenuSection"]');
+  expect(blitz?.querySelector('h2, h3, h4')?.textContent).toBe('Blitz');
+  expect(screen.queryByTestId('multiplayer-rating-blitz')).toBeNull();
+  expect(screen.queryByText(/Daily clocks/)).toBeNull();
+  screen.getByTestId('multiplayer-clock-guide').click();
+  expect(screen.getByText(/Daily clocks/)).toBeVisible();
   expect(
-    blitz.contains(screen.getByTestId('multiplayer-time-control-5-0'))
-  ).toBe(true);
+    screen.getByTestId('multiplayer-rating-blitz-value')
+  ).toHaveTextContent('1623');
+  expect(
+    screen.getByTestId('multiplayer-rating-blitz-games')
+  ).toHaveTextContent('41 rated games');
   expect(screen.getByTestId('multiplayer-rating-rapid-value').textContent).toBe(
     '1488?'
   );
@@ -328,7 +338,7 @@ test('a game with clocks says each rating beside its speed, and what a "?" means
     '4 of 12 rated games'
   );
   expect(screen.getAllByTestId('multiplayer-rating-settles')).toHaveLength(1);
-  expect(screen.queryByText('Your ratings')).toBeNull();
+  expect(screen.getByText('Your ratings')).toBeVisible();
   view.set({ ratings: [{ pool: 'blitz', rating: 1623, games: 41 }] });
   expect(screen.queryByTestId('multiplayer-rating-settles')).toBeNull();
 });
@@ -364,11 +374,14 @@ test('time control, preset, and increment inputs render directly without card pa
   expect(increment.closest('[data-component="MenuList"]')).toBeNull();
   expect(increment.closest('.panel')).toBeNull();
 
+  expect(selected).toHaveTextContent('5 min');
+  expect(unselected).toHaveTextContent('3 + 2');
+  expect(screen.queryByText(/Each preset/)).toBeNull();
   expect(selected.getAttribute('aria-pressed')).toBe('true');
   expect(unselected.getAttribute('aria-pressed')).toBe('false');
   expect(preset.getAttribute('aria-pressed')).toBe('false');
   expect(
-    screen.getByRole('button', { name: 'Salvo 10×10 · 5+3 · 5 min + 3 sec' })
+    screen.getByRole('button', { name: 'Salvo 10×10 · 5 min + 3 sec' })
   ).toBe(preset);
 
   const filled = [
@@ -376,7 +389,11 @@ test('time control, preset, and increment inputs render directly without card pa
   ].map((button) => button.getAttribute('data-testid'));
   expect(filled).toEqual(['multiplayer-find']);
 
-  preset.click();
+  screen.getByTestId('multiplayer-clock-guide').click();
+  expect(screen.getByText(/Each preset/)).toBeVisible();
+  closeHelp();
+  expect(screen.queryByText(/Each preset/)).toBeNull();
+  screen.getByTestId('multiplayer-preset-salvo').click();
   expect(screen.getByTestId('multiplayer-clock-select')).toHaveTextContent(
     'Salvo 10×10'
   );
@@ -401,7 +418,7 @@ test('holding search while the space room syncs disables Find without flashing t
 });
 
 // regression: matchmaking-dock-too-tall
-test('casual or rated is chosen with the other settings, and the line under it says what that means, leaving the dock the one command', () => {
+test('casual or rated is chosen with the other settings, and setup help says what that means, leaving the dock the one command', () => {
   for (const players of [2, 4]) {
     const view = mountScreen({
       stage: 'idle',
@@ -417,39 +434,33 @@ test('casual or rated is chosen with the other settings, and the line under it s
     expect(dock?.contains(screen.getByTestId('multiplayer-stakes'))).toBe(
       false
     );
-    expect(dock?.contains(screen.getByTestId('multiplayer-stakes-note'))).toBe(
-      false
-    );
+    expect(screen.queryByTestId('multiplayer-stakes-note')).toBeNull();
     expect(dock?.textContent).toBe(
       screen.getByTestId('multiplayer-find').textContent
     );
-    expect(
-      screen
-        .getByTestId('multiplayer-stakes')
-        .compareDocumentPosition(
-          screen.getByTestId('multiplayer-stakes-note')
-        ) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-    screen.getByTestId('multiplayer-stakes').click();
-    expect(choice('casual').getAttribute('aria-selected')).toBe('true');
+    screen.getByTestId('multiplayer-guide').click();
     expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
       'Your rating stays the same, win or lose.'
     );
-    expect(screen.getByTestId('multiplayer-find-rated').textContent).toBe(
-      'Casual match'
+    closeHelp();
+    screen.getByTestId('multiplayer-stakes').click();
+    expect(choice('casual').getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByTestId('multiplayer-stakes').textContent).toContain(
+      'Casual'
     );
     choice('rated').click();
     expect(screen.getByTestId('multiplayer-stakes')).toHaveAttribute(
       'data-value',
       'rated'
     );
+    screen.getByTestId('multiplayer-guide').click();
     expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
       players === 2
         ? 'Your rating changes if your opponent also chose Rated.'
         : 'Your rating changes if everyone else also chose Rated.'
     );
-    expect(screen.getByTestId('multiplayer-find-rated').textContent).toBe(
-      'Rated match'
+    expect(screen.getByTestId('multiplayer-stakes').textContent).toContain(
+      'Rated'
     );
     cleanup();
   }
@@ -461,7 +472,7 @@ test('the choice moves nothing beside it on the card that says what is played', 
     props: { find: { players: 2, timed: false, timeControl: '5+0' } },
   });
   const clock = screen.getByTestId('multiplayer-find-clock');
-  const stakes = screen.getByTestId('multiplayer-find-rated');
+  const stakes = screen.getByTestId('multiplayer-stakes');
   expect(
     clock.compareDocumentPosition(stakes) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();

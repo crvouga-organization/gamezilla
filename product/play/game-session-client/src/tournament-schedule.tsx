@@ -61,13 +61,6 @@ export function StartDelay(props: {
           />
         </Section>
       </Show>
-      <Show when={choice.value() !== '0'}>
-        <Narrative purpose="metadata">
-          <Trans>
-            Players can join immediately. The host starts play after the wait.
-          </Trans>
-        </Narrative>
-      </Show>
     </>
   );
 }

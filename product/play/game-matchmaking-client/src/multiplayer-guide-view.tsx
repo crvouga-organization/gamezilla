@@ -1,9 +1,10 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
-import { SearchGuide } from '@product/game-ui-client/game-menu-screen';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 
@@ -12,10 +13,14 @@ export function MultiplayerGuideView(props: {
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <SearchGuide>
+    <Details
+      purpose="help"
+      title={t`How it works`}
+      toggleTestId="multiplayer-guide"
+    >
+      {props.children}
       <Collection
         scope="topic"
-        title={<Trans>How it works</Trans>}
         dataSet={{ testid: 'multiplayer-guide-points' }}
       >
         <Entry
@@ -46,7 +51,6 @@ export function MultiplayerGuideView(props: {
           }
         />
       </Collection>
-      {props.children}
-    </SearchGuide>
+    </Details>
   );
 }

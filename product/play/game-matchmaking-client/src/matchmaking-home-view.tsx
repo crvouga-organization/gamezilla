@@ -27,7 +27,10 @@ import {
 } from './multiplayer-place-frame';
 import type { MultiplayerRatingView } from './multiplayer-ratings';
 import { MultiplayerRatingsView } from './multiplayer-ratings-view';
-import { MultiplayerTimeControlView } from './multiplayer-time-control-view';
+import {
+  ClockBudget,
+  MultiplayerTimeControlView,
+} from './multiplayer-time-control-view';
 import { ReturnOffer } from './return-to-game-offer';
 import type { UnfinishedGame } from './use-unfinished-game';
 
@@ -276,15 +279,6 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
   );
 }
 
-function StakesSetting(props: { readonly match: FindProps }): JSX.Element {
-  return (
-    <>
-      <StakesChoice match={props.match} />
-      <StakesLine find={props.match.find} />
-    </>
-  );
-}
-
 function PreviousMatch(props: {
   readonly onReview: FindProps['onReview'];
 }): JSX.Element {
@@ -305,17 +299,8 @@ function PreviousMatch(props: {
 
 function ClockChoice(props: { readonly match: FindProps }): JSX.Element {
   return (
-    <Show
-      when={props.match.find.timed}
-      fallback={
-        <MultiplayerRatingsView
-          ratings={props.match.ratings}
-          modeName={props.match.find.modeName}
-        />
-      }
-    >
+    <Show when={props.match.find.timed}>
       <MultiplayerTimeControlView
-        players={props.match.find.players}
         modeName={props.match.find.modeName}
         customIncrement={props.match.find.customIncrement}
         presets={props.match.find.presets}
@@ -327,24 +312,42 @@ function ClockChoice(props: { readonly match: FindProps }): JSX.Element {
   );
 }
 
-function MatchDetails(props: { readonly match: FindProps }): JSX.Element {
+function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
+  const find = () => props.match.find;
   return (
-    <>
-      <PreviousMatch onReview={props.match.onReview} />
-      <MultiplayerGuideView>
-        <MatchNotes match={props.match} />
-      </MultiplayerGuideView>
-    </>
+    <MultiplayerGuideView>
+      <Show when={props.match.goal}>
+        {(goal) => <Narrative purpose="metadata">{goal()}</Narrative>}
+      </Show>
+      <Show when={props.match.returnTo === undefined}>
+        <StakesLine find={find()} />
+        <Show
+          when={find().timed}
+          fallback={
+            <MultiplayerRatingsView
+              ratings={props.match.ratings}
+              modeName={find().modeName}
+            />
+          }
+        >
+          <ClockBudget
+            players={find().players}
+            timeControl={find().timeControl}
+          />
+        </Show>
+      </Show>
+      <Show when={find().fresh === true}>
+        <Narrative purpose="metadata" testId="multiplayer-unavailable">
+          <Phrase purpose="citation" update="event">
+            <Trans>No match here yet. Your first search starts one.</Trans>
+          </Phrase>
+        </Narrative>
+      </Show>
+      <MatchNotes match={props.match} />
+    </MultiplayerGuideView>
   );
 }
 
-/**
- * The setup of finding an opponent: what will be played, then the clock
- * with the person's rating at each speed (or the game's one rating
- * when there is no clock to choose), then where the game opens and how a
- * search works, and the search's one command in a dock (or, while the
- * person has an unfinished game, the way back).
- */
 export function MatchmakingHomeView(props: FindProps): JSX.Element {
   const gameName = useSetupGameName();
   return (
@@ -371,27 +374,21 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       <PlayConditions
         play="ranked"
         phase="choice"
+        choosingStakes={props.returnTo === undefined}
         stakes={stakesOf(props.find)}
         timed={props.find.timed}
         name={gameName ?? props.title}
-        goal={gameName ? undefined : props.goal}
+        help={<MatchGuide match={props} />}
       />
       <Show when={props.returnTo === undefined}>
         <GameSetupMode activity="matchmaking" />
-        <StakesSetting match={props} />
+        <StakesChoice match={props} />
         <ClockChoice match={props} />
-      </Show>
-      <Show when={props.find.fresh === true}>
-        <Narrative purpose="metadata" testId="multiplayer-unavailable">
-          <Phrase purpose="citation" update="event">
-            <Trans>No match here yet. Your first search starts one.</Trans>
-          </Phrase>
-        </Narrative>
       </Show>
       <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
-      <MatchDetails match={props} />
+      <PreviousMatch onReview={props.onReview} />
     </MultiplayerLobbyPlace>
   );
 }

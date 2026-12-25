@@ -161,12 +161,6 @@ function RuleFields(props: {
     <Show when={choice.draft()}>
       {(current) => (
         <>
-          <Narrative purpose="metadata">
-            <Trans>
-              Invite players from the tournament to use these rules in every
-              game.
-            </Trans>
-          </Narrative>
           <GameFrameOptions
             options={props.game.groups}
             position={current().position}

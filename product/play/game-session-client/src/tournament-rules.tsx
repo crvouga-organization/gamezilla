@@ -8,6 +8,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { Tournament } from '@product/game-session-shared/space-tournament';
 import { Show } from 'solid-js';
+import { clockLabel } from './clock-choice';
 import { TournamentVariant } from './tournament-options';
 
 function ClockLabel(props: { timed: boolean; entry?: Tournament | undefined }) {
@@ -22,7 +23,7 @@ function ClockLabel(props: { timed: boolean; entry?: Tournament | undefined }) {
           {(clock) =>
             clock.minutes === 0
               ? t`Untimed only`
-              : t`Fixed clock · ${clock.minutes}+${clock.increment}`
+              : t`Fixed clock · ${clockLabel(clock.minutes, clock.increment)}`
           }
         </Show>
       </Narrative>
@@ -57,11 +58,7 @@ export function FormatChoice(props: {
   );
 }
 
-export function FormatRules(props: {
-  arena: boolean;
-  swiss: boolean;
-  seats: number;
-}) {
+function FormatRules(props: { arena: boolean; swiss: boolean; seats: number }) {
   return (
     <Narrative purpose="metadata">
       {props.arena
@@ -74,9 +71,6 @@ export function FormatRules(props: {
 }
 
 export function TournamentSummary(props: {
-  arena: boolean;
-  swiss: boolean;
-  seats: number;
   entry: Tournament;
   timed: boolean;
 }) {
@@ -86,26 +80,36 @@ export function TournamentSummary(props: {
       <Show when={props.entry.options}>
         <TournamentVariant entry={props.entry} />
       </Show>
-      <FormatRules
-        seats={props.seats}
-        arena={props.arena}
-        swiss={props.swiss}
-      />
     </Section>
   );
 }
 
-export function TournamentRules(props: { arena: boolean; seats: number }) {
+export function TournamentRules(props: {
+  arena: boolean;
+  swiss: boolean;
+  seats: number;
+}) {
   return (
     <Details
-      purpose="alternatives"
+      purpose="help"
       title={t`Scoring and rules`}
       toggleTestId="tournament-rules"
     >
       <Section purpose="description">
+        <FormatRules
+          arena={props.arena}
+          swiss={props.swiss}
+          seats={props.seats}
+        />
         <Narrative purpose="metadata">
           <Trans>
             Win 3 · Shared win 2 · Draw 1 · Loss 0. Equal scores share a rank.
+          </Trans>
+        </Narrative>
+        <Narrative purpose="metadata">
+          <Trans>
+            If you set an earliest start, players can join immediately. The host
+            starts play after the wait.
           </Trans>
         </Narrative>
         <EligibleGames arena={props.arena} />
