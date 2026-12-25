@@ -1,0 +1,4 @@
+{
+  "summary": "On the account screen the Security section (Sign out) jumped up a row once the sign-in methods synced, because production enables fewer providers than the loading placeholder reserved. Layout shift failed every production Health journey that signs out. Security now sits above the sign-in methods, so nothing below the changing block can move.",
+  "regressionTest": "product/auth/auth-client/tests/account-layout-stability.test.tsx"
+}
