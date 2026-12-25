@@ -50,6 +50,7 @@ import {
 } from './create-client-pubsub';
 import { initializeWithOwnerHandoff } from './initialize-with-owner-handoff';
 import { openMainSqlClient } from './open-main-sql-client';
+import { appHeldTopicProgram } from './sqlite-topic-program';
 import type { SyncApiFetch } from './sync-api';
 import {
   appBlobTransport,
@@ -177,6 +178,13 @@ function pushOptions(
       onBindTopicRefresh: pushCtx.onBindTopicRefresh,
       rowImageFanout: true,
       topicMap: app.topicMap,
+      heldTopicProgram: appHeldTopicProgram(
+        app,
+        typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string'
+          ? __SQLITE_TRANSACTION_PROGRAM__
+          : undefined,
+        args.canSubscribe
+      ),
       defaultEntryChannel,
       ...(args.canSubscribe !== undefined
         ? { canSubscribe: args.canSubscribe }

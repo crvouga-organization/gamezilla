@@ -14,6 +14,7 @@ import {
   defineSub,
   type SubManifest,
 } from '@product/app-module-shared/manifest';
+import { canSubscribeToTopic } from '@product/app-module-shared/sync';
 import { AUTH_QUERIES } from '@product/auth-shared/queries';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { AUTH_TOPIC_MAP } from '@product/auth-shared/topic-map';
@@ -278,7 +279,25 @@ const BOOT_SUBS: readonly SubManifest[] = [
 
 const composed = composeSubs(BOOT_SUBS);
 
-export const APP: typeof FullApp & ComposedSubs = {
+export const SQLITE_HELD_TOPICS = {
+  topicMap: composed.topicMap,
+  canSubscribe: canSubscribeToTopic,
+  dependencies: {
+    spaces: ['spaces_users'],
+    spaces_users: ['spaces'],
+    profile: ['spaces', 'spaces_users'],
+    profile_details: [],
+    profile_privacy_settings: [],
+    profile_activity_posts: [],
+    profile_activity_reactions: [],
+  },
+};
+
+export const APP: typeof FullApp &
+  ComposedSubs & {
+    readonly sqliteTopicMap: ComposedSubs['topicMap'];
+  } = {
+  sqliteTopicMap: SQLITE_HELD_TOPICS.topicMap,
   ...composed,
   turnGames: BOOT_TURN_GAMES,
   puzzleContents: BOOT_PUZZLE_CONTENTS,
