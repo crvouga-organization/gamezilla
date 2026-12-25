@@ -1,4 +1,11 @@
 import { expect, test } from 'bun:test';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
+import type {
+  CompanionSuggestion,
+  MoveVerdict,
+} from '@platform/turn-game-shared/game-companion';
+import entry from '@product/battleship-shared/battleship-analysis.actor';
 import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import {
   battleshipRules,
@@ -69,4 +76,41 @@ test('a hint narrows from part of the waters to a few squares to the shot', () =
   expect(hint?.label).toBe('E5');
   expect(area?.message).not.toContain('E5');
   expect(area?.message).toContain('columns A to E, rows 1 to 5');
+});
+
+test('actor review and hint match local results from a resumed position', async () => {
+  const moves = battleshipRules.moves(
+    encodeBattleshipPosition(['a1:hit', 'd1:miss']),
+    '',
+    []
+  );
+  const tasks = battleshipCompanion.tasks;
+  const position = moves.at(-2)?.before;
+  if (!tasks || !position) throw new Error('Missing analysis fixture');
+  const release = installActorHost((name) => {
+    if (name !== 'battleship-analysis') return null;
+    const [client, worker] = localPorts();
+    entry(worker);
+    return client;
+  });
+  try {
+    for (const quick of [false, true]) {
+      const input = { moves, from: moves.length - 2, viewer: null, quick };
+      const expected = battleshipCompanion.review(input);
+      const actual: MoveVerdict[] = [];
+      const complete = await new Promise<boolean>((resolve) => {
+        expect(
+          tasks.review(input, (v) => actual.push(v), resolve)
+        ).toBeFunction();
+      });
+      expect(complete).toBe(true);
+      expect([expected.next(), expected.next()]).toEqual(actual);
+    }
+    const hint = await new Promise<CompanionSuggestion | null>((resolve) => {
+      expect(tasks.suggest(position, resolve)).toBeFunction();
+    });
+    expect(hint).toEqual(battleshipCompanion.suggest(position));
+  } finally {
+    release();
+  }
 });

@@ -15,6 +15,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/attribute-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
