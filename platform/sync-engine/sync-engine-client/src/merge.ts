@@ -30,6 +30,7 @@ import {
   deleteEvictedResults,
   readRetainedResults,
 } from '@platform/sync-engine-snapshots-client/result-retention';
+import { prepareBulkMerge, type PreparedTables } from './merge-preparation';
 import type { MutationRegistrySource } from './framework-options';
 import {
   assertCompleteNewRowImages,
@@ -179,6 +180,7 @@ export async function reapplyPendingAfterWipe(
 }
 
 function startFullMergeWrites(args: {
+  readonly prepared: PreparedTables | undefined;
   readonly tx: SqlClient;
   readonly deps: MergeApplierDeps;
   readonly input: MergeFullInput;
@@ -193,6 +195,7 @@ function startFullMergeWrites(args: {
       tx,
       env: deps.env,
       tables: input.tables,
+      prepared: args.prepared,
       changed,
       tableCols,
       ...(input.keepHeldRows === true ? { keepHeldRows: true } : {}),
@@ -220,6 +223,7 @@ function startFullMergeWrites(args: {
 }
 
 async function applyFullMergeTx(args: {
+  readonly prepared: PreparedTables | undefined;
   readonly tx: SqlClient;
   readonly deps: MergeApplierDeps;
   readonly input: MergeFullInput;
@@ -241,6 +245,7 @@ async function applyFullMergeTx(args: {
   setPreloadedPending(tx, pending);
   const nowIso = deps.env.now().toISOString();
   const writes = startFullMergeWrites({
+    prepared: args.prepared,
     tx,
     deps,
     input,
@@ -282,8 +287,13 @@ async function runMerge(
     .filter(([, rows]) => rows.length > 0)
     .map(([table]) => table);
   await prepareRebaseDeps(deps);
+  const prepared =
+    input.isCurrent?.() === false
+      ? undefined
+      : await prepareBulkMerge(deps.db, input.tables, deps.env.now);
   await deps.db.transaction(async (tx) => {
     const wrote = await applyFullMergeTx({
+      prepared,
       tx,
       deps,
       input,

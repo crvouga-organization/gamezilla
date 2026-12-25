@@ -1,4 +1,8 @@
 import { expect, test } from 'bun:test';
+import { installActorHost } from '@platform/async-shared/actor';
+import { localPorts } from '@platform/async-shared/actor-protocol';
+import serveMerge from '../src/sync-merge-plan.actor';
+import { stopMergePreparation } from '../src/merge-preparation';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
@@ -88,3 +92,61 @@ test('rows the device already holds are not announced as changed', async () => {
     await db.disconnect();
   }
 });
+
+test.each(['remote', 'broken', 'local'])(
+  'large merges preserve values, timestamps and stale fences (%s)',
+  async (mode) => {
+    const { db, deps } = await arrange();
+    let calls = 0;
+    const uninstall = installActorHost((name) => {
+      if (name !== 'sync-merge-plan' || mode === 'local') return null;
+      calls++;
+      const [caller, server] = localPorts();
+      if (mode === 'broken')
+        server.listen(
+          () => server.close(),
+          () => undefined
+        );
+      else serveMerge(server);
+      return caller;
+    });
+    try {
+      const rows = Array.from({ length: 1200 }, (_, index) => ({
+        id: `board-${index}`,
+        title: `title-${index}`,
+        definition: { index },
+        extra: true,
+      }));
+      const input = {
+        scopeHash: 'many',
+        hash: 'many',
+        checkpoint: '2026-12-17T10:00:02.000Z',
+        tables: { puzzle_boards: rows },
+      };
+      expect(await applyFullMerge(deps, input)).toBe('applied');
+      expect(calls).toBe(mode === 'local' ? 0 : 1);
+      const selected = await db.query(
+        sql<{
+          id: string;
+          title: string;
+          definition: string;
+          created_at: string;
+        }>`SELECT id,title,definition,created_at FROM puzzle_boards ORDER BY id`
+      );
+      expect(selected).toHaveLength(rows.length);
+      for (const item of selected) {
+        const index = Number(item.id.slice(6));
+        expect(item.title).toBe(`title-${index}`);
+        expect(item.definition).toBe(JSON.stringify({ index }));
+        expect(item.created_at).toBe(deps.env.now().toISOString());
+      }
+      expect(
+        await applyFullMerge(deps, { ...input, isCurrent: () => false })
+      ).toBe('stale');
+    } finally {
+      stopMergePreparation(deps.db);
+      uninstall();
+      await db.disconnect();
+    }
+  }
+);

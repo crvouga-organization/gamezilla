@@ -525,6 +525,7 @@ test('a computed result that was read later does not hold a push back', async ()
 });
 
 test('optimistic fanout skips system broadcast topics while keeping user topics', async () => {
+  let calls = 0;
   const items = await buildOptimisticFanout({
     db: emptySql(),
     env: {
@@ -544,9 +545,17 @@ test('optimistic fanout skips system broadcast topics while keeping user topics'
     },
     topicMap: {
       publications: {
-        topics: () => ['user:alice', 'system:game-puzzle-content'],
+        topics: () => {
+          calls++;
+          return ['user:alice', 'system:game-puzzle-content'];
+        },
+        rowImage: {
+          companionRows: () =>
+            new Map([['user:other', { publications: [{ id: 'pub-2' }] }]]),
+        },
       },
     },
   });
+  expect(calls).toBe(1);
   expect(items.map((item) => item.topic)).toEqual(['user:alice']);
 });

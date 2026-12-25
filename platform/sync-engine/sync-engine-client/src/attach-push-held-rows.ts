@@ -79,18 +79,40 @@ function entryTopicsForSub(args: {
   );
 }
 
-function liveRowsForQuery(
-  hydrates: readonly string[],
-  subTables: ReadonlySet<string>,
-  allLive: Readonly<Record<string, QueryRow[]>>
-): Record<string, QueryRow[]> {
-  const liveRowsByTable: Record<string, QueryRow[]> = {};
-  for (const table of hydrates) {
-    if (!subTables.has(table)) continue;
-    const rows = allLive[table];
-    if (rows !== undefined) liveRowsByTable[table] = rows;
+function indexHeldTopics(
+  tables: readonly string[],
+  topicMap: TopicMap,
+  held: Readonly<Record<string, QueryRow[]>>,
+  ctx: TopicMapCtx
+) {
+  const byTable = new Map<string, readonly Topic[]>();
+  for (const table of tables) {
+    const rows = held[table];
+    if (rows === undefined) continue;
+    byTable.set(
+      table,
+      topicsFromHeldRows({
+        topicMap,
+        ctx,
+        held,
+        liveRowsByTable: { [table]: rows },
+        entryTopics: [],
+      })
+    );
   }
-  return liveRowsByTable;
+  return byTable;
+}
+
+function combinedTopics(
+  query: QueryContract,
+  entry: readonly Topic[],
+  byTable: ReadonlyMap<string, readonly Topic[]>
+) {
+  const topics = new Set(entry);
+  for (const table of hydratesOf(query)) {
+    for (const topic of byTable.get(table) ?? []) topics.add(topic);
+  }
+  return [...topics].sort();
 }
 
 export async function deriveScopeRowTopics(args: {
@@ -126,6 +148,7 @@ export async function deriveScopeRowTopics(args: {
   const allLive =
     driving.length > 0 ? await loadLiveRows(args.db, [...subTables]) : {};
 
+  const byTable = indexHeldTopics(driving, args.topicMap, allLive, mapCtx);
   for (const sub of args.active) {
     const query = args.queryRegistry[sub.name];
     if (query === undefined) {
@@ -134,22 +157,16 @@ export async function deriveScopeRowTopics(args: {
     }
     result.set(
       sub.scope,
-      topicsFromHeldRows({
-        topicMap: args.topicMap,
-        liveRowsByTable: liveRowsForQuery(
-          hydratesOf(query),
-          subTables,
-          allLive
-        ),
-        held: allLive,
-        entryTopics: entryTopicsForSub({
+      combinedTopics(
+        query,
+        entryTopicsForSub({
           query,
           params: sub.params,
           channelsCtx: args.channelsCtx,
           defaultEntryChannel: args.defaultEntryChannel,
         }),
-        ctx: mapCtx,
-      })
+        byTable
+      )
     );
   }
   return result;

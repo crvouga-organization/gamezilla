@@ -33,6 +33,7 @@ import { emptyLocalCache, migrateLocalSchema } from './local-schema-migrate';
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { createLocalSyncStatusStore } from './local-sync-status';
 import { reapplyPendingAfterWipe } from './merge';
+import { stopMergePreparation } from './merge-preparation';
 import {
   MutationUploadQueue,
   retainsLocalRowsOnRejection,
@@ -360,6 +361,7 @@ async function stopSyncWork(state: LocalEngineState): Promise<void> {
   await state.runtime.stopAndDrain();
   await state.uploadQueue.stop();
   await state.blobs.stop();
+  stopMergePreparation(state.options.db);
 }
 
 async function disconnectState(state: LocalEngineState): Promise<void> {
