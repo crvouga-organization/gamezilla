@@ -4,11 +4,8 @@ import { flush } from 'solid-js';
 import { Details, Narrative } from '../src/semantic-content';
 import { TaskContext } from './task-context';
 
-for (const [width, placement] of [
-  [390, 'dialogEnter'],
-  [1280, 'dialogEnter'],
-] as const) {
-  test(`optional help opens as ${placement} and closes without leaving the task`, () => {
+for (const width of [390, 1280]) {
+  test(`help anchors beside its question mark at width ${width}`, () => {
     const view = renderWithI18n(() => (
       <TaskContext viewport={{ width, height: 800 }}>
         <Details purpose="help" title="Play style" toggleTestId="style-help">
@@ -22,12 +19,26 @@ for (const [width, placement] of [
       expect(trigger).toBe(view.getByTestId('style-help'));
       expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
       expect(view.queryByText('Shown as a badge.')).toBeNull();
+      trigger.getBoundingClientRect = () => new DOMRect(24, 100, 32, 32);
       trigger.focus();
       trigger.click();
       flush();
       const dialog = view.getByRole('dialog', { name: 'Play style' });
       expect(dialog.textContent).toContain('Shown as a badge.');
-      expect(document.querySelector(`.${placement}`)).not.toBeNull();
+      const panel = dialog.querySelector<HTMLElement>(
+        '[data-component="HelpPopover"]'
+      );
+      expect(panel?.style.top).toBe('138px');
+      expect(panel?.style.left).toBe('24px');
+      expect(dialog.contains(document.activeElement)).toBe(true);
+      const scrim = dialog.querySelector<HTMLElement>('.bg-scrim');
+      expect(scrim).not.toBeNull();
+      scrim?.click();
+      flush();
+      expect(view.queryByRole('dialog')).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+      trigger.click();
+      flush();
       view.getByRole('button', { name: 'Close' }).click();
       flush();
       expect(view.queryByRole('dialog')).toBeNull();

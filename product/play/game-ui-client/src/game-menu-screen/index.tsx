@@ -1,8 +1,9 @@
-import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { ChevronRightIcon } from '@platform/ui-client/icons';
 import type { MainMenuItem } from '@platform/ui-client/main-menu-item-row';
 import { useConfirmNavigation } from '@platform/ui-client/pending-navigation';
 import { useUiCue } from '@platform/ui-client/theme-context';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
 import {
   type StateSubject,
   Subject,
@@ -17,7 +18,6 @@ import {
   GameLobbyDock,
   GameLobbyScreen,
   GameModeCard,
-  GameSetupDetails,
 } from '../game-lobby/index';
 
 const destinations = {
@@ -169,18 +169,21 @@ export function PuzzleThemes(props: {
   selected: number;
   children: JSX.Element;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
-    <GameSetupDetails
-      testId="puzzle-theme-settings"
-      title={<Trans>Themes</Trans>}
-      value={
+    <Details
+      purpose="alternatives"
+      toggleTestId="puzzle-theme-settings"
+      closeTestId="puzzle-theme-settings-close"
+      title={t`Themes`}
+      summary={
         <Show when={props.selected > 0} fallback={<Trans>Any theme</Trans>}>
           <Trans>{props.selected} chosen</Trans>
         </Show>
       }
     >
       {props.children}
-    </GameSetupDetails>
+    </Details>
   );
 }
 export function TournamentSetup(props: {
@@ -284,12 +287,14 @@ export function SetupSeatIdentity(props: {
 }
 
 export function SearchGuide(props: { children: JSX.Element }): JSX.Element {
+  const { t } = useLingui();
   return (
-    <GameSetupDetails
-      testId="multiplayer-guide"
-      title={<Trans>How it works</Trans>}
+    <Details
+      purpose="help"
+      toggleTestId="multiplayer-guide"
+      title={t`How it works`}
     >
       {props.children}
-    </GameSetupDetails>
+    </Details>
   );
 }

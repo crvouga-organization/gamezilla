@@ -14,6 +14,7 @@ import {
   PUZZLE_FEED_RATING_MAX,
   PUZZLE_FEED_RATING_MIN,
 } from '@product/game-puzzle-shared/feed-config';
+import { PUZZLE_RATING_DEFAULT } from '@product/game-puzzle-shared/rating';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
@@ -28,13 +29,13 @@ function TargetMode(props: { readonly feed: FeedProps }): JSX.Element {
   const rating = (): string =>
     props.feed.feed.profileRating > 0
       ? String(props.feed.feed.profileRating)
-      : '—';
+      : String(PUZZLE_RATING_DEFAULT);
   const choose = (mode: PuzzleFeedMode): void =>
     props.feed.feed.onChange({ mode });
   return (
     <SetupChoice
       dataSet={{ testid: 'puzzle-rating' }}
-      label={t`Rating`}
+      label={t`Puzzle rating`}
       value={props.feed.feed.config.mode}
       change={choose}
       options={[
@@ -57,7 +58,11 @@ export function FeedTargetSummary(props: {
   readonly rating: number;
 }): JSX.Element {
   return (
-    <Narrative purpose="annotation" testId={Handles.chessPuzzleFeedTarget}>
+    <Narrative
+      purpose="annotation"
+      update="event"
+      testId={Handles.chessPuzzleFeedTarget}
+    >
       <Trans>Target rating: {props.rating}</Trans>
     </Narrative>
   );
@@ -70,7 +75,7 @@ function TargetStepper(props: { readonly feed: FeedProps }): JSX.Element {
       fallback={
         <Quantity
           meaning="rating"
-          label={t`Target rating`}
+          label={t`Fixed target rating`}
           value={props.feed.feed.config.customRating}
           onChange={(rating) =>
             props.feed.feed.onChange({

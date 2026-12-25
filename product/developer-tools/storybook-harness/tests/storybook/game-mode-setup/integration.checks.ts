@@ -127,3 +127,91 @@ test('a seat picker near the bottom shows all choices above its trigger', async 
     ratio: 1,
   });
 });
+
+const phone = { width: 390, height: 844, globals: {}, suffix: '' };
+
+test('setup settings open inline with no nested cards', async ({ page }) => {
+  for (const [story, toggle] of [
+    ['puzzles-setup--ready', 'puzzle-more-settings'],
+    ['history-tournaments--new-round-robin', 'tournament-settings'],
+    ['games-light-cycles-stage-variants--arena-picker', 'game-session-options'],
+    ['games-pong-stage--court-picker', 'game-session-options'],
+  ] as const) {
+    await verifyStoryScenario(page, 'screens-' + story, phone);
+    const settings = page.locator('[data-settings="inline"]').first();
+    await expect(settings.getByTestId(toggle)).toBeVisible();
+    await settings.getByTestId(toggle).click();
+    await expect(
+      settings.locator('button[aria-expanded="true"]').first()
+    ).toBeVisible();
+    await expect(settings.locator('.cardPaint')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+});
+
+test('registration actions use the full mobile column', async ({ page }) => {
+  await verifyStoryScenario(
+    page,
+    'screens-history-tournaments--registration-as-host',
+    phone
+  );
+  await page.getByRole('button', { name: 'Go back' }).click();
+  const header = await page.locator('[data-layout="hero"]').boundingBox();
+  for (const id of [
+    'tournament-start',
+    'tournament-leave',
+    'tournament-close',
+  ]) {
+    const action = page.getByTestId(id);
+    await expect(action).toBeVisible();
+    expect((await action.boundingBox())?.width).toBe(header?.width);
+    expect(
+      await action.evaluate((el) => el.closest('.cardPaint') === null)
+    ).toBe(true);
+  }
+});
+
+test('preset help stays attached to the question inside the clock picker', async ({
+  page,
+}) => {
+  await verifyStoryScenario(
+    page,
+    'screens-matchmaking-home--fleet-presets',
+    phone
+  );
+  await page.getByTestId('multiplayer-clock-select').click();
+  const trigger = page.getByTestId('multiplayer-preset-guide');
+  await trigger.click();
+  const help = page.locator('[data-component="HelpPopover"]');
+  await expect(help).toBeInViewport({ ratio: 1 });
+  const box = await help.boundingBox();
+  const anchor = await trigger.boundingBox();
+  if (!box || !anchor) throw new Error('Missing preset help or anchor');
+  expect(box.y - anchor.y - anchor.height).toBeLessThanOrEqual(10);
+  expect(box.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
+  expect(anchor.x + anchor.width / 2).toBeGreaterThan(box.x);
+  expect(anchor.x + anchor.width / 2).toBeLessThan(box.x + box.width);
+  await page.keyboard.press('Escape');
+  await expect(help).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test('a long guide centers and scrolls on a short screen', async ({ page }) => {
+  await verifyStoryScenario(
+    page,
+    'screens-matchmaking-home--fleet-presets',
+    phone
+  );
+  await page.getByTestId('multiplayer-clock-select').click();
+  await page.setViewportSize({ width: 390, height: 360 });
+  await page.getByTestId('multiplayer-clock-guide').click();
+  const guide = page.locator('[data-component="HelpPopover"]');
+  await expect(guide).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(() => guide.evaluate((el) => el.scrollHeight > el.clientHeight))
+    .toBe(true);
+  const rect = await guide.boundingBox();
+  if (!rect) throw new Error('Missing help');
+  expect(rect.y + rect.height / 2).toBeCloseTo(180, 0);
+  expect(rect.x + rect.width / 2).toBeCloseTo(195, 0);
+});

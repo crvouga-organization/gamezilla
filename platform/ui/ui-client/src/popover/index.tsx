@@ -1,4 +1,7 @@
-import { componentId } from '@platform/ui-shared/component-id';
+import {
+  type ComponentDataSet,
+  componentId,
+} from '@platform/ui-shared/component-id';
 import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
 import { collectTabbable } from '@platform/ui-shared/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
@@ -14,11 +17,13 @@ import {
 } from 'solid-js';
 import type { FloatingMenuPlacement } from '../floating-menu-position';
 import { floatingMenuBounds } from '../floating-menu-position';
+import { ModalRoot } from '../modal-root/index';
 import { observeElementResize } from '../observe-element-resize';
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
 import { measureHostFrame, windowRectToHostLocal } from '../portal-host-frame';
 import { createPresence, endingStyleAttr } from '../presence';
+import { ResponsiveSurfaceHeader } from '../responsive-surface-header/index';
 import {
   SurfaceStackSlot,
   useSurfaceStackHostFrame,
@@ -392,5 +397,130 @@ export function Popover(props: PopoverProps): JSX.Element {
         )}
       </Show>
     </SdkPopover>
+  );
+}
+
+type HelpPopoverProps = {
+  title: string;
+  trigger: PopoverProps['trigger'];
+  dataSet?: ComponentDataSet | undefined;
+  children: JSX.Element;
+};
+
+function useHelpPosition(trigger: () => HTMLElement, height: () => number) {
+  const frame = useSurfaceStackHostFrame();
+  const layout = useThemeLayout();
+  return createMemo(() => {
+    const viewport = popoverViewport(frame(), layout.layout());
+    const anchor = windowRectToHostLocal(measureHostFrame(trigger()), frame());
+    const bounds = popoverGeometry({
+      anchor,
+      viewport,
+      placement: 'bottom-start',
+      requestedWidth: WIDTH.md,
+      menuHeight: height(),
+    });
+    if (height() <= Math.min(bounds.maxHeight, viewport.height / 2))
+      return bounds;
+    const maxHeight = Math.max(0, viewport.height - 32);
+    return {
+      width: bounds.width,
+      left: (viewport.width - bounds.width) / 2,
+      top: (viewport.height - Math.min(height(), maxHeight)) / 2,
+      maxHeight,
+    };
+  });
+}
+
+function HelpPanel(props: {
+  id: string;
+  anchor: HTMLElement;
+  title: string;
+  close: () => void;
+  children: JSX.Element;
+}): JSX.Element {
+  const [height, setHeight] = createSignal(0);
+  let panel: HTMLDivElement | undefined;
+  onSettled(() => {
+    const element = panel;
+    if (!element) return undefined;
+    const measure = () => {
+      setHeight(
+        element.scrollHeight + element.offsetHeight - element.clientHeight
+      );
+    };
+    measure();
+    return observeElementResize(element, measure);
+  });
+  const geometry = useHelpPosition(() => props.anchor, height);
+  return (
+    <>
+      <div
+        class="box scrimEnter absolute inset-0 bg-scrim"
+        data-component="ModalScrim"
+        aria-hidden="true"
+        onClick={() => props.close()}
+      />
+      <div
+        ref={(el) => {
+          panel = el;
+        }}
+        data-component="HelpPopover"
+        id={props.id}
+        class="box surfaceEnter absolute overflow-y-auto p-ui-lg rounded-card border border-border bg-surface-overlay shadow-float"
+        style={popoverStyle(geometry())}
+      >
+        <ResponsiveSurfaceHeader title={props.title} onClose={props.close} />
+        <div class="box gap-ui-md shrink-0">{props.children}</div>
+      </div>
+    </>
+  );
+}
+
+/** Help owns the top modal layer even when invoked inside another picker. */
+export function HelpPopover(props: HelpPopoverProps): JSX.Element {
+  const id = `help-${createUniqueId()}`;
+  const [anchor, setAnchor] = createSignal<HTMLElement>();
+  const [open, setOpen] = createSignal(false);
+  const close = () => {
+    setOpen(false);
+  };
+  const trigger = popoverTrigger({
+    id,
+    open,
+    close,
+    setOpen(next) {
+      const el = anchor();
+      if (next && el) collectTabbable(el)[0]?.focus({ preventScroll: true });
+      setOpen(next);
+    },
+  });
+  return (
+    <>
+      <PopoverAnchor
+        anchorWidth="content"
+        setAnchor={setAnchor}
+        trigger={props.trigger}
+        triggerProps={trigger}
+      />
+      <ModalRoot
+        visible={open()}
+        onRequestClose={close}
+        dataSet={props.dataSet}
+      >
+        <Show when={anchor()}>
+          {(el) => (
+            <HelpPanel
+              id={id}
+              anchor={collectTabbable(el())[0] ?? el()}
+              title={props.title}
+              close={close}
+            >
+              {props.children}
+            </HelpPanel>
+          )}
+        </Show>
+      </ModalRoot>
+    </>
   );
 }

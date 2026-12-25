@@ -3,6 +3,7 @@
 @import "./text-entry.css";
 @import "./held-room.css";
 @import "./motion.css";
+@import "./button-layout.css";
 
 @layer components {
   .card {
@@ -571,9 +572,4 @@
   [data-companion-cell][data-companion-focus] {
     outline-offset: -3px !important;
   }
-}
-
-.box.flex-row.flex-wrap > .flex-1:is(.btn, :has(.btn)) {
-  flex-basis: max-content;
-  max-width: 100%;
 }

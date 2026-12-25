@@ -350,13 +350,18 @@ function checkPresetAndClockHelp() {
       ?.querySelector('h2')?.textContent
   ).toBe('Time control');
   expect(clockHelp.closest('h2, button button')).toBeNull();
+  clockHelp.focus();
   clockHelp.click();
   expect(screen.getByText(/Daily clocks/)).toBeVisible();
   expect(screen.queryByText(/Each preset/)).toBeNull();
   closeHelp();
+  expect(document.activeElement).toBe(clockHelp);
+  expect(clockHelp).toBeVisible();
   expect(presetHelp.closest('label, button button')).toBeNull();
   presetHelp.click();
-  expect(screen.getByText(/Each preset/)).toBeVisible();
+  expect(
+    screen.getByText(/Each preset/).closest('[data-component="HelpPopover"]')
+  ).toBeVisible();
   expect(screen.queryByText(/Daily clocks/)).toBeNull();
   closeHelp();
   expect(screen.queryByText(/Each preset/)).toBeNull();

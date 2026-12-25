@@ -3,12 +3,11 @@ import { Collapsible } from '@platform/ui-client/collapsible';
 import { DisclosureCard } from '@platform/ui-client/disclosure-card';
 import { PlacedHeading } from '@platform/ui-client/heading';
 import { IconButton } from '@platform/ui-client/icon-button';
-import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { HelpPopover } from '@platform/ui-client/popover';
 import { Code, P, SwapText, Text } from '@platform/ui-client/text';
-import { useThemeLayout } from '@platform/ui-client/theme-context';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show, untrack } from 'solid-js';
+import { Show, untrack } from 'solid-js';
 import {
   type ContentPurpose,
   changeMeaning,
@@ -20,7 +19,6 @@ import {
   type Significance,
   significancePolicy,
 } from './content-policy';
-import { surfacePolicy } from './interaction-policy';
 import type { Tracking } from './structure-policy';
 
 type ContentProps = {
@@ -155,6 +153,8 @@ export function Diagnostic(
 }
 
 type DetailsProps = {
+  summary?: JSX.Element;
+  closeTestId?: string | undefined;
   purpose: DetailPurpose;
   title: string;
   children: JSX.Element;
@@ -163,35 +163,29 @@ type DetailsProps = {
 };
 
 function HelpDetails(props: DetailsProps): JSX.Element {
-  const { layout } = useThemeLayout();
-  const [open, setOpen] = createSignal(false);
   return (
-    <>
-      <IconButton
-        size="sm"
-        label={props.title}
-        aria-haspopup="dialog"
-        aria-expanded={open()}
-        dataSet={
-          props.toggleTestId === undefined
-            ? undefined
-            : { testid: props.toggleTestId }
-        }
-        onClick={() => setOpen(true)}
-      >
-        <CircleQuestionIcon size="sm" tone="secondary" />
-      </IconButton>
-      <ResponsiveSurface
-        visible={open()}
-        title={props.title}
-        size="small"
-        presentation={surfacePolicy.panel(layout(), 'help')}
-        onClose={() => setOpen(false)}
-        dataSet={props.dataSet}
-      >
-        {props.children}
-      </ResponsiveSurface>
-    </>
+    <HelpPopover
+      title={props.title}
+      dataSet={props.dataSet}
+      trigger={(trigger) => (
+        <IconButton
+          size="sm"
+          label={props.title}
+          aria-haspopup="dialog"
+          aria-expanded={trigger['aria-expanded']}
+          dataSet={
+            props.toggleTestId === undefined
+              ? undefined
+              : { testid: props.toggleTestId }
+          }
+          onClick={trigger.onPress}
+        >
+          <CircleQuestionIcon size="sm" tone="secondary" />
+        </IconButton>
+      )}
+    >
+      {props.children}
+    </HelpPopover>
   );
 }
 
@@ -216,6 +210,9 @@ export function Details(props: DetailsProps): JSX.Element {
     return (
       <DisclosureCard
         title={props.title}
+        inline={props.purpose === 'alternatives'}
+        summary={props.summary}
+        closeTestId={props.closeTestId}
         defaultOpen={initial.initiallyOpen}
         toggleTestId={props.toggleTestId}
         dataSet={props.dataSet}

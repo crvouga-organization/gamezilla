@@ -1,4 +1,3 @@
-import { ChevronRightIcon } from '@platform/ui-client/icons';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
@@ -7,14 +6,11 @@ import { useScreenFocus } from '@platform/ui-client/screen-focus';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { SpeechBubble } from '@platform/ui-client/speech-bubble';
-import { StackVertical } from '@platform/ui-client/stack';
-import { useUiCue } from '@platform/ui-client/theme-context';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createSignal, createUniqueId, For, Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { GameTile, gameMotif, useGameMotif } from '../game-tile/index';
 import styles from './game-lobby.module.css';
 
@@ -343,43 +339,5 @@ function LobbyFoot(props: {
         </Show>
       </aside>
     </Show>
-  );
-}
-
-/** Keep the current choice in the lobby. Mount its editor only when requested. */
-export function GameSetupDetails(props: {
-  title: JSX.Element;
-  value?: JSX.Element;
-  testId: string;
-  children: JSX.Element;
-}): JSX.Element {
-  const cue = useUiCue();
-  const [open, setOpen] = createSignal(false);
-  const id = createUniqueId();
-  return (
-    <>
-      <SdkButton
-        type="button"
-        class={`${styles['details']} clickable clickableTint text textLabel`}
-        aria-controls={open() ? id : undefined}
-        aria-expanded={open() ? 'true' : 'false'}
-        data-testid={open() ? `${props.testId}-close` : props.testId}
-        onClick={() => {
-          cue('choose');
-          setOpen((value) => !value);
-        }}
-      >
-        <span class="box flex-1 min-w-0 gap-1 text-left">
-          {props.title}
-          <span class={styles['detailsValue']}>{props.value}</span>
-        </span>
-        <ChevronRightIcon size="md" />
-      </SdkButton>
-      <Show when={open()}>
-        <StackVertical id={id} gap="md">
-          {props.children}
-        </StackVertical>
-      </Show>
-    </>
   );
 }

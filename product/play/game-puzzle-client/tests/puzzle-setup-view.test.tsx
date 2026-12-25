@@ -170,3 +170,46 @@ test('a guest sees the feed target and sign-in invitation without editing contro
   expect(shown('chess-puzzle-feed-pool')).toBe(false);
   expect(shown('chess-puzzle-start')).toBe(true);
 });
+
+test('automatic offsets show the sign and announce the resulting target', () => {
+  mountSetup({
+    feed: {
+      ...FEED,
+      profileRating: 0,
+      config: { ...FEED.config, autoOffset: 50 },
+      target: 1550,
+    },
+  });
+  expect(screen.getByTestId('puzzle-rating').textContent).toContain(
+    'Automatic (1500)'
+  );
+  const offset = screen.getByRole('spinbutton', { name: 'Rating offset' });
+  expect(offset.textContent).toBe('+50');
+  expect(offset.getAttribute('aria-valuenow')).toBe('50');
+  const target = screen.getByTestId('chess-puzzle-feed-target');
+  expect(target.getAttribute('aria-live')).toBe('polite');
+  expect(target.textContent).toBe('Target rating: 1550');
+});
+
+test('a fixed target steps down by 50 and stops at the upper limit', () => {
+  const patches: Partial<PuzzleFeedConfig>[] = [];
+  mountSetup({
+    feed: {
+      ...FEED,
+      config: { ...FEED.config, mode: 'custom', customRating: 3000 },
+      target: 3000,
+      onChange: (patch) => patches.push(patch),
+    },
+  });
+  const target = screen.getByRole('spinbutton', {
+    name: 'Fixed target rating',
+  });
+  expect(target.textContent).toBe('3000');
+  expect(
+    screen
+      .getByRole('button', { name: 'Increase Fixed target rating' })
+      .hasAttribute('disabled')
+  ).toBe(true);
+  fireEvent.keyDown(target, { key: 'ArrowDown' });
+  expect(patches).toEqual([{ customRating: 2950 }]);
+});

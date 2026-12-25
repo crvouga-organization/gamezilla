@@ -5,7 +5,6 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo } from 'solid-js';
-import { GameSetupDetails } from './game-lobby/index';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
 export {
@@ -564,10 +563,12 @@ export function MatchSettings(props: {
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <GameSetupDetails
-      testId="game-session-options"
-      title={<Trans>Game settings</Trans>}
-      value={
+    <Details
+      purpose="alternatives"
+      toggleTestId="game-session-options"
+      closeTestId="game-session-options-close"
+      title={t`Game settings`}
+      summary={
         <>
           <Show when={props.clock}>
             {(clock) => (
@@ -583,6 +584,6 @@ export function MatchSettings(props: {
       }
     >
       {props.children}
-    </GameSetupDetails>
+    </Details>
   );
 }

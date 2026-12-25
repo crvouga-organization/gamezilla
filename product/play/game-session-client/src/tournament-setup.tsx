@@ -64,7 +64,7 @@ function TournamentSetupForm(props: {
   const model = props.model;
   const draft = useTournamentDraft(model, props.actions);
   return (
-    <Section purpose="report">
+    <Section purpose="form">
       {props.modeControl?.()}
       <Section purpose="description">
         <FormatChoice format={model.format()} change={model.setFormat} />
@@ -114,7 +114,7 @@ export function CreateTournament(props: {
     <Show
       when={props.actions.host() && model.available()}
       fallback={
-        <Section purpose="introduction">
+        <Section purpose="description">
           <Narrative purpose="metadata">
             <Trans>
               Ask the space host to open registration for a game with friends.

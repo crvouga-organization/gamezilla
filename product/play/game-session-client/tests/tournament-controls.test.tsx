@@ -227,7 +227,8 @@ test('creation keeps its primary action and combines format and scoring in help'
   expect(create).toHaveAttribute('data-variant', 'solid');
   expect(create).toHaveAttribute('data-face', 'primary');
   expect(create).toHaveAttribute('data-size', 'lg');
-  expect(create.closest('[data-component="Surface"]')).not.toBeNull();
+  expect(create.closest('[data-component="Surface"]')).toBeNull();
+  expect(create.classList.contains('w-full')).toBe(true);
 
   const rulesToggle = screen.getByTestId('tournament-rules');
   expect(rulesToggle.tagName).toBe('BUTTON');
@@ -259,6 +260,25 @@ test('the host can fold away a scheduled start without losing the delay', () => 
   ]);
 });
 
+function expectFlatRegistrationLayout() {
+  for (const id of [
+    'tournament-registration',
+    'tournament-start',
+    'tournament-leave',
+    'tournament-close',
+  ]) {
+    expect(
+      screen.getByTestId(id).closest('[data-component="Surface"]')
+    ).toBeNull();
+  }
+  expect(
+    screen.getByTestId('tournament-start').classList.contains('flex-1')
+  ).toBe(true);
+  expect(
+    screen.getByTestId('tournament-leave').classList.contains('flex-1')
+  ).toBe(true);
+}
+
 test('registration, close, and live fixture controls render as solid or outlined buttons rather than ghost text', () => {
   const registration: Tournament = {
     id: 'cup-1',
@@ -276,6 +296,7 @@ test('registration, close, and live fixture controls render as solid or outlined
     fixture: 'cup-1',
   });
 
+  expectFlatRegistrationLayout();
   expect(screen.getByTestId('tournament-start')).toHaveAttribute(
     'data-face',
     'primary'
@@ -295,6 +316,11 @@ test('registration, close, and live fixture controls render as solid or outlined
 
   fireEvent.click(screen.getByTestId('tournament-close'));
   flush();
+  expect(
+    screen
+      .getByTestId('tournament-confirm')
+      .closest('[data-component="Surface"]')
+  ).toBeNull();
   expect(screen.getByTestId('tournament-confirm')).toHaveAttribute(
     'data-face',
     'danger-outline'
@@ -326,6 +352,9 @@ test('guests joining open registration see Join tournament as a primary button',
     me: 'bob',
   });
 
+  expect(
+    screen.getByTestId('tournament-join').classList.contains('flex-1')
+  ).toBe(true);
   expect(screen.getByTestId('tournament-join')).toHaveAttribute(
     'data-face',
     'primary'

@@ -227,34 +227,6 @@
   max-width: var(--ui-max-width-space);
 }
 
-.details {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--ui-space-3);
-  width: 100%;
-  min-height: 3rem;
-  padding: var(--ui-space-3) var(--ui-space-4);
-  border-radius: var(--ui-radius-card);
-  color: var(--ui-color-text);
-  background: var(--ui-color-surface);
-  box-shadow: var(--ui-elev-card);
-}
-.detailsValue:empty {
-  display: none;
-}
-.detailsValue {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  color: var(--ui-color-text-secondary);
-}
-.details > [data-component="Icon"] {
-  flex: none;
-}
-.details[aria-expanded="true"] > [data-component="Icon"] {
-  transform: rotate(90deg);
-}
-
 .screen[data-measure="menu"] :global(.scroll):has(.mode) {
   scrollbar-gutter: auto;
 }

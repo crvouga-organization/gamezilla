@@ -5,7 +5,6 @@ import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
-import { GameInformation } from '@product/game-ui-client/game-activity';
 import { MatchSettings } from '@product/game-ui-client/game-subject';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
@@ -101,21 +100,19 @@ function FrameOptionsSection(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <GameInformation topic="rules">
-      <Section purpose="form">
-        <Show when={!props.editable}>
-          <Narrative purpose="metadata">
-            <Trans>The host chooses these.</Trans>
-          </Narrative>
-        </Show>
-        <GameFrameOptions
-          options={props.groups}
-          position={props.position}
-          editable={props.editable}
-          apply={(choice) => props.onChoose({ operation: 'rules', choice })}
-        />
-      </Section>
-    </GameInformation>
+    <Section purpose="form" testId="game-session-setup-options">
+      <Show when={!props.editable}>
+        <Narrative purpose="metadata">
+          <Trans>The host chooses these.</Trans>
+        </Narrative>
+      </Show>
+      <GameFrameOptions
+        options={props.groups}
+        position={props.position}
+        editable={props.editable}
+        apply={(choice) => props.onChoose({ operation: 'rules', choice })}
+      />
+    </Section>
   );
 }
 
@@ -164,7 +161,7 @@ function SidesSection(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <Collection scope="topic" title={<Trans>Sides</Trans>}>
+    <Collection scope="directory" title={<Trans>Sides</Trans>}>
       <FrameChoiceRow
         choices={props.choices}
         id="game-session-swap"

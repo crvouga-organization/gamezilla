@@ -72,14 +72,14 @@ function Registration(props: {
   const ready = useStartReady(() => props.entry.startsAt);
   const canStart = () => ready() && props.entry.players.length >= size().min;
   return (
-    <Section purpose="report">
+    <Section purpose="workflow">
       <Schedule startsAt={props.entry.startsAt} ready={ready()} />
       <RegistrationCount entry={props.entry} limit={size().max} />
-      <Section purpose="quickActions">
+      <Section purpose="decisions" scope="task">
         <Show when={props.actions.host()}>
           <Action
             purpose="primary"
-            scope="task"
+            scope="choice"
             task="play"
             label={t`Start tournament`}
             dataSet={{ testid: 'tournament-start' }}
@@ -99,7 +99,7 @@ function Registration(props: {
           purpose={
             !joined() && !props.actions.host() ? 'primary' : 'alternative'
           }
-          scope="task"
+          scope="choice"
           task={joined() ? 'leave' : undefined}
           label={joined() ? t`Leave tournament` : t`Join tournament`}
           dataSet={{
@@ -132,16 +132,16 @@ function CloseConfirmation(props: {
   cancel: () => void;
 }) {
   return (
-    <Section purpose="report">
+    <Section purpose="workflow">
       <Narrative purpose="metadata">
         {props.entry.first === null
           ? t`Cancel registration for everyone?`
           : t`Freeze these results and move this tournament to past tournaments?`}
       </Narrative>
-      <Section purpose="quickActions">
+      <Section purpose="decisions" scope="task">
         <Action
           purpose={props.archiving ? 'primary' : 'request-removal'}
-          scope="task"
+          scope="choice"
           label={t`Confirm`}
           dataSet={{ testid: 'tournament-confirm' }}
           disabled={props.actions.disabled() || props.actions.playing()}
@@ -156,7 +156,7 @@ function CloseConfirmation(props: {
         />
         <Action
           purpose="alternative"
-          scope="task"
+          scope="choice"
           label={t`Go back`}
           run={props.cancel}
         />

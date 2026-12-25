@@ -1,9 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
-import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import {
   Details,
   Narrative,
@@ -27,7 +24,7 @@ import {
   timeControlOf,
 } from '@product/game-matchmaking-shared/time-control';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 import {
   anyProvisional,
   type MultiplayerRatingView,
@@ -38,7 +35,7 @@ import { timeControlChoiceText, timeControlWords } from './time-control-name';
 
 function SpeedSection(props: {
   readonly speed: ClockSpeed;
-  readonly expanded: boolean;
+  readonly extra?: boolean;
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
@@ -57,7 +54,8 @@ function SpeedSection(props: {
         <For
           each={TIME_CONTROLS.filter((c) => c.speed === props.speed).filter(
             (c, index) =>
-              props.expanded || index < 3 || props.timeControl === c.id
+              (index >= 3 && props.timeControl !== c.id) ===
+              (props.extra === true)
           )}
         >
           {(control) => (
@@ -206,11 +204,48 @@ function hasCustomIncrement(clock: TimeControlProps) {
   );
 }
 
+function MoreClocks(props: {
+  clock: TimeControlProps;
+  choose: (id: string) => void;
+}) {
+  const speeds = () =>
+    MULTIPLAYER_SPEEDS.filter((speed) =>
+      TIME_CONTROLS.filter((c) => c.speed === speed)
+        .slice(3)
+        .some((c) => c.id !== props.clock.timeControl)
+    );
+  return (
+    <Show when={speeds().length || hasCustomIncrement(props.clock)}>
+      <Details
+        purpose="alternatives"
+        title={t`More time controls`}
+        toggleTestId="multiplayer-more-clocks"
+      >
+        <For each={speeds()}>
+          {(speed) => (
+            <SpeedSection
+              extra
+              speed={speed}
+              timeControl={props.clock.timeControl}
+              onChoose={props.choose}
+            />
+          )}
+        </For>
+        <Show when={hasCustomIncrement(props.clock)}>
+          <IncrementChoice
+            timeControl={props.clock.timeControl}
+            onChoose={props.clock.onChoose}
+          />
+        </Show>
+      </Details>
+    </Show>
+  );
+}
+
 function ClockMenu(props: {
   clock: TimeControlProps;
   close: () => void;
 }): JSX.Element {
-  const [more, setMore] = createSignal(false);
   const choose = (id: string) => {
     props.clock.onChoose(id);
     props.close();
@@ -232,25 +267,12 @@ function ClockMenu(props: {
         {(speed) => (
           <SpeedSection
             speed={speed}
-            expanded={more()}
             timeControl={props.clock.timeControl}
             onChoose={choose}
           />
         )}
       </For>
-      <Entry
-        behavior="disclose"
-        title={<Trans>More time controls</Trans>}
-        expanded={more()}
-        run={() => setMore(!more())}
-        dataSet={{ testid: 'multiplayer-more-clocks' }}
-      />
-      <Show when={more() && hasCustomIncrement(props.clock)}>
-        <IncrementChoice
-          timeControl={props.clock.timeControl}
-          onChoose={props.clock.onChoose}
-        />
-      </Show>
+      <MoreClocks clock={props.clock} choose={choose} />
     </>
   );
 }

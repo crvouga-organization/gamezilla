@@ -96,7 +96,7 @@ export function TournamentSummary(props: {
   timed: boolean;
 }) {
   return (
-    <Section purpose="introduction">
+    <Section purpose="description">
       <ClockLabel timed={props.timed} entry={props.entry} />
       <Show when={props.entry.options}>
         <TournamentVariant entry={props.entry} />
