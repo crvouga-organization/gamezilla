@@ -103,12 +103,13 @@ test.each(['closed', 'stalled'])(
   }
 );
 
-function installTimedSimulation() {
+function installTimedSimulation(canPresentPrediction = () => true) {
   const { clock, timers } = createHarnessClock();
-  const simulation = present(
-    raceGame.registration.simulation,
-    'race simulation'
-  );
+  const base = present(raceGame.registration.simulation, 'race simulation');
+  const simulation = {
+    ...base,
+    presentation: { ...base.presentation, canPresentPrediction },
+  };
   let requests = 0;
   let close = () => {};
   const uninstall = installActorHost((name) => {
@@ -251,8 +252,8 @@ function playerPorts(clock: ReturnType<typeof createHarnessClock>['clock']) {
   };
 }
 
-function playerCourt(onDevice = false) {
-  const host = installTimedSimulation();
+function playerCourt(onDevice = false, canPresentPrediction = () => true) {
+  const host = installTimedSimulation(canPresentPrediction);
   const { simulation, clock } = host;
   const { ports, ...controls } = playerPorts(clock);
   let encoded = 0;
@@ -384,6 +385,41 @@ test('a queued player frame cannot hide a local change, regress its tick or repl
     expect(court.work().steps).toBeGreaterThan(localWork.steps);
     court.clock.advance(1001);
     expect(court.read().stale).toBe(true);
+  } finally {
+    court.stop();
+  }
+});
+
+test('a withheld prediction stays on the confirmed court without forcing a local preview', async () => {
+  let allowed = false;
+  const court = playerCourt(false, () => allowed);
+  try {
+    court.receive(snapshot(1));
+    await deliver();
+    const confirmed = court.read();
+    expect(court.replica.control('white', 8)).toBe(true);
+    await deliver();
+    court.clock.advance(17);
+    await deliver();
+    expect(court.read()).toBe(confirmed);
+    expect(court.replica.sampledTick()).toBe(1);
+    allowed = true;
+    court.clock.advance(17);
+    await deliver();
+    const running = court.read();
+    expect(running.position).toContain('5:white:1:8');
+    const tick = present(court.replica.sampledTick(), 'running tick');
+    allowed = false;
+    court.clock.advance(17);
+    await deliver();
+    expect(court.read()).toBe(running);
+    expect(court.replica.sampledTick()).toBe(tick);
+    allowed = true;
+    court.clock.advance(17);
+    await deliver();
+    expect(court.read()).not.toBe(running);
+    expect(court.replica.sampledTick()).toBeGreaterThan(tick);
+    expect(court.work()).toEqual({ steps: 0, encoded: 0 });
   } finally {
     court.stop();
   }

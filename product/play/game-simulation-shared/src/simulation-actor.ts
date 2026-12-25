@@ -227,13 +227,14 @@ class SimulationWorker {
     }
     if (!player || !timeline) return null;
     const state = player.sample(timeline, player.target(snapshot, at), at);
-    if (state === null || player.tick === null) return null;
+    if (player.tick === null) return null;
     return {
       epoch,
       revision,
       input,
       tick: player.tick,
-      position: this.encode(state),
+      ...(!player.predicted && { through: player.through }),
+      position: state === null ? this.position : this.encode(state),
     };
   }
 
