@@ -328,6 +328,16 @@ export async function observeMatches(world: MatchWorld): Promise<Observation> {
     drawAsked: account?.drawBy.length ?? 0,
     rematchAsked: account?.rematchBy.length ?? 0,
     seeking: facts.searches.size,
+    ...(world.begins === 'waiting'
+      ? {
+          pendingFaults: DEVICES.filter(
+            (device) => devices.expected(device) !== null
+          ).length,
+          assigned: [...facts.projections.values()].filter(
+            ({ standing }) => standing === 'matched'
+          ).length,
+        }
+      : {}),
     unanswered: Math.min(3, ledger.unanswered().length),
     unrecorded: lives.some(
       ({ recorded, states }) => recorded < states.length - 1
