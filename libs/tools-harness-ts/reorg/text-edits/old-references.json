@@ -666,12 +666,6 @@
     "count": 1
   },
   {
-    "file": "pkgs/chess-board-root-client-ts/tests/browser.css",
-    "find": "@source \"../../**/*.{ts,tsx}\";",
-    "replace": "@source \"../../../../../product/**/*.{ts,tsx}\";\n@source \"../../../../../platform/**/*.{ts,tsx}\";",
-    "count": 1
-  },
-  {
     "file": "pkgs/logger-shared-ts/src/logger.ts",
     "find": "'@pkgs/observability.log-event'",
     "replace": "'@platform/observability.log-event'",
