@@ -83,6 +83,14 @@ test('removed needs-human label is moved and forgotten in bootstrap retirement c
   });
 });
 
+test('the label of the retired synthetic-population context is forgotten, not deleted', () => {
+  const sources = bootstrapRetirementSources();
+  expect(movedSources(sources)).toContain(
+    'module.repository.github_issue_label.this["area:synthetic-population"]'
+  );
+  expect(repositoryPolicyRetirementDenials(movedSources(sources))).toEqual([]);
+});
+
 test('forgetting the retired needs-human label passes policy while deleting it is refused', () => {
   const forgetPlan: PlanJson = {
     resource_changes: [
