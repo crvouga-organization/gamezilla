@@ -4,6 +4,7 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { RollbackTimeline } from './rollback-timeline';
 import type { PreparedSimulation } from './simulation-actor';
 import type { SimulationCommandOutbox } from './simulation-command-outbox';
+import { SimulationPlayerPlayback } from './simulation-correction';
 import {
   heldInputCadence,
   SimulationInputTiming,
@@ -14,10 +15,7 @@ import {
   type SimulationSnapshotPayload,
   SubmitSimulationInput,
 } from './simulation-messages';
-import {
-  SimulationPlayerPlayback,
-  SimulationSpectatorPlayback,
-} from './simulation-playback';
+import { SimulationSpectatorPlayback } from './simulation-playback';
 import type { ReplicaOptions } from './simulation-replica-options';
 import { UNKNOWN_SIMULATION_ORIGIN } from './simulation-replica-origin';
 import {
