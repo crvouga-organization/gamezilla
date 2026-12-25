@@ -155,6 +155,12 @@ function AccountDataSection(props: {
 function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
   return (
     <>
+      <AccountSecuritySection
+        signedIn
+        onOpenDevices={props.onOpenDevices}
+        onSignOut={props.onSignOut}
+        onSignOutEverywhere={props.onSignOutEverywhere}
+      />
       <SignInMethodsSection
         methods={props.methods}
         removing={props.removingMethod}
@@ -162,12 +168,6 @@ function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
         onRemove={props.onRemoveMethod}
         onCancelRemove={props.onCancelRemoveMethod}
         onConfirmRemove={props.onConfirmRemoveMethod}
-      />
-      <AccountSecuritySection
-        signedIn
-        onOpenDevices={props.onOpenDevices}
-        onSignOut={props.onSignOut}
-        onSignOutEverywhere={props.onSignOutEverywhere}
       />
       <Show when={props.methods.status === 'ready'}>
         <Show when={props.canExportData}>
@@ -203,10 +203,12 @@ function AccountGuestSections(
 }
 
 /**
- * `/more/account`, presentational. Signed in, top to bottom: how you sign in
- * (which also says who you are), security (devices, Sign out for this device,
- * Sign out of all devices), the data export entry, and Delete account alone
- * at the foot. Each sign-out spells out its scope and asks first. A guest
+ * `/more/account`, presentational. Signed in, top to bottom: security
+ * (devices, Sign out for this device, Sign out of all devices), how you sign
+ * in (which also says who you are), the data export entry, and Delete account
+ * alone at the foot. Security leads because how many sign-in methods there
+ * are is only known once the server config syncs, so the block that changes
+ * height as it arrives must have nothing below it that could be pushed. Each sign-out spells out its scope and asks first. A guest
  * sees what signing in keeps, Sign in, and the devices entry (which asks
  * them to sign in). `AccountScreen` wires it to the session and auth port.
  */
