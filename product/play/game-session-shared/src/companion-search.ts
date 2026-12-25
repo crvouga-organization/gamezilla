@@ -152,6 +152,22 @@ function reviewPositions<T>(
 
 export function companionSearch<T>(engine: Engine<T>) {
   const actor = definition(engine);
+  const reply: CompanionTasks['reply'] = (position, strength, random, done) => {
+    if (!engine.reply || strength === 'easy') return null;
+    return run(
+      actor,
+      async (ref, active) => {
+        const result = await ref.ask({ kind: 'reply', position, strength });
+        if (!active() || result.kind !== 'reply') return null;
+        const { action } = result;
+        return action === null || typeof action === 'string'
+          ? action
+          : (engine.pick?.(action, random) ?? null);
+      },
+      done,
+      null
+    );
+  };
   function tasks(format: Format<T>): CompanionTasks {
     return {
       review(request, emit, done) {
@@ -174,23 +190,8 @@ export function companionSearch<T>(engine: Engine<T>) {
           null
         );
       },
-      reply(position, strength, random, done) {
-        if (!engine.reply || strength === 'easy') return null;
-        return run(
-          actor,
-          async (ref, active) => {
-            const result = await ref.ask({ kind: 'reply', position, strength });
-            if (!active() || result.kind !== 'reply') return null;
-            const { action } = result;
-            return action === null || typeof action === 'string'
-              ? action
-              : (engine.pick?.(action, random) ?? null);
-          },
-          done,
-          null
-        );
-      },
+      reply,
     };
   }
-  return { entry: actorEntry(actor), tasks };
+  return { entry: actorEntry(actor), tasks, reply };
 }

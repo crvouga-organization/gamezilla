@@ -19,6 +19,7 @@ import { GameSessionsAttr } from '@product/game-session-shared/game-session-stat
 import { GamesRoomAttr } from '@product/spaces-shared/games';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { ScheduledBots } from '../src/scheduled-bots';
 import { bots, notice, rules } from './reference-game';
 
 function raceRoom(capabilities: TurnGameCapabilities, gameRules = rules) {
@@ -298,4 +299,55 @@ test('a finished game enters the history once, however often a new game is asked
   const history = GameSessionsAttr.from(state).history.map((g) => g.id);
   expect(history).toEqual([first.id, second.id]);
   expect(new Set(history).size).toBe(history.length);
+});
+
+test('the scheduled bot receives the same position, draw, side and firing time as local preparation', async () => {
+  let searches = 0;
+  const search = new ScheduledBots(
+    bots,
+    ({ position, strength, hand, random }, done) => {
+      searches++;
+      expect(position).toBe('race:1');
+      expect(hand).toBeNull();
+      expect(random()).toBe(0);
+      void Promise.resolve().then(() =>
+        done(bots.choose(position, strength, random, hand))
+      );
+      return () => {};
+    }
+  );
+  const room = raceRoom({ 'vs-bot': { bots: search } });
+  const driver = raceDriver(room);
+  driver.change({ operation: 'create', mode: 'vs-bot' });
+  driver.change({ operation: 'ready' });
+  driver.change({ operation: 'start' });
+  driver.change({ operation: 'move', uci: 'advance-token', ply: 0 });
+  const state = driver.snapshot();
+  const { payload } = present(
+    room.module.recoverLocalEffects(state).find(ScheduleEffect.is),
+    'bot wake'
+  ).payload;
+  const at = 1931;
+  const prepared = await new Promise<Message | null>((resolve) => {
+    expect(
+      room.module.startScheduledCommand?.(state, payload, at, resolve)
+    ).toBeFunction();
+  });
+  expect(prepared).toEqual(room.module.prepareLocalCommand(state, payload, at));
+  expect(prepared?.payload).toMatchObject({
+    at,
+    side: 'black',
+    ply: 1,
+    move: 'advance-token',
+  });
+  driver.botMove(present(prepared, 'prepared move'), at);
+  expect(
+    room.module.startScheduledCommand?.(
+      driver.snapshot(),
+      payload,
+      at,
+      () => {}
+    )
+  ).toBeNull();
+  expect(searches).toBe(1);
 });

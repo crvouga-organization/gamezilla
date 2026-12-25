@@ -1,5 +1,6 @@
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { chessNoticeText } from '@product/chess-match-shared/chess-notice-text';
+import { chessReply } from '@product/chess-match-shared/chess-reply';
 import {
   chessBots,
   chessGameRecord,
@@ -7,6 +8,7 @@ import {
 } from '@product/chess-match-shared/chess-rules';
 import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
 import { defineGame } from '@product/game-session-shared/game-definition';
+import { scheduledReplies } from '@product/game-session-shared/scheduled-bots';
 import { chessAutomation } from './chess-automation';
 
 export {
@@ -23,7 +25,7 @@ export const chessGameShared = defineGame({
   unprefixedNamespace: true,
   capabilities: {
     'vs-human': { localPlayers: true },
-    'vs-bot': { bots: chessBots },
+    'vs-bot': { bots: scheduledReplies(chessBots, chessReply) },
     matchmaking: {
       clockChoices: true as const,
       customIncrement: true as const,

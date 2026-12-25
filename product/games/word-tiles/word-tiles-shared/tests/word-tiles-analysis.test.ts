@@ -4,6 +4,7 @@ import { localPorts } from '@platform/actor-shared/actor-protocol';
 import entry from '../src/word-tiles.actor';
 import * as analysis from '../src/word-tiles-analysis';
 import { wordTilesDefinition } from '../src/word-tiles-analysis';
+import { chooseWordTilesProposal } from '../src/word-tiles-bot';
 import {
   benchmarkRack,
   bestExchangePlan,
@@ -20,6 +21,7 @@ import {
 } from '../src/word-tiles-lexicon-codec';
 import { generateMoves } from '../src/word-tiles-moves';
 import { encodePosition, newPosition } from '../src/word-tiles-position';
+import { scheduledWordTilesBots } from '../src/word-tiles-scheduled';
 import * as tries from '../src/word-tiles-trie';
 
 const opening = newPosition(2, DEFAULT_LEXICON_KEY);
@@ -147,6 +149,44 @@ test('remote board lookups share one compressed list and never build a UI trie',
     expect(building).toHaveBeenCalledTimes(builds);
   } finally {
     building.mockRestore();
+    service.mockRestore();
+    actor.stop();
+  }
+});
+
+test('scheduled rack searches preserve the seeded proposal and consume no draws after cancellation', async () => {
+  const actor = start();
+  const lexicon = await loadLexicon(DEFAULT_LEXICON_KEY);
+  const service = spyOn(analysis, 'wordTilesActor').mockReturnValue(actor);
+  try {
+    const hand = rack.join(',');
+    for (const strength of ['easy', 'medium', 'hard'] as const) {
+      let draws = 0;
+      const random = () => {
+        draws++;
+        return 0.72;
+      };
+      const expected = chooseWordTilesProposal({
+        position: opening,
+        hand,
+        lexicon,
+        difficulty: strength,
+        random,
+      });
+      const count = draws;
+      draws = 0;
+      const actual = await new Promise<string | null>((resolve) => {
+        const options = { position, hand, strength, random };
+        const stop = scheduledWordTilesBots.search(options, () =>
+          resolve('cancelled')
+        );
+        stop?.();
+        expect(scheduledWordTilesBots.search(options, resolve)).toBeFunction();
+      });
+      expect(actual).toBe(expected);
+      expect(draws).toBe(count);
+    }
+  } finally {
     service.mockRestore();
     actor.stop();
   }

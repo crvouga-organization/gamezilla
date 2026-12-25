@@ -1,5 +1,6 @@
 import { parseAction } from './word-tiles-action';
 import type { Request, Result, TurnAnalysis } from './word-tiles-analysis';
+import { wordTilesChoices } from './word-tiles-bot';
 import {
   DEFAULT_LEXICON_KEY,
   type Lexicon,
@@ -64,6 +65,16 @@ export async function analyze(
   if (!position) throw new Error('Invalid Word Tiles position');
   const lexicon = await loadLocalLexicon(position.lexicon);
   signal.throwIfAborted();
+  if (request.kind === 'bot')
+    return {
+      kind: 'bot',
+      choices: wordTilesChoices({
+        position,
+        lexicon,
+        hand: request.hand,
+        difficulty: request.difficulty,
+      }),
+    };
   if (request.kind === 'review')
     return {
       kind: 'review',

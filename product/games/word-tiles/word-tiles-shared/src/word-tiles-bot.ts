@@ -23,35 +23,23 @@ function pick<T>(items: readonly T[], random: () => number): T {
   );
 }
 
-function selectEasy(
-  moves: readonly GeneratedMove[],
-  random: () => number
-): GeneratedMove {
+function selectEasy(moves: readonly GeneratedMove[]) {
   const nonBingos = moves.filter((m) => m.tiles.length < RULESET.rackSize);
   const pool = nonBingos.length > 0 ? nonBingos : moves;
   const ranked = [...pool].sort((a, b) => b.score - a.score);
-  return pick(ranked.slice(0, 12), random);
+  return ranked.slice(0, 12);
 }
 
-function selectMedium(
-  moves: readonly GeneratedMove[],
-  random: () => number
-): GeneratedMove {
+function selectMedium(moves: readonly GeneratedMove[]) {
   const ranked = [...moves].sort((a, b) => b.score - a.score);
-  return pick(ranked.slice(0, 3), random);
+  return ranked.slice(0, 3);
 }
 
 function selectHard(
   moves: readonly GeneratedMove[],
   rack: readonly number[],
-  bagCount: number,
-  random: () => number
-):
-  | { readonly kind: 'place'; readonly move: GeneratedMove }
-  | {
-      readonly kind: 'exchange';
-      readonly tiles: readonly number[];
-    } {
+  bagCount: number
+) {
   const tied = movesNearBestEquity(moves, rack, bagCount, EQUITY_TIE);
   const top = present(tied[0], 'tied[0]');
   const exchange = bestExchangePlan(rack, bagCount);
@@ -60,19 +48,36 @@ function selectHard(
     top.move.score < 16 &&
     exchange.equity > top.equity + 4
   ) {
-    return { kind: 'exchange', tiles: exchange.discard };
+    return formatProposal({ kind: 'exchange', tiles: exchange.discard });
   }
-  return { kind: 'place', move: pick(tied, random).move };
+  return tied.map((choice) => choice.move);
 }
 
-export function chooseWordTilesProposal(input: {
+type BotInput = {
   readonly position: WordTilesPosition;
   readonly hand: string;
   readonly lexicon: Lexicon;
   readonly difficulty: BotDifficulty;
-  readonly random: () => number;
-}): string | null {
-  const { position, lexicon, difficulty, random } = input;
+};
+
+export type WordTilesChoices = string | readonly string[] | null;
+export function pickWordTilesProposal(
+  choices: WordTilesChoices,
+  random: () => number
+) {
+  return choices === null || typeof choices === 'string'
+    ? choices
+    : pick(choices, random);
+}
+
+export function chooseWordTilesProposal(
+  input: BotInput & { readonly random: () => number }
+) {
+  return pickWordTilesProposal(wordTilesChoices(input), input.random);
+}
+
+export function wordTilesChoices(input: BotInput): WordTilesChoices {
+  const { position, lexicon, difficulty } = input;
   if (position.ended !== null) return null;
   const rack = parseHand(input.hand);
   if (rack === null) throw new Error('a bot was given an unreadable rack');
@@ -85,26 +90,17 @@ export function chooseWordTilesProposal(input: {
   });
   if (search.moves.length > 0) {
     const size = Math.sqrt(position.board.length);
-    if (difficulty === 'easy')
-      return formatProposal(
-        {
-          kind: 'place',
-          tiles: selectEasy(search.moves, random).tiles,
-        },
-        size
-      );
-    if (difficulty === 'medium')
-      return formatProposal(
-        {
-          kind: 'place',
-          tiles: selectMedium(search.moves, random).tiles,
-        },
-        size
-      );
-    const choice = selectHard(search.moves, rack, position.bag, random);
-    return choice.kind === 'exchange'
-      ? formatProposal({ kind: 'exchange', tiles: choice.tiles })
-      : formatProposal({ kind: 'place', tiles: choice.move.tiles }, size);
+    const choices =
+      difficulty === 'easy'
+        ? selectEasy(search.moves)
+        : difficulty === 'medium'
+          ? selectMedium(search.moves)
+          : selectHard(search.moves, rack, position.bag);
+    return typeof choices === 'string'
+      ? choices
+      : choices.map((move) =>
+          formatProposal({ kind: 'place', tiles: move.tiles }, size)
+        );
   }
   const fallbackExchange = bestExchangePlan(rack, position.bag);
   if (fallbackExchange !== null)

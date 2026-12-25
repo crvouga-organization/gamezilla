@@ -1,4 +1,3 @@
-import { openActor } from '@platform/actor-shared/actor';
 import type {
   CompanionTasks,
   MoveVerdict,
@@ -9,45 +8,10 @@ import type {
   ChessVerdict,
 } from '@product/chess-companion-shared/game-review';
 import {
-  chessComputation,
-  type Result,
-  type Search,
-} from '@product/chess-match-shared/chess-computation';
+  chessReply,
+  runChessTask as run,
+} from '@product/chess-match-shared/chess-reply';
 import { describeChessHint } from './chess-hints';
-
-function remote() {
-  try {
-    const actor = openActor(chessComputation);
-    if (actor.remote) return actor;
-    actor.stop();
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function run(
-  request: Search,
-  finish: (result: Result | null) => void,
-  onEvent?: (event: ChessVerdict) => void
-) {
-  const actor = remote();
-  if (!actor) return null;
-  let active = true;
-  const stop = () => {
-    active = false;
-    actor.stop();
-  };
-  const complete = (result: Result | null) => {
-    if (!active) return;
-    stop();
-    finish(result);
-  };
-  void actor
-    .ask(request, onEvent ? { onEvent } : {})
-    .then(complete, () => complete(null));
-  return stop;
-}
 
 export function chessTasks(
   convert: (moves: ReviewRequest['moves']) => ChessReviewMove[],
@@ -85,16 +49,6 @@ export function chessTasks(
         )
       );
     },
-    reply(position, strength, random, done) {
-      if (strength === 'easy') return null;
-      return run({ kind: 'reply', position, strength }, (result) => {
-        const choice = result?.kind === 'reply' ? result.choice : null;
-        done(
-          choice && choice.alternative !== null && random() < 0.3
-            ? choice.alternative
-            : (choice?.best ?? null)
-        );
-      });
-    },
+    reply: chessReply,
   };
 }

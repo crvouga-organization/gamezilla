@@ -46,9 +46,61 @@ function wakeRetries(clock: Clock) {
   };
 }
 
+type ScheduleModule = Pick<
+  SpaceRoomModule,
+  'prepareLocalCommand' | 'recoverLocalEffects' | 'startScheduledCommand'
+>;
+type PendingSearch = {
+  readonly wake: PendingSchedule;
+  readonly stop: () => void;
+};
+
+function sameWake(a: PendingSchedule, b: PendingSchedule) {
+  return (
+    a.id === b.id &&
+    a.at === b.at &&
+    JSON.stringify(a.payload) === JSON.stringify(b.payload)
+  );
+}
+
+function searches(
+  room: HostedRoom,
+  module: ScheduleModule,
+  canControl: () => boolean
+) {
+  const pending = new Map<string, PendingSearch>();
+  const retain = (wakes: readonly PendingSchedule[]) => {
+    for (const [id, search] of pending) {
+      if (wakes.some((wake) => sameWake(wake, search.wake))) continue;
+      pending.delete(id);
+      search.stop();
+    }
+    return wakes.filter((wake) => !pending.has(wake.id));
+  };
+  function fire(wake: PendingSchedule, at: number) {
+    if (pending.has(wake.id)) return;
+    const { payload } = wake;
+    const fallback = () =>
+      module.prepareLocalCommand(room.state.read(), payload, at);
+    const stop = module.startScheduledCommand?.(
+      room.state.read(),
+      payload,
+      at,
+      (command) => {
+        if (pending.get(wake.id)?.wake !== wake) return;
+        pending.delete(wake.id);
+        if (canControl()) room.command(command ?? fallback());
+      }
+    );
+    if (stop) pending.set(wake.id, { wake, stop });
+    else room.command(fallback());
+  }
+  return { retain, fire };
+}
+
 export function startSpaceHostSchedules(
   room: HostedRoom,
-  module: Pick<SpaceRoomModule, 'prepareLocalCommand' | 'recoverLocalEffects'>,
+  module: ScheduleModule,
   ports: {
     clock: Clock;
     timers: Timers;
@@ -59,32 +111,36 @@ export function startSpaceHostSchedules(
 ): () => void {
   const stack = createTimerScheduleStack(ports);
   const retries = wakeRetries(ports.clock);
+  const canControl = () => ports.canControl?.() !== false;
+  const pending = searches(room, module, canControl);
   let wakes: readonly PendingSchedule[] = [];
   stack.bindInject(({ payload }) => {
-    if (ports.canControl?.() === false) return;
+    if (!canControl()) return;
     const fired = wakes.find((wake) => wake.payload === payload);
-    if (fired !== undefined) retries.markSent(fired);
-    room.command(
-      module.prepareLocalCommand(room.state.read(), payload, ports.clock.now())
-    );
+    if (!fired) return;
+    retries.markSent(fired);
+    pending.fire(fired, ports.clock.now());
   });
   const recover = (): void => {
-    wakes =
-      ports.canControl?.() === false
-        ? []
-        : module
-            .recoverLocalEffects(room.state.read())
-            .flatMap((effect) =>
-              ScheduleEffect.is(effect) ? [effect.payload] : []
-            );
+    wakes = !canControl()
+      ? []
+      : module
+          .recoverLocalEffects(room.state.read())
+          .flatMap((effect) =>
+            ScheduleEffect.is(effect) ? [effect.payload] : []
+          );
     void stack.runtime.replaceAll(
-      wakes.map((wake) => ({ ...wake, at: retries.dueAt(wake) }))
+      pending
+        .retain(wakes)
+        .map((wake) => ({ ...wake, at: retries.dueAt(wake) }))
     );
   };
   const unsubscribe = room.state.watch(recover);
   recover();
   return () => {
     unsubscribe();
+    wakes = [];
+    pending.retain(wakes);
     stack.dispose();
   };
 }

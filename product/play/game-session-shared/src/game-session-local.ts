@@ -1,13 +1,11 @@
 import type { Message } from '@platform/message-shared/message';
 import type { RoomState } from '@platform/room-shared/types';
-import type {
-  GameSide,
-  TurnGames,
-} from '@platform/turn-game-shared/game-rules';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { GameCommandContext } from '@product/spaces-shared/game';
 import type { GameSessionChoice } from './game-session-choice';
 import {
   ChangeLocalGameSession,
+  type GameSessionWake,
   PlayGameSessionBot,
 } from './game-session-commands';
 import { rematchPosition } from './game-session-configuration';
@@ -18,7 +16,12 @@ import {
 } from './game-session-hands';
 import { gameSessionBots } from './game-session-position';
 import type { GameSession } from './game-session-state';
-import { GameSessionsAttr, gameSessionTerminal } from './game-session-state';
+import {
+  GameSessionsAttr,
+  gameSessionAwaitingSetup,
+  gameSessionTerminal,
+} from './game-session-state';
+import { ScheduledBots } from './scheduled-bots';
 
 export function soloGameSession(
   game: GameSession | null,
@@ -75,29 +78,64 @@ function withDealDraws(
   return ChangeLocalGameSession({ ...payload.payload, draws });
 }
 
-function botTurnMove(
-  state: RoomState,
-  game: GameSession,
-  side: GameSide,
-  turn: {
-    readonly rules: TurnGames;
-    readonly random: GameCommandContext['random'];
-  }
-): string | null {
-  const { rules, random } = turn;
-  if (game.standIns.includes(side)) return null;
+export function currentWake(
+  game: GameSession | null,
+  wake: GameSessionWake
+): game is GameSession {
+  return (
+    game !== null &&
+    game.status === 'active' &&
+    !gameSessionAwaitingSetup(game) &&
+    game.id === wake.gameId &&
+    game.moves.length === wake.ply &&
+    (!game.rewound || wake.revision === game.revision) &&
+    (game.awaiting.length > 0
+      ? game.awaiting.includes(wake.side)
+      : game.turn === wake.side)
+  );
+}
+
+function botTurn(state: RoomState, payload: Message, rules: TurnGames) {
+  if (!PlayGameSessionBot.is(payload) || 'move' in payload.payload) return null;
+  const game = GameSessionsAttr.from(state).current;
+  const wake = payload.payload;
+  const { side } = wake;
+  if (!currentWake(game, wake) || game.standIns.includes(side)) return null;
   const hands = gameSessionHandsRules(game, rules);
   const hand = hands === undefined ? null : gameSessionHand(state, game, side);
   if (hands !== undefined && hand === null) return null;
-  const move =
-    gameSessionBots(game, rules).choose?.(
-      game.fen,
-      game.difficulty[side],
-      random,
-      hand
-    ) ?? null;
-  if (move === null) throw new Error('active bot game has no legal move');
-  return move;
+  return {
+    wake,
+    bots: gameSessionBots(game, rules),
+    position: game.fen,
+    strength: game.difficulty[side],
+    hand,
+  };
+}
+
+export function startScheduledBot(
+  state: RoomState,
+  payload: Message,
+  turn: {
+    at: number;
+    random: GameCommandContext['random'];
+    complete: (command: Message | null) => void;
+  },
+  rules: TurnGames
+) {
+  const bot = botTurn(state, payload, rules);
+  if (!bot || !(bot.bots instanceof ScheduledBots)) return null;
+  const { position, strength, hand, wake } = bot;
+  return bot.bots.search(
+    { position, strength, hand, random: turn.random },
+    (move) => {
+      turn.complete(
+        move === null
+          ? null
+          : PlayGameSessionBot({ ...wake, at: turn.at, move })
+      );
+    }
+  );
 }
 
 export function prepareLocalGameSessionCommand(
@@ -109,18 +147,9 @@ export function prepareLocalGameSessionCommand(
   const { at, random } = turn;
   if (!PlayGameSessionBot.is(payload) || 'move' in payload.payload)
     return withDealDraws(state, payload, random, rules);
-  const game = GameSessionsAttr.from(state).current;
-  if (
-    game?.status !== 'active' ||
-    game.moves.length !== payload.payload.ply ||
-    (game.rewound && game.revision !== payload.payload.revision) ||
-    game.id !== payload.payload.gameId
-  )
-    return payload;
-  const move = botTurnMove(state, game, payload.payload.side, {
-    rules,
-    random,
-  });
-  if (move === null) return payload;
-  return PlayGameSessionBot({ ...payload.payload, at, move });
+  const bot = botTurn(state, payload, rules);
+  if (!bot) return payload;
+  const move = bot.bots.choose?.(bot.position, bot.strength, random, bot.hand);
+  if (!move) throw new Error('active bot game has no legal move');
+  return PlayGameSessionBot({ ...bot.wake, at, move });
 }
