@@ -7560,6 +7560,7 @@
         "@lingui/core": "catalog:",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@product/game-menu-client": "workspace:*",

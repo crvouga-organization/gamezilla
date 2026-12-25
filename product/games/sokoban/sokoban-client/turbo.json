@@ -6,6 +6,7 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-client#src",
+        "@platform/async-shared#src",
         "@platform/lingui-solid-client#src",
         "@platform/ui-semantic-client#src",
         "@product/game-menu-client#src",
