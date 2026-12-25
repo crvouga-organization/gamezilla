@@ -27,7 +27,9 @@ type Story = StoryObj<typeof meta>;
 export const Populated: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const count = await canvas.findByText(/^8 online now: 4 people/);
+    const count = await canvas.findByText(
+      '8 people online now · 2 playing, 2 looking for an opponent'
+    );
     await expect(count).toBeVisible();
   },
 };
