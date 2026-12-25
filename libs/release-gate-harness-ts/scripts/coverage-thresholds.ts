@@ -471,7 +471,7 @@ export function verifiedMutantCount(
 
 type MutationRuns = readonly {
   readonly output: string;
-  readonly label: string;
+  readonly directories: readonly string[];
 }[];
 function mutationEvidence(results: MutationRuns) {
   const evidence = new Map<string, Record<string, unknown>>();
@@ -482,12 +482,9 @@ function mutationEvidence(results: MutationRuns) {
       if (
         !isRecord(row) ||
         typeof row['origin'] !== 'string' ||
-        !result.label
-          .split(', ')
-          .some(
-            (name) =>
-              row['origin'] === name.slice(1) + '/tests/scripted-mutants.ts'
-          ) ||
+        !result.directories.some(
+          (path) => row['origin'] === path + '/tests/scripted-mutants.ts'
+        ) ||
         evidence.has(row['origin'])
       )
         throw new Error('Expected distinct mutation campaigns');

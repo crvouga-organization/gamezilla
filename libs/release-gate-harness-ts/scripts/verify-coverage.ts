@@ -37,7 +37,7 @@ import {
 import type { FileCoverage } from './lcov';
 import { formatLcov, mergeInto, parseLcov } from './lcov';
 import type { PackagePlan } from './packages';
-import { listPackagePlans, listSourceFiles } from './packages';
+import { listPackagePlans, listSourceFiles, packageDirs } from './packages';
 import type { CoverageSummary, ReportMeta } from './report';
 import { formatDuration, renderReport, summarize } from './report';
 
@@ -63,6 +63,7 @@ type RunSpec = {
 
 type RunResult = {
   readonly label: string;
+  readonly directories: readonly string[];
   readonly cwd: string;
   readonly coverageDir: string;
   readonly exitCode: number;
@@ -263,6 +264,7 @@ async function runSpec(
       : [];
   return {
     label: batch.map((item) => item.plan.name).join(', '),
+    directories: batch.map((item) => item.directory),
     coverageDir,
     cwd,
     exitCode: missing.length ? 1 : exitCode,
@@ -436,12 +438,13 @@ function choosePackages(critical: boolean, options: Options) {
     process.stderr.write('[coverage] no packages matched\n');
     process.exit(1);
   }
+  const directoryOf = packageDirs(REPO_ROOT);
   if (critical)
     for (const plan of selected) {
       if (
         plan.commands.length !== 1 ||
         plan.commands[0] !== 'bun test tests' ||
-        '@' + slashPath(relative(REPO_ROOT, plan.dir)) !== plan.name
+        directoryOf(plan.name) !== plan.dir
       )
         throw new Error('Unexpected critical test plan ' + plan.name);
     }

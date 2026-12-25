@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
-import { coverageFailures } from './coverage-thresholds';
+import { coverageFailures, mutationCounts } from './coverage-thresholds';
 import type { FileCoverage, LcovRecord } from './lcov';
 import {
   countBranches,
@@ -13,7 +13,7 @@ import {
   parseLcov,
 } from './lcov';
 import type { PackagePlan } from './packages';
-import { listSourceFiles } from './packages';
+import { listPackagePlans, listSourceFiles, packageDirs } from './packages';
 import { formatPercent, summarize, summarizePackage } from './report';
 import {
   coverageWorkerEnv,
@@ -165,6 +165,14 @@ describe('listSourceFiles', () => {
   });
 });
 
+test('every test plan runs in the folder whose manifest declares its package', () => {
+  const directoryOf = packageDirs(REPO_ROOT);
+  const plans = listPackagePlans(REPO_ROOT);
+  expect(plans.length).toBeGreaterThan(0);
+  for (const plan of plans) expect(directoryOf(plan.name)).toBe(plan.dir);
+  expect(() => directoryOf('nowhere')).toThrow('Unknown workspace');
+});
+
 describe('summarizePackage', () => {
   test('counts uncovered sources as unreached files with no lines', () => {
     expect(
@@ -309,4 +317,25 @@ test('merges and round-trips branch identities across LCOV runs', () => {
   expect(countBranches(index.get(EQUAL_SOURCE))).toEqual({ found: 2, hit: 2 });
   const reparsed = firstRecord(formatLcov(index, REPO_ROOT), REPO_ROOT);
   expect(countBranches(reparsed.coverage)).toEqual({ found: 2, hit: 2 });
+});
+
+test('mutation evidence belongs to the folder a run measured, whatever its package is called', () => {
+  const directories = ['flat-shared-ts', 'deep/games/tiles/tiles-shared'];
+  const run = (folder: string) => {
+    const origin = folder + '/tests/scripted-mutants.ts';
+    const row = JSON.stringify({ origin, total: 1, killed: ['x'] });
+    return { output: 'MUTATION_EVIDENCE ' + row + '\n', directories };
+  };
+  const [measured = ''] = directories;
+  expect(() => mutationCounts(directories.map(run))).toThrow(
+    'Missing mutation outcomes'
+  );
+  for (const runs of [
+    [run('tiles-shared')],
+    [run('deep/games/other/other-shared')],
+    [run(measured), run(measured)],
+  ])
+    expect(() => mutationCounts(runs)).toThrow(
+      'Expected distinct mutation campaigns'
+    );
 });
