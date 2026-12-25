@@ -22,6 +22,7 @@ import {
   lightCyclesMode,
   lightCyclesModeConfig,
   lightCyclesPositionCodec,
+  lightCyclesSimulationCodec,
   lightCyclesStart,
 } from './light-cycles-position';
 import {
@@ -114,7 +115,7 @@ function simulationOf(mode: LightCyclesMode): RegisteredSimulation {
       phase: lightCyclesPhase,
       checkpointKey: lightCyclesCheckpointKey,
     },
-    lightCyclesPositionCodec(mode),
+    lightCyclesSimulationCodec(mode),
     {
       tickRate: config.tickRate,
       snapshotRate: config.snapshotRate,

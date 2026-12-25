@@ -10,6 +10,12 @@ const MAX_JITTER_MS = 400;
 
 type Frame = { readonly tick: number; readonly state: unknown };
 
+export type SpectatorWindow = {
+  readonly tick: number;
+  readonly from: Frame;
+  readonly to?: Frame;
+};
+
 type SpectatedFrame = { readonly tick: number; readonly state: unknown };
 
 export class SimulationSpectatorPlayback {
@@ -79,6 +85,11 @@ export class SimulationSpectatorPlayback {
   }
 
   sample(nowMs: number): SpectatedFrame | null {
+    const window = this.window(nowMs);
+    return window === null ? null : this.interpolate(window);
+  }
+
+  window(nowMs: number): SpectatorWindow | null {
     const target = this.target(nowMs);
     const first = this.frames[0];
     const last = this.frames.at(-1);
@@ -87,25 +98,30 @@ export class SimulationSpectatorPlayback {
     const advanced = this.playhead.advance(target, nowMs);
     const tick = Math.max(first.tick, Math.min(last.tick, advanced));
     this.playhead.hold(tick);
-    return { tick, state: this.stateAt(tick) };
-  }
 
-  private stateAt(tick: number): unknown {
     assert.number(tick, 'spectator sample tick must be finite');
     const at = this.frames.findLastIndex((frame) => frame.tick <= tick);
     if (at > 0) this.frames = this.frames.slice(at);
     const [from, to] = this.frames;
     if (from === undefined) return null;
-    if (to === undefined || tick <= from.tick) return from.state;
+    return { tick, from, ...(to === undefined ? {} : { to }) };
+  }
+
+  interpolate({ tick, from, to }: SpectatorWindow): SpectatedFrame {
+    if (to === undefined || tick <= from.tick)
+      return { tick, state: from.state };
     const tickSpan = to.tick - from.tick;
     assert.positive(
       tickSpan,
       'spectator interpolation frame span must be positive'
     );
-    return this.simulation.presentation.interpolate(
-      from.state,
-      to.state,
-      (tick - from.tick) / tickSpan
-    );
+    return {
+      tick,
+      state: this.simulation.presentation.interpolate(
+        from.state,
+        to.state,
+        (tick - from.tick) / tickSpan
+      ),
+    };
   }
 }

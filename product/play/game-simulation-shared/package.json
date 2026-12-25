@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/message-shared": "workspace:*",
     "@platform/observability-shared": "workspace:*",
@@ -38,7 +39,8 @@
     "simulation-driver",
     "simulation-bots",
     "simulation-replica",
-    "simulation-messages"
+    "simulation-messages",
+    "simulation-actor"
   ],
   "language": "typescript"
 }

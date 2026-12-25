@@ -1,0 +1,14 @@
+import { present } from '@platform/assert-shared/present';
+import { actorEntry } from '@platform/async-shared/actor';
+import { simulationActor } from '@product/game-simulation-shared/simulation-actor';
+import { lightCyclesQuadShared } from './light-cycles-game';
+
+export default actorEntry(
+  simulationActor(
+    'light-cycles-4-simulation',
+    present(
+      lightCyclesQuadShared.registration.simulation,
+      'light-cycles simulation'
+    )
+  )
+);

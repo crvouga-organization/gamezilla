@@ -159,8 +159,9 @@ function connectSimulationDevice(
   subscribeGeneration: (listener: () => void) => () => void
 ) {
   const { room, game, rules, clock } = options;
+  const gameId = rules.forPosition(game.fen).id;
   const definition = present(
-    rules.simulation(rules.forPosition(game.fen).id),
+    rules.simulation(gameId),
     'rules.simulation(rules.forPosition(game.fen).id)'
   );
   const local = startLocalSimulation(options, rules, ownsControl);
@@ -169,6 +170,7 @@ function connectSimulationDevice(
   const mode = local === null ? 'room' : 'local';
   const connection = connectSimulationPresentation({
     simulation: definition,
+    gameId,
     clock,
     ...devicePorts(options),
     framed: simulationFrameMeasures(mode),
