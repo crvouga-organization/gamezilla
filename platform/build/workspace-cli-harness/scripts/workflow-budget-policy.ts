@@ -26,6 +26,7 @@ type Job = {
 };
 
 type Workflow = {
+  readonly on?: Readonly<Record<string, unknown>>;
   readonly concurrency?: unknown;
   readonly jobs?: Readonly<Record<string, Job>>;
 };
@@ -158,17 +159,35 @@ function jobViolations(options: {
   ];
 }
 
+function reportsEveryPr(
+  file: string,
+  id: string,
+  job: Job,
+  workflow: Workflow
+): boolean {
+  return (
+    file === 'pr-checks.yml' &&
+    id === 'pr-checks' &&
+    Object.keys(workflow.on ?? {}).join() === 'workflow_run' &&
+    job.needs === undefined &&
+    job.if === "github.event.workflow_run.event == 'pull_request'"
+  );
+}
+
 function requiredCheckViolations(
   budgets: CiBudgets,
   file: string,
   id: string,
-  job: Job
+  options: { readonly job: Job; readonly workflow: Workflow }
 ): string[] {
+  const { job, workflow } = options;
   const name = job.name ?? id;
   if (budgets.requiredChecks[name] !== file) return [];
   const fanIn =
     job.if === 'always() && !cancelled()' && job.needs !== undefined;
-  return job.if === undefined || fanIn
+  return job.if === undefined ||
+    fanIn ||
+    reportsEveryPr(file, id, job, workflow)
     ? []
     : [
         `${file} job ${id}: required check ${name} has an if condition; a skipped required check counts as a pass`,
@@ -226,7 +245,7 @@ function fileViolations(
         return [`${file} job ${id}: belongs to no CI stage in ci-budgets.json`];
       return [
         ...jobViolations({ file, id, job, match }),
-        ...requiredCheckViolations(budgets, file, id, job),
+        ...requiredCheckViolations(budgets, file, id, { job, workflow }),
         ...concurrencyViolations(budgets, file, id, job),
       ];
     })
