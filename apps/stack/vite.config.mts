@@ -152,7 +152,7 @@ function devPlugins(): PluginOption[] {
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),
       entry: resolve(
         repoRoot,
-        'product/app-shell/app-shell-client/src/sqlite-merge-program.ts'
+        'product/app-shell/app-shell-client/src/sqlite-program.ts'
       ),
     }),
     sqliteWebAssets({

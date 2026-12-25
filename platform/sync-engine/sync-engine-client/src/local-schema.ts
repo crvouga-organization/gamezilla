@@ -10,7 +10,7 @@ import {
   syncEngineMutations,
 } from '@platform/sync-engine-shared/tables';
 
-export const SCHEMA_EPOCH = 12;
+export { SCHEMA_EPOCH } from './local-schema-version';
 
 export const stoppedRetrySchema = registerTables([
   defineTable({

@@ -1,0 +1,79 @@
+import { deferredModule } from '@platform/async-shared/deferred';
+import { isSqliteClosedError } from '@platform/sync-engine-shared/is-pubsub-closed-error';
+import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
+import { withdrawPendingMutations } from './cancel-unaccepted-mutation';
+import type { ResolvedLocalSyncEngineOptions } from './framework-options';
+import {
+  getLocalSchemaTargetVersion,
+  SCHEMA_EPOCH,
+} from './local-schema-version';
+import { tryMergeProgram } from './merge-preparation';
+import type { ClearLocalDataReason } from './sync-engine-port';
+import type { TableChangeBus } from './table-change-bus';
+
+const LOCAL_MIGRATION = deferredModule(() => import('./local-schema-migrate'));
+
+async function runOnOwner(
+  options: ResolvedLocalSyncEngineOptions,
+  bus: TableChangeBus,
+  action: 'migrate' | 'clear'
+): Promise<boolean> {
+  if (
+    !options.localSchema.ownerProgram ||
+    options.onLocalMigratePhase ||
+    (options.schemaEpoch ?? SCHEMA_EPOCH) !== SCHEMA_EPOCH
+  )
+    return false;
+  const outcome = await tryMergeProgram(
+    {
+      db: options.db,
+      bus,
+      env: options.getMutationEnv(),
+      clientId: options.getClientId(),
+    },
+    { kind: 'schema', action, targetVersion: getLocalSchemaTargetVersion() }
+  );
+  return outcome === 'applied';
+}
+
+/** Returns whether the caller still needs to replay marked mutations. */
+export async function initializeLocalSchema(
+  options: ResolvedLocalSyncEngineOptions,
+  bus: TableChangeBus
+): Promise<boolean> {
+  if (await runOnOwner(options, bus, 'migrate')) return false;
+  const { migrateLocalSchema } = await LOCAL_MIGRATION.load();
+  return migrateLocalSchema(options.db, options.localSchema, options);
+}
+
+type StoredEngine = {
+  readonly bus: TableChangeBus;
+  readonly options: ResolvedLocalSyncEngineOptions;
+  readonly blobs: Pick<EngineBlobRuntime, 'release'>;
+};
+
+async function withdrawUploads(engine: StoredEngine): Promise<void> {
+  const { db, getClientId, now } = engine.options;
+  const at = new Date(now()).toISOString();
+  await engine.blobs.release(
+    await withdrawPendingMutations(db, getClientId(), at)
+  );
+}
+
+export async function emptyLocalCache(
+  engine: StoredEngine,
+  reason: ClearLocalDataReason
+): Promise<'closed' | 'replayed' | 'cleared'> {
+  const { db, localSchema } = engine.options;
+  try {
+    if (reason === 'signed-out') await withdrawUploads(engine);
+    if (await runOnOwner(engine.options, engine.bus, 'clear'))
+      return 'replayed';
+    const { clearLocalCache } = await LOCAL_MIGRATION.load();
+    await clearLocalCache(db, localSchema);
+    return 'cleared';
+  } catch (error) {
+    if (isSqliteClosedError(error)) return 'closed';
+    throw error;
+  }
+}

@@ -1,10 +1,8 @@
 import { ownAccountPrivacy } from '@product/account-privacy-shared/account-privacy-query';
 import { deletionReceipts } from '@product/account-privacy-shared/deletion-receipts-query';
 import { downloadPersonalDataExport } from '@product/account-privacy-shared/download-personal-data-export-query';
-import { ACCOUNT_PRIVACY_TABLES } from '@product/account-privacy-shared/tables';
 import { ACCOUNT_PRIVACY_TOPIC_MAP } from '@product/account-privacy-shared/topic-map';
 import { CLIENT_CONFIG_QUERIES } from '@product/app-config-shared/client-config-query';
-import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import { CLIENT_CONFIG_TOPIC_MAP } from '@product/app-config-shared/topic-map';
 import {
   type ComposedSubs,
@@ -15,20 +13,16 @@ import {
   type SubManifest,
 } from '@product/app-module-shared/manifest';
 import { AUTH_QUERIES } from '@product/auth-shared/queries';
-import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { AUTH_TOPIC_MAP } from '@product/auth-shared/topic-map';
 import { BILLING_QUERIES } from '@product/billing-shared/queries';
-import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { BILLING_TOPIC_MAP } from '@product/billing-shared/topic-map';
 import { FRIENDS_QUERIES } from '@product/friends-shared/queries';
-import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   FRIENDS_FOREIGN_TOPICS,
   FRIENDS_TOPIC_MAP,
 } from '@product/friends-shared/topic-map';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
-import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   matchmakingStats,
   PROFILE_MATCH_QUERIES,
@@ -46,43 +40,35 @@ import {
   chessPuzzlePool,
 } from '@product/game-puzzle-shared/pool-query';
 import { chessPuzzleProfile } from '@product/game-puzzle-shared/profile-query';
-import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import { PUZZLE_TOPIC_MAP } from '@product/game-puzzle-shared/puzzle-topic-map';
 import { chessPuzzleRatingEvents } from '@product/game-puzzle-shared/rating-events-query';
 import {
-  GAME_SESSION_SEATS_TABLES,
   GAME_SESSION_SEATS_TOPIC_MAP,
   gameSessionSeatsQuery,
 } from '@product/game-session-app-module-shared/game-session-seats';
 import {
-  lessonCompletions,
   lessonCompletionTopic,
   myLessonCompletions,
 } from '@product/game-session-app-module-shared/lesson-completions';
 import { NOTIFICATIONS_QUERIES } from '@product/notifications-shared/notifications-active-query';
-import { NOTIFICATIONS_TABLES } from '@product/notifications-shared/tables';
 import { NOTIFICATIONS_TOPIC_MAP } from '@product/notifications-shared/topic-map';
 import { liveSession } from '@product/observatory-shared/live-session-query';
 import { onlineNow } from '@product/observatory-shared/online-now-query';
-import { OBSERVATORY_TABLES } from '@product/observatory-shared/tables';
 import { PERMISSIONS_QUERIES } from '@product/permissions-shared/queries';
-import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
 import { PROFILE_QUERIES } from '@product/profile-shared/queries';
-import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { PROFILE_TOPIC_MAP } from '@product/profile-shared/topic-map';
 import { catalogueLoadQuery } from '@product/puzzle-import-shared/catalogue-load-query';
-import { catalogueLoadTable } from '@product/puzzle-import-shared/catalogue-load-table';
 import { CATALOGUE_LOAD_TOPIC_MAP } from '@product/puzzle-import-shared/catalogue-load-topic-map';
 import { catalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
 import { SPACE_QUERIES } from '@product/spaces-shared/queries';
-import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import {
   SPACES_FOREIGN_TOPICS,
   SPACES_TOPIC_MAP,
 } from '@product/spaces-shared/topic-map';
 import type { APP as FullApp } from './app-subs';
 import { BOOT_PUZZLE_CONTENTS, BOOT_TURN_GAMES } from './boot-game-plugins';
+import { BOOT_TABLES } from './boot-tables';
 
 export { loadBootGamePlugins } from './boot-game-plugins';
 
@@ -128,7 +114,7 @@ export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(
 const BOOT_SUBS: readonly SubManifest[] = [
   defineSub({
     name: 'auth',
-    tables: AUTH_TABLES,
+    tables: BOOT_TABLES.auth,
     topicMap: AUTH_TOPIC_MAP,
     sessionQueries: [
       'ownUser',
@@ -141,7 +127,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'account-privacy',
-    tables: ACCOUNT_PRIVACY_TABLES,
+    tables: BOOT_TABLES.accountPrivacy,
     topicMap: ACCOUNT_PRIVACY_TOPIC_MAP,
     readsForeign: ['auth_account_devices'],
     queries: [ownAccountPrivacy, downloadPersonalDataExport, deletionReceipts],
@@ -150,7 +136,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'profile',
-    tables: PROFILE_TABLES,
+    tables: BOOT_TABLES.profile,
     topicMap: PROFILE_TOPIC_MAP,
     sessionQueries: ['ownProfile', 'ownProfileDetails', 'ownPrivacySettings'],
     queries: PROFILE_QUERIES,
@@ -158,7 +144,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'client-config',
-    tables: CLIENT_CONFIG_TABLES,
+    tables: BOOT_TABLES.clientConfig,
     topicMap: CLIENT_CONFIG_TOPIC_MAP,
     sessionQueries: ['clientConfig'],
     queries: CLIENT_CONFIG_QUERIES,
@@ -166,7 +152,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'spaces',
-    tables: SPACES_TABLES,
+    tables: BOOT_TABLES.spaces,
     topicMap: SPACES_TOPIC_MAP,
     foreignTopics: SPACES_FOREIGN_TOPICS,
     readsForeign: ['friends_friendships'],
@@ -176,7 +162,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'friends',
-    tables: FRIENDS_TABLES,
+    tables: BOOT_TABLES.friends,
     topicMap: FRIENDS_TOPIC_MAP,
     foreignTopics: FRIENDS_FOREIGN_TOPICS,
     readsForeign: ['profile', 'profile_privacy_settings'],
@@ -186,7 +172,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'notifications',
-    tables: NOTIFICATIONS_TABLES,
+    tables: BOOT_TABLES.notifications,
     topicMap: NOTIFICATIONS_TOPIC_MAP,
     sessionQueries: ['notificationsActive'],
     queries: NOTIFICATIONS_QUERIES,
@@ -194,7 +180,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'game-puzzle',
-    tables: PUZZLE_TABLES,
+    tables: BOOT_TABLES.gamePuzzle,
     readsForeign: [],
     topicMap: PUZZLE_TOPIC_MAP,
     sessionQueries: [
@@ -217,18 +203,14 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'puzzle-catalogue',
-    tables: [catalogueLoadTable],
+    tables: BOOT_TABLES.puzzleCatalogue,
     topicMap: CATALOGUE_LOAD_TOPIC_MAP,
     queries: [catalogueLoadQuery, catalogueSource],
     mutations: NO_BOOT_MUTATIONS,
   }),
   defineSub({
     name: 'game-session',
-    tables: [
-      ...MULTIPLAYER_TABLES,
-      ...GAME_SESSION_SEATS_TABLES,
-      lessonCompletions,
-    ],
+    tables: BOOT_TABLES.gameSession,
     readsForeign: ['profile', 'spaces'],
     topicMap: {
       ...MULTIPLAYER_TOPIC_MAP,
@@ -253,7 +235,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'billing',
-    tables: BILLING_TABLES,
+    tables: BOOT_TABLES.billing,
     topicMap: BILLING_TOPIC_MAP,
     sessionQueries: ['mySubscription', 'myCancellationFeedback'],
     queries: BILLING_QUERIES,
@@ -261,7 +243,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'permissions',
-    tables: PERMISSIONS_TABLES,
+    tables: BOOT_TABLES.permissions,
     topicMap: PERMISSIONS_TOPIC_MAP,
     sessionQueries: ['permissionQuotaLedger'],
     queries: PERMISSIONS_QUERIES,
@@ -269,7 +251,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
   }),
   defineSub({
     name: 'observatory',
-    tables: OBSERVATORY_TABLES,
+    tables: BOOT_TABLES.observatory,
     topicMap: {},
     queries: [onlineNow, liveSession],
     mutations: NO_BOOT_MUTATIONS,
@@ -285,7 +267,11 @@ export const APP: typeof FullApp & ComposedSubs = {
   surfacedMutationNames: SURFACED_MUTATION_NAMES,
   mutations: Object.assign(
     () => import('./app-subs-mutations').then((mod) => mod.loadAppMutations()),
-    { sqliteReplay: true }
+    {
+      sqliteReplay: true,
+      sqliteSchema: composed.schema,
+      sqliteCache: composed.tableNames,
+    }
   ),
 };
 

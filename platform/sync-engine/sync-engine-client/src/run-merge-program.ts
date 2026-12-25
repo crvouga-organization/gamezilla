@@ -21,7 +21,7 @@ type ReplayContext = {
   readonly services: Pick<MutationEnv, 'turnGames' | 'contentRules'>;
 };
 
-function transactionView(tx: SqlClient): SqlClient {
+export function transactionView(tx: SqlClient): SqlClient {
   const view: SqlClient = {
     connect: async () => {},
     disconnect: async () => {},
