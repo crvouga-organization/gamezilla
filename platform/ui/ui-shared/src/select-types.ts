@@ -8,6 +8,7 @@ export type SelectValue = string | number;
 
 export type SelectOption<T extends SelectValue = string> = {
   label: JSX.Element;
+  triggerLabel?: string;
   value: T;
   preview?: JSX.Element | undefined;
   disabled?: boolean | undefined;

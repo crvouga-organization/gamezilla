@@ -9,6 +9,7 @@ import type {
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, omit, Show } from 'solid-js';
 import { iconPixels } from '../create-icon/index';
+import { FieldName } from '../field-label/index';
 import { ChevronDownIcon } from '../icons';
 import { SelectParts } from '../picker-parts';
 
@@ -33,8 +34,8 @@ export type SelectTriggerProps<T extends SelectValue> = {
  */
 export function SelectLabel(props: { label: JSX.Element }): JSX.Element {
   return (
-    <SelectParts.Label class="text textLabel mb-1">
-      {props.label}
+    <SelectParts.Label class="mb-1">
+      <FieldName>{props.label}</FieldName>
     </SelectParts.Label>
   );
 }
@@ -59,10 +60,8 @@ export function SelectDialogTrigger(props: {
   const titleId = createUniqueId();
   const valueId = createUniqueId();
   return (
-    <div class="box min-w-0">
-      <span class="text textLabel mb-1" id={titleId}>
-        {props.title}
-      </span>
+    <div class="box gap-1 min-w-0">
+      <FieldName id={titleId}>{props.title}</FieldName>
       <button
         type="button"
         class={triggerClass('lg')}
@@ -135,7 +134,9 @@ export function SelectTrigger<T extends SelectValue>(
           },
         ]}
       >
-        {props.selected?.label ?? props.placeholder}
+        {props.selected?.triggerLabel ??
+          props.selected?.label ??
+          props.placeholder}
       </p>
       <ChevronDownIcon size={iconPixels(compact() ? 16 : 20)} />
     </SelectParts.Trigger>

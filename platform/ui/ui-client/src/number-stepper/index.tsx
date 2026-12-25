@@ -9,6 +9,7 @@ import {
   NumberInputIncrement,
 } from '@ui-sdk/solid/number-input';
 import { createUniqueId, dynamicComponent, Show } from 'solid-js';
+import { FieldName } from '../field-label/index';
 import { useUiCue } from '../theme-context/index';
 
 export type NumberStepperProps = {
@@ -241,7 +242,9 @@ export function NumberStepper(props: NumberStepperProps): JSX.Element {
       ]}
       {...dataAttrs({ component: 'NumberStepper', ...props.dataSet })}
     >
-      <span class="text textLabel flex-1">{props.label}</span>
+      <span class="flex-1 min-w-0">
+        <FieldName>{props.label}</FieldName>
+      </span>
       <StepperControls
         stepper={props}
         model={model}

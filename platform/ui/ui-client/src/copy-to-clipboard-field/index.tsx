@@ -6,6 +6,7 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createEffect, createSignal, Show } from 'solid-js';
+import { FieldName } from '../field-label/index';
 import { CircleCheckIcon, CopyIcon } from '../icons';
 import { useUiCue } from '../theme-context/index';
 
@@ -144,7 +145,7 @@ export function CopyToClipboardField(
       {...dataAttrs({ component: 'CopyToClipboardField', ...props.dataSet })}
     >
       <Show when={props.label !== undefined}>
-        <label class="text textLabel">{props.label}</label>
+        <FieldName>{props.label}</FieldName>
       </Show>
       <CopyTrigger
         value={props.value}

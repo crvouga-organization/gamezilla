@@ -6,6 +6,23 @@ import { Show } from 'solid-js';
 import { spaced } from '../layout-classes';
 import { toneClass } from '../text-classes';
 
+/** Shared text for native labels, SDK controls and named groups. */
+export function FieldName(props: {
+  id?: string | undefined;
+  children: JSX.Element;
+  tone?: ColorTone | undefined;
+}): JSX.Element {
+  return (
+    <span
+      id={props.id}
+      class={spaced(['text textLabel', toneClass(props.tone)])}
+      data-field-name=""
+    >
+      {props.children}
+    </span>
+  );
+}
+
 export type FieldLabelProps = {
   /** The label text. */
   children?: JSX.Element | undefined;
@@ -46,7 +63,7 @@ export function FieldLabel(props: FieldLabelProps): JSX.Element {
   return (
     <Label
       class={spaced([
-        'text textLabel flex flex-row flex-wrap items-baseline gap-ui-xs',
+        'flex flex-row flex-wrap items-baseline gap-ui-xs',
         toneClass(props.tone),
       ])}
       for={props.for}
@@ -54,7 +71,7 @@ export function FieldLabel(props: FieldLabelProps): JSX.Element {
       data-testid={props.testId}
       data-component={componentId('FieldLabel')}
     >
-      {props.children}
+      <FieldName tone={props.tone}>{props.children}</FieldName>
       <Show when={props.required === true}>
         <span class="text-destructive" aria-hidden="true">
           {'*'}

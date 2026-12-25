@@ -8,6 +8,7 @@ import type { JSX } from '@solidjs/web';
 import { Input } from '@ui-sdk/solid/input';
 import { createUniqueId, omit, Show } from 'solid-js';
 import { bindElementTargets } from '../element-targets';
+import { FieldName } from '../field-label/index';
 import type { FocusTarget } from '../focus';
 import {
   fieldDescription,
@@ -241,8 +242,8 @@ export function TextInput(props: TextInputProps): JSX.Element {
       {...dataAttrs({ component: 'TextInput', ...props.dataSet })}
     >
       <Show when={label() !== undefined}>
-        <label id={labelId} for={inputId()} class="text textLabel">
-          {label()}
+        <label id={labelId} for={inputId()}>
+          <FieldName>{label()}</FieldName>
         </label>
       </Show>
       <div class="box relative">

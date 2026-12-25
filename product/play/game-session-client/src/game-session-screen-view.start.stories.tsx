@@ -213,6 +213,18 @@ export const KingOfTheHill: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const fonts = ['Mode', 'Play on', 'Time control'].map((name) => {
+      const field = canvas.getByText(name, { selector: '[data-field-name]' });
+      const style = getComputedStyle(field);
+      return [
+        style.fontFamily,
+        style.fontSize,
+        style.fontWeight,
+        style.lineHeight,
+      ];
+    });
+    await expect(fonts[0]).toEqual(fonts[1]);
+    await expect(fonts[1]).toEqual(fonts[2]);
     const hill = canvas.getByRole('radio', { name: 'King of the Hill' });
     const classic = canvas.getByRole('radio', { name: 'Classic' });
     const bounds = hill.getBoundingClientRect();

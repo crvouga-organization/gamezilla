@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Radio, RadioGroup } from '@ui-sdk/solid/radio';
 import { createUniqueId, For, Show } from 'solid-js';
 import { CHIP_CLASS, Chip, ChipFace } from '../chip/index';
+import { FieldName } from '../field-label/index';
 import { useFormField } from '../form-field/index';
 import { useUiCue } from '../theme-context/index';
 
@@ -190,7 +191,7 @@ export function ChipGroup<K extends string = string>(
   };
   return (
     <div
-      class="box gap-2 py-1"
+      class="box gap-1"
       {...dataAttrs({
         component: 'ChipGroup',
         selection: props.selection ?? 'single',
@@ -198,9 +199,7 @@ export function ChipGroup<K extends string = string>(
       })}
     >
       <Show when={props.label !== undefined}>
-        <span class="text textSectionLabel" id={labelId}>
-          {props.label}
-        </span>
+        <FieldName id={labelId}>{props.label}</FieldName>
       </Show>
       <Show when={isMultiple(props) ? props : undefined}>
         {(group) => (

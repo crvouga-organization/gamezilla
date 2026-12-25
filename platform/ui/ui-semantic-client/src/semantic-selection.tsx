@@ -2,6 +2,7 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { Checkbox } from '@platform/ui-client/checkbox';
 import { Chip, type ChoiceArtwork, ChoiceMark } from '@platform/ui-client/chip';
 import { ChipGroup } from '@platform/ui-client/chip-group';
+import { FieldName } from '@platform/ui-client/field-label';
 import { CheckIcon } from '@platform/ui-client/icons';
 import { Pressable } from '@platform/ui-client/pressable';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
@@ -282,7 +283,7 @@ export function Choice<K extends string>(
     >
       <StackVertical gap="xs">
         <Show when={!props.labelledByHeading}>
-          <span class="text textLabel">{props.accessibleName}</span>
+          <FieldName>{props.accessibleName}</FieldName>
         </Show>
         <SegmentedControl
           segments={props.options}
