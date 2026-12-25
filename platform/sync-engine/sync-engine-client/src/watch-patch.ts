@@ -40,6 +40,13 @@ export function applyWatchPatch<T extends Row>(
   const { length, changes } = value;
   if (length === previous.length && changes.length === 0) return previous;
   if (length > previous.length + changes.length) return null;
+  return patchRows(previous, value);
+}
+
+function patchRows<T extends Row>(
+  previous: readonly T[],
+  { length, changes }: WatchPatch<T>
+): readonly T[] | null {
   const next = previous.slice(0, length);
   let last = -1;
   for (const [index, change] of changes) {

@@ -5,6 +5,7 @@ import type {
   ProjectionResult,
   WatchPatch,
 } from '@platform/sql-client-shared/query-projection';
+import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 import type { SqlWire } from './rpc';
 
@@ -25,6 +26,12 @@ function sameRow(left: Row | undefined, right: Row): boolean {
   return true;
 }
 
+function rowPositions(rows: readonly Row[]): Map<unknown, number> {
+  const ids = new Map<unknown, number>();
+  for (const [index, row] of rows.entries()) ids.set(row['id'], index);
+  return ids;
+}
+
 function diff(base: string, previous: readonly Row[], rows: Row[]): WatchPatch {
   const changes: [number, Row | number][] = [];
   let ids: Map<unknown, number> | undefined;
@@ -33,11 +40,7 @@ function diff(base: string, previous: readonly Row[], rows: Row[]): WatchPatch {
     const id = row['id'];
     let from: number | undefined;
     if (id !== undefined && previous[i]?.['id'] !== id) {
-      if (ids === undefined) {
-        ids = new Map();
-        for (const [index, old] of previous.entries())
-          ids.set(old['id'], index);
-      }
+      ids ??= rowPositions(previous);
       from = ids.get(id);
     }
     changes.push([
@@ -53,16 +56,9 @@ async function hashScope(
   limit: number,
   read: Read
 ): Promise<string> {
-  const limited: Record<string, Row[]> = Object.create(null);
-  let remaining = limit;
-  for (const [name, statement] of tables) {
-    const rows = await read(statement);
-    if (rows.length > remaining)
-      rows.length = Math.max(0, Math.trunc(remaining));
-    limited[name] = rows;
-    remaining -= rows.length;
-  }
-  return hashQueryTables(limited);
+  const results: Record<string, Row[]> = Object.create(null);
+  for (const [name, statement] of tables) results[name] = await read(statement);
+  return hashQueryTables(applyHardLimit(results, limit));
 }
 
 export class QueryProjections {
