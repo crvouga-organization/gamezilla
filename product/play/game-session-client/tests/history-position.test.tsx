@@ -383,3 +383,24 @@ test('replacing records during an opening scan cancels old reads and replays onl
   expect(screen.queryByTestId('game-history-record')).toBeNull();
   expect(archive.opened).toEqual(['same@512', 'same@513']);
 });
+
+test('repeated position searches reuse completed scans across row wrappers', () => {
+  let reads = 0;
+  const record = indexed('same', 'shared', Array<string>(256).fill('wait'));
+  const positionKey = (ply: number) => {
+    reads++;
+    return record.positionKey?.(ply);
+  };
+  const archive = mountRows(375, [{ ...record, positionKey }]);
+  archive.explore('same', 0)?.();
+  flush();
+  choose('Find at any move');
+  archive.advance(4);
+  const complete = reads;
+  expect(complete).toBeGreaterThan(256);
+  archive.refresh([{ ...record, positionKey }]);
+  expect(screen.queryByText('Searching loaded positions…')).toBeNull();
+  expect(reads).toBe(complete);
+  openMatch();
+  expect(archive.opened).toEqual(['same@0']);
+});

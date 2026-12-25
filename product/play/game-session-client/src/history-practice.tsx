@@ -260,14 +260,22 @@ function QueueStart(props: {
   start: StartPractice;
 }) {
   const [offset, setOffset] = createSignal(0);
-  const count = () =>
-    props.result.games.reduce((sum, game) => sum + game.count, 0);
+  const count = createMemo(() =>
+    props.result.games.reduce((sum, game) => sum + game.count, 0)
+  );
+  const byId = createMemo(() => {
+    const records = new Map<string, GameHistoryRecord>();
+    for (const row of props.scope.records) {
+      if (!records.has(row.id)) records.set(row.id, row);
+    }
+    return records;
+  });
   const games = () => props.result.games.length;
   const index = () => wrappedIndex(offset(), games());
-  const record = () =>
-    props.scope.records.find(
-      (row) => row.id === props.result.games[index()]?.id
-    );
+  const record = () => {
+    const current = props.result.games[index()];
+    return current && byId().get(current.id);
+  };
   return (
     <Show when={record()} keyed>
       {(current) => (

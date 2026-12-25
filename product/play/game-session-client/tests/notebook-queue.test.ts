@@ -125,3 +125,35 @@ test('counts failed games once, continues reading and recovers on retry', async 
   expect(recovered.failed).toBe(0);
   expect(recovered.games.map((game) => game.id)).toEqual(['a', 'bad', 'b']);
 });
+
+test('large queues bound concurrent reads, preserve ties and cancel before another batch', async () => {
+  const kv = new KvImplInMemory();
+  const ids = Array.from({ length: 21 }, (_, i) => String(i));
+  for (const id of ids)
+    await save(kv, id, [{ ...line, practice: { white: review(5) } }]);
+  const get = kv.get.bind(kv);
+  let reads = 0;
+  let active = 0;
+  let peak = 0;
+  let cancel = false;
+  kv.get = async (key) => {
+    const sequence = ++reads;
+    peak = Math.max(peak, ++active);
+    const value = await get(key);
+    if (sequence % 2 === 0) await Promise.resolve();
+    active--;
+    return value;
+  };
+  const result = await readDueGames(kv, { ...options, ids });
+  expect(peak).toBe(8);
+  expect(result.games.map((game) => game.id)).toEqual(ids);
+  reads = 0;
+  const pending = readDueGames(kv, {
+    ...options,
+    ids,
+    cancelled: () => cancel,
+  });
+  cancel = true;
+  expect(await pending).toEqual(empty);
+  expect(reads).toBe(8);
+});

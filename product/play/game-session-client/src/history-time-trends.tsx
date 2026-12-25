@@ -10,7 +10,11 @@ import { personalGame } from './history-explorer';
 import { clockText } from './replay-time';
 
 export function rankedTurns(rows: readonly GameHistoryRow[]) {
-  const turns = rows.flatMap((row) => {
+  const turns: (NonNullable<GameHistoryRow['turnUse']> & {
+    move: string;
+    row: GameHistoryRow;
+  })[] = [];
+  for (const row of rows) {
     const turn = row.turnUse;
     if (
       !turn ||
@@ -18,10 +22,10 @@ export function rankedTurns(rows: readonly GameHistoryRow[]) {
       !Number.isFinite(turn.spentMs) ||
       turn.spentMs <= 0
     )
-      return [];
+      continue;
     const move = row.notation?.[turn.ply - 1];
-    return move ? [{ ...turn, move, row }] : [];
-  });
+    if (move) turns.push({ ...turn, move, row });
+  }
   return turns.sort((a, b) => b.spentMs - a.spentMs);
 }
 
@@ -38,21 +42,25 @@ function windowOfFive(group: DatedTurn[], offset: number) {
   return undefined;
 }
 
-function trends(rows: readonly GameHistoryRow[]) {
+function trends(turns: ReturnType<typeof rankedTurns>) {
   const groups = new Map<string, DatedTurn[]>();
-  for (const turn of rankedTurns(rows)) {
+  for (const turn of turns) {
     const { endedAt, clock, variant } = turn.row;
     if (!clock || !endedAt) continue;
     const at = Date.parse(endedAt);
     if (!Number.isFinite(at)) continue;
     const key = JSON.stringify([clock, variant]);
     const group = groups.get(key) ?? [];
-    group.push({ ...turn, at });
-    groups.set(key, group);
+    if (!group.length) groups.set(key, group);
+    // Retain the latest two windows. Equal dates keep ranked turn order.
+    let index = group.length;
+    while (index && (group[index - 1]?.at ?? -Infinity) < at) index--;
+    if (index >= 10) continue;
+    group.splice(index, 0, { ...turn, at });
+    if (group.length > 10) group.pop();
   }
   return [...groups.values()].flatMap((group) => {
     if (group.length < 10) return [];
-    group.sort((a, b) => b.at - a.at);
     const recent = windowOfFive(group, 0);
     const prior = windowOfFive(group, 5);
     if (!recent || !prior) return [];
@@ -64,9 +72,12 @@ function trends(rows: readonly GameHistoryRow[]) {
 
 export function HistoryTimeTrends(props: {
   rows: readonly GameHistoryRow[];
+  ranked?: ReturnType<typeof rankedTurns>;
   onSelect: GameHistoryScreenViewProps['onSelect'];
 }) {
-  const groups = createMemo(() => trends(props.rows));
+  const groups = createMemo(() =>
+    trends(props.ranked ?? rankedTurns(props.rows))
+  );
   return (
     <Show when={groups().length}>
       <Narrative purpose="metadata">

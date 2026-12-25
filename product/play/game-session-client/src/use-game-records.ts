@@ -20,7 +20,6 @@ import {
   matchDrawn,
   matchWinners,
 } from '@product/game-matchmaking-shared/match-winners';
-import { decodeTurnTimes } from '@product/game-matchmaking-shared/multiplayer-clock';
 import {
   multiplayerOwner,
   multiplayerSides,
@@ -45,6 +44,10 @@ import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-sele
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
+
+import { type HistoryReplay, historyReplays } from './history-replays';
+
+export { finishedTurnTimes } from './history-replays';
 
 export type GameHistoryRecord = {
   readonly id: string;
@@ -229,12 +232,28 @@ function useSpaceRecords(gameId: () => string) {
       hand: own === null ? null : (hands[g.id]?.hands[own] ?? null),
     };
   }
+  const localMoves = new WeakMap<
+    GameSession,
+    {
+      rules: GamePositionRules;
+      actions: readonly string[];
+      moves: readonly RecordedMove[];
+    }
+  >();
   function localRecord(
     g: GameSession,
     gameRules: GamePositionRules
   ): GameHistoryRecord | undefined {
     if (!finished(g) || !gameRules.recognizes(g.fen)) return;
-    const actions = g.moves.map((move) => move.uci);
+    let replay = localMoves.get(g);
+    if (replay?.rules !== gameRules) {
+      const actions = g.moves.map((move) => move.uci);
+      const moves = isTurnRules(gameRules)
+        ? gameRules.moves(g.fen, '', actions)
+        : [];
+      replay = { rules: gameRules, moves, actions };
+      localMoves.set(g, replay);
+    }
     return {
       id: g.id,
       position: g.fen,
@@ -247,13 +266,13 @@ function useSpaceRecords(gameId: () => string) {
       })),
       ...customResult(g),
       reason: g.outcomeReason || g.outcome,
-      moves: isTurnRules(gameRules) ? gameRules.moves(g.fen, '', actions) : [],
+      moves: replay.moves,
       ...privateData(g),
       endedAt: g.endedAt === null ? null : new Date(g.endedAt).toISOString(),
       matched: false,
       rewound: g.rewound,
       hadStandIn: g.hadStandIn,
-      actions,
+      actions: replay.actions,
       turnTimes: g.minutes > 0 ? times()[g.id] : undefined,
       ...sessionClock(g),
     };
@@ -293,13 +312,12 @@ export function useGameRecords(gameId: () => string) {
       .flatMap((game) => localRecord(game, gameRules) ?? [])
       .reverse();
   });
+  const reconstruct = historyReplays<FinishedMatch>();
+  const replays = createMemo(() =>
+    reconstruct(matches.rows(), rules.byId(gameId()))
+  );
   const remote = createMemo(() =>
-    matchedRecords(
-      matches.rows(),
-      rules.byId(gameId()),
-      ownSetups(),
-      ownHands()
-    )
+    matchedRecords(replays(), ownSetups(), ownHands())
   );
   const records = createMemo(() => {
     const all = [...owned(), ...remote()];
@@ -334,29 +352,13 @@ export function matchedResult(
   return { result: 'won', winners: matchWinners(game) };
 }
 
-export function finishedTurnTimes(
-  game: Pick<FinishedMatch, 'revision' | 'turn_times'>,
-  moveCount: number
-) {
-  return moveCount <= game.revision
-    ? decodeTurnTimes(game.turn_times, moveCount)
-    : undefined;
-}
-
-function matchedMoves(game: FinishedMatch, rules: GamePositionRules) {
-  const moves = isTurnRules(rules) ? rules.moves(game.fen, game.pgn, []) : [];
-  return { moves, turnTimes: finishedTurnTimes(game, moves.length) };
-}
-
 function matchedRecords(
-  matches: readonly FinishedMatch[],
-  gameRules: GamePositionRules,
+  matches: ReadonlyMap<string, HistoryReplay<FinishedMatch>>,
   setups: ReadonlyMap<string, { setup: string }>,
   hands: ReadonlyMap<string, { hand: string }>
 ): GameHistoryRecord[] {
   const records: GameHistoryRecord[] = [];
-  for (const g of matches) {
-    if (g.outcome === 'ongoing' || !gameRules.recognizes(g.fen)) continue;
+  for (const { game: g, moves, turnTimes } of matches.values()) {
     const choice = matchChoiceOf(g.time_control);
     const sides = multiplayerSides(g);
     const started = bothHaveMoved(g);
@@ -374,7 +376,8 @@ function matchedRecords(
       })),
       ...matchedResult(g, sides),
       reason: g.reason ?? '',
-      ...matchedMoves(g, gameRules),
+      moves,
+      turnTimes,
       setup: setups.get(g.id)?.setup ?? null,
       hand: hands.get(g.id)?.hand ?? null,
       endedAt: g.updated_at ?? null,

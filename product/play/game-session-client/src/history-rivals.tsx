@@ -20,9 +20,12 @@ export function rivalGroups(
 ) {
   const totals = new Map<string, Choice>();
   const games = new Map<string, GameHistoryRow[]>();
+  const opponents = new Set<string>();
   for (const row of rows) {
     if (!personal(row.outcome)) continue;
-    const opponents = new Set(row.players.filter(rival).map((p) => p.person));
+    opponents.clear();
+    for (const player of row.players)
+      if (rival(player)) opponents.add(player.person);
     for (const person of opponents) {
       countResult(totals, person, row.outcome);
       const played = games.get(person) ?? [];

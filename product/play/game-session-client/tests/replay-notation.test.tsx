@@ -188,7 +188,16 @@ test('public timing is aligned to moves, preserving gaps and stripping unrelated
   const read = (changes: Partial<GameHistoryRecord>) => {
     const text = replayNotation({ ...record, ...changes }, players, games);
     expect(text).toBeTruthy();
-    return JSON.parse(text ?? '').metadata.turnTimes;
+    const value: unknown = JSON.parse(text ?? '');
+    if (
+      !value ||
+      typeof value !== 'object' ||
+      !('metadata' in value) ||
+      !value.metadata ||
+      typeof value.metadata !== 'object'
+    )
+      throw new Error('Expected replay metadata');
+    return 'turnTimes' in value.metadata ? value.metadata.turnTimes : undefined;
   };
   expect(read({ turnTimes: [null, saved] })).toEqual([null, time]);
   expect(read({ turnTimes: [saved] })).toBeUndefined();
