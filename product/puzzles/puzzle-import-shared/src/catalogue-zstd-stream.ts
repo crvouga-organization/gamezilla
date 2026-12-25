@@ -1,5 +1,6 @@
 import { Decompress } from 'fzstd';
 
+const BLOCK_HEADER_BYTES = 3;
 const BLOCK_BYTES = 128 * 1024;
 const MAX_WINDOW = 64 * 1024 * 1024;
 const MAGIC = 0xfd2fb528;
@@ -15,17 +16,22 @@ function invalid(): never {
   throw new Error('Invalid or truncated Zstandard catalogue.');
 }
 
-function frameHeader(bytes: Uint8Array) {
-  if (bytes.length < 6) return undefined;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
-  if (view.getUint32(0, true) !== MAGIC) return invalid();
-  const flags = view.getUint8(4);
+function frameLayout(flags: number) {
   const single = (flags & 32) !== 0;
   const sizeFlag = flags >>> 6;
   const sizeBytes = sizeFlag === 0 ? Number(single) : 2 ** sizeFlag;
   const dictionary = flags & 3;
   const start = (single ? 5 : 6) + (dictionary === 3 ? 4 : dictionary);
   const length = start + sizeBytes;
+  return { single, sizeFlag, sizeBytes, start, length };
+}
+
+function frameHeader(bytes: Uint8Array) {
+  if (bytes.length < 6) return undefined;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+  if (view.getUint32(0, true) !== MAGIC) return invalid();
+  const flags = view.getUint8(4);
+  const { single, sizeFlag, sizeBytes, start, length } = frameLayout(flags);
   if (bytes.length < length) return undefined;
   let size = sizeFlag === 1 ? 256 : 0;
   for (let i = 0; i < sizeBytes; i++)
@@ -41,34 +47,48 @@ function frameHeader(bytes: Uint8Array) {
   };
 }
 
-// fzstd pushes synchronously. Feeding an entire file slice can queue gigabytes
-// of repeated blocks before the consumer gets its first opportunity to pause.
-function block(
-  bytes: Uint8Array,
-  frame: Frame | undefined,
-  output: Uint8Array[]
-) {
-  const header = frame ? undefined : frameHeader(bytes);
-  if (!frame && !header) return undefined;
-  const start = header?.length ?? 0;
-  if (bytes.length < start + 3) return undefined;
+function blockRange(bytes: Uint8Array, start: number, checksumBytes: number) {
+  if (bytes.length < start + BLOCK_HEADER_BYTES) return undefined;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
   const flags = view.getUint8(start);
   const type = (flags >>> 1) & 3;
   const last = (flags & 1) !== 0;
   const size = (flags >>> 3) + view.getUint16(start + 1, true) * 32;
   if (type === 3 || size > BLOCK_BYTES) return invalid();
-  const current = frame ?? {
+  const end =
+    start +
+    BLOCK_HEADER_BYTES +
+    (type === 1 ? 1 : size) +
+    (last ? checksumBytes : 0);
+  if (bytes.length < end) return undefined;
+  return { end, last };
+}
+
+function startFrame(bytes: Uint8Array, output: Uint8Array[]) {
+  const header = frameHeader(bytes);
+  if (!header) return undefined;
+  const frame: Frame = {
     decoder: new Decompress((chunk) => {
       if (chunk.length) output.push(chunk);
     }),
-    checksumBytes: header?.checksumBytes ?? 0,
-    size: header?.size,
+    checksumBytes: header.checksumBytes,
+    size: header.size,
     decoded: 0,
   };
-  const end =
-    start + 3 + (type === 1 ? 1 : size) + (last ? current.checksumBytes : 0);
-  if (bytes.length < end) return undefined;
+  return { frame, start: header.length };
+}
+
+function block(
+  bytes: Uint8Array,
+  frame: Frame | undefined,
+  output: Uint8Array[]
+) {
+  const state = frame ? { frame, start: 0 } : startFrame(bytes, output);
+  if (!state) return undefined;
+  const current = state.frame;
+  const range = blockRange(bytes, state.start, current.checksumBytes);
+  if (!range) return undefined;
+  const { end, last } = range;
   current.decoder.push(bytes.subarray(0, end), last);
   for (const chunk of output) current.decoded += chunk.length;
   if (last && current.size !== undefined && current.size !== current.decoded)
@@ -85,8 +105,8 @@ export async function* zstdDecoded(input: ReadableStream<Uint8Array>) {
     bytes.set(tail);
     bytes.set(chunk, tail.length);
     let offset = 0;
-    // Every block consumes at least its three-byte header.
-    for (let i = 0; i < bytes.length / 3 && offset < bytes.length; i++) {
+    const maxBlocks = Math.floor(bytes.length / BLOCK_HEADER_BYTES);
+    for (let i = 0; i < maxBlocks && offset < bytes.length; i++) {
       const next = block(bytes.subarray(offset), frame, output);
       if (!next) break;
       frame = next.frame;

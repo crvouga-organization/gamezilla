@@ -30,14 +30,11 @@ function joined(parts: readonly Uint8Array[]): Uint8Array {
   return out;
 }
 
-function headerChecked(
-  stream: ReadableStream<Uint8Array>,
-  source: HeaderSource,
-  signal: AbortSignal
-): ReadableStream<Uint8Array> {
-  const reader = stream.getReader();
+async function checkedPrefix(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  source: HeaderSource
+): Promise<Uint8Array> {
   const held: Uint8Array[] = [];
-  let checked = false;
   const readUntilHeader = async (): Promise<Uint8Array | undefined> => {
     const next = await reader.read();
     if (!next.done) held.push(next.value);
@@ -48,16 +45,21 @@ function headerChecked(
     );
     if (header.state !== 'ready') return undefined;
     verifiedCatalogueHeader(source, header.record);
-    checked = true;
-    held.length = 0;
     return bytes;
   };
-  const checkHeader = async (): Promise<Uint8Array> => {
-    const bytes = await boundedAttemptsAsync(MAX_HEADER_READS, readUntilHeader);
-    if (bytes === undefined)
-      throw new CatalogueSourceError('The CSV contains an oversized record.');
-    return bytes;
-  };
+  const prefix = await boundedAttemptsAsync(MAX_HEADER_READS, readUntilHeader);
+  if (prefix === undefined)
+    throw new CatalogueSourceError('The CSV contains an oversized record.');
+  return prefix;
+}
+
+function headerChecked(
+  stream: ReadableStream<Uint8Array>,
+  source: HeaderSource,
+  signal: AbortSignal
+): ReadableStream<Uint8Array> {
+  const reader = stream.getReader();
+  let checked = false;
   const abort = () => {
     void reader.cancel().catch(() => undefined);
   };
@@ -73,7 +75,11 @@ function headerChecked(
           signal.throwIfAborted();
           const next = checked
             ? await reader.read()
-            : { done: false as const, value: await checkHeader() };
+            : {
+                done: false as const,
+                value: await checkedPrefix(reader, source),
+              };
+          checked = true;
           signal.throwIfAborted();
           if (next.done) {
             detach();
