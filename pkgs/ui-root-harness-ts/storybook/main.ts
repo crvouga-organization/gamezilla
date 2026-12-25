@@ -8,6 +8,7 @@ import {
   workspaceCategory,
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
+import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
 import { compileDesignSystem } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
@@ -16,22 +17,36 @@ import { configureDocgen } from './docgen.ts';
 import { previewAnnotations } from './entrypoints.ts';
 
 const root = findWorkspaceRoot(import.meta.dirname);
-const storyDirectories = readWorkspaces(root)
+const storyPackages = readWorkspaces(root)
   .filter(
     (workspace) =>
       workspaceTier(workspace) !== 'apps' &&
       workspaceCategory(workspace) === 'client' &&
       workspace.manifest['language'] === 'typescript'
   )
-  .map(({ directory }) => resolve(directory, 'src'))
+  .map((workspace) => ({
+    source: resolve(workspace.directory, 'src'),
+    feature: isFeaturePackage({
+      name: workspace.name,
+      tier: workspaceTier(workspace),
+    }),
+  }))
   .filter(
-    (directory) =>
-      existsSync(directory) &&
-      readdirSync(directory, { recursive: true }).some((file) =>
+    ({ source }) =>
+      existsSync(source) &&
+      readdirSync(source, { recursive: true }).some((file) =>
         String(file).endsWith('.stories.tsx')
       )
-  )
-  .sort();
+  );
+const storyDirectories = storyPackages.map(({ source }) => source).sort();
+const docgenSources = {
+  components: storyPackages
+    .filter(({ feature }) => !feature)
+    .map(({ source }) => source),
+  features: storyPackages
+    .filter(({ feature }) => feature)
+    .map(({ source }) => source),
+};
 const productFavicon = `data:image/x-icon;base64,${readFileSync(
   resolve(root, 'apps/product-client-ts/public/favicon.ico')
 ).toString('base64')}`;
@@ -78,7 +93,7 @@ const config: StorybookConfig = {
   async viteFinal(config) {
     for (const plugin of config.plugins ?? []) {
       if (plugin && typeof plugin === 'object' && 'name' in plugin)
-        configureDocgen(plugin, storyDirectories);
+        configureDocgen(plugin, docgenSources);
     }
     config.plugins = [
       realPlayInput,
