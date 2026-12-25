@@ -6,13 +6,13 @@ import type {
   MatchFormation,
 } from '@platform/matchmaking-sql-shared/match-pass';
 import { formMatches } from '@platform/matchmaking-sql-shared/match-pass';
-import { waitingPartitions } from '@platform/matchmaking-sql-shared/waiting-partitions';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import {
   gameSides,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
+import { readyOpponentPools } from '@product/game-matchmaking-search-shared/ready-opponent-pools';
 import {
   OPPONENT_SEARCH_RADIUS,
   OPPONENT_TIME_CONTROL_KEY,
@@ -287,9 +287,9 @@ async function formOfferedPool(
     readonly prepared: Map<string, AcceptanceFacts>;
     readonly owners: string[];
   },
-  controlId: string
+  controlId: string,
+  signature: string
 ): Promise<void> {
-  const signature = opponentPoolSignature(controlId, run.rules);
   const groupSize = gameSides(run.rules.forControl(controlId)).length;
   const acceptance = acceptancePorts(run.ports);
   await formMatches(run.tx, {
@@ -324,11 +324,22 @@ export async function formGameMatches(
 ): Promise<readonly string[]> {
   const owners: string[] = [];
   const prepared = new Map<string, AcceptanceFacts>();
-  const waiting = await waitingPartitions(tx, matchmakingSizes(rules));
+  const waiting = await readyOpponentPools(
+    tx,
+    matchmakingSizes(rules),
+    ports.nowMs
+  );
+  if (waiting.size === 0) return owners;
   for (const control of offeredMatchChoices(rules)) {
-    const signature = opponentPoolSignature(control.id, rules);
-    if (!waiting.has(signature)) continue;
-    await formOfferedPool({ tx, ports, rules, prepared, owners }, control.id);
+    for (const monitor of [false, true]) {
+      const signature = opponentPoolSignature(control.id, rules, monitor);
+      if (!waiting.has(signature)) continue;
+      await formOfferedPool(
+        { tx, ports, rules, prepared, owners },
+        control.id,
+        signature
+      );
+    }
   }
   return owners;
 }

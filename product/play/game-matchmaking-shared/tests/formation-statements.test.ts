@@ -15,6 +15,7 @@ import {
   createTurnGames,
   type RegisteredTurnGame,
 } from '@platform/turn-game-shared/game-rules';
+import { authExternalAccounts } from '@product/auth-shared/tables';
 import { friendsBlocks } from '@product/friends-shared/tables';
 import {
   OPPONENT_POOL_KEY,
@@ -58,6 +59,7 @@ const rules = createTurnGames([game('first', true), game('second', false)]);
 const TABLES = [
   ...MULTIPLAYER_TABLES,
   friendsBlocks,
+  authExternalAccounts,
   matchmakingActivePartitions,
   matchmakingMatched,
   matchmakingOwners,
@@ -222,24 +224,31 @@ function createWaveTrackedTx(db: SqlTx, onWave?: (wave: number) => void) {
   };
 }
 
-test.each(['5+0', '5+7'])(
-  'forming a ready pair at %s keeps the lock, reads and writes in shared waves',
-  async (clock) => {
-    const signature = opponentPoolSignature(clock, rules);
+test.each([
+  { clock: '5+0', monitor: false },
+  { clock: '5+7', monitor: false },
+  { clock: '5+0', monitor: true },
+])(
+  'forming a ready pair at $clock (monitor $monitor) keeps the lock, reads and writes in shared waves',
+  async ({ clock, monitor }) => {
+    const signature = opponentPoolSignature(clock, rules, monitor);
     const pass = await recordingTx([]);
     const data = JSON.stringify({
-      [OPPONENT_POOL_KEY]: opponentPool(clock, rules),
+      [OPPONENT_POOL_KEY]: opponentPool(clock, rules, monitor),
       [OPPONENT_RATING_KEY]: 1500,
       [OPPONENT_TIME_CONTROL_KEY]: clock,
     });
     const formulas = JSON.stringify(OPPONENT_SEARCH_FORMULAS);
     try {
       for (const [index, owner] of ['alice', 'bob'].entries()) {
+        if (monitor)
+          await pass.db.run(sql`INSERT INTO auth_external_accounts (id,user_id,provider,external_id)
+          VALUES (${owner},${owner},'idp',${`synthetic-monitor:${owner}`})`);
         const searchId = `search-${owner}`;
         await pass.db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
         VALUES (${owner}, ${searchId}, ${true})`);
         await pass.db.run(sql`INSERT INTO matchmaking_waiting (id, owner_id, partition_signature, group_size, joined_at, accepted_order, data, formulas)
-        VALUES (${searchId}, ${owner}, ${signature}, ${2}, ${0}, ${index}, ${data}, ${formulas})`);
+        VALUES (${searchId}, ${owner}, ${signature}, ${2}, ${ports.nowMs}, ${index}, ${data}, ${formulas})`);
       }
       const tracked = createWaveTrackedTx(pass.db);
       const matched = await formGameMatches(

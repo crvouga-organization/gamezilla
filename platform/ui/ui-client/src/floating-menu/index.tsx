@@ -236,7 +236,7 @@ function FloatingMenuPanel(props: {
 
   return (
     <div
-      class="box absolute z-1 overflow-y-auto overscroll-contain rounded-card shadow-float"
+      class="box absolute z-1 overflow-y-auto overscroll-contain rounded-card"
       style={{
         top: `${props.position.top}px`,
         left: `${props.position.left}px`,
@@ -267,7 +267,7 @@ function FloatingMenuPanel(props: {
         <Show when={props.notice}>
           {(notice) => (
             <p
-              class="text textCaption text-text-secondary mt-2 px-4 py-3 rounded-card border border-border bg-surface-overlay shadow-float"
+              class="surfaceEnter text textCaption text-text-secondary mt-2 px-4 py-3 rounded-card border border-border bg-surface-overlay shadow-float"
               data-component="FloatingMenuNotice"
             >
               {notice()}

@@ -16,6 +16,7 @@ import type { Asking, Life } from './game-ledger';
 import { GameLedger, isUnfinished, truthOf } from './game-ledger';
 import { noticeDoubts } from './notices';
 import {
+  assignmentDoubts,
   freshDoubts,
   pairingDoubts,
   passedOnDoubts,
@@ -324,11 +325,12 @@ export class MatchLedger {
 
   private foundDoubts(
     account: Account,
-    { before, nowMs }: Saving
+    { before, after, nowMs }: Saving
   ): readonly Doubt[] {
     const { pool } = choiceNamed(account.choice);
     return [
       ...pairingDoubts(account, before, { pool, nowMs }),
+      ...assignmentDoubts(account, before, after),
       ...sideDoubts(account, this.lives.all().map(truthOf)),
     ];
   }

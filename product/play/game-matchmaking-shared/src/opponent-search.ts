@@ -10,6 +10,7 @@ import {
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { replayOpponentSearchReceipt } from '@product/game-matchmaking-search-shared/opponent-search-receipt';
+import { isMonitorAccount } from '@product/game-matchmaking-search-shared/ready-opponent-pools';
 import {
   OPPONENT_POOL_KEY,
   OPPONENT_RATING_KEY,
@@ -106,11 +107,15 @@ async function searchedRatingFor(
 function searchData(
   control: MatchChoice,
   rules: TurnGames,
-  asked: { readonly rating: number; readonly stakes: PlayStakes }
+  asked: {
+    readonly rating: number;
+    readonly stakes: PlayStakes;
+    readonly monitor: boolean;
+  }
 ) {
   return asKeywordRecord(
     {
-      [OPPONENT_POOL_KEY]: opponentPool(control.id, rules),
+      [OPPONENT_POOL_KEY]: opponentPool(control.id, rules, asked.monitor),
       [OPPONENT_RATING_KEY]: asked.rating,
       [OPPONENT_TIME_CONTROL_KEY]: control.id,
       ...(asked.stakes === 'casual'
@@ -153,6 +158,9 @@ async function queueSearch(
     ownerId: ctx.env.actorId,
     requestId: input.requestId,
     data: searchData(control, rules, {
+      monitor:
+        ctx.env.synthetic === true &&
+        (await isMonitorAccount(ctx.tx, ctx.env.actorId)),
       rating: searchedRating,
       stakes: input.stakes ?? 'rated',
     }),

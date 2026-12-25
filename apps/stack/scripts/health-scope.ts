@@ -7,6 +7,7 @@ import {
 } from '@platform/conformance-server/spec-locations';
 import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
 import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import { MATCHMAKING_CHECKS } from '@product/infra-observability-server/synthetic-checks';
 import {
   FEATURE_SUFFIX,
   PACKAGE_DIR,
@@ -151,6 +152,10 @@ export function allSpecs(): readonly string[] {
 }
 
 export const RELEASE_JOURNEYS: readonly string[] = [
+  ...MATCHMAKING_CHECKS.map(
+    (name) =>
+      'product/journeys/specs/' + name.slice('journeys.'.length) + '.feature'
+  ),
   'product/journeys/specs/first-opening.feature',
   'product/journeys/specs/reopening.feature',
   'product/journeys/specs/critical-journeys.feature',

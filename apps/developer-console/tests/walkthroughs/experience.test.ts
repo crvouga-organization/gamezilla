@@ -1,4 +1,8 @@
 import { expect, test } from 'bun:test';
+import {
+  matchmakingSides,
+  monitoredGames,
+} from '@product/app-shell-harness/matchmaking-health';
 import { flagship } from '@product/experience-harness/catalog';
 import { square } from '@product/experience-harness/chess';
 import {
@@ -242,4 +246,14 @@ test('profile changes select decisive and void matched games', () => {
   expect(affected.map((s) => s.id)).toEqual(
     expect.arrayContaining(['standings', 'void-result'])
   );
+});
+
+test('each matchmaking check has a recording with one host per seat', () => {
+  const selected = select(specs, 'matchmaking', [], []);
+  for (const game of monitoredGames) {
+    const id = 'matchmaking-' + game.rules.id;
+    const plan = selected.find((spec) => spec.id === id);
+    expect(plan?.sources).toContain('journeys/' + id);
+    expect(plan?.actors).toHaveLength(matchmakingSides(game).length);
+  }
 });

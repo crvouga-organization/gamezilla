@@ -75,6 +75,9 @@ function SeatName(props: {
         fallback={
           <>
             <UserUsername profileId={props.profileId} withAt={false} />
+            <Show when={props.multiple}>
+              <SeatRatingDiff diff={diff()} side={props.side} />
+            </Show>
             <Show when={rating()}>
               {(value) => (
                 <>
@@ -96,7 +99,9 @@ function SeatName(props: {
           {`${props.viewer.opponentName} (${props.viewer.opponentRating})`}
         </Phrase>
       </Show>
-      <SeatRatingDiff diff={diff()} side={props.side} />
+      <Show when={!props.multiple}>
+        <SeatRatingDiff diff={diff()} side={props.side} />
+      </Show>
     </Phrase>
   );
 }

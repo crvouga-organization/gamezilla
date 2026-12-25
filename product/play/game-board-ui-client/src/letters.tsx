@@ -252,7 +252,11 @@ export function WordPlay(props: Play) {
   return (
     <Show
       when={props.task === 'puzzle'}
-      fallback={<TurnWorkspace play={props} />}
+      fallback={
+        <Show when={props.finished ? 'review' : 'playing'} keyed>
+          {(_mode) => <TurnWorkspace play={props} />}
+        </Show>
+      }
     >
       <Section purpose="puzzleSession">
         <Section purpose="playDetails">

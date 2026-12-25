@@ -1,26 +1,21 @@
-# Two compatible accounts seeking an opponent for the same game at the same
-# clock choice should quickly be able to play the same matched game.
 apiVersion: openslo/v1
 kind: SLI
 metadata:
   name: matched-game-ready-time
-  displayName: Time until a compatible pair can play
+  displayName: Time until all players can play
 spec:
   description: >-
-    The time from the second compatible person beginning to seek an opponent
-    for the same game at the same clock choice until both online people see
-    their one matched game ready to play, in every game that offers finding
-    an opponent.
+    Time from the final compatible player starting a search until every
+    player sees the same new match, for every game offering matchmaking.
   thresholdMetric:
     metricSource:
       type: product
       spec:
         measures: >-
-          The time, in thousandths of a second, between two compatible
-          accounts being available for a matched game of the same game at the
-          same clock choice and both seeing that matched game's board, their
-          sides, their opponent and rating, the clock choice, both clocks and
-          the first turn.
+          Milliseconds from the final search at the game's default choice
+          until every seat shows the assigned board with the correct roster,
+          initial state and first turn where applicable. Players choosing a
+          private setup count as ready when they can start that setup.
 ---
 apiVersion: openslo/v1
 kind: SLO
@@ -29,7 +24,7 @@ metadata:
   displayName: Matched games become ready quickly
 spec:
   description: >-
-    At least 99 in every 100 compatible pairs of online people can play
+    At least 99 in every 100 compatible groups of online players can play
     their matched game within five seconds, judged over four weeks.
     The concrete journey's five-second example illustrates this promise.
   service: play
@@ -39,7 +34,7 @@ spec:
       isRolling: true
   budgetingMethod: Occurrences
   objectives:
-    - displayName: Nearly every compatible pair can play within five seconds
+    - displayName: Nearly every compatible group can play within five seconds
       op: lte
       value: 5000
       target: 0.99

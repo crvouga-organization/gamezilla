@@ -99,6 +99,9 @@ async function openRoomDb() {
     matchmakingRestrictions,
     matchmakingWaiting,
   ]);
+  await db.run(sql`CREATE TABLE auth_external_accounts (
+    user_id TEXT, provider TEXT, external_id TEXT, deleted_at TEXT
+  )`);
   await reconcileOutbox(db);
   return db;
 }

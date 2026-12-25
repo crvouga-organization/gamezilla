@@ -21,7 +21,7 @@ import type { Person } from './people';
 import { deviceNamed, PEOPLE, spaceOf } from './people';
 import type { Deed } from './rulings';
 
-export type Beginning = 'apart' | 'paired' | 'under way' | 'played';
+export type Beginning = 'apart' | 'waiting' | 'paired' | 'under way' | 'played';
 
 export type MatchArgs = {
   readonly choices: readonly string[];
@@ -30,6 +30,7 @@ export type MatchArgs = {
 };
 
 export type MatchWorld = ServerWithRooms<MatchServices> & {
+  readonly begins: Beginning;
   readonly games: TurnGames;
   readonly people: readonly Person[];
   readonly choices: readonly string[];
@@ -155,7 +156,10 @@ async function beginAs(
   { id, seats }: Choice
 ): Promise<void> {
   if (begins !== 'apart')
-    for (const person of PEOPLE.slice(0, seats))
+    for (const person of PEOPLE.slice(
+      0,
+      begins === 'waiting' ? seats - 1 : seats
+    ))
       findOpponent(world, `${person}-phone`, id);
   await comeToRest(world);
   if (begins === 'under way') await makeFirstMoves(world, seats);
@@ -198,6 +202,7 @@ export async function openMatchWorld(
   });
   const world: MatchWorld = {
     ...opened,
+    begins,
     games,
     people: peopleFor(choices),
     choices,
