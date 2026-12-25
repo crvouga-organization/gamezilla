@@ -4,8 +4,10 @@ import { join, relative } from 'node:path';
 import { registeredFeatureTarget } from '@libs/harness-ts/feature-targets';
 import { packageSpecs } from '@libs/harness-ts/spec-sources';
 import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
 import { featureExamples } from '@pkgs/gherkin-server-ts/bun-test';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { ENTRY, exampleGroupOf } from '../src/example-group';
@@ -29,7 +31,10 @@ export async function exampleTargets(
   )
     return [];
   const dir = join(REPOSITORY, home);
-  const packageName = `@${home}`;
+  const packageName = present(
+    readWorkspaces(REPOSITORY).find(({ path }) => path === home),
+    `the workspace at ${home}`
+  ).name;
   for (const file of packageSpecs(dir, REPOSITORY)) {
     const featureUri = slashPath(relative(REPOSITORY, file));
     if (!isFeature(scenario.target, packageName, featureUri)) continue;

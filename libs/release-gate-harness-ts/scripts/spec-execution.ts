@@ -2,7 +2,7 @@ import { walkSyntax } from '@libs/tools-harness-ts/bounded-walk';
 import ts from 'typescript';
 
 const RAW_RUN =
-  /^@pkgs\/harness-root-shared-ts\/(?:run|run-types|define-system)$/;
+  /^@(?:pkgs\/harness-root-shared-ts|platform\/test-runtime-shared)\/(?:run|run-types|define-system)$/;
 
 function startsRun(node: ts.Node): boolean {
   if (!ts.isCallExpression(node)) return false;

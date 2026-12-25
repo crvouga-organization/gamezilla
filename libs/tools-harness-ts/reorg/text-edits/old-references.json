@@ -24,6 +24,84 @@
     "count": 1
   },
   {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/a11y-shared-ts/src/accessible-name.ts'",
+    "replace": "'/a11y-shared/src/accessible-name.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/a11y-shared-ts/src/roles.ts'",
+    "replace": "'/a11y-shared/src/roles.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/object-store-opfs-shared-ts/src/impl-cache-api.ts'",
+    "replace": "'/object-store-opfs-shared/src/impl-cache-api.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/object-store-root-shared-ts/src/impl-in-memory.ts'",
+    "replace": "'/object-store-shared/src/impl-in-memory.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/ui-root-client-ts/src/icons.ts'",
+    "replace": "'/ui-client/src/icons.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/feedback-shared-ts/src/context.ts'",
+    "replace": "'/feedback-shared/src/context.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/product-identity-shared-ts/src/technical-names.ts'",
+    "replace": "'/product-identity-shared/src/technical-names.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/app-root-client-ts/src/local-db-boot-marker.ts'",
+    "replace": "'/app-root-client/src/local-db-boot-marker.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/app-root-client-ts/src/wall-offline-network.ts'",
+    "replace": "'/app-root-client/src/wall-offline-network.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/app-root-client-ts/src/wall-startup.ts'",
+    "replace": "'/app-root-client/src/wall-startup.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/ui-semantic-client-ts/src/semantic-page.tsx'",
+    "replace": "'/ui-semantic-client/src/semantic-page.tsx'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/app-root-client-ts/src/wall-client-env.ts'",
+    "replace": "'/app-root-client/src/wall-client-env.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/runtime-client-ts/src/app-sub-clients.ts'",
+    "replace": "'/app-shell-client/src/app-sub-clients.ts'",
+    "count": 1
+  },
+  {
     "file": "biome.json",
     "find": "      \"!qa\",\n      \"!!pkgs/postgres/.postgres\"\n",
     "replace": "      \"!qa\"\n",
@@ -36,15 +114,51 @@
     "count": 1
   },
   {
+    "file": "libs/chess-puzzle-harness-ts/tests/validate-chess-puzzles-job.test.ts",
+    "find": "'../chess-puzzle-server-ts/scripts/",
+    "replace": "'../chess-puzzle-server/scripts/",
+    "count": 3
+  },
+  {
     "file": "libs/competitive-intelligence-shared-ts/src/markdown-text.ts",
     "find": "'../../' : '../../../'",
     "replace": "'../../' : '../../../'",
     "count": 1
   },
   {
+    "file": "libs/game-matchmaking-harness-ts/tests/multiplayer-board-agreement.test.ts",
+    "find": "'game-matchmaking-harness-ts'",
+    "replace": "'game-matchmaking-harness'",
+    "count": 1
+  },
+  {
     "file": "libs/games-shared-ts/src/game-cost-contract.ts",
     "find": "'@pkgs/http-client-server-ts'",
     "replace": "'@platform/http-client-server'",
+    "count": 1
+  },
+  {
+    "file": "libs/infra-server-ts/src/tofu-layout.ts",
+    "find": "'infra-shared-ts'",
+    "replace": "'infra-shared'",
+    "count": 1
+  },
+  {
+    "file": "libs/infra-server-ts/tests/tofu-layout.test.ts",
+    "find": "'../infra-shared-ts/tofu/stacks/fleet'",
+    "replace": "'../infra-shared/tofu/stacks/fleet'",
+    "count": 1
+  },
+  {
+    "file": "libs/release-gate-harness-ts/scripts/app-env-dependencies.test.ts",
+    "find": "'app-env-client-ts package.json'",
+    "replace": "'app-env-client package.json'",
+    "count": 1
+  },
+  {
+    "file": "libs/release-gate-harness-ts/scripts/turbo-release-graph.test.ts",
+    "find": "'product-ts test script'",
+    "replace": "'stack test script'",
     "count": 1
   },
   {
@@ -516,6 +630,12 @@
     "count": 1
   },
   {
+    "file": "libs/tools-harness-ts/scripts/verify-shards.ts",
+    "find": "/@apps\\/product-ts#test:contract:",
+    "replace": "/@apps\\/stack#test:contract:",
+    "count": 1
+  },
+  {
     "file": "libs/tools-harness-ts/scripts/workspace-boundary.test.ts",
     "find": "    specifier.startsWith('@libs/') &&\n    !/^@libs\\/srp-lint-harness-ts(?:\\/|$)/.test(specifier)\n",
     "replace": "    specifier.startsWith('@product/')\n",
@@ -573,6 +693,36 @@
     "file": "pkgs/observability-root-shared-ts/src/log.ts",
     "find": "'@pkgs/observability.log-event'",
     "replace": "'@platform/observability.log-event'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/sync-engine-harness-ts/tests/no-product-vocabulary.test.ts",
+    "find": "'../sync-engine-client-ts/src'",
+    "replace": "'../sync-engine-client/src'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/sync-engine-harness-ts/tests/no-product-vocabulary.test.ts",
+    "find": "'../sync-engine-server-ts/src'",
+    "replace": "'../sync-engine-server/src'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/sync-engine-harness-ts/tests/no-product-vocabulary.test.ts",
+    "find": "'../sync-engine-shared-ts/src'",
+    "replace": "'../sync-engine-shared/src'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/ui-testing-bun-webview-server-ts/src/browser-call-diagnostics.ts",
+    "find": "ui-testing-bun-webview-shared-ts[/",
+    "replace": "ui-testing-bun-webview-shared[/",
+    "count": 1
+  },
+  {
+    "file": "pkgs/vite-workspace-resolver-server-ts/tests/lingui-macro.test.ts",
+    "find": "'lingui-solid-client-ts/macro'",
+    "replace": "'lingui-solid-client/macro'",
     "count": 1
   }
 ]
