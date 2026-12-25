@@ -41,7 +41,7 @@
   align-items: center;
 }
 .screen[data-measure="menu"] .summary {
-  max-width: 32rem;
+  max-width: var(--ui-max-width-form);
 }
 .screen[data-measure="menu"] [data-component="SelectTrigger"] {
   background: var(--ui-color-surface);

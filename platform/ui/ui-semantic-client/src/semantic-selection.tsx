@@ -4,7 +4,6 @@ import { Checkbox } from '@platform/ui-client/checkbox';
 import { Chip } from '@platform/ui-client/chip';
 import { ChipGroup } from '@platform/ui-client/chip-group';
 import { createFocusTarget } from '@platform/ui-client/focus';
-import { Grid } from '@platform/ui-client/grid';
 import { CheckIcon, ChevronDownIcon } from '@platform/ui-client/icons';
 import { Pressable } from '@platform/ui-client/pressable';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
@@ -145,40 +144,15 @@ type Alternatives<K extends string, Label = string> = Named & {
   options: readonly Alternative<K, Label>[];
 };
 
-/** Keep setup compact and show one current value, even for two choices. */
-export function SetupChoice<K extends string>(
-  props: Alternatives<K, JSX.Element> & Value<K>
-): JSX.Element {
-  const layout = useLayoutMode();
-  return (
-    <Select
-      label={props.label}
-      aria-label={props.accessibleName}
-      surfaceTitle={
-        layout() === 'compact'
-          ? (props.label ?? props.accessibleName)
-          : undefined
-      }
-      triggerDataSet={{ ...props.dataSet, value: props.value }}
-      options={props.options.map(({ key, label, testid }) => ({
-        value: key,
-        label,
-        dataSet: testid ? { testid } : undefined,
-      }))}
-      value={props.value}
-      onValueChange={props.change}
-      disabled={props.disabled}
-    />
-  );
-}
-
-/** A grouped picker can include a custom value editor alongside its presets. */
-export function SetupPicker(props: {
+type GroupedChoice = {
   title: string;
-  value: JSX.Element;
-  dataSet: Tracking & { readonly value: string };
+  value: string;
+  label: JSX.Element;
+  dataSet: Tracking;
   children: (close: () => void) => JSX.Element;
-}): JSX.Element {
+};
+
+function SetupPicker(props: GroupedChoice): JSX.Element {
   const layout = useLayoutMode();
   const [open, setOpen] = createSignal(false);
   const anchor = createFocusTarget();
@@ -188,7 +162,7 @@ export function SetupPicker(props: {
   };
   const trigger = (press: () => void, controls?: () => string | undefined) => (
     <Button
-      title={props.value}
+      title={props.label}
       size="lg"
       fullWidth
       intent="neutral"
@@ -199,7 +173,7 @@ export function SetupPicker(props: {
       aria-controls={controls?.()}
       focusTarget={anchor.target}
       onClick={press}
-      dataSet={props.dataSet}
+      dataSet={{ ...props.dataSet, value: props.value }}
     />
   );
   return (
@@ -229,11 +203,31 @@ export function SetupPicker(props: {
   );
 }
 
-export function PresetGrid(props: { children: JSX.Element }): JSX.Element {
+/** Keep setup compact and show one current value, even for two choices. */
+export function SetupChoice<K extends string>(
+  props: (Alternatives<K, JSX.Element> & Value<K>) | GroupedChoice
+): JSX.Element {
+  if ('children' in props) return <SetupPicker {...props} />;
+  const layout = useLayoutMode();
   return (
-    <Grid columns={3} gap="sm">
-      {props.children}
-    </Grid>
+    <Select
+      label={props.label}
+      aria-label={props.accessibleName}
+      surfaceTitle={
+        layout() === 'compact'
+          ? (props.label ?? props.accessibleName)
+          : undefined
+      }
+      triggerDataSet={{ ...props.dataSet, value: props.value }}
+      options={props.options.map(({ key, label, testid }) => ({
+        value: key,
+        label,
+        dataSet: testid ? { testid } : undefined,
+      }))}
+      value={props.value}
+      onValueChange={props.change}
+      disabled={props.disabled}
+    />
   );
 }
 

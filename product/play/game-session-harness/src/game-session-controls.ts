@@ -81,6 +81,26 @@ function setupSelector(input: GameSessionInput): string | null {
   return null;
 }
 
+async function revealChoice(
+  s: ProductHarness,
+  actor: string,
+  row: string,
+  input: GameSessionInput
+): Promise<void> {
+  const ui = await actorUi(s, actor);
+  const target = gameSessionControl(input);
+  const selector = setupSelector(input);
+  await openGameSessionPlace(s, actor, row, selector ?? target);
+  if (
+    selector !== null &&
+    (await controlUsable(s, actor, selector)) &&
+    (await ui.get(selector).attribute('data-value')) !== input.operation
+  ) {
+    await ui.get(selector).tap();
+    if (!(await ui.get(target).isVisible())) await ui.key('escape');
+  }
+}
+
 async function revealControl(
   s: ProductHarness,
   actor: string,
@@ -89,25 +109,13 @@ async function revealControl(
 ): Promise<void> {
   const ui = await actorUi(s, actor);
   const row = placeRow(input, probe);
-  const target = gameSessionControl(input);
   if (
     input.operation === 'create' &&
     (await ui.get('game-session-new').isVisible())
   ) {
     await ui.get('game-session-new').tap();
   } else if (row === '') await closeGameSessionSheets(s, actor);
-  else {
-    const selector = setupSelector(input);
-    await openGameSessionPlace(s, actor, row, selector ?? target);
-    if (
-      selector !== null &&
-      (await controlUsable(s, actor, selector)) &&
-      (await ui.get(selector).attribute('data-value')) !== input.operation
-    ) {
-      await ui.get(selector).tap();
-      if (!(await ui.get(target).isVisible())) await ui.key('escape');
-    }
-  }
+  else await revealChoice(s, actor, row, input);
   if (
     input.operation === 'clock' &&
     (await ui.get('game-session-minutes').isVisible())

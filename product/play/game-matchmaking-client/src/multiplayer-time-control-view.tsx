@@ -9,11 +9,13 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Quantity } from '@platform/ui-semantic-client/semantic-field';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  Related,
+  Section,
+} from '@platform/ui-semantic-client/semantic-section';
 import {
   ChoiceOption,
-  PresetGrid,
-  SetupPicker,
+  SetupChoice,
 } from '@platform/ui-semantic-client/semantic-selection';
 import { Pace } from '@platform/ui-semantic-client/semantic-session';
 import { MULTIPLAYER_SETTLED_GAMES } from '@product/game-matchmaking-shared/multiplayer-rating';
@@ -99,7 +101,7 @@ function SpeedSection(props: {
           : { testid: `multiplayer-rating-${props.rating.pool}` }
       }
     >
-      <PresetGrid>
+      <Related relationship="presets">
         <For
           each={TIME_CONTROLS.filter((c) => c.speed === props.speed).filter(
             (c, index) =>
@@ -118,7 +120,7 @@ function SpeedSection(props: {
             />
           )}
         </For>
-      </PresetGrid>
+      </Related>
     </Collection>
   );
 }
@@ -223,15 +225,10 @@ type TimeControlProps = {
   readonly onChoose: (timeControl: string) => void;
 };
 
-function ClockMenu(props: {
+function GamePresets(props: {
   clock: TimeControlProps;
-  close: () => void;
+  choose: (id: string) => void;
 }): JSX.Element {
-  const [more, setMore] = createSignal(false);
-  const choose = (id: string) => {
-    props.clock.onChoose(id);
-    props.close();
-  };
   return (
     <>
       <Show when={props.clock.modeName}>
@@ -248,10 +245,26 @@ function ClockMenu(props: {
           <PresetSection
             presets={presets()}
             timeControl={props.clock.timeControl}
-            onChoose={choose}
+            onChoose={props.choose}
           />
         )}
       </Show>
+    </>
+  );
+}
+
+function ClockMenu(props: {
+  clock: TimeControlProps;
+  close: () => void;
+}): JSX.Element {
+  const [more, setMore] = createSignal(false);
+  const choose = (id: string) => {
+    props.clock.onChoose(id);
+    props.close();
+  };
+  return (
+    <>
+      <GamePresets clock={props.clock} choose={choose} />
       <For each={MULTIPLAYER_SPEEDS}>
         {(speed) => (
           <SpeedSection
@@ -295,13 +308,11 @@ export function MultiplayerTimeControlView(
   const speed = () => timeControlOf(props.timeControl)?.speed ?? '';
   return (
     <>
-      <SetupPicker
+      <SetupChoice
         title={t`Choose time`}
-        dataSet={{
-          testid: 'multiplayer-clock-select',
-          value: props.timeControl,
-        }}
-        value={
+        dataSet={{ testid: 'multiplayer-clock-select' }}
+        value={props.timeControl}
+        label={
           <>
             {preset()?.name ?? <SpeedName speed={speed()} />} ·{' '}
             {timeControlChoiceText(props.timeControl)}
@@ -309,7 +320,7 @@ export function MultiplayerTimeControlView(
         }
       >
         {(close) => <ClockMenu clock={props} close={close} />}
-      </SetupPicker>
+      </SetupChoice>
       <ClockBudget players={props.players} timeControl={props.timeControl} />
     </>
   );
