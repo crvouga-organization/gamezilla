@@ -137,18 +137,25 @@ export class TtsAudioCache {
         !this.entries.has(key) &&
         !this.writing.has(key)
     );
-    for (const key of strays) {
-      if (indexed && !/^[0-9a-f]{32}$/.test(key)) await this.store.delete(key);
-      else await this.adopt(key);
+    // Rebuild the index once, including any entries recovered before an I/O failure.
+    let adopted = false;
+    try {
+      for (const key of strays) {
+        if (indexed && !/^[0-9a-f]{32}$/.test(key))
+          await this.store.delete(key);
+        else if (await this.adopt(key)) adopted = true;
+      }
+    } finally {
+      if (this.evict() === 0 && adopted) this.persist();
     }
-    this.evict();
   }
 
   private async adopt(key: string): Promise<boolean> {
     const stored = await this.store.get(key);
     if (stored === null) return false;
     await stored.body.cancel();
-    if (!this.entries.has(key)) this.remember(key, stored.size);
+    if (this.entries.has(key)) return false;
+    this.place(key, stored.size);
     return true;
   }
 

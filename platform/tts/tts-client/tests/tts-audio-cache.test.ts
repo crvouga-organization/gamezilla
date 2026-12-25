@@ -145,3 +145,19 @@ test('the cache rejects a recording truncated since the previous run', async () 
   expect(await reopened.contains('cue')).toBe(false);
   await reopened.settled();
 });
+
+test('recovering audio without an index persists one complete index', async () => {
+  const store = new ObjectStoreImplInMemory();
+  for (let i = 0; i < 100; i++) await store.put(String(i), bytes(1), 'x');
+  const writes = spyOn(store, 'put');
+  const cache = new TtsAudioCache(store);
+  await cache.contains('missing');
+  await cache.settled();
+  expect(writes).toHaveBeenCalledTimes(1);
+  expect(cache.keys()).toHaveLength(100);
+  const reopened = new TtsAudioCache(store);
+  await reopened.contains('missing');
+  await reopened.settled();
+  expect(reopened.keys()).toEqual(cache.keys());
+  expect(writes).toHaveBeenCalledTimes(1);
+});

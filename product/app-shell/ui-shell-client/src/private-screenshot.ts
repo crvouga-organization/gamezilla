@@ -210,7 +210,12 @@ function nativeCapturePlugin(view: BrowserWindow): NativeCapturePlugin | null {
   };
 }
 
-function decodeBase64(view: BrowserWindow, encoded: string): Uint8Array {
+function decodeBase64(
+  view: BrowserWindow,
+  encoded: string
+): Uint8Array<ArrayBuffer> {
+  if (typeof Uint8Array.fromBase64 === 'function')
+    return Uint8Array.fromBase64(encoded);
   const binary = view.atob(encoded);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
@@ -235,7 +240,7 @@ function hidePrivateRegions(document: Document): () => void {
 async function annotateNativeBytes(args: {
   readonly document: Document;
   readonly view: BrowserWindow;
-  readonly bytes: Uint8Array;
+  readonly bytes: Uint8Array<ArrayBuffer>;
   readonly contentType: string;
   readonly options: ScreenshotOptions | undefined;
 }): Promise<ScreenshotFile | null> {
@@ -245,7 +250,7 @@ async function annotateNativeBytes(args: {
   if (!hasMarks) return { contentType, bytes };
   if (typeof view.createImageBitmap !== 'function')
     return { contentType, bytes };
-  const blob = new Blob([bytes.slice()], { type: contentType });
+  const blob = new Blob([bytes], { type: contentType });
   const bitmap = await view.createImageBitmap(blob);
   const canvas = document.createElement('canvas');
   canvas.width = bitmap.width;

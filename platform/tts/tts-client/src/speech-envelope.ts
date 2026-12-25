@@ -58,27 +58,28 @@ function decodeAudio(
   });
 }
 
-function smoothAndNormalize(raw: readonly number[]): readonly number[] {
-  let peak = 0;
-  for (const value of raw) {
-    if (value > peak) peak = value;
-  }
-  if (peak <= 0) return raw.map(() => 0);
+function smoothAndNormalize(levels: number[], peak: number): readonly number[] {
+  if (peak <= 0) return levels.fill(0);
   const range = 1 - NOISE_FLOOR;
   assert.positive(range, 'speech envelope noise floor span must be positive');
-  const normalized: number[] = [];
-  for (const value of raw) {
+  const normalize = (value: number) => {
     const scaled = value / peak;
-    normalized.push(
-      scaled <= NOISE_FLOOR ? 0 : Math.min(1, (scaled - NOISE_FLOOR) / range)
-    );
+    return scaled <= NOISE_FLOOR
+      ? 0
+      : Math.min(1, (scaled - NOISE_FLOOR) / range);
+  };
+  // Keep the unsmoothed neighbours while overwriting each completed window.
+  let current = normalize(levels[0] ?? 0);
+  let previous = current;
+  for (let index = 0; index < levels.length; index++) {
+    const next =
+      index + 1 < levels.length ? normalize(levels[index + 1] ?? 0) : current;
+    levels[index] =
+      Math.round(((previous + current * 2 + next) / 4) * 1000) / 1000;
+    previous = current;
+    current = next;
   }
-  return normalized.map((_, index) => {
-    const prev = normalized[Math.max(0, index - 1)] ?? 0;
-    const curr = normalized[index] ?? 0;
-    const next = normalized[Math.min(normalized.length - 1, index + 1)] ?? 0;
-    return Math.round(((prev + curr * 2 + next) / 4) * 1000) / 1000;
-  });
+  return levels;
 }
 
 export function computeRmsEnvelope(
@@ -91,6 +92,7 @@ export function computeRmsEnvelope(
   const step = Math.max(1, Math.floor(sampleRate / samplesPerSecond));
   const frameCount = Math.ceil(channel.length / step);
   const raw: number[] = [];
+  let peak = 0;
   for (let frame = 0; frame < frameCount; frame += 1) {
     const start = frame * step;
     const end = Math.min(channel.length, start + step);
@@ -99,9 +101,11 @@ export function computeRmsEnvelope(
       const sample = channel[i] ?? 0;
       sumSq += sample * sample;
     }
-    raw.push(Math.sqrt(sumSq / Math.max(1, end - start)));
+    const rms = Math.sqrt(sumSq / Math.max(1, end - start));
+    if (rms > peak) peak = rms;
+    raw.push(rms);
   }
-  return smoothAndNormalize(raw);
+  return smoothAndNormalize(raw, peak);
 }
 
 export async function extractSpeechEnvelope(
