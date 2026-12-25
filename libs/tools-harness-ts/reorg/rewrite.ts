@@ -52,13 +52,18 @@ const TIERS = new Set([
 ]);
 
 const EMPTIED = new Set(['libs', 'pkgs']);
-const UNTRACKED_ROOT = /^(?:node_modules|\.[a-z][\w-]*)(?:\/|$)/;
+const HIDDEN_ROOT = /^(?:node_modules|\.[a-z][\w-]*)(?=\/|$)/;
 const WORKSPACE_ROOT = /^(?:libs|pkgs|specs|apps)\/[^/]+/;
 
 interface Target {
   readonly to: string;
   readonly extension: string;
   readonly heuristic: boolean;
+}
+
+function inUntrackedRoot(plan: Plan, target: string): boolean {
+  const folder = target.match(HIDDEN_ROOT)?.[0];
+  return folder !== undefined && !plan.targets.has(folder);
 }
 
 function relativeTarget(
@@ -153,7 +158,7 @@ function relative(
   const target = resolveFrom(posix.dirname(file), token);
   if (EMPTIED.has(target))
     return { start, token, replacement: token, kind: 'manual' };
-  const hit = UNTRACKED_ROOT.test(target)
+  const hit = inUntrackedRoot(plan, target)
     ? { to: target, extension: '', heuristic: true }
     : relativeTarget(plan, target, token.endsWith('/'));
   if (
