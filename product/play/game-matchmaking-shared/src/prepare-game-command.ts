@@ -438,7 +438,6 @@ async function followRoomWithinRevision(
   if (
     shown === null ||
     shown.id !== stored.id ||
-    shown.outcome !== 'ongoing' ||
     shown.revision !== stored.revision
   )
     return decision;

@@ -1,0 +1,95 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "prepared-draw-older-than-record-after-room-ended",
+  "summary": "matches/groups breaks matched-game.record-keeps-what-the-room-decided: the record goes back to an earlier state: {\"record\":{\"id\":\"match-9d7…",
+  "invariant": "matched-game.record-keeps-what-the-room-decided",
+  "issue": 3743,
+  "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "747990d754383a7c",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 447188672,
+      "input": {
+        "begins": "under way",
+        "choices": ["quoridor-four/3d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["cat-laptop"]
+              },
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["ann-laptop"]
+              },
+              {
+                "action": "resignMultiplayer",
+                "args": ["bob-laptop"]
+              },
+              {
+                "action": "synchronizeLiveMatch",
+                "args": ["cat-phone"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 19,
+              "index": 1
+            },
+            {
+              "at": 32,
+              "index": 3
+            },
+            {
+              "at": 33,
+              "index": 2
+            },
+            {
+              "at": 34,
+              "index": 1
+            },
+            {
+              "at": 35,
+              "index": 3
+            },
+            {
+              "at": 36,
+              "index": 2
+            },
+            {
+              "at": 38,
+              "index": 2
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
