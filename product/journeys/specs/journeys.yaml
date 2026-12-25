@@ -13,8 +13,8 @@ journeys:
     endsIn:
     - 'Multiplayer: Playing multiplayer'
     gherkin:
-    - specs/app-shell/multiplayer-return.feature
-    - specs/play/matched-game-draw-offers.feature
+    - product/app-shell/specs/multiplayer-return.feature
+    - product/play/specs/matched-game-draw-offers.feature
   Offering the multiplayer draw back accepts it:
     description: The recipient's reciprocal draw offer ends the game as an agreed draw.
     events:
@@ -27,8 +27,8 @@ journeys:
     endsIn:
     - 'Multiplayer: Drawn result'
     gherkin:
-    - specs/app-shell/multiplayer-return.feature
-    - specs/play/matched-game-draw-offers.feature
+    - product/app-shell/specs/multiplayer-return.feature
+    - product/play/specs/matched-game-draw-offers.feature
   A Game Session draw refusal needs the sender's next move:
     description: A declined offer cannot be repeated until its sender makes the next legal move.
     events:
@@ -44,8 +44,8 @@ journeys:
     endsIn:
     - 'Game Session: Draw offered'
     gherkin:
-    - specs/app-shell/session-return.feature
-    - specs/play/game-session-draw-offers.feature
+    - product/app-shell/specs/session-return.feature
+    - product/play/specs/game-session-draw-offers.feature
   A Game Session clock needs mating material for a win:
     description: A waiting draw offer does not stop the clock; expiration against a side unable to mate produces a draw.
     events:
@@ -58,9 +58,9 @@ journeys:
     endsIn:
     - 'Game Session: Drawn result'
     gherkin:
-    - specs/app-shell/session-return.feature
-    - specs/chess/game-session-material.feature
-    - specs/play/game-session-cannot-win.feature
+    - product/app-shell/specs/session-return.feature
+    - product/games/chess/specs/game-session-material.feature
+    - product/play/specs/game-session-cannot-win.feature
   Returning to a puzzle observes the saved wrong-move result:
     description: Leaving for Profile and returning opens the saved attempt; retry remains an explicit choice.
     events:
@@ -78,8 +78,8 @@ journeys:
     endsIn:
     - 'Puzzles: Wrong move'
     gherkin:
-    - specs/app-shell/puzzle-return.feature
-    - specs/play/puzzle-attempt-resume.feature
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-attempt-resume.feature
   Plus credit pays before an expired card:
     description: Unused yearly value becomes Plus credit on the monthly plan and a covered renewal remains active.
     events:
@@ -94,8 +94,8 @@ journeys:
     - 'Billing: Active membership'
     - 'Access: Paid access'
     gherkin:
-    - specs/app-shell/membership-return.feature
-    - specs/billing/plus-credit.feature
+    - product/app-shell/specs/membership-return.feature
+    - product/billing/specs/plus-credit.feature
   Signing out everywhere clears this device's current identity:
     description: The owned device list explains other signed-in devices; signing out everywhere ends the current session too.
     events:
@@ -108,9 +108,9 @@ journeys:
     - 'Identity: Guest'
     - 'Profile: Viewing the profile'
     gherkin:
-    - specs/app-shell/manage.feature
-    - specs/profile/devices.feature
-    - specs/profile/sessions.feature
+    - product/app-shell/specs/manage.feature
+    - product/profile/specs/devices.feature
+    - product/profile/specs/sessions.feature
   A left space can be joined again while open:
     description: Leaving succeeds in place and offers rejoining the same open space.
     events:
@@ -124,8 +124,8 @@ journeys:
     endsIn:
     - 'Spaces: Joined a space'
     gherkin:
-    - specs/spaces/space-live-presence.feature
-    - specs/journeys/join-and-offline.feature#scenario-a-guest-rejoins-while-the-same-space-is-still-open
+    - product/spaces/specs/space-live-presence.feature
+    - product/journeys/specs/join-and-offline.feature#scenario-a-guest-rejoins-while-the-same-space-is-still-open
   Opening the app lands on Spaces:
     description: A fresh app starts on its Spaces tab; opening is the root initial state.
     events: []
@@ -133,8 +133,8 @@ journeys:
     - 'Identity: Guest'
     - 'Spaces: Lobby'
     gherkin:
-    - specs/journeys/critical-journeys.feature
-    - specs/app-shell/app-shell.feature
+    - product/journeys/specs/critical-journeys.feature
+    - product/app-shell/specs/app-shell.feature
     tour: true
   Google sign-in preserves the profile:
     description: Prove an account, finish signing in, and return to the current profile.
@@ -148,9 +148,9 @@ journeys:
     - 'Identity: Account signed in'
     - 'Profile: Viewing the profile'
     gherkin:
-    - specs/app-shell/changing-places.feature
-    - specs/profile/sign-in.feature
-    - specs/auth/matching-accounts.feature
+    - product/app-shell/specs/changing-places.feature
+    - product/profile/specs/sign-in.feature
+    - product/auth/specs/matching-accounts.feature
     tour: true
   Signing out affects this device:
     description: Confirmation and success sign this device out while keeping a visible profile.
@@ -167,9 +167,9 @@ journeys:
     - 'Identity: Guest'
     - 'Profile: Viewing the profile'
     gherkin:
-    - specs/app-shell/changing-places.feature
-    - specs/journeys/critical-journeys.feature
-    - specs/profile/sign-in.feature
+    - product/app-shell/specs/changing-places.feature
+    - product/journeys/specs/critical-journeys.feature
+    - product/profile/specs/sign-in.feature
     tour: true
   A refused profile edit can be corrected:
     description: A taken name keeps the current profile; a corrected edit then succeeds.
@@ -183,9 +183,9 @@ journeys:
     endsIn:
     - 'Profile: Viewing the profile'
     gherkin:
-    - specs/app-shell/manage.feature
-    - specs/profile/profile-edit.feature
-    - specs/profile/username-rules.feature
+    - product/app-shell/specs/manage.feature
+    - product/profile/specs/profile-edit.feature
+    - product/profile/specs/username-rules.feature
     tour: true
   Host, share, rename and stop a space:
     description: Start a space, share its link, recover from a refused name, stop it, then return to Spaces.
@@ -206,10 +206,10 @@ journeys:
     endsIn:
     - 'Spaces: Lobby'
     gherkin:
-    - specs/app-shell/manage.feature
-    - specs/journeys/critical-journeys.feature
-    - specs/spaces/space-start.feature
-    - specs/spaces/space-stop.feature
+    - product/app-shell/specs/manage.feature
+    - product/journeys/specs/critical-journeys.feature
+    - product/spaces/specs/space-start.feature
+    - product/spaces/specs/space-stop.feature
     tour: true
   Joining an open space keeps leaving available:
     description: A guest joins from a link, confirms leaving, and sees the left space with rejoining available.
@@ -222,7 +222,7 @@ journeys:
     endsIn:
     - 'Spaces: Left space'
     gherkin:
-    - specs/journeys/join-and-offline.feature
+    - product/journeys/specs/join-and-offline.feature
     tour: true
   A stopped space link cannot restart its game:
     description: A link to a stopped space explains the outcome and returns to Spaces.
@@ -232,8 +232,8 @@ journeys:
     endsIn:
     - 'Spaces: Lobby'
     gherkin:
-    - specs/journeys/join-and-offline.feature
-    - specs/spaces/space-links.feature
+    - product/journeys/specs/join-and-offline.feature
+    - product/spaces/specs/space-links.feature
     tour: true
   Solve a first puzzle and deliberately move on:
     description: The first puzzle is solved; moving on is a separate choice unless auto-advance is configured.
@@ -250,9 +250,9 @@ journeys:
     endsIn:
     - 'Puzzles: Solving'
     gherkin:
-    - specs/app-shell/changing-places.feature
-    - specs/journeys/critical-journeys.feature
-    - specs/play/puzzle-attempt-resume.feature
+    - product/app-shell/specs/changing-places.feature
+    - product/journeys/specs/critical-journeys.feature
+    - product/play/specs/puzzle-attempt-resume.feature
     tour: true
   Hints, wrong moves and review keep one attempt:
     description: A wrong move needs retry; hints and review stay attached to the same puzzle.
@@ -274,9 +274,9 @@ journeys:
     endsIn:
     - 'Puzzles: Solved'
     gherkin:
-    - specs/app-shell/puzzle-return.feature
-    - specs/play/puzzle-refusals.feature
-    - specs/play/puzzle-review.feature
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-refusals.feature
+    - product/play/specs/puzzle-review.feature
     tour: true
   Signing in lifts the guest puzzle limit:
     description: At the allowance, the published sign-in result both changes identity and enables a fresh start.
@@ -295,9 +295,9 @@ journeys:
     - 'Identity: Account signed in'
     - 'Puzzles: Solving'
     gherkin:
-    - specs/app-shell/puzzle-return.feature
-    - specs/play/puzzle-quota.feature
-    - specs/play/puzzle-limit-upgrade.feature
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-quota.feature
+    - product/play/specs/puzzle-limit-upgrade.feature
     tour: true
   A watched board catches up then its space stops:
     description: An offline watcher keeps their board, reconnects, then sees the space stop.
@@ -315,10 +315,10 @@ journeys:
     endsIn:
     - 'Spaces: Lobby'
     gherkin:
-    - specs/app-shell/puzzle-return.feature
-    - specs/play/puzzle-offline.feature
-    - specs/play/puzzle-late-watcher.feature
-    - specs/spaces/space-stop.feature
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-offline.feature
+    - product/play/specs/puzzle-late-watcher.feature
+    - product/spaces/specs/space-stop.feature
     tour: true
   Preview and save a puzzle feed then keep playing:
     description: The feed preview reaches its boundary, saves permitted choices, and returns to a fresh puzzle.
@@ -344,9 +344,9 @@ journeys:
     endsIn:
     - 'Puzzles: Solving'
     gherkin:
-    - specs/app-shell/puzzle-return.feature
-    - specs/play/puzzle-feed.feature
-    - specs/play/puzzle-feed-sticks.feature
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-feed.feature
+    - product/play/specs/puzzle-feed-sticks.feature
     tour: true
   A shared puzzle opens in practice without another rated start:
     description: An already played linked puzzle opens for practice and reaches that puzzle’s board.
@@ -361,8 +361,8 @@ journeys:
     endsIn:
     - 'Puzzles: Solving'
     gherkin:
-    - specs/app-shell/puzzle-return.feature
-    - specs/play/puzzle-link.feature
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-link.feature
     tour: true
   Puzzle results remain reviewable:
     description: A finished puzzle leads to the owned history, a recorded attempt and its unchanged result.
@@ -381,9 +381,9 @@ journeys:
     endsIn:
     - 'Puzzle History: Puzzle results'
     gherkin:
-    - specs/app-shell/puzzle-return.feature
-    - specs/play/puzzle-stats.feature
-    - specs/play/puzzle-review.feature
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-stats.feature
+    - product/play/specs/puzzle-review.feature
     tour: true
   Plus unlocks another hosted space:
     description: An account sees the hosting denial, completes checkout, then uses the current permission to create
@@ -408,9 +408,9 @@ journeys:
     - 'Identity: Account signed in'
     - 'Spaces: Hosting a space'
     gherkin:
-    - specs/app-shell/membership-return.feature
-    - specs/spaces/space-host-limit.feature
-    - specs/billing/subscribe.feature
+    - product/app-shell/specs/membership-return.feature
+    - product/spaces/specs/space-host-limit.feature
+    - product/billing/specs/subscribe.feature
     tour: true
   Cancellation keeps access through the period and grace:
     description: A trial becomes paid, cancellation is scheduled, the period and grace end, and free limits apply.
@@ -434,9 +434,9 @@ journeys:
     endsIn:
     - 'Billing: Free access'
     gherkin:
-    - specs/app-shell/membership-return.feature
-    - specs/billing/membership-cancellation.feature
-    - specs/billing/grace-ends.feature
+    - product/app-shell/specs/membership-return.feature
+    - product/billing/specs/membership-cancellation.feature
+    - product/billing/specs/grace-ends.feature
     tour: true
   Export, expiry and permanent account deletion:
     description: The owner downloads an export, confirms deletion, waits for provider cancellation and starts as
@@ -463,10 +463,10 @@ journeys:
     - 'Identity: Guest'
     - 'Spaces: Lobby'
     gherkin:
-    - specs/app-shell/account-closure.feature
-    - specs/profile/personal-data-export.feature
-    - specs/profile/account-deletion.feature
-    - specs/billing/deleted-account-payments.feature
+    - product/app-shell/specs/account-closure.feature
+    - product/profile/specs/personal-data-export.feature
+    - product/profile/specs/account-deletion.feature
+    - product/billing/specs/deleted-account-payments.feature
     tour: true
   An incoming friendship becomes discoverable and can be removed:
     description: An accepted request becomes a friendship; removing it returns to the people choices.
@@ -486,9 +486,9 @@ journeys:
     endsIn:
     - 'Friends: People and friends'
     gherkin:
-    - specs/app-shell/social-return.feature
-    - specs/friends/friend-request-accept.feature
-    - specs/friends/friend-remove.feature
+    - product/app-shell/specs/social-return.feature
+    - product/friends/specs/friend-request-accept.feature
+    - product/friends/specs/friend-remove.feature
     tour: true
   Inbox outcomes do not revive ended requests:
     description: An inbox action fails, retries successfully, then an ended request is archived.
@@ -510,8 +510,8 @@ journeys:
     endsIn:
     - 'Inbox: Inbox'
     gherkin:
-    - specs/app-shell/social-return.feature
-    - specs/friends/friend-request-inbox.feature
+    - product/app-shell/specs/social-return.feature
+    - product/friends/specs/friend-request-inbox.feature
     tour: true
   A guest starts multiplayer search:
     description: A guest finds an opponent without an account and is waiting for one.
@@ -526,9 +526,9 @@ journeys:
     - 'Identity: Guest'
     - 'Multiplayer: Finding an opponent'
     gherkin:
-    - specs/app-shell/changing-places.feature
-    - specs/journeys/multiplayer-game.feature
-    - specs/play/finding-an-opponent.feature
+    - product/app-shell/specs/changing-places.feature
+    - product/journeys/specs/multiplayer-game.feature
+    - product/play/specs/finding-an-opponent.feature
     tour: true
   Multiplayer search, game and rematch form one journey:
     description: Two accounts are matched, play, finish, agree on a rematch and play with swapped colours.
@@ -553,9 +553,9 @@ journeys:
     endsIn:
     - 'Multiplayer: Playing multiplayer'
     gherkin:
-    - specs/app-shell/multiplayer-return.feature
-    - specs/journeys/multiplayer-game.feature
-    - specs/play/matched-game-rematch.feature
+    - product/app-shell/specs/multiplayer-return.feature
+    - product/journeys/specs/multiplayer-game.feature
+    - product/play/specs/matched-game-rematch.feature
     tour: true
   Returning to multiplayer sees the completed outcome:
     description: Connection loss keeps the old board; returning shows the durable finished game.
@@ -579,9 +579,9 @@ journeys:
     endsIn:
     - 'Multiplayer: Finished multiplayer'
     gherkin:
-    - specs/app-shell/multiplayer-return.feature
-    - specs/journeys/multiplayer-game.feature
-    - specs/play/matched-game-offline.feature
+    - product/app-shell/specs/multiplayer-return.feature
+    - product/journeys/specs/multiplayer-game.feature
+    - product/play/specs/matched-game-offline.feature
     tour: true
   A Game Session with a bot uses the same readiness and play flow:
     description: A guest configures the sides, becomes ready, starts, plays and resigns.
@@ -604,9 +604,9 @@ journeys:
     - 'Identity: Guest'
     - 'Game Session: Finished'
     gherkin:
-    - specs/app-shell/session-return.feature
-    - specs/journeys/game-session.feature
-    - specs/play/game-session-creation.feature
+    - product/app-shell/specs/session-return.feature
+    - product/journeys/specs/game-session.feature
+    - product/play/specs/game-session-creation.feature
     tour: true
   An invited participant agrees to the current Game Session:
     description: An invited person accepts their reserved side; readiness permits the creator to start.
@@ -625,10 +625,10 @@ journeys:
     endsIn:
     - 'Game Session: Playing'
     gherkin:
-    - specs/app-shell/session-return.feature
-    - specs/journeys/game-session.feature
-    - specs/play/game-session-invitations.feature
-    - specs/play/game-session-readiness.feature
+    - product/app-shell/specs/session-return.feature
+    - product/journeys/specs/game-session.feature
+    - product/play/specs/game-session-invitations.feature
+    - product/play/specs/game-session-readiness.feature
     tour: true
   An early away claim cannot steal a Game Session:
     description: The active game survives an early claim, and a later permitted claim finishes it.
@@ -649,8 +649,8 @@ journeys:
     endsIn:
     - 'Game Session: Finished'
     gherkin:
-    - specs/app-shell/session-return.feature
-    - specs/play/game-session-away.feature
+    - product/app-shell/specs/session-return.feature
+    - product/play/specs/game-session-away.feature
     tour: true
   A bug report that cannot be sent yet still reaches the team:
     description: A bug report that cannot reach the team is kept on the device, then reaches the team without being reported again.
@@ -663,9 +663,9 @@ journeys:
     endsIn:
     - 'Bug report: Sent'
     gherkin:
-    - specs/app-shell/interruption-return.feature
-    - specs/feedback/reporting-a-bug.feature
-    - specs/feedback/delivery.feature
+    - product/app-shell/specs/interruption-return.feature
+    - product/feedback/specs/reporting-a-bug.feature
+    - product/feedback/specs/delivery.feature
     tour: true
   Opening offline and updating keep an app to return to:
     description: A fresh device needs a connection; an old app preserves data until it updates.
@@ -679,9 +679,9 @@ journeys:
     endsIn:
     - 'Settings: Settings home'
     gherkin:
-    - specs/app-shell/interruption-return.feature
-    - specs/app-shell/offline-open.feature
-    - specs/app-shell/app-updates.feature
+    - product/app-shell/specs/interruption-return.feature
+    - product/app-shell/specs/offline-open.feature
+    - product/app-shell/specs/app-updates.feature
     tour: true
   Device preferences survive closing the app:
     description: Sound choices can be revisited after reopening without changing identity.
@@ -701,8 +701,8 @@ journeys:
     - 'Identity: Account signed in'
     - 'Settings: About'
     gherkin:
-    - specs/app-shell/manage.feature
-    - specs/app-shell/settings.feature
+    - product/app-shell/specs/manage.feature
+    - product/app-shell/specs/settings.feature
     tour: true
   Test worlds and checkpoints keep independent devices:
     description: Selecting a device does not act in the apps; a compatible checkpoint restores the world.
@@ -718,9 +718,9 @@ journeys:
     endsIn:
     - 'Test Worlds: Selected device'
     gherkin:
-    - specs/developer-tools/model-tools.feature
-    - specs/developer-tools/test-world-views.feature
-    - specs/developer-tools/checkpoints.feature
+    - product/developer-tools/specs/model-tools.feature
+    - product/developer-tools/specs/test-world-views.feature
+    - product/developer-tools/specs/checkpoints.feature
     tour: true
   The User Observatory shows who is online:
     description: An authorized person sees who is online now and watches someone live.
@@ -734,9 +734,9 @@ journeys:
     endsIn:
     - 'Observatory: User Observatory'
     gherkin:
-    - specs/developer-tools/model-administration.feature
-    - specs/observatory/online-now.feature
-    - specs/observatory/watching-live.feature
+    - product/developer-tools/specs/model-administration.feature
+    - product/observatory/specs/online-now.feature
+    - product/observatory/specs/watching-live.feature
     tour: true
   A notebook copy waits for its own answer:
     description: Duplicating a question does not start it; asking it shows its answer or failure.
@@ -752,8 +752,8 @@ journeys:
     endsIn:
     - 'Notebook: Notebook'
     gherkin:
-    - specs/developer-tools/model-tools.feature
-    - specs/developer-tools/data-notebook.feature
+    - product/developer-tools/specs/model-tools.feature
+    - product/developer-tools/specs/data-notebook.feature
     tour: true
   A release refusal cannot be cleared by old evidence:
     description: Unproven evidence refuses release; current automated passes permit the same edition.
@@ -768,8 +768,8 @@ journeys:
     endsIn:
     - 'Release: Release permitted'
     gherkin:
-    - specs/developer-tools/model-tools.feature
-    - specs/developer-tools/release-check.feature
+    - product/developer-tools/specs/model-tools.feature
+    - product/developer-tools/specs/release-check.feature
     tour: true
   Independent notes preserve offline writing and deletion:
     description: The notes example returns from offline writing and refuses resurrection of a removed note.
@@ -783,9 +783,9 @@ journeys:
     endsIn:
     - 'Notes: Removed note'
     gherkin:
-    - specs/developer-tools/model-examples.feature
-    - specs/sync-engine/notes-offline.feature
-    - specs/sync-engine/note-deleting.feature
+    - product/developer-tools/specs/model-examples.feature
+    - platform/sync-engine/specs/notes-offline.feature
+    - platform/sync-engine/specs/note-deleting.feature
     tour: true
   Independent room ownership connects to its timed match:
     description: The room example claims ownership, updates its tally and reaches a timed outcome.
@@ -800,10 +800,10 @@ journeys:
     endsIn:
     - 'Room: Owned room'
     gherkin:
-    - specs/developer-tools/model-examples.feature
-    - specs/room/ownership.feature
-    - specs/room/tally.feature
-    - specs/room/match-clock.feature
+    - product/developer-tools/specs/model-examples.feature
+    - platform/room/specs/ownership.feature
+    - platform/room/specs/tally.feature
+    - platform/room/specs/match-clock.feature
     tour: true
   A complete general match hands into chess play:
     description: A general matchmaking wait produces a complete lasting match before the chess board opens.
@@ -818,9 +818,9 @@ journeys:
     endsIn:
     - 'Multiplayer: Playing multiplayer'
     gherkin:
-    - specs/developer-tools/model-boards.feature
-    - specs/matchmaking/complete-groups.feature
-    - specs/play/finding-an-opponent.feature
+    - product/developer-tools/specs/model-boards.feature
+    - platform/matchmaking/specs/complete-groups.feature
+    - product/play/specs/finding-an-opponent.feature
     tour: true
   Board gestures, promotion and personal marks stay on their board:
     description: The board example rejects an illegal drag, offers promotion and preserves personal marks separately.
@@ -839,10 +839,10 @@ journeys:
     endsIn:
     - 'Chess Board: Settled board'
     gherkin:
-    - specs/developer-tools/model-boards.feature
-    - specs/chess/board-promotion.feature
-    - specs/chess/board-annotations.feature
-    - specs/chess/board-independence.feature
+    - product/developer-tools/specs/model-boards.feature
+    - product/games/chess/specs/board-promotion.feature
+    - product/games/chess/specs/board-annotations.feature
+    - product/games/chess/specs/board-independence.feature
     tour: true
   Puzzle import refuses a silent failure:
     description: The team sees an import failure, retries, and sees the accepted and broken item outcome.
@@ -861,8 +861,8 @@ journeys:
     endsIn:
     - 'Puzzle loading result: Finished'
     gherkin:
-    - specs/developer-tools/model-administration.feature
-    - specs/play/puzzle-adding.feature
+    - product/developer-tools/specs/model-administration.feature
+    - product/play/specs/puzzle-adding.feature
     tour: true
   Maintenance interruption, recovery and retirement stay explicit:
     description: The maintenance contract resumes interrupted work and distinguishes completion from retirement.
@@ -882,9 +882,9 @@ journeys:
     endsIn:
     - 'Database Maintenance: Maintenance evidence'
     gherkin:
-    - specs/developer-tools/model-examples.feature
-    - specs/db/persisted-interruption.feature
-    - specs/db/retirement.feature
+    - product/developer-tools/specs/model-examples.feature
+    - platform/db/specs/persisted-interruption.feature
+    - platform/db/specs/retirement.feature
     tour: true
   Explore the whole product:
     description: One continuous guided route visits every composed module, including the team tools and the separately
@@ -1030,6 +1030,6 @@ journeys:
     - 'Identity: Account signed in'
     - 'Spaces: Lobby'
     gherkin:
-    - specs/developer-tools/model-tour.feature
+    - product/developer-tools/specs/model-tour.feature
     - docs/BDD.md#context-map
     tour: true
