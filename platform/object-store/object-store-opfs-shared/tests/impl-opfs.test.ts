@@ -1,9 +1,10 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createOpfsObjectStore } from '@platform/object-store-opfs-shared/impl-opfs';
 import { createMemoryOpfsRoot } from '@platform/object-store-opfs-shared/memory-opfs';
-import { readBytes } from '@platform/object-store-shared/helpers';
+import { objectSize, readBytes } from '@platform/object-store-shared/helpers';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { lazyObjectStore } from '@platform/object-store-shared/lazy-object-store';
 import { runObjectStoreContractTests } from '@platform/object-store-shared/object-store-contract';
 
 describe('ObjectStore — ObjectStoreImplOpfs (port suite)', () => {
@@ -141,4 +142,48 @@ describe('ObjectStoreImplOpfs listKeys', () => {
     expect(await store.listKeys()).toContain('tts/voice/clip.mp3');
     expect(ttsScans()).toBe(1);
   });
+});
+
+test('lazy prefixed size reads the live OPFS file length without reading audio or its sidecar', async () => {
+  const root = createMemoryOpfsRoot();
+  const store = createOpfsObjectStore({
+    baseDir: 'media',
+    getRoot: () => Promise.resolve(root),
+  });
+  const audio = lazyObjectStore(async () => store).withPrefix('audio');
+  const get = spyOn(store, 'get');
+  expect(await objectSize(audio, 'cue')).toBeNull();
+  await audio.put('cue', new Uint8Array(40), 'audio/mpeg');
+  expect(await objectSize(audio, 'cue')).toBe(40);
+  expect(await objectSize(store, 'cue')).toBeNull();
+  await audio.put('cue', new Uint8Array(2), 'audio/mpeg');
+  expect(await objectSize(audio, 'cue')).toBe(2);
+  await audio.delete('cue');
+  expect(await objectSize(audio, 'cue')).toBeNull();
+  expect(get).not.toHaveBeenCalled();
+});
+
+test('cancelling a lazy prefixed listing closes the active OPFS iterator', async () => {
+  const controller = new AbortController();
+  const root = createMemoryOpfsRoot();
+  const base = await root.getDirectoryHandle('cache', { create: true });
+  const audio = await base.getDirectoryHandle('audio', { create: true });
+  root.getDirectoryHandle = () => Promise.resolve(base);
+  base.getDirectoryHandle = () => Promise.resolve(audio);
+  const visited: string[] = [];
+  audio.keys = async function* () {
+    for (const key of ['a.bin', 'b.bin', 'c.bin']) {
+      visited.push(key);
+      if (key === 'b.bin') controller.abort(new Error('closed'));
+      yield key;
+    }
+  };
+  const store = lazyObjectStore(async () =>
+    createOpfsObjectStore({
+      baseDir: 'cache',
+      getRoot: () => Promise.resolve(root),
+    })
+  ).withPrefix('audio');
+  await expect(store.listKeys('', controller.signal)).rejects.toThrow('closed');
+  expect(visited).toEqual(['a.bin', 'b.bin']);
 });

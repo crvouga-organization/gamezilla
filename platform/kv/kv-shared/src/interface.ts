@@ -6,7 +6,8 @@ export type KvRecord = AttributeState;
 export interface Kv {
   get(key: Keyword): Promise<KvRecord | null>;
 
-  put(key: Keyword, value: KvRecord): Promise<void>;
+  /** Consecutive coalescible snapshots may share the last write and its result. */
+  put(key: Keyword, value: KvRecord, mode?: 'coalesce'): Promise<void>;
 
   zap(key: Keyword): Promise<void>;
 

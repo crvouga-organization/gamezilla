@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
 
@@ -24,6 +25,7 @@ export type TtsClientOptions = {
   readonly objectStore: ObjectStore;
   readonly fetch: FetchFn;
   readonly cacheLimits?: TtsAudioCacheLimits;
+  readonly timers?: Timers | undefined;
 };
 
 export type RecordingRequest = TtsSynthesizeRequest & {
@@ -70,7 +72,8 @@ export class TtsClient {
     this.fetchFn = options.fetch;
     this.cache = new TtsAudioCache(
       options.objectStore.withPrefix(ObjectStorePrefix.ttsAudio),
-      options.cacheLimits
+      options.cacheLimits,
+      options.timers
     );
   }
 
@@ -80,6 +83,7 @@ export class TtsClient {
 
   dispose(): void {
     this.disposed = true;
+    this.cache.dispose();
     this.envelopes.clear();
     for (const url of this.liveUrls.splice(0)) revokeObjectUrl(url);
     assert.ok(
@@ -171,6 +175,7 @@ export class TtsClient {
     });
     const contentType = ttsContentTypeFor(req.format);
     const cached = await this.cache.contains(hash);
+    if (this.disposed) throw new TtsClientError('Audio client disposed', 0);
     if (
       !cached &&
       (req.localOnly || req.available?.has(`${hash}.${req.format}`) === false)

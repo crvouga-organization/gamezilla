@@ -116,6 +116,23 @@ class ObjectStoreImplOpfs implements ObjectStore {
     );
   }
 
+  async size(key: string): Promise<number | null> {
+    const located = await this.resolveExistingDir(key);
+    if (!located) return null;
+    const { dir, parts } = located;
+    const handle = await tryGetOpfsFile(
+      dir,
+      `${parts.fileBase}${SUFFIXES.bin}`
+    );
+    if (!handle) return null;
+    try {
+      return (await handle.getFile()).size;
+    } catch (error) {
+      if (isNotFoundError(error)) return null;
+      throw error;
+    }
+  }
+
   async delete(key: string): Promise<void> {
     const located = await this.resolveExistingDir(key);
     if (located === null) return;
@@ -139,13 +156,17 @@ class ObjectStoreImplOpfs implements ObjectStore {
     );
   }
 
-  async listKeys(prefix = ''): Promise<readonly string[]> {
+  async listKeys(
+    prefix = '',
+    signal?: AbortSignal
+  ): Promise<readonly string[]> {
+    signal?.throwIfAborted();
     const dirSegments = prefix.split('/').slice(0, -1);
     if (dirSegments.some((seg) => seg.length === 0)) return [];
     const dir = await this.resolveDir(dirSegments, false);
     if (dir === null) return [];
     return sortKeys(
-      await walkOpfsKeys(dir, dirSegments.join('/'), SUFFIXES),
+      await walkOpfsKeys(dir, dirSegments.join('/'), SUFFIXES, signal),
       prefix
     );
   }
