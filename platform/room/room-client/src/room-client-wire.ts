@@ -45,6 +45,16 @@ export type WireEnv<
 };
 
 type AnyWireEnv = WireEnv<RoomState, RoomCommandPayload, RoomEvent, unknown>;
+export type StateEnv = Pick<
+  AnyWireEnv,
+  'core' | 'sendSync' | 'notify' | 'flushOutbound'
+> & {
+  readonly receipts: Pick<Receipts, 'end' | 'commit'>;
+  readonly persist: Pick<
+    RoomClientPersist,
+    'queueChanged' | 'appendCommitted' | 'resetCommitted'
+  >;
+};
 type Welcome = Extract<
   ServerToClientWire,
   { kind: typeof ROOM_WIRE_KIND.welcome }
@@ -58,14 +68,14 @@ type Rejected = Extract<
   { kind: typeof ROOM_WIRE_KIND.rejected }
 >;
 
-function resetToEmpty(env: AnyWireEnv): void {
+function resetToEmpty(env: StateEnv): void {
   resetCommitted(env.core);
   env.persist.resetCommitted();
   rebase(env.core);
   env.notify();
 }
 
-function invalidateCache(env: AnyWireEnv): void {
+function invalidateCache(env: StateEnv): void {
   env.receipts.end('invalidated');
   env.core.queue = [];
   env.persist.queueChanged();
@@ -99,20 +109,23 @@ function isRedundantWelcome(msg: Welcome, lastSeq: number): boolean {
   );
 }
 
+function contiguous(entries: readonly LogEntry[], lastSeq: number): boolean {
+  return entries.every((entry, index) => entry.seq === lastSeq + index + 1);
+}
+
 function welcomeDisposition(
   msg: Welcome,
   lastSeq: number,
   suffix: readonly LogEntry[]
 ): WelcomeDisposition {
-  const suffixContiguous =
-    suffix.length === 0 || present(suffix[0], 'suffix[0]').seq === lastSeq + 1;
+  const suffixContiguous = contiguous(suffix, lastSeq);
   if (msg.lastSeq < lastSeq || !suffixContiguous) return 'reset';
   if (suffix.length > 0 || msg.lastSeq <= lastSeq) return 'append';
   if (isRedundantWelcome(msg, lastSeq)) return 'redundant';
   return 'behind-without-entries';
 }
 
-function applyBehindWelcome(env: AnyWireEnv, msg: Welcome): void {
+function applyBehindWelcome(env: StateEnv, msg: Welcome): void {
   const core = env.core;
   if (msg.fromSeq === 0 && core.lastSeq === 0) {
     assert.ok(false, 'welcome lastSeq must match last applied entry seq', {
@@ -125,7 +138,7 @@ function applyBehindWelcome(env: AnyWireEnv, msg: Welcome): void {
 }
 
 function appendWelcome(
-  env: AnyWireEnv,
+  env: StateEnv,
   msg: Welcome,
   suffix: readonly LogEntry[]
 ): void {
@@ -144,7 +157,7 @@ function appendWelcome(
   env.flushOutbound();
 }
 
-export function applyWelcome(env: AnyWireEnv, msg: Welcome): void {
+export function applyWelcome(env: StateEnv, msg: Welcome): void {
   if (msg.fromSeq > 0 && cacheWasInvalidated(msg.entries))
     return invalidateCache(env);
   const lastSeq = env.core.lastSeq;
@@ -163,13 +176,13 @@ export function applyWelcome(env: AnyWireEnv, msg: Welcome): void {
   }
 }
 
-function ackQueued(env: AnyWireEnv, commandId: string): void {
+function ackQueued(env: StateEnv, commandId: string): void {
   if (dropQueued(env.core, commandId) === 'overlay') rebase(env.core);
   env.persist.queueChanged();
 }
 
 function appendBatch(
-  env: AnyWireEnv,
+  env: StateEnv,
   { commandId, entries }: Committed,
   suffix: readonly LogEntry[]
 ) {
@@ -189,7 +202,7 @@ function appendBatch(
   }
 }
 
-export function applyCommitted(env: AnyWireEnv, msg: Committed): void {
+export function applyCommitted(env: StateEnv, msg: Committed): void {
   if (cacheWasInvalidated(msg.entries)) return invalidateCache(env);
   const core = env.core;
   const { commandId, entries } = msg;
@@ -205,7 +218,7 @@ export function applyCommitted(env: AnyWireEnv, msg: Committed): void {
     }
     return;
   }
-  if (suffix[0]?.seq !== core.lastSeq + 1) {
+  if (!contiguous(suffix, core.lastSeq)) {
     core.synced = false;
     env.sendSync();
     env.notify();

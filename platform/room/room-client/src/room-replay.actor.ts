@@ -9,8 +9,11 @@ import {
   isPlainRecord,
 } from '@platform/message-shared/message';
 import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
+import type { ClientRoomStorage } from '@platform/room-shared/core-storage';
 import { RoomEventWithheld } from '@platform/room-shared/private-events';
 import type { LogEntry } from '@platform/room-shared/types';
+import { appendCommitted, rebase, resetCommitted } from './room-client-core';
+import type { StateEnv } from './room-client-wire';
 
 function replaySkips(entries: readonly unknown[]): number[] {
   const skips: number[] = [];
@@ -43,7 +46,7 @@ const replay: ActorDefinition<readonly unknown[], number[]> = {
 };
 export default actorEntry(replay);
 
-export async function prepareReplay(
+async function prepareReplay(
   entries: readonly LogEntry[],
   timers: Timers
 ): Promise<ReadonlySet<number>> {
@@ -67,5 +70,34 @@ async function remoteReplay(
     }
   } finally {
     actor.stop();
+  }
+}
+
+export async function restoreRoom(
+  core: StateEnv['core'],
+  storage: ClientRoomStorage,
+  timers: Timers
+) {
+  async function hydrate() {
+    const { lastSeq, entries } = await storage.loadCommitted();
+    const skips = await prepareReplay(entries, timers);
+    const queued = await storage.loadQueued();
+    resetCommitted(core);
+    if (entries.length > 0) appendCommitted(core, entries, skips);
+    else core.lastSeq = Math.max(0, Math.floor(lastSeq));
+    core.queue = queued;
+    rebase(core);
+  }
+  try {
+    await hydrate();
+  } catch {
+    try {
+      await storage.resetCommitted();
+      await hydrate();
+    } catch {
+      resetCommitted(core);
+      core.queue.length = 0;
+      rebase(core);
+    }
   }
 }
