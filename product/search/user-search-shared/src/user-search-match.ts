@@ -47,7 +47,10 @@ export function canCollapseQuery(token: string): boolean {
 }
 
 export function tokenizeSearchQuery(raw: string): readonly string[] {
-  const normalized = normalizeSearchQuery(raw);
+  return tokenizeNormalized(normalizeSearchQuery(raw));
+}
+
+function tokenizeNormalized(normalized: string): readonly string[] {
   if (normalized.length === 0) return [];
   const rawTokens = normalized
     .split(/[\s,;/]+/)
@@ -75,7 +78,7 @@ export function usernamePrefixBounds(
   return { lower, upper: nextAlnumUpperBound(lower) };
 }
 
-function maxEditDistanceForLength(length: number): number {
+export function maxEditDistanceForLength(length: number): number {
   if (length >= TWO_EDIT_LENGTH) return 2;
   if (length >= MIN_TYPO_LENGTH) return 1;
   return 0;
@@ -347,10 +350,24 @@ export function scoreUserSearchMatch(
   candidate: SearchableUserFields
 ): number | null {
   const normalized = normalizeSearchQuery(query);
+  return scoreTokens(normalized, tokenizeNormalized(normalized), candidate);
+}
+
+export function prepareUserSearch(query: string) {
+  const normalized = normalizeSearchQuery(query);
+  const tokens = tokenizeNormalized(normalized);
+  return (candidate: SearchableUserFields) =>
+    scoreTokens(normalized, tokens, candidate);
+}
+
+function scoreTokens(
+  normalized: string,
+  tokens: readonly string[],
+  candidate: SearchableUserFields
+): number | null {
   if (normalized.length === 0) return null;
   const wholeScore = scoreSingleToken(normalized, candidate);
-  const tokens = tokenizeSearchQuery(query);
-  if (tokens.length === 0 || tokens.length <= 1) return wholeScore;
+  if (tokens.length <= 1) return wholeScore;
   let sum = 0;
   for (const token of tokens) {
     const tokenScore = scoreSingleToken(token, candidate);

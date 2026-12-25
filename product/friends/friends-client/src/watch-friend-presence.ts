@@ -14,23 +14,23 @@ export type PresenceWatch = {
 
 export function friendPresence(
   friendIds: readonly string[],
-  liveIds: ReadonlySet<string>
+  liveIds: Pick<ReadonlySet<string>, 'has'>
 ): FriendPresence {
-  return new Map(friendIds.map((id) => [id, liveIds.has(id)]));
+  const presence = new Map<string, boolean>();
+  for (const id of friendIds) presence.set(id, liveIds.has(id));
+  return presence;
 }
 
 export function presenceChange(
   before: FriendPresence,
   after: FriendPresence
 ): PresenceChange {
-  let online = false;
   let offline = false;
   for (const [id, wasLive] of before) {
     const isLive = after.get(id);
-    online ||= isLive === true && !wasLive;
+    if (isLive === true && !wasLive) return 'online';
     offline ||= isLive === false && wasLive;
   }
-  if (online) return 'online';
   return offline ? 'offline' : null;
 }
 
