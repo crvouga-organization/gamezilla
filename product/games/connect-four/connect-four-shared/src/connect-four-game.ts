@@ -1,5 +1,6 @@
 import { scheduledReplies } from '@product/game-analysis-shared/scheduled-bots';
 import { defineGame } from '@product/game-session-shared/game-definition';
+import { decodeConnectFour } from './connect-four';
 import { connectFourSearch } from './connect-four-analysis';
 import { connectFourAutomation } from './connect-four-automation';
 import { connectFourNoticeText } from './connect-four-notice-text';
@@ -21,7 +22,21 @@ export const connectFourGameShared = defineGame({
       namespace: 'connect-four/',
       notice: connectFourNoticeText,
     },
-    history: { record: connectFourRecord },
+    history: {
+      record: connectFourRecord,
+      positionKey(position: string) {
+        const game = decodeConnectFour(position);
+        return JSON.stringify([
+          game.config,
+          game.turn,
+          game.board,
+          game.round,
+          game.roundMoves,
+          game.scores,
+          game.result,
+        ]);
+      },
+    },
   },
   turnAutomation: connectFourAutomation,
 });

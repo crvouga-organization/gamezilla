@@ -9,22 +9,28 @@ import type {
 import { personalGame } from './history-explorer';
 import { clockText } from './replay-time';
 
+function recordedTurn(row: GameHistoryRow) {
+  const turn = row.turnUse;
+  if (
+    !turn ||
+    !personalGame(row) ||
+    !Number.isFinite(turn.spentMs) ||
+    turn.spentMs <= 0
+  )
+    return undefined;
+  const move = row.notation[turn.ply - 1];
+  return move ? { ...turn, move, row } : undefined;
+}
+
+export function hasRecordedTurns(rows: readonly GameHistoryRow[]) {
+  return rows.some(recordedTurn);
+}
+
 export function rankedTurns(rows: readonly GameHistoryRow[]) {
-  const turns: (NonNullable<GameHistoryRow['turnUse']> & {
-    move: string;
-    row: GameHistoryRow;
-  })[] = [];
+  const turns: NonNullable<ReturnType<typeof recordedTurn>>[] = [];
   for (const row of rows) {
-    const turn = row.turnUse;
-    if (
-      !turn ||
-      !personalGame(row) ||
-      !Number.isFinite(turn.spentMs) ||
-      turn.spentMs <= 0
-    )
-      continue;
-    const move = row.notation?.[turn.ply - 1];
-    if (move) turns.push({ ...turn, move, row });
+    const turn = recordedTurn(row);
+    if (turn) turns.push(turn);
   }
   return turns.sort((a, b) => b.spentMs - a.spentMs);
 }

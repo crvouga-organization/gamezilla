@@ -56,26 +56,25 @@ async function playedGames() {
 }
 
 function readingFrom(db: SyncEngine['db']) {
-  const reads: Promise<void>[] = [];
+  const reads = new Set<() => Promise<void>>();
   const watch = <T extends Record<string, unknown>>(query: Sql<T>) => {
     let rows: readonly T[] | null = null;
     return {
       getSnapshot: () => rows ?? [],
       getHydrated: () => rows !== null,
       subscribe: (changed: () => void) => {
-        reads.push(
-          db.query(query).then((read) => {
-            rows = read;
-            changed();
-          })
-        );
-        return () => undefined;
+        const refresh = async () => {
+          rows = await db.query(query);
+          changed();
+        };
+        reads.add(refresh);
+        return () => reads.delete(refresh);
       },
     };
   };
   const engine: SyncEngine = { ...pendingSyncEngine(), watch };
   const settled = async () => {
-    await Promise.all(reads);
+    await Promise.all(Array.from(reads, (read) => read()));
     flush();
   };
   return { engine, settled };
@@ -108,6 +107,20 @@ test('the history of matched games names everybody who shared a victory and call
       expect(records.map((record) => recordOutcome(record, person))).toEqual(
         seen
       );
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET winners = 'black,blue' WHERE id = 'white,red'`
+    );
+    await db.run(sql`INSERT INTO chess_multiplayer_hands (id, game_id, owner_id, hand)
+      VALUES ('one', 'red', 'alice', 'private')`);
+    await settled();
+    const changed = history.records();
+    expect(changed[0]).toBe(records[0]);
+    expect(changed[1]?.winners).toEqual(['black', 'blue']);
+    expect(changed[1]?.moves).toBe(records[1]?.moves);
+    expect(changed[2]?.hand).toBe('private');
+    expect(changed[3]).toBe(records[3]);
+    await settled();
+    expect(history.records()).toBe(changed);
   } finally {
     dispose();
     for (const spy of spies) spy.mockRestore();

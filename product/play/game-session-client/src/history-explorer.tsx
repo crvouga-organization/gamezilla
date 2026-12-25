@@ -9,8 +9,20 @@ import { RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
+import {
+  type Choice,
+  countResult,
+  matchReplies,
+  type PlayedLine,
+} from './history-continuations';
+import {
+  LOCAL_BATCH,
+  usePositionScan,
+  type Visits,
+} from './history-position-scan';
 
-import { usePositionScan, type Visits } from './history-position-scan';
+export { type Choice, countResult } from './history-continuations';
+export { historyPositionIndex } from './history-position-scan';
 
 type PositionLine = {
   line: readonly string[];
@@ -21,52 +33,9 @@ type PositionLine = {
 type ExplorerLine = readonly string[] | PositionLine;
 export type HistoryLine = ExplorerLine | null;
 
-export function historyPositionIndex(
-  key: ((position: string) => string | undefined) | undefined,
-  moves: readonly { before?: string; after: string }[]
-) {
-  if (!key) return undefined;
-  const keys = new Map<number, string | undefined>();
-  return (ply: number) => {
-    if (keys.has(ply)) return keys.get(ply);
-    const position = ply === 0 ? moves[0]?.before : moves[ply - 1]?.after;
-    if (!position) return undefined;
-    try {
-      const value = key(position);
-      keys.set(ply, value);
-      return value;
-    } catch {
-      return undefined;
-    }
-  };
-}
-
-function matchingPlies(
-  row: GameHistoryRow,
-  path: ExplorerLine,
-  visits?: Visits
-) {
-  if (!('key' in path)) {
-    const matches = path.every(
-      (move, i) => move === (i ? row.notation?.[i - 1] : seatLabel(row))
-    );
-    return matches ? [Math.max(0, path.length - 1)] : [];
-  }
-  if (seatLabel(row) !== path.line[0]) return [];
-  const starts = path.anyMove
-    ? (visits?.get(row) ?? [])
-    : row.positionKey?.(path.start) === path.key
-      ? [path.start]
-      : [];
-  const suffix = path.line.slice(path.start + 1);
-  return starts
-    .filter((ply) =>
-      suffix.every((move, i) => row.notation?.[ply + i] === move)
-    )
-    .map((ply) => ply + suffix.length);
-}
-
-export function personalGame(row: GameHistoryRow) {
+export function personalGame(
+  row: GameHistoryRow
+): row is GameHistoryRow & PlayedLine {
   return (
     row.outcome !== null &&
     row.outcome !== 'cancelled' &&
@@ -75,14 +44,6 @@ export function personalGame(row: GameHistoryRow) {
   );
 }
 
-export type Choice = {
-  key?: string;
-  label: string;
-  count: number;
-  won: number;
-  lost: number;
-  draw: number;
-};
 function seatLabel(row: GameHistoryRow) {
   return row.side
     ? [row.side, row.variant].filter(Boolean).join(' · ')
@@ -97,12 +58,21 @@ export function explorePosition(
 ) {
   if (!Number.isSafeInteger(ply) || ply < 0) return undefined;
   const row = rows.find((game) => game.id === id);
-  if (!row || !personalGame(row) || !row.notation || ply > row.notation.length)
-    return undefined;
+  if (!row || !personalGame(row) || ply > row.notation.length) return undefined;
   const key = row.positionKey?.(ply);
   if (!key) return undefined;
   const line = [seatLabel(row), ...row.notation.slice(0, ply)];
   return () => open({ line, start: ply, key });
+}
+
+function startingPlies(
+  row: GameHistoryRow,
+  anchor: PositionLine | undefined,
+  visits?: Visits
+) {
+  if (!anchor) return [0];
+  if (anchor.anyMove) return visits?.get(row) ?? [];
+  return row.positionKey?.(anchor.start) === anchor.key ? [anchor.start] : [];
 }
 
 export function continuations(
@@ -110,47 +80,25 @@ export function continuations(
   path: ExplorerLine,
   visits?: Visits
 ) {
+  const anchor = 'key' in path ? path : undefined;
+  const line = 'key' in path ? path.line : path;
+  const suffix = line.slice((anchor?.start ?? 0) + 1);
   const groups = new Map<string, Choice>();
   const games: GameHistoryRow[] = [];
   for (const row of records) {
-    if (
-      !personalGame(row) ||
-      !row.outcome ||
-      row.outcome === 'cancelled' ||
-      row.outcome === 'team'
-    )
+    if (!personalGame(row)) continue;
+    const seat = seatLabel(row);
+    if (!line.length) {
+      countResult(groups, seat, row.outcome);
+      games.push({ ...row, matchingPly: 0 });
       continue;
-    const plies = matchingPlies(row, path, visits);
-    const first = plies[0];
-    if (first === undefined) continue;
-    games.push({ ...row, matchingPly: first });
-    const labels = new Set(
-      plies.map((ply) =>
-        !('key' in path) && !path.length ? seatLabel(row) : row.notation?.[ply]
-      )
-    );
-    for (const label of labels) {
-      if (label !== undefined) countResult(groups, label, row.outcome);
     }
+    if (line[0] !== seat) continue;
+    const starts = startingPlies(row, anchor, visits);
+    const first = matchReplies(groups, row, starts, suffix);
+    if (first !== null) games.push({ ...row, matchingPly: first });
   }
   return { games, choices: sortedChoices(groups) };
-}
-
-export function countResult(
-  groups: Map<string, Choice>,
-  label: string,
-  outcome: 'won' | 'lost' | 'draw'
-) {
-  const stats = groups.get(label) ?? {
-    label,
-    count: 0,
-    won: 0,
-    lost: 0,
-    draw: 0,
-  };
-  stats.count++;
-  stats[outcome]++;
-  groups.set(label, stats);
 }
 
 export function sortedChoices(groups: Map<string, Choice>) {
@@ -208,6 +156,13 @@ function LineSummary(props: {
   );
 }
 
+function forSeat(rows: readonly GameHistoryRow[], seat: string | undefined) {
+  return rows.filter(
+    (row): row is GameHistoryRow & PlayedLine =>
+      personalGame(row) && seatLabel(row) === seat
+  );
+}
+
 function useExploration(props: {
   line: ExplorerLine;
   records: readonly GameHistoryRow[];
@@ -216,17 +171,25 @@ function useExploration(props: {
   const anchor = () => ('key' in props.line ? props.line : undefined);
   const line = () => ('key' in props.line ? props.line.line : props.line);
   const side = createMemo(() => line()[0]);
-  const visits = usePositionScan(
-    () => (anchor()?.anyMove ? anchor()?.key : undefined),
-    () =>
-      props.records.filter(
-        (row) =>
-          row.positionKey && personalGame(row) && seatLabel(row) === side()
-      )
-  );
-  const result = createMemo(() =>
-    continuations(props.records, props.line, visits() ?? undefined)
-  );
+  const candidates = createMemo(() => forSeat(props.records, side()));
+  const scan = usePositionScan(() => {
+    const at = anchor();
+    if (!at && (!line().length || props.records.length <= LOCAL_BATCH)) return;
+    return {
+      rows: at ? candidates().filter((row) => row.positionKey) : candidates(),
+      query: {
+        key: at?.key ?? null,
+        start: at?.anyMove ? null : (at?.start ?? 0),
+        suffix: line().slice((at?.start ?? 0) + 1),
+      },
+    };
+  });
+  const result = createMemo(() => {
+    const page = scan();
+    if (page === undefined) return continuations(props.records, line());
+    if (page === null) return { games: [], choices: [] };
+    return { games: page.games, choices: sortedChoices(page.groups) };
+  });
   const expand = createMemo(() => {
     const start = line().length - 1;
     if (anchor() || start < 3) return undefined;
@@ -252,7 +215,7 @@ function useExploration(props: {
     expand,
     back,
     step,
-    pending: () => visits() === null,
+    pending: () => scan() === null,
   };
 }
 

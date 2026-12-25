@@ -4,6 +4,7 @@ import type {
 } from '@platform/turn-game-shared/game-rules';
 import { scheduledReplies } from '@product/game-analysis-shared/scheduled-bots';
 import { defineGame } from '@product/game-session-shared/game-definition';
+import { decodeQuoridor } from './quoridor';
 import { quoridorSearch } from './quoridor-analysis';
 import {
   quoridorBots,
@@ -35,6 +36,20 @@ function notices(fourPlayer: boolean) {
   } satisfies GameNoticeText;
 }
 
+function historyPositionKey(position: string) {
+  const game = decodeQuoridor(position);
+  return JSON.stringify([
+    game.mode,
+    game.size,
+    game.startingWalls,
+    game.turn,
+    game.pawns,
+    game.remaining,
+    [...game.walls].sort(),
+    game.winner,
+  ]);
+}
+
 function definition(rules: typeof quoridorRules, fourPlayer: boolean) {
   return defineGame({
     rules,
@@ -46,7 +61,7 @@ function definition(rules: typeof quoridorRules, fourPlayer: boolean) {
         namespace: `${rules.id}/`,
         notice: notices(fourPlayer),
       },
-      history: { record: quoridorRecord },
+      history: { record: quoridorRecord, positionKey: historyPositionKey },
     },
     turnAutomation: {
       choose: (position, random, _hand, strength = 'medium') =>

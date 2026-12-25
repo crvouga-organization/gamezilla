@@ -1,4 +1,5 @@
-import { createTimedValue, useClock } from '@platform/clock-client/solid';
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
+import { useClock } from '@platform/clock-client/solid';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import {
   GAME_SIDES,
@@ -46,7 +47,7 @@ export function usePracticeBook(line: AnalysisLine) {
 
 const DAY_MS = 86_400_000;
 function ReviewWhen(props: { due: number }) {
-  const days = createTimedValue(
+  const days = createDisplayTimedValue(
     (now) => Math.max(0, Math.ceil((props.due - now) / DAY_MS)),
     (left) => (left > 0 ? props.due - (left - 1) * DAY_MS : null)
   );

@@ -1,11 +1,13 @@
 import { t } from '@lingui/core/macro';
+import { useOptionalLingui } from '@platform/lingui-solid-client/runtime';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
-import { createMemo } from 'solid-js';
+import { type Accessor, createMemo, mapArray } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 import { recordOutcome, useGameRecordEnding } from './game-record-label';
 import { clockShare } from './history-clock';
 import { historyPositionIndex } from './history-explorer';
+import { sameItems } from './history-identity';
 import { ratingSample } from './history-ratings';
 import { longestOwnTurn } from './history-turns';
 import type { GameHistoryRecord, useGameRecords } from './use-game-records';
@@ -24,13 +26,42 @@ export function historyPlayer(
   };
 }
 
-type RecordEnding = ReturnType<typeof useGameRecordEnding>;
+type HistoryLine = {
+  gameId: string;
+  key: GamePresentationAt['historyPositionKey'];
+  notation: readonly string[];
+  positionKey: GameHistoryRow['positionKey'];
+};
+
+function historyLines() {
+  const lines = new WeakMap<GameHistoryRecord['moves'], HistoryLine>();
+  return (record: GameHistoryRecord, game: GamePresentationAt) => {
+    const previous = lines.get(record.moves);
+    if (
+      previous?.gameId === game.id &&
+      previous.key === game.historyPositionKey
+    )
+      return previous;
+    const line = {
+      gameId: game.id,
+      key: game.historyPositionKey,
+      notation: previous?.notation ?? record.moves.map((move) => move.label),
+      positionKey: historyPositionIndex(
+        game.historyPositionKey,
+        record.moves,
+        game.id
+      ),
+    };
+    lines.set(record.moves, line);
+    return line;
+  };
+}
 
 function historyRow(
   record: GameHistoryRecord,
   myId: string,
   game: GamePresentationAt,
-  recordEnding: RecordEnding
+  details: Pick<HistoryLine, 'notation' | 'positionKey'> & { label: string }
 ): GameHistoryRow {
   const result = recordOutcome(record, myId);
   const team =
@@ -42,6 +73,7 @@ function historyRow(
   const unclaimedWin = outcome === null && record.result === 'won';
   return {
     id: record.id,
+    saved: false,
     numbered: game.historyNumberedMoves === true,
     matched: record.matched,
     rewound: record.rewound,
@@ -62,9 +94,9 @@ function historyRow(
     clock: record.untimed ? t`Untimed` : record.clock,
     variant,
     side: seat ? game.sideLabel(seat.side) : undefined,
-    positionKey: historyPositionIndex(game.historyPositionKey, record.moves),
-    notation: record.moves.map((move) => move.label),
-    label: recordEnding(record),
+    positionKey: details.positionKey,
+    notation: details.notation,
+    label: details.label,
     winners: unclaimedWin
       ? record.participants
           .filter((participant) => record.winners.includes(participant.side))
@@ -74,26 +106,56 @@ function historyRow(
   };
 }
 
+type ReadRow = Accessor<GameHistoryRow>;
+const PAGE_SIZE = 256;
+
+function collectRows(rows: Accessor<readonly ReadRow[]>) {
+  const pages = createMemo<ReadRow[][]>((previous) => {
+    const all = rows();
+    const next: ReadRow[][] = [];
+    const count = Math.ceil(all.length / PAGE_SIZE);
+    for (let index = 0; index < count; index++) {
+      const start = index * PAGE_SIZE;
+      const before = previous?.[index];
+      const page = all.slice(start, start + PAGE_SIZE);
+      next.push(before && sameItems(before, page) ? before : page);
+    }
+    return next;
+  });
+  const projected = mapArray(pages, (page) =>
+    createMemo(() => page.map((read) => read()), { equals: sameItems })
+  );
+  return createMemo(
+    (): readonly GameHistoryRow[] => projected().flatMap((read) => read()),
+    { equals: sameItems }
+  );
+}
+
 export function useHistoryRows(model: ReturnType<typeof useGameRecords>) {
   const myId = useMyId();
   const recordEnding = useGameRecordEnding();
 
   const presentation = useGamePresentation();
-  const rows = createMemo(() =>
-    model.records().map((record) => ({
-      record,
-      row: historyRow(
-        record,
-        myId(),
-        presentation(record.position),
-        recordEnding
-      ),
-    }))
-  );
-  return createMemo((): readonly GameHistoryRow[] =>
-    rows().map(({ record, row }) => ({
-      ...row,
-      saved: model.bookmarks.has(record),
-    }))
-  );
+  const lingui = useOptionalLingui();
+  const lineFor = historyLines();
+  const rows = mapArray(model.records, (record) => {
+    let saved: GameHistoryRow | undefined;
+    const row = createMemo(() => {
+      saved = undefined;
+      lingui?.i18n();
+      const game = presentation(record.position);
+      const { notation, positionKey } = lineFor(record, game);
+      return historyRow(record, myId(), game, {
+        notation,
+        positionKey,
+        label: recordEnding(record),
+      });
+    });
+    return () => {
+      const current = row();
+      if (!model.bookmarks.has(record)) return current;
+      return (saved ??= { ...current, saved: true });
+    };
+  });
+  return collectRows(rows);
 }

@@ -10,6 +10,7 @@ import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-stat
 import { decodeTurnTimes } from '@product/game-matchmaking-shared/multiplayer-clock';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { sameGameSnapshot } from './history-identity';
 import {
   loadReplays,
   type ReplayMoves,
@@ -75,11 +76,13 @@ function prepare<T extends Game>(
 ) {
   const missing: ReplaySource[] = [];
   const cached = new Map<string, HistoryReplay<T>>();
-  const pending: T[] = [];
+  const pending: { game: T; old: HistoryReplay<T> | undefined }[] = [];
   for (const game of games) {
     if (!('moves' in game) && game.outcome === 'ongoing') continue;
     const old = previous.get(game.id);
-    if (old && unchanged(game, old)) {
+    if (old && sameGameSnapshot(old.game, game)) {
+      cached.set(game.id, old);
+    } else if (old && unchanged(game, old)) {
       cached.set(game.id, {
         ...old,
         game,
@@ -91,25 +94,30 @@ function prepare<T extends Game>(
           ? sessionSource(game)
           : { fen: game.fen, pgn: game.pgn, actions: [] }
       );
-      pending.push(game);
+      pending.push({ game, old });
     }
   }
   function finish(lines: readonly ReplayMoves[]) {
-    const available = new Map(cached);
-    for (const [index, game] of pending.entries()) {
-      const moves = lines[index];
-      if (!moves) continue;
-      available.set(game.id, {
-        game,
-        moves,
-        actions: missing[index]?.actions ?? [],
-        turnTimes: replayTimes(previous.get(game.id), game, moves.length),
-      });
-    }
     const replays = new Map<string, HistoryReplay<T>>();
+    let index = 0;
     for (const game of games) {
-      const replay = available.get(game.id);
-      if (replay) replays.set(game.id, replay);
+      const request = pending[index];
+      if (game !== request?.game) {
+        const replay = cached.get(game.id);
+        if (replay) replays.set(game.id, replay);
+        continue;
+      }
+      const moves = lines[index];
+      const actions = missing[index]?.actions ?? [];
+      index++;
+      if (moves) {
+        replays.set(game.id, {
+          game,
+          moves,
+          actions,
+          turnTimes: replayTimes(request.old, game, moves.length),
+        });
+      }
     }
     return replays;
   }
@@ -133,17 +141,20 @@ export function useHistoryReplays<T extends Game>(
     source: ReturnType<typeof source>;
     error: unknown;
   }>();
-  createEffect(source, (current) => {
-    const { games, rules } = current;
-    setFailure(undefined);
+  const batch = createMemo(() => {
+    const current = source();
     const previous = untrack(page);
-    const { missing, cached, finish } = prepare(
-      games,
-      previous?.source.rules === rules ? previous.replays : new Map()
-    );
+    const retained =
+      previous?.source.rules === current.rules
+        ? previous.replays
+        : new Map<string, HistoryReplay<T>>();
+    return { current, ...prepare(current.games, retained) };
+  });
+  createEffect(batch, ({ current, missing, cached, finish }) => {
+    setFailure(undefined);
     setPage({ source: current, replays: cached, loading: !!missing.length });
     if (!missing.length) return;
-    return loadReplays(rules, missing, {
+    return loadReplays(current.rules, missing, {
       timers,
       now,
       done: (lines) =>
@@ -158,9 +169,7 @@ export function useHistoryReplays<T extends Game>(
     return loaded?.source === source() ? loaded : undefined;
   });
   return {
-    replays: createMemo(
-      () => current()?.replays ?? new Map<string, HistoryReplay<T>>()
-    ),
+    replays: createMemo(() => current()?.replays ?? batch().cached),
     loading: () => current()?.loading ?? true,
   };
 }

@@ -1,11 +1,12 @@
+// @io-wall-ok locale
 import { t } from '@lingui/core/macro';
-import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { createMemo } from 'solid-js';
 import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
 } from './game-history-screen-view';
 import { historyMoveIndex, type historyNotation } from './history-notation';
+import { useHistoryIndex } from './use-history-index';
 
 function searchablePlayers(
   record: GameHistoryRow,
@@ -53,29 +54,35 @@ function searchCriteria(term: string) {
     if (playerOnly && !players.some((name) => name.includes(text))) return null;
     return players;
   }
-  return { period, matchingPlayers, playerOnly, text, original };
+  return {
+    period,
+    matchingPlayers,
+    playerOnly,
+    text,
+    original,
+    dateOnly: !range && !original,
+  };
 }
 
 function localDayIndex() {
-  const days = new WeakMap<GameHistoryRow, string>();
-  const formatter = dateTimeFormat('en', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
+  const days = new WeakMap<GameHistoryRow, number>();
   return (row: GameHistoryRow) => {
-    if (!row.endedAt) return '';
     const known = days.get(row);
     if (known !== undefined) return known;
+    if (!row.endedAt) return Number.NaN;
     const date = new Date(row.endedAt);
-    if (!Number.isFinite(date.getTime())) return '';
-    const parts = formatter.formatToParts(date);
-    const part = (type: string) =>
-      parts.find((item) => item.type === type)?.value;
-    const day = [part('year'), part('month'), part('day')].join('-');
+    const day =
+      date.getFullYear() * 10_000 +
+      (date.getMonth() + 1) * 100 +
+      date.getDate();
     days.set(row, day);
     return day;
   };
+}
+
+function dayBound(value: string, monthBoundary: '01' | '31') {
+  const digits = value.replaceAll('-', '');
+  return Number(value.length === 7 ? digits + monthBoundary : digits);
 }
 
 function dateFilter(query: string) {
@@ -93,10 +100,11 @@ function dateFilter(query: string) {
       Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso)
     );
   });
+  const first = dayBound(start, '01');
+  const last = dayBound(end, '31');
   return {
     length: match[0].length,
-    matches: (day: string) =>
-      valid && day >= start && day.slice(0, end.length) <= end,
+    matches: (day: number) => valid && day >= first && day <= last,
   };
 }
 
@@ -108,22 +116,41 @@ export function useHistorySearch(
   const term = createMemo(() =>
     query().trim().replace(/\s+/g, ' ').normalize('NFC')
   );
-  const moves = historyMoveIndex();
+  const criteria = createMemo(() => searchCriteria(term()));
+  const prepared = useHistoryIndex(
+    () => props.records,
+    () => {
+      const { playerOnly, text } = criteria();
+      if (!text || playerOnly) return 'skip';
+      return text.includes('.') ? 'plain' : 'all';
+    }
+  );
+  const moves = historyMoveIndex(prepared.cache);
   const localDay = localDayIndex();
-  const index = createMemo(() =>
-    props.records.map((record) => searchablePlayers(record, props.names))
+  const index = createMemo(
+    () => {
+      const names = props.names;
+      return props.records.map((record) => searchablePlayers(record, names));
+    },
+    { lazy: true }
   );
   const matches = createMemo(() => {
     if (!term())
       return type?.active()
         ? props.records.filter(type.accepts)
         : props.records;
-    const needle = searchCriteria(term());
+    if (!prepared.ready()) return [];
+    const needle = criteria();
     const { period } = needle;
+    if (period && needle.dateOnly)
+      return props.records.filter(
+        (row) => (!type || type.accepts(row)) && period.matches(localDay(row))
+      );
+    const players = index();
     return props.records.flatMap((row, i) => {
       if (type && !type.accepts(row)) return [];
       if (period && !period.matches(localDay(row))) return [];
-      const names = needle.matchingPlayers(row, index()[i] ?? []);
+      const names = needle.matchingPlayers(row, players[i] ?? []);
       if (!names) return [];
       if (needle.playerOnly || !needle.text) return [row];
       return matchRecord(row, needle, names, moves(row.notation, row.numbered));
@@ -133,7 +160,7 @@ export function useHistorySearch(
     if (!term() && !type?.active()) return props.statistics;
     return countOutcomes(matches());
   });
-  return { term, matches, totals };
+  return { term, matches, totals, ready: prepared.ready };
 }
 
 function matchRecord(

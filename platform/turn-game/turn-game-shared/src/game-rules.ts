@@ -242,6 +242,7 @@ export type MatchmakingCapability = {
     }
 );
 export type HistoryCapability = {
+  readonly positionKey?: (position: string) => string | undefined;
   readonly record: (
     position: string,
     history: string,

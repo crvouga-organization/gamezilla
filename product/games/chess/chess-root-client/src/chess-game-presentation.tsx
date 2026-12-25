@@ -16,6 +16,7 @@ import {
 } from '@product/chess-board-client/match';
 import {
   capturedPiecesText,
+  chessGameShared,
   chessPositionDraw,
   chessPositionInCheck,
   materialAdvantageLabel,
@@ -136,10 +137,7 @@ function chessTurnStatus(
 
 export const chessPresentation: GameClientPresentation = {
   historyNumberedMoves: true,
-  historyPositionKey(position) {
-    const fields = position.split(' ');
-    return fields.length === 6 ? fields.slice(0, 4).join(' ') : undefined;
-  },
+  historyPositionKey: chessGameShared.capabilities.history.positionKey,
   Study: ChessStudy,
   directBoard: true,
   canFlip: true,

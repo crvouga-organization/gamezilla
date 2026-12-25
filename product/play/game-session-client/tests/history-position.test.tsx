@@ -1,7 +1,8 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   createHistoryControls,
@@ -14,6 +15,9 @@ import {
 } from '@product/game-session-client/history-explorer';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+
+import { replayHost } from './replay-host';
+import { fixtureRules } from './review-fixture';
 
 afterEach(cleanup);
 
@@ -403,4 +407,98 @@ test('repeated position searches reuse completed scans across row wrappers', () 
   expect(reads).toBe(complete);
   openMatch();
   expect(archive.opened).toEqual(['same@0']);
+});
+
+function remoteHistory() {
+  const remote = mock((board: string) => board);
+  const local = mock((board: string) => board);
+  const host = replayHost(
+    createTurnGames([
+      {
+        rules: fixtureRules,
+        capabilities: { history: { record: () => '', positionKey: remote } },
+      },
+    ])
+  );
+  function game(id: string, notation: string[], returns: number[] = []) {
+    const moves = notation.map((_, i) => ({
+      before: 'shared',
+      after: returns.includes(i + 1) ? 'shared' : 'other',
+    }));
+    return {
+      ...row(id, notation, 'won', ''),
+      positionKey: historyPositionIndex(local, moves, fixtureRules.id),
+    };
+  }
+  return { host, game, local, remote };
+}
+
+test('a corrected line cancels the worker, groups repeated replies and reuses visits for a later suffix', async () => {
+  const { host, game, local, remote } = remoteHistory();
+  try {
+    const archive = mountRows(375, [game('same', ['old'])]);
+    archive.explore('same', 0)?.();
+    flush();
+    expect(host.sent).toHaveLength(1);
+    await host.deliver();
+    const corrected = game('same', ['a', 'b', 'a', 'c', 'd'], [2, 4]);
+    archive.refresh([corrected, { ...corrected, id: 'other', side: 'Black' }]);
+    expect(host.closed()).toBe(1);
+    expect(screen.queryByTestId('game-history-record')).toBeNull();
+    await host.drain();
+    expect(screen.queryByText('old')).toBeNull();
+    expect(screen.getByTestId('history-continuation')).toHaveTextContent('a');
+    choose('Find at any move');
+    await host.drain();
+    expect(screen.getAllByTestId('history-continuation')).toHaveLength(2);
+    expect(screen.getByText('a').closest('[data-testid]')).toHaveTextContent(
+      '1 win'
+    );
+    expect(host.sent.at(-1)).toEqual({
+      kind: 'continuations',
+      key: 'shared',
+      start: null,
+      suffix: [],
+      games: [
+        {
+          gameId: fixtureRules.id,
+          outcome: 'won',
+          notation: corrected.notation,
+          positions: ['shared', 'other', 'shared', 'other', 'shared', 'other'],
+        },
+      ],
+    });
+    const reads = remote.mock.calls.length;
+    choose('a', 'c');
+    openMatch();
+    expect(archive.opened).toEqual(['same@4']);
+    expect(remote.mock.calls).toHaveLength(reads);
+    expect(local).toHaveBeenCalledTimes(1);
+    expect(host.closed()).toBe(3);
+  } finally {
+    host.uninstall();
+  }
+});
+
+test('worker loss after a page counts its replies once and resumes locally at the next game', async () => {
+  const { host, game, local } = remoteHistory();
+  try {
+    const rows = Array.from({ length: 70 }, (_, i) =>
+      game(String(i), ['reply'])
+    );
+    const archive = mountRows(375, rows);
+    archive.explore('0', 0)?.();
+    flush();
+    for (let i = 0; i < 5 && host.sent.length < 2; i++) await host.deliver();
+    expect(host.sent).toHaveLength(2);
+    host.fail();
+    await host.drain();
+    expect(local).toHaveBeenCalledTimes(7);
+    expect(screen.getByTestId('history-continuation')).toHaveTextContent(
+      '70 wins'
+    );
+    expect(host.closed()).toBe(1);
+  } finally {
+    host.uninstall();
+  }
 });

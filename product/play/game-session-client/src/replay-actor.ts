@@ -16,6 +16,11 @@ import {
   type GameSession,
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
+import {
+  type ContinuationPage,
+  type ContinuationRequest,
+  searchContinuations,
+} from './history-continuations';
 
 export type ReplaySource = {
   readonly fen: string;
@@ -94,6 +99,83 @@ function move(value: unknown): value is RecordedMove {
   );
 }
 
+function strings(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((v) => typeof v === 'string');
+}
+
+function index(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function plies(
+  value: unknown,
+  limit = Number.MAX_SAFE_INTEGER
+): value is number[] {
+  if (!Array.isArray(value)) return false;
+  let previous = -1;
+  for (const ply of value) {
+    if (!index(ply) || ply <= previous || ply > limit) return false;
+    previous = ply;
+  }
+  return true;
+}
+
+function searchLine(value: unknown, start: number | null) {
+  if (!record(value) || !strings(value['notation'])) return false;
+  const outcome = value['outcome'];
+  if (outcome !== 'won' && outcome !== 'lost' && outcome !== 'draw')
+    return false;
+  if ('visits' in value)
+    return plies(value['visits'], value['notation'].length);
+  const count = start === null ? value['notation'].length + 1 : 1;
+  return (
+    typeof value['gameId'] === 'string' &&
+    strings(value['positions']) &&
+    value['positions'].length === count
+  );
+}
+
+function continuationRequest(value: unknown): value is ContinuationRequest {
+  if (!record(value) || value['kind'] !== 'continuations') return false;
+  const start = value['start'];
+  return (
+    (start === null || index(start)) &&
+    (value['key'] === null || typeof value['key'] === 'string') &&
+    strings(value['suffix']) &&
+    Array.isArray(value['games']) &&
+    value['games'].every((game: unknown) => searchLine(game, start))
+  );
+}
+
+function choice(value: unknown) {
+  return (
+    record(value) &&
+    typeof value['label'] === 'string' &&
+    index(value['won']) &&
+    index(value['lost']) &&
+    index(value['draw']) &&
+    value['count'] === value['won'] + value['lost'] + value['draw']
+  );
+}
+
+function match(value: unknown) {
+  return (
+    record(value) &&
+    plies(value['visits']) &&
+    (value['first'] === null || index(value['first']))
+  );
+}
+
+function continuationPage(value: unknown): value is ContinuationPage {
+  return (
+    record(value) &&
+    Array.isArray(value['matches']) &&
+    value['matches'].every(match) &&
+    Array.isArray(value['choices']) &&
+    value['choices'].every(choice)
+  );
+}
+
 const contract = {
   name: 'game-replay',
   input,
@@ -108,6 +190,14 @@ const contract = {
 
 export function openReplayActor() {
   return openRemoteActor(contract);
+}
+
+export function openContinuationActor() {
+  return openRemoteActor({
+    name: contract.name,
+    input: continuationRequest,
+    output: continuationPage,
+  });
 }
 
 function replayMoves(
@@ -126,9 +216,15 @@ export function sessionSource(game: GameSession): ReplaySource {
 
 export function replayActorEntry(rules: TurnGames) {
   return actorEntry({
-    ...contract,
+    name: contract.name,
+    input: (value: unknown): value is ReplayInput | ContinuationRequest =>
+      input(value) || continuationRequest(value),
+    output: (value: unknown): value is ReplayOutput | ContinuationPage =>
+      contract.output(value) || continuationPage(value),
     create() {
-      return (request: ReplayInput, { signal }): ReplayOutput => {
+      return (request, { signal }) => {
+        if (request.kind === 'continuations')
+          return searchContinuations(rules, request, signal);
         if (request.kind === 'history') {
           const selected = rules.byId(request.gameId);
           return request.games.map((game) => {

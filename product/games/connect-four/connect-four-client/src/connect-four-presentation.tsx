@@ -5,6 +5,7 @@ import {
   decodeConnectFour,
 } from '@product/connect-four-shared/connect-four';
 import { connectFourCues } from '@product/connect-four-shared/connect-four-cues';
+import { connectFourGameShared } from '@product/connect-four-shared/connect-four-game';
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import { connectFourCompanionTip } from './connect-four-companion';
 import {
@@ -55,18 +56,7 @@ export const connectFourPresentation: GameClientPresentation = {
   Board: ConnectFourGameBoard,
   AnalysisBoard: ConnectFourAnalysisBoard,
   sideLabel: (side) => (side === 'white' ? t`Red circle` : t`Yellow diamond`),
-  historyPositionKey(position) {
-    const game = decodeConnectFour(position);
-    return JSON.stringify([
-      game.config,
-      game.turn,
-      game.board,
-      game.round,
-      game.roundMoves,
-      game.scores,
-      game.result,
-    ]);
-  },
+  historyPositionKey: connectFourGameShared.capabilities.history.positionKey,
   historyVariant: connectFourHistoryVariant,
   moveHeading: () => t`Column`,
   frame: connectFourFrame,

@@ -32,7 +32,13 @@ export const chessGameShared = defineGame({
       namespace: '',
       notice: chessNoticeText,
     },
-    history: { record: chessGameRecord },
+    history: {
+      record: chessGameRecord,
+      positionKey(position: string) {
+        const fields = position.split(' ');
+        return fields.length === 6 ? fields.slice(0, 4).join(' ') : undefined;
+      },
+    },
     puzzles: chessPuzzles,
   },
   turnAutomation: chessAutomation,

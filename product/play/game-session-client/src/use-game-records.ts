@@ -42,7 +42,7 @@ import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-sele
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
-
+import { sameEntries, sameItems } from './history-identity';
 import { type HistoryReplay, useHistoryReplays } from './history-replays';
 
 export { finishedTurnTimes } from './history-replays';
@@ -195,6 +195,11 @@ function usePrivateMatchData(myId: Accessor<string>) {
   };
 }
 
+function finishedSessions({ current, history }: GameSessions) {
+  const sessions = current ? [...history, current] : history;
+  return sessions.filter(finished);
+}
+
 function useFinishedSessions() {
   const local = useSpaceRoomSelector(GameSessionsAttr.from);
   return createMemo<GameSessions>(
@@ -212,6 +217,37 @@ function useFinishedSessions() {
   );
 }
 
+function localRecord(
+  replay: HistoryReplay<GameSession>,
+  data: Pick<
+    GameHistoryRecord,
+    'setup' | 'hand' | 'privateChoices' | 'turnTimes'
+  >
+): GameHistoryRecord {
+  const g = replay.game;
+  return {
+    id: g.id,
+    position: g.fen,
+    participants: g.sides.map((side) => ({
+      side,
+      person: g[side].person,
+      remainingMs: g.remaining[side],
+      bot: g[side].kind === 'bot',
+      local: g[side].kind === 'local',
+    })),
+    ...customResult(g),
+    reason: g.outcomeReason || g.outcome,
+    moves: replay.moves,
+    ...data,
+    endedAt: g.endedAt === null ? null : new Date(g.endedAt).toISOString(),
+    matched: false,
+    rewound: g.rewound,
+    hadStandIn: g.hadStandIn,
+    actions: replay.actions,
+    ...sessionClock(g),
+  };
+}
+
 function useSpaceRecords(gameId: () => string) {
   const myId = useMyId();
   const rules = useTurnGames();
@@ -220,43 +256,47 @@ function useSpaceRecords(gameId: () => string) {
   const localHands = useSpaceRoomSelector(GameSessionHandsAttr.from);
   const times = useSpaceRoomSelector(GameSessionTimesAttr.from);
   const bookmarks = useArchiveBookmarks(myId, gameId);
-  function privateData(g: GameSession) {
+  const cache = new WeakMap<
+    HistoryReplay<GameSession>,
+    {
+      owner: string;
+      choices: ReturnType<typeof localHands>[string]['choices'];
+      record: GameHistoryRecord;
+    }
+  >();
+  function seatData(g: GameSession) {
     const owner = myId();
     const own = gameSessionPersonSide(g, owner);
     const hands = localHands();
-    return {
-      setup: own === null ? null : (localSetups()[g.id]?.[own] ?? null),
-      privateChoices: ownPrivateChoices(hands, g, owner),
-      hand: own === null ? null : (hands[g.id]?.hands[own] ?? null),
-    };
+    const setup = own === null ? null : (localSetups()[g.id]?.[own] ?? null);
+    const hand = own === null ? null : (hands[g.id]?.hands[own] ?? null);
+    return { owner, hands, setup, hand };
   }
   function spaceRecord(
     replay: HistoryReplay<GameSession>
   ): GameHistoryRecord | undefined {
     const g = replay.game;
     if (!finished(g)) return;
-    return {
-      id: g.id,
-      position: g.fen,
-      participants: g.sides.map((side) => ({
-        side,
-        person: g[side].person,
-        remainingMs: g.remaining[side],
-        bot: g[side].kind === 'bot',
-        local: g[side].kind === 'local',
-      })),
-      ...customResult(g),
-      reason: g.outcomeReason || g.outcome,
-      moves: replay.moves,
-      ...privateData(g),
-      endedAt: g.endedAt === null ? null : new Date(g.endedAt).toISOString(),
-      matched: false,
-      rewound: g.rewound,
-      hadStandIn: g.hadStandIn,
-      actions: replay.actions,
-      turnTimes: g.minutes > 0 ? times()[g.id] : undefined,
-      ...sessionClock(g),
-    };
+    const { owner, hands, setup, hand } = seatData(g);
+    const choices = hands[g.id]?.choices;
+    const turnTimes = g.minutes > 0 ? times()[g.id] : undefined;
+    const previous = cache.get(replay);
+    if (
+      previous?.owner === owner &&
+      previous.record.hand === hand &&
+      previous.record.setup === setup &&
+      sameEntries(previous.choices, choices) &&
+      sameEntries(previous.record.turnTimes, turnTimes)
+    )
+      return previous.record;
+    const record = localRecord(replay, {
+      setup,
+      hand,
+      turnTimes,
+      privateChoices: ownPrivateChoices(hands, g, owner),
+    });
+    cache.set(replay, { owner, choices, record });
+    return record;
   }
   return {
     myId,
@@ -267,6 +307,18 @@ function useSpaceRecords(gameId: () => string) {
 
 export function useTournamentRecords(gameId: () => string) {
   return useSpaceRecords(gameId).space;
+}
+
+function localRecords(
+  replays: ReadonlyMap<string, HistoryReplay<GameSession>>,
+  project: ReturnType<typeof useTournamentRecords>['spaceRecord']
+) {
+  const records: GameHistoryRecord[] = [];
+  for (const replay of replays.values()) {
+    const record = project(replay);
+    if (record) records.push(record);
+  }
+  return records.reverse();
 }
 
 export function useGameRecords(gameId: () => string) {
@@ -283,24 +335,31 @@ export function useGameRecords(gameId: () => string) {
     createQuery
   );
   const selected = () => rules.byId(gameId());
-  const local = useHistoryReplays(() => {
-    const { current, history } = space.spaceGames();
-    const sessions = current ? [...history, current] : history;
-    return sessions.filter(finished);
-  }, selected);
-  const owned = createMemo(() =>
-    Array.from(local.replays().values())
-      .flatMap((replay) => space.spaceRecord(replay) ?? [])
-      .reverse()
+  const local = useHistoryReplays(
+    () => finishedSessions(space.spaceGames()),
+    selected
+  );
+  const owned = createMemo(
+    () => localRecords(local.replays(), space.spaceRecord),
+    { equals: sameItems }
   );
   const matched = useHistoryReplays(matches.rows, selected);
-  const remote = createMemo(() =>
-    matchedRecords(matched.replays(), ownSetups(), ownHands())
+  const project = matchedRecords();
+  const remote = createMemo(
+    () => project(matched.replays(), myId(), ownSetups(), ownHands()),
+    { equals: sameItems }
   );
-  const records = createMemo(() => {
-    const all = [...owned(), ...remote()];
-    return newestFirst(bookmarks.active() ? all.filter(bookmarks.has) : all);
-  });
+  const dates = new WeakMap<GameHistoryRecord, Dated<GameHistoryRecord>>();
+  const records = createMemo(
+    () => {
+      const all = [...owned(), ...remote()];
+      return sortByDate(
+        bookmarks.active() ? all.filter(bookmarks.has) : all,
+        dates
+      );
+    },
+    { equals: sameItems }
+  );
   const isLoading = createMemo(
     () =>
       matches.isLoading() ||
@@ -320,13 +379,32 @@ export function useGameRecords(gameId: () => string) {
 export function newestFirst<T extends { readonly endedAt: string | null }>(
   records: T[]
 ): T[] {
+  return sortByDate(records);
+}
+
+type Dated<T> = { record: T; time: number };
+
+function sortByDate<T extends { readonly endedAt: string | null }>(
+  records: T[],
+  cache?: WeakMap<T, Dated<T>>
+) {
+  let ordered = true;
+  let previous = Number.POSITIVE_INFINITY;
   const dated = records.map((record) => {
-    const time = Date.parse(record.endedAt ?? '');
-    return {
-      record,
-      time: Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY,
-    };
+    let item = cache?.get(record);
+    if (!item) {
+      const time = Date.parse(record.endedAt ?? '');
+      item = {
+        record,
+        time: Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY,
+      };
+      cache?.set(record, item);
+    }
+    if (item.time > previous) ordered = false;
+    previous = item.time;
+    return item;
   });
+  if (ordered) return records;
   dated.sort((a, b) => b.time - a.time);
   for (const [index, item] of dated.entries()) records[index] = item.record;
   return records;
@@ -341,45 +419,76 @@ export function matchedResult(
   return { result: 'won', winners: matchWinners(game) };
 }
 
-function matchedRecords(
-  matches: ReadonlyMap<string, HistoryReplay<FinishedMatch>>,
-  setups: ReadonlyMap<string, { setup: string }>,
-  hands: ReadonlyMap<string, { hand: string }>
-): GameHistoryRecord[] {
-  const records: GameHistoryRecord[] = [];
-  for (const { game: g, moves, turnTimes } of matches.values()) {
-    const choice = matchChoiceOf(g.time_control);
-    const sides = multiplayerSides(g);
-    const started = bothHaveMoved(g);
-    records.push({
-      id: g.id,
-      position: g.fen,
-      participants: sides.map((side) => ({
-        side,
-        person: multiplayerOwner(g, side),
-        remainingMs: started ? g[`${side}_ms`] : undefined,
-        rating: g[`${side}_rating`],
-        ratingChange: g[`${side}_rating_diff`],
-        bot: false,
-        local: false,
-      })),
-      ...matchedResult(g, sides),
-      reason: g.reason ?? '',
-      moves,
-      turnTimes,
-      setup: setups.get(g.id)?.setup ?? null,
-      hand: hands.get(g.id)?.hand ?? null,
-      endedAt: g.updated_at ?? null,
-      startedAt: g.created_at ?? null,
-      ratingPool: choice?.ratingPool,
-      matched: true,
-      untimed: choice?.clock === null,
-      pgn: g.pgn,
-      timeControl: choice?.clock ?? null,
-      clock: choice?.clock?.id.split('/').at(-1),
-    });
-  }
-  return records;
+function matchedRecords() {
+  const cache = new WeakMap<
+    HistoryReplay<FinishedMatch>,
+    {
+      owner: string;
+      record: GameHistoryRecord;
+    }
+  >();
+  return (
+    matches: ReadonlyMap<string, HistoryReplay<FinishedMatch>>,
+    owner: string,
+    setups: ReadonlyMap<string, { setup: string }>,
+    hands: ReadonlyMap<string, { hand: string }>
+  ): GameHistoryRecord[] => {
+    const records: GameHistoryRecord[] = [];
+    for (const replay of matches.values()) {
+      const setup = setups.get(replay.game.id)?.setup ?? null;
+      const hand = hands.get(replay.game.id)?.hand ?? null;
+      const previous = cache.get(replay);
+      if (
+        previous?.owner === owner &&
+        previous.record.setup === setup &&
+        previous.record.hand === hand
+      ) {
+        records.push(previous.record);
+        continue;
+      }
+      const record = matchedRecord(replay, setup, hand);
+      cache.set(replay, { owner, record });
+      records.push(record);
+    }
+    return records;
+  };
+}
+
+function matchedRecord(
+  { game: g, moves, turnTimes }: HistoryReplay<FinishedMatch>,
+  setup: string | null,
+  hand: string | null
+): GameHistoryRecord {
+  const choice = matchChoiceOf(g.time_control);
+  const sides = multiplayerSides(g);
+  const started = bothHaveMoved(g);
+  return {
+    id: g.id,
+    position: g.fen,
+    participants: sides.map((side) => ({
+      side,
+      person: multiplayerOwner(g, side),
+      remainingMs: started ? g[`${side}_ms`] : undefined,
+      rating: g[`${side}_rating`],
+      ratingChange: g[`${side}_rating_diff`],
+      bot: false,
+      local: false,
+    })),
+    ...matchedResult(g, sides),
+    reason: g.reason ?? '',
+    moves,
+    turnTimes,
+    setup,
+    hand,
+    endedAt: g.updated_at ?? null,
+    startedAt: g.created_at ?? null,
+    ratingPool: choice?.ratingPool,
+    matched: true,
+    untimed: choice?.clock === null,
+    pgn: g.pgn,
+    timeControl: choice?.clock ?? null,
+    clock: choice?.clock?.id.split('/').at(-1),
+  };
 }
 
 function sessionClock(game: GameSession) {
