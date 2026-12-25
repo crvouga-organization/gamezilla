@@ -5,7 +5,7 @@ import { detectContractRegressions } from './dbc-regression';
 import { DBC_RULE_IDS, DBC_RULES, type DbcRuleId } from './dbc-rules';
 import { analyzeDbcWithTypeChecker } from './dbc-type-check';
 
-const SRC = 'libs/demo-shared-ts/src/sample.ts';
+const SRC = 'libs/pong-shared-ts/src/sample.ts';
 
 function rulesIn(source: string, path = SRC): readonly DbcRuleId[] {
   return analyzeDbc(path, source).map((f) => f.rule);
@@ -299,7 +299,7 @@ test('DBC-11 detects removed assertions and weakened predicates', () => {
       afterText: removed,
       changedPaths: [
         'specs/billing/charge.feature',
-        'libs/billing/tests/charge.test.ts',
+        'libs/pong-shared-ts/tests/charge.test.ts',
       ],
     })
   ).toEqual([]);
@@ -308,7 +308,7 @@ test('DBC-11 detects removed assertions and weakened predicates', () => {
       path: SRC,
       beforeText: CHARGE_BASE,
       afterText: removed,
-      changedPaths: ['libs/billing/tests/charge.test.ts'],
+      changedPaths: ['libs/pong-shared-ts/tests/charge.test.ts'],
     }).length
   ).toBeGreaterThan(0);
 });

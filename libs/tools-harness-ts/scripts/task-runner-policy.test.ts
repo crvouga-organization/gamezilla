@@ -130,7 +130,7 @@ describe('root scripts', () => {
 
 describe('package scripts', () => {
   const pkg = (scripts: Record<string, string>) =>
-    packageScriptViolations({ pkg: 'libs/example', scripts });
+    packageScriptViolations({ pkg: 'product/play/example', scripts });
 
   test('a script body is one task', () => {
     expect(
@@ -149,7 +149,7 @@ describe('package scripts', () => {
     expect(pkg({ build: 'bun run --cwd ../.. i18n:compile' })).toEqual([
       expect.stringContaining('another package'),
     ]);
-    expect(pkg({ build: 'bun run --filter @libs/other build' })).toEqual([
+    expect(pkg({ build: 'bun run --filter @product/other build' })).toEqual([
       expect.stringContaining('another package'),
     ]);
   });

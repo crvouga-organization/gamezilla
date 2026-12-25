@@ -3,7 +3,7 @@ import type { ShardFacts } from './verify-shard-diagnosis';
 import { diagnoseShard, neverStarted } from './verify-shard-diagnosis';
 
 const planned = ['a', 'b', 'c', 'd'].map((name) => ({
-  taskId: `@libs/${name}#test`,
+  taskId: `@product/${name}#test`,
   command: `bun test ${name}`,
   seconds: 100,
   hit: false,
@@ -30,8 +30,8 @@ test('a deadline says it is a timeout, names what was running and what never sta
       stop: { kind: 'shard-deadline', deadlineSeconds: 1200 },
       actualSeconds: 1202,
       stream: {
-        running: [{ taskId: '@libs/b#test', seconds: 66 }],
-        finished: [{ taskId: '@libs/a#test', seconds: 900 }],
+        running: [{ taskId: '@product/b#test', seconds: 66 }],
+        finished: [{ taskId: '@product/a#test', seconds: 900 }],
         failed: [],
         overBudget: [],
       },
@@ -42,10 +42,10 @@ test('a deadline says it is a timeout, names what was running and what never sta
   expect(diagnosis.headline).toContain('no test in it was shown to be wrong');
   expect(diagnosis.text).toContain('NOT a failing test');
   expect(diagnosis.text).toContain('STILL RUNNING WHEN IT WAS KILLED');
-  expect(diagnosis.text).toContain('@libs/b#test  running 66s');
+  expect(diagnosis.text).toContain('@product/b#test  running 66s');
   expect(diagnosis.text).toContain('bun test b');
   expect(diagnosis.text).toContain('NEVER STARTED (2)');
-  expect(diagnosis.text).toContain('@libs/a#test  took 900s (planned 100s)');
+  expect(diagnosis.text).toContain('@product/a#test  took 900s (planned 100s)');
   expect(diagnosis.text).toContain('verify-task-costs.ts --harvest');
   expect(diagnosis.markdown).toContain('## ❌ Verify shard 62 RAN OUT OF TIME');
 });
@@ -58,7 +58,7 @@ test('a failed task shows its command, exit detail and the end of its output', (
         finished: [],
         failed: [
           {
-            taskId: '@libs/c#test',
+            taskId: '@product/c#test',
             seconds: 12,
             detail: 'error: script "test" exited with code 1',
             tail: 'expected 1\nreceived 2',
@@ -70,7 +70,7 @@ test('a failed task shows its command, exit detail and the end of its output', (
   );
   expect(diagnosis.kind).toBe('task-failed');
   expect(diagnosis.headline).toBe(
-    'Verify shard 62 FAILED: 1 task failed — @libs/c#test'
+    'Verify shard 62 FAILED: 1 task failed — @product/c#test'
   );
   expect(diagnosis.text).toContain('command: bun test c');
   expect(diagnosis.text).toContain('| expected 1');
@@ -89,10 +89,10 @@ test('a task over its own budget is named with the budget it exceeded', () => {
     facts({
       stop: { kind: 'task-budget' },
       stream: {
-        running: [{ taskId: '@libs/d#test', seconds: 700 }],
+        running: [{ taskId: '@product/d#test', seconds: 700 }],
         finished: [],
         failed: [],
-        overBudget: [{ taskId: '@libs/d#test', seconds: 700, budget: 600 }],
+        overBudget: [{ taskId: '@product/d#test', seconds: 700, budget: 600 }],
       },
     })
   );

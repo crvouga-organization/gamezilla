@@ -45,7 +45,7 @@ function fixture(): string {
     JSON.stringify({
       name: 'fixture',
       packageManager: `bun@${Bun.version}`,
-      workspaces: ['pkgs/*'],
+      workspaces: ['platform/*/*'],
     })
   );
   const tasks = Object.fromEntries(
@@ -62,7 +62,7 @@ function fixture(): string {
   );
   writeFileSync(join(root, 'turbo.json'), JSON.stringify({ tasks }));
   for (const name of ['a', 'b', 'c']) {
-    const dir = join(root, 'pkgs', name);
+    const dir = join(root, 'platform/db', name);
     mkdirSync(join(dir, 'src'), { recursive: true });
     mkdirSync(join(dir, 'tests'), { recursive: true });
     writeFileSync(
@@ -82,7 +82,7 @@ function fixture(): string {
     writeFileSync(join(dir, 'src/index.ts'), 'export const value = 1;');
   }
   writeFileSync(
-    join(root, 'pkgs/a/tests/tactical-positions.ts'),
+    join(root, 'platform/db/a/tests/tactical-positions.ts'),
     'export const positions = [1];'
   );
   return root;
@@ -122,10 +122,10 @@ test('test helpers and data invalidate their owner, while production edits inval
   try {
     const before = hashes(root);
     writeFileSync(
-      join(root, 'pkgs/a/tests/tactical-positions.ts'),
+      join(root, 'platform/db/a/tests/tactical-positions.ts'),
       'export const positions = [2];'
     );
-    writeFileSync(join(root, 'pkgs/a/tests/positions.json'), '[2]');
+    writeFileSync(join(root, 'platform/db/a/tests/positions.json'), '[2]');
     const testsChanged = hashes(root);
     for (const task of ['lint', 'tc', 'test']) {
       expect(testsChanged[`@p/a#${task}`]).not.toBe(before[`@p/a#${task}`]);
@@ -135,7 +135,10 @@ test('test helpers and data invalidate their owner, while production edits inval
           `${consumer} ${task}`
         ).toBe(before[`@p/${consumer}#${task}`]);
     }
-    writeFileSync(join(root, 'pkgs/a/src/index.ts'), 'export const value = 2;');
+    writeFileSync(
+      join(root, 'platform/db/a/src/index.ts'),
+      'export const value = 2;'
+    );
     const productionChanged = hashes(root);
     for (const consumer of ['b', 'c'])
       for (const task of ['lint', 'tc', 'test'])
@@ -158,7 +161,7 @@ test('removing verify:start invalidates its owner and keeps product checks reusa
       "readPackageTurbos(repo).find( (pkg) => pkg.name === '@libs/infra-shared-ts' )"
     );
     writeFileSync(
-      join(root, 'pkgs/a/turbo.json'),
+      join(root, 'platform/db/a/turbo.json'),
       JSON.stringify({
         extends: ['//'],
         tasks: {
@@ -173,7 +176,7 @@ test('removing verify:start invalidates its owner and keeps product checks reusa
     );
     const directory = join(
       root,
-      'pkgs/a/tofu/modules/repository/required-checks'
+      'platform/db/a/tofu/modules/repository/required-checks'
     );
     mkdirSync(directory, { recursive: true });
     const file = join(directory, 'verify-start.json');
@@ -205,7 +208,7 @@ test('editing tofu/modules/repository/main.tf invalidates only its owner and kee
       'missing @libs/infra-shared-ts turbo config'
     );
     writeFileSync(
-      join(root, 'pkgs/a/turbo.json'),
+      join(root, 'platform/db/a/turbo.json'),
       JSON.stringify({
         extends: ['//'],
         tasks: {
@@ -218,7 +221,7 @@ test('editing tofu/modules/repository/main.tf invalidates only its owner and kee
         },
       })
     );
-    const directory = join(root, 'pkgs/a/tofu/modules/repository');
+    const directory = join(root, 'platform/db/a/tofu/modules/repository');
     mkdirSync(directory, { recursive: true });
     const file = join(directory, 'main.tf');
     writeFileSync(file, 'resource "example" "main" {}\n');

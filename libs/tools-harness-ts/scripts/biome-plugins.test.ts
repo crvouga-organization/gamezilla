@@ -171,7 +171,7 @@ const PLUGIN_CASES: readonly PluginCase[] = [
       "const a = Bun.file('x');",
       'const b = Bun.write;',
       "const g = new Glob('*');",
-      "import type { ObjectStore } from '@pkgs/object-store';",
+      "import type { ObjectStore } from '@pkgs/object-store-root-shared-ts';",
     ].join('\n'),
     expectedLines: [1, 2, 3, 4, 5],
   },
@@ -192,7 +192,7 @@ const PLUGIN_CASES: readonly PluginCase[] = [
     filename: 'journey.steps.ts',
     source: [
       "import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';",
-      "import { mount } from '@pkgs/ui-testing-solid-dom';",
+      "import { mount } from '@pkgs/ui-testing-solid-dom-client-ts';",
       "const wb = require('@pkgs/ui-testing-bun-webview-server-ts');",
       "import { openHarness } from '@libs/harness-ts';",
     ].join('\n'),

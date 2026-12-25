@@ -65,7 +65,7 @@ function fixture(root: string) {
     '.gitignore': '.cache/',
     '.ignore': '*.generated.*',
     'package.json':
-      '{"name":"fixture","workspaces":["apps/*","libs/*","pkgs/*"]}',
+      '{"name":"fixture","workspaces":["apps/*","product/*/*","platform/*/*"]}',
     'bun.lock': '{}',
     'tsconfig.json': '{}',
     'tsconfig.base.json': '{}',
@@ -134,12 +134,12 @@ test('focused checks regenerate feature variants before testing a stale workspac
   const root = mkdtempSync(join(cache, 'agent-'));
   try {
     const ask = fixture(root);
-    const dir = join(root, 'libs/example');
+    const dir = join(root, 'product/play/example');
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, 'package.json'),
       JSON.stringify({
-        name: '@libs/example',
+        name: '@product/example',
         scripts: { 'generate:feature-variants': 'bun run generate.ts' },
       })
     );
@@ -149,7 +149,7 @@ test('focused checks regenerate feature variants before testing a stale workspac
       join(dir, 'fixture.test.ts'),
       "import {expect,test} from 'bun:test';test('variants', async () => expect(await Bun.file('count').text()).toBe('4'))"
     );
-    ask('check', '--tests', '--path', 'libs/example/fixture.test.ts');
+    ask('check', '--tests', '--path', 'product/play/example/fixture.test.ts');
     expect(readFileSync(join(dir, 'count'), 'utf8')).toBe('4');
   } finally {
     removeTree(root, { whenLocked: 'leave' });
@@ -310,15 +310,16 @@ test('scope reports only local issue commits affecting this owner', () => {
   const root = mkdtempSync(join(cache, 'agent-'));
   try {
     const ask = fixture(root);
-    const game = 'libs/game';
-    const shared = 'pkgs/shared';
+    const game = 'product/play/game';
+    const shared = 'platform/db/shared';
     for (const dir of [game, shared]) {
       mkdirSync(join(root, dir), { recursive: true });
       writeFileSync(
         join(root, dir, 'package.json'),
         JSON.stringify({
-          name: '@' + dir,
-          dependencies: dir === game ? { '@pkgs/shared': 'workspace:*' } : {},
+          name: `@${dir.split('/')[0]}/${dir.split('/').at(-1)}`,
+          dependencies:
+            dir === game ? { '@platform/shared': 'workspace:*' } : {},
         })
       );
     }
@@ -339,7 +340,7 @@ test('scope reports only local issue commits affecting this owner', () => {
     expect(summary).not.toContain('#17');
     expect(summary).not.toContain('private');
     expect(summary).not.toContain(root);
-    expect(summary).toContain('Declared consumers 1\nlibs/game');
+    expect(summary).toContain('Declared consumers 1\nproduct/play/game');
     expect(ask('scope', '--path', game)).toContain('Possible overlap #17');
     expect(() => ask('scope', '--path', 'a.ts')).toThrow('Use scope');
     gitAt(root, 'checkout', '-q', '--orphan', 'unrelated');

@@ -11,15 +11,15 @@ function check(files: Record<string, string>): string {
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'runtime-cycles-'));
   try {
-    mkdirSync(join(root, 'pkgs'));
+    mkdirSync(join(root, 'platform'));
     for (const [path, text] of Object.entries({
-      'package.json': '{"workspaces":["apps/*","libs/*","pkgs/*"]}',
+      'package.json': '{"workspaces":["apps/*","product/*/*","platform/*/*"]}',
       'apps/a/package.json': JSON.stringify({
         name: '@apps/a',
         exports: { './*': ['./src/*.ts', './src/*/index.ts'] },
       }),
-      'libs/b/package.json':
-        '{"name":"@libs/b","exports":{"./value":"./src/value.ts"}}',
+      'product/play/b/package.json':
+        '{"name":"@product/b","exports":{"./value":"./src/value.ts"}}',
       ...files,
     })) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -36,13 +36,13 @@ function check(files: Record<string, string>): string {
 test('a fixture can close a package cycle through different, individually acyclic modules', () => {
   expect(() =>
     check({
-      'apps/a/src/value.ts': "export { b } from '@libs/b/value';",
+      'apps/a/src/value.ts': "export { b } from '@product/b/value';",
       'apps/a/src/leaf/index.ts': 'export const a = 1;',
-      'libs/b/src/value.ts': 'export const b = 2;',
-      'libs/b/tests/fixture.js': "import '@apps/a/leaf';",
+      'product/play/b/src/value.ts': 'export const b = 2;',
+      'product/play/b/tests/fixture.js': "import '@apps/a/leaf';",
     })
   ).toThrow(
-    /1 package cycle groups[\s\S]*0 module cycle groups[\s\S]*@apps\/a, @libs\/b/
+    /1 package cycle groups[\s\S]*0 module cycle groups[\s\S]*@apps\/a, @product\/b/
   );
 });
 
@@ -66,10 +66,10 @@ test('a direct JavaScript self-import fails the module check', () => {
 
 test('acyclic imports pass with type-only back references, computed targets and missing files', () => {
   const report = check({
-    'apps/a/src/leaf/index.ts': "export { b } from '@libs/b/value';",
+    'apps/a/src/leaf/index.ts': "export { b } from '@product/b/value';",
     'apps/a/src/main.ts':
       "import './leaf'; import('./not-generated'); import(computed);",
-    'libs/b/src/value.ts':
+    'product/play/b/src/value.ts':
       "export type { T } from '@apps/a/leaf'; export const b = 1;",
     'apps/a/src/types.d.ts': "import './types.d.ts';",
   });

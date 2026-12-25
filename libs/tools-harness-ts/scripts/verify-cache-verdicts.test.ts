@@ -112,7 +112,10 @@ test('a package the root manifest depends on is hashed into every task', () => {
     const root = twoPackages(rootDependsOnB);
     try {
       const before = hashOfA(root);
-      writeFileSync(join(root, 'pkgs/b/source.ts'), 'export const b = 1;\n');
+      writeFileSync(
+        join(root, 'platform/db/b/source.ts'),
+        'export const b = 1;\n'
+      );
       if (rootDependsOnB) expect(hashOfA(root)).not.toBe(before);
       else expect(hashOfA(root)).toBe(before);
     } finally {
@@ -230,17 +233,17 @@ function twoPackages(rootDependsOnB: boolean): string {
     JSON.stringify({
       name: 'fixture',
       packageManager: `bun@${Bun.version}`,
-      workspaces: ['pkgs/*'],
+      workspaces: ['platform/*/*'],
       devDependencies: rootDependsOnB ? { '@p/b': 'workspace:*' } : {},
     })
   );
   for (const name of ['a', 'b']) {
-    mkdirSync(join(root, 'pkgs', name), { recursive: true });
+    mkdirSync(join(root, 'platform/db', name), { recursive: true });
     writeFileSync(
-      join(root, 'pkgs', name, 'package.json'),
+      join(root, 'platform/db', name, 'package.json'),
       JSON.stringify({ name: `@p/${name}`, scripts: { build: 'echo built' } })
     );
-    writeFileSync(join(root, 'pkgs', name, 'source.ts'), 'export {};\n');
+    writeFileSync(join(root, 'platform/db', name, 'source.ts'), 'export {};\n');
   }
   writeFileSync(
     join(root, 'turbo.json'),

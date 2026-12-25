@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  flatTierViolations,
   type LanguageManifest,
   languageViolations,
   type NativeFiles,
@@ -12,28 +13,29 @@ const WORKSPACE = new Map<string, LanguageManifest>([
     '@pkgs/clock-shared-swift',
     { language: 'swift', platforms: ['linux', 'macos', 'ios'] },
   ],
-  ['@libs/b-shared-swift', { tier: 'product' }],
-  ['@apps/c-client-swift', { tier: 'apps' }],
-  ['@pkgs/apple-only-client-swift', { language: 'swift', platforms: ['ios'] }],
-  ['@pkgs/value-shared', { language: 'typescript' }],
-  ['@pkgs/game-protocol', { language: 'neutral' }],
+  [
+    '@platform/apple-only-client-swift',
+    { language: 'swift', platforms: ['ios'] },
+  ],
+  ['@platform/value-shared', { language: 'typescript' }],
+  ['@platform/game-protocol', { language: 'neutral' }],
 ]);
 
-const options = { tier: 'pkgs', workspace: WORKSPACE };
+const options = { workspace: WORKSPACE };
 
 const violations = (manifest: LanguageManifest) =>
   languageViolations(manifest, options);
 
 test('the language is declared, registered and supported', () => {
-  expect(violations({ name: '@pkgs/a-shared-ts' })).toEqual([
-    expect.stringContaining('declares no language'),
-  ]);
-  expect(violations({ name: '@pkgs/a-shared-zig', language: 'zig' })).toEqual([
+  expect(violations({ name: '@platform/a-shared' })).toEqual([
     expect.stringContaining('declares no language'),
   ]);
   expect(
+    violations({ name: '@platform/a-shared-zig', language: 'zig' })
+  ).toEqual([expect.stringContaining('declares no language')]);
+  expect(
     violations({
-      name: '@pkgs/a-shared-rust',
+      name: '@platform/a-shared-rust',
       language: 'rust',
       platforms: ['linux'],
     })
@@ -43,11 +45,11 @@ test('the language is declared, registered and supported', () => {
 describe('platforms and dependencies', () => {
   test('native packages declare known platforms', () => {
     expect(
-      violations({ name: '@pkgs/a-shared-swift', language: 'swift' })
+      violations({ name: '@platform/a-shared-swift', language: 'swift' })
     ).toEqual(['swift packages declare "platforms" (package-hosts.ts)']);
     expect(
       violations({
-        name: '@pkgs/a-shared-swift',
+        name: '@platform/a-shared-swift',
         language: 'swift',
         platforms: ['android'],
       })
@@ -59,7 +61,7 @@ describe('platforms and dependencies', () => {
   test('a package builds only for platforms its dependencies build for', () => {
     expect(
       violations({
-        name: '@pkgs/a-client-swift',
+        name: '@platform/a-client-swift',
         language: 'swift',
         platforms: ['ios'],
         dependencies: { '@pkgs/clock-shared-swift': 'workspace:*' },
@@ -67,13 +69,13 @@ describe('platforms and dependencies', () => {
     ).toEqual([]);
     expect(
       violations({
-        name: '@pkgs/a-shared-swift',
+        name: '@platform/a-shared-swift',
         language: 'swift',
         platforms: ['linux', 'ios'],
-        dependencies: { '@pkgs/apple-only-client-swift': 'workspace:*' },
+        dependencies: { '@platform/apple-only-client-swift': 'workspace:*' },
       })
     ).toEqual([
-      'builds for linux, which its dependency @pkgs/apple-only-client-swift does not (ios)',
+      'builds for linux, which its dependency @platform/apple-only-client-swift does not (ios)',
     ]);
   });
 });
@@ -82,44 +84,26 @@ describe('platforms and dependencies', () => {
   test('implementations meet only through language-neutral packages', () => {
     expect(
       violations({
-        name: '@pkgs/a-shared-swift',
+        name: '@platform/a-shared-swift',
         language: 'swift',
         platforms: ['linux'],
         dependencies: {
-          '@pkgs/game-protocol': 'workspace:*',
-          '@pkgs/value-shared': 'workspace:*',
+          '@platform/game-protocol': 'workspace:*',
+          '@platform/value-shared': 'workspace:*',
         },
-        devDependencies: { '@pkgs/value-shared': 'workspace:*' },
+        devDependencies: { '@platform/value-shared': 'workspace:*' },
       })
     ).toEqual([
-      'swift package depends on the typescript package @pkgs/value-shared: implementations meet only through language-neutral packages',
+      'swift package depends on the typescript package @platform/value-shared: implementations meet only through language-neutral packages',
     ]);
     expect(
       violations({
-        name: '@pkgs/game-rules',
+        name: '@platform/game-rules',
         language: 'neutral',
-        dependencies: { '@pkgs/value-shared': 'workspace:*' },
+        dependencies: { '@platform/value-shared': 'workspace:*' },
       })
     ).toEqual([
-      'a language-neutral package depends on the typescript package @pkgs/value-shared; neutral contracts depend only on neutral ones',
-    ]);
-  });
-
-  test('tiers hold for every language', () => {
-    expect(
-      languageViolations(
-        {
-          name: '@pkgs/a-shared-swift',
-          language: 'swift',
-          platforms: ['linux'],
-          dependencies: { '@libs/b-shared-swift': 'workspace:*' },
-          devDependencies: { '@apps/c-client-swift': 'workspace:*' },
-        },
-        options
-      )
-    ).toEqual([
-      'dependencies names @libs/b-shared-swift: pkgs/ depend only on pkgs/',
-      'devDependencies names the app @apps/c-client-swift: nothing outside apps/ depends on an app',
+      'a language-neutral package depends on the typescript package @platform/value-shared; neutral contracts depend only on neutral ones',
     ]);
   });
 });
@@ -133,7 +117,7 @@ function native(
     files: Object.keys(files),
     read: (path) => files[path] ?? '',
     packagesByDir: new Map([
-      ['pkgs/clock-shared-swift', '@pkgs/clock-shared-swift'],
+      ['platform/std/clock-shared-swift', '@pkgs/clock-shared-swift'],
     ]),
   };
 }
@@ -153,7 +137,7 @@ describe('the native graph is the package.json graph', () => {
         SWIFT_APP,
         native({
           'a.xcodeproj/project.pbxproj': PBXPROJ(
-            '../../pkgs/clock-shared-swift'
+            '../../platform/std/clock-shared-swift'
           ),
         })
       )
@@ -163,7 +147,7 @@ describe('the native graph is the package.json graph', () => {
         { language: 'swift' },
         native({
           'a.xcodeproj/project.pbxproj': PBXPROJ(
-            '../../pkgs/clock-shared-swift'
+            '../../platform/std/clock-shared-swift'
           ),
         })
       )
@@ -187,12 +171,12 @@ describe('the native graph is the package.json graph', () => {
       nativeGraphViolations(
         { language: 'swift' },
         native(
-          { 'Package.swift': '.package(path: "../../libs/elsewhere")' },
-          'pkgs/b-shared-swift'
+          { 'Package.swift': '.package(path: "../../play/elsewhere")' },
+          'platform/std/b-shared-swift'
         )
       )
     ).toEqual([
-      'Package.swift references ../../libs/elsewhere, which is not a workspace package',
+      'Package.swift references ../../play/elsewhere, which is not a workspace package',
     ]);
     expect(
       nativeGraphViolations(
@@ -202,7 +186,7 @@ describe('the native graph is the package.json graph', () => {
             'Package.swift':
               '.package(name: "Clock", path: "../clock-shared-swift")',
           },
-          'pkgs/b-shared-swift'
+          'platform/std/b-shared-swift'
         )
       )
     ).toEqual([]);
@@ -288,4 +272,23 @@ describe('native sources', () => {
       )
     ).toEqual([]);
   });
+});
+
+test('tiers hold for every language', () => {
+  expect(
+    flatTierViolations(
+      {
+        dependencies: { '@libs/b-shared-swift': 'workspace:*' },
+        devDependencies: { '@apps/c-client-swift': 'workspace:*' },
+      },
+      'pkgs',
+      new Map([
+        ['@libs/b-shared-swift', { tier: 'product' }],
+        ['@apps/c-client-swift', { tier: 'apps' }],
+      ])
+    )
+  ).toEqual([
+    'dependencies names @libs/b-shared-swift: pkgs/ depend only on pkgs/',
+    'devDependencies names the app @apps/c-client-swift: nothing outside apps/ depends on an app',
+  ]);
 });

@@ -7,7 +7,7 @@ import {
   viewTransitionApiViolations,
 } from './design-boundary';
 
-const ROOT = join(import.meta.dir, '..', '..', '..');
+const ROOT = join(import.meta.dir, '../../..');
 
 function trackedFiles(): string[] {
   return Bun.spawnSync(
@@ -28,6 +28,10 @@ const FILES = trackedFiles().map((path) => ({
 }));
 
 describe('the design system owns every aesthetic', () => {
+  test('the repository sources are scanned', () => {
+    expect(FILES.length).toBeGreaterThan(1_000);
+  });
+
   test('no file outside it writes a raw color, font face or shadow', () => {
     expect(boundaryViolations(FILES)).toEqual([]);
   });

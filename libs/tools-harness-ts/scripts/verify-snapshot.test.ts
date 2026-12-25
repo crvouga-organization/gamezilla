@@ -35,7 +35,7 @@ function gitHead(cwd: string): string {
 }
 
 function writeIsolationFixture(source: string): void {
-  gitIn(source, ['init', '-q']);
+  initRepository(source);
   writeFileSync(
     join(source, '.gitignore'),
     'node_modules/\n.cache/\n.turbo/\ndist/\n'
@@ -123,7 +123,7 @@ test('a linked-worktree submodule does not redirect snapshot Git commands', asyn
   const source = mkdtempSync(join(tmpdir(), 'verify-submodule-fixture-'));
   let run: string | undefined;
   try {
-    gitIn(source, ['init', '-q']);
+    initRepository(source);
     writeFileSync(join(source, 'input'), 'fixture');
     gitIn(source, ['add', 'input']);
     commitFixture(source, 'fixture');
@@ -157,27 +157,38 @@ test('a linked-worktree submodule does not redirect snapshot Git commands', asyn
   }
 });
 
-function writeInstallFixture(source: string): void {
+function initRepository(source: string): void {
   gitIn(source, ['init', '-q']);
+  writeFileSync(
+    join(source, 'package.json'),
+    JSON.stringify({ name: 'fixture', workspaces: ['platform/*/*'] })
+  );
+}
+
+function writeInstallFixture(source: string): void {
+  initRepository(source);
   writeFileSync(join(source, '.gitignore'), 'node_modules/\n');
   writeFileSync(
     join(source, 'package.json'),
     JSON.stringify({
       name: 'fixture',
-      workspaces: ['pkgs/*'],
+      workspaces: ['platform/*/*'],
       dependencies: { example: 'workspace:*' },
     })
   );
-  mkdirSync(join(source, 'pkgs/example'), { recursive: true });
+  mkdirSync(join(source, 'platform/std/example'), { recursive: true });
   writeFileSync(
-    join(source, 'pkgs/example/package.json'),
+    join(source, 'platform/std/example/package.json'),
     JSON.stringify({
       name: 'example',
       version: '1.0.0',
       exports: './index.ts',
     })
   );
-  writeFileSync(join(source, 'pkgs/example/index.ts'), 'export default 42;');
+  writeFileSync(
+    join(source, 'platform/std/example/index.ts'),
+    'export default 42;'
+  );
   execFileSync(process.execPath, ['install', '--offline', '--ignore-scripts'], {
     cwd: source,
     stdio: 'pipe',
@@ -211,7 +222,10 @@ test('installed native libraries and workspace imports survive private dependenc
     expect(
       readFileSync(join(run, 'node_modules/native/libicudata.77.dylib'), 'utf8')
     ).toBe('installed library');
-    writeFileSync(join(source, 'pkgs/example/index.ts'), 'export default 0;');
+    writeFileSync(
+      join(source, 'platform/std/example/index.ts'),
+      'export default 0;'
+    );
     const result = execFileSync(
       process.execPath,
       ['-e', "import value from 'example'; console.log(value)"],
@@ -232,7 +246,7 @@ test('run temporary fixtures have no enclosing Git repository', async () => {
   const source = mkdtempSync(join(tmpdir(), 'verify-temp-fixture-'));
   let run: string | undefined;
   try {
-    execFileSync('git', ['init', '-q'], { cwd: source });
+    initRepository(source);
     writeFileSync(join(source, 'input'), 'fixture');
     execFileSync('git', ['add', '.'], { cwd: source });
     execFileSync(
@@ -311,7 +325,7 @@ test('snapshots repository file lists larger than one MiB', async () => {
   const source = mkdtempSync(join(tmpdir(), 'verify-large-list-'));
   let snapshot: string | undefined;
   try {
-    execFileSync('git', ['init', '-q'], { cwd: source });
+    initRepository(source);
     const paths = Array.from(
       { length: 5500 },
       (_, index) => `${String(index).padStart(4, '0')}-${'x'.repeat(200)}.txt`
@@ -347,7 +361,7 @@ test('snapshots include tracked inputs beyond the subprocess output buffer', asy
   try {
     const git = (...args: string[]) =>
       execFileSync('git', args, { cwd: source, encoding: 'utf8' });
-    git('init', '-q');
+    initRepository(source);
     writeFileSync(join(source, 'input'), 'fixture');
     git('add', 'input');
     git(

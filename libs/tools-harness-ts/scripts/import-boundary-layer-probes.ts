@@ -79,33 +79,33 @@ export const LAYER_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'libs/zz/src/verify-token.ts',
+    path: 'product/probe/zz/src/verify-token.ts',
     source:
       "const url = 'https://api.cloudflare.com/client/v4/user/tokens/verify';",
     message: null,
   },
   {
-    path: 'libs/zz/src/observability-raw.ts',
+    path: 'product/probe/zz/src/observability-raw.ts',
     source: "span.setAttribute('app.mutation.id', id);",
     message: 'raw observability attribute strings',
   },
   {
-    path: 'libs/zz/src/observability-attr.ts',
+    path: 'product/probe/zz/src/observability-attr.ts',
     source: 'span.setAttribute(ATTR.APP_MUTATION_ID, id);',
     message: null,
   },
   {
-    path: 'libs/zz/src/stamp-user.ts',
+    path: 'product/probe/zz/src/stamp-user.ts',
     source: 'span.setAttribute(ATTR.USER_ID, id);',
     message: 'Bind identity with bindIdentity()',
   },
   {
-    path: 'libs/zz/src/stamp-device.ts',
+    path: 'product/probe/zz/src/stamp-device.ts',
     source: 'activeSpan()?.setAttribute(ATTR.APP_DEVICE_ID, id);',
     message: 'Bind identity with bindIdentity()',
   },
   {
-    path: 'libs/zz/src/bind-user.ts',
+    path: 'product/probe/zz/src/bind-user.ts',
     source: 'bindIdentity({ userId: id });',
     message: null,
   },
@@ -137,13 +137,13 @@ export const LAYER_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'libs/zz-client-ts/src/observability-feature.ts',
+    path: 'product/probe/zz-client/src/observability-feature.ts',
     source:
       "import { withSpan } from '@pkgs/observability-root-shared-ts/span';",
     message: 'confined to the ADR boundary-file inventory',
   },
   {
-    path: 'libs/zz-client-ts/src/reproducible-error.ts',
+    path: 'product/probe/zz-client/src/reproducible-error.ts',
     source:
       "import { ReproducibleError } from '@pkgs/observability-root-shared-ts/reproducible-error';",
     message: null,
@@ -173,23 +173,23 @@ export const LAYER_PROBES: readonly Probe[] = [
     message: 'Worker observability runtime is restricted',
   },
   {
-    path: 'libs/zz/src/bad-span.ts',
+    path: 'product/probe/zz/src/bad-span.ts',
     source: "startSpan('request');",
     message: 'Span names must match domain.action',
   },
   {
-    path: 'libs/zz/src/good-span.ts',
+    path: 'product/probe/zz/src/good-span.ts',
     source: "startSpan('request.handle');",
     message: null,
   },
   {
-    path: 'libs/zz/src/using-io.ts',
+    path: 'product/probe/zz/src/using-io.ts',
     source:
       "async function run() { using span = startSpan('request.handle'); await http.fetch('/api'); }",
     message: 'using startSpan scope',
   },
   {
-    path: 'libs/zz/src/with-span-io.ts',
+    path: 'product/probe/zz/src/with-span-io.ts',
     source:
       "async function run() { await withSpan('request.handle', () => http.fetch('/api')); }",
     message: null,
@@ -200,7 +200,7 @@ export const LAYER_PROBES: readonly Probe[] = [
     message: 'Framework-agnostic core must not import solid-js',
   },
   {
-    path: 'pkgs/equal-client/src/solid.ts',
+    path: 'platform/probe/equal-client/src/solid.ts',
     source: "import { createSignal } from 'solid-js';",
     message: null,
   },
@@ -210,49 +210,49 @@ export const LAYER_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'libs/zz/src/prod.ts',
+    path: 'product/probe/zz/src/prod.ts',
     source: "import { h } from '../tests/helper';",
     message: 'Production code must not import test code',
   },
   {
-    path: 'libs/zz/src/uses-fixtures.ts',
+    path: 'product/probe/zz/src/uses-fixtures.ts',
     source: "import { s } from './fixture-tests/run';",
     message: null,
   },
   {
-    path: 'pkgs/zz-shared-ts/src/leaf.ts',
+    path: 'platform/probe/zz-shared/src/leaf.ts',
     source: "import { a } from '@libs/auth-shared-ts/x';",
-    message: 'pkgs/ must not import libs/ or apps/',
+    message: 'Platform packages depend only on platform packages',
   },
   {
-    path: 'pkgs/zz/src/relative.ts',
-    source: "import { a } from '../../../libs/auth/src/x';",
-    message: 'pkgs/ must not import libs/ or apps/',
+    path: 'platform/probe/zz/src/relative.ts',
+    source: "import { a } from '../../../../product/auth/src/x';",
+    message: 'Platform packages depend only on platform packages',
   },
   {
-    path: 'libs/zz/src/app.ts',
+    path: 'product/probe/zz/src/app.ts',
     source: "import { a } from '@apps/product-client-ts/x';",
-    message: 'libs/ must not import apps/',
+    message: 'Product packages cannot import apps',
   },
   {
-    path: 'libs/zz-shared-ts/src/net.ts',
+    path: 'product/probe/zz-shared/src/net.ts',
     source: "import { a } from '@pkgs/http-client-shared-ts/http-client';",
     message: 'Shared game/domain logic must not import networking',
   },
   {
-    path: 'libs/zz-shared-ts/src/transport.ts',
+    path: 'product/probe/zz-shared/src/transport.ts',
     source:
       "export { createWebSocketPubSub } from '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub';",
     message: 'Shared game/domain logic must not import networking',
   },
   {
-    path: 'libs/zz-client-ts/src/harness-user.ts',
+    path: 'product/probe/zz-client/src/harness-user.ts',
     source:
       "import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';",
     message: '@pkgs/harness-root-shared-ts is harness-only',
   },
   {
-    path: 'libs/zz-client-ts/src/report-user.ts',
+    path: 'product/probe/zz-client/src/report-user.ts',
     source: "import { r } from '@pkgs/harness-console-client-ts/app';",
     message: null,
   },
@@ -263,7 +263,7 @@ export const LAYER_PROBES: readonly Probe[] = [
       '@pkgs/harness-root-shared-ts core (except src/fast-check/ and tests)',
   },
   {
-    path: 'libs/zz-server-ts/src/route.ts',
+    path: 'product/probe/zz-server/src/route.ts',
     source:
       "import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';",
     message:

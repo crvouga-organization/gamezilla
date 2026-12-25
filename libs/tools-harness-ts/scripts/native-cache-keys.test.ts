@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { jsonArrayField, jsonField, requiredString } from './json-fields';
+import { workspaceGlobs } from './workspace-globs';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const UI = 'pkgs/ui-semantic-client-swift';
@@ -33,7 +34,7 @@ function writeRootFiles(root: string): void {
       name: 'fixture',
       private: true,
       packageManager: `bun@${Bun.version}`,
-      workspaces: ['apps/*', 'libs/*', 'pkgs/*'],
+      workspaces: workspaceGlobs(ROOT),
       scripts: { 'task:tokens:generate': 'bun tokens.ts' },
     })
   );
@@ -97,14 +98,14 @@ function writeNativeFiles(root: string): void {
   write(`${LIB}/tests/clock-tests.swift`, 'import Testing\n');
   write(`${APP}/src/app.swift`, 'import SwiftUI\n');
   write(
-    'pkgs/other-shared-ts/package.json',
+    'pkgs/clock-shared-ts/package.json',
     JSON.stringify({
-      name: '@pkgs/other-shared-ts',
+      name: '@pkgs/clock-shared-ts',
       private: true,
       scripts: { test: 'bun test tests' },
     })
   );
-  write('pkgs/other-shared-ts/src/value.ts', 'export const value = 1;\n');
+  write('pkgs/clock-shared-ts/src/value.ts', 'export const value = 1;\n');
   write(
     'pkgs/assert-root-shared-ts/package.json',
     JSON.stringify({
@@ -147,8 +148,7 @@ function hashes(root: string): Map<string, string> {
       'run',
       'tc',
       'test',
-      '--filter=./apps/*',
-      '--filter=./pkgs/*',
+      ...workspaceGlobs(ROOT).map((glob) => `--filter=./${glob}`),
       '--dry=json',
       '--framework-inference=false',
       '--cache=local:rw',
@@ -186,7 +186,7 @@ test('a native library change reruns its app, a test change does not, and other 
   try {
     const base = hashes(root);
     expect(base.has('@apps/product-client-swift#test')).toBe(true);
-    expect(base.has('@pkgs/other-shared-ts#test')).toBe(true);
+    expect(base.has('@pkgs/clock-shared-ts#test')).toBe(true);
 
     writeFileSync(
       join(root, LIB, 'src/clock.swift'),
