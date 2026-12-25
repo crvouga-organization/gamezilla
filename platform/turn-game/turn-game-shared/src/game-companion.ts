@@ -131,7 +131,6 @@ export type RecapRequest = {
 
 export type CompanionHabits = Readonly<Record<string, number>>;
 
-// A null handle leaves scheduling to the caller's incremental fallback.
 export type CompanionTasks = {
   readonly review: (
     request: ReviewRequest,

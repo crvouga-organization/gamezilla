@@ -1,5 +1,6 @@
 import type { ActorDefinition } from '@platform/async-shared/actor';
 import { MOVE_GRADES } from '@platform/turn-game-shared/game-companion';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   type ChessSuggestion,
   suggestChessMove,
@@ -44,23 +45,50 @@ function move(value: unknown): value is ChessReviewMove {
   );
 }
 
+function reviewInput(value: Record<string, unknown>) {
+  return (
+    Array.isArray(value['moves']) &&
+    value['moves'].every(move) &&
+    typeof value['quick'] === 'boolean' &&
+    typeof value['from'] === 'number' &&
+    Number.isSafeInteger(value['from']) &&
+    value['from'] >= 0 &&
+    value['from'] <= value['moves'].length
+  );
+}
+
 function input(value: unknown): value is Search {
   if (!record(value)) return false;
-  if (value['kind'] === 'review')
-    return (
-      Array.isArray(value['moves']) &&
-      value['moves'].every(move) &&
-      typeof value['quick'] === 'boolean' &&
-      typeof value['from'] === 'number' &&
-      Number.isSafeInteger(value['from']) &&
-      value['from'] >= 0 &&
-      value['from'] <= value['moves'].length
-    );
+  if (value['kind'] === 'review') return reviewInput(value);
   return (
     typeof value['position'] === 'string' &&
     (value['kind'] === 'hint' ||
       (value['kind'] === 'reply' &&
         (value['strength'] === 'medium' || value['strength'] === 'hard')))
+  );
+}
+
+function replyChoice(choice: unknown) {
+  return (
+    choice === null ||
+    (record(choice) &&
+      typeof choice['best'] === 'string' &&
+      (choice['alternative'] === null ||
+        typeof choice['alternative'] === 'string'))
+  );
+}
+
+function suggestion(hint: unknown) {
+  return (
+    hint === null ||
+    (record(hint) &&
+      typeof hint['uci'] === 'string' &&
+      typeof hint['san'] === 'string' &&
+      typeof hint['piece'] === 'string' &&
+      typeof hint['from'] === 'string' &&
+      Array.isArray(hint['movable']) &&
+      Array.isArray(hint['merits']) &&
+      (hint['mate'] === null || typeof hint['mate'] === 'number'))
   );
 }
 
@@ -72,51 +100,41 @@ function output(value: unknown): value is Result {
       Number.isSafeInteger(value['count']) &&
       value['count'] >= 0
     );
-  if (value['kind'] === 'reply') {
-    const choice = value['choice'];
-    return (
-      choice === null ||
-      (record(choice) &&
-        typeof choice['best'] === 'string' &&
-        (choice['alternative'] === null ||
-          typeof choice['alternative'] === 'string'))
-    );
-  }
-  const hint = value['suggestion'];
+  if (value['kind'] === 'reply') return replyChoice(value['choice']);
+  return value['kind'] === 'hint' && suggestion(value['suggestion']);
+}
+
+function scores(value: Record<string, unknown>) {
   return (
-    value['kind'] === 'hint' &&
-    (hint === null ||
-      (record(hint) &&
-        typeof hint['uci'] === 'string' &&
-        typeof hint['san'] === 'string' &&
-        typeof hint['piece'] === 'string' &&
-        typeof hint['from'] === 'string' &&
-        Array.isArray(hint['movable']) &&
-        Array.isArray(hint['merits']) &&
-        (hint['mate'] === null || typeof hint['mate'] === 'number')))
+    typeof value['score'] === 'string' &&
+    Number.isFinite(value['accuracy']) &&
+    Number.isFinite(value['whiteShare']) &&
+    Number.isFinite(value['shareBefore']) &&
+    Number.isFinite(value['shareAfter'])
+  );
+}
+
+function betterMove(better: unknown) {
+  return (
+    better === null ||
+    (record(better) &&
+      typeof better['uci'] === 'string' &&
+      typeof better['san'] === 'string' &&
+      Array.isArray(better['merits']))
   );
 }
 
 function event(value: unknown): value is ChessVerdict {
   if (!record(value)) return false;
-  const better = value['better'];
   return (
-    (value['side'] === 'white' || value['side'] === 'black') &&
+    TWO_PLAYER_SIDES.some((side) => side === value['side']) &&
     MOVE_GRADES.some((grade) => grade === value['grade']) &&
-    typeof value['score'] === 'string' &&
-    Number.isFinite(value['accuracy']) &&
-    Number.isFinite(value['whiteShare']) &&
-    Number.isFinite(value['shareBefore']) &&
-    Number.isFinite(value['shareAfter']) &&
+    scores(value) &&
     typeof value['retakes'] === 'boolean' &&
     (value['opening'] === null || typeof value['opening'] === 'string') &&
     Array.isArray(value['merits']) &&
     Array.isArray(value['faults']) &&
-    (better === null ||
-      (record(better) &&
-        typeof better['uci'] === 'string' &&
-        typeof better['san'] === 'string' &&
-        Array.isArray(better['merits'])))
+    betterMove(value['better'])
   );
 }
 
