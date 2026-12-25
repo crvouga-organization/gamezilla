@@ -73,3 +73,49 @@ test('root traces keep complete replay bytes beyond the independent log signal b
     await runtime.shutdown();
   }
 });
+
+test('a structured error reads and redacts the diagnostic once across its trace and log', async () => {
+  const spans = new InMemorySpanExporter();
+  const logs = new InMemoryLogRecordExporter();
+  const runtime = createWorkerTelemetry({
+    serviceName: 'example',
+    serviceVersion: '1',
+    environment: 'test',
+    buildSha: 'abc',
+    exporter: spans,
+    logExporter: logs,
+  });
+  let reads = 0;
+  const error = new Error('failed');
+  Object.defineProperty(error, 'stack', {
+    get: () => {
+      reads++;
+      return 'Bearer private-token';
+    },
+  });
+  try {
+    await withSpan('example.run', async () => {
+      recordStructuredLog({
+        severity: 'error',
+        message: 'stopped',
+        loggerName: 'example',
+        context: { error },
+      });
+    });
+    await runtime.forceFlush();
+    expect(reads).toBe(1);
+    expect(
+      logs.getFinishedLogRecords()[0]?.attributes[ATTR.EXCEPTION_STACKTRACE]
+    ).toBe('Bearer [redacted]');
+    expect(
+      spans.getFinishedSpans().find((span) => span.name === 'runtime.error')
+        ?.attributes[ATTR.EXCEPTION_STACKTRACE]
+    ).toBe('Bearer [redacted]');
+    expect(
+      spans.getFinishedSpans().find((span) => span.name === 'example.run')
+        ?.events[0]?.attributes?.[ATTR.EXCEPTION_STACKTRACE]
+    ).toBe('Bearer [redacted]');
+  } finally {
+    await runtime.shutdown();
+  }
+});

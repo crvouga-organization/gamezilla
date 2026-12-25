@@ -21,7 +21,7 @@ export function installStructuredLogBridge(): void {
 }
 
 export function recordStructuredLog(event: CorrelatedLogEvent): boolean {
-  recordLogEvent(event);
+  const attributes = correlateLog(event);
   const severity = {
     debug: SeverityNumber.DEBUG,
     info: SeverityNumber.INFO,
@@ -32,7 +32,7 @@ export function recordStructuredLog(event: CorrelatedLogEvent): boolean {
     context: context.active(),
     severityNumber: severity[event.severity],
     severityText: event.severity.toUpperCase(),
-    attributes: diagnosticAttributes(event),
+    attributes: attributes ?? diagnosticAttributes(event),
   }));
 }
 
@@ -64,14 +64,19 @@ function emitLog(buildRecord: () => LogRecord): boolean {
 }
 
 export function recordLogEvent(event: CorrelatedLogEvent): void {
-  recordDiagnosticSpan(event);
+  correlateLog(event);
+}
+
+function correlateLog(event: CorrelatedLogEvent) {
+  const safe = recordDiagnosticSpan(event);
   const span = activeSpan();
-  if (span === undefined) return;
-  const attributes = diagnosticAttributes(event);
+  if (span === undefined) return safe;
+  const attributes = safe ?? diagnosticAttributes(event);
   addEvent(span, EVENT.LOG_EMITTED, {
     ...attributes,
     [ATTR.APP_LOG_SEVERITY]: event.severity,
     [ATTR.APP_LOG_MESSAGE]: String(attributes[ATTR.APP_LOG_MESSAGE] ?? ''),
     [ATTR.APP_LOG_NAME]: String(attributes[ATTR.APP_LOG_NAME] ?? ''),
   });
+  return attributes;
 }

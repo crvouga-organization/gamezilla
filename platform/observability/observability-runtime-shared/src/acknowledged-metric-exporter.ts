@@ -1,11 +1,12 @@
 import { JsonMetricsSerializer } from '@opentelemetry/otlp-transformer';
+import type { ResourceMetrics } from '@opentelemetry/sdk-metrics';
 import type { Timers } from '@platform/clock-shared/types';
-import type { HttpClient } from '@platform/http-client-shared/types';
 import { HttpOtlpExporter } from './http-otlp-exporter';
+import type { OtlpTransport } from './otlp-request';
 
 export function acknowledgedMetricExporter(
   url: string,
-  http: HttpClient,
+  http: OtlpTransport<ResourceMetrics>,
   timers: Timers,
   headers: Readonly<Record<string, string>> = {}
 ) {

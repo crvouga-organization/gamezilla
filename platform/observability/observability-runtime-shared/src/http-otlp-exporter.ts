@@ -1,8 +1,8 @@
 import type { ISerializer } from '@opentelemetry/otlp-transformer';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Timers } from '@platform/clock-shared/types';
-import type { HttpClient } from '@platform/http-client-shared/types';
 import { acknowledgementBytes } from './otlp-acknowledgement';
+import { type OtlpTransport, postOtlp } from './otlp-request';
 
 type Outcome = { readonly code: 0 | 1; readonly error?: Error };
 
@@ -18,7 +18,7 @@ export class HttpOtlpExporter<T, R> {
       readonly serializer: ISerializer<T, R>;
       readonly rejected: (response: R) => number;
     },
-    private readonly http: HttpClient,
+    private readonly http: OtlpTransport<T>,
     private readonly timers: Timers
   ) {}
 
@@ -82,14 +82,19 @@ export class HttpOtlpExporter<T, R> {
   }
 
   private async request(payload: T, signal: AbortSignal): Promise<void> {
-    const body = this.config.serializer.serializeRequest(payload);
-    if (body === undefined) throw new Error('OTLP serialization failed');
-    const response = await this.http.fetch(this.config.url, {
-      method: 'POST',
-      headers: { ...this.config.headers, 'content-type': 'application/json' },
-      body: body.slice().buffer,
-      signal,
-    });
+    const response = await postOtlp(
+      { http: this.http, payload, serializer: this.config.serializer, signal },
+      (body) =>
+        this.http.fetch(this.config.url, {
+          method: 'POST',
+          headers: {
+            ...this.config.headers,
+            'content-type': 'application/json',
+          },
+          body,
+          signal,
+        })
+    );
     if (!response.ok || signal.aborted) {
       await response.body?.cancel();
       throw new Error(`OTLP export rejected (${response.status})`);

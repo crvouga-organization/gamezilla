@@ -16,6 +16,7 @@ import {
 import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
 import { reportLayoutStability } from '@platform/observability-client/layout-stability-telemetry';
 import { installMainThreadStallWatch } from '@platform/observability-client/main-thread-stall';
+import { browserTelemetryPreparation } from '@platform/observability-client/telemetry-preparation';
 import { AcknowledgedLogExporter } from '@platform/observability-runtime-shared/acknowledged-log-exporter';
 import { acknowledgedMetricExporter } from '@platform/observability-runtime-shared/acknowledged-metric-exporter';
 import { TelemetryOutbox } from '@platform/observability-runtime-shared/telemetry-outbox';
@@ -134,6 +135,7 @@ function openTelemetry(
   const http = outbox.http;
   const tracesUrl = signalUrl(args.env.serverUrl, 'traces');
   const page = webPageLifecycle();
+  const prepare = browserTelemetryPreparation(page, args.env.timers);
   return createBrowserTelemetry({
     instanceId: args.env.createId(),
     monotonicNow: args.monotonicNow,
@@ -142,7 +144,10 @@ function openTelemetry(
     syncCohort: () => browserSyncCohort(window, page),
     metricExporter: acknowledgedMetricExporter(
       signalUrl(args.env.serverUrl, 'metrics'),
-      { fetch: createOfflineHttp(args.offline, args.env.server) },
+      {
+        fetch: createOfflineHttp(args.offline, args.env.server),
+        prepare: prepare.metrics,
+      },
       args.env.timers
     ),
     serviceName: serviceName('client'),
@@ -152,12 +157,15 @@ function openTelemetry(
     traceSampleRatio: BROWSER_TRACE_SAMPLE_RATIO,
     identity: browserObservabilityIdentity,
     page,
-    exporter: createHttpSpanExporter({ url: tracesUrl, http }),
+    exporter: createHttpSpanExporter({
+      url: tracesUrl,
+      http: { ...http, prepare: prepare.traces },
+    }),
     otlpUrl: tracesUrl,
     logExporter: new AcknowledgedLogExporter(
       signalUrl(args.env.serverUrl, 'logs'),
       {},
-      http,
+      { ...http, prepare: prepare.logs },
       args.env.timers
     ),
   });
