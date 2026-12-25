@@ -34,21 +34,39 @@ export async function readDueGames(
   let failed = 0;
   let next = Infinity;
   if (!owner.trim() || !gameId.trim()) return { games, failed, next };
-  for (const id of new Set(ids)) {
-    if (cancelled()) break;
-    if (!id.trim()) continue;
-    let entries: SavedVariation[];
+  const unique = [...new Set(ids)].filter((id) => id.trim());
+  // Bound pending device reads and consume results in archive order so ties
+  // never depend on storage latency. Keep small queues sequential.
+  const width = unique.length > 8 ? 8 : 1;
+  async function load(id: string) {
     try {
-      entries = await readVariations(kv, owner, JSON.stringify([gameId, id]));
+      const entries = await readVariations(
+        kv,
+        owner,
+        JSON.stringify([gameId, id])
+      );
+      return cancelled() ? undefined : { id, ...summarize(entries, now) };
     } catch {
-      if (cancelled()) break;
-      failed++;
-      continue;
+      return undefined;
     }
+  }
+  for (let start = 0; start < unique.length; start += width) {
+    const pending = [];
+    for (const id of unique.slice(start, start + width)) {
+      if (cancelled()) break;
+      pending.push(load(id));
+    }
+    const results = await Promise.all(pending);
     if (cancelled()) break;
-    const { due, count, next: upcoming } = summarize(entries, now);
-    if (count) games.push({ id, due, count });
-    next = Math.min(next, upcoming);
+    for (const result of results) {
+      if (!result) {
+        failed++;
+        continue;
+      }
+      const { id, due, count } = result;
+      if (count) games.push({ id, due, count });
+      next = Math.min(next, result.next);
+    }
   }
   games.sort((a, b) => a.due - b.due);
   return { games, failed, next };

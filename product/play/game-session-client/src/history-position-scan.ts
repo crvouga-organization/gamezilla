@@ -6,18 +6,46 @@ type Scan = { key: string; rows: readonly GameHistoryRow[] };
 export type Visits = Map<GameHistoryRow, number[]>;
 const perBatch = 128;
 
-function scanPositions(scan: Scan) {
+type ScanCache = WeakMap<
+  NonNullable<GameHistoryRow['positionKey']>,
+  {
+    key: string;
+    length: number;
+    visits: number[];
+  }
+>;
+
+function scanPositions(scan: Scan, completed: ScanCache) {
   const hits: Visits = new Map();
   let game = 0;
   let ply = 0;
   function inspect(row: GameHistoryRow) {
-    if (row.positionKey?.(ply) === scan.key) {
+    const { positionKey } = row;
+    const length = row.notation?.length ?? 0;
+    if (!positionKey) {
+      game++;
+      return;
+    }
+    if (!ply) {
+      const cached = completed.get(positionKey);
+      if (cached?.key === scan.key && cached.length === length) {
+        if (cached.visits.length) hits.set(row, cached.visits);
+        game++;
+        return;
+      }
+    }
+    if (positionKey(ply) === scan.key) {
       const visits = hits.get(row) ?? [];
       visits.push(ply);
       hits.set(row, visits);
     }
     ply++;
-    if (ply > (row.notation?.length ?? 0)) {
+    if (ply > length) {
+      completed.set(positionKey, {
+        key: scan.key,
+        length,
+        visits: hits.get(row) ?? [],
+      });
       game++;
       ply = 0;
     }
@@ -37,6 +65,9 @@ export function usePositionScan(
   candidates: () => readonly GameHistoryRow[]
 ) {
   const timers = useTimers();
+  // Search filters can replace rows while keeping their position lookup.
+  // Publish only complete games, retaining at most one search per lookup.
+  const completed: ScanCache = new WeakMap();
   const active = createMemo(key);
   const request = createMemo(() => {
     const target = active();
@@ -51,7 +82,7 @@ export function usePositionScan(
       setComplete(null);
       return;
     }
-    const next = scanPositions(scan);
+    const next = scanPositions(scan, completed);
     const first = next();
     if (first) {
       setComplete({ scan, hits: first });

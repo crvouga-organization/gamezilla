@@ -79,7 +79,11 @@ export function HistoryTurns(props: {
               />
             )}
           </For>
-          <HistoryTimeTrends rows={props.rows} onSelect={props.onSelect} />
+          <HistoryTimeTrends
+            rows={props.rows}
+            ranked={turns()}
+            onSelect={props.onSelect}
+          />
         </Section>
       </Show>
     </Show>
