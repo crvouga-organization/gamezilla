@@ -425,9 +425,6 @@ describe('FloatingMenu close animation', () => {
         />
       </SurfaceStackProvider>
     ));
-    // Regression: the wrapper kept a full-strength shadow-float (its inset
-    // ring reads as a border) while the card faded, and the notice had no
-    // exit animation at all. Both surfaces must animate themselves.
     const panel = mustQuery('[data-component="FloatingMenuPanel"]');
     expect(panel.className).not.toMatch(/\bshadow-float\b/);
     expect(panel.className).not.toMatch(/\bborder\b/);
