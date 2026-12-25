@@ -9,6 +9,9 @@ function counters() {
     failures: 0,
     cancelled: 0,
     completed: 0,
+    deliveries: 0,
+    overBudget: 0,
+    longestDeliveryMs: 0,
     dropped: 0,
     peakDepth: 0,
     lastExecutionMs: 0,
@@ -27,7 +30,32 @@ function snapshot(stats: Counters, now: number) {
     depth += times.length;
     oldest = Math.min(oldest, times[0] ?? now);
   }
-  return { ...values, depth, oldestMs: Math.max(0, now - oldest) };
+  return {
+    ...values,
+    depth,
+    oldestMs: Math.max(0, now - oldest),
+    withinDeliveryTarget:
+      values.deliveries === 0
+        ? null
+        : values.overBudget * 20 <= values.deliveries,
+  };
+}
+
+function execution(stats: Counters, value: unknown) {
+  if (
+    value &&
+    typeof value === 'object' &&
+    'executionMs' in value &&
+    typeof value.executionMs === 'number' &&
+    Number.isFinite(value.executionMs)
+  )
+    stats.lastExecutionMs = Math.max(0, value.executionMs);
+}
+
+function delivery(stats: Counters, cost: number) {
+  stats.deliveries++;
+  if (cost >= 1) stats.overBudget++;
+  stats.longestDeliveryMs = Math.max(stats.longestDeliveryMs, cost);
 }
 
 function observe(port: ActorPort, stats: Counters, clock: Clock): ActorPort {
@@ -53,16 +81,13 @@ function observe(port: ActorPort, stats: Counters, clock: Clock): ActorPort {
               stats.lastRoundTripMs = Math.max(0, clock.now() - start);
             if (msg.kind === 'failure') stats.failures++;
             else stats.completed++;
-            if (
-              value &&
-              typeof value === 'object' &&
-              'executionMs' in value &&
-              typeof value.executionMs === 'number' &&
-              Number.isFinite(value.executionMs)
-            )
-              stats.lastExecutionMs = Math.max(0, value.executionMs);
+            execution(stats, value);
           }
+          if (msg?.kind === 'ready') return receive(value);
+          const start = clock.now();
           receive(value);
+          const cost = Math.max(0, clock.now() - start);
+          delivery(stats, cost);
         },
         (error) => {
           stats.failures++;

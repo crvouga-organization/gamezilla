@@ -27,7 +27,6 @@ export function installBrowserActors(
     'quoridor-analysis',
   ]);
   const host = browserActorHost(workerUrl, names, timers, { pooled });
-  const { open, inspect } = inspectableHost(host, clock);
   const delivery = actorDelivery({
     frame,
     timers,
@@ -35,7 +34,8 @@ export function installBrowserActors(
     setPressure: host.setPressure,
     background: pooled,
   });
-  const remove = installActorHost(delivery.pace(open), host.warm);
+  const { open, inspect } = inspectableHost(delivery.pace(host), clock);
+  const remove = installActorHost(open, host.warm);
   function dispose() {
     remove();
     host.dispose();

@@ -111,8 +111,10 @@ function installTimedSimulation(canPresentPrediction = () => true) {
     presentation: { ...base.presentation, canPresentPrediction },
   };
   let requests = 0;
+  let starts = 0;
   let close = () => {};
   const uninstall = installActorHost((name) => {
+    starts++;
     const [caller, worker] = localPorts();
     actorEntry(simulationActor(name, simulation))(worker, clock, timers);
     close = worker.close;
@@ -129,6 +131,7 @@ function installTimedSimulation(canPresentPrediction = () => true) {
     simulation,
     uninstall,
     requests: () => requests,
+    starts: () => starts,
     close: () => close(),
   };
 }
@@ -285,6 +288,7 @@ function playerCourt(onDevice = false, canPresentPrediction = () => true) {
     ...host,
     ...controls,
     replica: connection.replica,
+    refresh: connection.refresh,
     work: () => ({ steps, encoded }),
     stop: () => {
       connection.dispose();
@@ -419,6 +423,24 @@ test('a withheld prediction stays on the confirmed court without forcing a local
     await deliver();
     expect(court.read()).not.toBe(running);
     expect(court.replica.sampledTick()).toBeGreaterThan(tick);
+    expect(court.work()).toEqual({ steps: 0, encoded: 0 });
+  } finally {
+    court.stop();
+  }
+});
+
+test('the first snapshot and actor cold start overlap without submitting speculative work', async () => {
+  const court = playerCourt();
+  try {
+    court.refresh();
+    await deliver();
+    expect(court.starts()).toBe(1);
+    expect(court.requests()).toBe(0);
+    court.receive(snapshot(1));
+    await deliver();
+    expect(court.starts()).toBe(1);
+    expect(court.requests()).toBe(1);
+    expect(court.read().position).not.toBeNull();
     expect(court.work()).toEqual({ steps: 0, encoded: 0 });
   } finally {
     court.stop();

@@ -1,7 +1,11 @@
 // @io-wall-ok network timers
 
 import { assert } from '@platform/assert-shared/singleton';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import {
+  monotonicClock,
+  wallClock,
+  wallTimers,
+} from '@platform/clock-shared/wall';
 import { AfterFirstScreenIdle } from '@product/app-root-client/after-first-screen-idle';
 import {
   type ColdSpacesIntent,
@@ -88,6 +92,7 @@ function createAfterRevealLoader() {
 function createBrowserAnimationFramePort(): ColdSpacesShellProps['frame'] {
   const beforePostPaintListeners = new Set<() => void>();
   return {
+    monotonicNow: monotonicClock.now,
     synchronizedWithPaint:
       typeof globalThis.requestAnimationFrame === 'function',
     request: (callback) => {

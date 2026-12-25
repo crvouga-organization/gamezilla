@@ -1,6 +1,7 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 
 export type FrameScheduler = {
+  readonly monotonicNow?: () => number;
   readonly request: (callback: (at: number) => void) => number;
   readonly cancel: (handle: number) => void;
 };

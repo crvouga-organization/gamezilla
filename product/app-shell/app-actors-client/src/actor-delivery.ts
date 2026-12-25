@@ -67,7 +67,7 @@ function budget(clock: Clock) {
     const cost = clock.now() - start;
     spent += cost;
     worstMs = Math.max(worstMs, cost);
-    if (cost > DELIVERY_MS) overBudget++;
+    if (cost >= DELIVERY_MS) overBudget++;
   }
   return {
     deliver,

@@ -122,6 +122,10 @@ export class SimulationDispatch {
     for (const queued of pending) this.apply(queued);
   }
 
+  warm(): void {
+    if (this.visible && this.options.isReady()) this.open();
+  }
+
   private open(): void {
     assert.ok(
       !this.disabled || this.actor === null,

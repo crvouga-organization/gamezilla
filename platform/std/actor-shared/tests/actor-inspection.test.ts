@@ -38,3 +38,39 @@ test('inspection reports queue age and elapsed time without storing message cont
   expect(inspect()[0]).toMatchObject({ depth: 0, dropped: 1 });
   expect(JSON.stringify(inspect())).not.toContain('private text');
 });
+
+test('the delivery target includes synchronous subscribers and excludes worker wait and startup', () => {
+  const { clock } = createHarnessClock();
+  let send: (message: unknown) => void = () => {};
+  const { open, inspect } = inspectableHost(
+    () => ({
+      listen: (receive) => {
+        send = receive;
+      },
+      post() {},
+      close() {},
+    }),
+    clock
+  );
+  const port = open('paced');
+  let cost = 1;
+  port?.listen(
+    () => clock.advance(cost),
+    () => {}
+  );
+  send({ kind: 'ready', id: 1 });
+  expect(inspect()[0]?.withinDeliveryTarget).toBeNull();
+  clock.advance(300);
+  send({ kind: 'publication', id: 1 });
+  cost = 0.5;
+  for (let i = 1; i < 19; i++) send({ kind: 'result', id: i });
+  expect(inspect()[0]?.withinDeliveryTarget).toBe(false);
+  send({ kind: 'result', id: 19 });
+  expect(inspect()[0]).toMatchObject({
+    deliveries: 20,
+    overBudget: 1,
+    longestDeliveryMs: 1,
+    withinDeliveryTarget: true,
+  });
+  port?.close();
+});

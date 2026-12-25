@@ -52,7 +52,7 @@ function startPresentationLoop(
     ...(options.visibility !== undefined && { visibility: options.visibility }),
     ...(options.framed !== undefined && {
       framed: options.framed,
-      now: () => options.clock.now(),
+      now: options.frames?.monotonicNow ?? (() => options.clock.now()),
     }),
     playing: (shown) =>
       !shown.paused &&
@@ -125,6 +125,7 @@ export function connectSimulationPresentation(options: PresentationOptions) {
     dispatch.reset();
     replica.resynchronize();
     options.send(RequestSimulationSnapshot({ version: 1 }));
+    dispatch.warm();
   };
   const unsubscribeRoom = subscribeSimulationRoom(
     options,
