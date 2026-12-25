@@ -17,11 +17,13 @@
   "dependencies": {
     "@lingui/core": "catalog:",
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@product/chess-board-client": "workspace:*",
     "@product/chess-companion-shared": "workspace:*",
     "@product/chess-game-shared": "workspace:*",
+    "@product/chess-match-shared": "workspace:*",
     "@product/chess-puzzle-client": "workspace:*",
     "@product/chess-study-client": "workspace:*",
     "@product/game-menu-client": "workspace:*",

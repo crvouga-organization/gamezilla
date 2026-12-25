@@ -5,7 +5,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, onCleanup, Show } from 'solid-js';
 import {
   type AnalysisLine,
   type AnalysisSource,
@@ -68,6 +68,7 @@ export function CompanionAnalysis(props: AnalysisProps): JSX.Element {
       />
       <Show when={opened()} keyed>
         {({ index, line }) => {
+          onCleanup(line.cancelSuggestion);
           return (
             <Surface
               purpose="review"

@@ -1,5 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type { GameSide, RecordedMove } from './game-rules';
+import type { BotDifficulty, GameSide, RecordedMove } from './game-rules';
 import type { HintStep } from './hint-area';
 
 export const MOVE_GRADES = [
@@ -131,7 +131,27 @@ export type RecapRequest = {
 
 export type CompanionHabits = Readonly<Record<string, number>>;
 
+// A null handle leaves scheduling to the caller's incremental fallback.
+export type CompanionTasks = {
+  readonly review: (
+    request: ReviewRequest,
+    emit: (verdict: MoveVerdict) => void,
+    done: (complete: boolean) => void
+  ) => (() => void) | null;
+  readonly suggest: (
+    position: string,
+    done: (suggestion: CompanionSuggestion | null) => void
+  ) => (() => void) | null;
+  readonly reply: (
+    position: string,
+    strength: BotDifficulty,
+    random: () => number,
+    done: (action: string | null) => void
+  ) => (() => void) | null;
+};
+
 export type GameCompanion = {
+  readonly tasks?: CompanionTasks;
   readonly review: (request: ReviewRequest) => GameReviewer;
   readonly suggest: (position: string) => CompanionSuggestion | null;
   readonly searchHint?: (request: HintRequest) => HintSearch;

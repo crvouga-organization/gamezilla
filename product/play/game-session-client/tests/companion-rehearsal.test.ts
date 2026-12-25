@@ -377,3 +377,38 @@ test('saved analysis validates history from the correct starting move before app
   expect(line.canPlay()).toBe(false);
   expect(line.position()).toBe('Abend');
 });
+
+test('analysis cancels a pending suggestion on navigation and ignores a late result', () => {
+  const { original } = analysis({ a: 'black' });
+  const callbacks: Array<(result: null) => void> = [];
+  let cancelled = 0;
+  const line = createAnalysisLine(
+    {
+      ...original.source,
+      tasks: {
+        review: () => null,
+        reply: () => null,
+        suggest: (_, done) => {
+          callbacks.push(done);
+          return () => {
+            cancelled++;
+          };
+        },
+      },
+    },
+    0,
+    () => null
+  );
+  if (!line) throw new Error('Missing analysis line');
+  line.suggest();
+  line.suggest();
+  expect(callbacks).toHaveLength(1);
+  expect(line.play('a')).toBe(true);
+  flush();
+  expect(cancelled).toBe(1);
+  line.suggest();
+  callbacks[0]?.(null);
+  expect(line.suggestion()).toBeUndefined();
+  line.cancelSuggestion();
+  expect(cancelled).toBe(2);
+});
