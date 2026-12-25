@@ -79,15 +79,15 @@ terms:
     published: true
 
   - term: address
-    from: runtime
+    from: app-shell
   - term: version of the app
-    from: runtime
+    from: app-shell
   - term: keyboard
-    from: runtime
+    from: app-shell
   - term: control
-    from: runtime
+    from: app-shell
   - term: place in the app
-    from: runtime
+    from: app-shell
   - term: friend
     from: friends
   - term: space
@@ -107,8 +107,6 @@ terms:
   - term: Apple
     from: profile
 
-  - term: Synthetic User
-    from: synthetic-population
 
   - term: User Observatory
     from: observatory
@@ -117,19 +115,19 @@ terms:
     from: profile
 
   - term: add puzzles
-    from: games
+    from: play
 
   - term: board
     from: chess
 
   - term: bot
-    from: games
+    from: play
 
   - term: chess
     from: chess
 
   - term: game
-    from: games
+    from: play
 
   - term: puzzle
     from: chess

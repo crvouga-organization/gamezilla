@@ -404,11 +404,11 @@ terms:
 
   # Borrowed from App.
   - term: address
-    from: runtime
+    from: app-shell
   - term: trail
-    from: runtime
+    from: app-shell
   - term: run into trouble
-    from: runtime
+    from: app-shell
 
   - term: space
     from: spaces

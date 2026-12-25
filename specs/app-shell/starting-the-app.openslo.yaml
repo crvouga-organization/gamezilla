@@ -1,0 +1,294 @@
+# live
+# Reliability is judged from observed outcomes; missing evidence is not a pass.
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: cold-launches-usable-within-a-second
+  displayName: Cold launches usable within a second
+spec:
+  description: >-
+    Each time a person opens the app when it was not already running,
+    the time from opening it until they can use the tabs. This is the
+    share usable within a second. An opening that never
+    becomes usable counts against it.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Openings from cold that were usable within a second.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every opening of the app from cold on a person's
+            device.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: the-app-starts-quickly
+  displayName: The app starts quickly
+  labels:
+    tier: "0"
+spec:
+  description: >-
+    The app starts quickly. At least 95% of eligible outcomes meet this
+    promise over the last seven days. Every bad outcome counts, and an
+    outcome that could not be measured counts as bad; missing evidence
+    cannot establish that the promise is kept.
+  service: app-shell
+  indicatorRef: cold-launches-usable-within-a-second
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 95% meet this promise
+      target: 0.95
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: cold-launches-usable-within-two-seconds
+  displayName: Cold launches usable within two seconds
+spec:
+  description: >-
+    The same openings from cold, counted by the share usable within
+    two seconds.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Openings from cold that were usable within two
+            seconds.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every opening of the app from cold on a person's
+            device.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: the-app-never-starts-slowly
+  displayName: The app never starts slowly
+  labels:
+    tier: "0"
+spec:
+  description: >-
+    The app never starts slowly. At least 99% of eligible outcomes meet
+    this promise over the last seven days. Every bad outcome counts, and
+    an outcome that could not be measured counts as bad; missing
+    evidence cannot establish that the promise is kept.
+  service: app-shell
+  indicatorRef: cold-launches-usable-within-two-seconds
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 99% meet this promise
+      target: 0.99
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: relaunches-usable-within-half-a-second
+  displayName: Relaunches usable within 0.5 seconds
+spec:
+  description: >-
+    Each time a person comes back to the app that already holds their
+    things on the device, the time until they can use it again. This is
+    the share usable within half a second.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Returns to the app that were usable within half a second.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every return to the app on a person's device.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: returning-to-the-app-is-quick
+  displayName: Returning to the app is quick
+  labels:
+    tier: "0"
+spec:
+  description: >-
+    Returning to the app is quick. At least 95% of eligible outcomes
+    meet this promise over the last seven days. Every bad outcome
+    counts, and an outcome that could not be measured counts as bad;
+    missing evidence cannot establish that the promise is kept.
+  service: app-shell
+  indicatorRef: relaunches-usable-within-half-a-second
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 95% meet this promise
+      target: 0.95
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: relaunches-usable-within-a-second
+  displayName: Relaunches usable within a second
+spec:
+  description: >-
+    The same returns to the app, counted by the share usable within a
+    second.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Returns to the app that were usable within a second.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every return to the app on a person's device.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: returning-to-the-app-never-stalls
+  displayName: Returning to the app never stalls
+  labels:
+    tier: "0"
+spec:
+  description: >-
+    Returning to the app never stalls. At least 99% of eligible outcomes
+    meet this promise over the last seven days. Every bad outcome
+    counts, and an outcome that could not be measured counts as bad;
+    missing evidence cannot establish that the promise is kept.
+  service: app-shell
+  indicatorRef: relaunches-usable-within-a-second
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 99% meet this promise
+      target: 0.99
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: first-paint-within-three-quarters-of-a-second
+  displayName: First paint within 0.75 seconds
+spec:
+  description: >-
+    Each time a person opens the app from cold, the time until anything
+    of it shows on screen. This is the share that shows within three
+    quarters of a second.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Openings from cold that showed something within three
+            quarters of a second.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every opening of the app from cold on a person's
+            device.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: something-shows-at-once
+  displayName: Something shows as soon as the app opens
+  labels:
+    tier: "0"
+spec:
+  description: >-
+    Something shows as soon as the app opens. At least 95% of eligible
+    outcomes meet this promise over the last seven days. Every bad
+    outcome counts, and an outcome that could not be measured counts as
+    bad; missing evidence cannot establish that the promise is kept.
+  service: app-shell
+  indicatorRef: first-paint-within-three-quarters-of-a-second
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 95% meet this promise
+      target: 0.95
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: startups-within-the-code-budget
+  displayName: Startups within the download budget
+spec:
+  description: >-
+    Each time the app starts, how much it has to load before it can be
+    used. This is the share of startups that load no more than two
+    million bytes of the app itself.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Startups that loaded no more than two million bytes
+            of the app.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every startup of the app on a person's device.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: the-app-stays-light
+  displayName: The app stays light to start
+  labels:
+    tier: "1"
+spec:
+  description: >-
+    The app stays light to start. At least 99% of eligible outcomes meet
+    this promise over the last seven days. Every bad outcome counts, and
+    an outcome that could not be measured counts as bad; missing
+    evidence cannot establish that the promise is kept.
+  service: app-shell
+  indicatorRef: startups-within-the-code-budget
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 99% meet this promise
+      target: 0.99

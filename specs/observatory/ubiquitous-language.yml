@@ -1,28 +1,23 @@
 context: Observatory
 purpose: >-
-  Authorized people observe whoever is online now, people and Synthetic
-  Users alike, and watch anyone live, without ever seeing a person's private
-  details.
+  Authorized people observe whoever is online now and watch their activity
+  without seeing private details.
 terms:
   - term: administration site
     definition: >-
       The administration pages inside the app, where a person signed in
       with an account marked as an administrator can use the dashboard,
-      observe activity, manage Synthetic Users and load chess puzzles.
+      observe activity and load chess puzzles.
       Anyone else who opens them is told that administrator permission is
       required.
   - term: User Observatory
     definition: >-
-      Where authorized people see whoever is online now, each with its
-      activity and whether it is a person or a Synthetic User, and watch any
-      of them live. The Synthetic Users' own part of it, with their personas
-      and controls, is the Synthetic Population panel.
+      Where authorized people see who is online now and can watch their activity live.
     published: true
   - term: online now
     definition: >-
-      Using the app with a connection at this moment, whether a person or a
-      Synthetic User. The User Observatory lists whoever is online now, with
-      each one's activity and whether each is a person or a Synthetic User.
+      Using the app with a connection at this moment. The User Observatory
+      lists whoever is online now with each person’s activity.
     published: true
   - term: activity
     definition: >-
@@ -32,8 +27,7 @@ terms:
   - term: watch live
     definition: >-
       Follow a person's current place and activity in the app from the
-      User Observatory. Only a Synthetic User can share its screen.
-      A person's screen is never shared.
+      User Observatory. Their screen is never shared.
       Watching live stops when they are no longer online now.
     forms: [watches live, watching live, watched live]
     published: true
@@ -46,14 +40,10 @@ terms:
     published: true
 
   # Borrowed.
-  - term: Synthetic User
-    from: synthetic-population
-  - term: daily schedule
-    from: synthetic-population
   - term: place in the app
-    from: runtime
+    from: app-shell
   - term: Settings
-    from: runtime
+    from: app-shell
   - term: people search
     from: friends
   - term: sign-in method
@@ -65,7 +55,7 @@ terms:
   - term: email address
     from: auth
   - term: game
-    from: games
+    from: play
   - term: chess
     from: chess
   - term: Connect Four

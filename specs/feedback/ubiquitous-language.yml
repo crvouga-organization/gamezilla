@@ -129,17 +129,17 @@ terms:
       the daily bug report limit starts again then.
     forms: [the next day starts, next day]
   - term: run into trouble
-    from: runtime
+    from: app-shell
   - term: Settings
-    from: runtime
+    from: app-shell
   - term: version of the app
-    from: runtime
+    from: app-shell
   - term: keyboard
-    from: runtime
+    from: app-shell
   - term: control
-    from: runtime
+    from: app-shell
   - term: listen to the app
-    from: runtime
+    from: app-shell
     forms: [hears, is listening to, listening to]
   - term: sign in
     from: profile

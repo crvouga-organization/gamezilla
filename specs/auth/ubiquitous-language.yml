@@ -21,7 +21,7 @@ terms:
   # --- Borrowed -----------------------------------------------------------------
 
   - term: address
-    from: runtime
+    from: app-shell
 
   - term: account
     from: profile

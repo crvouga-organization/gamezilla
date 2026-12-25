@@ -335,25 +335,25 @@ terms:
     forms: [bot levels, level, levels, easy, medium, hard]
 
   - term: bot
-    from: games
+    from: play
 
   - term: game
-    from: games
+    from: play
 
   - term: game session
-    from: games
+    from: play
     forms: [created, game session's, creator's]
 
   - term: game session readiness
-    from: games
+    from: play
     forms: [ready]
 
   - term: start a game session
-    from: games
+    from: play
     forms: [started, has started, starts]
 
   - term: under way
-    from: games
+    from: play
 
   - term: pair people up
     from: matchmaking
@@ -375,7 +375,7 @@ terms:
     from: profile
 
   - term: keyboard
-    from: runtime
+    from: app-shell
 
   - term: connection
     from: kernel

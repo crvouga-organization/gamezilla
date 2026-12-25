@@ -43,7 +43,7 @@ spec:
     People can play games from start to finish. Every check over the last seven days passes; the team's
     checks run once a day, so one failed check breaks the promise.
     A check that did not run is not a pass.
-  service: games
+  service: play
   indicatorRef: game-journeys-passing
   timeWindow:
     - duration: 7d
