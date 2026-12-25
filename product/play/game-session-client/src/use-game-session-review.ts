@@ -29,6 +29,39 @@ function useReviewedGame(model: ReviewModel, selection: () => string) {
   );
 }
 
+function sameReplay(a: GameSession | null, b: GameSession | null): boolean {
+  return (
+    a === b ||
+    (a !== null &&
+      b !== null &&
+      a.id === b.id &&
+      a.fen === b.fen &&
+      a.sides.length === b.sides.length &&
+      a.sides.every((side, i) => side === b.sides[i]) &&
+      a.moves.length === b.moves.length &&
+      a.moves.every((move, i) => move.uci === b.moves[i]?.uci))
+  );
+}
+
+function useReviewReplay(
+  game: ReviewModel['current'],
+  displayedPly: () => number,
+  rules: ReturnType<typeof useTurnGames>
+) {
+  const replay = createMemo(() => game(), { equals: sameReplay });
+  const fen = createMemo(() => {
+    const chosen = replay();
+    return chosen === null
+      ? ''
+      : (gameSessionPositionAt(chosen, displayedPly(), rules) ?? chosen.fen);
+  });
+  const moves = createMemo(() => recordedMoves(replay(), rules));
+  return {
+    fen,
+    playedMoves: createMemo(() => playedThrough(moves() ?? [], displayedPly())),
+  };
+}
+
 export function useGameSessionReview(model: ReviewModel) {
   const rules = useTurnGames();
   const [selection, setSelection] = createSignal('live');
@@ -40,12 +73,6 @@ export function useGameSessionReview(model: ReviewModel) {
   const displayedPly = createMemo(
     () => point()?.ply ?? game()?.moves.length ?? 0
   );
-  const fen = createMemo(() => {
-    const chosen = game();
-    return chosen === null
-      ? ''
-      : (gameSessionPositionAt(chosen, displayedPly(), rules) ?? chosen.fen);
-  });
   const [reviewing, setReviewing] = createSignal(false);
   const live = createMemo(
     () =>
@@ -70,12 +97,10 @@ export function useGameSessionReview(model: ReviewModel) {
     setPoint(null);
     setError('');
   };
-  const moves = createMemo(() => recordedMoves(game(), rules));
   return {
     game,
-    playedMoves: () => playedThrough(moves() ?? [], displayedPly()),
+    ...useReviewReplay(game, displayedPly, rules),
     reviewing,
-    fen,
     lastAction: createMemo(
       () => game()?.moves[displayedPly() - 1]?.uci ?? null
     ),

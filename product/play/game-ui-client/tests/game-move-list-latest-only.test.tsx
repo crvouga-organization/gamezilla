@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import {
   GameMoveList,
   type GameMoveListEntry,
@@ -70,4 +70,39 @@ test('rewinding to the opening scrolls to the first move without marking it as p
   await waitFor(() => expect(rows.scrollTop).toBe(0));
   expect(root.scrollLeft).toBe(0);
   expect(root.querySelector('[aria-current="step"]')).toBeNull();
+});
+
+test('stepping through a turn does not regroup the move history', () => {
+  const [ply, seek] = createSignal(1);
+  let hiddenReads = 0;
+  const moves = plies(1, 120).map((entry) => ({
+    ...entry,
+    get ply() {
+      if (entry.ply > 2) hiddenReads++;
+      return entry.ply;
+    },
+  }));
+  render(() => (
+    <GameMoveList
+      moves={moves}
+      perTurn={2}
+      current={ply()}
+      layout="turn"
+      aria-label="Moves"
+      onSelect={seek}
+    />
+  ));
+  hiddenReads = 0;
+  seek(2);
+  flush();
+  expect(hiddenReads).toBe(0);
+  expect(screen.getByTestId('move-2').getAttribute('aria-current')).toBe(
+    'step'
+  );
+  seek(3);
+  flush();
+  expect(screen.queryByTestId('move-2')).toBeNull();
+  expect(screen.getByTestId('move-3').getAttribute('aria-current')).toBe(
+    'step'
+  );
 });
