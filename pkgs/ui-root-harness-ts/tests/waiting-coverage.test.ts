@@ -10,6 +10,7 @@ import {
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { isComponentPackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import ts from 'typescript';
 import {
   componentModule,
@@ -97,7 +98,8 @@ function mustBeShown(path: string): boolean {
   const owner = ownerOf(path);
   return (
     !CONNECTED.has(path) &&
-    ((owner !== undefined && workspaceTier(owner) === 'platform') ||
+    ((owner !== undefined &&
+      isComponentPackage({ name: owner.name, tier: workspaceTier(owner) })) ||
       path.endsWith('-view.tsx')) &&
     DRAWS_A_WAIT.test(text(path))
   );
