@@ -33,8 +33,6 @@
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
-    "@platform/sounds-client": "workspace:*",
-    "@platform/sounds-shared": "workspace:*",
     "@product/game-session-client": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",

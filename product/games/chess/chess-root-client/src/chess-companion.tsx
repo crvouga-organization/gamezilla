@@ -10,6 +10,7 @@ import {
   type ChessReviewMove,
   type ChessVerdict,
 } from '@product/chess-companion-shared/game-review';
+import { ChessSecondLook } from '@product/chess-match-shared/chess-second-look';
 import { purposeOf } from '@product/chess-study-client/chess-move-words';
 import { suggestChess } from './chess-hints';
 import {
@@ -21,7 +22,6 @@ import {
 } from './chess-live-lines';
 import { readingChess, recapChess } from './chess-recap';
 import { ChessReviewer } from './chess-review-lines';
-import { ChessSecondLook } from './chess-second-look';
 import { chessStanding } from './chess-standing';
 import { chessTasks } from './chess-tasks';
 

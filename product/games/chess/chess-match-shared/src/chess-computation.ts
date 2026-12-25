@@ -10,10 +10,7 @@ import {
   type ChessReviewMove,
   type ChessVerdict,
 } from '@product/chess-companion-shared/game-review';
-import {
-  type ChessReply,
-  searchChessReply,
-} from '@product/chess-match-shared/chess-bots';
+import { type ChessReply, searchChessReply } from './chess-bots';
 import { ChessSecondLook } from './chess-second-look';
 
 export type Search =

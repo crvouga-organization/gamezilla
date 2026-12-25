@@ -1,4 +1,4 @@
-import entry from '../src/chess-computation.actor';
+import entry from '@product/chess-match-shared/chess-computation.actor';
 
 entry({
   post: (value) => globalThis.postMessage(value),
