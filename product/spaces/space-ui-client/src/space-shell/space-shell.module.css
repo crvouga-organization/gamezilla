@@ -127,21 +127,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@container space-bar (min-width: 960px) {
-  .spaceBarWhere {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    width: auto;
-    height: auto;
-    min-width: 0;
-    max-width: 16rem;
-    padding-inline: var(--ui-space-xs);
-    overflow: hidden;
-    clip-path: none;
-  }
-}
 .peopleIcon {
   display: flex;
   inline-size: var(--ui-space-8);
@@ -192,48 +177,6 @@
   gap: var(--ui-space-none);
 }
 
-.place {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  min-width: 0;
-}
-.placeButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ui-space-xs);
-  min-width: var(--ui-control-size-md);
-  max-width: 100%;
-  min-height: var(--ui-control-size-md);
-  padding-inline: var(--ui-space-xs);
-  border: 0;
-  border-radius: var(--ui-radius-full);
-  background-color: transparent;
-  color: var(--ui-color-text);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.placeButton:hover:not(:disabled) {
-  background-color: var(--ui-color-interactive-hover);
-}
-.placeButton:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
-}
-.placeButton:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-.placeButton > svg {
-  flex: none;
-}
-.placeName {
-  min-width: 0;
-}
-.place > .placeName {
-  padding-inline: var(--ui-space-sm);
-}
 .sessionStatus {
   display: inline-flex;
   align-items: center;
@@ -259,18 +202,6 @@
       justify-content: center;
     }
   }
-  .placeButton {
-    justify-content: center;
-    padding-inline: var(--ui-space-none);
-  }
-  .placeButton > .placeName {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 
 @container space-bar (22rem <= width < 30rem) {
@@ -280,11 +211,6 @@
     flex: none;
     inline-size: 0;
     pointer-events: none;
-  }
-  .shell[data-layout="compact"]
-    .spaceBarContext:has(.statusPlace [role="status"])
-    .placeName {
-    visibility: hidden;
   }
 }
 
@@ -298,6 +224,24 @@
   .spaceBarContext,
   [data-component="SpaceBar"] {
     gap: var(--ui-space-none);
+  }
+}
+
+@container space-bar (width >= 22rem) {
+  .shell[data-layout="compact"] [data-space-row="actions"] {
+    --tool-gap: clamp(
+      var(--ui-space-none),
+      (100cqi - 22rem) /
+      6,
+      var(--ui-space-2)
+    );
+    & .spaceBarTools,
+    & .spaceBarContext {
+      gap: var(--tool-gap);
+    }
+    & .sessionStatus:empty:not([data-has-session]) {
+      display: none;
+    }
   }
 }
 

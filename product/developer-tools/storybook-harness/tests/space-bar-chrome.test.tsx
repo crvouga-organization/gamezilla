@@ -37,45 +37,35 @@ function banner(props: SpaceShellChrome, width: number) {
 }
 
 // regression: space-bar-name-hidden-on-phone
-describe('on a phone the space’s name is the settings control', () => {
-  test.each([320, 390])(
-    'at %ipx it names the space and is the settings control',
+describe('space bar keeps the name accessible separately from settings', () => {
+  test.each([320, 390, 1440])(
+    'at %ipx Settings shares the tool row',
     (width) => {
       const props = chrome('host');
       const bar = banner(props, width);
-      const name = within(bar).getByRole('button', {
-        name: 'Friday game night, space settings',
+      const settings = within(bar).getByRole('button', {
+        name: 'Space settings',
       });
-      expect(name.textContent).toContain('Friday game night');
-      expect(name.getAttribute('data-testid')).toBe('settings');
+      expect(settings.textContent).not.toContain(props.spaceName);
+      expect(settings.getAttribute('data-testid')).toBe('settings');
+      expect(settings.closest('[data-space-row="tools"]')).toBeTruthy();
       expect(
-        within(bar).queryByRole('button', { name: 'Space settings' })
-      ).toBeNull();
-      fireEvent.click(name);
-      expect(
-        bar.querySelector('[data-space-row="place"]')?.contains(name)
-      ).toBe(true);
+        within(bar).getByRole('heading', { name: props.spaceName })
+      ).toBeTruthy();
+      fireEvent.click(settings);
+      expect(props.onSettings).toHaveBeenCalledTimes(1);
     }
   );
 
-  test('a space with nothing to set still says its name', () => {
+  test('a space with nothing to set still has an accessible heading', () => {
     const { onSettings: _settings, ...rest } = chrome('guest');
     const bar = banner(rest, 390);
-    const place = bar.querySelector('[data-space-row="place"]');
-    expect(place?.textContent).toBe('Friday game night');
+    expect(
+      within(bar).getByRole('heading', { name: rest.spaceName })
+    ).toBeTruthy();
     expect(
       within(bar).queryByRole('button', { name: /space settings/i })
     ).toBeNull();
-  });
-
-  test('on a wide screen the name is the title and Settings is a tool', () => {
-    const bar = banner(chrome('host'), 1440);
-    expect(bar.querySelector('[data-space-row="place"]')).toBeNull();
-    const tools = bar.querySelector('[data-space-row="tools"]');
-    if (!(tools instanceof HTMLElement)) throw new Error('no tools row');
-    expect(
-      within(tools).getByRole('button', { name: 'Space settings' })
-    ).toBeTruthy();
   });
 });
 

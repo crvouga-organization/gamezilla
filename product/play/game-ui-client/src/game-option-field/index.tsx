@@ -1,6 +1,8 @@
 import { t } from '@lingui/core/macro';
+import { FieldName } from '@platform/ui-client/field-label';
 import { CheckIcon } from '@platform/ui-client/icons';
 import { NumberStepper } from '@platform/ui-client/number-stepper';
+import { useUiCue } from '@platform/ui-client/theme-context';
 import {
   type ChoiceArtwork,
   SetupChoice,
@@ -74,7 +76,7 @@ function ReadOnlyOption(props: {
 }): JSX.Element {
   return (
     <div class="box flex-row items-center justify-between gap-3 py-1 min-h-11 min-w-0">
-      <span class="text textLabel min-w-0">{props.label}</span>
+      <FieldName>{props.label}</FieldName>
       <span class="text textBody text-text-secondary min-w-0 truncate">
         {props.value}
       </span>
@@ -87,6 +89,7 @@ function PreviewCard(props: {
   selected: boolean;
   choose: () => void;
 }) {
+  const cue = useUiCue();
   const images = createMemo(() => props.item.preview?.() ?? []);
   const group = () => images().length > 1;
   return (
@@ -99,7 +102,10 @@ function PreviewCard(props: {
       ]}
       aria-pressed={props.selected ? 'true' : 'false'}
       data-testid={props.item.testId}
-      onClick={() => props.choose()}
+      onClick={() => {
+        cue('choose');
+        props.choose();
+      }}
     >
       <span class={['grid w-full gap-2', { 'grid-cols-3': group() }]}>
         <For each={images()}>

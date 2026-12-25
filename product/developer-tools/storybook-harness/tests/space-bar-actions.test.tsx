@@ -36,13 +36,9 @@ test.each([
     );
     const bar = within(container).getByRole('banner');
     const buttons = within(bar).getAllByRole('button');
-    const settings =
-      width < 1024
-        ? 'Friday game night with the whole family, space settings'
-        : 'Space settings';
     expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Back to spaces',
-      ...(role === 'host' ? [settings] : []),
+      ...(role === 'host' ? ['Space settings'] : []),
       'People in this space',
       'Minimize space',
       role === 'host' ? 'Stop space' : 'Leave space',

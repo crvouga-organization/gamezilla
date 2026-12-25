@@ -95,7 +95,7 @@ function SortField<R>(props: CompactSortProps<R>): JSX.Element {
     <Select
       label={t`Sort by`}
       surfaceTitle={t`Sort by`}
-      placeholder={t`Sort by`}
+      placeholder={t`Choose column`}
       size="sm"
       options={sortableColumns(props.columns).map((column) => ({
         value: column.key,
@@ -126,13 +126,9 @@ function SortDirection(props: {
 }
 
 function CompactSort<R>(props: CompactSortProps<R>): JSX.Element {
-  const { t } = useLingui();
   return (
     <Show when={sortableColumns(props.columns).length > 0}>
-      <div class="box flex-row items-center gap-ui-sm">
-        <span class="text textCaption text-text-secondary shrink-0">
-          {t`Sort by`}
-        </span>
+      <div class="box flex-row items-end gap-ui-sm">
         <div class="box flex-1 min-w-0">
           <SortField
             columns={props.columns}

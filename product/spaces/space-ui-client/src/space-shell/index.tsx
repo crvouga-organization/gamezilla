@@ -27,7 +27,7 @@ import {
   usePullToRefresh,
   useScreenRefresh,
 } from '@platform/ui-client/pull-to-refresh';
-import { type UiCueChoice, useUiCue } from '@platform/ui-client/theme-context';
+import type { UiCueChoice } from '@platform/ui-client/theme-context';
 import { ToastStack } from '@platform/ui-client/toast-stack';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
@@ -513,7 +513,6 @@ function SpaceTools(
   props: SpaceBarProps & { following: boolean }
 ): JSX.Element {
   const { t } = useLingui();
-  const mode = useLayoutMode();
   const people = (): string => {
     if (props.inviting) return t`Invite people`;
     return props.presentCount === undefined || props.presentCount < 1
@@ -522,16 +521,14 @@ function SpaceTools(
   };
   return (
     <div class={styles['spaceBarTools']} data-space-row="tools">
-      <Show when={mode() === 'wide'}>
-        <BarButton
-          action="settings"
-          label={t`Space settings`}
-          shortLabel={t`Settings`}
-          icon={SettingsIcon}
-          onPress={props.onSettings}
-          testId={props.testIds?.settings}
-        />
-      </Show>
+      <BarButton
+        action="settings"
+        label={t`Space settings`}
+        shortLabel={t`Settings`}
+        icon={SettingsIcon}
+        onPress={props.onSettings}
+        testId={props.testIds?.settings}
+      />
       <BarButton
         action="people"
         label={people()}
@@ -594,52 +591,6 @@ function Where(props: SpaceBarProps): JSX.Element {
   );
 }
 
-function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
-  const { t } = useLingui();
-  const cue = useUiCue();
-  const { opening, openAfterShowing } = useShownChoice();
-  const name = (): string =>
-    props.spaceName ? t`${props.spaceName}, space settings` : t`Space settings`;
-  return (
-    <div class={styles['place']} data-space-row="place">
-      <Show
-        when={props.onSettings}
-        keyed
-        fallback={
-          <span class={`${styles['placeName']} text textLabel truncate`}>
-            {props.spaceName}
-          </span>
-        }
-      >
-        {(press) => (
-          <button
-            type="button"
-            class={styles['placeButton']}
-            aria-label={name()}
-            title={t`Space settings`}
-            aria-busy={opening() === undefined ? undefined : 'true'}
-            onClick={() => {
-              cue('press-secondary');
-              openAfterShowing('settings', press);
-            }}
-            {...dataAttrs({
-              component: 'SpaceNameSettings',
-              ...spaceDataSet({ action: 'settings' }, props.testIds?.settings),
-            })}
-          >
-            <span class={`${styles['placeName']} text textLabel truncate`}>
-              {props.spaceName}
-            </span>
-            <Show when={props.spaceName} keyed>
-              {(_name) => <SettingsIcon size="sm" color="icon" />}
-            </Show>
-          </button>
-        )}
-      </Show>
-    </div>
-  );
-}
-
 function SpaceBar(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
@@ -670,9 +621,6 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
           {globalStatus()}
         </span>
         <Where {...props} />
-        <Show when={mode() !== 'wide'}>
-          <SpaceNameSettings {...props} />
-        </Show>
         <span
           class={styles['sessionStatus']}
           data-has-session={session === null ? undefined : 'true'}
