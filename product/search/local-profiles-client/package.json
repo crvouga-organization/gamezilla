@@ -1,0 +1,33 @@
+{
+  "name": "@product/local-profiles-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/actor-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/user-search-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@product/permissions-shared": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

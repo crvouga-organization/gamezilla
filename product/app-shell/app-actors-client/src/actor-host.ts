@@ -22,6 +22,7 @@ export function installBrowserActors(
     'chess-computation',
     'study-pgn',
     'game-replay',
+    'profile-ranking',
     'feedback-media',
     'personal-data-export',
     'sokoban-relay',

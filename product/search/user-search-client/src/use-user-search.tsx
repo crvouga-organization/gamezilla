@@ -15,6 +15,10 @@ import {
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
 import { useMyId } from '@product/auth-client/use-current-user';
+import {
+  localHidersSql,
+  localProfilesSql,
+} from '@product/local-profiles-client/local-profiles';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { displayUsername } from '@product/moderation-shared/display';
 import { useDenialView } from '@product/permissions-client/denial-surface';
@@ -38,11 +42,7 @@ import {
   createSignal,
   untrack,
 } from 'solid-js';
-import {
-  localHidersSql,
-  localProfilesSql,
-  rankProfiles,
-} from './local-profiles';
+import { useRankedProfiles } from './use-ranked-profiles';
 
 function useDebouncedSearchQuery(
   query: Accessor<string>,
@@ -133,20 +133,24 @@ function useRemotePeopleSearch(
 function createLocalFallbackResults(
   myId: Accessor<string>,
   debouncedQuery: Accessor<string>,
-  moderation: ReturnType<typeof useModeration>
+  moderation: ReturnType<typeof useModeration>,
+  remote: Accessor<RemoteSnapshot | null>
 ) {
   const local = createQuery(() => localProfilesSql(myId(), debouncedQuery()));
-  const results = createMemo((): readonly UserSearchResult[] => {
-    const query = debouncedQuery();
-    if (query.length === 0) return [];
-    return rankProfiles(
-      local.rows(),
-      query,
-      moderation(),
-      USER_SEARCH_MAX_RESULTS
-    );
-  });
-  return { local, results };
+  const ranked = useRankedProfiles(
+    () => {
+      const kind = remote()?.region.kind;
+      if (!debouncedQuery() || kind === 'ready' || kind === 'denied') return [];
+      return local.rows();
+    },
+    debouncedQuery,
+    moderation,
+    USER_SEARCH_MAX_RESULTS
+  );
+  return {
+    profiles: ranked.profiles,
+    isLoading: () => local.isLoading() || ranked.isLoading(),
+  };
 }
 
 type RemoteFlags = {
@@ -304,17 +308,18 @@ export function useDebouncedUserSearchEffect(
     canSearch,
     onCompleted
   );
-  const { local, results: localResults } = createLocalFallbackResults(
+  const local = createLocalFallbackResults(
     myId,
     debouncedQuery,
-    moderation
+    moderation,
+    remoteState
   );
   const hiders = useHiderIds(myId);
   const remoteFlags = createMemo(() => deriveRemoteFlags(remoteState()));
   const results = createMemo(() =>
     selectSearchResults({
       remote: remoteState(),
-      localResults: localResults(),
+      localResults: local.profiles(),
       myId: myId(),
       hidden: hiders.ids(),
       policy: moderation,

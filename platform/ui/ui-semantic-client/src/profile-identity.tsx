@@ -115,7 +115,9 @@ export function MemberSearch<T extends Candidate>(props: {
       label: person.name,
       searchText: person.searchText,
       dataSet: { testid: props.identify(person.id) },
-      preview: props.portrait(person, 'candidate'),
+      get preview() {
+        return props.portrait(person, 'candidate');
+      },
     }))
   );
   function select(id: string) {

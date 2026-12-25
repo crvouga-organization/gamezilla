@@ -3,8 +3,6 @@ import {
   createAsync,
 } from '@platform/async-client/solid';
 import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
-import { useModeration } from '@product/moderation-client/moderation-context';
-import { usernameText } from '@product/moderation-shared/display';
 import {
   storedText,
   type UserWritten,
@@ -38,24 +36,25 @@ function useAddCandidates(
   known: ReturnType<typeof useKnownUserProfiles>,
   search: ReturnType<typeof useDebouncedUserSearchEffect>
 ): Accessor<readonly SpaceAddCandidate[]> {
-  const moderation = useModeration();
-  return createMemo((): readonly SpaceAddCandidate[] =>
-    [
-      ...new Map(
-        [...known.profiles(), ...search.results].map(
-          (profile: FoundProfile) => [profile.userId, profile]
-        )
-      ).values(),
-    ]
-      .filter((profile) => !listedIds().has(profile.userId))
-      .map((profile) => ({
+  return createMemo((): readonly SpaceAddCandidate[] => {
+    const listed = listedIds();
+    const byId = new Map<string, FoundProfile>();
+    for (const profile of known.profiles()) byId.set(profile.userId, profile);
+    for (const profile of search.results) byId.set(profile.userId, profile);
+    const candidates: SpaceAddCandidate[] = [];
+    for (const profile of byId.values()) {
+      if (listed.has(profile.userId)) continue;
+      const name = storedText(profile.username);
+      candidates.push({
         id: profile.userId,
-        name: usernameText(moderation(), profile.username, profile.userId),
+        name,
         avatarConfig: profile.avatarConfig ?? null,
         bot: false,
-        searchText: storedText(profile.username),
-      }))
-  );
+        searchText: name,
+      });
+    }
+    return candidates;
+  });
 }
 
 type Addition = CreateAsyncResult<string, [id: string, name: string]>;

@@ -3,21 +3,14 @@ import sql, {
   type Sql,
   type SqlFragment,
 } from '@platform/sql-shared/sql';
-import { displayUsername } from '@product/moderation-shared/display';
-import type { AppModeration } from '@product/moderation-shared/policy';
-import {
-  storedText,
-  type UserWritten,
-} from '@product/moderation-shared/user-written';
 import {
   canCollapseQuery,
   collapseSearchSeparators,
   maxEditDistanceForLength,
   normalizeSearchQuery,
-  prepareUserSearch,
   tokenizeSearchQuery,
 } from '@product/user-search-shared/user-search-match';
-import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
+import type { SearchHitRow } from './profile-order';
 
 function candidateToken(token: string): SqlFragment {
   const id = sql`instr(lower(p.id), ${token}) = 1`;
@@ -49,12 +42,6 @@ function candidates(query: string): SqlFragment {
     ? sql`(${whole} OR ${candidateToken(first)})`
     : whole;
 }
-
-type SearchHitRow = {
-  readonly id: string;
-  readonly username: UserWritten<'username'>;
-  readonly avatar_config: string | null;
-};
 
 type HiderRow = {
   readonly id: string;
@@ -123,44 +110,4 @@ export function knownProfilesSql(myId: string, query: string) {
       )
     ORDER BY p.username_norm ASC
   `;
-}
-
-function toResult(row: SearchHitRow): UserSearchResult {
-  return {
-    userId: row.id,
-    username: row.username,
-    avatarConfig: row.avatar_config,
-  };
-}
-
-export function rankProfiles(
-  rows: readonly SearchHitRow[],
-  query: string,
-  policy: AppModeration,
-  limit?: number
-): readonly UserSearchResult[] {
-  const visible = (row: SearchHitRow) =>
-    !displayUsername(policy, row.username, row.id).masked;
-  if (!query) return rows.filter(visible).map(toResult);
-  const scoreMatch = prepareUserSearch(query);
-  const scored: { score: number; name: string; row: SearchHitRow }[] = [];
-  for (const row of rows) {
-    const name = storedText(row.username);
-    if (limit !== undefined && (!row.id || !name)) continue;
-    const score = scoreMatch({ userId: row.id, username: name });
-    if (score !== null) scored.push({ score, name: name.toLowerCase(), row });
-  }
-  scored.sort(
-    (a, b) =>
-      b.score - a.score ||
-      a.name.localeCompare(b.name, 'en') ||
-      a.row.id.localeCompare(b.row.id, 'en')
-  );
-  const hits: UserSearchResult[] = [];
-  for (const { row } of scored) {
-    if (!visible(row)) continue;
-    hits.push(toResult(row));
-    if (hits.length === limit) break;
-  }
-  return hits;
 }

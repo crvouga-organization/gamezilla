@@ -794,6 +794,9 @@
       "@product/live-game-scenarios-harness/*": [
         "./product/play/live-game-scenarios-harness/src/*"
       ],
+      "@product/local-profiles-client/*": [
+        "./product/search/local-profiles-client/src/*"
+      ],
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"
       ],

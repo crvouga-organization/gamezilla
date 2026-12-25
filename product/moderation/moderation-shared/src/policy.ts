@@ -10,7 +10,6 @@ import { obscenityCheck } from '@platform/text-safety-shared/obscenity-check';
 import { defineModerationPolicy } from '@platform/text-safety-shared/policy';
 import { unicodeSafetyCheck } from '@platform/text-safety-shared/unicode-safety-check';
 import { containsBlockedTerm } from '@platform/word-filter-shared/match';
-
 import { moderationAlias } from './alias';
 import {
   containsTargetedAbuse,
@@ -19,6 +18,7 @@ import {
   usernameHateCodeCheck,
 } from './hate-and-harm-check';
 import { reservedNameCheck } from './reserved-name-check';
+import { rememberUsernameRules } from './username-rules';
 
 const unicodeSafety = unicodeSafetyCheck({ id: 'unicode.safety', version: 1 });
 
@@ -156,5 +156,7 @@ function moderationPolicy(rules: readonly TeamRule[]) {
 export type AppModeration = Moderator<ContentKind>;
 
 export function createAppModeration(rules: readonly TeamRule[]): AppModeration {
-  return createModerator(moderationPolicy(rules));
+  const moderation = createModerator(moderationPolicy(rules));
+  rememberUsernameRules(moderation, rules);
+  return moderation;
 }

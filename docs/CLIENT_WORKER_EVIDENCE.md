@@ -1,6 +1,6 @@
 # Client worker implementation notes
 
-The [checklist](CLIENT_WORKERS.md) tracks the full backlog. These earlier development probes precede the [frame measurements](CLIENT_WORKERS.md#frame-headroom). Mobile frame timing remains open.
+See the [checklist and latest measurements](CLIENT_WORKERS.md#frame-headroom). Mobile frame timing remains open.
 
 ## Execution and ownership
 
@@ -30,4 +30,4 @@ The [checklist](CLIENT_WORKERS.md) tracks the full backlog. These earlier develo
 - **W34, W76, W77, W80, W82.** [Attachment reads](../product/feedback/feedback-client/tests/media-bytes.test.ts) fell from 9.3 to 5.2 ms with simulated storage. [Cache recovery](../platform/tts/tts-client/tests/tts-audio-cache.test.ts) fell from 99 to 4 ms. [Envelope tests](../platform/tts/tts-client/tests/speech-envelope.test.ts) verify output parity. Keep privacy masking and DOM access in the view.
 
 - **W08, W41.** [Word Tiles tests](../product/games/word-tiles/word-tiles-shared/tests/word-tiles-analysis.test.ts) verify dictionary preparation, trie reuse, hint and exchange parity and turn analysis. Local fallback can still build a trie.
-- **W32, W61–W65.** [Search](../product/search/user-search-client/tests/local-profiles.test.ts) filters candidates in SQLite and retains the username index. On 10,000 synthetic profiles, typo search dropped from 335 to 4.7 ms and capped broad search from 287 to 8.1 ms. [Friend grouping](../product/friends/friends-client/tests/friends-playing-now.test.tsx) dropped from 5.2 to 0.7 ms. Uncapped selections requiring moderation for most names still warrant profiling.
+- **W32, W61–W65.** [Search](../product/search/local-profiles-client/tests/local-profiles.test.ts) filters candidates in SQLite and retains the username index. On 10,000 synthetic profiles, typo search dropped from 335 to 4.7 ms and capped broad search from 287 to 8.1 ms. [Friend grouping](../product/friends/friends-client/tests/friends-playing-now.test.tsx) dropped from 5.2 to 0.7 ms. For 10,000 names, median uncapped ranking took 225 ms inline. The built actor took 1.36 ms to dispatch and 0.63 ms to apply, 227 ms elapsed over nine Bun runs. Excludes rendering. Custom rules use the current username snapshot. Unknown policies run locally.

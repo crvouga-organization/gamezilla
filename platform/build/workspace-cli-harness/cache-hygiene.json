@@ -61,6 +61,7 @@
     "@product/app-module-client": 83,
     "@product/app-module-shared": 147,
     "@product/test-ids-shared": 87,
+    "@product/local-profiles-client": 62,
     "@product/user-search-client": 62,
     "@product/user-search-shared": 73,
     "@platform/a11y-shared": 115,

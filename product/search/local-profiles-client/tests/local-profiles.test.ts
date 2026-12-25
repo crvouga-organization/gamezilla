@@ -3,11 +3,9 @@ import sql from '@platform/sql-shared/sql';
 import { createAppModeration } from '@product/moderation-shared/policy';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
-import {
-  knownProfilesSql,
-  localProfilesSql,
-  rankProfiles,
-} from '@product/user-search-client/local-profiles';
+import { knownProfilesSql, localProfilesSql } from '../src/local-profiles';
+
+import { rankProfiles } from '../src/profile-order';
 
 const STAMP = '2026-01-01T00:00:00.000Z';
 
