@@ -1,0 +1,226 @@
+#!/usr/bin/env bun
+import type { GitSyncOptions } from '@platform/workspace-cli-harness/git-sync';
+import {
+  gitSync,
+  parseGitSyncArgs,
+} from '@platform/workspace-cli-harness/git-sync';
+import type {
+  GitHubTarget,
+  GitHubWorkflow,
+} from '@platform/workspace-cli-harness/workflow-github';
+import {
+  listWorkflows,
+  selectWorkflow,
+  startWorkflow,
+  watchWorkflow,
+} from '@platform/workspace-cli-harness/workflow-github';
+// @io-wall-ok timers process
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
+
+const TRUNK = 'main';
+
+export type RemoteCommand = 'health' | 'deploy';
+
+export type WorkflowDispatch = {
+  readonly workflow: string;
+  readonly sync: 'branch' | 'trunk';
+  readonly inputs: Readonly<Record<string, string>>;
+};
+
+export const WORKFLOW_DISPATCH: Record<RemoteCommand, WorkflowDispatch> = {
+  health: {
+    workflow: 'health.yml',
+    sync: 'branch',
+    inputs: {},
+  },
+  deploy: {
+    workflow: 'deploy.yml',
+    sync: 'trunk',
+    inputs: {},
+  },
+};
+
+export function isRemoteCommand(value: string): value is RemoteCommand {
+  return Object.hasOwn(WORKFLOW_DISPATCH, value);
+}
+
+class WorkflowRemoteError extends Error {}
+
+type Stty = {
+  readonly code: number;
+  readonly out: string;
+  readonly err: string;
+};
+
+function stty(args: readonly string[]): Stty {
+  const result = Bun.spawnSync(['stty', ...args], {
+    stdin: 'inherit',
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  return {
+    code: result.exitCode ?? 1,
+    out: result.stdout.toString().trim(),
+    err: result.stderr.toString().trim(),
+  };
+}
+
+function sttyOk(args: readonly string[]): string {
+  const result = stty(args);
+  if (result.code !== 0) {
+    throw new WorkflowRemoteError(
+      `stty ${args.join(' ')} failed: ${result.err || result.out}`
+    );
+  }
+  return result.out;
+}
+
+export type TtyHold = {
+  release(): void;
+};
+
+export function holdTTY(): TtyHold {
+  if (process.stdin.isTTY !== true) return { release() {} };
+  const saved = sttyOk(['-g']);
+  sttyOk(['-echo', '-icanon']);
+  process.stdin.resume();
+  let released = false;
+  const release = (): void => {
+    if (released) return;
+    released = true;
+    process.stdin.pause();
+    if (stty([saved]).code !== 0) stty(['sane']);
+  };
+  return { release };
+}
+
+type Run = {
+  readonly code: number;
+  readonly out: string;
+  readonly err: string;
+};
+
+function run(cmd: readonly string[]): Run {
+  const result = Bun.spawnSync([...cmd], { stdout: 'pipe', stderr: 'pipe' });
+  return {
+    code: result.exitCode ?? 1,
+    out: result.stdout.toString().trim(),
+    err: result.stderr.toString().trim(),
+  };
+}
+
+function must(cmd: readonly string[]): string {
+  const result = run(cmd);
+  if (result.code !== 0) {
+    throw new WorkflowRemoteError(
+      `${cmd.join(' ')} failed: ${result.err || result.out}`
+    );
+  }
+  return result.out;
+}
+
+type PreparedRun = {
+  readonly branch: string;
+  readonly sha: string;
+};
+
+function prepareTrunk(options: GitSyncOptions): PreparedRun {
+  if (options.message !== null || options.leaveConflicts) {
+    throw new WorkflowRemoteError(
+      'Release ships origin/main and does not commit or merge.'
+    );
+  }
+  gitSync({ message: null, trunkOnly: true, leaveConflicts: false });
+  return {
+    branch: TRUNK,
+    sha: must(['git', 'rev-parse', 'origin/main']),
+  };
+}
+
+function prepareBranch(options: GitSyncOptions): PreparedRun {
+  if (options.trunkOnly) {
+    throw new WorkflowRemoteError('--trunk-only is not a workflow run.');
+  }
+  const branch = gitSync(options);
+  return { branch, sha: must(['git', 'rev-parse', 'HEAD']) };
+}
+
+function prepareRun(
+  target: WorkflowDispatch,
+  argv: readonly string[]
+): PreparedRun {
+  const options = parseGitSyncArgs(argv);
+  return target.sync === 'trunk'
+    ? prepareTrunk(options)
+    : prepareBranch(options);
+}
+
+async function runCommand(argv: readonly string[]): Promise<number> {
+  const command = argv[0] ?? '';
+  if (!isRemoteCommand(command))
+    throw new WorkflowRemoteError(
+      'usage: workflow-remote.ts <health|deploy> [--message "type(scope): summary"]'
+    );
+  const policy = WORKFLOW_DISPATCH[command];
+  const { branch, sha } = prepareRun(policy, argv.slice(1));
+  const target: GitHubTarget = {
+    repository: PRODUCT.external.sourceRepository,
+    workflow: policy.workflow,
+    branch,
+    sha,
+    inputs: policy.inputs,
+  };
+  const hold = holdTTY();
+  let current: GitHubWorkflow | undefined;
+  const ports = {
+    run: must,
+    sleep: Bun.sleep,
+    log: (message: string) => process.stdout.write(`${command}: ${message}\n`),
+    onWorkflow: (workflow: GitHubWorkflow) => {
+      current = workflow;
+    },
+  };
+  let interrupted = false;
+  const stop = (signal: NodeJS.Signals) => {
+    if (interrupted) return;
+    interrupted = true;
+    hold.release();
+    const workflow =
+      current ?? selectWorkflow(listWorkflows(target, ports), target.sha);
+    if (workflow !== undefined)
+      run([
+        'gh',
+        'run',
+        'cancel',
+        String(workflow.databaseId),
+        '--repo',
+        target.repository,
+      ]);
+    process.exit(signal === 'SIGINT' ? 130 : 143);
+  };
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
+    process.once(signal, stop);
+  try {
+    current = await startWorkflow(target, ports);
+    const url = current.url;
+    process.stdout.write(`${command}: ${url}\n`);
+    const code = await watchWorkflow(current, target, ports);
+    process.stdout.write(
+      `${command}: ${code === 0 ? 'passed' : 'failed'} — ${url}\n`
+    );
+    return code;
+  } finally {
+    hold.release();
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
+      process.off(signal, stop);
+  }
+}
+
+if (import.meta.main) {
+  try {
+    process.exit(await runCommand(process.argv.slice(2)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+}

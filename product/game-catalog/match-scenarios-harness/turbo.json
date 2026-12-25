@@ -1,0 +1,26 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/app-shell-shared#src",
+        "@product/command-server-harness#src",
+        "@product/game-matchmaking-client#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/game-scenarios-harness#src",
+        "@product/game-session-server#src",
+        "@product/game-session-shared#src",
+        "@product/permissions-shared#src",
+        "@product/spaces-shared#src"
+      ]
+    }
+  }
+}

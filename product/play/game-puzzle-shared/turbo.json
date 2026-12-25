@@ -1,0 +1,31 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/glicko2-shared#src",
+        "@platform/message-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/room-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/app-module-shared#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/game-puzzle-daily-shared#src",
+        "@product/infra-observability-shared#src",
+        "@product/moderation-shared#src",
+        "@product/permissions-shared#src",
+        "@product/spaces-shared#src"
+      ]
+    }
+  }
+}

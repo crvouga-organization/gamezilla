@@ -1,0 +1,108 @@
+import sql from '@platform/sql-shared/sql';
+import { opponentRestrictions } from '@product/friends-shared/opponent-restrictions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  accountIdOf,
+  actorLocalSql,
+} from '@product/test-world-harness/identity';
+
+export async function sharedBlockStored(
+  s: ProductHarness,
+  blockerId: string,
+  blockedId: string
+): Promise<boolean> {
+  const pairs = await opponentRestrictions(s.harness.serverSql.sqlClient, [
+    blockerId,
+    blockedId,
+  ]);
+  return pairs.some(([from, to]) => from === blockerId && to === blockedId);
+}
+
+export async function pendingRequestStored(
+  s: ProductHarness,
+  from: string,
+  to: string
+): Promise<boolean> {
+  const sender = await accountIdOf(s, from);
+  const recipient = await accountIdOf(s, to);
+  const rows = await s.harness.serverSql.sqlClient.query(sql<{
+    readonly id: string;
+  }>`
+    SELECT id FROM friends_requests
+    WHERE from_user_id = ${sender} AND to_user_id = ${recipient}
+      AND status = 'pending' AND deleted_at IS NULL`);
+  return rows.length > 0;
+}
+
+type Rows = {
+  readonly blocks: ReadonlySet<string>;
+  readonly friendships: ReadonlySet<string>;
+  readonly friendRequests: ReadonlySet<string>;
+};
+
+export async function localRows(
+  s: ProductHarness,
+  actorId: string
+): Promise<Rows> {
+  const local = actorLocalSql(s, actorId);
+  if (local === null) {
+    return {
+      blocks: new Set(),
+      friendships: new Set(),
+      friendRequests: new Set(),
+    };
+  }
+  const blocks = await local.query(sql<{
+    readonly blocker_id: string;
+    readonly blocked_id: string;
+  }>`
+    SELECT blocker_id, blocked_id FROM friends_blocks WHERE deleted_at IS NULL`);
+  const friendships = await local.query(sql<{
+    readonly user_low: string;
+    readonly user_high: string;
+  }>`
+    SELECT user_low, user_high FROM friends_friendships WHERE deleted_at IS NULL`);
+  const pending = await local.query(sql<{
+    readonly from_user_id: string;
+    readonly to_user_id: string;
+  }>`
+    SELECT from_user_id, to_user_id FROM friends_requests
+    WHERE status = 'pending'`);
+  return {
+    blocks: new Set(blocks.map((r) => `${r.blocker_id}>${r.blocked_id}`)),
+    friendships: new Set(
+      friendships.map((r) => `${r.user_low}:${r.user_high}`)
+    ),
+    friendRequests: new Set(
+      pending.map((r) => `${r.from_user_id}>${r.to_user_id}`)
+    ),
+  };
+}
+
+export async function harassmentReportStored(
+  s: ProductHarness,
+  actor: string,
+  other: string
+) {
+  const reporter = await accountIdOf(s, actor);
+  const subject = await accountIdOf(s, other);
+  const rows = await s.harness.serverSql.sqlClient.query(sql<{
+    readonly reason: string;
+  }>`
+    SELECT reason FROM friends_reports
+    WHERE reporter_id = ${reporter} AND subject_id = ${subject}
+      AND target_kind = 'profile' AND target_id = ${subject}`);
+  return rows.length === 1 && rows[0]?.reason === 'harassment';
+}
+
+export async function noLocalReports(s: ProductHarness, actor: string) {
+  const db = actorLocalSql(s, actor);
+  if (!db) return false;
+  const tables = await db.query(sql<{ readonly name: string }>`
+    SELECT name FROM sqlite_master
+    WHERE type = 'table' AND name = 'friends_reports'`);
+  if (tables.length === 0) return true;
+  const rows = await db.query(sql<{ readonly id: string }>`
+    SELECT id FROM friends_reports ORDER BY id LIMIT 1`);
+  return rows.length === 0;
+}

@@ -1,0 +1,521 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
+import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
+import {
+  type ResolvedLocalSyncEngineOptions,
+  resolveMutationRegistry,
+  withFrameworkOptions,
+} from './framework-options';
+import {
+  attachLiveUpdates,
+  bindSyncConnectivity,
+  createBlobServices,
+  createReadServices,
+  recoveryFor,
+  relayCacheChanges,
+  type ServiceErrorSink,
+  startUploads,
+  tablesAtRisk,
+  takeOverUploads,
+  wakeUploads,
+} from './local-sync-engine-services';
+import { createTableChangeBus } from './table-change-bus';
+import { openOperationsOf, writeOutcomeReads } from './write-outcome-reads';
+import '@platform/sync-engine-shared/tiger-invariants';
+import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
+import { detachPush } from './attach-configured-push';
+import { mutationCanceller } from './cancel-unaccepted-mutation';
+import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
+import { seedLastSyncedAt } from './last-synced';
+import { emptyLocalCache, migrateLocalSchema } from './local-schema-migrate';
+import type { LocalSyncStatusStore } from './local-sync-status';
+import { createLocalSyncStatusStore } from './local-sync-status';
+import { reapplyPendingAfterWipe } from './merge';
+import {
+  MutationUploadQueue,
+  retainsLocalRowsOnRejection,
+} from './mutation-upload-queue';
+import { createOnlineOnlyRefusal } from './online-only-refusal';
+import type { OutboundLiveBuffer } from './optimistic-fanout';
+import {
+  createOutboundLiveBuffer,
+  relayLocalMutationFanout,
+} from './optimistic-fanout';
+import {
+  bindRecoveryScopes,
+  type createRecoveryObservation,
+} from './recovery-observation';
+import { outdateEarlierAnswers } from './scope-progress';
+import type { createSqlWatchRegistry } from './shared-watch-registry';
+import { createSubscribeQueries } from './subscribe-queries';
+import type { QuerySubscription } from './subscription-runtime';
+import { SubscriptionRuntime } from './subscription-runtime';
+import type {
+  ClearLocalDataReason,
+  CreateLocalSyncEngineOptions,
+  SyncEngine,
+} from './sync-engine-port';
+import { SyncApiAuthError } from './sync-http-client';
+import {
+  createSyncReachability,
+  type SyncReachability,
+} from './sync-reachability';
+import { createTableChangeSqlClient } from './table-change-sql-client';
+import { hearingServerTime, interruptedOnFailure } from './transport-listeners';
+
+type LocalEngineState = {
+  readonly options: ResolvedLocalSyncEngineOptions;
+  readonly bus: ReturnType<typeof createTableChangeBus>;
+  readonly appDb: SqlClient;
+  readonly status: LocalSyncStatusStore;
+  readonly reachability: SyncReachability;
+  readonly recovery: ReturnType<typeof createRecoveryObservation>;
+  readonly runtime: SubscriptionRuntime;
+  readonly uploadQueue: MutationUploadQueue;
+  readonly blobs: EngineBlobRuntime;
+  readonly uploads: { enabled: boolean };
+  readonly watches: ReturnType<typeof createSqlWatchRegistry>;
+  readonly observers: QueryObservers;
+  readonly sessionHandles: readonly QuerySubscription[];
+  readonly outboundLive: OutboundLiveBuffer | null;
+  connected: boolean;
+  disconnectGeneration: number;
+  revokePromise: Promise<void> | null;
+  disposePush: (() => void) | null;
+  refreshTopics: (() => void) | null;
+  rereadTopics: ((topics: readonly string[]) => void) | null;
+  disposeExternalDbChanged: (() => void) | null;
+  disposeConnectivity: (() => void) | null;
+  pushPubSub: PubSub | null;
+  readonly mutationDrains: Set<() => Promise<void>>;
+  readonly reportError: (error: unknown) => void;
+};
+
+type LocalEngineStateRef = { current: LocalEngineState | null };
+
+function readState(ref: LocalEngineStateRef): LocalEngineState {
+  assert.defined(ref.current, 'Local sync engine not initialized');
+  return ref.current;
+}
+
+function mergeDeps(state: Pick<LocalEngineState, 'options' | 'bus'>) {
+  return {
+    db: state.options.db,
+    registry: state.options.mutationRegistry,
+    env: state.options.getMutationEnv(),
+    bus: state.bus,
+    clientId: state.options.getClientId(),
+  };
+}
+
+function handleError(state: LocalEngineState, error: unknown): void {
+  if (state.options.isAuthRevoked(error)) {
+    state.revokePromise ??= revokeDatabase(state)
+      .catch((revokeError: unknown) => state.reportError(revokeError))
+      .finally(() => {
+        state.revokePromise = null;
+      });
+    void state.revokePromise;
+    return;
+  }
+  if (error instanceof SyncApiAuthError && error.reason === 'expired') {
+    return;
+  }
+  state.reachability.failed(error);
+}
+
+function engineError(ref: LocalEngineStateRef) {
+  return (error: unknown) => handleError(readState(ref), error);
+}
+
+function createUploadQueue(
+  options: ResolvedLocalSyncEngineOptions,
+  bus: ReturnType<typeof createTableChangeBus>,
+  stateRef: LocalEngineStateRef
+): MutationUploadQueue {
+  const queue = new MutationUploadQueue({
+    db: options.db,
+    bus,
+    clientId: options.getClientId,
+    postBatch: interruptedOnFailure(options.postMutations, {
+      isOnline: () => options.lifecycle?.isOnline() ?? true,
+      markInterrupted: (ids) => readState(stateRef).blobs.markInterrupted(ids),
+    }),
+    lifecycle: options.lifecycle,
+    onAckFence: async (mutationIds, change) => {
+      const written = await tablesAtRisk(options, mutationIds);
+      const state = readState(stateRef);
+      state.runtime.fenceAcknowledged(written);
+      state.refreshTopics?.();
+      return outdateEarlierAnswers(
+        options.queryRegistry ?? options.push?.queryRegistry,
+        written,
+        change
+      );
+    },
+    onPushesSkipped: (topics) => readState(stateRef).rereadTopics?.(topics),
+    requiresOnline: async (name) => {
+      const registry = await resolveMutationRegistry(options.mutationRegistry);
+      return registry[name]?.requiresOnline === true;
+    },
+    retainsLocalRows: async (name) => {
+      const registry = await resolveMutationRegistry(options.mutationRegistry);
+      return retainsLocalRowsOnRejection(registry[name]);
+    },
+    onRejected: () => readState(stateRef).runtime.wakeAllAndDrain(),
+    onCommitted: (ids, requiresRepair) => {
+      const state = readState(stateRef);
+      state.reachability.answered();
+      state.recovery.acknowledged(ids, requiresRepair);
+      state.blobs
+        .release(ids)
+        .catch((error: unknown) => handleError(state, error));
+    },
+    onError: (error) => handleError(readState(stateRef), error),
+    timers: options.timers,
+    now: options.now,
+    random: options.random,
+    waitUntilAvailable: options.waitUntilAvailable,
+  });
+  bus.subscribe((tables) => {
+    if (tables.has('sync_engine_mutations')) queue.wake();
+  });
+  return queue;
+}
+
+function createRuntime(
+  options: ResolvedLocalSyncEngineOptions,
+  stateRef: LocalEngineStateRef,
+  reachability: SyncReachability
+): SubscriptionRuntime {
+  const registry = options.queryRegistry ?? options.push?.queryRegistry;
+  return new SubscriptionRuntime({
+    onSweepStarted: (scopes) => {
+      const state = readState(stateRef);
+      if (reachability.away()) state.recovery.attempt(activeScopes(state));
+      state.recovery.scopesStarted(scopes);
+    },
+    onScopeSettled: (scope) => readState(stateRef).recovery.scopeSettled(scope),
+    db: options.db,
+    postQueries: options.postQueries,
+    queryRegistry: registry,
+    lifecycle: options.lifecycle,
+    untilReachable: (signal) =>
+      reachability.away() ? options.waitUntilAvailable?.(signal) : undefined,
+    timers: options.timers,
+    now: options.now,
+    reconcileIntervalMs: options.reconcileIntervalMs,
+    getMergeDeps: () => mergeDeps(readState(stateRef)),
+    onError: (error) => handleError(readState(stateRef), error),
+    onSynced: reachability.synced,
+    actorId: () => options.getMutationEnv().actorId,
+    retention: options.retention,
+  });
+}
+
+function openReachability(
+  options: ResolvedLocalSyncEngineOptions,
+  bus: LocalEngineState['bus'],
+  stateRef: LocalEngineStateRef,
+  status: LocalSyncStatusStore
+): SyncReachability {
+  const online = (): boolean => options.lifecycle?.isOnline() ?? true;
+  const reachability = createSyncReachability({
+    status,
+    isOnline: online,
+    now: options.now,
+    timers: options.timers,
+    found: () => catchUpAfterOutage(readState(stateRef)),
+    ...createOnlineOnlyRefusal(options, bus, engineError(stateRef)),
+  });
+  status.patch({ online: online() });
+  return reachability;
+}
+
+function activeScopes(state: LocalEngineState): readonly string[] {
+  return state.runtime.listActive().map((entry) => entry.scope);
+}
+
+function catchUpAfterOutage(state: LocalEngineState): void {
+  state.recovery.found();
+  state.runtime.wakeScopes(
+    activeScopes(state).filter(
+      (scope) => !state.runtime.activity.get(scope).refreshing
+    )
+  );
+}
+
+function startRecovery(state: LocalEngineState): void {
+  if (!(state.options.lifecycle?.isForeground() ?? true)) return;
+  state.recovery.start(activeScopes(state));
+}
+
+function createState(
+  options: ResolvedLocalSyncEngineOptions,
+  bus: LocalEngineState['bus'],
+  status: LocalSyncStatusStore
+): LocalEngineState {
+  const appDb = createTableChangeSqlClient(options.db, bus);
+  const stateRef: LocalEngineStateRef = { current: null };
+  const reachability = openReachability(options, bus, stateRef, status);
+  const runtime = createRuntime(options, stateRef, reachability);
+  const onError: ServiceErrorSink = engineError(stateRef);
+  const { watches, observers } = createReadServices(options, {
+    bus,
+    appDb,
+    status,
+    runtime,
+    onError,
+  });
+  const sessionHandles = options.sessionQueries.map((spec) =>
+    runtime.subscribe({ ...spec, settleOnNetworkError: true })
+  );
+  const uploadQueue = createUploadQueue(options, bus, stateRef);
+  const blobs = createBlobServices(options, { bus, uploadQueue, onError });
+  const uploads = { enabled: options.enableMutationUpload !== false };
+  const state: LocalEngineState = {
+    options,
+    bus,
+    appDb,
+    mutationDrains: new Set(),
+    status,
+    reachability,
+    recovery: recoveryFor(options, uploads),
+    uploads,
+    runtime,
+    uploadQueue,
+    blobs,
+    watches,
+    observers,
+    sessionHandles,
+    outboundLive:
+      options.push?.bufferOutboundLive === true
+        ? createOutboundLiveBuffer()
+        : null,
+    connected: false,
+    disconnectGeneration: 0,
+    revokePromise: null,
+    disposePush: null,
+    refreshTopics: null,
+    rereadTopics: null,
+    pushPubSub: null,
+    disposeExternalDbChanged: relayCacheChanges(options, bus),
+    disposeConnectivity: null,
+    reportError: (error) => handleError(state, error),
+  };
+  stateRef.current = state;
+  bindRecoveryScopes(state.runtime, state.recovery);
+  void options.uploadsHandedOver?.then(() =>
+    takeOverUploads(state, () => mergeDeps(state))
+  );
+  return state;
+}
+
+async function connectState(state: LocalEngineState): Promise<void> {
+  state.disposeConnectivity ??= bindSyncConnectivity(
+    state.options.lifecycle,
+    state.status,
+    (online) => (online ? startRecovery(state) : state.recovery.cancel()),
+    () => state.recovery.discard()
+  );
+  if (state.connected) {
+    wakeUploads(state);
+    state.refreshTopics?.();
+    state.runtime.wakeAll();
+    return;
+  }
+  if (
+    state.status.status.getSnapshot().hasEverSynced &&
+    (state.options.lifecycle?.isOnline() ?? true)
+  )
+    startRecovery(state);
+  state.connected = true;
+  state.status.patch({
+    connection: 'connecting',
+    online: state.options.lifecycle?.isOnline() ?? true,
+    lastError: null,
+  });
+  await seedLastSyncedAt({
+    db: state.options.db,
+    known: () => state.status.status.getSnapshot().lastSyncedAtMs,
+    apply: (lastSyncedAtMs) => state.status.patch({ lastSyncedAtMs }),
+  });
+  if (!state.connected) return;
+  startUploads(state);
+  state.runtime.start();
+  await attachLiveUpdates(state, () => mergeDeps(state));
+  if (state.connected) state.status.patch({ connection: 'syncing' });
+}
+
+async function stopSyncWork(state: LocalEngineState): Promise<void> {
+  state.recovery.cancel();
+  state.reachability.stop();
+  state.disposeConnectivity?.();
+  state.disposeConnectivity = null;
+  state.connected = false;
+  detachPush(state);
+  await Promise.all([...state.mutationDrains].map((drain) => drain()));
+  await state.runtime.stopAndDrain();
+  await state.uploadQueue.stop();
+  await state.blobs.stop();
+}
+
+async function disconnectState(state: LocalEngineState): Promise<void> {
+  await stopSyncWork(state);
+  state.status.patch({ connection: 'disconnected', hasSynced: false });
+}
+
+async function revokeDatabase(state: LocalEngineState): Promise<void> {
+  state.disconnectGeneration += 1;
+  state.watches.clearWarm();
+  state.disposeExternalDbChanged?.();
+  state.disposeExternalDbChanged = null;
+  await stopSyncWork(state);
+  await state.options.db.disconnect();
+  await state.options.deleteDatabase();
+  state.status.reset();
+}
+
+async function clearState(
+  state: LocalEngineState,
+  reason: ClearLocalDataReason
+): Promise<void> {
+  if (reason === 'revoked') {
+    await revokeDatabase(state);
+    return;
+  }
+  const reconnect = state.connected;
+  const generation = state.disconnectGeneration;
+  await disconnectState(state);
+  if (reason === 'replaced' && generation !== state.disconnectGeneration)
+    return;
+  if (reason !== 'replaced' && !(await emptyLocalCache(state, reason))) return;
+  state.runtime.reset();
+  state.watches.clearWarm();
+  state.bus.emit([
+    ...state.options.localSchema.cacheTableNames,
+    'sync_engine_scope_meta',
+    'sync_engine_write_rejections',
+  ]);
+  await reapplyPendingAfterWipe(
+    mergeDeps(state),
+    reason === 'replaced' ? 'all' : 'marked'
+  );
+  if (reconnect && generation === state.disconnectGeneration)
+    await connectState(state);
+}
+
+function subscribeQueryFor(
+  state: LocalEngineState
+): SyncEngine['subscribeQuery'] {
+  return (name, params, options) =>
+    state.runtime.subscribe({
+      name,
+      params,
+      ...options,
+    });
+}
+
+function registerDrainFor(
+  state: LocalEngineState
+): SyncEngine['registerMutationDrain'] {
+  return (drain) => {
+    state.mutationDrains.add(drain);
+    return () => {
+      state.mutationDrains.delete(drain);
+    };
+  };
+}
+
+function ensurePushFor(state: LocalEngineState): SyncEngine['ensurePush'] {
+  return () => {
+    if (!state.connected) return;
+    void attachLiveUpdates(state, () => mergeDeps(state)).catch(
+      state.reportError
+    );
+  };
+}
+
+function notifyLocalMutationFor(
+  state: LocalEngineState
+): SyncEngine['notifyLocalMutation'] {
+  return (mutation, _args, capture) =>
+    relayLocalMutationFanout({
+      mutation,
+      capture,
+      push: state.options.push,
+      db: state.options.db,
+      env: state.options.getMutationEnv(),
+      pubsub: state.pushPubSub,
+      outbound: state.outboundLive,
+      onError: (error) => handleError(state, error),
+    });
+}
+
+function toEngine(state: LocalEngineState): SyncEngine {
+  const subscribeQuery = subscribeQueryFor(state);
+  const outcomeReads = writeOutcomeReads({
+    db: state.options.db,
+    watch: (query) => state.watches.watch(query),
+    clientId: state.options.getClientId,
+    registry: state.options.mutationRegistry,
+    surfacedMutationNames: state.options.surfacedMutationNames,
+  });
+  return {
+    db: state.appDb,
+    watch: <T extends Record<string, unknown>>(query: Sql<T>) =>
+      state.watches.watch(query),
+    openQuery: (def, params) => state.observers.open(def, params),
+    connect: () => connectState(state),
+    disconnect: () => {
+      state.disconnectGeneration += 1;
+      return disconnectState(state);
+    },
+    clearLocalData: (args) => clearState(state, args?.reason ?? 'cache'),
+    waitForFirstSync: () =>
+      Promise.all(state.sessionHandles.map((h) => h.waitForFirstSync())).then(
+        () => undefined
+      ),
+    refreshQueries: () => state.runtime.wakeAllAndDrain(),
+    subscribeQuery,
+    subscribeQueries: createSubscribeQueries(subscribeQuery),
+    status: state.status.status,
+    ...outcomeReads,
+    openOperation: openOperationsOf({
+      watch: (query) => state.watches.watch(query),
+      mutationFeedback: outcomeReads.mutationFeedback,
+      observers: state.observers,
+      now: state.options.now,
+      timers: state.options.timers,
+    }),
+    blobs: state.blobs.api,
+    cancelUnacceptedMutation: mutationCanceller(state),
+    trackUploadRetry: (id, signal) => state.uploadQueue.trackRetry(id, signal),
+    wakeUploads: () => wakeUploads(state),
+    notifyLocalMutation: notifyLocalMutationFor(state),
+    registerMutationDrain: registerDrainFor(state),
+    ensurePush: ensurePushFor(state),
+  };
+}
+
+export async function createLocalSyncEngine(
+  options: CreateLocalSyncEngineOptions
+): Promise<SyncEngine> {
+  const merged = withFrameworkOptions(options);
+  const [needsReplay] = await Promise.all([
+    migrateLocalSchema(merged.db, merged.localSchema, merged),
+    LOCAL_WRITE_CAPTURE.load().catch(() => undefined),
+  ]);
+  const bus = createTableChangeBus();
+  if (needsReplay)
+    await reapplyPendingAfterWipe(
+      mergeDeps({ options: merged, bus }),
+      'marked'
+    );
+  const status = createLocalSyncStatusStore();
+  return toEngine(
+    createState(hearingServerTime(merged, status.patch), bus, status)
+  );
+}

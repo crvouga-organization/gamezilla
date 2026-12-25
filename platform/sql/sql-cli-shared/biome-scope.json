@@ -1,0 +1,9 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-locale-apis.grit": [
+    "!**/platform/sql/sql-cli-shared/src/summary.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/sql/sql-cli-shared/src/**/*.{ts,tsx}",
+    "**/platform/sql/sql-cli-shared/tests/**/*.{ts,tsx}"
+  ]
+}

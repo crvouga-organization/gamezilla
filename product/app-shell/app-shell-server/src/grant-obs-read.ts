@@ -1,0 +1,31 @@
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+
+const OBS_READ_ROLE = 'obs_read';
+
+type PresentRow = { readonly present: boolean | string };
+
+export async function grantObsRead(
+  sqlClient: SqlClient,
+  logger: Logger
+): Promise<void> {
+  const rows = await sqlClient.query(sql<PresentRow>`
+    SELECT EXISTS (
+      SELECT 1 FROM pg_roles WHERE rolname = ${OBS_READ_ROLE}
+    ) AS present
+  `);
+  if (!isPresent(rows[0]?.present)) {
+    logger.info('obs_read is absent; skipping the read grant');
+    return;
+  }
+  await sqlClient.run(sql`GRANT USAGE ON SCHEMA public TO obs_read`);
+  await sqlClient.run(sql`GRANT SELECT ON profile TO obs_read`);
+  await sqlClient.run(sql`GRANT SELECT ON idp_users TO obs_read`);
+  await sqlClient.run(sql`GRANT SELECT ON idp_accounts TO obs_read`);
+  logger.info('granted obs_read select on profile, idp_users and idp_accounts');
+}
+
+function isPresent(value: boolean | string | undefined): boolean {
+  return value === true || value === 't' || value === 'true';
+}

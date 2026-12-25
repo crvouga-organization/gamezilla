@@ -1,0 +1,43 @@
+{
+  "name": "@product/numberlink-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@lingui/core": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/uuid-client": "workspace:*",
+    "@product/game-board-ui-client": "workspace:*",
+    "@product/game-menu-client": "workspace:*",
+    "@product/game-puzzle-client": "workspace:*",
+    "@product/how-to-play-client": "workspace:*",
+    "@product/numberlink-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@product/puzzle-draft-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "game": "numberlink",
+  "language": "typescript"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "A failed browser read during Quint world cleanup hid the action and step that first broke the billing trace.",
+  "regressionTest": "platform/spec-languages/quint-shared/tests/replay-abandoned.test.ts"
+}

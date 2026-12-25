@@ -1,0 +1,4 @@
+{
+  "summary": "Shared steering pads appeared on the opposite side from their rider swipe region.",
+  "regressionTest": "product/games/light-cycles/light-cycles-client/tests/light-cycles-board.test.tsx"
+}

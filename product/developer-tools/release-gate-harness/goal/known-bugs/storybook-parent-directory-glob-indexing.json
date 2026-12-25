@@ -1,0 +1,4 @@
+{
+  "summary": "A parent-directory wildcard in Storybook stories produced undefined titles for every component. Discover concrete owning directories instead.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook-index.test.ts"
+}

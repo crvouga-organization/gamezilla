@@ -1,0 +1,37 @@
+{
+  "name": "@platform/outbox-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-local-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-postgres-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}

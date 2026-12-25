@@ -1,0 +1,38 @@
+import sql from '@platform/sql-shared/sql';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+
+export function readStoredGameSessions(s: ProductHarness, spaceId: string) {
+  const state = s.harness.roomNode.inspect(`space:${spaceId}`)?.committedState;
+  if (state === undefined)
+    throw new Error(`no acknowledged room for ${spaceId}`);
+  return GameSessionsAttr.from(state);
+}
+
+export async function readStoredGameSessionWorld(
+  s: ProductHarness,
+  spaceId: string
+) {
+  const spaces = await s.harness.serverSql.sqlClient.query(
+    sql<{
+      host_member_id: string | null;
+      host_account_id: string | null;
+      stopped_at: string | null;
+    }>`SELECT host_member_id, host_account_id, COALESCE(stopped_at, ended_at) AS stopped_at FROM spaces WHERE id = ${spaceId} AND deleted_at IS NULL`
+  );
+  const space = spaces[0];
+  if (space === undefined) throw new Error(`no stored space ${spaceId}`);
+  const members = await s.harness.serverSql.sqlClient.query(
+    sql<{
+      user_id: string;
+    }>`SELECT user_id FROM spaces_users WHERE space_id = ${spaceId} AND deleted_at IS NULL`
+  );
+  return {
+    games: readStoredGameSessions(s, spaceId),
+    host:
+      space.stopped_at === null
+        ? (space.host_member_id ?? space.host_account_id)
+        : null,
+    members: members.map((row) => row.user_id),
+  };
+}

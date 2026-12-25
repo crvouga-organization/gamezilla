@@ -1,0 +1,45 @@
+import { defineProperty } from '@platform/test-runtime-shared/define-property';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
+import { moveOnToNextPuzzle } from '@product/game-session-harness/puzzle-screen';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorIds } from '@product/test-world-harness/observations';
+
+type NextPuzzleModel = {
+  readonly previousIdByActorId: Readonly<Record<string, string>>;
+};
+
+async function assertPuzzleChanged(
+  s: ProductHarness,
+  model: NextPuzzleModel,
+  actorId: string
+): Promise<void> {
+  const puzzleId = await readPuzzleOnBoard(s, actorId);
+  if (puzzleId === null) return;
+  const previous = model.previousIdByActorId[actorId];
+  if (previous !== undefined && puzzleId === previous) {
+    throw new Error(
+      `next puzzle must differ (actor=${actorId}, id=${puzzleId})`
+    );
+  }
+}
+
+export const nextPuzzleDifferent = defineProperty({
+  name: 'nextPuzzleDifferent',
+  setup: (): NextPuzzleModel => ({ previousIdByActorId: {} }),
+  check: async (s: ProductHarness, model, action) => {
+    const previousIdByActorId = { ...model.previousIdByActorId };
+
+    const movedActorId = moveOnToNextPuzzle.is(action)
+      ? action.args[0]
+      : undefined;
+    if (typeof movedActorId === 'string') {
+      await assertPuzzleChanged(s, model, movedActorId);
+    }
+
+    for (const actorId of actorIds(s)) {
+      const puzzleId = await readPuzzleOnBoard(s, actorId);
+      if (puzzleId !== null) previousIdByActorId[actorId] = puzzleId;
+    }
+    return { previousIdByActorId };
+  },
+});

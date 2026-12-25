@@ -16,8 +16,7 @@
       "!!**/.turbo",
       "!!**/.cache",
       "!**/*.lock",
-      "!qa",
-      "!!pkgs/postgres/.postgres"
+      "!qa"
     ]
   },
   "formatter": {
@@ -66,10 +65,9 @@
       "!**/babel.config.js",
       "!**/lingui.config.*",
       "!**/*.html",
-      "!apps/product-client-ts/public/sql-workers/**/*.js",
-      "!apps/product-ts/public/sql-workers/**/*.js",
-      "!apps/harness-ts/public/sql-workers/**/*.js",
-      "!pkgs/babel-plugins/**"
+      "!apps/client/public/sql-workers/**/*.js",
+      "!apps/stack/public/sql-workers/**/*.js",
+      "!apps/developer-console/public/sql-workers/**/*.js"
     ],
     "rules": {
       "preset": "none",
@@ -262,163 +260,176 @@
   },
   "plugins": [
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-a11y-elements-hidden.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-a11y-elements-hidden.grit",
       "includes": ["**/*.{tsx,jsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-a11y-important-for.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-a11y-important-for.grit",
       "includes": ["**/*.{tsx,jsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/text-use-label.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/text-use-label.grit",
       "includes": [
         "**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**",
+        "!**/*-harness/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit",
-      "includes": ["!**/tests/**", "!**/*.test.{ts,tsx}", "!**/*-harness-ts/**"]
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit",
+      "includes": ["!**/tests/**", "!**/*.test.{ts,tsx}", "!**/*-harness/**"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit",
-      "includes": ["!**/tests/**", "!**/*.test.{ts,tsx}", "!**/*-harness-ts/**"]
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit",
+      "includes": ["!**/tests/**", "!**/*.test.{ts,tsx}", "!**/*-harness/**"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-nested-await.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-nested-await.grit",
       "includes": []
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-export-star.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-export-star.grit",
       "includes": []
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/lingui-no-trans-inside-trans.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/lingui-no-trans-inside-trans.grit",
       "includes": [
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**",
+        "!**/*-harness/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/lingui-no-t-parameter.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/lingui-no-t-parameter.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}"
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/lingui-no-single-variables-to-translate.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/lingui-no-single-variables-to-translate.grit",
       "includes": [
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**",
+        "!**/*-harness/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-locale-apis.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-locale-apis.grit",
       "includes": [
-        "**/libs/*-shared-ts/src/**/*.{ts,tsx}",
-        "**/libs/*-shared-ts/src/*.{ts,tsx}",
-        "**/pkgs/*-shared-ts/src/**/*.{ts,tsx}",
-        "**/pkgs/*-shared-ts/src/*.{ts,tsx}",
+        "**/product/*/*-shared/src/**/*.{ts,tsx}",
+        "**/product/games/*/*-shared/src/**/*.{ts,tsx}",
+        "**/product/*/*-shared/src/*.{ts,tsx}",
+        "**/product/games/*/*-shared/src/*.{ts,tsx}",
+        "**/platform/*/*-shared/src/**/*.{ts,tsx}",
+        "**/platform/*/*-shared/src/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-optional-io.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-optional-io.grit",
       "includes": [
-        "**/libs/*-shared-ts/src/**/*.{ts,tsx}",
-        "**/libs/*-shared-ts/src/*.{ts,tsx}",
-        "**/pkgs/*-shared-ts/src/**/*.{ts,tsx}",
-        "**/pkgs/*-shared-ts/src/*.{ts,tsx}",
+        "**/product/*/*-shared/src/**/*.{ts,tsx}",
+        "**/product/games/*/*-shared/src/**/*.{ts,tsx}",
+        "**/product/*/*-shared/src/*.{ts,tsx}",
+        "**/product/games/*/*-shared/src/*.{ts,tsx}",
+        "**/platform/*/*-shared/src/**/*.{ts,tsx}",
+        "**/platform/*/*-shared/src/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-mutation-nondeterminism.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-mutation-nondeterminism.grit",
       "includes": [
-        "**/libs/**/mutations/**/*.{ts,tsx}",
-        "**/pkgs/**/mutations/**/*.{ts,tsx}",
+        "**/product/**/mutations/**/*.{ts,tsx}",
+        "**/platform/**/mutations/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-sync-engine-framework-leak.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-sync-engine-framework-leak.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "**/product/**/*.{ts,tsx}",
+        "!**/*-harness/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-legacy-writes.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-legacy-writes.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/dist/**",
-        "!**/build/**"
+        "!**/apps/**/build/**",
+        "!**/product/**/build/**",
+        "!**/platform/*/*/**/build/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-di-container.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-di-container.grit",
       "includes": [
-        "**/libs/*/src/**/*.{ts,tsx}",
+        "**/product/*/*/src/**/*.{ts,tsx}",
+        "**/product/games/*/*/src/**/*.{ts,tsx}",
         "**/apps/*/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary.grit",
       "includes": [
-        "**/libs/*/src/**/*.{ts,tsx}",
-        "**/libs/*/tests/**/*.{ts,tsx}",
-        "**/libs/*/scripts/**/*.{ts,tsx}",
+        "**/product/*/*/src/**/*.{ts,tsx}",
+        "**/product/games/*/*/src/**/*.{ts,tsx}",
+        "**/product/*/*/tests/**/*.{ts,tsx}",
+        "**/product/games/*/*/tests/**/*.{ts,tsx}",
+        "**/product/*/*/scripts/**/*.{ts,tsx}",
+        "**/product/games/*/*/scripts/**/*.{ts,tsx}",
         "**/apps/*/src/**/*.{ts,tsx}",
         "**/apps/*/tests/**/*.{ts,tsx}",
-        "**/pkgs/*/src/**/*.{ts,tsx}",
-        "**/pkgs/*/tests/**/*.{ts,tsx}",
-        "!**/pkgs/billing*/**"
+        "**/platform/*/*/src/**/*.{ts,tsx}",
+        "**/platform/*/*/tests/**/*.{ts,tsx}",
+        "!**/platform/payments/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary-string.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary-string.grit",
       "includes": [
-        "**/libs/*/src/**/*.{ts,tsx}",
-        "**/libs/*/tests/**/*.{ts,tsx}",
-        "**/libs/*/scripts/**/*.{ts,tsx}",
+        "**/product/*/*/src/**/*.{ts,tsx}",
+        "**/product/games/*/*/src/**/*.{ts,tsx}",
+        "**/product/*/*/tests/**/*.{ts,tsx}",
+        "**/product/games/*/*/tests/**/*.{ts,tsx}",
+        "**/product/*/*/scripts/**/*.{ts,tsx}",
+        "**/product/games/*/*/scripts/**/*.{ts,tsx}",
         "**/apps/*/src/**/*.{ts,tsx}",
         "**/apps/*/tests/**/*.{ts,tsx}",
-        "**/pkgs/*/src/**/*.{ts,tsx}",
-        "**/pkgs/*/tests/**/*.{ts,tsx}",
-        "!**/pkgs/billing*/**"
+        "**/platform/*/*/src/**/*.{ts,tsx}",
+        "**/platform/*/*/tests/**/*.{ts,tsx}",
+        "!**/platform/payments/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-tier-words-puzzle.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-tier-words-puzzle.grit",
       "includes": []
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-sync-engine-terminology.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-sync-engine-terminology.grit",
       "includes": [
-        "**/libs/**/use-cases/**/shared/**/*.{ts,tsx}",
+        "**/product/**/use-cases/**/shared/**/*.{ts,tsx}",
         "!**/local-schema.ts",
         "!**/framework-server-ddl.ts",
         "!**/api-reports/**",
@@ -426,88 +437,88 @@
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-direct-pg-imports.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-direct-pg-imports.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}"
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-heavy-client-imports.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-heavy-client-imports.grit",
       "includes": [
-        "**/libs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**",
+        "!**/*-harness/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-vitest.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-vitest.grit",
       "includes": ["**/*.{ts,tsx,js,jsx,mjs,cjs}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-native-relative-path.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-native-relative-path.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/dist/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-bare-recursive-rm.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-bare-recursive-rm.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/dist/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-bare-rename-sync.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-bare-rename-sync.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/dist/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-infra-outside-tofu.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-infra-outside-tofu.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/dist/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-zod-named-z.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-zod-named-z.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}"
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-zod-in-pkgs.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-zod-in-pkgs.grit",
       "includes": [
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-bare-fs.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/scripts/**",
         "!**/wall-node-fs.ts",
         "!**/wall-path-exists.ts",
@@ -530,24 +541,24 @@
         "!**/root-app.tsx",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-resolve-wall-defaults.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-resolve-wall-defaults.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/public/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-wall-io-defaults.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-wall-io-defaults.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/scripts/**",
         "!**/public/**",
         "!**/server.ts",
@@ -593,331 +604,336 @@
         "!**/sql-host-entry.ts",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-inline-style-prop.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-inline-style-prop.grit",
       "includes": [
         "**/apps/**/*.{tsx}",
-        "**/libs/**/*.{tsx}",
-        "**/pkgs/**/*.{tsx}",
+        "**/product/**/*.{tsx}",
+        "**/platform/**/*.{tsx}",
         "!**/fixtures/**",
         "!**/demo-app.*",
         "!**/serialize-host-tree-html*",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-dst-raw-selectors.grit",
-      "includes": ["**/libs/*-harness-ts/**/*.{ts,tsx}"]
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-dst-raw-selectors.grit",
+      "includes": ["**/product/**/*-harness/**/*.{ts,tsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-dst-raw-driver-imports.grit",
-      "includes": ["**/libs/*-harness-ts/**/*.steps.{ts,tsx}"]
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-dst-raw-driver-imports.grit",
+      "includes": ["**/product/**/*-harness/**/*.steps.{ts,tsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-dst-internal.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-dst-internal.grit",
       "includes": [
-        "**/pkgs/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
         "**/apps/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-world-objects.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-world-objects.grit",
       "includes": [
-        "**/pkgs/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
         "**/apps/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
         "!**/*.steps.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-dst-wait-assert-actions.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-dst-wait-assert-actions.grit",
       "includes": [
-        "**/pkgs/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
         "**/apps/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-raw-create-table.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-raw-create-table.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/dist/**",
-        "!**/build/**",
+        "!**/apps/**/build/**",
+        "!**/product/**/build/**",
+        "!**/platform/*/*/**/build/**",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**",
+        "!**/*-harness/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-ci-verdict.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-ci-verdict.grit",
       "includes": ["**/scripts/**/verify-*.ts", "!**/*.test.ts"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-skipped-tests.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-skipped-tests.grit",
       "includes": ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-unpinned-property.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-unpinned-property.grit",
       "includes": ["**/*.{ts,tsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit",
       "includes": ["!**/solid.{ts,tsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-no-test-from-prod.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-no-test-from-prod.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}",
         "!**/*.test.{ts,tsx}",
         "!**/*.spec.{ts,tsx}",
         "!**/tests/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-pkgs-tier.grit",
-      "includes": ["**/pkgs/**/*.{ts,tsx}"]
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-pkgs-tier.grit",
+      "includes": ["**/platform/**/*.{ts,tsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-libs-tier.grit",
-      "includes": ["**/libs/**/*.{ts,tsx}"]
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-libs-tier.grit",
+      "includes": ["**/product/**/*.{ts,tsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-shared-no-wall-io.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-shared-no-wall-io.grit",
       "includes": [
-        "**/libs/*-shared-ts/src/**/*.{ts,tsx}",
+        "**/product/*/*-shared/src/**/*.{ts,tsx}",
+        "**/product/games/*/*-shared/src/**/*.{ts,tsx}",
         "!**/*.test.{ts,tsx}",
         "!**/*.spec.{ts,tsx}",
         "!**/tests/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-billing-vendor.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "!**/*-harness-ts/**",
+        "**/product/**/*.{ts,tsx}",
+        "!**/*-harness/**",
         "!**/scripts/**",
         "!**/*.test.{ts,tsx}",
         "!**/tests/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-access-facts.grit",
-      "includes": ["**/apps/**/*.{ts,tsx}", "**/libs/**/*.{ts,tsx}"]
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-access-facts.grit",
+      "includes": ["**/apps/**/*.{ts,tsx}", "**/product/**/*.{ts,tsx}"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-access-model.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-access-model.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
+        "**/product/**/*.{ts,tsx}",
         "!**/*.test.{ts,tsx}",
         "!**/tests/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-access-state-vocabulary.grit",
       "includes": [
-        "**/libs/*/src/**/*.{ts,tsx}",
+        "**/product/*/*/src/**/*.{ts,tsx}",
+        "**/product/games/*/*/src/**/*.{ts,tsx}",
         "**/apps/*/src/**/*.{ts,tsx}",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-auth-vendor.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "!**/*-harness-ts/**",
+        "**/product/**/*.{ts,tsx}",
+        "!**/*-harness/**",
         "!**/scripts/**",
         "!**/*.test.{ts,tsx}",
         "!**/tests/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-product-no-harness.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-product-no-harness.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "!**/*-harness-ts/**",
+        "**/product/**/*.{ts,tsx}",
+        "!**/*-harness/**",
         "!**/*.test.{ts,tsx}",
         "!**/*.spec.{ts,tsx}",
         "!**/tests/**"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-harness-core-no-fast-check.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-harness-core-no-fast-check.grit",
       "includes": ["!**/*.test.{ts,tsx}", "!**/*.spec.{ts,tsx}", "!**/tests/**"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-switch-in-component.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-switch-in-component.grit",
       "includes": ["**/*.tsx"]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-undelayed-loading-fallback.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-undelayed-loading-fallback.grit",
       "includes": [
         "**/apps/**/src/**/*.tsx",
-        "**/libs/**/src/**/*.tsx",
-        "**/pkgs/**/src/**/*.tsx",
+        "**/product/**/src/**/*.tsx",
+        "**/platform/**/src/**/*.tsx",
         "!**/*.stories.tsx"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-text-only-loading.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-text-only-loading.grit",
       "includes": [
         "**/apps/**/src/**/*.tsx",
-        "**/libs/**/src/**/*.tsx",
-        "**/pkgs/**/src/**/*.tsx",
+        "**/product/**/src/**/*.tsx",
+        "**/platform/**/src/**/*.tsx",
         "!**/*.stories.tsx"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-no-raw-attributes.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-no-raw-attributes.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-no-console-log.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-no-console-log.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/scripts/**",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-core-no-runtime.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-core-no-runtime.grit",
       "includes": []
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-no-browser-runtime.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-no-browser-runtime.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-no-node-runtime.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-no-node-runtime.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-no-worker-runtime.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-no-worker-runtime.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-identity-via-scope.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-identity-via-scope.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}"
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-span-name.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-span-name.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}"
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/observability-using-io.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/observability-using-io.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",
-        "**/libs/**/*.{ts,tsx}",
-        "**/pkgs/**/*.{ts,tsx}"
+        "**/product/**/*.{ts,tsx}",
+        "**/platform/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/import-game-implementation.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/import-game-implementation.grit",
       "includes": [
-        "**/libs/game-session-*/src/**/*.{ts,tsx}",
-        "**/libs/game-matchmaking-*/src/**/*.{ts,tsx}",
-        "**/libs/spaces-*/src/**/*.{ts,tsx}",
-        "**/pkgs/turn-game-*/src/**/*.{ts,tsx}"
+        "**/product/**/game-session-*/src/**/*.{ts,tsx}",
+        "**/product/**/game-matchmaking-*/src/**/*.{ts,tsx}",
+        "**/product/**/spaces-*/src/**/*.{ts,tsx}",
+        "**/platform/**/turn-game-{client,server,shared}/src/**/*.{ts,tsx}",
+        "**/product/**/turn-game-{client,server,shared}/src/**/*.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-fetch-in-transaction.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-fetch-in-transaction.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-json-roundtrip-clone.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-json-roundtrip-clone.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-spread-acc-in-reduce.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-spread-acc-in-reduce.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
     },
     {
-      "path": "./libs/tools-harness-ts/biome-plugins/no-direct-profiles-by-ids-sub.grit",
+      "path": "./platform/build/workspace-cli-harness/biome-plugins/no-direct-profiles-by-ids-sub.grit",
       "includes": [
         "**/apps/**/src/**/*.{ts,tsx}",
-        "**/libs/**/src/**/*.{ts,tsx}",
-        "**/pkgs/**/src/**/*.{ts,tsx}",
+        "**/product/**/src/**/*.{ts,tsx}",
+        "**/platform/**/src/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]

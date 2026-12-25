@@ -1,0 +1,4 @@
+{
+  "summary": "Replacing a position leaves delayed capture feedback scheduled.",
+  "regressionTest": "product/games/chess/specs/board-sound.feature"
+}

@@ -1,0 +1,6 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/db/db-seed-shared/src/**/*.{ts,tsx}",
+    "**/platform/db/db-seed-shared/tests/**/*.{ts,tsx}"
+  ]
+}

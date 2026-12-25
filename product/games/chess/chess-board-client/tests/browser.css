@@ -1,0 +1,17 @@
+@import "@platform/tailwind-shared/tailwind.css";
+@import "@platform/ui-client/tokens.css";
+@import "@platform/ui-client/hosts.css";
+@source "../../../../../product/**/*.{ts,tsx}";
+@source "../../../../../platform/**/*.{ts,tsx}";
+@source "../../../../ui/src/**/*.{ts,tsx}";
+
+html,
+body {
+  margin: 0;
+  background: white;
+}
+
+#example {
+  width: 640px;
+  transform-origin: top left;
+}

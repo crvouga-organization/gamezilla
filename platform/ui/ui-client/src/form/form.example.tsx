@@ -1,0 +1,78 @@
+import { Form } from '@platform/ui-client/form';
+import { FormField } from '@platform/ui-client/form-field';
+import { Pressable } from '@platform/ui-client/pressable';
+import { P, Text } from '@platform/ui-client/text';
+import { Textarea } from '@platform/ui-client/textarea';
+import type { JSX } from '@solidjs/web';
+import { createSignal } from 'solid-js';
+import { ExampleRoot } from '../../storybook/fixtures/example-root';
+import { ExampleSection } from '../../storybook/fixtures/example-section';
+
+function SubmitButton(): JSX.Element {
+  return (
+    <Pressable
+      type="submit"
+      paddingX="lg"
+      minHeight="control"
+      shape="control"
+      justify="center"
+      self="start"
+    >
+      <Text variant="label">{'Send'}</Text>
+    </Pressable>
+  );
+}
+
+function ValidatedForm(props: { noValidate: boolean }): JSX.Element {
+  const [note, setNote] = createSignal('');
+  const [sent, setSent] = createSignal(0);
+  return (
+    <Form
+      aria-label={props.noValidate ? 'Note, caller validates' : 'Note'}
+      noValidate={props.noValidate}
+      onSubmit={() => setSent((n) => n + 1)}
+    >
+      <FormField
+        label="Note"
+        required
+        help="Required: an empty note does not submit."
+      >
+        {() => <Textarea value={note()} onValueChange={setNote} rows={2} />}
+      </FormField>
+      <SubmitButton />
+      <P variant="caption">{`Submitted ${sent()} times`}</P>
+    </Form>
+  );
+}
+
+export default function FormExample(): JSX.Element {
+  return (
+    <ExampleRoot>
+      <ExampleSection title="Native validation (required blocks an empty submit)">
+        <ValidatedForm noValidate={false} />
+      </ExampleSection>
+      <ExampleSection title="noValidate, gap xl">
+        <Form
+          aria-label="Spaced form"
+          noValidate
+          gap="xl"
+          onSubmit={() => undefined}
+        >
+          <FormField label="First">
+            {() => (
+              <Textarea value="" onValueChange={() => undefined} rows={1} />
+            )}
+          </FormField>
+          <FormField label="Second">
+            {() => (
+              <Textarea value="" onValueChange={() => undefined} rows={1} />
+            )}
+          </FormField>
+        </Form>
+      </ExampleSection>
+      <ExampleSection title="noValidate: the caller validates">
+        <ValidatedForm noValidate />
+      </ExampleSection>
+    </ExampleRoot>
+  );
+}

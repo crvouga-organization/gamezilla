@@ -1,0 +1,4 @@
+{
+  "summary": "Infra run 46357145523 failed on main without a GitHub issue; setup failures could also bypass workflow-local reporters.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/ci-failure-issues.test.ts"
+}

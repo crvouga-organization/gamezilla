@@ -1,0 +1,68 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/auth/auth-shared/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/billing/{billing-server,billing-shared}/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/friends/friends-shared/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/notifications/{notifications-server,notifications-shared}/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/observatory/{observatory-server,observatory-shared}/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/permissions/permissions-shared/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/play/{game-matchmaking-shared,game-puzzle-shared,game-session-app-module-shared}/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/profile/{account-privacy-shared,profile-shared}/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/puzzles/{puzzle-catalogue-server,puzzle-import-shared}/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/src/**/*.{ts,tsx}"
+      ]
+    },
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:2": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:3": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-server#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/sync-engine-snapshots-client#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/ui-evidence-server#src",
+        "@platform/uuid-shared#src"
+      ]
+    },
+    "bench": {
+      "cache": false
+    },
+    "fault-evidence": {
+      "cache": false
+    },
+    "formal-nightly": {
+      "cache": false
+    },
+    "mutation-evidence": {
+      "cache": false
+    }
+  }
+}

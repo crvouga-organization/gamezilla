@@ -22,7 +22,7 @@ uuid=$(plutil -extract UUID raw "$dir/profile.plist")
 profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$profiles"
 cp "$dir/profile.mobileprovision" "$profiles/$uuid.mobileprovision"
-project=apps/product-client-ts/ios/App/App.xcodeproj
+project=apps/client/ios/App/App.xcodeproj
 config="$(dirname "$project")/Mobile.xcconfig"
 bundle=$(awk '/^PRODUCT_BUNDLE_IDENTIFIER = / {print $3}' "$config")
 [[ "$bundle" =~ ^[A-Za-z0-9.-]+$ ]]

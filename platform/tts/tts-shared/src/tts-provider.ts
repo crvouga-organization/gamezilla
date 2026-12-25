@@ -1,0 +1,36 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { TtsAudioFormat } from './tts-types';
+import type { Voice } from './tts-voice';
+
+export interface TtsSynthesizeInput {
+  readonly text: string;
+  readonly voice: Voice;
+  readonly format: TtsAudioFormat;
+}
+
+export interface TtsSynthesizeOutput {
+  readonly bytes: Uint8Array;
+  readonly contentType: string;
+}
+
+export interface TtsProvider {
+  readonly id: string;
+  synthesize(input: TtsSynthesizeInput): Promise<TtsSynthesizeOutput>;
+}
+
+export class TtsProviderError extends Error {
+  readonly __ttsProviderError = true as const;
+
+  constructor(
+    message: string,
+    readonly providerId: string,
+    readonly status?: number
+  ) {
+    assert.nonEmptyString(
+      providerId,
+      'TtsProviderError: providerId must be a non-empty string'
+    );
+    super(message);
+    this.name = 'TtsProviderError';
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/clock-shared#src",
+        "@platform/message-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/room-adapter-memory-shared#src",
+        "@platform/room-server#src",
+        "@platform/room-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@product/app-module-shared#src",
+        "@product/billing-shared#src",
+        "@product/friends-shared#src",
+        "@product/permissions-shared#src",
+        "@product/spaces-client#src",
+        "@product/spaces-device-shared#src",
+        "@product/spaces-server#src",
+        "@product/spaces-shared#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
+      ]
+    }
+  }
+}

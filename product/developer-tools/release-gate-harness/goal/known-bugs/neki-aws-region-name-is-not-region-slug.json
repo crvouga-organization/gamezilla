@@ -1,0 +1,4 @@
+{
+  "summary": "The Neki branch used AWS's region name us-east-1, but PlanetScale's organization catalog names that region with the slug us-east. The API rejected the first branch with HTTP 422 after other foundation resources had already applied. Fixed by passing PlanetScale's us-east slug.",
+  "regressionTest": "product/infrastructure/infra-server/tests/foundation-bootstrap.test.ts"
+}

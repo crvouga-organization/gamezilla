@@ -1,0 +1,6 @@
+import { defineContext } from '@platform/solid-context-client/define-context';
+import type { ConfigService } from '@product/auth-shared/config-service-types';
+
+const context = defineContext<ConfigService>('ConfigService');
+export const ConfigServiceProvider = context.Provider;
+export const useConfigService = context.use;

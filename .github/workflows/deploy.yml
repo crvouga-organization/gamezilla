@@ -174,9 +174,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/release-lingui-macro
-          key: release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.solid.config.ts', 'pkgs/vite-workspace-resolver-server-ts/src/lingui-macro.ts', 'apps/product-ts/scripts/cached-lingui-macro.ts') }}-${{ github.sha }}
+          key: release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.solid.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/stack/scripts/cached-lingui-macro.ts') }}-${{ github.sha }}
           restore-keys: |
-            release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.solid.config.ts', 'pkgs/vite-workspace-resolver-server-ts/src/lingui-macro.ts', 'apps/product-ts/scripts/cached-lingui-macro.ts') }}-
+            release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.solid.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/stack/scripts/cached-lingui-macro.ts') }}-
       - if: steps.order.outputs.superseded != 'true'
         name: Reserve time for the production operation
         run: |
@@ -228,14 +228,14 @@ jobs:
         name: Bind promotion to this build's upload record
         id: record
         run: |
-          digest=$(sha256sum apps/product-ts/.cache/release-upload.json)
+          digest=$(sha256sum apps/stack/.cache/release-upload.json)
           echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
       - if: steps.order.outputs.superseded != 'true' && steps.build.outputs.mode == 'version'
         name: Hand the uploaded version to promotion
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-version
-          path: apps/product-ts/.cache/release-upload.json
+          path: apps/stack/.cache/release-upload.json
           if-no-files-found: error
           include-hidden-files: true
           overwrite: true
@@ -284,9 +284,9 @@ jobs:
         env:
           REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
           PRODUCT_IDENTITY_MODE: configured
-        run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
+        run: bun run product/infrastructure/infra-secrets-server/scripts/export-product-identity.ts
       - name: Materialize configured product identity
-        run: bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts
+        run: bun run product/developer-tools/release-gate-harness/scripts/materialize-product-identity.ts
       - name: Reserve time for the integrity check
         env:
           RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
@@ -302,11 +302,11 @@ jobs:
           set -euo pipefail
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
           (( remaining > 0 )) || exit 1
-          timeout --kill-after=5 "$remaining" bun run libs/tools-harness-ts/scripts/factory-readiness.ts &
+          timeout --kill-after=5 "$remaining" bun run platform/build/workspace-cli-harness/scripts/factory-readiness.ts &
           pid_readiness=$!
-          timeout --kill-after=5 "$remaining" bun run libs/tools-harness-ts/scripts/verify-secrets.ts &
+          timeout --kill-after=5 "$remaining" bun run platform/build/workspace-cli-harness/scripts/verify-secrets.ts &
           pid_secrets=$!
-          timeout --kill-after=5 "$remaining" bun run libs/runtime-server-ts/scripts/verify-schema-evolution.ts &
+          timeout --kill-after=5 "$remaining" bun run product/app-shell/app-shell-server/scripts/verify-schema-evolution.ts &
           pid_schema=$!
           status=0
           wait "$pid_readiness" || status=$?
@@ -321,7 +321,7 @@ jobs:
       - name: Reproduce the SBOM and verify source, environment and artifact digests
         env:
           RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
-        run: bun libs/infra-server-ts/scripts/worker-deploy.ts
+        run: bun product/infrastructure/infra-server/scripts/worker-deploy.ts
       - name: Sign the verified release record
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
@@ -400,18 +400,18 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             mise.toml
-            libs/infra-server-ts/scripts/promote.ts
-            libs/infra-server-ts/scripts/recover.ts
-            libs/infra-server-ts/scripts/rollback.ts
-            libs/infra-server-ts/scripts/stdout-line.ts
-            libs/infra-server-ts/src/canary.ts
-            libs/infra-server-ts/src/cloudflare-wire.ts
-            libs/infra-server-ts/src/promotion.ts
-            libs/infra-server-ts/src/release-health.ts
-            libs/infra-server-ts/src/release-context.ts
-            libs/infra-server-ts/src/wire-shape.ts
-            libs/infra-shared-ts/tofu/envs/prd.tfvars.json
-            apps/product-ts/wrangler.toml
+            product/infrastructure/infra-server/scripts/promote.ts
+            product/infrastructure/infra-server/scripts/recover.ts
+            product/infrastructure/infra-server/scripts/rollback.ts
+            product/infrastructure/infra-server/scripts/stdout-line.ts
+            product/infrastructure/infra-server/src/canary.ts
+            product/infrastructure/infra-server/src/cloudflare-wire.ts
+            product/infrastructure/infra-server/src/promotion.ts
+            product/infrastructure/infra-server/src/release-health.ts
+            product/infrastructure/infra-server/src/release-context.ts
+            product/infrastructure/infra-server/src/wire-shape.ts
+            product/infrastructure/infra-shared/tofu/envs/prd.tfvars.json
+            apps/stack/wrangler.toml
       - &mise-node
         uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
@@ -454,7 +454,7 @@ jobs:
             echo "::error::Insufficient time for canary, smoke check and recovery"
             exit 1
           fi
-          timeout --kill-after=5 "$remaining" node libs/infra-server-ts/scripts/promote.ts
+          timeout --kill-after=5 "$remaining" node product/infrastructure/infra-server/scripts/promote.ts
       - name: Confirm promotion stopped before traffic for insufficient time
         if: failure() && steps.promote.outputs.window_expired == 'true'
         run: echo "No traffic change was attempted."
@@ -582,10 +582,10 @@ jobs:
         env:
           REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
           PRODUCT_IDENTITY_MODE: configured
-        run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
+        run: bun run product/infrastructure/infra-secrets-server/scripts/export-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Materialize configured product identity
-        run: bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts
+        run: bun run product/developer-tools/release-gate-harness/scripts/materialize-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Reserve time for the production operation
         run: |
@@ -734,10 +734,10 @@ jobs:
         env:
           REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
           PRODUCT_IDENTITY_MODE: configured
-        run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
+        run: bun run product/infrastructure/infra-secrets-server/scripts/export-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Materialize configured product identity
-        run: bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts
+        run: bun run product/developer-tools/release-gate-harness/scripts/materialize-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Reserve time for the production operation
         run: |
@@ -788,7 +788,7 @@ jobs:
           RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
           RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
-        run: node libs/infra-server-ts/scripts/recover.ts
+        run: node product/infrastructure/infra-server/scripts/recover.ts
 
   deploy-rollback:
     name: Roll production back
@@ -812,4 +812,4 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           VERSION_ID: ${{ inputs.version_id }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
-        run: node libs/infra-server-ts/scripts/rollback.ts
+        run: node product/infrastructure/infra-server/scripts/rollback.ts

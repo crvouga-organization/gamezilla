@@ -1,0 +1,25 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/message-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/game-plugins-harness#src",
+        "@product/game-scenarios-harness#src",
+        "@product/game-session-harness#src",
+        "@product/game-session-shared#src",
+        "@product/game-simulation-shared#src",
+        "@product/light-cycles-harness#src",
+        "@product/light-cycles-shared#src",
+        "@product/pong-harness#src",
+        "@product/pong-shared#src"
+      ]
+    }
+  }
+}

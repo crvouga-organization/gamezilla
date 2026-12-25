@@ -1,0 +1,70 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { CommandId, RegisteredCommand } from './types';
+
+export type CommandRegistryListener = () => void;
+
+export type CommandRegistrySnapshot = readonly RegisteredCommand[];
+
+type Stored = {
+  command: RegisteredCommand;
+  registrationId: string;
+};
+
+export class CommandRegistryStore {
+  private readonly commands = new Map<CommandId, Stored>();
+  private readonly listeners = new Set<CommandRegistryListener>();
+  private version = 0;
+  private snapshot: CommandRegistrySnapshot = [];
+
+  subscribe(fn: CommandRegistryListener): () => void {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  }
+
+  getSnapshot(): CommandRegistrySnapshot {
+    return this.snapshot;
+  }
+
+  getVersion(): number {
+    return this.version;
+  }
+
+  upsert(command: RegisteredCommand, registrationId: string): void {
+    this.commands.set(command.id, { command, registrationId });
+    this.emit();
+  }
+
+  remove(id: CommandId, registrationId: string): void {
+    const current = this.commands.get(id);
+    if (current?.registrationId === registrationId) {
+      this.commands.delete(id);
+      this.emit();
+    }
+  }
+
+  get(id: CommandId): RegisteredCommand | undefined {
+    return this.commands.get(id)?.command;
+  }
+
+  getAll(): RegisteredCommand[] {
+    return [...this.snapshot];
+  }
+
+  private emit(): void {
+    assert.nonNegativeInteger(
+      this.version,
+      'CommandRegistryStore: version must be a non-negative integer'
+    );
+    this.version += 1;
+    this.snapshot = [...this.commands.values()].map((s) => s.command);
+    for (const fn of this.listeners) {
+      fn();
+    }
+  }
+}
+
+export function createCommandRegistryStore(): CommandRegistryStore {
+  return new CommandRegistryStore();
+}

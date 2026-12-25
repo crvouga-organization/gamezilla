@@ -1,0 +1,49 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/browser-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/conformance-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/http-context-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-opfs-client#src",
+        "@platform/object-store-shared#src",
+        "@platform/polyfill-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/sign-in-inhouse-client#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/test-console-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/ui-recovery-client#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/uuid-client#src",
+        "@platform/uuid-shared#src",
+        "@product/app-module-shared#src",
+        "@product/app-root-client#src",
+        "@product/app-root-shared#src",
+        "@product/app-shell-harness#src",
+        "@product/auth-shared#src",
+        "@product/chess-puzzle-harness#src",
+        "@product/feedback-client#src",
+        "@product/test-console-client#src",
+        "@product/test-world-harness#src",
+        "@product/ui-shell-client#src"
+      ]
+    },
+    "dev": {
+      "dependsOn": ["//#task:i18n:compile"],
+      "persistent": true,
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/platform/tts/tts-server/src/**/*.{ts,tsx}",
+    "**/platform/tts/tts-server/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/platform/tts/tts-server/src/**/*.{ts,tsx}",
+    "**/platform/tts/tts-server/tests/**/*.{ts,tsx}"
+  ]
+}

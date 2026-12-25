@@ -1,0 +1,13 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/games/chess/chess-puzzle-harness/src/**/*.{ts,tsx}",
+    "**/product/games/chess/chess-puzzle-harness/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/games/chess/chess-puzzle-harness/src/**/*.{ts,tsx}",
+    "**/product/games/chess/chess-puzzle-harness/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-words-puzzle.grit": [
+    "**/product/games/chess/chess-puzzle-harness/src/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Switch rendered its visible label outside the switch button, so pressing the label did not toggle it. Fixed by placing the label inside the switch button.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/hosts.test.tsx"
+}

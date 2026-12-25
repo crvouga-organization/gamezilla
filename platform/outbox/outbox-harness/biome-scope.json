@@ -1,0 +1,5 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/outbox/outbox-harness/tests/outbox.test.ts"
+  ]
+}

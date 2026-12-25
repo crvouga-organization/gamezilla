@@ -1,0 +1,124 @@
+import { Assert } from '@platform/assert-shared/assert';
+import type { ResolvedAdapterConfig } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
+import type { RoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import { readRoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
+import type { RoomServer } from '@platform/room-server/room-server';
+import type {
+  RoomCommandPayload,
+  RoomEvent,
+  RoomModuleName,
+  RoomState,
+} from '@platform/room-shared/types';
+
+const crash: Assert = Assert.crash();
+
+export const WS_CLOSE_SESSION_LOST = 1011;
+
+export type WsMeta<Identity> = {
+  readonly id: string;
+  readonly identity: Identity;
+  readonly clientId: string;
+  readonly identityRaw: string;
+  readonly moduleName: RoomModuleName;
+  readonly topic: string;
+  readonly traceparent: string | null;
+};
+
+type RestoreDeps<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+  Env,
+> = {
+  ctx: DurableObjectInstanceState;
+  config: ResolvedAdapterConfig<S, C, E, string, Env>;
+  servers: Map<RoomModuleName, RoomServer<S, C, E, string>>;
+  wsMeta: WeakMap<WebSocket, WsMeta<string>>;
+  createServerLocked: (
+    topic: string,
+    moduleName: RoomModuleName
+  ) => Promise<RoomServer<S, C, E, string>>;
+  sendJson: (ws: WebSocket, payload: unknown) => void;
+};
+
+async function restoreOneSocket<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+  Env,
+>(deps: RestoreDeps<S, C, E, Env>, ws: WebSocket): Promise<void> {
+  const attachment = readRoomSocketAttachment(ws);
+  if (attachment === null) {
+    ws.close(WS_CLOSE_SESSION_LOST, 'missing socket attachment');
+    return;
+  }
+  const version = deps.config.modulesByName.get(attachment.moduleName)
+    ?.connections.schemaVersion;
+  if (version !== undefined && version !== attachment.schemaVersion) {
+    ws.close(4002, 'upgrade_required');
+    return;
+  }
+  const identity = deps.config.parseIdentity(attachment.identityRaw);
+  if (identity === null) {
+    ws.close(WS_CLOSE_SESSION_LOST, 'unparseable identity after hibernation');
+    return;
+  }
+  await attachRestoredSocket(deps, ws, attachment, identity);
+}
+
+async function attachRestoredSocket<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+  Env,
+>(
+  deps: RestoreDeps<S, C, E, Env>,
+  ws: WebSocket,
+  attachment: RoomSocketAttachment,
+  identity: string
+): Promise<void> {
+  const { connId, clientId, moduleName, topic, identityRaw } = attachment;
+  const server = await deps.createServerLocked(topic, moduleName);
+  crash.ok(
+    server.topic === topic,
+    'RoomServer topic drifted while restoring hibernated socket',
+    { existing: server.topic, requested: topic, moduleName }
+  );
+  deps.wsMeta.set(ws, {
+    id: connId,
+    identity,
+    identityRaw,
+    clientId,
+    moduleName,
+    topic,
+    traceparent: attachment.traceparent,
+  });
+  if (!server.hasConnection(connId)) {
+    server.attach({
+      id: connId,
+      send: (msg) => deps.sendJson(ws, msg),
+      actor: { id: identityRaw, clientId },
+      silent: true,
+      grants: attachment.grants,
+    });
+  }
+}
+
+export async function restoreHibernatedSockets<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+  Env,
+>(deps: RestoreDeps<S, C, E, Env>): Promise<void> {
+  const sockets = deps.ctx.getWebSockets();
+  for (const ws of sockets) {
+    await restoreOneSocket(deps, ws);
+  }
+  const seen = new Set<RoomServer<S, C, E, string>>();
+  for (const server of deps.servers.values()) {
+    if (seen.has(server)) continue;
+    seen.add(server);
+    server.broadcastRoster();
+  }
+}

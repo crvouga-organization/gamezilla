@@ -1,0 +1,50 @@
+{
+  "name": "@product/command-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --shard=1/3 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/rights-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/save-defects.test.ts",
+    "test:contract:2": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/course-defects.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory-0.test.ts tests/exploratory-1.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts",
+    "test:unit:1": "bun test --shard=2/3 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts",
+    "test:unit:2": "bun test --shard=3/3 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/secret-store-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-postgres-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/storage-and-pubsub-scenarios-harness": "workspace:*",
+    "@platform/storage-scenarios-harness": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/app-root-server": "workspace:*",
+    "@product/app-shell-server": "workspace:*",
+    "@product/app-shell-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/spaces-harness": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

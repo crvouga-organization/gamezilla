@@ -1,0 +1,88 @@
+import { expect, test } from 'bun:test';
+import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
+import { puzzleContentPackItems } from '@product/game-puzzle-shared/content-detail-queries';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { uniqueTables } from '@product/permissions-shared/world';
+import { rowsOf } from './query-rows';
+
+const REVISION = 'rev-1';
+const CAP = 1000;
+const TABLES = registerTables(uniqueTables(CONTENT_TABLES));
+const ENV = {
+  actorId: 'alice',
+  deviceId: 'alice-phone',
+  accountId: null,
+  isAnon: true,
+  now: () => new Date(0),
+};
+
+async function seed(db: SqlClient): Promise<void> {
+  await db.run(sql`
+    INSERT INTO puzzle_content_publications (id, published_revision_id)
+    VALUES (${'doc-1'}, ${REVISION})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_revisions (id, document_id)
+    VALUES (${REVISION}, ${'doc-1'})
+  `);
+  const numbered = Array.from({ length: CAP }, (_, index) => [
+    `item-${String(index).padStart(4, '0')}`,
+    REVISION,
+    `puzzle-${String(index).padStart(4, '0')}`,
+    index,
+  ]);
+  const rows = [...numbered, ['missing-pos', REVISION, 'puzzle-missing', null]];
+  const batchSize = 1000;
+  const batchCount = Math.ceil(rows.length / batchSize);
+  for (let index = 0; index < batchCount; index += 1) {
+    const start = index * batchSize;
+    await db.run(sql`
+      INSERT INTO puzzle_content_pack_items (
+        id, pack_revision_id, puzzle_id, position
+      ) VALUES ${bulk(rows.slice(start, start + batchSize).map((row) => [row[0], row[1], row[2], row[3]]))}
+    `);
+  }
+}
+
+async function itemIds(db: SqlClient): Promise<readonly string[]> {
+  const limit = puzzleContentPackItems.limit;
+  if (limit === undefined) throw new Error('pack item limit missing');
+  const rows = await puzzleContentPackItems.run(
+    { db: { query: rowsOf(db) }, env: ENV },
+    { revisionId: REVISION }
+  );
+  const prefix = applyHardLimit(rows, limit);
+  return (prefix['puzzle_content_pack_items'] ?? []).map((row) =>
+    String(row['id'])
+  );
+}
+
+test('capped pack items keep the same prefix on Postgres and SQLite when position is missing', async () => {
+  const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
+    'pack_item_position_order'
+  );
+  const sqlite = SqlClientImplBunSqlite.openMemory();
+  try {
+    await sqlite.connect();
+    await reconcileSqliteSchema(sqlite, TABLES);
+    await reconcilePostgresSchema(postgres, TABLES, postgres.dbScope);
+    await seed(sqlite);
+    await seed(postgres);
+    const localIds = await itemIds(sqlite);
+    const remoteIds = await itemIds(postgres);
+    expect(localIds).toHaveLength(CAP);
+    expect(remoteIds[0]).toBe('item-0000');
+    expect(remoteIds).not.toContain('missing-pos');
+    expect(remoteIds).toEqual(localIds);
+  } finally {
+    await sqlite.disconnect();
+    await postgres.disconnect();
+  }
+});

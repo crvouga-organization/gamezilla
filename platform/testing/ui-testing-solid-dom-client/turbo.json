@@ -1,0 +1,16 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/ui-client#src",
+        "@platform/ui-evidence-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@platform/ui-testing-solid-dom-shared#src"
+      ]
+    }
+  }
+}

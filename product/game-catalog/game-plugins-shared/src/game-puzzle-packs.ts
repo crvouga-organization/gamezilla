@@ -1,0 +1,13 @@
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
+import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
+import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
+
+export const GAME_PUZZLE_PACKS: readonly {
+  readonly gameId: string;
+  readonly packs: readonly BundledPuzzlePack[];
+}[] = [
+  { gameId: 'numberlink', packs: numberlinkSeedPacks },
+  { gameId: 'sokoban', packs: sokobanSeedPacks },
+  { gameId: 'word-tiles', packs: wordTilesSeedPacks },
+];

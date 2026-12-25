@@ -1,0 +1,4 @@
+{
+  "summary": "The Loading state sign-in sample rendered an idle control.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/gallery-round-eighteen.checks.ts"
+}

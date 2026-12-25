@@ -1,0 +1,17 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/billing/billing-shared/src/**",
+    "!**/product/billing/billing-shared/tests/**",
+    "!**/product/billing/billing-shared/turbo.json"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/billing/billing-shared/src/**",
+    "!**/product/billing/billing-shared/tests/**",
+    "!**/product/billing/billing-shared/turbo.json"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/billing/billing-shared/src/**",
+    "!**/product/billing/billing-shared/tests/**",
+    "!**/product/billing/billing-shared/turbo.json"
+  ]
+}

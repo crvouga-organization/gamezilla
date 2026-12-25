@@ -1,0 +1,182 @@
+import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { SimulationCommandOutbox } from '@product/game-simulation-shared/simulation-command-outbox';
+import {
+  type SimulationInputPayload,
+  SimulationStateChanged,
+  SubmitSimulationInput,
+} from '@product/game-simulation-shared/simulation-messages';
+import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
+import fc from 'fast-check';
+import { arenaCodec, arenaSimulation } from './reference-arena-game';
+
+function commandReplica() {
+  const time = createHarnessClock();
+  const sent: SimulationInputPayload[] = [];
+  const replica = new SimulationReplica({
+    watching: () => false,
+    simulation: arenaSimulation,
+    clock: time.clock,
+    send: (message: Message) => {
+      if (SubmitSimulationInput.is(message)) sent.push(message.payload);
+      return 'sent';
+    },
+    measure: () => {},
+  });
+  let revision = 0;
+  const receive = (
+    tick: number,
+    options: {
+      round?: number;
+      acknowledged?: Record<string, number>;
+      epoch?: string;
+    } = {}
+  ) =>
+    replica.receive(
+      SimulationStateChanged({
+        version: 1,
+        epoch: options.epoch ?? 'arena:1',
+        revision: ++revision,
+        tick,
+        paused: false,
+        state: arenaCodec.encode({
+          round: options.round ?? 1,
+          ticks: tick,
+          log: [],
+          retired: [],
+        }),
+        acknowledged: options.acknowledged ?? {},
+      }),
+      options.epoch ?? 'arena:1'
+    );
+  return { time, sent, replica, receive };
+}
+
+test('each command is sent once, immediately, in order, for the tick after the replica presents', () => {
+  const { sent, replica, receive } = commandReplica();
+  receive(12);
+  expect(replica.control('white', { round: 1, turn: 'left' })).toBe(true);
+  expect(replica.control('white', { round: 1, turn: 'right' })).toBe(true);
+  replica.pump();
+  expect(
+    sent.map(({ sequence, tick, value }) => ({ sequence, tick, value }))
+  ).toEqual([
+    { sequence: 1, tick: 16, value: { round: 1, turn: 'left' } },
+    { sequence: 2, tick: 16, value: { round: 1, turn: 'right' } },
+  ]);
+});
+
+test('a command is never planned before the one sent ahead of it, even when the connection slows down', () => {
+  const { time, sent, replica, receive } = commandReplica();
+  const tickMs = 1000 / arenaSimulation.timing.tickRate;
+  const turnAtEachTick = (from: number, to: number) => {
+    for (let tick = from; tick < to; tick++) {
+      receive(tick, { acknowledged: { white: sent.length } });
+      replica.control('white', { round: 1, turn: 'left' });
+      time.clock.advance(tickMs);
+    }
+  };
+  turnAtEachTick(1, 40);
+  time.clock.advance(210);
+  turnAtEachTick(40, 80);
+  const planned = sent.map(({ tick }) => tick);
+  expect(planned).toHaveLength(79);
+  expect(planned).toEqual(planned.toSorted((a, b) => a - b));
+});
+
+test('outstanding commands are bounded until the authority answers them', () => {
+  const { sent, replica, receive } = commandReplica();
+  receive(1);
+  for (let index = 0; index < 6; index++)
+    replica.control('white', { round: 1, turn: 'left' });
+  expect(sent).toHaveLength(4);
+  receive(2, { acknowledged: { white: 3 } });
+  expect(replica.control('white', { round: 1, turn: 'left' })).toBe(true);
+  expect(present(sent.at(-1), 'sent.at(-1)').sequence).toBe(5);
+});
+
+test('a new round abandons outstanding commands; a new epoch restarts sequences from its acknowledgments', () => {
+  const { sent, replica, receive } = commandReplica();
+  receive(1);
+  for (let index = 0; index < 4; index++)
+    replica.control('white', { round: 1, turn: 'left' });
+  receive(31, { round: 2 });
+  expect(replica.control('white', { round: 2, turn: 'left' })).toBe(true);
+  expect(present(sent.at(-1), 'sent.at(-1)').sequence).toBe(5);
+  receive(0, { epoch: 'arena:2', acknowledged: { white: 9 } });
+  expect(replica.control('white', { round: 1, turn: 'left' })).toBe(true);
+  expect(sent.at(-1)).toMatchObject({ epoch: 'arena:2', sequence: 10 });
+});
+
+test('a command sent right after coming back never takes the number of one that is still on its way', () => {
+  const { sent, replica, receive } = commandReplica();
+  receive(1);
+  replica.sample();
+  replica.control('white', { round: 1, turn: 'left' });
+  replica.resynchronize();
+  receive(2);
+  expect(replica.control('white', { round: 1, turn: 'right' })).toBe(true);
+  expect(sent.map(({ sequence }) => sequence)).toEqual([1, 2]);
+});
+
+test('a stale or reset replica sends nothing', () => {
+  const { time, sent, replica, receive } = commandReplica();
+  expect(replica.control('white', { round: 1, turn: 'left' })).toBe(false);
+  receive(1);
+  time.clock.advance(1500);
+  expect(replica.control('white', { round: 1, turn: 'left' })).toBe(false);
+  replica.reset();
+  expect(replica.control('white', { round: 1, turn: 'left' })).toBe(false);
+  expect(sent).toEqual([]);
+});
+
+test('sequences stay strictly increasing and outstanding stays bounded under any answer order', () => {
+  assertProperty(
+    'command outbox',
+    fc.property(
+      fc.array(
+        fc.oneof(
+          fc.constant({ kind: 'send' as const }),
+          fc.record({
+            kind: fc.constant('ack' as const),
+            upTo: fc.nat(40),
+            round: fc.integer({ min: 1, max: 3 }),
+          })
+        ),
+        { maxLength: 60 }
+      ),
+      (steps) => {
+        const outbox = new SimulationCommandOutbox(4);
+        let last = 0;
+        let acknowledged = 0;
+        for (const step of steps) {
+          if (step.kind === 'send') {
+            const sequence = outbox.next('white', acknowledged);
+            if (sequence !== null) {
+              expect(sequence).toBeGreaterThan(last);
+              last = sequence;
+            }
+          } else {
+            acknowledged = Math.max(acknowledged, Math.min(step.upTo, last));
+            outbox.acknowledge({ white: acknowledged }, step.round);
+          }
+          expect(outbox.outstanding()).toBeLessThanOrEqual(4);
+        }
+      }
+    )
+  );
+});
+
+test('a game steered by discrete commands shows a frame ahead of the latest authoritative one', () => {
+  // regression: simulation-command-presentation-lags-a-step
+  const { replica, receive, time } = commandReplica();
+  receive(30);
+  receive(33);
+  expect(replica.sample()).toMatchObject({ ticks: 36 });
+  time.clock.advance((3 * 1000) / arenaSimulation.timing.tickRate);
+  receive(36);
+  expect(replica.sample()).toMatchObject({ ticks: 39 });
+});

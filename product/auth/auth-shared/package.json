@@ -1,0 +1,47 @@
+{
+  "name": "@product/auth-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/attribute-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/secure-storage-shared": "workspace:*",
+    "@platform/sign-in-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/infra-observability-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}

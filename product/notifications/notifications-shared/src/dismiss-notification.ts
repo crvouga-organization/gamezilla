@@ -1,0 +1,18 @@
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+
+export async function dismissOwnNotification(
+  tx: SqlTx,
+  target: { readonly id: string; readonly userId: string },
+  nowIso: string
+): Promise<readonly Record<string, unknown>[]> {
+  return tx.query(
+    sql<Record<string, unknown>>`
+      UPDATE notifications
+         SET dismissed_at = ${nowIso},
+             read_at = COALESCE(read_at, ${nowIso}),
+             updated_at = ${nowIso}
+       WHERE id = ${target.id} AND user_id = ${target.userId}
+       RETURNING *`
+  );
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Nightly exhausted the two-hour visual budget running the complete Storybook matrix on one runner.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/verify-profile.test.ts"
+}

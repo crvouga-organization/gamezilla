@@ -1,0 +1,20 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/conformance-server#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/exploratory-testing-shared#src"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/label-taxonomies/exploratory-testing.json"
+      ]
+    }
+  }
+}

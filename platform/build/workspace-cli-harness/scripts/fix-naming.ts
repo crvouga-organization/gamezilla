@@ -1,0 +1,310 @@
+#!/usr/bin/env bun
+// @io-wall-ok filesystem process
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import type { RenamePlan } from '../naming/rename-plan';
+import { planRenames } from '../naming/rename-plan';
+import type { Finding, RewriteContext } from '../naming/rewrite-references';
+import {
+  buildRewriteContext,
+  rewriteReferences,
+} from '../naming/rewrite-references';
+import type {
+  AliasRule,
+  WorkspaceManifest,
+} from '../naming/workspace-resolver';
+import {
+  rulesFromManifests,
+  rulesFromTsconfigPaths,
+} from '../naming/workspace-resolver';
+import { jsonField, jsonRecordField, jsonString } from './json-fields';
+
+const ROOT = join(import.meta.dirname, '../../../..');
+const STAGING = '.naming-fix-staging';
+const MAX_TEXT_BYTES = 4 * 1024 * 1024;
+const BIOME_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|mts|cts|json|jsonc|css)$/;
+
+const args = process.argv.slice(2);
+const write = args.includes('--write');
+const prefixes = args
+  .filter((a) => !a.startsWith('--'))
+  .map((a) => a.replace(/^\.\//, ''));
+
+function git(gitArgs: string[]): string {
+  return execFileSync('git', gitArgs, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+}
+
+function listPaths(extra: string[]): string[] {
+  return git(['ls-files', '-z', ...extra])
+    .split('\0')
+    .filter((p) => p.length > 0);
+}
+
+function readJson(path: string): unknown {
+  try {
+    return Bun.JSONC.parse(readFileSync(join(ROOT, path), 'utf8'));
+  } catch {
+    return undefined;
+  }
+}
+
+function tsconfigAliasRules(tsconfig: string): AliasRule[] {
+  const paths = jsonRecordField(
+    jsonRecordField(readJson(tsconfig), 'compilerOptions'),
+    'paths'
+  );
+  return rulesFromTsconfigPaths(paths ?? {});
+}
+
+function isWorkspaceManifestPath(path: string): boolean {
+  return path.endsWith('/package.json') && !path.includes('node_modules/');
+}
+
+function workspaceManifest(path: string): WorkspaceManifest | undefined {
+  const json = readJson(path);
+  if (json === undefined) return undefined;
+  return {
+    dir: dirname(path),
+    name: jsonString(jsonField(json, 'name')),
+    exports: jsonField(json, 'exports'),
+  };
+}
+
+function loadAliases(paths: readonly string[]): AliasRule[] {
+  const rules = ['tsconfig.paths.json', 'tsconfig.json'].flatMap(
+    tsconfigAliasRules
+  );
+  const manifests = paths
+    .filter(isWorkspaceManifestPath)
+    .map(workspaceManifest)
+    .filter((manifest) => manifest !== undefined);
+  return [...rules, ...rulesFromManifests(manifests)];
+}
+
+function readText(path: string): string | null {
+  const abs = join(ROOT, path);
+  try {
+    if (statSync(abs).size > MAX_TEXT_BYTES) return null;
+    const buf = readFileSync(abs);
+    return buf.subarray(0, 8000).includes(0) ? null : buf.toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+interface Rewrites {
+  readonly texts: Map<string, string>;
+  readonly counts: Map<string, number>;
+  readonly heuristic: Finding[];
+  readonly manual: Finding[];
+}
+
+function computeRewrites(
+  ctx: RewriteContext,
+  paths: readonly string[]
+): Rewrites {
+  const out: Rewrites = {
+    texts: new Map(),
+    counts: new Map(),
+    heuristic: [],
+    manual: [],
+  };
+  for (const path of paths) {
+    const text = readText(path);
+    if (text === null || text.search(ctx.needles) === -1) continue;
+    const result = rewriteReferences(ctx, path, text);
+    out.heuristic.push(...result.heuristic);
+    out.manual.push(...result.manual);
+    if (result.edits === 0) continue;
+    out.texts.set(path, result.text);
+    out.counts.set(path, result.edits);
+  }
+  return out;
+}
+
+function summarizeRenames(plan: RenamePlan): string[] {
+  const lines: string[] = [];
+  const topDirs = [...plan.dirs.keys()].filter((d) => {
+    const parent = d.includes('/') ? d.slice(0, d.lastIndexOf('/')) : '';
+    return !plan.dirs.has(parent);
+  });
+  for (const dir of topDirs.sort())
+    lines.push(`  dir   ${dir}/  →  ${plan.dirs.get(dir)}/`);
+  for (const [from, to] of plan.files) {
+    if (basename(from) === basename(to)) continue;
+    lines.push(`  file  ${from}  →  ${to}`);
+  }
+  return lines;
+}
+
+function formatFinding(f: Finding): string {
+  const arrow = f.replacement === undefined ? '' : `  →  ${f.replacement}`;
+  return `  ${f.file}:${f.line}  ${f.token}${arrow}`;
+}
+
+const MANUAL_PER_FILE = 5;
+
+function capPerFile(findings: readonly Finding[]): string[] {
+  const byFile = new Map<string, Finding[]>();
+  for (const f of findings)
+    byFile.set(f.file, [...(byFile.get(f.file) ?? []), f]);
+  const lines: string[] = [];
+  for (const [file, list] of byFile) {
+    lines.push(...list.slice(0, MANUAL_PER_FILE).map(formatFinding));
+    const rest = list.length - MANUAL_PER_FILE;
+    if (rest > 0) lines.push(`  ${file}  … +${rest} more`);
+  }
+  return lines;
+}
+
+function line(text: string): void {
+  process.stdout.write(`${text}\n`);
+}
+
+function report(plan: RenamePlan, rewrites: Rewrites): void {
+  line(`[naming:fix] ${plan.files.size} file path(s) to rename:`);
+  line(summarizeRenames(plan).join('\n'));
+  line(`\n[naming:fix] ${rewrites.counts.size} file(s) with reference edits:`);
+  for (const [file, n] of [...rewrites.counts].sort())
+    line(`  ${file}  (${n})`);
+  if (rewrites.heuristic.length > 0) {
+    line('\n[naming:fix] heuristic edits (name-only match, review these):');
+    line(rewrites.heuristic.map(formatFinding).join('\n'));
+  }
+  if (rewrites.manual.length > 0) {
+    line(
+      '\n[naming:fix] needs manual review (mentions a renamed name, did not resolve):'
+    );
+    line(capPerFile(rewrites.manual).join('\n'));
+  }
+}
+
+function pruneEmptyDirs(dirs: Iterable<string>): void {
+  const deepestFirst = [...dirs].sort(
+    (a, b) => b.split('/').length - a.split('/').length
+  );
+  for (const dir of deepestFirst) {
+    const abs = join(ROOT, dir);
+    if (!existsSync(abs)) continue;
+    rmSync(join(abs, '.DS_Store'), { force: true });
+    if (readdirSync(abs).length === 0) rmdirSync(abs);
+  }
+}
+
+function move(from: string, to: string): void {
+  const dest = join(ROOT, to);
+  mkdirSync(dirname(dest), { recursive: true });
+  renameReplacing(join(ROOT, from), dest);
+}
+
+function inChunks(
+  items: readonly string[],
+  run: (chunk: string[]) => void
+): void {
+  for (let i = 0; i < items.length; i += 500) run(items.slice(i, i + 500));
+}
+
+function applyMoves(plan: RenamePlan, tracked: ReadonlySet<string>): void {
+  if (existsSync(join(ROOT, STAGING)))
+    throw new Error(`${STAGING} already exists — remove it first`);
+  const entries = [...plan.files].filter(([from]) =>
+    existsSync(join(ROOT, from))
+  );
+  for (const [from, to] of entries) move(from, `${STAGING}/${to}`);
+  pruneEmptyDirs([...plan.dirs.keys()]);
+  for (const [, to] of entries) move(`${STAGING}/${to}`, to);
+  removeTree(join(ROOT, STAGING));
+  const moved = entries.filter(([from]) => tracked.has(from));
+  inChunks(
+    moved.map(([from]) => from),
+    (chunk) => git(['rm', '--cached', '-q', '--', ...chunk])
+  );
+  inChunks(
+    moved.map(([, to]) => to),
+    (chunk) => git(['add', '--', ...chunk])
+  );
+}
+
+function apply(
+  plan: RenamePlan,
+  rewrites: Rewrites,
+  tracked: ReadonlySet<string>
+): void {
+  for (const [path, text] of rewrites.texts)
+    writeFileSync(join(ROOT, path), text);
+  applyMoves(plan, tracked);
+  const touched = new Set<string>();
+  for (const path of rewrites.texts.keys())
+    touched.add(plan.files.get(path) ?? path);
+  for (const to of plan.files.values()) touched.add(to);
+  const biomeFiles = [...touched].filter(
+    (p) => BIOME_EXT.test(p) && existsSync(join(ROOT, p))
+  );
+  if (biomeFiles.length > 0) {
+    spawnSync(
+      'bunx',
+      [
+        'biome',
+        'check',
+        '--write',
+        '--no-errors-on-unmatched',
+        '--files-ignore-unknown=true',
+        ...biomeFiles,
+      ],
+      { cwd: ROOT, stdio: 'inherit' }
+    );
+  }
+  const gate = spawnSync(
+    'bun',
+    ['run', 'platform/build/workspace-cli-harness/scripts/verify-naming.ts'],
+    {
+      cwd: ROOT,
+      stdio: 'inherit',
+    }
+  );
+  line(
+    gate.status === 0
+      ? '\n[naming:fix] done — naming gate passes.'
+      : '\n[naming:fix] naming gate still failing (see above).'
+  );
+}
+
+const paths = listPaths(['--cached', '--others', '--exclude-standard']);
+const plan = planRenames(paths, prefixes);
+
+if (plan.files.size === 0) {
+  line('[naming:fix] nothing to rename — every path follows the convention.');
+  process.exit(0);
+}
+if (plan.collisions.length > 0) {
+  console.error(
+    `[naming:fix] refusing to rename — collisions:\n  ${plan.collisions.join('\n  ')}`
+  );
+  process.exit(1);
+}
+
+const ctx = buildRewriteContext(plan, paths, loadAliases(paths));
+const rewrites = computeRewrites(ctx, paths);
+report(plan, rewrites);
+
+if (write) {
+  apply(plan, rewrites, new Set(listPaths(['--cached'])));
+} else {
+  line('\n[naming:fix] dry run — re-run with --write to apply.');
+}

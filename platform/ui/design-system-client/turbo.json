@@ -1,0 +1,22 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/async-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/device-client#src",
+        "@platform/device-shared#src",
+        "@platform/kv-client#src",
+        "@platform/kv-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/sounds-client#src",
+        "@platform/sounds-shared#src",
+        "@platform/ui-client#src",
+        "@platform/ui-semantic-client#src"
+      ]
+    }
+  }
+}

@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import {
   productSpecFile,
   specTreeFiles,
-} from '../../../pkgs/conformance-server-ts/src/spec-locations';
-import { isSpecPath } from '../../../pkgs/conformance-shared-ts/src/spec-paths';
+} from '../../../platform/spec-languages/conformance-server/src/spec-locations';
+import { isSpecPath } from '../../../platform/spec-languages/conformance-shared/src/spec-paths';
 import {
   cell,
   check,

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/clock-client#src",
+        "@platform/kv-client#src",
+        "@platform/kv-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-semantic-client#src",
+        "@product/battleship-board-client#src",
+        "@product/battleship-shared#src",
+        "@product/game-menu-client#src",
+        "@product/how-to-play-client#src",
+        "@product/turn-game-client#src"
+      ]
+    }
+  }
+}

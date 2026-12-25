@@ -1,0 +1,14 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/notifications/notifications-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/notifications/notifications-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-export-star.grit": [
+    "**/product/notifications/notifications-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/product/notifications/notifications-shared/src/**/*.{ts,tsx}"
+  ]
+}

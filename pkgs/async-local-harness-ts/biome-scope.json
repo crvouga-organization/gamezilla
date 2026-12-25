@@ -1,5 +1,0 @@
-{
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/async-local-harness-ts/tests/**/*.{ts,tsx}"
-  ]
-}

@@ -1,0 +1,176 @@
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import {
+  ThemeProvider,
+  type UiCue,
+  UiCueProvider,
+} from '@platform/ui-client/theme-context';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { NumberlinkEditor } from '@product/numberlink-client/numberlink-editor';
+import { initialNumberlinkDefinition } from '@product/numberlink-client/numberlink-editor-actions';
+import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
+import { decodeNumberlinkDraft } from '@product/numberlink-shared/numberlink-definition';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { fireEvent } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
+import { type ComponentProps, createSignal, flush } from 'solid-js';
+
+export type Kv = ComponentProps<typeof KvProvider>['value'];
+
+function settled<Args extends unknown[]>(
+  write: (...args: Args) => void
+): (...args: Args) => void {
+  return (...args) => {
+    write(...args);
+    flush();
+  };
+}
+
+export function renderNumberlink(ui: () => JSX.Element, kv?: Kv) {
+  const time = createHarnessClock();
+  let nextId = 0;
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <IdProvider createId={() => `new-pair-${++nextId}`} random={() => 0.5}>
+        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+          <SurfaceStackProvider>
+            {kv === undefined ? (
+              ui()
+            ) : (
+              <KvProvider value={kv}>{ui()}</KvProvider>
+            )}
+          </SurfaceStackProvider>
+        </ThemeProvider>
+      </IdProvider>
+    </ClockProvider>
+  ));
+  return { ...view, clock: time.clock };
+}
+
+export function stubBoardGeometry(board: HTMLElement, size: number) {
+  board.getBoundingClientRect = () => ({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: size,
+    bottom: size,
+    width: size,
+    height: size,
+    toJSON: () => ({}),
+  });
+  board.setPointerCapture = () => {};
+  board.releasePointerCapture = () => {};
+}
+
+export function pointerOn(board: HTMLElement) {
+  return (type: string, x: number, y: number) =>
+    fireEvent(
+      board,
+      new PointerEvent(type, {
+        clientX: x,
+        clientY: y,
+        pointerId: 1,
+        button: 0,
+        isPrimary: true,
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+}
+
+function recordPlayerAction(
+  definition: string,
+  state: () => string,
+  setState: (value: string) => void,
+  actions: string[]
+) {
+  return (action: string) => {
+    const result = numberlinkPuzzleContent.rules.apply(
+      definition,
+      state(),
+      action
+    );
+    if (!result.accepted)
+      throw new Error('The player emitted an action its rules refuse');
+    actions.push(action);
+    setState(result.state);
+  };
+}
+
+export function playerFixture(
+  kv?: Kv,
+  pathPreview?: ComponentProps<typeof NumberlinkPlayer>['pathPreview']
+) {
+  const definition = initialNumberlinkDefinition();
+  const [snapshot, setSnapshot] = createSignal({ state: '{"paths":[]}' });
+  const state = () => snapshot().state;
+  const setState = (value: string) => setSnapshot({ state: value });
+  const [disabled, setDisabled] = createSignal(false);
+  const actions: string[] = [];
+  const cues: UiCue[] = [];
+  const view = renderNumberlink(
+    () => (
+      <UiCueProvider value={(cue) => cues.push(cue)}>
+        <NumberlinkPlayer
+          definition={definition}
+          state={state()}
+          disabled={disabled()}
+          onAction={recordPlayerAction(definition, state, setState, actions)}
+          pathPreview={pathPreview}
+        />
+      </UiCueProvider>
+    ),
+    kv
+  );
+  const board = view.getByRole('group', { name: 'Numberlink board' });
+  stubBoardGeometry(board, 240);
+  const pointerAt = pointerOn(board);
+  const pointer = (type: string, index: number) =>
+    pointerAt(type, (index % 3) * 80 + 40, Math.floor(index / 3) * 80 + 40);
+  return {
+    view,
+    board,
+    pointer,
+    pointerAt,
+    state,
+    setState: settled(setState),
+    actions,
+    cues,
+    setDisabled: settled(setDisabled),
+    definition,
+    refreshState: settled(() => setState(state())),
+  };
+}
+
+export function editorFixture() {
+  const [definition, setDefinition] = createSignal(
+    initialNumberlinkDefinition()
+  );
+  const changes: string[] = [];
+  const view = renderNumberlink(() => (
+    <NumberlinkEditor
+      definition={definition()}
+      disabled={false}
+      onChange={(next) => {
+        changes.push(next);
+        setDefinition(next);
+      }}
+    />
+  ));
+  const board = () => {
+    const parsed = decodeNumberlinkDraft(definition());
+    if (!parsed.valid) throw new Error('Editor emitted an unreadable draft');
+    return parsed.value;
+  };
+  return {
+    view,
+    definition,
+    setDefinition: settled(setDefinition),
+    board,
+    changes,
+  };
+}

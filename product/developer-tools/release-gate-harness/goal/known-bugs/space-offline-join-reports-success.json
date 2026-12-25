@@ -1,0 +1,4 @@
+{
+  "summary": "A refused offline join resolved as a successful operation, showing Joined and playing the join sound. It must remain a retryable refusal.",
+  "regressionTest": "product/spaces/specs/space-needs-connection.feature"
+}

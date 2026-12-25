@@ -1,0 +1,220 @@
+import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { assertPuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import {
+  numberlinkCatalogSource as catalog,
+  numberlinkCatalogPacks,
+  numberlinkShippedPacks,
+  numberlinkImportedSource as tsunagiCatalog,
+} from '@product/numberlink-shared/numberlink-catalog';
+import {
+  formatNumberlinkNotation,
+  type NumberlinkNotation,
+  numberlinkAsciiBoard,
+  parseNumberlinkNotation,
+} from '@product/numberlink-shared/numberlink-notation';
+import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
+import { numberlinkSymmetryKey } from '@product/numberlink-shared/numberlink-symmetry';
+import { analyzeTsunagiQuality } from '@product/numberlink-shared/tsunagi-import';
+import * as z from 'zod';
+
+const puzzles = numberlinkCatalogPacks.flatMap((pack) => pack.puzzles);
+
+const REPLAY_EVERY_SHIPPED_WITNESS_MS = 60_000;
+const DIFFICULTIES = ['Beginner', 'Easy', 'Medium', 'Hard', 'Expert', 'Master'];
+
+function notationOf(definition: string): NumberlinkNotation {
+  const result = parseNumberlinkNotation(definition);
+  if (!result.valid) throw new Error(result.issues[0]?.message);
+  return result.value;
+}
+
+test('the catalog file has one strict shape', () => {
+  const entry = z
+    .object({
+      id: z.string().regex(/^\d{2}$/),
+      board: z.string().startsWith('NL1:'),
+      solution: z.string().regex(/^[A-Za-z]+(\/[A-Za-z]+)+$/),
+    })
+    .strict();
+  const pack = z
+    .object({
+      id: z.string().regex(/^numberlink-[a-z]+(-[a-z]+)*$/),
+      title: z.string().min(1),
+      description: z.string().min(1),
+      difficulty: z.enum(DIFFICULTIES),
+      puzzles: z.array(entry).min(24),
+    })
+    .strict();
+  const file = z
+    .object({ format: z.literal(1), packs: z.array(pack) })
+    .strict();
+  const parsed = file.safeParse(catalog as unknown);
+  expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
+});
+
+test(
+  'at least 512 distinct boards ship in ordered packs with stable ids',
+  () => {
+    expect(puzzles.length).toBeGreaterThanOrEqual(512);
+    expect(numberlinkCatalogPacks.length).toBeGreaterThanOrEqual(16);
+    expect(new Set(puzzles.map((puzzle) => puzzle.id)).size).toBe(
+      puzzles.length
+    );
+    for (const pack of numberlinkCatalogPacks)
+      expect(pack.puzzles.map((puzzle) => puzzle.id)).toEqual(
+        pack.puzzles.map(
+          (_, index) => `${pack.id}-${String(index + 1).padStart(2, '0')}`
+        )
+      );
+    expect(numberlinkSeedPacks).toBe(numberlinkShippedPacks);
+    expect(() =>
+      assertPuzzleContent(
+        'numberlink',
+        numberlinkPuzzleContent,
+        numberlinkSeedPacks
+      )
+    ).not.toThrow();
+  },
+  REPLAY_EVERY_SHIPPED_WITNESS_MS
+);
+
+test('every board is the canonical notation of a playable puzzle', () => {
+  const unreadable = puzzles.filter(
+    (puzzle) =>
+      formatNumberlinkNotation(notationOf(puzzle.definition)) !==
+        puzzle.definition ||
+      !numberlinkPuzzleContent.rules.validateDefinition(puzzle.definition).valid
+  );
+  expect(unreadable.map((puzzle) => puzzle.id)).toEqual([]);
+});
+
+test('no shipped board repeats another under reflection, rotation or relettering', () => {
+  const keys = new Map<string, string>();
+  const repeats: string[] = [];
+  for (const puzzle of numberlinkShippedPacks.flatMap((pack) => pack.puzzles)) {
+    const key = numberlinkSymmetryKey(notationOf(puzzle.definition));
+    const earlier = keys.get(key);
+    if (earlier !== undefined) repeats.push(`${earlier} = ${puzzle.id}`);
+    keys.set(key, puzzle.id);
+  }
+  expect(repeats).toEqual([]);
+});
+
+test('packs progress from four-square beginner boards to fifteen-square master boards', () => {
+  const ranks = numberlinkCatalogPacks.map((pack) =>
+    DIFFICULTIES.indexOf(present(pack.puzzles[0], 'pack.puzzles[0]').difficulty)
+  );
+  expect(ranks).toEqual(ranks.toSorted((a, b) => a - b));
+  expect(ranks[0]).toBe(0);
+  expect(ranks.at(-1)).toBe(DIFFICULTIES.length - 1);
+  const shapes = puzzles.map((puzzle) => notationOf(puzzle.definition));
+  const sizes = new Set(
+    shapes.map((shape) => `${shape.width}x${shape.height}`)
+  );
+  expect(sizes.size).toBeGreaterThanOrEqual(30);
+  const areas = numberlinkCatalogPacks.map((pack) =>
+    pack.puzzles.map((puzzle) => {
+      const shape = notationOf(puzzle.definition);
+      return shape.width * shape.height;
+    })
+  );
+  expect(Math.max(...present(areas[0], 'areas[0]'))).toBeLessThanOrEqual(25);
+  expect(Math.min(...present(areas.at(-1), 'areas.at(-1)'))).toBe(225);
+  expect(shapes.every((shape) => shape.records.length === 0)).toBe(true);
+  expect(Math.max(...shapes.map((shape) => shape.pairs.length))).toBeLessThan(
+    32
+  );
+});
+
+const FIRST_THREADS_NINE_WITNESS = [
+  {
+    pairId: 'A',
+    cells: [0, 1, 2, 3, 4].map((x) => ({ x, y: 0 })),
+  },
+  {
+    pairId: 'B',
+    cells: [
+      { x: 1, y: 1 },
+      { x: 0, y: 1 },
+      { x: 0, y: 2 },
+      { x: 0, y: 3 },
+      { x: 1, y: 3 },
+    ],
+  },
+  {
+    pairId: 'C',
+    cells: [
+      { x: 2, y: 1 },
+      { x: 3, y: 1 },
+      { x: 3, y: 2 },
+    ],
+  },
+  {
+    pairId: 'D',
+    cells: [
+      { x: 4, y: 1 },
+      { x: 4, y: 2 },
+      { x: 4, y: 3 },
+      { x: 4, y: 4 },
+      { x: 3, y: 4 },
+      { x: 2, y: 4 },
+      { x: 1, y: 4 },
+      { x: 0, y: 4 },
+    ],
+  },
+  {
+    pairId: 'E',
+    cells: [
+      { x: 1, y: 2 },
+      { x: 2, y: 2 },
+      { x: 2, y: 3 },
+      { x: 3, y: 3 },
+    ],
+  },
+];
+
+test('a shipped entry reads as its ASCII board, solved board and edition', () => {
+  const entry = puzzles.find(
+    (puzzle) => puzzle.id === 'numberlink-first-threads-14'
+  );
+  expect(entry).toMatchObject({
+    title: 'First threads 14',
+    difficulty: 'Beginner',
+    description:
+      '5 by 5 board with 5 pairs. Join every pair and fill every cell.',
+    definition: 'NL1:A3A/1BC1D/1E1C1/1B1E1/D4',
+  });
+  expect(
+    numberlinkAsciiBoard(notationOf(present(entry, 'entry').definition))
+  ).toBe(['A...A', '.BC.D', '.E.C.', '.B.E.', 'D....'].join('\n'));
+  expect(catalog.packs[0]?.puzzles[13]).toEqual({
+    id: '14',
+    board: 'NL1:A3A/1BC1D/1E1C1/1B1E1/D4',
+    solution: 'AAAAA/BBCCD/BEECD/BBEED/DDDDD',
+  });
+  expect(
+    present(entry, 'entry').witness.map((action) => JSON.parse(action))
+  ).toEqual(FIRST_THREADS_NINE_WITNESS);
+  expect(JSON.stringify(entry)).not.toContain('AAAAA/BBCCD/BEECD/BBEED/DDDDD');
+});
+
+test('all shipped packs progress monotonically and pass path quality gates', () => {
+  const shippedRanks = numberlinkShippedPacks.map((pack) =>
+    DIFFICULTIES.indexOf(present(pack.puzzles[0], 'pack.puzzles[0]').difficulty)
+  );
+  expect(shippedRanks).toEqual(shippedRanks.toSorted((a, b) => a - b));
+  expect(shippedRanks[0]).toBe(0);
+  expect(shippedRanks.at(-1)).toBe(DIFFICULTIES.length - 1);
+
+  const flagged: string[] = [];
+  for (const pack of [...catalog.packs, ...tsunagiCatalog.packs]) {
+    for (const entry of pack.puzzles) {
+      const quality = analyzeTsunagiQuality(entry);
+      if (!quality.clean)
+        flagged.push(`${pack.id}-${entry.id} (turns=${quality.turns})`);
+    }
+  }
+  expect(flagged).toEqual([]);
+});

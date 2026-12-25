@@ -1,0 +1,5 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability/observability-runtime-shared/src/**"
+  ]
+}

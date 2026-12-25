@@ -1,0 +1,113 @@
+import {
+  type NetworkState,
+  type NetworkStatePort,
+  networkStateNone,
+} from '@platform/device-shared/network-state';
+import { HttpAbortError } from '@platform/http-client-shared/http-abort-error';
+import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
+import type { OfflineNetworkController } from './offline-network-controller';
+
+export function createOfflineNetworkState(
+  offline: OfflineNetworkController,
+  physical: NetworkStatePort
+): NetworkStatePort {
+  return {
+    getState: async () =>
+      offline.isOffline() ? networkStateNone() : await physical.getState(),
+    subscribe(listener) {
+      let physicalState: NetworkState = networkStateNone();
+      const emit = (): void =>
+        listener(offline.isOffline() ? networkStateNone() : physicalState);
+      const stopPhysical = physical.subscribe((state) => {
+        physicalState = state;
+        emit();
+      });
+      const stopOffline = offline.subscribe(emit);
+      return () => {
+        stopPhysical();
+        stopOffline();
+      };
+    },
+  };
+}
+
+function waitUntilOnline(
+  offline: OfflineNetworkController,
+  physical: OriginAvailability,
+  signal?: AbortSignal | null
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted === true) {
+      reject(new HttpAbortError());
+      return;
+    }
+    const stop = offline.subscribe((closed) => {
+      if (closed) return;
+      stop();
+      signal?.removeEventListener('abort', abort);
+      void physical.waitUntilAvailable(signal).then(resolve, reject);
+    });
+    const abort = (): void => {
+      stop();
+      reject(new HttpAbortError());
+    };
+    signal?.addEventListener('abort', abort, { once: true });
+  });
+}
+
+export function createOfflineOriginAvailability(
+  offline: OfflineNetworkController,
+  physical: OriginAvailability
+): OriginAvailability {
+  let started = false;
+  const listeners = new Set<() => void>();
+  const notify = (): void => {
+    for (const listener of [...listeners]) listener();
+  };
+  const stopPhysical = physical.subscribe(notify);
+  const stopOffline = offline.subscribe((closed) => {
+    if (closed) physical.stop();
+    else if (started) physical.start();
+    notify();
+  });
+  return {
+    kind: physical.kind,
+    getSnapshot: () =>
+      offline.isOffline()
+        ? {
+            phase: 'unavailable',
+            lastLatencyMs: null,
+            healthUrl: physical.getSnapshot().healthUrl,
+          }
+        : physical.getSnapshot(),
+    isKnownUnreachable: () =>
+      offline.isOffline() || physical.isKnownUnreachable(),
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    start() {
+      started = true;
+      if (!offline.isOffline()) physical.start();
+    },
+    stop() {
+      started = false;
+      physical.stop();
+      stopPhysical();
+      stopOffline();
+      listeners.clear();
+    },
+    waitUntilAvailable: (signal) =>
+      offline.isOffline()
+        ? waitUntilOnline(offline, physical, signal)
+        : physical.waitUntilAvailable(signal),
+    noteNetworkFailure: () => physical.noteNetworkFailure(),
+    noteSuccess: () => {
+      if (!offline.isOffline()) physical.noteSuccess();
+    },
+    isHealthProbeUrl: physical.isHealthProbeUrl,
+    matchesOrigin: physical.matchesOrigin,
+    refresh: () =>
+      offline.isOffline() ? Promise.resolve() : physical.refresh(),
+  };
+}

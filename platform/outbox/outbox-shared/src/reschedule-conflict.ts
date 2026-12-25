@@ -1,0 +1,357 @@
+import { present } from '@platform/assert-shared/present';
+import type { Clock } from '@platform/clock-shared/types';
+import type { createLogger } from '@platform/logger-shared/logger';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { retryConflictingTransaction } from '@platform/sql-client-shared/conflict-retry';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import sql from '@platform/sql-shared/sql';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { resolveRetryPolicy } from './define-consumer';
+import {
+  type ClaimRow,
+  completeHeldClaim,
+  deliveryLock,
+  heldClaim,
+  lockDeliveryClaim,
+  type PendingEventRow,
+} from './delivery-claim';
+import type { DrainOutboxDeps } from './drain';
+import type {
+  OutboxAfterCommit,
+  OutboxConsumerDef,
+  OutboxPreparedHandler,
+} from './types';
+
+export async function loadOutboxEvent(
+  tx: SqlTx,
+  eventId: string
+): Promise<PendingEventRow | null> {
+  const rows = await tx.query(sql<PendingEventRow>`
+    SELECT id, type, payload, causation_id, available_at
+      FROM outbox_events
+     WHERE id = ${eventId}
+       AND deleted_at IS NULL
+     LIMIT 1
+  `);
+  return rows[0] ?? null;
+}
+
+export async function lockAndLoadClaim(
+  tx: SqlTx,
+  claim: ClaimRow,
+  nowIso: string,
+  preloadedEvent: PendingEventRow | undefined
+): Promise<
+  | { readonly locked: false }
+  | { readonly locked: true; readonly event: PendingEventRow | null }
+> {
+  if (preloadedEvent !== undefined) {
+    return (await lockDeliveryClaim(tx, claim, nowIso))
+      ? { locked: true, event: preloadedEvent }
+      : { locked: false };
+  }
+  const source = sql`FROM outbox_events WHERE id = ${claim.event_id} AND deleted_at IS NULL`;
+  const [row] = await tx.query(sql<{
+    type: string | null;
+    payload: unknown;
+    causation_id: string | null;
+    available_at: string | null;
+  }>`${deliveryLock(claim, nowIso)}
+    RETURNING (SELECT type ${source}) AS type,
+              (SELECT payload ${source}) AS payload,
+              (SELECT causation_id ${source}) AS causation_id,
+              (SELECT available_at ${source}) AS available_at`);
+  if (!row) return { locked: false };
+  if (row.type === null) return { locked: true, event: null };
+  return {
+    locked: true,
+    event: { ...row, id: claim.event_id, type: row.type },
+  };
+}
+
+export type ParsedEventPayload =
+  | { readonly ok: true; readonly payload: unknown }
+  | { readonly ok: false; readonly error: string };
+
+export function parseEventPayload(stored: unknown): ParsedEventPayload {
+  if (typeof stored !== 'string') return { ok: true, payload: stored };
+  try {
+    const payload: unknown = JSON.parse(stored);
+    return { ok: true, payload };
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+export async function runPostCommitObservers(
+  observers: readonly OutboxAfterCommit[],
+  db: SqlClient,
+  log: ReturnType<typeof createLogger>,
+  consumerId: string
+): Promise<void> {
+  for (const observeCommitted of observers) {
+    try {
+      await observeCommitted(db);
+    } catch (error) {
+      log.warn('outbox post-commit observation failed', { consumerId, error });
+    }
+  }
+}
+
+export async function dispatchPostCommitObservers(args: {
+  readonly observers: readonly OutboxAfterCommit[];
+  readonly db: SqlClient;
+  readonly log: ReturnType<typeof createLogger>;
+  readonly consumerId: string;
+  readonly schedule?: ((run: () => Promise<void>) => void) | undefined;
+}): Promise<void> {
+  if (args.observers.length === 0) return;
+  const run = () =>
+    runPostCommitObservers(args.observers, args.db, args.log, args.consumerId);
+  if (args.schedule !== undefined) {
+    args.schedule(run);
+    return;
+  }
+  await run();
+}
+
+export async function parkPreparedFailure(args: {
+  readonly db: SqlClient;
+  readonly clock: Clock;
+  readonly claim: ClaimRow;
+  readonly consumer: OutboxConsumerDef;
+  readonly error: string;
+  readonly log: ReturnType<typeof createLogger>;
+  readonly permanent: boolean;
+}): Promise<number> {
+  const { db, clock, claim, consumer, error, log, permanent } = args;
+  const parked = await db.transaction(async (tx) => {
+    const nowIso = new Date(clock.now()).toISOString();
+    if (!(await lockDeliveryClaim(tx, claim, nowIso))) return false;
+    return failDelivery({
+      tx,
+      clock,
+      claim,
+      policy: resolveRetryPolicy(consumer),
+      error,
+      log,
+      permanent,
+    });
+  });
+  return parked ? 1 : 0;
+}
+
+async function loadValidatedPreparedEvent(args: {
+  readonly db: SqlClient;
+  readonly clock: Clock;
+  readonly claim: ClaimRow;
+  readonly consumer: OutboxConsumerDef;
+  readonly log: ReturnType<typeof createLogger>;
+}): Promise<
+  | {
+      readonly kind: 'done';
+      readonly result: { processed: number; exhausted: number };
+    }
+  | {
+      readonly kind: 'ready';
+      readonly event: PendingEventRow;
+      readonly payload: unknown;
+    }
+> {
+  const { db, clock, claim, consumer, log } = args;
+  const event = claim.event ?? (await loadOutboxEvent(db, claim.event_id));
+  if (event === null) {
+    const completed = await completeHeldClaim(db, claim, clock);
+    return {
+      kind: 'done',
+      result: { processed: completed ? 1 : 0, exhausted: 0 },
+    };
+  }
+  const parsed = parseEventPayload(event.payload);
+  if (!parsed.ok || !consumer.on.validatePayload(parsed.payload)) {
+    const error = !parsed.ok
+      ? parsed.error
+      : `invalid payload for ${event.type}`;
+    const exhausted = await parkPreparedFailure({
+      db,
+      clock,
+      claim,
+      consumer,
+      error,
+      log,
+      permanent: true,
+    });
+    return { kind: 'done', result: { processed: 0, exhausted } };
+  }
+  return { kind: 'ready', event, payload: parsed.payload };
+}
+
+async function runPrepareStep(args: {
+  readonly db: SqlClient;
+  readonly clock: Clock;
+  readonly createId: CreateId;
+  readonly objectStore?: ObjectStore;
+  readonly consumer: OutboxConsumerDef;
+  readonly claim: ClaimRow;
+  readonly payload: unknown;
+  readonly log: ReturnType<typeof createLogger>;
+}): Promise<
+  | { readonly ok: true; readonly runBound: OutboxPreparedHandler }
+  | { readonly ok: false; readonly exhausted: number }
+> {
+  const { db, clock, createId, objectStore, consumer, claim, payload, log } =
+    args;
+  try {
+    const prepare = present(consumer.prepareAndBind, 'consumer.prepareAndBind');
+    const runBound = await prepare(
+      {
+        eventId: claim.event_id,
+        db,
+        clock,
+        createId,
+        ...(objectStore === undefined ? {} : { objectStore }),
+      },
+      payload
+    );
+    return { ok: true, runBound };
+  } catch (error) {
+    if (isTransientConflict(error)) throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    const exhausted = await parkPreparedFailure({
+      db,
+      clock,
+      claim,
+      consumer,
+      error: message,
+      log,
+      permanent: false,
+    });
+    return { ok: false, exhausted };
+  }
+}
+
+export async function prepareClaimOutsideTx(args: {
+  readonly db: SqlClient;
+  readonly clock: Clock;
+  readonly createId: CreateId;
+  readonly objectStore?: ObjectStore;
+  readonly consumer: OutboxConsumerDef;
+  readonly claim: ClaimRow;
+  readonly log: ReturnType<typeof createLogger>;
+  readonly onReady: () => void;
+}): Promise<
+  | {
+      readonly kind: 'done';
+      readonly result: { processed: number; exhausted: number };
+    }
+  | {
+      readonly kind: 'ready';
+      readonly event: PendingEventRow;
+      readonly runBound: OutboxPreparedHandler;
+    }
+> {
+  const loaded = await loadValidatedPreparedEvent(args);
+  if (loaded.kind === 'done') return loaded;
+  args.onReady();
+  const prep = await runPrepareStep({ ...args, payload: loaded.payload });
+  if (!prep.ok) {
+    return {
+      kind: 'done',
+      result: { processed: 0, exhausted: prep.exhausted },
+    };
+  }
+  return { kind: 'ready', event: loaded.event, runBound: prep.runBound };
+}
+
+const EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS = 60 * 60_000;
+
+const UNREADABLE_DELIVERY_SET_ASIDE_MS = 365 * 24 * 60 * 60_000;
+
+export async function failDelivery(args: {
+  readonly tx: SqlTx;
+  readonly clock: Clock;
+  readonly claim: ClaimRow;
+  readonly policy: ReturnType<typeof resolveRetryPolicy>;
+  readonly error: string;
+  readonly log: ReturnType<typeof createLogger>;
+  readonly permanent: boolean;
+}): Promise<boolean> {
+  const { tx, clock, claim, policy, error, log, permanent } = args;
+  const attempts = claim.attempts + 1;
+  const nowMs = clock.now();
+  if (permanent || attempts >= policy.maxAttempts) {
+    log.error('outbox delivery exhausted', {
+      eventId: claim.event_id,
+      consumerId: claim.consumer_id,
+      attempts,
+      error,
+    });
+    const setAsideUntil = new Date(
+      nowMs +
+        (permanent
+          ? UNREADABLE_DELIVERY_SET_ASIDE_MS
+          : EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS)
+    ).toISOString();
+    await tx.run(sql`
+      UPDATE outbox_deliveries
+         SET attempts = ${attempts},
+             available_at = ${setAsideUntil},
+             claimed_until = ${null},
+             last_error = ${error}
+       WHERE event_id = ${claim.event_id}
+         AND consumer_id = ${claim.consumer_id}
+    `);
+    return true;
+  }
+  const backoff =
+    policy.backoffMs[
+      Math.max(0, Math.min(attempts - 1, policy.backoffMs.length - 1))
+    ] ?? 60_000;
+  const availableAt = new Date(nowMs + backoff).toISOString();
+  log.warn('outbox delivery failed; retry scheduled', {
+    eventId: claim.event_id,
+    consumerId: claim.consumer_id,
+    attempts,
+    availableAt,
+    error,
+  });
+  await tx.run(sql`
+    UPDATE outbox_deliveries
+       SET attempts = ${attempts},
+           available_at = ${availableAt},
+           claimed_until = ${null},
+           last_error = ${error}
+     WHERE event_id = ${claim.event_id}
+       AND consumer_id = ${claim.consumer_id}
+  `);
+  return false;
+}
+
+export async function rescheduleConflict(
+  deps: DrainOutboxDeps,
+  claim: ClaimRow,
+  error: unknown
+): Promise<void> {
+  const consumer = deps.registry.get(claim.consumer_id);
+  if (consumer === undefined) throw error;
+  const policy = resolveRetryPolicy(consumer);
+  const delay =
+    policy.backoffMs[
+      Math.max(0, Math.min(claim.attempts - 1, policy.backoffMs.length - 1))
+    ] ?? 60_000;
+  const message = error instanceof Error ? error.message : String(error);
+  await retryConflictingTransaction(deps.db, (tx) => {
+    const now = deps.clock.now();
+    return tx.run(sql`
+        UPDATE outbox_deliveries
+           SET available_at = ${new Date(now + delay).toISOString()},
+               claimed_until = ${null},
+               last_error = ${message}
+         WHERE ${heldClaim(claim, new Date(now).toISOString())}
+      `);
+  });
+}

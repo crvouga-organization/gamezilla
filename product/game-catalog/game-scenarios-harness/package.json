@@ -1,0 +1,44 @@
+{
+  "name": "@product/game-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/registered-games.test.ts tests/regression.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/table-defects.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/exploratory-0.test.ts tests/exploratory-1.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/chess-board-harness": "workspace:*",
+    "@product/game-plugins-harness": "workspace:*",
+    "@product/game-session-harness": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@product/scenario-catalog-harness": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

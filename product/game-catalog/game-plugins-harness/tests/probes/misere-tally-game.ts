@@ -1,0 +1,58 @@
+import type { TurnGameCapabilities } from '@platform/turn-game-shared/game-rules';
+import { defineGameClient } from '@product/game-menu-client/game-client';
+import type { GameFixtures } from '@product/game-session-harness/harness-game';
+import {
+  assertHarnessGame,
+  sameCuesEveryMove,
+} from '@product/game-session-harness/harness-game';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { countRules, otherSide } from './count-rules';
+import { probeAutomation, probePresentation } from './probe-parts';
+
+const MISERE_TALLY_RULES = countRules({
+  id: 'misere-tally',
+  steps: { one: 1, two: 2 },
+  finish: 7,
+  next: (_count, mover) => otherSide(mover),
+  ending: (mover) => ({ winner: otherSide(mover), reason: 'counted to seven' }),
+});
+
+const CAPABILITIES = {
+  'vs-human': {},
+  'vs-bot': {
+    bots: {
+      difficulties: [],
+      choose: (position) => MISERE_TALLY_RULES.legal(position)[0] ?? null,
+    },
+  },
+} satisfies TurnGameCapabilities;
+
+const SHARED = defineGame({
+  rules: MISERE_TALLY_RULES,
+  capabilities: CAPABILITIES,
+  turnAutomation: probeAutomation(MISERE_TALLY_RULES),
+});
+
+const FIXTURES: GameFixtures<typeof CAPABILITIES> = {
+  firstSideVictory: ['two', 'two', 'two', 'one'],
+  firstSideVictoryLabels: ['two to 2', 'two to 4', 'two to 6', 'one to 7'],
+  refusedOpenings: ['three', ''],
+};
+
+export const MISERE_TALLY_GAME = assertHarnessGame({
+  label: 'misère tally',
+  shared: SHARED,
+  client: defineGameClient({
+    shared: SHARED,
+    title: 'Misère tally',
+    caption: 'Leave the count of seven to the other side',
+    subtitle: () => 'Whoever counts to seven loses.',
+    presentation: probePresentation(MISERE_TALLY_RULES, {
+      name: 'Misère tally',
+      sides: { white: 'Ones', black: 'Twos' },
+      endings: { 'counted to seven': 'The side that counted to seven lost.' },
+    }),
+  }),
+  fixtures: FIXTURES,
+  cueExamples: sameCuesEveryMove(FIXTURES.firstSideVictory, ['move']),
+});

@@ -1,0 +1,10 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/friends/friends-harness/src/**/*.{ts,tsx}",
+    "**/product/friends/friends-harness/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/friends/friends-harness/src/**/*.{ts,tsx}",
+    "**/product/friends/friends-harness/tests/**/*.{ts,tsx}"
+  ]
+}

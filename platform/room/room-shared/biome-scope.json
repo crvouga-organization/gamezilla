@@ -1,0 +1,29 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-locale-apis.grit": [
+    "**/platform/room/room-shared/src/core-storage.ts",
+    "**/platform/room/room-shared/src/transport.ts",
+    "**/platform/room/room-shared/src/room-server-types.ts",
+    "**/platform/room/room-shared/src/room-service.ts",
+    "**/platform/room/room-shared/src/server-core-storage.ts",
+    "**/platform/room/room-shared/src/types.ts",
+    "**/platform/room/room-shared/src/hash-room-state.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-optional-io.grit": [
+    "**/platform/room/room-shared/src/core-storage.ts",
+    "**/platform/room/room-shared/src/transport.ts",
+    "**/platform/room/room-shared/src/room-server-types.ts",
+    "**/platform/room/room-shared/src/room-service.ts",
+    "**/platform/room/room-shared/src/server-core-storage.ts",
+    "**/platform/room/room-shared/src/types.ts",
+    "**/platform/room/room-shared/src/hash-room-state.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-shared-no-wall-io.grit": [
+    "**/platform/room/room-shared/src/core-storage.ts",
+    "**/platform/room/room-shared/src/transport.ts",
+    "**/platform/room/room-shared/src/room-server-types.ts",
+    "**/platform/room/room-shared/src/room-service.ts",
+    "**/platform/room/room-shared/src/server-core-storage.ts",
+    "**/platform/room/room-shared/src/types.ts",
+    "**/platform/room/room-shared/src/hash-room-state.ts"
+  ]
+}

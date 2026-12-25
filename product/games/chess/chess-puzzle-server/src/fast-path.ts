@@ -1,0 +1,251 @@
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join, raw } from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { insertNewCatalogueRows } from '@product/game-puzzle-shared/puzzle-catalogue';
+import type {
+  ExistingPuzzleKey,
+  PuzzleIngestTally,
+  PuzzleInsertOutcome,
+} from './puzzle-ingest';
+import { partitionPuzzleBatch } from './puzzle-ingest';
+import type { PuzzleSeedReporter } from './reporter';
+import type { PuzzleBatchEntry } from './row';
+
+async function readExistingKeys(
+  tx: Pick<SqlTx, 'query'>,
+  rows: readonly CatalogueRow[]
+): Promise<ExistingPuzzleKey[]> {
+  return tx.query(sql<ExistingPuzzleKey>`
+    SELECT id, position_key
+    FROM chess_puzzles
+    WHERE id IN (${join(rows.map((row) => row.id))})
+      OR position_key IN (${join(rows.map((row) => row.position_key))})
+  `);
+}
+
+const SEEDED_TABLES: readonly string[] = ['chess_puzzles'];
+
+const SESSION_TUNING_SELF_HOSTED: readonly string[] = [
+  "SET synchronous_commit = 'off'",
+  "SET maintenance_work_mem = '256MB'",
+  "SET work_mem = '64MB'",
+  'SET statement_timeout = 0',
+  'SET idle_in_transaction_session_timeout = 0',
+];
+
+const SESSION_TUNING_MANAGED: readonly string[] = [
+  "SET synchronous_commit = 'on'",
+  "SET maintenance_work_mem = '64MB'",
+  "SET work_mem = '32MB'",
+  'SET statement_timeout = 0',
+  'SET idle_in_transaction_session_timeout = 0',
+];
+
+export type SeedStats = {
+  processed: number;
+  rowsInserted: number;
+  batchesFlushed: number;
+  lastPuzzleId: string | null;
+  startedAt: number;
+  batch: PuzzleBatchEntry[];
+  tally: PuzzleIngestTally;
+};
+
+export function createSeedStats(
+  initialCursor: string | null,
+  now: Clock['now'],
+  tally: PuzzleIngestTally
+): SeedStats {
+  return {
+    tally,
+    processed: 0,
+    rowsInserted: 0,
+    batchesFlushed: 0,
+    lastPuzzleId: initialCursor,
+    startedAt: now(),
+    batch: [],
+  };
+}
+
+export type InsertPuzzleTableRowsIo = {
+  readonly createId: CreateId;
+  readonly now: Clock['now'];
+};
+
+export async function insertPuzzleBatch(
+  tx: SqlTx,
+  rows: readonly CatalogueRow[],
+  io: Pick<InsertPuzzleTableRowsIo, 'now'>
+): Promise<PuzzleInsertOutcome> {
+  const nowIso = new Date(io.now()).toISOString();
+  const split = partitionPuzzleBatch(rows, await readExistingKeys(tx, rows));
+  const inserted = await insertNewCatalogueRows(tx, split.novel, nowIso);
+  return {
+    inserted,
+    duplicateId: split.duplicateId,
+    duplicatePosition: split.duplicatePosition,
+  };
+}
+
+type PuzzleSeedFastPathDeps = {
+  readonly timers: Timers;
+  readonly log: Logger;
+};
+
+export class PuzzleSeedFastPath {
+  constructor(
+    private readonly db: SqlClient,
+    private readonly deps?: PuzzleSeedFastPathDeps
+  ) {}
+
+  async detectManagedPostgres(): Promise<boolean> {
+    try {
+      await this.db.run(raw('CHECKPOINT'));
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  async applySessionTuning(): Promise<boolean> {
+    const log = this.#requireLog();
+    const managed = await this.detectManagedPostgres();
+    const stmts = managed ? SESSION_TUNING_MANAGED : SESSION_TUNING_SELF_HOSTED;
+    if (managed) {
+      log.info(
+        'seed:puzzles: managed Postgres detected (CHECKPOINT denied) — conservative session tuning'
+      );
+    }
+    await mapSqlPerTable(stmts, async (stmt) => {
+      try {
+        await this.db.run(raw(stmt));
+      } catch (err) {
+        log.warn('seed:puzzles: session tuning failed (continuing)', {
+          stmt,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    });
+    return managed;
+  }
+
+  sleep(ms: number): Promise<void> {
+    if (ms <= 0) return Promise.resolve();
+    const timers = this.#requireTimers();
+    return new Promise((res) => timers.setTimeout(res, ms));
+  }
+
+  async insertPuzzleTableRows(
+    rows: readonly CatalogueRow[],
+    io: InsertPuzzleTableRowsIo
+  ): Promise<PuzzleInsertOutcome> {
+    if (rows.length === 0) {
+      return { inserted: 0, duplicateId: 0, duplicatePosition: 0 };
+    }
+    return this.db.transaction((tx) => insertPuzzleBatch(tx, rows, io));
+  }
+
+  async flushPuzzleBatchFast(args: {
+    reporter: PuzzleSeedReporter;
+    state: SeedStats;
+    createId: CreateId;
+    now: Clock['now'];
+  }): Promise<void> {
+    const { reporter, state, createId, now } = args;
+    if (state.batch.length === 0) return;
+    const chunkStart = now();
+    const outcome = await this.insertPuzzleTableRows(
+      state.batch.map((b) => b.row),
+      { createId, now }
+    );
+    const rowChanges = outcome.inserted;
+    state.tally.recordInsert(outcome);
+    state.rowsInserted += rowChanges;
+    state.batchesFlushed += 1;
+    state.batch.length = 0;
+    reporter.batchSummary('seed:puzzles: batch', {
+      processed: state.processed,
+      rowsInserted: state.rowsInserted,
+      batchRowsAccepted: rowChanges,
+      skipped: state.tally.skipped(),
+      batchMs: Math.round(now() - chunkStart),
+      lastPuzzleId: state.lastPuzzleId,
+    });
+  }
+
+  async runInterimMaintenance(args: {
+    reporter: PuzzleSeedReporter;
+    state: SeedStats;
+    deferIndexes: boolean;
+    checkpointEvery: number;
+  }): Promise<void> {
+    const { reporter, state, deferIndexes, checkpointEvery } = args;
+    if (deferIndexes || checkpointEvery <= 0) return;
+    reporter.phase('Interim maintenance (CHECKPOINT + VACUUM ANALYZE)', {
+      batchesFlushedSoFar: state.batchesFlushed,
+      processedSoFar: state.processed,
+    });
+    await this.#tryRun({
+      stmt: 'CHECKPOINT',
+      message: 'seed:puzzles: CHECKPOINT skipped (insufficient privilege?)',
+    });
+    for (const table of SEEDED_TABLES) {
+      await this.#tryRun({
+        stmt: `VACUUM (ANALYZE, INDEX_CLEANUP off) ${table}`,
+        message: 'seed:puzzles: interim VACUUM failed (continuing)',
+        detail: { table },
+      });
+    }
+  }
+
+  async runFinalMaintenance(args: {
+    reporter: PuzzleSeedReporter;
+    rebuildIndexes: boolean;
+  }): Promise<void> {
+    const { reporter } = args;
+    reporter.phase('Final maintenance (VACUUM ANALYZE)');
+    for (const table of SEEDED_TABLES) {
+      await this.#tryRun({
+        stmt: `VACUUM (ANALYZE) ${table}`,
+        message: 'seed:puzzles: final VACUUM failed (continuing)',
+        detail: { table },
+      });
+    }
+  }
+
+  async #tryRun(args: {
+    stmt: string;
+    message: string;
+    detail?: Record<string, unknown>;
+  }): Promise<void> {
+    const log = this.#requireLog();
+    const { stmt, message, detail } = args;
+    try {
+      await this.db.run(raw(stmt));
+    } catch (err) {
+      log.warn(message, {
+        ...(detail ?? {}),
+        stmt,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  #requireTimers(): Timers {
+    if (this.deps === undefined) {
+      throw new Error('PuzzleSeedFastPath: timers dependency required');
+    }
+    return this.deps.timers;
+  }
+
+  #requireLog(): Logger {
+    if (this.deps === undefined) {
+      throw new Error('PuzzleSeedFastPath: log dependency required');
+    }
+    return this.deps.log;
+  }
+}

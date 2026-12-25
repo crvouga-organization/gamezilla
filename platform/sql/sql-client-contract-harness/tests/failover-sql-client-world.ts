@@ -1,0 +1,84 @@
+import type { FailoverSqlClientOptions } from '@platform/sql-client-shared/failover-sql-client';
+import { createFailoverSqlClient } from '@platform/sql-client-shared/failover-sql-client';
+import type { FaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import { createFaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+
+export type Row = { k: string; v: string };
+
+export const READ_ALL = sql<Row>`SELECT k, v FROM client_kv ORDER BY k`;
+const CREATE = sql`CREATE TABLE client_kv (k TEXT PRIMARY KEY, v TEXT)`;
+
+export async function createSchema(client: SqlClient): Promise<void> {
+  await client.run(CREATE);
+}
+
+export function insert(k: string, v: string) {
+  return sql`INSERT INTO client_kv (k, v) VALUES (${k}, ${v})`;
+}
+
+export function manualTimers() {
+  let nextId = 0;
+  const pending = new Map<number, { fn: () => void; at: number }>();
+  let now = 0;
+  return {
+    setTimeout: (fn: () => void, ms: number): unknown => {
+      nextId += 1;
+      pending.set(nextId, { fn, at: now + ms });
+      return nextId;
+    },
+    clearTimeout: (handle: unknown): void => {
+      if (typeof handle === 'number') pending.delete(handle);
+    },
+    advance: (ms: number): void => {
+      now += ms;
+      for (const [id, timer] of [...pending]) {
+        if (timer.at <= now) {
+          pending.delete(id);
+          timer.fn();
+        }
+      }
+    },
+    pending: () => pending.size,
+  };
+}
+
+export const opened: SqlClient[] = [];
+
+export type World = {
+  readonly faulty: FaultInjectingSqlClient;
+  readonly client: ReturnType<typeof createFailoverSqlClient>;
+  readonly fallbacksOpened: () => number;
+  readonly failovers: unknown[];
+};
+
+export async function world(
+  overrides: Partial<FailoverSqlClientOptions> = {}
+): Promise<World> {
+  const faulty = faultyEmulates();
+  await faulty.client.connect();
+  await createSchema(faulty.client);
+  await faulty.client.run(insert('a', 'stored'));
+  let fallbacks = 0;
+  const failovers: unknown[] = [];
+  const client = createFailoverSqlClient({
+    primary: faulty.client,
+    openFallback: async () => {
+      fallbacks += 1;
+      const fallback = SqlClientImplEmulatesSqlite.open();
+      await fallback.connect();
+      opened.push(fallback);
+      return fallback;
+    },
+    prepareFallback: createSchema,
+    onFailover: (reason) => failovers.push(reason),
+    ...overrides,
+  });
+  return { faulty, client, fallbacksOpened: () => fallbacks, failovers };
+}
+
+export function faultyEmulates(): FaultInjectingSqlClient {
+  return createFaultInjectingSqlClient(SqlClientImplEmulatesSqlite.open());
+}

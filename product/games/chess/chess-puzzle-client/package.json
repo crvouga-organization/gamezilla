@@ -1,0 +1,61 @@
+{
+  "name": "@product/chess-puzzle-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/chess-board-client/testing/styles tests",
+    "verify:board-contract": "bun run ../../../developer-tools/release-gate-harness/scripts/verify-board-contract.ts"
+  },
+  "dependencies": {
+    "@lingui/core": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/device-client": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-client": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/sounds-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/uuid-client": "workspace:*",
+    "@product/chess-board-client": "workspace:*",
+    "@product/chess-companion-shared": "workspace:*",
+    "@product/chess-puzzle-shared": "workspace:*",
+    "@product/chess-rules-shared": "workspace:*",
+    "@product/chess-study-client": "workspace:*",
+    "@product/game-menu-client": "workspace:*",
+    "@product/game-puzzle-client": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@product/chess-board-core-shared": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "game": "chess",
+  "language": "typescript"
+}

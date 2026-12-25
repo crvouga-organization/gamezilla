@@ -1,0 +1,245 @@
+import { expect } from 'bun:test';
+import type {
+  LightCyclesDirection,
+  LightCyclesRiderName,
+} from '@product/light-cycles-harness/light-cycles-board-view';
+import {
+  establishLightCyclesGame,
+  type LightCyclesCount,
+  lightCyclesStarted,
+} from '@product/light-cycles-harness/light-cycles-lineup';
+import {
+  steerLightCyclesRider,
+  steerQuickly,
+} from '@product/light-cycles-harness/light-cycles-person-steering';
+import {
+  gameSessionStatusShown,
+  riderShown,
+  steeringShown,
+} from '@product/light-cycles-harness/light-cycles-reads';
+import {
+  endCountdown,
+  placeLightCyclesArena,
+  reachRoundCountdown,
+  steerAsRoundEnds,
+  takeNextStep,
+  winRound,
+} from '@product/light-cycles-harness/light-cycles-riding-actions';
+import { Given, Step, Then, When } from '@product/test-world-harness/define';
+import { settingUp } from '@product/test-world-harness/spec-world';
+
+const SECOND_MS = 1000;
+const THIS_STEP_MS = 50;
+const NEXT_STEP_MS = 3200;
+
+Given(
+  '{actor} rides {lightCyclesRider} and {actor} rides {lightCyclesRider} in a Light Cycles {lightCyclesMode}',
+  (
+    w,
+    ...[first, rider, second, other, count]: [
+      string,
+      LightCyclesRiderName,
+      string,
+      LightCyclesRiderName,
+      LightCyclesCount,
+    ]
+  ) =>
+    w.s.apply(establishLightCyclesGame, {
+      count,
+      riders: { [rider]: first, [other]: second },
+    })
+);
+
+Given(
+  '{actor} rides {lightCyclesRider}, {actor} rides {lightCyclesRider} and {actor} rides {lightCyclesRider} in a Light Cycles {lightCyclesMode}',
+  (
+    w,
+    ...[first, a, second, b, third, c, count]: [
+      string,
+      LightCyclesRiderName,
+      string,
+      LightCyclesRiderName,
+      string,
+      LightCyclesRiderName,
+      LightCyclesCount,
+    ]
+  ) =>
+    w.s.apply(establishLightCyclesGame, {
+      count,
+      riders: { [a]: first, [b]: second, [c]: third },
+    })
+);
+Step(
+  '{lightCyclesRider} is at column {int}, row {int} heading {lightCyclesHeading}',
+  async (
+    w,
+    ...[rider, column, row, heading]: [
+      LightCyclesRiderName,
+      number,
+      number,
+      LightCyclesDirection,
+    ]
+  ) => {
+    if (settingUp(w)) {
+      await w.s.apply(placeLightCyclesArena, {
+        placed: { [rider]: { column, row, heading, riding: true } },
+      });
+      return;
+    }
+    const shown = await w.s.until((s) => riderShown(s, rider), {
+      maxMs: THIS_STEP_MS,
+      pred: (seen) => seen.column === column && seen.row === row,
+    });
+    expect(shown).toMatchObject({ column, row, heading, riding: true });
+  }
+);
+
+When('the riders take their next step', (w) => w.s.apply(takeNextStep));
+When('{int} seconds pass', (w, seconds: number) =>
+  w.s.advanceTime(seconds * SECOND_MS)
+);
+When('the Light Cycles countdown ends', (w) => w.s.apply(endCountdown));
+
+When(
+  '{actor} steers {lightCyclesRider} {lightCyclesHeading}',
+  (
+    w,
+    device: string,
+    rider: LightCyclesRiderName,
+    heading: LightCyclesDirection
+  ) => w.s.apply(steerLightCyclesRider, { rider, heading, device })
+);
+When(
+  "{actor} steers {lightCyclesRider} {lightCyclesHeading} with the keyboard's {lightCyclesHeading} arrow",
+  (
+    w,
+    ...[device, rider, heading, arrow]: [
+      string,
+      LightCyclesRiderName,
+      LightCyclesDirection,
+      string,
+    ]
+  ) =>
+    w.s.apply(steerLightCyclesRider, {
+      rider,
+      heading,
+      device,
+      way: { arrow },
+    })
+);
+When(
+  "{actor} steers {lightCyclesRider} {lightCyclesHeading} with the keyboard's {lightCyclesLetter}",
+  (
+    w,
+    ...[device, rider, heading, letter]: [
+      string,
+      LightCyclesRiderName,
+      LightCyclesDirection,
+      string,
+    ]
+  ) =>
+    w.s.apply(steerLightCyclesRider, {
+      rider,
+      heading,
+      device,
+      way: { letter },
+    })
+);
+When(
+  '{actor} steers {lightCyclesRider} {lightCyclesHeading} with the accessible turn action on her phone',
+  (
+    w,
+    device: string,
+    rider: LightCyclesRiderName,
+    heading: LightCyclesDirection
+  ) => w.s.apply(steerLightCyclesRider, { rider, heading, device, way: 'turn' })
+);
+
+Given(
+  'Alice has quickly steered {lightCyclesRider} {lightCyclesHeading} and then {lightCyclesHeading}',
+  async (
+    w,
+    rider: LightCyclesRiderName,
+    first: LightCyclesDirection,
+    then: LightCyclesDirection
+  ) => {
+    await w.s.apply(steerQuickly, rider, [first, then]);
+  }
+);
+Given(
+  'Alice has quickly steered {lightCyclesRider} {lightCyclesHeading}',
+  async (w, rider: LightCyclesRiderName, heading: LightCyclesDirection) => {
+    await w.s.apply(steerQuickly, rider, [heading]);
+  }
+);
+
+Then(
+  "{lightCyclesRider}'s next step is (still ){lightCyclesHeading}",
+  async (w, rider: LightCyclesRiderName, heading: LightCyclesDirection) => {
+    const before = await w.s.read(riderShown, rider);
+    const after = await w.s.until((s) => riderShown(s, rider), {
+      maxMs: NEXT_STEP_MS,
+      pred: (seen) => seen.column !== before.column || seen.row !== before.row,
+    });
+    expect(after.heading).toBe(heading);
+  }
+);
+
+Given('the {lightCyclesRound} round is counting down', (w, round: number) =>
+  w.s.apply(reachRoundCountdown, round)
+);
+Given(
+  'the {lightCyclesRound} round is counting down with {lightCyclesRider} on its starting cell at column {int}, row {int} heading {lightCyclesHeading}',
+  async (
+    w,
+    ...[round, rider, column, row, heading]: [
+      number,
+      LightCyclesRiderName,
+      number,
+      number,
+      string,
+    ]
+  ) => {
+    await w.s.apply(reachRoundCountdown, round);
+    expect(await w.s.read(riderShown, rider)).toMatchObject({
+      column,
+      row,
+      heading,
+    });
+  }
+);
+Given(
+  '{lightCyclesRider} won the {lightCyclesRound} round and its round result is showing',
+  (w, rider: LightCyclesRiderName, round: number) =>
+    w.s.apply(winRound, rider, round)
+);
+Given(
+  'Alice had steered {lightCyclesRider} {lightCyclesHeading} when the {lightCyclesRound} round ended',
+  (
+    w,
+    rider: LightCyclesRiderName,
+    heading: LightCyclesDirection,
+    round: number
+  ) => w.s.apply(steerAsRoundEnds, { rider, heading }, round)
+);
+
+Given('the game session has not started', async (w) => {
+  expect(await w.s.read(lightCyclesStarted)).toBe(false);
+});
+
+Then(
+  '{actor} cannot steer {lightCyclesRider} because the round result is showing',
+  async (w, actor: string, rider: LightCyclesRiderName) => {
+    expect(await w.s.read(steeringShown, actor, rider)).toEqual({
+      offered: false,
+      status: 'round-over',
+    });
+  }
+);
+Then(
+  '{actor} cannot steer {lightCyclesRider} because the game session has not started',
+  async (w, actor: string, rider: LightCyclesRiderName) => {
+    expect((await w.s.read(steeringShown, actor, rider)).offered).toBe(false);
+    expect(await w.s.read(gameSessionStatusShown, actor)).toBe('configuring');
+  }
+);

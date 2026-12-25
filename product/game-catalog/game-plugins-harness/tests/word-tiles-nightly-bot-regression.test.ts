@@ -1,0 +1,13 @@
+import { test } from 'bun:test';
+import { gameBotLaws } from '@product/game-session-harness/game-bot-laws';
+import { WORD_TILES_HARNESS_GAME } from '@product/word-tiles-harness/word-tiles-harness-game';
+
+// regression: word-tiles-nightly-bot-corpus
+test('the pinned nightly Word Tiles bot corpus keeps every move legal', async () => {
+  await WORD_TILES_HARNESS_GAME.shared.turnGame.rules.prepare?.();
+  for (const law of gameBotLaws(WORD_TILES_HARNESS_GAME, {
+    seed: 424_242,
+    numRuns: 200,
+  }))
+    law.check();
+}, 180_000);

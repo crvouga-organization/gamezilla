@@ -1,0 +1,24 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-postgres-shared#src",
+        "@platform/kv-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-s3-server#src",
+        "@platform/object-store-shared#src",
+        "@platform/pubsub-websocket-server#src",
+        "@platform/pubsub-websocket-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/storage-scenarios-harness#src",
+        "@platform/test-runtime-shared#src"
+      ]
+    }
+  }
+}

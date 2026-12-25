@@ -56,7 +56,7 @@ jobs:
           PROD_SQL_RUNNER_PRIVATE_KEY: ${{ secrets.PROD_SQL_RUNNER_PRIVATE_KEY }}
           OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
         run: |
-          bun --no-env-file pkgs/sql-cli-prod-server-ts/src/runner-io.ts "$RUNNER_TEMP/prod-sql"
+          bun --no-env-file platform/sql/sql-cli-prod-server/src/runner-io.ts "$RUNNER_TEMP/prod-sql"
 
       - name: Upload the sealed result
         if: ${{ !cancelled() }}

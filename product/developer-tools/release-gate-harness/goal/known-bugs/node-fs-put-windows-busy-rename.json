@@ -1,0 +1,4 @@
+{
+  "summary": "Windows refuses to rename onto a file another writer is replacing (EPERM/EACCES/EBUSY), so concurrent puts of one key from several processes failed there; a put retries the rename.",
+  "regressionTest": "platform/object-store/object-store-node-fs-server/tests/put-busy-rename.test.ts"
+}

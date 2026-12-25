@@ -1,0 +1,4 @@
+{
+  "summary": "The multiline markdown textbox exposed aria-expanded, which its textbox role does not support.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/markdown-editor.test.tsx"
+}

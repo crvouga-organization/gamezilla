@@ -1,0 +1,4 @@
+{
+  "summary": "A corrupt local database stopped the app on the boot error screen instead of opening it on a disposable database.",
+  "regressionTest": "product/app-shell/app-root-client/tests/local-database-failure.test.ts"
+}

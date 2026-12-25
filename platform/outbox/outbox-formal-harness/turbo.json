@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": ["@platform/fs-server#src", "@platform/outbox-shared#src"]
+    }
+  }
+}

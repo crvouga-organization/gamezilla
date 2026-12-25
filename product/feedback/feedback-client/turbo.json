@@ -1,0 +1,25 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/feedback/specs/**"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/browser-client#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/i18n-shared#src",
+        "@platform/intl-format-client#src",
+        "@platform/object-store-opfs-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/ui-recovery-client#src",
+        "@platform/ui-semantic-client#src",
+        "@product/feedback-shared#src",
+        "@product/ui-shell-client#src"
+      ]
+    }
+  }
+}

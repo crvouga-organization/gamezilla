@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/conformance-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/fs-server#src",
+        "@platform/regression-testing-harness#src",
+        "@product/scenario-catalog-harness#src"
+      ]
+    }
+  }
+}

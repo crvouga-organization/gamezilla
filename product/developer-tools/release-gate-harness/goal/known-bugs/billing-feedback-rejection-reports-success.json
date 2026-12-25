@@ -1,0 +1,4 @@
+{
+  "summary": "Cancellation feedback showed success after the server refused delivery, without restoring the saved answer for retry.",
+  "regressionTest": "product/billing/billing-client/tests/cancellation-feedback-form.test.tsx"
+}

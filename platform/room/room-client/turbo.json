@@ -1,0 +1,19 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-shared#src",
+        "@platform/message-shared#src",
+        "@platform/room-shared#src",
+        "@platform/solid-context-client#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

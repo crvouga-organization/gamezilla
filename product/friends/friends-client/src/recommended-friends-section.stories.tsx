@@ -1,0 +1,181 @@
+import type { RecommendedFriend } from '@product/friends-shared/recommended-friends-query';
+import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { writtenText } from '@product/moderation-shared/user-written';
+import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
+import {
+  STORY_NEW_PROFILE_VIEW,
+  STORY_PROFILE_VIEW,
+  type StoryFriendsTab,
+  StorySocialTabs,
+} from '@product/profile-client/profile-social-story.example';
+import {
+  STORY_FRIEND_COUNT,
+  STORY_IDENTITY,
+  StoryFriendsCount,
+  StoryFriendsPlaying,
+} from '@product/profile-client/profile-story.example';
+import type { ProfileTabKey } from '@product/profile-client/social-profile-tabs-view';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
+import type { JSX } from '@solidjs/web';
+import { createSignal } from 'solid-js';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { RecommendedFriendsView } from './recommended-friends-section';
+
+function suggestion(
+  suffix: string,
+  username: string,
+  reasons: RecommendedFriend['reasons']
+): RecommendedFriend {
+  const userId = `5a1e0000-0000-4000-8000-0000000000${suffix}`;
+  return {
+    userId,
+    username: writtenText('username', username),
+    avatarConfig: serializeDefaultAvatarConfig(userId),
+    distanceKm: null,
+    mutualFriendsCount: 0,
+    score: 0,
+    reasons,
+  };
+}
+
+const PEOPLE: readonly RecommendedFriend[] = [
+  suggestion('20', 'quinn', [
+    { code: 'mutual_friends', count: 4 },
+    { code: 'played_together' },
+  ]),
+  suggestion('21', 'dana_r', [
+    { code: 'shared_space', count: 1 },
+    { code: 'same_play_style' },
+  ]),
+  suggestion('22', 'lee_wins', [
+    { code: 'mutual_friends', count: 1 },
+    { code: 'shared_space' },
+    { code: 'same_play_style' },
+  ]),
+  suggestion('23', 'harper_k', [
+    { code: 'played_together', count: 8 },
+    { code: 'mutual_friends', count: 2 },
+  ]),
+];
+
+function OwnFriendsTab(props: {
+  readonly suggestions: JSX.Element;
+  readonly view: UserProfileViewResult;
+  readonly friendCount: number;
+  readonly friends?: StoryFriendsTab;
+}): JSX.Element {
+  const [tab, setTab] = createSignal<ProfileTabKey>('friends');
+  return (
+    <ProfileScreenView
+      status="ready"
+      identity={STORY_IDENTITY}
+      standInName={null}
+      usernameChange={null}
+      profileView={props.view}
+      friendsCount={<StoryFriendsCount count={props.friendCount} />}
+      onSelectTab={setTab}
+      onOpenFriends={fn()}
+      onShareProfile={fn()}
+      tabsContent={
+        <StorySocialTabs
+          activeTab={tab()}
+          onTabChange={setTab}
+          isOwnProfile
+          profileView={props.view}
+          friends={props.friends}
+          friendsPlaying={
+            props.friendCount > 0 ? <StoryFriendsPlaying /> : undefined
+          }
+          recommendedFriends={props.suggestions}
+        />
+      }
+      onChangeAvatar={fn()}
+      onEditProfile={fn()}
+      onOpenSettings={fn()}
+      onRetry={fn()}
+    />
+  );
+}
+
+const meta = {
+  id: 'screens-profile-friends-tab',
+  title: 'Screens/Profile/Own friends tab',
+  component: RecommendedFriendsView,
+  tags: ['autodocs'],
+  decorators: [withShippedModeration],
+  parameters: {
+    appRouter: true,
+    controls: { exclude: ['people', 'sentIds'] },
+  },
+  args: {
+    people: PEOPLE,
+    sentIds: new Set<string>(),
+    onOpen: fn(),
+    onAdd: fn(),
+  },
+  render: (args) => (
+    <OwnFriendsTab
+      suggestions={
+        <RecommendedFriendsView
+          people={args.people}
+          sentIds={args.sentIds}
+          onOpen={args.onOpen}
+          onAdd={args.onAdd}
+        />
+      }
+      view={STORY_PROFILE_VIEW}
+      friendCount={STORY_FRIEND_COUNT}
+    />
+  ),
+} satisfies Meta<typeof RecommendedFriendsView>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * The person's own Friends tab: the rooms friends are playing in, their
+ * friends, then "People you may know", each suggestion with why (mutual
+ * friends, played together, similar play style, a shared game) and Add.
+ */
+export const WithSuggestions: Story = {};
+
+/** A request already sent from a suggestion shows the Request sent tag under the name, as every list row does, and drops Add friend. */
+export const SuggestionRequested: Story = {
+  args: { sentIds: new Set([PEOPLE[0]?.userId ?? '']) },
+};
+
+/** No friends yet: the empty state points at the suggestions under it. */
+export const NoFriendsYet: Story = {
+  render: (args) => (
+    <OwnFriendsTab
+      suggestions={
+        <RecommendedFriendsView
+          people={args.people}
+          sentIds={args.sentIds}
+          onOpen={args.onOpen}
+          onAdd={args.onAdd}
+        />
+      }
+      view={STORY_NEW_PROFILE_VIEW}
+      friendCount={0}
+      friends={{ data: { restricted: false, total: 0, friends: [] } }}
+    />
+  ),
+};
+
+/** Add friend on a suggestion sends the request. */
+export const AddSuggestion: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const add = await canvas.findByTestId(
+      `recommended-friend-add-${PEOPLE[0]?.userId ?? ''}`
+    );
+    add.scrollIntoView({ block: 'center', behavior: 'instant' });
+    await expect(add).toBeVisible();
+    await expect(add).toBeEnabled();
+    await userEvent.click(add);
+    await expect(args.onAdd).toHaveBeenCalledOnce();
+    await expect(args.onAdd).toHaveBeenCalledWith(PEOPLE[0]?.userId);
+  },
+};

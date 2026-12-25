@@ -1,0 +1,74 @@
+import { Handles } from '@product/test-ids-shared/handles';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  actorHtml,
+  bringToFront,
+  visible,
+} from '@product/test-world-harness/observations';
+
+export function probeLines(text: string): readonly string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+export async function hiddenProbeText(
+  s: ProductHarness,
+  actorId: string,
+  testId: string
+): Promise<string> {
+  try {
+    await bringToFront(s, actorId);
+    const html = (await actorHtml(s, actorId)) ?? '';
+    const pattern = new RegExp(`data-testid="${testId}"[^>]*>([\\s\\S]*?)</`);
+    return (pattern.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export async function presencePeople(
+  s: ProductHarness,
+  actorId: string
+): Promise<readonly string[]> {
+  return probeLines(
+    await hiddenProbeText(s, actorId, Handles.spacePresencePeople)
+  );
+}
+
+export async function presenceIdle(
+  s: ProductHarness,
+  actorId: string
+): Promise<readonly string[]> {
+  return probeLines(
+    await hiddenProbeText(s, actorId, Handles.spacePresenceIdle)
+  );
+}
+
+export async function hostedSpaceIds(
+  s: ProductHarness,
+  actorId: string
+): Promise<readonly string[]> {
+  return probeLines(
+    await hiddenProbeText(s, actorId, Handles.spacesHostedProbe)
+  );
+}
+
+export function spaceBackOffered(
+  s: ProductHarness,
+  actorId: string
+): Promise<boolean> {
+  return visible(s, actorId, [Handles.navBack]);
+}
+
+export async function memberRowCount(
+  s: ProductHarness,
+  actorId: string,
+  memberId: string
+): Promise<number> {
+  await bringToFront(s, actorId);
+  const html = (await actorHtml(s, actorId)) ?? '';
+  const needle = `data-testid="${Handles.spaceMemberRow(memberId)}"`;
+  return html.split(needle).length - 1;
+}

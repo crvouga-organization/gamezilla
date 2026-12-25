@@ -1,0 +1,21 @@
+language js
+
+file($body) where {
+  not $body <: includes "@io-wall-ok",
+  $body <: or {
+    includes "http-client",
+    includes "http-context",
+    includes "pubsub-",
+    includes "/wall"
+  },
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"](?:@platform/(?:http-client|http-context|pubsub)(?:-[a-z]+)+(?:/[^'\"]*)?|[^'\"]*/wall-io|[^'\"]*/wall)['\"]$",
+    not $src <: r".*@platform/http-client-shared/types['\"]$",
+    not $src <: r".*@platform/pubsub-shared/(?:interface|topic)['\"]$",
+    register_diagnostic(span=$src, message="Shared game/domain logic must not import networking or wall Io construction. Inject Io ports from composition roots.", severity="error")
+  }
+}

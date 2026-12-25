@@ -1,0 +1,4 @@
+{
+  "summary": "Retained Storybook screenshots, videos and metrics were inaccessible to reviewers without local artifact-store credentials.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/storybook-evidence-log.test.ts"
+}

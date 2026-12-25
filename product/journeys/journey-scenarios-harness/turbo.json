@@ -1,0 +1,25 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/async-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@product/app-shell-harness#src",
+        "@product/feedback-harness#src",
+        "@product/friends-harness#src",
+        "@product/game-plugins-harness#src",
+        "@product/game-session-harness#src",
+        "@product/notifications-harness#src",
+        "@product/search-harness#src",
+        "@product/spaces-harness#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
+      ]
+    }
+  }
+}

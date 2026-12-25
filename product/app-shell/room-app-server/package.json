@@ -1,0 +1,33 @@
+{
+  "name": "@product/room-app-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/room-adapter-durable-object-server": "workspace:*",
+    "@platform/room-adapter-durable-object-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/game-plugins-shared": "workspace:*",
+    "@product/room-app-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "gameRegistry": true,
+  "language": "typescript"
+}

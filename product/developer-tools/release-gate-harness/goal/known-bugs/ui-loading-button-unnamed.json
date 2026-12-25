@@ -1,0 +1,4 @@
+{
+  "summary": "Loading Button hid the action title and rendered only a decorative spinner when loadingLabel was omitted, leaving the control unnamed.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/button.test.tsx"
+}

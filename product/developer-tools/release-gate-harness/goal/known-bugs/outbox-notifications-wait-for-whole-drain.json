@@ -1,0 +1,4 @@
+{
+  "summary": "Outbox notifications waited for every causal pass to finish, so a committed multiplayer pairing stayed hidden while later deadline deliveries held the request. Publish each committed pass before starting the next one.",
+  "regressionTest": "product/app-shell/app-root-server/tests/outbox-pass-notification.test.ts"
+}

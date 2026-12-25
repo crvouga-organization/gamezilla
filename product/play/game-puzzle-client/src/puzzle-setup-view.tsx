@@ -1,0 +1,260 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/feed-config';
+import { puzzleFeedHasNarrowingFilters } from '@product/game-puzzle-shared/feed-config';
+import {
+  Preparation,
+  PreparationStep,
+} from '@product/game-ui-client/game-menu-screen';
+import { Handles } from '@product/test-ids-shared/handles';
+
+import type { JSX } from '@solidjs/web';
+import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
+import { PuzzleFeedSettingsView } from './puzzle-feed-settings-view';
+import type { PuzzleSetupViewProps } from './puzzle-play-screen-model';
+
+function isEmptyForNoFailedAttempts(config: PuzzleFeedConfig): boolean {
+  return config.historyFilter === 'failed' && config.themes.length === 0;
+}
+
+function ExhaustedBody(props: { config: PuzzleFeedConfig }): JSX.Element {
+  return (
+    <Switch
+      fallback={
+        <Trans>
+          Nothing synced near this rating yet. Change the target rating to keep
+          playing.
+        </Trans>
+      }
+    >
+      <Match when={isEmptyForNoFailedAttempts(props.config)}>
+        <Phrase purpose="citation" testId="chess-puzzle-empty-pool-no-failed">
+          <Trans>
+            You have no failed puzzles yet. Puzzles you fail show here to try
+            again.
+          </Trans>
+        </Phrase>
+      </Match>
+      <Match when={puzzleFeedHasNarrowingFilters(props.config)}>
+        <Trans>
+          You have played every puzzle that matches your history and theme
+          filters. Include played puzzles or change the puzzle settings.
+        </Trans>
+      </Match>
+    </Switch>
+  );
+}
+
+function ExhaustedState(props: {
+  readonly setup: Pick<PuzzleSetupViewProps, 'feed' | 'onIncludeAllPuzzles'>;
+}): JSX.Element {
+  return (
+    <Empty
+      scope="page"
+      subject="search"
+      title={<Trans>No puzzles match your feed</Trans>}
+      body={<ExhaustedBody config={props.setup.feed.config} />}
+      action={
+        puzzleFeedHasNarrowingFilters(props.setup.feed.config)
+          ? {
+              label: <Trans>Include played puzzles</Trans>,
+              onClick: props.setup.onIncludeAllPuzzles,
+            }
+          : undefined
+      }
+      dataSet={{ testid: 'chess-puzzle-empty-pool' }}
+    />
+  );
+}
+
+function StatusState(props: {
+  readonly setup: PuzzleSetupViewProps;
+}): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.setup.stage === 'offline'}>
+        <Empty
+          scope="page"
+          subject="offline"
+          title={<Trans>No saved puzzles in this feed</Trans>}
+          body={
+            <Trans>
+              Puzzles download the first time you open the feed. Reconnect and
+              they will appear here.
+            </Trans>
+          }
+          dataSet={{ testid: 'chess-puzzle-offline' }}
+        />
+      </Match>
+      <Match when={props.setup.stage === 'empty'}>
+        <ExhaustedState setup={props.setup} />
+      </Match>
+    </Switch>
+  );
+}
+
+function usePuzzleStart(setup: PuzzleSetupViewProps) {
+  const [requested, setRequested] = createSignal(false);
+  createEffect(
+    () => (requested() ? setup.stage : null),
+    (stage) => {
+      if (
+        stage === null ||
+        stage === 'waiting' ||
+        stage === 'offline' ||
+        stage === 'loading'
+      )
+        return;
+      setRequested(false);
+      if (stage === 'ready') setup.onStart();
+    }
+  );
+  return {
+    requested,
+    cancel: () => setRequested(false),
+    start: () => {
+      if (setup.stage === 'offline') setRequested(true);
+      else setup.onStart();
+    },
+  };
+}
+
+function StartButton(props: {
+  readonly setup: Pick<PuzzleSetupViewProps, 'stage' | 'allowanceLabel'>;
+  readonly intent: ReturnType<typeof usePuzzleStart>;
+}): JSX.Element {
+  return (
+    <Section purpose="actions">
+      <Show
+        when={!props.intent.requested()}
+        fallback={
+          <>
+            <Narrative purpose="guidance">
+              <Trans>Waiting for connection</Trans>
+            </Narrative>
+            <Action
+              purpose="alternative"
+              task="cancel"
+              label={<Trans>Cancel</Trans>}
+              run={props.intent.cancel}
+              dataSet={{ testid: 'chess-puzzle-cancel-start' }}
+            />
+          </>
+        }
+      >
+        <Action
+          purpose={props.setup.stage === 'empty' ? 'alternative' : 'primary'}
+          scope="step"
+          label={
+            props.setup.stage === 'offline' ? (
+              <Trans>Solve when online</Trans>
+            ) : (
+              <Trans>Solve puzzles</Trans>
+            )
+          }
+          task="play"
+          pending={props.setup.stage === 'loading'}
+          disabled={
+            props.setup.stage !== 'ready' &&
+            props.setup.stage !== 'offline' &&
+            props.setup.stage !== 'limited'
+          }
+          run={props.intent.start}
+          dataSet={{ testid: Handles.chessPuzzleStart }}
+        />
+      </Show>
+      <Show when={props.setup.allowanceLabel.length > 0}>
+        <Narrative
+          purpose="guidance"
+          meaning="inactive"
+          testId="chess-puzzle-remaining-today"
+        >
+          {props.setup.allowanceLabel}
+        </Narrative>
+      </Show>
+    </Section>
+  );
+}
+
+function PracticeChoices(
+  props: Pick<PuzzleSetupViewProps, 'onSprint'>
+): JSX.Element {
+  return (
+    <Show when={props.onSprint} keyed>
+      {(open) => (
+        <>
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>Puzzle sprint</Trans>}
+            run={() => open('timed')}
+          />
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>Puzzle survival</Trans>}
+            run={() => open('survival')}
+          />
+        </>
+      )}
+    </Show>
+  );
+}
+
+/**
+ * The puzzle feed's Setup screen: what the feed serves, why there may be
+ * no puzzle to start (offline, the rated limit, an exhausted feed), and
+ * the available ways to start solving. A watcher waits for the host.
+ */
+export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
+  const intent = usePuzzleStart(props);
+  return (
+    <Section
+      purpose="stage"
+      dataSet={{ stage: props.stage }}
+      testId={Handles.chessPuzzleSetup}
+    >
+      {props.probe}
+      {props.notices}
+      <Preparation
+        activity="puzzle"
+        next={
+          <Show when={props.stage !== 'waiting'}>
+            <PreparationStep task="practice">
+              <StartButton setup={props} intent={intent} />
+            </PreparationStep>
+          </Show>
+        }
+      >
+        <Show
+          when={props.stage !== 'waiting'}
+          fallback={
+            <Empty
+              scope="page"
+              subject="time-control"
+              title={<Trans>Waiting for the host</Trans>}
+              body={<Trans>The host hasn't started a puzzle yet.</Trans>}
+              dataSet={{ testid: 'chess-puzzle-waiting-for-host' }}
+            />
+          }
+        >
+          <Section purpose="directory">
+            <Show when={!intent.requested()}>
+              <PracticeChoices onSprint={props.onSprint} />
+            </Show>
+            <StatusState setup={props} />
+
+            <PuzzleFeedSettingsView feed={props.feed} />
+            <Show when={!intent.requested()}>{props.daily}</Show>
+          </Section>
+        </Show>
+      </Preparation>
+    </Section>
+  );
+}

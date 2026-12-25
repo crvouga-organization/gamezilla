@@ -1,0 +1,14 @@
+{
+  "name": "@product/product-identity-shared-neutral",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Language-neutral identity schema, verification fixture and ignored external-configuration materialization.",
+  "exports": {
+    "./product-identity.json": "./product-identity.json",
+    "./product-identity.schema.json": "./product-identity.schema.json",
+    "./fixtures/verification-identity.json": "./fixtures/verification-identity.json"
+  },
+  "dependencies": {},
+  "category": "shared",
+  "language": "neutral"
+}

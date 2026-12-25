@@ -1,0 +1,7 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/pubsub/pubsub-shared/src/**/*.{ts,tsx}",
+    "**/platform/pubsub/pubsub-shared/tests/in-memory.test.ts",
+    "**/platform/pubsub/pubsub-shared/tests/interface.test.ts"
+  ]
+}

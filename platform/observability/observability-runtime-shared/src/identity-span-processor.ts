@@ -1,0 +1,54 @@
+import type { Context } from '@opentelemetry/api';
+import type {
+  ReadableSpan,
+  Span as SdkSpan,
+  SpanProcessor,
+} from '@opentelemetry/sdk-trace-base';
+import { assert } from '@platform/assert-shared/singleton';
+
+import type {
+  IdentitySource,
+  ObservabilityIdentity,
+} from '@platform/observability-shared/identity';
+import { stampIdentity } from '@platform/observability-shared/identity';
+import type { IdentityScope } from '@platform/observability-shared/identity-scope';
+import { scopeOf } from '@platform/observability-shared/identity-scope';
+
+type OpenSpan = { readonly scope: IdentityScope; readonly span: SdkSpan };
+
+export class IdentitySpanProcessor implements SpanProcessor {
+  readonly #identity: IdentitySource | undefined;
+  readonly #scopes = new WeakMap<object, OpenSpan>();
+
+  constructor(identity?: IdentitySource) {
+    assert.ok(
+      identity === undefined || typeof identity === 'function',
+      'identity source must be a function when provided'
+    );
+    this.#identity = identity;
+  }
+
+  onStart(span: SdkSpan, parentContext: Context): void {
+    const fixed: ObservabilityIdentity = this.#identity?.() ?? {};
+    stampIdentity(span, fixed);
+    const scope = scopeOf(parentContext);
+    if (scope === undefined) return;
+    stampIdentity(span, scope.identity);
+    scope.open.add(span);
+    this.#scopes.set(span, { scope, span });
+  }
+
+  onEnd(span: ReadableSpan): void {
+    const open = this.#scopes.get(span);
+    if (open !== undefined) open.scope.open.delete(open.span);
+    this.#scopes.delete(span);
+  }
+
+  forceFlush(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  shutdown(): Promise<void> {
+    return Promise.resolve();
+  }
+}
