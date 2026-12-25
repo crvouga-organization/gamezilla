@@ -57,6 +57,17 @@ export function heldInputCadence() {
   let lastSentAt = Number.NEGATIVE_INFINITY;
   const changes = new Map<GameSide, number>();
 
+  function changedBefore(
+    changed: ReadonlySet<GameSide>,
+    now: number,
+    interval: number
+  ) {
+    for (const side of changed)
+      if (now - (changes.get(side) ?? Number.NEGATIVE_INFINITY) >= interval)
+        return true;
+    return false;
+  }
+
   return function due(
     changed: ReadonlySet<GameSide>,
     now: number,
@@ -67,10 +78,7 @@ export function heldInputCadence() {
     const interval = 1000 / cadenceRate;
     if (
       now - lastSentAt < interval - 1 &&
-      !Array.from(changed).some(
-        (side) =>
-          now - (changes.get(side) ?? Number.NEGATIVE_INFINITY) >= interval
-      )
+      !changedBefore(changed, now, interval)
     )
       return false;
     lastSentAt = now;

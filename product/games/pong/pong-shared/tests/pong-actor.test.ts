@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { installActorHost, openActor } from '@platform/actor-shared/actor';
 import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { present } from '@platform/assert-shared/present';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { simulationActor } from '@product/game-simulation-shared/simulation-actor';
 import {
   SimulationInputRelayed,
@@ -178,4 +179,84 @@ test('Pong requests more ticks before exhausting prepared prediction', async () 
   } finally {
     ref.stop();
   }
+});
+
+function pongPlayer() {
+  const { clock, timers } = createHarnessClock();
+  const ref = openActor(simulationActor('pong-simulation', simulation), {
+    host: () => {
+      const [caller, worker] = localPorts();
+      entry(worker, clock, timers);
+      return caller;
+    },
+  });
+  const local = new SimulationReplica({
+    simulation,
+    clock,
+    origin: () => origin,
+    send: () => 'sent',
+    watching: () => false,
+    measure: () => {},
+  });
+  const player = { input: 0, onDevice: false, held: ['white'] as const };
+  let latest: string | undefined;
+  ref.subscribe((frame) => {
+    latest = frame.position;
+  });
+  const deliver = async (
+    message: Parameters<SimulationReplica['receive']>[0]
+  ) => {
+    const frame = present(
+      await ref.ask({
+        ...work,
+        at: clock.now(),
+        stream: true,
+        player,
+        message,
+      }),
+      'player frame'
+    );
+    expect(frame.states).toHaveLength(0);
+    expect(frame.pending).toHaveLength(0);
+    expect(frame.predicted).toBeNull();
+    expect(local.receive(message, work.epoch)).toBe(true);
+    expect(frame.position?.position).toBe(
+      simulation.codec.encode(local.sample())
+    );
+    expect(frame.position?.tick).toBe(local.sampledTick());
+    return frame;
+  };
+  return { clock, local, deliver, ref, latest: () => latest };
+}
+
+test('the Pong player stream matches local rollback and correction without cloning predicted courts', async () => {
+  const { clock, local, deliver, ref, latest } = pongPlayer();
+  try {
+    await deliver(snapshot);
+    const relay = SimulationInputRelayed({
+      version: 1,
+      epoch: work.epoch,
+      playerId: 'white',
+      sequence: 1,
+      tick: 2,
+      at: 1,
+      value: { kind: 'direction', direction: 1 },
+    });
+    await deliver(relay);
+    for (let i = 0; i < 12; i++) {
+      clock.advance(17);
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(latest()).toBe(simulation.codec.encode(local.sample()));
+      if (i === 2) {
+        const corrected = await deliver(
+          SimulationStateChanged({ ...snapshot.payload, revision: 2, tick: 3 })
+        );
+        expect(corrected.playerErrors?.[0]).toBeGreaterThan(0);
+      }
+    }
+  } finally {
+    ref.stop();
+  }
+  expect(clock.nextDueAt()).toBeNull();
 });

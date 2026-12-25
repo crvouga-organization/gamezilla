@@ -19,7 +19,9 @@ import {
   type SimulationOrigin,
 } from './simulation-replica-origin';
 
-export function replicaInputLead(options: ReplicaOptions): SimulationInputLead {
+export function replicaInputLead(
+  options: Pick<ReplicaOptions, 'simulation' | 'onDevice'>
+): SimulationInputLead {
   return options.onDevice === true
     ? onDeviceInputLead()
     : networkInputLead(options.simulation.timing);
@@ -121,7 +123,9 @@ export function reconcileTimeline(
     return { timeline, comparison: null };
   if (prepared) {
     timeline.rebase(
-      prepared.agreed ? { ...base, state: prepared.predicted } : base
+      prepared.agreed && prepared.predicted !== null
+        ? { ...base, state: prepared.predicted }
+        : base
     );
     return { timeline, comparison: prepared };
   }

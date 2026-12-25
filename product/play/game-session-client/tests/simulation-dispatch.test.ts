@@ -3,9 +3,14 @@ import { actorEntry, installActorHost } from '@platform/actor-shared/actor';
 import { envelope, localPorts } from '@platform/actor-shared/actor-protocol';
 import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  connectSimulationPresentation,
+  type SimulationPresentation,
+} from '@product/game-session-client/simulation-presentation-session';
 import { simulationActor } from '@product/game-simulation-shared/simulation-actor';
 import { SimulationDispatch } from '@product/game-simulation-shared/simulation-dispatch';
 import {
+  SimulationInputRelayed,
   SimulationStateChanged,
   SubmitSimulationInput,
 } from '@product/game-simulation-shared/simulation-messages';
@@ -98,16 +103,18 @@ test.each(['closed', 'stalled'])(
   }
 );
 
-function installSpectator() {
+function installTimedSimulation() {
   const { clock, timers } = createHarnessClock();
   const simulation = present(
     raceGame.registration.simulation,
     'race simulation'
   );
   let requests = 0;
+  let close = () => {};
   const uninstall = installActorHost((name) => {
     const [caller, worker] = localPorts();
     actorEntry(simulationActor(name, simulation))(worker, clock, timers);
+    close = worker.close;
     return {
       ...caller,
       post(value, transfer) {
@@ -116,11 +123,17 @@ function installSpectator() {
       },
     };
   });
-  return { clock, simulation, uninstall, requests: () => requests };
+  return {
+    clock,
+    simulation,
+    uninstall,
+    requests: () => requests,
+    close: () => close(),
+  };
 }
 
 test('spectator playback advances and encodes in the actor with no render requests', async () => {
-  const { clock, simulation, uninstall, requests } = installSpectator();
+  const { clock, simulation, uninstall, requests } = installTimedSimulation();
   let accepted = Promise.withResolvers<void>();
   const options = {
     simulation: {
@@ -168,4 +181,210 @@ test('spectator playback advances and encodes in the actor with no render reques
     uninstall();
   }
   expect(clock.nextDueAt()).toBeNull();
+});
+
+async function deliver() {
+  for (let i = 0; i < 20; i++) await Promise.resolve();
+}
+
+type PlayerPorts = Pick<
+  Parameters<typeof connectSimulationPresentation>[0],
+  | 'frames'
+  | 'visibility'
+  | 'subscribeSignal'
+  | 'subscribeRoom'
+  | 'changed'
+  | 'measure'
+  | 'send'
+>;
+
+function playerPorts(clock: ReturnType<typeof createHarnessClock>['clock']) {
+  type Signal = Parameters<SimulationReplica['receive']>[0];
+  const sent: number[] = [];
+  let received: (message: Signal) => void = () => {};
+  let draw: (at: number) => void = () => {};
+  let visible = true;
+  let changed = () => {};
+  let position: SimulationPresentation | undefined;
+  const ports: PlayerPorts = {
+    frames: {
+      request: (callback) => {
+        draw = callback;
+        return 1;
+      },
+      cancel: () => {},
+    },
+    visibility: {
+      isVisible: () => visible,
+      subscribe: (callback) => {
+        changed = callback;
+        return () => {};
+      },
+    },
+    subscribeSignal: (receive) => {
+      received = receive;
+      return () => {};
+    },
+    subscribeRoom: () => () => {},
+    changed: (view) => {
+      position = view;
+    },
+    measure: () => {},
+    send: (message) => {
+      if (SubmitSimulationInput.is(message))
+        sent.push(message.payload.sequence);
+      return 'sent';
+    },
+  };
+  return {
+    ports,
+    sent,
+    receive: (message: Signal) => received(message),
+    show: (shown: boolean) => {
+      visible = shown;
+      changed();
+    },
+    read: () => {
+      draw(clock.now());
+      return present(position, 'presented view');
+    },
+  };
+}
+
+function playerCourt(onDevice = false) {
+  const host = installTimedSimulation();
+  const { simulation, clock } = host;
+  const { ports, ...controls } = playerPorts(clock);
+  let encoded = 0;
+  let steps = 0;
+  const connection = connectSimulationPresentation({
+    gameId: raceGame.registration.rules.id,
+    simulation: {
+      ...simulation,
+      step: (...args) => {
+        steps++;
+        return simulation.step(...args);
+      },
+      codec: {
+        ...simulation.codec,
+        encode: (state) => {
+          encoded++;
+          return simulation.codec.encode(state);
+        },
+      },
+    },
+    clock,
+    onDevice,
+    generation: () => 'race',
+    watching: () => false,
+    isReady: () => true,
+    ...ports,
+  });
+  return {
+    ...host,
+    ...controls,
+    replica: connection.replica,
+    work: () => ({ steps, encoded }),
+    stop: () => {
+      connection.dispose();
+      host.uninstall();
+    },
+  };
+}
+
+test.each([true, false])(
+  'player frames stream without render asks or UI prediction, onDevice=%s',
+  async (onDevice) => {
+    const court = playerCourt(onDevice);
+    try {
+      court.receive(snapshot(1));
+      await deliver();
+      const initial = court.read();
+      expect(court.replica.sampledTick()).toBe(onDevice ? 1 : 4);
+      court.clock.advance(17);
+      await deliver();
+      const next = court.read();
+      expect(next.position).not.toBe(initial.position);
+      for (let i = 0; i < 120; i++) expect(court.read()).toBe(next);
+      expect(court.requests()).toBe(1);
+      court.receive(
+        SimulationInputRelayed({
+          version: 1,
+          epoch: 'race',
+          playerId: 'black',
+          tick: 2,
+          sequence: 1,
+          value: 9,
+          at: 1,
+        })
+      );
+      await deliver();
+      expect(court.read().position).toContain('2:black:1:9');
+      court.receive(
+        SimulationStateChanged({ ...snapshot(2).payload, paused: true })
+      );
+      await deliver();
+      expect(court.read()).toEqual({
+        position: snapshot(2).payload.state,
+        stale: false,
+        paused: true,
+      });
+      expect(court.clock.nextDueAt()).toBeNull();
+      expect(court.replica.control('white', 8)).toBe(false);
+      court.receive(snapshot(1));
+      await deliver();
+      expect(court.read().paused).toBe(true);
+      court.receive(snapshot(3));
+      await deliver();
+      expect(court.read().paused).toBe(false);
+      court.show(false);
+      await deliver();
+      expect(court.clock.nextDueAt()).toBeNull();
+      court.receive(snapshot(4));
+      await deliver();
+      expect(court.clock.nextDueAt()).toBeNull();
+      court.show(true);
+      expect(court.read().stale).toBe(true);
+      court.receive(snapshot(5));
+      await deliver();
+      expect(court.read().stale).toBe(false);
+      expect(court.work()).toEqual({ steps: 0, encoded: 0 });
+    } finally {
+      court.stop();
+    }
+    expect(court.clock.nextDueAt()).toBeNull();
+  }
+);
+
+test('a queued player frame cannot hide a local change, regress its tick or replay the send on failure', async () => {
+  const court = playerCourt();
+  try {
+    court.receive(snapshot(1));
+    await deliver();
+    court.read();
+    expect(court.replica.control('white', 8)).toBe(true);
+    expect(court.sent).toEqual([1]);
+    court.clock.advance(17);
+    const preview = court.read();
+    expect(preview.position).toContain('5:white:1:8');
+    const tick = present(court.replica.sampledTick(), 'local tick');
+    await deliver();
+    expect(court.read().position).toContain('5:white:1:8');
+    expect(court.replica.sampledTick()).toBeGreaterThanOrEqual(tick);
+    const localWork = court.work();
+    court.clock.advance(17);
+    await deliver();
+    expect(court.read().position).toContain('5:white:1:8');
+    expect(court.work()).toEqual(localWork);
+    court.receive(snapshot(2));
+    court.close();
+    await deliver();
+    expect(court.read().position).toContain('5:white:1:8');
+    expect(court.sent).toEqual([1, 2]);
+    expect(court.work().steps).toBeGreaterThan(localWork.steps);
+    court.clock.advance(1001);
+    expect(court.read().stale).toBe(true);
+  } finally {
+    court.stop();
+  }
 });

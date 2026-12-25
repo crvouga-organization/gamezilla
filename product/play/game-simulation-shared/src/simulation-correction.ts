@@ -4,7 +4,6 @@ import type { RollbackTimeline } from './rollback-timeline';
 
 const SETTLE_MS = 200;
 
-type Shown = { readonly tick: number; readonly state: unknown };
 type Settling = {
   readonly shown: unknown;
   readonly corrected: unknown;
@@ -12,7 +11,8 @@ type Settling = {
 };
 
 export class SimulationCorrection {
-  private shown: Shown | null = null;
+  private shown: unknown = null;
+  private shownTick = 0;
   private settling: Settling | null = null;
   private corrected = false;
 
@@ -40,19 +40,19 @@ export class SimulationCorrection {
     state: unknown,
     tick: number,
     now: number,
-    redraw: (tick: number) => unknown | null
+    timeline: RollbackTimeline<unknown, unknown>
   ): unknown {
     assert.number(tick, 'correction tick must be finite');
     assert.number(now, 'correction timestamp must be finite');
     const shown = this.shown;
     if (this.corrected && shown !== null) {
-      const corrected = redraw(shown.tick);
-      if (corrected !== null)
-        this.settling = { shown: shown.state, corrected, at: now };
+      const corrected = redrawnAt(this.simulation, timeline, this.shownTick);
+      if (corrected !== null) this.settling = { shown, corrected, at: now };
     }
     this.corrected = false;
     const presented = this.settled(state, now);
-    this.shown = { tick, state: presented };
+    this.shownTick = tick;
+    this.shown = presented;
     return presented;
   }
 
@@ -79,11 +79,11 @@ export function redrawnAt(
   timeline: RollbackTimeline<unknown, unknown>,
   tick: number
 ): unknown | null {
-  const from = timeline.heldAt(Math.floor(tick));
-  const to = timeline.heldAt(Math.ceil(tick));
-  if (from === null || to === null) return null;
-  const fraction = tick - Math.floor(tick);
-  return fraction === 0
-    ? from
-    : simulation.presentation.interpolate(from, to, fraction);
+  const floor = Math.floor(tick);
+  const from = timeline.heldAt(floor);
+  if (from === null || tick === floor) return from;
+  const to = timeline.heldAt(floor + 1);
+  return to === null
+    ? null
+    : simulation.presentation.interpolate(from, to, tick - floor);
 }
