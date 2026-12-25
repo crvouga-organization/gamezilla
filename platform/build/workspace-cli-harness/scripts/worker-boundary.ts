@@ -7,6 +7,13 @@ const sql = 'platform/sql/sql-client-sqlite-web-client/src';
 const wire = 'platform/sql/sql-client-sqlite-web-shared/src';
 
 const owners: Readonly<Record<string, readonly string[]>> = {
+  [`${browser}/actor-transport.ts`]: [
+    'web-tab-workers',
+    'MessagePort',
+    'MessageChannel',
+    'postMessage',
+  ],
+  'apps/client/src/actor-host.ts': ['worker import'],
   [`${browser}/web-tab-workers.ts`]: ['Worker', 'SharedWorker'],
   [`${browser}/web-tab-channels.ts`]: ['BroadcastChannel', 'postMessage'],
   [`${sql}/spawn-sqlite-worker.ts`]: ['web-tab-workers'],

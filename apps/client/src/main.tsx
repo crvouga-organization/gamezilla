@@ -26,7 +26,11 @@ import {
   useBrowserOpening,
 } from '@product/ui-shell-client/opening';
 import { createEffect, onCleanup } from 'solid-js';
+import { installBrowserActors } from './actor-host';
 import { loadPlatformPorts } from './load-platform-ports';
+
+const uninstallActors = installBrowserActors(wallTimers);
+if (import.meta.hot) import.meta.hot.dispose(uninstallActors);
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();

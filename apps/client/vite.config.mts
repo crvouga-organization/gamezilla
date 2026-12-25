@@ -185,6 +185,7 @@ export default defineConfig(({ mode }) => {
     },
     worker: {
       format: 'es',
+      plugins: () => [workspaceExportsResolver({ repoRoot })],
     },
     optimizeDeps: productOptimizeDeps(),
     build: {
