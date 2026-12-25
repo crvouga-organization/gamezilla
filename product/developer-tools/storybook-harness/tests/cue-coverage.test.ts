@@ -104,6 +104,8 @@ const SILENT: Readonly<Record<string, string>> = {
     'an item press is cued by FloatingMenu (pick) where the row is run',
   'platform/ui/ui-client/src/overflow-menu-button/index.tsx':
     'the trigger only opens the FloatingMenu, which plays menu-open as it appears',
+  'platform/ui/ui-client/src/popover/anchored.tsx':
+    'the help scrim dismisses ModalRoot, which plays modal-close as it leaves',
   'platform/ui/ui-client/src/popover/index.tsx':
     'opening is cued by the presence it mounts with (menu-open); dismissing is silent',
   'product/play/game-board-ui-client/src/word-tile-workbench/word-tile-moves.tsx':

@@ -1,4 +1,4 @@
 {
-  "summary": "A space's Activity button was missing from the top bar on the game launcher and in-game templates (they never passed it on), so it only appeared once a game's own screen opened; on wide layouts it was also a flat custom pill unlike People, Settings and Minimize. It now shows on every space screen and is the same raised bar button as its neighbours.",
+  "summary": "Space history used to be unreachable until a game opened. People now offers See activity from the launcher and during play, keeping the top bar free of a separate Activity button.",
   "regressionTest": "product/spaces/spaces-client/tests/space-home-screen.test.tsx"
 }

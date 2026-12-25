@@ -20,6 +20,7 @@ export type SpaceManagementViewProps = {
   readonly onNavigate: (next: SpaceManagementPage) => void;
   readonly onClose: () => void;
   readonly people: JSX.Element;
+  readonly onActivity?: (() => void) | undefined;
   readonly presenceOnly?: boolean | undefined;
   readonly spaceName: string;
   readonly onRename?: (() => void) | undefined;
@@ -85,6 +86,26 @@ function ManagementTabBody(props: {
   );
 }
 
+function PeoplePanel(
+  props: Pick<SpaceManagementViewProps, 'people' | 'onActivity'>
+): JSX.Element {
+  return (
+    <Section purpose="members">
+      {props.people}
+      <Show when={props.onActivity} keyed>
+        {(open) => (
+          <Action
+            purpose="alternative"
+            label={<Trans>See activity</Trans>}
+            run={open}
+            dataSet={{ testid: Handles.spaceActivityButton }}
+          />
+        )}
+      </Show>
+    </Section>
+  );
+}
+
 /** Shows a space’s people, sharing and settings. */
 export function SpaceManagementView(
   props: SpaceManagementViewProps
@@ -111,7 +132,9 @@ export function SpaceManagementView(
     >
       <Show
         when={settings()}
-        fallback={<Section purpose="members">{props.people}</Section>}
+        fallback={
+          <PeoplePanel people={props.people} onActivity={props.onActivity} />
+        }
       >
         <Topics
           purpose="sections"

@@ -21,6 +21,7 @@ import { ResponsiveSurfaceHeader } from '../responsive-surface-header/index';
 import { useSurfaceStackHostFrame } from '../surface-stack/index';
 import { useThemeLayout } from '../theme-context/index';
 
+import styles from '../tooltip/tooltip.module.css';
 import type { PopoverProps, PopoverSize, PopoverTriggerProps } from './index';
 export const WIDTH: Readonly<Record<PopoverSize, number>> = {
   sm: 240,
@@ -139,17 +140,34 @@ function useHelpPosition(trigger: () => HTMLElement, height: () => number) {
   return createMemo(() => {
     const viewport = popoverViewport(frame(), layout.layout());
     const anchor = windowRectToHostLocal(measureHostFrame(trigger()), frame());
-    const bounds = popoverGeometry({
+    const bounds = floatingMenuBounds({
+      gap: 10,
+      insets: NO_INSETS,
       anchor,
       viewport,
       placement: 'bottom-start',
-      requestedWidth: WIDTH.md,
+      menuWidth: WIDTH.md,
       menuHeight: height(),
     });
+    const x = anchor.x + anchor.width / 2;
+    const y = anchor.y + anchor.height / 2;
+    const spot = {
+      '--spot-x': `${x}px`,
+      '--spot-y': `${y}px`,
+      '--spot-radius': `${Math.max(anchor.width, anchor.height) / 2}px`,
+    };
     if (height() <= Math.min(bounds.maxHeight, viewport.height / 2))
-      return bounds;
+      return {
+        ...bounds,
+        spot,
+        side: bounds.top > y ? 'bottom' : 'top',
+        offset: x - bounds.left,
+      };
     const maxHeight = Math.max(0, viewport.height - 32);
     return {
+      spot,
+      side: undefined,
+      offset: 0,
       width: bounds.width,
       left: (viewport.width - bounds.width) / 2,
       top: (viewport.height - Math.min(height(), maxHeight)) / 2,
@@ -182,7 +200,8 @@ function HelpPanel(props: {
   return (
     <>
       <div
-        class="box scrimEnter absolute inset-0 bg-scrim"
+        class={`box scrimEnter absolute inset-0 bg-scrim ${styles['spotlight']}`}
+        style={geometry().spot}
         data-component="ModalScrim"
         aria-hidden="true"
         onClick={() => props.close()}
@@ -193,8 +212,12 @@ function HelpPanel(props: {
         }}
         data-component="HelpPopover"
         id={props.id}
-        class="box surfaceEnter absolute overflow-y-auto p-ui-lg rounded-card border border-border bg-surface-overlay shadow-float"
-        style={popoverStyle(geometry())}
+        data-side={geometry().side}
+        class={`box surfaceEnter absolute p-ui-lg rounded-card border border-border bg-surface-overlay shadow-float ${geometry().side ? styles['point'] : 'overflow-y-auto'}`}
+        style={{
+          ...popoverStyle(geometry()),
+          '--tip-x': `${geometry().offset}px`,
+        }}
       >
         <ResponsiveSurfaceHeader title={props.title} onClose={props.close} />
         <div class="box gap-ui-md shrink-0">{props.children}</div>

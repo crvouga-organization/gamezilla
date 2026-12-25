@@ -16,7 +16,12 @@ import {
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
-import { TournamentSetup } from '@product/game-ui-client/game-menu-screen';
+import {
+  TournamentRoster,
+  TournamentSetup,
+} from '@product/game-ui-client/game-menu-screen';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
+import { UserUsername } from '@product/profile-client/user-username';
 import {
   DefineBackButton,
   DefineSpaceTitle,
@@ -28,6 +33,7 @@ import {
 } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
+import { usePersonName } from './game-session-status';
 import {
   ArenaTime,
   ArenaWithdrawal,
@@ -45,21 +51,31 @@ import { type Actions, useTournamentActions } from './use-tournament-actions';
 import type { StandingsProps } from './weekly-route';
 import { competitiveGame, tournamentResults } from './weekly-standings';
 
-function RegistrationCount(props: { entry: Tournament; limit: number }) {
+function EntrantAvatar(props: { id: string }) {
+  const name = usePersonName(() => props.id);
   return (
-    <Narrative
-      purpose="metadata"
-      update="event"
-      testId="tournament-registration"
-    >
-      <Trans>Registration open</Trans>
-      {' · '}
-      {props.entry.players.length}/{props.limit}
-      {' · '}
-      <Names players={props.entry.players} />
-    </Narrative>
+    <UserProfileAvatar profileId={props.id} name={name()} purpose="roster" />
   );
 }
+
+function RegistrationList(props: {
+  entry: Tournament;
+  limit: number;
+  me: string;
+}) {
+  return (
+    <TournamentRoster
+      players={props.entry.players}
+      limit={props.limit}
+      me={props.me}
+      avatar={(id) => <EntrantAvatar id={id} />}
+      name={(id) => (
+        <UserUsername profileId={id} purpose="player" withAt={false} />
+      )}
+    />
+  );
+}
+
 function Registration(props: {
   entry: Tournament;
   me: string;
@@ -74,7 +90,7 @@ function Registration(props: {
   return (
     <Section purpose="workflow">
       <Schedule startsAt={props.entry.startsAt} ready={ready()} />
-      <RegistrationCount entry={props.entry} limit={size().max} />
+      <RegistrationList entry={props.entry} limit={size().max} me={props.me} />
       <Section purpose="decisions" scope="task">
         <Show when={props.actions.host()}>
           <Action

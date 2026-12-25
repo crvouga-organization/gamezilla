@@ -187,6 +187,17 @@ test('preset help stays attached to the question inside the clock picker', async
   const box = await help.boundingBox();
   const anchor = await trigger.boundingBox();
   if (!box || !anchor) throw new Error('Missing preset help or anchor');
+  await expect(help).toHaveAttribute('data-side', 'bottom');
+  const pointer = await help.evaluate((el) => ({
+    offset: parseFloat(getComputedStyle(el, '::after').left),
+    mask:
+      el.previousElementSibling &&
+      getComputedStyle(el.previousElementSibling).maskImage,
+  }));
+  expect(pointer.mask).toContain('radial-gradient');
+  expect(
+    Math.abs(box.x + pointer.offset - anchor.x - anchor.width / 2)
+  ).toBeLessThan(3);
   expect(box.y - anchor.y - anchor.height).toBeLessThanOrEqual(10);
   expect(box.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
   expect(anchor.x + anchor.width / 2).toBeGreaterThan(box.x);

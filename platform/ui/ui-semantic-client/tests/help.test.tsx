@@ -28,11 +28,13 @@ for (const width of [390, 1280]) {
       const panel = dialog.querySelector<HTMLElement>(
         '[data-component="HelpPopover"]'
       );
-      expect(panel?.style.top).toBe('138px');
+      expect(panel?.style.top).toBe('142px');
       expect(panel?.style.left).toBe('24px');
       expect(dialog.contains(document.activeElement)).toBe(true);
       const scrim = dialog.querySelector<HTMLElement>('.bg-scrim');
-      expect(scrim).not.toBeNull();
+      expect(scrim?.style.getPropertyValue('--spot-x')).toBe('40px');
+      expect(panel?.getAttribute('data-side')).toBe('bottom');
+      expect(panel?.style.getPropertyValue('--tip-x')).toBe('16px');
       scrim?.click();
       flush();
       expect(view.queryByRole('dialog')).toBeNull();

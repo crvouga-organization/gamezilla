@@ -186,7 +186,6 @@ function spaceActions(end: string): readonly ActionName[] {
   return [
     'Space settings',
     /^People(?:, \d+)? in this space/,
-    'Space activity',
     'Minimize space',
     end,
   ];
