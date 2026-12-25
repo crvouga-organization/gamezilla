@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'bun:test';
+import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { sideReview } from '@platform/turn-game-shared/game-companion';
 import {
@@ -9,6 +9,7 @@ import {
 import { previewCandidate } from '@product/word-tiles-client/word-tiles-preview';
 import { wordTilesCompanion } from '@product/word-tiles-client/word-tiles-review';
 import { playedWords } from '@product/word-tiles-client/word-tiles-word-history';
+import * as analysis from '@product/word-tiles-shared/word-tiles-analysis';
 import { parseCell } from '@product/word-tiles-shared/word-tiles-board';
 import { benchmarkRack } from '@product/word-tiles-shared/word-tiles-equity';
 import {
@@ -155,3 +156,40 @@ function recorded(
 ) {
   return rules.moves(rules.replay(actions, actions.length), '', actions);
 }
+
+test('remote review waits for one turn at a time and preserves private grades', async () => {
+  const moves = recorded(WORD_TILES_RULES[2], ['play:g8R.h8A.i8T', 'pass']);
+  const request = {
+    moves,
+    privateHand: '1,2|0|RETAINS',
+    viewer: 'white',
+  } as const;
+  const local = wordTilesCompanion.review(request);
+  const expected = moves.map(() => local.next());
+  const actor = analysis.wordTilesActor();
+  const tasks: Promise<analysis.Result>[] = [];
+  const service = spyOn(analysis, 'wordTilesActor').mockReturnValue({
+    ...actor,
+    remote: true,
+    ask(input, options) {
+      const task = actor.ask(input, options);
+      tasks.push(task);
+      return task;
+    },
+  });
+  try {
+    const reviewer = wordTilesCompanion.review(request);
+    for (const [index, verdict] of expected.entries()) {
+      expect(reviewer.think()).toBe(false);
+      expect(reviewer.think()).toBe(false);
+      expect(tasks).toHaveLength(index + 1);
+      await tasks[index];
+      expect(reviewer.think()).toBe(true);
+      expect(reviewer.next()).toEqual(verdict);
+    }
+    expect(reviewer.think()).toBe(true);
+    expect(reviewer.next()).toBeNull();
+  } finally {
+    service.mockRestore();
+  }
+});

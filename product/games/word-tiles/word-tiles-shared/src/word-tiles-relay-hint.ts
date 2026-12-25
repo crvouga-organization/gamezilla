@@ -2,19 +2,10 @@ import { cellName } from './word-tiles-board';
 import { loadedLexicon } from './word-tiles-lexicon';
 import { type GeneratedMove, generateMoves } from './word-tiles-moves';
 import type { WordTilesPuzzle } from './word-tiles-puzzle';
+import { rackTileIds } from './word-tiles-rack-ids';
 import { playRelay, type Relay, replayRelay } from './word-tiles-relay';
-import { TILES } from './word-tiles-tiles';
 
-export function rackTileIds(rack: string): readonly number[] {
-  const taken = new Set<number>();
-  return [...rack].map((symbol) => {
-    const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
-    if (tile === undefined) throw new Error(`no ${symbol} tile for the rack`);
-    taken.add(tile.id);
-    return tile.id;
-  });
-}
-
+export { rackTileIds } from './word-tiles-rack-ids';
 export function playAction(
   puzzle: WordTilesPuzzle,
   ids: readonly number[],

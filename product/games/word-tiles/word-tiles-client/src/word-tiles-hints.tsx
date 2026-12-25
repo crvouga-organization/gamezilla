@@ -15,6 +15,10 @@ import {
   parseAction,
 } from '@product/word-tiles-shared/word-tiles-action';
 import {
+  type Result,
+  wordTilesActor,
+} from '@product/word-tiles-shared/word-tiles-analysis';
+import {
   bonusSquareAt,
   cellAt,
   cellColumn,
@@ -24,6 +28,7 @@ import {
 } from '@product/word-tiles-shared/word-tiles-board';
 import {
   bestExchangePlan,
+  type ExchangePlan,
   movesNearBestEquity,
 } from '@product/word-tiles-shared/word-tiles-equity';
 import { parseHand } from '@product/word-tiles-shared/word-tiles-hidden';
@@ -156,9 +161,9 @@ function playHint(
 
 function withoutAWord(
   position: WordTilesPosition,
-  rack: readonly number[]
+  rack: readonly number[],
+  plan: ExchangePlan | null = bestExchangePlan(rack, position.bag)
 ): CompanionSuggestion {
-  const plan = bestExchangePlan(rack, position.bag);
   if (plan === null)
     return {
       action: formatAction({ kind: 'pass', end: null }, position.ruleset),
@@ -240,6 +245,28 @@ export function searchWordTilesHint({
   const position = decodePosition(text);
   const rack = privateHand === null ? null : parseHand(privateHand);
   if (position?.ended !== null || rack === null) return NOTHING;
+  const actor = wordTilesActor();
+  if (actor.remote && position.pending === undefined) {
+    let answer: Result | undefined;
+    let failed = false;
+    void actor.ask({ kind: 'hint', position: text, hand: rack.join(',') }).then(
+      (result) => {
+        answer = result;
+      },
+      () => {
+        failed = true;
+      }
+    );
+    return {
+      think: () => failed || answer !== undefined,
+      found: () => {
+        if (answer?.kind !== 'hint') return null;
+        return answer.move
+          ? playHint(position, answer.move)
+          : withoutAWord(position, rack, answer.exchange);
+      },
+    };
+  }
   const words = useWordList(position.lexicon);
   let search: SlicedMoveSearch | null = null;
   const think = (): boolean => {

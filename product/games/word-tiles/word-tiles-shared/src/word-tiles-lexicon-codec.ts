@@ -109,3 +109,46 @@ export async function sha256Hex(text: string): Promise<string> {
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
 }
+
+const BLOCK_SIZE = 64;
+export type WordLookup = {
+  readonly artifact: string;
+  readonly blocks: readonly { word: string; end: number }[];
+};
+
+export function indexWords(artifact: string): WordLookup {
+  const blocks = [];
+  let previous = '';
+  let at = 0;
+  for (let i = 0; i < artifact.length && at < artifact.length; i++) {
+    const entry = readEntry(artifact, at, previous);
+    if (i % BLOCK_SIZE === 0) blocks.push({ word: entry.word, end: entry.end });
+    previous = entry.word;
+    at = entry.end;
+  }
+  return { artifact, blocks };
+}
+
+export function includesWord(
+  { artifact, blocks }: WordLookup,
+  input: string
+): boolean {
+  if (!/^[A-Z]{2,15}$/.test(input)) return false;
+  const target = input.toLowerCase();
+  let low = 0;
+  let high = blocks.length;
+  for (let step = 0; step < blocks.length && low < high; step++) {
+    const mid = Math.floor((low + high) / 2);
+    if ((blocks[mid]?.word ?? '') <= target) low = mid + 1;
+    else high = mid;
+  }
+  let entry = blocks[low - 1];
+  if (!entry) return false;
+  for (
+    let i = 1;
+    i < BLOCK_SIZE && entry.end < artifact.length && entry.word < target;
+    i++
+  )
+    entry = readEntry(artifact, entry.end, entry.word);
+  return entry.word === target;
+}
