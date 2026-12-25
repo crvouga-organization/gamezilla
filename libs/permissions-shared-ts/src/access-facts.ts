@@ -3,9 +3,9 @@ import type {
   SubscriptionReading,
 } from '@pkgs/billing-root-shared-ts/precedence';
 import {
-  governingSubscription as selectGoverningSubscription,
   isSubscriptionLive,
   readSubscriptionStatus,
+  governingSubscription as selectGoverningSubscription,
   subscriptionAccessLapsesAtMs,
   subscriptionGrantsAccess,
 } from '@pkgs/billing-root-shared-ts/precedence';
