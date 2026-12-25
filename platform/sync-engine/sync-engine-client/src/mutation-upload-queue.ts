@@ -35,9 +35,9 @@ import {
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 import { createPendingChangeTiming } from './sync-reachability';
+import { prepareUpload } from './sync-wire-client';
 import type { TableChangeBus } from './table-change-bus';
 import {
-  fitUploadBatch,
   oversizedVerdict,
   validMutationResponse,
 } from './valid-mutation-response';
@@ -416,8 +416,9 @@ export class MutationUploadQueue {
   private async drainOnce(): Promise<boolean> {
     const signal = this.availabilityAbort?.signal ?? null;
     const queued = await this.readQueued();
-    if (!this.running || queued.length === 0) return false;
-    const wire = fitUploadBatch(queued.map(toWireRow));
+    if (queued.length === 0) return false;
+    const wire = await prepareUpload(queued.map(toWireRow), signal);
+    if (wire === null) return false;
     if (wire.length === 0) return this.refuseTooLarge(queued.slice(0, 1));
     const pending = queued.slice(0, wire.length);
     await this.options.waitUntilAvailable?.(signal);
