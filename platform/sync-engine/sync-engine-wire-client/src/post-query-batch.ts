@@ -1,28 +1,25 @@
-import type {
-  QueryRequestItem,
-  QueryResponse,
-} from '@platform/sync-engine-shared/v2';
+import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
 import {
   extractResponses,
-  validateWireQueryBatch,
+  type PostQueries,
+  type SyncQueryResponse,
+  validateClientQueryBatch,
 } from './query-wire-response';
 import { encodedQuery, queryChunks } from './sync-wire-client';
 
 const MAX_CONCURRENT_BATCHES = 3;
 
 async function sendChunks(
-  postQueries: (
-    requests: readonly QueryRequestItem[]
-  ) => Promise<readonly QueryResponse[]>,
+  postQueries: PostQueries,
   chunks: readonly (readonly QueryRequestItem[])[]
-): Promise<readonly QueryResponse[]> {
+): Promise<readonly SyncQueryResponse[]> {
   if (chunks.length === 1 && chunks[0] !== undefined) {
-    return validateWireQueryBatch(
+    return validateClientQueryBatch(
       await postQueries(chunks[0]),
       chunks[0].length
     );
   }
-  const out: (readonly QueryResponse[])[] = new Array(chunks.length);
+  const out: (readonly SyncQueryResponse[])[] = new Array(chunks.length);
   let nextIndex = 0;
   const workerCount = Math.min(MAX_CONCURRENT_BATCHES, chunks.length);
   const runWorker = async (): Promise<void> => {
@@ -32,7 +29,7 @@ async function sendChunks(
       nextIndex += 1;
       const chunk = chunks[index];
       if (chunk === undefined) return;
-      out[index] = validateWireQueryBatch(
+      out[index] = validateClientQueryBatch(
         await postQueries(chunk),
         chunk.length
       );
@@ -43,11 +40,9 @@ async function sendChunks(
 }
 
 export async function postQueryBatch(
-  postQueries: (
-    requests: readonly QueryRequestItem[]
-  ) => Promise<readonly QueryResponse[]>,
+  postQueries: PostQueries,
   requests: readonly QueryRequestItem[]
-): Promise<readonly QueryResponse[]> {
+): Promise<readonly SyncQueryResponse[]> {
   return sendChunks(postQueries, await queryChunks(requests));
 }
 
@@ -59,7 +54,7 @@ export async function postQueriesVia(
   ) => Promise<unknown>,
   path: string,
   requests: readonly QueryRequestItem[]
-): Promise<readonly QueryResponse[]> {
+): Promise<readonly SyncQueryResponse[]> {
   return sendChunks(
     async (chunk) => {
       const body = await postAuthedJson(
@@ -67,7 +62,7 @@ export async function postQueriesVia(
         encodedQuery(chunk),
         chunk.length
       );
-      return validateWireQueryBatch(extractResponses(body), chunk.length);
+      return validateClientQueryBatch(extractResponses(body), chunk.length);
     },
     await queryChunks(requests, true)
   );

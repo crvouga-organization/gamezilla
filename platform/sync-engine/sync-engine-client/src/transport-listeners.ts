@@ -1,12 +1,14 @@
 import { checkpointTimeMs } from '@platform/sync-engine-shared/commit-checkpoint';
-import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import type { SyncQueryResponse } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { ResolvedLocalSyncEngineOptions } from './framework-options';
 import type { MutationUploadRow } from './mutation-upload-queue';
 
 const WORTH_CORRECTING_MS = 250;
 const LARGEST_CREDIBLE_ERROR_MS = 7 * 24 * 60 * 60 * 1000;
 
-function queryReplyTimeMs(responses: readonly QueryResponse[]): number | null {
+function queryReplyTimeMs(
+  responses: readonly SyncQueryResponse[]
+): number | null {
   const times = responses.flatMap((response) => {
     const at =
       response.status === 'ok' ? checkpointTimeMs(response.checkpoint) : null;
@@ -55,7 +57,7 @@ export function createServerClock(args: {
 
   return {
     queries: <Asked>(
-      ask: (asked: Asked) => Promise<readonly QueryResponse[]>
+      ask: (asked: Asked) => Promise<readonly SyncQueryResponse[]>
     ) => listening(ask, queryReplyTimeMs),
     uploads: <Asked>(ask: (asked: Asked) => Promise<unknown>) =>
       listening(ask, uploadReplyTimeMs),

@@ -10,12 +10,12 @@ import {
   BlobRefusedError,
   isBlobRefusalCode,
 } from '@platform/sync-engine-shared/failures';
-import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
 import { postQueriesVia } from '@platform/sync-engine-wire-client/post-query-batch';
+import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
 import {
   createBlobTransport,
   decodeSync,
@@ -25,7 +25,6 @@ import {
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
-import type { QueryRequest } from './subscription-runtime';
 
 export type SyncHttpFetch = (
   input: RequestInfo | URL,
@@ -191,9 +190,7 @@ function authHeadersFromBearer(
 }
 
 export type SyncHttpClient = {
-  readonly postQueries: (
-    requests: readonly QueryRequest[]
-  ) => Promise<readonly QueryResponse[]>;
+  readonly postQueries: PostQueries;
   readonly postMutations: (
     mutations: readonly MutationUploadRow[]
   ) => Promise<unknown>;

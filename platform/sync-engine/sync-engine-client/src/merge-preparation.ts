@@ -6,13 +6,13 @@ import type {
 } from '@platform/sql-client-shared/interface';
 import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
-import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   MAX_SQLITE_VARS,
   type MergeBatch,
   type MergeGroup,
   mergePlan,
 } from '@platform/sync-engine-wire-client/merge-plan';
+import type { EntityTables } from '@platform/sync-engine-wire-client/query-wire-response';
 import type {
   denyScope,
   MergeApplierDeps,
@@ -68,7 +68,7 @@ function matchesPlan(
 
 export async function prepareBulkMerge(
   db: SqlClient,
-  tables: Readonly<Record<string, readonly QueryRow[]>>,
+  tables: EntityTables,
   now: () => Date
 ): Promise<PreparedTables | undefined> {
   const large = Object.keys(tables).filter(
@@ -126,7 +126,7 @@ type Work =
     }
   | {
       readonly kind: 'images';
-      readonly tables: MergeFullInput['tables'];
+      readonly tables: EntityTables;
       readonly push: RowPush | undefined;
     }
   | { readonly kind: 'deny'; readonly args: Parameters<typeof denyScope>[1] }

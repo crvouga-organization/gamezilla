@@ -7,6 +7,7 @@ import {
 } from '@platform/sync-engine-shared/v2';
 import {
   extractResponses,
+  packQueryBatch,
   validateWireQueryBatch,
 } from './query-wire-response';
 import { fitUploadBatch } from './valid-mutation-response';
@@ -23,6 +24,7 @@ type WireResult =
   | { kind: 'decode'; value: unknown }
   | { kind: 'invalid'; message: string };
 
+const PACK_QUERY_BYTES = 16 * 1024;
 const encoder = new TextEncoder();
 const emptyBytes = encoder.encode('{"queries":[]}').length;
 
@@ -54,7 +56,10 @@ function queryBodies(rows: readonly QueryRequestItem[]): Chunk[] {
   return chunks;
 }
 
-export async function processWire(task: WireTask): Promise<WireResult> {
+export async function processWire(
+  task: WireTask,
+  remote = false
+): Promise<WireResult> {
   if (task.kind === 'queries')
     return { kind: task.kind, chunks: queryBodies(task.rows) };
   if (task.kind === 'mutations') {
@@ -68,8 +73,17 @@ export async function processWire(task: WireTask): Promise<WireResult> {
     const value: unknown = JSON.parse(
       new TextDecoder().decode(await task.bytes.arrayBuffer())
     );
-    if (task.queryCount !== undefined)
-      validateWireQueryBatch(extractResponses(value), task.queryCount);
+    if (task.queryCount !== undefined) {
+      const responses = validateWireQueryBatch(
+        extractResponses(value),
+        task.queryCount
+      );
+      if (remote && task.bytes.size >= PACK_QUERY_BYTES)
+        return {
+          kind: task.kind,
+          value: { responses: packQueryBatch(responses, task.bytes) },
+        };
+    }
     return { kind: task.kind, value };
   } catch (error) {
     return {
@@ -127,5 +141,5 @@ export const syncWire: ActorDefinition<WireTask, WireResult> = {
     if (kind === 'invalid') return typeof message === 'string';
     return kind === 'decode' && 'value' in value;
   },
-  create: () => processWire,
+  create: () => (task) => processWire(task, true),
 };

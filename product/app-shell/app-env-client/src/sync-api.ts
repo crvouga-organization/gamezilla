@@ -11,7 +11,6 @@ import {
   SyncApiAuthError,
 } from '@platform/sync-engine-client/sync-http-client';
 import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
-import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import type { ConfigService } from '@product/auth-shared/config-service-types';
 export type SyncApiFetch = SyncHttpFetch;
 
@@ -41,7 +40,7 @@ export async function postAppQueries(args: {
   readonly clock: Clock;
   readonly timers: Timers;
   readonly requests: readonly QueryRequest[];
-}): Promise<readonly QueryResponse[]> {
+}) {
   return httpClient(args).postQueries(args.requests);
 }
 

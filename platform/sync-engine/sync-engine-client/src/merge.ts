@@ -17,6 +17,13 @@ import {
   type SnapshotKind,
   upsertSnapshot,
 } from '@platform/sync-engine-snapshots-client/query-snapshots';
+import {
+  type EntityTables,
+  isPackedTables,
+  type MergeTables,
+  tableCounts,
+  unpackTables,
+} from '@platform/sync-engine-wire-client/query-wire-response';
 import type { MutationRegistrySource } from './framework-options';
 import {
   mergeGateFor,
@@ -67,9 +74,13 @@ export type MergeFullInput = {
   readonly heldWhenAsked?: Held | undefined;
   readonly keepHeldRows?: boolean;
   readonly hash: string;
-  readonly tables: Readonly<Record<string, readonly QueryRow[]>>;
+  readonly tables: MergeTables;
   readonly isCurrent?: () => boolean;
   readonly onRebasedPending?: () => void;
+};
+
+type LocalMergeInput = Omit<MergeFullInput, 'tables'> & {
+  readonly tables: EntityTables;
 };
 
 export type MergeApplierDeps = {
@@ -143,7 +154,7 @@ function startFullMergeWrites(args: {
   readonly prepared: PreparedTables | undefined;
   readonly tx: SqlClient;
   readonly deps: MergeApplierDeps;
-  readonly input: MergeFullInput;
+  readonly input: LocalMergeInput;
   readonly checkpoint: string;
   readonly nowIso: string;
   readonly changed: Set<string>;
@@ -186,7 +197,7 @@ async function applyFullMergeTx(args: {
   readonly prepared: PreparedTables | undefined;
   readonly tx: SqlClient;
   readonly deps: MergeApplierDeps;
-  readonly input: MergeFullInput;
+  readonly input: LocalMergeInput;
   readonly nonEmptyTables: readonly string[];
   readonly changed: Set<string>;
 }): Promise<boolean> {
@@ -233,14 +244,14 @@ async function runMerge(
   deps: MergeApplierDeps,
   input: MergeFullInput
 ): Promise<'applied' | 'stale'> {
-  activeSpan()?.setAttribute(
-    ATTR.APP_SYNC_ROWS,
-    Object.values(input.tables).reduce((sum, rows) => sum + rows.length, 0)
-  );
-  activeSpan()?.setAttribute(
-    ATTR.APP_SYNC_TABLES,
-    Object.keys(input.tables).length
-  );
+  const span = activeSpan();
+  if (span) {
+    const counts = isPackedTables(input.tables)
+      ? input.tables
+      : tableCounts(input.tables);
+    span.setAttribute(ATTR.APP_SYNC_ROWS, counts.rowCount);
+    span.setAttribute(ATTR.APP_SYNC_TABLES, counts.tableCount);
+  }
   const { isCurrent: _current, onRebasedPending: _pending, ...wire } = input;
   const remote = await tryMergeProgram(
     deps,
@@ -248,6 +259,16 @@ async function runMerge(
     input
   );
   if (remote) return remote;
+  const tables = isPackedTables(input.tables)
+    ? await unpackTables(input.tables, input)
+    : input.tables;
+  return mergeLocal(deps, { ...input, tables });
+}
+
+async function mergeLocal(
+  deps: MergeApplierDeps,
+  input: LocalMergeInput
+): Promise<'applied' | 'stale'> {
   let applied = false;
   const changed = new Set<string>();
   const nonEmptyTables = Object.entries(input.tables)
