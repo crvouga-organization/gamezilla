@@ -11,9 +11,9 @@ import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
 import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
 import { byContentId } from '@product/puzzle-draft-client/use-content-pages';
-import { Continuation } from '@product/ui-records-client/listing';
+import { Continuation, RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 
 type PositionChoice = {
   readonly positionId: string;
@@ -76,7 +76,7 @@ export function ContentKeptPositions(props: {
   return (
     <Show when={positions().length > 1}>
       <Collection
-        scope="topic"
+        scope="directory"
         title={<Trans>Saved positions</Trans>}
         note={
           <Trans>
@@ -85,7 +85,7 @@ export function ContentKeptPositions(props: {
           </Trans>
         }
       >
-        <For keyed={false} each={positions()}>
+        <RecordList items={positions()} identify={(position) => position.id}>
           {(position, index) => (
             <Entry
               behavior="open"
@@ -103,7 +103,7 @@ export function ContentKeptPositions(props: {
               dataSet={{ testid: `content-position-${position().id}` }}
             />
           )}
-        </For>
+        </RecordList>
       </Collection>
       <Continuation
         page={data.pages.positions}

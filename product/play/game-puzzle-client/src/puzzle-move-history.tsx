@@ -4,7 +4,7 @@ import {
 } from '@product/game-companion-client/review';
 import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { createMemo, For } from 'solid-js';
 import { HistoryPlyCluster } from './puzzle-move-history-ply';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
@@ -20,14 +20,28 @@ export type PuzzleMoveHistoryProps = {
   awaiting?: boolean | undefined;
 };
 
+const VISIBLE_PLIES = 40;
+
 function MoveHistoryPlies(props: {
   readonly record: PuzzleMoveHistoryProps;
 }): JSX.Element {
+  const start = createMemo(() => {
+    const plies = props.record.plies;
+    const selected =
+      props.record.selectedSolveIdx - (plies[0]?.solveIdxAfter ?? 1);
+    return Math.max(
+      0,
+      Math.min(plies.length - VISIBLE_PLIES, selected - VISIBLE_PLIES / 2)
+    );
+  });
+  const visible = createMemo(() =>
+    props.record.plies.slice(start(), start() + VISIBLE_PLIES)
+  );
   return (
-    <For each={props.record.plies}>
+    <For each={visible()} keyed={(ply) => ply.plyIndex}>
       {(ply) => (
         <HistoryPlyCluster
-          ply={ply}
+          ply={ply()}
           selectedSolveIdx={props.record.selectedSolveIdx}
           interactive={props.record.interactive}
           writing={props.record.writing}

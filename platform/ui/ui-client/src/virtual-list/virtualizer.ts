@@ -1,8 +1,10 @@
 import {
+  defaultRangeExtractor,
   elementScroll,
   measureElement as measureRow,
   observeElementOffset,
   observeElementRect,
+  type Range,
   type VirtualItem,
   Virtualizer,
   type VirtualizerOptions,
@@ -38,6 +40,7 @@ export type ListVirtualizer = {
   items: Accessor<readonly VirtualItem[]>;
   totalSize: Accessor<number>;
   measureElement: (element: HTMLDivElement) => void;
+  focus: (index: number | null) => void;
 };
 
 const measureKeptRow: NonNullable<
@@ -52,10 +55,25 @@ const measureKeptRow: NonNullable<
   );
 };
 
+// Keep the active control mounted when a pointer scrolls the list away from it.
+function includeFocus(index: number | null) {
+  return (range: Range) => {
+    const visible = defaultRangeExtractor(range);
+    if (index !== null && index < range.count && !visible.includes(index)) {
+      if (index < range.startIndex) visible.unshift(index);
+      else visible.push(index);
+    }
+    return visible;
+  };
+}
+
 export function createListVirtualizer(
   options: Accessor<ListVirtualizerOptions>
 ): ListVirtualizer {
   const [reports, setReports] = createSignal(0);
+  const [focused, focus] = createSignal<number | null>(null);
+  // Focus changes must not invalidate the measurement cache for the full list.
+  const base = createMemo(options);
   let deriving = false;
   const resolved = createMemo<VirtualizerOptions<HTMLElement, HTMLDivElement>>(
     () => ({
@@ -64,7 +82,8 @@ export function createListVirtualizer(
       scrollToFn: elementScroll,
       useAnimationFrameWithResizeObserver: true,
       measureElement: measureKeptRow,
-      ...options(),
+      ...base(),
+      rangeExtractor: includeFocus(focused()),
       onChange: () => {
         if (!deriving) setReports((count) => count + 1);
       },
@@ -100,6 +119,7 @@ export function createListVirtualizer(
   return {
     items,
     totalSize,
+    focus,
     measureElement: (element) => {
       instance.measureElement(element);
     },

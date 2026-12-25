@@ -124,6 +124,10 @@ function VirtualRow<ItemT>(props: {
         return (
           <div
             role="listitem"
+            aria-posinset={index + 1}
+            aria-setsize={props.rows.items.length}
+            onFocusIn={() => props.rows.virtualizer.focus(index)}
+            onFocusOut={() => props.rows.virtualizer.focus(null)}
             class={panel().class}
             data-panel-place={panel().place}
             data-index={index}

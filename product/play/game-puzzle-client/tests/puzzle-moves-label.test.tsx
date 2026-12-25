@@ -6,6 +6,7 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { PuzzleMoveHistory } from '@product/game-puzzle-client/puzzle-move-history';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { mountPlay, VIEW } from './puzzle-play-view-fixture';
 
 afterEach(cleanup);
@@ -154,4 +155,57 @@ test("while the solver is to move, a 'Your move' slot follows the last move", ()
 test('reviewing or finished, no slot follows the moves', () => {
   mountLine(false);
   expect(screen.queryByTestId('chess-puzzle-move-slot')).toBeNull();
+});
+
+test('seeking a long puzzle line keeps the selected chip and its absolute move number', () => {
+  const time = createHarnessClock();
+  const [selected, seek] = createSignal(150);
+  const plies = Array.from({ length: 300 }, (_, plyIndex) => ({
+    plyIndex,
+    solveIdxAfter: plyIndex + 1,
+    label: 'Move ' + String(plyIndex),
+    before: 'w',
+  }));
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <PuzzleMoveHistory
+          plies={plies}
+          selectedSolveIdx={selected()}
+          interactive
+          onSeek={seek}
+          nav={{
+            canGoBack: true,
+            canGoForward: true,
+            onNavigate: () => undefined,
+          }}
+          writing={{
+            notation: () => 'san',
+            format: (label) => label,
+            moveNumber: () => null,
+          }}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const button = screen.getByTestId('chess-puzzle-move-ply-149');
+  button.focus();
+  expect(
+    screen.getByTestId('chess-puzzle-move-history').querySelectorAll('button')
+      .length
+  ).toBeLessThanOrEqual(40);
+  fireEvent.click(screen.getByTestId('chess-puzzle-move-ply-150'));
+  flush();
+  expect(selected()).toBe(151);
+  expect(document.activeElement).toBe(button);
+  seek(300);
+  flush();
+  expect(screen.getByTestId('chess-puzzle-move-ply-299')).toHaveTextContent(
+    'Move 299'
+  );
+  seek(0);
+  flush();
+  expect(screen.getByTestId('chess-puzzle-move-ply-0')).toHaveTextContent(
+    'Move 0'
+  );
 });

@@ -41,3 +41,35 @@ test('scrolling keeps measurements until the list or row estimates change', () =
   flush();
   expect(view.getByText('row-1949')).toBeInTheDocument();
 });
+
+test('a focused button survives scrolling until focus leaves its row', () => {
+  const view = render(() => (
+    <VirtualList
+      dataSet={{ testid: 'scroller' }}
+      items={Array.from({ length: 2000 }, (_, i) => 'row-' + String(i))}
+      keyExtractor={(id) => id}
+      renderItem={(id) => <button type="button">{id}</button>}
+      estimateSize={40}
+      fixedViewport={{ width: 300, height: 200 }}
+    />
+  ));
+  const scroller = view.getByTestId('scroller');
+  const first = view.getByText('row-0');
+  first.focus();
+  flush();
+  scroller.scrollTop = 4000;
+  scroller.dispatchEvent(new Event('scroll'));
+  flush();
+  expect(document.activeElement).toBe(first);
+  const next = view.getByText('row-100');
+  expect(next.closest('[role="listitem"]')?.getAttribute('aria-posinset')).toBe(
+    '101'
+  );
+  expect(next.closest('[role="listitem"]')?.getAttribute('aria-setsize')).toBe(
+    '2000'
+  );
+  next.focus();
+  flush();
+  expect(view.queryByText('row-0')).toBeNull();
+  expect(document.activeElement).toBe(next);
+});

@@ -178,8 +178,14 @@ type HistoryProps = LineProps & { readonly rootSide: GameSide | undefined };
 function VariationMoves(props: HistoryProps): JSX.Element {
   const { game } = untrack(() => props.line.source);
   const heading = createMemo(() => game.moveHeading?.());
-  const moves = createMemo((): readonly RecordedMove[] =>
-    props.line.variation().map(({ played }, index, line) => {
+  const moves = {
+    get length() {
+      return props.line.variation().length;
+    },
+    at(index: number): RecordedMove | undefined {
+      const line = props.line.variation();
+      const played = line[index]?.played;
+      if (!played) return undefined;
       const ply = index + 1;
       const side = variationSide(line, index, props.rootSide);
       const word = heading();
@@ -193,13 +199,13 @@ function VariationMoves(props: HistoryProps): JSX.Element {
           : t`Line move ${ply} · ${label}`,
         testId: `companion-analysis-step-${ply}`,
       };
-    })
-  );
+    },
+  };
   return (
-    <Show when={moves().length > 0}>
+    <Show when={moves.length > 0}>
       <MoveRecord
         source="replay"
-        moves={moves()}
+        moves={moves}
         current={props.line.path().length}
         heading={heading()}
         onSelect={props.line.seek}

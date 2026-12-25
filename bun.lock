@@ -9120,6 +9120,7 @@
         "@product/spaces-client": "workspace:*",
         "@product/spaces-shared": "workspace:*",
         "@product/turn-game-client": "workspace:*",
+        "@product/ui-records-client": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
       },

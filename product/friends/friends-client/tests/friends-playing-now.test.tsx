@@ -270,3 +270,31 @@ test('hosted rooms precede guest-only rooms even when guests appear first', () =
   ]);
   expect(ordered.slice(6)).toEqual(friends.slice(6));
 });
+
+test('a long friends list checks presence once per friend and only mounts nearby rows', () => {
+  const friends = Array.from({ length: 1000 }, (_, index) => ({
+    ...QUINN,
+    userId: String(index),
+  }));
+  let checks = 0;
+  const container = renderWide(() => (
+    <FriendsListScreenView
+      status="ready"
+      friends={friends}
+      playing={(friend) => {
+        checks++;
+        return friend.userId === '999';
+      }}
+      onOpenFriend={() => undefined}
+      onFindFriends={() => undefined}
+      onRetry={() => undefined}
+    />
+  ));
+  expect(
+    container.querySelector('[data-testid="friends-group-playing"]')
+  ).not.toBeNull();
+  expect(container.querySelectorAll('[data-panel-place]').length).toBeLessThan(
+    30
+  );
+  expect(checks).toBe(friends.length);
+});

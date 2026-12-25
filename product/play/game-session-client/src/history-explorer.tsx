@@ -2,14 +2,12 @@ import { t } from '@lingui/core/macro';
 import { collator } from '@platform/intl-format-client/intl-format';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 
 import { usePositionScan, type Visits } from './history-position-scan';
@@ -168,26 +166,27 @@ export function Choices(props: {
   choose: (label: string) => void;
 }): JSX.Element {
   return (
-    <Collection scope="sequence">
-      <For each={props.choices}>
-        {(item) => (
-          <Entry
-            behavior="open"
-            title={item.label}
-            description={
-              <>
-                <Plural value={item.won} one="# win" other="# wins" /> ·{' '}
-                <Plural value={item.draw} one="# draw" other="# draws" /> ·{' '}
-                <Plural value={item.lost} one="# loss" other="# losses" />
-              </>
-            }
-            value={<Plural value={item.count} one="# game" other="# games" />}
-            dataSet={{ testid: props.testId ?? 'history-continuation' }}
-            run={() => props.choose(item.key ?? item.label)}
-          />
-        )}
-      </For>
-    </Collection>
+    <RecordList
+      items={props.choices}
+      identify={(choice) => choice.key ?? choice.label}
+    >
+      {(item) => (
+        <Entry
+          behavior="open"
+          title={item().label}
+          description={
+            <>
+              <Plural value={item().won} one="# win" other="# wins" /> ·{' '}
+              <Plural value={item().draw} one="# draw" other="# draws" /> ·{' '}
+              <Plural value={item().lost} one="# loss" other="# losses" />
+            </>
+          }
+          value={<Plural value={item().count} one="# game" other="# games" />}
+          dataSet={{ testid: props.testId ?? 'history-continuation' }}
+          run={() => props.choose(item().key ?? item().label)}
+        />
+      )}
+    </RecordList>
   );
 }
 
