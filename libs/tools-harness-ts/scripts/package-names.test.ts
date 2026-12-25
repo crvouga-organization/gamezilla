@@ -170,7 +170,9 @@ describe('the flat layout: a name spells runtime, then language', () => {
       '@libs/tools-ts is harness, so its name ends in -harness before any language suffix',
     ]);
   });
+});
 
+describe('the flat layout: language suffixes', () => {
   test('every package ends in its language suffix: none means no language', () => {
     expect(checkFlat(flat('new-shared', 'isomorphic', 'typescript'))).toEqual([
       '@pkgs/new-shared is typescript, so its name ends in -ts',

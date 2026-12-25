@@ -142,7 +142,7 @@ test('execution counters are attributed only to the original source positions an
 });
 
 test('the exact critical manifest cannot conceal extra commands or lifecycle hooks', () => {
-  const name = '@libs/rules-shared-ts';
+  const name = '@product/rules-shared';
   const scripts = { test: 'bun test tests' };
   expect(() => assertCriticalManifest({ name, scripts }, name)).not.toThrow();
   for (const patch of [
@@ -156,7 +156,7 @@ test('the exact critical manifest cannot conceal extra commands or lifecycle hoo
       assertCriticalManifest({ name, scripts: { ...scripts, ...patch } }, name)
     ).toThrow();
   expect(() =>
-    assertCriticalManifest({ name: '@libs/alias-shared-ts', scripts }, name)
+    assertCriticalManifest({ name: '@product/alias-shared', scripts }, name)
   ).toThrow();
 });
 
@@ -324,15 +324,15 @@ test('critical partitions assign every package once and separate expensive campa
 });
 
 test('a critical worker must report its assigned packages and no other cases', () => {
-  const packages = ['libs/a', 'libs/b'];
-  const a = '<testcase file="./libs/a/tests/a.test.ts" name="first"/>';
-  const b = '<testcase file="libs/b/tests/b.test.ts" name="second"/>';
+  const packages = ['product/play/a', 'product/play/b'];
+  const a = '<testcase file="./product/play/a/tests/a.test.ts" name="first"/>';
+  const b = '<testcase file="product/play/b/tests/b.test.ts" name="second"/>';
   verifyShard(packages, a + b);
   for (const invalid of [
     '',
     a,
     b,
-    a + b.replace('libs/b', 'libs/other'),
+    a + b.replace('product/play/b', 'product/play/other'),
     a + b.replace('/tests/', '/scripts/'),
     a + b.replace('b.test.ts', '../a.test.ts'),
     a + b.replace('/>', '><skipped/></testcase>'),
@@ -373,20 +373,20 @@ test('coverage inputs include shared runtime dependencies and direct test toolin
   try {
     writeFileSync(
       join(root, 'package.json'),
-      JSON.stringify({ workspaces: ['libs/*', 'pkgs/*'] })
+      JSON.stringify({ workspaces: ['product/*/*', 'platform/*/*'] })
     );
     const manifest = (name: string, extra: Record<string, unknown>) => {
-      const dir = join(root, name.slice(1));
+      const dir = join(root, name.replace(/^@(\w+)\//, '$1/example/'));
       mkdirSync(dir, { recursive: true });
       writeFileSync(
         join(dir, 'package.json'),
         JSON.stringify({ name, ...extra })
       );
     };
-    const target = '@libs/target';
-    const shared = '@pkgs/shared';
-    const tool = '@pkgs/test';
-    const data = '@libs/data';
+    const target = '@product/target';
+    const shared = '@platform/shared';
+    const tool = '@platform/test';
+    const data = '@product/data';
     const inputs = () => dependencyInputs(root, [target]);
     manifest(target, {
       devDependencies: { [tool]: 'workspace:*' },
@@ -397,16 +397,16 @@ test('coverage inputs include shared runtime dependencies and direct test toolin
     expect(inputs).toThrow();
     manifest(data, { dependencies: { [shared]: '*' } });
     expect(inputs()).toEqual([
-      'libs/data',
-      'libs/target',
-      'pkgs/shared',
-      'pkgs/test',
+      'platform/example/shared',
+      'platform/example/test',
+      'product/example/data',
+      'product/example/target',
     ]);
     manifest(data, { name: shared });
     expect(inputs).toThrow('Duplicate workspace name');
     manifest(data, { dependencies: [] });
     expect(inputs).toThrow('Invalid critical dependency manifest');
-    manifest(data, { dependencies: { '@libs/../wrong': '*' } });
+    manifest(data, { dependencies: { '@product/../wrong': '*' } });
     expect(inputs).toThrow('Invalid critical dependency');
   } finally {
     removeTree(root);
@@ -424,8 +424,8 @@ test('instrumented workers record imports belonging to other test partitions', a
         JSON.stringify(join(import.meta.dirname, 'critical-preload.ts')) +
         ';'
     );
-    const packages = ['libs/left', 'libs/right'];
-    const key = 'libs/right/src/shared.ts';
+    const packages = ['product/play/left', 'product/play/right'];
+    const key = 'product/play/right/src/shared.ts';
     const instrumented = createInstrumenter().instrumentSync(
       'export const value = 7;',
       key
@@ -433,7 +433,7 @@ test('instrumented workers record imports belonging to other test partitions', a
     const manifest = JSON.stringify({ [key]: digest(instrumented) });
     writeFileSync(join(root, 'index.json'), manifest);
     writeFileSync(join(root, digest(instrumented)), instrumented);
-    mkdirSync(join(root, 'libs/right/src'), { recursive: true });
+    mkdirSync(join(root, 'product/play/right/src'), { recursive: true });
     writeFileSync(join(root, key), 'export const value = 0;');
     for (const pkg of packages) {
       const dir = join(root, pkg, 'tests');

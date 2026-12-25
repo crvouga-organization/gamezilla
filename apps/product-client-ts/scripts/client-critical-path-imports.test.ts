@@ -22,12 +22,12 @@ function expandAliasWildcards(target: string, segment: string): string {
 describe('client-critical-path-imports', () => {
   test('collectStaticSpecifiers skips type-only and dynamic imports', () => {
     const specs = collectStaticSpecifiers(`
-      import type { Foo } from '@libs/chess/public/x';
+      import type { Foo } from '@libs/chess-puzzle-client-ts/x';
       import { bar } from './bar';
       export { baz } from '../baz';
       import './side';
       const x = import('./lazy');
-      void lazy(() => import('@libs/chess/root/y'));
+      void lazy(() => import('@libs/chess-puzzle-client-ts/y'));
     `);
     expect(specs.sort()).toEqual(['./bar', './side', '../baz'].sort());
   });
@@ -139,8 +139,8 @@ describe('client-critical-path resolution', () => {
 
   // regression: incomplete-sanitization-alias-wildcard
   test('alias wildcard expansion replaces every star', () => {
-    expect(expandAliasWildcards('pkgs/*/src/*', 'impl-cache-api')).toBe(
-      'pkgs/impl-cache-api/src/impl-cache-api'
+    expect(expandAliasWildcards('platform/*/src/*', 'impl-cache-api')).toBe(
+      'platform/impl-cache-api/src/impl-cache-api'
     );
   });
 });

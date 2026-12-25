@@ -5,17 +5,18 @@ import { pathPattern } from './independence/path-pattern';
 const REGISTRY = new RegExp(
   `${pathPattern('libs/games-shared-ts/src/game-plugins.ts')}$`
 );
-const GAME = new RegExp(pathPattern('/libs/chess-shared-ts/'));
+const GAME = new RegExp(pathPattern('/libs/sokoban-shared-ts/'));
 
 // regression: isolation-filter-windows-separator
 test.each([
-  ['Windows', win32.join('C:\\repo', 'libs')],
-  ['POSIX', posix.join('/repo', 'libs')],
-])('the isolation filters match a %s source path', (_, libs) => {
-  const os = libs.includes('\\') ? win32 : posix;
-  expect(
-    REGISTRY.test(os.join(libs, 'games-shared-ts', 'src', 'game-plugins.ts'))
-  ).toBe(true);
-  expect(GAME.test(os.join(libs, 'chess-shared-ts', 'src', 'a.ts'))).toBe(true);
-  expect(GAME.test(os.join(libs, 'chess-shared-tsx', 'a.ts'))).toBe(false);
+  ['Windows', 'C:\\repo', win32],
+  ['POSIX', '/repo', posix],
+])('the isolation filters match a %s source path', (_, root, os) => {
+  const at = (path: string) => os.join(root, ...path.split('/'));
+  expect(REGISTRY.test(at('libs/games-shared-ts/src/game-plugins.ts'))).toBe(
+    true
+  );
+  const game = at('libs/sokoban-shared-ts');
+  expect(GAME.test(os.join(game, 'src', 'a.ts'))).toBe(true);
+  expect(GAME.test(os.join(`${game}x`, 'a.ts'))).toBe(false);
 });

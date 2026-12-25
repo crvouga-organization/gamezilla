@@ -318,13 +318,13 @@ describe('changed story selection', () => {
   });
 
   test('maps modified component paths to example stories', () => {
+    const component = 'pkgs/ui-root-client-ts/src/modal-parts';
     const matched = matchChangedStoryIds(
-      ['pkgs/ui-root-client-ts/src/modal-parts/index.tsx'],
+      [`${component}/index.tsx`],
       [
         {
           id: 'screens-modal--default',
-          importPath:
-            './pkgs/ui-root-client-ts/src/modal-parts/modal.example.tsx',
+          importPath: `./${component}/modal.example.tsx`,
         },
         {
           id: 'screens-chess--board',

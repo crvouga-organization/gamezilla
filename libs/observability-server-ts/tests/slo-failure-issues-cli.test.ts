@@ -331,8 +331,8 @@ test('a signed assertion cannot substitute a different test, commit or failed ga
     { red: { ...red, sha: repairSha } },
     { green: { ...green, at: '2025-01-01T00:03:59.000Z' } },
     {
-      red: { ...red, path: 'libs/test/../escape.test.ts' },
-      green: { ...green, path: 'libs/test/../escape.test.ts' },
+      red: { ...red, path: 'product/play/../escape.test.ts' },
+      green: { ...green, path: 'product/play/../escape.test.ts' },
     },
     { deployment: { ...deployment, at: '2999-01-01T00:06:00.000Z' } },
     { failedSha: repairSha, red: { ...red, sha: repairSha } },
