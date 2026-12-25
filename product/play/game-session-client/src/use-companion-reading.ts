@@ -138,6 +138,7 @@ function useLineSource(wanted: Accessor<Reading | null>) {
       moves: reviewed.moves,
       viewer: reviewed.viewer,
       suggest: loaded.suggest,
+      tasks: loaded.tasks,
     };
   });
 }
@@ -169,23 +170,21 @@ function runReview(timers: Timers, job: Reading, loaded: GameCompanion) {
   const total = job.reviewed.moves.length;
   let count = 0;
   try {
-    const reviewer = loaded.review(job.reviewed);
-    const stop = readInTurns(
-      timers,
-      reviewer,
-      (verdict) => {
-        count++;
-        if (verdict.ply !== count || count > total) {
-          job.fail();
-          stop();
-          return;
-        }
-        job.setVerdicts((known) => [...known, verdict]);
-      },
-      (complete) => {
-        if (!complete || count !== total) job.fail();
+    const emit = (verdict: MoveVerdict) => {
+      count++;
+      if (verdict.ply !== count || count > total) {
+        job.fail();
+        stop();
+        return;
       }
-    );
+      job.setVerdicts((known) => [...known, verdict]);
+    };
+    const done = (complete: boolean) => {
+      if (!complete || count !== total) job.fail();
+    };
+    const stop =
+      loaded.tasks?.review(job.reviewed, emit, done) ??
+      readInTurns(timers, loaded.review(job.reviewed), emit, done);
     return stop;
   } catch {
     job.fail();

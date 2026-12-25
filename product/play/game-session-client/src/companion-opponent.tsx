@@ -88,10 +88,26 @@ function useComputerReplies(practice: Practice, bots: GameBotChoices) {
       : null;
   createEffect(pending, (request) => {
     if (!request) return undefined;
+    let stop: (() => void) | null = null;
     const timer = timers.setTimeout(() => {
       if (!practice.waiting() || request.path !== practice.line.path()) return;
       let move: string | null;
       try {
+        stop =
+          practice.line.source.tasks?.reply(
+            request.position,
+            request.strength,
+            random,
+            (action) => {
+              if (
+                practice.waiting() &&
+                request.path === practice.line.path() &&
+                request.strength === level()
+              )
+                practice.reply(action);
+            }
+          ) ?? null;
+        if (stop) return;
         move =
           bots.choose?.(request.position, request.strength, random, null) ??
           null;
@@ -100,7 +116,10 @@ function useComputerReplies(practice: Practice, bots: GameBotChoices) {
       }
       practice.reply(move);
     }, 340);
-    return () => timers.clearTimeout(timer);
+    return () => {
+      timers.clearTimeout(timer);
+      stop?.();
+    };
   });
   return { level, choose };
 }

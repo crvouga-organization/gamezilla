@@ -80,7 +80,13 @@ function areaStep(position: string, found: ChessSuggestion): HintStep {
 }
 
 export function suggestChess(position: string): CompanionSuggestion | null {
-  const found = suggestChessMove(position);
+  return describeChessHint(position, suggestChessMove(position));
+}
+
+export function describeChessHint(
+  position: string,
+  found: ChessSuggestion | null
+): CompanionSuggestion | null {
   if (found === null) return null;
   const piece = pieceName(found.piece);
   const move = t`Try ${found.san}.`;

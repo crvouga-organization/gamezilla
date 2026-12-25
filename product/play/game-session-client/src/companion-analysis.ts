@@ -35,6 +35,7 @@ export type AnalysisSource = {
     | 'sideLabel'
     | 'moveHeading'
   > & { readonly id?: string };
+  readonly tasks?: GameCompanion['tasks'];
   readonly suggest: GameCompanion['suggest'];
 };
 
@@ -47,15 +48,6 @@ type Branch = VariationMove & {
   readonly children: Map<string, Branch>;
   selected?: Branch;
 };
-
-function recommendation(
-  source: AnalysisSource,
-  position: string,
-  better: MoveVerdict['better']
-): CompanionSuggestion | null {
-  if (!better) return source.suggest(position);
-  return { ...better, steps: [{ message: better.reason, cells: [] }] };
-}
 
 function knownOpening({ moves, rules }: AnalysisSource) {
   const first = moves[0]?.before;
@@ -115,7 +107,7 @@ function tryBranch(
   return branch;
 }
 
-function createTraversal() {
+function createTraversal(cancel: () => void) {
   let longestLine = 0;
   const [path, setPath] = createSignal<readonly Branch[]>([]);
   const [variation, setVariation] = createSignal<readonly Branch[]>([]);
@@ -123,6 +115,7 @@ function createTraversal() {
     CompanionSuggestion | null | undefined
   >(undefined);
   const visit = (next: readonly Branch[]) => {
+    cancel();
     setSuggestion(undefined);
     setPath(next);
   };
@@ -272,8 +265,15 @@ export function createAnalysisLine(
   if (!recorded) return null;
   const actions = replayPrefix(source, index);
   const roots = new Map<string, Branch>();
+  let stop: (() => void) | null = null;
+  let generation = 0;
+  const cancelSuggestion = () => {
+    generation++;
+    stop?.();
+    stop = null;
+  };
   const { path, variation, seek, suggestion, setSuggestion, advance, restore } =
-    createTraversal();
+    createTraversal(cancelSuggestion);
   const last = () => path().at(-1);
   const position = () => last()?.played.position ?? recorded.before;
   const continuation = () => {
@@ -295,9 +295,18 @@ export function createAnalysisLine(
     return true;
   }
   function suggest() {
-    if (!canPlay()) return;
-    const found = recommendation(source, position(), last() ? null : better());
-    setSuggestion(found && tryMove(found.action) ? found : null);
+    if (!canPlay() || stop) return;
+    const current = ++generation;
+    const done = (found: CompanionSuggestion | null) => {
+      if (current !== generation) return;
+      stop = null;
+      setSuggestion(found && tryMove(found.action) ? found : null);
+    };
+    const known = last() ? null : better();
+    if (known)
+      return done({ ...known, steps: [{ message: known.reason, cells: [] }] });
+    stop = source.tasks?.suggest(position(), done) ?? null;
+    if (!stop) done(source.suggest(position()));
   }
   return {
     source,
@@ -313,6 +322,7 @@ export function createAnalysisLine(
     canPlay,
     play,
     suggest,
+    cancelSuggestion,
     suggestion,
     played: () => last()?.played,
     lastAction: () => last()?.action ?? moves[index - 1]?.action ?? null,

@@ -168,16 +168,17 @@ function reviewMove(
     const turns = rules.turnsForPosition(game.fen);
     const played = game.moves.map((move) => move.uci);
     const verdicts: MoveVerdict[] = [];
-    return readInTurns(
-      timers,
-      guide.review({
-        moves: turns?.moves(game.fen, '', played) ?? [],
-        viewer: side,
-        from: Math.max(retained, played.length - game.sides.length),
-        quick: true,
-      }),
-      (verdict) => verdicts.push(verdict),
-      (complete) => done(complete ? verdicts : [])
+    const request = {
+      moves: turns?.moves(game.fen, '', played) ?? [],
+      viewer: side,
+      from: Math.max(retained, played.length - game.sides.length),
+      quick: true,
+    };
+    const emit = (verdict: MoveVerdict) => verdicts.push(verdict);
+    const finish = (complete: boolean) => done(complete ? verdicts : []);
+    return (
+      guide.tasks?.review(request, emit, finish) ??
+      readInTurns(timers, guide.review(request), emit, finish)
     );
   });
 }
@@ -420,14 +421,14 @@ function useHinting(guided: Accessor<Guided | null>) {
       return;
     }
     const at = positionKey(found);
-    stopThinking = workOut(
-      timers,
-      () => untrack(() => hintSearch(found)),
-      (suggestion) => {
-        setSought(null);
-        setAsked({ at, suggestion, step: 0 });
-      }
-    );
+    const done = (suggestion: CompanionSuggestion | null) => {
+      if (!samePosition(found, untrack(guided))) return;
+      setSought(null);
+      setAsked({ at, suggestion, step: 0 });
+    };
+    stopThinking =
+      found.guide.tasks?.suggest(found.game.fen, done) ??
+      workOut(timers, () => untrack(() => hintSearch(found)), done);
   };
   const seeking = (found: Guided): boolean => samePosition(found, sought());
   const ask = (): void => {

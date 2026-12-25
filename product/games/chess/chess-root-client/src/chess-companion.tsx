@@ -23,6 +23,7 @@ import { readingChess, recapChess } from './chess-recap';
 import { ChessReviewer } from './chess-review-lines';
 import { ChessSecondLook } from './chess-second-look';
 import { chessStanding } from './chess-standing';
+import { chessTasks } from './chess-tasks';
 
 function chessMoves(moves: readonly RecordedMove[]): ChessReviewMove[] {
   const known: ChessReviewMove[] = [];
@@ -56,39 +57,50 @@ function reviewChess(request: ReviewRequest): GameReviewer {
     request.quick === true
       ? new ChessSecondLook(moves, from)
       : new ChessGameReviewer(moves, { from });
-  const words = new ChessReviewer(request.viewer);
-  let ply = from;
+  const describe = describeReview(request, moves);
   return {
     total: reviewer.total,
     think: () => reviewer.think(),
     next: (): MoveVerdict | null => {
       const verdict = reviewer.next();
-      const move = moves[ply];
-      if (verdict === null || move === undefined) return null;
-      ply += 1;
-      return {
-        ply,
-        side: verdict.side,
-        label: move.san,
-        grade: verdict.grade,
-        firstSeatShare: verdict.whiteShare,
-        score: chessStanding(verdict),
-        accuracy: verdict.accuracy,
-        phase: verdict.phase,
-        centipawnLoss: verdict.centipawnLoss,
-        better: betterThan(verdict),
-        message: words.comment(verdict),
-        mood: words.mood(verdict),
-        remarks:
-          verdict.side === request.viewer
-            ? ownRemarks(verdict)
-            : theirRemarks(verdict),
-      };
+      return verdict && describe(verdict);
     },
   };
 }
 
+function describeReview(
+  request: ReviewRequest,
+  moves: readonly ChessReviewMove[]
+) {
+  const words = new ChessReviewer(request.viewer);
+  let ply = request.from ?? 0;
+  return (verdict: ChessVerdict): MoveVerdict => {
+    const move = moves[ply];
+    if (!move) throw new Error('Unexpected chess verdict');
+    ply += 1;
+    return {
+      ply,
+      side: verdict.side,
+      label: move.san,
+      grade: verdict.grade,
+      firstSeatShare: verdict.whiteShare,
+      score: chessStanding(verdict),
+      accuracy: verdict.accuracy,
+      phase: verdict.phase,
+      centipawnLoss: verdict.centipawnLoss,
+      better: betterThan(verdict),
+      message: words.comment(verdict),
+      mood: words.mood(verdict),
+      remarks:
+        verdict.side === request.viewer
+          ? ownRemarks(verdict)
+          : theirRemarks(verdict),
+    };
+  };
+}
+
 export const chessCompanion: GameCompanion = {
+  tasks: chessTasks(chessMoves, describeReview),
   review: reviewChess,
   suggest: suggestChess,
   greet: greetChess,
