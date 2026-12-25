@@ -1,5 +1,5 @@
 import { withoutClockTags } from '@product/chess-rules-shared/moves';
-import type { Entry, StudyPath } from './study-book';
+import type { Entry, StudyPath } from './study-entries';
 
 export const COMMENT_LIMIT = 200;
 export const NAG_LIMIT = 6;

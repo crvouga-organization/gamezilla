@@ -116,11 +116,7 @@ export function useStudyPosition(
   };
 }
 
-export function savedBranches(book: readonly Entry[], position: string) {
-  return book.filter(
-    (item) => item.result === 'branch' && item.position === position
-  );
-}
+export { savedBranches } from './study-entries';
 
 function useLineState(session: Session, book: StudyBook) {
   const { line, rehearsal } = session;

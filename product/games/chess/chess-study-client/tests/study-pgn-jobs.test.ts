@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test';
 import { installActorHost, openActor } from '@platform/async-shared/actor';
 import { localPorts } from '@platform/async-shared/actor-protocol';
 import { readNotation, writePgn } from '@product/chess-rules-shared/notation';
-import entry from '../src/chess-study-pgn.actor';
 import { START } from '../src/study-lines';
 import {
   exportStudy,
@@ -10,13 +9,14 @@ import {
   PGN_LIMIT,
   parseGames,
 } from '../src/study-pgn';
+import entry from '../src/study-pgn.actor';
 import { createPgnRunner, studyPgn } from '../src/study-pgn-jobs';
 
 const source =
   '[StudyLine1 "Centre"]\n1.e4! {Plan [%cal Ge2e4]} e5 (1...c5 $3) *\n[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 24"]\n24... Nf6 *';
 
 function host(name: string) {
-  expect(name).toBe('chess-study-pgn');
+  expect(name).toBe('study-pgn');
   const [client, worker] = localPorts();
   entry(worker);
   return client;
@@ -108,4 +108,22 @@ test('Chess960 reads and writes the same moves and castling rights through the a
   } finally {
     ref.stop();
   }
+});
+
+test('the browser PGN worker bundles without UI modules', async () => {
+  const bundle = await Bun.build({
+    entrypoints: [import.meta.resolveSync('../src/study-pgn.actor.ts')],
+    target: 'browser',
+    metafile: true,
+  });
+  expect(bundle.success).toBe(true);
+  const inputs = Object.keys(bundle.metafile?.inputs ?? {});
+  expect(inputs.some((path) => path.endsWith('/study-pgn.ts'))).toBe(true);
+  expect(
+    inputs.filter((path) =>
+      /\.tsx$|\/(?:solid-js|clock-client|solid-context-client|turn-game-client|kv-client)\//.test(
+        path
+      )
+    )
+  ).toEqual([]);
 });

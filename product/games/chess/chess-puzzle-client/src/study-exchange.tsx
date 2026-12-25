@@ -20,13 +20,15 @@ import {
 import {
   canonicalPosition,
   FEN_LIMIT,
-  lineEntry,
   MAX_MOVES,
   PGN_LIMIT,
   type PgnGame,
   pgnHeader,
-  variationLines,
 } from '@product/chess-study-client/study-pgn';
+import {
+  lineEntry,
+  variationLines,
+} from '@product/chess-study-client/study-pgn-export';
 import {
   createPgnRunner,
   type PgnJob,
