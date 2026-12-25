@@ -511,9 +511,6 @@
       "@pkgs/object-store-root-shared-ts/*": [
         "./pkgs/object-store-root-shared-ts/src/*"
       ],
-      "@pkgs/object-store-s3-server-ts/*": [
-        "./pkgs/object-store-s3-server-ts/src/*"
-      ],
       "@pkgs/object-store-s3-shared-ts/*": [
         "./pkgs/object-store-s3-shared-ts/src/*"
       ],

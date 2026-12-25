@@ -31,7 +31,7 @@ function pkg(
 }
 
 describe('pathAliases', () => {
-  test('gives every TypeScript package with sources one wildcard, by name', () => {
+  test('gives TypeScript packages with source exports a wildcard by name', () => {
     const paths = pathAliases([
       pkg('product/games/pong/pong-shared', '@product/pong-shared'),
       pkg('platform/std/equal-shared', '@platform/equal-shared'),
@@ -55,7 +55,6 @@ describe('pathAliases', () => {
           './button': './src/button/index.tsx',
           './theme.css': './src/theme.css',
           './scripts/run': './scripts/run.ts',
-          './impl': { bun: './src/impl.bun.ts', default: './src/impl.ts' },
           './*': ['./src/*.ts'],
         },
       }),
@@ -64,6 +63,20 @@ describe('pathAliases', () => {
       '@apps/api/*': ['./apps/api/src/*'],
       '@apps/api/worker': ['./apps/api/src/server.ts'],
     });
+  });
+
+  test('leaves conditional subpaths to Bun even when the source matches the wildcard', () => {
+    const adapter = pkg('platform/storage/adapter', '@platform/adapter', {
+      exports: {
+        './a': {
+          types: './src/a.ts',
+          bun: { browser: './.cache/browser/a.js', default: './src/a.ts' },
+          default: './src/a.ts',
+        },
+        './*': './src/*.ts',
+      },
+    });
+    expect(pathAliases([adapter])).toEqual({});
   });
 
   test('a design package keeps to the subpaths it exports', () => {
