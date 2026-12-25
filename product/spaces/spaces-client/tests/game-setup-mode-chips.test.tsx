@@ -60,8 +60,12 @@ test('a player-count family labels its selector Players while rule variants stay
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  fireEvent.click(screen.getByRole('button', { name: 'Players 2 players' }));
-  fireEvent.click(screen.getByRole('option', { name: '3 players' }));
+  expect(screen.getByRole('radiogroup', { name: 'Players' })).toBeVisible();
+  expect(screen.getByRole('radio', { name: '2' })).toHaveAttribute(
+    'aria-checked',
+    'true'
+  );
+  fireEvent.click(screen.getByRole('radio', { name: '3' }));
   expect(onSelect).toHaveBeenCalledWith('race-3');
   view.unmount();
 
@@ -81,4 +85,38 @@ test('a player-count family labels its selector Players while rule variants stay
     </GameSetupModeContext>
   ));
   expect(screen.getByRole('button', { name: 'Mode Classic' })).toBeTruthy();
+});
+
+test('matchmaking shows only supported player counts and respects host control', () => {
+  const searches = [{ kind: 'matchmaking', screen: 'find' }] as const;
+  renderSetup(() => (
+    <GameSetupModeContext
+      value={{
+        segments: [
+          { key: 'race', label: '2 players', players: 2, actions: searches },
+          {
+            key: 'race-3',
+            label: '3 players',
+            players: 3,
+            actions: [{ kind: 'vs-bot', screen: 'bots' }],
+          },
+          { key: 'race-4', label: '4 players', players: 4, actions: searches },
+        ],
+        selected: 'race-4',
+        onSelect: undefined,
+      }}
+    >
+      <GameSetupMode activity="matchmaking" />
+    </GameSetupModeContext>
+  ));
+  expect(screen.queryByRole('radio', { name: '3' })).toBeNull();
+  expect(screen.getByRole('radio', { name: '2' })).toBeDisabled();
+  expect(screen.getByTestId('game-modes')).toHaveAttribute(
+    'data-value',
+    'race-4'
+  );
+  expect(screen.getByRole('radio', { name: '4' })).toHaveAttribute(
+    'aria-checked',
+    'true'
+  );
 });

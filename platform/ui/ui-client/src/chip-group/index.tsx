@@ -20,6 +20,7 @@ type ChipGroupCommonProps<K extends string> = {
   options: readonly ChipGroupOption<K>[];
   /** Section label above the chips; also names the group. */
   label?: JSX.Element | undefined;
+  help?: JSX.Element | undefined;
   /** Names the group when there is no visible `label`. */
   'aria-label'?: string | undefined;
   /** Disable every option. */
@@ -199,7 +200,9 @@ export function ChipGroup<K extends string = string>(
       })}
     >
       <Show when={props.label !== undefined}>
-        <FieldName id={labelId}>{props.label}</FieldName>
+        <FieldName id={labelId} help={props.help}>
+          {props.label}
+        </FieldName>
       </Show>
       <Show when={isMultiple(props) ? props : undefined}>
         {(group) => (

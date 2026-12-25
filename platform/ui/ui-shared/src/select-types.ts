@@ -28,6 +28,7 @@ export type SelectProps<T extends SelectValue = string> = {
   onValueChange: (value: T) => void;
   /** Optional label above the trigger. */
   label?: JSX.Element | undefined;
+  help?: JSX.Element | undefined;
   /** Title in the surface; defaults to `label` when set, else `"Choose"`. */
   surfaceTitle?: JSX.Element | undefined;
   /** The semantic layer chooses placement based on the available room and option count. */

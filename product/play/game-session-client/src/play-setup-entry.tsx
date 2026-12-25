@@ -4,7 +4,8 @@ import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import { BotSeatChoice } from './bot-seat-choice';
 import { ClockChoice, createClockChoice } from './clock-choice';
 import {
   FrameAgreedSections,
@@ -121,6 +122,19 @@ export function FriendTerms(props: FriendChoices): JSX.Element {
         <ClockChoice choices={props.choices.clock} />
       </Show>
       <FriendEntryRules session={props.session} />
+      <For keyed={false} each={props.session.setup?.seats}>
+        {(seat) => (
+          <Show when={seat().choices?.bots && !seat().reserved}>
+            <BotSeatChoice
+              seat={seat()}
+              friends
+              choose={(input) => {
+                void props.session.onChoose(input).catch(() => undefined);
+              }}
+            />
+          </Show>
+        )}
+      </For>
     </>
   );
 }

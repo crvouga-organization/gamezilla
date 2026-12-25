@@ -8,7 +8,6 @@ import {
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import { shortRoster } from '@product/game-session-shared/arena-membership';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import {
@@ -17,6 +16,7 @@ import {
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
+import { TournamentSetup } from '@product/game-ui-client/game-menu-screen';
 import {
   DefineBackButton,
   DefineSpaceTitle,
@@ -485,25 +485,23 @@ export function TournamentView(page: {
           props.choose(props.view.tournament ? { tournament: '' } : null)
         }
       />
-      <Activity
-        purpose="records"
-        route="game-history"
-        title={
+      <TournamentSetup
+        gameId={model.game()}
+        title={model.name(model.game())}
+        format={
           <>
-            {formatName(model.selected())} · {model.name(model.game())}
+            {formatName(model.selected())} ·{' '}
+            {model.size().min === model.size().max
+              ? t`${model.size().min} players`
+              : t`${model.size().min}–${model.size().max} players`}
           </>
         }
-        actions={
+        help={
           <TournamentRules
             swiss={model.selected() === 'swiss'}
             arena={model.arena()}
             seats={model.seats()}
           />
-        }
-        description={
-          model.size().min === model.size().max
-            ? t`Private to this space · ${model.size().min} players`
-            : t`Private to this space · ${model.size().min}–${model.size().max} players`
         }
       >
         <Show when={model.entry()}>
@@ -520,7 +518,7 @@ export function TournamentView(page: {
           modeControl={props.modeControl}
         />
         <History model={model} route={props} />
-      </Activity>
+      </TournamentSetup>
     </>
   );
 }

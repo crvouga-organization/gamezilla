@@ -11,7 +11,10 @@ import {
   STORY_PARAMETERS,
   storyArgs,
 } from './matchmaking-screen-view.example';
-import { MatchmakingStartExample } from './matchmaking-start.example';
+import {
+  MatchmakingStartExample,
+  playerSearch,
+} from './matchmaking-start.example';
 import { MatchProviders } from './multiplayer-match.example';
 
 const meta = {
@@ -435,6 +438,15 @@ export const FleetPresets: Story = {
   },
 };
 
+export const LightCyclesPlayers: Story = {
+  render: (args) => playerSearch(games.lightCycles, 'Light Cycles')(args),
+  args: {
+    title: 'Light Cycles',
+    goal: 'Outlast the other riders.',
+    find: { players: 2, timed: false, timeControl: '5+0' },
+  },
+};
+
 function wordTilesSearch(players: 3 | 4): Story {
   return {
     parameters: {
@@ -446,22 +458,7 @@ function wordTilesSearch(players: 3 | 4): Story {
           players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
       },
     },
-    render: (args) => (
-      <GameSetupModeContext
-        value={{
-          gameName: 'Word Tiles',
-          segments: [2, 3, 4].map((count) => ({
-            key: String(count),
-            label: count + ' players',
-            players: count,
-          })),
-          selected: String(players),
-          onSelect: fn(),
-        }}
-      >
-        {renderStory({ gameId: games.wordTiles + '-' + players })(args)}
-      </GameSetupModeContext>
-    ),
+    render: playerSearch(games.wordTiles, 'Word Tiles'),
     args: {
       title: players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
       goal: 'Build words on the board. The highest score wins.',
@@ -470,6 +467,25 @@ function wordTilesSearch(players: 3 | 4): Story {
     },
     play: async ({ canvasElement }) => {
       const canvas = within(canvasElement.ownerDocument.body);
+      const counts = within(await canvas.findByTestId('game-modes'));
+      const chips = counts.getAllByRole('radio');
+      await expect(chips.map((chip) => chip.textContent)).toEqual([
+        '2',
+        '3',
+        '4',
+      ]);
+      if (canvasElement.clientWidth >= 390) {
+        const rows = chips.map((chip) => chip.getBoundingClientRect().top);
+        await expect(new Set(rows).size).toBe(1);
+      }
+      await userEvent.click(counts.getByRole('radio', { name: '2' }));
+      await expect(canvas.getByTestId('game-modes')).toHaveAttribute(
+        'data-value',
+        games.wordTiles
+      );
+      await userEvent.click(
+        counts.getByRole('radio', { name: String(players) })
+      );
       await userEvent.click(
         await canvas.findByTestId('multiplayer-clock-select')
       );

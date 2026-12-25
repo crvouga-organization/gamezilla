@@ -26,7 +26,7 @@ Feature: Choose each side of a game session
       When Alice opens the second side
       Then Alice is told the game session has already started
 
-  Rule: Bots play only in a game session against a bot, where every side but the creator's is a bot from the start
+  Rule: A bot game starts with bots in every other seat. Friends can fill spare open seats with bots at offered strengths while keeping at least two places for people
 
     Scenario: A game session against a bot gives every other side to a bot
       Given Alice is hosting a space
@@ -34,7 +34,7 @@ Feature: Choose each side of a game session
       Then the first side is Alice
       And the second side is a bot
 
-    Scenario: A game session with people has no bot to assign
+    Scenario: A two-seat game session with people has no spare seat for a bot
       Given Alice is setting up a game session
       When Alice assigns a bot to the second side
       Then Alice cannot assign a bot to the second side

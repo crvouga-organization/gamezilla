@@ -16,6 +16,7 @@ import { Side } from '@product/game-ui-client/participants';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
+import { BotSeatChoice } from './bot-seat-choice';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameStartView } from './game-frame-start-line-view';
 import type { FrameSetup, FrameSetupSeat } from './game-frame-view-types';
@@ -163,11 +164,27 @@ export function BotTable(props: { readonly session: Props }): JSX.Element {
     <Section purpose="chapter" testId="play-bots-setup-seats">
       <For keyed={false} each={bots()}>
         {(seat) => (
-          <BotOpponent
-            session={props.session}
-            seat={seat()}
-            speaks={bots().length === 1}
-          />
+          <Show
+            when={
+              bots().length > 1 &&
+              (seat().choices?.difficulties.length ?? 0) > 1
+            }
+            fallback={
+              <BotOpponent
+                session={props.session}
+                seat={seat()}
+                speaks={bots().length === 1}
+              />
+            }
+          >
+            <BotSeatChoice
+              seat={seat()}
+              friends={false}
+              choose={(input) => {
+                void props.session.onChoose(input).catch(() => undefined);
+              }}
+            />
+          </Show>
         )}
       </For>
       <Show when={showPeople()}>

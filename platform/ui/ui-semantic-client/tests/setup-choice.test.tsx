@@ -4,45 +4,60 @@ import { flush } from 'solid-js';
 import { ChoiceOption, SetupChoice } from '../src/semantic-selection';
 import { TaskContext } from './task-context';
 
+function renderFields(width: number) {
+  return renderWithI18n(() => (
+    <TaskContext viewport={{ width, height: 720 }}>
+      <SetupChoice
+        help={<button type="button">About modes</button>}
+        label="Mode"
+        options={[{ key: 'duel', label: 'Duel' }]}
+        value="duel"
+        change={() => {}}
+        dataSet={{ testid: 'mode' }}
+      />
+      <SetupChoice
+        help={<button type="button">About time</button>}
+        title="Time"
+        label="5 min"
+        value="5"
+        dataSet={{ testid: 'time' }}
+      >
+        {(close) => (
+          <ChoiceOption
+            label="Fast"
+            name="Fast"
+            selected={false}
+            run={close}
+            dataSet={{ testid: 'fast' }}
+          />
+        )}
+      </SetupChoice>
+    </TaskContext>
+  ));
+}
+
 for (const [width, placement] of [
   [320, 'sheetBottomEnter'],
   [1280, 'dialogEnter'],
 ] as const) {
   test(`setup fields share a trigger and open a ${placement} at ${width}px`, () => {
-    const view = renderWithI18n(() => (
-      <TaskContext viewport={{ width, height: 720 }}>
-        <SetupChoice
-          label="Mode"
-          options={[{ key: 'duel', label: 'Duel' }]}
-          value="duel"
-          change={() => {}}
-          dataSet={{ testid: 'mode' }}
-        />
-        <SetupChoice
-          title="Time"
-          label="5 min"
-          value="5"
-          dataSet={{ testid: 'time' }}
-        >
-          {(close) => (
-            <ChoiceOption
-              label="Fast"
-              name="Fast"
-              selected={false}
-              run={close}
-              dataSet={{ testid: 'fast' }}
-            />
-          )}
-        </SetupChoice>
-      </TaskContext>
-    ));
+    const view = renderFields(width);
     try {
       flush();
       const mode = view.getByTestId('mode');
       const time = view.getByTestId('time');
       expect(view.getByText('Time').closest('[hidden]')).toBeNull();
+      expect(view.getByRole('button', { name: 'Mode Duel' })).toBe(mode);
+      expect(view.getByRole('button', { name: 'Time 5 min' })).toBe(time);
       expect(time.className).toBe(mode.className);
       for (const field of [mode, time]) {
+        const help = view.getByRole('button', {
+          name: field === mode ? 'About modes' : 'About time',
+        });
+        expect(help.closest('label, button button')).toBeNull();
+        help.click();
+        flush();
+        expect(field.getAttribute('aria-expanded')).toBe('false');
         field.click();
         flush();
         if (field === mode) {
@@ -74,6 +89,7 @@ for (const width of [320, 1280]) {
     const view = renderWithI18n(() => (
       <TaskContext viewport={{ width, height: 720 }}>
         <SetupChoice
+          help={<button type="button">About modes</button>}
           label="Mode"
           options={[
             { key: 'classic', label: 'Classic' },
@@ -87,6 +103,10 @@ for (const width of [320, 1280]) {
     try {
       flush();
       const group = view.getByRole('radiogroup', { name: 'Mode' });
+      expect(
+        view.getByRole('button', { name: 'About modes' }).previousElementSibling
+          ?.textContent
+      ).toBe('Mode');
       expect(group.classList.contains('flex-wrap')).toBe(false);
       const hill = view.getByRole('radio', { name: 'King of the Hill' });
       expect(hill.getAttribute('aria-checked')).toBe('true');

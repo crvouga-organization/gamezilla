@@ -128,7 +128,8 @@ function HostChoosesNotice(): JSX.Element {
 type GamesProps = {
   readonly games: readonly GameClientDefinition[];
   readonly canSelectGame: boolean;
-  readonly chooseGame: (game: SelectedGameId) => void;
+  readonly chooseGame: (game: SelectedGameId, arena?: string) => void;
+  readonly takeArena: (game: string) => string | undefined;
 };
 
 function OfflineGameDownloadFallback(props: {
@@ -183,6 +184,7 @@ function SelectedGameMenu(
             return gameModes(props.games, props.game);
           },
           selected: props.game.id,
+          takeArena: () => props.takeArena(props.game.id),
           get onSelect() {
             return props.canSelectGame ? props.chooseGame : undefined;
           },
@@ -306,6 +308,20 @@ function useGameMenu(browse: StoredBrowse) {
   };
 }
 
+function arenaSelection(chooseGame: (game: SelectedGameId) => void) {
+  let pending: { game: SelectedGameId; arena: string } | undefined;
+  const chooseMode = (game: SelectedGameId, arena?: string) => {
+    pending = arena === undefined ? undefined : { game, arena };
+    chooseGame(game);
+  };
+  const takeArena = (game: string) => {
+    const choice = pending;
+    pending = undefined;
+    return choice && choice.game === game ? choice.arena : undefined;
+  };
+  return { chooseMode, takeArena };
+}
+
 /** Lets the people in a space choose the game they will play together. */
 export function GamesMainMenu(props: {
   readonly browse: StoredBrowse;
@@ -323,6 +339,7 @@ export function GamesMainMenu(props: {
     hostChooses,
     onBackToGames,
   } = useGameMenu(props.browse);
+  const { chooseMode, takeArena } = arenaSelection(chooseGame);
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck
@@ -347,7 +364,8 @@ export function GamesMainMenu(props: {
               games={games}
               game={game}
               canSelectGame={canSelectGame()}
-              chooseGame={chooseGame}
+              chooseGame={chooseMode}
+              takeArena={takeArena}
               hostChooses={hostChooses()}
               offline={offline()}
               onBackToGames={onBackToGames}

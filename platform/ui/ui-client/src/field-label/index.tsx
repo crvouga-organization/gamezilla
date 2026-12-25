@@ -6,24 +6,48 @@ import { Show } from 'solid-js';
 import { spaced } from '../layout-classes';
 import { toneClass } from '../text-classes';
 
+/** Keep interactive help beside the label, outside the control's accessible name. */
+export function FieldLabelRow(props: {
+  children: JSX.Element;
+  help?: JSX.Element | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.help} fallback={props.children}>
+      {(help) => (
+        <div
+          data-field-label-row=""
+          class="flex flex-row items-center gap-ui-xs min-w-0"
+        >
+          {props.children}
+          {help()}
+        </div>
+      )}
+    </Show>
+  );
+}
+
 /** Shared text for native labels, SDK controls and named groups. */
 export function FieldName(props: {
   id?: string | undefined;
   children: JSX.Element;
+  help?: JSX.Element | undefined;
   tone?: ColorTone | undefined;
 }): JSX.Element {
   return (
-    <span
-      id={props.id}
-      class={spaced(['text textLabel', toneClass(props.tone)])}
-      data-field-name=""
-    >
-      {props.children}
-    </span>
+    <FieldLabelRow help={props.help}>
+      <span
+        id={props.id}
+        class={spaced(['text textLabel', toneClass(props.tone)])}
+        data-field-name=""
+      >
+        {props.children}
+      </span>
+    </FieldLabelRow>
   );
 }
 
 export type FieldLabelProps = {
+  help?: JSX.Element | undefined;
   /** The label text. */
   children?: JSX.Element | undefined;
   /** `id` of the control this labels. */
@@ -61,25 +85,27 @@ export type FieldLabelProps = {
  */
 export function FieldLabel(props: FieldLabelProps): JSX.Element {
   return (
-    <Label
-      class={spaced([
-        'flex flex-row flex-wrap items-baseline gap-ui-xs',
-        toneClass(props.tone),
-      ])}
-      for={props.for}
-      id={props.id}
-      data-testid={props.testId}
-      data-component={componentId('FieldLabel')}
-    >
-      <FieldName tone={props.tone}>{props.children}</FieldName>
-      <Show when={props.required === true}>
-        <span class="text-destructive" aria-hidden="true">
-          {'*'}
-        </span>
-      </Show>
-      <Show when={props.hint !== undefined && props.hint !== null}>
-        <span class="textCaption">{props.hint}</span>
-      </Show>
-    </Label>
+    <FieldLabelRow help={props.help}>
+      <Label
+        class={spaced([
+          'flex flex-row flex-wrap items-baseline gap-ui-xs',
+          toneClass(props.tone),
+        ])}
+        for={props.for}
+        id={props.id}
+        data-testid={props.testId}
+        data-component={componentId('FieldLabel')}
+      >
+        <FieldName tone={props.tone}>{props.children}</FieldName>
+        <Show when={props.required === true}>
+          <span class="text-destructive" aria-hidden="true">
+            {'*'}
+          </span>
+        </Show>
+        <Show when={props.hint !== undefined && props.hint !== null}>
+          <span class="textCaption">{props.hint}</span>
+        </Show>
+      </Label>
+    </FieldLabelRow>
   );
 }

@@ -5,6 +5,7 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import { hostedSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
 import {
+  DEFAULT_BOT_DIFFICULTY,
   type GameSessionSide,
   GameSessionsAttr,
   type PlayMode,
@@ -81,8 +82,14 @@ async function seat(
     await configureGameSession(s, host, { operation: 'local', side });
     return;
   }
-  if (person === 'bot')
-    throw new Error('Bots sit only in a game session against a bot');
+  if (person === 'bot') {
+    await configureGameSession(s, host, {
+      operation: 'difficulty',
+      side,
+      difficulty: DEFAULT_BOT_DIFFICULTY,
+    });
+    return;
+  }
   if (person === host) {
     await configureGameSession(s, host, { operation: 'take', side });
     return;
@@ -428,9 +435,10 @@ export const establishGameSession = scenarioAction({
     const people = lineupPeople(host, seats, sides, lineup.watchers ?? []);
     await preparePeople(s, people, lineup.guests === true);
     const link = await openHostSpace(s, host, game.label);
-    const mode = sides.some((side) => seats[side] === 'bot')
-      ? 'vs-bot'
-      : 'vs-human';
+    const mode =
+      sides.filter((side) => seats[side] === 'bot').length === sides.length - 1
+        ? 'vs-bot'
+        : 'vs-human';
     await showGameSessions(s, host, game.shared.id, mode);
     for (const person of people.filter((p) => p !== host))
       await enterGameSessions(s, game.shared.id, person, link);

@@ -19,7 +19,6 @@ import {
   GameModeCard,
   GameSetupDetails,
 } from '../game-lobby/index';
-import { GameTile, gameMotif } from '../game-tile/index';
 
 const destinations = {
   puzzles: 'puzzle',
@@ -133,25 +132,23 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
       screenId={props.screenId}
       dataSet={{ component: 'GameMenuScreen', ...props.dataSet }}
     >
-      <header class={styles['hero']} data-layout="hero">
-        <span class={styles['art']}>
-          <GameTile motif={gameMotif(props.gameId)} size="cover" />
-        </span>
-        <div class={styles['heroWords']}>
-          <h1 class="text textTitle min-w-0 break-words">{props.title}</h1>
-          <Show when={props.subtitle}>
-            <p class="text textCaption">{props.subtitle}</p>
-          </Show>
-          <Show when={(props.players ?? 0) > 1 && props.players}>
-            {(players) => (
-              <p class="text textCaption" data-fact="players">
-                <Plural value={players()} one="# player" other="# players" />
-              </p>
-            )}
-          </Show>
-        </div>
-        {props.help}
-      </header>
+      <GameModeCard
+        gameId={props.gameId}
+        title={props.title}
+        help={props.help}
+        eyebrow={
+          <>
+            {props.subtitle}
+            <Show when={(props.players ?? 0) > 1 && props.players}>
+              {(players) => (
+                <span data-fact="players">
+                  <Plural value={players()} one="# player" other="# players" />
+                </span>
+              )}
+            </Show>
+          </>
+        }
+      />
       <ul class={styles['grid']}>
         <For each={choiceKeys()}>
           {(key) => (
@@ -186,8 +183,28 @@ export function PuzzleThemes(props: {
     </GameSetupDetails>
   );
 }
+export function TournamentSetup(props: {
+  gameId: string;
+  title: string;
+  format: JSX.Element;
+  help: JSX.Element;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <GameLobbyScreen screenId="game-history">
+      <GameModeCard
+        gameId={props.gameId}
+        title={props.title}
+        eyebrow={props.format}
+        help={props.help}
+      />
+      {props.children}
+    </GameLobbyScreen>
+  );
+}
+
 type PreparationRequest =
-  | { activity: 'puzzle' }
+  | { activity: 'puzzle'; help?: JSX.Element }
   | { activity: 'table'; id: string }
   | { activity: 'matchmaking'; stage: string };
 /** Group the requirements for starting play with the next available action. */
@@ -225,6 +242,7 @@ export function Preparation(
       <Show when={props.activity === 'puzzle'}>
         <GameModeCard
           title={<Trans>Puzzles</Trans>}
+          help={props.activity === 'puzzle' ? props.help : undefined}
           eyebrow={<Trans>Rated practice</Trans>}
         />
       </Show>

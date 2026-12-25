@@ -37,7 +37,6 @@ import { SpeedName } from './speed-name';
 import { timeControlChoiceText, timeControlWords } from './time-control-name';
 
 function SpeedSection(props: {
-  readonly help?: JSX.Element;
   readonly speed: ClockSpeed;
   readonly expanded: boolean;
   readonly timeControl: string;
@@ -46,7 +45,6 @@ function SpeedSection(props: {
   return (
     <Collection
       scope="directory"
-      help={props.help}
       title={
         <Pace subject="clock" speed={props.speed}>
           <Phrase purpose="citation">
@@ -121,31 +119,38 @@ export function ClockBudget(props: {
 export type GamePreset = { id: string; name: string; art?: ChoiceArtwork };
 
 function PresetSection(props: {
-  readonly help: JSX.Element;
   readonly presets: readonly GamePreset[];
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
   return (
-    <Collection
-      scope="directory"
-      help={props.help}
-      title={<Trans>Game presets</Trans>}
-    >
-      <SetupChoice
-        accessibleName={t`Game preset`}
-        placeholder={t`Choose a preset`}
-        value={props.timeControl}
-        dataSet={{ testid: 'multiplayer-presets' }}
-        options={props.presets.map((preset) => ({
-          key: preset.id,
-          art: preset.art,
-          label: `${preset.name} · ${timeControlChoiceText(preset.id)}`,
-          testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
-        }))}
-        change={props.onChoose}
-      />
-    </Collection>
+    <SetupChoice
+      help={
+        <Details
+          purpose="help"
+          title={t`How game presets work`}
+          toggleTestId="multiplayer-preset-guide"
+        >
+          <Narrative purpose="metadata">
+            <Trans>
+              Each preset pairs you with players using the same rules. For a
+              standard game, just choose a time.
+            </Trans>
+          </Narrative>
+        </Details>
+      }
+      accessibleName={t`Game preset`}
+      placeholder={t`Choose a preset`}
+      value={props.timeControl}
+      dataSet={{ testid: 'multiplayer-presets' }}
+      options={props.presets.map((preset) => ({
+        key: preset.id,
+        art: preset.art,
+        label: `${preset.name} · ${timeControlChoiceText(preset.id)}`,
+        testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
+      }))}
+      change={props.onChoose}
+    />
   );
 }
 
@@ -186,14 +191,6 @@ function ClockGuide(props: { clock: TimeControlProps }): JSX.Element {
           you up to the chosen number of days per move.
         </Trans>
       </Narrative>
-      <Show when={props.clock.presets?.length}>
-        <Narrative purpose="metadata">
-          <Trans>
-            Each preset pairs you with players using the same rules. For a
-            standard game, just choose a time.
-          </Trans>
-        </Narrative>
-      </Show>
       <MultiplayerRatingsView
         ratings={props.clock.ratings}
         modeName={props.clock.modeName}
@@ -225,7 +222,6 @@ function ClockMenu(props: {
       >
         {(presets) => (
           <PresetSection
-            help={<ClockGuide clock={props.clock} />}
             presets={presets()}
             timeControl={props.clock.timeControl}
             onChoose={choose}
@@ -235,12 +231,6 @@ function ClockMenu(props: {
       <For each={MULTIPLAYER_SPEEDS}>
         {(speed) => (
           <SpeedSection
-            help={
-              speed === MULTIPLAYER_SPEEDS[0] &&
-              !props.clock.presets?.length ? (
-                <ClockGuide clock={props.clock} />
-              ) : undefined
-            }
             speed={speed}
             expanded={more()}
             timeControl={props.clock.timeControl}
@@ -274,6 +264,7 @@ export function MultiplayerTimeControlView(
   return (
     <SetupChoice
       title={t`Time control`}
+      surfaceHelp={<ClockGuide clock={props} />}
       dataSet={{ testid: 'multiplayer-clock-select' }}
       value={props.timeControl}
       label={

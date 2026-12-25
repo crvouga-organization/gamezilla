@@ -163,7 +163,8 @@ function PopoverPanel(props: PopoverPanelProps): JSX.Element {
     if (panel === undefined) return undefined;
     const element = panel;
     const measure = (): void => {
-      setHeight(element.offsetHeight);
+      const border = element.offsetHeight - element.clientHeight;
+      setHeight(element.scrollHeight + border);
     };
     measure();
     props.ref(element);

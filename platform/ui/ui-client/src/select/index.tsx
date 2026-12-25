@@ -227,7 +227,7 @@ function selectControl<T extends SelectValue>(args: {
         {...dataAttrs({ component: 'Select', ...args.props.dataSet })}
       >
         <Show when={args.props.label !== undefined}>
-          <SelectLabel label={args.props.label} />
+          <SelectLabel label={args.props.label} help={args.props.help} />
         </Show>
         <SelectPresentation
           detailed={usesPanel(args.props)}

@@ -315,10 +315,11 @@ terms:
 
   - term: assign a bot
     definition: >-
-      The creator choosing the bot that plays a side before a game session
-      against a bot starts. A game session against a bot begins with the
-      creator on the first side and a bot on every other side, and the
-      creator's own side is never a bot. A game session with people has no bot to assign.
+      The creator choosing a bot and its strength for a side before play.
+      A game against bots starts with the creator on the first side and
+      a bot on every other side. In games that support bots, friends can
+      fill spare open sides with bots while keeping two places for people.
+      Bots cannot take an invitation or a reserved tournament side.
     forms: [assigns a bot, assigned a bot, assigned bots, replaced by a bot]
 
   - term: claim a side

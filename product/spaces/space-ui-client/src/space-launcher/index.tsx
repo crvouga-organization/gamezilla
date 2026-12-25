@@ -109,6 +109,7 @@ function useCopy(props: SpaceLauncherProps) {
       ? t`Only the host starts a game. Dimmed games don't fit ${props.present} players.`
       : t`Only the host starts a game.`;
   return {
+    hideTitle: () => host() && !session?.paused && !session?.following,
     status: () => {
       if (session?.paused) return t`Waiting to reconnect`;
       if (session?.following && host()) return t`Watching game selection`;
@@ -241,7 +242,7 @@ function LauncherStatus(props: {
 }): JSX.Element {
   return (
     <section
-      class={styles['status']}
+      class={props.copy.hideTitle() ? 'sr-only' : styles['status']}
       data-chooses={String(props.launcher.can.chooseGame)}
     >
       <h2

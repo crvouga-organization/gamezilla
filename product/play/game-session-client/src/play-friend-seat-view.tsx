@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import {
   Collection,
   EntryOperation,
@@ -10,6 +11,7 @@ import type { GameSessionInput } from '@product/game-session-shared/game-session
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { botSeatOptions } from './bot-seat-choice';
 import { FriendInvitees } from './friend-invitees';
 import {
   createFrameChoices,
@@ -130,18 +132,39 @@ function InviteeRows(props: {
   );
 }
 
-function HolderRows(
-  props: SeatProps & { readonly offered: FrameSeatChoices }
-): JSX.Element {
+type HolderProps = SeatProps & { readonly offered: FrameSeatChoices };
+function holderValue(props: HolderProps) {
+  const kind = props.seat.holder.kind;
+  if (kind === 'person' && props.seat.own) return 'take';
+  if (kind === 'bot' && props.offered.bots && props.offered.difficulty)
+    return props.offered.difficulty;
+  if (kind === 'closed') return 'close';
+  if (kind === 'open' || (kind === 'local' && props.offered.localPlayers))
+    return kind;
+  return 'current';
+}
+
+function chooseHolder(
+  props: HolderProps,
+  operation: SeatOperation | BotDifficulty | 'current'
+) {
+  if (operation === 'current' || operation === holderValue(props)) return;
+  if (operation === 'easy' || operation === 'medium' || operation === 'hard') {
+    props.choices.choose(operation, () =>
+      props.onChoose({
+        operation: 'difficulty',
+        side: props.seat.side,
+        difficulty: operation,
+      })
+    );
+    return;
+  }
+  props.choices.choose(operation, seatChoice(props, operation));
+}
+
+function HolderRows(props: HolderProps): JSX.Element {
   const id = () => `game-session-${props.seat.side}`;
-  const current = () => {
-    const kind = props.seat.holder.kind;
-    if (kind === 'person' && props.seat.own) return 'take';
-    if (kind === 'closed') return 'close';
-    if (kind === 'open' || (kind === 'local' && props.offered.localPlayers))
-      return kind;
-    return 'current';
-  };
+  const current = () => holderValue(props);
   const title = () => t`Who plays ${props.seat.sideLabel}`;
   return (
     <>
@@ -166,12 +189,10 @@ function HolderRows(
                 ]
               : []),
             { key: 'open', label: t`Open seat`, testid: `${id()}-open` },
+            ...(props.offered.bots ? botSeatOptions(props.seat, true) : []),
             { key: 'close', label: t`Closed seat`, testid: `${id()}-close` },
           ]}
-          change={(operation) => {
-            if (operation === 'current' || operation === current()) return;
-            props.choices.choose(operation, seatChoice(props, operation));
-          }}
+          change={(operation) => chooseHolder(props, operation)}
         />
       </Show>
       <Show when={props.offered.invitees?.length}>

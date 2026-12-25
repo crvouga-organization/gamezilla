@@ -461,3 +461,31 @@ test('a lost local seat confirmation stops setup before starting a four-player t
     rig.dispose();
   }
 });
+
+test.each([false, true])(
+  'a four-seat challenge preserves both bots and fills the remaining seat (local=%s)',
+  async (local) => {
+    const rig = friendChoices({ sides: ['white', 'black', 'red', 'blue'] });
+    try {
+      await rig.choices.challenge(
+        local ? undefined : 'bob',
+        { local, minutes: 0, increment: 0 },
+        [
+          { operation: 'difficulty', side: 'black', difficulty: 'hard' },
+          { operation: 'difficulty', side: 'blue', difficulty: 'easy' },
+        ]
+      );
+      expect(rig.room.current()).toMatchObject({
+        black: { kind: 'bot' },
+        blue: { kind: 'bot' },
+        difficulty: { black: 'hard', blue: 'easy' },
+        red: local ? { kind: 'local' } : { kind: 'invitation', person: 'bob' },
+      });
+      expect(operations(rig.sent).slice(3)).toEqual(
+        local ? ['local', 'ready', 'start'] : ['invite']
+      );
+    } finally {
+      rig.dispose();
+    }
+  }
+);

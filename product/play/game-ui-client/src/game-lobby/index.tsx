@@ -15,7 +15,7 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, createUniqueId, For, Show } from 'solid-js';
-import { GameTile, useGameMotif } from '../game-tile/index';
+import { GameTile, gameMotif, useGameMotif } from '../game-tile/index';
 import styles from './game-lobby.module.css';
 
 type GameModeFact = {
@@ -26,7 +26,8 @@ type GameModeFact = {
 };
 
 export type GameModeCardProps = {
-  /** The mode, above the game's name (`Game session`, `Rated match`). */
+  gameId?: string | undefined;
+  /** The mode or player count under the game name. */
   eyebrow: JSX.Element;
   /** The game's name: the screen's `h1`. */
   title: JSX.Element;
@@ -40,7 +41,7 @@ export type GameModeCardProps = {
 
 /**
  * `GameModeCard` -- what is about to be played, at the head of a lobby or a
- * search: the mode over the game's name, a line on the game, and what is
+ * search: the mode under the game's name, a line on the game, and what is
  * agreed (players, clock, rated or not) as a row of tiles. The game's
  * picture (`GameSubject`) stands beside its name, so the lobby opens
  * with the same face as the game's menu. Optional rules are available from the help button.
@@ -63,21 +64,20 @@ export function GameModeCard(props: GameModeCardProps): JSX.Element {
       class={styles['mode']}
       {...dataAttrs({ component: 'GameModeCard', ...props.dataSet })}
     >
-      <div class={styles['modeHelp']}>{props.help}</div>
-      <div class={styles['modeHead']}>
-        <Show when={motif()}>
-          {(picture) => (
-            <span class={styles['modeArt']}>
-              <GameTile motif={picture()} size="cover" />
-            </span>
-          )}
-        </Show>
+      <div class={styles['modeHead']} data-layout="hero">
+        <span class={styles['modeArt']}>
+          <GameTile
+            motif={props.gameId ? gameMotif(props.gameId) : motif()}
+            size="cover"
+          />
+        </span>
         <div class={styles['modeWords']}>
-          <p class={`text textCaption ${styles['eyebrow']}`}>{props.eyebrow}</p>
-          <h1 class="text textTitle min-w-0 max-w-full break-words">
-            {props.title}
-          </h1>
+          <h1 class="text textTitle min-w-0 break-words">{props.title}</h1>
+          <div class={`text textCaption ${styles['eyebrow']}`}>
+            {props.eyebrow}
+          </div>
         </div>
+        <div class={styles['modeHelp']}>{props.help}</div>
       </div>
       <Show when={summary.present()}>
         <p class={`text textBody ${styles['summary']}`}>{summary.content()}</p>

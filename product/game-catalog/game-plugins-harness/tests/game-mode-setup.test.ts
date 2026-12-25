@@ -150,6 +150,15 @@ test.each(['pong', 'light-cycles'])(
   120_000
 );
 
+test('Light Cycles searches in the selected four-rider queue', async () => {
+  await using s = await openGameMenu('light-cycles');
+  await s.apply(openGameChoice, 'alice', 'multiplayer');
+  await s.apply(tap, Handles.gameMode('light-cycles-4'));
+  await s.apply(tap, 'multiplayer-find');
+  const found = await s.read(multiplayerView, 'alice');
+  expect(found.search?.time_control).toStartWith('light-cycles-4/');
+}, 120_000);
+
 test('Pong starts a rated search from setup without choosing a clock', async () => {
   await using s = await openGameMenu('pong');
   const ui = await s.read((world) => actorUi(world, 'alice'));

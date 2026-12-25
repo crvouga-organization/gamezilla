@@ -9,7 +9,7 @@ import type {
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, omit, Show } from 'solid-js';
 import { iconPixels } from '../create-icon/index';
-import { FieldName } from '../field-label/index';
+import { FieldLabelRow, FieldName } from '../field-label/index';
 import { ChevronDownIcon } from '../icons';
 import { SelectParts } from '../picker-parts';
 
@@ -32,11 +32,16 @@ export type SelectTriggerProps<T extends SelectValue> = {
  * compact (`sm`) trigger is 32px tall but keeps a 44px hit area. Renders a
  * real `<button>` with `aria-haspopup="listbox"` / `aria-expanded`.
  */
-export function SelectLabel(props: { label: JSX.Element }): JSX.Element {
+export function SelectLabel(props: {
+  label: JSX.Element;
+  help?: JSX.Element;
+}): JSX.Element {
   return (
-    <SelectParts.Label class="mb-1">
-      <FieldName>{props.label}</FieldName>
-    </SelectParts.Label>
+    <FieldLabelRow help={props.help}>
+      <SelectParts.Label class="mb-1">
+        <FieldName>{props.label}</FieldName>
+      </SelectParts.Label>
+    </FieldLabelRow>
   );
 }
 
@@ -52,6 +57,7 @@ function triggerClass(size: SelectSize): string {
 /** A select field whose choices are grouped controls in a dialog. */
 export function SelectDialogTrigger(props: {
   title: string;
+  help?: JSX.Element | undefined;
   label: JSX.Element;
   open: boolean;
   onOpen: () => void;
@@ -61,7 +67,9 @@ export function SelectDialogTrigger(props: {
   const valueId = createUniqueId();
   return (
     <div class="box gap-1 min-w-0">
-      <FieldName id={titleId}>{props.title}</FieldName>
+      <FieldName id={titleId} help={props.help}>
+        {props.title}
+      </FieldName>
       <button
         type="button"
         class={triggerClass('lg')}

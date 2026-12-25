@@ -418,10 +418,24 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
       }
     >
       <Show
-        when={props.terms.play === 'friends'}
-        fallback={<Trans>Play against bots</Trans>}
+        when={
+          props.terms.phase === 'setup' && props.terms.clock !== 'configurable'
+        }
+        fallback={
+          <Show
+            when={props.terms.play === 'friends'}
+            fallback={<Trans>Play against bots</Trans>}
+          >
+            <Trans>Play with friends</Trans>
+          </Show>
+        }
       >
-        <Trans>Play with friends</Trans>
+        <Show
+          when={props.terms.play === 'friends'}
+          fallback={<Trans>Bots</Trans>}
+        >
+          <Trans>Friends</Trans>
+        </Show>
       </Show>
       {'\u00a0· '}
       <Phrase purpose="citation" testId={`${key()}-unrated`}>
@@ -472,6 +486,9 @@ export function PlayConditions(
             </>
           }
         >
+          <Show when={choosing() && props.play === 'ranked' && props.timed}>
+            <Trans>Find a match</Trans>
+          </Show>
           {timeTerms(props)}
           <Show when={!choosing()}>
             <Stakes terms={props} />

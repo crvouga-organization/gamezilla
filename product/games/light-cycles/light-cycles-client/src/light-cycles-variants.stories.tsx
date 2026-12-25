@@ -8,29 +8,36 @@ import {
 } from '@product/game-session-client/game-frame-table.example';
 import {
   LIGHT_CYCLES_SEATS,
+  type LightCyclesRiderCount,
   lightCyclesConfig,
 } from '@product/light-cycles-shared/light-cycles-config';
+import type { Course } from '@product/light-cycles-shared/light-cycles-course';
 import {
-  type Course,
-  courseChoice,
-} from '@product/light-cycles-shared/light-cycles-course';
+  lightCyclesDuelShared,
+  lightCyclesQuadShared,
+  lightCyclesTrioShared,
+} from '@product/light-cycles-shared/light-cycles-game';
 import { lightCyclesPositionCodec } from '@product/light-cycles-shared/light-cycles-position';
 import {
   initialLightCyclesState,
   type LightCyclesState,
 } from '@product/light-cycles-shared/light-cycles-state';
 import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
-import { createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { LightCyclesBoardView } from './light-cycles-board-view';
-import { lightCyclesFrame } from './light-cycles-frame';
 import {
   lightCyclesDuelClient,
   lightCyclesQuadClient,
+  lightCyclesTrioClient,
 } from './light-cycles-game-client';
 
-function position(riders: 2 | 4, ticks: number, course: Course = {}): string {
+function position(
+  riders: LightCyclesRiderCount,
+  ticks: number,
+  course: Course = {}
+): string {
   const config = lightCyclesConfig();
   const step = createLightCyclesStep(config);
   let state: LightCyclesState = {
@@ -55,7 +62,7 @@ function renderMode(riders: 2 | 4) {
     context: { readonly parameters: Readonly<Record<string, unknown>> }
   ) =>
     renderGameTable(
-      { gameId: 'light-cycles', presentation: presentation },
+      { gameId: client.id, presentation },
       LIGHT_CYCLES_SEATS[riders],
       args,
       context
@@ -141,21 +148,52 @@ export const QuadStormZone: Story = {
   args: { position: position(4, 210, { arena: 'storm' }) },
 };
 
-/** Compare the seven arena layouts before a duel. */
-export const ArenaPicker: Story = {
+const races = [
+  { client: lightCyclesDuelClient, shared: lightCyclesDuelShared, riders: 2 },
+  { client: lightCyclesTrioClient, shared: lightCyclesTrioShared, riders: 3 },
+  { client: lightCyclesQuadClient, shared: lightCyclesQuadShared, riders: 4 },
+] as const;
+
+/** Compare the seven arena layouts with two, three or four riders. */
+export const ArenaPicker = {
   render: () => {
-    const [course, setCourse] = createSignal<Course>({});
+    const [race, setRace] = createSignal<(typeof races)[number]>(races[0]);
+    const [choices, setChoices] = createSignal<readonly string[]>([]);
+    const preview = createMemo(() => {
+      const rules = race().shared.registration.rules;
+      return choices().reduce(
+        (fen, choice) => rules.configuration?.apply(fen, choice) ?? fen,
+        rules.initial()
+      );
+    });
     return (
       <ArenaSetup
-        gameId="light-cycles"
+        gameId={race().client.id}
         title="Light Cycles"
-        goal="Outlast the other rider."
-        options={lightCyclesFrame(2).options}
-        position={position(2, 0, course())}
-        choose={(choice) =>
-          setCourse(courseChoice(course(), choice) ?? course())
+        goal={
+          race().client.presentation.goal?.() ?? 'Outlast the other riders.'
         }
+        variants={{
+          segments: races.map(({ client }) => ({
+            key: client.id,
+            label: client.mode?.name ?? client.title,
+            players: client.players,
+          })),
+          get sides() {
+            return LIGHT_CYCLES_SEATS[race().riders];
+          },
+          get local() {
+            return race().riders === 2;
+          },
+          onSelect: (id) => {
+            const next = races.find(({ client }) => client.id === id);
+            if (next) setRace(next);
+          },
+        }}
+        options={race().client.presentation.frame.options}
+        position={preview()}
+        choose={(choice) => setChoices((prior) => [...prior, choice])}
       />
     );
   },
-};
+} satisfies Story;

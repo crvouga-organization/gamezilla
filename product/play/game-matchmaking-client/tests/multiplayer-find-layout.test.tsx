@@ -335,6 +335,33 @@ test('speed headings stay clear and clock help explains all ratings once', () =>
   expect(screen.queryByTestId('multiplayer-rating-settles')).toBeNull();
 });
 
+function checkPresetAndClockHelp() {
+  expect(screen.queryByText('Game presets')).toBeNull();
+  const presetHelp = screen.getByTestId('multiplayer-preset-guide');
+  expect(
+    presetHelp
+      .closest('[data-field-label-row]')
+      ?.querySelector('[data-field-name]')?.textContent
+  ).toBe('Game preset');
+  const clockHelp = screen.getByTestId('multiplayer-clock-guide');
+  expect(
+    clockHelp
+      .closest('[data-component="ResponsiveSurfaceHeader"]')
+      ?.querySelector('h2')?.textContent
+  ).toBe('Time control');
+  expect(clockHelp.closest('h2, button button')).toBeNull();
+  clockHelp.click();
+  expect(screen.getByText(/Daily clocks/)).toBeVisible();
+  expect(screen.queryByText(/Each preset/)).toBeNull();
+  closeHelp();
+  expect(presetHelp.closest('label, button button')).toBeNull();
+  presetHelp.click();
+  expect(screen.getByText(/Each preset/)).toBeVisible();
+  expect(screen.queryByText(/Daily clocks/)).toBeNull();
+  closeHelp();
+  expect(screen.queryByText(/Each preset/)).toBeNull();
+}
+
 test('time control, preset, and increment inputs render directly without card panels or competing solid buttons', () => {
   const { container } = mountScreen({
     stage: 'idle',
@@ -377,10 +404,7 @@ test('time control, preset, and increment inputs render directly without card pa
   ].map((button) => button.getAttribute('data-testid'));
   expect(filled).toEqual(['multiplayer-find']);
 
-  screen.getByTestId('multiplayer-clock-guide').click();
-  expect(screen.getByText(/Each preset/)).toBeVisible();
-  closeHelp();
-  expect(screen.queryByText(/Each preset/)).toBeNull();
+  checkPresetAndClockHelp();
   screen.getByTestId('multiplayer-presets').click();
   const preset = screen.getByTestId('multiplayer-preset-salvo');
   expect(preset.getAttribute('aria-selected')).toBe('false');

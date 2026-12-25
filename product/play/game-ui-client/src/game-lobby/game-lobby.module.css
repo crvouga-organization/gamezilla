@@ -12,42 +12,23 @@
   align-self: center;
 }
 .mode {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-2);
   min-width: 0;
-  padding: var(--ui-space-1);
+  padding-block: var(--ui-space-2);
 }
 .modeHead {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-4);
+  gap: var(--ui-space-3);
   min-width: 0;
 }
-.screen[data-measure="menu"] .mode {
-  align-items: center;
-  text-align: center;
-  padding-block: var(--ui-space-4);
-}
-.screen[data-measure="menu"] .modeHead {
-  flex-direction: column;
-  gap: var(--ui-space-3);
-}
-.screen[data-measure="menu"] .modeArt {
-  width: 4.5rem;
-  height: 4.5rem;
-}
-.screen[data-measure="menu"] .modeWords {
-  align-items: center;
-}
-.screen[data-measure="menu"] .summary {
-  max-width: var(--ui-max-width-form);
-}
 .modeHelp {
-  position: absolute;
-  inset-block-start: var(--ui-space-2);
-  inset-inline-end: 0;
+  flex: none;
+}
+.modeHelp:empty {
+  display: none;
 }
 .modeArt {
   flex: none;
@@ -55,14 +36,11 @@
   height: 3.5rem;
 }
 .modeWords {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-1);
+  flex: 1;
   min-width: 0;
 }
 .eyebrow {
   color: var(--ui-color-text-secondary);
-  font-weight: var(--ui-font-weight-semibold);
 }
 .summary {
   color: var(--ui-color-text-secondary);

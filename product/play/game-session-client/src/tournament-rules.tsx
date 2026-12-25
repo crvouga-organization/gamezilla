@@ -117,6 +117,9 @@ export function TournamentRules(props: {
       toggleTestId="tournament-rules"
     >
       <Section purpose="description">
+        <Narrative purpose="metadata">
+          <Trans>Only people in this space can join.</Trans>
+        </Narrative>
         <FormatRules
           arena={props.arena}
           swiss={props.swiss}

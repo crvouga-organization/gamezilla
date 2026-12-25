@@ -3,11 +3,19 @@ import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
 import {
   GameSetupMode,
+  GameSetupModeContext,
   useSetupGameName,
 } from '@product/spaces-client/game-setup-mode';
 import { useOfferGameInvites } from '@product/spaces-client/space-management-context';
 import type { JSX } from '@solidjs/web';
-import { createMemo, merge, Show } from 'solid-js';
+import {
+  createMemo,
+  merge,
+  onSettled,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';
 import { setupTimeControl } from './game-frame-status-view';
 import type { FramePlaceProps } from './game-session-screen-view';
@@ -131,6 +139,34 @@ function useSetupInvites(
   });
 }
 
+function PlayerSetup(props: { session: FramePlaceProps }): JSX.Element {
+  const family = useContext(GameSetupModeContext);
+  const arena = () => {
+    const options = props.session.setup?.options;
+    const group = options?.groups.find((option) => option.id === 'arena');
+    if (!options?.editable || group?.kind !== 'choice') return undefined;
+    return { group, value: group.read(options.position) };
+  };
+  const previous = untrack(() => family?.takeArena?.());
+  if (previous)
+    onSettled(() => {
+      const current = untrack(arena);
+      if (
+        current &&
+        previous !== current.value &&
+        current.group.options.some((option) => option.value === previous)
+      ) {
+        void untrack(() =>
+          props.session.onChoose({
+            operation: 'rules',
+            choice: current.group.encode(previous),
+          })
+        );
+      }
+    });
+  return <GameSetupMode activity={props.session.mode} arena={arena()?.value} />;
+}
+
 export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
   const state = useSessionSetup(props);
   const { gameName, bots, table } = state;
@@ -172,7 +208,7 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
         clock={setupTimeControlOrDefault()}
       />
       <Show when={!table()}>
-        <GameSetupMode activity={props.session.mode} />
+        <PlayerSetup session={props.session} />
       </Show>
       {setupBody(props, state)}
       {props.session.otherGame}

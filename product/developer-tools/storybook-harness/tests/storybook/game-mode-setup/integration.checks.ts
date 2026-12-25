@@ -57,3 +57,73 @@ test('Quoridor game-mode-setup game-sessions', async ({ page }, info) => {
     animations: 'disabled',
   });
 });
+
+test('setup keeps the cover, title and help aligned across destinations', async ({
+  page,
+}) => {
+  const viewport = { width: 390, height: 844, globals: {}, suffix: '' };
+  await verifyStoryScenario(
+    page,
+    'screens-space-home--host-choosing',
+    viewport
+  );
+  const heading = page.getByText('Pick a game', { exact: true });
+  await expect(heading).toHaveCount(1);
+  expect(
+    await heading.evaluate(
+      (el) => el.closest('section')?.getBoundingClientRect().width
+    )
+  ).toBeLessThanOrEqual(1);
+  let reference: readonly string[] | undefined;
+  for (const story of [
+    'game-home--shared-choices',
+    'game-sessions-home--no-game',
+    'game-sessions-home--play-bot',
+    'matchmaking-home--word-tiles-three',
+    'history-tournaments--new-round-robin',
+    'puzzles-setup--ready',
+    'game-sessions-setup--friends-and-bots',
+    'game-sessions-setup--bot-table-many-bots',
+  ]) {
+    await verifyStoryScenario(page, 'screens-' + story, viewport);
+    const header = page.locator('[data-layout="hero"]');
+    await expect(header.getByRole('button')).toBeVisible();
+    const layout = await header.evaluate((el) =>
+      [
+        el,
+        el.firstElementChild,
+        el.querySelector('h1'),
+        el.querySelector('button'),
+      ].map((node) => {
+        if (!node) throw new Error('Missing setup header element');
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return [x, y, width, height, getComputedStyle(node).fontSize].join(',');
+      })
+    );
+    reference ??= layout;
+    expect(layout, story).toEqual(reference);
+  }
+});
+
+test('a seat picker near the bottom shows all choices above its trigger', async ({
+  page,
+}) => {
+  await verifyStoryScenario(
+    page,
+    'screens-game-sessions-setup--friends-and-bots',
+    {
+      width: 390,
+      height: 844,
+      globals: {},
+      suffix: '',
+    }
+  );
+  const trigger = page.getByTestId('game-session-red-holder');
+  await trigger.click();
+  await expect(page.getByTestId('game-session-red-take')).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(page.getByTestId('game-session-red-close')).toBeInViewport({
+    ratio: 1,
+  });
+});

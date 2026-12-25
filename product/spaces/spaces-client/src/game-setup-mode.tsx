@@ -1,5 +1,8 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  Choice,
+  SetupChoice,
+} from '@platform/ui-semantic-client/semantic-selection';
 import type {
   GameClientAction,
   GameClientMode,
@@ -20,7 +23,8 @@ export const GameSetupModeContext = createContext<{
     readonly actions?: readonly GameClientAction[] | undefined;
   }[];
   readonly selected: string;
-  readonly onSelect: ((game: string) => void) | undefined;
+  readonly onSelect: ((game: string, arena?: string) => void) | undefined;
+  readonly takeArena?: () => string | undefined;
 } | null>(null);
 
 export function useSetupGameName() {
@@ -82,11 +86,12 @@ export function modeArtwork(segment: {
   return count === 2 || count === 3 || count === 4 ? seats[count] : undefined;
 }
 
-/** A host selects the rules before opening a table or starting a search. */
-export function GameSetupMode(props: {
+type ModeProps = {
   activity: GameQuickActionKind;
   disabled?: boolean;
-}): JSX.Element {
+  arena?: string | undefined;
+};
+function useModeSelection(props: ModeProps) {
   const mode = useContext(GameSetupModeContext);
   const { t } = useLingui();
   const supported = () =>
@@ -95,25 +100,65 @@ export function GameSetupMode(props: {
         segment.actions === undefined ||
         segment.actions.some((action) => action.kind === props.activity)
     ) ?? [];
-  const label = () =>
-    mode?.label ?? (isPlayerCountFamily(supported()) ? t`Players` : t`Mode`);
+  const counts = () => isPlayerCountFamily(mode?.segments ?? []);
+  const selection = {
+    get label() {
+      return mode?.label ?? (counts() ? t`Players` : t`Mode`);
+    },
+    get options() {
+      return supported().map((segment) => ({
+        art: modeArtwork(segment),
+        key: segment.key,
+        label: counts() ? String(segment.players) : segment.label,
+        testid: Handles.gameMode(segment.key),
+      }));
+    },
+    get value() {
+      return mode?.selected ?? '';
+    },
+    get disabled() {
+      return props.disabled === true || mode?.onSelect === undefined;
+    },
+    change: (id: string) => {
+      if (counts() && props.arena !== undefined)
+        mode?.onSelect?.(id, props.arena);
+      else mode?.onSelect?.(id);
+    },
+    get dataSet() {
+      return { testid: Handles.gameModes, value: mode?.selected };
+    },
+  };
+  return { counts, selection };
+}
+
+/** A host selects the rules before opening a table or starting a search. */
+export function GameSetupMode(props: ModeProps): JSX.Element {
+  const { counts, selection } = useModeSelection(props);
   return (
-    <Show when={mode !== null && supported().length > 1 ? mode : undefined}>
-      {(choice) => (
-        <SetupChoice
-          label={label()}
-          options={supported().map((segment) => ({
-            art: modeArtwork(segment),
-            key: segment.key,
-            label: segment.label,
-            testid: Handles.gameMode(segment.key),
-          }))}
-          value={choice().selected}
-          disabled={props.disabled === true || choice().onSelect === undefined}
-          change={(id) => choice().onSelect?.(id)}
-          dataSet={{ testid: Handles.gameModes }}
+    <Show when={selection.options.length > 1}>
+      <Show
+        when={counts()}
+        fallback={
+          <SetupChoice
+            label={selection.label}
+            value={selection.value}
+            disabled={selection.disabled}
+            options={selection.options}
+            change={selection.change}
+            dataSet={selection.dataSet}
+          />
+        }
+      >
+        <Choice
+          purpose="mode"
+          label={selection.label}
+          value={selection.value}
+          disabled={selection.disabled}
+          options={selection.options}
+          change={selection.change}
+          dataSet={selection.dataSet}
         />
-      )}
+      </Show>
     </Show>
   );
 }

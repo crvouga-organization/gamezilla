@@ -157,11 +157,14 @@ export type Alternative<K extends string, Label = string> = {
 };
 
 type Alternatives<K extends string, Label = string> = Named & {
+  help?: JSX.Element | undefined;
   options: readonly Alternative<K, Label>[];
 };
 
 type GroupedChoice = {
   purpose?: 'gallery';
+  help?: JSX.Element | undefined;
+  surfaceHelp?: JSX.Element | undefined;
   title: string;
   value: string;
   label: JSX.Element;
@@ -177,6 +180,7 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
     <>
       <SelectDialogTrigger
         title={props.title}
+        help={props.help}
         label={props.label}
         open={open()}
         onOpen={() => setOpen(true)}
@@ -184,6 +188,7 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
       />
       <ResponsiveSurface
         title={props.title}
+        help={props.surfaceHelp}
         size={props.purpose === 'gallery' ? 'large' : 'medium'}
         visible={open()}
         onClose={close}
@@ -218,6 +223,7 @@ export function SetupChoice<K extends string>(
       fallback={
         <Select
           size="lg"
+          help={props.help}
           label={props.label ?? props.accessibleName}
           aria-label={props.accessibleName}
           placeholder={props.placeholder}
@@ -239,10 +245,13 @@ export function SetupChoice<K extends string>(
       }
     >
       <ChipGroup
+        help={props.help}
         inline
         options={props.options.map((item) => ({
           ...item,
-          icon: mark(item.art, true),
+          get icon() {
+            return mark(item.art, true);
+          },
         }))}
         selected={props.value}
         onSelect={props.change}
@@ -269,9 +278,12 @@ export function Choice<K extends string>(
       when={together()}
       fallback={
         <ChipGroup
+          help={props.help}
           options={props.options.map((item) => ({
             ...item,
-            icon: mark(item.art, true),
+            get icon() {
+              return mark(item.art, true);
+            },
           }))}
           selected={props.value}
           onSelect={props.change}
@@ -287,7 +299,7 @@ export function Choice<K extends string>(
     >
       <StackVertical gap="xs">
         <Show when={!props.labelledByHeading}>
-          <FieldName>{props.accessibleName}</FieldName>
+          <FieldName help={props.help}>{props.accessibleName}</FieldName>
         </Show>
         <SegmentedControl
           segments={props.options}
@@ -331,6 +343,7 @@ export function Subset<K extends string>(
 ): JSX.Element {
   return (
     <ChipGroup
+      help={props.help}
       selection="multiple"
       options={props.options}
       selected={props.value}
@@ -348,6 +361,7 @@ type SelectionProps<K extends SelectValue> = Named &
     options: readonly Omit<SelectOption<K>, 'preview'>[];
     labelledByHeading?: true;
     question?: JSX.Element;
+    help?: JSX.Element;
     placeholder?: LocalizedString;
     lookup?: boolean;
     inputDataSet?: Tracking;
@@ -391,6 +405,7 @@ export function Selection<K extends SelectValue>(
       size={plan().size}
       searchable={plan().searchable}
       surfaceTitle={props.question}
+      help={props.help}
       label={
         props.label ??
         (props.labelledByHeading ? undefined : props.accessibleName)

@@ -145,10 +145,9 @@ test('Light Cycles configures player count and Arena before setup, including aft
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get(Handles.gameModes).expect.visible();
   await ui.get('game-session-option-arena').expect.visible();
-  await s.apply(tap, Handles.gameModes);
-  await s.apply(tap, Handles.gameMode('light-cycles-3'));
   await s.apply(tap, 'game-session-option-arena');
   await s.apply(tap, 'game-session-option-arena-labyrinth');
+  await s.apply(tap, Handles.gameMode('light-cycles-3'));
   await s.apply(tap, 'game-session-start');
   const first = await underWay(s);
   expect(first.sides).toHaveLength(3);
@@ -170,7 +169,6 @@ test('Light Cycles configures player count and Arena before setup, including aft
   await s.apply(goBackInGame, 'alice');
   await s.apply(goBackInGame, 'alice');
   await s.apply(openGameChoice, 'alice', 'vs-human');
-  await s.apply(tap, Handles.gameModes);
   await s.apply(tap, Handles.gameMode('light-cycles'));
   await s.apply(tap, 'friend-device-local');
   await ui.get('game-session-option-arena').expect.visible();

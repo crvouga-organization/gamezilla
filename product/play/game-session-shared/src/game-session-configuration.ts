@@ -9,6 +9,7 @@ import type {
   GameSessionSide,
 } from './game-session-state';
 import {
+  BOT_GAME_SESSION_SIDE,
   CLOSED_GAME_SESSION_SIDE,
   gameSessionPersonSide,
   gameSessionSharesBoard,
@@ -129,6 +130,7 @@ export function configureGameSession(
     case 'difficulty':
       return {
         ...game,
+        [choice.side]: BOT_GAME_SESSION_SIDE,
         difficulty: { ...game.difficulty, [choice.side]: choice.difficulty },
         ready: [],
         revision: game.revision + 1,
