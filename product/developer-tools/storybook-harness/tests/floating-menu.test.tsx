@@ -401,3 +401,41 @@ describe('FloatingMenu header badge', () => {
     expect(screen.getByText('Ada')).toBeInTheDocument();
   });
 });
+
+describe('FloatingMenu close animation', () => {
+  test('every painted surface fades with the menu; the positioning wrapper paints nothing', () => {
+    renderUi(() => (
+      <SurfaceStackProvider>
+        <FloatingMenu
+          open
+          onClose={() => {}}
+          anchor={ANCHOR}
+          content={{
+            rows: [
+              {
+                type: 'item',
+                id: 'settings',
+                label: 'Settings',
+                icon: SettingsIcon,
+              },
+            ],
+          }}
+          label="Account"
+          notice="Settings is unavailable here."
+        />
+      </SurfaceStackProvider>
+    ));
+    // Regression: the wrapper kept a full-strength shadow-float (its inset
+    // ring reads as a border) while the card faded, and the notice had no
+    // exit animation at all. Both surfaces must animate themselves.
+    const panel = mustQuery('[data-component="FloatingMenuPanel"]');
+    expect(panel.className).not.toMatch(/\bshadow-float\b/);
+    expect(panel.className).not.toMatch(/\bborder\b/);
+    expect(mustQuery('[data-component="FloatingMenuCard"]').className).toMatch(
+      /\bsurfaceEnter\b/
+    );
+    expect(
+      mustQuery('[data-component="FloatingMenuNotice"]').className
+    ).toMatch(/\bsurfaceEnter\b/);
+  });
+});
