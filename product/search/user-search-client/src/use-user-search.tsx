@@ -1,6 +1,4 @@
 import { useTimers } from '@platform/clock-client/solid';
-import type { Sql } from '@platform/sql-shared/sql';
-import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   drawRegion,
@@ -19,7 +17,6 @@ import {
 import { useMyId } from '@product/auth-client/use-current-user';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { displayUsername } from '@product/moderation-shared/display';
-import type { UserWritten } from '@product/moderation-shared/user-written';
 import { useDenialView } from '@product/permissions-client/denial-surface';
 import { useCan, useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -28,7 +25,6 @@ import {
   type SearchPeopleResult,
   searchPeople,
 } from '@product/user-search-shared/search-people-query';
-import { scoreUserSearchMatch } from '@product/user-search-shared/user-search-match';
 import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import {
   USER_SEARCH_DEBOUNCE_MS,
@@ -42,65 +38,11 @@ import {
   createSignal,
   untrack,
 } from 'solid-js';
-
-type SearchHitRow = {
-  readonly id: string;
-  readonly username: UserWritten<'username'>;
-  readonly avatar_config: string | null;
-};
-
-type HiderRow = {
-  readonly id: string;
-};
-
-function emptySearchSql(): Sql<SearchHitRow> {
-  return sql<SearchHitRow>`
-    SELECT
-      CAST(NULL AS TEXT) AS id,
-      CAST(NULL AS TEXT) AS username,
-      CAST(NULL AS TEXT) AS avatar_config
-    WHERE false
-  `;
-}
-
-function localHidersSql(myId: string): Sql<HiderRow> {
-  if (myId.length === 0) {
-    return sql<HiderRow>`SELECT CAST(NULL AS TEXT) AS id WHERE false`;
-  }
-  return sql<HiderRow>`
-    SELECT their_block.blocker_id AS id
-    FROM friends_blocks AS their_block
-    LEFT JOIN friends_blocks AS my_block
-      ON my_block.blocker_id = ${myId}
-        AND my_block.blocked_id = their_block.blocker_id
-        AND my_block.deleted_at IS NULL
-    WHERE their_block.deleted_at IS NULL
-      AND their_block.blocked_id = ${myId}
-      AND my_block.blocker_id IS NULL
-  `;
-}
-
-function localProfilesSql(myId: string, query: string): Sql<SearchHitRow> {
-  if (myId.length === 0 || query.length === 0) {
-    return emptySearchSql();
-  }
-  return sql<SearchHitRow>`
-    SELECT
-      p.id,
-      p.username,
-      p.avatar_config
-    FROM profile AS p
-    WHERE p.id <> ${myId}
-      AND p.deleted_at IS NULL
-      AND p.username_norm <> ''
-      AND NOT EXISTS (
-        SELECT 1
-        FROM (${localHidersSql(myId)}) AS hider
-        WHERE hider.id = p.id
-      )
-    ORDER BY p.username_norm ASC
-  `;
-}
+import {
+  localHidersSql,
+  localProfilesSql,
+  rankProfiles,
+} from './local-profiles';
 
 function useDebouncedSearchQuery(
   query: Accessor<string>,
@@ -197,40 +139,12 @@ function createLocalFallbackResults(
   const results = createMemo((): readonly UserSearchResult[] => {
     const query = debouncedQuery();
     if (query.length === 0) return [];
-    const policy = moderation();
-    const scored: {
-      readonly score: number;
-      readonly name: string;
-      readonly hit: UserSearchResult;
-    }[] = [];
-    for (const row of local.rows()) {
-      if (row.id.length === 0) continue;
-      const shown = displayUsername(policy, row.username, row.id);
-      if (shown.masked || shown.text === null || shown.text.length === 0) {
-        continue;
-      }
-      const score = scoreUserSearchMatch(query, {
-        userId: row.id,
-        username: shown.text,
-      });
-      if (score === null) continue;
-      scored.push({
-        score,
-        name: shown.text.toLowerCase(),
-        hit: {
-          userId: row.id,
-          username: row.username,
-          avatarConfig: row.avatar_config,
-        },
-      });
-    }
-    scored.sort(
-      (a, b) =>
-        b.score - a.score ||
-        a.name.localeCompare(b.name, 'en') ||
-        a.hit.userId.localeCompare(b.hit.userId, 'en')
+    return rankProfiles(
+      local.rows(),
+      query,
+      moderation(),
+      USER_SEARCH_MAX_RESULTS
     );
-    return scored.slice(0, USER_SEARCH_MAX_RESULTS).map((entry) => entry.hit);
   });
   return { local, results };
 }
