@@ -4,8 +4,6 @@ import type { ReadableLogRecord } from '@opentelemetry/sdk-logs';
 import type { ResourceMetrics } from '@opentelemetry/sdk-metrics';
 import type { ReadableSpan } from '@opentelemetry/sdk-trace-base';
 
-// The SDK groups by resource identity. Keep shared references within a batch,
-// without cloning the provider, async detectors or span processor graph.
 function resources() {
   const known = new Map<Resource, Pick<Resource, 'attributes' | 'schemaUrl'>>();
   return (resource: Resource) => {

@@ -141,8 +141,6 @@ function FollowTarget(): JSX.Element {
   );
 }
 
-// Glide moves the transform every frame. Only invalidate the lettering,
-// follow action, turn preview and data attributes on a discrete change.
 function sameRiderCell(a: TrailRider, b: TrailRider) {
   return (
     a.index === b.index &&
@@ -169,7 +167,6 @@ type HeadProps = {
   testId: string;
 };
 
-/** The chassis shows the current heading. A detached chevron shows the queued turn. */
 export function RiderHead(props: HeadProps): JSX.Element {
   const rider = createMemo(() => props.rider, { equals: sameRiderCell });
   return (

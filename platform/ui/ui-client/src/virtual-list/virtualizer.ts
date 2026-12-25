@@ -55,7 +55,6 @@ const measureKeptRow: NonNullable<
   );
 };
 
-// Keep the active control mounted when a pointer scrolls the list away from it.
 function includeFocus(index: number | null) {
   return (range: Range) => {
     const visible = defaultRangeExtractor(range);
@@ -72,7 +71,6 @@ export function createListVirtualizer(
 ): ListVirtualizer {
   const [reports, setReports] = createSignal(0);
   const [focused, focus] = createSignal<number | null>(null);
-  // Focus changes must not invalidate the measurement cache for the full list.
   const base = createMemo(options);
   let deriving = false;
   const resolved = createMemo<VirtualizerOptions<HTMLElement, HTMLDivElement>>(

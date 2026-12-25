@@ -120,8 +120,6 @@ function compositeRoom(
   return { width, height, workspace };
 }
 
-// A shorter room can shrink the existing drawing directly. Reflow at
-// natural size only when wrapping can change or more space opens up.
 function needsReflow(
   previous: CompositeRoom | undefined,
   room: CompositeRoom
@@ -184,7 +182,6 @@ function fitContents(
   return {
     read,
     settle(reset: boolean): void {
-      // Only a zoom change can invalidate this sample before the next paint.
       for (let pass = 0; pass < COMPOSITE_SETTLE_PASSES; pass++) {
         const previous = scale;
         read(pass === 0 && reset);

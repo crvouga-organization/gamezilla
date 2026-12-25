@@ -40,8 +40,6 @@ function encode(name: string, value: unknown): Collected {
 function sizeOf(item: Collected): number {
   if (item.status === 'unavailable')
     return encoder.encode(JSON.stringify(item)).byteLength;
-  // Count just the wrapper, replacing the four bytes of null with the
-  // already measured value. Discarded provider results never need parsing.
   const wrapper = { name: item.name, status: item.status, value: null };
   return encoder.encode(JSON.stringify(wrapper)).byteLength - 4 + item.bytes;
 }

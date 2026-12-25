@@ -36,7 +36,6 @@ function isDigit(code: number): boolean {
 
 function runCell(token: string, previous: string, count: number) {
   const cell = TOKEN_CELLS[token];
-  // A singleton must omit its count. Adjacent runs of one owner must merge.
   return count === 1 || cell === previous ? undefined : cell;
 }
 

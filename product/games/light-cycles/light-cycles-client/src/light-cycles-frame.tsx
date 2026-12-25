@@ -343,8 +343,7 @@ function roundFacts(state: LightCyclesState | null, side: GameSide) {
   if (!rider) return [];
   const mark = String(index);
   let cells = 0;
-  for (let i = 0; i < state.trails.length; i++)
-    if (state.trails[i] === mark) cells++;
+  for (const cell of state.trails) if (cell === mark) cells++;
   const stats = [t`${cells} trail cells`];
   const drive = rider.drive;
   if (drive) {

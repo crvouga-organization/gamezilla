@@ -81,8 +81,6 @@ export function browserTelemetryPreparation(
 
 function observePage(page: PageLifecycle, stop: () => void) {
   let leaving = false;
-  // A pagehide may precede visibilitychange. Release pending work to the
-  // inline serializer before the SDK's flush, including when entering BFCache.
   const leave = page.onLeave(
     () => {
       leaving = true;

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { openActor } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { present } from '@platform/assert-shared/present';
 import { simulationActor } from '@product/game-simulation-shared/simulation-actor';
 import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
@@ -13,6 +14,9 @@ import {
   lightCyclesPositionCodec,
   lightCyclesStart,
 } from '@product/light-cycles-shared/light-cycles-position';
+import trio from '../src/light-cycles-3-simulation.actor';
+import quad from '../src/light-cycles-4-simulation.actor';
+import duel from '../src/light-cycles-simulation.actor';
 
 const work = {
   epoch: 'race',
@@ -33,10 +37,10 @@ function raceSnapshot(position: string) {
 }
 
 test('Light Cycles actors unpack trails and buffer spectator frames for every seat count', async () => {
-  for (const [count, game] of [
-    [2, lightCyclesDuelShared],
-    [3, lightCyclesTrioShared],
-    [4, lightCyclesQuadShared],
+  for (const [count, game, entry] of [
+    [2, lightCyclesDuelShared, duel],
+    [3, lightCyclesTrioShared, trio],
+    [4, lightCyclesQuadShared, quad],
   ] as const) {
     const simulation = present(
       game.registration.simulation,
@@ -45,7 +49,14 @@ test('Light Cycles actors unpack trails and buffer spectator frames for every se
     const state = lightCyclesStart(count, 3, { trailLimit: 12 });
     const position = lightCyclesPositionCodec(count).encode(state);
     const ref = openActor(
-      simulationActor(game.registration.rules.id + '-simulation', simulation)
+      simulationActor(game.registration.rules.id + '-simulation', simulation),
+      {
+        host: () => {
+          const [client, server] = localPorts();
+          entry(server);
+          return client;
+        },
+      }
     );
     const snapshot = raceSnapshot(position);
     try {

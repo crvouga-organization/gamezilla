@@ -49,35 +49,6 @@ type PreparedTrails = {
   readonly radar: readonly TrailShape[];
 };
 
-function maskHeads(
-  mask: Int32Array,
-  cells: string,
-  riders: readonly Indexed[],
-  width: number,
-  height: number
-) {
-  function ownedCell(index: number, x: number, y: number) {
-    if (x < 0 || y < 0 || x >= width || y >= height) return -1;
-    const at = y * width + x;
-    return owner(cells.charCodeAt(at)) === index ? at : -1;
-  }
-
-  mask.fill(-1);
-  for (const { index, x, y, drawn } of riders) {
-    if (!drawn) continue;
-    const head = ownedCell(index, x, y);
-    const from = ownedCell(
-      index,
-      x + Math.sign(drawn.x - x),
-      y + Math.sign(drawn.y - y)
-    );
-    mask[index * 2] = head;
-    if (from !== head) mask[index * 2 + 1] = from;
-  }
-}
-
-// Restore the integer cells covered by the animated tips on the main field.
-// The radar uses solid fills, so it can reuse the rest of each path verbatim.
 function radarShapes(
   shapes: readonly TrailShape[],
   masked: Int32Array,
@@ -96,11 +67,35 @@ function radarShapes(
   return radar;
 }
 
-// Each arena owns its two tiny masks. Fractional movement changes the tip
-// rectangle but neither of its endpoints, so all SVG paths stay intact.
 export function createTrailGeometry() {
   const masked = new Int32Array(OWNERS * 2);
   const next = new Int32Array(masked.length);
+  function maskHeads(
+    cells: string,
+    riders: readonly Indexed[],
+    width: number,
+    height: number
+  ) {
+    function ownedCell(index: number, x: number, y: number) {
+      if (x < 0 || y < 0 || x >= width || y >= height) return -1;
+      const at = y * width + x;
+      return owner(cells.charCodeAt(at)) === index ? at : -1;
+    }
+
+    next.fill(-1);
+    for (const { index, x, y, drawn } of riders) {
+      if (!drawn) continue;
+      const head = ownedCell(index, x, y);
+      const from = ownedCell(
+        index,
+        x + Math.sign(drawn.x - x),
+        y + Math.sign(drawn.y - y)
+      );
+      next[index * 2] = head;
+      if (from !== head) next[index * 2 + 1] = from;
+    }
+  }
+
   let previous:
     | { cells: string; width: number; height: number; trails: PreparedTrails }
     | undefined;
@@ -114,7 +109,7 @@ export function createTrailGeometry() {
       width,
       'trail arena width must be a positive integer'
     );
-    maskHeads(next, cells, riders, width, height);
+    maskHeads(cells, riders, width, height);
     if (
       previous?.cells === cells &&
       previous.width === width &&

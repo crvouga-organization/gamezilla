@@ -1,14 +1,22 @@
 import { expect, test } from 'bun:test';
 import { installActorHost, openActor } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import {
   readDepot,
   shifts,
   solveRelay,
 } from '@product/sokoban-shared/relay-rules';
 import { relaySolver, requestRelaySolution } from '../src/relay-solver';
+import entry from '../src/sokoban-relay.actor';
 
 test('relay actor preserves shortest paths, impossible boards and search limits', async () => {
-  const actor = openActor(relaySolver);
+  const actor = openActor(relaySolver, {
+    host: () => {
+      const [client, server] = localPorts();
+      entry(server);
+      return client;
+    },
+  });
   try {
     for (const rows of shifts) {
       expect(await actor.ask(rows)).toEqual(solveRelay(readDepot(rows)));

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
+import startWorker, {
   backgroundActor,
   openBackgroundPainter,
 } from '@product/numberlink-client/path-background.actor';
@@ -35,6 +35,18 @@ function background() {
     },
   };
 }
+
+test('the drawing worker advertises the same actor the board opens', () => {
+  const posted: unknown[] = [];
+  startWorker({
+    post: (frame) => posted.push(frame),
+    listen: () => {},
+    close: () => {},
+  });
+  expect(posted).toEqual([
+    { kind: 'ready', id: expect.any(Number), data: backgroundActor.name },
+  ]);
+});
 
 test('the offscreen actor draws severed paths and transfers its bitmap', async () => {
   let strokes = 0;

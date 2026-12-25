@@ -147,7 +147,7 @@ function TitleLine(props: {
   readonly plain: boolean;
   readonly fit: FitLine;
 }): JSX.Element {
-  const [compact, setCompact] = createSignal(props.entry.tight);
+  const [compact, setCompact] = createSignal(untrack(() => props.entry.tight));
   const [source, setSource] = createSignal<HTMLSpanElement>();
   return (
     <div
@@ -198,8 +198,6 @@ function visibleWords(source: HTMLElement): string {
   return copy.textContent;
 }
 
-// Measure the original clamp without restyling the live line. Generated
-// content keeps the text and controls in the status unique.
 function NormalLine(props: {
   source: HTMLElement;
   thinking: boolean;

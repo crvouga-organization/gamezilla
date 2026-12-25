@@ -94,7 +94,6 @@ export class TtsAudioCache {
       (size !== undefined && bytes !== size)
     ) {
       this.forget(key);
-      // A known truncated clip must not survive as an unindexed recording.
       if (bytes !== null && !this.writing.has(key))
         await this.store.delete(key);
       return false;
@@ -280,8 +279,6 @@ export class TtsAudioCache {
   }
 
   private async writeIndex(previous: Promise<void> | undefined): Promise<void> {
-    // Snapshot only once the previous write finishes. Edits during the wait
-    // join this write, including a final flush from dispose().
     await previous;
     this.queued = false;
     assert.nonNegativeInteger(
@@ -299,7 +296,6 @@ export class TtsAudioCache {
         );
         this.lastIndex = text;
       } catch {
-        // The index is recoverable. A later change can retry the snapshot.
         this.lastIndex = undefined;
       }
     }

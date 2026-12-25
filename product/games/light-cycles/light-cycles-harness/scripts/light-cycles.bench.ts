@@ -88,8 +88,6 @@ function botMovementTicks() {
   };
 }
 
-// Rotate through real positions so an unchanged benchmark fixture cannot
-// turn the uncached measurement into a repeated board read.
 function codecRoundTrip(stride: number) {
   const codec = LIGHT_CYCLES_QUAD_CODEC;
   const engine = botArena();

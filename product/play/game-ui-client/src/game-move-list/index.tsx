@@ -20,7 +20,6 @@ export type GameMoveListEntry = {
 };
 
 export type GameMoveListProps = {
-  /** Consecutive moves in play order. Long records can format each move on demand. */
   moves: Pick<readonly GameMoveListEntry[], 'length' | 'at'>;
   /**
    * Moves per numbered turn: the seats in rotation (2 for chess:
@@ -522,8 +521,6 @@ function watchMoveList(
     ([layout, current]) => {
       if (layout !== 'table' || record.restore()) return;
       const root = readRoot();
-      // An absolute seek may replace every row. Follow the selection only if
-      // removing a focused move left the document without a focus target.
       if (
         root &&
         focused &&

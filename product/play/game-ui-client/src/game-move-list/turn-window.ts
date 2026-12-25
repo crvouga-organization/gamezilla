@@ -6,7 +6,6 @@ export type Turn = {
   readonly moves: readonly GameMoveListEntry[];
 };
 
-// Keep whole turns, including when the supplied record begins mid-turn.
 const TURN_BLOCK = 20;
 const TABLE_TURNS = TURN_BLOCK * 4;
 
@@ -38,7 +37,6 @@ type Anchor = {
   readonly before: DOMRect;
 };
 
-/** Paging by scroll keeps the same row under the pointer, even for variable-width notation. */
 function restoreAnchor(anchor: Anchor): void {
   const { row, scroller, horizontal, before } = anchor;
   const after = row.getBoundingClientRect();
@@ -71,7 +69,6 @@ export function createTurnWindow(props: GameMoveListProps) {
   const [start, setStart] = createSignal(() => {
     const current = turnOf(props.current, props.perTurn);
     if (props.layout === 'turn') return current;
-    // Keep the same range during nearby steps and most playback ticks.
     return clamp(current - ((current - 1) % TURN_BLOCK) - TURN_BLOCK);
   });
   const turns = createMemo(() => {

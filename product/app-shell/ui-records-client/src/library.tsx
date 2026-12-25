@@ -78,10 +78,8 @@ type LibraryProps<T extends Work> = {
   testId: (id: string) => string;
 };
 
-// A group fits whole rows in the one, two and three column card layouts.
 const GROUP_SIZE = 6;
 
-/** Keep the responsive grid within each measured group. Only read visible cards. */
 export function Catalogue<T>(props: {
   readonly items: readonly T[];
   readonly children: (

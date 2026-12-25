@@ -42,8 +42,6 @@ export class KvImplWeb implements Kv {
     assertKvKey(key);
     const queued = this.queuedReads.get(key);
     if (queued) return structuredClone(await queued);
-    // Share only reads that have not reached storage. Once the read starts,
-    // even a caller in the next microtask must see other tabs' edits.
     const read = this.enqueue(() => {
       if (this.queuedReads.get(key) === read) this.queuedReads.delete(key);
       return this.inTurn.get(key);
@@ -62,8 +60,6 @@ export class KvImplWeb implements Kv {
       this.snapshot.value = value;
       return this.snapshot.done;
     }
-    // Queue immediately. The next operation closes this batch, as does
-    // starting the write, even if storage subsequently throws.
     const batch: PendingSnapshot = {
       key,
       value,

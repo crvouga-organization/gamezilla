@@ -11,13 +11,14 @@ import {
 import type { ArenaPreset, Course } from './light-cycles-course';
 import type { LightCyclesHeading } from './light-cycles-heading';
 import { decodeTrailRuns, encodeTrailRuns } from './light-cycles-rle';
-import type {
-  LightCyclesCrash,
-  LightCyclesCrashCause,
-  LightCyclesPhase,
-  LightCyclesResult,
-  LightCyclesRider,
-  LightCyclesState,
+import {
+  hasExtendedCourse,
+  type LightCyclesCrash,
+  type LightCyclesCrashCause,
+  type LightCyclesPhase,
+  type LightCyclesResult,
+  type LightCyclesRider,
+  type LightCyclesState,
 } from './light-cycles-state';
 import { isValidLightCyclesState } from './light-cycles-validate';
 
@@ -50,17 +51,6 @@ const SPEED_TOKENS: Readonly<Record<LightCyclesSpeed, string>> = {
 const TOKEN_SPEEDS = invert(SPEED_TOKENS);
 
 type CourseHeader = Course & { readonly storm?: number | undefined };
-
-function hasExtendedCourse(state: CourseHeader): boolean {
-  return Boolean(
-    state.powers ||
-      state.arena ||
-      state.torus ||
-      state.speed ||
-      state.trailLimit !== undefined ||
-      (state.storm ?? 0) > 0
-  );
-}
 
 function encodeLegacyVersion(state: Course): string {
   if (!state.circuit && !state.gates && !state.overtime) return 'L1';
@@ -496,8 +486,6 @@ type BoardPayload = {
   readonly state: LightCyclesState;
 };
 
-// Only the clock and optional fractional glide change between moves. Check
-// every other field verbatim, including commands, crashes and decaying tails.
 function sameBoard(fields: readonly string[], last: BoardPayload): boolean {
   const size = last.state.tails ? FIELDS + 1 : FIELDS;
   if (fields.length !== size && fields.length !== size + 1) return false;

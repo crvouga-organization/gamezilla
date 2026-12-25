@@ -68,7 +68,6 @@ function measureLine(
   const prePaint = entry === undefined && state.initialPass;
   state.initialPass = false;
   if (prePaint) {
-    // Solid flushes all first-paint changes together after the fit readers.
     if (needsTight(target)) state.onInitialTight();
     return width;
   }

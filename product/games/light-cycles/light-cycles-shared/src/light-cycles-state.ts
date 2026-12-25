@@ -66,8 +66,6 @@ export function trailMark(seat: LightCyclesSeat): string {
 
 export type TrailChange = { readonly at: number; readonly mark: string };
 
-// A move writes only a handful of cells. Copy the untouched spans once,
-// without materializing a character array for the whole arena.
 export function patchTrails(trails: string, changes: TrailChange[]): string {
   if (changes.length === 0) return trails;
   let next = '';
@@ -153,4 +151,17 @@ export function lightCyclesRider(
   seat: string
 ): LightCyclesRider | null {
   return state.riders.find((rider) => rider.seat === seat) ?? null;
+}
+
+export function hasExtendedCourse(
+  state: Course & { readonly storm?: number | undefined }
+): boolean {
+  return Boolean(
+    state.powers ||
+      state.arena ||
+      state.torus ||
+      state.speed ||
+      state.trailLimit !== undefined ||
+      (state.storm ?? 0) > 0
+  );
 }

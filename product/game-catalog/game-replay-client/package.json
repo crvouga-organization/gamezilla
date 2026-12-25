@@ -14,6 +14,8 @@
     "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "category": "client",
+  "gameRegistry": true,
+  "gameNames": true,
   "language": "typescript",
   "name": "@product/game-replay-client",
   "dependencies": {

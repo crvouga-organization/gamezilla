@@ -67,8 +67,6 @@ function narrowerLimit(
   board: { readonly width: number; readonly height: number },
   previousGuidance: number
 ): number | undefined {
-  // With two square samples and unchanged guidance, subtract that fixed
-  // height. The next ordinary probe still verifies wrapping and rounding.
   const guidance = board.height - board.width;
   if (room.allowWrappedChrome && guidance > 0 && guidance === previousGuidance)
     return Math.max(

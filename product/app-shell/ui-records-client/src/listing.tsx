@@ -5,7 +5,6 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show, untrack } from 'solid-js';
 import { membershipAt, recordEstimate } from './listing-policy';
 
-/** A growing list whose visible rows keep their controls as the same records refresh. */
 export function RecordList<T>(props: {
   readonly items: readonly T[];
   readonly identify: (item: T) => string;

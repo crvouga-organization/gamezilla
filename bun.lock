@@ -1309,7 +1309,6 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/browser-shared": "workspace:*",
-        "@platform/clock-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/layout-stability-shared": "workspace:*",
         "@platform/observability-runtime-shared": "workspace:*",

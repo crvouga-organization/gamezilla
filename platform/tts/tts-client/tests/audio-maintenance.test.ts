@@ -21,7 +21,6 @@ test('a lookup precedes maintenance and disposal cancels a partially scanned dir
   expect(await cache.contains('missing')).toBe(false);
   expect(list).not.toHaveBeenCalled();
   clock.advance(0);
-  // Let the first batch of immediate storage promises finish, without advancing timers.
   for (let i = 0; i < 500; i++) await Promise.resolve();
   expect(list).toHaveBeenCalledTimes(1);
   expect(cache.keys()).toHaveLength(32);

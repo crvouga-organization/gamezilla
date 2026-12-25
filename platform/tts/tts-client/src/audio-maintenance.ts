@@ -23,8 +23,6 @@ export function nextTurn(
   });
 }
 
-// Keep the logical LRU bound synchronous. Physical deletes can take many
-// filesystem operations and must never race a replacement of the same key.
 export class AudioRemovals {
   private readonly pending = new Set<string>();
   private readonly active = new Map<string, Promise<void>>();
@@ -57,7 +55,6 @@ export class AudioRemovals {
   }
 
   private async drain(): Promise<void> {
-    // Set iterators include keys added while the previous batch awaited I/O.
     for (const first of this.pending) {
       await nextTurn(this.timers, this.signal);
       if (this.signal.aborted) break;

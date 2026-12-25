@@ -443,6 +443,7 @@ test('a burst of board changes that still fit needs one box sample, no child mea
 
 test('a vertically shrinking composite stays zoomed through resize and hide until disposal', async () => {
   const { fixed, box, surface } = buildFixedStageElements(false);
+  const harness = createManualResizeHarness();
   let height = 480;
   let reads = 0;
   Object.defineProperties(box, {
@@ -484,13 +485,14 @@ test('a vertically shrinking composite stays zoomed through resize and hide unti
     await Promise.resolve();
     dispose();
     resize();
-    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    harness.flushFrames();
     expect(surface.style.zoom).toBe('');
     expect(reads).toBe(10);
   } finally {
     dispose();
     remove.mockRestore();
     fixed.remove();
+    harness.restore();
   }
 });
 

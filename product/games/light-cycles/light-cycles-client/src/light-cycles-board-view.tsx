@@ -290,7 +290,6 @@ function roundReview(props: ArenaProps) {
         frames.length = 0;
       if (live.phase !== 'running')
         return frames.length ? (last ?? frames.slice()) : undefined;
-      // Gliding replaces the last tick. A correction may roll back several.
       for (let i = frames.length - 1; i >= 0; i--) {
         const frame = frames[i];
         if (frame && frame.phaseTick < live.phaseTick) break;
