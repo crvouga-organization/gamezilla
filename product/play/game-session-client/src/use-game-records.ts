@@ -214,6 +214,29 @@ function useFinishedSessions() {
   );
 }
 
+function localReplays() {
+  const localMoves = new WeakMap<
+    GameSession,
+    {
+      rules: GamePositionRules;
+      actions: readonly string[];
+      moves: readonly RecordedMove[];
+    }
+  >();
+  return (g: GameSession, gameRules: GamePositionRules) => {
+    let replay = localMoves.get(g);
+    if (replay?.rules !== gameRules) {
+      const actions = g.moves.map((move) => move.uci);
+      const moves = isTurnRules(gameRules)
+        ? gameRules.moves(g.fen, '', actions)
+        : [];
+      replay = { rules: gameRules, moves, actions };
+      localMoves.set(g, replay);
+    }
+    return replay;
+  };
+}
+
 function useSpaceRecords(gameId: () => string) {
   const myId = useMyId();
   const rules = useTurnGames();
@@ -232,28 +255,13 @@ function useSpaceRecords(gameId: () => string) {
       hand: own === null ? null : (hands[g.id]?.hands[own] ?? null),
     };
   }
-  const localMoves = new WeakMap<
-    GameSession,
-    {
-      rules: GamePositionRules;
-      actions: readonly string[];
-      moves: readonly RecordedMove[];
-    }
-  >();
+  const replayFor = localReplays();
   function localRecord(
     g: GameSession,
     gameRules: GamePositionRules
   ): GameHistoryRecord | undefined {
     if (!finished(g) || !gameRules.recognizes(g.fen)) return;
-    let replay = localMoves.get(g);
-    if (replay?.rules !== gameRules) {
-      const actions = g.moves.map((move) => move.uci);
-      const moves = isTurnRules(gameRules)
-        ? gameRules.moves(g.fen, '', actions)
-        : [];
-      replay = { rules: gameRules, moves, actions };
-      localMoves.set(g, replay);
-    }
+    const replay = replayFor(g, gameRules);
     return {
       id: g.id,
       position: g.fen,

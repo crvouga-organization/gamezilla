@@ -41,8 +41,6 @@ function replayTimes(
   return finishedTurnTimes(game, moveCount);
 }
 
-// Pagination replaces SQL row objects. Retain only the last page's decoded
-// moves, and always pair them with the latest metadata and clock readings.
 export function historyReplays<T extends StoredGame>() {
   let previous = new Map<string, HistoryReplay<T>>();
   let previousRules: GamePositionRules | undefined;

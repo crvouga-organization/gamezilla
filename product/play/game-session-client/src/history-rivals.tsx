@@ -34,6 +34,14 @@ export function rivalGroups(
     }
   }
 
+  labelRivals(totals, names);
+  return { games, choices: sortedChoices(totals) };
+}
+
+function labelRivals(
+  totals: Map<string, Choice>,
+  names: ReadonlyMap<string, string> | undefined
+) {
   const seen = new Map<string, number>();
   for (const [key, stats] of totals) {
     const name = names?.get(key)?.trim() || t`Player`;
@@ -42,5 +50,4 @@ export function rivalGroups(
     stats.key = key;
     stats.label = index === 1 ? name : t`${name} (${index})`;
   }
-  return { games, choices: sortedChoices(totals) };
 }

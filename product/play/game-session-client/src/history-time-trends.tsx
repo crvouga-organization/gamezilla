@@ -42,6 +42,13 @@ function windowOfFive(group: DatedTurn[], offset: number) {
   return undefined;
 }
 
+function keepLatest(group: DatedTurn[], turn: DatedTurn) {
+  const before = group.findIndex((other) => other.at < turn.at);
+  if (before >= 0) group.splice(before, 0, turn);
+  else if (group.length < 10) group.push(turn);
+  if (group.length > 10) group.pop();
+}
+
 function trends(turns: ReturnType<typeof rankedTurns>) {
   const groups = new Map<string, DatedTurn[]>();
   for (const turn of turns) {
@@ -52,12 +59,7 @@ function trends(turns: ReturnType<typeof rankedTurns>) {
     const key = JSON.stringify([clock, variant]);
     const group = groups.get(key) ?? [];
     if (!group.length) groups.set(key, group);
-    // Retain the latest two windows. Equal dates keep ranked turn order.
-    let index = group.length;
-    while (index && (group[index - 1]?.at ?? -Infinity) < at) index--;
-    if (index >= 10) continue;
-    group.splice(index, 0, { ...turn, at });
-    if (group.length > 10) group.pop();
+    keepLatest(group, { ...turn, at });
   }
   return [...groups.values()].flatMap((group) => {
     if (group.length < 10) return [];
