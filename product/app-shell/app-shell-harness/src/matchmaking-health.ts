@@ -53,7 +53,7 @@ export async function beginMatchCheck(
   const game = monitoredGames.find((entry) => entry.rules.id === id);
   check(game !== undefined, 'Unknown matchmaking game ' + id);
   await prepareTurnGames(TURN_GAMES);
-  const players = gameSides(game.rules).map((_, index) =>
+  const players = matchmakingSides(game).map((_, index) =>
     index === 0 ? first : another()
   );
   for (const player of players) await preparePlayer(player, game);
@@ -118,7 +118,15 @@ async function readBoard(
   return { id, side: await ownSide(ui, game) };
 }
 
-export type MatchCheck = Awaited<ReturnType<typeof beginMatchCheck>>;
+export type MatchCheck = {
+  readonly game: RegisteredGame;
+  readonly start: number;
+  readonly players: readonly Pick<Player, 'act' | 'now'>[];
+};
+
+export function matchmakingSides(game: RegisteredGame) {
+  return gameSides(game.rules);
+}
 
 export async function verifyMatchCheck(
   { players, game, start }: MatchCheck,
