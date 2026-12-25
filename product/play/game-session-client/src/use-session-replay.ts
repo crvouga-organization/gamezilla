@@ -143,8 +143,6 @@ function useRemoteSeek() {
   return { run, stop, reply, failed };
 }
 
-// A public log already contains every checkpoint. For games without one, keep
-// only one seek in flight and sample the latest cursor when the actor replies.
 function useSelection(
   line: () => Replay | null,
   ply: () => number,

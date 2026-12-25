@@ -5,7 +5,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
-import { openReplay } from './open-replay';
+import { openAnalysis, openReplay } from './open-replay';
 import { present } from './present-value';
 
 type Harness = Awaited<ReturnType<typeof openConformanceHarness>>;
@@ -25,7 +25,7 @@ async function openPracticeReplay(s: Harness, id: string) {
     await s.read(gameHistoryReviewPosition, 'alice'),
     'original replay position'
   );
-  await ui.get('companion-analysis-open').tap();
+  await openAnalysis(ui);
   return {
     ui,
     original,
@@ -126,7 +126,7 @@ async function closeWhileThinking(s: Harness, ui: Ui, first: string) {
   await ui.get('companion-analysis-path').expect.text(first);
   await ui.get('companion-analysis-close').tap();
   await s.advanceTime(2_000);
-  await ui.get('companion-analysis-open').tap();
+  await openAnalysis(ui);
   await ui.get('companion-opponent-start').expect.visible();
   await s.advanceTime(2_000);
   await ui.get('companion-analysis-path').expect.text(first);
@@ -142,7 +142,7 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
     const line = await playRound(s, ui, first, id === 'quoridor-hill' ? 4 : 2);
     await ui.get('companion-analysis-close').tap();
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(original);
-    await ui.get('companion-analysis-open').tap();
+    await openAnalysis(ui);
     await ui.get('companion-analysis-path').expect.text(line);
     await revisitComputerLine(s, ui, first, line);
     await closeWhileThinking(s, ui, first);

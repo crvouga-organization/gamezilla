@@ -29,7 +29,7 @@ export function replayHost(rules: TurnGames) {
   });
   async function deliver() {
     for (const send of queue.splice(0)) send();
-    await Bun.sleep(0);
+    for (let turn = 0; turn < 16; turn++) await Promise.resolve();
     flush();
   }
   return {

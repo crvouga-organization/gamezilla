@@ -1,3 +1,7 @@
+import {
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
 import type {
   GamePositionRules,
   RecordedMove,
@@ -116,6 +120,8 @@ export function useHistoryReplays<T extends Game>(
   games: () => readonly T[],
   selected: () => GamePositionRules
 ) {
+  const timers = useOptionalTimers();
+  const now = useOptionalFramePort()?.monotonicNow;
   const source = createMemo(() => ({ games: games(), rules: selected() }));
   type Page = {
     source: ReturnType<typeof source>;
@@ -137,13 +143,13 @@ export function useHistoryReplays<T extends Game>(
     );
     setPage({ source: current, replays: cached, loading: !!missing.length });
     if (!missing.length) return;
-    return loadReplays(
-      rules,
-      missing,
-      (lines) =>
+    return loadReplays(rules, missing, {
+      timers,
+      now,
+      done: (lines) =>
         setPage({ source: current, replays: finish(lines), loading: false }),
-      (error) => setFailure({ source: current, error })
-    );
+      failed: (error) => setFailure({ source: current, error }),
+    });
   });
   const current = createMemo(() => {
     const failed = failure();

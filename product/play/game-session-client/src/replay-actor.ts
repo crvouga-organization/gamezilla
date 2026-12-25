@@ -1,4 +1,5 @@
 import { actorEntry, openRemoteActor } from '@platform/actor-shared/actor';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   GAME_SIDES,
   type GamePositionRules,
@@ -136,7 +137,6 @@ export function replayActorEntry(rules: TurnGames) {
           });
         }
         const { fen, actions } = request.game;
-        // Validate with the room's replay rules without sending any player data.
         const game = newGameSession({
           id: 'replay',
           creator: 'viewer',
@@ -158,51 +158,89 @@ export function replayActorEntry(rules: TurnGames) {
 
 const BATCH_SIZE = 8;
 
+type ReplayDelivery = {
+  readonly done: (moves: readonly ReplayMoves[]) => void;
+  readonly failed: (error: unknown) => void;
+  readonly timers?: Timers | undefined;
+  readonly now?: (() => number) | undefined;
+};
+
+function finishLocally(
+  rules: GamePositionRules,
+  games: readonly ReplaySource[],
+  moves: ReplayMoves[],
+  { timers, now, done, failed }: ReplayDelivery
+) {
+  function resume(): boolean {
+    const start = now?.();
+    const first = moves.length;
+    try {
+      for (let i = first; i < games.length; i++) {
+        const game = games[i];
+        if (!game) throw new Error('Missing replay source');
+        moves.push(replayMoves(rules, game));
+        if (!timers || moves.length === games.length) continue;
+        const elapsed = start === undefined || !now ? 0 : now() - start;
+        if (moves.length - first >= BATCH_SIZE || elapsed >= 2) return false;
+      }
+    } catch (error) {
+      failed(error);
+      return true;
+    }
+    done(moves);
+    return true;
+  }
+  if (resume() || !timers) return;
+  const timer = timers.setInterval(() => {
+    if (resume()) timers.clearInterval(timer);
+  }, 1);
+  return () => timers.clearInterval(timer);
+}
+
 export function loadReplays(
   rules: GamePositionRules,
   games: readonly ReplaySource[],
-  done: (moves: readonly ReplayMoves[]) => void,
-  failed: (error: unknown) => void
+  delivery: ReplayDelivery
 ) {
   const actor = games.length ? openReplayActor() : null;
-  if (!actor) {
-    done(games.map((game) => replayMoves(rules, game)));
-    return;
-  }
+  const moves: ReplayMoves[] = [];
+  if (!actor) return finishLocally(rules, games, moves, delivery);
   const controller = new AbortController();
   const { signal } = controller;
+  let stopLocal: (() => void) | undefined;
   const load = async () => {
-    const moves: ReplayMoves[] = [];
     const count = Math.ceil(games.length / BATCH_SIZE);
     for (let page = 0; page < count; page++) {
       const start = page * BATCH_SIZE;
       const batch = games.slice(start, start + BATCH_SIZE);
-      try {
-        const result = await actor.ask(
-          { kind: 'history', gameId: rules.id, games: batch },
-          { signal }
-        );
-        signal.throwIfAborted();
-        if (typeof result === 'string' || result.length !== batch.length)
-          throw new Error('Expected one replay per game');
-        moves.push(...result);
-      } catch {
-        if (signal.aborted) return;
-        for (const game of games.slice(start))
-          moves.push(replayMoves(rules, game));
-        break;
-      }
+      const result = await actor.ask(
+        { kind: 'history', gameId: rules.id, games: batch },
+        { signal }
+      );
+      signal.throwIfAborted();
+      if (typeof result === 'string' || result.length !== batch.length)
+        throw new Error('Expected one replay per game');
+      moves.push(...result);
     }
-    actor.stop();
-    done(moves);
   };
   void load()
+    .then(
+      () => {
+        actor.stop();
+        if (!signal.aborted) delivery.done(moves);
+      },
+      () => {
+        actor.stop();
+        if (!signal.aborted)
+          stopLocal = finishLocally(rules, games, moves, delivery);
+      }
+    )
     .catch((error: unknown) => {
-      if (!signal.aborted) failed(error);
-    })
-    .finally(actor.stop);
+      if (!signal.aborted) delivery.failed(error);
+    });
   return () => {
     controller.abort();
     actor.stop();
+    stopLocal?.();
   };
 }

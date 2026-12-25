@@ -62,6 +62,29 @@ test('merged history honors time zones and keeps undated games last', () => {
   ).toEqual([3, 1, 2, 0]);
 });
 
+test('large history reads each timestamp once and preserves equal and invalid time order', () => {
+  let reads = 0;
+  const dates = [
+    'invalid',
+    '2026-02-10T12:00:00Z',
+    '2026-02-10T13:00:00+01:00',
+    null,
+  ];
+  const records = Array.from({ length: 500 }, (_, id) => ({
+    id,
+    get endedAt() {
+      reads++;
+      return dates[id % dates.length] ?? null;
+    },
+  }));
+  const first = records[1];
+  const ordered = newestFirst(records);
+  expect(reads).toBe(500);
+  expect(ordered[0]).toBe(first);
+  expect(ordered.slice(0, 4).map((row) => row.id)).toEqual([1, 2, 5, 6]);
+  expect(ordered.slice(250, 254).map((row) => row.id)).toEqual([0, 3, 4, 7]);
+});
+
 function historyRows(numbered: boolean, extraOpponent: boolean) {
   const records: GameHistoryRow[] = (
     ['won', 'lost', 'draw', 'cancelled', null, 'won'] as const

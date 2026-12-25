@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createTurnGames,
   type GameRules,
@@ -6,6 +7,7 @@ import {
 import { newGameSession } from '@product/game-session-shared/game-session-state';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { useHistoryReplays } from '../src/history-replays';
+import { loadReplays } from '../src/replay-actor';
 import { replayHost } from './replay-host';
 
 const rules: GameRules = {
@@ -171,6 +173,68 @@ test('space history sends only the public line and rebuilds corrected actions', 
     flush();
     await host.drain();
     expect(model.replays().get(session.id)?.moves[0]?.label).toBe('second');
+  } finally {
+    host.uninstall();
+  }
+});
+
+const publicLines = Array.from({ length: 25 }, (_, i) => ({
+  fen: 'final',
+  pgn: String(i),
+  actions: [],
+}));
+
+test('without workers a slow history yields after two milliseconds and can be cancelled', () => {
+  const { clock, timers } = createHarnessClock();
+  const done = mock();
+  const failed = mock();
+  const moves = mock(rules.moves);
+  const slow = { ...rules, moves };
+  const stop = loadReplays(slow, publicLines, {
+    timers,
+    now: () => moves.mock.calls.length,
+    done,
+    failed,
+  });
+  expect(moves).toHaveBeenCalledTimes(2);
+  expect(clock.nextDueAt()).toBe(1);
+  stop?.();
+  clock.advance(10);
+  expect(moves).toHaveBeenCalledTimes(2);
+  expect(done).not.toHaveBeenCalled();
+  expect(failed).not.toHaveBeenCalled();
+  expect(clock.nextDueAt()).toBeNull();
+});
+
+test('worker failure keeps completed history and bounds the remaining work per task', async () => {
+  const { clock, timers } = createHarnessClock();
+  const local = mock(rules.moves);
+  const done = mock();
+  const failed = mock();
+  const host = replayHost(createTurnGames([{ rules, capabilities: {} }]));
+  try {
+    const fallback = { ...rules, moves: local };
+    const stop = loadReplays(fallback, publicLines, {
+      timers,
+      done,
+      failed,
+    });
+    for (let i = 0; i < 5 && host.sent.length < 2; i++) await host.deliver();
+    expect(host.sent).toHaveLength(2);
+    host.fail();
+    await host.drain();
+    expect(local).toHaveBeenCalledTimes(8);
+    expect(done).not.toHaveBeenCalled();
+    clock.advance(1);
+    expect(local).toHaveBeenCalledTimes(16);
+    clock.advance(1);
+    expect(local).toHaveBeenCalledTimes(17);
+    expect(clock.nextDueAt()).toBeNull();
+    expect(done).toHaveBeenCalledExactlyOnceWith(
+      publicLines.map(({ fen, pgn, actions }) => rules.moves(fen, pgn, actions))
+    );
+    expect(failed).not.toHaveBeenCalled();
+    stop?.();
   } finally {
     host.uninstall();
   }

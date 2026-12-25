@@ -6,7 +6,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
-import { openReplay } from './open-replay';
+import { openAnalysis, openReplay } from './open-replay';
 import { present } from './present-value';
 
 const cases = [
@@ -32,7 +32,7 @@ async function openPractice(s: OpenHarness, id: string) {
   await ui.get('game-history-review-first').tap();
   const position = () => s.read(gameHistoryReviewPosition, 'alice');
   const original = present(await position(), 'original replay position');
-  await ui.get('companion-analysis-open').tap();
+  await openAnalysis(ui);
   const path = ui.get('companion-analysis-path');
   const root = present(await path.text(), 'empty variation');
   const turn = ui.get('companion-analysis-turn');

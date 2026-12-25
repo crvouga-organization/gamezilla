@@ -320,11 +320,16 @@ export function useGameRecords(gameId: () => string) {
 export function newestFirst<T extends { readonly endedAt: string | null }>(
   records: T[]
 ): T[] {
-  const timestamp = (record: T) => {
+  const dated = records.map((record) => {
     const time = Date.parse(record.endedAt ?? '');
-    return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY;
-  };
-  return records.sort((a, b) => timestamp(b) - timestamp(a));
+    return {
+      record,
+      time: Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY,
+    };
+  });
+  dated.sort((a, b) => b.time - a.time);
+  for (const [index, item] of dated.entries()) records[index] = item.record;
+  return records;
 }
 
 export function matchedResult(

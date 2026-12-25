@@ -52,9 +52,10 @@ test('the games that can be practiced while waiting are these', () => {
 
 for (const { id, control } of matched) {
   if (!canPractice(games, control)) continue;
-  test(`${id}: a practice game begins with the person's turn and can be played on`, () => {
+  test(`${id}: a practice game begins with the person's turn and can be played on`, async () => {
     const random = seeded(7);
     let practice = startPractice(games, control, random);
+    await games.turnsForPosition(practice.position)?.prepare?.();
     expect(practice.turn).toBe(PRACTICE_SIDE);
     expect(practiceStanding(games, practice)).toBe('mine');
     expect(playPractice(games, practice, 'not a move')).toBeNull();

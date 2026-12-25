@@ -3,6 +3,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   createTurnGames,
+  type GameBots,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
 import { IdProvider } from '@platform/uuid-client/solid';
@@ -171,21 +172,26 @@ const STONES: GameRules = {
   canWin: () => true,
   moves: () => [],
 };
-const TURN_GAMES = createTurnGames([
-  {
-    rules: STONES,
-    capabilities: {
-      'vs-bot': { bots: { difficulties: ['easy'], choose: () => 'take' } },
-      matchmaking: {
-        namespace: 'stones/',
-        notice: { side: (side) => side, ending: () => undefined },
+function practiceGames(bots: GameBots) {
+  return createTurnGames([
+    {
+      rules: STONES,
+      capabilities: {
+        'vs-bot': { bots },
+        matchmaking: {
+          namespace: 'stones/',
+          notice: { side: (side) => side, ending: () => undefined },
+        },
+        history: { record: () => '' },
       },
-      history: { record: () => '' },
     },
-  },
-]);
+  ]);
+}
 
-function mountPractice() {
+function mountPractice(
+  bots: GameBots = { difficulties: ['easy'], choose: () => 'take' }
+) {
+  const turnGames = practiceGames(bots);
   const time = createHarnessClock();
   const [search, setSearch] = createSignal<{
     id: string;
@@ -199,7 +205,7 @@ function mountPractice() {
   render(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <IdProvider createId={() => 'id'} random={() => 0.5}>
-        <TurnGamesProvider rules={TURN_GAMES} presentations={[]}>
+        <TurnGamesProvider rules={turnGames} presentations={[]}>
           <Setup />
         </TurnGamesProvider>
       </IdProvider>
@@ -258,4 +264,39 @@ test('practice ends with the search it filled', () => {
   search('second');
   expect(practice.game()).toBeNull();
   expect(practice.offered()).toBe(true);
+});
+
+test('practice uses the scheduled bot and discards replies after matchmaking switches', () => {
+  const choose = mock(() => 'take');
+  const stop = mock();
+  const replies: ((action: string | null) => void)[] = [];
+  const { practice, act, pass, search } = mountPractice({
+    difficulties: ['easy'],
+    choose,
+    search(turn, done) {
+      expect(turn.position).toBe('stones:2');
+      replies.push(done);
+      return stop;
+    },
+  });
+  function begin() {
+    act(practice.start);
+    act(() => practice.play('take'));
+    pass(PRACTICE_ANSWER_MS);
+  }
+  begin();
+  expect(replies).toHaveLength(1);
+  expect(practice.standing()).toBe('theirs');
+  search('second');
+  expect(stop).toHaveBeenCalledTimes(1);
+  begin();
+  act(() => replies[0]?.('take'));
+  expect(practice.standing()).toBe('theirs');
+  act(() => replies[1]?.('take'));
+  expect(practice.standing()).toBe('mine');
+  expect(choose).not.toHaveBeenCalled();
+  begin();
+  act(() => replies[2]?.(null));
+  expect(practice.standing()).toBe('mine');
+  expect(choose).toHaveBeenCalledTimes(1);
 });

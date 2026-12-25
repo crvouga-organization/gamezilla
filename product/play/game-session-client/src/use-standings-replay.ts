@@ -16,10 +16,8 @@ export function useStandingsReplay(props: StandingsProps) {
       if (!selected || selected.view !== view) return;
       const { game } = selected;
       const source = sessionSource(game);
-      return loadReplays(
-        rules.forPosition(game.fen),
-        [source],
-        ([moves]) => {
+      return loadReplays(rules.forPosition(game.fen), [source], {
+        done: ([moves]) => {
           if (!moves) return;
           const record = props.model.spaceRecord({
             game,
@@ -29,8 +27,8 @@ export function useStandingsReplay(props: StandingsProps) {
           });
           if (record) props.select(record);
         },
-        () => select(undefined)
-      );
+        failed: () => select(undefined),
+      });
     }
   );
   return (game: GameSession) => {
