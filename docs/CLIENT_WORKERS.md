@@ -115,7 +115,7 @@ Schedule after the relevant worker boundary is in place.
 - [ ] **W18** Reconcile pending room commands after acceptance or rejection.
 - [ ] **W19** Decode realtime snapshots and reject stale epochs.
 - [ ] **W20** Sequence and transmit player inputs while preserving capture timestamps.
-- [ ] **W21** Buffer and advance spectator playback independently of rendering.
+- [ ] **W21** [Pong and Light Cycles](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) interpolate in the actor. Decouple sample requests from rendering and measure spectator frame pacing on devices.
 - [ ] **W22** Reconstruct historical games from stored moves.
 - [ ] **W23** Index historical positions and group matching continuations.
 - [ ] **W24** Derive push topics from held rows and update affected subscriptions.

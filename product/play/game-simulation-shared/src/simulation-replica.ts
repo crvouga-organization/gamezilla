@@ -78,7 +78,7 @@ export class SimulationReplica {
     this.commands = replicaCommandOutbox(options);
   }
 
-  private remoteWindow: PreparedSimulation['watched'] = null;
+  private remoteFrame: PreparedSimulation['watched'] = null;
   private requestFrame: ((target: number) => void) | undefined;
 
   offload(request: ((target: number) => void) | undefined): void {
@@ -86,8 +86,10 @@ export class SimulationReplica {
       request === undefined || typeof request === 'function',
       'frame requester must be callable'
     );
+    if (!request && this.remoteFrame)
+      this.spectator.resume(this.remoteFrame.tick, this.options.clock.now());
     this.requestFrame = request;
-    this.remoteWindow = null;
+    this.remoteFrame = null;
   }
 
   prepare(frame: PreparedSimulation): void {
@@ -97,7 +99,7 @@ export class SimulationReplica {
     )
       return;
     assert.nonNegativeInteger(frame.tick, 'prepared tick must be nonnegative');
-    this.remoteWindow = frame.watched;
+    this.remoteFrame = frame.watched;
     if (!frame.watched)
       this.timeline.restorePrediction(frame.states, frame.pending);
   }
@@ -374,9 +376,7 @@ export class SimulationReplica {
     assert.number(now, 'spectator sample timestamp must be finite');
     if (!this.options.watching()) return null;
     this.requestFrame?.(0);
-    const watched = this.remoteWindow
-      ? this.spectator.interpolate(this.remoteWindow)
-      : this.spectator.sample(now);
+    const watched = this.remoteFrame ?? this.spectator.sample(now);
     if (watched !== null) this.rendered = { epoch, tick: watched.tick };
     return watched;
   }
@@ -394,16 +394,7 @@ export class SimulationReplica {
       this.rendered?.tick ?? Number.NEGATIVE_INFINITY,
       this.pace.advance(target, now)
     );
-    const through = Math.min(
-      Math.ceil(at),
-      timeline.confirmedTick() + simulation.timing.maxInputLeadTicks
-    );
-    if (this.requestFrame) timeline.trimPrediction(through);
-    if (this.requestFrame && timeline.workTo(through) > 2) {
-      this.requestFrame(through);
-      return null;
-    }
-    timeline.advanceTo(through);
+    if (!timeline.advancePrediction(at, this.requestFrame)) return null;
     const tick = Math.min(at, timeline.presentTick());
     this.pace.hold(tick);
     const state = redrawnAt(simulation, timeline, tick) ?? timeline.present();
@@ -478,7 +469,7 @@ export class SimulationReplica {
 
   private forget(): void {
     assert.defined(this.playback, 'replica playback clock must remain defined');
-    this.remoteWindow = null;
+    this.remoteFrame = null;
     this.latest = null;
     this.latestState = null;
     this.timeline = null;

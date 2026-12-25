@@ -24,7 +24,7 @@ import {
 } from './simulation-replica-snapshots';
 import {
   SimulationSpectatorPlayback,
-  type SpectatorWindow,
+  type SpectatedFrame,
 } from './simulation-spectator-playback';
 
 export type SimulationWork = {
@@ -44,7 +44,7 @@ export type PreparedSimulation = {
   readonly agreed: boolean;
   readonly states: readonly unknown[];
   readonly pending: readonly SimulationInput<unknown>[];
-  readonly watched: SpectatorWindow | null;
+  readonly watched: SpectatedFrame | null;
 };
 
 function validOrigin(origin: unknown) {
@@ -83,21 +83,20 @@ function validWork(value: unknown): value is SimulationWork {
   );
 }
 
-function validFrame(value: unknown) {
+function validSnapshot(value: unknown) {
   return (
     isPlainRecord(value) &&
     Number.isSafeInteger(value['tick']) &&
-    isPlainRecord(value['state'])
+    (value['state'] === null || isPlainRecord(value['state']))
   );
 }
 
-function validWindow(value: unknown) {
+function validSpectator(value: unknown) {
   return (
     value === null ||
     (isPlainRecord(value) &&
       Number.isFinite(value['tick']) &&
-      validFrame(value['from']) &&
-      (value['to'] === undefined || validFrame(value['to'])))
+      isPlainRecord(value['state']))
   );
 }
 
@@ -128,17 +127,16 @@ function validResult(value: unknown): value is PreparedSimulation | null {
   return (
     value === null ||
     (isPlainRecord(value) &&
-      validFrame(value) &&
+      validSnapshot(value) &&
       Number.isSafeInteger(value['revision']) &&
       validPrediction(value) &&
       validPending(value['pending']) &&
-      validWindow(value['watched']))
+      validSpectator(value['watched']))
   );
 }
 
 class SimulationWorker {
   private latest: SimulationSnapshotPayload | null = null;
-  private state: unknown = null;
   private timeline: ReturnType<typeof replicaTimeline> | null = null;
   private readonly spectator;
 
@@ -161,7 +159,6 @@ class SimulationWorker {
       this.spectator.reset();
     }
     this.latest = snapshot;
-    this.state = state;
     if (!snapshot.paused) this.spectator.arrive(snapshot.tick, state, work.at);
     const { timeline, comparison } = reconcileTimeline(
       this.simulation,
@@ -169,7 +166,11 @@ class SimulationWorker {
       { snapshot, state, origin: () => work.origin }
     );
     this.timeline = timeline;
-    return comparison ?? { predicted: null, agreed: false };
+    return {
+      state,
+      predicted: comparison?.predicted ?? null,
+      agreed: comparison?.agreed ?? false,
+    };
   }
 
   private applyInput(message: Message, epoch: string): boolean {
@@ -204,13 +205,30 @@ class SimulationWorker {
     return states;
   }
 
+  private playback(tick: number, work: SimulationWork) {
+    assert.nonNegativeInteger(tick, 'playback tick must be nonnegative');
+    if (work.watching)
+      return {
+        states: [],
+        pending: [],
+        watched: this.spectator.sample(work.at),
+      };
+    return {
+      states: this.predict(tick, work.target),
+      pending: this.timeline?.pending() ?? [],
+      watched: null,
+    };
+  }
+
   run(work: SimulationWork): PreparedSimulation | null {
-    const { message, epoch, at, target, watching } = work;
+    const { message, epoch } = work;
+    let state: unknown = null;
     let predicted: unknown = null;
     let agreed = false;
     if (message && SimulationStateChanged.is(message)) {
       const accepted = this.snapshot(message, work);
       if (!accepted) return null;
+      state = accepted.state;
       predicted = accepted.predicted;
       agreed = accepted.agreed;
     } else if (message && !this.applyInput(message, epoch)) return null;
@@ -219,12 +237,10 @@ class SimulationWorker {
     return {
       tick: snapshot.tick,
       revision: snapshot.revision,
-      state: this.state,
+      state,
       predicted,
       agreed,
-      states: watching ? [] : this.predict(snapshot.tick, target),
-      pending: this.timeline?.pending() ?? [],
-      watched: watching ? this.spectator.window(at) : null,
+      ...this.playback(snapshot.tick, work),
     };
   }
 }

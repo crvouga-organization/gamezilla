@@ -10,13 +10,13 @@ const MAX_JITTER_MS = 400;
 
 type Frame = { readonly tick: number; readonly state: unknown };
 
-export type SpectatorWindow = {
+type SpectatorWindow = {
   readonly tick: number;
   readonly from: Frame;
   readonly to?: Frame;
 };
 
-type SpectatedFrame = { readonly tick: number; readonly state: unknown };
+export type SpectatedFrame = Frame;
 
 export class SimulationSpectatorPlayback {
   private readonly intervalMs: number;
@@ -84,12 +84,18 @@ export class SimulationSpectatorPlayback {
     return (nowMs - earliest - delay) / this.intervalMs;
   }
 
+  resume(tick: number, nowMs: number): void {
+    assert.nonNegative(tick, 'spectator resume tick must be nonnegative');
+    this.playhead.reset();
+    this.playhead.advance(tick, nowMs);
+  }
+
   sample(nowMs: number): SpectatedFrame | null {
     const window = this.window(nowMs);
     return window === null ? null : this.interpolate(window);
   }
 
-  window(nowMs: number): SpectatorWindow | null {
+  private window(nowMs: number): SpectatorWindow | null {
     const target = this.target(nowMs);
     const first = this.frames[0];
     const last = this.frames.at(-1);
@@ -107,7 +113,7 @@ export class SimulationSpectatorPlayback {
     return { tick, from, ...(to === undefined ? {} : { to }) };
   }
 
-  interpolate({ tick, from, to }: SpectatorWindow): SpectatedFrame {
+  private interpolate({ tick, from, to }: SpectatorWindow): SpectatedFrame {
     if (to === undefined || tick <= from.tick)
       return { tick, state: from.state };
     const tickSpan = to.tick - from.tick;

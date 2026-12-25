@@ -240,3 +240,18 @@ test('the final representable simulation tick can be advanced and committed once
   expect(timeline.advanceTo(tick)).toBe(tick);
   expect(timeline.confirmed()).toBe(2);
 });
+
+test('prepared prediction cannot overwrite newer local input', () => {
+  const timeline = new RollbackTimeline({ tick: 0, state: 0 }, step, OPTIONS);
+  timeline.restorePrediction([10], []);
+  expect(timeline.present()).toBe(10);
+  const input = { playerId: 'left', sequence: 1, tick: 1, value: 2 };
+  timeline.insert(input);
+  const expected = timeline.present();
+  timeline.restorePrediction([11], []);
+  expect(timeline.present()).toBe(expected);
+  timeline.restorePrediction([12], [{ ...input, value: 3 }]);
+  expect(timeline.present()).toBe(expected);
+  timeline.restorePrediction([13], [input]);
+  expect(timeline.present()).toBe(13);
+});

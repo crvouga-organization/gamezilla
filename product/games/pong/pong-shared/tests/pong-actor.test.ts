@@ -74,3 +74,108 @@ test('Pong actor reproduces synchronous late-input rollback and rejects stale sn
     remove();
   }
 });
+
+test('Pong spectator frames arrive interpolated and resume locally after disconnect', async () => {
+  const ref = openActor(simulationActor('pong-simulation', simulation));
+  let now = 0;
+  let interpolations = 0;
+  const replica = new SimulationReplica({
+    simulation: {
+      ...simulation,
+      presentation: {
+        ...simulation.presentation,
+        interpolate: (...args) => {
+          interpolations++;
+          return simulation.presentation.interpolate(...args);
+        },
+      },
+    },
+    clock: { now: () => now },
+    send: () => null,
+    watching: () => true,
+    measure: () => {},
+  });
+  try {
+    replica.offload(() => {});
+    for (const tick of [0, 3]) {
+      now = tick * 8;
+      const message = SimulationStateChanged({
+        ...snapshot.payload,
+        revision: tick + 1,
+        tick,
+      });
+      const frame = present(
+        await ref.ask({ ...work, watching: true, message, at: now }),
+        'spectator snapshot'
+      );
+      replica.receive(message, work.epoch, frame);
+      replica.prepare(frame);
+      replica.sample();
+    }
+    now = 36;
+    const frame = present(
+      await ref.ask({ ...work, watching: true, message: null, at: now }),
+      'spectator frame'
+    );
+    expect(frame.state).toBeNull();
+    expect(frame.watched?.tick).toBeGreaterThan(0);
+    expect(frame.watched?.tick).toBeLessThan(3);
+    replica.prepare(frame);
+    expect(replica.sample()).toEqual(frame.watched?.state);
+    expect(interpolations).toBe(0);
+    replica.offload(undefined);
+    expect(replica.sample()).not.toBeNull();
+    expect(replica.sampledTick()).toBe(present(frame.watched, 'frame').tick);
+    now += 8;
+    expect(replica.sample()).not.toBeNull();
+    expect(interpolations).toBeGreaterThan(0);
+  } finally {
+    ref.stop();
+  }
+});
+
+test('Pong requests more ticks before exhausting prepared prediction', async () => {
+  const ref = openActor(simulationActor('pong-simulation', simulation));
+  const targets: number[] = [];
+  let now = 0;
+  const replica = new SimulationReplica({
+    simulation: {
+      ...simulation,
+      step: () => {
+        throw new Error('unexpected UI simulation');
+      },
+    },
+    clock: { now: () => now },
+    send: () => null,
+    watching: () => false,
+    measure: () => {},
+  });
+  try {
+    const initial = present(
+      await ref.ask({ ...work, target: 0 }),
+      'initial frame'
+    );
+    replica.offload((target) => targets.push(target));
+    replica.receive(snapshot, work.epoch, initial);
+    replica.prepare(initial);
+    expect(replica.sample()).not.toBeNull();
+    expect(targets).toEqual([]);
+    now = 32;
+    expect(replica.sample()).not.toBeNull();
+    expect(targets[0]).toBeGreaterThan(initial.states.length);
+    replica.prepare(
+      present(
+        await ref.ask({
+          ...work,
+          message: null,
+          target: present(targets[0], 'future tick'),
+        }),
+        'next frame'
+      )
+    );
+    now = 64;
+    expect(replica.sample()).not.toBeNull();
+  } finally {
+    ref.stop();
+  }
+});

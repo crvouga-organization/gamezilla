@@ -53,7 +53,7 @@ test('Light Cycles actors unpack trails and buffer spectator frames for every se
         ...work,
         message: SimulationStateChanged({ ...snapshot, revision: 1, tick: 0 }),
       });
-      expect(frame?.watched?.from.state).toEqual(
+      expect(frame?.watched?.state).toEqual(
         lightCyclesPositionCodec(count).decode(position)
       );
       expect(
@@ -75,7 +75,8 @@ test('Light Cycles actors unpack trails and buffer spectator frames for every se
         at: 40,
         message: SimulationStateChanged({ ...snapshot, revision: 2, tick: 3 }),
       });
-      expect(next?.watched?.to?.tick).toBe(3);
+      expect(next?.watched?.tick).toBeGreaterThan(0);
+      expect(next?.watched?.tick).toBeLessThan(3);
       expect(
         (await ref.ask({ ...work, at: 180, message: null }))?.watched?.tick
       ).toBeGreaterThan(0);

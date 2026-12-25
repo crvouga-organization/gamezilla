@@ -170,6 +170,22 @@ export class RollbackTimeline<S, I> {
     return null;
   }
 
+  advancePrediction(at: number, request?: (target: number) => void): boolean {
+    assert.number(at, 'prediction time must be finite');
+    const limit = this.confirmedTick() + this.options.maxRollbackTicks;
+    const through = Math.min(Math.ceil(at), limit);
+    if (request) {
+      this.trimPrediction(through);
+      const work = this.workTo(through);
+      const present = this.presentTick();
+      if (work > 2 || (through + 1 >= present && present < limit))
+        request(Math.min(limit, through + 3));
+      if (work > 2) return false;
+    }
+    this.advanceTo(through);
+    return true;
+  }
+
   trimPrediction(tick: number): void {
     assert.ok(tick >= this.base.tick, 'cannot trim confirmed state');
     if (this.dirtyFrom <= this.presentTick() && tick < this.presentTick())
@@ -189,7 +205,12 @@ export class RollbackTimeline<S, I> {
       states.length <= this.options.maxRollbackTicks,
       'prediction exceeds rollback window'
     );
-    if (JSON.stringify(this.pending()) !== JSON.stringify(pending)) return;
+    if (pending.length !== this.placed.size) return;
+    if (
+      pending.length &&
+      JSON.stringify(this.pending()) !== JSON.stringify(pending)
+    )
+      return;
     this.states = [this.base.state, ...states];
     this.dirtyFrom = Number.POSITIVE_INFINITY;
   }
