@@ -23,7 +23,7 @@ import type {
 } from './game-session-state';
 import {
   EMPTY_GAME_SESSIONS,
-  gameSessionsSchema,
+  GameSessionsAttr,
   gameSessionTerminal,
 } from './game-session-state';
 import {
@@ -232,7 +232,7 @@ export const gameSessionFeedProjector: SpaceFeedProjector = () => {
       return told;
     }
     if (GameSessionsChanged.is(event))
-      games = gameSessionsSchema.parse(event.payload.games);
+      games = GameSessionsAttr.parse(event.payload.games);
     else if (GameSessionProgressed.is(event))
       games = progressedGameSessions(games, event.payload);
     else return [];

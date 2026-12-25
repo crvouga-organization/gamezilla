@@ -85,12 +85,13 @@ function decodedLiveState(
   checkpoint: SimulationCheckpoint,
   rules: TurnGames
 ) {
-  const simulation = rules.simulation(rules.forPosition(game.fen).id);
+  const positionRules = rules.forPosition(game.fen);
+  const simulation = rules.simulation(positionRules.id);
   const decoded = simulation?.codec.decode(checkpoint.position);
   if (
     simulation === undefined ||
     decoded == null ||
-    !rules.forPosition(game.fen).recognizes(checkpoint.position)
+    !positionRules.recognizes(checkpoint.position)
   )
     return null;
   return { simulation, decoded };

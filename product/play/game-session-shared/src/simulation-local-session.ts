@@ -7,7 +7,7 @@ import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SimulationSnapshotPayload } from '@product/game-simulation-shared/simulation-messages';
 import type { GameSessionChoice } from './game-session-choice';
-import { GameSessionsAttr } from './game-session-state';
+import { type GameSession, GameSessionsAttr } from './game-session-state';
 import {
   checkpointLocalProgress,
   chooseLocalSimulation,
@@ -71,6 +71,7 @@ export class LocalSimulationSession {
   private ready = false;
   private receiving = false;
   private elsewhere = false;
+  private current: GameSession | null = null;
 
   constructor(private readonly options: LocalSimulationOptions) {
     assert.nonEmptyString(
@@ -85,9 +86,19 @@ export class LocalSimulationSession {
     this.session.presenceChanged([{ id: options.owner, clientId: 'local' }]);
     this.unsubscribe = options.room.state.watch(() => {
       if (!this.ownsControl()) this.dispose();
-      else if (this.ready) this.session.stateChanged(options.room.state.read());
+      else if (this.ready) this.updateGame();
     });
     this.enqueue(() => this.restore()).catch(options.onError);
+  }
+
+  private updateGame(): void {
+    assert.ok(this.ready, 'local game selection requires completed recovery');
+    const state = this.options.room.state.read();
+    const current = GameSessionsAttr.from(state).current;
+    // A running local view depends only on the game. Control is checked on every update.
+    if (this.receiving && this.current === current) return;
+    this.current = current;
+    this.session.stateChanged(state);
   }
 
   private createSession(options: LocalSimulationOptions): SessionSimulation {
@@ -172,7 +183,7 @@ export class LocalSimulationSession {
     }
     if (!this.ownsControl()) return;
     this.ready = true;
-    this.session.stateChanged(room.state.read());
+    this.updateGame();
   }
 
   private recoverCheckpoint(saved: RoomLiveState | null): Message | null {

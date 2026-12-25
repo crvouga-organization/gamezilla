@@ -34,7 +34,7 @@ import {
 } from '@product/game-simulation-shared/simulation-replica-origin';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
-import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
+import { spaceDeviceControlFor } from '@product/spaces-shared/space-device-control';
 import { forwardLocalSimulation } from './local-simulation-forwarding';
 import { connectSimulationPresentation } from './simulation-presentation-session';
 
@@ -93,11 +93,7 @@ function startLocalSimulation(
       if (ownsControl()) options.failed(error);
     },
     ownsControl,
-    controlToken: present(
-      SpaceDeviceControlAttr.controls.from(room.state.read())[options.owner]
-        ?.token,
-      'local controller token'
-    ),
+    controlToken: present(controlToken(options), 'local controller token'),
     ...(options.latestSnapshot === undefined
       ? {}
       : { latestSnapshot: options.latestSnapshot }),
@@ -214,9 +210,7 @@ function connectSimulationDevice(
 }
 
 function controlToken({ room, owner, clientId }: RoomSimulationOptions) {
-  const control = SpaceDeviceControlAttr.controls.from(room.state.read())[
-    owner
-  ];
+  const control = spaceDeviceControlFor(room.state.read(), owner);
   return control?.clientId === clientId ? control.token : undefined;
 }
 

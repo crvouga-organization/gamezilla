@@ -56,6 +56,21 @@ export const SpaceDeviceControlAttr = {
     isSpaceDeviceRoster(value) ? value : []
   ),
 } as const;
+
+export function spaceDeviceControlFor(
+  state: RoomState,
+  memberId: string
+): SpaceDeviceControl | undefined {
+  const controls = state[SpaceDeviceControlAttr.controls.key];
+  if (
+    !isPlainRecord(controls) ||
+    !Object.prototype.propertyIsEnumerable.call(controls, memberId)
+  )
+    return undefined;
+  const control = controls[memberId];
+  return isControl(control) ? control : undefined;
+}
+
 export const spaceDeviceEvtNs = createMessageNamespace('space-device-evt');
 export const SpaceDeviceControlChanged = spaceDeviceEvtNs(
   'control-changed',
