@@ -36,7 +36,7 @@ import { countProblem, loadTextEdits } from './text-edits';
 const MAX_TEXT_BYTES = 4 * 1024 * 1024;
 const REPORT_DIRECTORY = '.cache/reorg';
 const OLD_LAYOUT_DATA = [
-  'gen-registry.py',
+  'registry-inputs.ts',
   'manual-allow.json',
   'registry.json',
 ];
