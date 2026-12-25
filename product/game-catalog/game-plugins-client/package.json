@@ -19,8 +19,10 @@
     "@product/battleship-client": "workspace:*",
     "@product/chess-root-client": "workspace:*",
     "@product/connect-four-client": "workspace:*",
+    "@product/game-catalog-shared": "workspace:*",
     "@product/game-menu-client": "workspace:*",
     "@product/game-plugins-shared": "workspace:*",
+    "@product/game-session-client": "workspace:*",
     "@product/hearts-client": "workspace:*",
     "@product/light-cycles-client": "workspace:*",
     "@product/numberlink-client": "workspace:*",
@@ -31,6 +33,7 @@
     "@product/word-tiles-client": "workspace:*"
   },
   "devDependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

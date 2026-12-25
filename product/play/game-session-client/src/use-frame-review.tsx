@@ -5,7 +5,6 @@ import type {
   GameSession,
   GameSessionSide,
 } from '@product/game-session-shared/game-session-state';
-import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo } from 'solid-js';
 import { useSeatNames } from './game-session-status';
 import {
@@ -32,7 +31,6 @@ export function useFrameReview(
   model: GameSessionScreenModel,
   review: GameSessionReview
 ) {
-  const rules = useTurnGames();
   const names = useSeatNames(model);
   const finished = createMemo(() => {
     if (model.current()?.status === 'active') return null;
@@ -42,14 +40,13 @@ export function useFrameReview(
   });
   const subject = (): ReviewedGame | null => {
     const game = finished();
-    const turns = game === null ? undefined : rules.turnsForPosition(game.fen);
-    if (game === null || turns === undefined) return null;
-    const played = game.moves.map((move) => move.uci);
+    const moves = review.recordedMoves();
+    if (!game || !moves) return null;
     return {
       id: game.id,
       owner: model.myId(),
       position: game.fen,
-      moves: turns.moves(game.fen, '', played),
+      moves,
       viewer: model.mySide(),
       privateHand: model.ownHand(),
       outcome: outcomeFor(game, model.mySide()),

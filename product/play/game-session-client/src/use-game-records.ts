@@ -4,12 +4,10 @@ import {
   type QueryResult,
 } from '@platform/sync-engine-client/create-query';
 import type {
-  GamePositionRules,
   GameRecordMetadata,
   GameSide,
   RecordedMove,
 } from '@platform/turn-game-shared/game-rules';
-import { isTurnRules } from '@platform/turn-game-shared/game-rules';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
   bothHaveMoved,
@@ -45,7 +43,7 @@ import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
 
-import { type HistoryReplay, historyReplays } from './history-replays';
+import { type HistoryReplay, useHistoryReplays } from './history-replays';
 
 export { finishedTurnTimes } from './history-replays';
 
@@ -214,29 +212,6 @@ function useFinishedSessions() {
   );
 }
 
-function localReplays() {
-  const localMoves = new WeakMap<
-    GameSession,
-    {
-      rules: GamePositionRules;
-      actions: readonly string[];
-      moves: readonly RecordedMove[];
-    }
-  >();
-  return (g: GameSession, gameRules: GamePositionRules) => {
-    let replay = localMoves.get(g);
-    if (replay?.rules !== gameRules) {
-      const actions = g.moves.map((move) => move.uci);
-      const moves = isTurnRules(gameRules)
-        ? gameRules.moves(g.fen, '', actions)
-        : [];
-      replay = { rules: gameRules, moves, actions };
-      localMoves.set(g, replay);
-    }
-    return replay;
-  };
-}
-
 function useSpaceRecords(gameId: () => string) {
   const myId = useMyId();
   const rules = useTurnGames();
@@ -255,13 +230,11 @@ function useSpaceRecords(gameId: () => string) {
       hand: own === null ? null : (hands[g.id]?.hands[own] ?? null),
     };
   }
-  const replayFor = localReplays();
-  function localRecord(
-    g: GameSession,
-    gameRules: GamePositionRules
+  function spaceRecord(
+    replay: HistoryReplay<GameSession>
   ): GameHistoryRecord | undefined {
-    if (!finished(g) || !gameRules.recognizes(g.fen)) return;
-    const replay = replayFor(g, gameRules);
+    const g = replay.game;
+    if (!finished(g)) return;
     return {
       id: g.id,
       position: g.fen,
@@ -285,12 +258,9 @@ function useSpaceRecords(gameId: () => string) {
       ...sessionClock(g),
     };
   }
-  const spaceRecord = (game: GameSession) =>
-    localRecord(game, rules.forPosition(game.fen));
   return {
     myId,
     rules,
-    localRecord,
     space: { bookmarks, spaceGames, spaceRecord },
   };
 }
@@ -300,7 +270,7 @@ export function useTournamentRecords(gameId: () => string) {
 }
 
 export function useGameRecords(gameId: () => string) {
-  const { myId, rules, localRecord, space } = useSpaceRecords(gameId);
+  const { myId, rules, space } = useSpaceRecords(gameId);
   const { bookmarks } = space;
   const { ownSetups, ownHands, loadingPrivate } = usePrivateMatchData(myId);
   const matches = createFinishedMatches(
@@ -312,26 +282,32 @@ export function useGameRecords(gameId: () => string) {
     },
     createQuery
   );
-  const owned = createMemo(() => {
+  const selected = () => rules.byId(gameId());
+  const local = useHistoryReplays(() => {
     const { current, history } = space.spaceGames();
-    const gameRules = rules.byId(gameId());
     const sessions = current ? [...history, current] : history;
-    return sessions
-      .flatMap((game) => localRecord(game, gameRules) ?? [])
-      .reverse();
-  });
-  const reconstruct = historyReplays<FinishedMatch>();
-  const replays = createMemo(() =>
-    reconstruct(matches.rows(), rules.byId(gameId()))
+    return sessions.filter(finished);
+  }, selected);
+  const owned = createMemo(() =>
+    Array.from(local.replays().values())
+      .flatMap((replay) => space.spaceRecord(replay) ?? [])
+      .reverse()
   );
+  const matched = useHistoryReplays(matches.rows, selected);
   const remote = createMemo(() =>
-    matchedRecords(replays(), ownSetups(), ownHands())
+    matchedRecords(matched.replays(), ownSetups(), ownHands())
   );
   const records = createMemo(() => {
     const all = [...owned(), ...remote()];
     return newestFirst(bookmarks.active() ? all.filter(bookmarks.has) : all);
   });
-  const isLoading = createMemo(() => matches.isLoading() || loadingPrivate());
+  const isLoading = createMemo(
+    () =>
+      matches.isLoading() ||
+      loadingPrivate() ||
+      local.loading() ||
+      matched.loading()
+  );
   return {
     records,
     ...space,

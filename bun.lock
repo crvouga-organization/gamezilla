@@ -6246,8 +6246,10 @@
         "@product/battleship-client": "workspace:*",
         "@product/chess-root-client": "workspace:*",
         "@product/connect-four-client": "workspace:*",
+        "@product/game-catalog-shared": "workspace:*",
         "@product/game-menu-client": "workspace:*",
         "@product/game-plugins-shared": "workspace:*",
+        "@product/game-session-client": "workspace:*",
         "@product/hearts-client": "workspace:*",
         "@product/light-cycles-client": "workspace:*",
         "@product/numberlink-client": "workspace:*",
@@ -6258,6 +6260,7 @@
         "@product/word-tiles-client": "workspace:*",
       },
       "devDependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@solidjs/web": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -9079,6 +9082,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
@@ -9124,7 +9128,6 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
-        "@platform/actor-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/logger-shared": "workspace:*",

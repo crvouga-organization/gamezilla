@@ -1,6 +1,12 @@
-import { expect, test } from 'bun:test';
-import type { GameRules } from '@platform/turn-game-shared/game-rules';
-import { historyReplays } from '../src/history-replays';
+import { afterEach, expect, mock, test } from 'bun:test';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
+import { createRoot, createSignal, flush } from 'solid-js';
+import { useHistoryReplays } from '../src/history-replays';
+import { replayHost } from './replay-host';
 
 const rules: GameRules = {
   id: 'example',
@@ -21,6 +27,27 @@ const game = {
   turn_times: '1,white,10,100;',
   outcome: 'draw' as const,
 };
+
+type Match = Omit<typeof game, 'outcome'> & { outcome: 'ongoing' | 'draw' };
+const disposers: (() => void)[] = [];
+afterEach(() => {
+  for (const dispose of disposers.splice(0)) dispose();
+});
+function historyReplays() {
+  return createRoot((dispose) => {
+    disposers.push(dispose);
+    const [games, setGames] = createSignal<readonly Match[]>([]);
+    const [selected, setRules] = createSignal(rules);
+    const model = useHistoryReplays(games, selected);
+    const update = (rows: readonly Match[], next: GameRules) => {
+      setRules(next);
+      setGames(rows);
+      flush();
+      return model.replays();
+    };
+    return Object.assign(update, model);
+  });
+}
 
 test('pagination reuses checkpoints but refreshes corrected clocks and metadata', () => {
   const load = historyReplays();
@@ -61,4 +88,90 @@ test('corrected games, new rules and evicted pages rebuild their checkpoints', (
     ).size
   ).toBe(0);
   expect(load([game], rules).get(game.id)?.moves).not.toBe(first?.moves);
+});
+
+test('the history consumer offloads only changed games and ignores late pages', async () => {
+  const moves = mock(rules.moves);
+  const local = { ...rules, moves };
+  const host = replayHost(createTurnGames([{ rules, capabilities: {} }]));
+  try {
+    const page = historyReplays();
+    const games = Array.from({ length: 100 }, (_, i) => ({
+      ...game,
+      id: String(i),
+    }));
+    expect(page(games, local).size).toBe(0);
+    expect(page.loading()).toBe(true);
+    expect(host.sent.length).toBe(1);
+    await host.deliver();
+    page([game], local);
+    expect(host.closed()).toBe(1);
+    await host.drain();
+    expect(page.loading()).toBe(false);
+    expect([...page.replays().keys()]).toEqual([game.id]);
+    const first = page.replays().get(game.id)?.moves;
+    const corrected = { ...game, turn_times: '1,white,20,90;' };
+    page([corrected], local);
+    expect(page.replays().get(game.id)?.moves).toBe(first);
+    expect(page.replays().get(game.id)?.turnTimes?.[0]?.spentMs).toBe(20);
+    expect(host.sent).toHaveLength(2);
+    page([corrected, ...games], local);
+    expect(page.replays().size).toBe(1);
+    await host.drain();
+    expect(page.replays().size).toBe(101);
+    expect(page.replays().get(game.id)?.moves).toBe(first);
+    expect(host.sent).toHaveLength(15);
+    expect(moves).not.toHaveBeenCalled();
+    page([{ ...game, pgn: 'corrected' }], local);
+    host.fail();
+    await host.drain();
+    expect(page.replays().get(game.id)?.moves[0]?.label).toBe('corrected');
+    expect(moves).toHaveBeenCalledTimes(1);
+  } finally {
+    host.uninstall();
+  }
+});
+
+test('space history sends only the public line and rebuilds corrected actions', async () => {
+  const worker: GameRules = {
+    ...rules,
+    moves: (fen, _pgn, actions) => [
+      { before: '', after: fen, label: actions.join(' ') },
+    ],
+  };
+  const host = replayHost(
+    createTurnGames([{ rules: worker, capabilities: {} }])
+  );
+  const session = newGameSession({
+    id: 'private-id',
+    position: 'final',
+    creator: 'owner',
+  });
+  session.status = 'completed';
+  const row = (uci: string) => ({
+    ...session,
+    moves: [{ uci, san: 'private label' }],
+  });
+  const [games, setGames] = createSignal([row('first')]);
+  const model = createRoot((dispose) => {
+    disposers.push(dispose);
+    return useHistoryReplays(games, () => rules);
+  });
+  try {
+    flush();
+    await host.drain();
+    expect(host.sent).toEqual([
+      {
+        kind: 'history',
+        gameId: rules.id,
+        games: [{ fen: 'final', pgn: '', actions: ['first'] }],
+      },
+    ]);
+    setGames([row('second')]);
+    flush();
+    await host.drain();
+    expect(model.replays().get(session.id)?.moves[0]?.label).toBe('second');
+  } finally {
+    host.uninstall();
+  }
 });

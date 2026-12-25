@@ -297,7 +297,13 @@ export async function accompanied(
   const [ownHand, setHand] = createSignal<string | null>(hand ?? null);
   let live: ReturnType<typeof useLiveCompanion> | undefined;
   function Probe(): JSX.Element {
-    live = useLiveCompanion({ current, ownHand, mySide: () => 'white' });
+    live = useLiveCompanion({ current, ownHand, mySide: () => 'white' }, () =>
+      rules.moves(
+        current().fen,
+        '',
+        current().moves.map((move) => move.uci)
+      )
+    );
     return null;
   }
   const games = createTurnGames([{ rules, capabilities: {} }]);

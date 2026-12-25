@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
     "@platform/clock-client": "workspace:*",
@@ -62,7 +63,6 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@platform/actor-shared": "workspace:*",
     "@platform/async-shared": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/logger-shared": "workspace:*",

@@ -1,9 +1,8 @@
-import { gameSessionPositionAt } from '@product/game-session-shared/game-session-position';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
-import { historyPublicLog, playedThrough } from './history-public-log';
 import type { GameSessionScreenModel } from './use-game-session-screen';
+import { useSessionReplay } from './use-session-replay';
 
 export type GameSessionReview = ReturnType<typeof useGameSessionReview>;
 
@@ -29,6 +28,10 @@ function useReviewedGame(model: ReviewModel, selection: () => string) {
   );
 }
 
+function validPly(value: number, count: number) {
+  return Number.isInteger(value) && value >= 0 && value <= count;
+}
+
 function sameReplay(a: GameSession | null, b: GameSession | null): boolean {
   return (
     a === b ||
@@ -43,30 +46,16 @@ function sameReplay(a: GameSession | null, b: GameSession | null): boolean {
   );
 }
 
-function useReviewReplay(
-  game: ReviewModel['current'],
-  displayedPly: () => number,
-  rules: ReturnType<typeof useTurnGames>
-) {
-  const replay = createMemo(() => game(), { equals: sameReplay });
-  const fen = createMemo(() => {
-    const chosen = replay();
-    return chosen === null
-      ? ''
-      : (gameSessionPositionAt(chosen, displayedPly(), rules) ?? chosen.fen);
-  });
-  const moves = createMemo(() => recordedMoves(replay(), rules));
-  return {
-    fen,
-    playedMoves: createMemo(() => playedThrough(moves() ?? [], displayedPly())),
-  };
-}
-
 export function useGameSessionReview(model: ReviewModel) {
   const rules = useTurnGames();
   const [selection, setSelection] = createSignal('live');
   const [error, setError] = createSignal('');
   const game = useReviewedGame(model, selection);
+  const replay = createMemo(game, { equals: sameReplay });
+  const turns = createMemo(() => {
+    const chosen = replay();
+    return chosen && rules.turnsForPosition(chosen.fen);
+  });
   const [point, setPoint] = createSignal<ReviewPoint | null>((previous) =>
     retainedPoint(game(), previous)
   );
@@ -84,7 +73,8 @@ export function useGameSessionReview(model: ReviewModel) {
     const chosen = game();
     if (
       chosen === null ||
-      gameSessionPositionAt(chosen, value, rules) === null
+      !validPly(value, chosen.moves.length) ||
+      (value !== 0 && !turns())
     ) {
       setError('no such move');
       return;
@@ -97,13 +87,14 @@ export function useGameSessionReview(model: ReviewModel) {
     setPoint(null);
     setError('');
   };
+  const board = useSessionReplay(replay, displayedPly, rules);
   return {
     game,
-    ...useReviewReplay(game, displayedPly, rules),
-    reviewing,
-    lastAction: createMemo(
-      () => game()?.moves[displayedPly() - 1]?.uci ?? null
+    ...board,
+    currentMoves: createMemo(() =>
+      game() === model.current() ? board.recordedMoves() : undefined
     ),
+    reviewing,
     live,
     setReviewing,
     displayedPly,
@@ -113,19 +104,4 @@ export function useGameSessionReview(model: ReviewModel) {
     select,
     returnLive: () => select('live'),
   };
-}
-
-function recordedMoves(
-  chosen: ReturnType<ReviewModel['current']>,
-  rules: ReturnType<typeof useTurnGames>
-) {
-  if (!chosen) return [];
-  const actions = chosen.moves.map((move) => move.uci);
-  const moves = rules
-    .turnsForPosition(chosen.fen)
-    ?.moves(chosen.fen, '', actions);
-  return (
-    moves &&
-    historyPublicLog({ moves, actions, matched: false, position: chosen.fen })
-  );
 }

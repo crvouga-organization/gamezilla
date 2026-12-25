@@ -10,7 +10,6 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import { shortRoster } from '@product/game-session-shared/arena-membership';
-import type { GameSession } from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   TournamentsAttr,
@@ -41,6 +40,7 @@ import {
 import { Schedule, useStartReady } from './tournament-schedule';
 import { CreateTournament } from './tournament-setup';
 import { Names, TournamentTable } from './tournament-table';
+import { useStandingsReplay } from './use-standings-replay';
 import { type Actions, useTournamentActions } from './use-tournament-actions';
 import type { StandingsProps } from './weekly-route';
 import { competitiveGame, tournamentResults } from './weekly-standings';
@@ -236,10 +236,7 @@ function useTournament(props: StandingsProps) {
       competitiveGame(rules, fen)
     );
   });
-  const open = (game: GameSession) => {
-    const record = props.model.spaceRecord(game);
-    if (record) props.select(record);
-  };
+  const open = useStandingsReplay(props);
   const seats = createMemo(() => gameSides(rules.byId(game())).length);
   return {
     entry,
