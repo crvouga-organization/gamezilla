@@ -31,6 +31,7 @@ describe('verify-pr-preflight', () => {
     const raw =
       'A\0product/play/a/new.ts\0M\0product/play/b/mod.ts\0T\0product/play/c/link\0D\0product/play/d/old.ts\0';
     expect(parseChangedFiles(raw)).toEqual({
+      renames: new Map(),
       allChanged: [
         'product/play/a/new.ts',
         'product/play/b/mod.ts',
@@ -47,6 +48,7 @@ describe('verify-pr-preflight', () => {
 
   test('parseChangedFiles handles empty diff cleanly', () => {
     expect(parseChangedFiles('')).toEqual({
+      renames: new Map(),
       allChanged: [],
       amtChanged: [],
     });

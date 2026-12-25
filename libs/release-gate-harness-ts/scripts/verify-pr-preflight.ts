@@ -2,14 +2,9 @@
 // @io-wall-ok process environment filesystem
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ciWorkspaceRoot } from '@libs/tools-harness-ts/ci-workspace-path';
-import {
-  governanceInvariantViolations,
-  isWatchedGovernanceFile,
-  reviewedFiles,
-} from '@libs/tools-harness-ts/governance-violations';
 import {
   isRecord,
   isString,
@@ -23,11 +18,9 @@ import {
 } from '@libs/tools-harness-ts/sync-agent-commands';
 import { syncAgentMcp } from '@libs/tools-harness-ts/sync-agent-mcp';
 import { typecheckViolations } from '@libs/tools-harness-ts/toolchain-policy';
-import {
-  agentScopeViolations,
-  parseLabelList,
-} from '@libs/tools-harness-ts/verify-agent-pr-scope';
 import { repositoryWorkspace } from '@libs/tools-harness-ts/workspace-model';
+
+import { governanceErrors, reviewedPolicyErrors } from './pr-governance';
 
 export { impactReport };
 
@@ -98,24 +91,32 @@ export function readRangeCommits(
 }
 
 export type ChangedFiles = {
+  readonly renames: ReadonlyMap<string, string>;
   readonly allChanged: readonly string[];
   readonly amtChanged: readonly string[];
 };
 
 export function parseChangedFiles(nameStatusZ: string): ChangedFiles {
-  const fields = nameStatusZ.split('\0');
+  const fields = nameStatusZ.split('\0').values();
   const allChanged: string[] = [];
   const amtChanged: string[] = [];
-  for (let index = 0; index < fields.length - 1; index += 2) {
-    const status = fields[index] ?? '';
-    const path = fields[index + 1] ?? '';
-    if (path.length === 0) continue;
+  const renames = new Map<string, string>();
+  for (const status of fields) {
+    if (!status) continue;
+    const path = fields.next().value;
+    if (!path) throw new Error('Invalid git diff record');
     allChanged.push(path);
-    if (status === 'A' || status === 'M' || status === 'T') {
+    if (status.startsWith('R')) {
+      const destination = fields.next().value;
+      if (!destination) throw new Error('Missing git rename destination');
+      renames.set(path, destination);
+      allChanged.push(destination);
+      amtChanged.push(destination);
+    } else if (status !== 'D') {
       amtChanged.push(path);
     }
   }
-  return { allChanged, amtChanged };
+  return { allChanged, amtChanged, renames };
 }
 
 function untrackedPaths(root: string): readonly string[] {
@@ -134,45 +135,29 @@ export function readChangedFiles(
   head: string | undefined,
   root: string
 ): ChangedFiles {
-  if (base && head) {
-    const diff = spawnSync(
-      'git',
-      [
-        'diff',
-        '--no-renames',
-        '--name-status',
-        '-z',
-        '--diff-filter=AMTD',
-        `${base}...${head}`,
-        '--',
-        '.',
-      ],
-      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
-    );
-    if (diff.status !== 0) {
-      throw new Error(`git diff ${base}...${head} failed: ${diff.stderr}`);
-    }
-    return parseChangedFiles(diff.stdout);
-  }
-  const localDiff = spawnSync(
+  const range = base && head ? `${base}...${head}` : undefined;
+  const diff = spawnSync(
     'git',
     [
       'diff',
-      '--no-renames',
+      '-M',
+      '-l50000',
       '--name-status',
       '-z',
-      '--diff-filter=AMTD',
-      'HEAD',
+      '--diff-filter=AMTDR',
+      range ?? 'HEAD',
       '--',
       '.',
     ],
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
   );
-  if (localDiff.status !== 0)
-    throw new Error('git diff failed: ' + localDiff.stderr);
-  const parsed = parseChangedFiles(localDiff.stdout);
+  if (diff.status !== 0 || diff.stderr.trim())
+    throw new Error('git diff failed: ' + diff.stderr);
+  const parsed = parseChangedFiles(diff.stdout);
+  if (range) return parsed;
   const untracked = untrackedPaths(root);
   return {
+    renames: parsed.renames,
     allChanged: [...new Set([...parsed.allChanged, ...untracked])],
     amtChanged: [...new Set([...parsed.amtChanged, ...untracked])],
   };
@@ -300,29 +285,6 @@ export function isDocsOnly(paths: readonly string[]): boolean {
       ].includes(path)
     )
   );
-}
-
-function reviewedPolicyErrors(root: string): readonly string[] {
-  const files: Record<string, string | null> = {};
-  for (const path of reviewedFiles.keys()) {
-    const file = join(root, path);
-    files[path] = lstatSync(file, { throwIfNoEntry: false })?.isFile()
-      ? readFileSync(file, 'utf8')
-      : null;
-  }
-  return governanceInvariantViolations(files);
-}
-
-function governanceTexts(
-  paths: readonly string[]
-): Readonly<Record<string, string | null>> {
-  const texts: Record<string, string | null> = {};
-  for (const path of paths) {
-    if (!isWatchedGovernanceFile(path)) continue;
-    const absolute = join(ROOT, path);
-    texts[path] = existsSync(absolute) ? readFileSync(absolute, 'utf8') : null;
-  }
-  return texts;
 }
 
 export function manifestTypecheckErrors(
@@ -478,12 +440,7 @@ export async function runPrPreflight(): Promise<number> {
     ...syncAgentCommands(true, tracked).errors,
     ...syncAgentMcp(true),
     ...formatNamingErrors(tracked),
-    ...agentScopeViolations({
-      actor: process.env['PR_AUTHOR'] ?? '',
-      labels: parseLabelList(process.env['PR_LABELS']),
-      changedPaths: changed.allChanged,
-      files: governanceTexts(changed.allChanged),
-    }),
+    ...governanceErrors(changed.allChanged, changed.renames, ROOT),
     ...skipCiViolations({
       commits: readRangeCommits(base, head, ROOT),
       title: process.env['PR_TITLE'],
