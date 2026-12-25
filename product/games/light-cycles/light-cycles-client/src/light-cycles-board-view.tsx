@@ -283,19 +283,24 @@ function racePreferences() {
 function roundReview(props: ArenaProps) {
   const frames: LightCyclesState[] = [];
   const [cursor, seek] = createSignal<LightCyclesState | undefined>(undefined);
-  const history = createMemo(() => {
-    const live = props.state;
-    if (live.phase === 'countdown' || frames[0]?.round !== live.round)
-      frames.length = 0;
-    if (live.phase !== 'running') return frames.slice();
-    const correction = frames.findIndex(
-      (frame) => frame.phaseTick >= live.phaseTick
-    );
-    if (correction >= 0) frames.length = correction;
-    frames.push(live);
-    if (frames.length > 5 * config.tickRate) frames.shift();
-    return undefined;
-  });
+  const history = createMemo<readonly LightCyclesState[] | undefined>(
+    (last) => {
+      const live = props.state;
+      if (live.phase === 'countdown' || frames[0]?.round !== live.round)
+        frames.length = 0;
+      if (live.phase !== 'running')
+        return frames.length ? (last ?? frames.slice()) : undefined;
+      // Gliding replaces the last tick. A correction may roll back several.
+      for (let i = frames.length - 1; i >= 0; i--) {
+        const frame = frames[i];
+        if (frame && frame.phaseTick < live.phaseTick) break;
+        frames.pop();
+      }
+      frames.push(live);
+      if (frames.length > 5 * config.tickRate) frames.shift();
+      return undefined;
+    }
+  );
   const replay = createMemo(() => {
     const past = history();
     if (!past?.length) return undefined;
@@ -327,23 +332,28 @@ function Arena(props: ArenaProps): JSX.Element {
   const cues = useGameCuePort();
   const feel: TurnFeel = { cues, asked: new Map() };
   const preferences = racePreferences();
-  const controlled = () => props.board.simulation?.sides ?? [];
-  const activity = () =>
+  const controlled = createMemo(() => props.board.simulation?.sides ?? []);
+  const activity = createMemo(() =>
     steeringOf(
       props.state,
       props.board.simulation,
       primarySide(props.board.simulation, controlled())
-    );
+    )
+  );
   useArenaCues(props, controlled, cues);
   const { shown, replay } = roundReview(props);
-  const layout = () => courseLayout(props.state);
+  const layout = createMemo(() => courseLayout(props.state));
+  const display = createMemo(() => displayState(shown(), props.state));
+  const arcade = createMemo(() =>
+    arcadePanel(
+      shown(),
+      shown() === props.state ? props.board.simulation : undefined
+    )
+  );
+  const fading = createMemo(() => fadingTailCells(shown()));
   return (
     <TrailRace
-      state={{
-        ...displayState(shown()),
-        scores: props.state.scores,
-        phase: props.state.phase,
-      }}
+      state={display()}
       replay={replay()}
       scoring={<FinalScoring state={props.state} board={props.board} />}
       names={LIGHT_CYCLES_RIDERS}
@@ -354,7 +364,7 @@ function Arena(props: ArenaProps): JSX.Element {
         props.board.simulation,
         controlled()
       )}
-      description={spokenArena(shown(), controlled())}
+      description={spokenArena(shown(), controlled(), arcade())}
       report={
         isAway(props.board.simulation) ? awayReport() : roundReport(props.state)
       }
@@ -368,11 +378,8 @@ function Arena(props: ArenaProps): JSX.Element {
       portals={layout()?.portals}
       speedPads={layout()?.speedPads}
       storm={arenaStorm(shown())}
-      arcade={arcadePanel(
-        shown(),
-        shown() === props.state ? props.board.simulation : undefined
-      )}
-      fadingCells={fadingTailCells(shown())}
+      arcade={arcade()}
+      fadingCells={fading()}
       preferences={preferences}
       testId={props.board.testId}
     />
@@ -419,9 +426,11 @@ export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
   );
 }
 
-function displayState(state: LightCyclesState) {
+function displayState(state: LightCyclesState, live: LightCyclesState) {
   return {
     ...state,
+    scores: live.scores,
+    phase: live.phase,
     glide: lightCyclesGlide(
       state,
       movementTicksFor(state.speed, config.movementTicks)
@@ -471,9 +480,12 @@ function arcadePanel(
   };
 }
 
-function spokenArena(state: LightCyclesState, sides: readonly GameSide[]) {
+function spokenArena(
+  state: LightCyclesState,
+  sides: readonly GameSide[],
+  panel: ReturnType<typeof arcadePanel>
+) {
   const description = arenaDescription(state, sides);
-  const panel = arcadePanel(state, undefined);
   if (!panel) return description;
   const locations = panel.pads.map(
     (p) => t`${p.label} at column ${p.x + 1}, row ${p.y + 1}.`

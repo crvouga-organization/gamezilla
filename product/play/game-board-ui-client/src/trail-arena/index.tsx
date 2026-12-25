@@ -12,12 +12,10 @@ import {
 } from '../trail-arena-input';
 import { ArcadeMarkers, DriveControls, Radar } from './arcade';
 import {
+  createTrailGeometry,
   FOLLOW_ZOOM,
   followAxis,
-  glideTrailCells,
   type TrailShape,
-  trailShapes,
-  withoutGlidingHeads,
 } from './geometry';
 import {
   ArenaOverlay,
@@ -164,6 +162,11 @@ function Drawing(props: {
   input: ReturnType<typeof trailArenaInput>;
   origin: ReturnType<typeof followOrigin>;
 }) {
+  const prepare = createTrailGeometry();
+  const trails = createMemo(() => {
+    const { cells, width, height, riders } = props.board;
+    return prepare(cells, width, height, riders);
+  });
   return (
     <>
       <svg
@@ -185,6 +188,7 @@ function Drawing(props: {
         >
           <ArenaField
             board={props.board}
+            shapes={trails().shapes}
             arenaId={props.arenaId}
             contains={props.origin()?.contains}
             followed={props.follow.rider()?.index}
@@ -192,7 +196,7 @@ function Drawing(props: {
           />
         </g>
         <Show when={props.origin()}>
-          <Radar board={props.board} />
+          <Radar board={props.board} shapes={trails().radar} />
         </Show>
       </svg>
       <DriveControls board={props.board} />
@@ -299,7 +303,11 @@ type FocusProps = {
   followed: TrailRiderIndex | undefined;
   toggle: (index: TrailRiderIndex) => void;
 };
-type FieldProps = FocusProps & { board: TrailArenaProps; arenaId: string };
+type FieldProps = FocusProps & {
+  board: TrailArenaProps;
+  arenaId: string;
+  shapes: readonly TrailShape[];
+};
 function ArenaDeck(props: {
   arenaId: string;
   board: TrailArenaProps;
@@ -329,14 +337,6 @@ function ArenaDeck(props: {
 
 function ArenaField(props: FieldProps) {
   const ground = () => groundRoom(props.board);
-  const cells = createMemo(() =>
-    withoutGlidingHeads(props.board.cells, props.board)
-  );
-  const shapes = createMemo(() =>
-    trailShapes(cells(), props.board.width, props.board.height)
-  );
-  const tipped = (index: TrailRiderIndex) =>
-    glideTrailCells(props.board.riders, index);
   return (
     <>
       <ArenaPatterns arenaId={props.arenaId} indices={TRAIL_RIDER_INDICES} />
@@ -351,8 +351,7 @@ function ArenaField(props: FieldProps) {
       <RiderTrails
         arenaId={props.arenaId}
         board={props.board}
-        shapes={shapes()}
-        tipped={tipped}
+        shapes={props.shapes}
       />
       <StormOverlay arenaId={props.arenaId} board={props.board} />
       <rect
@@ -371,7 +370,7 @@ function ArenaField(props: FieldProps) {
         focusable={props.board.round !== undefined}
         riders={props.board.riders}
         crashes={props.board.crashes}
-        counts={(index) => (shapes()[index]?.count ?? 0) + tipped(index)}
+        counts={(index) => props.shapes[index]?.count ?? 0}
         scale={props.board.heads === 'large' ? LARGE_HEAD_SCALE : 1}
         testId={props.board.testId}
       />
@@ -406,7 +405,6 @@ function RiderTrails(props: {
   arenaId: string;
   board: TrailArenaProps;
   shapes: readonly (TrailShape | undefined)[];
-  tipped: (index: TrailRiderIndex) => number;
 }) {
   return (
     <>
@@ -415,12 +413,7 @@ function RiderTrails(props: {
           <TrailPath
             arenaId={props.arenaId}
             index={index}
-            shape={() => {
-              const shape = props.shapes[index];
-              return (
-                shape && { ...shape, count: shape.count + props.tipped(index) }
-              );
-            }}
+            shape={() => props.shapes[index]}
             testId={props.board.testId}
           />
         )}

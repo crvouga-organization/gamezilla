@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import { TRAIL_PALETTE } from '@product/game-ui-client/game-tile/puzzle-art';
-import { createMemo, For, Show } from 'solid-js';
-import { trailShapes } from './geometry';
+import { For, Show } from 'solid-js';
+import type { TrailShape } from './geometry';
 import styles from './trail-arena.module.css';
 import type { TrailArenaProps } from './types';
 
@@ -12,10 +12,7 @@ type Props = { board: TrailArenaProps };
  * Maps the board's trail cells into a miniature view in the upper right
  * of the arena. Dots mark the centers of living riders' cells.
  */
-export function Radar(props: Props) {
-  const shapes = createMemo(() =>
-    trailShapes(props.board.cells, props.board.width, props.board.height)
-  );
+export function Radar(props: Props & { shapes: readonly TrailShape[] }) {
   return (
     <g
       aria-hidden="true"
@@ -23,11 +20,11 @@ export function Radar(props: Props) {
       transform={`translate(${props.board.width * 0.77} 0) scale(0.23)`}
     >
       <rect width={props.board.width} height={props.board.height} rx="1" />
-      <For each={shapes()}>
+      <For keyed={false} each={props.shapes}>
         {(shape, index) => (
           <path
-            style={{ '--rider-color': TRAIL_PALETTE.riders[index()] }}
-            d={shape.d}
+            style={{ '--rider-color': TRAIL_PALETTE.riders[index] }}
+            d={shape().d}
           />
         )}
       </For>

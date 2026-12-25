@@ -244,6 +244,16 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
   );
 }
 
+function raceField(props: TrailRaceProps) {
+  const width = createMemo(() => props.state.width);
+  const height = createMemo(() => props.state.height);
+  const round = createMemo(() => props.state.round);
+  const canSteerHere = createMemo(() => props.controls.some(props.canSteer));
+  const riders = createMemo(() => raceRiders(props));
+  const crashes = createMemo(() => trailCrashes(props.state));
+  return { width, height, round, canSteerHere, riders, crashes };
+}
+
 function RaceTrack(
   props: TrailRaceProps & { reviewLink: JSX.Element }
 ): JSX.Element {
@@ -252,7 +262,8 @@ function RaceTrack(
   const descriptionId = createUniqueId();
   const mode = useLayoutMode();
   const plan = createMemo(() => racePlan(mode(), props.preferences.riderSize));
-  const canSteerHere = () => props.controls.some(props.canSteer);
+  const { width, height, round, canSteerHere, riders, crashes } =
+    raceField(props);
   const controlled = createMemo(() =>
     props.controls.map((side) => ({ side, name: props.names[side].name }))
   );
@@ -266,10 +277,10 @@ function RaceTrack(
         status={statusId}
       />
       <TrailArena
-        round={props.state.round}
+        round={round()}
         touchRegions={touchRegionLabels(controlled(), steerable)}
-        width={props.state.width}
-        height={props.state.height}
+        width={width()}
+        height={height()}
         cells={props.state.trails}
         barriers={props.barriers}
         gates={props.gates}
@@ -279,8 +290,8 @@ function RaceTrack(
         storm={props.storm}
         arcade={props.arcade}
         fadingCells={props.fadingCells}
-        riders={raceRiders(props)}
-        crashes={trailCrashes(props.state)}
+        riders={riders()}
+        crashes={crashes()}
         overlay={raceOverlay(props)}
         dimmed={props.activity === 'away'}
         enabled={canSteerHere()}

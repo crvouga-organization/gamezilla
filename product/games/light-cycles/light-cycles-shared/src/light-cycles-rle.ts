@@ -18,67 +18,44 @@ function formatRun(token: string, count: number): string {
 }
 
 export function encodeTrailRuns(trails: string): string {
-  const length = trails.length;
-  if (length === 0) return '';
-  const out: string[] = [];
-  let runToken = '';
-  let runLength = 0;
-  for (let index = 0; index < length; index++) {
-    const token = CELL_TOKENS[trails.charAt(index)];
+  let encoded = '';
+  let start = 0;
+  for (let end = 1; end <= trails.length; end++) {
+    if (trails.charCodeAt(end) === trails.charCodeAt(start)) continue;
+    const token = CELL_TOKENS[trails.charAt(start)];
     if (token === undefined) throw new Error('unknown Light Cycles trail cell');
-    if (token === runToken) {
-      runLength++;
-      continue;
-    }
-    if (runLength > 0) out.push(formatRun(runToken, runLength));
-    runToken = token;
-    runLength = 1;
+    encoded += formatRun(token, end - start);
+    start = end;
   }
-  out.push(formatRun(runToken, runLength));
-  return out.join('');
+  return encoded;
 }
 
 function isDigit(code: number): boolean {
   return code >= 48 && code <= 57;
 }
 
-function parseRunCount(
-  encoded: string,
-  start: number
-): readonly [count: number, next: number] | null {
-  const first = encoded.charCodeAt(start);
-  if (!isDigit(first)) return [1, start];
-  if (first === 48) return null;
-  let end = encoded.length;
-  for (let pos = start + 1; pos < encoded.length; pos++) {
-    if (!isDigit(encoded.charCodeAt(pos))) {
-      end = pos;
-      break;
-    }
-  }
-  const count = Number(encoded.slice(start, end));
-  if (count < 2 || end >= encoded.length) return null;
-  return [count, end];
+function runCell(token: string, previous: string, count: number) {
+  const cell = TOKEN_CELLS[token];
+  // A singleton must omit its count. Adjacent runs of one owner must merge.
+  return count === 1 || cell === previous ? undefined : cell;
 }
 
 export function decodeTrailRuns(encoded: string, cells: number): string | null {
-  const length = encoded.length;
-  const runs: string[] = [];
-  let total = 0;
+  let trails = '';
   let previous = '';
-  let index = 0;
-  for (let step = 0; step < length; step++) {
-    if (index >= length) break;
-    const parsed = parseRunCount(encoded, index);
-    if (parsed === null) return null;
-    const [count, cellIndex] = parsed;
-    const cell = TOKEN_CELLS[encoded.charAt(cellIndex)];
-    if (cell === undefined || cell === previous) return null;
-    total += count;
-    if (total > cells) return null;
-    runs.push(cell.repeat(count));
+  let count = 0;
+  for (let index = 0; index < encoded.length; index++) {
+    const code = encoded.charCodeAt(index);
+    if (isDigit(code)) {
+      count = count * 10 + (code - 48);
+      if (count === 0 || count > cells - trails.length) return null;
+      continue;
+    }
+    const cell = runCell(encoded.charAt(index), previous, count);
+    if (cell === undefined || trails.length >= cells) return null;
+    trails += count === 0 ? cell : cell.repeat(count);
+    count = 0;
     previous = cell;
-    index = cellIndex + 1;
   }
-  return total === cells ? runs.join('') : null;
+  return count === 0 && trails.length === cells ? trails : null;
 }

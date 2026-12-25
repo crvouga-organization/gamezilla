@@ -225,7 +225,7 @@ function encodeTails(tails: readonly (readonly number[])[]): string {
   return tails.map((history) => history.join(',')).join('/');
 }
 
-function encodeState(state: LightCyclesState): string {
+function encodeState(state: LightCyclesState, runs: string): string {
   const result =
     state.result === null
       ? '-'
@@ -245,7 +245,7 @@ function encodeState(state: LightCyclesState): string {
     result,
     state.riders.map(encodeRider).join('/'),
     state.crashes.map(encodeCrash).join('/'),
-    encodeTrailRuns(state.trails),
+    runs,
     ...(state.tails === undefined ? [] : [encodeTails(state.tails)]),
     ...(state.glide === undefined
       ? []
@@ -476,14 +476,12 @@ function decodePayload(
   const tails =
     course.trailLimit === undefined ? undefined : decodeTails(fields[FIELDS]);
   if (course.trailLimit !== undefined && tails === null) return null;
-  const state: LightCyclesState = {
+  return {
     seats,
     ...course,
-
     ...board,
     ...(tails ? { tails } : {}),
   };
-  return withGlide(state, fields[baseFields]);
 }
 function withGlide(state: LightCyclesState, token: string | undefined) {
   if (token === undefined) return state;
@@ -493,22 +491,59 @@ function withGlide(state: LightCyclesState, token: string | undefined) {
     : { ...state, glide: glide / GLIDE_STEPS };
 }
 
+type BoardPayload = {
+  readonly fields: readonly string[];
+  readonly state: LightCyclesState;
+};
+
+// Only the clock and optional fractional glide change between moves. Check
+// every other field verbatim, including commands, crashes and decaying tails.
+function sameBoard(fields: readonly string[], last: BoardPayload): boolean {
+  const size = last.state.tails ? FIELDS + 1 : FIELDS;
+  if (fields.length !== size && fields.length !== size + 1) return false;
+  for (let i = 0; i < size; i++)
+    if (i !== 7 && fields[i] !== last.fields[i]) return false;
+  return true;
+}
+
+function readBoard(
+  fields: readonly string[],
+  config: LightCyclesConfig,
+  last: BoardPayload | undefined
+): LightCyclesState | null {
+  if (!last || !sameBoard(fields, last)) return decodeFields(fields, config);
+  const phaseTick = natural(fields[7]);
+  if (phaseTick === null) return null;
+  return phaseTick === last.state.phaseTick
+    ? last.state
+    : { ...last.state, phaseTick };
+}
+
 export function lightCyclesCodec(
   config: LightCyclesConfig
 ): SimulationCodec<LightCyclesState> {
+  let last: BoardPayload | undefined;
+  let trails: string | undefined;
+  let runs = '';
   return {
     encode: (state) => {
       if (!isValidLightCyclesState(state, config))
         throw new Error('refusing to encode an invalid Light Cycles state');
-      return encodeState(state);
+      if (state.trails !== trails) {
+        runs = encodeTrailRuns(state.trails);
+        trails = state.trails;
+      }
+      return encodeState(state, runs);
     },
     decode: (encoded) => {
       const fields = encoded.split(';');
       if (fields.length < FIELDS || fields.length > FIELDS + 2) return null;
-      const state = decodeFields(fields, config);
-      return state !== null && isValidLightCyclesState(state, config)
-        ? state
-        : null;
+      const board = readBoard(fields, config, last);
+      if (board === null || !isValidLightCyclesState(board, config))
+        return null;
+      const state = withGlide(board, fields[board.tails ? FIELDS + 1 : FIELDS]);
+      if (state !== null) last = { fields, state: board };
+      return state;
     },
   };
 }

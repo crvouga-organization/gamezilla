@@ -12,6 +12,8 @@ import { type LightCyclesHeading, stepCell } from './light-cycles-heading';
 import {
   EMPTY_CELL,
   type LightCyclesCrashCause,
+  patchTrails,
+  type TrailChange,
   trailMark,
 } from './light-cycles-state';
 
@@ -109,11 +111,14 @@ function paintTrails(
   arena: LightCyclesArena,
   outcomes: readonly LightCyclesMoveOutcome[]
 ): string {
-  const cells = arena.trails.split('');
+  const changes: TrailChange[] = [];
   for (const outcome of outcomes)
     if (outcome.crash === null)
-      cells[outcome.y * arena.width + outcome.x] = trailMark(outcome.seat);
-  return cells.join('');
+      changes.push({
+        at: outcome.y * arena.width + outcome.x,
+        mark: trailMark(outcome.seat),
+      });
+  return patchTrails(arena.trails, changes);
 }
 
 export function resolveMovement(

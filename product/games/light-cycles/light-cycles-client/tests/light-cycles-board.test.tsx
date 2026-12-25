@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
@@ -11,7 +11,7 @@ import {
   lightCyclesStart,
 } from '@product/light-cycles-shared/light-cycles-position';
 import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
-import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
+import * as motion from '@product/light-cycles-shared/light-cycles-step';
 
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
@@ -20,7 +20,7 @@ import { renderInDevice } from './render-in-device';
 afterEach(cleanup);
 
 const trio = lightCyclesPositionCodec(3);
-const step = createLightCyclesStep(lightCyclesConfig());
+const step = motion.createLightCyclesStep(lightCyclesConfig());
 
 function running(state: LightCyclesState): LightCyclesState {
   return { ...state, phase: 'running', phaseTick: 1 };
@@ -66,6 +66,51 @@ function board(sides: readonly GameSide[], initial: LightCyclesState) {
   };
   return { ...view, inputs, set, setStale };
 }
+
+test.each(['player', 'spectator'])(
+  '%s sees one glide per frame and a queued turn before the next move',
+  (role) => {
+    const state = until(
+      running(lightCyclesStart(3, 3)),
+      (s) => s.phaseTick === 6
+    );
+    const view = board(role === 'player' ? ['white'] : [], state);
+    const head = view.getByTestId('arena-arena-rider-0');
+    const trail = view.getByTestId('arena-arena-trail-0');
+    const before = head.getAttribute('transform');
+    const path = trail.getAttribute('d');
+    const glide = spyOn(motion, 'lightCyclesGlide');
+    try {
+      view.set({ ...state, glide: 0.5 });
+      expect(head.getAttribute('transform')).not.toBe(before);
+      expect(trail.getAttribute('d')).toBe(path);
+      expect(trail.dataset['trailCount']).toBe('3');
+      expect(glide).toHaveBeenCalledTimes(1);
+      fireEvent.keyDown(view.getByTestId('arena-arena'), { key: 'ArrowUp' });
+      expect(view.inputs).toEqual(
+        role === 'player' ? [['white', { round: 1, heading: 'up' }]] : []
+      );
+      view.set({
+        ...state,
+        glide: 0.75,
+        riders: state.riders.map((rider) =>
+          rider.seat === 'white' ? { ...rider, turns: ['up'] } : rider
+        ),
+      });
+      expect(glide).toHaveBeenCalledTimes(2);
+      expect(head.dataset['next']).toBe('up');
+      expect(view.getByTestId('arena-description').textContent).toContain(
+        'Next turn: up.'
+      );
+      expect(trail.getAttribute('d')).toBe(path);
+      view.set(state);
+      expect(head.getAttribute('transform')).toBe(before);
+      expect(head.dataset['next']).toBe('right');
+    } finally {
+      glide.mockRestore();
+    }
+  }
+);
 
 // regression: light-cycles-nonvisual-rider-state-missing
 test('the arena describes rider locations, directions and queued turns without live tick announcements', () => {

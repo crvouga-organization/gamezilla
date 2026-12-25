@@ -141,8 +141,23 @@ function FollowTarget(): JSX.Element {
   );
 }
 
-/** The chassis shows the current heading. A detached chevron shows the queued turn. */
-export function RiderHead(props: {
+// Glide moves the transform every frame. Only invalidate the lettering,
+// follow action, turn preview and data attributes on a discrete change.
+function sameRiderCell(a: TrailRider, b: TrailRider) {
+  return (
+    a.index === b.index &&
+    a.x === b.x &&
+    a.y === b.y &&
+    a.heading === b.heading &&
+    a.next === b.next &&
+    a.alive === b.alive &&
+    a.controlSlot === b.controlSlot &&
+    a.label === b.label &&
+    a.mark === b.mark
+  );
+}
+
+type HeadProps = {
   visible: boolean;
   focused: boolean;
   bracketScale: number;
@@ -152,52 +167,56 @@ export function RiderHead(props: {
   /** How much larger than a cell's measure the head is drawn (a phone's small cells). */
   scale?: number | undefined;
   testId: string;
-}): JSX.Element {
+};
+
+/** The chassis shows the current heading. A detached chevron shows the queued turn. */
+export function RiderHead(props: HeadProps): JSX.Element {
+  const rider = createMemo(() => props.rider, { equals: sameRiderCell });
   return (
     <g
       class={styles['head']}
       display={props.visible ? undefined : 'none'}
       role={props.toggle ? 'button' : undefined}
       tabindex={props.toggle ? 0 : undefined}
-      aria-label={props.toggle ? t`Follow ${props.rider.label}` : undefined}
+      aria-label={props.toggle ? t`Follow ${rider().label}` : undefined}
       aria-pressed={
         props.toggle ? (props.focused ? 'true' : 'false') : undefined
       }
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        if (!event.repeat) props.toggle?.(props.rider.index);
+        if (!event.repeat) props.toggle?.(rider().index);
       }}
       onClick={(event) => {
-        if (event.detail === 0) props.toggle?.(props.rider.index);
+        if (event.detail === 0) props.toggle?.(rider().index);
       }}
-      style={{ '--rider-color': TRAIL_PALETTE.riders[props.rider.index] }}
-      data-rider={props.rider.index}
-      data-testid={`${props.testId}-rider-${props.rider.index}`}
-      data-x={props.rider.x}
-      data-y={props.rider.y}
-      data-heading={props.rider.heading}
-      data-next={props.rider.next ?? props.rider.heading}
-      data-alive={String(props.rider.alive)}
-      data-controlled={String(props.rider.controlSlot !== null)}
-      data-mark={props.rider.mark}
+      style={{ '--rider-color': TRAIL_PALETTE.riders[rider().index] }}
+      data-rider={rider().index}
+      data-testid={`${props.testId}-rider-${rider().index}`}
+      data-x={rider().x}
+      data-y={rider().y}
+      data-heading={rider().heading}
+      data-next={rider().next ?? rider().heading}
+      data-alive={String(rider().alive)}
+      data-controlled={String(rider().controlSlot !== null)}
+      data-mark={rider().mark}
       data-trail-count={props.trailCount}
       data-scale={props.scale ?? 1}
       transform={headTransform(props.rider, props.scale ?? 1)}
     >
-      <title>{props.rider.label}</title>
+      <title>{rider().label}</title>
       <Show when={props.toggle}>
         <g transform={`scale(${props.bracketScale})`}>
           <FollowTarget />
         </g>
       </Show>
-      <Show when={props.rider.controlSlot !== null}>
+      <Show when={rider().controlSlot !== null}>
         <circle class={styles['ring']} r="1.45" />
       </Show>
-      <RiderChassis rider={props.rider} />
-      <PreviewTurn rider={props.rider} />
+      <RiderChassis rider={rider()} />
+      <PreviewTurn rider={rider()} />
       <text class={styles['mark']} dy="0.07" font-size="1.3">
-        {props.rider.mark}
+        {rider().mark}
       </text>
     </g>
   );
