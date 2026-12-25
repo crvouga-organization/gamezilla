@@ -8,14 +8,14 @@ import { fix } from './refactor-cli';
 function setupDemoPackage(root: string): string {
   writeFileSync(
     join(root, 'package.json'),
-    JSON.stringify({ workspaces: ['libs/*'] })
+    JSON.stringify({ workspaces: ['product/*/*'] })
   );
-  const pkgDir = join(root, 'libs/demo-shared-ts');
+  const pkgDir = join(root, 'product/play/demo-shared');
   mkdirSync(join(pkgDir, 'src'), { recursive: true });
   writeFileSync(
     join(pkgDir, 'package.json'),
     JSON.stringify({
-      name: '@libs/demo-shared-ts',
+      name: '@product/demo-shared',
       scripts: { tc: 'tsc --noEmit -p ./tsconfig.tc.json' },
     })
   );
@@ -50,7 +50,7 @@ test('fix supports check dry-run and write mode with idempotent strict-ts fixes'
   try {
     const samplePath = setupDemoPackage(root);
     process.chdir(root);
-    const args = ['fix', '--path', 'libs/demo-shared-ts', '--strict-ts'];
+    const args = ['fix', '--path', 'product/play/demo-shared', '--strict-ts'];
     const dry = fix(options([...args, '--check']));
     expect(dry.code).toBe(0);
     expect(dry.rows.join('\n')).toContain('files=1');

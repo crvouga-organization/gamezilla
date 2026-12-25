@@ -111,34 +111,26 @@ function checkLayout(root: string, files: string[] = []) {
   );
 }
 
-test('flat discovery uses workspace globs, aliases shared and ignores nonmembers', () => {
-  const { root, add } = fixture([
-    'apps/*',
-    'libs/*',
-    'pkgs/*',
-    '!libs/ignored',
-  ]);
-  add('libs/ignored', '@libs/ignored', 'server');
-  add('libs/track-shared-ts', '@libs/track-shared-ts', 'shared', {
-    game: 'race',
-  });
-  add('pkgs/time-shared-ts', '@pkgs/time-shared-ts', 'isomorphic');
-  add('apps/viewer-ts', '@apps/viewer-ts', 'client');
+test('discovery uses workspace globs, aliases shared and ignores nonmembers', () => {
+  const { root, add } = fixture([...modern, '!product/play/ignored-server']);
+  add('product/play/ignored-server', '@product/ignored-server', 'server');
+  add('product/play/track-shared', '@product/track-shared', 'shared');
+  add('platform/std/time-shared', '@platform/time-shared', 'isomorphic');
+  add('apps/viewer', '@apps/viewer', 'client');
   const model = readWorkspaceModel(root);
-  expect(model.modern).toBe(false);
-  expect(model.matchesSource('libs/ignored/src/entry.ts')).toBe(false);
-  expect(model.matchesSource('libs/track-shared-ts/src/entry.ts')).toBe(true);
-  expect(model.packages.map((pkg) => pkg.tier)).toEqual([
+  expect(model.matchesSource('product/play/ignored-server/src/entry.ts')).toBe(
+    false
+  );
+  expect(model.matchesSource('product/play/track-shared/src/entry.ts')).toBe(
+    true
+  );
+  expect(model.packages.map((pkg) => pkg.tier).sort()).toEqual([
     'apps',
-    'product',
     'platform',
+    'product',
   ]);
-  expect(model.packages.every((pkg) => pkg.context === undefined)).toBe(true);
-  expect(model.byName.get('@pkgs/time-shared-ts')?.layer).toBe('shared');
-  expect(model.related('race', 'shared').map((pkg) => pkg.dir)).toEqual([
-    'libs/track-shared-ts',
-  ]);
-  expect(workspaceLayoutViolations(model)).toEqual([]);
+  expect(model.byName.get('@platform/time-shared')?.layer).toBe('shared');
+  expect(model.byName.get('@product/track-shared')?.context).toBe('play');
 });
 
 test('nested discovery resolves arbitrary game package stems, references and layers', () => {
@@ -251,10 +243,8 @@ test.each([
   'rejects invalid placement or naming for %s %s %s %s',
   (dir, name, category, language) => {
     expect(
-      packageNameViolations(
-        [{ dir, name, category, language, game: 'race' }],
-        true
-      ).length
+      packageNameViolations([{ dir, name, category, language, game: 'race' }])
+        .length
     ).toBeGreaterThan(0);
   }
 );
@@ -350,4 +340,34 @@ test.each([
   ['product/play/session-client/src/view.ts', 'chore(play)'],
 ])('classifies changed path %s', (path, heading) => {
   expect(generateCommitMessage([path])).toStartWith(heading);
+});
+
+test('flat discovery uses workspace globs, aliases shared and ignores nonmembers', () => {
+  const { root, add } = fixture([
+    'apps/*',
+    'libs/*',
+    'pkgs/*',
+    '!libs/ignored',
+  ]);
+  add('libs/ignored', '@libs/ignored', 'server');
+  add('libs/track-shared-ts', '@libs/track-shared-ts', 'shared', {
+    game: 'race',
+  });
+  add('pkgs/time-shared-ts', '@pkgs/time-shared-ts', 'isomorphic');
+  add('apps/viewer-ts', '@apps/viewer-ts', 'client');
+  const model = readWorkspaceModel(root);
+  expect(model.modern).toBe(false);
+  expect(model.matchesSource('libs/ignored/src/entry.ts')).toBe(false);
+  expect(model.matchesSource('libs/track-shared-ts/src/entry.ts')).toBe(true);
+  expect(model.packages.map((pkg) => pkg.tier)).toEqual([
+    'apps',
+    'product',
+    'platform',
+  ]);
+  expect(model.packages.every((pkg) => pkg.context === undefined)).toBe(true);
+  expect(model.byName.get('@pkgs/time-shared-ts')?.layer).toBe('shared');
+  expect(model.related('race', 'shared').map((pkg) => pkg.dir)).toEqual([
+    'libs/track-shared-ts',
+  ]);
+  expect(workspaceLayoutViolations(model)).toEqual([]);
 });

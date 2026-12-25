@@ -8,7 +8,7 @@
   {
     "file": ".github/workflows/factory-scope.yml",
     "find": "              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/', 'libs/release-gate-harness-ts/', 'workspace-tools.json',\n              'pkgs/secret-', 'pkgs/secrets-'",
-    "replace": "              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/', 'libs/release-gate-harness-ts/', 'workspace-tools.json',\n              'pkgs/secret-', 'pkgs/secrets-',\n              'product/infrastructure/', 'product/secrets/', 'platform/secrets/',\n              'platform/build/srp-lint-harness/', 'platform/build/workspace-cli-harness/',\n              'product/developer-tools/release-gate-harness/'",
+    "replace": "              'product/infrastructure/infra-cost-', 'product/infrastructure/infra-report-', 'product/infrastructure/infra-secrets-',\n              'product/infrastructure/infra-server/', 'product/infrastructure/infra-shared/', 'platform/secrets/secret-', 'platform/secrets/secrets-',\n              'platform/build/srp-lint-harness/', 'platform/build/workspace-cli-harness/', 'product/developer-tools/release-gate-harness/',\n              'workspace-tools.json'",
     "count": 1
   },
   {
@@ -122,13 +122,13 @@
   {
     "file": ".github/workflows/verify-pr.yml",
     "find": "dir.endsWith('-harness-ts')",
-    "replace": "/-harness(?:-ts)?$/.test(workspaces[dir].name)",
+    "replace": "workspaces[dir].name.endsWith('-harness')",
     "count": 1
   },
   {
     "file": ".github/workflows/verify-pr.yml",
     "find": "            const narrow = /^(?:mise-tasks\\/ci-contracts$|[.]github\\/workflows\\/verify-pr[.]yml$|libs\\/tools-harness-ts\\/scripts\\/|(?:apps|libs|pkgs)\\/[^/]+\\/tests\\/)/;\n            if (!delta.files.every(file => narrow.test(file.filename) &&\n                (!file.previous_filename || narrow.test(file.previous_filename)))) return Infinity;",
-    "replace": "            const narrow = path =>\n              path === 'mise-tasks/ci-contracts' || path === '.github/workflows/verify-pr.yml' ||\n              ['libs/tools-harness-ts/scripts/', 'platform/build/workspace-cli-harness/scripts/',\n                'product/developer-tools/release-gate-harness/scripts/'].some(prefix => path.startsWith(prefix)) ||\n              /^(?:(?:apps|libs|pkgs)\\/[^/]+|product\\/(?:games\\/[^/]+|(?!games\\/)[^/]+)\\/[^/]+|platform\\/[^/]+\\/[^/]+)\\/tests\\//.test(path);\n            if (!delta.files.every(file => narrow(file.filename) &&\n                (!file.previous_filename || narrow(file.previous_filename)))) return Infinity;",
+    "replace": "            const narrow = path =>\n              path === 'mise-tasks/ci-contracts' || path === '.github/workflows/verify-pr.yml' ||\n              path.startsWith('platform/build/workspace-cli-harness/scripts/') ||\n              /^(?:apps\\/[^/]+|product\\/(?:games\\/[^/]+|(?!games\\/)[^/]+)\\/[^/]+|platform\\/[^/]+\\/[^/]+)\\/tests\\//.test(path);\n            if (!delta.files.every(file => narrow(file.filename) &&\n                (!file.previous_filename || narrow(file.previous_filename)))) return Infinity;",
     "count": 1
   },
   {

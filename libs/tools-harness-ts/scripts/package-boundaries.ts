@@ -5,6 +5,7 @@ import { join, posix, relative } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import {
+  flatTierViolations,
   languageViolations,
   nativeGraphViolations,
   nativeSourceViolations,
@@ -450,11 +451,10 @@ function languageAndNativeViolations(
     ),
   };
   return [
-    ...languageViolations(manifest, {
-      tier: manifest.tier ?? '',
-      workspace: workspace.byName,
-      modern: workspace.modern,
-    }),
+    ...languageViolations(manifest, { workspace: workspace.byName }),
+    ...(workspace.modern
+      ? []
+      : flatTierViolations(manifest, manifest.tier ?? '', workspace.byName)),
     ...nativeGraphViolations(manifest, native),
     ...nativeSourceViolations(manifest, native),
   ];
@@ -512,7 +512,7 @@ export function packageBoundaryViolations(
       sources: production,
     }),
     ...languageAndNativeViolations(pkgDir, manifest, manifests),
-    ...gameViolations(manifest, workspace, manifests.modern),
+    ...gameViolations(manifest, workspace),
     ...workspaceImportViolations(manifest, modules, manifests),
     ...gameDomainViolations(manifest, { sources: production }),
     ...gamePluginViolations(manifest, workspace, tier),

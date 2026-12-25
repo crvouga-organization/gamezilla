@@ -35,16 +35,16 @@ test('the source graph excludes verification edges and includes side-effect impo
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'package-graph-'));
   const files = {
-    'package.json': '{"workspaces":["apps/*","libs/*","pkgs/*"]}',
+    'package.json': '{"workspaces":["apps/*","product/*/*","platform/*/*"]}',
     'apps/a/package.json': JSON.stringify({
       name: '@apps/a',
-      devDependencies: { '@libs/test': 'workspace:*' },
+      devDependencies: { '@product/test': 'workspace:*' },
     }),
-    'libs/test/package.json': '{"name":"@libs/test"}',
-    'pkgs/time/package.json': '{"name":"@pkgs/time"}',
+    'product/play/test/package.json': '{"name":"@product/test"}',
+    'platform/db/time/package.json': '{"name":"@platform/time"}',
     'apps/a/src/boot.ts':
-      "import '@pkgs/time/init'; export { type Clock } from '@libs/test/types';",
-    'apps/a/src/boot.test.ts': "import '../../../libs/test/helper';",
+      "import '@platform/time/init'; export { type Clock } from '@product/test/types';",
+    'apps/a/src/boot.test.ts': "import '../../../product/play/test/helper';",
   };
   try {
     for (const [path, text] of Object.entries(files)) {
@@ -54,13 +54,15 @@ test('the source graph excludes verification edges and includes side-effect impo
     }
     execFileSync('git', ['init', '--quiet'], { cwd: root });
     execFileSync('git', ['add', '.'], { cwd: root });
-    expect(packageEdges(root, 'src').get('@apps/a')).toEqual(['@pkgs/time']);
+    expect(packageEdges(root, 'src').get('@apps/a')).toEqual([
+      '@platform/time',
+    ]);
     expect(packageEdges(root, 'all').get('@apps/a')).toEqual([
-      '@libs/test',
-      '@pkgs/time',
+      '@platform/time',
+      '@product/test',
     ]);
     expect(packageEdges(root, 'declared').get('@apps/a')).toEqual([
-      '@libs/test',
+      '@product/test',
     ]);
   } finally {
     removeTree(root, { whenLocked: 'leave' });

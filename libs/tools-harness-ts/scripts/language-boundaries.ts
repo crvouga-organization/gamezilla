@@ -86,25 +86,6 @@ function platformViolations(
   ];
 }
 
-function legacyTierViolations(
-  manifest: LanguageManifest,
-  tier: string,
-  workspace: Workspace
-): string[] {
-  const out: string[] = [];
-  for (const field of ['dependencies', 'devDependencies'] as const)
-    for (const dep of workspaceDeps(manifest, field)) {
-      const depTier = workspace.get(dep)?.tier;
-      if (depTier === 'apps' && tier !== 'apps')
-        out.push(
-          `${field} names the app ${dep}: nothing outside apps/ depends on an app`
-        );
-      if (tierOf(tier) === 'platform' && depTier === 'product')
-        out.push(`${field} names ${dep}: pkgs/ depend only on pkgs/`);
-    }
-  return out;
-}
-
 function languageMeetViolations(
   manifest: LanguageManifest,
   language: string,
@@ -127,8 +108,6 @@ function languageMeetViolations(
 export function languageViolations(
   manifest: LanguageManifest,
   options: {
-    readonly tier: string;
-    readonly modern?: boolean;
     readonly workspace: Workspace;
   }
 ): readonly string[] {
@@ -143,9 +122,6 @@ export function languageViolations(
     ];
   return [
     ...platformViolations(manifest, language, options.workspace),
-    ...(options.modern
-      ? []
-      : legacyTierViolations(manifest, options.tier, options.workspace)),
     ...languageMeetViolations(manifest, language, options.workspace),
   ];
 }
@@ -308,4 +284,23 @@ export function nativeSourceViolations(
   const platforms = platformsOf(manifest) ?? [];
   const context: SourceContext = { manifest, native, language, platforms };
   return native.files.flatMap((file) => sourceViolations(file, context));
+}
+
+export function flatTierViolations(
+  manifest: LanguageManifest,
+  tier: string,
+  workspace: Workspace
+): string[] {
+  const out: string[] = [];
+  for (const field of ['dependencies', 'devDependencies'] as const)
+    for (const dep of workspaceDeps(manifest, field)) {
+      const depTier = workspace.get(dep)?.tier;
+      if (depTier === 'apps' && tier !== 'apps')
+        out.push(
+          `${field} names the app ${dep}: nothing outside apps/ depends on an app`
+        );
+      if (tierOf(tier) === 'platform' && depTier === 'product')
+        out.push(`${field} names ${dep}: pkgs/ depend only on pkgs/`);
+    }
+  return out;
 }

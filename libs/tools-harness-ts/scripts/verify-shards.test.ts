@@ -239,8 +239,10 @@ test('a task longer than the shard target starts no runner for a few seconds of 
     [
       '@libs/tools-harness-ts#test',
       '@libs/tools-harness-ts#verify:root-lint',
-      '@libs/release-gate-harness-ts#ci:spec-ownership',
-      '@libs/tools-harness-ts#verify:secrets',
+      ...[
+        '@libs/release-gate-harness-ts#ci:spec-ownership',
+        '@libs/tools-harness-ts#verify:secrets',
+      ].sort(),
     ],
   ]);
   expect(started.map((shard) => shard.seconds)).toEqual([86, 35, 133, 97, 26]);

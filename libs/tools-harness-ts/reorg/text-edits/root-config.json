@@ -563,26 +563,6 @@
     "replace": "\"{apps/*,product/*/*,product/games/*/*,platform/*/*}/tests/{steps,quint,dmn,alloy,openslo}/**/*.ts\""
   },
   {
-    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
-    "find": "':(exclude,glob)libs/*-client-ts/tests/**'",
-    "replace": "':(exclude,glob)product/*/*-client/tests/**' \\\n    ':(exclude,glob)product/games/*/*-client/tests/**'"
-  },
-  {
-    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
-    "find": "':(exclude,glob)pkgs/*-client-ts/src/**/*.css'",
-    "replace": "':(exclude,glob)platform/*/*-client/src/**/*.css'"
-  },
-  {
-    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
-    "find": "':(exclude,glob)pkgs/*-harness-ts/tests/storybook/**'",
-    "replace": "':(exclude,glob)platform/*/*-harness/tests/storybook/**'"
-  },
-  {
-    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
-    "find": "':(exclude,glob)libs/*-client-ts/src/**'",
-    "replace": "':(exclude,glob)product/*/*-client/src/**' ':(exclude,glob)product/games/*/*-client/src/**'"
-  },
-  {
     "file": ".gitleaks.toml",
     "find": "[[allowlists]]\ndescription = \"Cloudflare resource ids in libs/infra-shared-ts/tofu env files\"",
     "replace": "[[allowlists]]\ndescription = \"Cloudflare resource ids in libs/infra-shared-ts/tofu env files, at its path before the reorganization\"\ntargetRules = [\"generic-api-key\"]\ncondition = \"AND\"\npaths = ['''(?:^|/)libs/infra-shared-ts/tofu/envs/[a-z0-9-]+\\.tfvars\\.json$''']\nregexes = ['''\"[a-z_]+\":\\s*\"[0-9a-f]{32}/[0-9a-f]{32,40}\"''']\nregexTarget = \"line\"\n\n[[allowlists]]\ndescription = \"Cloudflare resource ids in libs/infra-shared-ts/tofu env files\""

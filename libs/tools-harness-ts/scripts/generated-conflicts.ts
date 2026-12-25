@@ -5,6 +5,8 @@ export type GeneratedRule = {
   readonly rebuild: readonly string[] | null;
 };
 
+const LOCALES = 'libs/app-root-shared-ts/locales/';
+
 export const GENERATED_RULES: readonly GeneratedRule[] = [
   {
     name: 'bun.lock',
@@ -15,7 +17,8 @@ export const GENERATED_RULES: readonly GeneratedRule[] = [
   {
     name: 'Lingui catalog',
     matches: (path) =>
-      /^libs\/app-root-shared-ts\/locales\/[^/]+\/messages\.po$/u.test(path),
+      path.startsWith(LOCALES) &&
+      /^[^/]+\/messages\.po$/u.test(path.slice(LOCALES.length)),
     settle: 'untrack',
     rebuild: ['bun', 'run', 'i18n:compile'],
   },

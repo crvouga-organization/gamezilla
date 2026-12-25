@@ -19,7 +19,7 @@ const isolationWorkspace = new Map([
     '@libs/chess-rules-shared-ts',
     { name: '@libs/chess-rules-shared-ts', game: 'chess' },
   ],
-  ['@libs/race-shared', { name: '@libs/race-shared', game: 'race' }],
+  ['@product/race-shared', { name: '@product/race-shared', game: 'race' }],
   ['@libs/game-session-shared-ts', { name: '@libs/game-session-shared-ts' }],
   [
     '@libs/games-shared-ts',
@@ -32,10 +32,10 @@ describe('game isolation', () => {
     expect(
       gameViolations(
         {
-          name: '@libs/race-client',
+          name: '@product/race-client',
           game: 'race',
           dependencies: {
-            '@libs/race-shared': 'workspace:*',
+            '@product/race-shared': 'workspace:*',
             '@libs/game-session-shared-ts': 'workspace:*',
           },
         },
@@ -47,7 +47,7 @@ describe('game isolation', () => {
     expect(
       gameViolations(
         {
-          name: '@libs/race-client',
+          name: '@product/race-client',
           game: 'race',
           dependencies: { '@libs/chess-rules-shared-ts': 'workspace:*' },
         },
@@ -61,7 +61,7 @@ describe('game registries', () => {
   test('only a game registry composes concrete games', () => {
     const platform = {
       name: '@libs/game-session-client-ts',
-      devDependencies: { '@libs/race-shared': 'workspace:*' },
+      devDependencies: { '@product/race-shared': 'workspace:*' },
     };
     expect(gameViolations(platform, isolationWorkspace)).toHaveLength(1);
     expect(
@@ -82,7 +82,7 @@ describe('game registries', () => {
     expect(
       gameViolations(
         {
-          name: '@libs/race-harness',
+          name: '@product/race-harness',
           game: 'race',
           devDependencies: { '@libs/games-shared-ts': 'workspace:*' },
         },
@@ -91,16 +91,16 @@ describe('game registries', () => {
     ).toHaveLength(1);
     expect(
       gameViolations(
-        { name: '@libs/race-harness', game: 'race', gameRegistry: true },
+        { name: '@product/race-harness', game: 'race', gameRegistry: true },
         isolationWorkspace
       )
     ).toHaveLength(1);
   });
   test('a package named for a game declares it', () => {
     expect(
-      gameViolations({ name: '@libs/race-harness' }, isolationWorkspace)
+      gameViolations({ name: '@product/race-harness' }, isolationWorkspace)
     ).toEqual([
-      '@libs/race-harness is named for the game race; declare "game": "race"',
+      '@product/race-harness is named for the game race; declare "game": "race"',
     ]);
   });
 });
@@ -117,10 +117,10 @@ const apiWorkspace = new Map([
     '@libs/game-session-server-ts',
     { name: '@libs/game-session-server-ts', gameApi: [] },
   ],
-  ['@libs/race-shared', { name: '@libs/race-shared', game: 'race' }],
+  ['@product/race-shared', { name: '@product/race-shared', game: 'race' }],
   ['@pkgs/sql-root-shared-ts', { name: '@pkgs/sql-root-shared-ts' }],
 ]);
-const apiRace = { name: '@libs/race-harness', game: 'race' };
+const apiRace = { name: '@product/race-harness', game: 'race' };
 const apiImports = (text: string, manifest: object = apiRace) =>
   gameApiViolations(manifest, {
     workspace: apiWorkspace,
@@ -135,7 +135,7 @@ describe('the game API', () => {
       apiImports(
         [
           "import { defineGame } from '@libs/game-session-shared-ts/game-definition';",
-          "import { raceRules } from '@libs/race-shared/race-rules';",
+          "import { raceRules } from '@product/race-shared/race-rules';",
           "import sql from '@pkgs/sql-root-shared-ts/sql';",
         ].join('\n')
       )
@@ -190,11 +190,11 @@ describe('the game API: framework packages', () => {
     ]);
     expect(
       gameApiViolations(
-        { name: '@libs/race-shared', game: 'race', gameApi: [] },
+        { name: '@product/race-shared', game: 'race', gameApi: [] },
         { workspace: apiWorkspace, modules: new Set(), sources: [] }
       )
     ).toEqual([
-      '@libs/race-shared is a game of race and declares a game API: only framework packages offer one',
+      '@product/race-shared is a game of race and declares a game API: only framework packages offer one',
     ]);
   });
 });
@@ -229,7 +229,7 @@ describe('game identity', () => {
   test('a package that declares game names may name games', () => {
     expect(
       scan("const id = 'chess';", {
-        name: '@libs/game-board-ui-client-ts',
+        name: '@product/game-board-ui-client',
         gameNames: true,
       })
     ).toEqual([]);
@@ -250,7 +250,7 @@ describe('game identity', () => {
   });
 });
 
-const domainRace = { name: '@libs/race-shared', game: 'race' };
+const domainRace = { name: '@product/race-shared', game: 'race' };
 const scanDomain = (text: string, manifest: object = domainRace) =>
   gameDomainViolations(manifest, {
     sources: [{ path: 'src/race.ts', text }],
@@ -320,30 +320,30 @@ describe('game domain reads', () => {
 
 describe('game plugins', () => {
   const workspace = new Map([
-    ['@libs/race-shared', { name: '@libs/race-shared', game: 'race' }],
+    ['@product/race-shared', { name: '@product/race-shared', game: 'race' }],
     ['@libs/game-session-shared-ts', { name: '@libs/game-session-shared-ts' }],
   ]);
   const runtime = {
     name: '@libs/runtime-shared-ts',
     category: 'isomorphic',
     gameRegistry: true,
-    dependencies: { '@libs/race-shared': 'workspace:*' },
+    dependencies: { '@product/race-shared': 'workspace:*' },
   };
   test('a composition root never imports one game', () => {
     expect(gamePluginViolations(runtime, workspace)).toEqual([
-      '@libs/runtime-shared-ts depends on @libs/race-shared of game race: only a plugin list ("gamePlugins": true) names games; composition roots reach games through GAME_DEFINITIONS / GAME_CLIENT_DEFINITIONS, never by importing one game',
+      '@libs/runtime-shared-ts depends on @product/race-shared of game race: only a plugin list ("gamePlugins": true) names games; composition roots reach games through GAME_DEFINITIONS / GAME_CLIENT_DEFINITIONS, never by importing one game',
     ]);
   });
   test('a plugin list, a game, a harness, an app and dev dependencies may name games', () => {
     for (const manifest of [
       { ...runtime, name: '@libs/games-shared-ts', gamePlugins: true },
-      { ...runtime, name: '@libs/race-client', game: 'race' },
-      { ...runtime, name: '@libs/race-harness-ts', category: 'harness' },
+      { ...runtime, name: '@product/race-client', game: 'race' },
+      { ...runtime, name: '@product/race-harness', category: 'harness' },
       { ...runtime, name: '@apps/product-client-ts' },
       {
         ...runtime,
         dependencies: { '@libs/game-session-shared-ts': 'workspace:*' },
-        devDependencies: { '@libs/race-shared': 'workspace:*' },
+        devDependencies: { '@product/race-shared': 'workspace:*' },
       },
     ])
       expect(

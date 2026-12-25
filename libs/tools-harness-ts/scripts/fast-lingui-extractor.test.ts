@@ -35,7 +35,7 @@ test('fast Lingui extractor skips non-Lingui files without invoking Babel', asyn
   const extractor = createFastLinguiExtractor(stub.inner, undefined);
   const plain: unknown[] = [];
   await extractor.extract(
-    '/repo/libs/a/src/plain.tsx',
+    '/repo/product/play/a/src/plain.tsx',
     'export const Plain = () => <div>hello</div>;',
     (msg) => plain.push(msg),
     SAMPLE_CTX
@@ -48,7 +48,7 @@ test('fast Lingui extraction sees Solid JSX macro imports without a generic mark
   const stub = stubExtractor();
   const extractor = createFastLinguiExtractor(stub.inner, undefined);
   await extractor.extract(
-    '/repo/libs/a/src/summary.tsx',
+    '/repo/product/play/a/src/summary.tsx',
     "import { Plural } from '@pkgs/lingui-solid-client-ts/macro';\nexport const Summary = () => <Plural value={1} one='# win' other='# wins' />;",
     () => {},
     SAMPLE_CTX
@@ -64,7 +64,7 @@ test('fast Lingui extractor caches messages per file and invalidates on edits', 
     const run = async (code: string) => {
       const out: unknown[] = [];
       await extractor.extract(
-        '/repo/libs/a/src/play.tsx',
+        '/repo/product/play/a/src/play.tsx',
         code,
         (msg) => out.push(msg),
         SAMPLE_CTX

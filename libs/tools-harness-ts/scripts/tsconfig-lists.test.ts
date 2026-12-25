@@ -87,22 +87,22 @@ const ambient = (dirs: readonly [string, string, string, string, string]) => [
   pkg(dirs[4], '@apps/client', client),
 ];
 
-test('derives the client globs from the manifests in the flat layout', () => {
+test('derives the client globs from the manifests', () => {
   const packages = ambient([
-    'pkgs/demo-reset',
-    'pkgs/demo-ui-client',
-    'libs/demo-shell',
-    'pkgs/demo-testing-client',
+    'platform/db/demo-reset',
+    'platform/db/demo-ui-client',
+    'product/play/demo-shell',
+    'platform/db/demo-testing-client',
     'apps/demo-client',
   ]);
-  const project = tierProject('pkgs', ['apps/*', 'pkgs/*'], packages);
+  const project = tierProject('platform', ['apps/*', 'platform/*/*'], packages);
   expect(project['include']).toEqual([
-    'demo-reset/src/ts-reset.ts',
-    'demo-testing-client/src/jest-dom.d.ts',
-    '*-client/src/**/*.ts',
-    '*-client/src/**/*.tsx',
+    'db/demo-reset/src/ts-reset.ts',
+    'db/demo-testing-client/src/jest-dom.d.ts',
+    '*/*-client/src/**/*.ts',
+    '*/*-client/src/**/*.tsx',
   ]);
-  expect(project['exclude']).toEqual(['*/node_modules/**']);
+  expect(project['exclude']).toEqual(['*/*/node_modules/**']);
 });
 
 test('covers both package depths under a context tier', () => {

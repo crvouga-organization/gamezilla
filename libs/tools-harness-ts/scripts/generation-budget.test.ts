@@ -64,11 +64,11 @@ test('spec root input sets budget zero unrelated misses and one direct miss per 
       previous = next;
     }
     edit('README.md', []);
-    edit('libs/demo/src/sample.steps.ts', ['catalog']);
+    edit('libs/pong-harness-ts/src/sample.steps.ts', ['catalog']);
     edit('libs/tools-harness-ts/scripts/step-registration-globs.ts', [
       'catalog',
     ]);
-    edit('libs/demo/tests/quint/replays.json', ['inputs']);
+    edit('libs/pong-harness-ts/tests/quint/replays.json', ['inputs']);
     edit('pkgs/vite-workspace-resolver-server-ts/src/offline-worker.js', [
       'inputs',
     ]);

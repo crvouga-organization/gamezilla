@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem process platform
+
 import { execFile, execFileSync } from 'node:child_process';
 import {
   closeSync,
@@ -14,12 +15,13 @@ import {
   rmSync,
   symlinkSync,
 } from 'node:fs';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { lastSegment, slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { workspaceDirectories } from './workspace-globs';
 
 function git(root: string, args: string[]): string {
   return execFileSync('git', args, {
@@ -106,15 +108,9 @@ async function copyDependencies(
     join(source, 'node_modules'),
     join(destination, 'node_modules')
   );
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    if (!existsSync(join(source, tier))) continue;
-    for (const entry of await readdir(join(source, tier), {
-      withFileTypes: true,
-    })) {
-      if (!entry.isDirectory()) continue;
-      const path = join(tier, entry.name, 'node_modules');
-      await copyDependencyTree(join(source, path), join(destination, path));
-    }
+  for (const dir of workspaceDirectories(source)) {
+    const path = join(dir, 'node_modules');
+    await copyDependencyTree(join(source, path), join(destination, path));
   }
 }
 

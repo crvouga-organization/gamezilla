@@ -59,18 +59,21 @@ function probeBiomeConfig(): BiomeConfig {
 
 const VENDOR_PROBES: readonly Probe[] = [
   {
-    path: 'libs/zz/src/provision-bucket.ts',
+    path: 'product/probe/zz/src/provision-bucket.ts',
     source:
       'await fetch(`https://api.cloudflare.com/client/v4/accounts/${id}/r2/buckets`, { method: "POST" });',
     message: "Infrastructure is OpenTofu's",
   },
 ];
 
-function modernProbePath(path: string): string {
+function flatProbePath(path: string): string {
   return path
-    .replace(/^libs\//, 'product/probe/')
-    .replace(/^pkgs\//, 'platform/probe/')
-    .replace(/-ts(?=\/src\/|\/tests\/)/, '');
+    .replace(/^product\/probe\//, 'libs/')
+    .replace(/^platform\/probe\//, 'pkgs/')
+    .replace(
+      /(-(?:client|server|shared|harness))(?=\/(?:src|tests)\/)/,
+      '$1-ts'
+    );
 }
 
 const PROBES: readonly Probe[] = [
@@ -79,8 +82,8 @@ const PROBES: readonly Probe[] = [
   ...VENDOR_PROBES,
 ].map((probe) =>
   repositoryWorkspace(REPO_ROOT).modern
-    ? { ...probe, path: modernProbePath(probe.path) }
-    : probe
+    ? probe
+    : { ...probe, path: flatProbePath(probe.path) }
 );
 
 type Diagnostic = {

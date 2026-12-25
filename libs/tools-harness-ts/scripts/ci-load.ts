@@ -1,5 +1,6 @@
 // @io-wall-ok filesystem process locale
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
   coneTable,
@@ -17,12 +18,12 @@ import {
 } from './ci-runner-capacity';
 import { isRecord, type JsonRecord, parseJson } from './json-narrow';
 import { createTaskEstimator } from './verify-task-estimates';
+import { workspaceDirectories } from './workspace-globs';
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
-const TIERS = ['apps', 'libs', 'pkgs'] as const;
 const DEP_FIELDS = [
   'dependencies',
   'devDependencies',
@@ -385,18 +386,14 @@ function readCosts(path: string): Record<string, number> {
 }
 
 export function readLoadInput(root: string): LoadInput {
-  const packages = TIERS.flatMap((tier) => readTier(join(root, tier)));
+  const packages = workspaceDirectories(root).flatMap((dir) => {
+    const work = readPackage(join(root, dir, 'package.json'));
+    return work ? [work] : [];
+  });
   const costs = readCosts(
     join(root, 'libs/tools-harness-ts/scripts/verify-task-costs.json')
   );
   return { packages, costs };
-}
-
-function readTier(dir: string): PackageWork[] {
-  return readdirSync(dir).flatMap((name) => {
-    const work = readPackage(join(dir, name, 'package.json'));
-    return work ? [work] : [];
-  });
 }
 
 function readManifestRecord(path: string): JsonRecord | undefined {

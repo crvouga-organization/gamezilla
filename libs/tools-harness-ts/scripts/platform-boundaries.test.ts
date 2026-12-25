@@ -7,7 +7,7 @@ import {
 } from './platform-boundaries';
 import { PLATFORM_EXCEPTIONS } from './platform-exceptions';
 
-const FEATURE = 'libs/example-client-ts';
+const FEATURE = 'product/play/example-client';
 
 function rulesHit(
   text: string,
@@ -368,7 +368,7 @@ describe('messages and scope', () => {
       exceptions: [],
     });
     expect(line).toMatch(
-      /^libs\/example-client-ts\/src\/a\.ts:2: \[direct-haptics\] .+ — use a semantic cue/
+      /^product\/play\/example-client\/src\/a\.ts:2: \[direct-haptics\] .+ — use a semantic cue/
     );
   });
 

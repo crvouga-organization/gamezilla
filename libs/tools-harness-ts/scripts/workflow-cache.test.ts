@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
@@ -10,6 +10,7 @@ import {
   requiredNumber,
 } from './json-fields';
 import { readRootTurbo, readTurboTasks } from './turbo-config';
+import { workspaceDirectories } from './workspace-globs';
 
 const root = join(import.meta.dirname, '../../..');
 const SETUP_ACTION = '.github/actions/setup/action.yml';
@@ -331,11 +332,7 @@ function hashedEnvNames(): Set<string> {
   const names = new Set<string>();
   const configs = [
     join(root, 'turbo.json'),
-    ...['apps', 'libs', 'pkgs'].flatMap((group) =>
-      readdirSync(join(root, group)).map((name) =>
-        join(root, group, name, 'turbo.json')
-      )
-    ),
+    ...workspaceDirectories(root).map((dir) => join(root, dir, 'turbo.json')),
   ];
   for (const path of configs) {
     if (!existsSync(path)) continue;

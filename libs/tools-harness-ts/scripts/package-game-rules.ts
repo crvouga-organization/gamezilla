@@ -12,7 +12,7 @@ function gameNamingViolations(
   return [...games]
     .filter(
       (game) =>
-        /^@(libs|pkgs)\//.test(name) &&
+        !name.startsWith('@apps/') &&
         name.split('/')[1]?.startsWith(game + '-') &&
         manifest.game !== game
     )
@@ -71,8 +71,7 @@ function dependencyGameViolations(
 
 export function gameViolations(
   manifest: Manifest,
-  workspace: ReadonlyMap<string, Manifest>,
-  modern = false
+  workspace: ReadonlyMap<string, Manifest>
 ): readonly string[] {
   const name = manifest.name ?? '';
   const games = new Set(
@@ -85,7 +84,7 @@ export function gameViolations(
     ...Object.keys(manifest.devDependencies ?? {}),
   ];
   return [
-    ...(modern ? [] : gameNamingViolations(name, manifest, games)),
+    ...gameNamingViolations(name, manifest, games),
     ...compact([gameRegistryGameViolation(name, manifest)]),
     ...declared.flatMap((dep) =>
       dependencyGameViolations(dep, manifest, workspace)

@@ -1,7 +1,7 @@
 // @io-wall-ok process filesystem
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
 import { isRecord } from './json-narrow';
 
@@ -64,8 +64,12 @@ const TOKENIZERS: Readonly<Record<string, RegExp>> = {
   '.py': tokenizer(PYTHON_STRINGS, String.raw`#[^\n]*`),
 };
 
-const SHELL_SOURCE_DIRECTIVE =
-  /^# shellcheck source=libs\/tools-harness-ts\/workspace\/(?:lib|install)\.sh$/;
+const SHELL_SOURCE_DIRECTIVES: ReadonlySet<string> = new Set(
+  ['lib', 'install'].map(
+    (name) =>
+      `# shellcheck source=${posix.join('libs/tools-harness-ts/workspace', name)}.sh`
+  )
+);
 
 const PYTHON_ENCODING =
   /^#[-* \t]*(?:coding|encoding)[:=]\s*[-\w.]+(?:[ \t]*-\*-)?$/;
@@ -198,7 +202,7 @@ function isNativeDirective(
     isShebangDirective(path, line, comment) ||
     isMiseDescription(path, line, comment) ||
     (path === 'libs/tools-harness-ts/workspace/step.sh' &&
-      SHELL_SOURCE_DIRECTIVE.test(comment)) ||
+      SHELL_SOURCE_DIRECTIVES.has(comment)) ||
     isTerraformLockNotice(name, line, comment) ||
     (path === 'apps/product-client-ts/ios/App/CapApp-SPM/Package.swift' &&
       comment ===
