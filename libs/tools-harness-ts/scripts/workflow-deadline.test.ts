@@ -313,7 +313,7 @@ exit "$STATUS"
     );
     expect(runBudget(command, { ...env, STATUS: '1' })).not.toBe(0);
     for (const [CHANGED, infra] of [
-      ['README.md\\0libs/infra-server-ts/main.ts\\0', true],
+      ['README.md\\0' + 'libs/infra-server-ts/main.ts\\0', true],
       ['README.md\nSECURITY.md\\0', false],
       ['', false],
     ] as const) {

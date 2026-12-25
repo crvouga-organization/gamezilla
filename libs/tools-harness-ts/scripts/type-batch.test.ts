@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { jsonField, jsonRecordField } from './json-fields';
 import { keepTogether } from './pr-shard-balance';
@@ -25,8 +25,10 @@ import {
 import { typePrograms } from './type-batch-programs';
 import { readWorkspaceModel } from './workspace-model';
 
-const RESET = '../../../pkgs/ts-reset-shared-ts/src/ts-reset.ts';
-const STYLES = '../../../platform/db/theme-client/src/styles.d.ts';
+const fromFixture = (path: string) =>
+  posix.relative('platform/db/fixture', path);
+const RESET = fromFixture('pkgs/ts-reset-shared-ts/src/ts-reset.ts');
+const STYLES = fromFixture('platform/db/theme-client/src/styles.d.ts');
 const COMMAND =
   'tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json';
 

@@ -6,6 +6,9 @@ import {
   matchChangedStoryIds as matchStoryChanges,
 } from '../src/presets';
 
+const indexed = (path: string) =>
+  posix.relative('pkgs/ui-root-harness-ts', path);
+
 const fixtures = [
   'libs/auth-client-ts',
   'product/play/chess-client',
@@ -73,8 +76,14 @@ test('every in-game viewpoint is assigned once for each game and screen size', (
 
 test('Storybook import paths resolve from the harness when selecting local changes', () => {
   const stories = [
-    { id: 'a', importPath: '../../libs/pong-client-ts/src/view.stories.tsx' },
-    { id: 'b', importPath: '../ui-root-client-ts/src/form/form.stories.tsx' },
+    {
+      id: 'a',
+      importPath: indexed('libs/pong-client-ts/src/view.stories.tsx'),
+    },
+    {
+      id: 'b',
+      importPath: indexed('pkgs/ui-root-client-ts/src/form/form.stories.tsx'),
+    },
     { id: 'c', importPath: './product/play/game-client/src/game.stories.tsx' },
   ];
   expect([

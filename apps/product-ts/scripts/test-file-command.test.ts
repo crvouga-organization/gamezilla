@@ -63,7 +63,11 @@ test('all package preloads retain their order and relative resolution', () => {
 
 // regression: randomized-tests-windows-path-separators
 test('a Windows-separated selection resolves to its owning package', () => {
-  const file = 'libs\\profile-client-ts\\tests\\use-synced-profiles.test.tsx';
+  const file =
+    'libs/profile-client-ts/tests/use-synced-profiles.test.tsx'.replaceAll(
+      '/',
+      '\\'
+    );
   expect(owningPackagePath(file)).toBe('libs/profile-client-ts');
   expect(testFileCommand(file, 'bun test --timeout 5000 tests')).toEqual({
     packagePath: 'libs/profile-client-ts',

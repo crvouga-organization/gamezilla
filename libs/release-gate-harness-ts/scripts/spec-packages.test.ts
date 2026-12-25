@@ -16,6 +16,7 @@ import { specPartProblems } from './spec-part-problems';
 
 const DIR = 'product/play/a';
 const RUNNER = specRunner(DIR);
+const TO_ROOT = posix.relative(DIR, '.');
 const MODELS_RUNNER = modelsRunner(DIR);
 
 test('a runner is named from the package that runs it', () => {
@@ -23,7 +24,7 @@ test('a runner is named from the package that runs it', () => {
     const script = runner.slice('bun run '.length);
     const target = posix.join(DIR, script);
     expect(existsSync(join(REPO_ROOT, target))).toBe(true);
-    const longer = `bun run ../../../${target}`;
+    const longer = `bun run ${TO_ROOT}/${target}`;
     expect(runsScript(DIR, longer, runner)).toBe(true);
     expect(runsScript(DIR, `bun run ../${target}`, runner)).toBe(false);
     expect(runsScript(DIR, `${longer} --part 0/2`, runner)).toBe(false);

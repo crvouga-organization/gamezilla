@@ -154,7 +154,7 @@ test('a package configuration may not weaken the base in any known way', () => {
     { suppressImplicitAnyIndexErrors: true },
   ]) {
     const text = JSON.stringify({
-      extends: '../../tsconfig.base.json',
+      extends: '../../../tsconfig.base.json',
       compilerOptions: weaker,
     });
     expect(
@@ -165,14 +165,14 @@ test('a package configuration may not weaken the base in any known way', () => {
     '{}',
     '{',
     '{"extends":"./other.json"}',
-    '{"extends":["../../tsconfig.base.json","./override.json"]}',
+    '{"extends":["../../../tsconfig.base.json","./override.json"]}',
   ]) {
     expect(
       tsconfigViolations('platform/db/a/tsconfig.tc.json', text).length
     ).toBeGreaterThan(0);
   }
   const harmless = JSON.stringify({
-    extends: '../../tsconfig.base.json',
+    extends: '../../../tsconfig.base.json',
     compilerOptions: { strict: true, types: [] },
   });
   expect(
@@ -397,14 +397,16 @@ test('nonliteral loading is confined to owned harness globs and two browser load
   expect(source.length).toBeGreaterThan(1_000);
   expect(
     source.flatMap((path) => dynamicLoads(path, read(path))).sort()
-  ).toEqual([
-    'libs/exploratory-self-test-harness-ts/src/mutant-pool.ts import(join(REPOSITORY, path))',
-    'libs/harness-ts/src/spec-parameter-types.ts import(`./${file}`)',
-    'libs/runtime-harness-ts/src/journeys.steps.ts import(`./${file}`)',
-    'libs/scenario-catalog-harness-ts/src/load-targets.ts import(join(REPOSITORY, path))',
-    'pkgs/sql-client-sqlite-root-client-ts/src/impl-sqlite-wasm.ts import(href)',
-    'pkgs/ui-recovery-client-ts/src/opening.ts import(/* @vite-ignore */ url)',
-  ]);
+  ).toEqual(
+    [
+      'libs/exploratory-self-test-harness-ts/src/mutant-pool.ts import(join(REPOSITORY, path))',
+      'libs/harness-ts/src/spec-parameter-types.ts import(`./${file}`)',
+      'libs/runtime-harness-ts/src/journeys.steps.ts import(`./${file}`)',
+      'libs/scenario-catalog-harness-ts/src/load-targets.ts import(join(REPOSITORY, path))',
+      'pkgs/sql-client-sqlite-root-client-ts/src/impl-sqlite-wasm.ts import(href)',
+      'pkgs/ui-recovery-client-ts/src/opening.ts import(/* @vite-ignore */ url)',
+    ].sort()
+  );
   const scan = (source: string) => dynamicLoads('file.ts', source);
   expect(
     scan(
@@ -457,11 +459,11 @@ test('impact discovery follows cyclic imports to dependent tests and stops', asy
   const root = mkdtempSync(join(tmpdir(), 'impact-'));
   try {
     const pkg = 'product/play/a-shared';
-    for (const base of ['apps', 'pkgs', pkg + '/src', pkg + '/tests'])
+    for (const base of ['apps', 'platform', pkg + '/src', pkg + '/tests'])
       mkdirSync(join(root, base), { recursive: true });
     writeFileSync(
       join(root, 'package.json'),
-      JSON.stringify({ workspaces: ['libs/*'] })
+      JSON.stringify({ workspaces: ['product/*/*'] })
     );
     writeFileSync(
       join(root, pkg, 'package.json'),

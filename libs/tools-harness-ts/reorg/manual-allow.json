@@ -94,5 +94,9 @@
   {
     "file": "pkgs/observability-runtime-shared-ts/src/signals.ts",
     "reason": "The OpenTelemetry instrumentation scope name of runtime metrics is stored in the telemetry archive; renaming it would split their history."
+  },
+  {
+    "file": "pkgs/deterministic-scenario-shared-ts/src/stack-workspaces.json",
+    "reason": "The mover writes this map from every moved folder to the path recorded stack traces and crash fingerprints used before the move, so its values are old paths by design."
   }
 ]
