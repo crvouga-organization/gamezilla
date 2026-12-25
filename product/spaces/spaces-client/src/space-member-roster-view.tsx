@@ -21,13 +21,16 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import { useSpaceGameInvites } from './space-game-invites';
+import { useSpaceGameInvites } from './space-management-context';
 import type { MemberDevices } from './space-member-devices';
 import type { SpacePerson } from './space-person-view';
-import { SpacePersonAvatar, SpacePersonName } from './space-person-view';
+import {
+  SpacePersonAvatar,
+  SpacePersonName,
+  usePlayerSearch,
+} from './space-person-view';
 import type { SpacePresenceFace } from './space-presence-strip-view';
 import { SpaceProbe } from './space-probe';
-import { usePlayerSearch } from './use-player-search';
 
 export type SpaceMemberRow = SpacePresenceFace & {
   readonly isYou: boolean;

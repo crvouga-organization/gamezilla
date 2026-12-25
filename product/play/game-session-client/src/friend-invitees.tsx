@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
-import { usePlayerSearch } from '@product/spaces-client/use-player-search';
+import { usePlayerSearch } from '@product/spaces-client/space-person-view';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, For, Show } from 'solid-js';
 import type { FrameInvitee } from './game-frame-view-types';

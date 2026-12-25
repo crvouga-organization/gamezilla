@@ -8,7 +8,6 @@ import { GameSection } from './game-section/index';
 import { CurrentGame } from './game-tile/index';
 
 export { useResultReveal } from './game-session-layout/game-result-dialog';
-export { PuzzleRunIntro } from './puzzle-run-intro';
 
 type Topic =
   | {
@@ -522,5 +521,5 @@ export function PlaySession(props: Session): JSX.Element {
   );
 }
 export { SessionTerms } from './game-facts/index';
-export { RoomPuzzleStage } from './room-puzzle';
+export { PuzzleRunIntro, RoomPuzzleStage } from './room-puzzle';
 export { Audience } from './spectator-indicator/index';

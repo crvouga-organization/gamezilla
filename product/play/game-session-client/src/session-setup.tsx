@@ -5,7 +5,7 @@ import {
   GameSetupMode,
   useSetupGameName,
 } from '@product/spaces-client/game-setup-mode';
-import { useOfferGameInvites } from '@product/spaces-client/space-game-invites';
+import { useOfferGameInvites } from '@product/spaces-client/space-management-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, merge, Show } from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';

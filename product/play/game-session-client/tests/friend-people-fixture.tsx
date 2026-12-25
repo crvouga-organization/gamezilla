@@ -3,7 +3,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
-import { SpaceGameInvites } from '@product/spaces-client/space-game-invites';
+import { SpaceGameInvites } from '@product/spaces-client/space-management-context';
 import { SpaceMemberRosterView } from '@product/spaces-client/space-member-roster-view';
 import { createMemo } from 'solid-js';
 import { FrameScenario } from './frame-fixture';

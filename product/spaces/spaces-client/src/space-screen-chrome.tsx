@@ -31,7 +31,7 @@ import {
 import { spaceBackName } from './space-back-name';
 import { SpaceHostOfflineNotice } from './space-connection-notice';
 import { SpaceDeviceControlProvider } from './space-device-control-bar';
-import { SpaceGameInvites } from './space-game-invites';
+import { SpaceGameInvites } from './space-management-context';
 import type { SpacePerson } from './space-person-view';
 import {
   useSpaceParticipants,
