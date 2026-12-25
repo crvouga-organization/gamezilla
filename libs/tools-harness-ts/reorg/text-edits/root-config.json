@@ -217,7 +217,7 @@
   {
     "file": "libs/release-gate-harness-ts/turbo.json",
     "find": "\"$TURBO_ROOT$/libs/*-scenarios-harness-ts/regressions/*.json\"",
-    "replace": "\"$TURBO_ROOT$/{product/*/*-scenarios-harness,product/games/*/*-scenarios-harness}/regressions/*.json\""
+    "replace": "\"$TURBO_ROOT$/{product/*/*-scenarios-harness,product/games/*/*-scenarios-harness,platform/*/*-scenarios-harness}/regressions/*.json\""
   },
   {
     "file": "libs/release-gate-harness-ts/turbo.json",
