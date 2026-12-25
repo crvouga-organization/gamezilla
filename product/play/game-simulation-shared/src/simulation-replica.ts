@@ -21,7 +21,9 @@ import { UNKNOWN_SIMULATION_ORIGIN } from './simulation-replica-origin';
 import {
   acceptedSnapshot,
   arrivalIntervalMs,
+  type ReplicaBase,
   reconcileTimeline,
+  replicaBase,
   replicaCommandOutbox,
   replicaPresentationDelayMs,
   simulationPredictionErrors,
@@ -34,7 +36,7 @@ type Rendered = { readonly epoch: string; readonly tick: number };
 
 export class SimulationReplica {
   private latest: SimulationSnapshotPayload | null = null;
-  private latestState: unknown = null;
+  private latestBase: ReplicaBase | null = null;
   private timeline: RollbackTimeline<unknown, unknown> | null = null;
   private rendered: Rendered | null = null;
   private receivedAt = 0;
@@ -120,26 +122,25 @@ export class SimulationReplica {
       return this.relayed(message.payload, expectedEpoch);
     const snapshot = acceptedSnapshot(message, expectedEpoch, this.latest);
     if (snapshot === null) return false;
-    const state =
-      prepared?.state ?? this.options.simulation.codec.decode(snapshot.state);
-    if (state === null) return false;
+    const base = replicaBase(this.options.simulation, snapshot, prepared);
+    if (base === null) return false;
     const previous = this.latest;
     if (startsNewPlayback(previous, snapshot))
       this.resetForNewPlayback(previous, snapshot);
     const arrivalMs = this.receivedAt;
     this.latest = snapshot;
-    this.latestState = state;
+    this.latestBase = base;
     this.heldOn = null;
     this.commands?.acknowledge(
       snapshot.acknowledged,
-      this.options.simulation.rounds?.current(state)
+      prepared?.round ?? this.options.simulation.rounds?.current(base.state)
     );
     this.receivedAt = arrivedAt ?? this.options.clock.now();
     this.playback.arrive(snapshot, this.receivedAt);
     if (!snapshot.paused) {
-      this.spectator.arrive(snapshot.tick, state, this.receivedAt);
+      this.spectator.arrive(base, this.receivedAt);
     }
-    const predictionErrors = this.reconcile(snapshot, state, prepared);
+    const predictionErrors = this.reconcile(snapshot, base, prepared);
     this.measure(
       previous !== null,
       this.inputTiming.acknowledgeAll(snapshot.acknowledged, this.receivedAt),
@@ -197,7 +198,7 @@ export class SimulationReplica {
 
   private reconcile(
     snapshot: SimulationSnapshotPayload,
-    state: unknown,
+    base: ReplicaBase,
     prepared?: PreparedSimulation
   ): readonly number[] {
     assert.ok(
@@ -210,7 +211,7 @@ export class SimulationReplica {
     const { timeline, comparison } = reconcileTimeline(
       simulation,
       this.timeline,
-      { snapshot, state, origin: origin ?? (() => UNKNOWN_SIMULATION_ORIGIN) },
+      { snapshot, base, origin: origin ?? (() => UNKNOWN_SIMULATION_ORIGIN) },
       prepared
     );
     this.timeline = timeline;
@@ -224,7 +225,7 @@ export class SimulationReplica {
       ? []
       : simulationPredictionErrors(simulation, this.held.keys(), {
           predicted: comparison.predicted,
-          authoritative: state,
+          authoritative: base.state,
           agreed: comparison.agreed ? 0 : null,
         });
   }
@@ -385,7 +386,8 @@ export class SimulationReplica {
     const now = this.options.clock.now();
     this.measureIfDue(now);
     const timeline = this.timeline;
-    if (timeline === null || snapshot.paused) return this.latestState;
+    if (timeline === null || snapshot.paused)
+      return this.latestBase?.state ?? null;
     const watched = this.watched(snapshot.epoch, now);
     if (watched !== null) return watched.state;
     return this.predicted(snapshot, timeline, now);
@@ -479,7 +481,7 @@ export class SimulationReplica {
     assert.defined(this.playback, 'replica playback clock must remain defined');
     this.remoteFrame = null;
     this.latest = null;
-    this.latestState = null;
+    this.latestBase = null;
     this.timeline = null;
     this.commands?.reset({});
     this.changedAt.clear();

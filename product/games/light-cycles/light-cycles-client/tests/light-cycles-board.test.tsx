@@ -4,6 +4,7 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { LightCyclesBoardView } from '@product/light-cycles-client/light-cycles-board-view';
 import { lightCyclesFrame } from '@product/light-cycles-client/light-cycles-frame';
+import * as copy from '@product/light-cycles-client/light-cycles-view';
 import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
 import {
   lightCyclesPositionCodec,
@@ -79,12 +80,14 @@ test.each(['player', 'spectator'])(
     const before = head.getAttribute('transform');
     const path = trail.getAttribute('d');
     const glide = spyOn(motion, 'lightCyclesGlide');
+    const describe = spyOn(copy, 'arenaDescription');
     try {
       view.set({ ...state, glide: 0.5 });
       expect(head.getAttribute('transform')).not.toBe(before);
       expect(trail.getAttribute('d')).toBe(path);
       expect(trail.dataset['trailCount']).toBe('3');
       expect(glide).toHaveBeenCalledTimes(1);
+      expect(describe).toHaveBeenCalledTimes(0);
       fireEvent.keyDown(view.getByTestId('arena-arena'), { key: 'ArrowUp' });
       expect(view.inputs).toEqual(
         role === 'player' ? [['white', { round: 1, heading: 'up' }]] : []
@@ -97,6 +100,7 @@ test.each(['player', 'spectator'])(
         ),
       });
       expect(glide).toHaveBeenCalledTimes(2);
+      expect(describe).toHaveBeenCalledTimes(1);
       expect(head.dataset['next']).toBe('up');
       expect(view.getByTestId('arena-description').textContent).toContain(
         'Next turn: up.'
@@ -106,6 +110,7 @@ test.each(['player', 'spectator'])(
       expect(head.getAttribute('transform')).toBe(before);
       expect(head.dataset['next']).toBe('right');
     } finally {
+      describe.mockRestore();
       glide.mockRestore();
     }
   }

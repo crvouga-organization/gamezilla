@@ -26,7 +26,7 @@ import { arenaSizeOf } from '@product/light-cycles-shared/light-cycles-spawns';
 import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, merge } from 'solid-js';
-import { decodeLightCycles } from './light-cycles-decode';
+import { decodeLightCycles, sameArena } from './light-cycles-decode';
 import { roundStatus, steeringLine } from './light-cycles-view';
 
 const LightCyclesBoardView = deferredComponent(
@@ -87,12 +87,17 @@ function lightCyclesBoard(
   readPosition: PositionReader
 ): GameFrameBoardSession<JSX.Element> {
   const props = roomBoard(source);
+  const board = createMemo(() => readPosition(props.position), {
+    equals: (a, b) =>
+      a === b ||
+      (a !== null && b !== null && a.phase !== 'round-over' && sameArena(a, b)),
+  });
   const line = createMemo(() => {
     if (props.simulation?.paused || props.simulation?.stale)
       return props.viewer
         ? t`${LIGHT_CYCLES_RIDERS[props.viewer].name} · Reconnecting…`
         : t`Reconnecting…`;
-    const state = readPosition(props.position);
+    const state = board();
     return state === null ? null : steeringLine(state, props.simulation);
   });
   return {

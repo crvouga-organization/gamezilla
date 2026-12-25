@@ -35,6 +35,7 @@ import type {
 import {
   acceptedSnapshot,
   reconcileTimeline,
+  replicaBase,
   simulationPredictionErrors,
   startsNewPlayback,
 } from './simulation-replica-snapshots';
@@ -65,6 +66,7 @@ export type PreparedSimulation = {
   readonly watched: SpectatedFrame | null;
   readonly position?: SimulationPosition | null;
   readonly playerErrors?: readonly number[];
+  readonly round?: number;
 };
 
 function validOrigin(origin: unknown) {
@@ -124,6 +126,7 @@ function validSnapshot(value: unknown) {
   return (
     isPlainRecord(value) &&
     Number.isSafeInteger(value['tick']) &&
+    (value['round'] === undefined || Number.isFinite(value['round'])) &&
     (value['state'] === null || isPlainRecord(value['state']))
   );
 }
@@ -260,20 +263,22 @@ class SimulationWorker {
     }
     this.latest = snapshot;
     this.player?.arrive(snapshot, work.at);
-    if (!snapshot.paused) this.spectator.arrive(snapshot.tick, state, work.at);
+    if (!snapshot.paused)
+      this.spectator.arrive({ tick: snapshot.tick, state }, work.at);
   }
 
   private snapshot(message: Message, work: SimulationWork) {
     assert.number(work.at, 'snapshot arrival time must be finite');
     const snapshot = acceptedSnapshot(message, work.epoch, this.latest);
     if (!snapshot) return null;
-    const state = this.simulation.codec.decode(snapshot.state);
-    if (state === null) return null;
+    const base = replicaBase(this.simulation, snapshot);
+    if (base === null) return null;
+    const { state } = base;
     this.arrive(snapshot, state, work);
     const { timeline, comparison } = reconcileTimeline(
       this.simulation,
       this.timeline,
-      { snapshot, state, origin: () => work.origin }
+      { snapshot, base, origin: () => work.origin }
     );
     this.timeline = timeline;
     if (comparison && !comparison.agreed) this.player?.correct();
@@ -372,6 +377,10 @@ class SimulationWorker {
     return this.prepare(snapshot, work, accepted);
   }
 
+  private snapshotRound(state: unknown): number | undefined {
+    return state === null ? undefined : this.simulation.rounds?.current(state);
+  }
+
   private prepare(
     snapshot: SimulationSnapshotPayload,
     work: SimulationWork,
@@ -383,10 +392,14 @@ class SimulationWorker {
       agreed: false,
     };
     const playback = this.playback(snapshot, work);
+    const round = playback.position ? this.snapshotRound(state) : undefined;
     const base = {
       tick: snapshot.tick,
       revision: snapshot.revision,
       agreed,
+      state: playback.position ? null : state,
+      predicted: playback.position ? null : predicted,
+      ...(round !== undefined && { round }),
       ...playback,
     };
     if (this.stream && work.player) {
@@ -400,12 +413,11 @@ class SimulationWorker {
             });
       return {
         ...base,
-        state: agreed ? predicted : state,
         predicted: null,
         playerErrors: errors,
       };
     }
-    return { ...base, state, predicted };
+    return base;
   }
 }
 

@@ -1,8 +1,10 @@
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Message } from '@platform/message-shared/message';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import { simulationInputPolicy } from '@platform/turn-game-shared/game-simulation';
+import type { PreparedSimulation } from './simulation-actor';
 import { SimulationCommandOutbox } from './simulation-command-outbox';
 import {
   networkInputLead,
@@ -93,6 +95,41 @@ export function arrivalIntervalMs(
     : null;
 }
 
+export type ReplicaBase = {
+  readonly tick: number;
+  readonly acknowledged: SimulationSnapshotPayload['acknowledged'];
+  readonly state: unknown;
+};
+
+export function replicaBase(
+  simulation: RegisteredSimulation,
+  snapshot: SimulationSnapshotPayload,
+  prepared?: PreparedSimulation
+): ReplicaBase | null {
+  const { tick, acknowledged, state: position } = snapshot;
+  if (prepared?.position && prepared.state === null) {
+    assert.ok(
+      prepared.position.epoch === snapshot.epoch &&
+        prepared.position.revision === snapshot.revision &&
+        prepared.tick === tick,
+      'streamed position must match its accepted snapshot'
+    );
+    let decoded: unknown;
+    return {
+      tick,
+      acknowledged,
+      get state() {
+        return (decoded ??= present(
+          simulation.codec.decode(position),
+          'validated simulation snapshot'
+        ));
+      },
+    };
+  }
+  const state = prepared?.state ?? simulation.codec.decode(position);
+  return state === null ? null : { tick, acknowledged, state };
+}
+
 type Comparison = { readonly predicted: unknown; readonly agreed: boolean };
 type Timeline = ReturnType<typeof replicaTimeline>;
 
@@ -101,18 +138,13 @@ export function reconcileTimeline(
   timeline: Timeline | null,
   frame: {
     readonly snapshot: SimulationSnapshotPayload;
-    readonly state: unknown;
+    readonly base: ReplicaBase;
     readonly origin: () => SimulationOrigin;
   },
   prepared?: Comparison
 ) {
-  const { snapshot, state, origin } = frame;
+  const { snapshot, base, origin } = frame;
   assert.nonNegativeInteger(snapshot.tick, 'reconcile tick invalid');
-  const base = {
-    tick: snapshot.tick,
-    state,
-    acknowledged: snapshot.acknowledged,
-  };
   if (snapshot.paused) return { timeline: null, comparison: null };
   if (timeline === null)
     return {

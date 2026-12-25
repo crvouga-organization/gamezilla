@@ -13,12 +13,6 @@ const MAX_JITTER_MS = 400;
 
 type Frame = { readonly tick: number; readonly state: unknown };
 
-type SpectatorWindow = {
-  readonly tick: number;
-  readonly from: Frame;
-  readonly to?: Frame;
-};
-
 export type SpectatedFrame = Frame;
 
 export class SimulationSpectatorPlayback {
@@ -28,7 +22,7 @@ export class SimulationSpectatorPlayback {
   private count = 0;
   private next = 0;
   private arrivedAt = Number.NaN;
-  private frames: Frame[] = [];
+  private readonly frames: Frame[] = [];
   private readonly playhead: SimulationPlayhead;
 
   constructor(private readonly simulation: RegisteredSimulation) {
@@ -43,14 +37,15 @@ export class SimulationSpectatorPlayback {
     this.playhead = new SimulationPlayhead(tickRate);
   }
 
-  arrive(tick: number, state: unknown, atMs: number): void {
+  arrive(frame: SpectatedFrame, atMs: number): void {
+    const { tick } = frame;
     assert.nonNegative(tick, 'spectator frame tick must be nonnegative');
     assert.number(atMs, 'spectator arrival timestamp must be finite');
     const last = this.frames.at(-1);
     if (last !== undefined && tick <= last.tick) return;
     if (atMs - this.arrivedAt > STALE_MS) this.reset();
     this.arrivedAt = atMs;
-    this.frames.push({ tick, state });
+    this.frames.push(frame);
     if (this.frames.length > FRAMES) this.frames.shift();
     this.offsets[this.next] = atMs - tick * this.intervalMs;
     this.next = (this.next + 1) % ARRIVALS;
@@ -65,7 +60,7 @@ export class SimulationSpectatorPlayback {
     this.count = 0;
     this.next = 0;
     this.arrivedAt = Number.NaN;
-    this.frames = [];
+    this.frames.length = 0;
     this.playhead.reset();
   }
 
@@ -94,11 +89,6 @@ export class SimulationSpectatorPlayback {
   }
 
   sample(nowMs: number): SpectatedFrame | null {
-    const window = this.window(nowMs);
-    return window === null ? null : this.interpolate(window);
-  }
-
-  private window(nowMs: number): SpectatorWindow | null {
     const target = this.target(nowMs);
     const first = this.frames[0];
     const last = this.frames.at(-1);
@@ -109,16 +99,15 @@ export class SimulationSpectatorPlayback {
     this.playhead.hold(tick);
 
     assert.number(tick, 'spectator sample tick must be finite');
-    const at = this.frames.findLastIndex((frame) => frame.tick <= tick);
-    if (at > 0) this.frames = this.frames.slice(at);
-    const [from, to] = this.frames;
-    if (from === undefined) return null;
-    return { tick, from, ...(to === undefined ? {} : { to }) };
-  }
-
-  private interpolate({ tick, from, to }: SpectatorWindow): SpectatedFrame {
-    if (to === undefined || tick <= from.tick)
-      return { tick, state: from.state };
+    let from = first;
+    let to = this.frames[1];
+    for (let skipped = 0; skipped < FRAMES; skipped++) {
+      if (!to || to.tick > tick) break;
+      this.frames.shift();
+      from = to;
+      to = this.frames[1];
+    }
+    if (!to || tick <= from.tick) return from;
     const tickSpan = to.tick - from.tick;
     assert.positive(
       tickSpan,

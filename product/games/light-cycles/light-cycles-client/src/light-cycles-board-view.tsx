@@ -51,7 +51,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
-import { decodeLightCycles } from './light-cycles-decode';
+import { decodeLightCycles, sameArena } from './light-cycles-decode';
 import {
   lightCyclesCameraPreference,
   lightCyclesRiderSizePreference,
@@ -185,7 +185,8 @@ function arenaPreferences() {
 function useArenaCues(
   props: ArenaProps,
   controlled: () => readonly GameSide[],
-  cues: GameCuePort
+  cues: GameCuePort,
+  live: () => LightCyclesState
 ): void {
   createEffect(
     () =>
@@ -204,12 +205,13 @@ function useArenaCues(
   );
   createEffect(
     () => {
-      if (props.state.phase !== 'running') return null;
+      const state = live();
+      if (state.phase !== 'running') return null;
       const primary = controlled()[0];
       if (primary === undefined) return null;
-      const rider = props.state.riders.find((one) => one.seat === primary);
+      const rider = state.riders.find((one) => one.seat === primary);
       if (rider === undefined || !rider.alive) return null;
-      return clearCells(props.state, rider.x, rider.y, rider.heading);
+      return clearCells(state, rider.x, rider.y, rider.heading);
     },
     (space, before) => {
       if (
@@ -311,8 +313,8 @@ function roundReview(props: ArenaProps) {
       seek: (at: number) => seek(history()?.[at]),
     };
   });
-  const shown = () => history()?.[replay()?.value ?? -1] ?? props.state;
-  return { shown, replay };
+  const reviewed = () => history()?.[replay()?.value ?? -1];
+  return { reviewed, replay };
 }
 
 function FinalScoring(props: ArenaProps): JSX.Element {
@@ -332,24 +334,24 @@ function Arena(props: ArenaProps): JSX.Element {
   const feel: TurnFeel = { cues, asked: new Map() };
   const preferences = racePreferences();
   const controlled = createMemo(() => props.board.simulation?.sides ?? []);
+  const live = createMemo(() => props.state, { equals: sameArena });
   const activity = createMemo(() =>
     steeringOf(
-      props.state,
+      live(),
       props.board.simulation,
       primarySide(props.board.simulation, controlled())
     )
   );
-  useArenaCues(props, controlled, cues);
-  const { shown, replay } = roundReview(props);
-  const layout = createMemo(() => courseLayout(props.state));
+  useArenaCues(props, controlled, cues, live);
+  const { reviewed, replay } = roundReview(props);
+  const shown = () => reviewed() ?? props.state;
+  const board = () => reviewed() ?? live();
+  const layout = createMemo(() => courseLayout(live()));
   const display = createMemo(() => displayState(shown(), props.state));
   const arcade = createMemo(() =>
-    arcadePanel(
-      shown(),
-      shown() === props.state ? props.board.simulation : undefined
-    )
+    arcadePanel(board(), reviewed() ? undefined : props.board.simulation)
   );
-  const fading = createMemo(() => fadingTailCells(shown()));
+  const fading = createMemo(() => fadingTailCells(board()));
   return (
     <TrailRace
       state={display()}
@@ -358,21 +360,15 @@ function Arena(props: ArenaProps): JSX.Element {
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
       activity={activity()}
-      guidance={steeringSummary(
-        props.state,
-        props.board.simulation,
-        controlled()
-      )}
-      description={spokenArena(shown(), controlled(), arcade())}
+      guidance={steeringSummary(live(), props.board.simulation, controlled())}
+      description={spokenArena(board(), controlled(), arcade())}
       report={
         isAway(props.board.simulation) ? awayReport() : roundReport(props.state)
       }
-      canSteer={(side) =>
-        isSteerable(props.state, props.board.simulation, side)
-      }
+      canSteer={(side) => isSteerable(live(), props.board.simulation, side)}
       onSteer={(slot, heading) => steerSlot(props, slot, heading, feel)}
       barriers={layout()?.blocks}
-      gates={props.state.gates ? arenaGates(props.state) : undefined}
+      gates={live().gates ? arenaGates(live()) : undefined}
       torus={props.state.torus}
       portals={layout()?.portals}
       speedPads={layout()?.speedPads}

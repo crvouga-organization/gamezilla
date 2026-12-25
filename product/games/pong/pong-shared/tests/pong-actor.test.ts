@@ -219,6 +219,7 @@ function pongPlayer() {
     expect(frame.states).toHaveLength(0);
     expect(frame.pending).toHaveLength(0);
     expect(frame.predicted).toBeNull();
+    expect(frame.state).toBeNull();
     expect(local.receive(message, work.epoch)).toBe(true);
     expect(frame.position?.position).toBe(
       simulation.codec.encode(local.sample())
@@ -261,4 +262,55 @@ test('the Pong player stream matches local rollback and correction without cloni
     ref.stop();
   }
   expect(clock.nextDueAt()).toBeNull();
+});
+
+test('a Pong input previews from the streamed snapshot once and survives loss of the actor', async () => {
+  const { clock, local, deliver, ref } = pongPlayer();
+  let sent = 0;
+  let decoded = 0;
+  const replica = new SimulationReplica({
+    simulation: {
+      ...simulation,
+      codec: {
+        ...simulation.codec,
+        decode: (encoded) => {
+          decoded++;
+          return simulation.codec.decode(encoded);
+        },
+      },
+    },
+    clock,
+    origin: () => origin,
+    send: () => {
+      sent++;
+      return 'sent';
+    },
+    watching: () => false,
+    measure: () => {},
+  });
+  try {
+    const frame = await deliver(snapshot);
+    expect(replica.receive(snapshot, work.epoch, frame)).toBe(true);
+    replica.prepare(frame);
+    const shown = present(frame.position, 'streamed position');
+    replica.display(shown);
+    expect(decoded).toBe(0);
+    const input = { kind: 'direction', direction: 1 };
+    expect(replica.control('white', input)).toBe(true);
+    expect(local.control('white', input)).toBe(true);
+    expect(sent).toBe(1);
+    expect(replica.needsFeedback(0, shown.tick)).toBe(true);
+    clock.advance(17);
+    const preview = replica.sample();
+    expect(preview).toEqual(local.sample());
+    expect(preview).toMatchObject({ paddles: { left: { input } } });
+    expect(decoded).toBe(1);
+    replica.offload(undefined);
+    clock.advance(17);
+    expect(replica.sample()).toEqual(local.sample());
+    expect(decoded).toBe(1);
+    expect(sent).toBe(1);
+  } finally {
+    ref.stop();
+  }
 });

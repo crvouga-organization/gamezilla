@@ -20,7 +20,10 @@ import {
   type LightCyclesRider,
   type LightCyclesState,
 } from './light-cycles-state';
-import { isValidLightCyclesState } from './light-cycles-validate';
+import {
+  isValidLightCyclesState,
+  validLightCyclesTick,
+} from './light-cycles-validate';
 
 const COURSES = new Map<string, Course>([
   ['L1', {}],
@@ -499,12 +502,15 @@ function readBoard(
   config: LightCyclesConfig,
   last: BoardPayload | undefined
 ): LightCyclesState | null {
-  if (!last || !sameBoard(fields, last)) return decodeFields(fields, config);
+  if (!last || !sameBoard(fields, last)) {
+    const board = decodeFields(fields, config);
+    return board && isValidLightCyclesState(board, config) ? board : null;
+  }
   const phaseTick = natural(fields[7]);
   if (phaseTick === null) return null;
-  return phaseTick === last.state.phaseTick
-    ? last.state
-    : { ...last.state, phaseTick };
+  if (phaseTick === last.state.phaseTick) return last.state;
+  const board = { ...last.state, phaseTick };
+  return validLightCyclesTick(board, config) ? board : null;
 }
 
 export function lightCyclesCodec(
@@ -527,10 +533,10 @@ export function lightCyclesCodec(
       const fields = encoded.split(';');
       if (fields.length < FIELDS || fields.length > FIELDS + 2) return null;
       const board = readBoard(fields, config, last);
-      if (board === null || !isValidLightCyclesState(board, config))
-        return null;
+      if (board === null) return null;
       const state = withGlide(board, fields[board.tails ? FIELDS + 1 : FIELDS]);
-      if (state !== null) last = { fields, state: board };
+      if (state !== null && board !== last?.state)
+        last = { fields, state: board };
       return state;
     },
   };

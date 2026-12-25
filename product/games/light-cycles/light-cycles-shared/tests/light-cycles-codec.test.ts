@@ -258,3 +258,27 @@ test('recurring boards still validate ticks, storm boundaries, tails and glide',
     expect(read(storm)?.glide).toBeUndefined();
   }
 });
+
+test('a reused board accepts exactly the same phase ticks as a fresh decoder', () => {
+  const rules = lightCyclesConfig({ maxRounds: 2 });
+  const play = playLightCycles(
+    rules,
+    LIGHT_CYCLES_SEATS[2],
+    Array.from({ length: 600 }, () => [])
+  );
+  const warm = lightCyclesCodec(rules);
+  for (const phase of ['countdown', 'running', 'round-over', 'completed']) {
+    const state = present(
+      play.find((one) => one.phase === phase),
+      phase
+    );
+    const encoded = warm.encode(state);
+    expect(warm.decode(encoded)).toEqual(state);
+    for (const tick of [0, 1, rules.roundOverTicks, rules.countdownTicks, -1]) {
+      const changed = withField(encoded, 7, String(tick));
+      expect(warm.decode(changed)).toEqual(
+        lightCyclesCodec(rules).decode(changed)
+      );
+    }
+  }
+});

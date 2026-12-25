@@ -225,35 +225,29 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
     }
   );
   let rallyHits = 0;
-  createEffect(
-    () =>
-      `${props.state.phase}:${props.state.feedback.points}:${props.state.feedback.paddles}`,
-    (after, before) => {
-      if (before === undefined) {
-        rallyHits = 0;
-        return;
-      }
-      const [phase, pointsText, paddlesText] = after.split(':');
-      const [, beforePointsText, beforePaddlesText] = before.split(':');
-      if (
-        phase !== 'playing' ||
-        Number(pointsText) > Number(beforePointsText)
-      ) {
-        rallyHits = 0;
-        return;
-      }
-      const delta = Math.max(
-        0,
-        Number(paddlesText) - Number(beforePaddlesText)
-      );
-      if (delta === 0) return;
-      untrack(() => cues.feel?.('bounce-paddle'));
-      const nextHits = rallyHits + delta;
-      if (Math.floor(nextHits / 4) > Math.floor(rallyHits / 4))
-        untrack(() => cues.play('combo'));
-      rallyHits = nextHits;
+  const rally = createMemo(() => props.state, {
+    equals: (a, b) =>
+      a.phase === b.phase &&
+      a.feedback.points === b.feedback.points &&
+      a.feedback.paddles === b.feedback.paddles,
+  });
+  createEffect(rally, (after, before) => {
+    if (
+      before === undefined ||
+      after.phase !== 'playing' ||
+      after.feedback.points > before.feedback.points
+    ) {
+      rallyHits = 0;
+      return;
     }
-  );
+    const delta = Math.max(0, after.feedback.paddles - before.feedback.paddles);
+    if (delta === 0) return;
+    untrack(() => cues.feel?.('bounce-paddle'));
+    const nextHits = rallyHits + delta;
+    if (Math.floor(nextHits / 4) > Math.floor(rallyHits / 4))
+      untrack(() => cues.play('combo'));
+    rallyHits = nextHits;
+  });
   createEffect(
     () =>
       props.state.winner === null &&
@@ -295,9 +289,18 @@ function PongScene(props: PongSceneProps): JSX.Element {
   const status = useCourtStatus(props);
   const names = courtNames.use();
   const sensitivity = dragSensitivity.use();
+  const sizing = createMemo(() => props.state.variant, {
+    equals: (a, b) =>
+      a?.paddle === b?.paddle &&
+      a?.pace === b?.pace &&
+      a?.acceleration === b?.acceleration &&
+      a?.scoring === b?.scoring &&
+      a?.arcade?.active === b?.arcade?.active &&
+      a?.arcade?.beneficiary === b?.arcade?.beneficiary,
+  });
   const rules = createMemo(() => {
-    const rules = effectivePongConfig(config, props.state.variant);
-    const a = props.state.variant?.arcade;
+    const rules = effectivePongConfig(config, sizing());
+    const a = sizing()?.arcade;
     return {
       ...rules,
       heights: {
@@ -306,14 +309,12 @@ function PongScene(props: PongSceneProps): JSX.Element {
       },
     };
   });
+  const arena = createMemo(() => props.state.variant?.arena);
+  const arenaTick = createMemo(() => props.state.variant?.arenaTick ?? 0);
   const obstacles = createMemo(() => {
-    const arena = props.state.variant?.arena;
-    if (arena === undefined || arena === 'classic') return undefined;
-    return pongArenaGeometry(
-      arena,
-      rules(),
-      props.state.variant?.arenaTick ?? 0
-    );
+    const name = arena();
+    if (name === undefined || name === 'classic') return undefined;
+    return pongArenaGeometry(name, rules(), arenaTick());
   });
   return (
     <PaddlePlay

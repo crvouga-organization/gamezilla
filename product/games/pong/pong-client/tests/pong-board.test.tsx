@@ -3,6 +3,7 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
 import { PongBoard } from '@product/pong-client/pong-board';
+import * as arena from '@product/pong-shared/pong-arena';
 import { pongConfig } from '@product/pong-shared/pong-config';
 import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import { initialPongState } from '@product/pong-shared/pong-state';
@@ -328,4 +329,46 @@ test('the serving player taps the ball or uses space, without launching on drag,
   view.setPaused(true);
   flush();
   expect(view.queryByRole('button', { name: /Tap to serve/ })).toBeNull();
+});
+
+test('static court geometry survives motion and moving walls still follow their tick', () => {
+  const view = board(['white']);
+  const start = initialPongState(pongConfig(), () => 0);
+  const variant = {
+    spin: false,
+    curve: 0,
+    rally: 0,
+    best: 0,
+    scoring: 'classic' as const,
+  };
+  const geometry = spyOn(arena, 'pongArenaGeometry');
+  try {
+    for (const offset of [0, 1, 2]) {
+      view.setPosition(
+        pongPositionCodec.encode({
+          ...start,
+          countdown: start.countdown - offset,
+          variant: { ...variant, arena: 'portals' },
+        })
+      );
+      flush();
+    }
+    expect(geometry).toHaveBeenCalledTimes(1);
+    for (const arenaTick of [1, 2]) {
+      view.setPosition(
+        pongPositionCodec.encode({
+          ...start,
+          variant: { ...variant, arena: 'barriers', arenaTick },
+        })
+      );
+      flush();
+    }
+    expect(geometry.mock.calls.map(([name, , tick]) => [name, tick])).toEqual([
+      ['portals', 0],
+      ['barriers', 1],
+      ['barriers', 2],
+    ]);
+  } finally {
+    geometry.mockRestore();
+  }
 });

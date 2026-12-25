@@ -255,3 +255,37 @@ test('prepared prediction cannot overwrite newer local input', () => {
   timeline.restorePrediction([13], [input]);
   expect(timeline.present()).toBe(13);
 });
+
+test('restored predictions and rebases defer the base read until a local rollback needs it', () => {
+  let reads = 0;
+  const base = (tick: number) => ({
+    tick,
+    get state() {
+      reads++;
+      return tick;
+    },
+  });
+  const timeline = new RollbackTimeline<number, number>(
+    base(0),
+    (previous, inputs) => previous + 1 + (inputs[0]?.value ?? 0),
+    OPTIONS
+  );
+  timeline.rebase(base(3));
+  timeline.restorePrediction([4, 5, 6], []);
+  expect(timeline.present()).toBe(6);
+  expect(timeline.previous()).toBe(5);
+  expect(
+    timeline.insert({ playerId: 'left', sequence: 1, tick: 4, value: 10 })
+  ).toBe('inserted');
+  timeline.trimPrediction(4);
+  expect(timeline.presentTick()).toBe(4);
+  expect(reads).toBe(0);
+  expect(timeline.present()).toBe(14);
+  expect(reads).toBe(1);
+  expect(timeline.advanceTo(6)).toBe(6);
+  expect(timeline.confirm(5)).toBe(true);
+  expect(timeline.confirmed()).toBe(15);
+  expect(timeline.previous()).toBe(15);
+  expect(timeline.present()).toBe(16);
+  expect(reads).toBe(1);
+});
