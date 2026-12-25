@@ -52,7 +52,7 @@ const TIERS = new Set([
 ]);
 
 const EMPTIED = new Set(['libs', 'pkgs']);
-const INSTALLED = /^node_modules(?:\/|$)/;
+const UNTRACKED_ROOT = /^(?:node_modules|\.[a-z][\w-]*)(?:\/|$)/;
 const WORKSPACE_ROOT = /^(?:libs|pkgs|specs|apps)\/[^/]+/;
 
 interface Target {
@@ -153,7 +153,7 @@ function relative(
   const target = resolveFrom(posix.dirname(file), token);
   if (EMPTIED.has(target))
     return { start, token, replacement: token, kind: 'manual' };
-  const hit = INSTALLED.test(target)
+  const hit = UNTRACKED_ROOT.test(target)
     ? { to: target, extension: '', heuristic: true }
     : relativeTarget(plan, target, token.endsWith('/'));
   if (
