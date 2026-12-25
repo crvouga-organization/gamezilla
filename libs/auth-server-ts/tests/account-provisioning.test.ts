@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { AUTH_SERVER } from '@libs/auth-server-ts/sub-server';
 import { EnsureInternalAccountUseCase } from '@libs/auth-shared-ts/ensure-internal-account-use-case';
 import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
 import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
@@ -6,6 +7,12 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import {
+  defineOutboxPassOn,
+  OutboxConsumerRegistry,
+} from '@pkgs/outbox-shared-ts/define-consumer';
+import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
@@ -146,6 +153,31 @@ describe('AccountProvisioningService telemetry', () => {
       attributes: { 'subject.id': expect.stringMatching(/^[a-f0-9]{64}$/) },
     });
     expect(present(events[0], 'events[0]').payload).not.toContain(resolved);
+  });
+
+  test('a new account reaches a listener on the events the auth server announces, once', async () => {
+    const heard: string[] = [];
+    const registry = new OutboxConsumerRegistry();
+    for (const { contract, outbox } of present(
+      AUTH_SERVER.telemetryEvents,
+      'auth events'
+    ))
+      registry.register(
+        defineOutboxPassOn({
+          id: `heard:${contract.name}`,
+          delivery: 'background',
+          on: outbox.message,
+          passOn: async () => {
+            heard.push(contract.name);
+          },
+        })
+      );
+    await syncOutboxSubscriptions(sqlClient, { ...adapters, registry });
+    await provisionExternalUser(sqlClient);
+    await provisionExternalUser(sqlClient);
+    await drainOutbox({ db: sqlClient, ...adapters, registry });
+
+    expect(heard).toEqual(['identity.account.provisioned']);
   });
 });
 
