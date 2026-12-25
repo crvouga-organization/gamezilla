@@ -7,7 +7,10 @@ import type {
   RoomError,
   RoomState,
 } from '@platform/room-shared/types';
-import type { ServerToClientWire } from '@platform/room-shared/wire';
+import {
+  type ServerToClientWire,
+  WIRE_VERSION,
+} from '@platform/room-shared/wire';
 import {
   type Projection,
   type RoomSeat,
@@ -92,6 +95,37 @@ export class RoomInbox {
     this.disabled = this.actor === null;
     return this.actor;
   }
+  async restore(entries: LogEntry[]) {
+    const { timers, env } = this.options;
+    assert.ok(
+      !this.busy && env.core.lastSeq === 0 && !env.core.synced,
+      'saved state loads before the first network sync'
+    );
+    if (this.disabled) return;
+    const actor = this.open();
+    if (!actor) return;
+    const frame = {
+      v: WIRE_VERSION,
+      kind: 'welcome',
+      entries,
+      fromSeq: 0,
+      lastSeq: entries.length,
+    } as const;
+    const timeout = timers.setTimeout(actor.stop, ROOM_WORK_TIMEOUT_MS);
+    try {
+      const work = this.prepare(frame);
+      const result = await actor.ask(work);
+      if (result.reset || !result.synced || result.appended !== entries.length)
+        return;
+      const restored = materialize(work, result, env.core.committed);
+      if (!restored) return;
+      this.seed = restored.committed;
+      return restored.committed;
+    } finally {
+      timers.clearTimeout(timeout);
+      if (!this.seed) this.stop();
+    }
+  }
   private async drain() {
     assert.ok(!this.busy, 'room inbox must have a single reader');
     const { timers } = this.options;
@@ -152,6 +186,10 @@ export class RoomInbox {
       this.actor !== null && this.frames.has(frame),
       'room work requires a live actor and queued frame'
     );
+    return this.prepare(frame);
+  }
+  private prepare(frame: StateFrame): Work {
+    assert.ok(this.actor !== null, 'room projections require a live actor');
     const { env, identity, registry, clock, seat } = this.options;
     const { lastSeq, synced, hasSyncedState, committed, queue, optimistic } =
       env.core;

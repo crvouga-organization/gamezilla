@@ -227,7 +227,8 @@ async function prepareStoredRoom(fail: boolean) {
     names.push(name);
     if (fail) throw new Error('worker unavailable');
     const [client, worker] = localPorts();
-    replayEntry(worker);
+    if (name === 'test-room') roomActorEntry(name, countingModule())(worker);
+    else replayEntry(worker);
     return client;
   });
   return { storage, names, uninstall };
@@ -467,3 +468,56 @@ test('an overlapping ack and a rejection settle only their commands before cache
     uninstall();
   }
 });
+
+test.each([true, false])(
+  'saved history uses the live reducer and keeps the first network sync separate (worker failure %s)',
+  async (fail) => {
+    const time = createHarnessClock();
+    const double = createTransportDouble();
+    const { storage, names, uninstall } = await prepareStoredRoom(fail);
+    let reductions = 0;
+    const module = countingModule();
+    try {
+      const room = await RoomClient.open({
+        topic: 'space:space-1',
+        stateActor: 'test-room',
+        module: {
+          ...module,
+          reduce: (state, event) => {
+            reductions++;
+            return module.reduce(state, event);
+          },
+        },
+        storage,
+        transport: double.transport,
+        identity: 'alice',
+        ...time,
+        createId: () => 'next',
+      });
+      try {
+        expect(room.history.read()).toHaveLength(512);
+        expect(room.status.read().isSynced).toBe(false);
+        expect(room.confirmed.read()[countKey]).toBe(511);
+        expect(room.state.read()[countKey]).toBe(512);
+        expect(room.diagnostics.pendingIds()).toEqual(['q']);
+        expect(reductions).toBe(fail ? 512 : 1);
+        const applied = Promise.withResolvers<void>();
+        const stop = room.confirmed.watch(() => {
+          if (room.confirmed.read()[countKey] === 512) applied.resolve();
+        });
+        acceptRestoredCommand(double);
+        await room.whenReady();
+        await applied.promise;
+        stop();
+        expect(room.confirmed.read()[countKey]).toBe(512);
+        expect(room.history.read()).toHaveLength(513);
+        expect(room.diagnostics.pendingIds()).toEqual([]);
+        if (!fail) expect(names).toEqual(['test-room']);
+      } finally {
+        room.close();
+      }
+    } finally {
+      uninstall();
+    }
+  }
+);

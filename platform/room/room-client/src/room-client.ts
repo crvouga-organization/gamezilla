@@ -81,7 +81,7 @@ export class RoomClient<
     config: RoomClientConfig<S2, C2, E2, I2>
   ): Promise<RoomClient<S2, C2, E2, I2>> {
     const r = new RoomClient(config);
-    await restoreRoom(r.core, config.storage, config.timers);
+    await restoreRoom(r.core, config.storage, config.timers, r.inbox);
     r.captureStatus();
     r.attachTransport();
     connectTransport(config.transport, config.onError);

@@ -14,6 +14,7 @@ import { RoomEventWithheld } from '@platform/room-shared/private-events';
 import type { LogEntry } from '@platform/room-shared/types';
 import { appendCommitted, rebase, resetCommitted } from './room-client-core';
 import type { StateEnv } from './room-client-wire';
+import type { RoomInbox } from './room-inbox';
 
 function replaySkips(entries: readonly unknown[]): number[] {
   const skips: number[] = [];
@@ -46,11 +47,13 @@ const replay: ActorDefinition<readonly unknown[], number[]> = {
 };
 export default actorEntry(replay);
 
+const OFFLOAD_ENTRIES = 512;
+
 async function prepareReplay(
   entries: readonly LogEntry[],
   timers: Timers
 ): Promise<ReadonlySet<number>> {
-  if (entries.length < 512) return new Set(replaySkips(entries));
+  if (entries.length < OFFLOAD_ENTRIES) return new Set(replaySkips(entries));
   const skips = await remoteReplay(entries, timers).catch(() => null);
   return new Set(skips ?? replaySkips(entries));
 }
@@ -76,25 +79,39 @@ async function remoteReplay(
 export async function restoreRoom(
   core: StateEnv['core'],
   storage: ClientRoomStorage,
-  timers: Timers
+  timers: Timers,
+  inbox: RoomInbox | null = null
 ) {
   async function hydrate() {
     const { lastSeq, entries } = await storage.loadCommitted();
-    const skips = await prepareReplay(entries, timers);
     const queued = await storage.loadQueued();
     resetCommitted(core);
-    if (entries.length > 0) appendCommitted(core, entries, skips);
-    else core.lastSeq = Math.max(0, Math.floor(lastSeq));
+    if (entries.length === 0) core.lastSeq = Math.max(0, Math.floor(lastSeq));
+    else {
+      const restored =
+        entries.length >= OFFLOAD_ENTRIES
+          ? await inbox?.restore(entries).catch(() => undefined)
+          : undefined;
+      if (restored) appendCommitted(core, entries, undefined, restored);
+      else {
+        const skips = inbox
+          ? new Set(replaySkips(entries))
+          : await prepareReplay(entries, timers);
+        appendCommitted(core, entries, skips);
+      }
+    }
     core.queue = queued;
     rebase(core);
   }
   try {
     await hydrate();
   } catch {
+    inbox?.reset();
     try {
       await storage.resetCommitted();
       await hydrate();
     } catch {
+      inbox?.reset();
       resetCommitted(core);
       core.queue.length = 0;
       rebase(core);
