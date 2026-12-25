@@ -36,3 +36,16 @@
   font-size: var(--ui-font-size-lg);
   font-weight: var(--ui-font-weight-semibold);
 }
+
+.box:not([class*="flex-row"]) > .btn {
+  align-self: stretch;
+}
+
+.box > .btn:only-child {
+  width: 100%;
+}
+
+.box.flex-row.flex-wrap > .flex-1:is(.btn, :has(.btn)) {
+  flex-basis: max-content;
+  max-width: 100%;
+}

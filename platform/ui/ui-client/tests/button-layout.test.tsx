@@ -9,7 +9,7 @@ import { createSignal, flush, Show } from 'solid-js';
 test('a text button fills its line until another control shares the row', async () => {
   const style = document.createElement('style');
   style.textContent = await Bun.file(
-    new URL('../src/button-layout.css', import.meta.url)
+    new URL('../src/form-controls.css', import.meta.url)
   ).text();
   document.head.append(style);
   const [paired, pair] = createSignal(false);
