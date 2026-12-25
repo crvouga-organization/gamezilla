@@ -20,8 +20,8 @@ import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
 } from '@product/spaces-device-shared/space-device-state';
+import { seatedSpaceModule } from '@product/spaces-shared/space-device-runtime';
 import { untrack } from 'solid-js';
-import { seatedSpaceModule } from './seated-space-module';
 import {
   prepareSpaceDeviceCommand,
   spaceDeviceCanControl,

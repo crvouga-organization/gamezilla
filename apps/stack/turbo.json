@@ -228,6 +228,7 @@
         "@platform/ui-testing-bun-webview-shared#src",
         "@platform/ui-testing-shared#src",
         "@platform/uuid-shared#src",
+        "@product/app-actors-client#src",
         "@product/app-config-shared#src",
         "@product/app-env-client#src",
         "@product/app-module-shared#src",

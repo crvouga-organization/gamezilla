@@ -15,6 +15,7 @@
     "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
+    "@platform/room-client": "workspace:*",
     "@product/battleship-client": "workspace:*",
     "@product/chess-root-client": "workspace:*",
     "@product/connect-four-client": "workspace:*",
@@ -26,7 +27,6 @@
     "@product/pong-client": "workspace:*",
     "@product/quoridor-client": "workspace:*",
     "@product/sokoban-client": "workspace:*",
-    "@product/spaces-client": "workspace:*",
     "@product/spaces-shared": "workspace:*",
     "@product/word-tiles-client": "workspace:*"
   },

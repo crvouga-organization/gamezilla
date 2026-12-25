@@ -9,7 +9,6 @@ import { ScheduleEffect } from '@platform/room-shared/builtin';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { SpaceRoomFactory } from '@product/spaces-client/create-space-room';
-import { seatedSpaceModule } from '@product/spaces-client/seated-space-module';
 import { withGameRegistry } from '@product/spaces-client/space-room-composer';
 import { SpaceDeviceControlChanged } from '@product/spaces-device-shared/space-device-state';
 import {
@@ -18,6 +17,7 @@ import {
   Increment,
 } from '@product/spaces-shared/counter';
 import { composeSpaceRoomModule } from '@product/spaces-shared/load-game-plugins';
+import { seatedSpaceModule } from '@product/spaces-shared/space-device-runtime';
 import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import {
   SpaceMembersRoomAttr,
