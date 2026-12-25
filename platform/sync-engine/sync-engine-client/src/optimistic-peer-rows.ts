@@ -364,3 +364,8 @@ export async function readTablesAtRisk(
   `);
   return rows.length === 0 ? null : new Set(rows.map((row) => row.table_name));
 }
+
+export function peerEmptyProbe(db: object): () => void {
+  const epoch = optimisticPeerEpoch(db);
+  return () => markOptimisticPeerRowsEmptyIfUnchanged(db, epoch);
+}
