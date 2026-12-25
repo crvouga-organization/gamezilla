@@ -254,22 +254,26 @@ function wrappedIndex(offset: number, count: number): number {
   return count > 0 ? offset % count : 0;
 }
 
-function QueueStart(props: {
+function indexRecords(rows: Scope['records']) {
+  const records = new Map<string, GameHistoryRecord>();
+  for (const row of rows) {
+    if (!records.has(row.id)) records.set(row.id, row);
+  }
+  return records;
+}
+
+type QueueStartProps = {
   result: Queue;
   scope: Scope;
   start: StartPractice;
-}) {
+};
+
+function QueueStart(props: QueueStartProps) {
   const [offset, setOffset] = createSignal(0);
   const count = createMemo(() =>
     props.result.games.reduce((sum, game) => sum + game.count, 0)
   );
-  const byId = createMemo(() => {
-    const records = new Map<string, GameHistoryRecord>();
-    for (const row of props.scope.records) {
-      if (!records.has(row.id)) records.set(row.id, row);
-    }
-    return records;
-  });
+  const byId = createMemo(() => indexRecords(props.scope.records));
   const games = () => props.result.games.length;
   const index = () => wrappedIndex(offset(), games());
   const record = () => {

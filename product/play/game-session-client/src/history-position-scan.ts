@@ -19,6 +19,11 @@ function scanPositions(scan: Scan, completed: ScanCache) {
   const hits: Visits = new Map();
   let game = 0;
   let ply = 0;
+  function recordVisit(row: GameHistoryRow) {
+    const visits = hits.get(row) ?? [];
+    visits.push(ply);
+    hits.set(row, visits);
+  }
   function inspect(row: GameHistoryRow) {
     const { positionKey } = row;
     const length = row.notation?.length ?? 0;
@@ -34,11 +39,7 @@ function scanPositions(scan: Scan, completed: ScanCache) {
         return;
       }
     }
-    if (positionKey(ply) === scan.key) {
-      const visits = hits.get(row) ?? [];
-      visits.push(ply);
-      hits.set(row, visits);
-    }
+    if (positionKey(ply) === scan.key) recordVisit(row);
     ply++;
     if (ply > length) {
       completed.set(positionKey, {
@@ -65,8 +66,6 @@ export function usePositionScan(
   candidates: () => readonly GameHistoryRow[]
 ) {
   const timers = useTimers();
-  // Search filters can replace rows while keeping their position lookup.
-  // Publish only complete games, retaining at most one search per lookup.
   const completed: ScanCache = new WeakMap();
   const active = createMemo(key);
   const request = createMemo(() => {

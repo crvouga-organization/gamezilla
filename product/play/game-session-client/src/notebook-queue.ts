@@ -35,8 +35,6 @@ export async function readDueGames(
   let next = Infinity;
   if (!owner.trim() || !gameId.trim()) return { games, failed, next };
   const unique = [...new Set(ids)].filter((id) => id.trim());
-  // Bound pending device reads and consume results in archive order so ties
-  // never depend on storage latency. Keep small queues sequential.
   const width = unique.length > 8 ? 8 : 1;
   async function load(id: string) {
     try {
@@ -50,13 +48,17 @@ export async function readDueGames(
       return undefined;
     }
   }
-  for (let start = 0; start < unique.length; start += width) {
+  function loadBatch(start: number) {
     const pending = [];
     for (const id of unique.slice(start, start + width)) {
       if (cancelled()) break;
       pending.push(load(id));
     }
-    const results = await Promise.all(pending);
+    return Promise.all(pending);
+  }
+  const batches = Math.ceil(unique.length / width);
+  for (let batch = 0; batch < batches; batch++) {
+    const results = await loadBatch(batch * width);
     if (cancelled()) break;
     for (const result of results) {
       if (!result) {

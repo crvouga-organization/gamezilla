@@ -27,10 +27,12 @@ export function longestOwnTurn(
   return best;
 }
 
-export function HistoryTurns(props: {
+type HistoryTurnsProps = {
   rows: readonly GameHistoryRow[];
   onSelect: GameHistoryScreenViewProps['onSelect'];
-}) {
+};
+
+export function HistoryTurns(props: HistoryTurnsProps) {
   const [open, setOpen] = createSignal(false);
   const turns = createMemo(() => rankedTurns(props.rows));
   return (
