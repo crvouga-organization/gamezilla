@@ -95,7 +95,7 @@ function productPlugins(
       sqlWorkersDir: resolve(clientDir, 'public/sql-workers'),
       entry: resolve(
         repoRoot,
-        'product/app-shell/app-shell-client/src/sqlite-merge-program.ts'
+        'product/app-shell/app-shell-client/src/sqlite-program.ts'
       ),
     }),
     sqliteWebAssets({

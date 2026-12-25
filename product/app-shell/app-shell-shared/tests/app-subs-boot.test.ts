@@ -8,6 +8,7 @@ import {
   SURFACED_MUTATION_NAMES,
   uploadCatalogueSource,
 } from '@product/app-shell-shared/app-subs-boot';
+import { localSchema } from '@product/app-shell-shared/local-schema';
 import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
 import { noteGameSessionSeatsMutation } from '@product/game-session-app-module-shared/game-session-seats';
@@ -18,6 +19,10 @@ describe('app-subs-boot parity with app-subs', () => {
   test('declares the exact same subs, tables, domains, queries, sessionQueries, and topicMap', () => {
     expect(BOOT_APP.subNames).toEqual(FULL_APP.subNames);
     expect(BOOT_APP.tableNames).toEqual(FULL_APP.tableNames);
+    expect(localSchema.cacheTableNames).toEqual(BOOT_APP.tableNames);
+    expect(localSchema.domainSchema.snapshot()).toEqual(
+      BOOT_APP.schema.snapshot()
+    );
     expect(BOOT_APP.domains).toEqual(FULL_APP.domains);
     expect(BOOT_APP.sessionQueries).toEqual(FULL_APP.sessionQueries);
     expect(Object.keys(BOOT_APP.queries).sort()).toEqual(

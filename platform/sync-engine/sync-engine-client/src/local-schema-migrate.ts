@@ -26,25 +26,26 @@ import {
   FRAMEWORK_CACHE_TABLE_NAMES,
   FRAMEWORK_DURABLE_TABLE_NAMES,
 } from '@platform/sync-engine-shared/framework-server-ddl';
-import { isSqliteClosedError } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import {
   SYNC_ENGINE_OPTIMISTIC_PEER_ROWS,
   syncEngineLocalSchema,
 } from '@platform/sync-engine-shared/tables';
-import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
-import { withdrawPendingMutations } from './cancel-unaccepted-mutation';
-import type { ResolvedLocalSyncEngineOptions } from './framework-options';
 import {
   ensureFrameworkSchema,
   markPendingForCacheReplay,
   needsCacheReplay,
   RETIRED_LOCAL_TABLES,
-  SCHEMA_EPOCH,
   stoppedRetrySchema,
 } from './local-schema';
+import {
+  getLocalSchemaTargetVersion,
+  SCHEMA_EPOCH,
+  VERSION_STRIDE,
+} from './local-schema-version';
 import { invalidateTableColumnsCache } from './merge-upsert';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
-import type { ClearLocalDataReason } from './sync-engine-port';
+
+export { getLocalSchemaTargetVersion } from './local-schema-version';
 
 function physicalTableNames(
   existing: ReadonlySet<string>
@@ -79,17 +80,12 @@ async function dropSqliteTables(
   invalidateOptimisticPeerCache(client);
 }
 
-const VERSION_STRIDE = 1_000;
 const DURABLE_TABLES = new Set<string>(FRAMEWORK_DURABLE_TABLE_NAMES);
-
-export function getLocalSchemaTargetVersion(
-  schemaEpoch: number = SCHEMA_EPOCH
-): number {
-  return schemaEpoch * VERSION_STRIDE;
-}
 
 export type LocalDomainSchema = {
   readonly domainSchema: Schema;
+  /** The installed SQLite program owns this exact schema and cache list. */
+  readonly ownerProgram?: boolean;
   readonly cacheTableNames: readonly string[];
 };
 
@@ -301,7 +297,7 @@ export async function migrateLocalSchema(
   }
 }
 
-async function clearLocalCache(
+export async function clearLocalCache(
   db: SqlClient,
   schema: LocalDomainSchema
 ): Promise<void> {
@@ -309,32 +305,4 @@ async function clearLocalCache(
   await markPendingForCacheReplay(db);
   await dropSqliteTables(db, allCacheTableNames(schema), tables);
   await createCurrentSchema(db, schema, tables);
-}
-
-type StoredEngine = {
-  readonly options: ResolvedLocalSyncEngineOptions;
-  readonly blobs: Pick<EngineBlobRuntime, 'release'>;
-};
-
-async function withdrawUploads(engine: StoredEngine): Promise<void> {
-  const { db, getClientId, now } = engine.options;
-  const at = new Date(now()).toISOString();
-  await engine.blobs.release(
-    await withdrawPendingMutations(db, getClientId(), at)
-  );
-}
-
-export async function emptyLocalCache(
-  engine: StoredEngine,
-  reason: ClearLocalDataReason
-): Promise<boolean> {
-  const { db, localSchema } = engine.options;
-  try {
-    if (reason === 'signed-out') await withdrawUploads(engine);
-    await clearLocalCache(db, localSchema);
-    return true;
-  } catch (error) {
-    if (isSqliteClosedError(error)) return false;
-    throw error;
-  }
 }

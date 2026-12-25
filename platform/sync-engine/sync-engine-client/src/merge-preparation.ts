@@ -19,8 +19,14 @@ import type {
   MergeFullInput,
   ResultMergeInput,
 } from './merge';
-import { prefetchTableColumns } from './merge-upsert';
-import { peerEmptyProbe } from './optimistic-peer-rows';
+import {
+  invalidateTableColumnsCache,
+  prefetchTableColumns,
+} from './merge-upsert';
+import {
+  invalidateOptimisticPeerCache,
+  peerEmptyProbe,
+} from './optimistic-peer-rows';
 import type { RowPush } from './scope-progress';
 
 const BULK_ROWS = 512;
@@ -110,6 +116,11 @@ export function mergeGateFor(db: object): MergeGate {
 
 type Work =
   | {
+      readonly kind: 'schema';
+      readonly action: 'migrate' | 'clear';
+      readonly targetVersion: number;
+    }
+  | {
       readonly kind: 'full';
       readonly input: Omit<MergeFullInput, 'onRebasedPending' | 'isCurrent'>;
     }
@@ -180,6 +191,13 @@ function checkEvictions(evicted: unknown, input: ResultMergeInput): void {
 
 function checkedResult(reply: ProgramResult, work: RequestedWork) {
   const { outcome, changed, rebased, peerEmpty } = reply;
+  if (
+    work.kind === 'schema' &&
+    (outcome !== 'applied' ||
+      reply['targetVersion'] !== work.targetVersion ||
+      reply['action'] !== work.action)
+  )
+    throw new Error('Invalid local schema program response');
   if (outcome === 'stale') throw new ProgramRollback('stale');
   if (
     outcome !== 'applied' ||
@@ -222,7 +240,10 @@ export async function tryMergeProgram(
       if (isCurrent?.() === false) throw new ProgramRollback('stale');
       return checkedResult(reply, work);
     });
-    if (result.peerEmpty) commitEmpty();
+    if (work.kind === 'schema') {
+      invalidateTableColumnsCache(deps.db);
+      invalidateOptimisticPeerCache(deps.db);
+    } else if (result.peerEmpty) commitEmpty();
     if (result.rebased) fence?.onRebasedPending?.();
     if (result.changed.length) deps.bus.emit(result.changed);
     return 'applied';

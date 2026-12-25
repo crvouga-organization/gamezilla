@@ -273,6 +273,13 @@ function buildEngine(params: {
     db,
     localSchema: {
       domainSchema: app.schema,
+      ownerProgram:
+        typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string' &&
+        isChangeNotifyingSqlClient(db) &&
+        'sqliteSchema' in app.mutations &&
+        app.mutations.sqliteSchema === app.schema &&
+        'sqliteCache' in app.mutations &&
+        app.mutations.sqliteCache === app.tableNames,
       cacheTableNames: app.tableNames,
     },
     ...(args.mutationRegistry !== undefined
