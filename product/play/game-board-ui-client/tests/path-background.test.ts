@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { createBackground } from '../src/path-grid-board/background-painter';
 import { attachCanvasStroke } from '../src/path-grid-board/canvas-stroke';
 import type {
@@ -111,13 +111,22 @@ test('repeated misses stop speculative drawing', async () => {
   expect(actor.stopped()).toBe(true);
 });
 
-function paint() {
-  return new Promise<void>((resolve) =>
-    window.requestAnimationFrame(() => resolve())
+function frameQueue() {
+  const frames: FrameRequestCallback[] = [];
+  const request = spyOn(window, 'requestAnimationFrame').mockImplementation(
+    (callback) => frames.push(callback)
   );
+  return {
+    async paint() {
+      await Promise.resolve();
+      frames.shift()?.(0);
+    },
+    restore: () => request.mockRestore(),
+  };
 }
 
 test('the drag canvas composites the worker layer and falls back at the paint deadline', async () => {
+  const queue = frameQueue();
   const canvas = document.createElement('canvas');
   const root = document.createElement('div');
   const actor = painter();
@@ -161,17 +170,18 @@ test('the drag canvas composites the worker layer and falls back at the paint de
     port.paintFrame?.({ ...frame, severed: [] });
     port.paintFrame?.(frame);
     const fresh = actor.finish();
-    await paint();
+    await queue.paint();
     expect(composites).toBe(1);
     expect(fresh.closed).toBe(true);
     expect(strokes).toBe(0);
     port.paintFrame?.(frame);
-    await paint();
+    await queue.paint();
     expect(strokes).toBe(39);
     port.clearFrame?.();
     expect(root.hasAttribute('data-canvas-drag')).toBe(false);
   } finally {
     detach();
+    queue.restore();
   }
   expect(actor.stopped()).toBe(true);
 });
