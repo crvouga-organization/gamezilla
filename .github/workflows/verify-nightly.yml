@@ -750,6 +750,7 @@ jobs:
         with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           tools: bun node opentofu conftest java http:alloy http:apalache http:lean
+      - *renderer
       - name: verify-nightly:coverage
         timeout-minutes: 40
         env:

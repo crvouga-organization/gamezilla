@@ -154,3 +154,18 @@ test('visual, coverage, and gate matrices start flat with bounded parallelism', 
   ])
     expect(end?.needs).toContain(id);
 });
+
+test('the coverage job installs the pinned Chrome before tests that need a browser run', () => {
+  const steps = present(
+    nightly.jobs['verify-nightly-coverage']?.steps,
+    "nightly.jobs['verify-nightly-coverage'].steps"
+  );
+  const renderer = steps.findIndex(
+    (step) => step.uses === './.github/actions/visual-renderer'
+  );
+  const coverage = steps.findIndex(
+    (step) => step.name === 'verify-nightly:coverage'
+  );
+  expect(renderer).toBeGreaterThanOrEqual(0);
+  expect(renderer).toBeLessThan(coverage);
+});
