@@ -25,6 +25,7 @@ const gate = checked(
     }),
     jobs: objectOf({
       'pr-checks': objectOf({
+        if: isString,
         steps: arrayOf(objectOf({ with: recordOf(isAny) })),
       }),
     }),
@@ -190,6 +191,12 @@ test('the finished run counts even when the listing has not caught up', async ()
   expect(
     (await verdict(finished, [run('Verify PR', 'success'), stale]))?.state
   ).toBe('success');
+});
+
+test('only pull request completions allocate a verdict runner', () => {
+  expect(gate.jobs['pr-checks'].if).toBe(
+    "github.event.workflow_run.event == 'pull_request'"
+  );
 });
 
 test('scheduled and manual runs report nothing', async () => {
