@@ -223,7 +223,8 @@ function pongPlayer() {
     expect(frame.position?.position).toBe(
       simulation.codec.encode(local.sample())
     );
-    expect(frame.position?.tick).toBe(local.sampledTick());
+    const tick = present(local.sampledTick(), 'predicted tick');
+    expect(frame.position?.tick).toBe(tick);
     return frame;
   };
   return { clock, local, deliver, ref, latest: () => latest };
