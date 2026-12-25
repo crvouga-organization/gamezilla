@@ -143,13 +143,14 @@ function MethodsArriving(props: {
         )}
       </For>
       <Show when={props.providers.length === 0}>
-        <For each={OAUTH_PROVIDER_IDS}>
+        <Entry
+          behavior="read"
+          title={<Trans>Loading your sign-in methods…</Trans>}
+          description={<Trans>Checking…</Trans>}
+        />
+        <For each={OAUTH_PROVIDER_IDS.slice(1)}>
           {() => (
-            <Entry
-              behavior="read"
-              title={<Trans>Loading your sign-in methods…</Trans>}
-              description={<Trans>Checking…</Trans>}
-            />
+            <Entry behavior="read" title={'\u00a0'} description={'\u00a0'} />
           )}
         </For>
       </Show>

@@ -82,7 +82,9 @@ test('Account reserves both captioned rows while the provider configuration sync
       .querySelectorAll('[data-component="MenuRow"]');
   const loading = Array.from(rows());
   expect(loading).toHaveLength(2);
-  for (const row of loading) expect(row.textContent).toContain('Checking…');
+  expect(screen.getByText('Loading your sign-in methods…')).toBeTruthy();
+  expect(screen.getByText('Checking…')).toBeTruthy();
+  expect(loading[1]?.textContent?.trim()).toBe('');
   setReady(true);
   flush();
   expect(
