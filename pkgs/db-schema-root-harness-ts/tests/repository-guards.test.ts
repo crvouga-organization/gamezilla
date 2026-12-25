@@ -60,11 +60,6 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     reason: 'literal hostile text supplied as a command argument',
     statement: "`'; DROP TABLE spaces; -- ${mark}`",
   },
-  'libs/tools-harness-ts/reorg/stored-names.ts': {
-    reason:
-      'the stored-name scanner recognizes DDL in TypeScript string literals',
-    statement: "ts.isStringLiteral(n) && n.text.includes('CREATE TABLE')",
-  },
   'libs/tools-harness-ts/scripts/local-verify-lease.ts': {
     reason: 'SQLite leases for running local verification tasks',
     statement:

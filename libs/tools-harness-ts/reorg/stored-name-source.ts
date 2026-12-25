@@ -253,8 +253,7 @@ function readSql(node: ts.Node, { source, out }: Reader): void {
     node.tag.text === 'sql'
   )
     readTables(node.template.getText(source), out);
-  else if (ts.isStringLiteral(node) && node.text.includes('CREATE TABLE'))
-    readTables(node.text, out);
+  else if (ts.isStringLiteral(node)) readTables(node.text, out);
 }
 
 function readTopicMap(node: ts.Node, reader: Reader): void {

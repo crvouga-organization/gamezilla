@@ -18,6 +18,7 @@ const SAMPLE_TS = `
   });
 
   const ddl = sql\`CREATE TABLE IF NOT EXISTS audit_log (id TEXT)\`;
+  const setup = 'create  table "event_log" (id TEXT)';
 
   export const matchRoom = defineRoom({ name: ROOM_NAME });
   export const topics = {
@@ -85,6 +86,7 @@ test('extracts SQL, rooms, topics, KV, object-store, telemetry, alerts, and rout
     'column\tusers.email',
     'column\tusers.legacy_name',
     'table\taudit_log',
+    'table\tevent_log',
     'room\tchess-match',
     'topic\thealth-ping',
     'topic\tuser:*',
