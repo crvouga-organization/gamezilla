@@ -8,7 +8,8 @@ import {
   type GameCuePort,
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
-import { benchmarkRack } from '@product/word-tiles-shared/word-tiles-equity';
+import { wordTilesActor } from '@product/word-tiles-shared/word-tiles-analysis';
+import type { RackBenchmark } from '@product/word-tiles-shared/word-tiles-equity';
 import { parseHand } from '@product/word-tiles-shared/word-tiles-hidden';
 import {
   decodePosition,
@@ -83,7 +84,7 @@ function createBenchmark(
   lexicon: WordTilesDraft['lexicon']
 ) {
   const showStrength = wordStrength.use();
-  return createMemo(() => {
+  const request = createMemo(() => {
     if (!showStrength()) return null;
     const decoded = position();
     const state = lexicon.state();
@@ -96,14 +97,30 @@ function createBenchmark(
       rack.length === 0
     )
       return null;
-    return benchmarkRack({
-      board: decoded.board,
-      ruleset: decoded.ruleset,
-      rack,
-      trie: state.lexicon.trie,
-      budget: 8_000,
-    });
+    return { position: props.position, hand: rack.join(',') };
   });
+  const [benchmark, setBenchmark] = createSignal<RackBenchmark | null>(null);
+  let active: AbortController | undefined;
+  onCleanup(() => active?.abort());
+  createEffect(request, (input) => {
+    active?.abort();
+    setBenchmark(null);
+    if (!input) return;
+    const controller = new AbortController();
+    active = controller;
+    void wordTilesActor()
+      .ask({ kind: 'benchmark', ...input }, { signal: controller.signal })
+      .then(
+        (result) => {
+          if (!controller.signal.aborted && result.kind === 'benchmark')
+            setBenchmark(result.benchmark);
+        },
+        () => {
+          if (!controller.signal.aborted) setBenchmark(null);
+        }
+      );
+  });
+  return benchmark;
 }
 
 function useDeferredSubmit(source: GameBoardProps) {

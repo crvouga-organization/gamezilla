@@ -1,0 +1,153 @@
+import { expect, spyOn, test } from 'bun:test';
+import { openActor } from '@platform/async-shared/actor';
+import { localPorts } from '@platform/async-shared/actor-protocol';
+import entry from '../src/word-tiles.actor';
+import * as analysis from '../src/word-tiles-analysis';
+import { wordTilesDefinition } from '../src/word-tiles-analysis';
+import {
+  benchmarkRack,
+  bestExchangePlan,
+  movesNearBestEquity,
+} from '../src/word-tiles-equity';
+import {
+  DEFAULT_LEXICON_KEY,
+  loadLexicon,
+  SHORT_LEXICON,
+} from '../src/word-tiles-lexicon';
+import {
+  decodeFrontCoded,
+  includesWord,
+} from '../src/word-tiles-lexicon-codec';
+import { generateMoves } from '../src/word-tiles-moves';
+import { encodePosition, newPosition } from '../src/word-tiles-position';
+import * as tries from '../src/word-tiles-trie';
+
+const opening = newPosition(2, DEFAULT_LEXICON_KEY);
+const position = encodePosition(opening);
+const rack = [11, 0, 80, 76, 17, 70, 53];
+
+function start() {
+  return openActor(wordTilesDefinition, {
+    host: (name) => {
+      expect(name).toBe('word-tiles');
+      const [client, worker] = localPorts();
+      entry(worker);
+      return client;
+    },
+  });
+}
+
+test('the worker prepares pinned lists and compact lookups cross block boundaries', async () => {
+  const actor = start();
+  try {
+    const result = await actor.ask({
+      kind: 'prepare',
+      key: DEFAULT_LEXICON_KEY,
+    });
+    if (result.kind !== 'prepare' || !result.lookup)
+      throw new Error('Missing lookup');
+    const { lookup } = result;
+    const words = decodeFrontCoded(lookup.artifact);
+    for (const index of [0, 1, 63, 64, 65, 127, 128, words.length - 1]) {
+      expect(includesWord(lookup, words[index]?.toUpperCase() ?? '')).toBe(
+        true
+      );
+    }
+    for (const miss of ['A', 'hook', 'HOOKZ', 'ZZZZZZZZZZZZZZZ'])
+      expect(includesWord(lookup, miss)).toBe(false);
+    expect(
+      await actor.ask({ kind: 'prepare', key: SHORT_LEXICON.key })
+    ).toEqual({ kind: 'prepare', lookup: null });
+    await expect(
+      actor.ask({ kind: 'prepare', key: 'unknown' })
+    ).rejects.toThrow('not a known word list');
+  } finally {
+    actor.stop();
+  }
+});
+
+test('actor selects the same plays, exchanges and strength as direct search', async () => {
+  const actor = start();
+  try {
+    const lexicon = await loadLexicon(DEFAULT_LEXICON_KEY);
+    const input = {
+      board: opening.board,
+      ruleset: opening.ruleset,
+      rack,
+      trie: lexicon.trie,
+    };
+    const hand = rack.join(',');
+    const { moves } = generateMoves({ ...input, budget: 120000 });
+    const best = movesNearBestEquity(moves, rack, opening.bag, 0)[0];
+    expect(best).toBeDefined();
+    expect(await actor.ask({ kind: 'hint', position, hand })).toEqual({
+      kind: 'hint',
+      move: best?.move ?? null,
+      exchange: null,
+    });
+    const stuck = [92, 90, 91, 47, 48, 49, 29];
+    expect(
+      await actor.ask({ kind: 'hint', position, hand: stuck.join(',') })
+    ).toEqual({
+      kind: 'hint',
+      move: null,
+      exchange: bestExchangePlan(stuck, opening.bag),
+    });
+    expect(await actor.ask({ kind: 'benchmark', position, hand })).toEqual({
+      kind: 'benchmark',
+      benchmark: benchmarkRack({ ...input, budget: 8000 }),
+    });
+  } finally {
+    actor.stop();
+  }
+});
+
+test('cancelled analysis cannot replace the next private or public review', async () => {
+  const actor = start();
+  try {
+    const controller = new AbortController();
+    const request = {
+      kind: 'review',
+      position,
+      action: 'play:g8R.h8A.i8T',
+      quick: false,
+      rack: 'RETAINS',
+    } as const;
+    const stale = actor.ask(request, { signal: controller.signal });
+    controller.abort(new Error('superseded'));
+    await expect(stale).rejects.toThrow('superseded');
+    const next = await actor.ask(request);
+    const publicTurn = await actor.ask({ ...request, rack: null });
+    if (next.kind !== 'review' || publicTurn.kind !== 'review')
+      throw new Error('Expected review');
+    expect(next.analysis.comparison?.bingo?.tiles).toHaveLength(7);
+    expect(publicTurn.analysis.comparison).toBeNull();
+    expect(publicTurn.analysis.best).toEqual(next.analysis.best);
+    expect(actor.pending()).toBe(0);
+  } finally {
+    actor.stop();
+  }
+});
+
+test('remote board lookups share one compressed list and never build a UI trie', async () => {
+  const actor = start();
+  const service = spyOn(analysis, 'wordTilesActor').mockReturnValue(actor);
+  const building = spyOn(tries, 'buildWordTrie');
+  try {
+    const [full, short] = await Promise.all([
+      loadLexicon(DEFAULT_LEXICON_KEY),
+      loadLexicon(SHORT_LEXICON.key),
+    ]);
+    const builds = building.mock.calls.length;
+    expect(full.has('AARDVARK')).toBe(true);
+    expect(short.has('AARDVARK')).toBe(false);
+    expect(short.has('HOOK')).toBe(true);
+    expect(full.has('hook')).toBe(false);
+    expect(await loadLexicon(DEFAULT_LEXICON_KEY)).toBe(full);
+    expect(building).toHaveBeenCalledTimes(builds);
+  } finally {
+    building.mockRestore();
+    service.mockRestore();
+    actor.stop();
+  }
+});
