@@ -96,3 +96,24 @@ test('bursts of identical trouble events coalesce instead of evicting earlier br
     'Request failed: GET /audio.mp3 answered 0 (×5)'
   );
 });
+
+test('trouble coalesces across wraparound and restore keeps the newest live events', () => {
+  const { clock, debug } = buffer();
+  for (let i = 0; i < MAX_BUFFERED_EVENTS * 2; i++)
+    debug.record('choice', String(i));
+  clock.advance(DEBUG_WINDOW_MS);
+  debug.record('trouble', 'timeout');
+  debug.record('trouble', 'timeout');
+  clock.advance(1);
+  debug.restore([
+    {
+      at: new Date(START + 1).toISOString(),
+      kind: 'choice',
+      text: 'last action',
+    },
+  ]);
+  expect(debug.snapshot().map((event) => event.text)).toEqual([
+    'last action',
+    'timeout (×2)',
+  ]);
+});

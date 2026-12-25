@@ -12,29 +12,51 @@ function providerName(provider: DiagnosticProvider): string {
   }
 }
 
+type Collected =
+  | Extract<Diagnostic, { status: 'unavailable' }>
+  | {
+      readonly name: string;
+      readonly status: 'available';
+      readonly json: string;
+      readonly bytes: number;
+    };
+
+const encoder = new TextEncoder();
+
 function stringify(value: unknown): string | undefined {
   return JSON.stringify(value);
 }
 
-function normalize(value: unknown): unknown {
+function encode(name: string, value: unknown): Collected {
   const json = stringify(value);
   if (json === undefined) throw new Error('No diagnostic value');
-  if (new TextEncoder().encode(json).byteLength > MAX_DIAGNOSTIC_BYTES)
+  if (json.length > MAX_DIAGNOSTIC_BYTES)
     throw new Error('Diagnostic too large');
-  return JSON.parse(json);
+  const bytes = encoder.encode(json).byteLength;
+  if (bytes > MAX_DIAGNOSTIC_BYTES) throw new Error('Diagnostic too large');
+  return { name, status: 'available', json, bytes };
+}
+
+function sizeOf(item: Collected): number {
+  if (item.status === 'unavailable')
+    return encoder.encode(JSON.stringify(item)).byteLength;
+  // Count just the wrapper, replacing the four bytes of null with the
+  // already measured value. Discarded provider results never need parsing.
+  const wrapper = { name: item.name, status: item.status, value: null };
+  return encoder.encode(JSON.stringify(wrapper)).byteLength - 4 + item.bytes;
 }
 
 function collectDiagnostic(
   provider: DiagnosticProvider,
   timers: Timers,
   deadlineMs: number
-): Promise<Diagnostic> {
+): Promise<Collected> {
   const name = providerName(provider);
   return new Promise((resolve) => {
     const controller = new AbortController();
     let complete = false;
     let handle: unknown;
-    const finish = (diagnostic: Diagnostic): void => {
+    const finish = (diagnostic: Collected): void => {
       if (complete) return;
       complete = true;
       try {
@@ -60,11 +82,7 @@ function collectDiagnostic(
       .then(
         (value) => {
           try {
-            finish({
-              name,
-              status: 'available',
-              value: normalize(value),
-            });
+            if (!complete) finish(encode(name, value));
           } catch {
             unavailable('Could not serialize diagnostic');
           }
@@ -88,9 +106,7 @@ export async function collectDiagnostics(
     );
     let remaining = budgetBytes;
     return diagnostics.map((diagnostic) => {
-      const size = new TextEncoder().encode(
-        JSON.stringify(diagnostic)
-      ).byteLength;
+      const size = sizeOf(diagnostic);
       if (size > remaining)
         return {
           name: diagnostic.name,
@@ -98,7 +114,13 @@ export async function collectDiagnostics(
           reason: 'Diagnostic budget exceeded',
         };
       remaining -= size;
-      return diagnostic;
+      return diagnostic.status === 'unavailable'
+        ? diagnostic
+        : {
+            name: diagnostic.name,
+            status: diagnostic.status,
+            value: JSON.parse(diagnostic.json),
+          };
     });
   } catch {
     return [

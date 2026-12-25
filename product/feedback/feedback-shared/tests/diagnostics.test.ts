@@ -78,3 +78,42 @@ test('a detail that fails or cannot be written down is marked missing', async ()
     'unavailable',
   ]);
 });
+
+test('the exact UTF-8 budget includes the escaped wrapper and a normalized provider value', async () => {
+  const { timers } = createHarnessClock();
+  const name = 'é"🦦';
+  const value = { nested: ['emoji 🦦', null, 23] };
+  const detail = { name, status: 'available' as const, value };
+  const bytes = new TextEncoder().encode(JSON.stringify(detail)).byteLength;
+  const providers = [{ name, collect: () => ({ toJSON: () => value }) }];
+  expect(await collectDiagnostics(providers, timers, 100, bytes)).toEqual([
+    detail,
+  ]);
+  expect(await collectDiagnostics(providers, timers, 100, bytes - 1)).toEqual([
+    { name, status: 'unavailable', reason: 'Diagnostic budget exceeded' },
+  ]);
+});
+
+test('late providers never serialize their result after a timeout', async () => {
+  const { timers, clock } = createHarnessClock();
+  const pending = Promise.withResolvers<unknown>();
+  let reads = 0;
+  const collecting = collectDiagnostics(
+    [{ name: 'late', collect: () => pending.promise }],
+    timers,
+    100
+  );
+  await Promise.resolve();
+  clock.advance(100);
+  expect(await collecting).toEqual([
+    { name: 'late', status: 'unavailable', reason: 'Timed out' },
+  ]);
+  pending.resolve({
+    toJSON() {
+      reads++;
+      return 'ignored';
+    },
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  expect(reads).toBe(0);
+});

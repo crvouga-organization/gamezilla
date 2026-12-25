@@ -32,20 +32,26 @@ export function createDebugBuffer(options: {
   readonly clock: Clock;
 }): DebugBuffer {
   let events: BufferedEvent[] = [];
-  const prune = (): void => {
+  let first = 0;
+  const ordered = () =>
+    first === 0 ? events : [...events.slice(first), ...events.slice(0, first)];
+  const prune = (items: BufferedEvent[]) => {
     const oldest = options.clock.now() - DEBUG_WINDOW_MS;
-    events = events.filter((event) => event.at >= oldest);
-    if (events.length > MAX_BUFFERED_EVENTS)
-      events = events.slice(events.length - MAX_BUFFERED_EVENTS);
+    events = items
+      .filter((event) => event.at >= oldest)
+      .slice(-MAX_BUFFERED_EVENTS);
+    first = 0;
   };
   return {
     record(kind, text) {
       const now = options.clock.now();
+      const oldest = events[first];
+      if (oldest && oldest.at < now - DEBUG_WINDOW_MS) prune(ordered());
       const baseText = text.slice(
         0,
         kind === 'trouble' ? MAX_TROUBLE_TEXT : MAX_EVENT_TEXT
       );
-      const last = events.at(-1);
+      const last = events.at(first - 1);
       if (
         kind === 'trouble' &&
         last?.kind === 'trouble' &&
@@ -54,11 +60,14 @@ export function createDebugBuffer(options: {
       ) {
         last.at = now;
         last.count += 1;
-        prune();
         return;
       }
-      events.push({ at: now, kind, baseText, count: 1 });
-      prune();
+      const event = { at: now, kind, baseText, count: 1 };
+      if (events.length < MAX_BUFFERED_EVENTS) events.push(event);
+      else {
+        events[first] = event;
+        first = (first + 1) % MAX_BUFFERED_EVENTS;
+      }
     },
     restore(kept) {
       const known: BufferedEvent[] = kept.flatMap((event) => {
@@ -67,11 +76,10 @@ export function createDebugBuffer(options: {
           ? []
           : [{ at, kind: event.kind, baseText: event.text, count: 1 }];
       });
-      events = [...known, ...events].sort((a, b) => a.at - b.at);
-      prune();
+      prune([...known, ...ordered()].sort((a, b) => a.at - b.at));
     },
     snapshot() {
-      prune();
+      prune(ordered());
       return events.map((event) => ({
         at: new Date(event.at).toISOString(),
         kind: event.kind,

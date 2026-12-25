@@ -38,10 +38,11 @@ export function diagnosticAttributes(event: DiagnosticLog) {
   });
 }
 
-export function recordDiagnosticSpan(event: DiagnosticLog): void {
-  if (event.severity !== 'error' && event.severity !== 'warn') return;
+export function recordDiagnosticSpan(event: DiagnosticLog) {
+  if (event.severity !== 'error' && event.severity !== 'warn') return undefined;
+  const safe = diagnosticAttributes(event);
   const attributes = {
-    ...diagnosticAttributes(event),
+    ...safe,
     ...reproductionAttributes(event.context?.['error']),
   };
   const span = trace
@@ -70,4 +71,5 @@ export function recordDiagnosticSpan(event: DiagnosticLog): void {
     });
   }
   span.end();
+  return safe;
 }
