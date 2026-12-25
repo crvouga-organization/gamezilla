@@ -351,14 +351,14 @@ export class SimulationReplica {
     return [...this.held.keys()];
   }
 
-  display(frame: Rendered): void {
+  display(frame: Rendered & { readonly through?: number }): void {
     assert.number(frame.tick, 'displayed tick must be finite');
     const now = this.options.clock.now();
     this.measureIfDue(now);
     if (frame === this.rendered) return;
     this.rendered = frame;
     if (!this.options.watching()) {
-      this.playback.follow(frame.tick, now);
+      this.playback.follow(frame.through ?? frame.tick, now);
       if (!this.respondAt) this.recordInputRender(now);
     }
   }

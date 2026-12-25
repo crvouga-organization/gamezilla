@@ -26,6 +26,7 @@ export class SimulationPlayerPlayback {
   private arrivedAt = 0;
   tick: number | null = null;
   predicted = false;
+  through = 0;
 
   constructor(
     private readonly simulation: RegisteredSimulation,
@@ -113,15 +114,16 @@ export class SimulationPlayerPlayback {
     if (!timeline.advancePrediction(at, request)) return null;
     const tick = Math.min(at, timeline.presentTick());
     this.pace.hold(tick);
+    this.through = tick;
     const state =
       redrawnAt(this.simulation, timeline, tick) ?? timeline.present();
     const { canPresentPrediction, presentPrediction } =
       this.simulation.presentation;
     if (canPresentPrediction?.(timeline.confirmed(), state) === false) {
+      this.predicted = false;
       const confirmed = timeline.confirmedTick();
       if (this.tick !== null && confirmed < this.tick) return null;
       this.tick = confirmed;
-      this.predicted = false;
       return timeline.confirmed();
     }
     this.tick = tick;
@@ -267,6 +269,7 @@ export type SimulationPosition = {
   readonly tick: number;
   readonly position: string;
   readonly input?: number;
+  readonly through?: number;
 };
 
 export function simulationPosition(
@@ -278,7 +281,8 @@ export function simulationPosition(
     Number.isSafeInteger(value['revision']) &&
     Number.isFinite(value['tick']) &&
     typeof value['position'] === 'string' &&
-    (value['input'] === undefined || Number.isSafeInteger(value['input']))
+    (value['input'] === undefined || Number.isSafeInteger(value['input'])) &&
+    (value['through'] === undefined || Number.isFinite(value['through']))
   );
 }
 
@@ -318,7 +322,8 @@ export function positionStream(
     const elapsed = Math.max(0, clock.now() - start);
     if (elapsed > 1000) return stop();
     const next = sample(snapshot, at + elapsed);
-    if (!next || (publish(next) && next.tick >= limit)) return stop();
+    if (!next || (publish(next) && (next.through ?? next.tick) >= limit))
+      return stop();
   }
   function start(
     snapshot: SimulationSnapshotPayload,
@@ -327,7 +332,7 @@ export function positionStream(
   ) {
     assert.number(at, 'stream origin must be finite');
     const frame = sample(snapshot, at);
-    if (!frame || frame.tick >= limit) stop();
+    if (!frame || (frame.through ?? frame.tick) >= limit) stop();
     else {
       anchor = { snapshot, at, start: clock.now(), limit };
       if (timer === undefined) timer = timers.setInterval(advance, interval);

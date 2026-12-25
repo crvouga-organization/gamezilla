@@ -75,7 +75,8 @@ export class SimulationDispatch {
     if (frame.epoch !== this.options.generation()) return true;
     if ((frame.input === undefined) !== this.options.watching()) return false;
     if (frame.input !== undefined) {
-      if (this.replica.needsFeedback(frame.input, frame.tick)) return false;
+      if (this.replica.needsFeedback(frame.input, frame.through ?? frame.tick))
+        return false;
       if (frame.tick < (this.replica.sampledTick() ?? 0)) return true;
     }
     this.replica.display(frame);
