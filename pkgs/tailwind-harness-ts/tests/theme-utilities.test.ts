@@ -55,7 +55,16 @@ test('application code cannot contribute utilities to the renderer', async () =>
     .filter((line) => line.startsWith('@source "'));
   expect(sources.length).toBeGreaterThan(0);
   const ownerOf = workspaceOwner(readWorkspaces(REPO_ROOT), REPO_ROOT);
-  const gameBoards = new Set([
+  // Renderers the reorganization places in the product tier.
+  const productRenderers = new Set([
+    '@pkgs/collab-ui-client-ts',
+    '@pkgs/game-board-ui-client-ts',
+    '@pkgs/game-companion-client-ts',
+    '@pkgs/game-sensory-client-ts',
+    '@pkgs/game-ui-client-ts',
+    '@pkgs/space-ui-client-ts',
+    '@pkgs/ui-records-client-ts',
+    '@pkgs/ui-shell-client-ts',
     '@pkgs/battleship-board-client-ts',
     '@pkgs/chess-board-root-client-ts',
     '@pkgs/hearts-board-client-ts',
@@ -73,7 +82,7 @@ test('application code cannot contribute utilities to the renderer', async () =>
     expect(workspaceCategory(owner), line).toBe('client');
     expect(owner.manifest['language'], line).toBe('typescript');
     expect(
-      workspaceTier(owner) === 'platform' || gameBoards.has(owner.name),
+      workspaceTier(owner) === 'platform' || productRenderers.has(owner.name),
       line
     ).toBe(true);
     expect(slashPath(relative(owner.directory, absolute)), line).toMatch(
