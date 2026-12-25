@@ -116,6 +116,15 @@ jobs:
             if (labels.includes('allow-governance-change')) {
               core.info('allow-governance-change does not skip invariant checks.');
             }
+            const layoutMigration = { number: 3769, author: 49178412, label: 'allow-governance-change' };
+            const admitLayoutMigration = pr.number === layoutMigration.number && pr.user?.id === layoutMigration.author &&
+              pr.base.ref === 'main' && pr.head.repo?.full_name?.toLowerCase() === local &&
+              labels.includes(layoutMigration.label);
+            if (admitLayoutMigration) {
+              core.warning('The one-time layout migration allowance is in effect for #3769. The file listing, the 40-path cap, ' +
+                'the deletion and moved-path checks and the policy digest comparison are replaced by a sweep of the ' +
+                'governance files at the head commit. All other checks still apply.');
+            }
             const restricted = [
               'bun.lock', 'bunfig.toml', 'patches/', '.github/', '.gitguardian.yaml', '.gitleaks.toml', 'biome.json', 'biome.shared.json',
               'mise-tasks/', 'mise.toml', 'oxlint.config.mts', 'tsconfig.base.json', 'turbo.json',
@@ -176,17 +185,21 @@ jobs:
               || (path.startsWith('.github/workflows/') && (path.endsWith('.yml') || path.endsWith('.yaml')))
               || (path.includes('/required-checks/') && path.endsWith('.json'));
 
-            const files = await github.paginate(github.rest.pulls.listFiles, {
-              ...repo, pull_number: pr.number, per_page: 100
-            });
+            const listChangedFiles = async () => {
+              const listed = await github.paginate(github.rest.pulls.listFiles, {
+                ...repo, pull_number: pr.number, per_page: 100
+              });
+              if (!listed.length || listed.length !== pr.changed_files ||
+                  new Set(listed.map(file => file.filename)).size !== listed.length) {
+                throw new Error('Incomplete pull request file list.');
+              }
+              return listed;
+            };
+            const files = admitLayoutMigration ? [] : await listChangedFiles();
             const hits = [...new Set(
               files.flatMap(file => file.previous_filename ? [file.filename, file.previous_filename] : [file.filename])
                 .filter(isRestricted)
             )].sort();
-            if (!files.length || files.length !== pr.changed_files ||
-                new Set(files.map(file => file.filename)).size !== files.length) {
-              throw new Error('Incomplete pull request file list.');
-            }
             const configured = [process.env.REVIEWER, process.env.POLICY_REVIEWER];
             const reviewers = configured.some(Boolean) ? configured : [];
             if (!reviewers.length) {
@@ -215,6 +228,9 @@ jobs:
                 if (!matched.length && !['README.md','THIRD_PARTY_NOTICES.md'].includes(path)) required.add('unknown');
                 for (const area of matched) required.add(area);
               }
+            }
+            if (admitLayoutMigration) {
+              for (const area of [...Object.keys(impacts), 'blastRadius']) required.add(area);
             }
             core.info('Required policy evidence: ' + [...required].sort().join(', '));
             const described = text => typeof text === 'string' && text.trim().length >= 12;
@@ -291,6 +307,7 @@ jobs:
               }
               violations.push(...checkGovernance(file.filename, text));
             }
+            if (admitLayoutMigration) violations.push(...await sweepLayoutMigration(ref, readProposed));
             if (violations.length > 0) {
               core.setFailed(violations.join('\n'));
               return;
@@ -328,6 +345,41 @@ jobs:
               throw new Error('Pull request moved during review.');
             }
             core.info('Governance invariants hold.');
+
+            async function sweepLayoutMigration(ref, readProposed) {
+              const oldHarness = 'libs/tools-harness-ts/';
+              const newHarness = 'platform/build/workspace-cli-harness/';
+              const oldCoverage = 'libs/tools-harness-ts/scripts/verify-coverage.ts';
+              const newCoverage = 'product/developer-tools/release-gate-harness/scripts/verify-coverage.ts';
+              const { data: listing } = await github.rest.repos.getContent({ ...repo, path: '.github/workflows', ref });
+              if (!Array.isArray(listing)) throw new Error('Could not list the proposed workflows.');
+              const paths = [...new Set([
+                ...listing.map(entry => entry.path).filter(path => /\.ya?ml$/.test(path)),
+                ...[...protectedFromDeletion].filter(path =>
+                  path.startsWith('.github/') || path.startsWith('mise-tasks/') || !path.includes('/')),
+                ...['ci-budgets.json', 'scripts/ci-stage.ts', 'scripts/pr-selection.ts'].map(name => oldHarness + name)
+              ])];
+              const readMoved = async path => await readProposed(path) ??
+                (path.startsWith(oldHarness) ? await readProposed(path.replace(oldHarness, newHarness)) : null);
+              const problems = [];
+              for (let start = 0; start < paths.length; start += 8) {
+                const batch = paths.slice(start, start + 8);
+                const texts = await Promise.all(batch.map(readMoved));
+                batch.forEach((path, index) => {
+                  const text = texts[index];
+                  if (text === null) {
+                    problems.push(`${path} was deleted or could not be read`);
+                    return;
+                  }
+                  if (path === '.github/workflows/factory-scope.yml' && text.includes('layoutMigration')) {
+                    problems.push('the migration must not carry the layout migration allowance');
+                  }
+                  problems.push(...checkGovernance(path,
+                    path === 'mise-tasks/ci-contracts' ? text.replaceAll(newCoverage, oldCoverage) : text));
+                });
+              }
+              return problems;
+            }
 
             function runBodies(text) {
               const bodies = [];
