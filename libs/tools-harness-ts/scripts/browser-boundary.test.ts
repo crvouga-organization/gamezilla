@@ -25,7 +25,7 @@ const READS: readonly (readonly [string, Capability])[] = [
 
 function check(
   text: string,
-  { pkg = 'libs/a-client-ts', category = 'client', exceptions = {} } = {}
+  { pkg = 'product/play/a-client', category = 'client', exceptions = {} } = {}
 ): readonly string[] {
   return browserBoundaryViolations({
     pkg,
@@ -55,7 +55,7 @@ test.each(READS)('%s fails without and with a marker', (text, capability) => {
 });
 
 test('an exception allows one file, and goes when the file no longer needs it', () => {
-  const exceptions = { 'libs/a-client-ts/src/a.ts': 'a reason' };
+  const exceptions = { 'product/play/a-client/src/a.ts': 'a reason' };
   expect(
     check('// @io-wall-ok storage\nlocalStorage.clear();', { exceptions })
   ).toEqual([]);

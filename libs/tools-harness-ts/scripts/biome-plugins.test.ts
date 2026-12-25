@@ -79,6 +79,31 @@ type PluginCase = {
 
 const PLUGIN_CASES: readonly PluginCase[] = [
   {
+    name: 'import-billing-vendor.grit',
+    filename: 'payments.ts',
+    source: [
+      "import '@pkgs/billing-stripe-server-ts/stripe-client';",
+      "const paddle = import('@platform/payments-paddle-shared/paddle-subscription');",
+      "require('@platform/payments-providers-server');",
+      "import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/subscription';",
+      "import '@platform/payments-shared/subscription';",
+    ].join('\n'),
+    expectedLines: [1, 2, 3],
+  },
+  {
+    name: 'import-pkgs-tier.grit',
+    filename: 'tier.ts',
+    source: [
+      "import '@libs/example-shared-ts';",
+      "import '@product/example-shared';",
+      "const app = import('@apps/stack');",
+      "require('../../../../product/play/example-shared');",
+      "import '@platform/example-shared';",
+      "import '@pkgs/example-shared-ts';",
+    ].join('\n'),
+    expectedLines: [1, 2, 3, 4],
+  },
+  {
     name: 'no-zod-in-pkgs.grit',
     filename: 'index.ts',
     source: [
@@ -146,7 +171,7 @@ const PLUGIN_CASES: readonly PluginCase[] = [
       "const a = Bun.file('x');",
       'const b = Bun.write;',
       "const g = new Glob('*');",
-      "import type { ObjectStore } from '@pkgs/object-store';",
+      "import type { ObjectStore } from '@pkgs/object-store-root-shared-ts';",
     ].join('\n'),
     expectedLines: [1, 2, 3, 4, 5],
   },
@@ -167,7 +192,7 @@ const PLUGIN_CASES: readonly PluginCase[] = [
     filename: 'journey.steps.ts',
     source: [
       "import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';",
-      "import { mount } from '@pkgs/ui-testing-solid-dom';",
+      "import { mount } from '@pkgs/ui-testing-solid-dom-client-ts';",
       "const wb = require('@pkgs/ui-testing-bun-webview-server-ts');",
       "import { openHarness } from '@libs/harness-ts';",
     ].join('\n'),

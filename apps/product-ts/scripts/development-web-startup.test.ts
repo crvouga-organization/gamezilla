@@ -46,7 +46,6 @@ test('the front door retains web and diagnostics when other services fail', asyn
     idp: null,
     billing: null,
     server: null,
-    population: null,
     web: { origin: 'http://127.0.0.1:5428' },
     observability: {
       endpoint: 'http://127.0.0.1:53445',

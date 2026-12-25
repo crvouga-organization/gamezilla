@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { PADDLE_MEMBERSHIP_PROVIDER } from '@pkgs/billing-paddle-shared-ts/provider-module';
+import { PADDLE_SUBSCRIPTION_PROVIDER } from '@pkgs/billing-paddle-shared-ts/provider-module';
 import { PaddleSecretKeys } from '@pkgs/billing-paddle-shared-ts/secret-keys';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 
 function setUp(apiKey: string | null) {
   const created: string[] = [];
-  const result = PADDLE_MEMBERSHIP_PROVIDER.reconcile?.({
+  const result = PADDLE_SUBSCRIPTION_PROVIDER.reconcile?.({
     readSecret: async (name) =>
       name === PaddleSecretKeys.apiKey ? apiKey : null,
     offer: CONTRACT_OFFER,
@@ -50,7 +50,7 @@ test('without a Paddle key nothing is set up', async () => {
 
 test('Paddle billing opens only when its key is stored', async () => {
   const open = (apiKey: string | null) =>
-    PADDLE_MEMBERSHIP_PROVIDER.create({
+    PADDLE_SUBSCRIPTION_PROVIDER.create({
       readSecret: async (name) =>
         name === PaddleSecretKeys.apiKey ? apiKey : null,
       offer: CONTRACT_OFFER,
@@ -63,7 +63,7 @@ test('Paddle billing opens only when its key is stored', async () => {
 
 async function check(name: string, secretValue: string, status = 200) {
   const asked: string[] = [];
-  const secret = PADDLE_MEMBERSHIP_PROVIDER.secrets.find(
+  const secret = PADDLE_SUBSCRIPTION_PROVIDER.secrets.find(
     (candidate) => candidate.name === name
   );
   if (secret === undefined) throw new Error(`no secret named ${name}`);

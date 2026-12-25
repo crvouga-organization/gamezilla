@@ -1,12 +1,13 @@
 import type { Scenario } from './contracts';
 import { affects } from './impact';
 import { limitations } from './limitations';
+import type { WalkthroughRepository } from './repository';
 
-function targetJourneys(specs: Scenario[], id: string) {
-  const file = /^(?:\.\/)?specs\/([a-z0-9-]+\/[a-z0-9-]+)\.feature$/.exec(
-    id
-  )?.[1];
-  if (!file) return [id];
+export function journeysOf(
+  specs: Scenario[],
+  id: string,
+  file: string
+): string[] {
   const matches = specs
     .filter((spec) => spec.sources.includes(file))
     .map((spec) => spec.id);
@@ -24,12 +25,12 @@ function targetJourneys(specs: Scenario[], id: string) {
   throw Error('No mapped product specification ' + id);
 }
 export function select(
+  repository: WalkthroughRepository,
   specs: Scenario[],
   command: string,
-  ids: string[],
-  paths: string[]
+  { ids, paths }: { ids: string[]; paths: string[] }
 ) {
-  const wanted = new Set(ids.flatMap((id) => targetJourneys(specs, id)));
+  const wanted = new Set(ids);
   const invalid = [...wanted].filter((id) => !specs.some((s) => s.id === id));
   if (invalid.length) throw Error('Unknown journey ' + invalid.join(', '));
   if (command === 'run' && !ids.length)
@@ -37,7 +38,7 @@ export function select(
   const filters: Record<string, (s: Scenario) => boolean> = {
     full: (s) => s.id === 'full',
     multiplayer: (s) => s.actors.length > 1,
-    changed: (s) => paths.some((path) => affects(s, path)),
+    changed: (s) => paths.some((path) => affects(repository, s, path)),
   };
   const all = ['run', 'all', 'states'].includes(command);
   const feature = ['social', 'games', 'spaces', 'matchmaking'].includes(

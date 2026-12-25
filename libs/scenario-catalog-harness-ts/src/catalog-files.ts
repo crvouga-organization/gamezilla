@@ -1,6 +1,8 @@
 // @io-wall-ok filesystem
+
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import {
   CATALOG_FILE,
   recordedCatalog,
@@ -10,7 +12,7 @@ import { readCatalog } from './catalog-format';
 import type { ScenarioGroup } from './scenario-groups';
 import { SCENARIO_GROUPS } from './scenario-groups';
 
-export const REPOSITORY = join(import.meta.dir, '../../..');
+export const REPOSITORY = findWorkspaceRoot(import.meta.dir);
 
 export function catalogPath({ home }: ScenarioGroup): string {
   return `${home}/${CATALOG_FILE}`;

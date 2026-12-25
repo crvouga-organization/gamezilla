@@ -712,7 +712,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move, the position and the refusal or error",
-      "basis": "specs/games/matched-game-turns.feature, \"Only a move the game allows, by the person whose turn it is, changes the board\"",
+      "basis": "specs/play/matched-game-turns.feature, \"Only a move the game allows, by the person whose turn it is, changes the board\"",
       "needs": [],
       "trust": "proven"
     },
@@ -724,7 +724,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move, who sent it and the reply",
-      "basis": "specs/games/matched-game-turns.feature, \"never moves the board twice\"",
+      "basis": "specs/play/matched-game-turns.feature, \"never moves the board twice\"",
       "needs": [],
       "trust": "proven"
     },
@@ -736,7 +736,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both answers",
-      "basis": "specs/games/matched-game-turns.feature and specs/games/shared-victories.feature, \"Every side sharing the best result is shown as a winner\"",
+      "basis": "specs/play/matched-game-turns.feature and specs/play/shared-victories.feature, \"Every side sharing the best result is shown as a winner\"",
       "needs": [],
       "trust": "proven"
     },

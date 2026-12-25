@@ -1,6 +1,7 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { BrokenContract } from './broken-contract';
 import { digestText } from './digest';
+import stackWorkspaces from './stack-workspaces.json';
 
 export type FailureKind =
   | 'invariant'
@@ -44,9 +45,22 @@ const FRAME_LIMIT = 12;
 const MESSAGE_LIMIT = 4_000;
 const SHAPE_LIMIT = 200;
 const SOURCE_FRAME =
-  /at (?:async )?(?:(?<name>[^\s(]+)[^(]*\()?.*?(?<file>(?:apps|libs|pkgs)\/[^:)]+\.[cm]?tsx?)(?::(?<line>\d+))?/;
+  /at (?:async )?(?:(?<name>[^\s(]+)[^(]*\()?.*?(?<file>(?:apps|libs|pkgs|product|platform)\/[^:)]+\.[cm]?tsx?)(?::(?<line>\d+))?/;
 const TEST_INFRASTRUCTURE_FILE =
-  /^(?:apps|libs|pkgs)\/[^/]*(?:harness|deterministic-scenario|exploratory-testing|regression-testing)[^/]*\/|\/tests\//;
+  /^(?:apps|libs|pkgs|platform\/[^/]+|product\/(?:games\/)?[^/]+)\/[^/]*(?:harness|deterministic-scenario|exploratory-testing|regression-testing)[^/]*\/|\/tests\//;
+
+const recordedWorkspacePaths = new Map(Object.entries<string>(stackWorkspaces));
+
+function stableSourceFile(file: string): string {
+  const segments = file.split('/');
+  let workspace = '';
+  for (const segment of segments.slice(0, -1)) {
+    workspace = workspace ? workspace + '/' + segment : segment;
+    const legacy = recordedWorkspacePaths.get(workspace);
+    if (legacy !== undefined) return legacy + file.slice(workspace.length);
+  }
+  return file;
+}
 
 function rootCause(error: unknown): unknown {
   let current = error;
@@ -66,7 +80,7 @@ function repositoryFrames(error: unknown): readonly string[] {
     const file = parts?.['file'];
     if (file === undefined) continue;
     frames.push(
-      `${file}:${parts?.['line'] ?? '?'} ${parts?.['name'] ?? '<anonymous>'}`
+      `${stableSourceFile(file)}:${parts?.['line'] ?? '?'} ${parts?.['name'] ?? '<anonymous>'}`
     );
     if (frames.length === FRAME_LIMIT) break;
   }
@@ -74,7 +88,7 @@ function repositoryFrames(error: unknown): readonly string[] {
 }
 
 export function isTestInfrastructureFrame(frame: string): boolean {
-  return TEST_INFRASTRUCTURE_FILE.test(frame);
+  return TEST_INFRASTRUCTURE_FILE.test(stableSourceFile(frame));
 }
 
 export function productFrame(frames: readonly string[]): string | null {

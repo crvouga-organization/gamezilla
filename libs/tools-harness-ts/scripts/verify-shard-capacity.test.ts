@@ -23,7 +23,7 @@ function task(
     hit: false,
     source: null,
     command: 'bun test',
-    directory: 'pkgs/example',
+    directory: 'platform/db/example',
     durationSource: 'history',
   };
 }

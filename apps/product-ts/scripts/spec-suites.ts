@@ -1,13 +1,21 @@
 // @io-wall-ok filesystem process
 
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import {
+  claimsSpecFile,
+  contextSpecAt,
+} from '@pkgs/conformance-shared-ts/spec-paths';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { isJsonRecord, stringsOf } from './json-shape';
 import { specProcessExit } from './spec-process';
 
-export const REPO_ROOT = join(import.meta.dirname, '../../..');
+export const REPO_ROOT = findWorkspaceRoot(import.meta.dirname);
 
 function readManifest(dir: string): unknown {
   return JSON.parse(readFileSync(join(REPO_ROOT, dir, 'package.json'), 'utf8'));
@@ -20,16 +28,10 @@ function declaresSpecSuite(manifest: unknown): boolean {
 }
 
 export function specPackageDirs(): string[] {
-  const dirs: string[] = [];
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    for (const name of readdirSync(join(REPO_ROOT, tier))) {
-      const manifest = join(REPO_ROOT, tier, name, 'package.json');
-      if (!existsSync(manifest)) continue;
-      if (declaresSpecSuite(readManifest(`${tier}/${name}`)))
-        dirs.push(`${tier}/${name}`);
-    }
-  }
-  return dirs.sort();
+  return readWorkspaces(REPO_ROOT)
+    .filter(({ manifest }) => declaresSpecSuite(manifest))
+    .map(({ path }) => path)
+    .sort();
 }
 
 export async function runSpecSuites(
@@ -69,15 +71,21 @@ function owningPackage(
 ): string | undefined {
   if (!path.endsWith('.feature'))
     return dirs.find((dir) => path.startsWith(`${dir}/`));
-  const domain = slashPath(
-    relative(join(REPO_ROOT, 'specs'), resolve(REPO_ROOT, path))
-  ).split('/')[0];
+  const spec = contextSpecAt(
+    slashPath(relative(REPO_ROOT, resolve(REPO_ROOT, path)))
+  );
+  if (spec === null) return undefined;
   const owners = dirs.filter((dir) => {
     const manifest = readManifest(dir);
-    const domains = isJsonRecord(manifest)
-      ? stringsOf(manifest['specDomains'])
-      : [];
-    return domain !== undefined && domains.includes(domain);
+    if (!isJsonRecord(manifest)) return false;
+    const { specDomains, specFiles } = manifest;
+    return (
+      stringsOf(specDomains).includes(spec.context) &&
+      claimsSpecFile(
+        specFiles === undefined ? undefined : stringsOf(specFiles),
+        spec.file
+      )
+    );
   });
   return owners.length === 1 ? owners[0] : undefined;
 }

@@ -13,7 +13,7 @@ export const commands = [
       'List typed plans, including actors, screens, outcomes and feature sources',
   },
   {
-    command: 'walkthrough:run specs/runtime/app-updates.feature --list',
+    command: 'walkthrough:run specs/app-shell/app-updates.feature --list',
     description:
       'Resolve product specification paths to linked journeys. Omit --list to record them.',
   },
@@ -121,7 +121,7 @@ export const sections = [
     paragraphs: [
       'Search Coverage for a feature file, scenario name or package owner. Run bun run walkthrough:run specs/friends/first-play.feature --list to see the linked journeys. Omit --list to record them. The linked checkpoint needs a current successful recording, passing checks and a screenshot. Inspect its stated scope before drawing conclusions about other rules in the file.',
       'In first-play, follow three people from Spaces through sign-in and profile setup. Basil becomes friends with both Alice and Clara. Look for Clara in Alice’s suggestions and check the request on Clara’s device. In report-player, compare the confirmation and empty search. The functional suite separately checks server receipt and the absence of report evidence on either device.',
-      'Use walkthrough:coverage --status=missing or --status=unsupported to narrow the inventory in .cache/walkthroughs/coverage.json. Run bun run spec specs/games/game-session-clock.feature to check the functional rules independently.',
+      'Use walkthrough:coverage --status=missing or --status=unsupported to narrow the inventory in .cache/walkthroughs/coverage.json. Run bun run spec specs/play/game-session-clock.feature to check the functional rules independently.',
       'Use timed-table, bullet-warning, game-withdrawal, flag-bare, flag-knight, flag-table and offline-flag for clock and departure outcomes. Waits use real deadlines. The private 3+2 table shows a generic draw. Matched boards give more detail. silent-bullet checks a 15-second inbox window for a non-daily game. Browser audio checks use events because Playwright recordings are silent.',
       'Compare guest-carry, puzzle-feed and guest-limit for offline persistence, feed selection and the guest allowance. Unrated puzzles can add steps. Use puzzle-mistake, puzzle-rules, puzzle-handoff and one-move to review hints, alternate solutions and device changes.',
     ],
@@ -132,7 +132,7 @@ export const sections = [
       'Use disposable loopback services and clean browser profiles. Catalogue flows use a local team fixture. provider-recovery uses local sign-in, app-update uses an older sync protocol and retry-step temporarily blocks a guest SQLite write. offline-grace advances only the disconnected browser clock. Compare trial-refund, payment-grace and expired-payment for membership outcomes.',
       'In shared-hearts, compare the four visible hands and the final score of a one-deal game. In change-range, local blitz ratings differ by 50 points. The service narrows the search to five points, replays the earlier request and then widens it. The UI shows automatic widening. Check that both players enter the same game.',
       'In provider-outage, a local charge succeeds before the simulator returns HTTP 503. The fixture backdates membership and confirmation times while the browser stays online. Compare day six, day eight and provider recovery. Watch for an incorrect second purchase offer.',
-      'Only use the database and web, API and billing origins of the same isolated run. For the remaining rules run bun run task:spec --keep-going specs/games/shared-victories.feature specs/matchmaking/changing-ranges.feature specs/billing/unreachable-payment-provider.feature.',
+      'Only use the database and web, API and billing origins of the same isolated run. For the remaining rules run bun run task:spec --keep-going specs/play/shared-victories.feature specs/matchmaking/changing-ranges.feature specs/billing/unreachable-payment-provider.feature.',
     ],
   },
   {

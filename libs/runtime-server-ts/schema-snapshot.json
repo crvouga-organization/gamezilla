@@ -616,7 +616,7 @@
       "population_users": {
         "credential": {
           "type": "text",
-          "note": "Synthetic Users sign in with emailed links; nothing is sealed for them"
+          "note": "Population accounts used email-link sign-in"
         }
       }
     },

@@ -9,6 +9,7 @@ import {
   statSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 
 export type OwnerStamp = {
   root: string;
@@ -17,7 +18,7 @@ export type OwnerStamp = {
 };
 function macProbe(): string {
   const source = join(import.meta.dirname, 'dev-owner-probe.c');
-  const dir = join(import.meta.dirname, '../../../.cache/dev-owner');
+  const dir = join(findWorkspaceRoot(import.meta.dirname), '.cache/dev-owner');
   const binary = join(dir, 'probe-darwin');
   mkdirSync(dir, { recursive: true });
   if (

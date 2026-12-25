@@ -60,7 +60,6 @@
     "@libs/spaces-shared-ts": 99,
     "@libs/sub-client-ts": 83,
     "@libs/sub-shared-ts": 147,
-    "@libs/synthetic-population-shared-ts": 142,
     "@libs/test-ids-shared-ts": 87,
     "@libs/user-search-client-ts": 62,
     "@libs/user-search-shared-ts": 73,
@@ -85,7 +84,7 @@
     "@pkgs/collab-ui-client-ts": 61,
     "@pkgs/colors-shared-ts": 114,
     "@pkgs/conformance-server-ts": 54,
-    "@pkgs/conformance-shared-ts": 55,
+    "@pkgs/conformance-shared-ts": 77,
     "@pkgs/database-url-policy-shared-ts": 60,
     "@pkgs/db-indexes-root-shared-ts": 176,
     "@pkgs/db-schema-postgres-shared-ts": 205,
@@ -99,7 +98,7 @@
     "@pkgs/dmn-shared-ts": 128,
     "@pkgs/equal-shared-ts": 103,
     "@pkgs/feedback-shared-ts": 92,
-    "@pkgs/fs-server-ts": 91,
+    "@pkgs/fs-server-ts": 106,
     "@pkgs/game-board-ui-client-ts": 56,
     "@pkgs/game-companion-shared-ts": 67,
     "@pkgs/game-sensory-client-ts": 60,
@@ -137,7 +136,7 @@
     "@pkgs/observability-root-shared-ts": 181,
     "@pkgs/observability-runtime-shared-ts": 99,
     "@pkgs/os-server-ts": 56,
-    "@pkgs/os-shared-ts": 117,
+    "@pkgs/os-shared-ts": 126,
     "@pkgs/outbox-shared-ts": 187,
     "@pkgs/permissions-shared-ts": 127,
     "@pkgs/postgres-emulates-server-ts": 54,
@@ -314,11 +313,11 @@
       "patterns": 4,
       "reason": "repository gate: reads every package's manifest, turbo.json, Biome slice and sources"
     },
-    "@libs/tools-harness-ts#ci:conformance": {
+    "@libs/release-gate-harness-ts#ci:conformance": {
       "patterns": 18,
       "reason": "repository gate: finds the step definitions of every package"
     },
-    "@libs/tools-harness-ts#ci:goals": {
+    "@libs/release-gate-harness-ts#ci:goals": {
       "patterns": 5,
       "reason": "repository gate: scans every package for tests, regression cases, Playwright checks and Quint models"
     },
@@ -326,7 +325,7 @@
       "patterns": 4,
       "reason": "repository gate: checks every package name against its directory and manifest, and that no package can be published or carries its own license (the repository is proprietary)"
     },
-    "@libs/tools-harness-ts#ci:specs": {
+    "@libs/release-gate-harness-ts#ci:specs": {
       "patterns": 30,
       "reason": "repository gate: finds the step definitions, models and features of every package"
     },
@@ -342,11 +341,11 @@
       "patterns": 25,
       "reason": "its tests scan the whole workspace: manifests, sources and turbo.json files"
     },
-    "@libs/tools-harness-ts#verify:brand-policy": {
+    "@libs/release-gate-harness-ts#verify:brand-policy": {
       "patterns": 1,
       "reason": "repository gate: refuses every brand spelling in every tracked file outside the product identity"
     },
-    "@libs/tools-harness-ts#verify:rebrand": {
+    "@libs/release-gate-harness-ts#verify:rebrand": {
       "patterns": 1,
       "reason": "repository gate: copies the repository under a synthetic brand, regenerates every artifact and runs the brand-sensitive suites and the web build"
     },
@@ -357,6 +356,10 @@
     "@pkgs/db-schema-root-harness-ts#test": {
       "patterns": 1,
       "reason": "repository guard: scans every package source and script for unapproved raw DDL and bypass hatches"
+    },
+    "@libs/release-gate-harness-ts#test": {
+      "patterns": 25,
+      "reason": "its tests scan the whole workspace: manifests, sources and turbo.json files"
     }
   },
   "globalDependencies": ["tsconfig.base.json", "mise.toml"],

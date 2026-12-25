@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 
 const MONTHLY = 'subscription_monthly';
 const YEARLY = 'subscription_yearly';
@@ -10,7 +10,7 @@ async function shop() {
   const stripe = new StripeTestMode({ nowMs: 1_800_000_000_000 });
   await stripe.seedPrices([MONTHLY, YEARLY]);
   const customerId = (await stripe.stripe.customers.create({})).id;
-  const billing = createStripeMembershipBilling({
+  const billing = createStripeSubscriptionBilling({
     secretKey: stripe.secretKey,
     webhookSecret: stripe.webhookSecret,
     offer: CONTRACT_OFFER,

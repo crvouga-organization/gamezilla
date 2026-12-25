@@ -22,7 +22,6 @@ import {
   SessionAuth,
 } from '@libs/auth-shared-ts/session-middleware';
 import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
-import { syntheticPopulationUsers } from '@libs/synthetic-population-shared-ts/tables';
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -63,7 +62,7 @@ async function openSeededDb() {
   await db.connect();
   await reconcileSqliteSchema(
     db,
-    registerTables([...AUTH_TABLES, ...OUTBOX_TABLES, syntheticPopulationUsers])
+    registerTables([...AUTH_TABLES, ...OUTBOX_TABLES])
   );
   await db.run(sql`INSERT INTO auth_users (id) VALUES (${ACCOUNT_ID})`);
   await db.run(
@@ -386,16 +385,10 @@ test('bearer cache guards empty IDs, evicts local external users, and validates 
     const entry = {
       accountId: ACCOUNT_ID,
       externalUserId: 'ext-alice',
-      populationAddress: false,
       readSeq: bearerAccountCache.currentSeq(),
     };
     bearerAccountCache.write(binding.cache, binding.key, entry, now);
-    bearerAccountCache.write(
-      binding.cache,
-      binding.key,
-      { ...entry, populationAddress: true },
-      now
-    );
+    bearerAccountCache.write(binding.cache, binding.key, entry, now);
     expect(
       bearerAccountCache.read(binding.cache, binding.key, now)
     ).not.toBeNull();
@@ -430,7 +423,6 @@ test('bearer cache enforces entry and invalidation capacity bounds', async () =>
         {
           accountId: `acct-${i}`,
           externalUserId: `ext-${i}`,
-          populationAddress: false,
           readSeq: freshSeq,
         },
         now

@@ -37,8 +37,6 @@ const listScreens = new Set([
   'screens-account--signed-in',
   'screens-game-sessions-setup--bot-table',
   'screens-matchmaking-home--find-timed',
-  'screens-admin-synthetic-population--operator',
-  'screens-admin-synthetic-user--running',
   'space-person-menu--add-bot',
 ]);
 const emptyScreens = new Set([

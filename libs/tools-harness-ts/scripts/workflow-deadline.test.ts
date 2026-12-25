@@ -58,8 +58,12 @@ function stageEnv(dir: string) {
 
 type StageEnv = ReturnType<typeof stageEnv>;
 
-function runBudget(command: string, env: NodeJS.ProcessEnv): number | null {
-  return spawnSync('bash', ['-c', command], { env }).status;
+function runBudget(
+  command: string,
+  env: NodeJS.ProcessEnv,
+  cwd?: string
+): number | null {
+  return spawnSync('bash', ['-c', command], { env, cwd }).status;
 }
 
 function expectIncompleteAtAdmission(command: string, env: StageEnv): void {
@@ -307,18 +311,18 @@ exit "$STATUS"
       STATUS: '0',
       CHANGED: 'README.md\\0',
     };
-    expect(runBudget(command, env)).toBe(0);
+    expect(runBudget(command, env, dir)).toBe(0);
     expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
       'docs=true\ninfra=false\n'
     );
-    expect(runBudget(command, { ...env, STATUS: '1' })).not.toBe(0);
+    expect(runBudget(command, { ...env, STATUS: '1' }, dir)).not.toBe(0);
     for (const [CHANGED, infra] of [
-      ['README.md\\0libs/infra-server-ts/main.ts\\0', true],
+      ['README.md\\0' + 'libs/infra-server-ts/main.ts\\0', true],
       ['README.md\nSECURITY.md\\0', false],
       ['', false],
     ] as const) {
       writeFileSync(env.GITHUB_OUTPUT, '');
-      expect(runBudget(command, { ...env, CHANGED })).toBe(0);
+      expect(runBudget(command, { ...env, CHANGED }, dir)).toBe(0);
       expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
         `docs=false\ninfra=${String(infra)}\n`
       );

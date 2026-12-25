@@ -164,7 +164,7 @@ test('a refund cannot use another transaction or an unknown line item', async ()
   }
 });
 
-test('duplicate Paddle deliveries re-read current membership and preserve cancellation boundaries', async () => {
+test('duplicate Paddle deliveries re-read current subscription and preserve cancellation boundaries', async () => {
   const { billing } = fixture();
   const input = delivery('subscription.updated', subscription);
   const first = await billing.readCallback(input);
@@ -209,19 +209,19 @@ test('a signed payment requires an event timestamp, customer and transaction', a
 test('subscription reads and callback changes refuse inconsistent customer or subscription identities', async () => {
   const wrongCustomer = { ...subscription, customer_id: 'ctm_bob' };
   const wrongId = fixture({ subscription: { ...subscription, id: 'sub_bob' } });
-  await expect(wrongId.billing.cancelMembership('sub_1')).rejects.toThrow(
+  await expect(wrongId.billing.cancelSubscription('sub_1')).rejects.toThrow(
     'subscription'
   );
   expect(wrongId.writes).toEqual([]);
   const other = fixture({ subscription: wrongCustomer });
-  await expect(other.billing.readLiveMembership(customer)).rejects.toThrow(
+  await expect(other.billing.readLiveSubscription(customer)).rejects.toThrow(
     'customer'
   );
   await expect(
     other.billing.readCallback(delivery('subscription.updated', subscription))
   ).rejects.toThrow('customer');
   await expect(
-    other.billing.listMemberships({
+    other.billing.listSubscriptions({
       customerId: customer,
       cursor: null,
       limit: 10,
@@ -267,7 +267,7 @@ test('paging follows a complete customer history, never a truncated result', asy
   expect(calls).toHaveLength(102);
 });
 
-test('live membership, scheduled change, failed renewal and terminated membership retain their distinct meanings', async () => {
+test('live subscription, scheduled change, failed renewal and terminated subscription retain their distinct meanings', async () => {
   for (const [status, expected] of Object.entries({
     active: 'active',
     trialing: 'trialing',
@@ -282,18 +282,18 @@ test('live membership, scheduled change, failed renewal and terminated membershi
         scheduled_change: { action: 'pause' },
       },
     });
-    const change = await billing.readMembership(subscription.id);
+    const change = await billing.readSubscription(subscription.id);
     expect(change?.membership).toMatchObject({
       status: expected,
       endsAtPeriodEnd: expected !== 'ended',
     });
   }
   const { billing } = fixture();
-  expect(await billing.readLiveMembership(customer)).toEqual(
-    await billing.readMembership(subscription.id)
+  expect(await billing.readLiveSubscription(customer)).toEqual(
+    await billing.readSubscription(subscription.id)
   );
   expect(
-    await billing.listMemberships({
+    await billing.listSubscriptions({
       customerId: customer,
       limit: 10,
       cursor: null,
@@ -301,7 +301,7 @@ test('live membership, scheduled change, failed renewal and terminated membershi
     })
   ).toMatchObject({
     cursor: null,
-    memberships: [{ customerId: customer, subscriptionId: subscription.id }],
+    subscriptions: [{ customerId: customer, subscriptionId: subscription.id }],
   });
 });
 
@@ -443,4 +443,40 @@ test('an approved refund covering one item leaves exactly the unpaid items withi
       ],
     },
   });
+});
+
+test('unsigned or malformed callbacks cannot trigger a subscription read', async () => {
+  const { billing, reads } = fixture();
+  const valid = delivery('subscription.updated', subscription);
+  const rawBody = '{';
+  const header = signPaddlePayload({
+    secret: 'fixture',
+    payload: rawBody,
+    timestampS: now / 1000,
+  });
+  for (const input of [
+    { rawBody: valid.rawBody, headers: new Headers() },
+    { rawBody, headers: new Headers({ 'paddle-signature': header }) },
+  ]) {
+    expect(await billing.readCallback(input)).toEqual({ kind: 'unverified' });
+  }
+  expect(reads).toEqual([]);
+});
+
+test('unrelated events and subscriptions without an ID are ignored before lookup', async () => {
+  const { billing, reads } = fixture();
+  for (const input of [
+    delivery('customer.updated', { id: customer }),
+    delivery('subscription.updated', { customer_id: customer }),
+  ]) {
+    expect(await billing.readCallback(input)).toEqual({ kind: 'ignored' });
+  }
+  expect(reads).toEqual([]);
+});
+
+test('a subscription without a customer cannot change membership', async () => {
+  const { billing } = fixture({
+    subscription: { ...subscription, customer_id: '' },
+  });
+  expect(await billing.readSubscription(subscription.id)).toBeNull();
 });

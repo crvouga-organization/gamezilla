@@ -139,7 +139,7 @@ function PracticeRows(props: {
     <>
       <Entry
         behavior="perform"
-        topic="syntheticUsers"
+        topic="practiceBot"
         title={
           <Show
             when={props.practice.standing === null}

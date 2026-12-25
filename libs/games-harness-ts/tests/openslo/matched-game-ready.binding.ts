@@ -64,7 +64,7 @@ async function gameReadyTime(game: HarnessGame, endMs: number) {
 
 async function readyTimes(context: MeasureContext) {
   const samples = [];
-  for (const game of gamesHeldTo('specs/games/matched-game-ready.openslo.yaml'))
+  for (const game of gamesHeldTo('specs/play/matched-game-ready.openslo.yaml'))
     samples.push(await gameReadyTime(game, context.endMs));
   return { kind: 'samples' as const, samples };
 }

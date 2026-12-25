@@ -4,7 +4,7 @@ import type {
   BillingRouteDeps,
 } from '@libs/billing-shared-ts/billing-route-deps';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type {
@@ -19,14 +19,14 @@ import {
 import * as z from 'zod';
 
 export type BillingServices = {
-  readonly billing: MembershipProviders | null;
+  readonly billing: SubscriptionProviders | null;
   readonly notifier: (sql: SqlClient, now: () => number) => BillingNotify;
 };
 
 export type BillingRun = {
   readonly deps: BillingRouteDeps;
   readonly accountId: string;
-  readonly providers: MembershipProviders;
+  readonly providers: SubscriptionProviders;
   readonly operation: OperationHandle;
 };
 

@@ -3,13 +3,13 @@ import type { RefundAdjustment } from '@pkgs/billing-paddle-shared-ts/refund-pla
 import { planPaddleRefund } from '@pkgs/billing-paddle-shared-ts/refund-plan';
 
 const ITEMS = [
-  { id: 'txnitm_membership', totals: { total: '700' } },
+  { id: 'txnitm_subscription', totals: { total: '700' } },
   { id: 'txnitm_second', totals: { total: '300' } },
 ];
 const PARTIAL: RefundAdjustment = {
   action: 'refund',
   status: 'approved',
-  items: [{ item_id: 'txnitm_membership', totals: { total: '200' } }],
+  items: [{ item_id: 'txnitm_subscription', totals: { total: '200' } }],
 };
 
 test('an approved partial refund leaves the unpaid balance to return', () => {
@@ -18,7 +18,7 @@ test('an approved partial refund leaves the unpaid balance to return', () => {
     type: 'partial',
     tax_mode: 'internal',
     items: [
-      { item_id: 'txnitm_membership', type: 'partial', amount: '500' },
+      { item_id: 'txnitm_subscription', type: 'partial', amount: '500' },
       { item_id: 'txnitm_second', type: 'partial', amount: '300' },
     ],
   });
@@ -38,7 +38,7 @@ test('several approved refunds settle each item without another charge', () => {
   const rest = {
     ...PARTIAL,
     items: [
-      { item_id: 'txnitm_membership', totals: { total: '500' } },
+      { item_id: 'txnitm_subscription', totals: { total: '500' } },
       { item_id: 'txnitm_second', totals: { total: '300' } },
     ],
   };

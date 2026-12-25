@@ -3,11 +3,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { dispatchRevisions, distribution } from './pr-load-report';
 
 // regression: throughput-sweep-sampled-only-ninety
 test('a requested 100-job burst refuses a history window of only 90 revisions', () => {
-  const cache = join(import.meta.dirname, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dirname), '.cache');
   mkdirSync(cache, { recursive: true });
   const cwd = mkdtempSync(join(cache, 'pr-load-test-'));
   try {

@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
+import { REPO_ROOT } from '../scripts/health-paths';
 import {
   parseReleasePart,
   releaseSpecs,
@@ -12,7 +14,7 @@ test('the release browser measures every opening contract exactly once', () => {
     'reopening',
     'every-screen-opening',
   ]) {
-    const suffix = '/specs/journeys/' + opening + '.feature';
+    const suffix = `/${specKeyPath(REPO_ROOT, `journeys/${opening}.feature`)}`;
     expect(parts.flat().filter((path) => path.endsWith(suffix))).toHaveLength(
       1
     );

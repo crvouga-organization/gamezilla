@@ -7,19 +7,19 @@ import {
 } from '@libs/billing-server-ts/membership-discovery-consumer';
 import { registerMembershipRecheck } from '@libs/billing-server-ts/membership-recheck-consumer';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import type {
-  MembershipBilling,
-  MembershipChange,
-  MembershipListPage,
-  MembershipListRequest,
-  MembershipPayment,
-  MembershipStatus,
-} from '@pkgs/billing-root-shared-ts/membership';
 import {
-  isMembershipListed,
-  isMembershipLive,
+  isSubscriptionListed,
+  isSubscriptionLive,
 } from '@pkgs/billing-root-shared-ts/precedence';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type {
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionListPage,
+  SubscriptionListRequest,
+  SubscriptionPayment,
+  SubscriptionStatus,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -44,26 +44,26 @@ type ProviderSubscription = {
   readonly id: string;
   readonly customerId: string;
   readonly accountId: string | null;
-  readonly status: MembershipStatus;
+  readonly status: SubscriptionStatus;
   readonly periodEndMs: number;
 };
 
 const unused = () => Promise.reject(new Error('outside this fixture'));
 
-class ScriptedProvider implements MembershipBilling {
+class ScriptedProvider implements SubscriptionBilling {
   readonly provider = 'stub';
   readonly subscriptions = new Map<string, ProviderSubscription>();
   readonly reads: string[] = [];
   readonly refunded: string[] = [];
   readonly paymentReads: string[] = [];
   readonly unreadableCustomers = new Set<string>();
-  payments: MembershipPayment[] = [];
+  payments: SubscriptionPayment[] = [];
   down = false;
   pause: Promise<void> = Promise.resolve();
 
   startCheckout = unused;
   openPortal = unused;
-  cancelMembership = unused;
+  cancelSubscription = unused;
   closeCheckouts = unused;
   readPaidCheckout = unused;
   readCallback = unused;
@@ -76,7 +76,7 @@ class ScriptedProvider implements MembershipBilling {
     if (this.down) throw new Error('stub provider: 503');
   }
 
-  private changeOf(subscription: ProviderSubscription): MembershipChange {
+  private changeOf(subscription: ProviderSubscription): SubscriptionChange {
     return {
       provider: this.provider,
       customerId: subscription.customerId,
@@ -90,14 +90,14 @@ class ScriptedProvider implements MembershipBilling {
     };
   }
 
-  async listMemberships(
-    request: MembershipListRequest
-  ): Promise<MembershipListPage> {
+  async listSubscriptions(
+    request: SubscriptionListRequest
+  ): Promise<SubscriptionListPage> {
     await this.pause;
     this.reachable();
     const live = [...this.subscriptions.values()]
       .filter((subscription) =>
-        isMembershipListed(
+        isSubscriptionListed(
           this.changeOf(subscription).membership,
           request.endedSinceMs
         )
@@ -111,38 +111,38 @@ class ScriptedProvider implements MembershipBilling {
       .sort((a, b) => (a.id < b.id ? -1 : 1));
     const page = live.slice(0, request.limit);
     return {
-      memberships: page.map((subscription) => ({
+      subscriptions: page.map((subscription) => ({
         subscriptionId: subscription.id,
         customerId: subscription.customerId,
         accountId: subscription.accountId,
-        membership: this.changeOf(subscription).membership,
+        subscription: this.changeOf(subscription).membership,
       })),
       cursor: live.length > page.length ? (page.at(-1)?.id ?? null) : null,
     };
   }
 
-  async readMembership(id: string): Promise<MembershipChange | null> {
+  async readSubscription(id: string): Promise<SubscriptionChange | null> {
     this.reachable();
     this.reads.push(id);
     const subscription = this.subscriptions.get(id);
     return subscription === undefined ? null : this.changeOf(subscription);
   }
 
-  async readLiveMembership(
+  async readLiveSubscription(
     customerId: string
-  ): Promise<MembershipChange | null> {
+  ): Promise<SubscriptionChange | null> {
     this.reachable();
     const live = [...this.subscriptions.values()].find(
       (subscription) =>
         subscription.customerId === customerId &&
-        isMembershipLive(subscription.status)
+        isSubscriptionLive(subscription.status)
     );
     return live === undefined ? null : this.changeOf(live);
   }
 
   async readPayments(
     customerId: string
-  ): Promise<readonly MembershipPayment[]> {
+  ): Promise<readonly SubscriptionPayment[]> {
     this.reachable();
     this.paymentReads.push(customerId);
     if (this.unreadableCustomers.has(customerId))
@@ -306,7 +306,7 @@ export async function openDiscoveryWorld(
   const clock = { now: () => time.now };
   const ports = createHarnessAdapters({ seed: options.seed ?? 5 });
   const provider = new ScriptedProvider();
-  const providers = createMembershipProviders({
+  const providers = createSubscriptionProviders({
     all: [provider],
     checkout: provider.provider,
   });

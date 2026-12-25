@@ -1,7 +1,6 @@
 import { defineSubServer } from '@libs/sub-shared-ts/server';
 import { Hono } from 'hono';
 import { createLiveReportRoutes } from './live-routes';
-import type { SyntheticPopulationPortFactory } from './ports';
 import { authContext, observatoryPorts } from './request-ports';
 
 async function identifyLiveDevice(request: Request) {
@@ -13,9 +12,7 @@ async function identifyLiveDevice(request: Request) {
     : null;
 }
 
-export function createLiveReportingServer(
-  population: SyntheticPopulationPortFactory
-) {
+export function createLiveReportingServer() {
   return defineSubServer({
     name: 'live-reporting',
     routes: (ctx) =>
@@ -23,7 +20,7 @@ export function createLiveReportingServer(
         '/observatory-live',
         createLiveReportRoutes({
           getDb: ctx.getSqlClient,
-          ports: observatoryPorts(ctx, population),
+          ports: observatoryPorts(ctx),
           identify: identifyLiveDevice,
         })
       ),

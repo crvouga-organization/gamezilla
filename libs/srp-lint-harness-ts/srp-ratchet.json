@@ -18,13 +18,8 @@
   },
   "apps/product-ts": {
     "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 8,
+    "SRP-MOD-IO-CAPS": 7,
     "SRP-PKG-COHESION": 1,
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
-  },
-  "apps/synthetic-population-worker-ts": {
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
@@ -334,9 +329,6 @@
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
-  "libs/observatory-shared-ts": {
-    "SRP-MOD-EXPORTS": 2
-  },
   "libs/permissions-client-ts": {
     "SRP-PKG-DEPS": 1
   },
@@ -381,6 +373,13 @@
   },
   "libs/quoridor-shared-ts": {
     "SRP-MOD-EXPORTS": 1
+  },
+  "libs/release-gate-harness-ts": {
+    "SRP-MOD-IO-CAPS": 4,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-DEPS": 1,
+    "SRP-PKG-FILES": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/room-app-shared-ts": {
     "SRP-MOD-IO-CAPS": 1
@@ -454,31 +453,9 @@
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1
   },
-  "libs/synthetic-population-client-ts": {
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
-  },
-  "libs/synthetic-population-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 2,
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
-  },
-  "libs/synthetic-population-server-ts": {
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
-  },
-  "libs/synthetic-population-shared-ts": {
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-PKG-COHESION": 1
-  },
   "libs/tools-harness-ts": {
-    "SRP-MOD-EXPORTS": 15,
-    "SRP-MOD-IO-CAPS": 22,
+    "SRP-MOD-EXPORTS": 14,
+    "SRP-MOD-IO-CAPS": 18,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,

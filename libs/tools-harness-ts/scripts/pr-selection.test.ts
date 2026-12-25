@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
@@ -31,62 +31,74 @@ const SECRETS = '@libs/tools-harness-ts#verify:secrets';
 const ACTIONLINT = '@libs/tools-harness-ts#verify:actionlint';
 
 const GRAPH: readonly Task[] = [
-  { taskId: '@x/a#src', directory: 'libs/a', inputs: SOURCE_A, command: NO_OP },
+  {
+    taskId: '@x/a#src',
+    directory: 'product/play/a',
+    inputs: SOURCE_A,
+    command: NO_OP,
+  },
   {
     taskId: '@x/a#tc',
-    directory: 'libs/a',
+    directory: 'product/play/a',
     inputs: [...SOURCE_A, 'tests/a.test.ts'],
   },
   {
     taskId: '@x/a#lint',
-    directory: 'libs/a',
+    directory: 'product/play/a',
     inputs: [
       ...SOURCE_A,
       'tests/a.test.ts',
-      '../tools-harness-ts/biome-plugins/no-bare-io.grit',
+      posix.relative(
+        'product/play/a',
+        'libs/tools-harness-ts/biome-plugins/no-bare-io.grit'
+      ),
     ],
   },
   {
     taskId: '@x/a#test',
-    directory: 'libs/a',
+    directory: 'product/play/a',
     inputs: [...SOURCE_A, 'tests/a.test.ts'],
   },
   {
     taskId: '@x/a#test:unit:1',
-    directory: 'libs/a',
+    directory: 'product/play/a',
     inputs: SOURCE_A,
     command: NO_OP,
   },
   {
     taskId: '@x/b#src',
-    directory: 'libs/b',
+    directory: 'product/play/b',
     inputs: SOURCE_B,
     dependencies: ['@x/a#src'],
     command: NO_OP,
   },
   {
     taskId: '@x/b#tc',
-    directory: 'libs/b',
+    directory: 'product/play/b',
     inputs: SOURCE_B,
     dependencies: ['@x/a#src'],
   },
   {
     taskId: '@x/b#test',
-    directory: 'libs/b',
+    directory: 'product/play/b',
     inputs: SOURCE_B,
     dependencies: ['@x/a#src'],
   },
-  { taskId: '@x/c#tc', directory: 'pkgs/c', inputs: ['src/c.ts'] },
-  { taskId: '@x/c#test', directory: 'pkgs/c', inputs: ['src/c.ts'] },
-  { taskId: '@x/slow#test', directory: 'pkgs/slow', inputs: ['src/slow.ts'] },
+  { taskId: '@x/c#tc', directory: 'platform/db/c', inputs: ['src/c.ts'] },
+  { taskId: '@x/c#test', directory: 'platform/db/c', inputs: ['src/c.ts'] },
+  {
+    taskId: '@x/slow#test',
+    directory: 'platform/db/slow',
+    inputs: ['src/slow.ts'],
+  },
   {
     taskId: '@x/ui#storybook:build',
-    directory: 'pkgs/ui',
+    directory: 'platform/db/ui',
     inputs: ['src/ui.tsx'],
   },
   {
     taskId: '@x/ui#test',
-    directory: 'pkgs/ui',
+    directory: 'platform/db/ui',
     inputs: ['src/ui.tsx'],
     dependencies: ['@x/ui#storybook:build'],
   },
@@ -108,15 +120,20 @@ const GRAPH: readonly Task[] = [
   {
     taskId: ACTIONLINT,
     directory: 'libs/tools-harness-ts',
-    inputs: ['../../.github/workflows/verify-pr.yml'],
+    inputs: [
+      posix.relative(
+        'libs/tools-harness-ts',
+        '.github/workflows/verify-pr.yml'
+      ),
+    ],
   },
 ];
 const PACKAGES = new Set([
-  'libs/a',
-  'libs/b',
-  'pkgs/c',
-  'pkgs/slow',
-  'pkgs/ui',
+  'product/play/a',
+  'product/play/b',
+  'platform/db/c',
+  'platform/db/slow',
+  'platform/db/ui',
   'pkgs/ui-testing-bun-webview-server-ts',
   'pkgs/quint-server-ts',
   'libs/tools-harness-ts',
@@ -151,7 +168,7 @@ function verified(...paths: readonly string[]): string[] {
 }
 
 test('a source change verifies its package and every dependent, and nothing else', () => {
-  expect(verified('libs/a/src/a.ts')).toEqual([
+  expect(verified('product/play/a/src/a.ts')).toEqual([
     '@x/a#tc',
     '@x/a#lint',
     '@x/a#test',
@@ -162,7 +179,7 @@ test('a source change verifies its package and every dependent, and nothing else
 });
 
 test('a test-only change verifies only its own package', () => {
-  expect(verified('libs/a/tests/a.test.ts')).toEqual([
+  expect(verified('product/play/a/tests/a.test.ts')).toEqual([
     '@x/a#tc',
     '@x/a#lint',
     '@x/a#test',
@@ -187,11 +204,11 @@ test('every pull request scans its commits for secrets, even one that changes on
 
 test('a deleted file or changed task definitions reach their package and its dependents', () => {
   expect(
-    select([{ path: 'libs/a/src/old.ts', deleted: true }]).tasks.map(
+    select([{ path: 'product/play/a/src/old.ts', deleted: true }]).tasks.map(
       (task) => task.taskId
     )
-  ).toEqual(verified('libs/a/src/a.ts'));
-  expect(verified('pkgs/c/turbo.json')).toEqual([
+  ).toEqual(verified('product/play/a/src/a.ts'));
+  expect(verified('platform/db/c/turbo.json')).toEqual([
     '@x/c#tc',
     '@x/c#test',
     SECRETS,
@@ -216,8 +233,8 @@ test('root configuration, global inputs and deletions outside every package reac
     { path: 'turbo.json', deleted: false },
     { path: 'bunfig.toml', deleted: false },
     { path: 'tsconfig.base.json', deleted: false },
-    { path: 'specs/games/old.feature', deleted: true },
-    { path: 'libs/removed/src/index.ts', deleted: true },
+    { path: 'specs/play/old.feature', deleted: true },
+    { path: 'product/play/removed/src/index.ts', deleted: true },
   ]) {
     const selection = select([change]);
     expect(selection.everything).toContain(change.path);
@@ -237,18 +254,18 @@ test('a task that cannot finish inside the job waits for Release', () => {
 
 test('more changes never verify less', () => {
   const paths = [
-    'libs/a/src/a.ts',
-    'libs/a/tests/a.test.ts',
-    'libs/b/src/b.ts',
-    'pkgs/c/src/c.ts',
-    'pkgs/c/turbo.json',
-    'pkgs/slow/src/slow.ts',
-    'pkgs/ui/src/ui.tsx',
+    'product/play/a/src/a.ts',
+    'product/play/a/tests/a.test.ts',
+    'product/play/b/src/b.ts',
+    'platform/db/c/src/c.ts',
+    'platform/db/c/turbo.json',
+    'platform/db/slow/src/slow.ts',
+    'platform/db/ui/src/ui.tsx',
     'libs/tools-harness-ts/biome-plugins/no-bare-io.grit',
     '.github/workflows/verify-pr.yml',
     'README.md',
     'bun.lock',
-    'specs/games/old.feature',
+    'specs/play/old.feature',
   ];
   const change = fc.record({
     path: fc.constantFrom(...paths),
@@ -276,15 +293,15 @@ test('the diff names every added, modified and deleted path of the commit range'
     ).trim();
   try {
     git('init', '--quiet');
-    mkdirSync(join(root, 'libs/a'), { recursive: true });
-    writeFileSync(join(root, 'libs/a/kept.ts'), '1');
-    writeFileSync(join(root, 'libs/a/gone.ts'), '1');
+    mkdirSync(join(root, 'product/play/a'), { recursive: true });
+    writeFileSync(join(root, 'product/play/a/kept.ts'), '1');
+    writeFileSync(join(root, 'product/play/a/gone.ts'), '1');
     git('add', '.');
     git('commit', '--quiet', '-m', 'base');
     const base = git('rev-parse', 'HEAD');
-    writeFileSync(join(root, 'libs/a/kept.ts'), '2');
-    rmSync(join(root, 'libs/a/gone.ts'));
-    writeFileSync(join(root, 'libs/a/new name.ts'), '1');
+    writeFileSync(join(root, 'product/play/a/kept.ts'), '2');
+    rmSync(join(root, 'product/play/a/gone.ts'));
+    writeFileSync(join(root, 'product/play/a/new name.ts'), '1');
     git('add', '--all');
     git('commit', '--quiet', '-m', 'head');
     expect(
@@ -292,9 +309,9 @@ test('the diff names every added, modified and deleted path of the commit range'
         (a, b) => a.path.localeCompare(b.path)
       )
     ).toEqual([
-      { path: 'libs/a/gone.ts', deleted: true },
-      { path: 'libs/a/kept.ts', deleted: false },
-      { path: 'libs/a/new name.ts', deleted: false },
+      { path: 'product/play/a/gone.ts', deleted: true },
+      { path: 'product/play/a/kept.ts', deleted: false },
+      { path: 'product/play/a/new name.ts', deleted: false },
     ]);
     expect(() => prChanges(`${base}..missing`, root)).toThrow('git diff');
     const head = git('rev-parse', 'HEAD');
@@ -302,15 +319,15 @@ test('the diff names every added, modified and deleted path of the commit range'
     writeFileSync(join(root, 'staged.ts'), '1');
     git('add', 'staged.ts');
     writeFileSync(join(root, 'untracked.ts'), '1');
-    rmSync(join(root, 'libs/a/kept.ts'));
+    rmSync(join(root, 'product/play/a/kept.ts'));
     expect(localPrChanges(`${head}~1..${head}`, root)).toEqual([
-      { path: 'libs/a/kept.ts', deleted: true },
+      { path: 'product/play/a/kept.ts', deleted: true },
       { path: 'staged.ts', deleted: false },
       { path: 'untracked.ts', deleted: false },
     ]);
     git('update-ref', 'refs/remotes/origin/main', base);
     expect(localPrChanges(`${base}..${head}`, root)).toContainEqual({
-      path: 'libs/a/new name.ts',
+      path: 'product/play/a/new name.ts',
       deleted: false,
     });
   } finally {
@@ -318,7 +335,7 @@ test('the diff names every added, modified and deleted path of the commit range'
   }
 });
 
-test('infrastructure tests run on PR only when libs/infra- paths changed', () => {
+test('infrastructure tests run on PR only when product infrastructure paths changed', () => {
   const makeDryRun = (changes: readonly Change[]) =>
     projectTurboDryRun(
       [
@@ -463,11 +480,11 @@ test('describePrSelection emits a visible warning when structural tasks are defe
 test('workspace-only lock edits reach owners and dependents without unrelated packages', () => {
   const selection = select([
     { path: 'bun.lock', deleted: false, workspaceOnly: true },
-    { path: 'libs/a/turbo.json', deleted: false },
+    { path: 'product/play/a/turbo.json', deleted: false },
   ]);
   expect(selection.everything).toBeNull();
   expect(selection.tasks.map((task) => task.taskId)).toEqual(
-    verified('libs/a/turbo.json')
+    verified('product/play/a/turbo.json')
   );
   expect(selection.tasks.map((task) => task.taskId)).toContain('@x/b#tc');
   expect(selection.tasks.map((task) => task.taskId)).not.toContain('@x/c#tc');

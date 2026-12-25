@@ -1,9 +1,14 @@
 import { join, resolve } from 'node:path';
+import {
+  contextSpecPaths,
+  productSpecFile,
+  specFolders,
+  specKeyPath,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import type { DmnDecision } from '@pkgs/dmn-shared-ts/model';
 import { findDecision, parseDmn } from '@pkgs/dmn-shared-ts/model';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../..');
-const SPECS_DIR = join(REPO_ROOT, 'specs');
 
 export type ManifestCapability = {
   readonly id: string;
@@ -39,15 +44,19 @@ function capabilitiesOf(manifest: unknown): readonly ManifestCapability[] {
 export async function manifestCapabilities(): Promise<
   readonly ManifestCapability[]
 > {
-  const text = await Bun.file(join(SPECS_DIR, 'conformance.yaml')).text();
+  const text = await Bun.file(
+    join(REPO_ROOT, productSpecFile(REPO_ROOT, 'conformance.yaml'))
+  ).text();
   return capabilitiesOf(Bun.YAML.parse(text));
 }
 
 export async function allDecisions(): Promise<readonly DmnDecision[]> {
-  const paths = [...new Bun.Glob('*/*.dmn').scanSync({ cwd: SPECS_DIR })];
+  const paths = specFolders(REPO_ROOT).flatMap(({ context }) =>
+    contextSpecPaths(REPO_ROOT, context, '.dmn')
+  );
   const decisions: DmnDecision[] = [];
-  for (const path of paths.sort()) {
-    const parsed = parseDmn(await Bun.file(join(SPECS_DIR, path)).text());
+  for (const path of [...paths].sort()) {
+    const parsed = parseDmn(await Bun.file(join(REPO_ROOT, path)).text());
     if (!parsed.ok) throw new Error(`${path}: ${parsed.issues.join('; ')}`);
     decisions.push(...parsed.definitions.decisions);
   }
@@ -55,10 +64,11 @@ export async function allDecisions(): Promise<readonly DmnDecision[]> {
 }
 
 export async function decisionAt(
-  path: string,
+  key: string,
   id: string
 ): Promise<DmnDecision> {
-  const parsed = parseDmn(await Bun.file(join(SPECS_DIR, path)).text());
+  const path = specKeyPath(REPO_ROOT, key);
+  const parsed = parseDmn(await Bun.file(join(REPO_ROOT, path)).text());
   if (!parsed.ok) throw new Error(`${path}: ${parsed.issues.join('; ')}`);
   const decision = findDecision(parsed.definitions, id);
   if (decision === undefined) throw new Error(`${path} has no ${id}`);

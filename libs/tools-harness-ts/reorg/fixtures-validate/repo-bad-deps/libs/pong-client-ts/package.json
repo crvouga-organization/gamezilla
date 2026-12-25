@@ -1,0 +1,13 @@
+{
+  "name": "@libs/pong-client-ts",
+  "version": "0.0.0",
+  "private": true,
+  "category": "client",
+  "language": "typescript",
+  "dependencies": {
+    "@libs/chess-client-ts": "workspace:*"
+  },
+  "devDependencies": {
+    "@libs/game-plugins-shared-ts": "workspace:*"
+  }
+}

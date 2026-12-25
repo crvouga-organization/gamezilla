@@ -8,7 +8,7 @@ import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   OfferPriceSpec,
-  PlusMembershipOffer,
+  SubscriptionOffer,
   TaxBehavior,
 } from '@pkgs/billing-root-shared-ts/offer';
 import { paidAccessEndsAtMs } from '@pkgs/billing-root-shared-ts/precedence';
@@ -314,7 +314,7 @@ export type PriceSummary = {
 };
 
 export function summarizeOffer(
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   preferredCurrency?: string | null
 ): readonly PriceSummary[] {
   const resolved = offer.switchablePriceKeys.flatMap((key) => {

@@ -99,17 +99,17 @@ describe('turbo-ci-plan PR sharding', () => {
 
   test('partitionPrTasks distributes tasks by LPT load without overlap or omission', () => {
     const tasks: DryRunTask[] = ['a', 'b', 'c', 'd'].map((name) => ({
-      taskId: `@libs/${name}#test`,
+      taskId: `@product/${name}#test`,
       hash: name,
       command: 'bun test',
-      directory: `libs/${name}`,
+      directory: `product/play/${name}`,
       dependencies: [],
     }));
     const costs = {
-      '@libs/a#test': 40,
-      '@libs/b#test': 32,
-      '@libs/c#test': 24,
-      '@libs/d#test': 20,
+      '@product/a#test': 40,
+      '@product/b#test': 32,
+      '@product/c#test': 24,
+      '@product/d#test': 20,
     };
     const s1 = partitionPrTasks(tasks, { index: 1, total: 2 }, costs).map(
       (t) => t.taskId
@@ -117,8 +117,8 @@ describe('turbo-ci-plan PR sharding', () => {
     const s2 = partitionPrTasks(tasks, { index: 2, total: 2 }, costs).map(
       (t) => t.taskId
     );
-    expect(s1).toEqual(['@libs/a#test', '@libs/d#test']);
-    expect(s2).toEqual(['@libs/b#test', '@libs/c#test']);
+    expect(s1).toEqual(['@product/a#test', '@product/d#test']);
+    expect(s2).toEqual(['@product/b#test', '@product/c#test']);
     expect([...s1, ...s2].sort()).toEqual(tasks.map((t) => t.taskId).sort());
   });
 });
@@ -126,15 +126,15 @@ describe('turbo-ci-plan PR sharding', () => {
 describe('turbo-ci-plan unmeasured task costs', () => {
   test('partitionPrTasks weights unmeasured tc tasks above lint tasks across shards', () => {
     const tasks: DryRunTask[] = [
-      '@libs/a#lint',
-      '@libs/b#tc',
-      '@libs/c#lint',
-      '@libs/d#tc',
+      '@product/a#lint',
+      '@product/b#tc',
+      '@product/c#lint',
+      '@product/d#tc',
     ].map((taskId) => ({
       taskId,
       hash: taskId,
       command: 'bun run',
-      directory: 'libs/x',
+      directory: 'product/play/x',
       dependencies: [],
     }));
     const s1 = partitionPrTasks(tasks, { index: 1, total: 2 }, {}).map(
@@ -143,21 +143,21 @@ describe('turbo-ci-plan unmeasured task costs', () => {
     const s2 = partitionPrTasks(tasks, { index: 2, total: 2 }, {}).map(
       (t) => t.taskId
     );
-    expect(s1).toEqual(['@libs/b#tc', '@libs/a#lint']);
-    expect(s2).toEqual(['@libs/d#tc', '@libs/c#lint']);
+    expect(s1).toEqual(['@product/b#tc', '@product/a#lint']);
+    expect(s2).toEqual(['@product/d#tc', '@product/c#lint']);
   });
 
   test('partitionPrTasks weights unmeasured verify:bundle-budget ahead of lint tasks', () => {
     const tasks: DryRunTask[] = [
-      '@libs/a#lint',
+      '@product/a#lint',
       '@apps/product-ts#verify:bundle-budget',
-      '@libs/b#lint',
-      '@libs/c#tc',
+      '@product/b#lint',
+      '@product/c#tc',
     ].map((taskId) => ({
       taskId,
       hash: taskId,
       command: 'bun run',
-      directory: 'libs/x',
+      directory: 'product/play/x',
       dependencies: [],
     }));
     const s1 = partitionPrTasks(tasks, { index: 1, total: 2 }, {}).map(
@@ -168,9 +168,9 @@ describe('turbo-ci-plan unmeasured task costs', () => {
     );
     expect(s1).toEqual([
       '@apps/product-ts#verify:bundle-budget',
-      '@libs/b#lint',
+      '@product/b#lint',
     ]);
-    expect(s2).toEqual(['@libs/c#tc', '@libs/a#lint']);
+    expect(s2).toEqual(['@product/c#tc', '@product/a#lint']);
   });
 });
 
@@ -178,21 +178,21 @@ describe('turbo-ci-plan task cost floors', () => {
   test('partitionPrTasks isolates tools-harness-ts#test using its floor even when recorded low', () => {
     const tasks: DryRunTask[] = [
       '@libs/tools-harness-ts#test',
-      '@libs/a#tc',
-      '@libs/b#tc',
-      '@libs/c#lint',
+      '@product/a#tc',
+      '@product/b#tc',
+      '@product/c#lint',
     ].map((taskId) => ({
       taskId,
       hash: taskId,
       command: 'bun run',
-      directory: 'libs/x',
+      directory: 'product/play/x',
       dependencies: [],
     }));
     const recorded = {
       '@libs/tools-harness-ts#test': 4,
-      '@libs/a#tc': 15,
-      '@libs/b#tc': 15,
-      '@libs/c#lint': 4,
+      '@product/a#tc': 15,
+      '@product/b#tc': 15,
+      '@product/c#lint': 4,
     };
     const s1 = partitionPrTasks(tasks, { index: 1, total: 2 }, recorded).map(
       (t) => t.taskId
@@ -201,27 +201,27 @@ describe('turbo-ci-plan task cost floors', () => {
       (t) => t.taskId
     );
     expect(s1).toEqual(['@libs/tools-harness-ts#test']);
-    expect(s2).toEqual(['@libs/a#tc', '@libs/b#tc', '@libs/c#lint']);
+    expect(s2).toEqual(['@product/a#tc', '@product/b#tc', '@product/c#lint']);
   });
 
   test('partitionPrTasks enforces type floors when stale recorded costs are low', () => {
     const tasks: DryRunTask[] = [
-      '@libs/a#lint',
-      '@libs/b#tc',
-      '@libs/c#lint',
-      '@libs/d#tc',
+      '@product/a#lint',
+      '@product/b#tc',
+      '@product/c#lint',
+      '@product/d#tc',
     ].map((taskId) => ({
       taskId,
       hash: taskId,
       command: 'bun run',
-      directory: 'libs/x',
+      directory: 'product/play/x',
       dependencies: [],
     }));
     const stale = {
-      '@libs/a#lint': 4,
-      '@libs/b#tc': 4,
-      '@libs/c#lint': 4,
-      '@libs/d#tc': 4,
+      '@product/a#lint': 4,
+      '@product/b#tc': 4,
+      '@product/c#lint': 4,
+      '@product/d#tc': 4,
     };
     const s1 = partitionPrTasks(tasks, { index: 1, total: 2 }, stale).map(
       (t) => t.taskId
@@ -229,8 +229,8 @@ describe('turbo-ci-plan task cost floors', () => {
     const s2 = partitionPrTasks(tasks, { index: 2, total: 2 }, stale).map(
       (t) => t.taskId
     );
-    expect(s1).toEqual(['@libs/b#tc', '@libs/a#lint']);
-    expect(s2).toEqual(['@libs/d#tc', '@libs/c#lint']);
+    expect(s1).toEqual(['@product/b#tc', '@product/a#lint']);
+    expect(s2).toEqual(['@product/d#tc', '@product/c#lint']);
   });
 });
 
@@ -271,18 +271,17 @@ describe('turbo-ci-plan sharded planOrNull', () => {
 
 test('large app and harness type checks occupy separate runners before sharing one', () => {
   const names = ['games', 'battleship', 'connect-four', 'numberlink'];
-  const total = names.length + 2;
+  const total = names.length + 1;
   const tasks: DryRunTask[] = [
     '@libs/tools-harness-ts#test',
     '@apps/product-ts#verify:worker-bundle',
     '@apps/product-ts#tc',
-    '@apps/synthetic-population-worker-ts#tc',
-    ...names.map((name) => '@libs/' + name + '-harness-ts#tc'),
+    ...names.map((name) => '@product/' + name + '-harness#tc'),
   ].map((taskId) => ({
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const shards = Array.from({ length: total }, (_, i) =>
@@ -320,7 +319,7 @@ test.each([
       taskId,
       hash: taskId,
       command: 'bun run',
-      directory: 'libs/x',
+      directory: 'product/play/x',
       dependencies: [],
     }));
     const shards = Array.from({ length: 4 }, (_, i) =>
@@ -362,15 +361,15 @@ test('all PR checks consuming the same web build run on one shard', () => {
 test('cached shared libraries cannot crowd client type checks onto the same runner', () => {
   const clients = ['spaces', 'chess-root', 'numberlink', 'friends'];
   const tasks = [
-    ...clients.map((name) => '@libs/' + name + '-client-ts#tc'),
-    ...clients.map((name) => '@libs/' + name + '-shared-ts#tc'),
+    ...clients.map((name) => '@product/' + name + '-client#tc'),
+    ...clients.map((name) => '@product/' + name + '-shared#tc'),
     '@libs/tools-harness-ts#test',
     '@libs/games-harness-ts#tc',
   ].map((taskId) => ({
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const shards = clients.map((_, i) =>
@@ -378,7 +377,7 @@ test('cached shared libraries cannot crowd client type checks onto the same runn
   );
   for (const shard of shards)
     expect(
-      shard.filter((task) => task.taskId.endsWith('-client-ts#tc'))
+      shard.filter((task) => task.taskId.endsWith('-client#tc'))
     ).toHaveLength(1);
   expect(
     shards
@@ -391,15 +390,15 @@ test('cached shared libraries cannot crowd client type checks onto the same runn
 test('the root harness gets a runner before client lint checks fill it', () => {
   const tasks = [
     '@libs/harness-ts#tc',
-    '@libs/alpha-harness-ts#tc',
-    '@libs/beta-harness-ts#tc',
-    '@libs/gamma-harness-ts#tc',
-    ...['a', 'b', 'c', 'd'].map((name) => '@libs/' + name + '-client-ts#lint'),
+    '@product/alpha-harness#tc',
+    '@product/beta-harness#tc',
+    '@product/gamma-harness#tc',
+    ...['a', 'b', 'c', 'd'].map((name) => '@product/' + name + '-client#lint'),
   ].map((taskId) => ({
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const shards = Array.from({ length: 4 }, (_, i) =>
@@ -407,7 +406,7 @@ test('the root harness gets a runner before client lint checks fill it', () => {
   );
   for (const shard of shards)
     expect(
-      shard.filter((task) => task.taskId.endsWith('-client-ts#lint'))
+      shard.filter((task) => task.taskId.endsWith('-client#lint'))
     ).toHaveLength(1);
 });
 
@@ -420,7 +419,7 @@ test('a cold suite and its type check use different runners at similar load', ()
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const shards = [1, 2].map((index) =>
@@ -438,13 +437,13 @@ test('nested Bun workers leave room for the other checks on a cold runner', () =
   const parallel = '@pkgs/chess-board-root-harness-ts#test';
   const tasks = [
     parallel,
-    ...['a', 'b', 'c', 'd'].map((name) => '@libs/' + name + '-harness-ts#test'),
-    ...['e', 'f', 'g'].map((name) => '@libs/' + name + '-harness-ts#tc'),
+    ...['a', 'b', 'c', 'd'].map((name) => '@product/' + name + '-harness#test'),
+    ...['e', 'f', 'g'].map((name) => '@product/' + name + '-harness#tc'),
   ].map((taskId) => ({
     taskId,
     hash: taskId,
     command: taskId === parallel ? 'bun test --parallel=3 tests' : 'bun test',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const shards = [1, 2, 3, 4].map((index) =>
@@ -468,12 +467,12 @@ test('parallel Bun suites still share the remaining runner capacity with small c
     const taskId =
       index === 0
         ? '@pkgs/chess-board-root-harness-ts#test'
-        : '@libs/feature-' + String(index) + '-client-ts#lint';
+        : '@product/feature-' + String(index) + '-client#lint';
     return {
       taskId,
       hash: taskId,
       command: index === 0 ? 'bun test --parallel=3 tests' : 'bun run lint',
-      directory: 'libs/x',
+      directory: 'product/play/x',
       dependencies: [],
     };
   });

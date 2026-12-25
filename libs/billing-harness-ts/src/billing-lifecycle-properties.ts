@@ -6,7 +6,7 @@ import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-o
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { accountIdOf, actorLocalSql } from '@libs/harness-ts/identity';
 import { actorIds } from '@libs/harness-ts/observations';
-import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
+import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import type { CheckpointAction } from '@pkgs/harness-root-shared-ts/effect';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -100,10 +100,10 @@ const billingServerAgreesWithProvider = defineProperty({
     for (const sub of everywhere.flatMap((at) => at.subscriptions)) {
       const row = server.find((r) => r.provider_subscription_id === sub.id);
       const expected = {
-        status: membershipStatusOf(sub.status),
+        status: subscriptionStatusOf(sub.status),
         price_key: offerKeyOf(sub.items.data[0]?.price.lookup_key),
         cancel:
-          membershipStatusOf(sub.status) !== 'ended' &&
+          subscriptionStatusOf(sub.status) !== 'ended' &&
           sub.cancel_at_period_end,
       };
       const actual =

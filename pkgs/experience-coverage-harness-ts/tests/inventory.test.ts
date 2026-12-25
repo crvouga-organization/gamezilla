@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
+import { posix } from 'node:path';
 import ts from 'typescript';
 import { inventory, screenEvidence } from '../src/inventory';
 import type { StoryCatalogEntry } from '../src/scoring';
 
-const base = 'libs/example-client-ts/src/';
+const base = 'libs/game-menu-client-ts/src/';
 function source(name: string, text: string) {
   return ts.createSourceFile(
     base + name + '.tsx',
@@ -40,7 +41,7 @@ function story(suffix: string): StoryCatalogEntry {
     type: 'story',
     name: 'Custom name',
     tags: [],
-    importPath: '../../' + csf.fileName,
+    importPath: posix.relative('pkgs/ui-root-harness-ts', csf.fileName),
   };
 }
 
@@ -96,9 +97,7 @@ test('production inventory requires variant-specific games and route views even 
   expect(result.gaps).toContain(
     'libs/profile-client-ts/src/sub-client.tsx: no registered screen for /profile'
   );
-  expect(result.routes).toContain(
-    '/admin/observatory/synthetic-users/:id/replay'
-  );
+  expect(result.routes).toContain('/admin/observatory/live/:sessionId');
   expect(result.routes).toContain('/admin/puzzles/:gameId');
   expect(result.routes).toContain('/:gameId/multiplayer');
   expect(result.routes).not.toContain('/client/sql');

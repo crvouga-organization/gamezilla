@@ -249,8 +249,6 @@ export type AdminDashboardScreenViewProps = {
   readonly denial?: DenialView | undefined;
   /** Absent when the person may not open the observatory; hides its row. */
   readonly onObservatory?: (() => void) | undefined;
-  /** Absent when the person may not view the population; hides its row. */
-  readonly onPopulation?: (() => void) | undefined;
   /** Absent when the person may not manage puzzles; hides its row. */
   readonly onPuzzles?: (() => void) | undefined;
   readonly onSignOut: () => void;
@@ -304,22 +302,6 @@ function PeopleSection(props: {
           />
         )}
       </Show>
-      <Show when={props.administration.onPopulation}>
-        {(open) => (
-          <Entry
-            behavior="open"
-            identity={<Subject subject="automation" />}
-            title={<Trans>Synthetic Population</Trans>}
-            description={
-              <Trans>
-                Inspect users and workers, review events, and manage the
-                population
-              </Trans>
-            }
-            run={() => open()()}
-          />
-        )}
-      </Show>
     </Collection>
   );
 }
@@ -345,9 +327,7 @@ function ContentSection(props: { readonly open: () => void }): JSX.Element {
 function AdminDashboardMenu(props: {
   readonly administration: AdminDashboardScreenViewProps;
 }): JSX.Element {
-  const observes = () =>
-    props.administration.onObservatory !== undefined ||
-    props.administration.onPopulation !== undefined;
+  const observes = () => props.administration.onObservatory !== undefined;
   return (
     <Page
       purpose="settings"

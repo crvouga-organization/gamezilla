@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { repositoryWorkspace } from './workspace-model';
 
 const ASSERT_METHODS: ReadonlySet<string> = new Set([
   'ok',
@@ -78,7 +79,7 @@ export function isTestOrFixturePath(path: string): boolean {
 
 export function isProdSrcPath(path: string): boolean {
   return (
-    /^(?:apps|libs|pkgs)\/[^/]+\/src\//.test(path) &&
+    repositoryWorkspace().matchesSource(path) &&
     !isTestOrFixturePath(path) &&
     !path.endsWith('.d.ts')
   );

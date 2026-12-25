@@ -31,7 +31,7 @@ const DICE = {
 const CATALOGS = [scenarioCatalog([DICE], [])];
 const REASON = 'It only draws pixels, which no simulated history can change.';
 const FACTS = {
-  rules: [DICE_SOURCE, 'libs/cards-shared-ts'],
+  rules: [DICE_SOURCE, 'product/play/cards-shared'],
   systems: ['a.ts'],
   commands: ['rollDice'],
   boundaries: ['pkgs/kv-root-shared-ts'],
@@ -50,7 +50,7 @@ test('an explored system and a faulted boundary need no excuse', () => {
     participationProblems(
       {
         rules: {
-          'libs/cards-shared-ts': {
+          'product/play/cards-shared': {
             excluded: REASON,
             checkedBy: 'here.test.ts',
           },
@@ -97,7 +97,7 @@ test('new, vanished and unproven entries are gaps', () => {
       CATALOGS
     )
   ).toEqual([
-    'libs/cards-shared-ts is not classified: no target exercises these rules of a game, so say why none can and what checks them instead',
+    'product/play/cards-shared is not classified: no target exercises these rules of a game, so say why none can and what checks them instead',
     `${DICE_SOURCE} is classified but needs no entry any more`,
     'a.ts is not classified: name the target system that explores it, or say why none can and what checks it instead',
     'gone.ts is classified but needs no entry any more',
@@ -185,12 +185,17 @@ describe('what a target says rests on files that exist', () => {
 
   test('sources that do not exist are gaps, named once', () => {
     const nowhere = scenarioCatalog(
-      [{ ...diceTarget(6), sources: ['libs/nowhere'] }],
+      [{ ...diceTarget(6), sources: ['product/play/nowhere'] }],
       []
     );
     expect(
-      brokenReferences([nowhere, nowhere], (path) => path !== 'libs/nowhere')
-    ).toEqual(['test/dice exercises libs/nowhere, which does not exist']);
+      brokenReferences(
+        [nowhere, nowhere],
+        (path) => path !== 'product/play/nowhere'
+      )
+    ).toEqual([
+      'test/dice exercises product/play/nowhere, which does not exist',
+    ]);
   });
 
   test('files in the folder of the first one need no folder', () => {

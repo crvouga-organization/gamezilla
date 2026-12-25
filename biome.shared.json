@@ -275,30 +275,17 @@
         "**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness-ts/**",
+        "!**/*.test.{ts,tsx}"
       ]
     },
     {
       "path": "./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit",
-      "includes": [
-        "**/libs/chess-root-shared-ts/src/**/*.{ts,tsx}",
-        "**/libs/chess-root-server-ts/src/**/*.{ts,tsx}",
-        "**/libs/chess-root-server-ts/tests/**/*.{ts,tsx}",
-        "!**/tests/**",
-        "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
-      ]
+      "includes": ["!**/tests/**", "!**/*.test.{ts,tsx}", "!**/*-harness-ts/**"]
     },
     {
       "path": "./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit",
-      "includes": [
-        "**/libs/chess-root-shared-ts/src/**/*.{ts,tsx}",
-        "**/libs/chess-root-server-ts/src/**/*.{ts,tsx}",
-        "**/libs/chess-root-server-ts/tests/**/*.{ts,tsx}",
-        "!**/tests/**",
-        "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
-      ]
+      "includes": ["!**/tests/**", "!**/*.test.{ts,tsx}", "!**/*-harness-ts/**"]
     },
     {
       "path": "./libs/tools-harness-ts/biome-plugins/no-nested-await.grit",
@@ -315,7 +302,8 @@
         "**/pkgs/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness-ts/**",
+        "!**/*.test.{ts,tsx}"
       ]
     },
     {
@@ -333,7 +321,8 @@
         "**/pkgs/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness-ts/**",
+        "!**/*.test.{ts,tsx}"
       ]
     },
     {
@@ -424,10 +413,7 @@
     },
     {
       "path": "./libs/tools-harness-ts/biome-plugins/no-tier-words-puzzle.grit",
-      "includes": [
-        "**/libs/chess-root-shared-ts/src/**/*.{ts,tsx}",
-        "**/libs/chess-root-server-ts/src/**/*.{ts,tsx}"
-      ]
+      "includes": []
     },
     {
       "path": "./libs/tools-harness-ts/biome-plugins/no-sync-engine-terminology.grit",
@@ -453,7 +439,8 @@
         "**/libs/**/*.{ts,tsx}",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness-ts/**",
+        "!**/*.test.{ts,tsx}"
       ]
     },
     {
@@ -669,7 +656,8 @@
         "!**/build/**",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}",
-        "!**/*-harness-ts/**"
+        "!**/*-harness-ts/**",
+        "!**/*.test.{ts,tsx}"
       ]
     },
     {

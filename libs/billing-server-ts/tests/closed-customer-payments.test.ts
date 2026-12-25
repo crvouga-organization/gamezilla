@@ -3,7 +3,7 @@ import {
   CLOSED_CUSTOMER_PAYMENT_RECHECK_MS,
   CLOSED_CUSTOMER_PAYMENT_WATCH_MS,
 } from '@libs/billing-server-ts/closed-customer-payments';
-import type { MembershipPayment } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
 import {
   DAY_MS,
   DISCOVERY_NOW_MS,
@@ -14,7 +14,7 @@ import {
 
 const CLOSED_AT_MS = DISCOVERY_NOW_MS - 3 * DAY_MS;
 
-function latePayment(id: string, paidAtMs: number): MembershipPayment {
+function latePayment(id: string, paidAtMs: number): SubscriptionPayment {
   return { id, paidAtMs, amountMinor: 700, currency: 'usd', refundedMinor: 0 };
 }
 

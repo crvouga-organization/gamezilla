@@ -7,6 +7,7 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { LAYER_PROBES, type Probe } from './import-boundary-layer-probes';
 import { POLICY_PROBES } from './import-boundary-policy-probes';
+import { repositoryWorkspace } from './workspace-model';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
@@ -58,18 +59,32 @@ function probeBiomeConfig(): BiomeConfig {
 
 const VENDOR_PROBES: readonly Probe[] = [
   {
-    path: 'libs/zz/src/provision-bucket.ts',
+    path: 'product/probe/zz/src/provision-bucket.ts',
     source:
       'await fetch(`https://api.cloudflare.com/client/v4/accounts/${id}/r2/buckets`, { method: "POST" });',
     message: "Infrastructure is OpenTofu's",
   },
 ];
 
+function flatProbePath(path: string): string {
+  return path
+    .replace(/^product\/probe\//, 'libs/')
+    .replace(/^platform\/probe\//, 'pkgs/')
+    .replace(
+      /(-(?:client|server|shared|harness))(?=\/(?:src|tests)\/)/,
+      '$1-ts'
+    );
+}
+
 const PROBES: readonly Probe[] = [
   ...LAYER_PROBES,
   ...POLICY_PROBES,
   ...VENDOR_PROBES,
-];
+].map((probe) =>
+  repositoryWorkspace(REPO_ROOT).modern
+    ? probe
+    : { ...probe, path: flatProbePath(probe.path) }
+);
 
 type Diagnostic = {
   readonly category: string;

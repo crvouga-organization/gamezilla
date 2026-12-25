@@ -6,12 +6,17 @@ if [[ $# -lt 1 ]]; then
   echo "usage: mise run check -- @scope/package [@scope/package ...]" >&2
   exit 2
 fi
+bun -e '
+  import { readWorkspaces } from "./pkgs/fs-server-ts/src/workspaces.ts";
+  const names = new Set(readWorkspaces(process.cwd()).map(({ name }) => name));
+  for (const name of Bun.argv.slice(1)) {
+    if (names.has(name)) continue;
+    console.error("Unknown workspace package: " + name);
+    process.exitCode = 2;
+  }
+' -- "$@"
 filters=()
 for pkg in "$@"; do
-  if [[ ! "$pkg" =~ ^@(apps|libs|pkgs)/[a-z0-9-]+$ ]]; then
-    echo "usage: mise run check -- @scope/package [@scope/package ...]" >&2
-    exit 2
-  fi
   filters+=("--filter=$pkg")
 done
 exec bun x --no-install turbo run tc lint test "${filters[@]}"

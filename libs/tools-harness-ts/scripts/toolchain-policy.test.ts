@@ -129,8 +129,8 @@ test('lockfiles and competing configuration are rejected, the Solid test transfo
     forbiddenFileViolations([
       'package-lock.json',
       '.nvmrc',
-      'pkgs/x/.prettierrc.json',
-      'libs/y/vitest.config.ts',
+      'platform/db/x/.prettierrc.json',
+      'product/play/y/vitest.config.ts',
       '.husky/pre-commit',
       'pkgs/bun-test-solid-client-ts/src/babel.config.cjs',
       '.agents/skills/z/.eslintrc.json',

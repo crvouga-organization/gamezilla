@@ -4,11 +4,11 @@ import {
   type PendingCheckout,
   recordPendingCheckout,
 } from '@libs/billing-shared-ts/checkout-settlement';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipBilling,
-  MembershipChange,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
 import { transactWithin } from './apply-membership-change';
@@ -21,11 +21,11 @@ export const CHECKOUT_SETTLEMENT_CONSUMER = 'billing-checkout-settlement';
 
 async function settlePendingCheckout(
   ctx: OutboxConsumerCtx,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   checkout: PendingCheckout
 ): Promise<readonly string[]> {
   const readAtMs = ctx.clock.now();
-  const live: MembershipChange | null = await provider.readLiveMembership(
+  const live: SubscriptionChange | null = await provider.readLiveSubscription(
     checkout.customerId
   );
   if (
@@ -54,7 +54,7 @@ async function settlePendingCheckout(
 
 export function registerCheckoutSettlement(
   registry: OutboxConsumerRegistry,
-  providers: MembershipProviders | null
+  providers: SubscriptionProviders | null
 ): void {
   registry.register({
     id: CHECKOUT_SETTLEMENT_CONSUMER,

@@ -26,10 +26,7 @@ import { SPACES_PRIVACY } from '@libs/spaces-shared-ts/account-privacy';
 import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import type { SubServer } from '@libs/sub-shared-ts/server';
-import { SYNTHETIC_POPULATION_ADMIN_SERVER } from '@libs/synthetic-population-server-ts/admin-server';
-import { syntheticPopulationForObservatory } from '@libs/synthetic-population-server-ts/observatory-port';
-import { SYNTHETIC_POPULATION_SERVER } from '@libs/synthetic-population-server-ts/sub-server';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type {
   QueryContract,
@@ -43,7 +40,7 @@ import {
 
 export type AppSubServerDeps = {
   readonly rooms: RoomServicePort;
-  readonly billing: MembershipProviders | null;
+  readonly billing: SubscriptionProviders | null;
   readonly externalReads?: Parameters<typeof createBillingServer>[1];
 };
 
@@ -112,10 +109,8 @@ export function appSubServerCore(deps: AppSubServerDeps): AppSubServerCore {
     afterGames: [
       FRIENDS_SERVER,
       NOTIFICATIONS_SERVER,
-      SYNTHETIC_POPULATION_SERVER,
-      createLiveReportingServer(syntheticPopulationForObservatory),
-      createObservatoryServer(syntheticPopulationForObservatory),
-      SYNTHETIC_POPULATION_ADMIN_SERVER,
+      createLiveReportingServer(),
+      createObservatoryServer(),
       createBillingServer(deps.billing, deps.externalReads),
     ],
   };

@@ -1,7 +1,7 @@
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
 
 export function resolveOfferPriceKey(
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   productId: string | null | undefined
 ): string | null {
   if (!productId) return null;

@@ -35,8 +35,8 @@ test('a requested profile is used as it is, and only a known one', () => {
   );
 });
 
-const ADAPTER = 'pkgs/room-client-ts/src/live-connection.ts';
-const RULES = 'libs/chess-shared-ts/src/chess.ts';
+const ADAPTER = 'pkgs/room-root-client-ts/src/live-connection.ts';
+const RULES = 'product/play/chess-shared/src/chess.ts';
 const comparedAgo = (hours: number) =>
   state([
     generation(1, {

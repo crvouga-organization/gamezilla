@@ -1,3 +1,6 @@
+import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
+import { workspace } from './workspace-tools';
+
 const UNSTRUCTURED_EXTENSION =
   /\.(?:md|mdx|markdown|rst|adoc|asciidoc|txt|mdc|org)$/i;
 
@@ -16,7 +19,7 @@ const FORBIDDEN_DIRS: readonly RegExp[] = [
   /^\.roo\/(?:commands|rules)(?:\/|$)/,
   /^\.opencode\/(?:commands|rules|agents)(?:\/|$)/,
   /^\.serena\/memories(?:\/|$)/,
-  /^(?:apps|libs|pkgs)\/[^/]+\/docs\//,
+  /^(?:apps|libs|pkgs|product|platform)\/(?:[^/]+\/)+docs\//,
   /^skills-lock\.json$/,
   /(?:^|\/)(?:\.cursorrules|\.windsurfrules|\.clinerules|\.aider\.conf\.yml|AGENTS|CLAUDE|GEMINI|COPILOT)$/,
 ];
@@ -162,18 +165,14 @@ const HARNESS_CONFIG_SPECS: Readonly<Record<string, ConfigSpec>> = {
 export const HARNESS_CONFIG_PATHS: readonly string[] =
   Object.keys(HARNESS_CONFIG_SPECS);
 
-const DANGLING_DOC_SKIP_PATHS: readonly RegExp[] = [
-  /\.test\.[cm]?[jt]sx?$/,
-  /^libs\/tools-harness-ts\/goal\/known-bugs\//,
-  /^specs\//,
-];
+const DANGLING_DOC_SKIP_PATHS: readonly RegExp[] = [/\.test\.[cm]?[jt]sx?$/];
 
 const DANGLING_DOC_EXACT_SKIP: ReadonlySet<string> = new Set([
-  'libs/tools-harness-ts/scripts/verify-spec-ownership.ts',
+  'libs/tools-harness-ts/scripts/spec-ownership.ts',
 ]);
 
 const DANGLING_DOC_PATTERNS: readonly RegExp[] = [
-  /\b(?:apps|libs|pkgs)\/[^/"'` )]+\/(?:README\.md|docs\/[^/"'` )]+\.md)\b/g,
+  /\b(?:(?:apps|libs|pkgs)|(?:product|platform)\/[^/ ]+|product\/games\/[^/ ]+)\/[^/"'` )]+\/(?:README\.md|docs\/[^/"'` )]+\.md)\b/g,
   /\bdocs\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.md\b/g,
   /\bspecs\/README\.md\b/g,
   /\bformal\/README\.md\b/g,
@@ -301,7 +300,9 @@ export function inlineInstructionErrors(
 
 function shouldSkipDanglingDocFile(path: string): boolean {
   return (
+    path.startsWith(workspace.knownBugsDir + '/') ||
     DANGLING_DOC_EXACT_SKIP.has(path) ||
+    isSpecPath(path) ||
     DANGLING_DOC_SKIP_PATHS.some((pattern) => pattern.test(path))
   );
 }

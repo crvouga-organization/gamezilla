@@ -4,9 +4,9 @@ import { schedulePaymentAccessCheck } from '@libs/billing-shared-ts/payment-acce
 import { recordPaymentEvidence } from '@libs/billing-shared-ts/payment-evidence';
 import type {
   CallbackResult,
-  MembershipBilling,
-  MembershipChange,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { transactWith } from './apply-membership-change';
@@ -27,7 +27,7 @@ export type VerifiedReconciliation =
 function settleIfClosed(
   sql: SqlClient,
   deps: BillingRouteDeps,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   customerId: string
 ): Promise<boolean> {
   return sql.transaction((tx) =>
@@ -43,7 +43,7 @@ async function reconcilePayments(
   deps: BillingRouteDeps,
   sql: SqlClient,
   hint: {
-    readonly provider: MembershipBilling;
+    readonly provider: SubscriptionBilling;
     readonly change: Extract<CallbackResult, { kind: 'payments' }>;
   },
   accountId: string
@@ -70,10 +70,10 @@ async function reconcilePayments(
 }
 
 export type VerifiedChange = {
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly change: Extract<CallbackResult, { kind: 'membership' | 'payments' }>;
   readonly readAtMs: number;
-  readonly readMembership: () => Promise<MembershipChange | null>;
+  readonly readMembership: () => Promise<SubscriptionChange | null>;
 };
 
 async function reconcileMembershipCallback(

@@ -20,6 +20,8 @@ export const AGENT_RESTRICTED_PATHS: readonly string[] = [
   'libs/secrets-',
   'libs/srp-lint-harness-ts/',
   'libs/tools-harness-ts/',
+  'libs/release-gate-harness-ts/',
+  'workspace-tools.json',
   'pkgs/secret-',
   'pkgs/secrets-',
 ];
@@ -40,6 +42,7 @@ const AGENT_LABELS: ReadonlySet<string> = new Set(['agentic-workflow']);
 export type AgentScopeInput = {
   readonly actor: string;
   readonly labels: readonly string[];
+  readonly renames?: ReadonlyMap<string, string>;
   readonly changedPaths: readonly string[];
   readonly files?: Readonly<Record<string, string | null>>;
 };
@@ -92,7 +95,7 @@ export function agentScopeViolations(
   const actor = labeled
     ? `${input.actor} (${ALLOW_GOVERNANCE_LABEL} does not skip checks)`
     : input.actor;
-  return governanceInvariantViolations(files).map(
+  return governanceInvariantViolations(files, input.renames).map(
     (violation) => `${actor}: ${violation}`
   );
 }

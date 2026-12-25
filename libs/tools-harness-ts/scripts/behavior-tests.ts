@@ -25,7 +25,7 @@ export function behaviorTestViolations(input: {
   const harnessTests = files.filter((file) => HARNESS_TEST.test(file));
   if (harnessTests.length > 0) {
     out.push(
-      `test files under tests/harness/ — a behavior test is a scenario or Quint model in specs/<domain>/, bound through the harness; tests/harness/ holds only support/:\n    ${harnessTests.join('\n    ')}`
+      `test files under tests/harness/ — a behavior test is a scenario or Quint model in its context's specs folder, bound through the harness; tests/harness/ holds only support/:\n    ${harnessTests.join('\n    ')}`
     );
   }
   const fixtureApps = directories(files).filter((dir) =>

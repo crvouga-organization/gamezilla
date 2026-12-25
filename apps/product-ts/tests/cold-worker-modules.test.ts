@@ -40,9 +40,9 @@ const FORBIDDEN_COLD = [
   'worker-http',
 ] as const;
 const FORBIDDEN_ENTRY = [
-  'room-root-shared-ts/src/wire.ts',
-  'keyword-shared-ts/src/keyword.ts',
-  'feedback-shared-ts/src/bug-report.ts',
+  'pkgs/room-root-shared-ts/src/wire.ts',
+  'pkgs/keyword-shared-ts/src/keyword.ts',
+  'pkgs/feedback-shared-ts/src/bug-report.ts',
   'apps/product-ts/src/retained-asset-store.ts',
 ] as const;
 const FORBIDDEN_WORKER = [

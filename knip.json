@@ -52,8 +52,15 @@
     "libs/scenario-player-harness-ts": {
       "entry": ["scripts/replay-player.ts", "tests/loud-player.ts"]
     },
+    "libs/release-gate-harness-ts": {
+      "entry": ["scripts/generation-identity.ts"]
+    },
     "libs/tools-harness-ts": {
-      "entry": ["scripts/generation-identity.ts", "scripts/verify-consumers.ts"]
+      "entry": [
+        "reorg/gen-registry.ts",
+        "scripts/semantic-audit.ts",
+        "scripts/verify-consumers.ts"
+      ]
     },
     "pkgs/*-harness-ts": {
       "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]

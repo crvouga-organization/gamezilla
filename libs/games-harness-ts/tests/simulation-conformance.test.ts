@@ -17,7 +17,7 @@ test('a simulation-only game owes its actual shared capabilities without fabrica
     ])
   ).toBe(true);
   expect(
-    specificationGames('specs/games/game-choices.feature', [PONG_HARNESS_GAME])
+    specificationGames('specs/play/game-choices.feature', [PONG_HARNESS_GAME])
   ).toEqual([PONG_HARNESS_GAME]);
   expect(offersAll(PONG_HARNESS_GAME, ['simulation'])).toBe(true);
   expect(offersAll(PONG_HARNESS_GAME, ['turns'])).toBe(false);

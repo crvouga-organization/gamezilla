@@ -87,7 +87,6 @@ const IDP_USER_ID = '55555555-5555-4555-8555-555555555555';
 const SYNTHETIC_ACCOUNT_ID = '66666666-6666-4666-8666-666666666666';
 const SYNTHETIC_IDP_USER_ID = '77777777-7777-4777-8777-777777777777';
 export const DEVICE_ID = '22222222-2222-4222-8222-222222222222';
-export const OTHER_DEVICE_ID = '88888888-8888-4888-8888-888888888888';
 const AUTH_SECRET = 'a'.repeat(48);
 export const SESSION_TOKEN = 'signed-in-coalesce-token-1234567890';
 export const SYNTHETIC_SESSION_TOKEN = 'synthetic-coalesce-token-1234567890';
@@ -220,10 +219,6 @@ export async function seedCoalesceUsers(db: SqlClient): Promise<void> {
     VALUES (${'ea-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${'google'}, ${'ext-1'}, ${JSON.stringify({ verified: true })}, ${null}),
            (${'ea-2'}, ${NOW_ISO}, ${NOW_ISO}, ${SIGNED_IN_ID}, ${'idp'}, ${IDP_USER_ID}, ${JSON.stringify({ verified: true })}, ${null}),
            (${'ea-synth'}, ${NOW_ISO}, ${NOW_ISO}, ${SYNTHETIC_ACCOUNT_ID}, ${'idp'}, ${SYNTHETIC_IDP_USER_ID}, ${JSON.stringify({ verified: true })}, ${null})
-  `);
-  await db.run(sql`
-    INSERT INTO population_users (id, created_at, updated_at, account_id, username, email, region, paused, worker_id, device_id, generation, lease_until, deleted_at)
-    VALUES (${'pop-1'}, ${NOW_ISO}, ${NOW_ISO}, ${SYNTHETIC_ACCOUNT_ID}, ${'SynthBot'}, ${'synthetic-bot@example.test'}, ${'us'}, ${false}, ${'worker-1'}, ${DEVICE_ID}, ${1}, ${EXPIRES_ISO}, ${null})
   `);
   await db.run(sql`
     INSERT INTO profile (id, created_at, updated_at, username, username_norm, deleted_at)

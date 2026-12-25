@@ -5,21 +5,21 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'oxlint.config.mts':
       '216b9376384adfbbb7b4338fd078330296ab8f173e78133410ec8a377d7d1232',
     'biome.json':
-      '9d8ea935b999243c6b9dbe0495bfd7c001aa3cdd2b743aa83828bf93b1b0a0f1',
+      '3df91e9dc39767584177a75d133b036d1724efed067afb386b19b51460ff778b',
     'libs/tools-harness-ts/port/solid-scope.json':
       'ede103a43ce6b6a0a06f55b55ba9b5df5b627cc0e96a0f2734f1f82dda6aab0b',
     'libs/tools-harness-ts/scripts/lint-package.ts':
-      'e15d1456ea759c1e32db44386989c4f120e2656b56e1cf99baf4ecce7429d27e',
+      '1f625bb53e9a9ee34a938c295f3fbef6d30792fc0eab09fe476f53703301d50f',
     'libs/tools-harness-ts/scripts/p10-policy.ts':
       '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d',
     'libs/tools-harness-ts/scripts/p10-config-policy.ts':
       'ff138c372876614247ef8b7d04c6a24218cb4f56c48ac053c141702efff14127',
     'libs/tools-harness-ts/scripts/source-comments.ts':
       '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796',
-    'libs/tools-harness-ts/scripts/coverage-thresholds.ts':
-      '074db8878eb0b0107339a67afa258cae8cd86793ba62ca2a82b841a760913b90',
-    'libs/tools-harness-ts/scripts/verify-coverage.ts':
-      'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062',
+    'libs/release-gate-harness-ts/scripts/coverage-thresholds.ts':
+      'ebf72b7eba89e1228eacacf6f6d17f961fa6cf9a2bdf1cdcf35d2e4cd032955a',
+    'libs/release-gate-harness-ts/scripts/verify-coverage.ts':
+      '1ba31c19d5e693f9eb52c6959dcf1887a5d8e1665088943db9a1f94ef4424296',
     'libs/tools-harness-ts/scripts/dbc-rules.ts':
       'ba9ed707ac17db2e052ec5436bd34dc8f7ad3cc7b0801c855113b4b5c0f19e28',
     'libs/tools-harness-ts/scripts/dbc-analyze.ts':

@@ -8,7 +8,6 @@ import {
   PERMISSION,
 } from '@libs/permissions-shared-ts/permission-catalog';
 import { type Caller, engineSlot } from './observatory-engine';
-import { testPopulation } from './observatory-fixture';
 
 const slot = engineSlot();
 
@@ -21,28 +20,19 @@ async function asked(
   permissions: readonly AppPermission[] | undefined,
   read: { readonly name: string; readonly params: unknown }
 ) {
-  const population = testPopulation();
-  const reads: string[] = [];
   const engine = await slot.open({
     caller,
     ...(permissions === undefined ? {} : { permissions }),
-    population: {
-      ...population.port,
-      syntheticUsersOf: async (tx, ids) => {
-        reads.push('population');
-        return population.port.syntheticUsersOf(tx, ids);
-      },
-    },
   });
   await engine.live.heartbeat(
     { accountId: 'acc-bob', deviceId: 'dev-bob' },
     { place: 'spaces', activity: 'browsing', game: null }
   );
   const response = await engine.ask(read.name, read.params);
-  return { status: response.status, reads };
+  return { status: response.status };
 }
 
-const ONLINE = { name: onlineNow.name, params: { filter: 'everyone' } };
+const ONLINE = { name: onlineNow.name, params: {} };
 const WATCHED = { name: liveSession.name, params: { sessionId: SESSION } };
 
 test.each([
@@ -54,7 +44,6 @@ test.each([
   async (_who, caller, permissions) => {
     const result = await asked(caller, permissions, ONLINE);
     expect(result.status).toBe('denied');
-    expect(result.reads).toEqual([]);
   }
 );
 
@@ -67,7 +56,6 @@ test.each([
   async (_who, caller, permissions) => {
     const result = await asked(caller, permissions, WATCHED);
     expect(result.status).toBe('denied');
-    expect(result.reads).toEqual([]);
   }
 );
 

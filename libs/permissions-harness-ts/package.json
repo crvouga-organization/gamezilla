@@ -39,6 +39,7 @@
   },
   "devDependencies": {
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@pkgs/conformance-server-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

@@ -177,7 +177,7 @@ runs:
           summary=(--summarize=true)
         fi
         if [[ "$SETUP_GENERATE" == 'runtime' ]]; then
-          exec bunx turbo run --framework-inference=false ${summary[@]+"${summary[@]}"} //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo
+          exec bunx turbo run --framework-inference=false ${summary[@]+"${summary[@]}"} //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile @libs/release-gate-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo
         fi
         exec bun run generate ${summary[@]+-- "${summary[@]}"}
 

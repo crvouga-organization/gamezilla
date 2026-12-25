@@ -1,37 +1,36 @@
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import type { SubscriptionOffer } from './offer';
+import type { SubscriptionBilling } from './subscription';
 
-import type { MembershipBilling } from './membership';
-import type { PlusMembershipOffer } from './offer';
-
-export type MembershipProviderFetch = (
+export type SubscriptionProviderFetch = (
   input: RequestInfo | URL,
   init?: RequestInit
 ) => Promise<Response>;
 
-export type MembershipProviderSecretDef = {
+export type SubscriptionProviderSecretDef = {
   readonly name: string;
   readonly hint: string;
   readonly optional: true;
   readonly pushToApiWorker: boolean;
   validate(input: {
     readonly secretValue: string;
-    readonly fetch: MembershipProviderFetch;
+    readonly fetch: SubscriptionProviderFetch;
   }): Promise<void>;
 };
 
-export type MembershipProviderEnv = {
+export type SubscriptionProviderEnv = {
   readonly readSecret: (name: string) => Promise<string | null>;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly now: () => number;
-  readonly fetch: MembershipProviderFetch;
+  readonly fetch: SubscriptionProviderFetch;
 };
 
-export type MembershipProviderModule = {
+export type SubscriptionProviderModule = {
   readonly provider: string;
-  readonly secrets: readonly MembershipProviderSecretDef[];
-  create(env: MembershipProviderEnv): Promise<MembershipBilling | null>;
+  readonly secrets: readonly SubscriptionProviderSecretDef[];
+  create(env: SubscriptionProviderEnv): Promise<SubscriptionBilling | null>;
   reconcile?(
-    env: MembershipProviderEnv & {
+    env: SubscriptionProviderEnv & {
       readonly callbackUrl: string;
       readonly log: Logger;
     }

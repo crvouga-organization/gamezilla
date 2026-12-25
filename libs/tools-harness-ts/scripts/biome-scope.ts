@@ -1,3 +1,4 @@
+import { ownerDirectory } from './workspace-model';
 export type WorkspacePackage = {
   readonly dir: string;
   readonly deps: readonly string[];
@@ -15,7 +16,6 @@ type BiomeConfig = {
 };
 
 const JS_SOURCE_FILE = /\.[cm]?[jt]sx?$/;
-const PACKAGE_OWNER = /^!{0,2}(?:\*\*\/)?((?:apps|libs|pkgs)\/[a-z0-9-]+)\//;
 const GLOB_TOKEN = /\*\*\/|\/\*\*|\*\*|\*|\?|\{([^}]+)\}|([.+^$()|[\]\\])/g;
 const REGEX_META = /[.+^$()|[\]\\*?]/g;
 const STATIC_GLOB_TOKENS: Readonly<Record<string, string>> = {
@@ -76,20 +76,15 @@ function matchesBiomeIncludes(
   hadPositive: boolean,
   compileGlob: (pattern: string) => RegExp
 ): boolean {
-  const positives: string[] = [];
-  const negatives: string[] = [];
+  let selected: boolean | undefined;
+  let hasPositive = false;
   for (const entry of includes) {
-    if (entry.startsWith('!')) negatives.push(entry.replace(/^!+/, ''));
-    else positives.push(entry);
+    const excludes = entry.startsWith('!');
+    hasPositive ||= !excludes;
+    if (compileGlob(entry.replace(/^!+/, '')).test(file)) selected = !excludes;
   }
-  if (hadPositive && positives.length === 0) return false;
-  if (
-    positives.length > 0 &&
-    !positives.some((pattern) => compileGlob(pattern).test(file))
-  ) {
-    return false;
-  }
-  return !negatives.some((pattern) => compileGlob(pattern).test(file));
+  if (hasPositive) return selected === true;
+  return !hadPositive && selected !== false;
 }
 
 function prunePluginEntry(
@@ -110,7 +105,10 @@ function prunePluginEntry(
   if (includes === null) return jsFiles.length > 0 ? [entry] : [];
   const hadPositive = includes.some((item) => !item.startsWith('!'));
   const filtered = includes.filter((item) => {
-    const owner = PACKAGE_OWNER.exec(item)?.[1];
+    const owner = ownerDirectory(
+      item.replace(/^!{0,2}(?:\*\*\/)?/, ''),
+      dirSet
+    );
     return owner === undefined || !dirSet.has(owner) || owner === targetDir;
   });
   const matched = jsFiles.some((file) =>

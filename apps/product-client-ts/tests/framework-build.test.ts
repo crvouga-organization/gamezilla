@@ -2,11 +2,18 @@ import { expect, test } from 'bun:test';
 import { readFileSync, realpathSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceOwner,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { build, type Plugin } from 'vite';
 
 const CLIENT = realpathSync(join(import.meta.dir, '..'));
-const ROOT = realpathSync(join(CLIENT, '../..'));
+const ROOT = realpathSync(findWorkspaceRoot(import.meta.dir));
+const WORKSPACES = readWorkspaces(ROOT);
+const ownerOf = workspaceOwner(WORKSPACES, ROOT);
 
 type OwnerManifest = {
   readonly name: string;
@@ -37,12 +44,11 @@ function readOwnerManifest(path: string): OwnerManifest {
 
 function withoutProductionGames(): Plugin {
   const owners = new Map<string, string>();
-  for (const path of new Bun.Glob('{libs,pkgs,apps}/*/package.json').scanSync(
-    ROOT
-  )) {
+  for (const workspace of WORKSPACES) {
+    const path = join(workspace.path, 'package.json');
     const owner = readOwnerManifest(path);
     if (owner.game !== undefined || owner.gameRegistry === true)
-      owners.set(slashPath(path).slice(0, -'package.json'.length), owner.name);
+      owners.set(workspace.path, owner.name);
   }
   return {
     name: 'no-production-game-sources',
@@ -51,7 +57,7 @@ function withoutProductionGames(): Plugin {
       if (id.startsWith('\0')) return;
       const [modulePath = id] = id.split('?');
       const path = slashPath(relative(ROOT, realpathSync(modulePath)));
-      const directory = /^(libs|pkgs|apps)\/[^/]+\//.exec(path)?.[0];
+      const directory = ownerOf(path)?.path;
       if (directory === undefined) return;
       const owner = owners.get(directory);
       if (path === 'apps/product-client-ts/tests/isolated-game-framework.ts')
@@ -96,16 +102,16 @@ test('the shared game screens compile with the production web toolchain and no g
     'module ids are `/`-separated on every OS'
   ).toEqual([]);
   for (const screen of [
-    'game-menu-client-ts/src/game-menu.tsx',
-    'game-session-client-ts/src/game-session-screen.tsx',
-    'game-session-client-ts/src/game-history.tsx',
-    'game-matchmaking-client-ts/src/multiplayer-screen.tsx',
-    'game-puzzle-client-ts/src/puzzle-play-screen.tsx',
-    'game-puzzle-client-ts/src/puzzle-review-screen.tsx',
-    'game-puzzle-client-ts/src/puzzle-stats-screen.tsx',
+    '/libs/game-menu-client-ts/src/game-menu.tsx',
+    '/libs/game-session-client-ts/src/game-session-screen.tsx',
+    '/libs/game-session-client-ts/src/game-history.tsx',
+    '/libs/game-matchmaking-client-ts/src/multiplayer-screen.tsx',
+    '/libs/game-puzzle-client-ts/src/puzzle-play-screen.tsx',
+    '/libs/game-puzzle-client-ts/src/puzzle-review-screen.tsx',
+    '/libs/game-puzzle-client-ts/src/puzzle-stats-screen.tsx',
   ])
     expect(
-      modules.some((id) => id.endsWith(`/libs/${screen}`)),
+      modules.some((id) => id.endsWith(screen)),
       screen
     ).toBe(true);
   expect(chunks.flatMap((chunk) => chunk.exports)).toContain('GameMenu');
@@ -114,7 +120,7 @@ test('the shared game screens compile with the production web toolchain and no g
 
 test('the production web build rejects a game implementation without going through a registry', async () => {
   const manifest = present(
-    [...new Bun.Glob('{libs,pkgs}/*/package.json').scanSync(ROOT)]
+    WORKSPACES.map(({ path }) => join(path, 'package.json'))
       .sort()
       .find((path) => readOwnerManifest(path).game !== undefined),
     'a game package manifest'

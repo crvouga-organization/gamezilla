@@ -1,12 +1,21 @@
 // @io-wall-ok filesystem
+
 import { readFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
-import { Glob } from 'bun';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceFiles,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
+import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import ts from 'typescript';
 import { discoverRoutes } from './inventory-routes';
 import type { StoryCatalogEntry } from './scoring';
 
-const root = resolve(import.meta.dir, '../../..');
+const root = findWorkspaceRoot(import.meta.dir);
 
 function source(
   path: string,
@@ -31,6 +40,19 @@ function exportedNames(file: ts.SourceFile): string[] {
   });
 }
 
+function workspaceSource(specifier: string): string {
+  const workspace = workspaces.find(({ name }) =>
+    specifier.startsWith(name + '/')
+  );
+  return workspace === undefined
+    ? specifier
+    : posix.join(
+        workspace.path,
+        'src',
+        specifier.slice(workspace.name.length + 1)
+      );
+}
+
 function namedImports(file: ts.SourceFile) {
   const imports = new Map<string, string>();
   for (const node of file.statements.filter(ts.isImportDeclaration)) {
@@ -42,7 +64,7 @@ function namedImports(file: ts.SourceFile) {
     const specifier = node.moduleSpecifier.text;
     const path = specifier.startsWith('.')
       ? posix.join(posix.dirname(file.fileName), specifier)
-      : specifier.replace(/^@libs\/([^/]+)\//, 'libs/$1/src/');
+      : workspaceSource(specifier);
     for (const item of bindings.elements) {
       if (!item.isTypeOnly)
         imports.set(
@@ -127,6 +149,16 @@ function storyEvidence(
   return;
 }
 
+const workspaces = readWorkspaces(root).filter(
+  (workspace) =>
+    isFeaturePackage({
+      name: workspace.name,
+      tier: workspaceTier(workspace),
+    }) &&
+    workspaceCategory(workspace) === 'client' &&
+    workspace.manifest['language'] === 'typescript'
+);
+const ownerOf = workspaceOwner(workspaces, root);
 function storyIndex(stories: readonly StoryCatalogEntry[]) {
   const byPath = new Map<string, StoryCatalogEntry[]>();
   for (const story of stories) {
@@ -135,7 +167,7 @@ function storyIndex(stories: readonly StoryCatalogEntry[]) {
       'pkgs/ui-root-harness-ts',
       story.importPath.replaceAll('\\', '/')
     );
-    if (!path.startsWith('libs/')) continue;
+    if (ownerOf(path) === undefined) continue;
     const entries = byPath.get(path) ?? [];
     entries.push(story);
     byPath.set(path, entries);
@@ -144,9 +176,7 @@ function storyIndex(stories: readonly StoryCatalogEntry[]) {
 }
 
 function* productFiles() {
-  for (const path of new Glob('libs/*-client-ts/src/**/*.{ts,tsx}').scanSync(
-    root
-  )) {
+  for (const path of workspaceFiles(workspaces, 'src/**/*.{ts,tsx}')) {
     if (path.endsWith('.example.tsx') || path.includes('/storybook/')) continue;
     const text = readFileSync(resolve(root, path), 'utf8');
     if (path.endsWith('.stories.tsx') || /[A-Z]\w*Screen(?:View)?\b/.test(text))
@@ -217,7 +247,7 @@ function resolveScreens(
       gaps.push(target + ': no indexed story renders this screen');
   }
   if (!screens.size)
-    gaps.push('No product screens discovered in libs/*-client-ts/src');
+    gaps.push('No product screens discovered in client workspaces');
   return views;
 }
 

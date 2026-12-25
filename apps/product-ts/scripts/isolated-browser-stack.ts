@@ -12,11 +12,7 @@ async function serveIsolatedStack() {
   const finished = new Promise<void>((resolve) => {
     process.once('disconnect', resolve);
   });
-  const options = parseStackOptions([
-    '--frozen-web',
-    '--observability=native',
-    '--synthetic-population-workers=0',
-  ]);
+  const options = parseStackOptions(['--frozen-web', '--observability=native']);
   const stack = await bootLocalhostStack(
     options,
     true,

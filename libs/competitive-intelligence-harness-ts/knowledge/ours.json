@@ -305,7 +305,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/chess-board/board-annotations.feature"
+          "path": "specs/chess/board-annotations.feature"
         }
       ],
       "limitations": [
@@ -474,7 +474,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/chess-board/board-interaction.feature"
+          "path": "specs/chess/board-interaction.feature"
         }
       ],
       "limitations": []
@@ -1412,11 +1412,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-daily.feature"
+          "path": "specs/play/matched-game-daily.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/unfinished-game-limit.dmn"
+          "path": "specs/play/unfinished-game-limit.dmn"
         }
       ],
       "limitations": [
@@ -1443,7 +1443,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/finding-an-opponent-without-a-clock.feature"
+          "path": "specs/play/finding-an-opponent-without-a-clock.feature"
         }
       ],
       "limitations": [
@@ -1482,7 +1482,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-devices.feature"
+          "path": "specs/play/game-session-devices.feature"
         },
         {
           "kind": "spec",
@@ -1843,11 +1843,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-away.feature"
+          "path": "specs/play/game-session-away.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/multi-seat-stand-ins.feature"
+          "path": "specs/play/multi-seat-stand-ins.feature"
         }
       ],
       "limitations": []
@@ -1880,7 +1880,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/multi-seat-stand-ins.feature"
+          "path": "specs/play/multi-seat-stand-ins.feature"
         }
       ],
       "limitations": [
@@ -1973,11 +1973,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-abort.feature"
+          "path": "specs/play/matched-game-abort.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-draw-offers.feature"
+          "path": "specs/play/matched-game-draw-offers.feature"
         },
         {
           "kind": "observed",
@@ -2033,7 +2033,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/puzzle-refusals.feature"
+          "path": "specs/play/puzzle-refusals.feature"
         },
         {
           "kind": "observed",
@@ -2375,7 +2375,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-choices.feature"
+          "path": "specs/play/game-choices.feature"
         },
         {
           "kind": "observed",
@@ -2418,11 +2418,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-history.feature"
+          "path": "specs/play/game-history.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-record.feature"
+          "path": "specs/play/matched-game-record.feature"
         },
         {
           "kind": "observed",
@@ -2467,7 +2467,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/finding-an-opponent-clock-choices.feature"
+          "path": "specs/play/finding-an-opponent-clock-choices.feature"
         }
       ],
       "limitations": ["Friend games cannot use the 1, 3 or 7 day clocks."]
@@ -2525,7 +2525,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/finding-an-opponent-clock-choices.feature"
+          "path": "specs/play/finding-an-opponent-clock-choices.feature"
         }
       ],
       "limitations": [
@@ -2773,7 +2773,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/puzzle-guest-play.feature"
+          "path": "specs/play/puzzle-guest-play.feature"
         },
         {
           "kind": "observed",
@@ -2820,7 +2820,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/puzzle-guest-carryover.feature"
+          "path": "specs/play/puzzle-guest-carryover.feature"
         }
       ],
       "limitations": [
@@ -3381,7 +3381,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-invitations.feature"
+          "path": "specs/play/game-session-invitations.feature"
         },
         {
           "kind": "observed",
@@ -3421,7 +3421,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-access.feature"
+          "path": "specs/play/game-session-access.feature"
         },
         {
           "kind": "observed",
@@ -3474,7 +3474,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/chess-board/board-accessibility.feature"
+          "path": "specs/chess/board-accessibility.feature"
         },
         {
           "kind": "spec",
@@ -3624,7 +3624,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/chess-board/board-options.feature"
+          "path": "specs/chess/board-options.feature"
         },
         {
           "kind": "observed",
@@ -3911,11 +3911,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-watchers.feature"
+          "path": "specs/play/matched-game-watchers.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-watch-access.dmn"
+          "path": "specs/play/matched-game-watch-access.dmn"
         },
         {
           "kind": "observed",
@@ -3938,44 +3938,19 @@
       "feature": "low-population-fallback",
       "game": null,
       "status": "partial",
-      "statement": "Labelled synthetic players can answer a person after 2 seconds of waiting, and avoid the opponent met last. How many are running is an operator setting whose default is 0. Without them the search waits without end and never offers a practice bot, a nearby clock or another game.",
+      "statement": "While a multiplayer search stays open, supported games can offer solo practice or another clock where someone is waiting.",
       "quality": {
         "rating": 3,
-        "reason": "With the operator setting on, waits nearly vanish and the Bot label is honest; with it off, nothing helps a player in an empty queue."
+        "reason": "A useful alternative can fill the wait without ending the search, but it depends on the game and who is available."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "libs/synthetic-population-server-ts/src/opponent-demand.ts"
-        },
-        {
-          "kind": "source",
-          "path": "libs/synthetic-population-behavior-shared-ts/src/rematch-policy.ts"
-        },
-        {
-          "kind": "source",
-          "path": "libs/profile-client-ts/src/account-automation-badge.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "libs/game-matchmaking-client-ts/src/multiplayer-searching-view.tsx"
-        },
-        {
-          "kind": "test",
-          "path": "libs/synthetic-population-harness-ts/tests/long-wait-answers-person.test.ts"
-        },
-        {
-          "kind": "test",
-          "path": "libs/game-matchmaking-shared-ts/tests/synthetic-search-rating.test.ts"
-        },
-        {
-          "kind": "observed",
-          "path": "ours.find-opponent-desktop.searching"
+          "path": "libs/game-matchmaking-client-ts/src/waiting-help-view.tsx"
         }
       ],
       "limitations": [
-        "Games against synthetic players change the rating of the person, who cannot opt out.",
-        "The number running in production cannot be read from source."
+        "The search still waits for another player to form a live multiplayer match."
       ]
     },
     {
@@ -4035,7 +4010,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/chess-board/board-motion.feature"
+          "path": "specs/chess/board-motion.feature"
         }
       ],
       "limitations": [
@@ -4339,7 +4314,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/chess-board/board-promotion.feature"
+          "path": "specs/chess/board-promotion.feature"
         }
       ],
       "limitations": [
@@ -4892,15 +4867,15 @@
         },
         {
           "kind": "spec",
-          "path": "specs/runtime/local-play.feature"
+          "path": "specs/app-shell/local-play.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/runtime/offline-open.feature"
+          "path": "specs/app-shell/offline-open.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-offline.feature"
+          "path": "specs/play/game-session-offline.feature"
         }
       ],
       "limitations": []
@@ -5206,11 +5181,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/daily-matched-game-limit.feature"
+          "path": "specs/play/daily-matched-game-limit.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/puzzle-limit-upgrade.feature"
+          "path": "specs/play/puzzle-limit-upgrade.feature"
         },
         {
           "kind": "observed",
@@ -5258,7 +5233,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/runtime/starting-the-app.openslo.yaml"
+          "path": "specs/app-shell/starting-the-app.openslo.yaml"
         }
       ],
       "limitations": [
@@ -5301,7 +5276,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/puzzle-stats.feature"
+          "path": "specs/play/puzzle-stats.feature"
         }
       ],
       "limitations": []
@@ -5759,7 +5734,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-profile.feature"
+          "path": "specs/play/matched-game-profile.feature"
         },
         {
           "kind": "observed",
@@ -5821,7 +5796,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/chess-board/board-premoves.feature"
+          "path": "specs/chess/board-premoves.feature"
         }
       ],
       "limitations": ["No conditional move lines for daily games were found."]
@@ -5943,7 +5918,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/runtime/changing-places.feature"
+          "path": "specs/app-shell/changing-places.feature"
         },
         {
           "kind": "observed",
@@ -5984,7 +5959,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-privacy.feature"
+          "path": "specs/play/game-session-privacy.feature"
         },
         {
           "kind": "spec",
@@ -6025,7 +6000,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-open-places.feature"
+          "path": "specs/play/game-session-open-places.feature"
         },
         {
           "kind": "observed",
@@ -6592,7 +6567,7 @@
         },
         {
           "kind": "test",
-          "path": "libs/tools-harness-ts/scripts/deploy-puzzle-catalog.test.ts"
+          "path": "libs/release-gate-harness-ts/scripts/deploy-puzzle-catalog.test.ts"
         },
         {
           "kind": "test",
@@ -6627,7 +6602,7 @@
         },
         {
           "kind": "source",
-          "path": "libs/game-puzzle-server-ts/src/seed-platform-packs.ts"
+          "path": "libs/game-puzzle-server-ts/src/seed-built-in-packs.ts"
         },
         {
           "kind": "test",
@@ -6839,11 +6814,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/finding-an-opponent.feature"
+          "path": "specs/play/finding-an-opponent.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-watchers.feature"
+          "path": "specs/play/matched-game-watchers.feature"
         },
         {
           "kind": "observed",
@@ -6989,7 +6964,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-recovery.feature"
+          "path": "specs/play/matched-game-recovery.feature"
         },
         {
           "kind": "spec",
@@ -6997,7 +6972,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/runtime/session-return.feature"
+          "path": "specs/app-shell/session-return.feature"
         },
         {
           "kind": "observed",
@@ -7026,7 +7001,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/chess-board/board-motion.feature"
+          "path": "specs/chess/board-motion.feature"
         },
         {
           "kind": "spec",
@@ -7067,11 +7042,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-rematch.feature"
+          "path": "specs/play/matched-game-rematch.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-rematch.feature"
+          "path": "specs/play/game-session-rematch.feature"
         },
         {
           "kind": "source",
@@ -7132,7 +7107,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-review.feature"
+          "path": "specs/play/matched-game-review.feature"
         },
         {
           "kind": "source",
@@ -7245,11 +7220,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/unfinished-game-return.feature"
+          "path": "specs/play/unfinished-game-return.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/puzzle-attempt-resume.feature"
+          "path": "specs/play/puzzle-attempt-resume.feature"
         },
         {
           "kind": "observed",
@@ -7960,7 +7935,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-blocking.feature"
+          "path": "specs/play/matched-game-blocking.feature"
         }
       ],
       "limitations": []
@@ -8028,11 +8003,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/runtime/accessibility.feature"
+          "path": "specs/app-shell/accessibility.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-session-accessibility.feature"
+          "path": "specs/play/game-session-accessibility.feature"
         },
         {
           "kind": "source",
@@ -8134,7 +8109,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/puzzle-link.feature"
+          "path": "specs/play/puzzle-link.feature"
         }
       ],
       "limitations": [
@@ -8177,7 +8152,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/space-follows-the-host.feature"
+          "path": "specs/play/space-follows-the-host.feature"
         },
         {
           "kind": "observed",
@@ -8250,7 +8225,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/finding-an-opponent.feature"
+          "path": "specs/play/finding-an-opponent.feature"
         },
         {
           "kind": "observed",
@@ -8279,11 +8254,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-ratings.feature"
+          "path": "specs/play/matched-game-ratings.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/puzzle-rating.feature"
+          "path": "specs/play/puzzle-rating.feature"
         }
       ],
       "limitations": []
@@ -8444,11 +8419,11 @@
         },
         {
           "kind": "spec",
-          "path": "specs/runtime/sound-volume.feature"
+          "path": "specs/app-shell/sound-volume.feature"
         },
         {
           "kind": "spec",
-          "path": "specs/games/game-sound.feature"
+          "path": "specs/play/game-sound.feature"
         },
         {
           "kind": "observed",
@@ -9009,7 +8984,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-turn-notices.feature"
+          "path": "specs/play/matched-game-turn-notices.feature"
         }
       ],
       "limitations": [
@@ -9040,7 +9015,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/games/matched-game-ratings.feature"
+          "path": "specs/play/matched-game-ratings.feature"
         }
       ],
       "limitations": [
@@ -9186,7 +9161,7 @@
         },
         {
           "kind": "spec",
-          "path": "specs/runtime/device-layouts.feature"
+          "path": "specs/app-shell/device-layouts.feature"
         }
       ],
       "limitations": []

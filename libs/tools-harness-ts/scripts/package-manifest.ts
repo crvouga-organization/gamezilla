@@ -1,5 +1,3 @@
-// @io-wall-ok filesystem
-import { readFileSync } from 'node:fs';
 import { CATEGORIES, type Category } from './package-names';
 import type { WorkspaceExports } from './private-package-imports';
 
@@ -10,6 +8,7 @@ export type Manifest = WorkspaceExports & {
   readonly platforms?: unknown;
   readonly game?: string | undefined;
   readonly gameRegistry?: boolean | undefined;
+  readonly gameNames?: boolean | undefined;
   readonly gamePlugins?: boolean | undefined;
   readonly gameApi?: readonly string[] | undefined;
   readonly dependencies?: Record<string, string> | undefined;
@@ -57,7 +56,7 @@ function exportsOf(value: unknown): WorkspaceExports['exports'] {
   return isExportsShape(value) ? value : undefined;
 }
 
-function manifestOf(value: Record<string, unknown>): Manifest {
+export function manifestOf(value: Record<string, unknown>): Manifest {
   const pathConditions = exportsOf(value['exports']);
   return {
     name: optionalString(value['name']),
@@ -66,17 +65,13 @@ function manifestOf(value: Record<string, unknown>): Manifest {
     platforms: value['platforms'],
     game: optionalString(value['game']),
     gameRegistry: optionalBoolean(value['gameRegistry']),
+    gameNames: optionalBoolean(value['gameNames']),
     gamePlugins: optionalBoolean(value['gamePlugins']),
     gameApi: stringListOf(value['gameApi']),
     dependencies: stringMapOf(value['dependencies']),
     devDependencies: stringMapOf(value['devDependencies']),
     ...(pathConditions === undefined ? {} : { exports: pathConditions }),
   };
-}
-
-export function readManifest(file: string): Manifest | undefined {
-  const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  return isRecord(parsed) ? manifestOf(parsed) : undefined;
 }
 
 function isCategory(value: string | undefined): value is Category {

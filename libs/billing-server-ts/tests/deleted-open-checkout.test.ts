@@ -5,11 +5,11 @@ import {
   closeAccountCheckouts,
   closeAccountMembership,
 } from '@libs/billing-shared-ts/account-privacy';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipBilling,
-  MembershipChange,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -20,7 +20,7 @@ import { linkCustomer, stubProvider } from './stub-provider';
 const dbs = dbScope();
 afterEach(dbs.closeAll);
 
-const paidLate: MembershipChange = {
+const paidLate: SubscriptionChange = {
   provider: 'stub',
   customerId: 'cus_alice',
   subscriptionId: 'sub_late',
@@ -48,7 +48,7 @@ const CLOSE_MEMBERSHIP = {
 
 async function deliver(
   { db, ports }: Deletion,
-  billing: MembershipBilling | null,
+  billing: SubscriptionBilling | null,
   to: { readonly consumer: string; readonly type: string }
 ): Promise<number> {
   const registry = new OutboxConsumerRegistry();
@@ -56,7 +56,7 @@ async function deliver(
     registry,
     billing === null
       ? null
-      : createMembershipProviders({ all: [billing], checkout: 'stub' })
+      : createSubscriptionProviders({ all: [billing], checkout: 'stub' })
   );
   const events = await db.query(
     sql<{
@@ -103,7 +103,7 @@ async function deleteAliceWithAnOpenCheckout(): Promise<Deletion> {
 test('deleting an account closes the checkout it left open', async () => {
   const deletion = await deleteAliceWithAnOpenCheckout();
   const closed: string[] = [];
-  const billing: MembershipBilling = {
+  const billing: SubscriptionBilling = {
     ...stubProvider(),
     closeCheckouts: async (customerId) => {
       closed.push(customerId);
@@ -124,10 +124,10 @@ test('a checkout paid before it could be closed is canceled and refunded', async
   const deletion = await deleteAliceWithAnOpenCheckout();
   const canceled: string[] = [];
   const refunded: string[] = [];
-  const billing: MembershipBilling = {
+  const billing: SubscriptionBilling = {
     ...stubProvider(),
     closeCheckouts: async () => paidLate,
-    cancelMembership: async (id) => {
+    cancelSubscription: async (id) => {
       canceled.push(id);
     },
     readPayments: async () => [

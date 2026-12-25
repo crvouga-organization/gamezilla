@@ -7,7 +7,7 @@ import {
 } from './platform-boundaries';
 import { PLATFORM_EXCEPTIONS } from './platform-exceptions';
 
-const FEATURE = 'libs/example-client-ts';
+const FEATURE = 'product/play/example-client';
 
 function rulesHit(
   text: string,
@@ -368,7 +368,7 @@ describe('messages and scope', () => {
       exceptions: [],
     });
     expect(line).toMatch(
-      /^libs\/example-client-ts\/src\/a\.ts:2: \[direct-haptics\] .+ — use a semantic cue/
+      /^product\/play\/example-client\/src\/a\.ts:2: \[direct-haptics\] .+ — use a semantic cue/
     );
   });
 
@@ -395,30 +395,19 @@ describe('direct-sound-playback rules', () => {
     "import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';";
 
   test('a feature cannot reach the engine, the players or the sound table', () => {
-    expect(rulesHit(engine)).toEqual(['direct-sound-playback']);
-    expect(
-      rulesHit(
-        "import { createAudioPlayer } from '@pkgs/sounds-client-ts/solid';"
-      )
-    ).toEqual(['direct-sound-playback']);
-    expect(
-      rulesHit("import { Sounds } from '@pkgs/sounds-shared-ts/sound-id';")
-    ).toEqual(['direct-sound-playback']);
-    expect(
-      rulesHit(
-        "import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';"
-      )
-    ).toEqual(['direct-sound-playback']);
-    expect(
-      rulesHit(
-        "import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';"
-      )
-    ).toEqual(['direct-sound-playback']);
-    expect(
-      rulesHit(
-        "import { decideFeedback } from '@pkgs/sounds-shared-ts/feedback-decision';"
-      )
-    ).toEqual(['direct-sound-playback']);
+    const sources = [
+      engine,
+      "import { createAudioPlayer } from '@pkgs/sounds-client-ts/solid';",
+      "import { Sounds } from '@pkgs/sounds-shared-ts/sound-id';",
+      "import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';",
+      "import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';",
+      "import { decideFeedback } from '@pkgs/sounds-shared-ts/feedback-decision';",
+    ];
+    for (const source of sources)
+      expect(rulesHit(source)).toEqual(['direct-sound-playback']);
+  });
+
+  test('a feature cannot import or play raw sound assets', () => {
     expect(rulesHit("import click from './click.mp3';")).toEqual([
       'raw-sound-asset-import',
     ]);

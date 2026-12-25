@@ -50,7 +50,7 @@ test('flat client workers produce every asset referenced by the browser', async 
       'sqlite-worker.js',
     ])
       expect(readFileSync(join(outDir, name), 'utf8')).not.toMatch(
-        /(?:from\s*|import\s*\(?)['"]@pkgs\//
+        /(?:from\s*|import\s*\(?)['"]@(?:libs|pkgs|platform|product)\//
       );
   } finally {
     removeTree(outDir, { whenLocked: 'leave' });

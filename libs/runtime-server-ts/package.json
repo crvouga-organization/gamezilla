@@ -54,7 +54,6 @@
     "@libs/spaces-server-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",
     "@libs/sub-shared-ts": "workspace:*",
-    "@libs/synthetic-population-server-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/auth-inhouse-server-ts": "workspace:*",
     "@pkgs/auth-inhouse-shared-ts": "workspace:*",

@@ -13,11 +13,9 @@ import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { readWorkspaces, workspaceByName } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import {
-  DEFAULT_WORKSPACE_SCOPES,
-  workspaceExportsResolver,
-} from '@pkgs/vite-exports-server-ts/workspace';
+import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
 import { build, type Plugin, type UserConfig } from 'vite';
 
 const WORKER_BUNDLES = [
@@ -59,14 +57,13 @@ type SqliteWasmOptions = {
 };
 
 const CLIENT_PACKAGE = '@pkgs/sql-client-sqlite-web-client-ts';
-const PKG_DIR = CLIENT_PACKAGE.slice(1);
 
-function pkgSrc(repoRoot: string): string {
-  return join(repoRoot, PKG_DIR, 'src');
+function clientPackageDir(repoRoot: string): string {
+  return workspaceByName(readWorkspaces(repoRoot), CLIENT_PACKAGE).directory;
 }
 
 function requirePkg(repoRoot: string): NodeJS.Require {
-  return createRequire(join(repoRoot, PKG_DIR, 'package.json'));
+  return createRequire(join(clientPackageDir(repoRoot), 'package.json'));
 }
 
 function mtimeOrZero(path: string): number {
@@ -214,7 +211,6 @@ async function compileSqlWorkers(args: {
         plugins: [
           workspaceExportsResolver({
             repoRoot,
-            scopes: DEFAULT_WORKSPACE_SCOPES,
           }),
         ],
         build: {
@@ -250,7 +246,7 @@ export async function buildSqlWorkers(
   options: SqlWorkersOptions
 ): Promise<number> {
   const { repoRoot, outDir, force = false, minify = true } = options;
-  const src = pkgSrc(repoRoot);
+  const src = join(clientPackageDir(repoRoot), 'src');
   const files = collectSourceFiles(src);
   if (
     !force &&

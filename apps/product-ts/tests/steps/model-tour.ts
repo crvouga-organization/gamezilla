@@ -78,8 +78,6 @@ async function administration(w: AppWorld): Promise<Transition[]> {
     transition(users, 'Opens the User Observatory'),
     transition(users, 'Watches someone live'),
     transition(users, 'Returns to the User Observatory'),
-    transition(users, 'Opens the Synthetic Population panel'),
-    transition(users, 'Opens the control panel'),
     via('Returns to the dashboard', 'Administration: Dashboard', async () => {
       await dashboard(await device(w, 'operator'));
     }),

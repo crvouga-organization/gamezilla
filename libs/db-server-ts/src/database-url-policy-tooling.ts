@@ -1,9 +1,9 @@
-import { join } from 'node:path';
 import { PRODUCT_CONFIG } from '@libs/db-shared-ts/product-config';
 import { assertNonProdDatabaseUrlForTooling as assertToolingNonProd } from '@pkgs/database-url-policy-server-ts/database-url-policy-tooling';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
+const REPO_ROOT = findWorkspaceRoot(import.meta.dirname);
 
 const policyOptions = {
   productionHostnames: PRODUCT_CONFIG.postgres.productionHostnames,

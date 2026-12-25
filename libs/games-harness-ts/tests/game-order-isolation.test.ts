@@ -20,14 +20,14 @@ import {
 import { definedWith } from './reference-game/faulty-game';
 
 const SPECS = [
-  ...new Bun.Glob('*').scanSync(join(import.meta.dir, '../../../specs/games')),
+  ...new Bun.Glob('*').scanSync(join(import.meta.dir, '../../../specs/play')),
 ]
   .filter((file) =>
     SHARED_SPECIFICATION_KINDS.some((kind) => file.endsWith(kind))
   )
   .filter((file) => file !== 'events.qnt')
   .sort()
-  .map((file) => `specs/games/${file}`);
+  .map((file) => `specs/play/${file}`);
 
 const byGame = (rows: readonly ConformanceRow[]) =>
   Object.fromEntries(rows.map((row) => [row.game, row.cells]));

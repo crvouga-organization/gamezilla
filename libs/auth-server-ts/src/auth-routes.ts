@@ -50,25 +50,6 @@ export const IDENTITY_CHANGED_TABLES: readonly string[] = [
 
 const DEVICE_SNAPSHOT_COLUMNS = new Set<string>(DEVICE_ATTRIBUTE_COLUMNS);
 
-function resolvedSessionSynthetic(session: {
-  readonly synthetic?: boolean;
-  readonly linkedAccount?: { readonly populationAddress?: boolean } | null;
-}): boolean | undefined {
-  const linked = session.linkedAccount;
-  if (session.synthetic === true || linked?.populationAddress === true) {
-    return true;
-  }
-  if (
-    linked !== undefined &&
-    linked !== null &&
-    session.synthetic === false &&
-    linked.populationAddress === false
-  ) {
-    return false;
-  }
-  return undefined;
-}
-
 function isRecord(raw: unknown): raw is Record<string, unknown> {
   return raw !== null && typeof raw === 'object';
 }
@@ -314,13 +295,10 @@ export class AuthApiRoutes {
       readonly session: {
         readonly authenticatedAt?: Date | null;
         readonly synthetic?: boolean;
-        readonly linkedAccount?: {
-          readonly populationAddress?: boolean;
-        } | null;
       };
     }
   ): void {
-    const synthetic = resolvedSessionSynthetic(input.session);
+    const synthetic = input.session.synthetic;
     const authenticatedAtMs = input.session.authenticatedAt?.getTime();
     this.onAuthResolved?.(request, {
       actorId: input.accountId,

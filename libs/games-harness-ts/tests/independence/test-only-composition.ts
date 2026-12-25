@@ -1,11 +1,14 @@
 import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@pkgs/fs-server-ts/workspaces';
 import { plugin } from 'bun';
 import { readPackageManifest } from '../package-manifest';
 import { pathPattern } from './path-pattern';
 
-const ROOT = realpathSync(join(import.meta.dir, '../../../..'));
+const ROOT = realpathSync(findWorkspaceRoot(import.meta.dir));
 const CONSUMER = join(import.meta.dir, '../probes/setup-race-game.ts');
 const REGISTRIES: Readonly<Record<string, string>> = {
   'libs/games-harness-ts/src/harness-games.ts':
@@ -24,12 +27,11 @@ plugin({
         contents: `import { SETUP_RACE_GAME } from ${JSON.stringify(CONSUMER)};\n${source}`,
         loader: 'js',
       }));
-    for (const path of new Bun.Glob('{libs,pkgs,apps}/*/package.json').scanSync(
-      ROOT
-    )) {
-      const owner = readPackageManifest(join(ROOT, path));
+    for (const workspace of readWorkspaces(ROOT)) {
+      const path = join(workspace.directory, 'package.json');
+      const owner = readPackageManifest(path);
       if (owner.game === undefined) continue;
-      const directory = slashPath(path).slice(0, -'package.json'.length);
+      const directory = workspace.path + '/';
       build.onLoad({ filter: new RegExp(pathPattern(`/${directory}`)) }, () => {
         throw new Error(`ISOLATION_BLOCKED_GAME: ${owner.name ?? path}`);
       });

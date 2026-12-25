@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { posix } from 'node:path';
 import ts from 'typescript';
 import {
   indexedStoryEntries,
@@ -7,8 +8,9 @@ import {
 } from '../scripts/storybook-contracts';
 
 const harness = 'pkgs/ui-root-harness-ts/';
-const board = 'pkgs/board-client-ts/src/view.stories.tsx';
-const game = 'libs/game-client-ts/src/view.stories.tsx';
+const board = 'product/play/board-client/src/view.stories.tsx';
+const game = 'product/play/game-client/src/view.stories.tsx';
+const old = 'product/play/old.stories.tsx';
 const files = [
   { path: board, exports: ['Start', 'GameOver'] },
   { path: game, exports: ['Start'] },
@@ -18,14 +20,14 @@ const start = {
   name: 'Play a game',
   type: 'story',
   title: 'Board',
-  importPath: '../board-client-ts/src/view.stories.tsx',
+  importPath: posix.relative(harness, board),
   exportName: 'Start',
 };
 const end = { ...start, id: 'end', exportName: 'GameOver' };
 const other = {
   ...start,
   id: 'other',
-  importPath: '../../libs/game-client-ts/src/view.stories.tsx',
+  importPath: posix.relative(harness, game),
 };
 
 function failures(entries: Record<string, unknown>) {
@@ -83,9 +85,13 @@ test('a moved export or a stale source file is rejected even if all expected nam
     `${game}: unexpected or duplicate indexed story GameOver`,
     `${board}: missing indexed stories: GameOver`,
   ]);
-  const stale = { ...start, id: 'stale', importPath: '../old.stories.tsx' };
+  const stale = {
+    ...start,
+    id: 'stale',
+    importPath: posix.relative(harness, old),
+  };
   expect(failures({ start, end, other, stale })).toEqual([
-    'pkgs/old.stories.tsx: unexpected or duplicate indexed story Start',
+    `${old}: unexpected or duplicate indexed story Start`,
   ]);
 });
 

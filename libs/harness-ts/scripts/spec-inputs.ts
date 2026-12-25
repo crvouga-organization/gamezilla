@@ -1,16 +1,18 @@
 // @io-wall-ok filesystem process
+
 import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { productSpecFile } from '@pkgs/conformance-server-ts/spec-locations';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { quintImportPaths } from '@pkgs/quint-shared-ts/imports';
 import { isJsonRecord } from '../src/json-shapes';
@@ -49,7 +51,10 @@ export function specInputManifest(
   if (
     Object.values(productRouteFeatures).some((feature) => files.has(feature))
   ) {
-    const sources = ['specs/journeys.yaml', 'specs/product.machine.json'];
+    const sources = [
+      productSpecFile(root, 'journeys.yaml'),
+      productSpecFile(root, 'product.machine.json'),
+    ];
     if (
       files.has(
         productRouteFeatures[
@@ -79,16 +84,8 @@ export function specInputManifest(
 }
 
 export function writeSpecInputs(root: string): void {
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    for (const entry of readdirSync(join(root, tier), {
-      withFileTypes: true,
-    })) {
-      const dir = join(root, tier, entry.name);
-      if (!entry.isDirectory() || !existsSync(join(dir, 'package.json')))
-        continue;
-      writePackageInputs(dir, root);
-    }
-  }
+  for (const workspace of readWorkspaces(root))
+    writePackageInputs(workspace.directory, root);
 }
 
 function writePackageInputs(dir: string, root: string): void {
@@ -155,4 +152,7 @@ function writeChanged(path: string, value: string): void {
   }
 }
 
-if (import.meta.main) writeSpecInputs(resolve(import.meta.dirname, '../../..'));
+if (import.meta.main) {
+  const root = process.argv[2] === '--root' ? process.argv[3] : undefined;
+  writeSpecInputs(root ?? resolve(import.meta.dirname, '../../..'));
+}

@@ -2,27 +2,33 @@
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Glob } from 'bun';
 import { changedFiles } from './compare';
 import type {
   Coverage,
   Feedback,
   Manifest,
   Scenario,
+  SpecFeature,
   Step,
   Version,
 } from './contracts';
 import { affects } from './impact';
 import { limitations } from './limitations';
 import { checkpoints } from './observations';
+import type { WalkthroughRepository } from './repository';
 
-const root = resolve(import.meta.dir, '../../..');
-function readSource(path: string) {
+function readSource(root: string, path: string) {
   return readFileSync(resolve(root, path), 'utf8');
 }
 
-function changedSince(run: Manifest, v: Version) {
-  return changedFiles(run.version, v).filter((p) => affects(run.scenario, p));
+function changedSince(
+  repository: WalkthroughRepository,
+  run: Manifest,
+  v: Version
+) {
+  return changedFiles(repository, run.version, v).filter((p) =>
+    affects(repository, run.scenario, p)
+  );
 }
 function gap(
   [source, feature, title]: [string, string, string],
@@ -40,13 +46,11 @@ function gap(
     changed: [],
   };
 }
-function routesToReview(specs: Scenario[]) {
+function routesToReview(repository: WalkthroughRepository, specs: Scenario[]) {
   const rows: Coverage[] = [];
   const routes = new Set<string>();
-  for (const path of new Glob(
-    'libs/*-client-ts/src/{sub-client,spaces-client-factory,route-table}.ts{,x}'
-  ).scanSync(root)) {
-    const code = readSource(path);
+  for (const path of repository.routeSources()) {
+    const code = readSource(repository.root, path);
     for (const [, route] of code.matchAll(/\bpath:\s*['"](\/[^'"]*)['"]/g))
       if (route) routes.add(route);
   }
@@ -72,58 +76,42 @@ function routesToReview(specs: Scenario[]) {
   }
   return rows;
 }
-function specificationOwners() {
-  const owners = new Map<string, string>();
-  for (const path of new Glob('{apps,libs,pkgs}/*/package.json').scanSync(
-    root
-  )) {
-    const pkg = JSON.parse(readSource(path));
-    if (!Array.isArray(pkg.specDomains) || !pkg.scripts?.['test:spec'])
-      continue;
-    for (const domain of pkg.specDomains) owners.set(domain, pkg.name);
-  }
-  return owners;
-}
 function specificationStatus(kind: Coverage['gapKind']): Coverage['status'] {
   return kind === 'deployment' || kind === 'security' || kind === 'service'
     ? 'unsupported'
     : 'missing';
 }
-function specifications(specs: Scenario[]) {
-  const owners = specificationOwners();
-  const rows: Coverage[] = [];
-  for (const path of [...new Glob('specs/*/*.feature').scanSync(root)].sort()) {
-    const domain = path.split('/')[1] ?? '';
-    if (
-      [
-        'db-indexes',
-        'sync-engine',
-        'synthetic-population',
-        'developer-tools',
-        'observatory',
-        'room',
-      ].includes(domain)
-    )
-      continue;
-    const file = path.slice(6, -8);
-    const related = specs
-      .filter((s) => s.sources.includes(file))
-      .map((s) => s.id);
-    rows.push(specificationRow(path, domain, owners.get(domain), related));
-  }
-  return rows;
+const UNREVIEWED_CONTEXTS: ReadonlySet<string> = new Set([
+  'db',
+  'sync-engine',
+  'developer-tools',
+  'observatory',
+  'room',
+]);
+function specifications(
+  root: string,
+  specs: Scenario[],
+  features: readonly SpecFeature[]
+) {
+  return features
+    .filter(({ context }) => !UNREVIEWED_CONTEXTS.has(context))
+    .map((feature) =>
+      specificationRow(
+        root,
+        feature,
+        specs.filter((s) => s.sources.includes(feature.key)).map((s) => s.id)
+      )
+    );
 }
 function specificationRow(
-  path: string,
-  domain: string,
-  owner: string | undefined,
+  root: string,
+  { context: domain, key: file, owner, path }: SpecFeature,
   related: string[]
 ): Coverage {
-  const file = path.slice(6, -8);
   const target = checkpoints[file];
   const gapInfo = limitations[file];
   const cases = [
-    ...readSource(path).matchAll(/^\s*Scenario(?: Outline)?:\s*(.+)$/gm),
+    ...readSource(root, path).matchAll(/^\s*Scenario(?: Outline)?:\s*(.+)$/gm),
   ];
   const reason = related.length
     ? 'Related footage (' +
@@ -146,8 +134,15 @@ function specificationRow(
     related,
   };
 }
-export function discover(specs: Scenario[]) {
-  const rows = [...routesToReview(specs), ...specifications(specs)];
+export function discover(
+  repository: WalkthroughRepository,
+  specs: Scenario[],
+  features: readonly SpecFeature[]
+) {
+  const rows = [
+    ...routesToReview(repository, specs),
+    ...specifications(repository.root, specs, features),
+  ];
   for (const [id, why] of Object.entries({
     'party-queue': 'Only hosts seek. Guests in a space watch the match.',
     'match-prompt':
@@ -159,14 +154,18 @@ export function discover(specs: Scenario[]) {
   return rows;
 }
 export function coverage(
+  repository: WalkthroughRepository,
   specs: Scenario[],
   runs: Manifest[],
-  v: Version,
-  notes: Feedback[] = []
+  {
+    version,
+    notes = [],
+    features,
+  }: { version: Version; notes?: Feedback[]; features: readonly SpecFeature[] }
 ): Coverage[] {
   const items = specs.map((s): Coverage => {
     const m = runs.find((r) => r.scenario.id === s.id);
-    const changed = m ? changedSince(m, v) : [];
+    const changed = m ? changedSince(repository, m, version) : [];
     const status = statusFor(m, changed);
     return {
       schema: 1,
@@ -180,7 +179,7 @@ export function coverage(
       reason: reasonFor(m, changed),
     };
   });
-  const inventory = discover(specs);
+  const inventory = discover(repository, specs, features);
   for (const row of inventory) {
     const target = row.focus;
     if (!target) continue;

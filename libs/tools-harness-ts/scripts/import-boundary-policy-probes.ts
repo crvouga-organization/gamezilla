@@ -2,7 +2,7 @@ import type { Probe } from './import-boundary-layer-probes';
 
 export const POLICY_PROBES: readonly Probe[] = [
   {
-    path: 'libs/zz-client-ts/src/screen.tsx',
+    path: 'product/probe/zz-client/src/screen.tsx',
     source: "import Stripe from 'stripe';",
     message:
       'Product code knows billing only through the @pkgs/billing-root-shared-ts',
@@ -15,13 +15,13 @@ export const POLICY_PROBES: readonly Probe[] = [
       'Product code knows billing only through the @pkgs/billing-root-shared-ts',
   },
   {
-    path: 'libs/zz-server-ts/src/port-route.ts',
+    path: 'product/probe/zz-server/src/port-route.ts',
     source:
-      "import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/membership';",
+      "import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/subscription';",
     message: null,
   },
   {
-    path: 'libs/zz-harness-ts/src/provider-driver.ts',
+    path: 'product/probe/zz-harness/src/provider-driver.ts',
     source:
       "import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-client';",
     message: null,
@@ -29,14 +29,14 @@ export const POLICY_PROBES: readonly Probe[] = [
   {
     path: 'apps/product-api-ts/src/product-server.ts',
     source:
-      "import { createPaddleMembershipBillingFromSecretStore } from '@pkgs/billing-paddle-shared-ts/paddle-membership';",
+      "import { createPaddleSubscriptionBillingFromSecretStore } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';",
     message: null,
   },
   {
-    path: 'libs/zz-client-ts/src/gate.tsx',
+    path: 'product/probe/zz-client/src/gate.tsx',
     source:
       "import { useIsSignedIn } from '@libs/auth-client-ts/access-facts';",
-    message: 'Only @libs/permissions reads sign-in state',
+    message: 'reads sign-in state. Gate with useCan',
   },
   {
     path: 'libs/permissions-client-ts/src/facts.ts',
@@ -45,12 +45,12 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'libs/zz-client-ts/src/plan.ts',
+    path: 'product/probe/zz-client/src/plan.ts',
     source: "import { ROLE } from '@libs/permissions-shared-ts/access-model';",
-    message: 'Roles, plans and access facts are private to @libs/permissions',
+    message: 'Roles, plans and access facts are private to',
   },
   {
-    path: 'libs/zz-client-ts/tests/plan.test.ts',
+    path: 'product/probe/zz-client/tests/plan.test.ts',
     source: "import { ROLE } from '@libs/permissions-shared-ts/access-model';",
     message: null,
   },
@@ -61,17 +61,17 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'libs/zz-shared-ts/src/act-mutation.ts',
+    path: 'product/probe/zz-shared/src/act-mutation.ts',
     source: 'export const guest = (env: { isAnon: boolean }) => env.isAnon;',
     message: 'Sign-in state and membership are read only by auth, billing',
   },
   {
-    path: 'libs/zz-client-ts/src/banner.tsx',
+    path: 'product/probe/zz-client/src/banner.tsx',
     source: 'export const show = (signedIn: boolean) => !signedIn;',
     message: 'Sign-in state and membership are read only by auth, billing',
   },
   {
-    path: 'libs/zz-client-ts/src/member-query.ts',
+    path: 'product/probe/zz-client/src/member-query.ts',
     source:
       'export const q = `\n  SELECT status\n  FROM billing_subscriptions\n`;',
     message: 'Sign-in state and membership are read only by auth, billing',
@@ -82,34 +82,34 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'libs/zz-client-ts/src/actor.ts',
+    path: 'product/probe/zz-client/src/actor.ts',
     source: 'export const who = (env: { actorId: string }) => env.actorId;',
     message: null,
   },
   {
-    path: 'libs/zz-client-ts/src/sign-in.tsx',
+    path: 'product/probe/zz-client/src/sign-in.tsx',
     source:
       "import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';",
-    message: 'Product code knows auth only through the @pkgs/auth port',
+    message: 'Product code knows auth only through the',
   },
   {
-    path: 'libs/zz-server-ts/src/me-route.ts',
+    path: 'product/probe/zz-server/src/me-route.ts',
     source: "import { clerkClient } from '@clerk/backend';",
-    message: 'Product code knows auth only through the @pkgs/auth port',
+    message: 'Product code knows auth only through the',
   },
   {
-    path: 'libs/zz-server-ts/src/admin.ts',
+    path: 'product/probe/zz-server/src/admin.ts',
     source: "const admin = await import('firebase-admin/auth');",
-    message: 'Product code knows auth only through the @pkgs/auth port',
+    message: 'Product code knows auth only through the',
   },
   {
     path: 'pkgs/auth-root-shared-ts/src/port.ts',
     source:
       "export { INHOUSE_AUTH_PROVIDER } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';",
-    message: 'Product code knows auth only through the @pkgs/auth port',
+    message: 'Product code knows auth only through the',
   },
   {
-    path: 'libs/zz-server-ts/src/me-port-route.ts',
+    path: 'product/probe/zz-server/src/me-port-route.ts',
     source:
       "import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';",
     message: null,
@@ -121,23 +121,23 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'libs/zz-harness-ts/src/idp-driver.ts',
+    path: 'product/probe/zz-harness/src/idp-driver.ts',
     source:
       "import { IdpRepository } from '@pkgs/auth-inhouse-server-ts/idp-repository';",
     message: null,
   },
   {
-    path: 'pkgs/zz/tests/unpinned.test.ts',
+    path: 'platform/probe/zz/tests/unpinned.test.ts',
     source: 'fc.assert(fc.property(fc.nat(), (n) => n >= 0));',
     message: 'Run properties through assertProperty',
   },
   {
-    path: 'pkgs/zz/tests/sampled.test.ts',
+    path: 'platform/probe/zz/tests/sampled.test.ts',
     source: 'const [x] = fc.sample(fc.nat(), 1);',
     message: 'Run properties through assertProperty',
   },
   {
-    path: 'pkgs/zz/tests/pinned.test.ts',
+    path: 'platform/probe/zz/tests/pinned.test.ts',
     source: "assertProperty('n', fc.property(fc.nat(), (n) => n >= 0));",
     message: null,
   },
@@ -147,67 +147,67 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: null,
   },
   {
-    path: 'pkgs/zz/tests/aliased.test.ts',
+    path: 'platform/probe/zz/tests/aliased.test.ts',
     source: "import { assert as run } from 'fast-check';",
     message: 'importing fast-check',
   },
   {
-    path: 'pkgs/zz/tests/arbitraries.test.ts',
+    path: 'platform/probe/zz/tests/arbitraries.test.ts',
     source: "import { type Arbitrary } from 'fast-check';",
     message: null,
   },
   {
-    path: 'pkgs/zz/tests/mock.test.ts',
+    path: 'platform/probe/zz/tests/mock.test.ts',
     source: "mock.module('./service', () => ({}));",
     message: 'Module mocks bypass application code',
   },
   {
-    path: 'pkgs/zz/tests/noop.test.ts',
+    path: 'platform/probe/zz/tests/noop.test.ts',
     source: 'setHotAssertsEnabled(false);',
     message: 'Tests must keep runtime assertions enabled',
   },
   {
-    path: 'pkgs/zz/tests/skip.test.ts',
+    path: 'platform/probe/zz/tests/skip.test.ts',
     source: "test.skip('x', () => {});",
     message: 'Skipped tests are banned',
   },
   {
-    path: 'pkgs/zz/tests/todo.test.ts',
+    path: 'platform/probe/zz/tests/todo.test.ts',
     source: "it.todo('x');",
     message: 'Skipped tests are banned',
   },
   {
-    path: 'pkgs/zz/tests/conditional.test.ts',
+    path: 'platform/probe/zz/tests/conditional.test.ts',
     source: "describe.if(ok)('x', () => {});",
     message: 'Skipped tests are banned',
   },
   {
-    path: 'pkgs/zz/tests/only.test.ts',
+    path: 'platform/probe/zz/tests/only.test.ts',
     source: "test.only('x', () => {});",
     message: 'Focused tests are banned',
   },
   {
-    path: 'pkgs/zz/tests/failing.test.ts',
+    path: 'platform/probe/zz/tests/failing.test.ts',
     source: "test.failing('x', () => {});",
     message: 'Expected-failure tests are banned',
   },
   {
-    path: 'pkgs/zz/tests/plain.test.ts',
+    path: 'platform/probe/zz/tests/plain.test.ts',
     source: "test('x', () => {});",
     message: null,
   },
   {
-    path: 'libs/zz/src/monotonic-default.ts',
+    path: 'product/probe/zz/src/monotonic-default.ts',
     source: 'const clock = monotonicClock;',
     message: 'monotonicClock only in tests',
   },
   {
-    path: 'pkgs/zz/tests/virtual.test.ts',
+    path: 'platform/probe/zz/tests/virtual.test.ts',
     source: 'harness.timers.setTimeout(done, 30);',
     message: null,
   },
   {
-    path: 'pkgs/zz/tests/broker.contract.test.ts',
+    path: 'platform/probe/zz/tests/broker.contract.test.ts',
     source: 'const clock = wallClock;',
     message: null,
   },

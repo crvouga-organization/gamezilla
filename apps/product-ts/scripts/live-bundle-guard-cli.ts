@@ -1,6 +1,5 @@
 // @io-wall-ok process environment
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import {
   assertLiveClientBuildEnv,
@@ -10,7 +9,7 @@ import {
 import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
 
-const productRoot = join(fileURLToPath(import.meta.url), '..', '..');
+const productRoot = join(import.meta.dirname, '..');
 const fs = wallNodeFs();
 
 const USAGE = `usage: live-bundle-guard-cli.ts <verify-env|verify-dist>

@@ -10,7 +10,6 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { executionId, files } from '@pkgs/experience-harness-ts/artifacts';
-import { compare } from '@pkgs/experience-harness-ts/compare';
 import {
   coverageReport,
   type Feedback,
@@ -20,12 +19,12 @@ import {
   manifest,
   type Scenario,
 } from '@pkgs/experience-harness-ts/contracts';
-import { coverage } from '@pkgs/experience-harness-ts/coverage';
 import { screenReport } from '@pkgs/experience-harness-ts/screen-report';
-import { version } from '@pkgs/experience-harness-ts/version';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { root, storage } from './environment';
+import { compare, version } from './repository';
+import { coverage } from './spec-coverage';
 
 export function readLibrary(specs: Scenario[]): Library {
   mkdirSync(storage, { recursive: true });

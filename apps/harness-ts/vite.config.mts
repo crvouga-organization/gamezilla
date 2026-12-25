@@ -1,13 +1,12 @@
 // @io-wall-ok process environment
+
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import { getConfig } from '@lingui/conf';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
-import {
-  DEFAULT_WORKSPACE_SCOPES,
-  workspaceExportsResolver,
-} from '@pkgs/vite-exports-server-ts/workspace';
+import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
 import {
   compileDesignSystem,
   designSystemViteSetup,
@@ -18,7 +17,7 @@ import solid from '@solidjs/vite-plugin';
 import { defineConfig, type PluginOption } from 'vite';
 
 const harnessDir = import.meta.dirname;
-const repoRoot = resolve(harnessDir, '../..');
+const repoRoot = findWorkspaceRoot(harnessDir);
 const publicDir = resolve(harnessDir, 'public');
 
 const linguiConfig = getConfig({
@@ -47,7 +46,7 @@ export default defineConfig(({ mode }) => {
   const plugins: PluginOption[] = [
     ...designSystem.plugins,
     brandHtmlPlugin(),
-    workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
+    workspaceExportsResolver({ repoRoot }),
     sqliteWebAssets({
       repoRoot,
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),

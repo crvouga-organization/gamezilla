@@ -12,6 +12,7 @@
         "@pkgs/billing-providers-server-ts#src",
         "@pkgs/billing-root-shared-ts#src",
         "@pkgs/database-url-policy-shared-ts#src",
+        "@pkgs/fs-server-ts#src",
         "@pkgs/logger-shared-ts#src",
         "@pkgs/sql-client-postgres-server-ts#src"
       ]

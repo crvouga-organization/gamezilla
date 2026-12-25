@@ -52,7 +52,6 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { prefix: '/api/observability', group: 'telemetry' },
   { prefix: '/api/observatory-live', group: 'telemetry' },
   { prefix: '/api/health', group: 'machine' },
-  { prefix: '/api/synthetic-population-worker', group: 'machine' },
   { prefix: '/api/feedback', group: 'machine' },
 ];
 

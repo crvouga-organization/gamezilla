@@ -13,7 +13,7 @@ function task(id: string, dependencies: string[] = []): VerifyTask {
     hit: false,
     source: null,
     command: 'bun test',
-    directory: 'pkgs/example',
+    directory: 'platform/db/example',
     durationSource: 'history',
   };
 }

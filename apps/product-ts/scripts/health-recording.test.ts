@@ -5,8 +5,8 @@ import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-
 import { checkRecorder } from './health-recording';
 
 const LANES = [
-  'specs/runtime/serving-people.feature',
-  'specs/runtime/reaching-the-app.feature',
+  'specs/app-shell/serving-people.feature',
+  'specs/app-shell/reaching-the-app.feature',
 ];
 
 const passed = (specUri: string): EvidenceRecord => ({

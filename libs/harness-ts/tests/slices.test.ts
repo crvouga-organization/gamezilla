@@ -56,7 +56,7 @@ describe('composeHarnessSlices', () => {
     ]);
     expect(
       composition.servers({ billing: null, rooms }).map((s) => s.name)
-    ).toEqual(['friends', 'notifications', 'population-administration']);
+    ).toEqual(['friends', 'notifications']);
   });
 
   test('always includes the platform subs', () => {
@@ -66,28 +66,15 @@ describe('composeHarnessSlices', () => {
     );
   });
 
-  // regression: harness-identity-population-table-missing
-  test('identity finds the population table in a composition that lists no slices', () => {
-    expect(composeHarnessSlices('probe', []).app.tableNames).toContain(
-      'population_users'
-    );
-  });
-
-  // regression: harness-composition-missing-population-directory
-  test('keeps the tables auth classifies sessions against in every composition', () => {
-    const composition = composeHarnessSlices('probe', [PROFILE]);
-    expect([...composition.app.subNames]).toContain('synthetic-population');
-  });
-
   test("a suite's slice replaces the platform's slice for the same sub", () => {
-    const population: HarnessSlice = {
-      name: 'synthetic-population',
-      server: () => server('synthetic-population'),
+    const permissions: HarnessSlice = {
+      name: 'permissions',
+      server: () => server('permissions'),
     };
-    const composition = composeHarnessSlices('probe', [population]);
+    const composition = composeHarnessSlices('probe', [permissions]);
     expect(
       composition.servers({ billing: null, rooms }).map((s) => s.name)
-    ).toEqual(['synthetic-population']);
+    ).toEqual(['permissions']);
   });
 
   test('rejects a slice listed twice', () => {

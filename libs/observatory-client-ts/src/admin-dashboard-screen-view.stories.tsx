@@ -53,7 +53,6 @@ function withReports(
       denial={args.denial}
       online={args.online}
       onObservatory={args.onObservatory}
-      onPopulation={tools === 'all' ? args.onPopulation : undefined}
       onPuzzles={tools === 'all' ? args.onPuzzles : undefined}
       onSignOut={args.onSignOut}
       reports={
@@ -100,7 +99,6 @@ const meta = {
   args: {
     online: { state: 'ready', tally: tallyOnlineNow(ONLINE_NOW) },
     onObservatory: fn().mockName('onObservatory'),
-    onPopulation: fn().mockName('onPopulation'),
     onPuzzles: fn().mockName('onPuzzles'),
     onSignOut: fn().mockName('onSignOut'),
   },
@@ -112,7 +110,6 @@ type Story = StoryObj<typeof meta>;
 /**
  * An administrator's dashboard with nothing waiting: "No open reports"
  * leads, then the User Observatory with how many are online now, the
- * Synthetic Population and the puzzle catalogues, with Sign out in the
  * header.
  */
 export const Dashboard: Story = {

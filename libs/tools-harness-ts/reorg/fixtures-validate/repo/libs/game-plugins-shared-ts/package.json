@@ -1,0 +1,11 @@
+{
+  "name": "@libs/game-plugins-shared-ts",
+  "version": "0.0.0",
+  "private": true,
+  "category": "isomorphic",
+  "language": "typescript",
+  "dependencies": {
+    "@libs/pong-client-ts": "workspace:*",
+    "@libs/chess-client-ts": "workspace:*"
+  }
+}

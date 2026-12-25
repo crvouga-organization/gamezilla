@@ -1,0 +1,7 @@
+[
+  {
+    "file": "libs/web-dev-env-server-ts/turbo.json",
+    "find": "        \"$TURBO_ROOT$/apps/{product,product-client}-ts/package.json\"\n",
+    "replace": "        \"$TURBO_ROOT$/apps/stack/package.json\",\n        \"$TURBO_ROOT$/apps/client/package.json\"\n"
+  }
+]

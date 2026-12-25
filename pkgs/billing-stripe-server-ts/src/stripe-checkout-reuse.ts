@@ -1,6 +1,6 @@
 import { stripePaidCheckoutReturnUrl } from '@pkgs/billing-root-shared-ts/checkout-return';
-import { isMembershipLive } from '@pkgs/billing-root-shared-ts/precedence';
-import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
+import { isSubscriptionLive } from '@pkgs/billing-root-shared-ts/precedence';
+import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
 import type Stripe from 'stripe';
 
 const CHECKOUT_REUSE_MARGIN_S = 10 * 60;
@@ -15,7 +15,7 @@ export async function liveStripeSubscription(
     customer,
     limit: 100,
   })) {
-    if (isMembershipLive(membershipStatusOf(subscription.status))) {
+    if (isSubscriptionLive(subscriptionStatusOf(subscription.status))) {
       return { ...subscription };
     }
   }

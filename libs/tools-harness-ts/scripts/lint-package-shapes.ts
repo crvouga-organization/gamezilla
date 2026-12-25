@@ -8,6 +8,7 @@ export type PackageManifest = {
   packageManager?: string;
   catalog?: Record<string, string>;
   specDomains?: readonly string[];
+  specFiles?: readonly string[];
   category?: string;
   language?: string;
   wallModules?: Record<string, string>;
@@ -91,6 +92,7 @@ function hasPackageDependencies(value: Record<string, unknown>): boolean {
 function hasPackageDeclarations(value: Record<string, unknown>): boolean {
   return (
     isOptional(value['specDomains'], isStringArray) &&
+    isOptional(value['specFiles'], isStringArray) &&
     isOptional(value['wallModules'], isStringRecord) &&
     isOptional(value['externalDeclarations'], isExternalDeclarations)
   );

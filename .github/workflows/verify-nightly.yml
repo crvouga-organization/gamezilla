@@ -649,7 +649,7 @@ jobs:
         uses: ./.github/actions/visual-renderer
         timeout-minutes: 2
       - name: Verify diagnostic tooling
-        run: bunx turbo run lint tc test ci:goals --filter=@libs/tools-harness-ts --concurrency=1
+        run: bunx turbo run lint tc test ci:goals --filter=@libs/tools-harness-ts --filter=@libs/release-gate-harness-ts --concurrency=1
       - name: Export retained Storybook evidence only
         if: ${{ inputs.storybook-evidence-run != '' }}
         env:
@@ -835,8 +835,7 @@ jobs:
           set -euo pipefail
           [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
           git merge-base --is-ancestor "$REVISION" origin/main
-          cp libs/tools-harness-ts/scripts/ci-stage.ts "$RUNNER_TEMP/pr-tasks.ts"
-          cp libs/tools-harness-ts/scripts/pr-load.ts "$RUNNER_TEMP/pr-load.ts"
+          cp --parents workspace-tools.json libs/tools-harness-ts/scripts/{checked-shape,lint-package-inputs,workspace-tools,ci-stage,pr-load}.ts "$RUNNER_TEMP"
           git switch --detach "$REVISION"
       - uses: ./.github/actions/setup
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
@@ -844,7 +843,7 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           tools: bun node gh opentofu gitleaks actionlint
       - name: Execute PR checks
-        run: bun "$RUNNER_TEMP/pr-load.ts"
+        run: bun "$RUNNER_TEMP/libs/tools-harness-ts/scripts/pr-load.ts"
       - name: Retain measurements
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

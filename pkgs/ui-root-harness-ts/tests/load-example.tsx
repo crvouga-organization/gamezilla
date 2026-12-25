@@ -1,5 +1,17 @@
+import { pathToFileURL } from 'node:url';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { spaceStoryViewpoint } from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
 import type { Component } from 'solid-js';
+
+const spaceUi = workspaceByName(
+  readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
+  '@pkgs/space-ui-client-ts'
+);
+const spaceUiSources = new URL('src/', pathToFileURL(spaceUi.directory + '/'));
 
 function isExampleModule(value: unknown): value is { default: Component } {
   return (
@@ -14,8 +26,7 @@ export async function loadExample(file: string, root: URL): Promise<Component> {
   const loaded: unknown = await import(new URL(file, root).href);
   if (!isExampleModule(loaded))
     throw new Error(`${file} has no default component export`);
-  if (!root.pathname.endsWith('/space-ui-client-ts/src/'))
-    return loaded.default;
+  if (root.href !== spaceUiSources.href) return loaded.default;
 
   const args = {
     viewpoint: spaceStoryViewpoint('host'),

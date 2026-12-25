@@ -2,9 +2,6 @@ import * as z from 'zod';
 
 export const LIVE_HEARTBEAT_MS = 15_000;
 export const LIVE_ONLINE_WINDOW_MS = 40_000;
-export const LIVE_FRAME_INTERVAL_MS = 1_000;
-export const LIVE_WATCH_LEASE_MS = 15_000;
-export const LIVE_FRAME_MAX_CHARS = 400_000;
 
 const LIVE_PLACES = [
   'spaces',
@@ -26,13 +23,6 @@ const LIVE_ACTIVITIES = ['browsing', 'looking', 'playing'] as const;
 export const liveActivitySchema = z.enum(LIVE_ACTIVITIES);
 export type LiveActivity = z.infer<typeof liveActivitySchema>;
 
-export const LIVE_KINDS = ['person', 'synthetic'] as const;
-export type LiveKind = (typeof LIVE_KINDS)[number];
-
-export const ONLINE_NOW_FILTERS = ['everyone', 'people', 'synthetic'] as const;
-export const onlineNowFilterSchema = z.enum(ONLINE_NOW_FILTERS);
-export type OnlineNowFilter = z.infer<typeof onlineNowFilterSchema>;
-
 export const liveHeartbeatSchema = z.object({
   place: livePlaceSchema,
   activity: liveActivitySchema,
@@ -40,16 +30,9 @@ export const liveHeartbeatSchema = z.object({
 });
 export type LiveHeartbeat = z.infer<typeof liveHeartbeatSchema>;
 
-export const liveFrameSchema = z.object({
-  html: z.string().max(LIVE_FRAME_MAX_CHARS),
-  capturedAtMs: z.number().nonnegative(),
-});
-export type LiveFrame = z.infer<typeof liveFrameSchema>;
-
-export type LiveHeartbeatAnswer = { readonly watched: boolean };
+export type LiveHeartbeatAnswer = { readonly watched: false };
 
 export const OBSERVATORY_TOPIC = 'observatory:live';
-export const OBSERVATORY_FRAME_SOURCE = 'observatory:frame';
 
 interface RouteRule {
   readonly place: LivePlace;

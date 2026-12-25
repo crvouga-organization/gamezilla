@@ -14,7 +14,6 @@ const ACCOUNT_CACHE_MAX = 2_048;
 type AccountCacheEntry = {
   readonly accountId: string;
   readonly externalUserId: string;
-  readonly populationAddress: boolean | undefined;
   readonly exp: number;
   readonly seq: number;
 };
@@ -149,7 +148,6 @@ function writeCachedAccount(
   entry: {
     readonly accountId: string;
     readonly externalUserId: string;
-    readonly populationAddress: boolean | undefined;
     readonly readSeq: number;
   },
   now: () => number
@@ -167,7 +165,6 @@ function writeCachedAccount(
   cache.set(key, {
     accountId: entry.accountId,
     externalUserId: entry.externalUserId,
-    populationAddress: entry.populationAddress,
     exp: now() + ACCOUNT_CACHE_TTL_MS,
     seq: entry.readSeq,
   });

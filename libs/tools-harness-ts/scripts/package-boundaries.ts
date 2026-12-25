@@ -1,9 +1,11 @@
 // @io-wall-ok filesystem
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, posix, relative } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import {
+  flatTierViolations,
   languageViolations,
   nativeGraphViolations,
   nativeSourceViolations,
@@ -19,20 +21,29 @@ import {
   compact,
   type Manifest,
   type ModuleFile,
-  readManifest,
 } from './package-manifest';
-import { CATEGORIES, type Category, categoryOfName } from './package-names';
+import { CATEGORIES, type Category } from './package-names';
 import { platformLoadViolation } from './package-platform-loads';
 import { privatePackageImports } from './private-package-imports';
 import { isProductionSource } from './production-source';
 import { reviewBoundaryViolations } from './review-boundaries';
 import { type SourceImport, sourceImports } from './source-imports';
+import { workspaceImportViolations } from './workspace-edges';
+import {
+  readWorkspaceModel,
+  tierOf,
+  type WorkspaceModel,
+  type WorkspacePackage,
+  workspaceName,
+  workspaceRoot,
+} from './workspace-model';
 
 const ALLOWED: Readonly<Record<Category, readonly Category[]>> = {
-  isomorphic: ['isomorphic'],
-  client: ['client', 'isomorphic'],
-  server: ['server', 'isomorphic'],
-  harness: ['harness', 'client', 'server', 'isomorphic'],
+  shared: ['shared', 'isomorphic'],
+  isomorphic: ['shared', 'isomorphic'],
+  client: ['client', 'shared', 'isomorphic'],
+  server: ['server', 'shared', 'isomorphic'],
+  harness: CATEGORIES,
 };
 
 const PLATFORM = ['auth', 'app-config', 'permissions', 'test-ids'] as const;
@@ -70,10 +81,25 @@ const FAMILIES = [
   'sub',
 ].sort((a, b) => b.length - a.length);
 
+const PRODUCT_FAMILIES = [
+  [/^app-shell-(?:client|harness|server|shared)$/, COMPOSITION_ROOT],
+  [/^app-shell-/, undefined],
+  [/^app-module-/, 'sub'],
+  [/^game-plugins-/, 'games'],
+  [/^test-world-/, 'harness'],
+] as const;
+
+function startsFamily(name: string, family: string): boolean {
+  return name === family || name.startsWith(family + '-');
+}
+
 export function familyOf(name: string): string | undefined {
-  if (!name.startsWith('@libs/')) return undefined;
-  const rest = name.slice('@libs/'.length);
-  return FAMILIES.find((f) => rest === f || rest.startsWith(`${f}-`));
+  const [scope, family = ''] = name.split('/');
+  if (scope === '@product') {
+    const mapped = PRODUCT_FAMILIES.find(([pattern]) => pattern.test(family));
+    if (mapped) return mapped[1];
+  } else if (scope !== '@libs') return undefined;
+  return FAMILIES.find((prefix) => startsFamily(family, prefix));
 }
 
 type Rule = {
@@ -116,11 +142,8 @@ type ImportContext = {
   readonly path: string;
   readonly category: Category;
   readonly rule: Rule | undefined;
+  readonly workspace: ReadonlyMap<string, Manifest>;
 };
-
-function dependencyOf(specifier: string): string | undefined {
-  return /^(@(?:apps|libs|pkgs)\/[^/]+)/.exec(specifier)?.[1];
-}
 
 function leavesPackageViolation(
   path: string,
@@ -147,7 +170,10 @@ function categoryImportViolation(
   context: ImportContext,
   dep: string | undefined
 ): string | undefined {
-  const depCategory = dep === undefined ? undefined : categoryOfName(dep);
+  const depCategory =
+    dep === undefined
+      ? undefined
+      : categoryOf(context.workspace.get(dep) ?? {});
   if (
     depCategory === undefined ||
     ALLOWED[context.category].includes(depCategory)
@@ -167,7 +193,7 @@ function sourceImportViolation(
   context: ImportContext
 ): string | undefined {
   const spec = reference.specifier;
-  const dep = dependencyOf(spec);
+  const dep = workspaceName(spec);
   return (
     leavesPackageViolation(context.path, spec) ??
     forbiddenFamilyImportViolation(context, dep) ??
@@ -189,6 +215,7 @@ function forbiddenDeclarationViolation(
 type CategoryContext = {
   readonly category: Category;
   readonly rule: Rule | undefined;
+  readonly workspace: ReadonlyMap<string, Manifest>;
   readonly neutral: ReadonlySet<string> | undefined;
 };
 
@@ -198,9 +225,9 @@ function workspaceLinkViolation(
   version: string,
   context: CategoryContext
 ): string | undefined {
-  if (!version.startsWith('workspace:') || !/^@(apps|libs|pkgs)\//.test(dep))
+  if (!version.startsWith('workspace:') || !workspaceName(dep))
     return undefined;
-  const depCategory = categoryOfName(dep);
+  const depCategory = categoryOf(context.workspace.get(dep) ?? {});
   if (depCategory === undefined)
     return context.neutral?.has(dep)
       ? undefined
@@ -241,15 +268,10 @@ function componentSliceNames(
 
 function isComponentSlice(
   path: string,
-  tier: string,
-  category: Category,
   componentSlices: ReadonlySet<string | undefined>
 ): boolean {
   return (
-    category === 'client' &&
-    tier === 'pkgs' &&
-    /^src\/[^/]+\/[^/]+$/.test(path) &&
-    componentSlices.has(path.split('/')[1])
+    /^src\/[^/]+\/[^/]+$/.test(path) && componentSlices.has(path.split('/')[1])
   );
 }
 
@@ -270,8 +292,10 @@ export function categoryViolations(
   manifest: Manifest,
   options: {
     readonly tier: string;
+    readonly designComponents?: boolean;
     readonly sources: readonly ModuleFile[];
     readonly neutral?: ReadonlySet<string>;
+    readonly workspace?: ReadonlyMap<string, Manifest>;
   }
 ): readonly string[] {
   const category = categoryOf(manifest);
@@ -284,15 +308,21 @@ export function categoryViolations(
     category,
     rule: RULES.get(familyOf(manifest.name ?? '') ?? ''),
     neutral: options.neutral,
+    workspace: options.workspace ?? new Map(),
   };
-  const componentSlices = componentSliceNames(options.sources);
+  const mayGroupComponents =
+    category === 'client' &&
+    (tierOf(options.tier) === 'platform' || options.designComponents === true);
+  const componentSlices = componentSliceNames(
+    mayGroupComponents ? options.sources : []
+  );
   return [
     ...declaredDependencyViolations(manifest, context),
     ...options.sources.flatMap((file) => [
       ...compact([
         flatSourceViolation(
           file.path,
-          isComponentSlice(file.path, options.tier, category, componentSlices)
+          isComponentSlice(file.path, componentSlices)
         ),
       ]),
       ...sourceImports(file.text, file.path).flatMap((reference) =>
@@ -302,6 +332,7 @@ export function categoryViolations(
             path: file.path,
             category,
             rule: context.rule,
+            workspace: context.workspace,
           }),
         ])
       ),
@@ -337,7 +368,7 @@ function gameApiImportViolation(
   specifier: string,
   workspace: ReadonlyMap<string, Manifest>
 ): string | undefined {
-  const match = /^(@(?:libs|pkgs)\/[^/]+)\/(.+)$/.exec(specifier);
+  const match = /^(@[^/]+\/[^/]+)\/(.+)$/.exec(specifier);
   if (match === null) return undefined;
   const [, dependency = '', module = ''] = match;
   const api = workspace.get(dependency)?.gameApi;
@@ -371,28 +402,6 @@ export function gameApiViolations(
       ? []
       : importedGameApiViolations(options.sources, options.workspace)),
   ];
-}
-
-function workspaceManifests(pkgDir: string): {
-  readonly byName: ReadonlyMap<string, Manifest>;
-  readonly byDir: ReadonlyMap<string, string>;
-} {
-  const root = join(pkgDir, '..', '..');
-  const byName = new Map<string, Manifest>();
-  const byDir = new Map<string, string>();
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    const dir = join(root, tier);
-    if (!existsSync(dir)) continue;
-    for (const entry of readdirSync(dir)) {
-      const file = join(dir, entry, 'package.json');
-      if (!existsSync(file)) continue;
-      const other = readManifest(file);
-      if (other?.name === undefined) continue;
-      byName.set(other.name, other);
-      byDir.set(`${tier}/${entry}`, other.name);
-    }
-  }
-  return { byName, byDir };
 }
 
 const NOT_OWNED = new Set([
@@ -430,21 +439,37 @@ function packageFiles(dir: string): string[] {
 
 function languageAndNativeViolations(
   pkgDir: string,
-  manifest: Manifest,
-  workspace: ReturnType<typeof workspaceManifests>
+  manifest: WorkspacePackage,
+  workspace: WorkspaceModel
 ): readonly string[] {
-  const tier = slashPath(pkgDir).split('/').at(-2) ?? '';
   const native = {
-    dir: `${tier}/${slashPath(pkgDir).split('/').at(-1) ?? ''}`,
+    dir: manifest.dir,
     files: manifest.language === 'typescript' ? [] : packageFiles(pkgDir),
     read: (path: string) => readFileSync(join(pkgDir, path), 'utf8'),
-    packagesByDir: workspace.byDir,
+    packagesByDir: new Map(
+      workspace.packages.map((pkg) => [pkg.dir, pkg.name])
+    ),
   };
   return [
-    ...languageViolations(manifest, { tier, workspace: workspace.byName }),
+    ...languageViolations(manifest, { workspace: workspace.byName }),
+    ...(workspace.modern
+      ? []
+      : flatTierViolations(manifest, manifest.tier ?? '', workspace.byName)),
     ...nativeGraphViolations(manifest, native),
     ...nativeSourceViolations(manifest, native),
   ];
+}
+
+function productGameIdentities(
+  manifest: WorkspacePackage,
+  modules: readonly ModuleFile[],
+  workspace: WorkspaceModel
+) {
+  if (manifest.tier !== 'product') return [];
+  return gameIdentityViolations(manifest, {
+    gameIds: new Set(workspace.packages.flatMap((pkg) => pkg.game ?? [])),
+    sources: modules.filter(({ path }) => /^(src|tests)\//.test(path)),
+  });
 }
 
 export function packageBoundaryViolations(
@@ -452,21 +477,33 @@ export function packageBoundaryViolations(
   modules: readonly { readonly path: string; readonly text: string }[],
   stylesheets: readonly ModuleFile[] = []
 ): readonly string[] {
-  const dir = slashPath(pkgDir).split('/').slice(-2).join('/');
-  const tier = dir.split('/')[0] ?? '';
-  const manifests = workspaceManifests(pkgDir);
+  const root = workspaceRoot(pkgDir);
+  const dir = slashPath(relative(root, pkgDir));
+  const manifests = readWorkspaceModel(root);
   const workspace = manifests.byName;
-  const manifest = workspace.get(`@${dir}`);
+  const manifest = manifests.byDir.get(dir);
   if (!manifest) return [`missing workspace package for ${dir}`];
+  const tier = manifest.tier ?? '';
   const src = modules.filter((file) => file.path.startsWith('src/'));
   const production = src.filter(
     (file) => !/\.test\.[cm]?[jt]sx?$/.test(file.path)
   );
   return [
-    ...reviewBoundaryViolations(manifest, [...modules, ...stylesheets]),
-    ...privatePackageImports({ dir, files: modules, workspace }),
+    ...reviewBoundaryViolations(
+      manifest,
+      [...modules, ...stylesheets],
+      manifests
+    ),
+    ...privatePackageImports({
+      dir,
+      files: modules,
+      workspace,
+      owner: manifests.owner,
+    }),
     ...categoryViolations(manifest, {
       tier,
+      designComponents: DESIGN_SYSTEM_PACKAGES.has(dir),
+      workspace,
       neutral: new Set(
         [...workspace]
           .filter(([, other]) => other.language === 'neutral')
@@ -476,8 +513,9 @@ export function packageBoundaryViolations(
     }),
     ...languageAndNativeViolations(pkgDir, manifest, manifests),
     ...gameViolations(manifest, workspace),
+    ...workspaceImportViolations(manifest, modules, manifests),
     ...gameDomainViolations(manifest, { sources: production }),
-    ...gamePluginViolations(manifest, workspace),
+    ...gamePluginViolations(manifest, workspace, tier),
     ...gameApiViolations(manifest, {
       workspace,
       modules: new Set(
@@ -487,15 +525,6 @@ export function packageBoundaryViolations(
         /^(src|tests|scripts)\//.test(path)
       ),
     }),
-    ...(tier === 'libs'
-      ? gameIdentityViolations(manifest, {
-          gameIds: new Set(
-            [...workspace.values()].flatMap((other) =>
-              other.game === undefined ? [] : [other.game]
-            )
-          ),
-          sources: modules.filter(({ path }) => /^(src|tests)\//.test(path)),
-        })
-      : []),
+    ...productGameIdentities(manifest, modules, manifests),
   ];
 }

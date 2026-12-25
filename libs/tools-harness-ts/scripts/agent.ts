@@ -1,4 +1,5 @@
 // @io-wall-ok process filesystem clock
+
 import { existsSync } from 'node:fs';
 import { check, diff, types } from './agent-check';
 import { safePath, search } from './agent-files';
@@ -10,6 +11,7 @@ import {
   run,
 } from './agent-output';
 import { runLocalCommand } from './local-verify-command';
+import { workspace } from './workspace-tools';
 
 const help = `bun agent COMMAND [query] [options]
 scope --path workspace-or-file              owner, local issue overlaps, consumers
@@ -52,7 +54,7 @@ function doctor(): Report {
   }
   for (const path of [
     'node_modules/typescript/package.json',
-    'libs/product-identity/product-identity.json',
+    ...workspace.requiredFiles,
   ]) {
     const ok = existsSync(path);
     if (!ok) code = 1;

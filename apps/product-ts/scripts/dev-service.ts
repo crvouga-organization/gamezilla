@@ -1,8 +1,7 @@
 #!/usr/bin/env bun
 
-// @io-wall-ok clock timers filesystem process
+// @io-wall-ok clock timers process
 
-import { existsSync } from 'node:fs';
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
 import { devStackOptions } from './dev-options';
 import { resolveDevRepoRoot } from './dev-repo-root';
@@ -36,7 +35,7 @@ import {
   withdrawService,
 } from './stack-services';
 
-const REPO_ROOT = resolveDevRepoRoot(import.meta.dir, existsSync);
+const REPO_ROOT = resolveDevRepoRoot(import.meta.dir);
 const STOP_GRACE_MS = 5_000;
 const KEEP_ALIVE_MS = 60_000;
 
@@ -138,8 +137,7 @@ async function runFrontDoor(plan: StackPlan): Promise<never> {
       say(
         'stack',
         `${name} unavailable: ${error instanceof Error ? error.message : String(error)}`
-      ),
-    { includePopulation: false }
+      )
   );
   if (services.server && services.web && !plan.options.frozenWeb) {
     const origin = services.web.origin;

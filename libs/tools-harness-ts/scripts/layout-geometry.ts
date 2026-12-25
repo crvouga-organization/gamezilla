@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { walkSyntax } from './bounded-walk';
 import type { StabilitySource } from './layout-stability';
+import { sourceOwner } from './workspace-model';
 
 const LAYOUT_PROPERTY =
   /^(?:all|(?:(?:min|max)-)?(?:width|height|inline-size|block-size)|top|right|bottom|left|inset(?:-.+)?|margin(?:-.+)?|padding(?:-.+)?|border(?:-.+)?-width|border-width|font(?:-.+)?|line-height|letter-spacing|word-spacing|(?:row-|column-)?gap|grid(?:-.+)?|flex(?:-.+)?|display|position|float|columns|zoom)$/;
@@ -11,13 +12,23 @@ const MONITOR_NAMES = new Set(['__layoutStability', '__reportLayoutStability']);
 
 const MEASUREMENT_GLOBALS = new Set(['PerformanceObserver', 'LayoutShift']);
 
-const MONITOR_OWNERS =
-  /^(?:pkgs\/layout-stability-shared-ts\/|pkgs\/ui-root-harness-ts\/(?:tests\/storybook\/layout-stability\.checks\.ts$|tests\/layout-stability-fixtures\/|tests\/storybook\/connect-four\/performance\/)|libs\/tools-harness-ts\/scripts\/layout-geometry)/;
+function monitorOwner(path: string) {
+  return (
+    path.startsWith('pkgs/layout-stability-shared-ts/') ||
+    path.startsWith('libs/tools-harness-ts/scripts/layout-geometry') ||
+    path ===
+      'pkgs/ui-root-harness-ts/tests/storybook/layout-stability.checks.ts' ||
+    path.startsWith(
+      'pkgs/ui-root-harness-ts/tests/layout-stability-fixtures/'
+    ) ||
+    path.startsWith(
+      'pkgs/ui-root-harness-ts/tests/storybook/connect-four/performance/'
+    )
+  );
+}
 
 const TAILWIND_LAYOUT_TRANSITION =
   /(?:^|\s)(?:\S+:)?transition-(?:all\b|\[([^\]]+)\])/g;
-
-const STORY_CHECKS = /^pkgs\/ui-root-harness-ts\/tests\/storybook\//;
 
 const FIXTURE_NAMES = new Set(['layoutStability', 'layoutObserver']);
 
@@ -280,7 +291,7 @@ function tampersWithMeasurement(node: ts.Node): boolean {
 }
 
 function tamperProblem(place: Place, node: ts.Node): string | undefined {
-  if (MONITOR_OWNERS.test(place.file.path)) return undefined;
+  if (monitorOwner(place.file.path)) return undefined;
   const named = MONITOR_NAMES.has(stringText(node) ?? '');
   return named || tampersWithMeasurement(node)
     ? located(
@@ -305,7 +316,8 @@ function importsValue(node: ts.ImportDeclaration): boolean {
 }
 
 function runnerProblem(place: Place, node: ts.Node): string | undefined {
-  if (!STORY_CHECKS.test(place.file.path)) return undefined;
+  if (!place.file.path.startsWith('pkgs/ui-root-harness-ts/tests/storybook/'))
+    return undefined;
   const runner =
     ts.isImportDeclaration(node) &&
     /^(?:@playwright\/test|playwright(?:-core)?)$/.test(
@@ -358,8 +370,12 @@ function scriptViolations(
   return out;
 }
 
-const CLIENT_SOURCE = /^(?:apps|libs|pkgs)\/[^/]+\/(?:src|[^/]+\.css$)/;
-
+function clientSource(path: string) {
+  const owner = sourceOwner(path);
+  return (
+    !!owner && /^(?:src\/|[^/]+\.css$)/.test(path.slice(owner.dir.length + 1))
+  );
+}
 const TEST_SOURCE =
   /(^|\/)(?:tests|stories)\/|\.(?:test|stories|example)\.tsx?$/;
 
@@ -369,8 +385,7 @@ export function layoutGeometryViolations(
   return files.flatMap((file) => {
     if (file.path.endsWith('.css'))
       return TEST_SOURCE.test(file.path) ? [] : styleViolations(file);
-    const product =
-      CLIENT_SOURCE.test(file.path) && !TEST_SOURCE.test(file.path);
+    const product = clientSource(file.path) && !TEST_SOURCE.test(file.path);
     return scriptViolations(file, product);
   });
 }

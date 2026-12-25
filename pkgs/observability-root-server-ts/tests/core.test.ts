@@ -436,14 +436,14 @@ test('narrate prioritizes late errors and enforces a character budget', () => {
     durationMs: 20,
     status: 'error',
     statusMessage: `constraint failed\n${'private detail '.repeat(200)}`,
-    attributes: { [ATTR.CODE_FILE_PATH]: 'libs/example/src/query.ts' },
+    attributes: { [ATTR.CODE_FILE_PATH]: 'product/play/example/src/query.ts' },
   };
   const output = narrate([...healthy, lateError], {
     maxChars: 2_000,
     maxLines: 40,
   });
   expect(output).toContain('db.query [ERROR]');
-  expect(output).toContain('libs/example/src/query.ts');
+  expect(output).toContain('product/play/example/src/query.ts');
   expect(output).not.toContain('\nprivate detail');
   expect(output.length).toBeLessThanOrEqual(2_100);
 });

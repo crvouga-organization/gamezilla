@@ -12,6 +12,7 @@ import {
   STEP_LIMIT_DETAIL,
 } from './sql-resolve-types';
 import { storedBinding } from './sql-resolve-value';
+import { moduleOwner } from './workspace-model';
 
 type FactBox = { value: FileFacts | null | undefined };
 
@@ -436,22 +437,15 @@ function resolveRelative(
 }
 
 function resolvePackage(session: Session, spec: string): string | null {
-  const slash = spec.indexOf('/');
-  if (slash < 0) return null;
-  const name = spec.slice(slash + 1);
-  const sub = name.indexOf('/');
-  const pkg = sub < 0 ? name : name.slice(0, sub);
-  const rest = sub < 0 ? 'index' : name.slice(sub + 1);
-  for (const root of ['pkgs', 'libs', 'apps']) {
-    const found = firstExisting(session, `${root}/${pkg}/src/${rest}`, [
-      '.ts',
-      '.tsx',
-      '/index.ts',
-      '/index.tsx',
-    ]);
-    if (found !== null) return found;
-  }
-  return null;
+  const pkg = moduleOwner(spec);
+  if (!pkg) return null;
+  const rest = spec.slice(pkg.name.length + 1) || 'index';
+  return firstExisting(session, pkg.dir + '/src/' + rest, [
+    '.ts',
+    '.tsx',
+    '/index.ts',
+    '/index.tsx',
+  ]);
 }
 
 function firstExisting(

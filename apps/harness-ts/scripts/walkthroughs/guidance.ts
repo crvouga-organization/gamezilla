@@ -187,12 +187,12 @@ export const guidance = [
         'chess/puzzle-assistant-context',
         'chess/puzzle-assistant-accessibility',
         'chess/solve-move-rules',
-        'games/puzzle-accessibility',
-        'games/puzzle-opponent',
-        'games/puzzle-refusals',
-        'runtime/puzzle-return',
-        'chess-board/board-annotations',
-        'chess-board/board-feedback',
+        'play/puzzle-accessibility',
+        'play/puzzle-opponent',
+        'play/puzzle-refusals',
+        'app-shell/puzzle-return',
+        'chess/board-annotations',
+        'chess/board-feedback',
       ],
     },
     mistake
@@ -204,7 +204,7 @@ export const guidance = [
       description:
         'Filter a personal feed by theme and start a matching practice position.',
       states: ['themes', 'filtered', 'playable'],
-      sources: ['chess/puzzle-feed', 'games/puzzle-feed'],
+      sources: ['chess/puzzle-feed', 'play/puzzle-feed'],
     },
     forks
   ),
@@ -286,7 +286,7 @@ guidance.push(
       description:
         'Finish a chess puzzle, check the provisional rating and find the saved result in the log.',
       states: ['solved', 'provisional', 'recorded'],
-      sources: ['games/puzzle-rating', 'games/puzzle-stats'],
+      sources: ['play/puzzle-rating', 'play/puzzle-stats'],
     },
     history
   ),
@@ -297,7 +297,7 @@ guidance.push(
       description:
         'Check the allowance before and after starting a rated attempt, then reload.',
       states: ['unused', 'started', 'reopened'],
-      sources: ['games/puzzle-quota', 'games/puzzle-limits-by-kind'],
+      sources: ['play/puzzle-quota', 'play/puzzle-limits-by-kind'],
     },
     allowance
   )
@@ -470,7 +470,7 @@ guidance.push(
       description:
         'Close and reopen an offline solve, reconnect and verify the single entry and accuracy.',
       states: ['offline', 'reopened', 'solved', 'synced'],
-      sources: ['games/puzzle-guest-carryover'],
+      sources: ['play/puzzle-guest-carryover'],
     },
     carry
   ),
@@ -481,7 +481,7 @@ guidance.push(
       description:
         'Play through a full guest allowance using Skip, check for repeated puzzles and open the sign-in invitation.',
       states: ['unplayed', 'skipped', 'daily limit', 'sign in'],
-      sources: ['games/puzzle-exhaust', 'games/puzzle-limit-upgrade'],
+      sources: ['play/puzzle-exhaust', 'play/puzzle-limit-upgrade'],
     },
     quota
   ),
@@ -492,7 +492,7 @@ guidance.push(
       description:
         'Review the setup after a hinted move and return to the latest position.',
       states: ['hint', 'earlier position', 'guidance', 'latest'],
-      sources: ['chess/puzzle-refusals', 'games/puzzle-refusals'],
+      sources: ['chess/puzzle-refusals', 'play/puzzle-refusals'],
     },
     lookBack
   )

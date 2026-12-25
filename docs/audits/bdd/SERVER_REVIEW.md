@@ -1,6 +1,6 @@
 # Server enforcement and local actions
 
-**Verdict — FAIL.** The requester confirmed on 2026-12-15 that server comparisons remain required. The [coverage gate](../../../libs/tools-harness-ts/conformance/required-evidence.ts) generates the expected inputs from each decision. The [evaluator](../../../libs/tools-harness-ts/conformance/evaluate.ts) checks the declared cases and output fields. No exemption applies to any of the following inputs. See [every missing input](server-gaps.tsv) and [results by observer](comparison-results.tsv).
+**Verdict — FAIL.** The requester confirmed on 2026-12-15 that server comparisons remain required. The [coverage gate](../../../libs/release-gate-harness-ts/conformance/required-evidence.ts) generates the expected inputs from each decision. The [evaluator](../../../libs/release-gate-harness-ts/conformance/evaluate.ts) checks the declared cases and output fields. No exemption applies to any of the following inputs. See [every missing input](server-gaps.tsv) and [results by observer](comparison-results.tsv).
 
 ## Local actions requiring owner review
 

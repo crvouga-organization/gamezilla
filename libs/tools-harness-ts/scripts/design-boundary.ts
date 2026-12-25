@@ -1,8 +1,10 @@
+import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
 import { DESIGN_SYSTEM_PACKAGES } from './design-vocabulary';
+import { sourceOwner } from './workspace-model';
 
 const SOURCE = /\.(?:[cm]?[jt]sx?|css|html|svg)$/;
 const NOT_SOURCE =
-  /(?:^|\/)(?:tests?|node_modules|\.cache|dist|generated)\/|\.(?:test|spec)\.|\.d\.ts$|^(?:docs|specs)\//;
+  /(?:^|\/)(?:tests?|node_modules|\.cache|dist|generated)\/|\.(?:test|spec)\.|\.d\.ts$|^docs\//;
 
 const RAW_COLOR =
   /#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b|\b(?:rgba?|hsla?|oklch|oklab)\(/;
@@ -27,11 +29,11 @@ const LEAKS: readonly { name: string; test: RegExp }[] = [
 ];
 
 export function isAestheticSource(path: string): boolean {
-  return SOURCE.test(path) && !NOT_SOURCE.test(path);
+  return SOURCE.test(path) && !NOT_SOURCE.test(path) && !isSpecPath(path);
 }
 
 export function isDesignOwner(path: string): boolean {
-  return DESIGN_SYSTEM_PACKAGES.has(path.split('/').slice(0, 2).join('/'));
+  return DESIGN_SYSTEM_PACKAGES.has(sourceOwner(path)?.dir ?? '');
 }
 
 export function boundaryHits(path: string, text: string): string[] {

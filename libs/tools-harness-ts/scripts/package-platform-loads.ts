@@ -1,5 +1,6 @@
 import { isBuiltin } from 'node:module';
 import type { Category } from './package-names';
+import { layerOf } from './package-names';
 import type { SourceImport } from './source-imports';
 
 const CLIENT_ONLY =
@@ -80,7 +81,7 @@ export function platformLoadViolation(
     return `${context.path}: inject a ClientEnv port instead of importing ${reference.specifier}`;
   if (reference.typeOnly) return undefined;
   const spec = reference.specifier;
-  if (context.category === 'isomorphic')
+  if (layerOf(context.category) === 'shared')
     return isomorphicLoadViolation(context.path, spec);
   if (context.category === 'client')
     return clientLoadViolation(context.packageName, context.path, spec);

@@ -4,6 +4,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
 import { MAX_LOCKED_REWRITE_ROWS } from '@pkgs/db-schema-postgres-shared-ts/lock-budget';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
@@ -203,7 +208,7 @@ async function verifyIndexDeadlines(root: string, cmd: Commands) {
     SELECT i.indexrelid::integer AS oid, c.relname AS name, i.indisvalid AS valid
     FROM pg_index i JOIN pg_class c ON i.indexrelid=c.oid
     JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public'`);
-  runProbe(root, 'runtime-server-ts', 'index-deadline', 'index');
+  runProbe(root, '@libs/runtime-server-ts', 'index-deadline', 'index');
 }
 
 async function verifyPuzzleRatings(root: string, cmd: Commands) {
@@ -214,7 +219,7 @@ async function verifyPuzzleRatings(root: string, cmd: Commands) {
       current_setting('data_directory') AS dir
     WHERE current_database()='puzzle_rating' AND current_user='drill'
       AND current_schema()='public' AND inet_client_addr() IS NULL AND current_setting('listen_addresses')=''`);
-  runProbe(root, 'game-puzzle-shared-ts', 'rating-drill', 'rating');
+  runProbe(root, '@libs/game-puzzle-shared-ts', 'rating-drill', 'rating');
 }
 
 function runProbe(
@@ -227,7 +232,10 @@ function runProbe(
     process.execPath,
     ['run', 'tests/native-' + script + '.ts', root],
     {
-      cwd: join(import.meta.dir, '../../../libs', workspace),
+      cwd: workspaceByName(
+        readWorkspaces(findWorkspaceRoot(import.meta.dir)),
+        workspace
+      ).directory,
       env: {
         PATH: process.env['PATH'],
         HOME: root,

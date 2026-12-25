@@ -1,10 +1,12 @@
 // @io-wall-ok filesystem process locale
+
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { REPO_ROOT } from './lint-package-inputs';
 import { isProductionSource } from './production-source';
+import { repositoryWorkspace, sourceOwner } from './workspace-model';
 
 export type SqlColumnType =
   | 'uuid'
@@ -58,7 +60,9 @@ function columnToken(value: string): SqlColumnType | null {
 }
 
 export const SQL_CATALOG_GLOBS = [
-  'libs/*/src/**/*table*.ts',
+  ...repositoryWorkspace()
+    .packages.filter((pkg) => pkg.tier === 'product')
+    .map((pkg) => pkg.dir + '/src/**/*table*.ts'),
   'libs/game-session-sub-shared-ts/src/game-session-seats.ts',
   'libs/game-session-sub-shared-ts/src/lesson-completions.ts',
   'pkgs/auth-inhouse-shared-ts/src/tables.ts',
@@ -73,12 +77,17 @@ export const SQL_CATALOG_GLOBS = [
 export function isSqlCatalogSource(path: string): boolean {
   if (!isProductionSource(path)) return false;
   if (path.includes('/tests/')) return false;
-  if (path.includes('-harness-')) return false;
-  if (path.startsWith('pkgs/db-schema-')) return false;
-  if (path.startsWith('pkgs/db-indexes-')) return false;
-  if (path.startsWith('pkgs/sql-client-')) return false;
+  const pkg = sourceOwner(path);
+  if (pkg?.layer === 'harness') return false;
+  if (
+    pkg?.tier === 'platform' &&
+    /^(?:db-schema|db-indexes|sql-client)-/.test(
+      pkg.dir.split('/').at(-1) ?? ''
+    )
+  )
+    return false;
   if (path.endsWith('/define-table.ts')) return false;
-  return path.startsWith('libs/') || path.startsWith('pkgs/');
+  return pkg?.tier === 'product' || pkg?.tier === 'platform';
 }
 
 function propName(name: ts.PropertyName): string | null {
@@ -302,12 +311,7 @@ export function fixtureTablesInSource(
 }
 
 function packageRoot(path: string): string {
-  const parts = path.split('/');
-  const head = parts[0] ?? path;
-  const name = parts[1];
-  if (name === undefined) return head;
-  if (head !== 'libs' && head !== 'pkgs' && head !== 'apps') return head;
-  return `${head}/${name}`;
+  return sourceOwner(path)?.dir ?? path.split('/src/')[0] ?? path;
 }
 
 function absorbTables(

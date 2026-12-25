@@ -1,8 +1,21 @@
 import { expect, test } from 'bun:test';
 import { basename, dirname } from 'node:path';
 import { createWorkspaceResolver } from '@pkgs/bun-test-solid-client-ts/register';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+
+const scopes = [
+  ...new Set(
+    readWorkspaces(findWorkspaceRoot(import.meta.dirname))
+      .filter((workspace) => workspaceTier(workspace) !== 'apps')
+      .map(({ name }) => name.split('/')[0] ?? '')
+  ),
+];
 
 test('workspace resolution preserves native missing-export errors and remains usable afterward', () => {
   const resolve = createWorkspaceResolver((specifier, directory) =>
@@ -32,6 +45,7 @@ test('native and third-party imports are left to Bun without workspace intercept
     'node:fs',
     'solid-js',
     '@lingui/core',
+    '@apps/example/view',
     './view.tsx',
   ]) {
     expect(
@@ -44,11 +58,11 @@ test('generated workspace imports resolve once through their importing directory
   await assertProperty(
     'workspace resolver delegates without recursive alias resolution',
     fc.property(
-      fc.constantFrom('libs', 'pkgs'),
+      fc.constantFrom(...scopes),
       fc.stringMatching(/^[a-z]{1,12}$/),
       (scope, name) => {
-        const path = `@${scope}/${name}/view`;
-        const importer = `/workspace/${scope}/${name}/src/example.tsx`;
+        const path = `${scope}/${name}/view`;
+        const importer = `/workspace/${scope.slice(1)}/${name}/src/example.tsx`;
         const calls: string[][] = [];
         const resolve = createWorkspaceResolver((specifier, directory) => {
           calls.push([specifier, directory]);
@@ -58,7 +72,9 @@ test('generated workspace imports resolve once through their importing directory
         expect(resolve({ path, importer })).toEqual({
           path: `/native/${name}/view.tsx`,
         });
-        expect(calls).toEqual([[path, `/workspace/${scope}/${name}/src`]]);
+        expect(calls).toEqual([
+          [path, `/workspace/${scope.slice(1)}/${name}/src`],
+        ]);
       }
     )
   );

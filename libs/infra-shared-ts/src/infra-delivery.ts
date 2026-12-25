@@ -60,9 +60,11 @@ type Rule = {
   ) => { verb: Verb; target: string; env?: string } | null;
 };
 
+const INFRA_TASK_PACKAGE = '@libs/infra-server-ts';
+
 const RULES: readonly Rule[] = [
   {
-    pattern: /@libs\/infra-server-ts#(apply|drift):([\w-]+)/g,
+    pattern: new RegExp(INFRA_TASK_PACKAGE + '#(apply|drift):([\\w-]+)', 'g'),
     action: (m, stackOf) => {
       const target = stackOf(`${m[1]}:${m[2]}`);
       if (target === null) return null;

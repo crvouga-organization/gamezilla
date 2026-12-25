@@ -2,8 +2,8 @@ import { expect } from 'bun:test';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import {
-  membershipConfirmation,
-  membershipGrantsAccess,
+  subscriptionConfirmation,
+  subscriptionGrantsAccess,
 } from '@pkgs/billing-root-shared-ts/precedence';
 
 const DAY = 86_400_000;
@@ -45,9 +45,9 @@ function checkAt(offset: number) {
       periodEndMs: cause === 'offline' ? START + 30 * DAY : START,
       verifiedAtMs: START - DAY,
     };
-    w.memo.set('access', membershipGrantsAccess(reading, moment));
+    w.memo.set('access', subscriptionGrantsAccess(reading, moment));
     if (cause === 'unconfirmed')
-      w.memo.set('confirmation', membershipConfirmation(reading, moment));
+      w.memo.set('confirmation', subscriptionConfirmation(reading, moment));
   };
 }
 When('access is checked exactly at the seven-day deadline', checkAt(0));

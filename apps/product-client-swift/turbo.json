@@ -10,7 +10,7 @@
       "dependsOn": [
         "^src",
         "//#task:tokens:generate",
-        "@libs/tools-harness-ts#generate:brand-artifacts"
+        "@libs/release-gate-harness-ts#generate:brand-artifacts"
       ],
       "cache": false,
       "passThroughEnv": ["DEVELOPER_DIR", "HOME"]
@@ -19,7 +19,7 @@
       "dependsOn": [
         "^src",
         "//#task:tokens:generate",
-        "@libs/tools-harness-ts#generate:brand-artifacts"
+        "@libs/release-gate-harness-ts#generate:brand-artifacts"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",

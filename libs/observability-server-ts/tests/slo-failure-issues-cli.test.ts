@@ -32,7 +32,7 @@ const testSource = [
   "test('checkout completes', () => expect(checkout()).toBe(true));",
 ].join('\n');
 const regression = {
-  path: 'apps/product-ts/tests/checkout.test.ts',
+  path: 'product/billing/billing-server/tests/checkout.test.ts',
   digest: createHash('sha256').update(testSource).digest('hex'),
   name: 'checkout completes',
 };
@@ -132,6 +132,8 @@ function installMocks(root: string) {
     [
       '#!/bin/sh',
       `[ "$*" = 'show -s --format=%ct ${repairSha}' ] && echo '${String(Date.parse('2025-01-01T00:04:00Z') / 1000)}' && exit 0`,
+      `[ "$*" = 'cat-file blob ${repairSha}:package.json' ] && echo '{"workspaces":["apps/*","product/*/*"]}' && exit 0`,
+      `[ "$*" = 'cat-file blob ${repairSha}:product/billing/billing-server/package.json' ] && echo '{"name":"@product/billing-server"}' && exit 0`,
       `[ "$*" = 'cat-file blob ${repairSha}:${regression.path}' ] && cat '${root}/test.ts' && exit 0`,
       'exit 1',
     ].join('\n')
@@ -329,8 +331,8 @@ test('a signed assertion cannot substitute a different test, commit or failed ga
     { red: { ...red, sha: repairSha } },
     { green: { ...green, at: '2025-01-01T00:03:59.000Z' } },
     {
-      red: { ...red, path: 'libs/test/../escape.test.ts' },
-      green: { ...green, path: 'libs/test/../escape.test.ts' },
+      red: { ...red, path: 'product/play/../escape.test.ts' },
+      green: { ...green, path: 'product/play/../escape.test.ts' },
     },
     { deployment: { ...deployment, at: '2999-01-01T00:06:00.000Z' } },
     { failedSha: repairSha, red: { ...red, sha: repairSha } },

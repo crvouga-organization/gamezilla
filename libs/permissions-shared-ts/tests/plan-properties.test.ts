@@ -6,7 +6,7 @@ import type {
 import { readSubscriptionSnapshot } from '@libs/permissions-shared-ts/access-facts';
 import { resolvePlanRole } from '@libs/permissions-shared-ts/access-model';
 import { ROLE } from '@libs/permissions-shared-ts/permission-catalog';
-import type { MembershipStatus } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
@@ -14,7 +14,7 @@ const PARAMS = { seed: 424_242, numRuns: 400 } as const;
 const DAY = 86_400_000;
 const T0 = Date.parse('2026-01-01T00:00:00.000Z');
 
-const statusArb = fc.constantFrom<MembershipStatus>(
+const statusArb = fc.constantFrom<SubscriptionStatus>(
   'incomplete',
   'trialing',
   'active',
@@ -128,7 +128,7 @@ describe('plan resolver properties', () => {
     assertProperty(
       'delinquent and ended grant exactly through end + grace, inclusive',
       fc.property(
-        fc.constantFrom<MembershipStatus>('delinquent', 'ended'),
+        fc.constantFrom<SubscriptionStatus>('delinquent', 'ended'),
         msArb,
         graceArb,
         fc.boolean(),
@@ -162,7 +162,7 @@ describe('plan resolver properties', () => {
     assertProperty(
       'a member unconfirmed for longer than grace is free, whatever the row says',
       fc.property(
-        fc.constantFrom<MembershipStatus>('active', 'trialing'),
+        fc.constantFrom<SubscriptionStatus>('active', 'trialing'),
         msArb,
         graceArb,
         (status, confirmedAtMs, graceMs) => {

@@ -22,7 +22,6 @@ import { createSearchClient } from '@libs/search-client-ts/create-sub-client';
 import { createDeferredSpacesClient } from '@libs/spaces-client-ts/deferred-sub-client';
 import { createDeferredGameRegistry } from '@libs/spaces-client-ts/game-registry-source';
 import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
-import { createSyntheticPopulationClient } from '@libs/synthetic-population-client-ts/sub-client';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   DeferredLiveSessionReporter,
@@ -93,14 +92,6 @@ const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
   },
 });
 
-const SYNTHETIC_POPULATION_CLIENT = createSyntheticPopulationClient({
-  loadGames: async () => {
-    await GAME_REGISTRY.load();
-    const loaded = await loadBundledPlugins();
-    return loaded.clients;
-  },
-});
-
 const SearchWithGames = deferredComponent(() => import('./search-with-games'));
 
 export const APP_SUB_CLIENTS: readonly SubClient[] = [
@@ -128,6 +119,5 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
     session: DeferredLiveSessionReporter,
     prefetch: prefetchLiveSessionReporter,
   }),
-  SYNTHETIC_POPULATION_CLIENT,
   PUZZLE_CATALOGUE_CLIENT,
 ];

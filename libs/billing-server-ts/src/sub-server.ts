@@ -5,7 +5,7 @@ import { BILLING_EXTERNAL_SOURCE } from '@libs/billing-shared-ts/billing-summary
 import { BILLING_TELEMETRY } from '@libs/billing-shared-ts/telemetry';
 import { defineSubServer } from '@libs/sub-shared-ts/server';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { registerBillingPrivacyConsumers } from './account-privacy-consumers';
@@ -25,7 +25,7 @@ import { registerMembershipShown } from './membership-shown';
 import { registerPaymentAccessCheck } from './payment-access-consumer';
 
 function billingServices(
-  billing: MembershipProviders | null,
+  billing: SubscriptionProviders | null,
   externalReads: ExternalReadsAccess
 ): BillingServices {
   return {
@@ -45,7 +45,7 @@ function billingServices(
 }
 
 function createBillingSubApp(
-  billing: MembershipProviders | null,
+  billing: SubscriptionProviders | null,
   now: () => number,
   createId: CreateId,
   externalReads: ExternalReadsAccess
@@ -68,7 +68,7 @@ function createBillingSubApp(
 }
 
 export function createBillingServer(
-  billing: MembershipProviders | null,
+  billing: SubscriptionProviders | null,
   externalReads: ExternalReadsAccess = () => null
 ) {
   const services = billingServices(billing, externalReads);

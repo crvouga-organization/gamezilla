@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
 import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
 import { reconcileStripeOffer } from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 
-const offer: PlusMembershipOffer = {
+const offer: SubscriptionOffer = {
   product: {
     catalogProductId: 'subscription',
     name: 'Unlimited',
@@ -38,7 +38,7 @@ const offer: PlusMembershipOffer = {
     cancellationReasons: ['too_expensive', 'other'],
   },
   callbackPath: '/api/billing/callback',
-  callbackDescription: 'Acme membership callbacks',
+  callbackDescription: 'Acme subscription callbacks',
 };
 
 const ctx = { callbackUrl: 'https://api.test/api/billing/callback/stripe' };

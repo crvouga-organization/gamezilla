@@ -127,7 +127,7 @@ function checkOne(
     'tests/steps/index.ts'
   );
   const pkg: PackageSpecs = {
-    name: '@libs/friends',
+    name: '@product/friends',
     domains: ['friends', 'journeys'],
     features: [feature],
     definitions: steps,
@@ -278,7 +278,7 @@ import '@libs/runtime-harness-ts/journeys.steps';
   test('extracts literal definitions, pending bodies, and package imports', () => {
     const source = `
 import '@libs/harness-ts/spec/steps/platform';
-import { helper } from '@libs/profile/steps/profile.steps';
+import { helper } from '@product/profile/steps/profile.steps';
 Given('a literal', () => helper());
 Then("a pending result", pending('later'));
 When(expression, () => undefined);
@@ -293,7 +293,7 @@ When(expression, () => undefined);
     ]);
     expect(extracted.problems).toHaveLength(1);
     expect(extractStepImports(source)).toEqual([
-      '@libs/profile/steps/profile.steps',
+      '@product/profile/steps/profile.steps',
       '@libs/harness-ts/spec/steps/platform',
     ]);
   });
@@ -360,14 +360,14 @@ describe('tags and catalogs', () => {
 
 describe('test stubs', () => {
   test('generates stable test stubs', () => {
-    expect(stubFileName('specs/spaces/live-presence.feature')).toBe(
+    expect(stubFileName('spaces/live-presence.feature')).toBe(
       'spaces-live-presence.feature.test.ts'
     );
     const source = stubSource({
       bridge: '/repo/pkgs/gherkin-server-ts/src/bun-test.ts',
       featurePath: '/repo/specs/friends/remove.feature',
       featureUri: 'specs/friends/remove.feature',
-      packageName: '@libs/friends',
+      packageName: '@product/friends',
       stepsEntry: '/repo/libs/friends-harness-ts/tests/steps/friends.ts',
     });
     expect(source).toContain('import { runFeature }');
@@ -378,7 +378,7 @@ describe('test stubs', () => {
         bridge: '/repo/pkgs/gherkin-server-ts/src/bun-test.ts',
         featurePath: '/repo/specs/friends/remove.feature',
         featureUri: 'specs/friends/remove.feature',
-        packageName: '@libs/friends',
+        packageName: '@product/friends',
         stepsEntry: '/repo/libs/friends-harness-ts/tests/steps/friends.ts',
         skip: ['Alice removes Bob'],
       })

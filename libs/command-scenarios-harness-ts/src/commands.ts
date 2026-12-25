@@ -178,11 +178,6 @@ const GAMES_BETWEEN_PEOPLE = [
   'synchronizeLiveMatch',
   'takeMultiplayerSeatBack',
 ];
-const ONE_OF_THE_POPULATION = [
-  'commandSyntheticUser',
-  'inspectSyntheticUser',
-  'replaySyntheticUser',
-];
 const RARELY_GIVEN = /\.(spaceControl|packRevisionId)$/;
 
 const APP_PAGE = words('https://app.example.test/', 'http://localhost:3000/');
@@ -205,7 +200,6 @@ const OTHERS: Readonly<Record<string, Hint>> = {
   'ensureProfile.username': USER_NAME,
   'uploadCatalogueSource.file': { source: 'uploaded file' },
   'playMultiplayerMove.revision': REVISION,
-  'configureSyntheticPopulation.revision': REVISION,
   'appendPuzzleInteraction.ownerId': ONESELF,
   'ratePuzzleAttempt.ownerId': ONESELF,
   'ratePuzzleAttempt.scorePermille': {
@@ -265,9 +259,6 @@ export const ARGUMENT_HINTS: ReadonlyMap<string, Hint> = new Map([
   ),
   ...GAMES_BETWEEN_PEOPLE.map(
     (command) => [`${command}.gameId`, stored('multiplayer_game_id')] as const
-  ),
-  ...ONE_OF_THE_POPULATION.map(
-    (command) => [`${command}.userId`, stored('population_user_id')] as const
   ),
   ...Object.entries(OTHERS),
 ]);

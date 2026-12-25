@@ -15,8 +15,8 @@ import {
   PUBLISHED_PAGE_START,
 } from './content-query-scope';
 import {
+  puzzleBuiltInContentTopic,
   puzzleContentTopic,
-  puzzlePlatformContentTopic,
 } from './content-topic-map';
 import { contentId } from './content-types';
 
@@ -149,16 +149,16 @@ export const puzzleContentPublished = defineQuery({
   },
 });
 
-export const PLATFORM_PACK_LIMIT = CONTENT_PAGE_SIZE * 2;
+export const BUILT_IN_PACK_LIMIT = CONTENT_PAGE_SIZE * 2;
 
-export const puzzleContentPlatformPacks = defineQuery({
+export const puzzleContentBuiltInPacks = defineQuery({
   name: 'puzzleContentPlatformPacks',
   params: z.object({ gameId: contentId }).strict(),
   sampleParams: { gameId: 'game' },
-  limit: PLATFORM_PACK_LIMIT * 2,
+  limit: BUILT_IN_PACK_LIMIT * 2,
   authorize: queryRequires(PERMISSION.puzzlesPlay),
-  entryChannel: () => [puzzlePlatformContentTopic],
-  sharedCacheTopic: puzzlePlatformContentTopic,
+  entryChannel: () => [puzzleBuiltInContentTopic],
+  sharedCacheTopic: puzzleBuiltInContentTopic,
   async run(ctx, params) {
     const joined = await ctx.db.query(sql`
       WITH pubs AS (
@@ -173,6 +173,6 @@ export const puzzleContentPlatformPacks = defineQuery({
       LEFT JOIN puzzle_content_revisions AS r ON r.id = d.published_revision_id
       ORDER BY d.published_at ASC NULLS FIRST, d.id ASC
     `);
-    return splitPublicationAndRevisionRows(joined, PLATFORM_PACK_LIMIT);
+    return splitPublicationAndRevisionRows(joined, BUILT_IN_PACK_LIMIT);
   },
 });

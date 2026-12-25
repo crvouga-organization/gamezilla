@@ -76,7 +76,7 @@ async function gameArrivals(
 }
 
 async function arrivals(context: MeasureContext): Promise<Measurement> {
-  const games = gamesHeldTo('specs/games/game-session-delivery.openslo.yaml');
+  const games = gamesHeldTo('specs/play/game-session-delivery.openslo.yaml');
   const choices = Math.ceil(CHOICES / games.length);
   const samples: Sample[] = [];
   for (const game of games)

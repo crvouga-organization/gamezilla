@@ -116,7 +116,6 @@ const HUMAN_SESSION: VerifiedSession = {
   linkedAccount: {
     accountId: ACCOUNT,
     deleted: false,
-    populationAddress: false,
   },
 };
 

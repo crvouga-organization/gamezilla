@@ -1,0 +1,728 @@
+[
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "|libs/infra-shared-ts/*)",
+    "replace": "|product/infrastructure/infra-shared/*)",
+    "count": 1
+  },
+  {
+    "file": ".gitignore",
+    "find": "pkgs/ui-testing/.cache/\npkgs/simulation/.cache/\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": ".gitignore",
+    "find": "libs/chess/.cache/\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": ".gitignore",
+    "find": "pkgs/postgres/.postgres/\n\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/a11y-shared-ts/src/accessible-name.ts'",
+    "replace": "'/a11y-shared/src/accessible-name.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/a11y-shared-ts/src/roles.ts'",
+    "replace": "'/a11y-shared/src/roles.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/object-store-opfs-shared-ts/src/impl-cache-api.ts'",
+    "replace": "'/object-store-opfs-shared/src/impl-cache-api.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/object-store-root-shared-ts/src/impl-in-memory.ts'",
+    "replace": "'/object-store-shared/src/impl-in-memory.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/ui-root-client-ts/src/icons.ts'",
+    "replace": "'/ui-client/src/icons.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/feedback-shared-ts/src/context.ts'",
+    "replace": "'/feedback-shared/src/context.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/product-identity-shared-ts/src/technical-names.ts'",
+    "replace": "'/product-identity-shared/src/technical-names.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/app-root-client-ts/src/local-db-boot-marker.ts'",
+    "replace": "'/app-root-client/src/local-db-boot-marker.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/app-root-client-ts/src/wall-offline-network.ts'",
+    "replace": "'/app-root-client/src/wall-offline-network.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/app-root-client-ts/src/wall-startup.ts'",
+    "replace": "'/app-root-client/src/wall-startup.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/ui-semantic-client-ts/src/semantic-page.tsx'",
+    "replace": "'/ui-semantic-client/src/semantic-page.tsx'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/app-root-client-ts/src/wall-client-env.ts'",
+    "replace": "'/app-root-client/src/wall-client-env.ts'",
+    "count": 1
+  },
+  {
+    "file": "apps/product-ts/vite.config.mts",
+    "find": "'/runtime-client-ts/src/app-sub-clients.ts'",
+    "replace": "'/app-shell-client/src/app-sub-clients.ts'",
+    "count": 1
+  },
+  {
+    "file": "biome.json",
+    "find": "      \"!qa\",\n      \"!!pkgs/postgres/.postgres\"\n",
+    "replace": "      \"!qa\"\n",
+    "count": 1
+  },
+  {
+    "file": "biome.json",
+    "find": "/sql-workers/**/*.js\",\n      \"!pkgs/babel-plugins/**\"\n",
+    "replace": "/sql-workers/**/*.js\"\n",
+    "count": 1
+  },
+  {
+    "file": "libs/chess-puzzle-harness-ts/tests/validate-chess-puzzles-job.test.ts",
+    "find": "'../chess-puzzle-server-ts/scripts/",
+    "replace": "'../chess-puzzle-server/scripts/",
+    "count": 3
+  },
+  {
+    "file": "libs/competitive-intelligence-shared-ts/src/markdown-text.ts",
+    "find": "'../../' : '../../../'",
+    "replace": "'../../' : '../../../'",
+    "count": 1
+  },
+  {
+    "file": "libs/game-matchmaking-harness-ts/tests/multiplayer-board-agreement.test.ts",
+    "find": "'game-matchmaking-harness-ts'",
+    "replace": "'game-matchmaking-harness'",
+    "count": 1
+  },
+  {
+    "file": "libs/games-shared-ts/src/game-cost-contract.ts",
+    "find": "'@pkgs/http-client-server-ts'",
+    "replace": "'@platform/http-client-server'",
+    "count": 1
+  },
+  {
+    "file": "libs/infra-server-ts/src/tofu-layout.ts",
+    "find": "'infra-shared-ts'",
+    "replace": "'infra-shared'",
+    "count": 1
+  },
+  {
+    "file": "libs/infra-server-ts/tests/tofu-layout.test.ts",
+    "find": "'../infra-shared-ts/tofu/stacks/fleet'",
+    "replace": "'../infra-shared/tofu/stacks/fleet'",
+    "count": 1
+  },
+  {
+    "file": "libs/release-gate-harness-ts/scripts/app-env-dependencies.test.ts",
+    "find": "'app-env-client-ts package.json'",
+    "replace": "'app-env-client package.json'",
+    "count": 1
+  },
+  {
+    "file": "libs/release-gate-harness-ts/scripts/turbo-release-graph.test.ts",
+    "find": "'product-ts test script'",
+    "replace": "'stack test script'",
+    "count": 1
+  },
+  {
+    "file": "libs/release-gate-harness-ts/scripts/verify-board-contract.ts",
+    "find": "'@pkgs/chess-board'",
+    "replace": "'@product/chess-board'",
+    "count": 1
+  },
+  {
+    "file": "libs/release-gate-harness-ts/scripts/verify-board-contract.ts",
+    "find": "'/pkgs/chess-board'",
+    "replace": "'/product/games/chess/chess-board'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-access-facts.grit",
+    "find": "Only @libs/permissions reads",
+    "replace": "Only @product/permissions reads",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-access-facts.grit",
+    "find": "the @libs/permissions-* packages",
+    "replace": "the @product/permissions-* packages",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-access-model.grit",
+    "find": "private to @libs/permissions.",
+    "replace": "private to @product/permissions.",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-access-model.grit",
+    "find": "the @libs/permissions-* packages",
+    "replace": "the @product/permissions-* packages",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit",
+    "find": "(?:@pkgs/auth|@platform/sign-in)",
+    "replace": "@platform/sign-in",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit",
+    "find": "the @pkgs/auth port",
+    "replace": "the @platform/sign-in port",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit",
+    "find": "(?:@pkgs/billing|@platform/payments)",
+    "replace": "@platform/payments",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-game-implementation.grit",
+    "find": "@(?:libs|product)/",
+    "replace": "@product/",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-game-implementation.grit",
+    "find": "|@pkgs/(?:battleship|chess|hearts|quoridor|sokoban)(?:-[a-z-]+)?",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-libs-tier.grit",
+    "find": "libs/ must not import apps/",
+    "replace": "product/ must not import apps/",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-pkgs-tier.grit",
+    "find": "    includes \"libs/\",\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-pkgs-tier.grit",
+    "find": "(?:@(?:libs|product|apps)/|(?:\\.\\./)+(?:libs|product|apps)/)",
+    "replace": "(?:@(?:product|apps)/|(?:\\.\\./)+(?:product|apps)/)",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-pkgs-tier.grit",
+    "find": "pkgs/ must not import libs/ or apps/",
+    "replace": "platform/ must not import product/ or apps/",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-shared-no-wall-io.grit",
+    "find": "    includes \"http-client\",",
+    "replace": "    includes \"http-client\",\n    includes \"http-context\",",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-shared-no-wall-io.grit",
+    "find": "@(?:pkgs|platform)/(?:http-client|pubsub)",
+    "replace": "@platform/(?:http-client|http-context|pubsub)",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-shared-no-wall-io.grit",
+    "find": "(?:@pkgs/http-client-shared-ts|@platform/http-client-shared)",
+    "replace": "@platform/http-client-shared",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/import-shared-no-wall-io.grit",
+    "find": "(?:@pkgs/pubsub-root-shared-ts|@platform/pubsub-shared)",
+    "replace": "@platform/pubsub-shared",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit",
+    "find": "billing and @libs/permissions.",
+    "replace": "billing and @product/permissions.",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit",
+    "find": "the @libs/permissions-* packages",
+    "replace": "the @product/permissions-* packages",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-bare-fs.grit",
+    "find": "@pkgs/object-store",
+    "replace": "@platform/object-store",
+    "count": 3
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-dst-raw-driver-imports.grit",
+    "find": "@(?:pkgs|platform)/ui-testing-(?:root-shared-ts|shared|",
+    "replace": "@platform/ui-testing-(?:shared|",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-dst-raw-driver-imports.grit",
+    "find": "@pkgs/ui-testing-*",
+    "replace": "@platform/ui-testing-*",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-export-star.grit",
+    "find": "@libs/notifications",
+    "replace": "@product/notifications",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-inline-style-prop.grit",
+    "find": "@pkgs/ui ",
+    "replace": "@platform/ui ",
+    "count": 2
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-legacy-writes.grit",
+    "find": "@pkgs/rules",
+    "replace": "@platform/rules",
+    "count": 3
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-raw-create-table.grit",
+    "find": "@pkgs/db-schema-postgres / @pkgs/db-schema-sqlite",
+    "replace": "@platform/db-schema-postgres / @platform/db-schema-sqlite",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-sync-engine-framework-leak.grit",
+    "find": "pkgs/sync-engine",
+    "replace": "platform/sync-engine",
+    "count": 11
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-zod-in-pkgs.grit",
+    "find": "@pkgs must not import zod",
+    "replace": "@platform must not import zod",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/no-zod-in-pkgs.grit",
+    "find": " The rule also applies to @platform.",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit",
+    "find": "(?:@pkgs/observability-root-(?:client|server|shared)-ts|@platform/observability-(?:client|server|shared))",
+    "replace": "@platform/observability-(?:client|server|shared)",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit",
+    "find": "(?:@pkgs/observability-root-shared-ts|@platform/observability-shared)",
+    "replace": "@platform/observability-shared",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/biome-plugins/observability-no-raw-attributes.grit",
+    "find": "@pkgs/observability/core",
+    "replace": "@platform/observability/core",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/holdouts/repo-governance.holdout.test.ts",
+    "find": "    'libs/infra-',\n    'libs/secrets-',\n",
+    "replace": "    'product/infrastructure/infra-cost-',\n    'product/infrastructure/infra-report-',\n    'product/infrastructure/infra-secrets-',\n    'product/infrastructure/infra-server/',\n    'product/infrastructure/infra-shared/',\n    'platform/secrets/secret-',\n    'platform/secrets/secrets-',\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/biome-plugins.test.ts",
+    "find": "      \"import '@libs/example-shared-ts';\",\n      \"import '@product/example-shared';\",\n      \"const app = import('@apps/stack');\",\n      \"require('../../../../product/play/example-shared');\",\n      \"import '@platform/example-shared';\",\n      \"import '@pkgs/example-shared-ts';\",\n    ].join('\\n'),\n    expectedLines: [1, 2, 3, 4],",
+    "replace": "      \"import '@product/example-shared';\",\n      \"const app = import('@apps/stack');\",\n      \"require('../../../../product/play/example-shared');\",\n      \"import '@platform/example-shared';\",\n    ].join('\\n'),\n    expectedLines: [1, 2, 3],",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/biome-plugins.test.ts",
+    "find": "from '@pkgs/rules'",
+    "replace": "from '@platform/rules'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/cache-hygiene.test.ts",
+    "find": "'$TURBO_ROOT$/{libs/harness-ts,apps/product-ts}/scripts/**'",
+    "replace": "'$TURBO_ROOT$/{product/developer-tools/test-world-harness,apps/stack}/scripts/**'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/ci-workspace-path.ts",
+    "find": "  return (\n    path.startsWith('libs/infra-') || path.startsWith('product/infrastructure/')\n  );",
+    "replace": "  return /^product\\/infrastructure\\/infra-(?:cost-|report-|server\\/|shared\\/)/.test(\n    path\n  );",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/data-boundaries.ts",
+    "find": "(?:pkgs/http-client-server-ts|platform/http-client-server)",
+    "replace": "platform/http-client-server",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/data-boundaries.ts",
+    "find": "    '^@pkgs/billing-(stripe|paddle|providers)(-[a-z]+)*(/|$)',\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/import-boundaries.test.ts",
+    "find": "function flatProbePath(path: string): string {\n  return path\n    .replace(/^product\\/probe\\//, 'libs/')\n    .replace(/^platform\\/probe\\//, 'pkgs/')\n    .replace(\n      /(-(?:client|server|shared|harness))(?=\\/(?:src|tests)\\/)/,\n      '$1-ts'\n    );\n}\n\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/import-boundaries.test.ts",
+    "find": "].map((probe) =>\n  repositoryWorkspace(REPO_ROOT).modern\n    ? probe\n    : { ...probe, path: flatProbePath(probe.path) }\n);\n\n",
+    "replace": "];\n\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/import-boundaries.test.ts",
+    "find": "import { repositoryWorkspace } from './workspace-model';\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/language-boundaries.test.ts",
+    "find": "\ntest('tiers hold for every language', () => {\n  expect(\n    flatTierViolations(\n      {\n        dependencies: { '@libs/b-shared-swift': 'workspace:*' },\n        devDependencies: { '@apps/c-client-swift': 'workspace:*' },\n      },\n      'pkgs',\n      new Map([\n        ['@libs/b-shared-swift', { tier: 'product' }],\n        ['@apps/c-client-swift', { tier: 'apps' }],\n      ])\n    )\n  ).toEqual([\n    'dependencies names @libs/b-shared-swift: pkgs/ depend only on pkgs/',\n    'devDependencies names the app @apps/c-client-swift: nothing outside apps/ depends on an app',\n  ]);\n});\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/language-boundaries.test.ts",
+    "find": "  flatTierViolations,\n  type LanguageManifest,",
+    "replace": "  type LanguageManifest,",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/language-boundaries.ts",
+    "find": "\nexport function flatTierViolations(\n  manifest: LanguageManifest,\n  tier: string,\n  workspace: Workspace\n): string[] {\n  const out: string[] = [];\n  for (const field of ['dependencies', 'devDependencies'] as const)\n    for (const dep of workspaceDeps(manifest, field)) {\n      const depTier = workspace.get(dep)?.tier;\n      if (depTier === 'apps' && tier !== 'apps')\n        out.push(\n          `${field} names the app ${dep}: nothing outside apps/ depends on an app`\n        );\n      if (tierOf(tier) === 'platform' && depTier === 'product')\n        out.push(`${field} names ${dep}: pkgs/ depend only on pkgs/`);\n    }\n  return out;\n}\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/language-boundaries.ts",
+    "find": "import { tierOf, workspaceName } from './workspace-model';\n",
+    "replace": "import { workspaceName } from './workspace-model';\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/p10-config-policy.ts",
+    "find": "        '!!pkgs/postgres/.postgres',\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/p10-config-policy.ts",
+    "find": "        '!pkgs/babel-plugins/**',\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+    "find": "  flatTierViolations,\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+    "find": "    ...(workspace.modern\n      ? []\n      : flatTierViolations(manifest, manifest.tier ?? '', workspace.byName)),\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/package-names.test.ts",
+    "find": "\nconst flat = (\n  name: string,\n  category: string,\n  language: string,\n  tier = 'pkgs'\n): NamedPackage => ({\n  dir: `${tier}/${name}`,\n  name: `@${tier}/${name}`,\n  category,\n  language,\n});\n\nconst checkFlat = (one: NamedPackage) =>\n  packageNameViolations([one], flatPackageViolations);\n\ndescribe('the flat layout: a name spells runtime, then language', () => {\n  test('suffix parsing', () => {\n    expect(languageOfName('@pkgs/clock-shared-swift')).toBe('swift');\n    expect(languageOfName('@pkgs/codegen-root-server-ts')).toBe('typescript');\n    expect(languageOfName('@pkgs/game-protocol')).toBeUndefined();\n    expect(withoutLanguageSuffix('@pkgs/clock-shared-swift')).toBe(\n      '@pkgs/clock-shared'\n    );\n    expect(categoryOfName('@libs/chess-puzzle-client-ts')).toBe('client');\n    expect(categoryOfName('@pkgs/sql-client-root-shared-ts')).toBe(\n      'isomorphic'\n    );\n    expect(categoryOfName('@pkgs/clock-shared-swift')).toBe('isomorphic');\n    expect(categoryOfName('@pkgs/friends-root-server-rust')).toBe('server');\n    expect(categoryOfName('@apps/product-api-ts')).toBe('server');\n    expect(categoryOfName('@apps/admin-api-ts')).toBe('server');\n    expect(categoryOfName('@libs/other-api-ts')).toBeUndefined();\n    expect(categoryOfName('@libs/harness-ts')).toBe('harness');\n    expect(categoryOfName('@pkgs/glicko2-ts')).toBeUndefined();\n  });\n\n  test('conforming names pass', () => {\n    expect(\n      checkFlat(flat('codegen-root-server-ts', 'server', 'typescript'))\n    ).toEqual([]);\n    expect(\n      checkFlat(flat('clock-shared-swift', 'isomorphic', 'swift'))\n    ).toEqual([]);\n    expect(checkFlat(flat('sync-contracts', 'isomorphic', 'neutral'))).toEqual(\n      []\n    );\n    expect(checkFlat(flat('client-swift', 'client', 'swift', 'apps'))).toEqual(\n      []\n    );\n    expect(\n      checkFlat(flat('product-ts', 'harness', 'typescript', 'apps'))\n    ).toEqual([]);\n  });\n\n  test('the runtime suffix spells the category, before the language suffix', () => {\n    expect(checkFlat(flat('x-client-ts', 'server', 'typescript'))).toEqual([\n      '@pkgs/x-client-ts is server, so its name ends in -server before any language suffix',\n    ]);\n    expect(\n      checkFlat(flat('tools-ts', 'harness', 'typescript', 'libs'))\n    ).toEqual([\n      '@libs/tools-ts is harness, so its name ends in -harness before any language suffix',\n    ]);\n  });\n});\n\ndescribe('the flat layout: language suffixes', () => {\n  test('every package ends in its language suffix: none means no language', () => {\n    expect(checkFlat(flat('new-shared', 'isomorphic', 'typescript'))).toEqual([\n      '@pkgs/new-shared is typescript, so its name ends in -ts',\n    ]);\n    expect(checkFlat(flat('product', 'harness', 'typescript', 'apps'))).toEqual(\n      ['@apps/product is typescript, so its name ends in -ts']\n    );\n    expect(checkFlat(flat('clock-shared', 'isomorphic', 'swift'))).toEqual([\n      '@pkgs/clock-shared is swift, so its name ends in -swift',\n    ]);\n  });\n\n  test('a name never spells a language it does not declare', () => {\n    expect(\n      checkFlat(flat('a-shared-swift', 'isomorphic', 'typescript'))\n    ).toEqual([\n      '@pkgs/a-shared-swift is typescript but its name spells swift (-swift)',\n    ]);\n    expect(\n      checkFlat(flat('sync-contracts-ts', 'isomorphic', 'neutral'))\n    ).toEqual([\n      '@pkgs/sync-contracts-ts is language-neutral, so its name ends in no language suffix (not -ts)',\n    ]);\n  });\n});\n\ndescribe('the flat layout: scope, directory and uniqueness', () => {\n  test('the scope is the tier directory and the rest is the directory name', () => {\n    const named = flat('a-shared-ts', 'isomorphic', 'typescript');\n    expect(checkFlat({ ...named, dir: 'libs/a-shared-ts' })).toEqual([\n      'libs/a-shared-ts: @pkgs/a-shared-ts lives in libs/a-shared-ts, so it is named @libs/a-shared-ts',\n    ]);\n    expect(checkFlat({ ...named, dir: 'pkgs/b-shared-ts' })).toEqual([\n      'pkgs/b-shared-ts: @pkgs/a-shared-ts lives in pkgs/b-shared-ts, so it is named @pkgs/b-shared-ts',\n    ]);\n  });\n\n  test('names are scoped lower-kebab-case', () => {\n    for (const name of [\n      'a-shared-ts',\n      '@pkgs/A-shared-ts',\n      '@pkgs/a_shared-ts',\n      '@other/a-shared-ts',\n      7,\n    ])\n      expect(\n        checkFlat({\n          dir: 'pkgs/a-shared-ts',\n          name,\n          category: 'isomorphic',\n          language: 'typescript',\n        })\n      ).toEqual([expect.stringContaining('is not @pkgs/<lower-kebab-case>')]);\n  });\n\n  test('two packages never share a name', () => {\n    const one = flat('value-shared-ts', 'isomorphic', 'typescript');\n    expect(\n      packageNameViolations(\n        [one, { ...one, dir: 'pkgs/value-shared-ts-copy' }],\n        flatPackageViolations\n      )\n    ).toContain(\n      '@pkgs/value-shared-ts is the name of both pkgs/value-shared-ts and pkgs/value-shared-ts-copy'\n    );\n  });\n});\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/package-names.test.ts",
+    "find": "import {\n  categoryOfName,\n  flatPackageViolations,\n  type NamedPackage,\n  packageNameViolations,\n} from './package-names';\n",
+    "replace": "import { type NamedPackage, packageNameViolations } from './package-names';\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/package-names.ts",
+    "find": "\nconst RUNTIME_SUFFIX: Readonly<Record<string, Category>> = {\n  client: 'client',\n  server: 'server',\n  shared: 'isomorphic',\n  harness: 'harness',\n};\n\nexport function categoryOfName(name: string): Category | undefined {\n  const last = withoutLanguageSuffix(name).split('/').pop() ?? '';\n  if (name.startsWith('@apps/') && last.endsWith('-api')) return 'server';\n  const suffix = last.match(/(?:^|-)(client|server|shared|harness)$/)?.[1];\n  return suffix === undefined ? undefined : RUNTIME_SUFFIX[suffix];\n}\n\nfunction runtimeSuffix(category: Category): string {\n  return `-${category === 'isomorphic' ? 'shared' : category}`;\n}\n\nconst NAME = /^@(apps|libs|pkgs)\\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;\n\nfunction suffixOf(language: Language): string {\n  return `-${LANGUAGES[language].suffix}`;\n}\n\nfunction languageViolation(name: string, language: unknown): string | null {\n  if (!isDeclaredLanguage(language)) return null;\n  const spelled = languageOfName(name);\n  if (language === NEUTRAL)\n    return spelled === undefined\n      ? null\n      : `${name} is language-neutral, so its name ends in no language suffix (not ${suffixOf(spelled)})`;\n  if (spelled === language) return null;\n  if (spelled !== undefined)\n    return `${name} is ${language} but its name spells ${spelled} (${suffixOf(spelled)})`;\n  return `${name} is ${language}, so its name ends in ${suffixOf(language)}`;\n}\n\nfunction categoryViolation(\n  name: string,\n  tier: string,\n  pkg: NamedPackage\n): string | undefined {\n  if (tier === 'apps' || pkg.language === NEUTRAL) return undefined;\n  if (!isCategory(pkg.category)) return undefined;\n  if (layerOf(categoryOfName(name)) === layerOf(pkg.category)) return undefined;\n  return `${name} is ${pkg.category}, so its name ends in ${runtimeSuffix(pkg.category)} before any language suffix`;\n}\n\nexport function flatPackageViolations(pkg: NamedPackage): readonly string[] {\n  const [tier = '', dir = ''] = pkg.dir.split('/');\n  const name = typeof pkg.name === 'string' ? pkg.name : '';\n  const match = NAME.exec(name);\n  if (match === null)\n    return [\n      `${pkg.dir}: name ${JSON.stringify(pkg.name ?? null)} is not @${tier}/<lower-kebab-case>`,\n    ];\n  const out: string[] = [];\n  if (match[1] !== tier || match[2] !== dir)\n    out.push(\n      `${pkg.dir}: ${name} lives in ${tier}/${dir}, so it is named @${tier}/${dir}`\n    );\n  const category = categoryViolation(name, tier, pkg);\n  if (category !== undefined) out.push(category);\n  const language = languageViolation(name, pkg.language);\n  if (language !== null) out.push(language);\n  return out;\n}\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/package-names.ts",
+    "find": "import {\n  isDeclaredLanguage,\n  LANGUAGES,\n  type Language,\n  languageOfName,\n  NEUTRAL,\n  withoutLanguageSuffix,\n} from './languages';\n",
+    "replace": "import { isDeclaredLanguage, languageOfName } from './languages';\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)libs/*-client-ts/tests/**'",
+    "replace": "':(exclude,glob)product/app-shell/app-*-client/tests/**' \\\n    ':(exclude,glob)product/'{auth,billing,friends,game-catalog,moderation,notifications,observatory,permissions,profile,puzzles,search}'/*-client/tests/**' \\\n    ':(exclude,glob)product/play/'{game-matchmaking,game-menu,game-puzzle,game-session,how-to-play,quick-play}'-client/tests/**' \\\n    ':(exclude,glob)product/spaces/spaces-client/tests/**' \\\n    ':(exclude,glob)product/games/*/*[!d]-client/tests/**'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)libs/*-client-ts/src/**'",
+    "replace": "':(exclude,glob)product/app-shell/app-*-client/src/**' \\\n    ':(exclude,glob)product/'{auth,billing,friends,game-catalog,moderation,notifications,observatory,permissions,profile,puzzles,search}'/*-client/src/**' \\\n    ':(exclude,glob)product/play/'{game-matchmaking,game-menu,game-puzzle,game-session,how-to-play,quick-play}'-client/src/**' \\\n    ':(exclude,glob)product/spaces/spaces-client/src/**' \\\n    ':(exclude,glob)product/games/*/*[!d]-client/src/**'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)pkgs/*-client-ts/src/**/*.css'",
+    "replace": "':(exclude,glob)platform/*/*-client/src/**/*.css' \\\n    ':(exclude,glob)product/*/*-client/src/**/*.css' \\\n    ':(exclude,glob)product/games/*/*-client/src/**/*.css'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)pkgs/*-harness-ts/tests/storybook/**'",
+    "replace": "':(exclude,glob)platform/*/*-harness/tests/storybook/**' \\\n    ':(exclude,glob)product/*/*-harness/tests/storybook/**' \\\n    ':(exclude,glob)product/games/*/*-harness/tests/storybook/**'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)pkgs/ui-root-client-ts/src/**'",
+    "replace": "':(exclude,glob)platform/ui/ui-client/src/**'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)pkgs/ui-root-client-ts/tests/**'",
+    "replace": "':(exclude,glob)platform/ui/ui-client/tests/**'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)libs/runtime-harness-ts/src/*-journey*.ts'",
+    "replace": "':(exclude,glob)product/app-shell/app-shell-harness/src/*-journey*.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude)libs/tools-harness-ts/scripts/verify-nightly-verdict.ts'",
+    "replace": "':(exclude)platform/build/workspace-cli-harness/scripts/verify-nightly-verdict.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude)libs/tools-harness-ts/scripts/ci-stage.ts'",
+    "replace": "':(exclude)platform/build/workspace-cli-harness/scripts/ci-stage.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude)libs/tools-harness-ts/scripts/reuse-shared-release.sh'",
+    "replace": "':(exclude)platform/build/workspace-cli-harness/scripts/reuse-shared-release.sh'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude)libs/tools-harness-ts/scripts/verify-plan.ts'",
+    "replace": "':(exclude)platform/build/workspace-cli-harness/scripts/verify-plan.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)libs/tools-harness-ts/scripts/verify-plan-*.ts'",
+    "replace": "':(exclude,glob)platform/build/workspace-cli-harness/scripts/verify-plan-*.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)libs/tools-harness-ts/scripts/verify-shard-*.ts'",
+    "replace": "':(exclude,glob)platform/build/workspace-cli-harness/scripts/verify-shard-*.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)libs/tools-harness-ts/scripts/*.test.ts'",
+    "replace": "':(exclude,glob)platform/build/workspace-cli-harness/scripts/*.test.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)libs/release-gate-harness-ts/goal/known-bugs/*.json'",
+    "replace": "':(exclude,glob)product/developer-tools/release-gate-harness/goal/known-bugs/*.json'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude)apps/product-ts/scripts/discover.ts'",
+    "replace": "':(exclude)apps/stack/scripts/discover.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude)apps/product-ts/scripts/test-fuzz.ts'",
+    "replace": "':(exclude)apps/stack/scripts/test-fuzz.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude)apps/product-ts/scripts/test-file-command.test.ts'",
+    "replace": "':(exclude)apps/stack/scripts/test-file-command.test.ts'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude)apps/product-ts/turbo.json'",
+    "replace": "':(exclude)apps/stack/turbo.json'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)apps/product-client-ts/src/**'",
+    "replace": "':(exclude,glob)apps/client/src/**'",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/verify-agent-pr-scope.ts",
+    "find": "  'libs/infra-',\n  'libs/secrets-',\n",
+    "replace": "  'product/infrastructure/infra-cost-',\n  'product/infrastructure/infra-report-',\n  'product/infrastructure/infra-secrets-',\n  'product/infrastructure/infra-server/',\n  'product/infrastructure/infra-shared/',\n  'platform/secrets/secret-',\n  'platform/secrets/secrets-',\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/verify-agent-pr-scope.ts",
+    "find": "  'pkgs/secret-',\n  'pkgs/secrets-',\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/verify-shards.ts",
+    "find": "/@apps\\/product-ts#test:contract:",
+    "replace": "/@apps\\/stack#test:contract:",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/workspace-boundary.test.ts",
+    "find": "    specifier.startsWith('@libs/') &&\n    !/^@libs\\/srp-lint-harness-ts(?:\\/|$)/.test(specifier)\n",
+    "replace": "    specifier.startsWith('@product/')\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/workspace-layout.ts",
+    "find": "import { flatPackageViolations, packageNameViolations } from './package-names';\n",
+    "replace": "import { packageNameViolations } from './package-names';\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/workspace-layout.ts",
+    "find": "  if (!model.modern)\n    return packageNameViolations(model.packages, flatPackageViolations);\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/workspace-model.test.ts",
+    "find": "\ntest('flat discovery uses workspace globs, aliases shared and ignores nonmembers', () => {\n  const { root, add } = fixture([\n    'apps/*',\n    'libs/*',\n    'pkgs/*',\n    '!libs/ignored',\n  ]);\n  add('libs/ignored', '@libs/ignored', 'server');\n  add('libs/track-shared-ts', '@libs/track-shared-ts', 'shared', {\n    game: 'race',\n  });\n  add('pkgs/time-shared-ts', '@pkgs/time-shared-ts', 'isomorphic');\n  add('apps/viewer-ts', '@apps/viewer-ts', 'client');\n  const model = readWorkspaceModel(root);\n  expect(model.modern).toBe(false);\n  expect(model.matchesSource('libs/ignored/src/entry.ts')).toBe(false);\n  expect(model.matchesSource('libs/track-shared-ts/src/entry.ts')).toBe(true);\n  expect(model.packages.map((pkg) => pkg.tier)).toEqual([\n    'apps',\n    'product',\n    'platform',\n  ]);\n  expect(model.packages.every((pkg) => pkg.context === undefined)).toBe(true);\n  expect(model.byName.get('@pkgs/time-shared-ts')?.layer).toBe('shared');\n  expect(model.related('race', 'shared').map((pkg) => pkg.dir)).toEqual([\n    'libs/track-shared-ts',\n  ]);\n  expect(workspaceLayoutViolations(model)).toEqual([]);\n});\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/workspace/lib.sh",
+    "find": "\"${BASH_SOURCE[0]}\")/../../..\" && pwd -P)\"",
+    "replace": "\"${BASH_SOURCE[0]}\")/../../../..\" && pwd -P)\"",
+    "count": 1
+  },
+  {
+    "file": "pkgs/logger-shared-ts/src/logger.ts",
+    "find": "'@pkgs/observability.log-event'",
+    "replace": "'@platform/observability.log-event'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/logger-shared-ts/tests/logger.test.ts",
+    "find": "'@pkgs/observability.log-event'",
+    "replace": "'@platform/observability.log-event'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/identity-scope.ts",
+    "find": "'@pkgs/observability.identity-scope'",
+    "replace": "'@platform/observability.identity-scope'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/observability-root-shared-ts/src/log.ts",
+    "find": "'@pkgs/observability.log-event'",
+    "replace": "'@platform/observability.log-event'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/sync-engine-harness-ts/tests/no-product-vocabulary.test.ts",
+    "find": "'../sync-engine-client-ts/src'",
+    "replace": "'../sync-engine-client/src'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/sync-engine-harness-ts/tests/no-product-vocabulary.test.ts",
+    "find": "'../sync-engine-server-ts/src'",
+    "replace": "'../sync-engine-server/src'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/sync-engine-harness-ts/tests/no-product-vocabulary.test.ts",
+    "find": "'../sync-engine-shared-ts/src'",
+    "replace": "'../sync-engine-shared/src'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/ui-quality-shared-ts/tests/presets.test.ts",
+    "find": "'pkgs\\\\ui-root-client-ts\\\\src\\\\theme.ts'",
+    "replace": "'platform\\\\ui\\\\ui-client\\\\src\\\\theme.ts'",
+    "count": 1
+  },
+  {
+    "file": "pkgs/ui-testing-bun-webview-server-ts/src/browser-call-diagnostics.ts",
+    "find": "ui-testing-bun-webview-shared-ts[/",
+    "replace": "ui-testing-bun-webview-shared[/",
+    "count": 1
+  },
+  {
+    "file": "pkgs/vite-workspace-resolver-server-ts/tests/lingui-macro.test.ts",
+    "find": "'lingui-solid-client-ts/macro'",
+    "replace": "'lingui-solid-client/macro'",
+    "count": 1
+  }
+]

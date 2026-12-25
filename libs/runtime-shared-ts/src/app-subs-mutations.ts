@@ -12,7 +12,6 @@ import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
 import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
 import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
 import type { SubManifest } from '@libs/sub-shared-ts/manifest';
-import { SYNTHETIC_POPULATION_SUB } from '@libs/synthetic-population-shared-ts/sub';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
 import type {
   Mutation,
@@ -38,7 +37,6 @@ const MUTATION_SUBS: readonly SubManifest[] = [
   ),
   BILLING_SUB,
   PERMISSIONS_SUB,
-  SYNTHETIC_POPULATION_SUB,
   OBSERVATORY_SUB,
 ];
 

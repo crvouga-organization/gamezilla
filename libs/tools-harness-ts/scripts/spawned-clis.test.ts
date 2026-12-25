@@ -6,7 +6,7 @@ describe('spawnedCliViolations', () => {
   test('flags a script that spawns wrangler from a package that does not declare it', () => {
     expect(
       spawnedCliViolations({
-        manifest: { devDependencies: { '@pkgs/os': 'workspace:*' } },
+        manifest: { devDependencies: { '@platform/os': 'workspace:*' } },
         sources: [
           {
             path: 'scripts/deploy.ts',

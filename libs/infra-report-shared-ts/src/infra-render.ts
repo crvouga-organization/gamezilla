@@ -21,6 +21,8 @@ import { renderSystem } from './infra-render-system';
 import { esc, plural, slug } from './infra-render-text';
 import type { SystemOverview } from './infra-system';
 
+const INFRA_PACKAGE = 'libs/infra-shared-ts';
+
 export type RenderOptions = {
   readonly digest: string;
   readonly system: SystemOverview;
@@ -146,7 +148,7 @@ export function renderInfraMap(
 ${logoSprite()}
 <header class="top"><div class="wrap">
 <div class="brand">${logoTile('opentofu', 44)}<h1>${esc(model.project)} infrastructure</h1></div>
-<p class="lede">${plural(managed.size, 'resource')} declared in OpenTofu across ${plural(allStacks(model).length, 'stack')} and ${plural(model.envs.length, 'environment')}. This page is generated from <code>libs/infra-shared-ts/tofu</code> — do not edit it; change the OpenTofu and regenerate with <code>bun run infra:map</code>.</p>
+<p class="lede">${plural(managed.size, 'resource')} declared in OpenTofu across ${plural(allStacks(model).length, 'stack')} and ${plural(model.envs.length, 'environment')}. This page is generated from <code>${INFRA_PACKAGE}/tofu</code> — do not edit it; change the OpenTofu and regenerate with <code>bun run infra:map</code>.</p>
 <div class="summary">${summary(model)}</div>
 </div></header>
 <nav class="nav"><div class="wrap">
@@ -169,7 +171,7 @@ ${renderProviders(model)}</section>
 ${removed === '' ? '' : `<section id="retired"><h2>Retired</h2><p class="sub">Resources OpenTofu was told to stop managing (<code>removed</code> blocks). Forgotten ones may still exist at the provider.</p>${removed}</section>`}
 </div></main>
 <footer><div class="wrap">
-<p>Source digest <code>${esc(options.digest)}</code> over ${plural(model.sourceCount, 'file')} under <code>libs/infra-shared-ts</code>, the workflows in <code>.github/workflows</code> and <code>${esc(options.system.workerFile)}</code>. Names, counts, links and arrows are all evaluated from that source.</p>
+<p>Source digest <code>${esc(options.digest)}</code> over ${plural(model.sourceCount, 'file')} under <code>${INFRA_PACKAGE}</code>, the workflows in <code>.github/workflows</code> and <code>${esc(options.system.workerFile)}</code>. Names, counts, links and arrows are all evaluated from that source.</p>
 <p>Brand marks are trademarks of their owners and appear only to identify the services in use. Artwork is from SVG Logos and Simple Icons (CC0) and selfh.st/icons (CC BY 4.0).</p>
 </div></footer>
 </body>

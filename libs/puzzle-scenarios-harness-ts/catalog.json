@@ -517,7 +517,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position and the hint",
-      "basis": "specs/games/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved",
+      "basis": "specs/play/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved",
       "needs": [],
       "trust": "provisional"
     },

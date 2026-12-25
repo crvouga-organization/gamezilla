@@ -11,8 +11,8 @@ test(
       'bun',
       [
         'run',
-        '../../libs/harness-ts/scripts/test-spec.ts',
-        'specs/games/deleted-account-progress.feature',
+        resolve(import.meta.dirname, '../../harness-ts/scripts/test-spec.ts'),
+        'specs/play/deleted-account-progress.feature',
         '-t',
         "Account deletion erases puzzle progress on the person's other device",
       ],

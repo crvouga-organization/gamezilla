@@ -1,6 +1,7 @@
 // @io-wall-ok locale
 
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { specKey } from '@pkgs/conformance-shared-ts/spec-paths';
 import type { ReplayPlan } from '@pkgs/quint-server-ts/trace-runs';
 import { sliceReplays } from '@pkgs/quint-server-ts/trace-runs';
 
@@ -255,7 +256,7 @@ function emptyPartDonor(loads: readonly PartLoad[]): PartLoad | undefined {
 }
 
 export function specOwner(path: string, count: number, slice = 0): number {
-  const key = path.replaceAll('\\', '/').replace(/^(?:.*\/)?specs\//, '');
+  const key = specKey(path);
   let hash = 2166136261;
   for (const character of key) {
     hash = Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0;

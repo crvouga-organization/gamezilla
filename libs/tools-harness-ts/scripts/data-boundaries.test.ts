@@ -16,10 +16,11 @@ import {
   DATA_TRANSPORT_OWNERS,
   DATA_TRANSPORT_PACKAGES,
 } from './data-transport-owners';
+import { REPO_ROOT } from './lint-package-inputs';
 
-const ROOT = join(import.meta.dir, '..', '..', '..');
+const ROOT = REPO_ROOT;
 const SCRATCH = join(ROOT, '.cache', 'data-boundaries-scratch');
-const PKG = 'libs/example-client-ts';
+const PKG = 'product/play/example-client';
 
 function rulesOf(text: string, path = 'src/feature.tsx'): string[] {
   return dataUses({ path, text }).map((use) => use.rule);
@@ -128,7 +129,7 @@ describe('provider SDKs and vendor packages', () => {
   test('the billing port and the auth port are not vendors', () => {
     expect(
       rulesOf(
-        "import { useMembership } from '@pkgs/billing-root-shared-ts/membership';"
+        "import { useSubscription } from '@pkgs/billing-root-shared-ts/subscription';"
       )
     ).toEqual([]);
     expect(
@@ -261,7 +262,7 @@ describe('a registered file may keep its network client', () => {
   });
 
   test('an entry in another package is that package to judge', () => {
-    const elsewhere = { ...owner, path: 'libs/other-client-ts/src/a.ts' };
+    const elsewhere = { ...owner, path: 'product/play/other-client/src/a.ts' };
     expect(violationsFor([], [elsewhere])).toEqual([]);
   });
 

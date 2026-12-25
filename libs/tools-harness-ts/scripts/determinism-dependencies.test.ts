@@ -4,11 +4,11 @@ import { dependencyViolations } from './determinism-dependencies';
 test('id, date and random libraries are refused in every package and dependency kind', () => {
   for (const kind of ['dependencies', 'devDependencies', 'peerDependencies'])
     expect(
-      dependencyViolations('pkgs/a-shared-ts', { [kind]: { uuid: '9' } })
+      dependencyViolations('platform/db/a-shared', { [kind]: { uuid: '9' } })
     ).toEqual([expect.stringContaining('depends on uuid')]);
   for (const name of ['nanoid', 'ulid', 'moment', 'dayjs', 'luxon', 'lodash'])
     expect(
-      dependencyViolations('libs/a-server-ts', {
+      dependencyViolations('product/play/a-server', {
         dependencies: { [name]: '1' },
       })
     ).toHaveLength(1);
@@ -21,7 +21,7 @@ test('a driver with a clock of its own is confined to the package that wraps it'
     })
   ).toEqual([]);
   expect(
-    dependencyViolations('libs/chess-shared-ts', {
+    dependencyViolations('product/play/chess-shared', {
       dependencies: { jose: '6' },
     })
   ).toEqual([expect.stringContaining('only pkgs/auth-inhouse-server-ts')]);
@@ -29,7 +29,7 @@ test('a driver with a clock of its own is confined to the package that wraps it'
 
 test('ordinary dependencies and workspace packages pass', () => {
   expect(
-    dependencyViolations('pkgs/a-shared-ts', {
+    dependencyViolations('platform/db/a-shared', {
       dependencies: { '@pkgs/clock-shared-ts': 'workspace:*', 'solid-js': '2' },
     })
   ).toEqual([]);

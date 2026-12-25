@@ -86,7 +86,7 @@ export function renderPackageCatalog(
     CATALOG_HEADER,
     `# Step catalog — ${pkg.name}`,
     '',
-    `Tag every scenario with the \`@domain\` of its \`specs/<domain>/\` directory (${domains.map((d) => `\`@domain:${d}\``).join(', ')}). Features: ${String(pkg.features.length)}, scenarios: ${String(scenarioCount)}. Steps used here: ${String(counts.size)} distinct wordings.`,
+    `Tag every scenario with the \`@domain\` of its context (${domains.map((d) => `\`@domain:${d}\``).join(', ')}). Features: ${String(pkg.features.length)}, scenarios: ${String(scenarioCount)}. Steps used here: ${String(counts.size)} distinct wordings.`,
     '',
     `## Steps of ${pkg.name}`,
     '',
@@ -118,7 +118,7 @@ export function renderPackageCatalog(
 }
 
 function runsLabel(pkg: CatalogPackage): string {
-  const folders = pkg.domains.map((domain) => `\`specs/${domain}/\``);
+  const folders = pkg.domains.map((domain) => `\`${domain}\``);
   const extra = domainsRun(pkg).some((domain) => !pkg.domains.includes(domain));
   return (extra ? [...folders, '`@synthetic`'] : folders).join(', ');
 }
@@ -135,7 +135,7 @@ export function renderCatalogIndex<P extends CatalogPackage>(
     CATALOG_HEADER,
     '# Step catalogs',
     '',
-    "Features live in `specs/<domain>/<feature>.feature`. One catalog per package that runs spec domains (its `specDomains` against the harness, its `liveDomains` against a deployment). Spec writers read these and their context's `specs/<domain>/ubiquitous-language.yml`; they never read `src/` or `tests/`.",
+    "Features live in their context's specs folder. One catalog per package that runs spec domains (its `specDomains` against the harness, its `liveDomains` against a deployment). Spec writers read these and their context's `ubiquitous-language.yml`; they never read `src/` or `tests/`.",
     '',
     '| Package | Runs | Features | Scenarios | Own steps | Catalog |',
     '| --- | --- | --- | --- | --- | --- |',

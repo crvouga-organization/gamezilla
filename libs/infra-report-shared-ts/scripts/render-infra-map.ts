@@ -1,16 +1,24 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { deliveryOf, scriptsOf } from '@libs/infra-shared-ts/infra-delivery';
 import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
 import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
+// @io-wall-ok filesystem process
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { renderInfraMap } from '../src/infra-render';
 import { systemOverview } from '../src/infra-system';
 
-const PKG_DIR = join(import.meta.dirname, '..', '..', 'infra-shared-ts');
-const REPO_ROOT = join(PKG_DIR, '..', '..');
+const PKG_DIR = workspaceByName(
+  readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
+  '@libs/infra-shared-ts'
+).directory;
+const REPO_ROOT = findWorkspaceRoot(PKG_DIR);
 const OUT_DIR = join(import.meta.dirname, '..', '.cache');
 const OUT_HTML = join(OUT_DIR, 'infra-map.html');
 const WORKFLOWS = '.github/workflows';

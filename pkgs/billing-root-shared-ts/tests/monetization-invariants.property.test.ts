@@ -1,16 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import type { MembershipStatus } from '@pkgs/billing-root-shared-ts/membership';
 import type {
   OfferPriceSpec,
-  PlusMembershipOffer,
+  SubscriptionOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
 import type {
-  MembershipReading,
-  MembershipStanding,
+  SubscriptionReading,
+  SubscriptionStanding,
 } from '@pkgs/billing-root-shared-ts/precedence';
 import {
-  membershipGrantsAccess,
-  outranksMembership,
+  outranksSubscription,
+  subscriptionGrantsAccess,
 } from '@pkgs/billing-root-shared-ts/precedence';
 import {
   COUNTRY_TO_CURRENCY,
@@ -24,6 +23,7 @@ import {
   offerSupportsCurrency,
   resolveOfferPrice,
 } from '@pkgs/billing-root-shared-ts/regional-pricing';
+import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
@@ -106,7 +106,7 @@ const YEARLY_SPEC: OfferPriceSpec = {
   currencyOptions: YEARLY_OPTIONS,
 };
 
-const SAMPLE_OFFER: PlusMembershipOffer = {
+const SAMPLE_OFFER: SubscriptionOffer = {
   product: {
     catalogProductId: 'subscription',
     name: 'Unlimited',
@@ -127,7 +127,7 @@ const SAMPLE_OFFER: PlusMembershipOffer = {
   callbackDescription: 'Billing callback',
 };
 
-const USD_ONLY_OFFER: PlusMembershipOffer = {
+const USD_ONLY_OFFER: SubscriptionOffer = {
   ...SAMPLE_OFFER,
   prices: {
     subscription_monthly: { ...MONTHLY_SPEC, currencyOptions: {} },
@@ -135,7 +135,7 @@ const USD_ONLY_OFFER: PlusMembershipOffer = {
   },
 };
 
-const ALL_STATUSES: readonly (MembershipStatus | null)[] = [
+const ALL_STATUSES: readonly (SubscriptionStatus | null)[] = [
   'active',
   'trialing',
   'delinquent',
@@ -163,27 +163,27 @@ const CURRENCY_INPUT_ARB = fc.oneof(
 );
 
 function checkBoundaryTriple(
-  reading: MembershipReading,
+  reading: SubscriptionReading,
   graceMs: number,
   confirmedAtMs: number | null,
   deadlineMs: number
 ): void {
   expect(
-    membershipGrantsAccess(reading, {
+    subscriptionGrantsAccess(reading, {
       nowMs: deadlineMs - 1,
       graceMs,
       confirmedAtMs,
     })
   ).toBe(true);
   expect(
-    membershipGrantsAccess(reading, {
+    subscriptionGrantsAccess(reading, {
       nowMs: deadlineMs,
       graceMs,
       confirmedAtMs,
     })
   ).toBe(true);
   expect(
-    membershipGrantsAccess(reading, {
+    subscriptionGrantsAccess(reading, {
       nowMs: deadlineMs + 1,
       graceMs,
       confirmedAtMs,
@@ -349,24 +349,24 @@ describe('regional pricing: handle matching', () => {
 });
 
 describe('entitlement precedence invariants', () => {
-  test('property: outranksMembership is irreflexive, antisymmetric, and transitive', () => {
+  test('property: outranksSubscription is irreflexive, antisymmetric, and transitive', () => {
     assertProperty(
-      'outranksMembership strict weak order',
+      'outranksSubscription strict weak order',
       fc.property(
         STANDING_ARB,
         STANDING_ARB,
         STANDING_ARB,
         (
-          a: MembershipStanding,
-          b: MembershipStanding,
-          c: MembershipStanding
+          a: SubscriptionStanding,
+          b: SubscriptionStanding,
+          c: SubscriptionStanding
         ) => {
-          expect(outranksMembership(a, a)).toBe(false);
-          if (outranksMembership(a, b)) {
-            expect(outranksMembership(b, a)).toBe(false);
+          expect(outranksSubscription(a, a)).toBe(false);
+          if (outranksSubscription(a, b)) {
+            expect(outranksSubscription(b, a)).toBe(false);
           }
-          if (outranksMembership(a, b) && outranksMembership(b, c)) {
-            expect(outranksMembership(a, c)).toBe(true);
+          if (outranksSubscription(a, b) && outranksSubscription(b, c)) {
+            expect(outranksSubscription(a, c)).toBe(true);
           }
         }
       ),
@@ -382,14 +382,14 @@ describe('entitlement precedence invariants', () => {
         fc.integer({ min: 10_000, max: 10_000_000 }),
         fc.integer({ min: 0, max: 1_000_000 }),
         (status, periodEndMs, graceMs) => {
-          const reading: MembershipReading = {
+          const reading: SubscriptionReading = {
             status,
             periodEndMs,
             verifiedAtMs: null,
           };
           checkBoundaryTriple(reading, graceMs, null, periodEndMs + graceMs);
           expect(
-            membershipGrantsAccess(
+            subscriptionGrantsAccess(
               { status, periodEndMs: null, verifiedAtMs: null },
               { nowMs: periodEndMs + graceMs, graceMs, confirmedAtMs: null }
             )
@@ -415,7 +415,7 @@ describe('entitlement grace boundary invariants: confirmedAtMs and verifiedThrou
         fc.integer({ min: 10_000, max: 5_000_000 }),
         fc.integer({ min: 0, max: 1_000_000 }),
         (status, confirmedAtMs, graceMs) => {
-          const reading: MembershipReading = {
+          const reading: SubscriptionReading = {
             status,
             periodEndMs: confirmedAtMs + graceMs + 500_000,
             verifiedAtMs: null,
@@ -441,7 +441,7 @@ describe('entitlement grace boundary invariants: confirmedAtMs and verifiedThrou
         fc.option(fc.integer({ min: 10_000, max: 5_000_000 }), { nil: null }),
         fc.integer({ min: 0, max: 1_000_000 }),
         (status, verifiedAtMs, periodEndMs, graceMs) => {
-          const reading: MembershipReading = {
+          const reading: SubscriptionReading = {
             status,
             periodEndMs,
             verifiedAtMs,
@@ -473,7 +473,7 @@ describe('entitlement grace boundary invariants: non-granting statuses', () => {
     assertProperty(
       'incomplete and null never grant access',
       fc.property(inputArb, (input) => {
-        const reading: MembershipReading = {
+        const reading: SubscriptionReading = {
           status: input.status,
           periodEndMs: input.periodEndMs,
           verifiedAtMs: input.verifiedAtMs,
@@ -485,7 +485,7 @@ describe('entitlement grace boundary invariants: non-granting statuses', () => {
           10_000;
         for (const delta of [-1, 0, 1]) {
           expect(
-            membershipGrantsAccess(reading, {
+            subscriptionGrantsAccess(reading, {
               nowMs: pivot + delta,
               graceMs: input.graceMs,
               confirmedAtMs: input.confirmedAtMs,

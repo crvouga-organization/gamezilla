@@ -1,8 +1,10 @@
 // @io-wall-ok clock filesystem process
+
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import {
   arrayOf,
   isBoolean,
@@ -11,8 +13,12 @@ import {
   parseJson,
   recordOf,
 } from './json-narrow';
+import { workspace } from './workspace-tools';
 
-const DIRECTORY = join(import.meta.dirname, '../../../.cache/verify-ci');
+const DIRECTORY = join(
+  findWorkspaceRoot(import.meta.dirname),
+  '.cache/verify-ci'
+);
 const FILES = [
   'plan.json',
   'planning.json',
@@ -129,51 +135,7 @@ export function deploymentTools(
   tasks: readonly { readonly hit: boolean; readonly taskId: string }[]
 ): string {
   const tools = new Set(['bun', 'node']);
-  const byTask: Readonly<Record<string, readonly string[]>> = {
-    '@libs/tools-harness-ts#verify:actionlint': ['actionlint'],
-    '@libs/tools-harness-ts#verify:secrets': ['gitleaks'],
-    '@libs/tools-harness-ts#verify:workflow-security': ['zizmor'],
-    '@libs/infra-server-ts#verify:repository-policy': ['opentofu', 'conftest'],
-    '@libs/infra-server-ts#test': ['opentofu', 'conftest'],
-    '@libs/tools-harness-ts#verify:rebrand': ['opentofu', 'conftest'],
-    '@pkgs/auth-root-harness-ts#test': ['java', 'http:alloy', 'http:apalache'],
-    '@pkgs/alloy-server-ts#test': ['java', 'http:alloy'],
-    '@pkgs/room-formal-harness-ts#test': [
-      'java',
-      'http:alloy',
-      'http:apalache',
-      'http:lean',
-    ],
-    '@pkgs/db-schema-root-harness-ts#test': [
-      'java',
-      'http:apalache',
-      'http:lean',
-    ],
-    '@pkgs/sync-engine-harness-ts#test': ['java', 'http:apalache', 'http:lean'],
-    '@pkgs/db-indexes-formal-harness-ts#test': [
-      'java',
-      'http:apalache',
-      'http:lean',
-    ],
-    '@libs/game-session-formal-harness-ts#test': [
-      'java',
-      'http:apalache',
-      'http:lean',
-    ],
-    '@pkgs/matchmaking-formal-harness-ts#test': [
-      'java',
-      'http:apalache',
-      'http:lean',
-    ],
-    '@pkgs/outbox-formal-harness-ts#test': [
-      'java',
-      'http:apalache',
-      'http:lean',
-    ],
-    '@pkgs/quint-server-ts#test': ['java', 'http:apalache'],
-    '@libs/billing-harness-ts#test': ['java', 'http:apalache'],
-    '//#task:verify:coverage': ['java', 'http:apalache', 'http:lean'],
-  };
+  const byTask = workspace.verification.tools;
   for (const { hit, taskId } of tasks) {
     if (hit) continue;
     for (const tool of byTask[taskId] ?? []) tools.add(tool);

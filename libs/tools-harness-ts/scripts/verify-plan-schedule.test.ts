@@ -32,7 +32,7 @@ function task(
     hit,
     source: hit ? 'REMOTE' : null,
     command: 'bun test',
-    directory: 'pkgs/example',
+    directory: 'platform/db/example',
     seconds: 60,
     durationSource: 'history',
     dependencies,

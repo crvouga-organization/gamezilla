@@ -6,10 +6,10 @@ import { dirname, join } from 'node:path';
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
 import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
-import { MEMBERSHIP_PROVIDER_MODULES } from '@pkgs/billing-providers-server-ts/billing-providers';
-import { membershipCallbackPath } from '@pkgs/billing-root-shared-ts/providers';
-import { STRIPE_MEMBERSHIP_PROVIDER } from '@pkgs/billing-stripe-server-ts/provider-module';
-import { STRIPE_PROVIDER } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { SUBSCRIPTION_PROVIDER_MODULES } from '@pkgs/billing-providers-server-ts/billing-providers';
+import { subscriptionCallbackPath } from '@pkgs/billing-root-shared-ts/providers';
+import { STRIPE_SUBSCRIPTION_PROVIDER } from '@pkgs/billing-stripe-server-ts/provider-module';
+import { STRIPE_PROVIDER } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import {
   StripeBindingKeys,
   StripeSecretKeys,
@@ -59,12 +59,12 @@ export async function startBillingProvider(args: {
     [StripeSecretKeys.secretKey]: STACK_BILLING_TEST_KEY,
     [StripeBindingKeys.apiOrigin]: server.url,
   };
-  await STRIPE_MEMBERSHIP_PROVIDER.reconcile?.({
+  await STRIPE_SUBSCRIPTION_PROVIDER.reconcile?.({
     readSecret: (name) => Promise.resolve(bindings[name] ?? null),
     offer: PLUS_MEMBERSHIP_OFFER,
     now: () => Date.now(),
     fetch: (input, init) => fetch(input, init),
-    callbackUrl: `${args.apiOrigin}${membershipCallbackPath(PLUS_MEMBERSHIP_OFFER, STRIPE_PROVIDER)}`,
+    callbackUrl: `${args.apiOrigin}${subscriptionCallbackPath(PLUS_MEMBERSHIP_OFFER, STRIPE_PROVIDER)}`,
     log: createLogger({
       name: 'localhost-stack:billing',
       now: () => Date.now(),
@@ -105,7 +105,7 @@ function startApiNode(args: {
         LOCAL_ROOM_SERVICE_TOKEN: args.roomServiceToken,
         API_URL: args.apiOrigin,
         ...Object.fromEntries(
-          MEMBERSHIP_PROVIDER_MODULES.flatMap((module) =>
+          SUBSCRIPTION_PROVIDER_MODULES.flatMap((module) =>
             module.secrets.map((secret) => [secret.name, ''])
           )
         ),
@@ -176,7 +176,6 @@ type ApiTierArgs = {
   readonly webOrigin: string | null;
   readonly infraEnv: Readonly<Record<string, string>>;
   readonly nodeDatabaseUrl?: string | undefined;
-  readonly syntheticPopulationSecrets: Readonly<Record<string, string>>;
   readonly ports?: readonly number[] | undefined;
   readonly onSpawned?: (
     backends: readonly { readonly id: string; readonly origin: string }[]
@@ -210,7 +209,6 @@ export async function startApiTier(args: ApiTierArgs): Promise<ApiTier> {
         webOrigin: args.webOrigin,
         infraEnv: {
           ...args.infraEnv,
-          ...args.syntheticPopulationSecrets,
           ...sharedDataEnv,
           LOCAL_ROOM_PEER_PORTS: roomPeers,
           ...(args.nodeDatabaseUrl === undefined

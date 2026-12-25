@@ -1,11 +1,12 @@
 // @io-wall-ok process
-import { keepTogether } from '@libs/harness-ts/pr-shard-balance';
+
 import {
   type Change,
   describePrSelection,
   packageDirectories,
   selectPrTasks,
 } from './pr-selection';
+import { keepTogether } from './pr-shard-balance';
 import { captureTurboDryRun } from './turbo-dry-run';
 import type { DryRunTask } from './turbo-dry-run-projection';
 import {
@@ -19,6 +20,7 @@ import {
 } from './turbo-preflight';
 import { sharedTypeChecks } from './type-batch-plan';
 import { readTaskCosts, type TaskCosts } from './verify-task-costs';
+import { workspace } from './workspace-tools';
 
 export type PrShard = {
   readonly index: number;
@@ -69,85 +71,19 @@ function lightestBucketIndex(
   return best;
 }
 
-const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
-  '@libs/journey-scenarios-harness-ts#test': 60,
-  '@libs/journey-scenarios-harness-ts#test:unit:1': 85,
-  '@libs/command-scenarios-harness-ts#test:unit:2': 115,
-  '@libs/journey-scenarios-harness-ts#test:unit:2': 75,
-  '@libs/journey-scenarios-harness-ts#test:unit:3': 55,
-  '@libs/journey-scenarios-harness-ts#test:unit:4': 55,
-  '@libs/command-scenarios-harness-ts#test': 80,
-  '@libs/tools-harness-ts#test': 78,
-  '@libs/match-scenarios-harness-ts#test': 77,
-  '@libs/membership-scenarios-harness-ts#test': 47,
-  '@libs/runtime-server-ts#test': 74,
-  '@libs/service-scenarios-harness-ts#test': 48,
-  '@libs/service-scenarios-harness-ts#test:unit:1': 48,
-  '@libs/service-scenarios-harness-ts#test:unit:2': 48,
-  '@libs/command-scenarios-harness-ts#test:unit:1': 41,
-  '@libs/turn-game-scenarios-harness-ts#test': 30,
-  '@libs/turn-game-scenarios-harness-ts#test:unit:1': 30,
-  '@libs/turn-game-scenarios-harness-ts#test:unit:2': 45,
-  '@libs/tools-harness-ts#verify:type-batch': 31,
-  '@libs/runtime-server-ts#lint': 28,
-  '@libs/tools-harness-ts#lint': 85,
-  '@pkgs/chess-board-root-harness-ts#test': 65,
-  '@libs/spaces-harness-ts#tc': 50,
-  '@libs/spaces-client-ts#tc': 45,
-  '@libs/chess-root-client-ts#tc': 43,
-  '@libs/profile-harness-ts#tc': 42,
-  '@apps/product-ts#tc': 65,
-  '@libs/friends-harness-ts#test': 75,
-  '@libs/profile-harness-ts#test': 55,
-  '@libs/hearts-harness-ts#test': 52,
-  '@libs/game-session-client-ts#lint': 42,
-  '@pkgs/ui-root-harness-ts#lint': 45,
-  '@libs/game-session-client-ts#test': 45,
-  '@libs/runtime-harness-ts#lint': 26,
-  '@pkgs/game-board-ui-client-ts#lint': 26,
-  '@libs/game-session-shared-ts#lint': 25,
-  '@libs/spaces-client-ts#lint': 27,
-  '@libs/game-matchmaking-client-ts#lint': 31,
-  '@libs/game-puzzle-client-ts#lint': 33,
-  '@libs/harness-ts#lint': 27,
-  '@libs/permissions-harness-ts#test': 40,
-  '@libs/synthetic-population-harness-ts#test': 40,
-  '@libs/spaces-client-ts#test': 24,
-  '@libs/runtime-harness-ts#tc': 40,
-  '@apps/synthetic-population-worker-ts#tc': 40,
-  '@libs/light-cycles-harness-ts#tc': 45,
-  '@libs/games-harness-ts#tc': 47,
-  '@libs/pong-harness-ts#tc': 44,
-  '@libs/battleship-harness-ts#tc': 41,
-  '@libs/hearts-harness-ts#tc': 41,
-  '@libs/connect-four-harness-ts#tc': 39,
-  '@libs/quoridor-harness-ts#test': 56,
-  '@libs/quoridor-harness-ts#tc': 55,
-  '@libs/runtime-client-ts#tc': 54,
-  '@libs/games-harness-ts#lint': 91,
-  '@libs/light-cycles-harness-ts#lint': 33,
-  '@libs/game-scenarios-harness-ts#lint': 30,
-  '@libs/synthetic-population-harness-ts#lint': 30,
-  '@libs/chess-root-harness-ts#test': 47,
-  '@libs/connect-four-harness-ts#test': 40,
-  '@libs/pong-harness-ts#test': 55,
-  '@libs/word-tiles-client-ts#tc': 32,
-  '@libs/battleship-client-ts#test': 65,
-  '@apps/product-ts#verify:bundle-budget': 25,
-  '@apps/product-ts#verify:worker-bundle': 25,
-  '@apps/product-ts#verify:worker-retirement': 25,
-};
+const TASK_COST_FLOORS: Readonly<Record<string, number>> =
+  workspace.taskCostFloors;
 
 function largeTypeCheck(taskId: string): boolean {
   return (
-    taskId.endsWith('harness-ts#tc') ||
+    /harness(?:-ts)?#tc$/.test(taskId) ||
     (taskId.startsWith('@apps/') && taskId.endsWith('#tc'))
   );
 }
 
 function typeCostFloor(taskId: string): number {
   if (largeTypeCheck(taskId)) return 40;
-  if (taskId.endsWith('-harness-ts#test')) return 30;
+  if (/-harness(?:-ts)?#test$/.test(taskId)) return 30;
   if (taskId.endsWith('#tc')) return 20;
   if (taskId.includes('#test')) return 18;
   if (taskId.endsWith('#lint')) return 6;
@@ -220,7 +156,7 @@ function assignedRunnerSet(
   if (task.taskId.endsWith('#lint'))
     return lintRunnerSet(cost, runnerCount, sets);
   if (largeTypeCheck(task.taskId)) return sets.typeChecks;
-  if (task.taskId.endsWith('-client-ts#tc')) return sets.clientChecks;
+  if (/-client(?:-ts)?#tc$/.test(task.taskId)) return sets.clientChecks;
   if (
     (task.taskId.endsWith('#test') || task.taskId.includes('#test:unit:')) &&
     cost >= 30
@@ -248,7 +184,7 @@ function balancedRunner(loads: readonly number[]) {
 
 function uiOrHarness(taskId: string): boolean {
   return (
-    taskId.startsWith('@apps/') || /[-\/](client|harness)-ts#/.test(taskId)
+    taskId.startsWith('@apps/') || /[-\/](client|harness)(?:-ts)?#/.test(taskId)
   );
 }
 

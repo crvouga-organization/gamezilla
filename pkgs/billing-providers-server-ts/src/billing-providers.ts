@@ -1,29 +1,29 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { PADDLE_MEMBERSHIP_PROVIDER } from '@pkgs/billing-paddle-shared-ts/provider-module';
+import { PADDLE_SUBSCRIPTION_PROVIDER } from '@pkgs/billing-paddle-shared-ts/provider-module';
 import type {
-  MembershipProviderEnv,
-  MembershipProviderModule,
+  SubscriptionProviderEnv,
+  SubscriptionProviderModule,
 } from '@pkgs/billing-root-shared-ts/provider-module';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import {
-  APPLE_MEMBERSHIP_PROVIDER,
-  GOOGLE_MEMBERSHIP_PROVIDER,
+  APPLE_SUBSCRIPTION_PROVIDER,
+  GOOGLE_SUBSCRIPTION_PROVIDER,
 } from '@pkgs/billing-store-server-ts/provider-modules';
-import { STRIPE_MEMBERSHIP_PROVIDER } from '@pkgs/billing-stripe-server-ts/provider-module';
+import { STRIPE_SUBSCRIPTION_PROVIDER } from '@pkgs/billing-stripe-server-ts/provider-module';
 import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
 
-export const MEMBERSHIP_PROVIDER_MODULES: readonly MembershipProviderModule[] =
+export const SUBSCRIPTION_PROVIDER_MODULES: readonly SubscriptionProviderModule[] =
   [
-    STRIPE_MEMBERSHIP_PROVIDER,
-    PADDLE_MEMBERSHIP_PROVIDER,
-    APPLE_MEMBERSHIP_PROVIDER,
-    GOOGLE_MEMBERSHIP_PROVIDER,
+    STRIPE_SUBSCRIPTION_PROVIDER,
+    PADDLE_SUBSCRIPTION_PROVIDER,
+    APPLE_SUBSCRIPTION_PROVIDER,
+    GOOGLE_SUBSCRIPTION_PROVIDER,
   ];
 
-export function membershipSecretReader(
+export function subscriptionSecretReader(
   secretStore: SecretStore
-): MembershipProviderEnv['readSecret'] {
+): SubscriptionProviderEnv['readSecret'] {
   return async (name) => {
     const raw = (await secretStore.getOptional(name))?.readSecretValue();
     const trimmed = typeof raw === 'string' ? raw.trim() : '';
@@ -31,30 +31,30 @@ export function membershipSecretReader(
   };
 }
 
-export type MembershipProviderInitLogger = {
+export type SubscriptionProviderInitLogger = {
   readonly error: (
     message: string,
     meta?: Readonly<Record<string, unknown>>
   ) => void;
 };
 
-export class MembershipProviderConfigError extends Error {
+export class SubscriptionProviderConfigError extends Error {
   constructor(provider: string, cause: unknown) {
     assert.nonEmptyString(
       provider,
-      'MembershipProviderConfigError: provider must be a non-empty string'
+      'SubscriptionProviderConfigError: provider must be a non-empty string'
     );
     super(
       `billing provider ${provider}: ${cause instanceof Error ? cause.message : String(cause)}`
     );
-    this.name = 'MembershipProviderConfigError';
+    this.name = 'SubscriptionProviderConfigError';
   }
 }
 
 function logProviderInitError(
-  log: MembershipProviderInitLogger | undefined,
+  log: SubscriptionProviderInitLogger | undefined,
   provider: string,
-  error: MembershipProviderConfigError
+  error: SubscriptionProviderConfigError
 ): void {
   const message = `Skipping billing provider ${provider} due to configuration error: ${error.message}`;
   if (log !== undefined) {
@@ -65,15 +65,15 @@ function logProviderInitError(
 }
 
 async function buildProviderModule(
-  module: MembershipProviderModule,
-  env: MembershipProviderEnv,
-  log: MembershipProviderInitLogger | undefined,
-  failures: Map<string, MembershipProviderConfigError>
+  module: SubscriptionProviderModule,
+  env: SubscriptionProviderEnv,
+  log: SubscriptionProviderInitLogger | undefined,
+  failures: Map<string, SubscriptionProviderConfigError>
 ) {
   try {
     return await module.create(env);
   } catch (error) {
-    const configError = new MembershipProviderConfigError(
+    const configError = new SubscriptionProviderConfigError(
       module.provider,
       error
     );
@@ -83,14 +83,14 @@ async function buildProviderModule(
   }
 }
 
-export async function createConfiguredMembershipProviders(args: {
-  readonly env: MembershipProviderEnv;
+export async function createConfiguredSubscriptionProviders(args: {
+  readonly env: SubscriptionProviderEnv;
   readonly chooseCheckout: (configured: readonly string[]) => string | null;
-  readonly modules?: readonly MembershipProviderModule[];
-  readonly log?: MembershipProviderInitLogger;
-}): Promise<MembershipProviders | null> {
-  const modules = args.modules ?? MEMBERSHIP_PROVIDER_MODULES;
-  const failures = new Map<string, MembershipProviderConfigError>();
+  readonly modules?: readonly SubscriptionProviderModule[];
+  readonly log?: SubscriptionProviderInitLogger;
+}): Promise<SubscriptionProviders | null> {
+  const modules = args.modules ?? SUBSCRIPTION_PROVIDER_MODULES;
+  const failures = new Map<string, SubscriptionProviderConfigError>();
   const built = await Promise.all(
     modules.map((module) =>
       buildProviderModule(module, args.env, args.log, failures)
@@ -107,5 +107,5 @@ export async function createConfiguredMembershipProviders(args: {
   }
   const checkoutFailure = failures.get(checkout);
   if (checkoutFailure !== undefined) throw checkoutFailure;
-  return createMembershipProviders({ all: configured, checkout });
+  return createSubscriptionProviders({ all: configured, checkout });
 }

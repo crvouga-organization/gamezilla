@@ -217,7 +217,7 @@ export const games: Plan[] = [
       roles: ['Host', 'Opponent'],
       states: ['queue', 'turns', 'victory', 'loss'],
       routes: spaceRoutes,
-      sources: ['journeys/connect-four-game', 'games/matched-game-turns'],
+      sources: ['journeys/connect-four-game', 'play/matched-game-turns'],
     }),
     async perform(d) {
       await find(d, 'connect-four');
@@ -264,7 +264,7 @@ export const games: Plan[] = [
       roles: ['Host', 'Second host', 'Third host', 'Fourth host'],
       states: ['eligible', 'waiting', 'matched', 'dealt'],
       routes: spaceRoutes,
-      sources: ['games/four-seat-matchmaking'],
+      sources: ['play/four-seat-matchmaking'],
     }),
     async perform(d) {
       await find(d, 'hearts');
@@ -287,7 +287,7 @@ export const games: Plan[] = [
       roles: ['Host', 'Opponent'],
       states: ['waiting', 'matched', 'serve'],
       routes: spaceRoutes,
-      sources: ['journeys/pong-game', 'games/matched-game-without-turns'],
+      sources: ['journeys/pong-game', 'play/matched-game-without-turns'],
     }),
     async perform(d) {
       await find(d, 'pong');
@@ -382,7 +382,7 @@ games.push({
       'matchmaking/competing-waits',
       'matchmaking/waiting-for-a-match',
       'matchmaking/being-matched',
-      'chess-board/board-independence',
+      'chess/board-independence',
     ],
   }),
   async perform(d) {
@@ -453,7 +453,7 @@ games.push({
     roles: ['Solver'],
     states: ['playable', 'abandoned', 'next'],
     routes: spaceRoutes,
-    sources: ['games/puzzle-skip-clock', 'games/puzzle-guest-play'],
+    sources: ['play/puzzle-skip-clock', 'play/puzzle-guest-play'],
   }),
   async perform(d) {
     await hosting(d);

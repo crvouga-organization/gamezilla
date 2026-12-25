@@ -1,7 +1,7 @@
 import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
 import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { isMembershipLive } from '@pkgs/billing-root-shared-ts/precedence';
+import { isSubscriptionLive } from '@pkgs/billing-root-shared-ts/precedence';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
 import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -17,7 +17,7 @@ export type ConfirmPaidCheckoutResult =
   | { readonly kind: 'unavailable' };
 
 type PaidCheckout = NonNullable<
-  Awaited<ReturnType<MembershipBilling['readPaidCheckout']>>
+  Awaited<ReturnType<SubscriptionBilling['readPaidCheckout']>>
 >;
 
 type PaidRead =
@@ -26,7 +26,7 @@ type PaidRead =
 
 async function readPaid(
   deps: BillingRouteDeps,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   sessionId: string
 ): Promise<PaidRead> {
   try {
@@ -47,7 +47,7 @@ function screenPaid(
   if (paid.accountId !== null && paid.accountId !== accountId) {
     return { kind: 'taken' };
   }
-  if (!isMembershipLive(paid.change.membership.status)) {
+  if (!isSubscriptionLive(paid.change.membership.status)) {
     return { kind: 'unknown' };
   }
   return null;
@@ -55,7 +55,7 @@ function screenPaid(
 
 async function ownedByAnother(
   links: CustomerLinks,
-  provider: MembershipBilling['provider'],
+  provider: SubscriptionBilling['provider'],
   accountId: string,
   customerId: string
 ): Promise<boolean> {
@@ -66,7 +66,7 @@ async function ownedByAnother(
 async function linkNewCustomer(args: {
   readonly sql: SqlClient;
   readonly deps: BillingRouteDeps;
-  readonly provider: MembershipBilling['provider'];
+  readonly provider: SubscriptionBilling['provider'];
   readonly accountId: string;
   readonly customerId: string;
 }): Promise<boolean> {
@@ -87,7 +87,7 @@ async function linkNewCustomer(args: {
 async function applyAndNotify(args: {
   readonly deps: BillingRouteDeps;
   readonly sql: SqlClient;
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly accountId: string;
   readonly paid: PaidCheckout;
   readonly readAtMs: number;
@@ -99,7 +99,7 @@ async function applyAndNotify(args: {
     accountId,
     change: paid.change,
     readAtMs,
-    read: () => provider.readMembership(paid.change.subscriptionId),
+    read: () => provider.readSubscription(paid.change.subscriptionId),
   });
   if (applied) {
     await deps.notifyUser(accountId, 'billing:membership', [
@@ -110,7 +110,7 @@ async function applyAndNotify(args: {
 
 async function checkCustomerRebind(
   links: CustomerLinks,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   accountId: string,
   customerId: string
 ): Promise<'keep' | 'rebind' | 'taken' | 'unavailable'> {
@@ -119,7 +119,7 @@ async function checkCustomerRebind(
   if (held === customerId) return 'keep';
   if (provider.provider !== 'google') return 'taken';
   try {
-    const prior = await provider.readLiveMembership(held);
+    const prior = await provider.readLiveSubscription(held);
     return prior !== null ? 'taken' : 'rebind';
   } catch {
     return 'unavailable';
@@ -129,7 +129,7 @@ async function checkCustomerRebind(
 async function ensureCustomerLink(args: {
   readonly sql: ReturnType<BillingRouteDeps['getSqlClient']>;
   readonly deps: BillingRouteDeps;
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly accountId: string;
   readonly customerId: string;
 }): Promise<'ok' | 'taken' | 'unavailable'> {
@@ -178,7 +178,7 @@ async function ensureCustomerLink(args: {
 
 export async function confirmPaidCheckout(args: {
   readonly deps: BillingRouteDeps;
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly accountId: string;
   readonly sessionId: string;
 }): Promise<ConfirmPaidCheckoutResult> {

@@ -7,6 +7,7 @@
         "@libs/game-session-harness-ts#src",
         "@libs/game-session-shared-ts#src",
         "@libs/games-harness-ts#src",
+        "@libs/scenario-catalog-harness-ts#src",
         "@libs/spaces-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/chess-board-root-harness-ts#src",
@@ -24,7 +25,9 @@
         "!biome-scope.json",
         "!**/*.md",
         "$TURBO_ROOT$/turbo-platform-key.json",
-        "$TURBO_ROOT$/libs/{arcade,puzzle,turn-game}-scenarios-harness-ts/catalog.json"
+        "$TURBO_ROOT$/libs/arcade-scenarios-harness-ts/catalog.json",
+        "$TURBO_ROOT$/libs/puzzle-scenarios-harness-ts/catalog.json",
+        "$TURBO_ROOT$/libs/turn-game-scenarios-harness-ts/catalog.json"
       ]
     }
   }

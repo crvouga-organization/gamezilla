@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
+  puzzleBuiltInContentTopic,
   puzzleContentTopic,
-  puzzlePlatformContentTopic,
 } from '@libs/game-puzzle-shared-ts/content-topic-map';
 import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import { GAME_PUZZLE_SERVER } from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
@@ -18,7 +18,7 @@ test('every device is granted the puzzle catalogue topic its queries subscribe t
   expect(topics).toEqual([
     puzzleCatalogueTopic(),
     puzzleContentTopic,
-    puzzlePlatformContentTopic,
+    puzzleBuiltInContentTopic,
   ]);
   expect(topics).toEqual([
     'system:chess_puzzles',

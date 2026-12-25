@@ -8,7 +8,7 @@ import { placeMutants, shareOf } from '../src/mutant-places';
 import { mutantPool, scriptedMutants, usablePool } from '../src/mutant-pool';
 import { REPRESENTATIVE_MUTANTS } from '../src/representative-mutants';
 
-const FILE = 'libs/purse-shared-ts/src/purse.ts';
+const FILE = 'product/play/purse-shared/src/purse.ts';
 const SOURCE = 'export const spend = (have, cost) => have - cost;';
 
 function mutant(changes: Partial<Mutant>): Mutant {
@@ -55,7 +55,7 @@ test('a defect whose text is missing, repeated, unchanged or listed twice is a p
       mutant({ id: 'gone', find: 'have + cost' }),
       mutant({ id: 'repeated', find: 'cost' }),
       mutant({ id: 'unchanged', replace: 'have - cost' }),
-      mutant({ id: 'no-file', file: 'libs/none-shared-ts/src/none.ts' }),
+      mutant({ id: 'no-file', file: 'product/play/none-shared/src/none.ts' }),
     ],
     (file) => (file === FILE ? SOURCE : null)
   );
@@ -65,15 +65,15 @@ test('a defect whose text is missing, repeated, unchanged or listed twice is a p
     `gone: the text it replaces occurs 0 times in ${FILE}`,
     `repeated: the text it replaces occurs 2 times in ${FILE}`,
     'unchanged: it changes nothing',
-    'no-file: libs/none-shared-ts/src/none.ts does not exist',
+    'no-file: product/play/none-shared/src/none.ts does not exist',
   ]);
 });
 
 test('a list of scripted defects that cannot be read is a problem', () => {
-  const path = 'libs/purse-shared-ts/tests/scripted-mutants.ts';
+  const path = 'libs/pong-shared-ts/tests/scripted-mutants.ts';
   const readable = {
     id: 'spends-nothing',
-    file: FILE,
+    file: 'libs/pong-shared-ts/src/pong-state.ts',
     find: 'have - cost',
     replace: 'have',
     test: 'tests/purse.test.ts',
@@ -83,12 +83,13 @@ test('a list of scripted defects that cannot be read is a problem', () => {
     `${path} exports no mutants`,
   ]);
   const { mutants, problems } = scriptedMutants(path, {
+    poolId: 'pong-shared-ts',
     purseCampaign: { mutants: [readable, { ...readable, file: 'purse.ts' }] },
   });
   expect(mutants).toMatchObject([
     {
-      id: 'purse-shared-ts/spends-nothing',
-      breaks: 'libs/purse-shared-ts/tests/purse.test.ts: spending takes money',
+      id: 'pong-shared-ts/spends-nothing',
+      breaks: 'libs/pong-shared-ts/tests/purse.test.ts: spending takes money',
     },
   ]);
   expect(problems).toHaveLength(1);
@@ -100,20 +101,27 @@ test('the closest targets come first and a module without a target is named', ()
     {
       id: 'services/market',
       group: 'services',
-      sources: ['libs/purse-shared-ts', 'libs/market-shared-ts'],
+      sources: ['product/play/purse-shared', 'product/play/market-shared'],
     },
     {
       id: 'services/purse',
       group: 'services',
-      sources: ['libs/purse-shared-ts'],
+      sources: ['product/play/purse-shared'],
     },
     {
       id: 'journeys/shop',
       group: 'journeys',
-      sources: ['libs/purse-shared-ts', 'libs/market-shared-ts', 'libs/shop'],
+      sources: [
+        'product/play/purse-shared',
+        'product/play/market-shared',
+        'product/play/shop',
+      ],
     },
   ];
-  const lost = mutant({ id: 'lost', file: 'pkgs/lost-shared-ts/src/lost.ts' });
+  const lost = mutant({
+    id: 'lost',
+    file: 'platform/db/lost-shared/src/lost.ts',
+  });
   const pool = [mutant({}), lost];
   expect(placeMutants(pool, targets, [])).toEqual({
     uncovered: { [lost.file]: ['lost'] },
@@ -143,4 +151,35 @@ test('every planted defect belongs to exactly one shard', () => {
   ).toEqual(['ad', 'be', 'c']);
   for (const { own, others } of shares)
     expect(own.length + others.length).toBe(placed.length);
+});
+
+test('a relocated scripted pool keeps the identifier in recorded evidence', () => {
+  const path = 'product/games/pong/pong-shared/tests/scripted-mutants.ts';
+  const campaign = {
+    mutants: [
+      {
+        id: 'spends-nothing',
+        file: 'libs/pong-shared-ts/src/pong-state.ts',
+        find: 'have - cost',
+        replace: 'have',
+        test: 'tests/pong-state.test.ts',
+        evidence: /spending takes money/,
+      },
+    ],
+  };
+  expect(scriptedMutants(path, { campaign }).problems).toEqual([
+    `${path} exports no poolId`,
+  ]);
+  const { mutants, problems } = scriptedMutants(path, {
+    poolId: 'pong-shared-ts',
+    campaign,
+  });
+  expect(problems).toEqual([]);
+  expect(mutants).toMatchObject([
+    {
+      id: 'pong-shared-ts/spends-nothing',
+      breaks:
+        'product/games/pong/pong-shared/tests/pong-state.test.ts: spending takes money',
+    },
+  ]);
 });

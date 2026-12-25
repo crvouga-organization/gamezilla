@@ -1,4 +1,4 @@
-import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import type {
   ContentDocument,
@@ -27,7 +27,7 @@ const shipped = (id: string, title: string, targets: readonly number[]) => ({
   })),
 });
 
-const SHIPPED = platformEditions(COUNTING, COUNTING_CONTENT, [
+const SHIPPED = builtInEditions(COUNTING, COUNTING_CONTENT, [
   shipped('first-counts', 'First counts', [5, 7, 9]),
   shipped('long-counts', 'Long counts', [11, 13]),
 ]);

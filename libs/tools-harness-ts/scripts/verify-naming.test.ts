@@ -40,7 +40,7 @@ describe('naming rules', () => {
     ['.gitignore', true],
     ['.env.local', true],
     ['docs/GOAL.md', true],
-    ['pkgs/x/README.md', true],
+    ['platform/db/x/README.md', true],
     ['.agents/commands/git-sync.md', false],
     ['apps/x/Dockerfile', true],
     [
@@ -122,7 +122,7 @@ describe('naming classifier cost', () => {
       const makePaths = (count: number): string[] =>
         Array.from(
           { length: count },
-          (_, i) => `pkgs/p${i % 90}/src/d${i % 300}/file-${i}.test.ts`
+          (_, i) => `platform/db/p${i % 90}/src/d${i % 300}/file-${i}.test.ts`
         );
       const perPathMs = (count: number): number => {
         const paths = makePaths(count);
@@ -188,30 +188,32 @@ describe('rename plan', () => {
 
 const FIXTURE: Record<string, string> = {
   'package.json': '{ "scripts": { "g": "bun run tools/verify_goal.ts" } }',
-  'turbo.json': '{ "inputs": ["docs/goal.md", "pkgs/a/src/_internal/**"] }',
-  'depcruise.cjs': "to: { path: '^pkgs/a/src/(shared|client)/_internal/' }",
+  'turbo.json':
+    '{ "inputs": ["docs/goal.md", "platform/db/a/src/_internal/**"] }',
+  'depcruise.cjs':
+    "to: { path: '^platform/db/a/src/(shared|client)/_internal/' }",
   'tools/verify_goal.ts': "const GOAL = 'docs/goal.md';",
-  'docs/goal.md': '# Goal\nSee [run](../pkgs/a/README.md).',
+  'docs/goal.md': '# Goal\nSee [run](../platform/db/a/README.md).',
   'README.md': 'Read [the goal](docs/goal.md) and `docs/goal.md`.',
-  'pkgs/a/package.json':
-    '{ "name": "@pkgs/a", "exports": { "./shared/*": "./src/shared/*.ts" } }',
-  'pkgs/a/README.md': 'Goal: [goal](../../docs/goal.md).',
-  'pkgs/a/src/_internal/clock.ts':
+  'platform/db/a/package.json':
+    '{ "name": "@platform/a", "exports": { "./shared/*": "./src/shared/*.ts" } }',
+  'platform/db/a/README.md': 'Goal: [goal](../../docs/goal.md).',
+  'platform/db/a/src/_internal/clock.ts':
     "import { ui } from '../assets_x';\nexport const c = 1;",
-  'pkgs/a/src/_internal/index.ts':
+  'platform/db/a/src/_internal/index.ts':
     "export * from './clock';\nexport * from '../shared/foo_bar';",
-  'pkgs/a/src/assets_x/index.ts':
+  'platform/db/a/src/assets_x/index.ts':
     "export const ui = new URL('./ui_unlock.mp3', import.meta.url);",
-  'pkgs/a/src/assets_x/ui_unlock.mp3': '',
-  'pkgs/a/src/shared/foo_bar.ts': 'export const x = 1;',
-  'pkgs/a/src/client/use.ts': [
+  'platform/db/a/src/assets_x/ui_unlock.mp3': '',
+  'platform/db/a/src/shared/foo_bar.ts': 'export const x = 1;',
+  'platform/db/a/src/client/use.ts': [
     "import { c } from '../_internal/clock';",
     "import * as i from '../_internal';",
-    "import { x } from '@pkgs/a/shared/foo_bar';",
-    "import { y } from '@pkgs/a/shared/keep';",
+    "import { x } from '@platform/a/shared/foo_bar';",
+    "import { y } from '@platform/a/shared/keep';",
     '// run._internal stays; so does prose about foo_bar.',
   ].join('\n'),
-  'pkgs/a/src/shared/keep.ts': 'export const y = 1;',
+  'platform/db/a/src/shared/keep.ts': 'export const y = 1;',
 };
 
 function rewriteFixture(): {
@@ -225,8 +227,8 @@ function rewriteFixture(): {
     ...rulesFromTsconfigPaths({}),
     ...rulesFromManifests([
       {
-        dir: 'pkgs/a',
-        name: '@pkgs/a',
+        dir: 'platform/db/a',
+        name: '@platform/a',
         exports: { './shared/*': './src/shared/*.ts' },
       },
     ]),
@@ -250,31 +252,35 @@ describe('reference rewriting', () => {
   const { out, heuristic } = FIXTURE_REWRITE;
 
   test('relative imports (extensionless, index, dir) follow the move', () => {
-    expect(out['pkgs/a/src/client/use.ts']).toContain(
+    expect(out['platform/db/a/src/client/use.ts']).toContain(
       "from '../internal/clock'"
     );
-    expect(out['pkgs/a/src/client/use.ts']).toContain("from '../internal'");
-    expect(out['pkgs/a/src/internal/clock.ts']).toContain("from '../assets-x'");
-    expect(out['pkgs/a/src/internal/index.ts']).toContain(
+    expect(out['platform/db/a/src/client/use.ts']).toContain(
+      "from '../internal'"
+    );
+    expect(out['platform/db/a/src/internal/clock.ts']).toContain(
+      "from '../assets-x'"
+    );
+    expect(out['platform/db/a/src/internal/index.ts']).toContain(
       "from '../shared/foo-bar'"
     );
   });
 
   test('workspace alias imports', () => {
-    expect(out['pkgs/a/src/client/use.ts']).toContain(
-      "from '@pkgs/a/shared/foo-bar'"
+    expect(out['platform/db/a/src/client/use.ts']).toContain(
+      "from '@platform/a/shared/foo-bar'"
     );
-    expect(out['pkgs/a/src/client/use.ts']).toContain(
-      "from '@pkgs/a/shared/keep'"
+    expect(out['platform/db/a/src/client/use.ts']).toContain(
+      "from '@platform/a/shared/keep'"
     );
   });
 
   test('asset URLs, config paths, globs and scripts', () => {
-    expect(out['pkgs/a/src/assets-x/index.ts']).toContain(
+    expect(out['platform/db/a/src/assets-x/index.ts']).toContain(
       "new URL('./ui-unlock.mp3'"
     );
     expect(out['turbo.json']).toBe(
-      '{ "inputs": ["docs/GOAL.md", "pkgs/a/src/internal/**"] }'
+      '{ "inputs": ["docs/GOAL.md", "platform/db/a/src/internal/**"] }'
     );
     expect(out['package.json']).toContain('bun run tools/verify-goal.ts');
     expect(out['tools/verify-goal.ts']).toBe("const GOAL = 'docs/GOAL.md';");
@@ -284,13 +290,15 @@ describe('reference rewriting', () => {
     expect(out['README.md']).toBe(
       'Read [the goal](docs/GOAL.md) and `docs/GOAL.md`.'
     );
-    expect(out['pkgs/a/README.md']).toBe('Goal: [goal](../../docs/GOAL.md).');
-    expect(out['docs/GOAL.md']).toContain('[run](../pkgs/a/README.md)');
+    expect(out['platform/db/a/README.md']).toBe(
+      'Goal: [goal](../../docs/GOAL.md).'
+    );
+    expect(out['docs/GOAL.md']).toContain('[run](../platform/db/a/README.md)');
   });
 
   test('regex-shaped dir references use the path-shaped heuristic and are reported', () => {
     expect(out['depcruise.cjs']).toBe(
-      "to: { path: '^pkgs/a/src/(shared|client)/internal/' }"
+      "to: { path: '^platform/db/a/src/(shared|client)/internal/' }"
     );
     expect(heuristic).toContain('depcruise.cjs:/_internal/');
   });
@@ -300,14 +308,17 @@ describe('reference rewriting exclusions', () => {
   const { out, manual } = FIXTURE_REWRITE;
 
   test('bare identifiers and prose words are never touched', () => {
-    expect(out['pkgs/a/src/client/use.ts']).toContain(
+    expect(out['platform/db/a/src/client/use.ts']).toContain(
       'run._internal stays; so does prose about foo_bar.'
     );
     expect(manual).toEqual([]);
   });
 
   test('paths into an external tree that shares a renamed dir name are left alone', () => {
-    const paths = ['libs/x/kenney_impact/Audio/hit.ogg', 'scripts/map.ts'];
+    const paths = [
+      'product/play/x/kenney_impact/Audio/hit.ogg',
+      'scripts/map.ts',
+    ];
     const ctx = buildRewriteContext(planRenames(paths), paths, []);
     const text =
       "src: 'kenney_ui/Audio/click_001.ogg', own: 'kenney_impact/Audio/hit.ogg'";

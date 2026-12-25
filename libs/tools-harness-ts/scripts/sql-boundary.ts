@@ -1,13 +1,41 @@
+import { sourceOwner } from './workspace-model';
+
 const ENGINE_PREFIXES = [
-  'pkgs/db-schema-',
-  'pkgs/db-indexes-',
-  'pkgs/sql-client-',
+  'pkgs/db-schema-postgres-server-ts/',
+  'pkgs/db-schema-postgres-shared-ts/',
+  'pkgs/db-schema-root-harness-ts/',
+  'pkgs/db-schema-root-shared-ts/',
+  'pkgs/db-schema-sqlite-harness-ts/',
+  'pkgs/db-schema-sqlite-shared-ts/',
+  'pkgs/db-indexes-formal-harness-ts/',
+  'pkgs/db-indexes-postgres-harness-ts/',
+  'pkgs/db-indexes-postgres-shared-ts/',
+  'pkgs/db-indexes-root-harness-ts/',
+  'pkgs/db-indexes-root-shared-ts/',
+  'pkgs/db-indexes-sqlite-harness-ts/',
+  'pkgs/db-indexes-sqlite-shared-ts/',
+  'pkgs/sql-client-contract-harness-ts/',
+  'pkgs/sql-client-postgres-server-ts/',
+  'pkgs/sql-client-postgres-shared-ts/',
+  'pkgs/sql-client-root-client-ts/',
+  'pkgs/sql-client-root-harness-ts/',
+  'pkgs/sql-client-root-shared-ts/',
+  'pkgs/sql-client-sqlite-root-client-ts/',
+  'pkgs/sql-client-sqlite-root-server-ts/',
+  'pkgs/sql-client-sqlite-root-shared-ts/',
+  'pkgs/sql-client-sqlite-web-client-ts/',
+  'pkgs/sql-client-sqlite-web-server-ts/',
+  'pkgs/sql-client-sqlite-web-shared-ts/',
   'pkgs/sql-root-shared-ts/',
   'pkgs/sql-root-harness-ts/',
-  'pkgs/sql-cli-',
-  'pkgs/postgres-sqlite-compat-',
-  'pkgs/postgres-emulates-',
-  'pkgs/kv-postgres-',
+  'pkgs/sql-cli-harness-ts/',
+  'pkgs/sql-cli-prod-server-ts/',
+  'pkgs/sql-cli-prod-shared-ts/',
+  'pkgs/sql-cli-shared-ts/',
+  'pkgs/postgres-sqlite-compat-shared-ts/',
+  'pkgs/postgres-emulates-server-ts/',
+  'pkgs/kv-postgres-harness-ts/',
+  'pkgs/kv-postgres-shared-ts/',
   'pkgs/sync-engine-client-ts/src/merge-upsert.ts',
   'pkgs/sync-engine-client-ts/src/attach-push-held-rows.ts',
   'pkgs/sync-engine-client-ts/src/optimistic-peer-rows.ts',
@@ -34,7 +62,7 @@ const ENGINE_PREFIXES = [
   'pkgs/observability-cli-shared-ts/src/sql-pg-stats.ts',
   'apps/product-ts/scripts/emulates-sqlite.ts',
   'libs/tools-harness-ts/scripts/local-verify-lease.ts',
-  'libs/tools-harness-ts/scripts/mobile-setup/progress.ts',
+  'libs/release-gate-harness-ts/scripts/mobile-setup/progress.ts',
   'libs/billing-harness-ts/tests/billing-convergence-system.ts',
   'libs/billing-server-ts/tests/external-account-sql.ts',
   'libs/game-matchmaking-client-ts/tests/multiplayer-presentation-fixture.tsx',
@@ -72,7 +100,7 @@ export function isFixtureSqlPath(path: string): boolean {
   const normalized = path.replaceAll('\\', '/');
   if (normalized.includes('/tests/')) return true;
   if (/\.(test|stories|example)\.[cm]?[jt]sx?$/.test(normalized)) return true;
-  return normalized.split('/').some((part) => part.includes('harness'));
+  return sourceOwner(normalized)?.layer === 'harness';
 }
 
 export const SQL_ENGINE_PREFIXES: readonly string[] = ENGINE_PREFIXES;

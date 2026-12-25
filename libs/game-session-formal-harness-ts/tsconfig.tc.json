@@ -5,7 +5,7 @@
     "jsxImportSource": "@solidjs/web"
   },
   "include": [
-    "../ts-reset-shared-ts/src/ts-reset.ts",
+    "../../pkgs/ts-reset-shared-ts/src/ts-reset.ts",
     "./src/**/*.ts",
     "./tests/**/*.ts"
   ],

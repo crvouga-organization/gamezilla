@@ -20,7 +20,7 @@ export function assignedTests(ids: readonly string[], env: NodeJS.ProcessEnv) {
     for (const item of batchMembers(
       present(env[BATCH_ENV + slot], 'batch assignment')
     )) {
-      const key = '@' + item.directory + '#test';
+      const key = item.taskId;
       if (members.has(key)) throw new Error('Duplicate test assignment ' + key);
       members.set(key, item.hash);
     }

@@ -16,17 +16,4 @@ export const observatoryLiveSessions = defineTable({
   uniqueIndexes: [['account_id', 'device_id']],
   indexes: ['heartbeat_at'],
 });
-const observatoryLiveWatches = defineTable({
-  domain: 'population',
-  name: 'population_live_watches',
-  columns: {
-    account_id: 'text',
-    device_id: 'text',
-    watched_until: 'timestamp',
-  },
-  uniqueIndexes: [['account_id', 'device_id']],
-});
-export const OBSERVATORY_TABLES = [
-  observatoryLiveSessions,
-  observatoryLiveWatches,
-] as const;
+export const OBSERVATORY_TABLES = [observatoryLiveSessions] as const;

@@ -196,7 +196,7 @@ test('staged shared spec preparation leaves all 181 game parts independently sch
 // regression: verify-private-generator-inputs-make-spec-consumers
 test('a shared producer brings its private generators along instead of becoming a fan-in', () => {
   const owner = '@libs/games-harness-ts';
-  const identity = task('@libs/tools-harness-ts#generate:identity');
+  const identity = task('@libs/release-gate-harness-ts#generate:identity');
   const sounds = task('//#task:sounds:generate', [identity.taskId]);
   const tokens = task('//#task:tokens:generate', [identity.taskId]);
   const i18n = task('//#task:i18n:compile', [identity.taskId]);

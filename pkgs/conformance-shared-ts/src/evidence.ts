@@ -1,4 +1,5 @@
 import { isRecord } from './records';
+import { specKey } from './spec-paths';
 
 const SPEC_KINDS = [
   'behavior',
@@ -42,8 +43,7 @@ export function sha256(text: string): string {
 }
 
 export function evidenceKey(specUri: string): string {
-  return specUri
-    .replace(/^specs\//, '')
+  return specKey(specUri)
     .replace(/[^a-zA-Z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 }

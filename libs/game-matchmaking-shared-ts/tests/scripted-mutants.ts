@@ -123,3 +123,5 @@ const mutants: readonly Mutant[] = [
 ];
 export const matchmakingCampaign = { entry: import.meta, mutants };
 runMutations(matchmakingCampaign);
+
+export const poolId = 'game-matchmaking-shared-ts';

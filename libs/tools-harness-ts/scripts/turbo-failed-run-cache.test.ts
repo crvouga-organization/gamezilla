@@ -34,7 +34,7 @@ function fixture(root: string): void {
     JSON.stringify({
       name: 'fixture',
       packageManager: `bun@${Bun.version}`,
-      workspaces: ['pkgs/*'],
+      workspaces: ['platform/*/*'],
     })
   );
   writeFileSync(
@@ -44,7 +44,7 @@ function fixture(root: string): void {
     })
   );
   for (const name of ['good', 'bad']) {
-    const dir = join(root, 'pkgs', name);
+    const dir = join(root, 'platform/db', name);
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, 'package.json'),
@@ -97,12 +97,11 @@ test('a fresh runner restores a successful task from a failed run, without cachi
       const bytes = artifacts.get(path);
       return new Response(
         request.method === 'HEAD' || !bytes ? null : new Uint8Array(bytes),
-        {
-          status: bytes ? 200 : 404,
-        }
+        { status: bytes ? 200 : 404 }
       );
     },
   });
+  const result = join(root, 'platform/db/good/result.txt');
   try {
     fixture(root);
     const env = {
@@ -128,13 +127,11 @@ test('a fresh runner restores a successful task from a failed run, without cachi
     expect(artifacts.has(key('good#test'))).toBe(true);
     expect(artifacts.has(key('bad#test'))).toBe(false);
     removeTree(join(root, '.turbo/cache'), { whenLocked: 'leave' });
-    removeTree(join(root, 'pkgs/good/result.txt'), { whenLocked: 'leave' });
+    removeTree(result, { whenLocked: 'leave' });
     const second = await invoke(root, env);
     expect(second.code, second.err).toBe(7);
     expect(second.out).toContain('1 cached, 2 total');
-    expect(readFileSync(join(root, 'pkgs/good/result.txt'), 'utf8')).toBe(
-      'passed'
-    );
+    expect(readFileSync(result, 'utf8')).toBe('passed');
     expect(artifacts.has(key('bad#test'))).toBe(false);
   } finally {
     await server.stop(true);

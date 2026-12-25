@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import Stripe from 'stripe';
 
 const NOW_MS = 1_800_000_000_000;
 const WEBHOOK_SECRET = 'whsec_events';
 
-const VERSIONED_OFFER: PlusMembershipOffer = {
+const VERSIONED_OFFER: SubscriptionOffer = {
   ...CONTRACT_OFFER,
   prices: {
     subscription_monthly: {
@@ -51,12 +51,12 @@ async function signEvent(payload: Record<string, unknown>) {
   };
 }
 
-function setupCheckout(offer: PlusMembershipOffer = VERSIONED_OFFER) {
+function setupCheckout(offer: SubscriptionOffer = VERSIONED_OFFER) {
   const writes: Array<{
     readonly path: string;
     readonly params: URLSearchParams;
   }> = [];
-  const billing = createStripeMembershipBilling({
+  const billing = createStripeSubscriptionBilling({
     secretKey: 'sk_test_checkout',
     webhookSecret: WEBHOOK_SECRET,
     offer,
@@ -179,7 +179,7 @@ test('Stripe resolves archived price without lookup_key via metadata.catalog_pri
       ],
     },
   };
-  const billing = createStripeMembershipBilling({
+  const billing = createStripeSubscriptionBilling({
     secretKey: 'sk_test_archived',
     webhookSecret: WEBHOOK_SECRET,
     offer: VERSIONED_OFFER,
@@ -199,7 +199,7 @@ test('Stripe resolves archived price without lookup_key via metadata.catalog_pri
       },
     },
   });
-  const change = await billing.readMembership('sub_legacy');
+  const change = await billing.readSubscription('sub_legacy');
   expect(change).toMatchObject({
     subscriptionId: 'sub_legacy',
     offerPriceKey: 'subscription_monthly',
@@ -255,7 +255,7 @@ function setupCallbackBilling() {
       parent: { subscription_details: { subscription: 'sub_dispute' } },
     },
   };
-  return createStripeMembershipBilling({
+  return createStripeSubscriptionBilling({
     secretKey: 'sk_test_cb',
     webhookSecret: WEBHOOK_SECRET,
     offer: VERSIONED_OFFER,

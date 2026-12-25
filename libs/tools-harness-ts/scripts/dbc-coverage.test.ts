@@ -41,13 +41,13 @@ test('dbcViolations formats actionable diagnostics with path, line, rule id, and
   const issues = dbcViolations({
     sources: [
       {
-        path: 'libs/example-shared-ts/src/calc.ts',
+        path: 'libs/pong-shared-ts/src/calc.ts',
         text: 'export function ratio(a: number, b: number) { return a / b; }',
       },
     ],
   });
   expect(issues.length).toBe(1);
-  expect(issues[0]).toContain('libs/example-shared-ts/src/calc.ts:1:');
+  expect(issues[0]).toContain('libs/pong-shared-ts/src/calc.ts:1:');
   expect(issues[0]).toContain('DBC-7-NUMERIC-PRECONDITION');
   expect(issues[0]).toContain('assert.positive');
 });
@@ -64,11 +64,9 @@ test('measureFileContracts counts assertions, non-trivial functions, and statefu
       }
     }
   `;
-  expect(analyzeDbc('libs/example-shared-ts/src/ledger.ts', sample)).toEqual(
-    []
-  );
+  expect(analyzeDbc('libs/pong-shared-ts/src/ledger.ts', sample)).toEqual([]);
   const metrics = measureFileContracts(
-    'libs/example-shared-ts/src/ledger.ts',
+    'libs/pong-shared-ts/src/ledger.ts',
     sample
   );
   expect(metrics.assertions).toBe(2);

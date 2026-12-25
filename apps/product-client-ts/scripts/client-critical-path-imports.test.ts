@@ -22,12 +22,12 @@ function expandAliasWildcards(target: string, segment: string): string {
 describe('client-critical-path-imports', () => {
   test('collectStaticSpecifiers skips type-only and dynamic imports', () => {
     const specs = collectStaticSpecifiers(`
-      import type { Foo } from '@libs/chess/public/x';
+      import type { Foo } from '@libs/chess-puzzle-client-ts/x';
       import { bar } from './bar';
       export { baz } from '../baz';
       import './side';
       const x = import('./lazy');
-      void lazy(() => import('@libs/chess/root/y'));
+      void lazy(() => import('@libs/chess-puzzle-client-ts/y'));
     `);
     expect(specs.sort()).toEqual(['./bar', './side', '../baz'].sort());
   });
@@ -139,8 +139,8 @@ describe('client-critical-path resolution', () => {
 
   // regression: incomplete-sanitization-alias-wildcard
   test('alias wildcard expansion replaces every star', () => {
-    expect(expandAliasWildcards('pkgs/*/src/*', 'impl-cache-api')).toBe(
-      'pkgs/impl-cache-api/src/impl-cache-api'
+    expect(expandAliasWildcards('platform/*/src/*', 'impl-cache-api')).toBe(
+      'platform/impl-cache-api/src/impl-cache-api'
     );
   });
 });
@@ -182,6 +182,10 @@ describe('client-critical-path denylist', () => {
 describe('client-critical-path walk', () => {
   test('walkCriticalPath reports a catalog reached through any module of the opening', () => {
     const root = mkdtempSync(join(tmpdir(), 'crit-catalog-'));
+    writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ workspaces: [] })
+    );
     const src = join(root, 'apps/product-client-ts/src');
     mkdirSync(src, { recursive: true });
     writeFileSync(
@@ -208,25 +212,24 @@ describe('client-critical-path walk', () => {
   });
 
   test('walkCriticalPath reports denylist static imports', () => {
+    const denied = '@pkgs/harness-console-client-ts/product-harness-screen';
     const root = mkdtempSync(join(tmpdir(), 'crit-walk-'));
+    writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ workspaces: [] })
+    );
     const src = join(root, 'apps/product-client-ts/src/shell');
     mkdirSync(src, { recursive: true });
     const entry = join(root, 'apps/product-client-ts/src/main.tsx');
     const shell = join(src, 'app.tsx');
     writeFileSync(entry, `import { App } from './shell/app';\n`);
-    writeFileSync(
-      shell,
-      `import { ProductHarnessScreen } from '@pkgs/harness-console-client-ts/product-harness-screen';\n`
-    );
+    writeFileSync(shell, `import { ProductHarnessScreen } from '${denied}';\n`);
     const { violations } = walkCriticalPath({
       entryAbs: entry,
       repoRoot: root,
       aliases: [],
     });
-    expect(violations.length).toBeGreaterThan(0);
-    expect(
-      violations.some((v) => v.specifier.includes('harness-console'))
-    ).toBe(true);
+    expect(violations.map(({ specifier }) => specifier)).toContain(denied);
   });
 });
 

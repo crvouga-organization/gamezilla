@@ -11,22 +11,22 @@ import {
 } from './biome-scope-slices';
 import { asRecord, asStringArray, requiredField } from './json-checks';
 
-const WORKSPACE = new Set(['pkgs/a', 'pkgs/b']);
+const WORKSPACE = new Set(['platform/db/a', 'platform/db/b']);
 
 test('an entry naming one package moves to that package and the rest stays shared', () => {
   const { shared, slices } = splitBiomeConfig(
     {
-      files: { includes: ['**', '!pkgs/a/generated/**'] },
+      files: { includes: ['**', '!platform/db/a/generated/**'] },
       plugins: [
         'a.grit',
         {
           path: './x.grit',
           includes: [
             '**/*.ts',
-            '**/pkgs/a/src/**/*.ts',
-            '!**/pkgs/b/src/legacy.ts',
+            '**/platform/db/a/src/**/*.ts',
+            '!**/platform/db/b/src/legacy.ts',
             '!**/*.test.ts',
-            '**/pkgs/gone/src/**',
+            '**/platform/db/gone/src/**',
           ],
         },
       ],
@@ -39,16 +39,16 @@ test('an entry naming one package moves to that package and the rest stays share
       'a.grit',
       {
         path: './x.grit',
-        includes: ['**/*.ts', '!**/*.test.ts', '**/pkgs/gone/src/**'],
+        includes: ['**/*.ts', '!**/*.test.ts', '**/platform/db/gone/src/**'],
       },
     ],
   });
   expect(Object.fromEntries(slices)).toEqual({
-    'pkgs/a': {
-      files: ['!pkgs/a/generated/**'],
-      'plugin:./x.grit': ['**/pkgs/a/src/**/*.ts'],
+    'platform/db/a': {
+      files: ['!platform/db/a/generated/**'],
+      'plugin:./x.grit': ['**/platform/db/a/src/**/*.ts'],
     },
-    'pkgs/b': { 'plugin:./x.grit': ['!**/pkgs/b/src/legacy.ts'] },
+    'platform/db/b': { 'plugin:./x.grit': ['!**/platform/db/b/src/legacy.ts'] },
   });
 });
 

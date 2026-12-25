@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   face,
@@ -45,16 +45,12 @@ const BUSY_HOUR = [
         ? { place: 'space', activity: 'playing', game: 'Checkers' }
         : index % 3 === 1
           ? {
-              kind: 'synthetic',
-              syntheticUserId: `5447c5be-a070-49ca-8c97-${String(index).padStart(12, '0')}`,
               place: 'spaces',
             }
           : { place: 'profile' }),
     })
   ),
 ];
-
-const SYNTHETIC_ONLY = ONLINE_NOW.filter((entry) => entry.kind === 'synthetic');
 
 const meta = {
   id: 'screens-admin-online-now',
@@ -68,15 +64,6 @@ const meta = {
   args: ONLINE_NOW_SCREEN,
   render: (args) => {
     const [search, setSearch] = createSignal(args.search);
-    const [filter, setFilter] = createSignal(args.filter);
-    const entries = () =>
-      args.entries?.filter(
-        (entry) =>
-          filter() === 'everyone' ||
-          (filter() === 'people'
-            ? entry.kind === 'person'
-            : entry.kind === 'synthetic')
-      );
     return (
       <OnlineNowScreenView
         denial={args.denial}
@@ -86,16 +73,11 @@ const meta = {
         canWatch={args.canWatch}
         onWatch={args.onWatch}
         onRetry={args.onRetry}
-        entries={entries()}
+        entries={args.entries}
         search={search()}
-        filter={filter()}
         onSearchChange={(value) => {
           setSearch(value);
           args.onSearchChange(value);
-        }}
-        onFilterChange={(value) => {
-          setFilter(value);
-          args.onFilterChange(value);
         }}
       />
     );
@@ -106,39 +88,13 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * An operator who may watch: the summary line counts who is online now and
- * what they are doing, then people and Synthetic Users in one table, sorted
+ * what they are doing, followed by the list sorted
  * by name, each row opening a live view.
  */
 export const Populated: Story = {};
 
 /** A viewer who may not watch live: the same table, rows do not open. */
 export const ViewOnly: Story = { args: { canWatch: false } };
-
-/** Showing only people online now: Synthetic Users are hidden. */
-export const PeopleOnly: Story = {
-  args: {
-    filter: 'people',
-    entries: BUSY_HOUR,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const count = await canvas.findByText(/^20 people online now/);
-    await expect(count).toBeVisible();
-  },
-};
-
-/** Showing only Synthetic Users online now: people are hidden. */
-export const SyntheticUsersOnly: Story = {
-  args: {
-    filter: 'synthetic',
-    entries: BUSY_HOUR,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const count = await canvas.findByText(/^12 Synthetic Users online now/);
-    await expect(count).toBeVisible();
-  },
-};
 
 /** A search by name narrows the rows as it is typed and says how many match. */
 export const Searched: Story = {
@@ -167,44 +123,12 @@ export const SearchedNobody: Story = {
 /** Nobody is online now: the table says so and what will appear. */
 export const Empty: Story = { args: { entries: [] } };
 
-/**
- * Showing only people while none are online: the empty state names the
- * filter and offers "Show everyone" as its next step.
- */
-export const NoPeopleOnline: Story = {
-  args: { filter: 'people', entries: SYNTHETIC_ONLY },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const empty = await canvas.findByText('No people are online now');
-    await expect(empty).toBeVisible();
-    await expect(
-      await canvas.findByRole('button', { name: 'Show everyone' })
-    ).toBeVisible();
-  },
-};
-
-/** "Show everyone" from the empty people filter brings the Synthetic Users back. */
-export const NoPeopleOnlineShowEveryone: Story = {
-  args: { filter: 'people', entries: SYNTHETIC_ONLY },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Show everyone' })
-    );
-    await waitFor(() =>
-      expect(canvas.queryByText('No people are online now')).toBeNull()
-    );
-  },
-};
-
 /** One person online now: the summary line counts in the singular. */
 export const OneOnline: Story = {
   args: { entries: ONLINE_NOW.slice(0, 1) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const count = await canvas.findByText(
-      /^1 online now: 1 person, 0 Synthetic Users/
-    );
+    const count = await canvas.findByText(/^1 person online now/);
     await expect(count).toBeVisible();
   },
 };

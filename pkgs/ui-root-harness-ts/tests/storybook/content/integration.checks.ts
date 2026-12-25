@@ -29,32 +29,6 @@ test('storybook integration: the long username leaves the profile menu reachable
   expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(390);
 });
 
-// regression: synthetic-population-initial-state-fixture-saveable
-test('storybook integration: failed initial population configuration cannot be saved', async ({
-  page,
-}) => {
-  await open(page, 'screens-admin-synthetic-population-config--failed', 390);
-  await expectNothingToSave(page, 'failed');
-});
-
-async function expectNothingToSave(page: Page, state: 'loading' | 'failed') {
-  await expect(
-    page.getByText(
-      state === 'loading'
-        ? 'Reading population settings…'
-        : 'Population settings could not be loaded',
-      { exact: true }
-    )
-  ).toBeVisible();
-  await expect(
-    page.getByTestId('synthetic-population-desired-input')
-  ).toHaveCount(0);
-  await expect(page.getByTestId('synthetic-population-save')).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: 'Save synthetic population', exact: true })
-  ).toHaveCount(0);
-}
-
 async function open(page: Page, story: string, width: number) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(`/iframe.html?id=${story}&viewMode=story`);
@@ -208,19 +182,6 @@ for (const width of [390, 768, 1440])
     );
   });
 
-// regression: synthetic-population-initial-state-fixture-saveable
-for (const state of ['loading', 'failed'] as const)
-  test(`storybook integration: initial ${state} cannot save unknown configuration`, async ({
-    page,
-  }) => {
-    await open(
-      page,
-      `screens-admin-synthetic-population-config--${state}`,
-      390
-    );
-    await expectNothingToSave(page, state);
-  });
-
 // regression: connect-four-finished-fixture-missing-record
 for (const state of ['won', 'lost', 'full-board-draw'])
   test(`storybook integration: ${state} board retains its move record`, async ({
@@ -352,14 +313,6 @@ test('storybook integration: literal a long friend name stays inside its profile
   page,
 }) => {
   await assertFriendName(page, 390);
-});
-
-// regression: synthetic-population-initial-state-fixture-saveable
-test('storybook integration: literal initial loading cannot save unknown configuration', async ({
-  page,
-}) => {
-  await open(page, 'screens-admin-synthetic-population-config--loading', 390);
-  await expectNothingToSave(page, 'loading');
 });
 
 // regression: friend-profile-unavailable-recovery-missing

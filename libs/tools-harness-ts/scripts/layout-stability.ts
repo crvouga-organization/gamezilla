@@ -7,6 +7,7 @@ import {
   unwindBounded,
   walkSyntax,
 } from './bounded-walk';
+import { sourceOwner } from './workspace-model';
 
 export type StabilitySource = {
   readonly path: string;
@@ -15,7 +16,14 @@ export type StabilitySource = {
 
 const PENDING_NAME = /(?:loading|reading|downloading|fetching)$/i;
 const SETTLED_NAME = /(?:hydrated|paintready|loaded)$/i;
-const QUERY_ENGINE_PATH = /^pkgs\/sync-engine[^/]*\//;
+function queryEngine(path: string) {
+  const pkg = sourceOwner(path);
+  return (
+    pkg?.context === 'sync-engine' ||
+    (pkg?.tier === 'platform' &&
+      pkg.dir.split('/').at(-1)?.startsWith('sync-engine'))
+  );
+}
 const QUERY_AVAILABILITY = new Set([
   'reading',
   'not_downloaded',
@@ -418,7 +426,7 @@ function queryStateViolation(
   context: Context,
   node: ts.BinaryExpression
 ): string | null {
-  if (QUERY_ENGINE_PATH.test(context.path)) return null;
+  if (queryEngine(context.path)) return null;
   const operator = node.operatorToken.kind;
   if (
     operator !== ts.SyntaxKind.EqualsEqualsEqualsToken &&

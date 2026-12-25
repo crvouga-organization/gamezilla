@@ -1,9 +1,33 @@
 import { expect, test } from 'bun:test';
+import { posix } from 'node:path';
 import {
   expandVisualScenarios,
   formFactorForWidth,
-  matchChangedStoryIds,
+  matchChangedStoryIds as matchStoryChanges,
 } from '../src/presets';
+
+const indexed = (path: string) =>
+  posix.relative('pkgs/ui-root-harness-ts', path);
+
+const fixtures = [
+  'libs/auth-client-ts',
+  'product/play/chess-client',
+  'product/play/game-client',
+  'product/play/other-client',
+  'libs/pong-client-ts',
+  'pkgs/ui-root-client-ts',
+];
+const matchChangedStoryIds = (
+  changed: Parameters<typeof matchStoryChanges>[0],
+  stories: Parameters<typeof matchStoryChanges>[1]
+) =>
+  matchStoryChanges(changed, stories, {
+    story: (path) =>
+      path.startsWith('../')
+        ? posix.join('pkgs/ui-root-harness-ts', path)
+        : path,
+    owner: (path) => fixtures.find((fixture) => path.startsWith(fixture + '/')),
+  });
 
 test('desktop-only components always have a usable viewport', () => {
   const id = 'components-button--wide';
@@ -52,9 +76,15 @@ test('every in-game viewpoint is assigned once for each game and screen size', (
 
 test('Storybook import paths resolve from the harness when selecting local changes', () => {
   const stories = [
-    { id: 'a', importPath: '../../libs/pong-client-ts/src/view.stories.tsx' },
-    { id: 'b', importPath: '../ui-root-client-ts/src/form/form.stories.tsx' },
-    { id: 'c', importPath: './libs/game-client-ts/src/game.stories.tsx' },
+    {
+      id: 'a',
+      importPath: indexed('libs/pong-client-ts/src/view.stories.tsx'),
+    },
+    {
+      id: 'b',
+      importPath: indexed('pkgs/ui-root-client-ts/src/form/form.stories.tsx'),
+    },
+    { id: 'c', importPath: './product/play/game-client/src/game.stories.tsx' },
   ];
   expect([
     ...matchChangedStoryIds(['libs/pong-client-ts/src/view.tsx'], stories),
@@ -66,6 +96,6 @@ test('Storybook import paths resolve from the harness when selecting local chang
     ),
   ]).toEqual(['b']);
   expect([
-    ...matchChangedStoryIds(['libs/game-client-ts/src/game.tsx'], stories),
+    ...matchChangedStoryIds(['product/play/game-client/src/game.tsx'], stories),
   ]).toEqual(['c']);
 });

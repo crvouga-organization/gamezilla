@@ -11,6 +11,7 @@ import {
   shape,
   text,
 } from '@libs/infra-server-ts/wire-shape';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 
 const workflowStep = shape({
   name: optional(text),
@@ -37,7 +38,7 @@ export function workflowJobs(
   fileName: string
 ): Readonly<Record<string, WorkflowJob>> {
   const source = readFileSync(
-    join(import.meta.dir, '../../../.github/workflows', fileName),
+    join(findWorkspaceRoot(import.meta.dir), '.github/workflows', fileName),
     'utf8'
   );
   return parseShape(workflowFile, Bun.YAML.parse(source), fileName).jobs;

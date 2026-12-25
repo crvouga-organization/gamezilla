@@ -24,8 +24,6 @@
     "@libs/observatory-shared-ts": "workspace:*",
     "@libs/permissions-shared-ts": "workspace:*",
     "@libs/search-harness-ts": "workspace:*",
-    "@libs/synthetic-population-harness-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/dmn-shared-ts": "workspace:*",
     "@pkgs/permissions-shared-ts": "workspace:*"
   },

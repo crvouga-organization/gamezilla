@@ -12,7 +12,7 @@ import {
   generateCommitMessage,
   validateCommitMessage,
 } from './git-sync-commit-message';
-import { isSpecFile } from './verify-spec-ownership';
+import { isSpecFile } from './spec-path';
 
 const BASE = 'main';
 const OTHER_TRUNKS: ReadonlySet<string> = new Set(['master', 'dev']);

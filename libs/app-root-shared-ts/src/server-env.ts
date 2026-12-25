@@ -2,7 +2,7 @@ import type { FeatureFlagOverrides } from '@libs/app-config-shared-ts/feature-fl
 import type { ModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
 import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
@@ -35,7 +35,7 @@ export type ServerEnv = {
   readonly events: PubSub | null;
   readonly kv: Kv | null;
   readonly blob: ObjectStore;
-  readonly billing: MembershipProviders | null;
+  readonly billing: SubscriptionProviders | null;
   readonly secrets: SecretStore;
   readonly auth: AuthProviderModule;
   readonly moderation: ModerationRules;

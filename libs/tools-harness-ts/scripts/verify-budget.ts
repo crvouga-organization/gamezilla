@@ -12,11 +12,6 @@ import {
 export const DEFAULT_TASK_BUDGET_SECONDS = 300;
 
 export const TASK_BUDGET_SECONDS: Readonly<Record<string, number>> = {
-  '@pkgs/sql-client-postgres#test:contract': 600,
-  '@pkgs/db-schema-postgres#test:contract': 600,
-  '@pkgs/db-indexes-postgres#test:contract': 600,
-  '@pkgs/kv-postgres#test:contract': 600,
-  '@pkgs/object-store-s3#test:contract': 600,
   '@apps/product-ts#health': 720,
   '@libs/games-harness-ts#test:spec:2': 420,
 };

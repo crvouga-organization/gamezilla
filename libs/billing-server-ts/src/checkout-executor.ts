@@ -9,10 +9,10 @@ import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-o
 import { decideForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import type {
-  MembershipBilling,
   StartCheckoutInput,
   StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionBilling,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
 import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
 import type { ExecuteCtx } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
@@ -53,7 +53,7 @@ function resolvePriceKey(priceKey: string | undefined): string {
 
 async function projectLiveMembership(
   run: BillingRun,
-  at: MembershipBilling,
+  at: SubscriptionBilling,
   checkout: Extract<StartCheckoutResult, { kind: 'live_membership' }>,
   readAtMs: number
 ): Promise<never> {
@@ -67,7 +67,7 @@ async function projectLiveMembership(
       accountId: run.accountId,
       change,
       readAtMs,
-      read: () => at.readMembership(change.subscriptionId),
+      read: () => at.readSubscription(change.subscriptionId),
     }))
   )
     await run.deps.notifyUser(run.accountId, 'billing:membership', [
@@ -81,7 +81,7 @@ async function projectLiveMembership(
 
 async function settleOtherProviders(
   run: BillingRun,
-  checkoutProvider: MembershipBilling
+  checkoutProvider: SubscriptionBilling
 ): Promise<void> {
   const links = new CustomerLinks(run.deps.getSqlClient());
   for (const other of run.providers.byId.values()) {
@@ -110,7 +110,7 @@ async function settleOtherProviders(
 
 async function linkFirstCustomer(
   run: BillingRun,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   input: StartCheckoutInput,
   started: StartCheckoutResult
 ): Promise<StartCheckoutResult> {
@@ -151,7 +151,7 @@ type CheckoutRequestArgs = {
 
 async function checkoutInput(
   run: BillingRun,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   args: CheckoutRequestArgs
 ): Promise<StartCheckoutInput & { readonly existing: string | null }> {
   const db = run.deps.getSqlClient();

@@ -64,7 +64,7 @@ test('indexed estimates preserve exact samples, medians, invalid samples and fal
 
 test('classifying a heavily shared file stops once it cannot be light', () => {
   // regression: cache-hygiene-expands-heavy-file-cones
-  const file = (i: number) => `libs/p${i}/src/index.ts`;
+  const file = (i: number) => `product/play/p${i}/src/index.ts`;
   let reads = 0;
   const importersOf = new Map(
     Array.from({ length: 500 }, (_, i) => [file(i), new Set([file(i + 1)])])
@@ -74,7 +74,7 @@ test('classifying a heavily shared file stops once it cannot be light', () => {
     reads++;
     return get(name);
   };
-  const graph = { importersOf };
+  const graph = { importersOf, owner: (path: string) => path };
   expect(fileReachWithin(graph, file(0), 3)).toBeNull();
   expect(reads).toBe(3);
   expect(fileReach(graph, file(0)).packages).toBe(501);
@@ -93,7 +93,7 @@ test('bounded reach preserves exact light counts across cycles and test leaves',
       fc.integer({ min: 0, max: 8 }),
       (edges, maximum) => {
         const file = (i: number) =>
-          `libs/p${Math.floor(i / 2)}/src/${i}${i % 3 === 0 ? '.test' : ''}.ts`;
+          `product/play/p${Math.floor(i / 2)}/src/${i}${i % 3 === 0 ? '.test' : ''}.ts`;
         const importersOf = new Map<string, Set<string>>();
         for (const [from, to] of edges) {
           const importers = importersOf.get(file(from)) ?? new Set<string>();
@@ -101,10 +101,11 @@ test('bounded reach preserves exact light counts across cycles and test leaves',
           importersOf.set(file(from), importers);
         }
         for (let i = 0; i < 16; i++) {
-          const full = fileReach({ importersOf }, file(i));
-          expect(fileReachWithin({ importersOf }, file(i), maximum)).toEqual(
-            full.packages > maximum ? null : full
-          );
+          const owner = (path: string) => path.split('/src/')[0] ?? path;
+          const full = fileReach({ importersOf, owner }, file(i));
+          expect(
+            fileReachWithin({ importersOf, owner }, file(i), maximum)
+          ).toEqual(full.packages > maximum ? null : full);
         }
       }
     )

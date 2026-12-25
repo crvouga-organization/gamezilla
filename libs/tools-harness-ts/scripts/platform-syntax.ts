@@ -169,9 +169,10 @@ export function importsMatching(pattern: RegExp) {
     );
 }
 
-const HAPTICS_SHARED_MODULE =
-  /^@pkgs\/device-shared-ts\/(haptics|haptic-policy)$/;
-const HAPTICS_CLIENT_PACKAGE = /^@pkgs\/device-client-ts\//;
+const HAPTICS_SHARED_MODULE = new Set([
+  '@pkgs/device-shared-ts/haptics',
+  '@pkgs/device-shared-ts/haptic-policy',
+]);
 const HAPTICS_CLIENT_NAMES: ReadonlySet<string> = new Set([
   'useHaptics',
   'useOptionalHaptics',
@@ -195,10 +196,10 @@ function importsDirectHaptics(declaration: ts.ImportDeclaration): boolean {
     : '';
   const clause = declaration.importClause;
   if (clause === undefined || clause.isTypeOnly) return false;
-  if (HAPTICS_SHARED_MODULE.test(from)) {
+  if (HAPTICS_SHARED_MODULE.has(from)) {
     return !hasOnlyTypeNamedImports(clause);
   }
-  if (!HAPTICS_CLIENT_PACKAGE.test(from)) return false;
+  if (!from.startsWith('@pkgs/device-client-ts/')) return false;
   const named = clause.namedBindings;
   if (named === undefined || !ts.isNamedImports(named)) return false;
   return named.elements.some(

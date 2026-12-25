@@ -1,6 +1,6 @@
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
@@ -25,16 +25,8 @@ function sharedRequestSqlClient(shared: SqlClient): SqlClient {
   };
 }
 
-const harnessClocks = new WeakMap<Clock, Clock>();
-
 function wholeMillisecondClock(harnessClock: Clock): Clock {
-  const serverClock = { now: () => Math.floor(harnessClock.now()) };
-  harnessClocks.set(serverClock, harnessClock);
-  return serverClock;
-}
-
-export function harnessClockBehind(serverClock: Clock): Clock {
-  return harnessClocks.get(serverClock) ?? serverClock;
+  return { now: () => Math.floor(harnessClock.now()) };
 }
 
 type ServerEnvDeps = {
@@ -46,7 +38,7 @@ type ServerEnvDeps = {
   readonly shared: SharedServerServices;
   readonly pubSubBus: ReturnType<typeof createInMemoryBus>;
   readonly vendorFetch: ServerEnv['fetch'];
-  readonly billing: MembershipProviders | null;
+  readonly billing: SubscriptionProviders | null;
   readonly notifications: NotificationGate;
 };
 

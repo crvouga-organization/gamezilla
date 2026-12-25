@@ -1,0 +1,4 @@
+{
+  "summary": "Reviewing a finished game session tried to enter a move number before opening Go to move.",
+  "regressionTest": "specs/play/game-session-private-setup.feature"
+}

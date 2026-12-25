@@ -7,7 +7,7 @@ import {
   viewTransitionApiViolations,
 } from './design-boundary';
 
-const ROOT = join(import.meta.dir, '..', '..', '..');
+const ROOT = join(import.meta.dir, '../../..');
 
 function trackedFiles(): string[] {
   return Bun.spawnSync(
@@ -28,6 +28,10 @@ const FILES = trackedFiles().map((path) => ({
 }));
 
 describe('the design system owns every aesthetic', () => {
+  test('the repository sources are scanned', () => {
+    expect(FILES.length).toBeGreaterThan(1_000);
+  });
+
   test('no file outside it writes a raw color, font face or shadow', () => {
     expect(boundaryViolations(FILES)).toEqual([]);
   });
@@ -37,7 +41,7 @@ describe('the design system owns every aesthetic', () => {
     'pkgs/chess-board-root-harness-ts/src/options-model.ts',
     'pkgs/ui-root-harness-ts/storybook/account-face.ts',
     'pkgs/sync-engine-harness-ts/scripts/fault-evidence.ts',
-    'libs/tools-harness-ts/scripts/proof-bundle.ts',
+    'libs/release-gate-harness-ts/scripts/proof-bundle.ts',
     'pkgs/ui-testing-solid-dom-shared-ts/src/serialize-dom-html.ts',
   ])('reporting or fixture code at %s cannot choose its own colors', (path) => {
     expect(
@@ -50,26 +54,24 @@ describe('the design system owns every aesthetic', () => {
   });
 });
 
+const CSS = 'product/play/x-client/src/a.css';
+
 describe('what the guard refuses', () => {
   const hits = (path: string, text: string) =>
     boundaryViolations([{ path, text }]);
 
   test('a new feature file with a hex color, rgb color, face or shadow', () => {
     expect(
-      hits('libs/x-client-ts/src/a.tsx', "const c = '#ff0000';")
+      hits('product/play/x-client/src/a.tsx', "const c = '#ff0000';")
     ).toHaveLength(1);
     expect(
-      hits('libs/x-shared-ts/src/a.ts', 'const c = `rgb(1 2 3)`;')
+      hits('product/play/x-shared/src/a.ts', 'const c = `rgb(1 2 3)`;')
     ).toHaveLength(1);
-    expect(
-      hits('libs/x-client-ts/src/a.css', 'a { font-family: Arial; }')
-    ).toHaveLength(1);
-    expect(
-      hits('libs/x-client-ts/src/a.css', 'a { box-shadow: 0 1px 2px #000000; }')
-    ).toHaveLength(2);
+    expect(hits(CSS, 'a { font-family: Arial; }')).toHaveLength(1);
+    expect(hits(CSS, 'a { box-shadow: 0 1px 2px #000000; }')).toHaveLength(2);
     expect(
       hits(
-        'libs/x-client-ts/src/a.tsx',
+        'product/play/x-client/src/a.tsx',
         'document.documentElement.getAttribute("data-theme")'
       )
     ).toHaveLength(1);
@@ -80,20 +82,23 @@ describe('what the guard refuses', () => {
       )
     ).toHaveLength(1);
     expect(
-      hits('libs/x-client-ts/src/a.ts', 'const k = "ui.prefs/color-scheme";')
+      hits(
+        'product/play/x-client/src/a.ts',
+        'const k = "ui.prefs/color-scheme";'
+      )
     ).toHaveLength(1);
   });
 
   test('token references, rings and the design system itself pass', () => {
     expect(
       hits(
-        'libs/x-client-ts/src/a.css',
+        CSS,
         'a { color: var(--ui-color-text); box-shadow: var(--ui-elev-card); }'
       )
     ).toEqual([]);
     expect(
       hits(
-        'libs/x-client-ts/src/a.css',
+        CSS,
         'a { box-shadow: inset 0 0 0 var(--ui-ring-edge) var(--ui-color-border); }'
       )
     ).toEqual([]);
@@ -103,7 +108,9 @@ describe('what the guard refuses', () => {
   });
 
   test('tests and documentation are not source', () => {
-    expect(hits('libs/x-client-ts/tests/a.test.ts', "'#ff0000'")).toEqual([]);
+    expect(hits('product/play/x-client/tests/a.test.ts', "'#ff0000'")).toEqual(
+      []
+    );
     expect(hits('docs/a.md', '#ff0000')).toEqual([]);
   });
 });
@@ -113,7 +120,7 @@ describe('view-transition ownership', () => {
     expect(
       boundaryViolations([
         {
-          path: 'libs/x-client-ts/src/a.css',
+          path: CSS,
           text: '.screen { view-transition-name: custom-screen; }',
         },
       ])
@@ -121,7 +128,7 @@ describe('view-transition ownership', () => {
     expect(
       viewTransitionApiViolations([
         {
-          path: 'libs/x-client-ts/src/a.tsx',
+          path: 'product/play/x-client/src/a.tsx',
           text: 'document.startViewTransition(() => {});',
         },
       ])

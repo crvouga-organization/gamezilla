@@ -112,7 +112,7 @@ test('evaluateAlertRules emits a page work item when the archive cannot answer',
 });
 
 const OPTIONAL_SPEC = {
-  path: 'specs/games/sample.openslo.yaml',
+  path: 'specs/play/sample.openslo.yaml',
   text: `# live
 apiVersion: openslo/v1
 kind: SLI
@@ -360,8 +360,8 @@ const ARCHIVE_NOW = Date.UTC(2026, 11, 20, 12, 7);
 const ARCHIVE_ENV = 'prd';
 const files = [
   {
-    path: 'specs/runtime/background-work.openslo.yaml',
-    text: readRepoFile('specs/runtime/background-work.openslo.yaml'),
+    path: 'specs/app-shell/background-work.openslo.yaml',
+    text: readRepoFile('specs/app-shell/background-work.openslo.yaml'),
   },
 ];
 

@@ -7,8 +7,9 @@ import type {
   ReleasePolicy,
 } from '@libs/runtime-server-ts/environment-release';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 
-const ROOT = `${import.meta.dir}/../../..`;
+const ROOT = findWorkspaceRoot(import.meta.dir);
 
 export async function readPreparationPolicy(): Promise<PreparationPolicy> {
   const fixture = await mkdtemp(join(tmpdir(), 'workspace-prepare-'));
@@ -66,7 +67,7 @@ const RECOVERY_JOB = 'release-recover';
 function isReleaseJob(id: string): boolean {
   return id.startsWith('release-');
 }
-const REPOSITORY = `${ROOT}/libs/infra-shared-ts/tofu/modules/repository`;
+const REPOSITORY = join(ROOT, 'libs/infra-shared-ts/tofu/modules/repository');
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -164,11 +164,11 @@ describe('under the flat theme the unmodified stylesheets draw no depth', () => 
 });
 
 const fixtureRoots = [
-  'ui-root-client-ts',
-  'game-ui-client-ts',
-  'game-board-ui-client-ts',
-  'space-ui-client-ts',
-].map((name) => new URL(`../../${name}/src/`, import.meta.url));
+  '../../ui-root-client-ts/src/',
+  '../../game-ui-client-ts/src/',
+  '../../game-board-ui-client-ts/src/',
+  '../../space-ui-client-ts/src/',
+].map((path) => new URL(path, import.meta.url));
 const fixtures = fixtureRoots
   .flatMap((root) =>
     readdirSync(root, { recursive: true })

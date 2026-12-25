@@ -4,9 +4,26 @@ import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { arrayOf, isRecord, isString, parseJson } from './json-narrow';
 import { readTurboTasks } from './turbo-config';
+import { repositoryWorkspace } from './workspace-model';
 
 const ROOT = join(import.meta.dir, '../../..');
-const OWNER = /^!?\$TURBO_ROOT\$\/((?:apps|libs|pkgs)\/[^/*?{]+)\//;
+const model = repositoryWorkspace();
+const manifestsInTree = model.packages.map((pkg) => pkg.dir + '/package.json');
+
+function cacheOwner(input: string) {
+  const relative = input.replace(/^!?\$TURBO_ROOT\$\//, '');
+  const segments = relative.split('/');
+  for (const pattern of model.globs.toReversed()) {
+    const depth = pattern.split('/').length;
+    if (segments.length <= depth) continue;
+    const prefix = segments.slice(0, depth).join('/');
+    if (new Bun.Glob(pattern).match(prefix)) {
+      if (/[*?{]/.test(prefix) || prefix.endsWith('/specs')) return undefined;
+      return prefix;
+    }
+  }
+  return undefined;
+}
 
 function tasksOf(path: string): Record<string, unknown> {
   const tasks = parseJson(
@@ -56,21 +73,27 @@ test('the Storybook build cache includes every client story, example and fixture
     .filter((input) => input.startsWith('$TURBO_ROOT$/'))
     .map((input) => new Bun.Glob(input.replace('$TURBO_ROOT$/', '')));
   const missing: string[] = [];
-  for (const pattern of [
-    '{libs,pkgs}/*-client-ts/src/**/*.{stories,example}.tsx',
-    '{libs,pkgs}/*-client-ts/storybook/fixtures/**',
-  ]) {
-    for (const file of new Bun.Glob(pattern).scanSync({ cwd: ROOT })) {
+  const patterns = model.packages
+    .filter(
+      (pkg) =>
+        pkg.layer === 'client' &&
+        pkg.tier !== 'apps' &&
+        pkg.language === 'typescript'
+    )
+    .flatMap((pkg) => [
+      pkg.dir + '/src/**/*.{stories,example}.tsx',
+      pkg.dir + '/storybook/fixtures/**',
+    ]);
+  for (const pattern of patterns)
+    for (const file of new Bun.Glob(pattern).scanSync({ cwd: ROOT }))
       if (!inputs.some((input) => input.match(file))) missing.push(file);
-    }
-  }
   expect(missing).toEqual([]);
 });
 
 function inputsWithoutOwner(path: string): string[] {
   return Object.entries(tasksOf(path)).flatMap(([task, definition]) =>
     inputsOf(definition).flatMap((input) => {
-      const owner = OWNER.exec(input)?.[1];
+      const owner = cacheOwner(input);
       return owner && !existsSync(join(ROOT, owner, 'package.json'))
         ? [`${path}: ${task}: ${input}`]
         : [];
@@ -82,7 +105,9 @@ function inputsWithoutOwner(path: string): string[] {
 test('cache inputs reference existing package owners after package splits', () => {
   const paths = [
     'turbo.json',
-    ...new Bun.Glob('{apps,libs,pkgs}/*/turbo.json').scanSync({ cwd: ROOT }),
+    ...model.packages
+      .map((pkg) => pkg.dir + '/turbo.json')
+      .filter((path) => existsSync(join(ROOT, path))),
   ];
   expect(paths.flatMap(inputsWithoutOwner)).toEqual([]);
 });
@@ -99,9 +124,7 @@ const GAME_MANIFEST_TASKS: readonly string[] = [
 ];
 
 test('tests that scan manifests for game markers list every marked manifest and no others', () => {
-  const marked = [
-    ...new Bun.Glob('{apps,libs,pkgs}/*/package.json').scanSync({ cwd: ROOT }),
-  ]
+  const marked = manifestsInTree
     .filter((path) =>
       /"(game|gameRegistry)"/.test(readFileSync(join(ROOT, path), 'utf8'))
     )
@@ -114,11 +137,7 @@ test('tests that scan manifests for game markers list every marked manifest and 
       .map((input) => input.replace('$TURBO_ROOT$/', ''));
     const covered = new Set(
       manifests.flatMap((pattern) =>
-        [
-          ...new Bun.Glob('{apps,libs,pkgs}/*/package.json').scanSync({
-            cwd: ROOT,
-          }),
-        ].filter((path) => new Bun.Glob(pattern).match(path))
+        manifestsInTree.filter((path) => new Bun.Glob(pattern).match(path))
       )
     );
     expect(

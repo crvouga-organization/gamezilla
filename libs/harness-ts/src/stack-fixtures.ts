@@ -2,12 +2,16 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { SqlClientImplBunPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-bun-postgres';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { Glob } from 'bun';
 
 export type LocalFixtureStack = { web: string; api: string; billing: string };
-const root = resolve(import.meta.dir, '../../../.cache/localhost-stack');
+const root = resolve(
+  findWorkspaceRoot(import.meta.dir),
+  '.cache/localhost-stack'
+);
 function localEndpoint(origin: string) {
   const u = new URL(origin);
   return (

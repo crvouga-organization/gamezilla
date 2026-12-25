@@ -1,35 +1,37 @@
-// @io-wall-ok filesystem
-import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import {
+  readWorkspaces,
+  workspaceCategory,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
+import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import ts from 'typescript';
-import { componentModule, resolveComponentImport } from './storybook-source';
+import {
+  componentModule,
+  resolveComponentImport,
+  storyWorkspaceOf,
+} from './storybook-source';
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-export function componentTargets(root: string, files: readonly string[]) {
+export function componentTargets(root: string) {
   const targets = new Map<string, string>();
-  for (const file of files) {
+  for (const workspace of readWorkspaces(root)) {
     if (
-      !/^[^/]+\/[^/]+-client-ts\/package\.json$/.test(
-        file.slice(root.length + 1)
-      )
+      workspaceCategory(workspace) !== 'client' ||
+      workspace.manifest['language'] !== 'typescript'
     )
       continue;
-    const pkg: unknown = JSON.parse(readFileSync(file, 'utf8'));
-    if (
-      !record(pkg) ||
-      typeof pkg['name'] !== 'string' ||
-      !record(pkg['exports'])
-    )
-      continue;
-    for (const [name, path] of Object.entries(pkg['exports'])) {
+    const exports = workspace.manifest['exports'];
+    if (!record(exports)) continue;
+    for (const [name, path] of Object.entries(exports)) {
       if (typeof path !== 'string' || !path.startsWith('./')) continue;
       targets.set(
-        pkg['name'] + name.slice(1),
-        posix.join(posix.dirname(file.slice(root.length + 1)), path)
+        workspace.name + name.slice(1),
+        posix.join(workspace.path, path)
       );
     }
   }
@@ -38,10 +40,15 @@ export function componentTargets(root: string, files: readonly string[]) {
 
 export function moduleId(path: string): string {
   const plain = path.replace(/\.[cm]?tsx?$/, '');
-  return (
-    componentModule(plain) ??
-    plain.replace(/^(pkgs|libs)\/([^/]+-client-ts)\/src\//, '@$1/$2/')
-  );
+  const module = componentModule(plain);
+  if (module !== null) return module;
+  const workspace = storyWorkspaceOf(plain);
+  if (workspace === undefined || workspaceCategory(workspace) !== 'client')
+    return plain;
+  const prefix = workspace.path + '/src/';
+  return plain.startsWith(prefix)
+    ? workspace.name + '/' + plain.slice(prefix.length)
+    : plain;
 }
 
 export function dependency(
@@ -79,9 +86,14 @@ export function affectedStories(
 ): string[] {
   const affected = new Set<string>();
   for (const file of changes) {
+    const owner = storyWorkspaceOf(file);
     if (
       !file.endsWith('.stories.tsx') &&
-      !/^libs\/[^/]+-client-ts\/src\/.+\.tsx?$/.test(file)
+      (owner === undefined ||
+        !isFeaturePackage({ name: owner.name, tier: workspaceTier(owner) }) ||
+        workspaceCategory(owner) !== 'client' ||
+        !file.startsWith(owner.path + '/src/') ||
+        !/\.tsx?$/.test(file))
     )
       return [];
     const consumers = reached.get(moduleId(file));
@@ -139,13 +151,24 @@ function namedForward(node: ts.Node): node is ts.ExportDeclaration & {
   );
 }
 
+const TESTING_WORKSPACES = new Set([
+  '@pkgs/ui-root-harness-ts',
+  '@pkgs/chess-board-root-harness-ts',
+  '@pkgs/ui-testing-root-shared-ts',
+  '@pkgs/ui-testing-solid-dom-client-ts',
+]);
+
 export function testingEntrypoint(
   path: string,
   name: string,
   targets: ReadonlyMap<string, string>
 ): boolean {
+  const owner = storyWorkspaceOf(path);
   return (
-    /^pkgs\/(?:[^/]+-harness-ts|ui-testing-[^/]+-ts)\//.test(path) &&
+    owner !== undefined &&
+    ((workspaceTier(owner) === 'platform' &&
+      workspaceCategory(owner) === 'harness') ||
+      TESTING_WORKSPACES.has(owner.name)) &&
     name.includes('/testing/') &&
     targets.get(name)?.includes('/tests/') === true
   );

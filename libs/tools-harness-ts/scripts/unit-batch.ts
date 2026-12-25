@@ -5,33 +5,33 @@ import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   batchArguments,
+  batchWorkspace,
   missingTestResults,
   type TestPackage,
   testBatches,
 } from './bun-test-batches';
 import { jsonRecordField } from './json-fields';
 import type { PlannedTask } from './turbo-preflight';
+import { repositoryWorkspace } from './workspace-model';
 
 const ROOT = join(import.meta.dirname, '../../..');
 export const BATCH_ID = '@libs/tools-harness-ts#verify:unit-batch:';
 export const BATCH_ENV = 'VERIFY_UNIT_BATCH_';
 const SLOTS = 4;
-const MEMBER = /^(libs|pkgs)\/[a-z0-9-]+-ts$/;
-type Member = TestPackage & { readonly hash: string };
+type Member = TestPackage & { readonly taskId: string; readonly hash: string };
 
 function read(directory: string, file: string): unknown {
   return JSON.parse(readFileSync(join(ROOT, directory, file), 'utf8'));
 }
 
 function member(directory: string, hash: string): Member {
-  if (!MEMBER.test(directory) || !/^[a-f0-9]{16}$/.test(hash))
+  const workspace = batchWorkspace(directory);
+  if (!workspace || !/^[a-f0-9]{16}$/.test(hash))
     throw new Error('Invalid unit batch identity');
-  const command = jsonRecordField(read(directory, 'package.json'), 'scripts')?.[
-    'test'
-  ];
+  const command = jsonRecordField(workspace.raw, 'scripts')?.['test'];
   if (typeof command !== 'string')
     throw new Error('Missing test command in ' + directory);
-  return { directory, hash, command };
+  return { taskId: workspace.name + '#test', directory, hash, command };
 }
 
 function repeatedDomSetup(item: Member): boolean {
@@ -47,7 +47,7 @@ function repeatedDomSetup(item: Member): boolean {
 
 function standardPackage(directory: string): boolean {
   if (
-    !MEMBER.test(directory) ||
+    !batchWorkspace(directory) ||
     existsSync(join(ROOT, directory, 'bunfig.toml'))
   )
     return false;
@@ -68,8 +68,10 @@ function eligible(task: PlannedTask, consumed: ReadonlySet<string>): Member[] {
   )
     return [];
   if (task.dependencies.some((id) => !id.endsWith('#src'))) return [];
-  const directory = task.taskId.slice(1, -5);
-  if (!standardPackage(directory)) return [];
+  const directory = repositoryWorkspace().byName.get(
+    task.taskId.slice(0, -5)
+  )?.dir;
+  if (directory === undefined || !standardPackage(directory)) return [];
   const item = member(directory, task.hash);
   return repeatedDomSetup(item) ? [] : [item];
 }
@@ -91,7 +93,7 @@ export function unitAssignments(tasks: readonly PlannedTask[]) {
     const slot = i % SLOTS;
     const entries = slots[slot] ?? [];
     for (const item of group) {
-      ids.add('@' + item.directory + '#test');
+      ids.add(item.taskId);
       entries.push(item.directory + '@' + item.hash);
     }
     slots[slot] = entries;

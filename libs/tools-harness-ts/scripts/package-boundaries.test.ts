@@ -6,7 +6,13 @@ import {
   familyOf,
 } from './package-boundaries';
 
-const lib = { tier: 'libs', sources: [] };
+const workspace = new Map([
+  ['@product/y-client', { category: 'client' }],
+  ['@product/y-shared', { category: 'shared' }],
+  ['@product/y-server', { category: 'server' }],
+  ['@product/y-harness', { category: 'harness' }],
+]);
+const lib = { tier: 'libs', sources: [], workspace };
 
 // regression: external-workspace-category
 test('upstream workspace packages do not adopt product package categories', () => {
@@ -25,29 +31,29 @@ test('upstream workspace packages do not adopt product package categories', () =
       {
         name: '@libs/tools-harness-ts',
         category: 'harness',
-        devDependencies: { '@pkgs/missing-category': 'workspace:*' },
+        devDependencies: { '@platform/missing-category': 'workspace:*' },
       },
       { tier: 'libs', sources: [] }
     )
   ).toEqual([
-    'devDependencies names @pkgs/missing-category, whose name spells no category',
+    'devDependencies names @platform/missing-category, whose name spells no category',
   ]);
   expect(
     categoryViolations(
       {
-        name: '@libs/x-client-ts',
+        name: '@product/x-client',
         category: 'client',
-        dependencies: { '@libs/identity': 'workspace:*' },
+        dependencies: { '@product/identity': 'workspace:*' },
       },
-      { tier: 'libs', sources: [], neutral: new Set(['@libs/identity']) }
+      { tier: 'libs', sources: [], neutral: new Set(['@product/identity']) }
     )
   ).toEqual([]);
 });
 
 describe('package categories', () => {
   test('a package declares a category', () => {
-    expect(categoryViolations({ name: '@libs/x-client' }, lib)).toEqual([
-      'package.json declares no category (one of client, server, isomorphic, harness)',
+    expect(categoryViolations({ name: '@product/x-client' }, lib)).toEqual([
+      'package.json declares no category (one of client, server, isomorphic, shared, harness)',
     ]);
   });
 
@@ -55,26 +61,26 @@ describe('package categories', () => {
     const deps = (category: string, dep: string) =>
       categoryViolations(
         {
-          name: `@libs/x-${category === 'isomorphic' ? 'shared' : category}`,
+          name: `@product/x-${category === 'isomorphic' ? 'shared' : category}`,
           category,
           dependencies: { [dep]: 'workspace:*' },
         },
         lib
       );
-    expect(deps('client', '@libs/y-server')).toEqual([
-      'client package depends on server @libs/y-server',
+    expect(deps('client', '@product/y-server')).toEqual([
+      'client package depends on server @product/y-server',
     ]);
-    expect(deps('server', '@libs/y-client')).toEqual([
-      'server package depends on client @libs/y-client',
+    expect(deps('server', '@product/y-client')).toEqual([
+      'server package depends on client @product/y-client',
     ]);
-    expect(deps('isomorphic', '@libs/y-client')).toEqual([
-      'isomorphic package depends on client @libs/y-client',
+    expect(deps('isomorphic', '@product/y-client')).toEqual([
+      'isomorphic package depends on client @product/y-client',
     ]);
-    expect(deps('isomorphic', '@libs/y-server')).toEqual([
-      'isomorphic package depends on server @libs/y-server',
+    expect(deps('isomorphic', '@product/y-server')).toEqual([
+      'isomorphic package depends on server @product/y-server',
     ]);
-    expect(deps('client', '@libs/y-shared')).toEqual([]);
-    expect(deps('harness', '@libs/y-server')).toEqual([]);
+    expect(deps('client', '@product/y-shared')).toEqual([]);
+    expect(deps('harness', '@product/y-server')).toEqual([]);
   });
 });
 
@@ -83,21 +89,21 @@ describe('package categories: harnesses and sources', () => {
     expect(
       categoryViolations(
         {
-          name: '@libs/x-client',
+          name: '@product/x-client',
           category: 'client',
-          devDependencies: { '@libs/y-harness': 'workspace:*' },
+          devDependencies: { '@product/y-harness': 'workspace:*' },
         },
         lib
       )
     ).toEqual([
-      'devDependencies names harness @libs/y-harness: only a harness depends on a harness',
+      'devDependencies names harness @product/y-harness: only a harness depends on a harness',
     ]);
     expect(
       categoryViolations(
         {
-          name: '@libs/x-client',
+          name: '@product/x-client',
           category: 'client',
-          devDependencies: { '@libs/y-server': 'workspace:*' },
+          devDependencies: { '@product/y-server': 'workspace:*' },
         },
         lib
       )
@@ -112,7 +118,7 @@ describe('package categories: harnesses and sources', () => {
     ];
     expect(
       categoryViolations(
-        { name: '@libs/x-shared', category: 'isomorphic' },
+        { name: '@product/x-shared', category: 'isomorphic' },
         { ...lib, sources }
       )
     ).toEqual([
@@ -129,6 +135,12 @@ describe('package families', () => {
     expect(familyOf('@libs/app-root-client-ts')).toBe('app');
     expect(familyOf('@libs/user-search-client-ts')).toBe('user-search');
     expect(familyOf('@pkgs/ui-root-client-ts')).toBeUndefined();
+    expect(familyOf('@product/app-root-client')).toBe('app');
+    expect(familyOf('@product/app-shell-client')).toBe('runtime');
+    expect(familyOf('@product/app-shell-vite-server')).toBeUndefined();
+    expect(familyOf('@product/app-module-shared')).toBe('sub');
+    expect(familyOf('@product/game-plugins-harness')).toBe('games');
+    expect(familyOf('@product/test-world-harness')).toBe('harness');
   });
 
   test('sub is the algebra family and chess-game-shared stays chess', () => {
@@ -158,33 +170,33 @@ describe('package families', () => {
 // regression: package-category-source-import-bypass
 test('source imports cannot hide a forbidden runtime in devDependencies or syntax', () => {
   const imports = [
-    'import { api } from "@libs/y-server/api";',
-    'export { api } from "@libs/y-server/api";',
-    'const api = import(`@libs/y-server/api`);',
-    'const api = require("@libs/y-server/api");',
-    'import api = require("@libs/y-server/api");',
+    'import { api } from "@product/y-server/api";',
+    'export { api } from "@product/y-server/api";',
+    'const api = import(`@product/y-server/api`);',
+    'const api = require("@product/y-server/api");',
+    'import api = require("@product/y-server/api");',
   ];
   for (const text of imports) {
     expect(
       categoryViolations(
         {
-          name: '@libs/x-client',
+          name: '@product/x-client',
           category: 'client',
-          devDependencies: { '@libs/y-server': 'workspace:*' },
+          devDependencies: { '@product/y-server': 'workspace:*' },
         },
         { ...lib, sources: [{ path: 'src/index.ts', text }] }
       )
-    ).toEqual(['src/index.ts: client source imports server @libs/y-server']);
+    ).toEqual(['src/index.ts: client source imports server @product/y-server']);
   }
   expect(
     categoryViolations(
-      { name: '@libs/x-client', category: 'client' },
+      { name: '@product/x-client', category: 'client' },
       {
         ...lib,
         sources: [
           {
             path: 'src/index.ts',
-            text: '// import "@libs/y-server/api";\nconst text = "require(\\"@libs/y-server/api\\")";',
+            text: '// import "@product/y-server/api";\nconst text = "require(\\"@product/y-server/api\\")";',
           },
         ],
       }
@@ -195,7 +207,7 @@ test('source imports cannot hide a forbidden runtime in devDependencies or synta
 test('flat package sources do not grow another layer hierarchy', () => {
   expect(
     categoryViolations(
-      { name: '@libs/x-shared', category: 'isomorphic' },
+      { name: '@product/x-shared', category: 'isomorphic' },
       {
         ...lib,
         sources: [
@@ -212,16 +224,16 @@ test('Hono RPC contracts cross the client boundary through erased types only', (
   expect(
     categoryViolations(
       {
-        name: '@libs/x-client',
+        name: '@product/x-client',
         category: 'client',
-        devDependencies: { '@libs/y-server': 'workspace:*' },
+        devDependencies: { '@product/y-server': 'workspace:*' },
       },
       {
         ...lib,
         sources: [
           {
             path: 'src/api.ts',
-            text: 'import type { AppRPC } from "@libs/y-server/routes";',
+            text: 'import type { AppRPC } from "@product/y-server/routes";',
           },
         ],
       }
@@ -230,7 +242,7 @@ test('Hono RPC contracts cross the client boundary through erased types only', (
 });
 
 test('UI component slices keep stories and local styles beside a JSX entrypoint', () => {
-  const manifest = { name: '@pkgs/ui-client-ts', category: 'client' };
+  const manifest = { name: '@platform/ui-client', category: 'client' };
   const sources = [
     {
       path: 'src/button/index.tsx',
@@ -242,6 +254,16 @@ test('UI component slices keep stories and local styles beside a JSX entrypoint'
     },
   ];
   expect(categoryViolations(manifest, { tier: 'pkgs', sources })).toEqual([]);
+  expect(
+    categoryViolations(manifest, {
+      tier: 'product',
+      designComponents: true,
+      sources,
+    })
+  ).toEqual([]);
+  expect(
+    categoryViolations(manifest, { tier: 'product', sources })
+  ).toHaveLength(2);
   expect(
     categoryViolations(manifest, {
       tier: 'pkgs',
@@ -280,7 +302,7 @@ test('erased type exports and runtime loads follow their actual environments', (
   // regression: bare-node-import-evades-isomorphic-boundary
   const check = (text: string) =>
     categoryViolations(
-      { name: '@libs/test-shared-ts', category: 'isomorphic' },
+      { name: '@product/test-shared', category: 'isomorphic' },
       { ...lib, sources: [{ path: 'src/index.ts', text }] }
     );
   expect(check('const fs = await import("fs/promises")')).toEqual([
@@ -297,13 +319,13 @@ test('erased type exports and runtime loads follow their actual environments', (
 test('client packages reject server-only modules and server packages reject client-only modules', () => {
   expect(
     categoryViolations(
-      { name: '@libs/x-client-ts', category: 'client' },
+      { name: '@product/x-client', category: 'client' },
       { ...lib, sources: [{ path: 'src/a.ts', text: 'import "node:fs";' }] }
     )
   ).toEqual(['src/a.ts: client source loads server-only node:fs']);
   expect(
     categoryViolations(
-      { name: '@libs/x-client-ts', category: 'client' },
+      { name: '@product/x-client', category: 'client' },
       {
         ...lib,
         sources: [
@@ -314,7 +336,7 @@ test('client packages reject server-only modules and server packages reject clie
   ).toEqual([]);
   expect(
     categoryViolations(
-      { name: '@libs/x-server-ts', category: 'server' },
+      { name: '@product/x-server', category: 'server' },
       {
         ...lib,
         sources: [

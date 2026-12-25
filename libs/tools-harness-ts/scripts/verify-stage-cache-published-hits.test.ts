@@ -7,7 +7,7 @@ import type { VerifyTask } from './verify-shards';
 import { ensurePublishedHits } from './verify-stage-cache';
 
 const hit: VerifyTask = {
-  taskId: '@pkgs/ui-quality-check-server-ts#build',
+  taskId: '@platform/ui-quality-check-server#build',
   hash: '08d000e88697c7cf',
   hit: true,
   source: 'REMOTE',
@@ -51,7 +51,7 @@ test('a published cache hit that never arrives fails the producer by name', asyn
   try {
     await expect(
       ensurePublishedHits([hit], dir, async () => undefined, [1, 2])
-    ).rejects.toThrow('@pkgs/ui-quality-check-server-ts#build');
+    ).rejects.toThrow('@platform/ui-quality-check-server#build');
   } finally {
     removeTree(dir, { whenLocked: 'leave' });
   }

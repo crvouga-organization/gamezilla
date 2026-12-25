@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import { unsettledQueryViolations } from './unsettled-queries';
 
-const hook = (body: string) => [{ path: 'libs/x/src/use-x.ts', text: body }];
+const hook = (body: string) => [
+  { path: 'product/play/x/src/use-x.ts', text: body },
+];
 
 // regression: screens-flash-default-state-before-local-data-answers
 test('a query read without isLoading is refused', () => {
@@ -9,7 +11,7 @@ test('a query read without isLoading is refused', () => {
     hook('const { rows } = createQuery(() => sql`select 1`);')
   );
   expect(violations).toHaveLength(1);
-  expect(violations[0]).toContain('libs/x/src/use-x.ts:1');
+  expect(violations[0]).toContain('product/play/x/src/use-x.ts:1');
 });
 
 test('a destructured isLoading is accepted', () => {
@@ -41,8 +43,8 @@ test('each query in a file is judged on its own', () => {
 test('tests, stories and the primitive itself are not product reads', () => {
   const text = 'const { rows } = createQuery(() => a);';
   for (const path of [
-    'libs/x/tests/use-x.test.tsx',
-    'libs/x/src/x.stories.tsx',
+    'product/play/x/tests/use-x.test.tsx',
+    'product/play/x/src/x.stories.tsx',
     'pkgs/sync-engine-client-ts/src/create-query.ts',
   ])
     expect(unsettledQueryViolations([{ path, text }])).toEqual([]);

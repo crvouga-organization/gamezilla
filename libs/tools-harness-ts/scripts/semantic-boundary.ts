@@ -4,6 +4,8 @@ import {
   exampleSource,
   inspectExampleAccess,
   isContractReference,
+  isSemanticModule,
+  rendererTestInfrastructure,
   toolContract,
 } from './semantic-operations';
 import {
@@ -21,15 +23,12 @@ import {
 } from './semantic-platform';
 import { walkSyntaxTree } from './source-imports';
 import { stateContractViolations } from './state-contract';
+import { sourceOwner } from './workspace-model';
 
-const SEMANTIC =
-  /^@pkgs\/(?:game-sensory-client-ts\/(?:feedback|live-position)|space-ui-client-ts\/visit|ui-root-shared-ts\/document-build|ui-tools-server-ts\/(?:setup|documents)|ui-evidence-shared-ts\/(?:identity-sample|documents)|device-capacitor-client-ts\/wall-capacitor|sokoban-board-client-ts\/warehouse|battleship-board-client-ts\/(?:waters|encounter|deployment)|hearts-board-client-ts\/deal|quoridor-board-client-ts\/position|chess-board-root-client-ts\/(?:position|match)|ui-catalog-client-ts\/catalog|ui-devtools-client-ts\/(?:inspector|notebook|observation)|ui-records-client-ts\/(?:authoring|history|library|listing|register|summary)|design-system-client-ts\/(?:application-host|preferences|feedback-evidence|design-system-commands)|collab-ui-client-ts\/(?:game-picture|presence|session-control|space-cards|space-directory)|game-board-ui-client-ts\/(?:diagrams|composition|four-in-line|letters|paths|race|rally|rally\/instructions)|game-ui-client-ts\/(?:participants|game-command|game-menu-screen|game-activity|game-subject|return-to-game|game-result\/completion)|game-companion-client-ts\/(?:analysis|puzzle-tasks|guidance|review)|ui-recovery-client-ts\/(?:recovery|opening)|ui-shell-client-ts\/(?:opening|evidence|evidence-draft|external-session|browser-entry|notification-session|subject|tasks|workspace-entry)|ui-semantic-client-ts\/semantic-(?:action|navigation|page|content|collection|profile|section|session|identity|field|selection|state|status|surface))$/;
-const ENTRY = /^@pkgs\/ui-shell-client-ts\/report-entry$/;
+const ENTRY = '@pkgs/ui-shell-client-ts/report-entry';
 const RENDER_PACKAGES = new Set([
-  ...Array.from(DESIGN_SYSTEM_PACKAGES, (path) =>
-    path.slice(path.indexOf('/') + 1)
-  ),
-  'device-capacitor-client-ts',
+  ...Array.from(DESIGN_SYSTEM_PACKAGES, (path) => path.split('/').at(-1)),
+  'pkgs/device-capacitor-client-ts'.split('/').at(-1),
 ]);
 const UI_LIBRARY =
   /^(?:@ui-sdk|@kobalte|@ark-ui|@radix-ui|@mui|@chakra-ui|@emotion|@headlessui|@hope-ui|@suid|emulates\/(?:ui|notifications\/ui)|@pandacss|@vanilla-extract|@stitches|@floating-ui|framer-motion|motion|solid-styled-components|styled-components|solid-styled|@tailwindcss|tailwindcss|lucide-solid|solid-icons)(?:\/|$)/;
@@ -54,9 +53,7 @@ export type Finding = {
 };
 
 export function sourcePackage(path: string): string {
-  return /^(?:apps|libs|pkgs)\/[^/]+\//.test(path)
-    ? path.split('/').slice(0, 2).join('/')
-    : '';
+  return sourceOwner(path)?.dir ?? '';
 }
 
 export function applicationSource(path: string): boolean {
@@ -114,7 +111,7 @@ function importedContracts(statement: ts.Statement) {
   if (
     !ts.isImportDeclaration(statement) ||
     !ts.isStringLiteral(statement.moduleSpecifier) ||
-    !SEMANTIC.test(statement.moduleSpecifier.text) ||
+    !isSemanticModule(statement.moduleSpecifier.text) ||
     statement.importClause?.isTypeOnly
   )
     return undefined;
@@ -139,13 +136,8 @@ function semanticBindings(source: ts.SourceFile): Map<string, string> {
 }
 
 function privateRenderer(name: string): boolean {
-  if (SEMANTIC.test(name) || ENTRY.test(name)) return false;
-  return name
-    .split('/')
-    .some(
-      (part) =>
-        RENDER_PACKAGES.has(part) || /-board(?:-root)?-client-ts$/.test(part)
-    );
+  if (isSemanticModule(name) || name === ENTRY) return false;
+  return name.split('/').some((part) => RENDER_PACKAGES.has(part));
 }
 
 function localAsset(init: ts.Expression | undefined) {
@@ -194,7 +186,7 @@ function inspectReference(node: ts.Node, report: Report): void {
   const access = inspectExampleAccess(node, name, ref.text);
   if (access === 'invalid') return report(ref, 'indirect-contract', name);
   if (access === 'fixture') return;
-  if (/^@pkgs\/[^/]+-(?:client|shared|server)-ts\/testing(?:\/|$)/.test(name))
+  if (rendererTestInfrastructure(name))
     return report(ref, 'test-infrastructure', name);
   if (toolScript(node.getSourceFile().fileName) && toolContract(node, ref.text))
     return;
@@ -209,12 +201,12 @@ function inspectModule(
 ) {
   if (
     name === '@pkgs/ui-root-shared-ts/document-build' &&
-    !node.getSourceFile().fileName.includes('-server-ts/')
+    sourceOwner(node.getSourceFile().fileName)?.layer !== 'server'
   )
     return report(ref, 'private-module', name);
   if (
     name === '@pkgs/tailwind-shared-ts/compiler' &&
-    node.getSourceFile().fileName.includes('-server-ts/') &&
+    sourceOwner(node.getSourceFile().fileName)?.layer === 'server' &&
     ts.isExportDeclaration(node)
   )
     return;
@@ -231,12 +223,12 @@ function inspectContractImport(
   name: string,
   report: Report
 ) {
-  if (ENTRY.test(name)) {
+  if (name === ENTRY) {
     if (!ts.isImportDeclaration(node) || name !== ref.text)
       report(ref, 'indirect-contract', name);
     return;
   }
-  if (SEMANTIC.test(name)) {
+  if (isSemanticModule(name)) {
     const bindings =
       ts.isImportDeclaration(node) && node.importClause?.namedBindings;
     if (!bindings || !ts.isNamedImports(bindings) || ref.text !== name)
@@ -406,10 +398,12 @@ function inspectExpression(node: ts.Node, report: Report): void {
 
 export function fixtureSource(path: string) {
   return (
-    /^(?:apps|libs|pkgs)\/[^/]+\/(?:tests\/|.*\.test\.)/.test(path) &&
+    !!sourcePackage(path) &&
+    (path.startsWith(sourcePackage(path) + '/tests/') ||
+      path.includes('.test.')) &&
     (SOURCE.test(path) || UI_ASSET.test(path)) &&
     !testDriver(path) &&
-    !DESIGN_SYSTEM_PACKAGES.has(path.split('/').slice(0, 2).join('/'))
+    !DESIGN_SYSTEM_PACKAGES.has(sourcePackage(path))
   );
 }
 

@@ -7,12 +7,17 @@ import {
   withSrcDependsOn,
 } from './src-task-edges';
 
-const WORKSPACE = new Set(['@pkgs/a', '@pkgs/b', '@pkgs/c', '@pkgs/helper']);
+const WORKSPACE = new Set([
+  '@platform/a',
+  '@platform/b',
+  '@platform/c',
+  '@platform/helper',
+]);
 
 function pkg(overrides: Partial<SrcPackage>): SrcPackage {
   return {
-    name: '@pkgs/consumer',
-    dir: 'pkgs/consumer',
+    name: '@platform/consumer',
+    dir: 'platform/db/consumer',
     declared: new Set(),
     imported: new Set(),
     ...overrides,
@@ -23,8 +28,8 @@ test('a package whose visible files name every declared workspace package keeps 
   expect(
     srcDependsOn(
       pkg({
-        declared: new Set(['@pkgs/a', '@pkgs/b', '@types/bun']),
-        imported: new Set(['@pkgs/a', '@pkgs/b']),
+        declared: new Set(['@platform/a', '@platform/b', '@types/bun']),
+        imported: new Set(['@platform/a', '@platform/b']),
       }),
       WORKSPACE
     )
@@ -35,33 +40,38 @@ test('a workspace package only tests and scripts use, or that nothing uses, is n
   expect(
     srcDependsOn(
       pkg({
-        declared: new Set(['@pkgs/b', '@pkgs/a', '@pkgs/helper', 'solid-js']),
-        imported: new Set(['@pkgs/a', '@pkgs/b']),
+        declared: new Set([
+          '@platform/b',
+          '@platform/a',
+          '@platform/helper',
+          'solid-js',
+        ]),
+        imported: new Set(['@platform/a', '@platform/b']),
       }),
       WORKSPACE
     )
-  ).toEqual(['@pkgs/a#src', '@pkgs/b#src']);
+  ).toEqual(['@platform/a#src', '@platform/b#src']);
 });
 
 test('a package that names no declared workspace package lists none', () => {
   expect(
-    srcDependsOn(pkg({ declared: new Set(['@pkgs/helper']) }), WORKSPACE)
+    srcDependsOn(pkg({ declared: new Set(['@platform/helper']) }), WORKSPACE)
   ).toEqual([]);
 });
 
 test('the edges are written into a new or an existing turbo.json and removed again', () => {
-  const written = withSrcDependsOn(undefined, ['@pkgs/a#src']);
+  const written = withSrcDependsOn(undefined, ['@platform/a#src']);
   expect(written).toEqual({
     $schema: 'https://v2-11-3.turborepo.dev/schema.json',
     extends: ['//'],
-    tasks: { src: { dependsOn: ['@pkgs/a#src'] } },
+    tasks: { src: { dependsOn: ['@platform/a#src'] } },
   });
   expect(withSrcDependsOn(written, undefined)).toBeUndefined();
   const withInputs = {
     extends: ['//'],
     tasks: {
       test: { inputs: ['$TURBO_DEFAULT$'] },
-      src: { inputs: ['!x'], dependsOn: ['@pkgs/a#src'] },
+      src: { inputs: ['!x'], dependsOn: ['@platform/a#src'] },
     },
   };
   expect(withSrcDependsOn(withInputs, undefined)).toEqual({

@@ -1,23 +1,35 @@
-// @io-wall-ok filesystem
-import { existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { capture } from '@pkgs/os-server-ts/command';
 import { isBlockingCiTask, PR_TASKS } from './ci-stage';
+import { isProductInfrastructure } from './ci-workspace-path';
 import { lockScope } from './pr-lock-scope';
 import { toolchainsFor } from './task-toolchains';
 import type { DryRunTask, TurboDryRun } from './turbo-dry-run-projection';
 import { browserTask, solverTask } from './verify-browser-tasks';
 import type { TaskCosts } from './verify-task-costs';
+import { workspaceDirectories } from './workspace-globs';
+import { ownerDirectory, repositoryWorkspace } from './workspace-model';
+import { workspace } from './workspace-tools';
 
 export const PR_TASK_SECONDS = 60;
 
-const PLAYS_SCENARIOS = /-scenarios-harness-ts#test(?::unit:\d+)?$/;
+function scenarioTest(taskId: string) {
+  const [name, task] = taskId.split('#');
+  if (!name || !task || !/^test(?::unit:\d+)?$/.test(task)) return false;
+  const pkg = repositoryWorkspace().byName.get(name);
+  const scripts = pkg?.raw['scripts'];
+  return (
+    pkg?.layer === 'harness' &&
+    !!scripts &&
+    typeof scripts === 'object' &&
+    'test:exploratory' in scripts
+  );
+}
 
 export function tooSlowForPullRequests(
   taskId: string,
   seconds: number
 ): boolean {
-  return seconds > PR_TASK_SECONDS && !PLAYS_SCENARIOS.test(taskId);
+  return seconds > PR_TASK_SECONDS && !scenarioTest(taskId);
 }
 
 export type Change = {
@@ -34,14 +46,11 @@ export type PrSelection = {
 
 const NO_OP = '<NONEXISTENT>';
 const RANGE_TASK = '@libs/tools-harness-ts#verify:secrets';
-const WORKSPACE_TIERS = ['apps', 'libs', 'pkgs'];
 const MAX_GRAPH_STEPS = Number.MAX_SAFE_INTEGER;
 
-const ALLOWED_PR_PREREQUISITES: ReadonlySet<string> = new Set([
-  '@apps/product-ts#build',
-  '@libs/tools-harness-ts#generate:identity',
-  '@libs/tools-harness-ts#generate:brand-artifacts',
-]);
+const ALLOWED_PR_PREREQUISITES: ReadonlySet<string> = new Set(
+  workspace.verification.prPrerequisites
+);
 
 export function selectPrTasks(
   dryRun: TurboDryRun,
@@ -153,7 +162,7 @@ function unboundedChange(
     if (global.has(path)) return `${path} is a global turbo input`;
     if (!(path.includes('/') || path.endsWith('.md')))
       return `${path} configures every package`;
-    if (deleted && !packages.has(path.split('/').slice(0, 2).join('/')))
+    if (deleted && !ownerDirectory(path, packages))
       return `${path} was deleted outside every package`;
   }
   return null;
@@ -165,7 +174,7 @@ function scopeDeferReason(
 ): string | null {
   if (
     taskId === '@libs/infra-server-ts#test' &&
-    !changes.some((change) => change.path.startsWith('libs/infra-'))
+    !changes.some((change) => isProductInfrastructure(change.path))
   )
     return 'validates infrastructure with OpenTofu and Conftest';
   return null;
@@ -278,12 +287,5 @@ export function prChanges(range: string, cwd: string): readonly Change[] {
 }
 
 export function packageDirectories(root: string): ReadonlySet<string> {
-  const directories = new Set<string>();
-  for (const tier of WORKSPACE_TIERS) {
-    if (!existsSync(join(root, tier))) continue;
-    for (const name of readdirSync(join(root, tier)))
-      if (existsSync(join(root, tier, name, 'package.json')))
-        directories.add(`${tier}/${name}`);
-  }
-  return directories;
+  return new Set(workspaceDirectories(root));
 }

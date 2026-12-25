@@ -32,26 +32,26 @@ test('cold chess, board and room model verifications use separate runners', () =
 test('literal Turbo failure immediately identifies the task, command, elapsed time and stderr', () => {
   const logs: string[] = [];
   const stream = taskStream(
-    [task('@libs/example#test')],
+    [task('@product/example#test')],
     (line) => logs.push(line),
     { now: () => 1000, completed: () => false }
   );
   stream(
     JSON.stringify({
-      source: '@libs/example#test',
+      source: '@product/example#test',
       text: 'assertion failed: expected 1, received 2',
       level: 'info',
     })
   );
   stream(
     JSON.stringify({
-      source: '@libs/example#test',
+      source: '@product/example#test',
       text: 'command finished with error, but continuing...',
       level: 'error',
     })
   );
   expect(logs.join('\n')).toContain(
-    'FAILED @libs/example#test; command: bun test; elapsed:'
+    'FAILED @product/example#test; command: bun test; elapsed:'
   );
   expect(logs.join('\n')).toContain('assertion failed: expected 1, received 2');
   expect(redactSecrets('secret-value', { TURBO_TOKEN: 'secret-value' })).toBe(
@@ -65,10 +65,10 @@ test('shared builds and literal UI fan-in do not bind parallel tests to one owne
     task('ui-quality-check#build', 8),
     task('@apps/product-ts#tc', 2),
     task('@apps/product-ts#test:spec:0', 100),
-    task('@libs/billing#test:spec:0', 100),
+    task('@product/billing#test:spec:0', 100),
     task('@apps/product-ts#prepare:ui-quality', 5, [
       '@apps/product-ts#test:spec:0',
-      '@libs/billing#test:spec:0',
+      '@product/billing#test:spec:0',
     ]),
     task('@apps/product-ts#verify:ui-quality', 60, [
       '@apps/product-ts#prepare:ui-quality',
@@ -138,7 +138,7 @@ test('a cold corpus stays bounded at both forty and sixty-four runners', () => {
   const solvers = [
     task('@apps/product-ts#test:contract', 86),
     ...Array.from({ length: 26 }, (_, index) =>
-      task(`@libs/pkg-${index}#verify:models`, 12)
+      task(`@product/pkg-${index}#verify:models`, 12)
     ),
   ];
   const packed = Array.from({ length: 839 }, (_, index) =>
@@ -216,15 +216,12 @@ test('a task longer than the shard target starts no runner for a few seconds of 
     [
       task('@apps/product-ts#test:contract', 86),
       task('@libs/chess-root-harness-ts#verify:models', 35),
-      task(
-        '@apps/synthetic-population-worker-ts#verify:synthetic-population',
-        133
-      ),
+      task('@apps/product-api-ts#verify:latency', 133),
       task('@libs/chess-root-harness-ts#test:spec:33', 97),
       task('@libs/tools-harness-ts#test', 15),
       task('@libs/tools-harness-ts#verify:root-lint', 9),
       task('@libs/tools-harness-ts#verify:secrets', 1),
-      task('@libs/tools-harness-ts#ci:spec-ownership', 1),
+      task('@libs/release-gate-harness-ts#ci:spec-ownership', 1),
     ],
     40,
     60
@@ -237,13 +234,15 @@ test('a task longer than the shard target starts no runner for a few seconds of 
   ).toEqual([
     ['@apps/product-ts#test:contract'],
     ['@libs/chess-root-harness-ts#verify:models'],
-    ['@apps/synthetic-population-worker-ts#verify:synthetic-population'],
+    ['@apps/product-api-ts#verify:latency'],
     ['@libs/chess-root-harness-ts#test:spec:33'],
     [
       '@libs/tools-harness-ts#test',
       '@libs/tools-harness-ts#verify:root-lint',
-      '@libs/tools-harness-ts#ci:spec-ownership',
-      '@libs/tools-harness-ts#verify:secrets',
+      ...[
+        '@libs/release-gate-harness-ts#ci:spec-ownership',
+        '@libs/tools-harness-ts#verify:secrets',
+      ].sort(),
     ],
   ]);
   expect(started.map((shard) => shard.seconds)).toEqual([86, 35, 133, 97, 26]);
@@ -340,7 +339,7 @@ test('cold model verification tasks default to 300s fallback and timing-sensitiv
       task('@apps/product-ts#test:release-journeys:0', 10),
       task('@apps/product-ts#test:release-journeys:1', 10),
       task('@pkgs/chess-board-root-harness-ts#test:contract', 10),
-      task('@libs/other#test', 10),
+      task('@product/other#test', 10),
     ],
     4
   );

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { PLATFORM_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
+import { BUILT_IN_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
 import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
 import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
@@ -39,9 +39,9 @@ test.each([
   }
 );
 
-const PLATFORM_STAMP = '2026-01-01T00:00:00.000Z';
+const BUILT_IN_STAMP = '2026-01-01T00:00:00.000Z';
 
-async function seedPlatformPublications(
+async function seedBuiltInPublications(
   fixture: ContentFixture,
   ids: readonly string[]
 ): Promise<void> {
@@ -55,9 +55,9 @@ async function seedPlatformPublications(
       `${id}-edition`,
       1,
       'published',
-      PLATFORM_STAMP,
-      PLATFORM_STAMP,
-      PLATFORM_STAMP,
+      BUILT_IN_STAMP,
+      BUILT_IN_STAMP,
+      BUILT_IN_STAMP,
       null,
     ]),
     (chunk) => sql`
@@ -69,7 +69,7 @@ async function seedPlatformPublications(
   );
 }
 
-async function seedPlatformRevisions(
+async function seedBuiltInRevisions(
   fixture: ContentFixture,
   ids: readonly string[]
 ): Promise<void> {
@@ -87,8 +87,8 @@ async function seedPlatformRevisions(
       '',
       '{"items":[]}',
       1,
-      PLATFORM_STAMP,
-      PLATFORM_STAMP,
+      BUILT_IN_STAMP,
+      BUILT_IN_STAMP,
       null,
     ]),
     (chunk) => sql`
@@ -100,14 +100,14 @@ async function seedPlatformRevisions(
   );
 }
 
-// regression: platform-packs-inline-query-limit
-test('puzzleContentPlatformPacks lists no more packs than a library holds, however many the platform published', async () => {
+// regression: built-in-packs-inline-query-limit
+test('puzzleContentBuiltInPacks lists no more packs than a library holds, however many ship', async () => {
   await withContentQueryFixture(async (fixture) => {
-    const ids = Array.from({ length: PLATFORM_PACK_LIMIT + 8 }, (_, index) =>
+    const ids = Array.from({ length: BUILT_IN_PACK_LIMIT + 8 }, (_, index) =>
       contentQueryId(index)
     );
-    await seedPlatformPublications(fixture, ids);
-    await seedPlatformRevisions(fixture, ids);
+    await seedBuiltInPublications(fixture, ids);
+    await seedBuiltInRevisions(fixture, ids);
     const { run, reads } = contentQueryRunner(fixture);
     const result = await run('puzzleContentPlatformPacks', { gameId: 'pile' });
     expect(result.status).toBe('ok');
@@ -117,12 +117,12 @@ test('puzzleContentPlatformPacks lists no more packs than a library holds, howev
     if (budget === undefined)
       throw new Error('A page must declare its row budget');
     if (result.status !== 'ok' || !('tables' in result))
-      throw new Error('Platform packs did not load');
+      throw new Error('Built-in packs did not load');
     expect(result.tables['puzzle_content_publications']).toHaveLength(
-      PLATFORM_PACK_LIMIT
+      BUILT_IN_PACK_LIMIT
     );
     expect(result.tables['puzzle_content_revisions']).toHaveLength(
-      PLATFORM_PACK_LIMIT
+      BUILT_IN_PACK_LIMIT
     );
     expect(Math.max(...reads)).toBeLessThanOrEqual(budget + 1);
   });

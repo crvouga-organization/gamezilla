@@ -1,36 +1,47 @@
 // @io-wall-ok filesystem process
+
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { readGraph } from './cache-graph';
 import { sourceImports } from './source-imports';
+import {
+  packageSpecifier,
+  readWorkspaceModel,
+  repositoryWorkspace,
+  type WorkspaceModel,
+} from './workspace-model';
 
 export const REPO_ROOT = join(import.meta.dirname, '../../..');
 export type PackageEdges = ReadonlyMap<string, readonly string[]>;
 
-function importedPackage(file: string, specifier: string): string {
-  if (specifier.startsWith('.')) {
-    const [tier, folder] = posix
-      .normalize(posix.join(posix.dirname(file), specifier))
-      .split('/');
-    return `@${tier}/${folder}`;
-  }
-  return specifier.split('/', 2).join('/');
+function importedPackage(
+  file: string,
+  specifier: string,
+  model: WorkspaceModel
+) {
+  if (specifier.startsWith('.'))
+    return model.owner(posix.join(posix.dirname(file), specifier))?.name;
+  return packageSpecifier(specifier);
 }
 
 type Scope = 'src' | 'all' | 'declared';
 
-function trackedModules(root: string): Map<string, string[]> {
-  const paths = execFileSync(
-    'git',
-    ['ls-files', '-z', '--', 'apps', 'libs', 'pkgs'],
-    { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
-  );
+function trackedModules(
+  root: string,
+  model: WorkspaceModel
+): Map<string, string[]> {
+  const paths = execFileSync('git', ['ls-files', '-z'], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  });
   const byPackage = new Map<string, string[]>();
   for (const file of paths.split('\0')) {
     if (!/\.[cm]?[jt]sx?$/.test(file) || !existsSync(join(root, file)))
       continue;
-    const dir = file.split('/', 2).join('/');
+    const dir = model.owner(file)?.dir;
+    if (!dir) continue;
     const group = byPackage.get(dir) ?? [];
     group.push(file);
     byPackage.set(dir, group);
@@ -40,8 +51,12 @@ function trackedModules(root: string): Map<string, string[]> {
 
 export type FileImports = ReadonlyMap<string, readonly string[]>;
 
-export function workspaceImports(root: string, scope: 'all' | 'src') {
-  const tracked = scope === 'all' ? trackedModules(root) : undefined;
+export function workspaceImports(
+  root: string,
+  scope: 'all' | 'src',
+  model = readWorkspaceModel(root)
+) {
+  const tracked = scope === 'all' ? trackedModules(root, model) : undefined;
   const workspace = new Map<string, FileImports>();
   for (const pkg of readGraph(root)) {
     const files = tracked ? (tracked.get(pkg.dir) ?? []) : pkg.srcFiles;
@@ -65,29 +80,34 @@ export function workspaceImports(root: string, scope: 'all' | 'src') {
 function packageTargets(
   owner: string,
   imports: FileImports,
-  workspace: ReadonlyMap<string, FileImports>
+  workspace: ReadonlyMap<string, FileImports>,
+  model: WorkspaceModel
 ): string[] {
   const targets = new Set<string>();
   for (const [file, references] of imports)
     for (const specifier of references) {
-      const target = importedPackage(file, specifier);
-      if (target !== owner && workspace.has(target)) targets.add(target);
+      const target = importedPackage(file, specifier, model);
+      if (target && target !== owner && workspace.has(target))
+        targets.add(target);
     }
   return [...targets].sort();
 }
 
 export function packageImportEdges(
-  workspace: ReadonlyMap<string, FileImports>
+  workspace: ReadonlyMap<string, FileImports>,
+  model = repositoryWorkspace()
 ): PackageEdges {
   const graph = new Map<string, string[]>();
   for (const [owner, imports] of workspace)
-    graph.set(owner, packageTargets(owner, imports, workspace));
+    graph.set(owner, packageTargets(owner, imports, workspace, model));
   return graph;
 }
 
 export function packageEdges(root: string, scope: Scope): PackageEdges {
-  if (scope !== 'declared')
-    return packageImportEdges(workspaceImports(root, scope));
+  if (scope !== 'declared') {
+    const model = readWorkspaceModel(root);
+    return packageImportEdges(workspaceImports(root, scope, model), model);
+  }
   return new Map(
     readGraph(root).map((pkg) => [pkg.name, [...pkg.declared].sort()])
   );

@@ -4,7 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { posix, resolve } from 'node:path';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import type { WorkItem, WorkItemsDocument } from '../src/alert-work-items';
 import { isWorkItemsDocument } from '../src/alert-work-items-render';
@@ -201,6 +201,41 @@ function commitObject(args: readonly string[]): Buffer | null {
   return git.status === 0 && !git.error ? git.stdout : null;
 }
 
+function committedWorkspaceGlobs(sha: string): readonly Bun.Glob[] {
+  const file = commitObject(['cat-file', 'blob', `${sha}:package.json`]);
+  if (file === null) return [];
+  const root: unknown = JSON.parse(file.toString());
+  const globs = isRecord(root) ? root['workspaces'] : undefined;
+  if (!Array.isArray(globs) || !globs.every((glob) => typeof glob === 'string'))
+    return [];
+  return globs.map((glob) => new Bun.Glob(glob));
+}
+
+function hasCommittedManifest(sha: string, directory: string): boolean {
+  const file = commitObject([
+    'cat-file',
+    'blob',
+    `${sha}:${directory}/package.json`,
+  ]);
+  if (file === null) return false;
+  const manifest: unknown = JSON.parse(file.toString());
+  return isRecord(manifest) && typeof manifest['name'] === 'string';
+}
+
+function commitOwnsTest(sha: string, globs: readonly Bun.Glob[], path: string) {
+  let directory = posix.dirname(path);
+  for (let depth = 0; depth < path.length; depth++) {
+    if (directory === '.') break;
+    if (
+      globs.some((glob) => glob.match(directory)) &&
+      hasCommittedManifest(sha, directory)
+    )
+      return true;
+    directory = posix.dirname(directory);
+  }
+  return false;
+}
+
 function verifiedPayload(report: string, publicKey: string): unknown {
   const envelope: unknown = JSON.parse(report);
   if (!isRecord(envelope)) return null;
@@ -238,6 +273,7 @@ function repairsFor(target: Target): readonly SloRepair[] {
       Number(
         commitObject(['show', '-s', '--format=%ct', run.sha])?.toString().trim()
       ) * 1000;
+    const globs = committedWorkspaceGlobs(run.sha);
     return readSignedRepairs(payload, {
       run,
       repository: target.repository,
@@ -245,6 +281,7 @@ function repairsFor(target: Target): readonly SloRepair[] {
       workItemsDigest: target.workItemsDigest,
       committedAt,
       testDigest(path) {
+        if (!commitOwnsTest(run.sha, globs, path)) return null;
         const file = commitObject(['cat-file', 'blob', `${run.sha}:${path}`]);
         return file ? createHash('sha256').update(file).digest('hex') : null;
       },

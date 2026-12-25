@@ -1,45 +1,45 @@
 import { describe, expect, test } from 'bun:test';
 
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type {
-  MembershipBilling,
-  MembershipChange,
-  MembershipListRequest,
-} from '@pkgs/billing-root-shared-ts/membership';
 import {
-  membershipSource,
-  paidCheckoutSource,
-} from '@pkgs/billing-root-shared-ts/membership-source';
-import {
-  createMembershipProviders,
-  membershipCallbackPath,
+  createSubscriptionProviders,
+  subscriptionCallbackPath,
 } from '@pkgs/billing-root-shared-ts/providers';
+import type {
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionListRequest,
+} from '@pkgs/billing-root-shared-ts/subscription';
+import {
+  paidCheckoutSource,
+  subscriptionSource,
+} from '@pkgs/billing-root-shared-ts/subscription-source';
 
-function adapter(provider: string): MembershipBilling {
+function adapter(provider: string): SubscriptionBilling {
   const unused = () => Promise.reject(new Error('unused'));
   return {
     provider,
-    cancelMembership: () =>
+    cancelSubscription: () =>
       Promise.reject(new Error('cancellation is outside this fixture')),
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: () => Promise.resolve([]),
     refundPayment: () =>
       Promise.reject(new Error('refund is outside this fixture')),
     startCheckout: unused,
     openPortal: unused,
     readCallback: unused,
-    readMembership: unused,
+    readSubscription: unused,
     readPaidCheckout: unused,
-    listMemberships: unused,
+    listSubscriptions: unused,
   };
 }
 
-describe('createMembershipProviders', () => {
+describe('createSubscriptionProviders', () => {
   test('indexes every adapter and picks the checkout one', () => {
     const a = adapter('alpha');
     const b = adapter('beta');
-    const providers = createMembershipProviders({
+    const providers = createSubscriptionProviders({
       all: [a, b],
       checkout: 'beta',
     });
@@ -49,7 +49,7 @@ describe('createMembershipProviders', () => {
 
   test('two adapters may not share an id', () => {
     expect(() =>
-      createMembershipProviders({
+      createSubscriptionProviders({
         all: [adapter('alpha'), adapter('alpha')],
         checkout: 'alpha',
       })
@@ -58,29 +58,29 @@ describe('createMembershipProviders', () => {
 
   test('the checkout provider must be configured', () => {
     expect(() =>
-      createMembershipProviders({ all: [adapter('alpha')], checkout: 'beta' })
+      createSubscriptionProviders({ all: [adapter('alpha')], checkout: 'beta' })
     ).toThrow("checkout provider 'beta' is not configured");
   });
 
   test('ids must be slugs', () => {
     for (const bad of ['', 'Stripe', 'a/b', '1st', 'a b']) {
       expect(() =>
-        createMembershipProviders({ all: [adapter(bad)], checkout: bad })
+        createSubscriptionProviders({ all: [adapter(bad)], checkout: bad })
       ).toThrow('must be a lowercase slug');
     }
   });
 });
 
-describe('membershipCallbackPath', () => {
+describe('subscriptionCallbackPath', () => {
   test('one path per provider below the offer callback path', () => {
-    expect(membershipCallbackPath(CONTRACT_OFFER, 'paddle')).toBe(
+    expect(subscriptionCallbackPath(CONTRACT_OFFER, 'paddle')).toBe(
       '/api/billing/callback/paddle'
     );
-    expect(() => membershipCallbackPath(CONTRACT_OFFER, '../x')).toThrow();
+    expect(() => subscriptionCallbackPath(CONTRACT_OFFER, '../x')).toThrow();
   });
 });
 
-function live(provider: string, customerId: string): MembershipChange {
+function live(provider: string, customerId: string): SubscriptionChange {
   return {
     provider,
     customerId,
@@ -95,30 +95,36 @@ function live(provider: string, customerId: string): MembershipChange {
 }
 
 function discoveryFixture() {
-  const requests: { provider: string; request: MembershipListRequest }[] = [];
+  const requests: { provider: string; request: SubscriptionListRequest }[] = [];
   const continuation = 'page/"next"?token=+&part=2';
-  function paged(provider: string): MembershipBilling {
+  function paged(provider: string): SubscriptionBilling {
     return {
       ...adapter(provider),
-      async listMemberships(request) {
+      async listSubscriptions(request) {
         requests.push({ provider, request });
         const first = provider === 'alpha' && request.cursor === null;
-        if (first) return { memberships: [], cursor: continuation };
+        if (first) return { subscriptions: [], cursor: continuation };
+        const change = live(provider, 'shared-customer');
         return {
-          memberships: [
-            { ...live(provider, 'shared-customer'), accountId: 'account' },
+          subscriptions: [
+            {
+              subscriptionId: change.subscriptionId,
+              customerId: change.customerId,
+              accountId: 'account',
+              subscription: change.membership,
+            },
           ],
           cursor: null,
         };
       },
     };
   }
-  const providers = createMembershipProviders({
+  const providers = createSubscriptionProviders({
     all: [paged('alpha'), paged('beta')],
     checkout: 'beta',
   });
-  const { discover } = membershipSource(providers);
-  if (discover === undefined) throw new Error('missing membership discovery');
+  const { discover } = subscriptionSource(providers);
+  if (discover === undefined) throw new Error('missing subscription discovery');
   return { discover, requests, continuation };
 }
 
@@ -171,11 +177,11 @@ test('discovery rejects malformed and retired provider cursors before any provid
 });
 
 test('live reads use the exact customer and provider while checkout reads use the designated adapter', async () => {
-  const providers = createMembershipProviders({
+  const providers = createSubscriptionProviders({
     all: [
       {
         ...adapter('alpha'),
-        readLiveMembership: async (customerId) => live('alpha', customerId),
+        readLiveSubscription: async (customerId) => live('alpha', customerId),
       },
       {
         ...adapter('beta'),
@@ -187,17 +193,17 @@ test('live reads use the exact customer and provider while checkout reads use th
     ],
     checkout: 'beta',
   });
-  const memberships = membershipSource(providers);
+  const subscriptions = subscriptionSource(providers);
   const checkouts = paidCheckoutSource(providers);
   const customerId = 'alpha-customer';
   expect(
-    await memberships.readAuthoritative({ provider: 'alpha', customerId })
+    await subscriptions.readAuthoritative({ provider: 'alpha', customerId })
   ).toEqual(live('alpha', customerId));
   expect(
-    await memberships.readAuthoritative({ provider: 'beta', customerId })
+    await subscriptions.readAuthoritative({ provider: 'beta', customerId })
   ).toBeNull();
   await expect(
-    memberships.readAuthoritative({ provider: 'unknown', customerId })
+    subscriptions.readAuthoritative({ provider: 'unknown', customerId })
   ).rejects.toThrow("provider 'unknown' is not configured");
   expect(await checkouts.readAuthoritative('paid')).toEqual({
     accountId: 'buyer',
@@ -208,10 +214,16 @@ test('live reads use the exact customer and provider while checkout reads use th
 });
 
 test('without any configured providers discovery is empty and direct reads cannot claim absence of payment', async () => {
-  const memberships = membershipSource(null);
-  expect(await memberships.discover?.(null)).toEqual({ keys: [], next: null });
+  const subscriptions = subscriptionSource(null);
+  expect(await subscriptions.discover?.(null)).toEqual({
+    keys: [],
+    next: null,
+  });
   await expect(
-    memberships.readAuthoritative({ provider: 'alpha', customerId: 'customer' })
+    subscriptions.readAuthoritative({
+      provider: 'alpha',
+      customerId: 'customer',
+    })
   ).rejects.toThrow('not configured');
   await expect(
     paidCheckoutSource(null).readAuthoritative('paid')

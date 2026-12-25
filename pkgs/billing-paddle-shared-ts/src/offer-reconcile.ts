@@ -1,6 +1,6 @@
 import type {
   OfferPriceSpec,
-  PlusMembershipOffer,
+  SubscriptionOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 
@@ -59,7 +59,7 @@ type PriceBody = {
 };
 
 export function paddlePriceBody(
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   spec: OfferPriceSpec
 ): { readonly body: PriceBody; readonly unpriced: readonly string[] } {
   const unpriced: string[] = [];
@@ -138,7 +138,7 @@ function livePriceBody(live: PaddlePrice): PriceBody {
 
 async function ensureProduct(args: {
   readonly api: PaddleApi;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly taxCategory: string;
   readonly log: Logger;
 }): Promise<string> {
@@ -302,7 +302,7 @@ async function reconcileNotificationSetting(args: {
 
 export async function reconcilePaddleOffer(
   api: PaddleApi,
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   ctx: PaddleOfferReconcileContext,
   log: Logger
 ): Promise<PaddleOfferReconcileResult> {

@@ -8,13 +8,13 @@ test('generated files are rebuilt, everything else stays manual', () => {
   const plan = planGeneratedConflicts([
     'bun.lock',
     'libs/app-root-shared-ts/locales/en/messages.po',
-    'libs/chess-client-ts/biome-scope.json',
+    'product/play/chess-client/biome-scope.json',
     'README.md',
   ]);
   expect(plan.generated.map((entry) => entry.path)).toEqual([
     'bun.lock',
     'libs/app-root-shared-ts/locales/en/messages.po',
-    'libs/chess-client-ts/biome-scope.json',
+    'product/play/chess-client/biome-scope.json',
   ]);
   expect(plan.manual).toEqual(['README.md']);
   expect(plan.rebuilds).toEqual([
@@ -26,8 +26,8 @@ test('generated files are rebuilt, everything else stays manual', () => {
 
 test('each rebuild runs once, however many of its files conflicted', () => {
   const plan = planGeneratedConflicts([
-    'libs/a-client-ts/biome-scope.json',
-    'libs/b-client-ts/biome-scope.json',
+    'product/play/a-client/biome-scope.json',
+    'product/play/b-client/biome-scope.json',
     'biome.shared.json',
   ]);
   expect(plan.manual).toEqual([]);

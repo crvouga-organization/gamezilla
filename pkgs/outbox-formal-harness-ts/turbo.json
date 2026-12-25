@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@pkgs/fs-server-ts#src"]
+      "dependsOn": ["@pkgs/fs-server-ts#src", "@pkgs/outbox-shared-ts#src"]
     }
   }
 }

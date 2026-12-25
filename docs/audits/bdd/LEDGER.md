@@ -26,9 +26,9 @@ Use a separate archive of the anchor to avoid altering existing specification in
 ```sh
 bun install --frozen-lockfile --ignore-scripts
 bun run generate --concurrency=2 --cache=local:rw
-bun libs/tools-harness-ts/scripts/verify-specs.ts
-bun libs/tools-harness-ts/scripts/verify-conformance.ts
-VERIFY_TEST_CONCURRENCY=2 bun libs/tools-harness-ts/scripts/spec-run.ts --keep-going
+bun libs/release-gate-harness-ts/scripts/verify-specs.ts
+bun libs/release-gate-harness-ts/scripts/verify-conformance.ts
+VERIFY_TEST_CONCURRENCY=2 bun libs/release-gate-harness-ts/scripts/spec-run.ts --keep-going
 ```
 
 For interrupted work, look up each missing `path` and `variant` in [variants](evidence/variants.tsv) and its owner and slice in [shards](evidence/shards.tsv). Run the matching package's `test:spec:N` for numbered parts and `test:spec` for unpartitioned owners. The harness uses a one-failure bail within an invocation, so reconcile the expected set again after any failure. Read the fresh `.cache/harness-report/<bucket>/evidence` JSON files, verify the source digest and join on path plus the exact `scenario:<name> [<variant>]` obligation, omitting the bracketed part for unvaried scenarios. Preserve multiple observations. A stale or conflicting observation cannot fill a missing one. The temporary archive and scripts are not required to read the audit.

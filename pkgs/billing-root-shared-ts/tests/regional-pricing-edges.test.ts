@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
 import {
   computeSavingsPercent,
   currencyForCountry,
@@ -10,7 +10,7 @@ import {
   resolveOfferPrice,
 } from '@pkgs/billing-root-shared-ts/regional-pricing';
 
-const emptyOffer: PlusMembershipOffer = {
+const emptyOffer: SubscriptionOffer = {
   product: {
     catalogProductId: 'plus',
     name: 'Plus',
@@ -28,7 +28,7 @@ const emptyOffer: PlusMembershipOffer = {
   callbackDescription: 'Plus',
 };
 
-const usdOnlyOffer: PlusMembershipOffer = {
+const usdOnlyOffer: SubscriptionOffer = {
   ...emptyOffer,
   defaultPriceKey: 'monthly',
   switchablePriceKeys: ['monthly'],

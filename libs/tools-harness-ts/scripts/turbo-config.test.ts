@@ -14,13 +14,17 @@ function workspace(
   packages: Record<string, object | undefined>
 ): string {
   const dir = mkdtempSync(join(tmpdir(), 'turbo-config-'));
+  writeFileSync(
+    join(dir, 'package.json'),
+    JSON.stringify({ workspaces: ['product/*/*'] })
+  );
   writeFileSync(join(dir, 'turbo.json'), JSON.stringify(root));
   for (const [name, turbo] of Object.entries(packages)) {
-    const pkg = join(dir, 'libs', name);
+    const pkg = join(dir, 'product/play', name);
     mkdirSync(pkg, { recursive: true });
     writeFileSync(
       join(pkg, 'package.json'),
-      JSON.stringify({ name: `@libs/${name}` })
+      JSON.stringify({ name: `@product/${name}` })
     );
     if (turbo !== undefined)
       writeFileSync(join(pkg, 'turbo.json'), JSON.stringify(turbo));
@@ -68,8 +72,8 @@ test('the merged view holds root tasks as written and package tasks resolved', (
     expect(readTurboTasks(dir)).toEqual({
       test: { inputs: ['src/**'], outputs: [] },
       '//#task:x': { cache: false },
-      '@libs/a#test': { inputs: ['src/**', 'fixtures/**'], outputs: [] },
-      '@libs/a#deploy': { cache: false, dependsOn: ['test'] },
+      '@product/a#test': { inputs: ['src/**', 'fixtures/**'], outputs: [] },
+      '@product/a#deploy': { cache: false, dependsOn: ['test'] },
     });
   } finally {
     removeTree(dir);
@@ -90,8 +94,8 @@ test('a package task that extends a field nobody defines is reported', () => {
   );
   try {
     expect(danglingExtends(dir)).toEqual([
-      'libs/a/turbo.json: test.outputs extends nothing — no root "test" defines outputs; declare the whole definition here',
-      'libs/a/turbo.json: verify:models:1:0.inputs extends nothing — no root "verify:models:1:0" defines inputs; declare the whole definition here',
+      'product/play/a/turbo.json: test.outputs extends nothing — no root "test" defines outputs; declare the whole definition here',
+      'product/play/a/turbo.json: verify:models:1:0.inputs extends nothing — no root "verify:models:1:0" defines inputs; declare the whole definition here',
     ]);
   } finally {
     removeTree(dir);

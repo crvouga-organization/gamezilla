@@ -10,7 +10,6 @@ import {
   authExternalAccounts,
   authUsers,
 } from '@libs/auth-shared-ts/tables';
-import { syntheticPopulationUsers } from '@libs/synthetic-population-shared-ts/tables';
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import type { LinkedSessionAccount } from '@pkgs/auth-root-shared-ts/verified-session';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
@@ -62,18 +61,15 @@ function countingRoundTrips(db: SqlClient) {
   };
 }
 
+// regression: signed-in-load-queues-population-lookup-behind-account-lookup
 // regression: signed-in-load-waits-on-sequential-auth-lookups
-test('a signed-in request reads its account and population in one database round trip', async () => {
+test('a signed-in request reads its account in one database round trip', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   try {
     await reconcileSqliteSchema(
       db,
-      registerTables([
-        authUsers,
-        authExternalAccounts,
-        syntheticPopulationUsers,
-      ])
+      registerTables([authUsers, authExternalAccounts])
     );
     await db.run(sql`INSERT INTO auth_users (id) VALUES (${'account'})`);
     await db.run(sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
@@ -90,41 +86,6 @@ test('a signed-in request reads its account and population in one database round
       'auth/telemetry-population': 'real',
     });
     expect(counted.roundTrips()).toBe(1);
-  } finally {
-    await db.disconnect();
-  }
-});
-
-// regression: signed-in-load-queues-population-lookup-behind-account-lookup
-test('a signed-in request answers account and population from one statement', async () => {
-  const db = SqlClientImplBunSqlite.open(':memory:');
-  await db.connect();
-  try {
-    await reconcileSqliteSchema(
-      db,
-      registerTables([
-        authUsers,
-        authExternalAccounts,
-        syntheticPopulationUsers,
-      ])
-    );
-    await db.run(sql`INSERT INTO auth_users (id) VALUES (${'account'})`);
-    await db.run(sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
-      VALUES (${'link'}, ${'account'}, ${'idp'}, ${'external-player'})`);
-    await db.run(sql`INSERT INTO population_users (id, email, account_id)
-      VALUES (${'bot'}, ${'player@example.test'}, ${'account'})`);
-    const counted = countingRoundTrips(db);
-
-    const context = await new BearerAuthResolver(counted.client, authServer, {
-      clock: { now: () => 0 },
-      createId: () => 'unused',
-    }).buildAppAuthContext('token', DEVICE_ID);
-
-    expect(context).toMatchObject({
-      'auth/account-id': 'account',
-      'auth/telemetry-population': 'synthetic',
-    });
-    expect(counted.statements()).toBe(1);
   } finally {
     await db.disconnect();
   }
@@ -170,7 +131,6 @@ test('a signed-in save uses the account already read with the session', async ()
     serverWithLinkedAccount({
       accountId: 'account',
       deleted: false,
-      populationAddress: false,
     })
   );
 
@@ -181,29 +141,12 @@ test('a signed-in save uses the account already read with the session', async ()
   expect(statements).toBe(0);
 });
 
-test('a joined population address is synthetic without another read', async () => {
-  const { context, statements } = await resolveWithoutSchema(
-    serverWithLinkedAccount({
-      accountId: 'account',
-      deleted: false,
-      populationAddress: true,
-    })
-  );
-
-  expect(context).toMatchObject({
-    'auth/account-id': 'account',
-    'auth/telemetry-population': 'synthetic',
-  });
-  expect(statements).toBe(0);
-});
-
 test('a monitor joined to a real address stays synthetic without another read', async () => {
   const { context, statements } = await resolveWithoutSchema(
     serverWithLinkedAccount(
       {
         accountId: 'account',
         deleted: false,
-        populationAddress: false,
       },
       true
     )
@@ -220,7 +163,6 @@ test('a deleted account joined to the session is refused without another read', 
     serverWithLinkedAccount({
       accountId: 'account',
       deleted: true,
-      populationAddress: false,
     })
   );
 
@@ -234,11 +176,7 @@ test('a joined account wins over a cached account from an earlier lookup', async
   try {
     await reconcileSqliteSchema(
       db,
-      registerTables([
-        authUsers,
-        authExternalAccounts,
-        syntheticPopulationUsers,
-      ])
+      registerTables([authUsers, authExternalAccounts])
     );
     await db.run(sql`INSERT INTO auth_users (id) VALUES (${'account'})`);
     await db.run(sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
@@ -257,7 +195,6 @@ test('a joined account wins over a cached account from an earlier lookup', async
       serverWithLinkedAccount({
         accountId: 'joined-account',
         deleted: false,
-        populationAddress: false,
       }),
       time
     ).buildAppAuthContext('token', DEVICE_ID);
@@ -277,7 +214,7 @@ async function openSeededBearerDb() {
   await db.connect();
   await reconcileSqliteSchema(
     db,
-    registerTables([authUsers, authExternalAccounts, syntheticPopulationUsers])
+    registerTables([authUsers, authExternalAccounts])
   );
   await db.run(sql`INSERT INTO auth_users (id) VALUES (${'account'})`);
   await db.run(sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
@@ -406,7 +343,7 @@ test('ensureDeviceMutation skips UPDATE when fields are unchanged and last_seen_
   }
 });
 
-test('resolveAccountId warms the account cache and buildAppAuthContext upgrades it with population', async () => {
+test('resolveAccountId warms the account cache for buildAppAuthContext', async () => {
   clearBearerAccountCache();
   const db = await openSeededBearerDb();
   try {
@@ -422,14 +359,14 @@ test('resolveAccountId warms the account cache and buildAppAuthContext upgrades 
       'auth/account-id': 'account',
       'auth/telemetry-population': 'real',
     });
-    expect(counted.statements()).toBe(2);
+    expect(counted.statements()).toBe(1);
 
     const cached = await resolver.buildAppAuthContext('token', DEVICE_ID);
     expect(cached).toMatchObject({
       'auth/account-id': 'account',
       'auth/telemetry-population': 'real',
     });
-    expect(counted.statements()).toBe(2);
+    expect(counted.statements()).toBe(1);
   } finally {
     clearBearerAccountCache();
     await db.disconnect();

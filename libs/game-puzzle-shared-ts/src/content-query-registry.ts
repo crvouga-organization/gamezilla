@@ -12,15 +12,15 @@ import {
 } from './content-detail-queries';
 import { puzzleContentDocumentsById } from './content-document-query';
 import {
+  puzzleContentBuiltInPacks,
   puzzleContentOwned,
-  puzzleContentPlatformPacks,
   puzzleContentPublished,
 } from './content-queries';
 
 export const CONTENT_QUERIES = [
   puzzleContentOwned,
   puzzleContentPublished,
-  puzzleContentPlatformPacks,
+  puzzleContentBuiltInPacks,
   puzzleContentDraftCopies,
   puzzleContentEditions,
   puzzleContentPackItems,

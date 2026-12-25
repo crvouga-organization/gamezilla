@@ -296,7 +296,7 @@ export const matches: Plan[] = [
       roles: ['Host', 'Second host', 'Third host', 'Fourth host'],
       states: ['eligible', 'waiting', 'matched'],
       routes: spaceRoutes,
-      sources: ['games/four-seat-clock-choices'],
+      sources: ['play/four-seat-clock-choices'],
     }),
     async perform(d) {
       await find(d, 'quoridor-four', 'quoridor');

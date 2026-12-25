@@ -6,7 +6,7 @@ import type {
 import { ATTEMPT_TOPIC_MAP } from './attempt-topic-map';
 
 export const puzzleContentTopic = 'system:game-puzzle-content' as const;
-export const puzzlePlatformContentTopic =
+export const puzzleBuiltInContentTopic =
   'system:game-puzzle-platform-content' as const;
 
 function ownerTopics(

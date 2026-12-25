@@ -1,5 +1,5 @@
 import type { PuzzleContentClient } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { SeedPlatformPacks } from '@libs/game-puzzle-server-ts/seed-platform-packs';
+import { SeedBuiltInPacks } from '@libs/game-puzzle-server-ts/seed-built-in-packs';
 import type { ContentBody } from '@libs/game-puzzle-shared-ts/content-types';
 import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
@@ -250,7 +250,7 @@ async function seedContentPacks(
   content: PuzzleContent
 ): Promise<void> {
   if (game.packs === undefined) return;
-  await new SeedPlatformPacks(sync.server.db, {
+  await new SeedBuiltInPacks(sync.server.db, {
     clock: session.ports.clock,
     logger: createNoopLogger(),
     pubsub: null,

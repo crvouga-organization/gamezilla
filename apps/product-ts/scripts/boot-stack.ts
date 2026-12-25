@@ -1,7 +1,6 @@
 // @io-wall-ok clock timers
 
 import type { ChildProcess } from 'node:child_process';
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { InfraHandles } from './boot-infra';
 import { bootInfra } from './boot-infra';
 import type { ApiTier, BillingProvider } from './boot-stack-services';
@@ -17,17 +16,12 @@ import type { DatabaseLink } from './database-link';
 import type { PortReservation } from './free-port';
 import { reservePort, waitForHttp } from './free-port';
 import { startLoadBalancer } from './load-balancer';
-import { configureLocalPopulation } from './local-population';
 import { isolatedSharedDataEnv } from './local-shared-data-env';
 import type { StackManifest } from './manifest';
 import { instanceDataDir, writeManifest } from './manifest';
 import type { StackOptions } from './stack-options';
 import type { IdpState, StackIdps } from './start-idps';
 import { startStackIdps } from './start-idps';
-import {
-  startSyntheticPopulationSidecars,
-  syntheticPopulationStackSecrets,
-} from './synthetic-population-sidecars';
 
 export type LocalhostStack = {
   readonly manifest: StackManifest;
@@ -64,10 +58,6 @@ async function bootInfraAndIdps(args: {
   });
   try {
     const [infra, idps] = await Promise.all([infraPromise, idpPromise]);
-    await configureLocalPopulation(
-      infra.databaseUrl,
-      args.options.syntheticPopulationWorkers
-    );
     return { infra, idps };
   } catch (error) {
     const [infraResult, idpResult] = await Promise.allSettled([
@@ -96,7 +86,6 @@ async function startBillingAndApi(args: {
   readonly webOrigin: string | null;
   readonly infra: InfraHandles;
   readonly dataDir: string;
-  readonly syntheticPopulationSecrets: Readonly<Record<string, string>>;
   readonly unwind: () => Promise<void>;
 }): Promise<BillingAndApi> {
   await args.releaseBillingPort();
@@ -134,7 +123,6 @@ async function startBillingAndApi(args: {
       webOrigin: args.webOrigin,
       infraEnv: args.infra.env,
       nodeDatabaseUrl: args.infra.databaseLink?.url,
-      syntheticPopulationSecrets: args.syntheticPopulationSecrets,
     });
     return { billing, api };
   } catch (error) {
@@ -164,20 +152,12 @@ async function startApplicationClients(input: {
   webOrigin: string | null;
   webReservation: PortReservation | null;
   externalWeb: boolean;
-  token: string;
 }): Promise<() => Promise<void>> {
   const children: ChildProcess[] = [];
   const stop = async () => {
     await Promise.all(children.map(stopChild));
   };
   try {
-    await startSyntheticPopulationSidecars({
-      repoRoot: REPO_ROOT,
-      origin: input.apiOrigin,
-      count: input.options.syntheticPopulationWorkers,
-      token: input.token,
-      track: (child) => children.push(child),
-    });
     await input.webReservation?.release();
     if (input.webOrigin !== null && !input.externalWeb)
       children.push(
@@ -284,7 +264,6 @@ async function bootRunningStack(args: {
   readonly sourceStorage: 'shared' | 'isolated';
   readonly ports: StackPorts;
   readonly idpState: IdpState;
-  readonly syntheticPopulationSecrets: Readonly<Record<string, string>>;
   readonly apiOrigin: string;
   readonly webOrigin: string | null;
 }): Promise<RunningStack> {
@@ -310,7 +289,6 @@ async function bootRunningStack(args: {
     webOrigin,
     infra,
     dataDir,
-    syntheticPopulationSecrets: args.syntheticPopulationSecrets,
     unwind: async () => {
       await stopIdps(idps);
       await infra.stop();
@@ -339,7 +317,6 @@ export async function bootLocalhostStack(
   seedTeam = false
 ): Promise<LocalhostStack> {
   const dataDir = instanceDataDir(REPO_ROOT, options);
-  const syntheticPopulationSecrets = syntheticPopulationStackSecrets(dataDir);
   const idpState = resolveIdpState(options, dataDir);
   const ports = reserveStackPorts(options);
   const webOrigin = ports.webReservation && loopback(ports.webReservation.port);
@@ -350,7 +327,6 @@ export async function bootLocalhostStack(
     seedTeam,
     ports,
     idpState,
-    syntheticPopulationSecrets,
     apiOrigin: loopback(ports.lbReservation.port),
     webOrigin,
   });
@@ -361,10 +337,6 @@ export async function bootLocalhostStack(
     webOrigin,
     webReservation: ports.webReservation,
     externalWeb,
-    token: present(
-      syntheticPopulationSecrets['POPULATION_WORKER_TOKEN'],
-      'synthetic population worker token'
-    ),
   }).catch(async (error: unknown) => {
     await unwindRunningStack(stack);
     throw error;

@@ -1,5 +1,11 @@
 // @io-wall-ok filesystem process
+
 import path from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 import { parseCssColor } from '@pkgs/ui-root-shared-ts/css-color';
@@ -11,8 +17,9 @@ import { kebab } from '@pkgs/ui-root-shared-ts/document-palette';
 import { renderTokenNamesTs } from '@pkgs/ui-root-shared-ts/render-token-names';
 import { renderTokensJson } from '@pkgs/ui-root-shared-ts/render-tokens-json';
 
-const REPO = path.join(import.meta.dir, '..', '..', '..');
+const REPO = findWorkspaceRoot(import.meta.dir);
 const PKG = path.join(import.meta.dir, '..');
+const SHARED = workspaceByName(readWorkspaces(REPO), '@pkgs/ui-root-shared-ts');
 const GENERATE =
   'bunx turbo run tokens:generate --filter=@pkgs/ui-root-client-ts';
 
@@ -71,7 +78,7 @@ const OUTPUTS: readonly { readonly file: string; readonly text: string }[] = [
   { file: path.join(PKG, 'src', 'theme.css'), text: renderThemeCss() },
   { file: path.join(PKG, 'src', 'tokens.json'), text: renderTokensJson() },
   {
-    file: path.join(PKG, '..', 'ui-root-shared-ts', 'src', 'token-names.ts'),
+    file: path.join(SHARED.directory, 'src', 'token-names.ts'),
     text: renderTokenNamesTs(),
   },
 ];

@@ -6,7 +6,7 @@ import { replayTrace } from '@pkgs/quint-shared-ts/replay';
 const LIMIT = Symbol('limit');
 
 const ctx = {
-  packageName: '@pkgs/quint',
+  packageName: '@platform/quint',
   specUri: 'clock.qnt',
   model: 'clock',
   trace: 1,

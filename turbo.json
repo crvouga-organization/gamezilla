@@ -161,6 +161,7 @@
         "$TURBO_ROOT$/pkgs/ui-root-shared-ts/src/component-id.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/port/*.json",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/workspace-{edges,globs,layout,model}.ts",
         "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/evaluate.ts",
         "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/module-cohesion.ts",
         "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/package-cohesion.ts",
@@ -220,7 +221,7 @@
         "$TURBO_ROOT$/libs/permissions-shared-ts/src/tables.ts",
         "$TURBO_ROOT$/libs/profile-shared-ts/src/tables.ts",
         "$TURBO_ROOT$/libs/spaces-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/synthetic-population-shared-ts/src/tables.ts",
+        "$TURBO_ROOT$/libs/runtime-shared-ts/src/retired-population-tables.ts",
         "$TURBO_ROOT$/pkgs/auth-inhouse-shared-ts/src/tables.ts",
         "$TURBO_ROOT$/pkgs/entity-store-shared-ts/src/tables.ts",
         "$TURBO_ROOT$/pkgs/kv-root-shared-ts/src/tables.ts",
@@ -231,10 +232,9 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/storybook-source-comments.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/stylesheet-config-comments.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/checked-shape.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/known-bugs.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/goal-manifest.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/playwright-regression-proof.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/quint-regression-proof.ts",
+        "$TURBO_ROOT$/workspace-tools.json",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/workspace-tools.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/registered-regression-test.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-path-resolver.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-value-uses.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/argument-batches.ts",
@@ -253,6 +253,7 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/spawned-clis.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-literals.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-materials.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-system-packages.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-vocabulary.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-composition.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-boundary.ts",
@@ -295,6 +296,7 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/language-boundaries.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-names.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-hosts.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/ci-workspace-path.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/swift-format.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/native-toolchain.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/swift-task.ts",
@@ -554,7 +556,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/verify-worker-bundle.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/verify-worker-bundle.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/worker-compat-date.ts",
         "$TURBO_ROOT$/libs/product-identity/product-identity.json",
         "$TURBO_ROOT$/libs/product-identity-shared-ts/src/identity-placeholders.ts",
@@ -1732,9 +1734,9 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/verify-board-contract.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/board-import-contract.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/board-sound-contract.ts"
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/verify-board-contract.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/board-import-contract.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/board-sound-contract.ts"
       ],
       "outputs": [],
       "outputLogs": "errors-only"
@@ -1829,6 +1831,18 @@
       "passThroughEnv": ["*"]
     },
     "//#task:naming:fix": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "//#task:reorg": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "//#task:reorg:assemble": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "//#task:reorg:rehearse": {
       "cache": false,
       "passThroughEnv": ["*"]
     },
@@ -1932,7 +1946,6 @@
         "libs/search-client-ts/src/**/*.{ts,tsx}",
         "libs/sokoban-client-ts/src/**/*.{ts,tsx}",
         "libs/spaces-client-ts/src/**/*.{ts,tsx}",
-        "libs/synthetic-population-client-ts/src/**/*.{ts,tsx}",
         "libs/word-tiles-client-ts/src/**/*.{ts,tsx}",
         "pkgs/battleship-board-client-ts/src/**/*.{ts,tsx}",
         "pkgs/chess-board-root-client-ts/src/**/*.{ts,tsx}",
@@ -1960,7 +1973,7 @@
         "libs/app-root-shared-ts/locales/*/messages.po",
         "libs/app-root-shared-ts/locales/*/messages.ts"
       ],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     },
     "//#task:spec:catalog": {
       "dependsOn": [
@@ -1968,7 +1981,7 @@
         "@pkgs/openslo-shared-ts#src",
         "@pkgs/os-shared-ts#src",
         "@pkgs/sql-client-root-shared-ts#src",
-        "@libs/tools-harness-ts#generate:identity"
+        "@libs/release-gate-harness-ts#generate:identity"
       ],
       "inputs": [
         "specs/**",
@@ -1977,11 +1990,13 @@
         "{apps,libs,pkgs}/*/tests/{steps,quint,dmn,alloy,openslo}/**/*.ts",
         "libs/harness-ts/src/platform.ts",
         "libs/tools-harness-ts/package.json",
-        "libs/tools-harness-ts/scripts/spec-*.ts",
-        "!libs/tools-harness-ts/scripts/*.test.ts",
+        "libs/release-gate-harness-ts/package.json",
+        "libs/release-gate-harness-ts/scripts/spec-*.ts",
+        "libs/tools-harness-ts/scripts/test-parts.ts",
+        "!libs/release-gate-harness-ts/scripts/*.test.ts",
         "libs/tools-harness-ts/scripts/determinism-sql.ts",
         "libs/tools-harness-ts/scripts/json-narrow.ts",
-        "libs/tools-harness-ts/scripts/model-phase.ts",
+        "libs/release-gate-harness-ts/scripts/model-phase.ts",
         "libs/tools-harness-ts/scripts/step-registration-globs.ts",
         "libs/tools-harness-ts/scripts/turbo-config.ts",
         "libs/tools-harness-ts/scripts/write-generated.ts"
@@ -2006,7 +2021,7 @@
         "pkgs/ui-root-client-ts/src/tokens.json",
         "pkgs/ui-root-shared-ts/src/token-names.ts"
       ],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     },
     "//#task:sounds:check": {
       "inputs": [
@@ -2025,7 +2040,7 @@
         "pkgs/turn-game-shared-ts/src/game-cue.ts"
       ],
       "outputs": [],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     },
     "//#task:sounds:generate": {
       "inputs": [
@@ -2044,7 +2059,7 @@
         "pkgs/turn-game-shared-ts/src/game-cue.ts"
       ],
       "outputs": [],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     },
     "//#task:sounds:plan": {
       "cache": false
@@ -2062,7 +2077,7 @@
         "@pkgs/alloy-shared-ts#src",
         "@pkgs/dmn-shared-ts#src",
         "@libs/games-harness-ts#generate:feature-variants",
-        "@libs/tools-harness-ts#generate:identity"
+        "@libs/release-gate-harness-ts#generate:identity"
       ],
       "inputs": [
         "specs/**",

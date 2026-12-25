@@ -141,7 +141,7 @@ function classifyRoot(
   tasks: TurboTasks
 ): RootScript {
   const bare = stripEnvironment(command).replace(
-    'bun --preload ./libs/tools-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run ',
+    'bun --preload ./libs/release-gate-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run ',
     'turbo run '
   );
   const turbo = /^turbo run (.+)$/.exec(bare);

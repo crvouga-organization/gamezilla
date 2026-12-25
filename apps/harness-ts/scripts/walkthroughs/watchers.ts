@@ -180,9 +180,9 @@ export const watchers: Plan = {
       'resignation',
     ],
     sources: [
-      'games/matched-game-watchers',
-      'games/matched-game-review',
-      'games/matched-game-results',
+      'play/matched-game-watchers',
+      'play/matched-game-review',
+      'play/matched-game-results',
     ],
   }),
   perform: watch,

@@ -94,7 +94,7 @@ const GAMES: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'every game two members started',
     severity: 'critical',
     evidence: 'how the game ended and who played it',
-    basis: 'specs/games/game-session-completion.feature',
+    basis: 'specs/play/game-session-completion.feature',
     trust: 'proven',
     ...holds('a game ended although both players stayed', (world) => {
       const { record, games } = world;
@@ -243,7 +243,7 @@ const RECOVERY: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the changes that still wait after recovery',
     severity: 'critical',
     evidence: 'the changes that still wait',
-    basis: 'specs/runtime/background-work.openslo.yaml',
+    basis: 'specs/app-shell/background-work.openslo.yaml',
     trust: 'provisional',
     ...holds('a change never arrives', (_world, { undelivered }) =>
       undelivered.size === 0 ? null : [...undelivered].join(', ')

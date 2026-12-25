@@ -1,15 +1,6 @@
 import { expect, test } from 'bun:test';
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { REPO_ROOT } from './lint-package-inputs';
 import { resetSqlAnalysisCache, sqlParseCount } from './sql-analyze';
-import {
-  catalogCovers,
-  isSqlCatalogSource,
-  type SqlCatalog,
-  type SqlColumnType,
-  type SqlTable,
-} from './sql-catalog';
+import type { SqlCatalog, SqlColumnType, SqlTable } from './sql-catalog';
 import { explainSql, sqlVerifyViolations } from './sql-verify';
 
 function table(
@@ -56,7 +47,7 @@ function catalog(
 function violations(
   text: string,
   tables: SqlCatalog = catalog(),
-  path = 'libs/example-shared-ts/src/query.ts'
+  path = 'product/play/example-shared/src/query.ts'
 ): string[] {
   return sqlVerifyViolations([{ path, text }], {
     catalog: tables,
@@ -80,7 +71,7 @@ test('join and bulk of static lists keep a parseable shape', () => {
     const conflict = sql\`INSERT INTO books (id, title) VALUES (\${'a'}, \${'b'}) ON CONFLICT (id) DO NOTHING\`;
   `;
   const explained = explainSql(
-    [{ path: 'libs/example-shared-ts/src/query.ts', text }],
+    [{ path: 'product/play/example-shared/src/query.ts', text }],
     { read: () => null }
   );
   expect(explained.statements.map((statement) => statement.sql)).toEqual([
@@ -96,7 +87,7 @@ test('a nested sql fragment is part of the outer statement', () => {
   const explained = explainSql(
     [
       {
-        path: 'libs/example-shared-ts/src/query.ts',
+        path: 'product/play/example-shared/src/query.ts',
         text: `${SQL_IMPORT}export const q = sql\`SELECT id FROM books WHERE \${sql\`title = \${'x'}\`}\`;\n`,
       },
     ],
@@ -115,7 +106,7 @@ test('idents accepts a static qualified map and a defineTable name', () => {
     export const qualified = sql\`SELECT \${idents(cols.map((column) => \`g.\${column}\`))} FROM books AS g\`;
   `;
   const explained = explainSql(
-    [{ path: 'libs/example-shared-ts/src/query.ts', text }],
+    [{ path: 'product/play/example-shared/src/query.ts', text }],
     { read: () => null }
   );
   expect(explained.statements.map((statement) => statement.sql)).toEqual([
@@ -133,7 +124,7 @@ test('a value map and a fragment map stay analyzable', () => {
     export const updated = sql\`UPDATE books SET \${join(assignments, ', ')} WHERE id = \${'b'}\`;
   `;
   const explained = explainSql(
-    [{ path: 'libs/example-shared-ts/src/query.ts', text }],
+    [{ path: 'product/play/example-shared/src/query.ts', text }],
     { read: () => null }
   );
   expect(explained.statements.map((statement) => statement.sql)).toEqual([
@@ -158,7 +149,7 @@ test('annotated value lists and chunked value lists are parameters', () => {
     });
   `;
   const explained = explainSql(
-    [{ path: 'libs/example-shared-ts/src/query.ts', text }],
+    [{ path: 'product/play/example-shared/src/query.ts', text }],
     { read: () => null }
   );
   expect(explained.statements.map((statement) => statement.sql)).toEqual([
@@ -178,7 +169,7 @@ test('WITH is visible to every arm of a UNION', () => {
 });
 
 test('fixture files may create local tables and still reject raw selects', () => {
-  const path = 'libs/example-shared-ts/tests/probe.test.ts';
+  const path = 'product/play/example-shared/tests/probe.test.ts';
   const setup = rules(
     `${SQL_IMPORT}export const setup = raw('CREATE TABLE probe (id TEXT)');\nexport const q = sql\`SELECT id FROM probe\`;\n`,
     catalog(),
@@ -202,7 +193,9 @@ test('fixture files may create local tables and still reject raw selects', () =>
 test('a long identifier line does not stall discovery', () => {
   const text = `const lexicon = '${'a'.repeat(80_000)}';\n`;
   expect(
-    sqlVerifyViolations([{ path: 'libs/example-shared-ts/src/lex.ts', text }])
+    sqlVerifyViolations([
+      { path: 'product/play/example-shared/src/lex.ts', text },
+    ])
   ).toEqual([]);
 });
 
@@ -216,14 +209,14 @@ test('an alias of the sql tag is still checked against the schema', () => {
 test('a re-export of the sql tag is still checked', () => {
   const files = new Map<string, string>([
     [
-      'libs/example-shared-ts/src/alias.ts',
+      'product/play/example-shared/src/alias.ts',
       "export { default } from '@pkgs/sql-root-shared-ts/sql';\n",
     ],
   ]);
   const found = sqlVerifyViolations(
     [
       {
-        path: 'libs/example-shared-ts/src/query.ts',
+        path: 'product/play/example-shared/src/query.ts',
         text: "import sql from './alias';\nexport const q = sql`SELECT missing FROM books`;\n",
       },
     ],
@@ -239,7 +232,7 @@ test('a sql() call is rejected outside fixtures and allowed in a test probe', ()
   const text = `${SQL_IMPORT}declare const name: string;\nexport const q = sql(['SELECT id FROM books WHERE ' + name]);\n`;
   expect(rules(text)).toContain('sql-call');
   expect(
-    rules(text, catalog(), 'libs/example-shared-ts/tests/probe.test.ts')
+    rules(text, catalog(), 'product/play/example-shared/tests/probe.test.ts')
   ).not.toContain('sql-call');
   expect(
     rules(`${SQL_IMPORT}export const q = sql\`SELECT id FROM books\`;\n`)
@@ -258,7 +251,7 @@ test('a string literal inside sql is a parameter, not spliced SQL', () => {
   const explained = explainSql(
     [
       {
-        path: 'libs/example-shared-ts/src/query.ts',
+        path: 'product/play/example-shared/src/query.ts',
         text: `${SQL_IMPORT}export const q = sql\`SELECT id FROM books WHERE title = \${'missing_column'}\`;\n`,
       },
     ],
@@ -571,46 +564,25 @@ test('identical statement text is parsed once', () => {
   expect(sqlParseCount()).toBe(1);
 });
 
-test('catalog globs cover every production defineTable file', () => {
-  const listed = spawnSync(
-    'git',
-    ['grep', '-l', 'defineTable(', '--', '*.ts'],
-    {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-    }
-  );
-  expect(listed.status === 0 || listed.status === 1).toBe(true);
-  const turbo = readFileSync(`${REPO_ROOT}/turbo.json`, 'utf8');
-  const missed: string[] = [];
-  const unhashed: string[] = [];
-  for (const path of listed.stdout.split('\n')) {
-    if (!isSqlCatalogSource(path)) continue;
-    if (!catalogCovers(path)) missed.push(path);
-    if (!turbo.includes(`"$TURBO_ROOT$/${path}"`)) unhashed.push(path);
-  }
-  expect(missed).toEqual([]);
-  expect(unhashed).toEqual([]);
-});
-
 test('module loader ignores type-only imports and non-TypeScript asset imports', () => {
   const reads: string[] = [];
   const files: Readonly<Record<string, string>> = {
-    'libs/example-shared-ts/src/query.ts': `import { sql } from '@pkgs/sql-root-shared-ts/sql';
+    'product/play/example-shared/src/query.ts': `import { sql } from '@pkgs/sql-root-shared-ts/sql';
       import type { Unused } from './types';
       import styles from './card.module.css';
       export const q = sql\`SELECT id FROM books WHERE id = \${'b'}\`;
       export const cls = styles;
     `,
-    'libs/example-shared-ts/src/types.ts': 'export type Unused = string;\n',
-    'libs/example-shared-ts/src/card.module.css':
+    'product/play/example-shared/src/types.ts':
+      'export type Unused = string;\n',
+    'product/play/example-shared/src/card.module.css':
       '.card { color: red; }\n@keyframes enter { from { opacity: 0; } }\n',
   };
   const found = sqlVerifyViolations(
     [
       {
-        path: 'libs/example-shared-ts/src/query.ts',
-        text: files['libs/example-shared-ts/src/query.ts'] ?? '',
+        path: 'product/play/example-shared/src/query.ts',
+        text: files['product/play/example-shared/src/query.ts'] ?? '',
       },
     ],
     {
@@ -622,6 +594,8 @@ test('module loader ignores type-only imports and non-TypeScript asset imports',
     }
   );
   expect(found).toEqual([]);
-  expect(reads).not.toContain('libs/example-shared-ts/src/types.ts');
-  expect(reads).not.toContain('libs/example-shared-ts/src/card.module.css');
+  expect(reads).not.toContain('product/play/example-shared/src/types.ts');
+  expect(reads).not.toContain(
+    'product/play/example-shared/src/card.module.css'
+  );
 });

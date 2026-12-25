@@ -1,3 +1,9 @@
+import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import {
+  readWorkspaces,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import * as z from 'zod';
 
 export const DEFECT_KINDS = [
@@ -14,11 +20,24 @@ export const DEFECT_KINDS = [
 ] as const;
 export type DefectKind = (typeof DEFECT_KINDS)[number];
 
-const PRODUCT_MODULE = /^(?:libs|pkgs)\/[^/]+\/src\/.+\.ts$/;
+const ownerOf = workspaceOwner(
+  readWorkspaces(REPOSITORY).filter(
+    (workspace) => workspaceTier(workspace) !== 'apps'
+  ),
+  REPOSITORY
+);
 
 export const SOURCE_EDIT = z.object({
   id: z.string().trim().min(1).max(150),
-  file: z.string().regex(PRODUCT_MODULE),
+  file: z.string().refine((file) => {
+    const workspace = ownerOf(file);
+    return (
+      workspace !== undefined &&
+      file.startsWith(workspace.path + '/src/') &&
+      /\.ts$/.test(file) &&
+      !file.split('/').includes('..')
+    );
+  }),
   find: z.string().min(1),
   replace: z.string(),
 });
@@ -35,7 +54,10 @@ export function fileNameOf({ id }: Pick<Mutant, 'id'>): string {
 }
 
 export function packageOf(file: string): string {
-  return file.split('/').slice(0, 2).join('/');
+  const workspace = ownerOf(file);
+  if (workspace === undefined)
+    throw new Error(`No source workspace owns ${file}`);
+  return workspace.path;
 }
 
 export function whyNoEdit(

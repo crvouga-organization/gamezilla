@@ -1,17 +1,25 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceFiles,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { isComponentPackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import ts from 'typescript';
 import {
   componentModule,
-  files,
   imports,
   resolveComponentImport,
   source,
 } from '../scripts/storybook-source';
 
-const ROOT = slashPath(resolve(import.meta.dirname, '../../..'));
+const ROOT = slashPath(findWorkspaceRoot(import.meta.dirname));
 const DRAWS_A_WAIT = /<(?:LoadingState|Spinner)\b/;
 const WAITING_EXPORT =
   /^export const \w*(?:Loading|Downloading|Reading|Pending|Waiting|Opening|Saving|Sending|Creating|Uploading|Checking|Connecting|Searching|Signing|Working)/m;
@@ -20,11 +28,18 @@ const CONNECTED: ReadonlySet<string> = new Set([
 ]);
 const MAX_HOPS = 5;
 
+const workspaces = readWorkspaces(ROOT).filter(
+  (workspace) =>
+    workspaceTier(workspace) !== 'apps' &&
+    workspaceCategory(workspace) === 'client' &&
+    workspace.manifest['language'] === 'typescript'
+);
+const ownerOf = workspaceOwner(workspaces, ROOT);
 const sources = new Map(
-  ['pkgs', 'libs']
-    .flatMap((tier) => files(resolve(ROOT, tier)))
-    .filter((path) => /-client-ts\/src\/.+\.tsx$/.test(path))
-    .map((path) => [path.slice(ROOT.length + 1), path] as const)
+  workspaceFiles(workspaces, 'src/**/*.tsx').map((path) => [
+    path,
+    resolve(ROOT, path),
+  ])
 );
 
 const pathOfModule = new Map(
@@ -80,9 +95,12 @@ function text(path: string): string {
 }
 
 function mustBeShown(path: string): boolean {
+  const owner = ownerOf(path);
   return (
     !CONNECTED.has(path) &&
-    (path.startsWith('pkgs/') || path.endsWith('-view.tsx')) &&
+    ((owner !== undefined &&
+      isComponentPackage({ name: owner.name, tier: workspaceTier(owner) })) ||
+      path.endsWith('-view.tsx')) &&
     DRAWS_A_WAIT.test(text(path))
   );
 }

@@ -1,10 +1,20 @@
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@pkgs/fs-server-ts/workspaces';
+
+const workspaces = readWorkspaces(findWorkspaceRoot(import.meta.dirname));
+
 export function soundSourceKey(source: string): string {
   try {
     const url = new URL(source);
-    const asset = /\/((?:pkgs|libs|apps)\/[^/]+\/assets\/.+)$/.exec(
-      url.pathname
-    );
-    return asset?.[1] ?? source;
+    for (const { path } of workspaces) {
+      const marker = `/${path}/assets/`;
+      const start = url.pathname.indexOf(marker);
+      if (start >= 0 && start + marker.length < url.pathname.length)
+        return url.pathname.slice(start + 1);
+    }
+    return source;
   } catch {
     return source;
   }

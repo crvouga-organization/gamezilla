@@ -11,11 +11,11 @@ import { governingRow } from '@libs/billing-shared-ts/governing-row';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import { readActiveAccountSubscriptions } from '@libs/permissions-shared-ts/read-access';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipBilling,
-  MembershipChange,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import type { ComposeCtx } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
@@ -132,7 +132,7 @@ function providerRow(live: LiveMembership): SummaryRow {
 }
 
 type CustomerLink = {
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly customerId: string;
 };
 
@@ -178,7 +178,7 @@ async function readLinkedCustomerRows(
 
 async function linkedCustomers(
   ctx: ComposeCtx,
-  providers: MembershipProviders | null
+  providers: SubscriptionProviders | null
 ): Promise<readonly CustomerLink[]> {
   if (providers === null) return [];
   const configured = [...providers.byId.values()];
@@ -194,7 +194,7 @@ async function linkedCustomers(
 }
 
 type LiveMembership = {
-  readonly change: MembershipChange;
+  readonly change: SubscriptionChange;
   readonly asOfMs: number;
 };
 
@@ -210,7 +210,7 @@ async function liveAtProviders(
         maxAgeMs: BILLING_LIVE_READ_MAX_AGE_MS,
         maxStaleMs: BILLING_LIVE_READ_MAX_STALE_MS,
       },
-      () => provider.readLiveMembership(customerId)
+      () => provider.readLiveSubscription(customerId)
     );
     const change = read.value;
     if (
@@ -224,7 +224,7 @@ async function liveAtProviders(
 }
 
 export function billingSummaryRunner(
-  providers: () => MembershipProviders | null
+  providers: () => SubscriptionProviders | null
 ) {
   return implementQuery(billingSummary, {
     authorize: queryRequires(PERMISSION.billingManage),

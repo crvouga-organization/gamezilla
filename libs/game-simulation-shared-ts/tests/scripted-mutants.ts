@@ -70,3 +70,5 @@ const mutants: readonly Mutant[] = [
 
 export const simulationCampaign = { entry: import.meta, mutants };
 runMutations(simulationCampaign);
+
+export const poolId = 'game-simulation-shared-ts';

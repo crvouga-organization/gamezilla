@@ -1,10 +1,10 @@
 // @io-wall-ok filesystem process platform
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { writeSpecInputs } from '@libs/harness-ts/spec-inputs';
 import { capture } from '@pkgs/os-server-ts/command';
 import { isRecord } from './json-narrow';
 import { writeHostKey } from './package-hosts';
+import { workspace } from './workspace-tools';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
@@ -30,7 +30,15 @@ export function writePlatformCacheKey(
     join(root, 'turbo-platform-key.json'),
     `${JSON.stringify(key, null, 2)}\n`
   );
-  if (mode !== 'pr') writeSpecInputs(root);
+  if (mode !== 'pr') {
+    const result = capture(
+      process.execPath,
+      [workspace.cacheInputs, '--root', root],
+      { cwd: REPO_ROOT }
+    );
+    if (result.status !== 0)
+      throw new Error(`Cannot prepare cache inputs: ${result.stderr}`);
+  }
 }
 
 export function chromeVersionFromManifest(tomlText: string): string | null {
@@ -44,7 +52,7 @@ export function chromeVersionFromManifest(tomlText: string): string | null {
 function visualBrowserVersion(root: string): string | null {
   const result = capture(
     process.execPath,
-    ['run', join(root, 'apps/product-ts/scripts/browser-version.ts')],
+    ['run', join(root, workspace.browserVersion)],
     { cwd: root }
   );
   if (result.status !== 0)

@@ -13,8 +13,8 @@ import { productServerApp } from '@libs/runtime-server-ts/app-sub-servers-core';
 import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
 import { APP } from '@libs/runtime-shared-ts/app-subs';
 import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
@@ -72,21 +72,21 @@ function unusedBillingMethod(): never {
 }
 
 function stubBillingProviders(): NonNullable<ServerEnv['billing']> {
-  const provider: MembershipBilling = {
+  const provider: SubscriptionBilling = {
     provider: 'stripe',
-    cancelMembership: unusedBillingMethod,
+    cancelSubscription: unusedBillingMethod,
     readPayments: unusedBillingMethod,
     refundPayment: unusedBillingMethod,
     startCheckout: unusedBillingMethod,
     closeCheckouts: unusedBillingMethod,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     openPortal: unusedBillingMethod,
     readCallback: unusedBillingMethod,
-    readMembership: unusedBillingMethod,
-    listMemberships: unusedBillingMethod,
+    readSubscription: unusedBillingMethod,
+    listSubscriptions: unusedBillingMethod,
     readPaidCheckout: unusedBillingMethod,
   };
-  return createMembershipProviders({ all: [provider], checkout: 'stripe' });
+  return createSubscriptionProviders({ all: [provider], checkout: 'stripe' });
 }
 
 async function bootServer(metrics: QueryMetrics) {

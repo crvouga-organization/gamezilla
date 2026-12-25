@@ -25,12 +25,12 @@ import {
   measure,
   thumbnails,
 } from '@pkgs/experience-harness-ts/media';
-import { version } from '@pkgs/experience-harness-ts/version';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { type Browser, type BrowserContext, chromium } from '@playwright/test';
 import { isolated, type Stack, storage } from './environment';
 import { saveResult } from './library';
+import { version } from './repository';
 
 export type { Plan } from '@libs/walkthrough-harness-ts/director';
 export type Options = { pace: number; small: boolean; crf: number };

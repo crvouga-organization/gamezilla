@@ -345,7 +345,7 @@ test('release identity is reproducible and detects upload-time module, asset or 
 });
 
 test('the build inventory is deterministic and refuses unhashed registry dependencies', () => {
-  const local = ['@scope/local@workspace:libs/local'];
+  const local = ['@scope/local@workspace:product/play/local'];
   const dependency = [
     'pkg@1.0.0',
     '',

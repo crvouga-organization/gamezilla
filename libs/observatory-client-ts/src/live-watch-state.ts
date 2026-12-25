@@ -15,5 +15,5 @@ export function liveWatchState(input: {
       ? { kind: 'failed' }
       : { kind: 'loading' };
   if (!session.online) return { kind: 'offline', username: input.lastUsername };
-  return { kind: 'watching', entry: session.entry, frame: session.frame };
+  return { kind: 'watching', entry: session.entry };
 }

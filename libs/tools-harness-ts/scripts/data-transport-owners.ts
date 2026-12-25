@@ -43,6 +43,11 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: 'startup bug-report endpoint before the app exists',
   },
   {
+    path: 'pkgs/feedback-shared-ts/src/bug-report-path.ts',
+    category: 'OBSERVABILITY',
+    reason: 'shares the startup bug-report route with the API entry point',
+  },
+  {
     path: 'apps/product-ts/src/browser-network-evidence.ts',
     category: 'OBSERVABILITY',
     reason: 'records which /api requests a verified browser made as evidence',

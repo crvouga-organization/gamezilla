@@ -8,35 +8,40 @@ import {
 } from './biome-scope';
 
 const packages = new Map([
-  ['@pkgs/a', { dir: 'pkgs/a', deps: ['@pkgs/b'] }],
-  ['@pkgs/b', { dir: 'pkgs/b', deps: ['@pkgs/c', '@pkgs/a'] }],
-  ['@pkgs/c', { dir: 'pkgs/c', deps: [] }],
-  ['@libs/d', { dir: 'libs/d', deps: ['@pkgs/a'] }],
+  ['@platform/a', { dir: 'platform/db/a', deps: ['@platform/b'] }],
+  [
+    '@platform/b',
+    { dir: 'platform/db/b', deps: ['@platform/c', '@platform/a'] },
+  ],
+  ['@platform/c', { dir: 'platform/db/c', deps: [] }],
+  ['@product/d', { dir: 'product/play/d', deps: ['@platform/a'] }],
 ]);
 
 describe('dependencyClosure', () => {
   test('follows declared deps transitively, through cycles', () => {
-    expect([...dependencyClosure(packages, 'pkgs/a')].sort()).toEqual([
-      'pkgs/a',
-      'pkgs/b',
-      'pkgs/c',
+    expect([...dependencyClosure(packages, 'platform/db/a')].sort()).toEqual([
+      'platform/db/a',
+      'platform/db/b',
+      'platform/db/c',
     ]);
   });
 
   test('a leaf keeps only itself', () => {
-    expect([...dependencyClosure(packages, 'pkgs/c')]).toEqual(['pkgs/c']);
+    expect([...dependencyClosure(packages, 'platform/db/c')]).toEqual([
+      'platform/db/c',
+    ]);
   });
 });
 
 describe('directDependencies', () => {
   test('includes self and direct deps while excluding transitive deps', () => {
-    expect([...directDependencies(packages, 'libs/d')].sort()).toEqual([
-      'libs/d',
-      'pkgs/a',
+    expect([...directDependencies(packages, 'product/play/d')].sort()).toEqual([
+      'platform/db/a',
+      'product/play/d',
     ]);
-    expect([...directDependencies(packages, 'pkgs/a')].sort()).toEqual([
-      'pkgs/a',
-      'pkgs/b',
+    expect([...directDependencies(packages, 'platform/db/a')].sort()).toEqual([
+      'platform/db/a',
+      'platform/db/b',
     ]);
   });
 });
@@ -51,14 +56,14 @@ describe('scopedBiomeConfig plugin pruning', () => {
         path: './client.grit',
         includes: [
           '**/apps/**/*.tsx',
-          '**/libs/d/src/**/*.ts',
-          '!**/pkgs/b/src/skip.ts',
+          '**/product/play/d/src/**/*.ts',
+          '!**/platform/db/b/src/skip.ts',
           '!**/tests/**',
         ],
       },
       {
         path: './pkgs-only.grit',
-        includes: ['**/pkgs/b/src/**/*.ts'],
+        includes: ['**/platform/db/b/src/**/*.ts'],
       },
     ],
   };
@@ -66,23 +71,27 @@ describe('scopedBiomeConfig plugin pruning', () => {
   test('strips foreign workspace globs and drops unmatched or JSON-only plugins', () => {
     const pruned = scopedBiomeConfig(
       rootConfig,
-      ['pkgs/a', 'pkgs/b', 'libs/d'],
-      new Set(['libs/d']),
-      { targetDir: 'libs/d', files: ['libs/d/src/index.ts'] }
+      ['platform/db/a', 'platform/db/b', 'product/play/d'],
+      new Set(['product/play/d']),
+      { targetDir: 'product/play/d', files: ['product/play/d/src/index.ts'] }
     );
     expect(pruned.plugins).toEqual([
       './bare.grit',
       {
         path: './client.grit',
-        includes: ['**/apps/**/*.tsx', '**/libs/d/src/**/*.ts', '!**/tests/**'],
+        includes: [
+          '**/apps/**/*.tsx',
+          '**/product/play/d/src/**/*.ts',
+          '!**/tests/**',
+        ],
       },
     ]);
 
     const jsonOnly = scopedBiomeConfig(
       rootConfig,
-      ['pkgs/a', 'pkgs/b', 'libs/d'],
-      new Set(['pkgs/a']),
-      { targetDir: 'pkgs/a', files: ['pkgs/a/package.json'] }
+      ['platform/db/a', 'platform/db/b', 'product/play/d'],
+      new Set(['platform/db/a']),
+      { targetDir: 'platform/db/a', files: ['platform/db/a/package.json'] }
     );
     expect(jsonOnly.plugins).toEqual([]);
   });
@@ -93,12 +102,14 @@ describe('scopedBiomeConfig', () => {
     const root = { root: true, files: { includes: ['**', '!!**/dist'] } };
     const config = scopedBiomeConfig(
       root,
-      ['pkgs/c', 'libs/d', 'pkgs/a'],
-      new Set(['pkgs/a'])
+      ['platform/db/c', 'product/play/d', 'platform/db/a'],
+      new Set(['platform/db/a'])
     );
     expect(config).toEqual({
       root: true,
-      files: { includes: ['**', '!!**/dist', '!!libs/d', '!!pkgs/c'] },
+      files: {
+        includes: ['**', '!!**/dist', '!!platform/db/c', '!!product/play/d'],
+      },
     });
   });
 });
@@ -107,9 +118,36 @@ describe('workspaceDeps', () => {
   test('keeps workspace: versions from both dependency maps', () => {
     expect(
       workspaceDeps({
-        dependencies: { '@pkgs/a': 'workspace:*', zod: 'catalog:' },
-        devDependencies: { '@pkgs/b': 'workspace:^' },
+        dependencies: { '@platform/a': 'workspace:*', zod: 'catalog:' },
+        devDependencies: { '@platform/b': 'workspace:^' },
       })
-    ).toEqual(['@pkgs/a', '@pkgs/b']);
+    ).toEqual(['@platform/a', '@platform/b']);
+  });
+});
+
+describe('include order', () => {
+  const pruned = (includes: readonly string[], file: string) =>
+    scopedBiomeConfig(
+      { plugins: [{ path: './x.grit', includes }] },
+      ['platform/db/a'],
+      new Set(['platform/db/a']),
+      { targetDir: 'platform/db/a', files: [file] }
+    ).plugins;
+  const includes = [
+    '**/*.ts',
+    '!**/*-harness/**',
+    '**/platform/db/a/test-harness/scripts/**',
+  ];
+
+  test('an entry after an exclusion takes a file back', () => {
+    expect(
+      pruned(includes, 'platform/db/a/test-harness/scripts/run.ts')
+    ).toHaveLength(1);
+  });
+
+  test('a file only an exclusion matches last stays out', () => {
+    expect(pruned(includes, 'platform/db/a/test-harness/src/run.ts')).toEqual(
+      []
+    );
   });
 });

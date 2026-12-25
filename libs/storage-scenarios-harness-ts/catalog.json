@@ -262,7 +262,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the build count or incorrectly reported action",
-      "basis": "specs/db-indexes/budgets.feature",
+      "basis": "specs/db/budgets.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -274,7 +274,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the protected index or out-of-scope action",
-      "basis": "specs/db-indexes/ownership.feature",
+      "basis": "specs/db/ownership.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -286,7 +286,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the catalog or write attempts after planning",
-      "basis": "specs/db-indexes/ownership.feature",
+      "basis": "specs/db/ownership.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -298,7 +298,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "unfinished work or a missing or invalid desired index",
-      "basis": "specs/db-indexes/persisted-interruption.feature",
+      "basis": "specs/db/persisted-interruption.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -310,7 +310,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "an index, usage count or retirement time that differs from the model",
-      "basis": "specs/db-indexes/retirement.feature",
+      "basis": "specs/db/retirement.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -322,7 +322,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the lookup without a working index",
-      "basis": "specs/db-indexes/execution.feature",
+      "basis": "specs/db/execution.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -334,7 +334,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the action that did not happen",
-      "basis": "specs/db-indexes/execution.feature",
+      "basis": "specs/db/execution.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -346,7 +346,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the error of the run",
-      "basis": "specs/db-indexes/execution.feature",
+      "basis": "specs/db/execution.feature",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -358,7 +358,7 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the number of builds and the limit",
-      "basis": "specs/db-indexes/budgets.feature",
+      "basis": "specs/db/budgets.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -370,7 +370,7 @@
       "timing": "settled",
       "severity": "medium",
       "evidence": "that the indexes changed again",
-      "basis": "specs/db-indexes/execution.feature",
+      "basis": "specs/db/execution.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -382,7 +382,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "that work is left",
-      "basis": "specs/db-indexes/persisted-interruption.feature",
+      "basis": "specs/db/persisted-interruption.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -394,7 +394,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the lookup that lost its index",
-      "basis": "specs/db-indexes/retirement.feature",
+      "basis": "specs/db/retirement.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -406,7 +406,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the index that is gone or changed",
-      "basis": "specs/db-indexes/ownership.feature",
+      "basis": "specs/db/ownership.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

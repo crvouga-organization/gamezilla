@@ -11,8 +11,8 @@ import {
 import { isTransientConnectionError } from './content-sync-error';
 import type { useContentAttempts } from './use-content-attempts';
 import {
+  useBuiltInPacksReady,
   type useContentLibrary,
-  usePlatformPacksReady,
 } from './use-content-library';
 import { useContentPlanSubscriptions } from './use-content-subscriptions';
 import { useUtcToday } from './use-daily-results';
@@ -53,7 +53,7 @@ export function useContentStart(input: {
     () => contentSubscriptionPlan(selection()),
     () => contentPreloadPlan(selection())
   );
-  const packsReady = usePlatformPacksReady(
+  const packsReady = useBuiltInPacksReady(
     gameId,
     ready,
     content.library,

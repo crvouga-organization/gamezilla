@@ -29,7 +29,14 @@ test.each([
     let now = 0;
     const logs: string[] = [];
     const stream = taskStream(
-      [TASK, { ...TASK, taskId: '@libs/other#tc', directory: 'libs/other' }],
+      [
+        TASK,
+        {
+          ...TASK,
+          taskId: '@product/other#tc',
+          directory: 'product/play/other',
+        },
+      ],
       (line) =>
         logs.push(
           redactSecrets(line, {
@@ -54,7 +61,7 @@ test.each([
       'scripts/check.ts(1,1): error TS2322: Type string is not assignable to number.'
     );
     send(TASK.taskId, 'stderr', 'compiler stderr context compiler-secret');
-    send('@libs/other#tc', 'stdout', 'passing output stays quiet');
+    send('@product/other#tc', 'stdout', 'passing output stays quiet');
     send('turbo', 'warn', 'command finished with error, but continuing...');
     expect(logs.join('\n')).not.toContain('error TS2322');
     now = 8197;
@@ -114,7 +121,7 @@ test('an uncached task is complete once a task depending on it starts', () => {
 test('the hosted shard retains named production-browser passes on success', () => {
   const taskId = '@apps/product-ts#test:release-journeys:1';
   const text =
-    'production-browser PASS abc123 specs/runtime/reopen-sokoban-position.feature scenario:Alice saves her refused step';
+    'production-browser PASS abc123 specs/app-shell/reopen-sokoban-position.feature scenario:Alice saves her refused step';
   const logs: string[] = [];
   const stream = taskStream([{ ...TASK, taskId }], (line) => logs.push(line), {
     now: () => 0,

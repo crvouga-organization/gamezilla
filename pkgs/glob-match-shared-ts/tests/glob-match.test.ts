@@ -5,19 +5,28 @@ import fc from 'fast-check';
 
 test('catalog locales are captured and source exclusions match braces and globstars', () => {
   expect(
-    glob.capture('libs/locales/*/messages.po', 'libs/locales/en/messages.po')
+    glob.capture(
+      'product/play/locales/*/messages.po',
+      'product/play/locales/en/messages.po'
+    )
   ).toEqual(['en']);
   expect(
-    glob.capture('libs/locales/*/messages.po', 'libs/messages.po')
+    glob.capture(
+      'product/play/locales/*/messages.po',
+      'product/play/messages.po'
+    )
   ).toBeNull();
   expect(
-    glob.any('libs/foo/tests/example.test.ts', ['**/tests/**', '**/*.{js,ts}'])
+    glob.any('product/play/foo/tests/example.test.ts', [
+      '**/tests/**',
+      '**/*.{js,ts}',
+    ])
   ).toBe(true);
-  expect(glob.any('libs/foo/source.ts', ['**/tests/**'])).toBe(false);
+  expect(glob.any('product/play/foo/source.ts', ['**/tests/**'])).toBe(false);
   expect(
     glob
       .makeRe('**/.cache/**', { dot: true, lookbehinds: false })
-      .test('libs/foo/.cache/a')
+      .test('product/play/foo/.cache/a')
   ).toBe(true);
 });
 

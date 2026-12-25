@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { JunitCase } from '@libs/harness-ts/junit-cases';
 import { testFailureSpans } from '@libs/harness-ts/test-failure-spans';
+import type { JunitCase } from '@pkgs/harness-root-shared-ts/junit-cases';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 
 const OPTIONS = {
@@ -8,7 +8,7 @@ const OPTIONS = {
   ciRunId: '42',
   completedAtMs: 1_800_000_000_000,
   environment: 'ci' as const,
-  packageName: '@libs/example',
+  packageName: '@product/example',
   serviceName: 'example-spec',
 };
 

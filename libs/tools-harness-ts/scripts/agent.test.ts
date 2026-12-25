@@ -9,6 +9,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { traverse } from './agent-graph';
 import { options, render, run } from './agent-output';
 import { query } from './agent-query';
@@ -64,7 +65,8 @@ function fixture(root: string) {
   const files = {
     '.gitignore': '.cache/',
     '.ignore': '*.generated.*',
-    'package.json': '{"name":"fixture"}',
+    'package.json':
+      '{"name":"fixture","workspaces":["apps/*","product/*/*","platform/*/*"]}',
     'bun.lock': '{}',
     'tsconfig.json': '{}',
     'tsconfig.base.json': '{}',
@@ -90,7 +92,7 @@ function fixture(root: string) {
 }
 
 test('local language service resolves aliases and invalidates edits, config and malformed caches', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
   const cwd = process.cwd();
@@ -128,17 +130,17 @@ test('local language service resolves aliases and invalidates edits, config and 
 }, 20000);
 
 test('focused checks regenerate feature variants before testing a stale workspace', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
   try {
     const ask = fixture(root);
-    const dir = join(root, 'libs/example');
+    const dir = join(root, 'product/play/example');
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, 'package.json'),
       JSON.stringify({
-        name: '@libs/example',
+        name: '@product/example',
         scripts: { 'generate:feature-variants': 'bun run generate.ts' },
       })
     );
@@ -148,7 +150,7 @@ test('focused checks regenerate feature variants before testing a stale workspac
       join(dir, 'fixture.test.ts'),
       "import {expect,test} from 'bun:test';test('variants', async () => expect(await Bun.file('count').text()).toBe('4'))"
     );
-    ask('check', '--tests', '--path', 'libs/example/fixture.test.ts');
+    ask('check', '--tests', '--path', 'product/play/example/fixture.test.ts');
     expect(readFileSync(join(dir, 'count'), 'utf8')).toBe('4');
   } finally {
     removeTree(root, { whenLocked: 'leave' });
@@ -156,7 +158,7 @@ test('focused checks regenerate feature variants before testing a stale workspac
 });
 
 test('sessions are opt-in and omit queries, content and arguments', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
   try {
@@ -304,20 +306,21 @@ function gitAt(cwd: string, ...args: string[]) {
 }
 
 test('scope reports only local issue commits affecting this owner', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
   try {
     const ask = fixture(root);
-    const game = 'libs/game';
-    const shared = 'pkgs/shared';
+    const game = 'product/play/game';
+    const shared = 'platform/db/shared';
     for (const dir of [game, shared]) {
       mkdirSync(join(root, dir), { recursive: true });
       writeFileSync(
         join(root, dir, 'package.json'),
         JSON.stringify({
-          name: '@' + dir,
-          dependencies: dir === game ? { '@pkgs/shared': 'workspace:*' } : {},
+          name: `@${dir.split('/')[0]}/${dir.split('/').at(-1)}`,
+          dependencies:
+            dir === game ? { '@platform/shared': 'workspace:*' } : {},
         })
       );
     }
@@ -338,7 +341,7 @@ test('scope reports only local issue commits affecting this owner', () => {
     expect(summary).not.toContain('#17');
     expect(summary).not.toContain('private');
     expect(summary).not.toContain(root);
-    expect(summary).toContain('Declared consumers 1\nlibs/game');
+    expect(summary).toContain('Declared consumers 1\nproduct/play/game');
     expect(ask('scope', '--path', game)).toContain('Possible overlap #17');
     expect(() => ask('scope', '--path', 'a.ts')).toThrow('Use scope');
     gitAt(root, 'checkout', '-q', '--orphan', 'unrelated');

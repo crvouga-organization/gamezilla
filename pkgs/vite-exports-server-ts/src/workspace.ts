@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
-import { readUtf8IfPresent, wallOsFs } from '@pkgs/fs-server-ts/wall-os-fs';
+import { wallOsFs } from '@pkgs/fs-server-ts/wall-os-fs';
+import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { Plugin } from 'vite';
 import { walkDepthFirst } from './depth-first.ts';
@@ -9,16 +10,9 @@ const { pathExists } = wallOsFs();
 
 type ExportTarget = unknown;
 
-type PackageManifest = {
-  readonly exports?: Readonly<Record<string, ExportTarget>> | undefined;
-};
-
 export type WorkspaceResolverOptions = {
   readonly repoRoot: string;
-  readonly scopes: Readonly<Record<string, string>>;
 };
-
-const manifestCache = new Map<string, PackageManifest | null>();
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -28,28 +22,6 @@ function isStringList(value: unknown): value is readonly string[] {
   return (
     Array.isArray(value) && value.every((item) => typeof item === 'string')
   );
-}
-
-function toPackageManifest(raw: unknown): PackageManifest {
-  if (!isRecord(raw)) return {};
-  const exports = raw['exports'];
-  return isRecord(exports) ? { exports } : {};
-}
-
-function readManifest(dir: string): PackageManifest | null {
-  const cached = manifestCache.get(dir);
-  if (cached !== undefined) return cached;
-  const file = resolve(dir, 'package.json');
-  const text = readUtf8IfPresent(file);
-  const manifest =
-    text === null ? null : toPackageManifest(parseManifestJson(text));
-  manifestCache.set(dir, manifest);
-  return manifest;
-}
-
-function parseManifestJson(text: string): unknown {
-  const parsed: unknown = JSON.parse(text);
-  return parsed;
 }
 
 function targetCandidates(target: ExportTarget): readonly string[] {
@@ -101,38 +73,44 @@ export function expandExportTargets(
 export function workspaceExportsResolver(
   options: WorkspaceResolverOptions
 ): Plugin {
-  const scopePattern = new RegExp(
-    `^(${Object.keys(options.scopes)
-      .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .join('|')})/([^/]+)(/.*)?$`
-  );
+  const indexWorkspaces = () =>
+    new Map(
+      readWorkspaces(options.repoRoot).map((workspace) => [
+        workspace.name,
+        workspace,
+      ])
+    );
+  let workspaces = indexWorkspaces();
   const resolvedCache = new Map<string, string | null>();
   return {
     name: 'workspace-exports-resolver',
     enforce: 'pre',
     watchChange(_id, change) {
-      if (change.event !== 'update') {
+      if (change.event !== 'update' || _id.endsWith('/package.json')) {
         resolvedCache.clear();
-        manifestCache.clear();
+        workspaces = indexWorkspaces();
       }
     },
     resolveId(source) {
       const cached = resolvedCache.get(source);
       if (cached !== undefined) return cached;
-      const match = scopePattern.exec(source);
-      if (match === null) return null;
-      const [, scope = '', name = '', rest = ''] = match;
-      const tier = options.scopes[scope];
-      if (tier === undefined) return null;
-      const dir = resolve(options.repoRoot, tier, name);
-      const manifest = readManifest(dir);
-      if (manifest?.exports === undefined) {
+      const firstSlash = source.indexOf('/');
+      const subpathStart = source.indexOf(
+        '/',
+        source.startsWith('@') ? firstSlash + 1 : 0
+      );
+      const name = subpathStart === -1 ? source : source.slice(0, subpathStart);
+      const workspace = workspaces.get(name);
+      if (workspace === undefined) return null;
+      const exports = workspace.manifest['exports'];
+      if (!isRecord(exports)) {
         resolvedCache.set(source, null);
         return null;
       }
-      const subpath = rest === '' ? '.' : `.${rest}`;
-      for (const target of expandExportTargets(manifest.exports, subpath)) {
-        const abs = resolve(dir, target);
+      const subpath =
+        subpathStart === -1 ? '.' : `.${source.slice(subpathStart)}`;
+      for (const target of expandExportTargets(exports, subpath)) {
+        const abs = resolve(workspace.directory, target);
         if (pathExists(abs)) {
           const hit = slashPath(abs);
           resolvedCache.set(source, hit);
@@ -144,10 +122,3 @@ export function workspaceExportsResolver(
     },
   };
 }
-
-export const DEFAULT_WORKSPACE_SCOPES: Readonly<Record<string, string>> = {
-  '@pkgs': 'pkgs',
-  '@libs': 'libs',
-  '@apps': 'apps',
-  '@product': 'product',
-};

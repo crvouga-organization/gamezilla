@@ -34,10 +34,6 @@ function parseStoredOptions(value: unknown): StackOptions {
   return {
     instanceId: requireString(options['instanceId'], 'options.instanceId'),
     apiNodes: requireNumber(options['apiNodes'], 'options.apiNodes'),
-    syntheticPopulationWorkers: requireNumber(
-      options['syntheticPopulationWorkers'],
-      'options.syntheticPopulationWorkers'
-    ),
     skipLocalSeed: requireBoolean(
       options['skipLocalSeed'],
       'options.skipLocalSeed'
@@ -99,7 +95,6 @@ function parsePorts(value: unknown): StackPlan['ports'] {
     s3: number('s3'),
     observability: parseObservabilityPorts(ports['observability']),
     apiNodes: numbersOf(ports['apiNodes'], 'ports.apiNodes'),
-    population: numbersOf(ports['population'], 'ports.population'),
   };
 }
 

@@ -37,7 +37,7 @@
   "category": "harness",
   "language": "typescript",
   "specDomains": [
-    "db-indexes"
+    "db"
   ],
   "specParts": 1
 }

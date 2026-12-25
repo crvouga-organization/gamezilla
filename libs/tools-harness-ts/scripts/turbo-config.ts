@@ -1,6 +1,8 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { workspaceDirectories } from './workspace-globs';
 
 type JsonRecord = Readonly<Record<string, unknown>>;
 
@@ -38,7 +40,6 @@ export type PackageTurboFile = {
 };
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
-const TIERS = ['apps', 'libs', 'pkgs'] as const;
 const EXTENDS = '$TURBO_EXTENDS$';
 
 const TASK_LIST_FIELDS = [
@@ -111,20 +112,14 @@ export function readRootTurbo(root = REPO_ROOT): TurboFile {
 
 export function readPackageTurbos(root = REPO_ROOT): PackageTurboFile[] {
   const out: PackageTurboFile[] = [];
-  for (const tier of TIERS) {
-    const tierDir = join(root, tier);
-    if (!existsSync(tierDir)) continue;
-    for (const entry of readdirSync(tierDir).sort()) {
-      const dir = `${tier}/${entry}`;
-      const manifest = join(root, dir, 'package.json');
-      const turbo = join(root, dir, 'turbo.json');
-      if (!(existsSync(manifest) && existsSync(turbo))) continue;
-      out.push({
-        name: readJson(manifest, isPackageName).name,
-        dir,
-        file: readJson(turbo, isTurboFile),
-      });
-    }
+  for (const dir of workspaceDirectories(root)) {
+    const turbo = join(root, dir, 'turbo.json');
+    if (!existsSync(turbo)) continue;
+    out.push({
+      name: readJson(join(root, dir, 'package.json'), isPackageName).name,
+      dir,
+      file: readJson(turbo, isTurboFile),
+    });
   }
   return out;
 }

@@ -69,12 +69,12 @@ describe('the fingerprint of a failure', () => {
       failed(new Error('letters missing'), 'invariant', 'mailbox.other'),
       failed(new Error('letters torn')),
       failed(
-        thrownAt('letters missing', 'post (/r/pkgs/mail-server-ts/src/a.ts:1)'),
+        thrownAt('letters missing', 'post (/r/platform/db/mail/src/a.ts:1)'),
         'crash',
         null
       ),
       failed(
-        thrownAt('letters missing', 'post (/r/pkgs/mail-server-ts/src/b.ts:1)'),
+        thrownAt('letters missing', 'post (/r/platform/db/mail/src/b.ts:1)'),
         'crash',
         null
       ),
@@ -85,7 +85,7 @@ describe('the fingerprint of a failure', () => {
   test('does not change when a crash moves to another line', () => {
     const at = (line: number) =>
       failed(
-        thrownAt('jammed', `post (/r/pkgs/mail-server-ts/src/a.ts:${line}:3)`),
+        thrownAt('jammed', `post (/r/platform/db/mail/src/a.ts:${line}:3)`),
         'crash',
         null
       ).fingerprint;
@@ -119,4 +119,15 @@ test('test code and product code are told apart by their path', () => {
     'pkgs/room-root-server-ts/src/log.ts:7 append'
   );
   expect(productFrame(frames.slice(0, 3))).toBeNull();
+});
+
+test('a crash in a moved package keeps the recorded source and fingerprint', () => {
+  const legacy = ['pkgs', 'clock-shared-ts', 'src', 'wall.ts'].join('/');
+  const current = import.meta.resolve('@pkgs/clock-shared-ts/wall');
+  const crashAt = (file: string) =>
+    failed(thrownAt('jammed', `now (${file}:10:3)`), 'crash', null);
+  const recorded = crashAt(`/before/${legacy}`);
+  expect(recorded.frames).toEqual([`${legacy}:10 now`]);
+  expect(crashAt(current).frames).toEqual(recorded.frames);
+  expect(crashAt(current).fingerprint).toBe(recorded.fingerprint);
 });

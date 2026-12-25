@@ -10,12 +10,7 @@ import {
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
-import {
-  requireArray,
-  requireNumber,
-  requireRecord,
-  requireString,
-} from './json-shape';
+import { requireArray, requireRecord, requireString } from './json-shape';
 import type { LocalAdminIdentity } from './local-admin-accounts';
 import type { StackPlan } from './stack-plan';
 
@@ -37,7 +32,6 @@ export type StackServices = {
     readonly apiOrigin: string;
     readonly nodes: readonly { readonly id: string; readonly origin: string }[];
   };
-  readonly population: { readonly workers: number };
   readonly web: { readonly origin: string };
 };
 
@@ -50,7 +44,6 @@ export const SERVICE_NAMES = [
   'idp',
   'billing',
   'server',
-  'population',
   'web',
 ] as const satisfies readonly ServiceName[];
 
@@ -261,10 +254,6 @@ const readers: {
       apiOrigin: requireString(row['apiOrigin'], 'apiOrigin'),
       nodes: requireArray(row['nodes'], 'nodes').map(readNode),
     };
-  },
-  population: (value) => {
-    const row = requireRecord(value, 'population');
-    return { workers: requireNumber(row['workers'], 'workers') };
   },
   web: (value) => {
     const row = requireRecord(value, 'web');

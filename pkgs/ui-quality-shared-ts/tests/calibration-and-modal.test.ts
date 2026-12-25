@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { posix } from 'node:path';
 import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
 import {
   buildDefectCalibration,
@@ -12,7 +13,7 @@ import {
 } from '../src/modal-scope';
 import {
   expandVisualScenarios,
-  matchChangedStoryIds,
+  matchChangedStoryIds as matchStoryChanges,
   resolvePresetConfig,
 } from '../src/presets';
 import type { DefectFeedbackItem, RawRgbaFrame } from '../src/types';
@@ -89,6 +90,29 @@ function makeSnapshotWithModal(): GeometrySnapshot {
     ],
   };
 }
+
+const indexed = (path: string) =>
+  posix.relative('pkgs/ui-root-harness-ts', path);
+
+const fixtures = [
+  'libs/auth-client-ts',
+  'product/play/chess-client',
+  'product/play/game-client',
+  'product/play/other-client',
+  'libs/pong-client-ts',
+  'pkgs/ui-root-client-ts',
+];
+const matchChangedStoryIds = (
+  changed: Parameters<typeof matchStoryChanges>[0],
+  stories: Parameters<typeof matchStoryChanges>[1]
+) =>
+  matchStoryChanges(changed, stories, {
+    story: (path) =>
+      path.startsWith('../')
+        ? posix.join('pkgs/ui-root-harness-ts', path)
+        : path,
+    owner: (path) => fixtures.find((fixture) => path.startsWith(fixture + '/')),
+  });
 
 describe('z-score defect tag calibration', () => {
   test('neutralizes biased CLIP priors and triggers only true outliers', () => {
@@ -254,18 +278,20 @@ describe('Stage 1 orchestrator & presets', () => {
   });
 });
 
+const ACCOUNT_STORY = {
+  id: 'account',
+  importPath: indexed('libs/auth-client-ts/src/account.stories.tsx'),
+};
+
 describe('changed story selection', () => {
   test('story edits avoid scoring unrelated siblings', () => {
     const matched = matchChangedStoryIds(
       ['libs/auth-client-ts/src/account.stories.tsx'],
       [
-        {
-          id: 'account',
-          importPath: '../../libs/auth-client-ts/src/account.stories.tsx',
-        },
+        ACCOUNT_STORY,
         {
           id: 'devices',
-          importPath: '../../libs/auth-client-ts/src/devices.stories.tsx',
+          importPath: indexed('libs/auth-client-ts/src/devices.stories.tsx'),
         },
       ]
     );
@@ -279,17 +305,18 @@ describe('changed story selection', () => {
         'pkgs/ui-root-client-ts/src/button/index.tsx',
       ],
       [
-        {
-          id: 'account',
-          importPath: '../../libs/auth-client-ts/src/account.stories.tsx',
-        },
+        ACCOUNT_STORY,
         {
           id: 'button',
-          importPath: '../ui-root-client-ts/src/button/button.stories.tsx',
+          importPath: indexed(
+            'pkgs/ui-root-client-ts/src/button/button.stories.tsx'
+          ),
         },
         {
           id: 'other',
-          importPath: '../../libs/other-client-ts/src/account.stories.tsx',
+          importPath: indexed(
+            'product/play/other-client/src/account.stories.tsx'
+          ),
         },
       ]
     );
@@ -297,17 +324,17 @@ describe('changed story selection', () => {
   });
 
   test('maps modified component paths to example stories', () => {
+    const component = 'pkgs/ui-root-client-ts/src/modal-parts';
     const matched = matchChangedStoryIds(
-      ['pkgs/ui-root-client-ts/src/modal-parts/index.tsx'],
+      [`${component}/index.tsx`],
       [
         {
           id: 'screens-modal--default',
-          importPath:
-            './pkgs/ui-root-client-ts/src/modal-parts/modal.example.tsx',
+          importPath: `./${component}/modal.example.tsx`,
         },
         {
           id: 'screens-chess--board',
-          importPath: './libs/chess-client-ts/src/board.example.tsx',
+          importPath: './product/play/chess-client/src/board.example.tsx',
         },
       ]
     );

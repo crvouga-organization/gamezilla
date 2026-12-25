@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { applyMembershipChange } from '@libs/billing-server-ts/apply-membership-change';
 import { refreshMembership } from '@libs/billing-shared-ts/billing-operations';
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import { engineScope, NOW_MS } from './billing-engine';
 import {
   linkCustomer,
@@ -9,7 +9,7 @@ import {
   stubProvider,
 } from './stub-provider';
 
-const TRIALING: MembershipChange = {
+const TRIALING: SubscriptionChange = {
   provider: 'stub',
   customerId: 'cus_paid',
   subscriptionId: 'sub_paid',
@@ -21,7 +21,7 @@ const TRIALING: MembershipChange = {
   },
 };
 
-const ENDED: MembershipChange = {
+const ENDED: SubscriptionChange = {
   ...TRIALING,
   membership: { ...TRIALING.membership, status: 'ended' },
 };
@@ -30,12 +30,12 @@ const engines = engineScope();
 
 afterEach(engines.closeAll);
 
-async function open(current: () => MembershipChange) {
+async function open(current: () => SubscriptionChange) {
   const engine = await engines.open({
     adapters: [
       stubProvider({
-        readMembership: async () => current(),
-        readLiveMembership: async () => null,
+        readSubscription: async () => current(),
+        readLiveSubscription: async () => null,
       }),
     ],
   });
@@ -75,4 +75,33 @@ test('a known membership the provider cannot confirm is left as it was', async (
   });
   expect(await membershipStatuses(world.db)).toEqual(['trialing']);
   expect(world.notified).toEqual([]);
+});
+
+test('refresh reads a newly listed membership before recording its current status', async () => {
+  const world = await engines.open({
+    adapters: [
+      stubProvider({
+        listSubscriptions: async () => ({
+          subscriptions: [
+            {
+              subscriptionId: TRIALING.subscriptionId,
+              customerId: TRIALING.customerId,
+              accountId: 'acc_1',
+              subscription: TRIALING.membership,
+            },
+          ],
+          cursor: null,
+        }),
+        readSubscription: async (id) =>
+          id === TRIALING.subscriptionId ? ENDED : null,
+      }),
+    ],
+  });
+  await linkCustomer(world.db, 'stub', TRIALING.customerId);
+  const result = await world.run(refreshMembership, {});
+  expect(result.outcome).toEqual({
+    phase: 'succeeded',
+    result: { confirmed: false },
+  });
+  expect(await membershipStatuses(world.db)).toEqual(['ended']);
 });

@@ -15,6 +15,11 @@ import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { runAsync, runCapture } from '@libs/secrets-server-ts/subprocess';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
+import {
   artifactDigest,
   artifactManifest,
 } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
@@ -125,7 +130,10 @@ export async function buildMobileBundle(
   api: string,
   extraEnv: Readonly<Record<string, string | undefined>> = {}
 ): Promise<string> {
-  const cwd = join(productDir, '..', 'product-client-ts');
+  const cwd = workspaceByName(
+    readWorkspaces(findWorkspaceRoot(productDir)),
+    '@apps/product-client-ts'
+  ).directory;
   await runAsync('bun', ['run', 'vite', 'build', '--mode', 'mobile'], {
     cwd,
     env: {

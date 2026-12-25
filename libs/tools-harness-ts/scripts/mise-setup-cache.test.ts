@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { requireRecord } from './checked-json';
-import { jsonField, jsonString } from './json-fields';
 import { stepsIn } from './workflow-shape';
+import { sourceOwner } from './workspace-model';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
@@ -116,18 +116,13 @@ test('one Nightly browser runner primes the shared PR tool archive on main', () 
 });
 
 function workspaceName(relPath: string): string | undefined {
-  const match = /^((?:apps|libs|pkgs)\/[^/]+)\//.exec(relPath);
-  if (!match?.[1]) return undefined;
-  const manifest: unknown = JSON.parse(
-    readFileSync(join(REPO_ROOT, match[1], 'package.json'), 'utf8')
-  );
-  return jsonString(jsonField(manifest, 'name'));
+  return sourceOwner(relPath)?.name;
 }
 
 function invokedReleaseWorkspaces(run: string): readonly string[] {
   const names = new Set<string>();
   for (const match of run.matchAll(
-    /\bbun(?:\s+run)?\s+((?:apps|libs|pkgs)\/[^\s'"]+\.ts)\b/g
+    /\bbun(?:\s+run)?\s+((?:[\w.-]+\/)+[\w.-]+\.ts)\b/g
   )) {
     const name = match[1] ? workspaceName(match[1]) : undefined;
     if (name) names.add(name);
@@ -206,7 +201,7 @@ test('release jobs install every workspace and devDependency their scripts execu
         run: 'bun install --frozen-lockfile --ignore-scripts --production --filter @libs/secrets-server-ts',
       },
       {
-        run: 'bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts',
+        run: 'bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts',
       },
       { run: 'bun run deploy:local data' },
     ])
@@ -217,9 +212,9 @@ test('release jobs install every workspace and devDependency their scripts execu
       '@apps/product-ts',
       '@libs/billing-server-ts',
       '@libs/chess-puzzle-server-ts',
+      '@libs/release-gate-harness-ts',
       '@libs/runtime-server-ts',
-      '@libs/tools-harness-ts',
-    ],
+    ].sort(),
     production: true,
   });
 });

@@ -8,6 +8,7 @@
         "@libs/observability-shared-ts#src",
         "@libs/product-identity-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/conformance-server-ts#src",
         "@pkgs/feedback-server-ts#src",
         "@pkgs/http-client-shared-ts#src",
         "@pkgs/observability-archive-shared-ts#src",
@@ -19,7 +20,7 @@
     },
     "configure:slo": {
       "cache": false,
-      "dependsOn": ["@libs/tools-harness-ts#configure:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#configure:identity"]
     },
     "test": {
       "inputs": [
@@ -29,7 +30,7 @@
       ]
     },
     "generate:slo": {
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"],
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"],
       "inputs": [
         "src/**",
         "scripts/slo-generate.ts",

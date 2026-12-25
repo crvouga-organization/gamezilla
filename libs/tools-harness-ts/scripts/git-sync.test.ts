@@ -50,7 +50,7 @@ describe('secretLookingPaths', () => {
       secretLookingPaths([
         '.env.example',
         'libs/secrets-server-ts/src/registry.ts',
-        'pkgs/ui/src/components/key/key.tsx',
+        'platform/db/ui/src/components/key/key.tsx',
       ])
     ).toEqual([]);
   });
@@ -128,8 +128,8 @@ describe('generateCommitMessage', () => {
     expect(generateCommitMessage(['docs/A.md', 'docs/B.md'])).toBe(
       'docs(docs): update 2 files'
     );
-    expect(generateCommitMessage(['libs/x/tests/a.test.ts'])).toBe(
-      'test(x): update a.test.ts'
+    expect(generateCommitMessage(['product/play/x/tests/a.test.ts'])).toBe(
+      'test(play): update a.test.ts'
     );
     expect(generateCommitMessage(['.github/workflows/verify.yml'])).toBe(
       'ci(.github): update verify.yml'
@@ -144,12 +144,12 @@ describe('generateCommitMessage', () => {
   });
 
   test('drops the scope when paths span packages, and stays within the limit', () => {
-    expect(generateCommitMessage(['libs/a/x.ts', 'libs/b/y.ts'])).toBe(
-      'chore: update 2 files'
-    );
+    expect(
+      generateCommitMessage(['product/play/a/x.ts', 'platform/db/b/y.ts'])
+    ).toBe('chore: update 2 files');
     expect(
       validateCommitMessage(
-        generateCommitMessage([`libs/${'q'.repeat(90)}/x.ts`])
+        generateCommitMessage([`product/play/${'q'.repeat(90)}/x.ts`])
       )
     ).toEqual([]);
   });

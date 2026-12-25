@@ -93,13 +93,13 @@ function pkg(
 ): GraphPackage {
   return {
     name,
-    dir: `pkgs/${name}`,
+    dir: `platform/db/${name}`,
     declared: new Set(declared),
     srcEdges: new Set(srcEdges),
     taskSrcEdges: new Set(),
     srcFiles: Array.from(
       { length: files },
-      (_, i) => `pkgs/${name}/src/${i}.ts`
+      (_, i) => `platform/db/${name}/src/${i}.ts`
     ),
   };
 }
@@ -130,11 +130,11 @@ test('repository paths use / on every platform', () => {
   expect(
     toRepoPath(
       'C:\\actions-runner\\_work\\repo',
-      'C:\\actions-runner\\_work\\repo\\libs\\a-ts\\src\\b.ts'
+      'C:\\actions-runner\\_work\\repo\\product\\play\\a\\src\\b.ts'
     )
-  ).toBe('libs/a-ts/src/b.ts');
-  expect(toRepoPath('/repo', '/repo/libs/a-ts/src/b.ts')).toBe(
-    'libs/a-ts/src/b.ts'
+  ).toBe('product/play/a/src/b.ts');
+  expect(toRepoPath('/repo', '/repo/product/play/a/src/b.ts')).toBe(
+    'product/play/a/src/b.ts'
   );
   for (const pkg of readGraph(ROOT))
     for (const file of pkg.srcFiles) expect(file).not.toContain('\\');
@@ -218,14 +218,14 @@ test('files that reach few packages in a hub fail with the files named', () => {
   const light = (p: GraphPackage) =>
     p.name === 'core'
       ? [
-          { file: 'pkgs/core/src/a.ts', packages: 1 },
-          { file: 'pkgs/core/src/b.ts', packages: 1 },
-          { file: 'pkgs/core/src/c.ts', packages: 2 },
+          { file: 'platform/db/core/src/a.ts', packages: 1 },
+          { file: 'platform/db/core/src/b.ts', packages: 1 },
+          { file: 'platform/db/core/src/c.ts', packages: 2 },
         ]
       : [];
   const [violation] = hubs(packages, accepted, light);
   expect(violation?.rule).toBe('hub-cohesion');
-  expect(violation?.message).toContain('pkgs/core/src/a.ts (reaches 1)');
+  expect(violation?.message).toContain('platform/db/core/src/a.ts (reaches 1)');
   expect(violation?.message).toContain('Fix: move them');
   const grandfathered: Policy = {
     ...accepted,
@@ -244,14 +244,23 @@ test('a glob over every package is broad; a list of named packages is not', () =
     '$TURBO_ROOT$/pkgs/**/*.feature',
     '$TURBO_ROOT$/libs/*-client-ts/src/sub-client.ts',
     '$TURBO_ROOT$/**',
-    '$TURBO_ROOT$/{apps/*,libs/x}/package.json',
+    '$TURBO_ROOT$/{apps/*,product/play/x}/package.json',
+    '$TURBO_ROOT$/product/*/*/package.json',
+    '$TURBO_ROOT$/product/chess/*/src/**',
+    '$TURBO_ROOT$/product/games/*/*-shared/src/**',
+    '$TURBO_ROOT$/{product,platform}/*/*/package.json',
+    '$TURBO_ROOT$/platform/**/*.feature',
   ])
     expect(isBroadInput(broad), broad).toBe(true);
   for (const narrow of [
     '$TURBO_ROOT$/libs/{a,b}/package.json',
     '$TURBO_ROOT$/pkgs/os-shared-ts/src/**',
-    '$TURBO_ROOT$/{apps/product-ts,libs/harness-ts}/scripts/**',
+    '$TURBO_ROOT$/{libs/harness-ts,apps/product-ts}/scripts/**',
     '$TURBO_ROOT$/specs/**',
+    '$TURBO_ROOT$/product/*/specs/**',
+    '$TURBO_ROOT$/product/games/*/specs/**',
+    '$TURBO_ROOT$/product/games/pong/pong-shared/src/**',
+    '$TURBO_ROOT$/platform/std/{a,b}/package.json',
     '$TURBO_ROOT$/biome.json',
     '!$TURBO_ROOT$/libs/*/package.json',
     'src/**',
@@ -288,10 +297,10 @@ test('a task with a broad glob fails unless allowed, and only up to its count', 
 // regression: gate-inputs-name-missing-files
 test('an input naming a file that does not exist fails; globs and present files pass', () => {
   const task = {
-    task: '@libs/tools-harness-ts#ci:i18n',
+    task: '@libs/release-gate-harness-ts#ci:i18n',
     inputs: [
       '$TURBO_DEFAULT$',
-      '$TURBO_ROOT$/libs/a-client-ts/src/**/*.{ts,tsx}',
+      '$TURBO_ROOT$/product/play/a-client/src/**/*.{ts,tsx}',
       '$TURBO_ROOT$/apps/product-client-ts/babel.config.js',
       '$TURBO_ROOT$/apps/product-client-ts/vite.config.mts',
       '!$TURBO_ROOT$/apps/gone.ts',
@@ -347,13 +356,17 @@ test('a new global dependency, a new global variable, or aliases in the base con
 });
 
 test('stale derived files are reported with the one command that fixes them', () => {
-  expect(derivedViolations({ srcEdges: [], biomeSlices: [] })).toEqual([]);
-  const [edges, slices] = derivedViolations({
-    srcEdges: ['pkgs/a/turbo.json'],
-    biomeSlices: ['biome.shared.json', 'pkgs/a/biome-scope.json'],
+  expect(
+    derivedViolations({ srcEdges: [], biomeSlices: [], tsconfigLists: [] })
+  ).toEqual([]);
+  const [edges, slices, lists] = derivedViolations({
+    srcEdges: ['platform/db/a/turbo.json'],
+    biomeSlices: ['biome.shared.json', 'platform/db/a/biome-scope.json'],
+    tsconfigLists: ['tsconfig.paths.json'],
   });
   expect(edges?.message).toContain('bun run cache:sync');
   expect(slices?.message).toContain('2 Biome slices out of date');
+  expect(lists?.message).toContain('1 tsconfig lists out of date');
 });
 
 test('every message names the problem, the cost and the fix', () => {
@@ -368,7 +381,11 @@ test('every message names the problem, the cost and the fix', () => {
       { globalDependencies: ['x'], globalEnv: ['Y'], baseHasAliases: true },
       POLICY
     ),
-    ...derivedViolations({ srcEdges: ['a'], biomeSlices: ['b'] }),
+    ...derivedViolations({
+      srcEdges: ['a'],
+      biomeSlices: ['b'],
+      tsconfigLists: ['c'],
+    }),
     ...missingInputViolations(
       [{ task: 't', inputs: ['$TURBO_ROOT$/gone.ts'] }],
       () => false

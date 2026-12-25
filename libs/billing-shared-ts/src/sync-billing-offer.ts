@@ -1,7 +1,7 @@
 import type {
-  MembershipProviderEnv,
-  MembershipProviderFetch,
-  MembershipProviderModule,
+  SubscriptionProviderEnv,
+  SubscriptionProviderFetch,
+  SubscriptionProviderModule,
 } from '@pkgs/billing-root-shared-ts/provider-module';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import { PLUS_MEMBERSHIP_OFFER } from './plus-membership-offer';
@@ -11,11 +11,11 @@ import { validatePlusMembershipOffer } from './validate-offer';
 export type SyncBillingOfferOptions = {
   readonly production: boolean;
   readonly createSecretReader: () => Promise<
-    MembershipProviderEnv['readSecret']
+    SubscriptionProviderEnv['readSecret']
   >;
-  readonly modules: readonly MembershipProviderModule[];
+  readonly modules: readonly SubscriptionProviderModule[];
   readonly now: () => number;
-  readonly fetch: MembershipProviderFetch;
+  readonly fetch: SubscriptionProviderFetch;
   readonly log: Logger;
 };
 

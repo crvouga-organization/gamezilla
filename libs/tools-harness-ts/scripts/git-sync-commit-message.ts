@@ -1,4 +1,5 @@
-import { isSpecFile } from './verify-spec-ownership';
+import { isSpecFile } from './spec-path';
+import { repositoryWorkspace, tierOf } from './workspace-model';
 
 const TITLE_MAX_LENGTH = 72;
 
@@ -28,20 +29,17 @@ export function validateCommitMessage(message: string): readonly string[] {
   return violations;
 }
 
-const ROOT_DIRS: ReadonlySet<string> = new Set([
-  'apps',
-  'libs',
-  'pkgs',
-  'packages',
-]);
+function pathScope(path: string) {
+  const [head = '', next, game] = path.split('/');
+  if (head === 'product' && next === 'games') return game;
+  return tierOf(head) || head === 'packages' || head === 'specs' ? next : head;
+}
 
 function scopeOf(path: string): string | null {
-  const [head, next] = path.split('/');
-  if (next === undefined) return null;
+  if (!path.includes('/')) return null;
+  const pkg = repositoryWorkspace().owner(path);
   const segment =
-    head !== undefined && (ROOT_DIRS.has(head) || head === 'specs')
-      ? next
-      : head;
+    (pkg?.context && (pkg.game ?? pkg.context)) ?? pathScope(path);
   const scope = (segment ?? '').toLowerCase().replaceAll(/[^a-z0-9./-]/gu, '-');
   return scope.length > 0 ? scope : null;
 }

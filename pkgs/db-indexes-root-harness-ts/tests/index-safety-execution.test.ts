@@ -30,13 +30,13 @@ import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-c
 import { replayRegressionCase } from '@pkgs/regression-testing-harness-ts/regression-replay';
 import { indexLifecycle } from './steps/indexing.steps';
 
-const directory = new URL('../../../specs/db-indexes/', import.meta.url);
+const directory = new URL('../../../specs/db/', import.meta.url);
 const examples = new Map<string, () => Promise<void>>();
 const mistaken = new Map<string, () => Promise<void>>();
 for (const file of [
   ...new Bun.Glob('*.feature').scanSync(directory.pathname),
 ].sort()) {
-  const featureUri = `specs/db-indexes/${file}`;
+  const featureUri = `specs/db/${file}`;
   const source = await Bun.file(new URL(file, directory)).text();
   const options = {
     packageName: '@pkgs/db-indexes-root-harness-ts',

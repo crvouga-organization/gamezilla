@@ -6,7 +6,7 @@ test('conformance evaluates the observation that established convergence', async
   let reads = 0;
   await replayTrace({
     ctx: {
-      packageName: '@pkgs/quint',
+      packageName: '@platform/quint',
       specUri: 'door.qnt',
       model: 'door',
       trace: 1,

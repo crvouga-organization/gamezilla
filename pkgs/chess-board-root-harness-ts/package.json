@@ -52,6 +52,7 @@
   "devDependencies": {
     "@lingui/conf": "catalog:",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@pkgs/fs-server-ts": "workspace:*",
     "@pkgs/gherkin-server-ts": "workspace:*",
     "@pkgs/gherkin-shared-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
@@ -69,7 +70,10 @@
   "game": "chess",
   "language": "typescript",
   "specDomains": [
-    "chess-board"
+    "chess"
+  ],
+  "specFiles": [
+    "board-*"
   ],
   "specParts": 8
 }

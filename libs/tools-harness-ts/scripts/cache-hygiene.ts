@@ -125,7 +125,7 @@ function sizeViolations(
       message: [
         `${pkg.name} has ${String(pkg.srcFiles.length)} source files and reruns ${String(radius)} packages per edit; the limit for a ${large ? 'large ' : ''}hub is ${String(allowed)} files.`,
         '  Why: the more it holds, the more often something in it changes, and each change misses the cache in every dependent.',
-        `  Fix: split it by purpose. \`bun run cache:explain ${pkg.name}\` lists its files by how many packages they reach; the ones that reach few go to a package of their own (\`<domain>-<purpose>-<runtime>-ts\`), and dependents import the narrow one.`,
+        `  Fix: split it by purpose. \`bun run cache:explain ${pkg.name}\` lists its files by how many packages they reach; the ones that reach few go to a package of their own (\`<domain>-<purpose>-<layer>\`), and dependents import the narrow one.`,
       ].join('\n'),
     },
   ];
@@ -163,7 +163,7 @@ function cohesionViolations(
           ? `    ...and ${String(light.length - listed.length)} more`
           : '',
         '  Why: they share a hash with the files everyone uses, so each edit to them reruns all of its dependents for nothing.',
-        '  Fix: move them to a package of their own (`<domain>-<purpose>-<runtime>-ts`) that depends on this one, and point the few importers at it.',
+        '  Fix: move them to a package of their own (`<domain>-<purpose>-<layer>`) that depends on this one, and point the few importers at it.',
       ]
         .filter((line) => line !== '')
         .join('\n'),
@@ -177,7 +177,7 @@ export type TaskInputs = {
 };
 
 const TIER_SEGMENT =
-  /^(?:apps|libs|pkgs|\{(?:apps|libs|pkgs)(?:,(?:apps|libs|pkgs))*\})$/;
+  /^(?:apps|libs|pkgs|platform|product|\{(?:apps|libs|pkgs|platform|product)(?:,(?:apps|libs|pkgs|platform|product))*\})$/;
 
 function globSegments(glob: string): string[] {
   const segments: string[] = [];
@@ -194,14 +194,24 @@ function globSegments(glob: string): string[] {
   return [...segments, current];
 }
 
+function packageDepth(tier: string, context: string): number {
+  if (!tier.includes('product') && !tier.includes('platform')) return 1;
+  return context === 'games' ? 3 : 2;
+}
+
 export function isBroadInput(input: string): boolean {
-  if (input.startsWith('!') || !input.startsWith('$TURBO_ROOT$/')) return false;
+  if (!input.startsWith('$TURBO_ROOT$/')) return false;
   const segments = globSegments(input.slice('$TURBO_ROOT$/'.length));
   const [first = '', second = ''] = segments;
   if (first.startsWith('*')) return true;
   if (first.startsWith('{') && first.includes('*')) return true;
-  if (!TIER_SEGMENT.test(first) || segments.length < 2) return false;
-  return second.replace(/\{[^{}*]*\}/g, '').includes('*');
+  if (!TIER_SEGMENT.test(first)) return false;
+  const levels = packageDepth(first, second);
+  const below = segments.slice(1, levels + 1);
+  if (levels > 1 && below.at(-1) === 'specs') return false;
+  return below.some((segment) =>
+    segment.replace(/\{[^{}*]*\}/g, '').includes('*')
+  );
 }
 
 export function broadInputViolations(
@@ -318,6 +328,7 @@ export function globalInputViolations(
 export type Drifted = {
   readonly srcEdges: readonly string[];
   readonly biomeSlices: readonly string[];
+  readonly tsconfigLists: readonly string[];
 };
 
 export function derivedViolations(drifted: Drifted): Violation[] {
@@ -333,6 +344,12 @@ export function derivedViolations(drifted: Drifted): Violation[] {
       'biome.shared.json or a biome-scope.json does not match biome.json',
       drifted.biomeSlices,
       'lint caches key on the slices, so a stale one hides a rule change or reruns every package',
+    ],
+    [
+      'tsconfig lists',
+      'tsconfig.paths.json or a tier tsconfig.json does not match the workspace manifests',
+      drifted.tsconfigLists,
+      'a package without its alias cannot import itself in a test, and a story outside its tier project gets no docs',
     ],
   ];
   return entries

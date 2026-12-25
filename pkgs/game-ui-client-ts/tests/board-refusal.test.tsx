@@ -1,7 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceFiles,
+} from '@pkgs/fs-server-ts/workspaces';
 import {
   BoardRefusal,
   GameBoardStage,
@@ -117,7 +122,7 @@ test('the line leaves the half of the board the person pressed', () => {
   expect(edgeAfterPress(450, 'Low.')).toBe('top');
 });
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const ROOT = findWorkspaceRoot(import.meta.dirname);
 const SHARED_LINE = 'pkgs/game-ui-client-ts/src/game-board-stage/';
 
 const OWN_REFUSALS: readonly (readonly [string, RegExp])[] = [
@@ -135,17 +140,24 @@ const OWN_REFUSALS: readonly (readonly [string, RegExp])[] = [
 ];
 
 function boardSources(): readonly string[] {
-  return ['tsx', 'css'].flatMap((kind) =>
-    [
-      `pkgs/*board*client-ts/src/**/*.${kind}`,
-      `pkgs/game-ui-client-ts/src/**/*.${kind}`,
-      `libs/{battleship,chess-root,connect-four,hearts,light-cycles,numberlink,pong,quoridor,sokoban,word-tiles}-client-ts/src/**/*.${kind}`,
-    ]
-      .flatMap((pattern) => [...new Bun.Glob(pattern).scanSync({ cwd: ROOT })])
-      .filter(
-        (file) =>
-          !file.startsWith(SHARED_LINE) && !/\.(stories|example)\./.test(file)
-      )
+  const boardPackages = new Set([
+    '@pkgs/game-ui-client-ts',
+    '@pkgs/game-board-ui-client-ts',
+    '@pkgs/chess-board-root-client-ts',
+    '@pkgs/battleship-board-client-ts',
+    '@pkgs/hearts-board-client-ts',
+    '@pkgs/quoridor-board-client-ts',
+    '@pkgs/sokoban-board-client-ts',
+  ]);
+  const workspaces = readWorkspaces(ROOT).filter(
+    (workspace) =>
+      workspaceCategory(workspace) === 'client' &&
+      (typeof workspace.manifest['game'] === 'string' ||
+        boardPackages.has(workspace.name))
+  );
+  return workspaceFiles(workspaces, 'src/**/*.{tsx,css}').filter(
+    (file) =>
+      !file.startsWith(SHARED_LINE) && !/\.(stories|example)\./.test(file)
   );
 }
 

@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem process
+
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
@@ -7,6 +8,7 @@ import type { Options, Report } from './agent-output';
 import { run } from './agent-output';
 import { isRecord, parseJson } from './json-narrow';
 import { isPackageManifest } from './lint-package-shapes';
+import { repositoryWorkspace } from './workspace-model';
 
 export function git(...args: string[]) {
   return execFileSync('git', args, {
@@ -55,8 +57,11 @@ export function inventory(scope?: string) {
 export function isSource(p: string) {
   return /\.[cm]?tsx?$/.test(p) && !p.endsWith('.d.ts');
 }
+export function agentWorkspace() {
+  return repositoryWorkspace(resolve('.'));
+}
 export function owner(p: string) {
-  return /^(apps|libs|pkgs)\/[^/]+/.exec(p)?.[0] ?? '';
+  return agentWorkspace().owner(p)?.dir ?? '';
 }
 export function inPath(file: string, path?: string) {
   return !path || path === '.' || file === path || file.startsWith(path + '/');
@@ -72,26 +77,27 @@ export function changed() {
     .sort();
 }
 
-export function workspaces(files: string[]) {
-  return files
-    .filter((p) => p === owner(p) + '/package.json')
-    .map((path) => {
-      const manifest = parseJson(readFileSync(path, 'utf8'), isRecord, path);
+export function workspaces(files?: string[]) {
+  const visible = files && new Set(files);
+  return agentWorkspace()
+    .packages.filter(
+      ({ dir }) => !visible || visible.has(dir + '/package.json')
+    )
+    .map(({ dir, raw: manifest }) => {
       const entry = JSON.stringify(
         manifest['exports'] ?? manifest['main'] ?? ''
       );
       if (!isPackageManifest(manifest))
-        throw new Error('Invalid manifest ' + path);
-      const deps = {
-        ...manifest.devDependencies,
-        ...manifest.optionalDependencies,
-        ...manifest.dependencies,
-      };
+        throw new Error('Invalid manifest ' + dir);
       return {
-        dir: owner(path),
-        name: manifest.name ?? owner(path),
+        dir,
+        name: manifest.name ?? dir,
         category: manifest.category ?? manifest.language ?? '',
-        deps,
+        deps: {
+          ...manifest.devDependencies,
+          ...manifest.optionalDependencies,
+          ...manifest.dependencies,
+        },
         scripts: manifest.scripts ?? {},
         entry,
       };

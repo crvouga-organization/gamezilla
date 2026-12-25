@@ -7,9 +7,12 @@ import {
   NEUTRAL,
 } from './languages';
 import { isPlatform } from './package-hosts';
+import { layerOf } from './package-names';
+import { tierOf, workspaceName } from './workspace-model';
 
 export type LanguageManifest = {
   readonly name?: string | undefined;
+  readonly tier?: string | undefined;
   readonly category?: string | undefined;
   readonly language?: string | undefined;
   readonly platforms?: unknown;
@@ -19,15 +22,14 @@ export type LanguageManifest = {
 
 type Workspace = ReadonlyMap<string, LanguageManifest>;
 
-const TIER = /^@(apps|libs|pkgs)\//;
-
 function workspaceDeps(
   manifest: LanguageManifest,
   field: 'dependencies' | 'devDependencies'
 ): readonly string[] {
   return Object.entries(manifest[field] ?? {})
     .filter(
-      ([dep, version]) => version.startsWith('workspace:') && TIER.test(dep)
+      ([dep, version]) =>
+        version.startsWith('workspace:') && workspaceName(dep) !== undefined
     )
     .map(([dep]) => dep);
 }
@@ -84,21 +86,6 @@ function platformViolations(
   ];
 }
 
-function tierViolations(manifest: LanguageManifest, tier: string): string[] {
-  const out: string[] = [];
-  for (const field of ['dependencies', 'devDependencies'] as const)
-    for (const dep of workspaceDeps(manifest, field)) {
-      const depTier = TIER.exec(dep)?.[1];
-      if (depTier === 'apps' && tier !== 'apps')
-        out.push(
-          `${field} names the app ${dep}: nothing outside apps/ depends on an app`
-        );
-      if (tier === 'pkgs' && depTier === 'libs')
-        out.push(`${field} names ${dep}: pkgs/ depend only on pkgs/`);
-    }
-  return out;
-}
-
 function languageMeetViolations(
   manifest: LanguageManifest,
   language: string,
@@ -118,22 +105,9 @@ function languageMeetViolations(
   return out;
 }
 
-function dependencyViolations(
-  manifest: LanguageManifest,
-  language: string,
-  tier: string,
-  workspace: Workspace
-): readonly string[] {
-  return [
-    ...tierViolations(manifest, tier),
-    ...languageMeetViolations(manifest, language, workspace),
-  ];
-}
-
 export function languageViolations(
   manifest: LanguageManifest,
   options: {
-    readonly tier: string;
     readonly workspace: Workspace;
   }
 ): readonly string[] {
@@ -148,12 +122,7 @@ export function languageViolations(
     ];
   return [
     ...platformViolations(manifest, language, options.workspace),
-    ...dependencyViolations(
-      manifest,
-      language,
-      options.tier,
-      options.workspace
-    ),
+    ...languageMeetViolations(manifest, language, options.workspace),
   ];
 }
 
@@ -279,7 +248,10 @@ function swiftImportViolations(
     const module = match[1] ?? '';
     if (platforms.includes('linux') && APPLE_ONLY.test(module))
       out.push(`${file} imports ${module}, which does not exist on Linux`);
-    else if (manifest.category === 'isomorphic' && UI_FRAMEWORK.test(module))
+    else if (
+      layerOf(manifest.category) === 'shared' &&
+      UI_FRAMEWORK.test(module)
+    )
       out.push(`${file} imports ${module}: isomorphic code draws nothing`);
   }
   return out;
@@ -312,4 +284,23 @@ export function nativeSourceViolations(
   const platforms = platformsOf(manifest) ?? [];
   const context: SourceContext = { manifest, native, language, platforms };
   return native.files.flatMap((file) => sourceViolations(file, context));
+}
+
+export function flatTierViolations(
+  manifest: LanguageManifest,
+  tier: string,
+  workspace: Workspace
+): string[] {
+  const out: string[] = [];
+  for (const field of ['dependencies', 'devDependencies'] as const)
+    for (const dep of workspaceDeps(manifest, field)) {
+      const depTier = workspace.get(dep)?.tier;
+      if (depTier === 'apps' && tier !== 'apps')
+        out.push(
+          `${field} names the app ${dep}: nothing outside apps/ depends on an app`
+        );
+      if (tierOf(tier) === 'platform' && depTier === 'product')
+        out.push(`${field} names ${dep}: pkgs/ depend only on pkgs/`);
+    }
+  return out;
 }

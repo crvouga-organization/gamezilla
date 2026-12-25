@@ -13,7 +13,7 @@ type Told = Pick<
 > &
   Partial<Pick<InvariantSpec, 'domain'>>;
 
-const SPECS = 'specs/games';
+const SPECS = 'specs/play';
 
 const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
   oneResult: {
@@ -213,7 +213,7 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
     scope: 'the room of every matched game that is over',
     severity: 'medium',
     evidence: 'the game, its ending and the moment of the alarm',
-    basis: 'specs/runtime/cost-efficiency.openslo.yaml',
+    basis: 'specs/app-shell/cost-efficiency.openslo.yaml',
   },
 };
 
@@ -274,7 +274,7 @@ const AFTER_ALL_TROUBLE: Readonly<Partial<Record<Subject, Told>>> = {
     evidence:
       'the deliveries that are left, their failed tries and when they were due',
     basis:
-      'specs/runtime/background-work.openslo.yaml and pkgs/outbox-shared-ts/src/types.ts',
+      'specs/app-shell/background-work.openslo.yaml and pkgs/outbox-shared-ts/src/types.ts',
   },
 };
 

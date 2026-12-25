@@ -1,9 +1,11 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+
+import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import ts from 'typescript';
 import { walkAst } from './p10-walk';
 import { tcProject } from './tc-scope';
+import { moduleOwner, readWorkspaceModel } from './workspace-model';
 
 export type SourceEntry = {
   readonly path: string;
@@ -84,11 +86,12 @@ function resolveSpecifierKeys(
       )
     );
   }
-  const match = /^(@(?:apps|libs|pkgs)\/[^/]+)(?:\/(.+))?$/.exec(specifier);
+  const match = /^(@[^/]+\/[^/]+)(?:\/(.+))?$/.exec(specifier);
   if (match === null) return [];
   const pkgName = match[1] ?? '';
   const rest = match[2];
   const entry = exportsMap?.get(pkgName);
+  const directory = entry?.dir ?? moduleOwner(pkgName)?.dir;
   const raw =
     entry !== undefined
       ? matchExportPattern(
@@ -96,9 +99,9 @@ function resolveSpecifierKeys(
           rest === undefined ? '.' : `./${rest}`,
           entry.entries
         )
-      : rest === undefined
+      : rest === undefined || !directory
         ? []
-        : [`${pkgName.slice(1)}/src/${stripSourceExt(rest)}`];
+        : [`${directory}/src/${stripSourceExt(rest)}`];
   return raw.flatMap(withIndexKeys);
 }
 
@@ -358,24 +361,14 @@ export function listWorkspacePackages(
   root: string,
   pathFilter?: string
 ): string[] {
-  const out: string[] = [];
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    const tierDir = join(root, tier);
-    if (!existsSync(tierDir)) continue;
-    for (const name of readdirSync(tierDir).sort()) {
-      const pkg = `${tier}/${name}`;
-      if (!existsSync(join(root, pkg, 'package.json'))) continue;
-      if (
-        pathFilter !== undefined &&
-        !pkg.startsWith(pathFilter) &&
-        !pathFilter.startsWith(`${pkg}/`)
-      ) {
-        continue;
-      }
-      out.push(pkg);
-    }
-  }
-  return out;
+  return readWorkspaceModel(root)
+    .packages.map((pkg) => pkg.dir)
+    .filter(
+      (dir) =>
+        pathFilter === undefined ||
+        dir.startsWith(pathFilter) ||
+        pathFilter.startsWith(dir + '/')
+    );
 }
 
 export function resolvePackageTcProject(pkgDir: string): string | null {

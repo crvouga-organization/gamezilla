@@ -26,7 +26,7 @@ runFeature(
     Then the skip world notes "skipped"
 `,
   {
-    packageName: '@pkgs/gherkin',
+    packageName: '@platform/gherkin',
     featureUri: 'specs/gherkin/skip.feature',
     skip: ['A scenario this host cannot run'],
   }

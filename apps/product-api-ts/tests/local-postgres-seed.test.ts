@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { PlatformPackSeeder } from '@apps/product-api-ts/scripts/platform-pack-seeder';
+import { BuiltInPackSeeder } from '@apps/product-api-ts/scripts/built-in-pack-seeder';
 import {
   localChessPuzzleLoadFileRoot,
   localSeeders,
@@ -22,9 +22,9 @@ test('the local stack seeds from the chess puzzle server load file', async () =>
   );
 });
 
-// regression: local-stack-lacks-platform-packs
-test('the local stack seeds the platform puzzle packs a release publishes', () => {
+// regression: local-stack-lacks-built-in-packs
+test('the local stack seeds the built-in packs a release publishes', () => {
   expect(
-    localSeeders().some((seeder) => seeder instanceof PlatformPackSeeder)
+    localSeeders().some((seeder) => seeder instanceof BuiltInPackSeeder)
   ).toBe(true);
 });

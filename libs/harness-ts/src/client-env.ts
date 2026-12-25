@@ -62,7 +62,6 @@ import { partitionAwareRoomTransport } from './partition-aware-room-transport';
 import { HARNESS_ROOM_HOST_ID, runningServerIds } from './server-nodes';
 import { fixtureSignupName } from './signup-fixture';
 import type { HarnessSql } from './sql-types';
-import type { HarnessSyntheticUserDevices } from './synthetic-user-devices';
 import type { HarnessTeamRules } from './team-rules';
 
 export type HarnessClientEnvDeps = {
@@ -80,7 +79,6 @@ export type HarnessClientEnvDeps = {
   readonly teamRules: HarnessTeamRules;
   readonly appBuilds: HarnessAppBuilds;
   readonly accountReadyDelays: HarnessAccountReadyDelays;
-  readonly syntheticUserDevices: HarnessSyntheticUserDevices;
   readonly unusableDeviceData: ReadonlySet<string>;
   readonly deviceDataDelays: HarnessDeviceDataDelays;
 };
@@ -417,7 +415,6 @@ export function makeHarnessClientEnv(
         ...(returnTo === undefined ? {} : { returnTo }),
       }),
     originAvailability: server.availability,
-    isEmailSignIn: () => deps.syntheticUserDevices.has(id),
     openExternalUrl: browser.openExternalUrl,
     resolveDatabaseName: ({ userId }) => `${ns}_${userId}`,
     moderation: harnessDeviceModeration(deps, id),

@@ -1,5 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import {
   createRuntime,
   type StripeRuntime,

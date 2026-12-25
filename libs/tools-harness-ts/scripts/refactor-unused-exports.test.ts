@@ -11,7 +11,7 @@ import {
 } from './refactor-unused-exports';
 
 test('unexports locally referenced declarations and deletes dead pure declarations', () => {
-  const file = 'libs/demo-shared-ts/src/math.ts';
+  const file = 'product/play/demo-shared/src/math.ts';
   const text = [
     '// @io-wall-ok clock',
     'export const usedLocally = 42;',
@@ -55,7 +55,7 @@ test('unexports locally referenced declarations and deletes dead pure declaratio
 });
 
 test('skips side-effectful unreferenced const initializers instead of deleting calls or causing TS6133', () => {
-  const file = 'libs/demo-shared-ts/src/init.ts';
+  const file = 'product/play/demo-shared/src/init.ts';
   const text = 'export const registered = registerThing();\n';
   const index = buildRepoReferenceIndex([{ path: file, text }]);
   const result = refactorUnusedExportsInText({
@@ -70,7 +70,7 @@ test('skips side-effectful unreferenced const initializers instead of deleting c
 });
 
 test('splits multi-declarator variable statements and prunes named re-exports', () => {
-  const file = 'libs/demo-shared-ts/src/barrel.ts';
+  const file = 'product/play/demo-shared/src/barrel.ts';
   const text = [
     'export const a = 1, b = 2;',
     "export { alpha, beta } from './items';",
@@ -92,10 +92,10 @@ test('splits multi-declarator variable statements and prunes named re-exports', 
 });
 
 test('protects exports referenced by another file such as a story or step file', () => {
-  const file = 'libs/demo-shared-ts/src/widget.ts';
+  const file = 'product/play/demo-shared/src/widget.ts';
   const text = 'export const helper = 1;\nexport const ns = 2;\n';
   const story = {
-    path: 'libs/demo-shared-ts/src/widget.stories.tsx',
+    path: 'product/play/demo-shared/src/widget.stories.tsx',
     text: "import { helper } from './widget';\nexport const s = helper;\n",
   };
   const namedIndex = buildRepoReferenceIndex([{ path: file, text }, story]);
@@ -110,10 +110,21 @@ test('protects exports referenced by another file such as a story or step file',
   expect(namedRes.text).toBe('export const helper = 1;\n');
 
   const nsStory = {
-    path: 'libs/demo-shared-ts/src/widget.steps.ts',
-    text: "import * as widget from '@libs/demo-shared-ts/widget';\nexport const s = widget.ns;\n",
+    path: 'product/play/demo-shared/src/widget.steps.ts',
+    text: "import * as widget from '@product/demo-shared/widget';\nexport const s = widget.ns;\n",
   };
-  const nsIndex = buildRepoReferenceIndex([{ path: file, text }, nsStory]);
+  const nsIndex = buildRepoReferenceIndex(
+    [{ path: file, text }, nsStory],
+    new Map([
+      [
+        '@product/demo-shared',
+        {
+          dir: 'product/play/demo-shared',
+          entries: new Map([['./*', ['./src/*.ts']]]),
+        },
+      ],
+    ])
+  );
   const nsRes = refactorUnusedExportsInText({
     file,
     text,
@@ -125,17 +136,17 @@ test('protects exports referenced by another file such as a story or step file',
 });
 
 test('resolves package.json exports mapping outside src/ to protect consumers', () => {
-  const file = 'pkgs/demo-client-ts/tests/example-host.tsx';
+  const file = 'platform/db/demo-client/tests/example-host.tsx';
   const text = 'export const ExampleHost = 1;\nexport const deadItem = 2;\n';
   const consumer = {
     path: 'pkgs/ui-root-harness-ts/storybook/preview.tsx',
-    text: "import { ExampleHost } from '@pkgs/demo-client-ts/testing/examples';\nexport const p = ExampleHost;\n",
+    text: "import { ExampleHost } from '@platform/demo-client/testing/examples';\nexport const p = ExampleHost;\n",
   };
   const exportsMap = new Map([
     [
-      '@pkgs/demo-client-ts',
+      '@platform/demo-client',
       {
-        dir: 'pkgs/demo-client-ts',
+        dir: 'platform/db/demo-client',
         entries: new Map<string, readonly string[]>([
           ['./testing/examples', ['./tests/example-host.tsx']],
         ]),
@@ -158,7 +169,7 @@ test('resolves package.json exports mapping outside src/ to protect consumers', 
 });
 
 test('cascades pruning to newly dead locals and unused imports while keeping live and side-effect imports', () => {
-  const file = 'libs/demo-shared-ts/src/cascade.ts';
+  const file = 'product/play/demo-shared/src/cascade.ts';
   const text = [
     "import './setup';",
     "import type { DeadType, LiveType } from './types';",
@@ -195,7 +206,7 @@ test('cascades pruning to newly dead locals and unused imports while keeping liv
 });
 
 test('aborts when pruning would leave a non-pure dead local or empty the module', () => {
-  const nonPureFile = 'libs/demo-shared-ts/src/non-pure.ts';
+  const nonPureFile = 'product/play/demo-shared/src/non-pure.ts';
   const nonPureText = [
     'const tracker = initTracker();',
     'export function deadExport(): number { return tracker; }',
@@ -214,7 +225,7 @@ test('aborts when pruning would leave a non-pure dead local or empty the module'
   expect(nonPureRes.changed).toBe(false);
   expect(nonPureRes.text).toBe(nonPureText);
 
-  const allDeadFile = 'libs/demo-shared-ts/src/all-dead.ts';
+  const allDeadFile = 'product/play/demo-shared/src/all-dead.ts';
   const allDeadText = 'export function onlyExport(): number { return 1; }\n';
   const allDeadIdx = buildRepoReferenceIndex([
     { path: allDeadFile, text: allDeadText },
@@ -230,11 +241,11 @@ test('aborts when pruning would leave a non-pure dead local or empty the module'
 });
 
 test('protects exports referenced inside codegen template/string imports', () => {
-  const file = 'pkgs/demo-server-ts/src/bun-test.ts';
+  const file = 'platform/db/demo-server/src/bun-test.ts';
   const text =
     'export function runQuintModel(): void {}\nexport const deadItem = 1;\n';
   const stub = {
-    path: 'pkgs/demo-shared-ts/src/stubs.ts',
+    path: 'platform/db/demo-shared/src/stubs.ts',
     text: 'export const make = (b: string) => `import { runQuintModel } from ${JSON.stringify(b)};`;\n',
   };
   const index = buildRepoReferenceIndex([{ path: file, text }, stub]);
@@ -271,31 +282,24 @@ test('protects Durable Object class names declared in wrangler.toml', () => {
 
 test('skips generated files and macro surfaces in runUnusedExportsRefactor', () => {
   const root = mkdtempSync(join(tmpdir(), 'refactor-skip-'));
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({ workspaces: ['platform/*/*'] })
+  );
   try {
-    mkdirSync(join(root, 'pkgs/demo-shared-ts/src/generated'), {
+    mkdirSync(join(root, 'platform/db/demo-shared/src/generated'), {
       recursive: true,
     });
-    const genFile = 'pkgs/demo-shared-ts/src/sounds.generated.ts';
-    const genDirFile = 'pkgs/demo-shared-ts/src/generated/out.ts';
-    const macroFile = 'pkgs/demo-shared-ts/src/macro.ts';
-    const normalFile = 'pkgs/demo-shared-ts/src/normal.ts';
-    writeFileSync(
-      join(root, genFile),
-      'export const a = 1;\nexport const b = 2;\n'
-    );
-    writeFileSync(
-      join(root, genDirFile),
-      'export const a = 1;\nexport const b = 2;\n'
-    );
-    writeFileSync(
-      join(root, macroFile),
-      'export const a = 1;\nexport const b = 2;\n'
-    );
-    writeFileSync(
-      join(root, normalFile),
-      'export const a = 1;\nexport const b = 2;\n'
-    );
-    writeFileSync(join(root, 'pkgs/demo-shared-ts/package.json'), '{}');
+    const genFile = 'platform/db/demo-shared/src/sounds.generated.ts';
+    const genDirFile = 'platform/db/demo-shared/src/generated/out.ts';
+    const macroFile = 'platform/db/demo-shared/src/macro.ts';
+    const normalFile = 'platform/db/demo-shared/src/normal.ts';
+    for (const file of [genFile, genDirFile, macroFile, normalFile])
+      writeFileSync(
+        join(root, file),
+        'export const a = 1;\nexport const b = 2;\n'
+      );
+    writeFileSync(join(root, 'platform/db/demo-shared/package.json'), '{}');
     execFileSync('git', ['init', '-q'], { cwd: root });
     const reportPath = join(root, 'unused.json');
     writeFileSync(

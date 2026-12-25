@@ -19,7 +19,7 @@ function openContracts(manifest: unknown) {
 
 test('renderer packages publish explicit subpaths only', () => {
   for (const pkg of DESIGN_SYSTEM_PACKAGES) {
-    if (!pkg.endsWith('-ts')) continue;
+    if (pkg.endsWith('-swift')) continue;
     const manifest: unknown = JSON.parse(
       readFileSync(join(REPO_ROOT, pkg, 'package.json'), 'utf8')
     );

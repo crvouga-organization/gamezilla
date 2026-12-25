@@ -8,15 +8,15 @@ import {
   InMemoryMetricExporter,
 } from '@opentelemetry/sdk-metrics';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
   CallbackResult,
-  MembershipBilling,
   OpenPortalInput,
   ReadCallbackInput,
   StartCheckoutInput,
   StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -25,14 +25,14 @@ import { openBillingDb } from './billing-db';
 
 const NOW = 1_700_000_000_000;
 
-class StubBilling implements MembershipBilling {
-  cancelMembership(): Promise<void> {
+class StubBilling implements SubscriptionBilling {
+  cancelSubscription(): Promise<void> {
     return Promise.reject(new Error('cancellation is outside this fixture'));
   }
   async closeCheckouts(): Promise<null> {
     return null;
   }
-  async readLiveMembership(): Promise<null> {
+  async readLiveSubscription(): Promise<null> {
     return null;
   }
 
@@ -57,11 +57,11 @@ class StubBilling implements MembershipBilling {
     return Promise.resolve({ url: 'https://portal.test' });
   }
 
-  async listMemberships() {
-    return { memberships: [], cursor: null };
+  async listSubscriptions() {
+    return { subscriptions: [], cursor: null };
   }
 
-  readMembership(): Promise<null> {
+  readSubscription(): Promise<null> {
     return Promise.resolve(null);
   }
 
@@ -74,8 +74,8 @@ class StubBilling implements MembershipBilling {
   }
 }
 
-function providersOf(adapter: MembershipBilling) {
-  return createMembershipProviders({
+function providersOf(adapter: SubscriptionBilling) {
+  return createSubscriptionProviders({
     all: [adapter],
     checkout: adapter.provider,
   });
@@ -87,7 +87,7 @@ async function deps(
   result: CallbackResult,
   ownerId: string | null,
   overrides: Partial<Omit<BillingRouteDeps, 'billing'>> & {
-    readonly billing?: MembershipBilling | null;
+    readonly billing?: SubscriptionBilling | null;
   } = {}
 ): Promise<BillingRouteDeps & { readonly db: SqlClient }> {
   const db = await openBillingDb();

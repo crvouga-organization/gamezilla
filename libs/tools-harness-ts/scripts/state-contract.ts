@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { walkSyntax } from './bounded-walk';
+import { workspaceSource } from './workspace-model';
 
 type SourceText = { readonly path: string; readonly text: string };
 
@@ -48,7 +49,13 @@ const STATE_CONTRACT_EXCEPTIONS: Readonly<
   },
 };
 
-const SCOPE = /^libs\/[\w-]+-client-ts\/src\/.*\.tsx?$/;
+function inScope(path: string) {
+  const pkg = workspaceSource(path);
+  return (
+    pkg?.tier === 'product' && pkg.layer === 'client' && /\.tsx?$/.test(path)
+  );
+}
+
 const NOT_APP = /(\.stories\.|\.example\.|\.test\.)/;
 const READ_ADVICE = /check your connection and try again|out of date/i;
 const TRANSLATED = new Set(['t', 'msg']);
@@ -126,7 +133,7 @@ function ruleAt(node: ts.Node): StateRule | undefined {
 export function stateFindings(
   source: SourceText
 ): readonly { readonly rule: StateRule; readonly line: number }[] {
-  if (!SCOPE.test(source.path) || NOT_APP.test(source.path)) return [];
+  if (!inScope(source.path) || NOT_APP.test(source.path)) return [];
   const file = ts.createSourceFile(
     source.path,
     source.text,

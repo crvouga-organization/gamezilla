@@ -460,7 +460,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the game a device shows and the games the moves lead to",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -472,7 +472,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the game each device shows",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },

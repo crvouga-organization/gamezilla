@@ -22,22 +22,22 @@ function task(taskId: string, hit = false): VerifyTask {
 
 test('a task still running when the shard stops records how long it ran', () => {
   const tasks = [
-    task('@libs/games#test:spec:2'),
-    task('@libs/games#test:spec:3'),
+    task('@product/games#test:spec:2'),
+    task('@product/games#test:spec:3'),
   ];
   const completed = completeResults(tasks, [], 124, [
-    { taskId: '@libs/games#test:spec:2', seconds: 497.2 },
+    { taskId: '@product/games#test:spec:2', seconds: 497.2 },
   ]);
   expect(completed).toEqual([
     expect.objectContaining({
-      taskId: '@libs/games#test:spec:2',
+      taskId: '@product/games#test:spec:2',
       passed: false,
       interrupted: true,
       milliseconds: 0,
       ranForMs: 497_200,
     }),
     expect.objectContaining({
-      taskId: '@libs/games#test:spec:3',
+      taskId: '@product/games#test:spec:3',
       interrupted: true,
       milliseconds: 0,
     }),
@@ -81,7 +81,9 @@ test('missing task verdicts fail closed without changing any recorded result', a
       }),
       fc.constantFrom(0, 1, 124, 137),
       async (states, status) => {
-        const tasks = states.map((_, i) => task(`@libs/chess#test:spec:${i}`));
+        const tasks = states.map((_, i) =>
+          task(`@product/chess#test:spec:${i}`)
+        );
         const recorded: Result[] = tasks.flatMap((t, i) =>
           states[i] === 'missing'
             ? []

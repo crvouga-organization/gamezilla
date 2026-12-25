@@ -28,7 +28,7 @@ test('chromeVersionFromManifest extracts Chrome for Testing version from mise.to
 test('writePlatformCacheKey skips spec input generation during PR stage', () => {
   const root = mkdtempSync(join(tmpdir(), 'platform-key-'));
   try {
-    mkdirSync(join(root, 'libs/demo'), { recursive: true });
+    mkdirSync(join(root, 'product/play/demo'), { recursive: true });
     writeFileSync(
       join(root, 'mise.toml'),
       '[tools."http:chrome-for-testing"]\nversion = "154.0.8037.92"\n'
@@ -40,7 +40,9 @@ test('writePlatformCacheKey skips spec input generation during PR stage', () => 
     expect(written).toMatchObject({
       chrome: 'Google Chrome for Testing 154.0.8037.92',
     });
-    expect(existsSync(join(root, 'libs/demo/.spec-inputs.json'))).toBe(false);
+    expect(existsSync(join(root, 'product/play/demo/.spec-inputs.json'))).toBe(
+      false
+    );
   } finally {
     removeTree(root, { whenLocked: 'leave' });
   }
@@ -49,26 +51,36 @@ test('writePlatformCacheKey skips spec input generation during PR stage', () => 
 test('Verify planning uses the pinned Chrome key and still generates spec inputs', () => {
   const root = mkdtempSync(join(tmpdir(), 'platform-key-'));
   try {
-    for (const dir of ['apps/product-ts/scripts', 'libs/demo', 'pkgs', 'specs'])
+    for (const dir of [
+      'apps/product-ts/scripts',
+      'product/play/demo',
+      'platform',
+      'specs',
+    ])
       mkdirSync(join(root, dir), { recursive: true });
     writeFileSync(
       join(root, 'mise.toml'),
       '[tools."http:chrome-for-testing"]\nversion = "154.0.8037.92"\n'
     );
     writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ workspaces: ['apps/*', 'product/*/*', 'platform/*/*'] })
+    );
+    writeFileSync(
       join(root, 'apps/product-ts/scripts/browser-version.ts'),
       'console.log(JSON.stringify({ chrome: "Google Chrome 154.0.8037.40" }));'
     );
+    writeFileSync(join(root, 'package.json'), '{"workspaces":["product/*/*"]}');
     writeFileSync(
-      join(root, 'libs/demo/package.json'),
-      '{"name":"@libs/demo","specParts":1,"specs":[]}'
+      join(root, 'product/play/demo/package.json'),
+      '{"name":"@product/demo","specParts":1,"specs":[]}'
     );
     writePlatformCacheKey(root, 'verify-plan');
     expect(
       readFileSync(join(root, 'turbo-platform-key.json'), 'utf8')
     ).toContain('"chrome": "Google Chrome for Testing 154.0.8037.92"');
     expect(
-      existsSync(join(root, 'libs/demo/.cache/spec-inputs/part-0.json'))
+      existsSync(join(root, 'product/play/demo/.cache/spec-inputs/part-0.json'))
     ).toBe(true);
   } finally {
     removeTree(root, { whenLocked: 'leave' });

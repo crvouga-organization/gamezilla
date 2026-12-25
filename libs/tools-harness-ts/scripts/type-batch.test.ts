@@ -7,10 +7,10 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { keepTogether } from '@libs/harness-ts/pr-shard-balance';
+import { dirname, join, posix } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { jsonField, jsonRecordField } from './json-fields';
+import { keepTogether } from './pr-shard-balance';
 import { partitionPrTasks } from './turbo-ci-plan';
 import type { DryRunTask } from './turbo-dry-run-projection';
 import { checkTypeProgram } from './type-batch';
@@ -23,9 +23,12 @@ import {
   TYPE_BATCH_TASK,
 } from './type-batch-plan';
 import { typePrograms } from './type-batch-programs';
+import { readWorkspaceModel } from './workspace-model';
 
-const RESET = '../../pkgs/ts-reset-shared-ts/src/ts-reset.ts';
-const STYLES = '../../pkgs/theme-client-ts/src/styles.d.ts';
+const fromFixture = (path: string) =>
+  posix.relative('platform/db/fixture', path);
+const RESET = fromFixture('pkgs/ts-reset-shared-ts/src/ts-reset.ts');
+const STYLES = fromFixture('platform/db/theme-client/src/styles.d.ts');
 const COMMAND =
   'tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json';
 
@@ -49,26 +52,30 @@ type Fixture = {
 };
 
 function writePackage(name: string, fixture: Fixture): string {
-  const directory = `pkgs/${name}`;
+  const directory = `platform/db/${name}`;
   write(`${directory}/package.json`, {
-    name: `@${directory}`,
+    name: `@platform/${name}`,
     scripts: { tc: fixture.command ?? COMMAND },
     exports: { './*': './src/*.ts' },
     dependencies: Object.fromEntries(
-      (fixture.uses ?? []).map((used) => [`@pkgs/${used}`, 'workspace:*'])
+      (fixture.uses ?? []).map((used) => [`@platform/${used}`, 'workspace:*'])
     ),
   });
   write(`${directory}/tsconfig.tc.json`, {
-    extends: '../../tsconfig.base.json',
+    extends: fromFixture('tsconfig.base.json'),
     compilerOptions: fixture.options ?? {},
     include: [...(fixture.lists ?? [RESET]), './src/**/*.ts'],
   });
   write(`${directory}/src/main.ts`, fixture.source);
-  mkdirSync(join(root, 'node_modules/@pkgs'), { recursive: true });
-  symlinkSync(join(root, directory), join(root, 'node_modules/@pkgs', name));
+  mkdirSync(join(root, 'node_modules/@platform'), { recursive: true });
+  symlinkSync(
+    join(root, directory),
+    join(root, 'node_modules/@platform', name)
+  );
   return directory;
 }
 
+write('package.json', { workspaces: ['platform/*/*'] });
 write('tsconfig.base.json', {
   compilerOptions: {
     strict: true,
@@ -85,37 +92,37 @@ write(
   'pkgs/ts-reset-shared-ts/src/ts-reset.ts',
   'export {};\ndeclare global { interface JSON { parse(text: string): unknown } }\n'
 );
-write('pkgs/theme-client-ts/src/styles.d.ts', "declare module '*.css';\n");
+write('platform/db/theme-client/src/styles.d.ts', "declare module '*.css';\n");
 
 const CARD_SOURCE = "import './card.css';\nexport const width: number = 2;\n";
 const packages = {
-  card: writePackage('card-client-ts', {
+  card: writePackage('card-client', {
     lists: [RESET, STYLES],
     source: CARD_SOURCE,
   }),
-  page: writePackage('page-client-ts', {
-    uses: ['card-client-ts'],
+  page: writePackage('page-client', {
+    uses: ['card-client'],
     lists: [RESET, STYLES],
     source:
-      "import { width } from '@pkgs/card-client-ts/main';\nexport const page = width.toFixed(1);\n",
+      "import { width } from '@platform/card-client/main';\nexport const page = width.toFixed(1);\n",
   }),
-  report: writePackage('report-shared-ts', {
-    uses: ['card-client-ts'],
+  report: writePackage('report-shared', {
+    uses: ['card-client'],
     source:
-      "import { width } from '@pkgs/card-client-ts/main';\nexport const report = width.toFixed(1);\n",
+      "import { width } from '@platform/card-client/main';\nexport const report = width.toFixed(1);\n",
   }),
-  total: writePackage('total-shared-ts', {
+  total: writePackage('total-shared', {
     source: 'export const total: number = 1;\n',
   }),
-  bare: writePackage('bare-shared-ts', {
+  bare: writePackage('bare-shared', {
     lists: [],
     source: "export const count: number = JSON.parse('1');\n",
   }),
-  strange: writePackage('strange-shared-ts', {
+  strange: writePackage('strange-shared', {
     options: { strict: false },
     source: 'export {};\n',
   }),
-  scripted: writePackage('scripted-shared-ts', {
+  scripted: writePackage('scripted-shared', {
     command: 'tsc -p tsconfig.json',
     source: 'export {};\n',
   }),
@@ -124,7 +131,7 @@ const packages = {
 afterAll(() => removeTree(root));
 
 const check = (directory: string, hash = 'abc') => ({
-  taskId: `@${directory}#tc`,
+  taskId: `@platform/${directory.split('/').at(-1)}#tc`,
   hash,
   hit: false,
   dependencies: [],
@@ -145,7 +152,7 @@ describe('which type checks run together', () => {
     expect(shares(packages.page)).toBe(true);
     expect(shares(packages.strange)).toBe(false);
     expect(shares(packages.scripted)).toBe(false);
-    expect(shares('pkgs/missing-shared-ts')).toBe(false);
+    expect(shares('platform/db/missing-shared')).toBe(false);
     expect(shares('../outside')).toBe(false);
   });
 
@@ -154,7 +161,7 @@ describe('which type checks run together', () => {
     const together = sharedTypeChecks(tasks, [edit(packages.card)], root);
     expect(together.map((task) => task.taskId)).toEqual(
       [packages.page, packages.report, packages.total, packages.bare].map(
-        (name) => `@${name}#tc`
+        (name) => check(name).taskId
       )
     );
   });
@@ -169,24 +176,19 @@ describe('which type checks run together', () => {
   test('the assignment carries every package and its content hash', () => {
     const env: NodeJS.ProcessEnv = {};
     const tasks = [check(packages.page, 'one'), check(packages.report, 'two')];
-    expect(configureTypeBatch(tasks, [edit(packages.card)], env)).toEqual([
-      TYPE_BATCH_TASK,
-    ]);
+    const model = readWorkspaceModel(root);
+    const assignment = configureTypeBatch(
+      tasks,
+      [edit(packages.card)],
+      env,
+      model
+    );
+    expect(assignment).toEqual([TYPE_BATCH_TASK]);
     expect(env[TYPE_BATCH_ENV]).toContain('"hashes":["one","two"]');
-    expect(readTypeBatch(env)).toEqual({
+    expect(readTypeBatch(env, model)).toEqual({
       packages: [packages.page, packages.report],
       edited: [packages.card],
     });
-    for (const invalid of [
-      undefined,
-      '{}',
-      '{"packages":[],"hashes":[],"edited":[]}',
-      '{"packages":["pkgs/a"],"hashes":[],"edited":[]}',
-      '{"packages":["../a"],"hashes":["one"],"edited":[]}',
-    ])
-      expect(() => readTypeBatch({ [TYPE_BATCH_ENV]: invalid })).toThrow(
-        'Invalid type batch assignment'
-      );
   });
 
   test('Turbo hashes the assignment and the scripts that run it', () => {
@@ -201,6 +203,19 @@ describe('which type checks run together', () => {
         `scripts/type-batch${script}.ts`
       );
   });
+});
+
+test('invalid type batch assignments are rejected', () => {
+  for (const invalid of [
+    undefined,
+    '{}',
+    '{"packages":[],"hashes":[],"edited":[]}',
+    '{"packages":["platform/db/a"],"hashes":[],"edited":[]}',
+    '{"packages":["../a"],"hashes":["one"],"edited":[]}',
+  ])
+    expect(() => readTypeBatch({ [TYPE_BATCH_ENV]: invalid })).toThrow(
+      'Invalid type batch assignment'
+    );
 });
 
 describe('global declarations stay visible only where a package lists them', () => {
@@ -254,11 +269,11 @@ describe('global declarations stay visible only where a package lists them', () 
 describe('runner assignment', () => {
   const directories = [packages.page, packages.report, packages.total];
   const tasks = [
-    ...['alpha', 'beta', 'gamma'].map((name) => `@libs/${name}-client-ts#tc`),
+    ...['alpha', 'beta', 'gamma'].map((name) => `@product/${name}-client#tc`),
     ...directories.map(
-      (_, index) => `@libs/delta-${String(index)}-shared-ts#lint`
+      (_, index) => `@product/delta-${String(index)}-shared#lint`
     ),
-    '@libs/alpha-client-ts#test',
+    '@product/alpha-client#test',
   ].map((taskId): DryRunTask => ({ taskId, hash: taskId, command: 'bun run' }));
   const isTypeCheck = (task: { readonly taskId: string }) =>
     task.taskId.endsWith('#tc');

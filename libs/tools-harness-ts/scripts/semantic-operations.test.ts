@@ -4,7 +4,7 @@ import { contractViolations } from './semantic-boundary';
 const action =
   "import {Action as Save} from '@pkgs/ui-semantic-client-ts/semantic-action';";
 function errors(text: string, path = 'src/widget.tsx') {
-  return contractViolations('libs/account-client-ts', [{ text, path }]);
+  return contractViolations('libs/auth-client-ts', [{ text, path }]);
 }
 
 test.each(['keyHint', 'shortcuts', 'shortcutDescription', 'shortcutRepeat'])(
@@ -117,7 +117,7 @@ describe('browser controls and renderer factories', () => {
   ])('rejects %s in a new client module', (text) => {
     for (const path of ['src/view.tsx', 'src/helper.ts', 'src/helper.js']) {
       expect(
-        contractViolations('pkgs/new-client-ts', [{ path, text }]).length
+        contractViolations('pkgs/device-client-ts', [{ path, text }]).length
       ).toBeGreaterThan(0);
     }
   });
@@ -269,9 +269,9 @@ test('developer commands cannot publish presentation code', () => {
       text: "export const config='<form><input name=password></form>'",
     },
   ];
-  expect(
-    contractViolations('libs/development-harness-ts', files)
-  ).not.toHaveLength(0);
+  expect(contractViolations('libs/tools-harness-ts', files)).not.toHaveLength(
+    0
+  );
 });
 test('reading a snapshot with a regular expression does not render markup', () => {
   expect(errors("const name=new RegExp('<p>(.*?)</p>')")).toEqual([]);
@@ -291,9 +291,9 @@ test.each([
   "import('@pkgs/ui-evidence-server-ts/proof')",
 ])('task scripts cannot bypass design system exports with %s', (text) => {
   const files = [{ path: 'scripts/setup.ts', text }];
-  expect(
-    contractViolations('libs/development-harness-ts', files)
-  ).not.toHaveLength(0);
+  expect(contractViolations('libs/tools-harness-ts', files)).not.toHaveLength(
+    0
+  );
 });
 test('application code cannot import tooling artwork', () => {
   expect(

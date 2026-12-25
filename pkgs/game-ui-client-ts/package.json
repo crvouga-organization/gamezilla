@@ -84,6 +84,7 @@
   },
   "devDependencies": {
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@pkgs/fs-server-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
@@ -94,5 +95,6 @@
     "typescript": "catalog:"
   },
   "category": "client",
+  "gameNames": true,
   "language": "typescript"
 }

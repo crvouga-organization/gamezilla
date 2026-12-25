@@ -1,4 +1,5 @@
 import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
+import { storedSpecAt } from '@pkgs/conformance-server-ts/stored-contexts';
 import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { otlpGaugeRequest } from '@pkgs/observability-root-shared-ts/otlp-gauge';
 
@@ -43,7 +44,6 @@ export const SYNTHETIC_CHECKS = [
   'runtime.stored-files',
   'spaces.live-updates',
   'spaces.spaces',
-  'synthetic-population.synthetic-population-health',
 ] as const;
 
 export const RESTORE_DRILL_CHECK = 'runtime.restoring-a-copy';
@@ -82,9 +82,10 @@ function isSyntheticCheck(name: string): name is SyntheticCheck {
 }
 
 export function checkOfFeature(featureUri: string): SyntheticCheck | null {
-  const match = /^specs\/([a-z0-9-]+)\/([a-z0-9-]+)\.feature$/.exec(featureUri);
-  if (match === null) return null;
-  const name = `${match[1] ?? ''}.${match[2] ?? ''}`;
+  const spec = storedSpecAt(featureUri);
+  const feature = /^([a-z0-9-]+)\.feature$/.exec(spec?.file ?? '')?.[1];
+  if (spec === null || feature === undefined) return null;
+  const name = `${spec.context}.${feature}`;
   return isSyntheticCheck(name) ? name : null;
 }
 

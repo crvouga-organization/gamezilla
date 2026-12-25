@@ -16,8 +16,8 @@ import {
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
 import { syntheticPublicationExpiryConsumer } from '@libs/game-puzzle-shared-ts/content-publication';
 import {
+  puzzleBuiltInContentTopic,
   puzzleContentTopic,
-  puzzlePlatformContentTopic,
 } from '@libs/game-puzzle-shared-ts/content-topic-map';
 import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import { PUZZLE_TELEMETRY } from '@libs/game-puzzle-shared-ts/telemetry';
@@ -235,7 +235,7 @@ function deferredResultServer(
     pubsubTopics: async () => [
       puzzleCatalogueTopic(),
       puzzleContentTopic,
-      puzzlePlatformContentTopic,
+      puzzleBuiltInContentTopic,
     ],
     queryRunners: [
       lazyMatchmakingStatsRunner(matchRules),

@@ -1,12 +1,24 @@
 // @io-wall-ok filesystem environment process
-import { execFileSync } from 'node:child_process';
+
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+  workspaceOwner,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { createCoverageMap, type FileCoverage } from 'istanbul-lib-coverage';
+import {
+  changedFiles,
+  collectChanged,
+  coverageRange,
+  git,
+} from './critical-changes';
 import { coverageWorkspaces } from './critical-dependencies';
 import {
   buildInitialMap,
@@ -15,8 +27,13 @@ import {
 import { type RunResult, saveTestHistory } from './critical-test-history';
 import { measureShards } from './critical-workers';
 
-const root = join(import.meta.dirname, '../../..');
+const root = findWorkspaceRoot(import.meta.dirname);
 
+export {
+  addedLines,
+  coverageRange,
+  intersectsChanges,
+} from './critical-changes';
 export { scheduleCoverage } from './critical-workers';
 
 type Counts = readonly [number, number];
@@ -27,152 +44,6 @@ type Metrics = {
   misses: string[];
 };
 type Sources = ReadonlyMap<string, readonly string[]>;
-
-function git(...args: string[]): string {
-  return execFileSync('git', args, {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
-}
-
-export function addedLines(diff: string): Set<number> {
-  const result = new Set<number>();
-  for (const [, first, length] of diff.matchAll(
-    /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm
-  )) {
-    const start = Number(first);
-    const count = Number(length ?? 1);
-    if (
-      !Number.isSafeInteger(start) ||
-      !Number.isSafeInteger(count) ||
-      count > 1_000_000
-    )
-      throw new Error('Invalid diff hunk');
-    for (let offset = 0; offset < count; offset++) result.add(start + offset);
-  }
-  return result;
-}
-
-function changeEndpoints(base: string | undefined, head: string | undefined) {
-  if (
-    !base ||
-    !head ||
-    ![base, head].every((value) => /^[a-f0-9]{40}$/.test(value)) ||
-    head === base
-  )
-    throw new Error('Invalid change range');
-  return { base, head };
-}
-
-function gitDescends(ancestor: string, commit: string): boolean {
-  try {
-    git('merge-base', '--is-ancestor', ancestor, commit);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function coverageRange(
-  env: Readonly<Record<string, string | undefined>>,
-  checkout: string,
-  parents: string,
-  descends: (ancestor: string, commit: string) => boolean = gitDescends
-): string {
-  const event = env['GITHUB_EVENT_NAME'];
-  const required = ['pull_request', 'merge_group'].includes(event ?? '');
-  if (!env['PR_BASE'] && !env['PR_HEAD'] && !required)
-    return env['GITHUB_ACTIONS'] === 'true' ? 'HEAD^' : 'HEAD';
-  const { base, head } = changeEndpoints(env['PR_BASE'], env['PR_HEAD']);
-  if (required && checkout !== env['GITHUB_SHA'])
-    throw new Error('Checked-out revision changed');
-  return candidateRange({ event, parents, checkout, base, head, descends });
-}
-
-function candidateRange({
-  event,
-  parents,
-  checkout,
-  base,
-  head,
-  descends,
-}: {
-  event: string | undefined;
-  parents: string;
-  checkout: string;
-  base: string;
-  head: string;
-  descends: (ancestor: string, commit: string) => boolean;
-}) {
-  if (event === 'pull_request')
-    return rangeFromCheckedOutMerge({
-      parents,
-      checkout,
-      base,
-      head,
-      descends,
-    });
-  if (checkout !== head) throw new Error('Unexpected checkout for coverage');
-  return base + '...' + head;
-}
-
-function rangeFromCheckedOutMerge({
-  parents,
-  checkout,
-  base,
-  head,
-  descends,
-}: {
-  parents: string;
-  checkout: string;
-  base: string;
-  head: string;
-  descends: (ancestor: string, commit: string) => boolean;
-}) {
-  const [first, second, ...extra] = parents.split(' ');
-  if (
-    first === undefined ||
-    second !== head ||
-    extra.length > 0 ||
-    !/^[a-f0-9]{40}$/.test(first) ||
-    (first !== base && !descends(base, first))
-  )
-    throw new Error('PR merge parents changed');
-  return first + '..' + checkout;
-}
-
-function changedFiles(snapshot: ReturnType<typeof criticalInputs>) {
-  const ref = snapshot.range;
-  const paths = git(
-    'diff',
-    '--no-renames',
-    '--name-only',
-    '-z',
-    ref,
-    '--'
-  ).split('\0');
-  const untracked = new Set(
-    git('ls-files', '--others', '--exclude-standard', '-z').split('\0')
-  );
-  const changed = new Set(paths);
-  return (path: string) => {
-    if (untracked.has(path)) return undefined;
-    if (!changed.has(path)) return new Set<number>();
-    return addedLines(
-      git(
-        'diff',
-        '--no-renames',
-        '--no-ext-diff',
-        '--text',
-        '-U0',
-        ref,
-        '--',
-        path
-      )
-    );
-  };
-}
 
 function recordOf(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -253,39 +124,6 @@ async function collect(sources: Sources, width: number) {
   }
 }
 
-export function intersectsChanges(
-  first: number,
-  last: number,
-  lines: ReadonlySet<number>
-): boolean {
-  if (
-    !Number.isSafeInteger(first) ||
-    !Number.isSafeInteger(last) ||
-    last < first ||
-    last - first > 1_000_000
-  )
-    throw new Error('Invalid statement range');
-  for (let line = first; line <= last; line++) if (lines.has(line)) return true;
-  return false;
-}
-
-function collectChanged(
-  file: FileCoverage,
-  lines: Set<number> | undefined,
-  misses: string[]
-): Counts {
-  let total = 0;
-  let hit = 0;
-  for (const [id, range] of Object.entries(file.statementMap)) {
-    if (lines && !intersectsChanges(range.start.line, range.end.line, lines))
-      continue;
-    total++;
-    if ((file.s[id] ?? 0) > 0) hit++;
-    else misses.push(file.path + '#' + String(range.start.line));
-  }
-  return [hit, total];
-}
-
 export async function measures(
   sources: Sources,
   snapshot: ReturnType<typeof criticalInputs>,
@@ -300,8 +138,11 @@ function summarize(
   snapshot: ReturnType<typeof criticalInputs>,
   map: ReturnType<typeof createCoverageMap>
 ) {
-  const changed = changedFiles(snapshot);
+  const changed = changedFiles(snapshot.range);
   const result: Record<string, Metrics> = {};
+  const names = new Map(
+    readWorkspaces(root).map(({ name, path }) => [path, name])
+  );
   for (const [pkg, paths] of sources) {
     const misses: string[] = [];
     const group = createCoverageMap();
@@ -316,7 +157,10 @@ function summarize(
       total += count;
     }
     const { statements, branches } = group.getCoverageSummary();
-    result['@' + pkg] = {
+    const name = names.get(pkg);
+    if (name === undefined)
+      throw new Error('Unknown critical workspace ' + pkg);
+    result[name] = {
       statements: [statements.covered, statements.total],
       branches: [branches.covered, branches.total],
       changed: [hit, total],
@@ -341,12 +185,9 @@ export function assertCriticalManifest(value: unknown, name: string) {
 function checkPlans(names: readonly string[]) {
   if (!names.length || new Set(names).size !== names.length)
     throw new Error('Invalid critical package inventory');
-  for (const name of names) {
-    if (!/^@(libs|pkgs|apps)\/[a-z0-9-]+-ts$/.test(name))
-      throw new Error('Invalid critical package name');
-    const path = join(root, name.slice(1), 'package.json');
-    assertCriticalManifest(JSON.parse(readFileSync(path, 'utf8')), name);
-  }
+  const workspaces = readWorkspaces(root);
+  for (const name of names)
+    assertCriticalManifest(workspaceByName(workspaces, name).manifest, name);
 }
 
 export function criticalInputs(names: readonly string[]) {
@@ -360,9 +201,13 @@ export function criticalInputs(names: readonly string[]) {
     'patches',
     'tsconfig.base.json',
     'package.json',
+    'workspace-tools.json',
+    'pkgs/harness-root-shared-ts/src/junit-cases.ts',
     'libs/harness-ts/scripts',
     'libs/harness-ts/src',
     'libs/harness-ts/package.json',
+    'libs/release-gate-harness-ts/scripts',
+    'libs/release-gate-harness-ts/package.json',
     'libs/tools-harness-ts/scripts',
     'libs/tools-harness-ts/package.json',
   ];
@@ -379,9 +224,18 @@ export function criticalInputs(names: readonly string[]) {
   const range = coverageRange(
     process.env,
     head,
-    git('show', '-s', '--format=%P', 'HEAD').trim()
+    git('log', '-1', '--format=%P', 'HEAD').trim()
   );
   return { head, range, digest };
+}
+
+function unmeasuredSource(file: string): boolean {
+  return (
+    /\.[cm]?[jt]sx?$/.test(file) &&
+    (!/\.[cm]?tsx?$/.test(file) ||
+      /\.(?:test|spec|bench)\.[cm]?tsx?$/.test(file) ||
+      /\/(?:dist|node_modules|__snapshots__|\.cache|\.turbo)\//.test(file))
+  );
 }
 
 function inputDigest(inputs: readonly string[], measured: ReadonlySet<string>) {
@@ -397,15 +251,15 @@ function inputDigest(inputs: readonly string[], measured: ReadonlySet<string>) {
     .split('\0')
     .filter(Boolean)
     .sort();
+  const ownerOf = workspaceOwner(readWorkspaces(root), root);
   const digest = createHash('sha256');
   for (const file of files) {
+    const owner = ownerOf(file);
     if (
-      measured.has('@' + file.split('/src/')[0]) &&
-      file.includes('/src/') &&
-      /\.[cm]?[jt]sx?$/.test(file) &&
-      (!/\.[cm]?tsx?$/.test(file) ||
-        /\.(?:test|spec|bench)\.[cm]?tsx?$/.test(file) ||
-        /\/(?:dist|node_modules|__snapshots__|\.cache|\.turbo)\//.test(file))
+      owner !== undefined &&
+      measured.has(owner.name) &&
+      file.startsWith(owner.path + '/src/') &&
+      unmeasuredSource(file)
     )
       throw new Error('Unmeasured source ' + file);
     const path = join(root, file);
@@ -418,8 +272,7 @@ function inputDigest(inputs: readonly string[], measured: ReadonlySet<string>) {
   return digest.digest('hex');
 }
 
-function indexedSources(name: string) {
-  const dir = name.slice(1);
+function indexedSources(dir: string) {
   const paths = git(
     'ls-files',
     '--cached',
@@ -434,14 +287,18 @@ function indexedSources(name: string) {
     .map((path) => join(root, path))
     .filter((path) => existsSync(path))
     .sort();
-  if (!paths.length) throw new Error('Missing critical source files ' + name);
+  if (!paths.length) throw new Error('Missing critical source files ' + dir);
   return paths;
 }
 
 export function criticalInventory(names: readonly string[]) {
   const snapshot = criticalInputs(names);
+  const workspaces = readWorkspaces(root);
+  const paths = new Map(
+    names.map((name) => [name, workspaceByName(workspaces, name).path])
+  );
   const sources = new Map(
-    names.map((name) => [name.slice(1), indexedSources(name)])
+    [...paths.values()].map((path) => [path, indexedSources(path)])
   );
   const dir = mkdtempSync(join(tmpdir(), 'critical-inventory-'));
   try {
@@ -454,7 +311,7 @@ export function criticalInventory(names: readonly string[]) {
           changed: row.changed[1],
           statements: row.statements[1],
           branches: row.branches[1],
-          files: sources.get(name.slice(1))?.length,
+          files: sources.get(workspaceByName(workspaces, name).path)?.length,
         },
       ])
     );

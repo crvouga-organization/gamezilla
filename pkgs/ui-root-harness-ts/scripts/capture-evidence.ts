@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import {
   CHROME_FOR_TESTING_TOOL,
   chromeForTestingBinary,
@@ -19,7 +20,10 @@ const { values } = parseArgs({
     base: { type: 'string', default: 'http://127.0.0.1:6116' },
     out: {
       type: 'string',
-      default: resolve(import.meta.dirname, '../../../.cache/evidence'),
+      default: resolve(
+        findWorkspaceRoot(import.meta.dirname),
+        '.cache/evidence'
+      ),
     },
     only: { type: 'string' },
     videos: { type: 'boolean', default: false },

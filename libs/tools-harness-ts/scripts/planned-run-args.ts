@@ -1,9 +1,11 @@
 // @io-wall-ok process
-import { batchableUnitTasks } from '@libs/harness-ts/pr-shard-balance';
+
 import type { Change } from './pr-selection';
+import { batchableUnitTasks } from './pr-shard-balance';
 import type { RunPlan } from './turbo-preflight';
 import { configureTypeBatch, sharedTypeChecks } from './type-batch-plan';
 import { configureBatches, unitAssignments } from './unit-batch';
+import { readWorkspaceModel } from './workspace-model';
 
 type RunContext = {
   readonly restore: boolean;
@@ -31,7 +33,12 @@ function plannedRunArgs(plan: RunPlan, context: RunContext): string[] {
       .map((task) => task.taskId)
       .filter((taskId) => !shared.has(taskId)),
     ...configureBatches(slots, env),
-    ...configureTypeBatch(types, changes, env),
+    ...configureTypeBatch(
+      types,
+      changes,
+      env,
+      types.length ? readWorkspaceModel(root) : undefined
+    ),
   ];
 }
 

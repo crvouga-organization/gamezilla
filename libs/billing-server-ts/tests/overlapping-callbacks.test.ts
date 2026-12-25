@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
 import { BillingApp } from '@libs/billing-server-ts/billing-app';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  Membership,
-  MembershipBilling,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  Subscription,
+  SubscriptionBilling,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
@@ -17,18 +17,18 @@ import { syncEngineExternalEvents } from '@pkgs/sync-engine-shared-ts/tables';
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 import { interleaveFirstTransaction } from './interleave-first-transaction';
 
-const ACTIVE: Membership = {
+const ACTIVE: Subscription = {
   status: 'active',
   periodEndMs: Date.UTC(2026, 11, 1),
   endsAtPeriodEnd: false,
 };
-const ENDED: Membership = {
+const ENDED: Subscription = {
   status: 'ended',
   periodEndMs: Date.UTC(2026, 10, 8),
   endsAtPeriodEnd: false,
 };
 
-function membershipProvider(read: () => Membership): MembershipBilling {
+function membershipProvider(read: () => Subscription): SubscriptionBilling {
   return {
     provider: 'stub',
     startCheckout: async () => ({
@@ -37,16 +37,16 @@ function membershipProvider(read: () => Membership): MembershipBilling {
       url: 'https://pay.test',
     }),
     openPortal: async () => ({ url: 'https://pay.test' }),
-    cancelMembership: async () => {},
+    cancelSubscription: async () => {},
     refundPayment: async () => {},
-    readMembership: async () => ({
+    readSubscription: async () => ({
       provider: 'stub',
       customerId: 'cus_alice',
       subscriptionId: 'sub_alice',
       offerPriceKey: null,
       membership: read(),
     }),
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     readCallback: async () => ({
       kind: 'membership',
@@ -57,7 +57,7 @@ function membershipProvider(read: () => Membership): MembershipBilling {
       membership: read(),
     }),
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => [],
   };
 }
@@ -95,7 +95,7 @@ test('a callback read before a newer one committed never overwrites it', async (
       clock: ports.clock,
       createId: ports.createId,
       log: createNoopLogger(),
-      billing: createMembershipProviders({
+      billing: createSubscriptionProviders({
         all: [membershipProvider(() => current)],
         checkout: 'stub',
       }),

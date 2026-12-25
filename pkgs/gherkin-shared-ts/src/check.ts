@@ -2,6 +2,7 @@ import {
   CucumberExpression,
   type ParameterTypeRegistry,
 } from '@cucumber/cucumber-expressions';
+import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
 import type { ExtractedStep } from './extract';
 import type { SpecFeature, SpecStep } from './parse';
 import { domainOf } from './tags';
@@ -153,8 +154,8 @@ function visibleTo(pkg: PackageSpecs, compiled: Compiled): boolean {
 }
 
 function allowedDomains(pkg: PackageSpecs, uri: string): readonly string[] {
-  const dir = /^specs\/([a-z0-9-]+)\/[^/]+\.feature$/.exec(uri)?.[1];
-  return dir === undefined ? pkg.domains : [dir];
+  const spec = uri.endsWith('.feature') ? contextSpecAt(uri) : null;
+  return spec === null ? pkg.domains : [spec.context];
 }
 
 type ScenarioStepCheck = {

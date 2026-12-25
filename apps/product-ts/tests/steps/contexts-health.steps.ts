@@ -1,9 +1,5 @@
-// @io-wall-ok random
-
 import { expect } from 'bun:test';
 import { crossOriginFetch } from '@apps/product-ts/cross-origin-fetch';
-import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
-import { syncProtocolHeaders } from '@libs/harness-ts/app-build';
 import { Then } from './define';
 import type { LiveWorld } from './live-world';
 import {
@@ -78,41 +74,11 @@ Then(
     );
     await expectUnauthenticatedObservatoryRejection(
       w,
-      '/api/observatory-live/frame',
-      { html: '', capturedAtMs: 0 }
-    );
-    await expectUnauthenticatedObservatoryRejection(
-      w,
       '/api/observatory-live/end'
     );
     const session = await signInMonitorSession(w);
     const results = await postSyncQueries(w, session, [
-      { name: 'observatory.onlineNow', params: { filter: 'all' } },
-    ]);
-    expect(results[0]?.['status']).toBe('denied');
-  }
-);
-
-Then(
-  'the Synthetic Population turns away people who are not signed in or lack permission',
-  async (w) => {
-    const fetchFn = crossOriginFetch(w.http, w.origins.web);
-    const anonResponse = await fetchFn(`${w.origins.api}/api/query`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...syncProtocolHeaders(),
-        [ANON_ID_HEADER]: crypto.randomUUID(),
-      },
-      body: JSON.stringify({
-        queries: [{ name: 'syntheticPopulation.overview', params: {} }],
-      }),
-    });
-    await anonResponse.body?.cancel();
-    expect(anonResponse.status).toBe(401);
-    const session = await signInMonitorSession(w);
-    const results = await postSyncQueries(w, session, [
-      { name: 'syntheticPopulation.overview', params: {} },
+      { name: 'observatory.onlineNow', params: {} },
     ]);
     expect(results[0]?.['status']).toBe('denied');
   }

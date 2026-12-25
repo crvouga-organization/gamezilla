@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
@@ -18,6 +18,7 @@ import {
   taskCachingViolations,
 } from './task-runner-policy';
 import { readTurboTasks } from './turbo-config';
+import { repositoryWorkspace } from './workspace-model';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
@@ -63,7 +64,7 @@ describe('root scripts', () => {
     expect(
       root({
         report: 'turbo run //#task:report --',
-        'task:report': 'bun run libs/tools-harness-ts/scripts/report.ts',
+        'task:report': 'bun run libs/release-gate-harness-ts/scripts/report.ts',
         'ci:audit': 'bun run libs/tools-harness-ts/scripts/ci-audit.ts',
         'db:migrate':
           'SECRETS_ENV=dev bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @libs/runtime-server-ts#migrate --only --',
@@ -75,7 +76,7 @@ describe('root scripts', () => {
 
   test('a command that runs its program directly is refused', () => {
     expect(
-      root({ report: 'bun run libs/tools-harness-ts/scripts/report.ts' })
+      root({ report: 'bun run libs/release-gate-harness-ts/scripts/report.ts' })
     ).toEqual([expect.stringContaining('`report` runs outside Turborepo')]);
   });
 
@@ -88,14 +89,16 @@ describe('root scripts', () => {
   test('a launcher is one turbo run, not a chain', () => {
     const [violation] = root({
       report: 'turbo run //#task:report && turbo run lint',
-      'task:report': 'bun run libs/tools-harness-ts/scripts/report.ts',
+      'task:report': 'bun run libs/release-gate-harness-ts/scripts/report.ts',
     });
     expect(violation).toContain('chains commands around turbo');
   });
 
   test("a command's body has a launcher that runs it", () => {
     expect(
-      root({ 'task:report': 'bun run libs/tools-harness-ts/scripts/report.ts' })
+      root({
+        'task:report': 'bun run libs/release-gate-harness-ts/scripts/report.ts',
+      })
     ).toEqual([
       expect.stringContaining('`report` does not run `//#task:report`'),
     ]);
@@ -127,7 +130,7 @@ describe('root scripts', () => {
 
 describe('package scripts', () => {
   const pkg = (scripts: Record<string, string>) =>
-    packageScriptViolations({ pkg: 'libs/example', scripts });
+    packageScriptViolations({ pkg: 'product/play/example', scripts });
 
   test('a script body is one task', () => {
     expect(
@@ -146,7 +149,7 @@ describe('package scripts', () => {
     expect(pkg({ build: 'bun run --cwd ../.. i18n:compile' })).toEqual([
       expect.stringContaining('another package'),
     ]);
-    expect(pkg({ build: 'bun run --filter @libs/other build' })).toEqual([
+    expect(pkg({ build: 'bun run --filter @product/other build' })).toEqual([
       expect.stringContaining('another package'),
     ]);
   });
@@ -172,20 +175,12 @@ describe('package scripts', () => {
   });
 });
 
-function packageScriptViolationsIn(tier: string, dir: string): string[] {
-  const manifest = `${tier}/${dir}/package.json`;
-  if (!existsSync(join(REPO_ROOT, manifest))) return [];
-  return packageScriptViolations({
-    pkg: `${tier}/${dir}`,
-    scripts: scriptsOf(manifest) ?? {},
-  }).map((violation) => `${tier}/${dir}: ${violation}`);
-}
-
 function repositoryPackageScriptViolations(): string[] {
-  return ['apps', 'libs', 'pkgs'].flatMap((tier) =>
-    readdirSync(join(REPO_ROOT, tier)).flatMap((dir) =>
-      packageScriptViolationsIn(tier, dir)
-    )
+  return repositoryWorkspace(REPO_ROOT).packages.flatMap(({ dir }) =>
+    packageScriptViolations({
+      pkg: dir,
+      scripts: scriptsOf(`${dir}/package.json`) ?? {},
+    }).map((violation) => `${dir}: ${violation}`)
   );
 }
 
@@ -256,13 +251,13 @@ describe('this repository', () => {
 
   test('files generated at install are cached by what they are made from', () => {
     expect(scripts['generate']).toBe(
-      'bun --preload ./libs/tools-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo'
+      'bun --preload ./libs/release-gate-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/release-gate-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo'
     );
     for (const id of [
       '//#task:tokens:generate',
       '@pkgs/object-store-s3-server-ts#generate:browser',
       '@libs/infra-report-shared-ts#generate:infra-map',
-      '@libs/tools-harness-ts#generate:brand-artifacts',
+      '@libs/release-gate-harness-ts#generate:brand-artifacts',
       '@libs/observability-server-ts#generate:slo',
       '//#task:i18n:compile',
       '//#task:spec:catalog',
@@ -281,10 +276,11 @@ describe('this repository', () => {
 // regression: identity-agent-settings-cache
 test('local agent settings are generated without caching user-authored entries', () => {
   const tasks = readTurboTasks(REPO_ROOT);
-  expect(tasks['@libs/tools-harness-ts#generate:identity-agents']?.cache).toBe(
-    false
-  );
   expect(
-    tasks['@libs/tools-harness-ts#generate:identity-agents']?.outputs ?? []
+    tasks['@libs/release-gate-harness-ts#generate:identity-agents']?.cache
+  ).toBe(false);
+  expect(
+    tasks['@libs/release-gate-harness-ts#generate:identity-agents']?.outputs ??
+      []
   ).toEqual([]);
 });

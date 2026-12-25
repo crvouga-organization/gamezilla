@@ -74,11 +74,7 @@ test('cached policy skips billing_subscriptions for grants independent of member
       ...DEFAULT_PERMISSION_POLICY.roles,
       admin: {
         when: { auth: 'verified', accountId: ['account'] },
-        permissions: [
-          PERMISSION.observatoryView,
-          PERMISSION.syntheticPopulationView,
-          PERMISSION.syntheticPopulationInspect,
-        ],
+        permissions: [PERMISSION.observatoryView],
       },
     },
   };
@@ -93,19 +89,11 @@ test('cached policy skips billing_subscriptions for grants independent of member
 
   const adminGrants = await decideGrantsForActor(scoped, {
     identity: IDENTITY,
-    keys: [
-      PERMISSION.observatoryView,
-      PERMISSION.syntheticPopulationView,
-      PERMISSION.syntheticPopulationInspect,
-    ],
+    keys: [PERMISSION.observatoryView],
     nowMs: NOW,
     clientAtMs: NOW,
   });
-  expect(adminGrants).toEqual([
-    PERMISSION.observatoryView,
-    PERMISSION.syntheticPopulationView,
-    PERMISSION.syntheticPopulationInspect,
-  ]);
+  expect(adminGrants).toEqual([PERMISSION.observatoryView]);
   expect(calls).toEqual([]);
 
   await decideGrantsForActor(scoped, {

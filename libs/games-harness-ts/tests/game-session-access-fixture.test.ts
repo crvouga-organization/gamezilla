@@ -13,7 +13,7 @@ const layer = serverEnforcementLayer({
   seed: seedGameSessionDecision,
   operationFor: () =>
     performGameSessionDecision(
-      gamesHeldTo('specs/games/game-session-access.dmn')
+      gamesHeldTo('specs/play/game-session-access.dmn')
     ),
 });
 
@@ -49,7 +49,7 @@ test('a joined guest playing a two-person game may call it off before each side 
     seed: seedGameSessionDecision,
     operationFor: () =>
       performParticipantCallOff(
-        gamesHeldTo('specs/games/game-session-access.dmn')
+        gamesHeldTo('specs/play/game-session-access.dmn')
       ),
   }).decide(
     {

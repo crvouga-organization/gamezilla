@@ -146,25 +146,25 @@ describe('randomWalkViolations', () => {
   test('a random walk in a spec package test is reported', () => {
     const errors = randomWalkViolations([
       {
-        path: 'pkgs/x/tests/walk.test.ts',
+        path: 'platform/db/x/tests/walk.test.ts',
         text: 'await app.explore({ seed: 1 })',
       },
       {
-        path: 'pkgs/x/src/y.test.tsx',
+        path: 'platform/db/x/src/y.test.tsx',
         text: 'await s.randomActions({ steps: 4 })',
       },
     ]).join('\n');
-    expect(errors).toContain('pkgs/x/tests/walk.test.ts');
-    expect(errors).toContain('pkgs/x/src/y.test.tsx');
+    expect(errors).toContain('platform/db/x/tests/walk.test.ts');
+    expect(errors).toContain('platform/db/x/src/y.test.tsx');
   });
 
   test('Quint replays, non-test files and pinned examples are clean', () => {
     expect(
       randomWalkViolations([
-        { path: 'pkgs/x/tests/quint/model.test.ts', text: 'x.explore(' },
-        { path: 'pkgs/x/src/harness/system.ts', text: 'randomActions(' },
+        { path: 'platform/db/x/tests/quint/model.test.ts', text: 'x.explore(' },
+        { path: 'platform/db/x/src/harness/system.ts', text: 'randomActions(' },
         {
-          path: 'pkgs/x/tests/replicas.test.ts',
+          path: 'platform/db/x/tests/replicas.test.ts',
           text: 'await s.apply(join, {}); // explore the replicas',
         },
       ])

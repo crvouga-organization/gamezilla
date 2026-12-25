@@ -3,7 +3,7 @@ import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { PR_TASKS } from './ci-stage';
 import { PR_TASK_SECONDS, tooSlowForPullRequests } from './pr-selection';
-import { MAX_CONTRACT_PARTS } from './spec-constants';
+import { MAX_CONTRACT_PARTS } from './test-parts';
 import { testScriptViolations } from './test-scripts';
 
 const spec = 'bun run ../../libs/harness-ts/scripts/test-spec.ts';

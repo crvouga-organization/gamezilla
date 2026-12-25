@@ -4,12 +4,9 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { defineSubServer, type SubServer } from '@libs/sub-shared-ts/server';
 import { liveSessionRunner } from './live-session-runner';
 import { onlineNowRunner } from './online-now-runner';
-import type { SyntheticPopulationPortFactory } from './ports';
 import { watchLiveSessionExecutor } from './watch-live-executor';
 
-export function createObservatoryServer(
-  population: SyntheticPopulationPortFactory
-): SubServer {
+export function createObservatoryServer(): SubServer {
   return defineSubServer({
     name: 'observatory',
     pubsubTopics: async (ctx) =>
@@ -22,7 +19,7 @@ export function createObservatoryServer(
       ).includes(PERMISSION.observatoryView)
         ? [OBSERVATORY_TOPIC]
         : [],
-    queryRunners: [onlineNowRunner(population), liveSessionRunner(population)],
-    mutationExecutors: [watchLiveSessionExecutor(population)],
+    queryRunners: [onlineNowRunner(), liveSessionRunner()],
+    mutationExecutors: [watchLiveSessionExecutor()],
   });
 }

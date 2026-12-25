@@ -3,7 +3,7 @@ import type {
   HarnessBillingProvider,
   HarnessBillingProviders,
 } from '@libs/harness-ts/billing';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -18,7 +18,7 @@ export type BillingWorld = {
   readonly notifications: NotificationGate;
   readonly providers: HarnessBillingProviders;
   readonly provider: HarnessBillingProvider;
-  readonly observer: MembershipBilling;
+  readonly observer: SubscriptionBilling;
   readonly app: Hono;
   readonly operate: (
     name: BillingOperationName,

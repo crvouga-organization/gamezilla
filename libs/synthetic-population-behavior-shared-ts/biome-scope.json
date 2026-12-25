@@ -1,5 +1,0 @@
-{
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-game-implementation.grit": [
-    "**/libs/synthetic-population-behavior-shared-ts/src/**/*.{ts,tsx}"
-  ]
-}

@@ -1,21 +1,21 @@
 import { stripePaidCheckoutReturnUrl } from '@pkgs/billing-root-shared-ts/checkout-return';
 import type {
-  MembershipChange,
-  StartCheckoutInput,
-  StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type {
   OfferPriceSpec,
-  PlusMembershipOffer,
+  SubscriptionOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
 import { resolveOfferPrice } from '@pkgs/billing-root-shared-ts/regional-pricing';
+import type {
+  StartCheckoutInput,
+  StartCheckoutResult,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type Stripe from 'stripe';
 import {
   liveStripeSubscription,
   reusableStripeCheckout,
   STRIPE_CHECKOUT_SELECTION_KEY,
 } from './stripe-checkout-reuse';
-import { STRIPE_ACCOUNT_METADATA_KEY } from './stripe-membership-listing';
+import { STRIPE_ACCOUNT_METADATA_KEY } from './stripe-subscription-listing';
 
 async function createStripeCustomer(
   stripe: Stripe,
@@ -32,7 +32,7 @@ async function createStripeCustomer(
 }
 
 function resolveOfferPriceSpec(
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   priceKey: string | undefined
 ): OfferPriceSpec {
   const resolvedKey = priceKey ?? offer.defaultPriceKey;
@@ -136,15 +136,15 @@ async function createSubscriptionSession(
 
 type StripeCheckoutStart = {
   readonly stripe: Stripe;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly input: StartCheckoutInput;
   readonly nowMs: number;
   readonly changeOf: (
     subscription: Record<string, unknown>
-  ) => Promise<MembershipChange | null>;
+  ) => Promise<SubscriptionChange | null>;
 };
 
-async function liveMembership(
+async function liveSubscription(
   args: StripeCheckoutStart,
   customer: string
 ): Promise<StartCheckoutResult | null> {
@@ -161,7 +161,7 @@ export async function startStripeCheckout(
   const { stripe, input, offer } = args;
   const customer =
     input.customerId ?? (await createStripeCustomer(stripe, input));
-  const existing = await liveMembership(args, customer);
+  const existing = await liveSubscription(args, customer);
   if (existing !== null) return existing;
   const spec = resolveOfferPriceSpec(offer, input.priceKey);
   const currency =
@@ -184,7 +184,7 @@ export async function startStripeCheckout(
   });
   if (checkout.url !== null)
     return { kind: 'checkout', customerId: customer, url: checkout.url };
-  const paidMeanwhile = await liveMembership(args, customer);
+  const paidMeanwhile = await liveSubscription(args, customer);
   if (paidMeanwhile !== null) return paidMeanwhile;
   const url = await createSubscriptionSession(stripe, {
     customer,

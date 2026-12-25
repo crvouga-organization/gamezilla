@@ -56,23 +56,12 @@ export function createWebStarter(spawnWeb?: typeof startWeb): Service<'web'> {
 const DEV_SERVICES: { readonly [K in ServiceName]: Service<K> } = {
   async postgres(context) {
     const { plan } = context;
-    const [{ startPostgres }, { configureLocalPopulation }] = await Promise.all(
-      [import('./boot-infra'), import('./local-population')]
-    );
+    const { startPostgres } = await import('./boot-infra');
     const postgres = await startPostgres({
       port: plan.ports.postgres,
       dataDir: plan.dataDir,
       skipLocalSeed: true,
     });
-    try {
-      await configureLocalPopulation(
-        postgres.url,
-        plan.options.syntheticPopulationWorkers
-      );
-    } catch (error) {
-      await postgres.stop();
-      throw error;
-    }
     let stopping = false;
     let cancelWait: () => void = () => undefined;
     const stopWait = new Promise<'stopped'>((resolve) => {
@@ -174,46 +163,6 @@ const DEV_SERVICES: { readonly [K in ServiceName]: Service<K> } = {
     return startServerService(context);
   },
 
-  async population(context) {
-    const { plan } = context;
-    const workers = plan.options.syntheticPopulationWorkers;
-    if (workers === 0) return null;
-    const [
-      { startSyntheticPopulationSidecars, syntheticPopulationStackSecrets },
-      { stopChild },
-      server,
-    ] = await Promise.all([
-      import('./synthetic-population-sidecars'),
-      import('./start-web'),
-      required(context, 'server'),
-      ...(plan.webOrigin === null
-        ? []
-        : [context.need('web').catch(() => null)]),
-    ]);
-    const token = syntheticPopulationStackSecrets(plan.dataDir)[
-      'POPULATION_WORKER_TOKEN'
-    ];
-    if (token === undefined) throw new Error('population: no worker token');
-    const children: ChildProcess[] = [];
-    const stop = async (): Promise<void> => {
-      await Promise.all(children.map(stopChild));
-    };
-    try {
-      await startSyntheticPopulationSidecars({
-        repoRoot: context.repoRoot,
-        origin: server.apiOrigin,
-        count: workers,
-        token,
-        ports: plan.ports.population,
-        track: (child) => children.push(child),
-      });
-    } catch (error) {
-      await stop();
-      throw error;
-    }
-    return { value: { workers }, children, stop };
-  },
-
   web: createWebStarter(),
 };
 
@@ -231,7 +180,6 @@ async function loadServerInputs(context: ServiceContext) {
     bootStackServices,
     loadBalancer,
     localAdmin,
-    populationSidecars,
     freePort,
     postgres,
     s3,
@@ -243,7 +191,6 @@ async function loadServerInputs(context: ServiceContext) {
     import('./boot-stack-services'),
     import('./load-balancer'),
     import('./local-admin-env'),
-    import('./synthetic-population-sidecars'),
     import('./free-port'),
     required(context, 'postgres'),
     context.need('s3'),
@@ -256,7 +203,6 @@ async function loadServerInputs(context: ServiceContext) {
     bootStackServices,
     loadBalancer,
     localAdmin,
-    populationSidecars,
     freePort,
     postgres,
     s3,
@@ -293,8 +239,6 @@ async function startServerService(
         s3Endpoint: deps.s3?.endpoint ?? null,
         observability: deps.observability,
       }),
-      syntheticPopulationSecrets:
-        deps.populationSidecars.syntheticPopulationStackSecrets(plan.dataDir),
       ports: plan.ports.apiNodes,
       onSpawned(backends) {
         balancer = startLoadBalancer({ port: plan.ports.api, backends });

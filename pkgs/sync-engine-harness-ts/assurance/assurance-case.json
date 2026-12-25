@@ -565,7 +565,7 @@
       "infrastructure": [],
       "mutants": [],
       "assumptions": [
-        "The authorisation predicate itself (@libs/permissions) is correct"
+        "The authorisation predicate itself (@libs/permissions-shared-ts) is correct"
       ],
       "limitations": ["Information already delivered cannot be erased"]
     },

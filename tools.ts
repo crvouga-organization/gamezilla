@@ -14,33 +14,33 @@ const mobile: readonly Entry[] = [
     'ads',
     'Google ads',
     async () =>
-      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-        'ads'
-      ),
+      (
+        await import('./libs/release-gate-harness-ts/operations')
+      ).startWorkspaceTool('ads'),
   ],
   [
     'ios',
     'TestFlight',
     async () =>
-      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-        'ios'
-      ),
+      (
+        await import('./libs/release-gate-harness-ts/operations')
+      ).startWorkspaceTool('ios'),
   ],
   [
     'android',
     'Android and Play',
     async () =>
-      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-        'android'
-      ),
+      (
+        await import('./libs/release-gate-harness-ts/operations')
+      ).startWorkspaceTool('android'),
   ],
   [
     'links',
     'App links',
     async () =>
-      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-        'links'
-      ),
+      (
+        await import('./libs/release-gate-harness-ts/operations')
+      ).startWorkspaceTool('links'),
   ],
 ];
 const groups: Record<string, readonly Entry[]> = {
@@ -50,9 +50,9 @@ const groups: Record<string, readonly Entry[]> = {
       'mobile:status',
       'Release readiness',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'mobile:status'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('mobile:status'),
     ],
   ],
   Operations: [
@@ -60,33 +60,33 @@ const groups: Record<string, readonly Entry[]> = {
       'obs',
       'Explore traces',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'obs'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('obs'),
     ],
     [
       'alerts',
       'Open alerts',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'alerts'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('alerts'),
     ],
     [
       'health',
       'Production diagnostics',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'health'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('health'),
     ],
     [
       'prod:sql',
       'Production SQL',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'prod:sql'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('prod:sql'),
     ],
     [
       'inspect',
@@ -100,17 +100,17 @@ const groups: Record<string, readonly Entry[]> = {
       'feedback',
       'Bug reports',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'feedback'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('feedback'),
     ],
     [
       'billing:feedback',
       'Cancellation feedback',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'billing:feedback'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('billing:feedback'),
     ],
     [
       'billing:status',
@@ -140,25 +140,25 @@ const groups: Record<string, readonly Entry[]> = {
       'gh',
       'GitHub Actions',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'gh'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('gh'),
     ],
     [
       'git:hygiene',
       'Branch review',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'git:hygiene'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('git:hygiene'),
     ],
     [
       'cache:explain',
       'Cache impact',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'cache:explain'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('cache:explain'),
     ],
   ],
   'Evidence and architecture': [
@@ -166,81 +166,81 @@ const groups: Record<string, readonly Entry[]> = {
       'infra:map',
       'Infrastructure map',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'infra:map'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('infra:map'),
     ],
     [
       'deps:unused',
       'Unused dependencies',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'deps:unused'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('deps:unused'),
     ],
     [
       'verify:coverage',
       'Test coverage',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'verify:coverage'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('verify:coverage'),
     ],
     [
       'deps:cycles',
       'Runtime cycles',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'deps:cycles'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('deps:cycles'),
     ],
     [
       'deps:graph',
       'Package dependencies',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'deps:graph'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('deps:graph'),
     ],
     [
       'ci:stats',
       'CI statistics',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'ci:stats'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('ci:stats'),
     ],
     [
       'proof',
       'Verification evidence',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'proof'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('proof'),
     ],
     [
       'conformance',
       'Conformance',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'conformance'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('conformance'),
     ],
     [
       'p10:coverage',
       'Engineering rules',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'p10:coverage'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('p10:coverage'),
     ],
     [
       'cloc',
       'Lines of code',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
-          'cloc'
-        ),
+        (
+          await import('./libs/release-gate-harness-ts/operations')
+        ).startWorkspaceTool('cloc'),
     ],
   ],
   'Access and secrets': [
@@ -347,7 +347,9 @@ export function listTools() {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length) {
-    const { agentRequest } = await import('./libs/tools-harness-ts/operations');
+    const { agentRequest } = await import(
+      './libs/release-gate-harness-ts/operations'
+    );
     const result = await agentRequest(args, {
       list: listTools,
       select: selectTool,

@@ -6,7 +6,7 @@ import * as z from 'zod';
 import { MUTANTS } from '../scripts/mutation-evidence';
 
 const PACKAGE_DIR = join(import.meta.dirname, '..');
-const REPO_DIR = join(PACKAGE_DIR, '../..');
+const REPO_DIR = join(import.meta.dirname, '../../..');
 
 const mutantSchema = z.object({
   id: z.string(),

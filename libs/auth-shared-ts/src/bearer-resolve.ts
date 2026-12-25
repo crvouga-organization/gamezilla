@@ -11,7 +11,6 @@ import type { AppAuthContext } from './auth-context';
 import { buildAppAuthContext } from './auth-context';
 import { assertDeviceId } from './device-id';
 import { EnsureInternalAccountUseCase } from './ensure-internal-account-use-case';
-import { sessionTelemetryPopulation } from './session-telemetry-population';
 
 export function clearBearerAccountCache(): void {
   bearerAccountCache.clear();
@@ -38,7 +37,6 @@ export type BearerResolveOptions = {
 type ExistingAccountRow = {
   readonly user_id: string;
   readonly user_deleted_at: string | null;
-  readonly population_address: number | string | boolean;
 };
 
 type ResolvedAccount = {
@@ -46,21 +44,15 @@ type ResolvedAccount = {
   readonly synthetic: boolean | undefined;
 };
 
-function addressIsPopulation(flag: ExistingAccountRow['population_address']) {
-  return flag === true || flag === 1 || flag === '1' || flag === 't';
-}
-
 function joinedAccount(
-  session: VerifiedSession,
-  reportsPopulation: boolean
+  session: VerifiedSession
 ): ResolvedAccount | null | undefined {
   const linked = session.linkedAccount;
   if (linked === undefined || linked === null) return undefined;
   if (linked.deleted || linked.accountId.length === 0) return null;
   return {
     accountId: linked.accountId,
-    synthetic:
-      reportsPopulation && linked.populationAddress ? true : session.synthetic,
+    synthetic: session.synthetic,
   };
 }
 
@@ -74,31 +66,11 @@ export class BearerAuthResolver {
     }
   ) {}
 
-  private accountRows(
-    session: VerifiedSession,
-    reportsPopulation: boolean
-  ): Promise<ExistingAccountRow[]> {
-    if (
-      !reportsPopulation ||
-      session.synthetic === true ||
-      session.email === null
-    ) {
-      return this.sql.query(sql<ExistingAccountRow>`
-        SELECT ea.user_id, u.deleted_at AS user_deleted_at, 0 AS population_address
-        FROM auth_external_accounts ea
-        LEFT JOIN auth_users u ON u.id = ea.user_id
-        WHERE ea.provider = ${this.authServer.provider}
-          AND ea.external_id = ${session.externalUserId}
-        ORDER BY ea.id ASC, u.id ASC
-        LIMIT 1
-      `);
-    }
+  private accountRows(session: VerifiedSession): Promise<ExistingAccountRow[]> {
     return this.sql.query(sql<ExistingAccountRow>`
-      SELECT ea.user_id, u.deleted_at AS user_deleted_at,
-             CASE WHEN p.id IS NULL THEN 0 ELSE 1 END AS population_address
+      SELECT ea.user_id, u.deleted_at AS user_deleted_at
       FROM auth_external_accounts ea
       LEFT JOIN auth_users u ON u.id = ea.user_id
-      LEFT JOIN population_users p ON p.email = ${session.email}
       WHERE ea.provider = ${this.authServer.provider}
         AND ea.external_id = ${session.externalUserId}
       ORDER BY ea.id ASC, u.id ASC
@@ -106,19 +78,15 @@ export class BearerAuthResolver {
     `);
   }
 
-  private async lookupExistingAccount(
-    session: VerifiedSession,
-    reportsPopulation: boolean
-  ): Promise<
+  private async lookupExistingAccount(session: VerifiedSession): Promise<
     | { readonly kind: 'missing' }
     | { readonly kind: 'deleted'; readonly accountId: string | null }
     | {
         readonly kind: 'live';
         readonly accountId: string;
-        readonly populationAddress: boolean;
       }
   > {
-    const rows = await this.accountRows(session, reportsPopulation);
+    const rows = await this.accountRows(session);
     const row = rows[0];
     if (row === undefined) return { kind: 'missing' };
     if (row.user_deleted_at !== null || row.user_id.length === 0) {
@@ -130,7 +98,6 @@ export class BearerAuthResolver {
     return {
       kind: 'live',
       accountId: row.user_id,
-      populationAddress: addressIsPopulation(row.population_address),
     };
   }
 
@@ -143,10 +110,7 @@ export class BearerAuthResolver {
     return live.length > 0;
   }
 
-  private async cachedAccount(
-    session: VerifiedSession,
-    reportsPopulation: boolean
-  ): Promise<ResolvedAccount | undefined> {
+  private cachedAccount(session: VerifiedSession): ResolvedAccount | undefined {
     const binding = bearerAccountCache.bindingFor(
       this.sql,
       this.authServer.provider,
@@ -159,43 +123,16 @@ export class BearerAuthResolver {
       this.time.clock.now
     );
     if (cached === null) return undefined;
-    if (
-      !reportsPopulation ||
-      session.synthetic === true ||
-      session.email === null
-    ) {
-      return { accountId: cached.accountId, synthetic: session.synthetic };
-    }
-    if (cached.populationAddress !== undefined) {
-      return {
-        accountId: cached.accountId,
-        synthetic: cached.populationAddress ? true : session.synthetic,
-      };
-    }
-    const synthetic = await sessionTelemetryPopulation(this.sql, session);
-    const populationAddress = synthetic === true;
-    bearerAccountCache.write(
-      binding.cache,
-      binding.key,
-      {
-        accountId: cached.accountId,
-        externalUserId: session.externalUserId,
-        populationAddress,
-        readSeq: cached.seq,
-      },
-      this.time.clock.now
-    );
-    return { accountId: cached.accountId, synthetic };
+    return { accountId: cached.accountId, synthetic: session.synthetic };
   }
 
   private remember(args: {
     readonly session: VerifiedSession;
     readonly accountId: string;
     readonly synthetic: boolean | undefined;
-    readonly populationAddress: boolean | undefined;
     readonly readSeq: number;
   }): ResolvedAccount {
-    const { session, accountId, synthetic, populationAddress, readSeq } = args;
+    const { session, accountId, synthetic, readSeq } = args;
     const binding = bearerAccountCache.bindingFor(
       this.sql,
       this.authServer.provider,
@@ -208,7 +145,6 @@ export class BearerAuthResolver {
       {
         accountId,
         externalUserId: session.externalUserId,
-        populationAddress,
         readSeq,
       },
       this.time.clock.now
@@ -221,10 +157,11 @@ export class BearerAuthResolver {
     deviceId: string
   ): Promise<ResolvedAccount | null> {
     const readSeq = bearerAccountCache.currentSeq();
-    const [upgradeUserId, synthetic] = await Promise.all([
-      new AnonUserService(this.sql, this.time).findUserIdByDeviceId(deviceId),
-      sessionTelemetryPopulation(this.sql, session),
-    ]);
+    const upgradeUserId = await new AnonUserService(
+      this.sql,
+      this.time
+    ).findUserIdByDeviceId(deviceId);
+    const { synthetic } = session;
     const accountId = await new EnsureInternalAccountUseCase(
       this.sql,
       this.time,
@@ -239,28 +176,20 @@ export class BearerAuthResolver {
       session,
       accountId,
       synthetic,
-      populationAddress:
-        session.synthetic === true || session.email === null
-          ? undefined
-          : synthetic === true,
       readSeq,
     });
   }
 
   private async resolveExistingAccount(
     session: VerifiedSession,
-    reportsPopulation: boolean,
     bypassCache: boolean
   ): Promise<ResolvedAccount | null | undefined> {
     if (!bypassCache) {
-      const cached = await this.cachedAccount(session, reportsPopulation);
+      const cached = this.cachedAccount(session);
       if (cached !== undefined) return cached;
     }
     const readSeq = bearerAccountCache.currentSeq();
-    const existing = await this.lookupExistingAccount(
-      session,
-      reportsPopulation
-    );
+    const existing = await this.lookupExistingAccount(session);
     if (existing.kind === 'deleted') {
       if (existing.accountId !== null) {
         invalidateBearerAccountCache(existing.accountId, this.sql);
@@ -270,15 +199,10 @@ export class BearerAuthResolver {
       return null;
     }
     if (existing.kind === 'missing') return undefined;
-    const checksPopulation =
-      reportsPopulation && session.synthetic !== true && session.email !== null;
     return this.remember({
       session,
       accountId: existing.accountId,
-      synthetic: existing.populationAddress ? true : session.synthetic,
-      populationAddress: checksPopulation
-        ? existing.populationAddress
-        : undefined,
+      synthetic: session.synthetic,
       readSeq,
     });
   }
@@ -286,16 +210,14 @@ export class BearerAuthResolver {
   private async resolveOrProvision(
     session: VerifiedSession,
     deviceId: string,
-    reportsPopulation: boolean,
     options?: BearerResolveOptions
   ): Promise<ResolvedAccount | null> {
-    const joined = joinedAccount(session, reportsPopulation);
+    const joined = joinedAccount(session);
     if (joined !== undefined) return joined;
 
     if (session.linkedAccount === undefined) {
       const existing = await this.resolveExistingAccount(
         session,
-        reportsPopulation,
         options?.bypassCache === true
       );
       if (existing !== undefined) return existing;
@@ -325,8 +247,8 @@ export class BearerAuthResolver {
   ): Promise<string | null> {
     assertUuid(deviceId, 'deviceId must be a valid UUID');
     return (
-      (await this.resolveOrProvision(session, deviceId, false, options))
-        ?.accountId ?? null
+      (await this.resolveOrProvision(session, deviceId, options))?.accountId ??
+      null
     );
   }
 
@@ -346,12 +268,7 @@ export class BearerAuthResolver {
     );
     if (session === null) return null;
 
-    const resolved = await this.resolveOrProvision(
-      session,
-      deviceId,
-      true,
-      options
-    );
+    const resolved = await this.resolveOrProvision(session, deviceId, options);
     if (resolved === null) return null;
     const { accountId, synthetic } = resolved;
 

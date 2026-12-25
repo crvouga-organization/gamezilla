@@ -54,6 +54,8 @@ export function run(
   }
 }
 
+const CAPTURE_MAX_BYTES = 256 * 1024 * 1024;
+
 export function capture(
   cmd: string,
   args: readonly string[],
@@ -63,6 +65,7 @@ export function capture(
     const r = spawnSync(cmd, [...args], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: CAPTURE_MAX_BYTES,
       env: opts.env ?? process.env,
       ...(opts.timeoutMs === undefined
         ? {}

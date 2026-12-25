@@ -7,7 +7,6 @@ import {
   flagship,
   journey,
   sharedPool,
-  socialRoutes,
   spaceRoutes,
 } from '@pkgs/experience-harness-ts/catalog';
 import {
@@ -15,7 +14,6 @@ import {
   recoverySpec,
   timeoutSpec,
 } from '@pkgs/experience-harness-ts/chess';
-import type { Scenario } from '@pkgs/experience-harness-ts/contracts';
 import { expect } from '@playwright/test';
 import { access } from './actions/access';
 import { arcade } from './actions/arcade';
@@ -25,15 +23,7 @@ import { decisions } from './actions/decisions';
 import { games } from './actions/games';
 import { local } from './actions/local';
 import { matches } from './actions/matches';
-import {
-  accounts,
-  authenticate,
-  friends,
-  identities,
-  privacy,
-  readNotice,
-  visitFriend,
-} from './actions/people';
+import { accounts, authenticate, friends, identities } from './actions/people';
 import {
   formMatch,
   join,
@@ -49,6 +39,7 @@ import { sessions } from './actions/sessions';
 import { hosting, mobilePlans, variants } from './actions/variants';
 import { expansion } from './expansion';
 import { checkLobbyNavigation } from './openings';
+import { socialPlans } from './social-plans';
 import { watchers } from './watchers';
 export const plans: Plan[] = [
   {
@@ -74,65 +65,8 @@ export const plans: Plan[] = [
   ...decisions,
   ...expansion,
 ];
-function social(
-  spec: Description,
-  actions: (d: Director) => Promise<void>
-): Plan {
-  return {
-    spec: journey({
-      features: ['social', 'auth'],
-      roles: ['Sender', 'Recipient'],
-      routes: [...socialRoutes, '/profile/friends', '/profile/user/:userId'],
-      ...spec,
-    }),
-    async perform(d) {
-      await accounts(d);
-      await friends(d);
-      await actions(d);
-    },
-  };
-}
-type Description = Omit<
-  Parameters<typeof journey>[0],
-  'roles' | 'features' | 'routes'
-> &
-  Partial<Pick<Scenario, 'features' | 'routes'>>;
 plans.push(
-  social(
-    {
-      id: 'inbox',
-      title: 'Read and archive',
-      description:
-        'Follow a friendship receipt from the inbox to a profile and back, then archive it.',
-      states: ['accepted', 'opened', 'archived', 'inbox'],
-      sources: ['friends/inbox-items', 'friends/friend-request-inbox'],
-    },
-    readNotice
-  ),
-  social(
-    {
-      id: 'live',
-      title: 'Join a live friend',
-      description:
-        'Basil watches Alice go live and joins her space directly from his friends list.',
-      features: ['auth', 'social', 'spaces', 'presence'],
-      routes: [...socialRoutes, ...spaceRoutes],
-      states: ['friends list', 'live', 'join preview', 'together'],
-      sources: ['friends/friends-live-space', 'spaces/space-live-presence'],
-    },
-    visitFriend
-  ),
-  social(
-    {
-      id: 'block',
-      title: 'Block and unblock',
-      description:
-        'Review a profile, end contact, and decide to allow new requests again.',
-      states: ['friends', 'confirmation', 'blocked', 'unblocked'],
-      sources: ['friends/friend-block', 'friends/friend-profile'],
-    },
-    privacy
-  ),
+  ...socialPlans,
   {
     spec: journey({
       id: 'manage',
@@ -382,7 +316,7 @@ plans.push(
       roles: ['First-time guest'],
       routes: ['/', '/search'],
       states: ['loading', 'ready', 'guest search'],
-      sources: ['journeys/first-opening', 'runtime/app-shell'],
+      sources: ['journeys/first-opening', 'app-shell/app-shell'],
     }),
     async perform(d) {
       const a = d.actor('A');

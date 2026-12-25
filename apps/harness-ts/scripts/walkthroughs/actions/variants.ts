@@ -223,7 +223,7 @@ export const variants: Plan[] = [
       roles: ['Solo host'],
       states: ['eligible', 'waiting', 'cancelled'],
       routes: spaceRoutes,
-      sources: ['games/finding-an-opponent'],
+      sources: ['play/finding-an-opponent'],
     }),
     async perform(d) {
       await hosting(d);
@@ -489,7 +489,7 @@ export function mobilePlans(plans: Plan[]): Plan[] {
         title: label + ' · ' + base.spec.title,
         device,
         theme: 'dark',
-        sources: [...base.spec.sources, 'runtime/device-layouts'],
+        sources: [...base.spec.sources, 'app-shell/device-layouts'],
       },
     };
   });

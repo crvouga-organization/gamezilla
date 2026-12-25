@@ -1,5 +1,6 @@
 {
   "plugin:./libs/tools-harness-ts/biome-plugins/text-use-label.grit": [
+    "**/libs/harness-ts/scripts/**/*.{ts,tsx}",
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit": [
@@ -9,21 +10,26 @@
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/lingui-no-trans-inside-trans.grit": [
+    "**/libs/harness-ts/scripts/**/*.{ts,tsx}",
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/lingui-no-single-variables-to-translate.grit": [
+    "**/libs/harness-ts/scripts/**/*.{ts,tsx}",
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/no-mutation-nondeterminism.grit": [
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/no-sync-engine-framework-leak.grit": [
+    "**/libs/harness-ts/scripts/**/*.{ts,tsx}",
+    "**/libs/harness-ts/tests/**/*.{ts,tsx}",
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/no-di-container.grit": [
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/no-heavy-client-imports.grit": [
+    "**/libs/harness-ts/scripts/**/*.{ts,tsx}",
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/no-zod-in-pkgs.grit": [
@@ -39,6 +45,7 @@
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/no-dst-raw-selectors.grit": [
+    "!**/libs/harness-ts/**",
     "**/libs/harness-ts/src/**/*.{ts,tsx}"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/no-dst-raw-driver-imports.grit": [
@@ -48,6 +55,7 @@
     "!**/libs/harness-ts/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/no-raw-create-table.grit": [
+    "**/libs/harness-ts/scripts/**/*.{ts,tsx}",
     "!**/libs/harness-ts/src/**"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit": [

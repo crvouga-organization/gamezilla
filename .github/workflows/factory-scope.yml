@@ -116,19 +116,10 @@ jobs:
             if (labels.includes('allow-governance-change')) {
               core.info('allow-governance-change does not skip invariant checks.');
             }
-            const layoutMigration = { number: 3769, author: 49178412, label: 'allow-governance-change' };
-            const admitLayoutMigration = pr.number === layoutMigration.number && pr.user?.id === layoutMigration.author &&
-              pr.base.ref === 'main' && pr.head.repo?.full_name?.toLowerCase() === local &&
-              labels.includes(layoutMigration.label);
-            if (admitLayoutMigration) {
-              core.warning('The one-time layout migration allowance is in effect for #3769. The file listing, the 40-path cap, ' +
-                'the deletion and moved-path checks and the policy digest comparison are replaced by a sweep of the ' +
-                'governance files at the head commit. All other checks still apply.');
-            }
             const restricted = [
               'bun.lock', 'bunfig.toml', 'patches/', '.github/', '.gitguardian.yaml', '.gitleaks.toml', 'biome.json', 'biome.shared.json',
               'mise-tasks/', 'mise.toml', 'oxlint.config.mts', 'tsconfig.base.json', 'turbo.json',
-              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/',
+              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/', 'libs/release-gate-harness-ts/', 'workspace-tools.json',
               'pkgs/secret-', 'pkgs/secrets-'
             ];
             const isRestricted = path => path.endsWith('.tf') || restricted.some(entry =>
@@ -137,14 +128,14 @@ jobs:
             const reviewedFiles = new Map([
               ['tsconfig.base.json', '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0'],
               ['oxlint.config.mts', '216b9376384adfbbb7b4338fd078330296ab8f173e78133410ec8a377d7d1232'],
-              ['biome.json', '9d8ea935b999243c6b9dbe0495bfd7c001aa3cdd2b743aa83828bf93b1b0a0f1'],
+              ['biome.json', '3df91e9dc39767584177a75d133b036d1724efed067afb386b19b51460ff778b'],
               ['libs/tools-harness-ts/port/solid-scope.json', 'ede103a43ce6b6a0a06f55b55ba9b5df5b627cc0e96a0f2734f1f82dda6aab0b'],
-              ['libs/tools-harness-ts/scripts/lint-package.ts', 'e15d1456ea759c1e32db44386989c4f120e2656b56e1cf99baf4ecce7429d27e'],
+              ['libs/tools-harness-ts/scripts/lint-package.ts', '1f625bb53e9a9ee34a938c295f3fbef6d30792fc0eab09fe476f53703301d50f'],
               ['libs/tools-harness-ts/scripts/p10-policy.ts', '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d'],
               ['libs/tools-harness-ts/scripts/p10-config-policy.ts', 'ff138c372876614247ef8b7d04c6a24218cb4f56c48ac053c141702efff14127'],
               ['libs/tools-harness-ts/scripts/source-comments.ts', '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796'],
-              ['libs/tools-harness-ts/scripts/coverage-thresholds.ts', '074db8878eb0b0107339a67afa258cae8cd86793ba62ca2a82b841a760913b90'],
-              ['libs/tools-harness-ts/scripts/verify-coverage.ts', 'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062'],
+              ['libs/release-gate-harness-ts/scripts/coverage-thresholds.ts', 'ebf72b7eba89e1228eacacf6f6d17f961fa6cf9a2bdf1cdcf35d2e4cd032955a'],
+              ['libs/release-gate-harness-ts/scripts/verify-coverage.ts', '1ba31c19d5e693f9eb52c6959dcf1887a5d8e1665088943db9a1f94ef4424296'],
               ['libs/tools-harness-ts/scripts/dbc-rules.ts', 'ba9ed707ac17db2e052ec5436bd34dc8f7ad3cc7b0801c855113b4b5c0f19e28'],
               ['libs/tools-harness-ts/scripts/dbc-analyze.ts', 'ceddcd3d4ada03e01fc219adb264712889822b80f5c0f76879996a6b1c59b63a'],
               ['libs/tools-harness-ts/scripts/dbc-check-calls.ts', '48c2387cb5fca9b15ddd5298efea200adee1ee6e253026469b17951410ecfc57'],
@@ -185,21 +176,17 @@ jobs:
               || (path.startsWith('.github/workflows/') && (path.endsWith('.yml') || path.endsWith('.yaml')))
               || (path.includes('/required-checks/') && path.endsWith('.json'));
 
-            const listChangedFiles = async () => {
-              const listed = await github.paginate(github.rest.pulls.listFiles, {
-                ...repo, pull_number: pr.number, per_page: 100
-              });
-              if (!listed.length || listed.length !== pr.changed_files ||
-                  new Set(listed.map(file => file.filename)).size !== listed.length) {
-                throw new Error('Incomplete pull request file list.');
-              }
-              return listed;
-            };
-            const files = admitLayoutMigration ? [] : await listChangedFiles();
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...repo, pull_number: pr.number, per_page: 100
+            });
             const hits = [...new Set(
               files.flatMap(file => file.previous_filename ? [file.filename, file.previous_filename] : [file.filename])
                 .filter(isRestricted)
             )].sort();
+            if (!files.length || files.length !== pr.changed_files ||
+                new Set(files.map(file => file.filename)).size !== files.length) {
+              throw new Error('Incomplete pull request file list.');
+            }
             const configured = [process.env.REVIEWER, process.env.POLICY_REVIEWER];
             const reviewers = configured.some(Boolean) ? configured : [];
             if (!reviewers.length) {
@@ -228,9 +215,6 @@ jobs:
                 if (!matched.length && !['README.md','THIRD_PARTY_NOTICES.md'].includes(path)) required.add('unknown');
                 for (const area of matched) required.add(area);
               }
-            }
-            if (admitLayoutMigration) {
-              for (const area of [...Object.keys(impacts), 'blastRadius']) required.add(area);
             }
             core.info('Required policy evidence: ' + [...required].sort().join(', '));
             const described = text => typeof text === 'string' && text.trim().length >= 12;
@@ -307,7 +291,6 @@ jobs:
               }
               violations.push(...checkGovernance(file.filename, text));
             }
-            if (admitLayoutMigration) violations.push(...await sweepLayoutMigration(ref, readProposed));
             if (violations.length > 0) {
               core.setFailed(violations.join('\n'));
               return;
@@ -345,41 +328,6 @@ jobs:
               throw new Error('Pull request moved during review.');
             }
             core.info('Governance invariants hold.');
-
-            async function sweepLayoutMigration(ref, readProposed) {
-              const oldHarness = 'libs/tools-harness-ts/';
-              const newHarness = 'platform/build/workspace-cli-harness/';
-              const oldCoverage = 'libs/tools-harness-ts/scripts/verify-coverage.ts';
-              const newCoverage = 'product/developer-tools/release-gate-harness/scripts/verify-coverage.ts';
-              const { data: listing } = await github.rest.repos.getContent({ ...repo, path: '.github/workflows', ref });
-              if (!Array.isArray(listing)) throw new Error('Could not list the proposed workflows.');
-              const paths = [...new Set([
-                ...listing.map(entry => entry.path).filter(path => /\.ya?ml$/.test(path)),
-                ...[...protectedFromDeletion].filter(path =>
-                  path.startsWith('.github/') || path.startsWith('mise-tasks/') || !path.includes('/')),
-                ...['ci-budgets.json', 'scripts/ci-stage.ts', 'scripts/pr-selection.ts'].map(name => oldHarness + name)
-              ])];
-              const readMoved = async path => await readProposed(path) ??
-                (path.startsWith(oldHarness) ? await readProposed(path.replace(oldHarness, newHarness)) : null);
-              const problems = [];
-              for (let start = 0; start < paths.length; start += 8) {
-                const batch = paths.slice(start, start + 8);
-                const texts = await Promise.all(batch.map(readMoved));
-                batch.forEach((path, index) => {
-                  const text = texts[index];
-                  if (text === null) {
-                    problems.push(`${path} was deleted or could not be read`);
-                    return;
-                  }
-                  if (path === '.github/workflows/factory-scope.yml' && text.includes('layoutMigration')) {
-                    problems.push('the migration must not carry the layout migration allowance');
-                  }
-                  problems.push(...checkGovernance(path,
-                    path === 'mise-tasks/ci-contracts' ? text.replaceAll(newCoverage, oldCoverage) : text));
-                });
-              }
-              return problems;
-            }
 
             function runBodies(text) {
               const bodies = [];
@@ -470,7 +418,7 @@ jobs:
               return commands.includes('set -euo pipefail') &&
                 !commands.some(line => /^(?:exit|return)\b/.test(line)) &&
                 commands.some(line => /^bun test\b/.test(line) && line.includes('verify-coverage.test.ts') && !/\|\||;\s*true\b/.test(line)) &&
-                commands.some(line => new RegExp('^(?:ex' + 'ec\\s+)?bun(?:\\s+run)?\\s+libs/tools-harness-ts/scripts/verify-coverage\\.ts\\s+--critical$').test(line));
+                commands.some(line => new RegExp('^(?:ex' + 'ec\\s+)?bun(?:\\s+run)?\\s+libs/release-gate-harness-ts/scripts/verify-coverage\\.ts\\s+--critical$').test(line));
             }
 
             function prCoverageValid(text) {

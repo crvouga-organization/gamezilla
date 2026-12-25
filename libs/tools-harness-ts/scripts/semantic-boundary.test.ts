@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { contractViolations, semanticFindings } from './semantic-boundary';
 
-const pkg = 'libs/client-client-ts';
+const pkg = 'libs/auth-client-ts';
 const source = 'src/settings.tsx';
 const action =
   "import { Action as Save } from '@pkgs/ui-semantic-client-ts/semantic-action';";
@@ -478,7 +478,7 @@ test.each([
 ])('rejects rendering escapes in other workspace packages with %s', (text) => {
   const path = text.includes(' as ') ? 'src/props.ts' : source;
   expect(
-    contractViolations('pkgs/new-client-ts', [{ path, text }]).length
+    contractViolations('pkgs/device-client-ts', [{ path, text }]).length
   ).toBeGreaterThan(0);
 });
 
@@ -500,7 +500,7 @@ test('code outside a package cannot carry a private renderer or styling', () => 
 });
 
 test('shared modules cannot disguise the renderer as computed data', () => {
-  const shared = 'pkgs/logic-shared-ts';
+  const shared = 'platform/db/logic-shared';
   const path = 'src/operation.ts';
   expect(
     contractViolations(shared, [

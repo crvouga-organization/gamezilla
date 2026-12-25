@@ -25,6 +25,13 @@ import { summaryProblem } from './xcode-task';
 
 const ROOT = join(import.meta.dirname, '../../..');
 
+const rootManifest: { readonly workspaces: readonly string[] } = JSON.parse(
+  readFileSync(join(ROOT, 'package.json'), 'utf8')
+);
+const everyWorkspace = rootManifest.workspaces.map(
+  (glob) => `--filter=./${glob}`
+);
+
 describe('toolchain pins', () => {
   test('mise.toml pins Swift and the Xcode that ships it', () => {
     const pins = parsePins(readFileSync(join(ROOT, 'mise.toml'), 'utf8'));
@@ -137,9 +144,7 @@ describe('verification hosts', () => {
       ...MAIN_VERIFY_TASKS,
     ]);
     expect(args.filter((arg) => arg.startsWith('--'))).toEqual([
-      '--filter=./apps/*',
-      '--filter=./libs/*',
-      '--filter=./pkgs/*',
+      ...everyWorkspace,
       '--filter=!@apps/product-client-swift',
       '--filter=!@pkgs/ui-semantic-client-swift',
     ]);
@@ -159,9 +164,7 @@ describe('verification hosts', () => {
 
   test('the CI gate leaves out every native package, on any runner OS', () => {
     expect(ciFilters(manifests)).toEqual([
-      '--filter=./apps/*',
-      '--filter=./libs/*',
-      '--filter=./pkgs/*',
+      ...everyWorkspace,
       '--filter=!@apps/product-client-swift',
       '--filter=!@pkgs/clock-shared-swift',
       '--filter=!@pkgs/ui-semantic-client-swift',

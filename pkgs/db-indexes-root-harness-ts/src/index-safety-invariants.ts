@@ -98,7 +98,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
     scope: 'all plans, attempted writes and stored indexes',
     evidence: 'the protected index or out-of-scope action',
     severity: 'critical',
-    basis: 'specs/db-indexes/ownership.feature',
+    basis: 'specs/db/ownership.feature',
     check: ({ surface }) => checkProtection(surface),
   },
   {
@@ -108,7 +108,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
       'Planning never attempts a write or changes the catalog, usage or retirement data.',
     scope: 'every planning request',
     evidence: 'the catalog or write attempts after planning',
-    basis: 'specs/db-indexes/ownership.feature',
+    basis: 'specs/db/ownership.feature',
     check: ({ surface }) => {
       if (surface.planningChanged)
         throw new BrokenContract(
@@ -124,7 +124,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
       'Completed builds respect the configured limit and completed creates and drops agree with the catalog.',
     scope: 'every reported run',
     evidence: 'the build count or incorrectly reported action',
-    basis: 'specs/db-indexes/budgets.feature',
+    basis: 'specs/db/budgets.feature',
     check: ({ surface }) => checkReport(surface),
   },
   {
@@ -135,7 +135,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
     scope: 'changing workloads with a one-day retirement window',
     evidence:
       'an index, usage count or retirement time that differs from the model',
-    basis: 'specs/db-indexes/retirement.feature',
+    basis: 'specs/db/retirement.feature',
     check: ({ surface }) => checkTuning(surface),
   },
   {
@@ -147,7 +147,7 @@ export const SAFETY_INVARIANTS: readonly SystemInvariant<IndexSafety>[] = [
       'A fresh reconciler with adequate budget finishes every desired build after faults cease.',
     scope: 'the catalog after fault-free recovery',
     evidence: 'unfinished work or a missing or invalid desired index',
-    basis: 'specs/db-indexes/persisted-interruption.feature',
+    basis: 'specs/db/persisted-interruption.feature',
     check: ({ surface }) => checkRecovery(surface),
   },
 ];

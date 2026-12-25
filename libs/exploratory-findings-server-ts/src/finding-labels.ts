@@ -1,3 +1,4 @@
+import { withStoredContextIds } from '@pkgs/conformance-server-ts/stored-contexts';
 import type {
   Domain,
   Fidelity,
@@ -151,7 +152,9 @@ export function areaLabels(
   targetId: string,
   available: readonly string[]
 ): readonly string[] {
-  const areas = targetId.split(/[/@:]/).map((part) => `area:${part}`);
+  const areas = withStoredContextIds(targetId)
+    .split(/[/@:]/)
+    .map((part) => `area:${part}`);
   return available.filter((label) => areas.includes(label));
 }
 

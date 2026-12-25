@@ -10,9 +10,10 @@ import {
 import { join, relative } from 'node:path';
 import { threadId } from 'node:worker_threads';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { LINGUI_SOLID_MACRO } from './lingui-scope';
 
 const POSSIBLE_LINGUI_SOURCE =
-  /@lingui\/|@pkgs\/lingui-solid-client-ts|defineMessage|useLingui|\bi18n\s*\.\s*(?:_|t)\b|<Trans\b|\/\*i18n\*\//;
+  /@lingui\/|defineMessage|useLingui|\bi18n\s*\.\s*(?:_|t)\b|<Trans\b|\/\*i18n\*\//;
 
 const CACHE_VERSION = 'v1';
 
@@ -202,16 +203,17 @@ function writeCacheEntry(
   rmSync(temp, { force: true });
 }
 
+function configuredCacheDir(cacheDir: string | undefined): string | undefined {
+  return cacheDir?.trim() || undefined;
+}
+
 export function createFastLinguiExtractor<
   TCtx extends LinguiExtractorContext = LinguiExtractorContext,
 >(
   inner: LinguiExtractor<TCtx>,
   cacheDir: string | undefined = process.env['LINGUI_EXTRACT_CACHE_DIR']
 ): LinguiExtractor<TCtx> {
-  const normalizedCacheDir =
-    cacheDir !== undefined && cacheDir.trim().length > 0
-      ? cacheDir.trim()
-      : undefined;
+  const normalizedCacheDir = configuredCacheDir(cacheDir);
   let ensuredCacheDir = false;
 
   return {
@@ -224,7 +226,11 @@ export function createFastLinguiExtractor<
       onMessageExtracted: LinguiMessageCallback,
       ctx: TCtx
     ): Promise<void> {
-      if (!POSSIBLE_LINGUI_SOURCE.test(code)) return;
+      if (
+        !POSSIBLE_LINGUI_SOURCE.test(code) &&
+        !code.includes(LINGUI_SOLID_MACRO)
+      )
+        return;
       if (normalizedCacheDir === undefined || ctx.sourceMaps !== undefined) {
         await inner.extract(filename, code, onMessageExtracted, ctx);
         return;

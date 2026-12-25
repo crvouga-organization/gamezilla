@@ -1,11 +1,11 @@
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
-import type { Membership } from '@pkgs/billing-root-shared-ts/membership';
-import { membershipStatusOf } from './membership-status';
+import type { Subscription } from '@pkgs/billing-root-shared-ts/subscription';
 import type {
   PaddleAdjustmentRow,
   PaddleRefundTransaction,
 } from './paddle-guards';
 import { minorAmount, type RefundAdjustment } from './refund-plan';
+import { subscriptionStatusOf } from './subscription-status';
 import type {
   PaddlePrice,
   PaddleSubscription,
@@ -147,13 +147,13 @@ function accessEndMs(
   return periodEndMs === null ? stoppedMs : Math.min(periodEndMs, stoppedMs);
 }
 
-export function toMembership(
+export function toSubscription(
   subscription: PaddleSubscription,
   forcedEnded: boolean
-): Membership {
+): Subscription {
   const status = forcedEnded
     ? 'ended'
-    : membershipStatusOf(subscription.status);
+    : subscriptionStatusOf(subscription.status);
   const scheduled = subscription.scheduled_change?.action;
   return {
     status,

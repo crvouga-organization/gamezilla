@@ -1,4 +1,3 @@
-import type { OnlineNowFilter } from '@libs/observatory-shared-ts/live-session';
 import {
   ADMINISTRATION_PATH,
   OBSERVATORY_PATH,
@@ -14,7 +13,6 @@ import {
   Register,
   retrieval,
   type Schema,
-  type Scope,
 } from '@pkgs/ui-records-client-ts/register';
 import {
   Narrative,
@@ -23,11 +21,7 @@ import {
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import {
-  Status,
-  Supplement,
-  useEventTime,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { useEventTime } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
@@ -42,7 +36,6 @@ export type OnlineNowScreenViewProps = {
   /** Set when the person may not view the User Observatory; replaces the screen. */
   readonly denial?: DenialView | undefined;
   /** Which of those online now are shown. */
-  readonly filter: OnlineNowFilter;
   /** The name typed into the search; narrows the rows as typed. */
   readonly search: string;
   /**
@@ -58,7 +51,6 @@ export type OnlineNowScreenViewProps = {
   readonly asOfMs?: number | undefined;
   /** Rows open a live view of that app's screen. */
   readonly canWatch: boolean;
-  readonly onFilterChange: (filter: OnlineNowFilter) => void;
   readonly onSearchChange: (search: string) => void;
   readonly onWatch: (sessionId: string) => void;
   readonly onRetry: () => void;
@@ -101,35 +93,6 @@ function NameCell(props: { entry: OnlineNowEntry }): JSX.Element {
   );
 }
 
-function SyntheticBadges(props: { entry: OnlineNowEntry }): JSX.Element {
-  const { t } = useLingui();
-  const labels = useLiveLabels();
-  return (
-    <>
-      <Show when={props.entry.kind === 'synthetic'}>
-        <Status
-          subject="participant"
-          label={labels.kind('synthetic')}
-          meaning="neutral"
-        />
-      </Show>
-      <Show when={props.entry.paused}>
-        <Status subject="participant" label={t`Paused`} meaning="warning" />
-      </Show>
-    </>
-  );
-}
-
-function KindCell(props: { entry: OnlineNowEntry }): JSX.Element {
-  const labels = useLiveLabels();
-  return (
-    <Section purpose="tools">
-      <Show when={props.entry.kind === 'person'}>{labels.kind('person')}</Show>
-      <SyntheticBadges entry={props.entry} />
-    </Section>
-  );
-}
-
 function OnlineNowBrief(props: { entry: OnlineNowEntry }): JSX.Element {
   const labels = useLiveLabels();
   return (
@@ -138,14 +101,10 @@ function OnlineNowBrief(props: { entry: OnlineNowEntry }): JSX.Element {
       <Section purpose="details">
         <Section purpose="attributes">
           <Name entry={props.entry} />
-          <SyntheticBadges entry={props.entry} />
         </Section>
         <Narrative purpose="description">
           {labels.activity(props.entry)} · {labels.place(props.entry.place)}
         </Narrative>
-        <Show when={props.entry.kind === 'person'}>
-          <Supplement purpose="description">{labels.kind('person')}</Supplement>
-        </Show>
       </Section>
     </Section>
   );
@@ -161,13 +120,6 @@ function useOnlineNowColumns(): Accessor<Schema<OnlineNowEntry>> {
       meaning: 'identity',
       sortValue: (entry) => entry.username,
       describe: (entry) => <NameCell entry={entry} />,
-    },
-    {
-      key: 'kind',
-      label: t`Kind`,
-      meaning: 'status',
-      sortValue: (entry) => labels.kind(entry.kind),
-      describe: (entry) => <KindCell entry={entry} />,
     },
     {
       key: 'doing',
@@ -197,35 +149,6 @@ function useSearchField(props: OnlineNowScreenViewProps): Accessor<Query> {
   }));
 }
 
-function useFilterField(
-  props: OnlineNowScreenViewProps
-): Accessor<Scope<OnlineNowFilter>> {
-  const { t } = useLingui();
-  return createMemo<Scope<OnlineNowFilter>>(() => ({
-    label: t`Show who is online now`,
-    options: [
-      {
-        key: 'everyone',
-        label: t`Everyone`,
-        testId: 'online-now-filter-everyone',
-      },
-      {
-        key: 'people',
-        label: t`People`,
-        testId: 'online-now-filter-people',
-      },
-      {
-        key: 'synthetic',
-        label: t`Synthetic Users`,
-        testId: 'online-now-filter-synthetic',
-      },
-    ],
-    selected: props.filter,
-    onSelect: (key) => props.onFilterChange(key),
-    testId: 'online-now-filter',
-  }));
-}
-
 function useCount(
   props: OnlineNowScreenViewProps,
   shown: Accessor<readonly OnlineNowEntry[] | undefined>
@@ -244,7 +167,7 @@ function useCount(
     if (all === undefined || matching === undefined) return undefined;
     const search = props.search.trim();
     if (search === '')
-      return summary.sentence(tallyOnlineNow(all), props.filter) + freshness();
+      return summary.sentence(tallyOnlineNow(all)) + freshness();
     const total = all.length;
     return t`${matching} of ${total} online now match “${search}”`;
   };
@@ -259,25 +182,9 @@ function useEmpty(props: OnlineNowScreenViewProps): Accessor<NoResults> {
         title: t`Nobody online now matches “${search}”`,
         body: t`Check the name or clear the search.`,
       };
-    const showEveryone = {
-      label: t`Show everyone`,
-      onPress: () => props.onFilterChange('everyone'),
-    };
-    if (props.filter === 'people')
-      return {
-        title: t`No people are online now`,
-        body: t`Synthetic Users may still be online.`,
-        action: showEveryone,
-      };
-    if (props.filter === 'synthetic')
-      return {
-        title: t`No Synthetic Users are online now`,
-        body: t`People may still be online.`,
-        action: showEveryone,
-      };
     return {
       title: t`Nobody is online now`,
-      body: t`People and Synthetic Users appear here as soon as they open the app.`,
+      body: t`People appear here as soon as they open the app.`,
     };
   };
 }
@@ -307,7 +214,6 @@ function OnlineNowTable(props: {
   const { t } = useLingui();
   const columns = useOnlineNowColumns();
   const search = useSearchField(props.administration);
-  const filter = useFilterField(props.administration);
   const rows = () =>
     props.administration.entries?.filter((entry) =>
       matches(entry, props.administration.search)
@@ -316,7 +222,7 @@ function OnlineNowTable(props: {
   const empty = useEmpty(props.administration);
   const failure = useFailure(props.administration);
   return (
-    <Register<OnlineNowEntry, OnlineNowFilter>
+    <Register<OnlineNowEntry>
       label={t`Online now`}
       count={count()}
       schema={columns()}
@@ -331,7 +237,6 @@ function OnlineNowTable(props: {
       inspectLabel={(entry) => t`Watch ${entry.username} live`}
       brief={(entry) => <OnlineNowBrief entry={entry} />}
       search={search()}
-      filter={filter()}
       read={retrieval({
         pending: props.administration.loading,
         label: t`Reading who is online now…`,
@@ -343,19 +248,7 @@ function OnlineNowTable(props: {
   );
 }
 
-/**
- * `/admin/observatory/online`, presentational: whoever is online now,
- * people and Synthetic Users. A summary line answers first: how many,
- * how many of each kind, how many playing or looking for an opponent, and
- * how fresh the list is. Then one table: each one's face and name, whether
- * a person or a Synthetic User (and paused when it is), what they are doing
- * and their place in the app; a phone shows each as a two-line row. A
- * search by name and a filter for everyone, people or Synthetic Users head
- * it; rows open a live view for those who may watch. Its loading,
- * refreshing, empty (per filter and search), failed (keeping the last list
- * and saying when it was read) and denied states. `OnlineNowScreen` reads
- * the list.
- */
+/** Lists online sessions with their public activity and place. */
 export function OnlineNowScreenView(
   props: OnlineNowScreenViewProps
 ): JSX.Element {

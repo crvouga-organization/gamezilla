@@ -1,13 +1,17 @@
 import { expect, test } from 'bun:test';
+import { resolve } from 'node:path';
 import { localBillingClient } from '@libs/harness-ts/stack-billing';
+import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
 import { coverage as row } from '@pkgs/experience-harness-ts/contracts';
-import { discover, stepEvidence } from '@pkgs/experience-harness-ts/coverage';
+import { stepEvidence } from '@pkgs/experience-harness-ts/coverage';
 import { limitations } from '@pkgs/experience-harness-ts/limitations';
 import { checkpoints } from '@pkgs/experience-harness-ts/observations';
-import { select } from '@pkgs/experience-harness-ts/select';
-import { productPath } from '@pkgs/experience-harness-ts/version';
 import { plans } from '../../scripts/walkthroughs/plans';
+import { productPath } from '../../scripts/walkthroughs/repository';
+import { discover, select } from '../../scripts/walkthroughs/spec-coverage';
 
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
+const featurePath = (file: string) => specKeyPath(REPO_ROOT, `${file}.feature`);
 const specifications = discover(plans.map((p) => p.spec)).filter(
   (r) => r.cases
 );
@@ -27,9 +31,7 @@ test('every product specification has a test owner and a journey or an explicit 
 });
 test('focused coverage names real files, existing journeys, and reviewable observations', () => {
   for (const [file, focus] of Object.entries(checkpoints)) {
-    const item = specifications.find(
-      (r) => r.source === 'specs/' + file + '.feature'
-    );
+    const item = specifications.find((r) => r.source === featurePath(file));
     expect(item?.focus, file).toEqual(focus);
     expect(item?.related).toContain(focus.scenario);
     expect(focus.step.length).toBeGreaterThan(0);
@@ -38,9 +40,7 @@ test('focused coverage names real files, existing journeys, and reviewable obser
 });
 test('a limitation cannot conceal a recording or point at an obsolete file', () => {
   for (const [file, entry] of Object.entries(limitations)) {
-    const item = specifications.find(
-      (r) => r.id === 'specs/' + file + '.feature'
-    );
+    const item = specifications.find((r) => r.id === featurePath(file));
     expect(item?.related, file).toEqual([]);
     expect(item?.gapKind, file).toBe(entry.kind);
   }
@@ -51,7 +51,7 @@ test('watcher recovery and local review have distinct checkpoints across two spa
     ['matched-game-watchers', 'caught-up'],
     ['matched-game-review', 'review'],
   ] as const) {
-    const source = 'specs/games/' + file + '.feature';
+    const source = 'specs/play/' + file + '.feature';
     const row = specifications.find((r) => r.source === source);
     expect(row?.focus).toMatchObject({ scenario: 'watchers', step });
     expect(row?.related).toContain('watchers');
@@ -102,14 +102,14 @@ test('a step needs a current recording, screenshots and passing checks', () => {
 
 test('selecting specification paths resolves all linked plans once and rejects gaps', () => {
   const specs = plans.map((p) => p.spec);
-  const target = 'specs/chess-board/board-premoves.feature';
+  const target = 'specs/chess/board-premoves.feature';
   expect(
     select(specs, 'run', [target, './' + target, 'no-premove'], []).map(
       (s) => s.id
     )
   ).toEqual(['no-premove']);
   expect(() =>
-    select(specs, 'run', ['specs/runtime/data-copies.feature'], [])
+    select(specs, 'run', ['specs/app-shell/data-copies.feature'], [])
   ).toThrow('backup inventory');
   expect(() =>
     select(specs, 'run', ['specs/chess/not-a-spec.feature'], [])
@@ -129,9 +129,9 @@ test('the remaining product files select their exact recording and checkpoint', 
     ['friends/report-player', 'report-player', 'blocked'],
     ['matchmaking/changing-ranges', 'change-range', 'held'],
     ['billing/unreachable-payment-provider', 'provider-outage', 'day-8'],
-    ['games/shared-victories', 'shared-hearts', 'result'],
+    ['play/shared-victories', 'shared-hearts', 'result'],
   ] as const) {
-    const source = 'specs/' + file + '.feature';
+    const source = featurePath(file);
     expect(
       select(
         plans.map((p) => p.spec),

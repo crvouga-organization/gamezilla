@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { jsonArrayField, jsonField, requiredString } from './json-fields';
+import { workspaceGlobs } from './workspace-globs';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const UI = 'pkgs/ui-semantic-client-swift';
@@ -24,6 +25,9 @@ function writeFixtureFile(root: string, path: string, text: string): void {
 }
 
 function writeRootFiles(root: string): void {
+  const workspaces = workspaceGlobs(ROOT);
+  for (const glob of workspaces)
+    mkdirSync(join(root, dirname(glob)), { recursive: true });
   const write = (path: string, text: string) =>
     writeFixtureFile(root, path, text);
   write('.gitignore', 'node_modules/\n.turbo/\n');
@@ -33,14 +37,14 @@ function writeRootFiles(root: string): void {
       name: 'fixture',
       private: true,
       packageManager: `bun@${Bun.version}`,
-      workspaces: ['apps/*', 'libs/*', 'pkgs/*'],
+      workspaces,
       scripts: { 'task:tokens:generate': 'bun tokens.ts' },
     })
   );
   write(
-    'libs/tools-harness-ts/package.json',
+    'libs/release-gate-harness-ts/package.json',
     JSON.stringify({
-      name: '@libs/tools-harness-ts',
+      name: '@libs/release-gate-harness-ts',
       private: true,
       scripts: {
         'generate:brand-artifacts': 'bun brand.ts',
@@ -53,8 +57,8 @@ function writeRootFiles(root: string): void {
     JSON.stringify({ name: '@pkgs/ui-root-shared-ts', private: true })
   );
   write(
-    'libs/tools-harness-ts/turbo.json',
-    readFileSync(join(ROOT, 'libs/tools-harness-ts/turbo.json'), 'utf8')
+    'libs/release-gate-harness-ts/turbo.json',
+    readFileSync(join(ROOT, 'libs/release-gate-harness-ts/turbo.json'), 'utf8')
   );
   write('turbo.json', readFileSync(join(ROOT, 'turbo.json'), 'utf8'));
   write('mise.toml', readFileSync(join(ROOT, 'mise.toml'), 'utf8'));
@@ -97,14 +101,14 @@ function writeNativeFiles(root: string): void {
   write(`${LIB}/tests/clock-tests.swift`, 'import Testing\n');
   write(`${APP}/src/app.swift`, 'import SwiftUI\n');
   write(
-    'pkgs/other-shared-ts/package.json',
+    'pkgs/clock-shared-ts/package.json',
     JSON.stringify({
-      name: '@pkgs/other-shared-ts',
+      name: '@pkgs/clock-shared-ts',
       private: true,
       scripts: { test: 'bun test tests' },
     })
   );
-  write('pkgs/other-shared-ts/src/value.ts', 'export const value = 1;\n');
+  write('pkgs/clock-shared-ts/src/value.ts', 'export const value = 1;\n');
   write(
     'pkgs/assert-root-shared-ts/package.json',
     JSON.stringify({
@@ -147,8 +151,7 @@ function hashes(root: string): Map<string, string> {
       'run',
       'tc',
       'test',
-      '--filter=./apps/*',
-      '--filter=./pkgs/*',
+      ...workspaceGlobs(ROOT).map((glob) => `--filter=./${glob}`),
       '--dry=json',
       '--framework-inference=false',
       '--cache=local:rw',
@@ -186,7 +189,7 @@ test('a native library change reruns its app, a test change does not, and other 
   try {
     const base = hashes(root);
     expect(base.has('@apps/product-client-swift#test')).toBe(true);
-    expect(base.has('@pkgs/other-shared-ts#test')).toBe(true);
+    expect(base.has('@pkgs/clock-shared-ts#test')).toBe(true);
 
     writeFileSync(
       join(root, LIB, 'src/clock.swift'),

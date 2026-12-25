@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { moduleOwner, workspaceName } from './workspace-model';
 
 type Manifest = {
   readonly dependencies?: Readonly<Record<string, string>> | undefined;
@@ -49,11 +50,18 @@ function manifestOf(value: unknown): Manifest {
   };
 }
 
-const WORKSPACE_SCOPE = /^@(apps|libs|pkgs)\//;
 const TEXT_FILE = /\.(ts|tsx|js|mjs|cjs|mts|cts|json|jsonc|toml|html|css)$/;
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function commandNames(name: string): string[] {
+  const bin = moduleOwner(name)?.raw['bin'];
+  return [
+    name.slice(name.indexOf('/') + 1),
+    ...(isObject(bin) ? Object.keys(bin) : []),
+  ];
 }
 
 export function unusedWorkspaceDependencies(
@@ -72,11 +80,11 @@ export function unusedWorkspaceDependencies(
   const declared = [
     ...Object.keys(manifest.dependencies ?? {}),
     ...Object.keys(manifest.devDependencies ?? {}),
-  ].filter((name) => WORKSPACE_SCOPE.test(name));
+  ].filter((name) => workspaceName(name) !== undefined);
   return declared.filter((name) => {
-    const unscoped = name.slice(name.indexOf('/') + 1);
+    const commands = commandNames(name).map(escapeRegExp).join('|');
     const pattern = new RegExp(
-      `(?:${escapeRegExp(name)}|bunx --no-install ${escapeRegExp(unscoped)})['"\`/\\s]`
+      `(?:${escapeRegExp(name)}|bunx --no-install (?:${commands}))['"\`/\\s]`
     );
     return !pattern.test(corpus);
   });

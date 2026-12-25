@@ -5,7 +5,6 @@ import {
 } from './localhost-room-bridge';
 
 type Bridge = ReturnType<typeof localhostRoomBridge>;
-export type HarnessRoomSocket = { transport: ClientTransport };
 
 export async function forwardHarnessRoomRequest(
   request: Request,
@@ -27,33 +26,4 @@ export async function forwardHarnessRoomRequest(
   if (ports.upgrade(transport)) return undefined;
   ports.bridge.close(transport);
   return new Response('Room upgrade failed', { status: 500 });
-}
-
-export function harnessRoomSocketHandlers(
-  bridge: Pick<Bridge, 'close'>
-): Bun.WebSocketHandler<HarnessRoomSocket> {
-  return {
-    async open(ws) {
-      ws.data.transport.subscribe((frame) => ws.send(JSON.stringify(frame)));
-      ws.data.transport.onHandlers({
-        onError: () => ws.close(),
-        onClose: () => ws.close(),
-      });
-      try {
-        await ws.data.transport.connect();
-      } catch {
-        ws.close();
-      }
-    },
-    message(ws, message) {
-      try {
-        ws.data.transport.sendJson(JSON.parse(String(message)));
-      } catch {
-        ws.close();
-      }
-    },
-    close(ws) {
-      bridge.close(ws.data.transport);
-    },
-  };
 }

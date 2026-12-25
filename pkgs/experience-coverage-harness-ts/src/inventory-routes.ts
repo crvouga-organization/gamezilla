@@ -1,7 +1,13 @@
 // @io-wall-ok filesystem
+
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Glob } from 'bun';
+import {
+  readWorkspaces,
+  workspaceCategory,
+  workspaceFiles,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import ts from 'typescript';
 
 function source(root: string, path: string) {
@@ -46,14 +52,14 @@ function nodes(file: ts.SourceFile) {
 
 function routeConstants(root: string) {
   const paths = new Map<string, string>();
-  for (const module of [
-    'observatory-shared-ts/src/observatory-routes',
-    'game-matchmaking-shared-ts/src/multiplayer-link',
-    'game-puzzle-daily-shared-ts/src/daily-puzzle-link',
-    'game-puzzle-shared-ts/src/puzzle-link',
-    'app-root-client-ts/src/route-table',
+  for (const path of [
+    'libs/observatory-shared-ts/src/observatory-routes.ts',
+    'libs/game-matchmaking-shared-ts/src/multiplayer-link.ts',
+    'libs/game-puzzle-daily-shared-ts/src/daily-puzzle-link.ts',
+    'libs/game-puzzle-shared-ts/src/puzzle-link.ts',
+    'libs/app-root-client-ts/src/route-table.ts',
   ]) {
-    const file = source(root, 'libs/' + module + '.ts');
+    const file = source(root, path);
     const declarations = file.statements
       .filter(ts.isVariableStatement)
       .flatMap((statement) => [...statement.declarationList.declarations]);
@@ -125,10 +131,16 @@ function route(node: ts.Node) {
 }
 
 function* routeEntries(root: string, constants: Paths) {
-  const files = new Glob(
-    'libs/*-client-ts/src/{sub-client,spaces-client-factory,route-table,*-link-client,deferred-catalogue-client}.ts{,x}'
+  const workspaces = readWorkspaces(root).filter(
+    (workspace) =>
+      workspaceTier(workspace) === 'product' &&
+      workspaceCategory(workspace) === 'client' &&
+      workspace.manifest['language'] === 'typescript'
   );
-  for (const file of files.scanSync(root)) {
+  for (const file of workspaceFiles(
+    workspaces,
+    'src/{sub-client,spaces-client-factory,route-table,*-link-client,deferred-catalogue-client}.ts{,x}'
+  )) {
     for (const node of nodes(source(root, file))) {
       const entry = route(node);
       if (!entry) continue;

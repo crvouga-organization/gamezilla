@@ -5,7 +5,7 @@ import { capture } from '@pkgs/os-server-ts/command';
 
 export const PACKAGE_ROOT = join(import.meta.dir, '..');
 export const FORMAL_ROOT = join(PACKAGE_ROOT, 'formal');
-export const REPO_ROOT = join(PACKAGE_ROOT, '../..');
+export const REPO_ROOT = join(import.meta.dir, '../../..');
 export const WORK_ROOT = join(PACKAGE_ROOT, '.cache', 'formal');
 
 export const LEAN_VERSION = '4.36.0';

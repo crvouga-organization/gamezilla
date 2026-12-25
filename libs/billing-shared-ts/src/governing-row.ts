@@ -1,16 +1,16 @@
 import type {
   AccessMoment,
-  MembershipConfirmation,
-  MembershipReading,
-  MembershipStanding,
+  SubscriptionConfirmation,
+  SubscriptionReading,
+  SubscriptionStanding,
 } from '@pkgs/billing-root-shared-ts/precedence';
 import {
-  governingMembership,
-  membershipAccessLapsesAtMs,
-  membershipConfirmation,
-  membershipConfirmationChangesAtMs,
-  membershipGrantsAccess,
-  readMembershipStatus,
+  governingSubscription,
+  readSubscriptionStatus,
+  subscriptionAccessLapsesAtMs,
+  subscriptionConfirmation,
+  subscriptionConfirmationChangesAtMs,
+  subscriptionGrantsAccess,
 } from '@pkgs/billing-root-shared-ts/precedence';
 
 export type RankColumns = {
@@ -28,16 +28,16 @@ function timestampMs(value: string | null): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
-function standingOf(row: RankColumns): MembershipStanding {
+function standingOf(row: RankColumns): SubscriptionStanding {
   return {
-    status: readMembershipStatus(row.status),
+    status: readSubscriptionStatus(row.status),
     periodEndMs: timestampMs(row.current_period_end),
   };
 }
 
-function readingOf(row: StandingColumns): MembershipReading {
+function readingOf(row: StandingColumns): SubscriptionReading {
   return {
-    status: readMembershipStatus(row.status),
+    status: readSubscriptionStatus(row.status),
     periodEndMs: timestampMs(row.current_period_end),
     verifiedAtMs: timestampMs(row.confirmed_at),
   };
@@ -46,28 +46,30 @@ function readingOf(row: StandingColumns): MembershipReading {
 export function governingRow<T extends RankColumns>(
   rows: readonly T[]
 ): T | null {
-  return governingMembership(rows, standingOf);
+  return governingSubscription(rows, standingOf);
 }
 
 export function rowGrantsMembership(
   row: StandingColumns | null,
   at: AccessMoment
 ): boolean {
-  return row !== null && membershipGrantsAccess(readingOf(row), at);
+  return row !== null && subscriptionGrantsAccess(readingOf(row), at);
 }
 
 export function rowMembershipLapsesAtMs(
   row: StandingColumns | null,
   at: AccessMoment
 ): number | null {
-  return row === null ? null : membershipAccessLapsesAtMs(readingOf(row), at);
+  return row === null ? null : subscriptionAccessLapsesAtMs(readingOf(row), at);
 }
 
 export function rowMembershipConfirmation(
   row: StandingColumns | null,
   at: AccessMoment
-): MembershipConfirmation {
-  return row === null ? 'unknown' : membershipConfirmation(readingOf(row), at);
+): SubscriptionConfirmation {
+  return row === null
+    ? 'unknown'
+    : subscriptionConfirmation(readingOf(row), at);
 }
 
 export function rowConfirmationChangesAtMs(
@@ -76,5 +78,5 @@ export function rowConfirmationChangesAtMs(
 ): number | null {
   return row === null
     ? null
-    : membershipConfirmationChangesAtMs(readingOf(row), at);
+    : subscriptionConfirmationChangesAtMs(readingOf(row), at);
 }

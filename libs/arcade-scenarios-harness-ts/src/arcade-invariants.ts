@@ -154,7 +154,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     severity: 'critical',
     evidence: 'the first result and the later one',
     trust: 'proven',
-    basis: 'specs/games/matched-game-over.feature',
+    basis: 'specs/play/matched-game-over.feature',
     check: ({ outcome, simulation, authority }) => {
       if (outcome === null) return;
       const now = JSON.stringify(simulation.result(authority.current()));

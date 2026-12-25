@@ -5,10 +5,11 @@ import { deliveryOf, scriptsOf } from '@libs/infra-shared-ts/infra-delivery';
 import type { InfraModel } from '@libs/infra-shared-ts/infra-model-types';
 import type { WorkerApp } from '@libs/infra-shared-ts/infra-worker-app';
 import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import type { SystemOverview } from '../src/infra-system';
 import { systemOverview } from '../src/infra-system';
 
-const ROOT = join(import.meta.dirname, '..', '..', '..');
+const ROOT = findWorkspaceRoot(import.meta.dirname);
 export const WORKFLOW_DIR = join(ROOT, '.github/workflows');
 export const WRANGLER = 'apps/product-ts/wrangler.toml';
 

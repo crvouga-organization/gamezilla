@@ -46,12 +46,6 @@ async function openLinkedDb() {
       external_id TEXT NOT NULL
     )
   `);
-  await db.run(sql`
-    CREATE TABLE population_users (
-      id TEXT PRIMARY KEY,
-      email TEXT
-    )
-  `);
   const { clock } = createHarnessClock();
   const { createId } = createHarnessIds(1);
   const repo = new IdpRepository(db, clock, createId, SECRET);
@@ -76,7 +70,7 @@ async function verifyLinked(args: {
   return { session, statements: counted.statements() };
 }
 
-test('a signed-in session read returns the linked account and population in one statement', async () => {
+test('a signed-in session read returns the linked account in one statement', async () => {
   const { db, clock, createId, repo } = await openLinkedDb();
   try {
     const userId = createId();
@@ -89,9 +83,6 @@ test('a signed-in session read returns the linked account and population in one 
     await db.run(sql`
       INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
       VALUES (${'link'}, ${'account'}, ${IDP_PROVIDER_LABEL}, ${userId})
-    `);
-    await db.run(sql`
-      INSERT INTO population_users (id, email) VALUES (${'bot'}, ${email})
     `);
 
     const { session, statements } = await verifyLinked({
@@ -110,7 +101,6 @@ test('a signed-in session read returns the linked account and population in one 
       linkedAccount: {
         accountId: 'account',
         deleted: false,
-        populationAddress: true,
       } satisfies LinkedSessionAccount,
     });
     expect(statements).toBe(1);
@@ -150,7 +140,6 @@ test('a signed-in session read marks a deleted account without a second statemen
     expect(session?.linkedAccount).toEqual({
       accountId: 'account',
       deleted: true,
-      populationAddress: false,
     });
     expect(statements).toBe(1);
   } finally {
@@ -158,7 +147,7 @@ test('a signed-in session read marks a deleted account without a second statemen
   }
 });
 
-test('a monitor session does not inherit a population address from the joined read', async () => {
+test('a monitor session retains its telemetry classification in the joined read', async () => {
   const { db, clock, createId, repo } = await openLinkedDb();
   try {
     const userId = `synthetic-monitor:${createId()}`;
@@ -171,9 +160,6 @@ test('a monitor session does not inherit a population address from the joined re
     await db.run(sql`
       INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
       VALUES (${'link'}, ${'account'}, ${IDP_PROVIDER_LABEL}, ${userId})
-    `);
-    await db.run(sql`
-      INSERT INTO population_users (id, email) VALUES (${'bot'}, ${email})
     `);
 
     const { session, statements } = await verifyLinked({
@@ -189,49 +175,7 @@ test('a monitor session does not inherit a population address from the joined re
       linkedAccount: {
         accountId: 'account',
         deleted: false,
-        populationAddress: false,
       },
-    });
-    expect(statements).toBe(1);
-  } finally {
-    await db.disconnect();
-  }
-});
-
-test('a session with no email does not inherit a population address', async () => {
-  const { db, clock, createId, repo } = await openLinkedDb();
-  try {
-    const userId = createId();
-    await repo.insertUser({
-      id: userId,
-      email: null,
-      name: null,
-      image: null,
-    });
-    const { token } = await repo.createSession(userId);
-    await db.run(sql`
-      INSERT INTO auth_users (id, deleted_at) VALUES (${'account'}, ${null})
-    `);
-    await db.run(sql`
-      INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
-      VALUES (${'link'}, ${'account'}, ${IDP_PROVIDER_LABEL}, ${userId})
-    `);
-    await db.run(sql`
-      INSERT INTO population_users (id, email) VALUES (${'bot'}, ${null})
-    `);
-
-    const { session, statements } = await verifyLinked({
-      db,
-      clock,
-      createId,
-      token,
-      linkAppAccount: true,
-    });
-
-    expect(session?.linkedAccount).toEqual({
-      accountId: 'account',
-      deleted: false,
-      populationAddress: false,
     });
     expect(statements).toBe(1);
   } finally {

@@ -2,8 +2,8 @@ import type { SubServer } from '@libs/sub-shared-ts/server';
 import { defineSubServer } from '@libs/sub-shared-ts/server';
 import { syntheticPublicationExpiryConsumer } from './content-publication';
 import {
+  puzzleBuiltInContentTopic,
   puzzleContentTopic,
-  puzzlePlatformContentTopic,
 } from './content-topic-map';
 import { puzzleCatalogueTopic } from './puzzle-catalogue';
 import { offersPuzzles, type PuzzleGameOffering } from './sub';
@@ -15,7 +15,7 @@ export const GAME_PUZZLE_SERVER = defineSubServer({
   pubsubTopics: async () => [
     puzzleCatalogueTopic(),
     puzzleContentTopic,
-    puzzlePlatformContentTopic,
+    puzzleBuiltInContentTopic,
   ],
   registerOutbox: (registry) => {
     registry.register(syntheticPublicationExpiryConsumer);

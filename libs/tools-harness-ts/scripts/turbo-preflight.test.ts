@@ -49,40 +49,40 @@ describe('planFromDryRun prefetch', () => {
     const plan = planFromDryRun(
       dryRun([
         {
-          taskId: '@pkgs/a#tc',
+          taskId: '@apps/a#tc',
           hash: 'aaa',
           command: 'tsc',
-          dependencies: ['@pkgs/b#tc', '@pkgs/z#tc'],
+          dependencies: ['@apps/b#tc', '@platform/z#tc'],
           cache: { status: 'HIT', source: 'REMOTE' },
         },
         {
-          taskId: '@pkgs/b#tc',
+          taskId: '@apps/b#tc',
           hash: 'bbb',
           command: 'tsc',
           cache: { status: 'HIT', source: 'REMOTE' },
         },
         {
-          taskId: '@pkgs/z#tc',
+          taskId: '@apps/z#tc',
           hash: 'zzz',
           command: '<NONEXISTENT>',
           cache: { status: 'MISS' },
         },
         {
-          taskId: '@pkgs/a#test',
+          taskId: '@apps/a#test',
           hash: 'ttt',
           command: 'bun test',
-          dependencies: ['@pkgs/a#tc'],
+          dependencies: ['@apps/a#tc'],
           cache: { status: 'MISS' },
         },
         {
-          taskId: '@pkgs/unrelated#tc',
+          taskId: '@apps/unrelated#tc',
           hash: 'uuu',
           command: 'tsc',
           cache: { status: 'HIT', source: 'REMOTE' },
         },
       ])
     );
-    expect(plan.toExecute.map((task) => task.taskId)).toEqual(['@pkgs/a#test']);
+    expect(plan.toExecute.map((task) => task.taskId)).toEqual(['@apps/a#test']);
     expect(plan.remoteHits.map((task) => task.hash).sort()).toEqual([
       'aaa',
       'bbb',
@@ -128,32 +128,32 @@ describe('planFromDryRun hits and misses', () => {
     const plan = planFromDryRun(
       dryRun([
         {
-          taskId: '@pkgs/a#tc',
+          taskId: '@apps/a#tc',
           hash: 'aaa',
           command: 'tsc',
           cache: { status: 'HIT', source: 'LOCAL' },
         },
         {
-          taskId: '@pkgs/b#tc',
+          taskId: '@apps/b#tc',
           hash: 'bbb',
           command: 'tsc',
           cache: { status: 'HIT', source: 'REMOTE' },
         },
         {
-          taskId: '@pkgs/c#test',
+          taskId: '@apps/c#test',
           hash: 'ccc',
           command: 'bun test',
-          dependencies: ['@pkgs/b#tc'],
+          dependencies: ['@apps/b#tc'],
           cache: { status: 'MISS' },
         },
       ])
     );
     expect(plan.tasks.map((task) => task.taskId)).toEqual([
-      '@pkgs/a#tc',
-      '@pkgs/b#tc',
-      '@pkgs/c#test',
+      '@apps/a#tc',
+      '@apps/b#tc',
+      '@apps/c#test',
     ]);
-    expect(plan.toExecute.map((task) => task.taskId)).toEqual(['@pkgs/c#test']);
+    expect(plan.toExecute.map((task) => task.taskId)).toEqual(['@apps/c#test']);
     expect(plan.remoteHits.map((task) => task.hash)).toEqual(['bbb']);
   });
 });
@@ -163,7 +163,7 @@ describe('planFromDryRun placeholders and dry-run output', () => {
     const plan = planFromDryRun(
       dryRun([
         {
-          taskId: '@pkgs/a#build',
+          taskId: '@apps/a#build',
           hash: 'aaa',
           command: '<NONEXISTENT>',
           cache: { status: 'MISS' },
@@ -185,14 +185,14 @@ describe('restoreEveryHit', () => {
       planFromDryRun(
         dryRun([
           {
-            taskId: '@libs/a#test:spec',
+            taskId: '@product/a#test:spec',
             hash: 'eee',
             command: 'bun run test-spec.ts',
-            dependencies: ['@libs/a#tc'],
+            dependencies: ['@product/a#tc'],
             cache: { status: 'HIT', source: 'REMOTE' },
           },
           {
-            taskId: '@libs/a#tc',
+            taskId: '@product/a#tc',
             hash: 'aaa',
             command: 'tsc',
             cache: { status: 'HIT', source: 'LOCAL' },
@@ -363,26 +363,26 @@ describe('resolveRemoteHits', () => {
   const localPlan = planFromDryRun(
     dryRun([
       {
-        taskId: '@pkgs/a#tc',
+        taskId: '@apps/a#tc',
         hash: 'aaa',
         command: 'tsc',
         cache: { status: 'MISS' },
       },
       {
-        taskId: '@pkgs/a#test',
+        taskId: '@apps/a#test',
         hash: 'ttt',
         command: 'bun test',
-        dependencies: ['@pkgs/a#tc'],
+        dependencies: ['@apps/a#tc'],
         cache: { status: 'MISS' },
       },
       {
-        taskId: '@pkgs/b#tc',
+        taskId: '@apps/b#tc',
         hash: 'bbb',
         command: 'tsc',
         cache: { status: 'MISS' },
       },
       {
-        taskId: '@pkgs/c#tc',
+        taskId: '@apps/c#tc',
         hash: 'ccc',
         command: 'tsc',
         cache: { status: 'HIT', source: 'LOCAL' },
@@ -397,8 +397,8 @@ describe('resolveRemoteHits', () => {
       return Promise.resolve(new Set(['aaa', 'bbb']));
     });
     expect(asked.sort()).toEqual(['aaa', 'bbb', 'ttt']);
-    expect(plan.toExecute.map((task) => task.taskId)).toEqual(['@pkgs/a#test']);
-    expect(plan.remoteHits.map((task) => task.taskId)).toEqual(['@pkgs/a#tc']);
+    expect(plan.toExecute.map((task) => task.taskId)).toEqual(['@apps/a#test']);
+    expect(plan.remoteHits.map((task) => task.taskId)).toEqual(['@apps/a#tc']);
   });
 
   test('every miss found on the remote leaves nothing to execute', async () => {
@@ -414,9 +414,9 @@ describe('resolveRemoteHits', () => {
       Promise.reject(new Error('network'))
     );
     expect(plan.toExecute.map((task) => task.taskId).sort()).toEqual([
-      '@pkgs/a#tc',
-      '@pkgs/a#test',
-      '@pkgs/b#tc',
+      '@apps/a#tc',
+      '@apps/a#test',
+      '@apps/b#tc',
     ]);
   });
 });

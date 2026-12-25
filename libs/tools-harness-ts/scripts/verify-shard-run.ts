@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { ciWorkspaceRoot, isWorkspaceDirectory } from './ci-workspace-path';
 import { writeHostKey } from './package-hosts';
 import { SECRETS_RANGE_ENV } from './secrets-scan-range';
 import { turboChildEnv } from './turbo-ci-run';
@@ -37,7 +38,7 @@ import type { VerifyPlan } from './verify-shards';
 import { validatePlan } from './verify-shards';
 import { prepareStage, stageCachePaths } from './verify-stage-cache';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = ciWorkspaceRoot(import.meta.dirname);
 const DIRECTORY = join(ROOT, '.cache/verify-ci');
 const VERIFY_TIME_SCALE_ENV = 'QUINT_VERIFY_TIME_SCALE';
 
@@ -198,7 +199,8 @@ export async function runShard(
     diagnosis,
     timings: { actualMs, prefetchMs: staged.prefetchMs, executionMs },
   });
-  if (transfer) transferEvidence(index, results, env, verdict !== 0);
+  if (transfer)
+    transferEvidence({ index, results, env, failed: verdict !== 0, plan });
   logShardSummary({
     index,
     shard,
@@ -262,15 +264,22 @@ function announceFailure(
     appendFileSync(summary, `${redactSecrets(diagnosis.markdown, env)}\n`);
 }
 
-function transferEvidence(
-  index: number,
-  results: readonly Result[],
-  env: NodeJS.ProcessEnv,
-  failed: boolean
-): void {
+function transferEvidence({
+  index,
+  results,
+  env,
+  failed,
+  plan,
+}: {
+  readonly index: number;
+  readonly results: readonly Result[];
+  readonly env: NodeJS.ProcessEnv;
+  readonly failed: boolean;
+  readonly plan: VerifyPlan;
+}): void {
   try {
     if (activeProfile(env).reports) {
-      preserveFailedReports(results);
+      preserveFailedReports(results, plan);
     }
     packEvidence(index, failed);
   } catch (error) {
@@ -303,29 +312,30 @@ function packEvidence(index: number, failed: boolean): void {
   packShardEvidence(ROOT, index, paths);
 }
 
-function preserveFailedReports(results: readonly Result[]): void {
+function preserveFailedReports(
+  results: readonly Result[],
+  plan: VerifyPlan
+): void {
+  const directories = new Map(
+    plan.tasks.map((task) => [task.taskId, task.directory])
+  );
+  const stack = '@apps/product-ts';
   for (const result of results.filter((task) => !task.passed)) {
+    const dir = directories.get(result.taskId);
+    if (dir === undefined || !isWorkspaceDirectory(dir)) continue;
     if (
       /#verify:models(?::\d+){0,2}$/.test(result.taskId) ||
-      result.taskId === '@apps/product-ts#test:contract' ||
-      /@apps\/product-ts#test:contract:\d+$/.test(result.taskId)
+      (result.taskId.startsWith(stack + '#') &&
+        /#test:contract(?::\d+)?$/.test(result.taskId))
     ) {
-      const task = result.taskId.slice(0, result.taskId.indexOf('#'));
-      const modelPath = join(
-        task.replace('@', ''),
-        '.cache/harness-report/models'
-      );
-      copyModelEvidence(
-        join(ROOT, modelPath),
-        join(DIRECTORY, 'failed-reports', modelPath)
-      );
-      preserveInterruptedModels(
-        join(ROOT, task.replace('@', '')),
-        join(DIRECTORY, 'failed-reports', modelPath)
-      );
+      const modelPath = join(dir, '.cache/harness-report/models');
+      const archivedModels = join(DIRECTORY, 'failed-reports', modelPath);
+      copyModelEvidence(join(ROOT, modelPath), archivedModels);
+      preserveInterruptedModels(join(ROOT, dir), archivedModels);
     }
-    const relative = specBucket(result.taskId);
-    if (relative === null) continue;
+    const partition = /#test:spec:(\d+)$/.exec(result.taskId)?.[1];
+    if (partition === undefined) continue;
+    const relative = join(dir, '.cache/harness-report', `part-${partition}`);
     if (existsSync(join(ROOT, relative)))
       cpSync(
         join(ROOT, relative),
@@ -333,18 +343,6 @@ function preserveFailedReports(results: readonly Result[]): void {
         { recursive: true }
       );
   }
-}
-
-function specBucket(taskId: string): string | null {
-  const match = /^@(apps|libs|pkgs)\/([a-z0-9-]+)#test:spec:(\d+)$/.exec(
-    taskId
-  );
-  if (match === null) return null;
-  return join(
-    `${match[1]}/${match[2]}`,
-    '.cache/harness-report',
-    `part-${match[3]}`
-  );
 }
 
 if (import.meta.main) process.exit(await runShard(Number(process.argv[2])));
