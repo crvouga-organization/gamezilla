@@ -127,6 +127,7 @@
     & [data-turn-pill][data-emphasis="yours"] [data-turn-pill-surface] {
       background: var(--ui-color-tint-subtle);
       box-shadow: inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-tint);
+      padding-block: calc(var(--ui-space-1) / 2);
     }
     & [data-turn-pill-words] > [data-turn-pill-line] {
       display: -webkit-box;

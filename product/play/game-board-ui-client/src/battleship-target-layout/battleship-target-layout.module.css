@@ -180,6 +180,7 @@
     )
   );
   margin-inline: auto;
+  overflow-x: auto;
 }
 .confirmationSlot {
   display: flex;

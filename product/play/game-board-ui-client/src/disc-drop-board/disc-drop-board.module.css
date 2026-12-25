@@ -27,6 +27,11 @@
     );
   }
 }
+@container arena-room (height < 170px) {
+  :global([data-game-fixed="true"]) .board {
+    padding: var(--ui-space-hairline) calc(var(--ui-space-1) / 2);
+  }
+}
 @media (max-width: 879px) {
   .board {
     width: 100%;

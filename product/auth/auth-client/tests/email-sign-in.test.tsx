@@ -106,7 +106,10 @@ test('a refused resend stays beside the action and keeps the pasted link for ret
   expect(link).toHaveValue('pasted link');
   refused = false;
   fireEvent.click(send);
-  await waitFor(() => expect(screen.getByText('New link sent')).toBeTruthy());
+  const sent = await screen.findByText('New link sent');
+  // Beside the action, not a toast over it: a short dialog has no room for one.
+  expect(send.parentElement?.contains(sent)).toBe(true);
+  expect(sent).toHaveAttribute('aria-live', 'polite');
   expect(reason.isConnected).toBe(false);
   expect(screen.getByText(/a sign-in link is on its way/)).toBeTruthy();
   expect(link).toHaveValue('pasted link');
