@@ -138,3 +138,20 @@ test('the opening relay keeps the rack visible while loading and enables scoring
     'Rack 2 of 3 · 10 / 21'
   );
 });
+
+// regression: word-tiles-relay-crowded-interface
+test('the opening rack shows its score and what is next without a rules line crowding the board', async () => {
+  const puzzle = wordTilesSeedPacks[0]?.puzzles[0];
+  if (!puzzle) throw new Error('Missing opening relay');
+  const start = wordTilesPuzzleContent.rules.initial(puzzle.definition);
+  if (!start.accepted) throw new Error('The opening relay must start');
+  const lexicon = await loadLexicon(DEFAULT_LEXICON_KEY);
+  const { view } = renderRelay(puzzle.definition, start.state, {
+    status: 'ready',
+    lexicon,
+  });
+  flush();
+  expect(view.getByTestId('relay-score').textContent).toContain('Rack 1 of 3');
+  expect(view.getByText(/^Up next · /)).toBeTruthy();
+  expect(view.queryByText(/Play once per rack/)).toBeNull();
+});
