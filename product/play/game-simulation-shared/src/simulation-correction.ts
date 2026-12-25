@@ -1,6 +1,16 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
-import type { RollbackTimeline } from './rollback-timeline';
+import type { RollbackInsert, RollbackTimeline } from './rollback-timeline';
+import { SimulationAuthorityClock } from './simulation-authority-clock';
+import type {
+  SimulationRelayedInputPayload,
+  SimulationSnapshotPayload,
+} from './simulation-messages';
+import { SimulationPlayhead } from './simulation-playhead';
+import {
+  replicaAuthorityTick,
+  replicaInputLead,
+} from './simulation-replica-snapshots';
 
 const SETTLE_MS = 200;
 
@@ -10,15 +20,72 @@ type Settling = {
   readonly at: number;
 };
 
-export class SimulationCorrection {
+type Timeline = RollbackTimeline<unknown, unknown>;
+
+export class SimulationPlayerPlayback {
+  private readonly clock: SimulationAuthorityClock;
+  private readonly pace: SimulationPlayhead;
   private shown: unknown = null;
   private shownTick = 0;
   private settling: Settling | null = null;
   private corrected = false;
+  private readonly lead;
+  private readonly stamped = new Map<string, number>();
+  private arrivedAt = 0;
+  tick: number | null = null;
+  predicted = false;
+  through = 0;
 
-  constructor(private readonly simulation: RegisteredSimulation) {}
+  constructor(
+    private readonly simulation: RegisteredSimulation,
+    onDevice = false
+  ) {
+    const { tickRate } = simulation.timing;
+    assert.positive(tickRate, 'player tick rate must be positive');
+    this.clock = new SimulationAuthorityClock(tickRate);
+    this.pace = new SimulationPlayhead(tickRate);
+    this.lead = replicaInputLead({ simulation, onDevice });
+  }
 
-  mark(): void {
+  arrive(snapshot: SimulationSnapshotPayload, at: number): void {
+    assert.number(at, 'player arrival time must be finite');
+    this.arrivedAt = at;
+    if (!snapshot.paused) this.clock.arrive(snapshot.tick, at);
+  }
+
+  reset(resetLead: boolean): void {
+    assert.defined(this.clock, 'player clock must remain defined');
+    this.clock.reset();
+    this.pace.reset();
+    this.resetCorrection();
+    this.stamped.clear();
+    this.tick = null;
+    if (resetLead) this.lead.reset();
+  }
+
+  follow(tick: number, now: number): void {
+    assert.number(tick, 'displayed player tick must be finite');
+    this.tick = tick;
+    this.pace.reset();
+    this.pace.advance(tick, now);
+    this.resetCorrection();
+  }
+
+  stamp(side: string, sequence: number, tick: number): void {
+    assert.nonNegativeInteger(tick, 'stamped tick invalid');
+    if (this.stamped.size < 256) this.stamped.set(`${side}:${sequence}`, tick);
+  }
+
+  relay(payload: SimulationRelayedInputPayload, result: RollbackInsert): void {
+    if (result === 'inserted' || result === 'moved') this.correct();
+    const key = `${payload.playerId}:${payload.sequence}`;
+    const stampedTick = this.stamped.get(key);
+    if (stampedTick === undefined) return;
+    this.stamped.delete(key);
+    this.lead.observe(stampedTick, payload.at);
+  }
+
+  correct(): void {
     assert.defined(
       this.simulation,
       'simulation correction requires a registered simulation'
@@ -26,7 +93,57 @@ export class SimulationCorrection {
     this.corrected = true;
   }
 
-  reset(): void {
+  authorityTick(snapshot: SimulationSnapshotPayload, now: number): number {
+    if (this.clock.started())
+      return Math.max(snapshot.tick, this.clock.tick(now));
+    return replicaAuthorityTick(
+      snapshot.tick,
+      this.arrivedAt,
+      now,
+      this.simulation.timing.tickRate
+    );
+  }
+
+  target(snapshot: SimulationSnapshotPayload, now: number): number {
+    return this.authorityTick(snapshot, now) + this.lead.current();
+  }
+
+  sample(
+    timeline: Timeline,
+    target: number,
+    now: number,
+    request?: (target: number) => void
+  ): unknown | null {
+    assert.number(now, 'predicted sample timestamp must be finite');
+    const advanced = this.pace.advance(target, now);
+    const nearest = Math.round(advanced);
+    const at = Math.max(
+      timeline.confirmedTick(),
+      this.tick ?? Number.NEGATIVE_INFINITY,
+      Math.abs(advanced - nearest) < 1e-9 ? nearest : advanced
+    );
+    if (!timeline.advancePrediction(at, request)) return null;
+    const tick = Math.min(at, timeline.presentTick());
+    this.pace.hold(tick);
+    this.through = tick;
+    const state =
+      redrawnAt(this.simulation, timeline, tick) ?? timeline.present();
+    const { canPresentPrediction, presentPrediction } =
+      this.simulation.presentation;
+    if (canPresentPrediction?.(timeline.confirmed(), state) === false) {
+      this.predicted = false;
+      const confirmed = timeline.confirmedTick();
+      if (this.tick !== null && confirmed < this.tick) return null;
+      this.tick = confirmed;
+      return timeline.confirmed();
+    }
+    this.tick = tick;
+    this.predicted = true;
+    const predicted = this.present(state, tick, now, timeline);
+    return presentPrediction?.(timeline.confirmed(), predicted) ?? predicted;
+  }
+
+  private resetCorrection(): void {
     assert.defined(
       this.simulation,
       'simulation correction requires a registered simulation'
@@ -36,7 +153,7 @@ export class SimulationCorrection {
     this.corrected = false;
   }
 
-  present(
+  private present(
     state: unknown,
     tick: number,
     now: number,
@@ -74,7 +191,7 @@ export class SimulationCorrection {
   }
 }
 
-export function redrawnAt(
+function redrawnAt(
   simulation: RegisteredSimulation,
   timeline: RollbackTimeline<unknown, unknown>,
   tick: number

@@ -14,6 +14,7 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import { SimulationPlayerPlayback } from './simulation-correction';
 import {
   SimulationInputRelayed,
   type SimulationSnapshotPayload,
@@ -22,11 +23,10 @@ import {
 } from './simulation-messages';
 import {
   positionStream,
-  SimulationPlayerPlayback,
   type SimulationPosition,
-  simulationPosition,
   SimulationSpectatorPlayback,
   type SpectatedFrame,
+  simulationPosition,
 } from './simulation-playback';
 import type {
   replicaTimeline,
