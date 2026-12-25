@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import ts from 'typescript';
 import { refactorStrictTsSourceFile } from './refactor-strict-ts';
 
@@ -35,7 +36,7 @@ function transformAndTypecheck(
   readonly counts: Readonly<Record<string, number | undefined>>;
   readonly diagnostics: readonly string[];
 } {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const dir = mkdtempSync(join(cache, 'refactor-strict-'));
   try {

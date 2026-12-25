@@ -714,6 +714,12 @@
     "count": 1
   },
   {
+    "file": "pkgs/ui-quality-shared-ts/tests/presets.test.ts",
+    "find": "'pkgs\\\\ui-root-client-ts\\\\src\\\\theme.ts'",
+    "replace": "'platform\\\\ui\\\\ui-client\\\\src\\\\theme.ts'",
+    "count": 1
+  },
+  {
     "file": "pkgs/ui-testing-bun-webview-server-ts/src/browser-call-diagnostics.ts",
     "find": "ui-testing-bun-webview-shared-ts[/",
     "replace": "ui-testing-bun-webview-shared[/",

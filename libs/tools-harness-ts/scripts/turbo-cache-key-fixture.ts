@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import {
   jsonObject,
   jsonObjectFromText,
@@ -16,7 +17,7 @@ import {
 
 type DryTask = { taskId: string; hash: string; inputs: Record<string, string> };
 
-const ROOT_TURBO = join(import.meta.dirname, '../../../turbo.json');
+const ROOT_TURBO = join(findWorkspaceRoot(import.meta.dirname), 'turbo.json');
 const rootTurbo = jsonObjectFromText(
   readFileSync(ROOT_TURBO, 'utf8'),
   'turbo.json'
@@ -102,7 +103,10 @@ export function dry(
   const stdout = execFileSync(
     process.execPath,
     [
-      join(import.meta.dirname, '../../../node_modules/turbo/bin/turbo'),
+      join(
+        findWorkspaceRoot(import.meta.dirname),
+        'node_modules/turbo/bin/turbo'
+      ),
       'run',
       ...tasks,
       '--framework-inference=false',

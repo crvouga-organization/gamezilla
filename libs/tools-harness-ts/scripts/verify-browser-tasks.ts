@@ -2,6 +2,7 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { toolchainsFor } from './task-toolchains';
 import { verifyPlanOf } from './verify-plan-json';
 import type { VerifyPlan } from './verify-shards';
@@ -47,7 +48,10 @@ if (import.meta.main) {
   const plan = verifyPlanOf(
     JSON.parse(
       readFileSync(
-        join(import.meta.dirname, '../../../.cache/verify-ci/plan.json'),
+        join(
+          findWorkspaceRoot(import.meta.dirname),
+          '.cache/verify-ci/plan.json'
+        ),
         'utf8'
       )
     )

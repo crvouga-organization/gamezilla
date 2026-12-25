@@ -9,6 +9,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { traverse } from './agent-graph';
 import { options, render, run } from './agent-output';
 import { query } from './agent-query';
@@ -91,7 +92,7 @@ function fixture(root: string) {
 }
 
 test('local language service resolves aliases and invalidates edits, config and malformed caches', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
   const cwd = process.cwd();
@@ -129,7 +130,7 @@ test('local language service resolves aliases and invalidates edits, config and 
 }, 20000);
 
 test('focused checks regenerate feature variants before testing a stale workspace', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
   try {
@@ -157,7 +158,7 @@ test('focused checks regenerate feature variants before testing a stale workspac
 });
 
 test('sessions are opt-in and omit queries, content and arguments', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
   try {
@@ -305,7 +306,7 @@ function gitAt(cwd: string, ...args: string[]) {
 }
 
 test('scope reports only local issue commits affecting this owner', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'agent-'));
   try {

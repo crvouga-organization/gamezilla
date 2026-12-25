@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import {
   arrayOf,
   isRecord,
@@ -22,7 +23,10 @@ import {
 import { resolveCacheFlag } from './turbo-ci-run';
 import { wallArtifactQuery } from './turbo-preflight';
 
-const turbo = join(import.meta.dirname, '../../../node_modules/.bin/turbo');
+const turbo = join(
+  findWorkspaceRoot(import.meta.dirname),
+  'node_modules/.bin/turbo'
+);
 const sentinel = 'fixture-secret-must-never-enter-a-cache-artifact';
 
 type OutputsTask = { readonly outputs?: readonly string[] };
@@ -38,7 +42,10 @@ function isWorkspaceTurbo(
 }
 
 const workspaceTasks = parseJson(
-  readFileSync(join(import.meta.dirname, '../../../turbo.json'), 'utf8'),
+  readFileSync(
+    join(findWorkspaceRoot(import.meta.dirname), 'turbo.json'),
+    'utf8'
+  ),
   isWorkspaceTurbo,
   'turbo.json'
 ).tasks;
@@ -60,6 +67,7 @@ function isTaskPlan(value: unknown): value is {
 function emitSource(name: string): string {
   return `
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 if (process.env.BUILD_FAIL === 'yes') process.exit(7);
 mkdirSync('dist', { recursive: true });
 mkdirSync('.cache/harness-report/part-0/evidence', {recursive: true});

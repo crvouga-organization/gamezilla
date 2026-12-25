@@ -10,6 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import {
   downloadArtifact,
   githubArtifactsApi,
@@ -53,8 +54,8 @@ function committedCostsPath(env?: NodeJS.ProcessEnv): string {
 }
 
 export const MEASURED_COSTS_PATH = join(
-  import.meta.dirname,
-  '../../../.cache/verify-ci/measured-costs.json'
+  findWorkspaceRoot(import.meta.dirname),
+  '.cache/verify-ci/measured-costs.json'
 );
 
 export function readScheduleCosts(
