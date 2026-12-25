@@ -34,7 +34,7 @@ function sizingCommand() {
 }
 
 const PR_SIZING_CASES = [
-  [1, { filename: 'README.md' }, 1],
+  [1, { filename: 'README.md' }, 1, true],
   [1, { filename: 'mise.toml' }, 12],
   [
     1,
@@ -101,7 +101,8 @@ const PR_SIZING_CASES = [
     12,
   ],
   [101, { filename: 'README.md' }, 12],
-  [1, { filename: 'README.md' }, 1],
+  [1, { filename: 'README.md', previous_filename: 'docs/guide.md' }, 12],
+  [1, { filename: 'SECURITY.md', previous_filename: 'README.md' }, 1, true],
 ] as const;
 
 test('PR sizing accounts for shared sources and renames', () => {
@@ -115,7 +116,7 @@ test('PR sizing accounts for shared sources and renames', () => {
         mode: 0o755,
       }
     );
-    for (const [count, file, expected] of PR_SIZING_CASES) {
+    for (const [count, file, expected, solo] of PR_SIZING_CASES) {
       const env = {
         ...sizingEnv(dir),
         NUMBER: '1',
@@ -128,7 +129,7 @@ test('PR sizing accounts for shared sources and renames', () => {
       expect(spawnSync('bash', ['-c', command], { env }).status).toBe(0);
       const shards = Array.from({ length: expected }, (_, index) => index + 1);
       expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
-        'shards=' + JSON.stringify(shards)
+        (solo ? 'solo=true\n' : '') + 'shards=' + JSON.stringify(shards)
       );
     }
   } finally {
