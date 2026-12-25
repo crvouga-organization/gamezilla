@@ -6,6 +6,8 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-shared#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
         "@platform/http-context-client#src",
         "@platform/object-store-client#src",
         "@platform/object-store-shared#src",

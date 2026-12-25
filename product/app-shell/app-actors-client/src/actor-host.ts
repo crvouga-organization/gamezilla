@@ -21,6 +21,9 @@ export function installBrowserActors(
   const pooled = new Set([
     'chess-computation',
     'study-pgn',
+    'game-replay',
+    'feedback-media',
+    'personal-data-export',
     'sokoban-relay',
     'battleship-analysis',
     'connect-four-analysis',

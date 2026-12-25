@@ -1,6 +1,7 @@
 import { type ActorRef, openRemoteActor } from '@platform/actor-shared/actor';
 
-const PART_LENGTH = 256 * 1024;
+const MIN_PART_LENGTH = 262_143;
+const PART_LENGTH = MIN_PART_LENGTH + 1;
 const SUMMARY = 'text/plain;charset=utf-8';
 const DETAIL = 'application/json;charset=utf-8';
 
@@ -28,7 +29,7 @@ async function encode(
 ) {
   const parts: Blob[] = [];
   let start = 0;
-  const maxParts = Math.ceil(text.length / (PART_LENGTH - 1));
+  const maxParts = Math.ceil(text.length / MIN_PART_LENGTH);
   for (let index = 0; index < maxParts && start < text.length; index++) {
     const end = completeCharacter(
       text,

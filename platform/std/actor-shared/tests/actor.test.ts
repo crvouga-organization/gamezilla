@@ -245,7 +245,7 @@ test('warm modules use spare capacity, and pressure drains leases without interr
   pool.warm((slot) => warm.push(slot.id));
   const signal = new AbortController().signal;
   const a = await pool.acquire(signal);
-  expect(a.resource.id).toBe(warm[0]);
+  expect(warm).toEqual([a.resource.id]);
   const b = await pool.acquire(signal);
   pool.setPressure(true);
   pool.warm((slot) => warm.push(slot.id));

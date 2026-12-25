@@ -8,8 +8,8 @@ import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local
 import { SCHEMA_EPOCH } from '@platform/sync-engine-client/local-schema';
 import {
   getLocalSchemaTargetVersion,
-  migrateLocalSchema,
   type MigrateLocalSchemaOptions,
+  migrateLocalSchema,
 } from '@platform/sync-engine-client/local-schema-migrate';
 import {
   type MergeProgramInput,

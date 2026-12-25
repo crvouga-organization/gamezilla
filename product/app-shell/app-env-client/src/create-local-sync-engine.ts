@@ -44,13 +44,13 @@ import type { ConfigService } from '@product/auth-shared/config-service-types';
 import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
 import { traceBrowserStartup } from './browser-boundaries';
 import {
+  appHeldTopicProgram,
   type ClientPubSubArgs,
   readPubSubUrlFromLocalDb,
   sessionPubSubCredentials,
 } from './create-client-pubsub';
 import { initializeWithOwnerHandoff } from './initialize-with-owner-handoff';
 import { openMainSqlClient } from './open-main-sql-client';
-import { appHeldTopicProgram } from './sqlite-topic-program';
 import type { SyncApiFetch } from './sync-api';
 import {
   appBlobTransport,
@@ -255,6 +255,20 @@ function webChangeBridge(db: SqlClient) {
   };
 }
 
+function schemaOptions(app: ComposedSubs, db: SqlClient) {
+  return {
+    domainSchema: app.schema,
+    ownerProgram:
+      typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string' &&
+      isChangeNotifyingSqlClient(db) &&
+      'sqliteSchema' in app.mutations &&
+      app.mutations.sqliteSchema === app.schema &&
+      'sqliteCache' in app.mutations &&
+      app.mutations.sqliteCache === app.tableNames,
+    cacheTableNames: app.tableNames,
+  };
+}
+
 function buildEngine(params: {
   readonly args: CreateAppLocalSyncEngineArgs;
   readonly app: ComposedSubs;
@@ -271,17 +285,7 @@ function buildEngine(params: {
   const pubsubUrlHolder = pubsubUrlHolderFor(args.databaseName);
   return createLocalSyncEngine({
     db,
-    localSchema: {
-      domainSchema: app.schema,
-      ownerProgram:
-        typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string' &&
-        isChangeNotifyingSqlClient(db) &&
-        'sqliteSchema' in app.mutations &&
-        app.mutations.sqliteSchema === app.schema &&
-        'sqliteCache' in app.mutations &&
-        app.mutations.sqliteCache === app.tableNames,
-      cacheTableNames: app.tableNames,
-    },
+    localSchema: schemaOptions(app, db),
     ...(args.mutationRegistry !== undefined
       ? { mutationRegistry: args.mutationRegistry }
       : { loadMutationRegistry: args.loadMutationRegistry }),

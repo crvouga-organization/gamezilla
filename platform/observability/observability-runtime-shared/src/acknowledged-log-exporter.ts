@@ -4,8 +4,8 @@ import type {
   ReadableLogRecord,
 } from '@opentelemetry/sdk-logs';
 import type { Timers } from '@platform/clock-shared/types';
+import { type OtlpTransport, postOtlp } from './http-otlp-exporter';
 import { acknowledgementBytes } from './otlp-acknowledgement';
-import { type OtlpTransport, postOtlp } from './otlp-request';
 
 export class AcknowledgedLogExporter implements LogRecordExporter {
   readonly #pending = new Set<Promise<void>>();

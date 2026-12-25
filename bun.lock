@@ -1302,12 +1302,10 @@
         "@opentelemetry/instrumentation": "catalog:",
         "@opentelemetry/instrumentation-fetch": "catalog:",
         "@opentelemetry/otlp-transformer": "catalog:",
-        "@opentelemetry/resources": "catalog:",
         "@opentelemetry/sdk-logs": "catalog:",
         "@opentelemetry/sdk-metrics": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@opentelemetry/sdk-trace-web": "catalog:",
-        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/browser-shared": "workspace:*",
@@ -1428,6 +1426,30 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/observability/observability-transport-client": {
+      "name": "@platform/observability-transport-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@opentelemetry/api": "catalog:",
+        "@opentelemetry/otlp-transformer": "catalog:",
+        "@opentelemetry/resources": "catalog:",
+        "@opentelemetry/sdk-logs": "catalog:",
+        "@opentelemetry/sdk-metrics": "catalog:",
+        "@opentelemetry/sdk-trace-base": "catalog:",
+        "@platform/actor-shared": "workspace:*",
+        "@platform/browser-shared": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+        "@platform/observability-runtime-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@platform/browser-client": "workspace:*",
+        "@platform/observability-client": "workspace:*",
+        "@platform/observability-shared": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -4462,6 +4484,7 @@
         "@platform/observability-client": "workspace:*",
         "@platform/observability-runtime-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
+        "@platform/observability-transport-client": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
         "@platform/pubsub-websocket-shared": "workspace:*",
         "@platform/room-shared": "workspace:*",
@@ -6271,10 +6294,8 @@
         "@product/battleship-client": "workspace:*",
         "@product/chess-root-client": "workspace:*",
         "@product/connect-four-client": "workspace:*",
-        "@product/game-catalog-shared": "workspace:*",
         "@product/game-menu-client": "workspace:*",
         "@product/game-plugins-shared": "workspace:*",
-        "@product/game-session-client": "workspace:*",
         "@product/hearts-client": "workspace:*",
         "@product/light-cycles-client": "workspace:*",
         "@product/numberlink-client": "workspace:*",
@@ -6285,7 +6306,6 @@
         "@product/word-tiles-client": "workspace:*",
       },
       "devDependencies": {
-        "@platform/actor-shared": "workspace:*",
         "@solidjs/web": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -6425,6 +6445,20 @@
         "@platform/fs-server": "workspace:*",
         "@platform/message-shared": "workspace:*",
         "@product/game-simulation-shared": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "product/game-catalog/game-replay-client": {
+      "name": "@product/game-replay-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@product/game-catalog-shared": "workspace:*",
+        "@product/game-session-client": "workspace:*",
+      },
+      "devDependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -11339,6 +11373,8 @@
 
     "@platform/observability-shared": ["@platform/observability-shared@workspace:platform/observability/observability-shared"],
 
+    "@platform/observability-transport-client": ["@platform/observability-transport-client@workspace:platform/observability/observability-transport-client"],
+
     "@platform/openslo-server": ["@platform/openslo-server@workspace:platform/spec-languages/openslo-server"],
 
     "@platform/openslo-shared": ["@platform/openslo-shared@workspace:platform/spec-languages/openslo-shared"],
@@ -11778,6 +11814,8 @@
     "@product/game-puzzle-harness": ["@product/game-puzzle-harness@workspace:product/play/game-puzzle-harness"],
 
     "@product/game-puzzle-shared": ["@product/game-puzzle-shared@workspace:product/play/game-puzzle-shared"],
+
+    "@product/game-replay-client": ["@product/game-replay-client@workspace:product/game-catalog/game-replay-client"],
 
     "@product/game-scenarios-harness": ["@product/game-scenarios-harness@workspace:product/game-catalog/game-scenarios-harness"],
 

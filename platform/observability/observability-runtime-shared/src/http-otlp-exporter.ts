@@ -1,8 +1,8 @@
 import type { ISerializer } from '@opentelemetry/otlp-transformer';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Timers } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import { acknowledgementBytes } from './otlp-acknowledgement';
-import { type OtlpTransport, postOtlp } from './otlp-request';
 
 type Outcome = { readonly code: 0 | 1; readonly error?: Error };
 
@@ -114,4 +114,36 @@ export class HttpOtlpExporter<T, R> {
     if (!Number.isSafeInteger(rejected) || rejected !== 0)
       throw new Error('OTLP records rejected');
   }
+}
+
+export type PrepareOtlp<T> = (
+  payload: T,
+  signal: AbortSignal
+) => Promise<ArrayBuffer | null> | null;
+
+export type OtlpTransport<T> = HttpClient & {
+  readonly prepare?: PrepareOtlp<T>;
+};
+
+export async function postOtlp<T>(
+  args: {
+    readonly http: OtlpTransport<T>;
+    readonly signal: AbortSignal;
+    readonly payload: T;
+    readonly serializer: ISerializer<T, unknown>;
+  },
+  send: (body: ArrayBuffer) => Promise<Response>
+): Promise<Response> {
+  const pending = args.http.prepare?.(args.payload, args.signal);
+  const prepared = pending ? await pending : null;
+  args.signal.throwIfAborted();
+  if (prepared) return send(prepared);
+  const bytes = args.serializer.serializeRequest(args.payload);
+  if (bytes === undefined) throw new Error('OTLP serialization failed');
+  const body =
+    bytes.buffer instanceof ArrayBuffer &&
+    bytes.buffer.byteLength === bytes.byteLength
+      ? bytes.buffer
+      : bytes.slice().buffer;
+  return send(body);
 }

@@ -1,7 +1,7 @@
 import { type ActorRef, openRemoteActor } from '@platform/actor-shared/actor';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import type { Timers } from '@platform/clock-shared/types';
-import type { PrepareOtlp } from '@platform/observability-runtime-shared/otlp-request';
+import type { PrepareOtlp } from '@platform/observability-runtime-shared/http-otlp-exporter';
 import {
   logBatch,
   metricBatch,
@@ -22,31 +22,12 @@ export function browserTelemetryPreparation(
 ) {
   let actor: Encoder | null = null;
   let idle: unknown;
-  let leaving = false;
   function stop() {
     timers.clearTimeout(idle);
     actor?.stop();
     actor = null;
   }
-  // A pagehide may precede visibilitychange. Release pending work to the
-  // inline serializer before the SDK's flush, including when entering BFCache.
-  const leave = page.onLeave(
-    () => {
-      leaving = true;
-      stop();
-    },
-    { first: true }
-  );
-  const resume = page.onReturn(() => {
-    leaving = false;
-  });
-  const visibility = page.onVisibility(
-    (hidden) => {
-      if (hidden) stop();
-    },
-    { first: true }
-  );
-
+  const { active, dispose } = observePage(page, stop);
   async function run(
     encoder: Encoder,
     snapshot: () => TelemetryBatch,
@@ -71,7 +52,7 @@ export function browserTelemetryPreparation(
     snapshot: (payload: T) => TelemetryBatch
   ): PrepareOtlp<T> {
     return (payload, signal) => {
-      if (leaving || page.isHidden() || size(payload) < MIN_BATCH) return null;
+      if (!active() || size(payload) < MIN_BATCH) return null;
       actor ??= openRemoteActor(telemetryBatch);
       if (!actor || actor.pending() >= MAX_PENDING_BATCHES) return null;
       return run(actor, () => snapshot(payload), signal);
@@ -94,6 +75,33 @@ export function browserTelemetryPreparation(
         ),
       metricBatch
     ),
+    dispose,
+  };
+}
+
+function observePage(page: PageLifecycle, stop: () => void) {
+  let leaving = false;
+  // A pagehide may precede visibilitychange. Release pending work to the
+  // inline serializer before the SDK's flush, including when entering BFCache.
+  const leave = page.onLeave(
+    () => {
+      leaving = true;
+      stop();
+    },
+    { first: true }
+  );
+  const resume = page.onReturn(() => {
+    leaving = false;
+  });
+  const visibility = page.onVisibility(
+    (hidden) => {
+      if (hidden) stop();
+    },
+    { first: true }
+  );
+
+  return {
+    active: () => !leaving && !page.isHidden(),
     dispose() {
       leaving = true;
       leave();

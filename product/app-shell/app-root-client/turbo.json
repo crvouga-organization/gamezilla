@@ -32,6 +32,7 @@
         "@platform/observability-client#src",
         "@platform/observability-runtime-shared#src",
         "@platform/observability-shared#src",
+        "@platform/observability-transport-client#src",
         "@platform/pubsub-shared#src",
         "@platform/pubsub-websocket-shared#src",
         "@platform/room-shared#src",

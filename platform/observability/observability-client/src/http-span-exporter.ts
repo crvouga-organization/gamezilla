@@ -5,7 +5,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import {
   type OtlpTransport,
   postOtlp,
-} from '@platform/observability-runtime-shared/otlp-request';
+} from '@platform/observability-runtime-shared/http-otlp-exporter';
 
 const MAX_SPAN_EXPORT_BYTES = 64 * 1024 * 1024;
 

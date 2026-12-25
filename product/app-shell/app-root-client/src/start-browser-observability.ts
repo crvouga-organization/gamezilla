@@ -16,7 +16,6 @@ import {
 import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
 import { reportLayoutStability } from '@platform/observability-client/layout-stability-telemetry';
 import { installMainThreadStallWatch } from '@platform/observability-client/main-thread-stall';
-import { browserTelemetryPreparation } from '@platform/observability-client/telemetry-preparation';
 import { AcknowledgedLogExporter } from '@platform/observability-runtime-shared/acknowledged-log-exporter';
 import { acknowledgedMetricExporter } from '@platform/observability-runtime-shared/acknowledged-metric-exporter';
 import { TelemetryOutbox } from '@platform/observability-runtime-shared/telemetry-outbox';
@@ -25,6 +24,7 @@ import {
   type ExperienceOsFamily,
   recordExperience,
 } from '@platform/observability-shared/experience-metrics';
+import { browserTelemetryPreparation } from '@platform/observability-transport-client/telemetry-preparation';
 import {
   installBrowserObservabilityBoundaries,
   setBrowserTraceFlush,

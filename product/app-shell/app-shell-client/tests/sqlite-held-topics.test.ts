@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { raw } from '@platform/sql-shared/sql';
-import { appHeldTopicProgram } from '@product/app-env-client/sqlite-topic-program';
+import { appHeldTopicProgram } from '@product/app-env-client/create-client-pubsub';
 import { run } from '@product/app-shell-client/sqlite-merge-program';
 import {
   APP,

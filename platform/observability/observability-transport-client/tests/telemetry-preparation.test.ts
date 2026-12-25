@@ -29,12 +29,12 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Timers } from '@platform/clock-shared/types';
 import { createBrowserTelemetry } from '@platform/observability-client/browser';
 import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
-import entry from '@platform/observability-client/telemetry-batch.actor';
-import { browserTelemetryPreparation } from '@platform/observability-client/telemetry-preparation';
 import { AcknowledgedLogExporter } from '@platform/observability-runtime-shared/acknowledged-log-exporter';
 import { acknowledgedMetricExporter } from '@platform/observability-runtime-shared/acknowledged-metric-exporter';
 import { GuardedLogExporter } from '@platform/observability-runtime-shared/guarded-log-exporter';
 import { ATTR } from '@platform/observability-shared/attributes';
+import entry from '@platform/observability-transport-client/telemetry-batch.actor';
+import { browserTelemetryPreparation } from '@platform/observability-transport-client/telemetry-preparation';
 
 const context = {
   spanId: 'a'.repeat(16),
@@ -234,13 +234,10 @@ test.each(['hide', 'leave', 'timeout', 'shutdown'])(
   }
 );
 
-test('browser exporters guard records before preparation and keep HTTP acknowledgement handling', async () => {
-  const { timers } = createHarnessClock();
-  const prepare = browserTelemetryPreparation(
-    createInMemoryPage().page,
-    timers
-  );
-  const remove = installTelemetryWorker(timers);
+function collectingExporters(
+  timers: Timers,
+  prepare: ReturnType<typeof browserTelemetryPreparation>
+) {
   const captured: string[] = [];
   const posted: string[] = [];
   const logExporter = new GuardedLogExporter(
@@ -271,6 +268,20 @@ test('browser exporters guard records before preparation and keep HTTP acknowled
       },
     },
     timers
+  );
+  return { captured, posted, logExporter, metricExporter };
+}
+
+test('browser exporters guard records before preparation and keep HTTP acknowledgement handling', async () => {
+  const { timers } = createHarnessClock();
+  const prepare = browserTelemetryPreparation(
+    createInMemoryPage().page,
+    timers
+  );
+  const remove = installTelemetryWorker(timers);
+  const { captured, posted, logExporter, metricExporter } = collectingExporters(
+    timers,
+    prepare
   );
   try {
     const records = logRecords().map((record) => ({

@@ -212,6 +212,9 @@
       "@platform/observability-shared/*": [
         "./platform/observability/observability-shared/src/*"
       ],
+      "@platform/observability-transport-client/*": [
+        "./platform/observability/observability-transport-client/src/*"
+      ],
       "@platform/openslo-server/*": [
         "./platform/spec-languages/openslo-server/src/*"
       ],
@@ -703,6 +706,9 @@
       ],
       "@product/game-puzzle-shared/*": [
         "./product/play/game-puzzle-shared/src/*"
+      ],
+      "@product/game-replay-client/*": [
+        "./product/game-catalog/game-replay-client/src/*"
       ],
       "@product/game-scenarios-harness/*": [
         "./product/game-catalog/game-scenarios-harness/src/*"

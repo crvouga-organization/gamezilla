@@ -19,7 +19,7 @@ describe('app-subs-boot parity with app-subs', () => {
   test('declares the exact same subs, tables, domains, queries, sessionQueries, and topicMap', () => {
     expect(BOOT_APP.subNames).toEqual(FULL_APP.subNames);
     expect(BOOT_APP.tableNames).toEqual(FULL_APP.tableNames);
-    expect(localSchema.cacheTableNames).toEqual(BOOT_APP.tableNames);
+    expect(BOOT_APP.tableNames).toEqual(localSchema.cacheTableNames);
     expect(localSchema.domainSchema.snapshot()).toEqual(
       BOOT_APP.schema.snapshot()
     );

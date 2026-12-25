@@ -15,10 +15,10 @@ export function nextTurn(
       signal.removeEventListener('abort', cancel);
       resolve();
     }, 0);
-    function cancel() {
+    const cancel = () => {
       timers.clearTimeout(handle);
       resolve();
-    }
+    };
     signal.addEventListener('abort', cancel, { once: true });
   });
 }

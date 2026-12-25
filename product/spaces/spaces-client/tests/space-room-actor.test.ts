@@ -17,8 +17,8 @@ import {
   Increment,
 } from '@product/spaces-shared/counter';
 import { composeSpaceRoomModule } from '@product/spaces-shared/load-game-plugins';
-import { seatedSpaceModule } from '@product/spaces-shared/space-device-runtime';
 import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
+import { seatedSpaceModule } from '@product/spaces-shared/space-device-runtime';
 import {
   SpaceMembersRoomAttr,
   SpaceSeatJoined,
