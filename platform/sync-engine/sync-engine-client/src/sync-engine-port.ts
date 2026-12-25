@@ -64,6 +64,10 @@ export type WatchSubscription<T> = {
   readonly subscribe: (listener: () => void) => () => void;
 };
 
+export type SqlWatchSubscription<T> = WatchSubscription<readonly T[]> & {
+  readonly getRowPages?: () => readonly (readonly T[])[];
+};
+
 export type ClearLocalDataReason =
   | 'cache'
   | 'signed-out'
@@ -74,7 +78,7 @@ export type SyncEngine = {
   readonly db: SqlClient;
   watch<T extends Record<string, unknown>>(
     query: Sql<T>
-  ): WatchSubscription<readonly T[]>;
+  ): SqlWatchSubscription<T>;
   openQuery<D extends ObservableQuery>(
     def: D,
     params: QueryParams<D>

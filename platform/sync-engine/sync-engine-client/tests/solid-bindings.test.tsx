@@ -2,7 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
-import { createQuery } from '@platform/sync-engine-client/create-query';
+import {
+  createMappedQuery,
+  createQuery,
+} from '@platform/sync-engine-client/create-query';
 import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
 // regression: sync-engine-self-export-skips-tsx
 import {
@@ -239,4 +242,65 @@ test('opening a screen presents the first local answer together', async () => {
   await Promise.resolve();
   flush();
   expect(view.container.textContent).toBe('readysaved');
+});
+
+test('mapped SQL watches project each new row once across sparse updates and moves', () => {
+  const fake = createFakeEngine();
+  let projections = 0;
+  type Item = { label: string };
+  let items: () => readonly Item[] = () => [];
+  let has: (label: string) => boolean = () => false;
+  function Read() {
+    const result = createMappedQuery(
+      () => sql<Row>`SELECT id FROM notes`,
+      (row) => {
+        projections++;
+        return { label: row.id };
+      }
+    );
+    items = result.rows;
+    has = (label) => result.some((item) => item.label === label);
+    return null;
+  }
+  const view = render(() => (
+    <SyncEngineProvider value={fake.engine}>
+      <Read />
+    </SyncEngineProvider>
+  ));
+  const watch = fake.watches.values().next().value;
+  if (!watch) throw new Error('expected a watch');
+  const initial = Array.from({ length: 5000 }, (_, i) => ({ id: String(i) }));
+  watch.emit(initial);
+  flush();
+  const before = items();
+  expect(before).toHaveLength(5000);
+  expect(projections).toBe(5000);
+
+  const unchanged = initial.slice(0, 4999);
+  let pages = [unchanged, [{ id: 'changed' }]];
+  Object.assign(watch, {
+    getRowPages: () => pages,
+    getSnapshot: () => {
+      throw new Error('mapped reads should use pages');
+    },
+  });
+  watch.emit([]);
+  flush();
+  expect(has('changed')).toBe(true);
+  const changed = items();
+  expect(changed[0]).toBe(before[0]);
+  expect(changed.at(-1)?.label).toBe('changed');
+  expect(before.at(-1)?.label).toBe('4999');
+  expect(projections).toBe(5001);
+  watch.emit([]);
+  flush();
+  expect(items()).toBe(changed);
+  pages = pages.toReversed();
+  watch.emit([]);
+  flush();
+  expect(items()[0]).toBe(changed.at(-1));
+  expect(items()[1]).toBe(before[0]);
+  expect(projections).toBe(5001);
+  view.unmount();
+  expect(watch.listenerCount()).toBe(0);
 });

@@ -27,8 +27,9 @@ import {
   resolveScreenQueryOpening,
   ScreenQueryOpening,
 } from './screen-query-opening';
+import { flattenPages } from './sql-watch-rows';
 import { useSyncEngineInstance } from './sync-engine-context';
-import type { WatchSubscription } from './sync-engine-port';
+import type { SqlWatchSubscription } from './sync-engine-port';
 
 export type QueryResult<T> = {
   readonly rows: Accessor<readonly T[]>;
@@ -39,24 +40,23 @@ function watchKey(query: Sql<unknown>): string {
   return `${query.sql}\u0000${JSON.stringify(query.values)}`;
 }
 
-function createSqlQuery<T extends Record<string, unknown>>(
-  query: Accessor<Sql<T>>
-): QueryResult<T> {
+function createSqlQuery<T extends Record<string, unknown>, V>(
+  query: Accessor<Sql<T>>,
+  read: (watch: SqlWatchSubscription<T>) => V
+): { rows: Accessor<V>; isLoading: Accessor<boolean> } {
   const engine = useSyncEngineInstance();
   const timers = resolveScreenQueryOpening(useContext(ScreenQueryOpening));
   const key = createMemo(() => watchKey(query()));
   const watch = createMemo(() => {
     key();
-    const sub: WatchSubscription<readonly T[]> = untrack(() =>
-      engine.watch(query())
-    );
+    const sub = untrack(() => engine.watch(query()));
     const changes = observeQueryRead(sub.subscribe, sub.getHydrated, timers);
     return { sub, changes };
   });
   const rows = createMemo(() => {
     const current = watch();
     current.changes();
-    return current.sub.getSnapshot();
+    return read(current.sub);
   });
   const hydrated = createMemo(() => {
     const current = watch();
@@ -67,6 +67,55 @@ function createSqlQuery<T extends Record<string, unknown>>(
   const isLoading = createMemo(() => !hydrated());
 
   return { rows, isLoading };
+}
+
+export function createMappedQuery<
+  T extends Record<string, unknown>,
+  U extends object,
+>(query: Accessor<Sql<T>>, project: (row: T) => U) {
+  const items = new WeakMap<T, U>();
+  const pages = new WeakMap<readonly T[], readonly U[]>();
+  const mapRow = (row: T) => {
+    const cached = items.get(row);
+    if (cached !== undefined) return cached;
+    const item = project(row);
+    items.set(row, item);
+    return item;
+  };
+  const mapPage = (page: readonly T[]) => {
+    const cached = pages.get(page);
+    if (cached !== undefined) return cached;
+    const mapped = page.map(mapRow);
+    pages.set(page, mapped);
+    return mapped;
+  };
+  const { rows: source, isLoading } = createSqlQuery(
+    query,
+    (sub) => sub.getRowPages?.() ?? [sub.getSnapshot()]
+  );
+  let latest:
+    | {
+        source: readonly (readonly T[])[];
+        pages: readonly (readonly U[])[];
+        flat?: readonly U[];
+      }
+    | undefined;
+  const mapped = () => {
+    const current = source();
+    if (latest === undefined || current !== latest.source)
+      latest = { source: current, pages: current.map(mapPage) };
+    return latest;
+  };
+  const rows = () => {
+    const snapshot = mapped();
+    return (snapshot.flat ??= flattenPages(snapshot.pages));
+  };
+  return {
+    rows,
+    some: (test: (row: U) => boolean) =>
+      mapped().pages.some((page) => page.some(test)),
+    isLoading,
+  };
 }
 
 function createDefinedQuery<D extends ObservableQuery>(
@@ -105,7 +154,7 @@ export function createQuery(
   params?: Accessor<QueryParams<ObservableQuery>>
 ): unknown {
   if (params === undefined && typeof first === 'function')
-    return createSqlQuery(first);
+    return createSqlQuery(first, (sub) => sub.getSnapshot());
   if (typeof first === 'function')
     assert.fail(
       'createQuery takes a definition with params, not a query accessor',
