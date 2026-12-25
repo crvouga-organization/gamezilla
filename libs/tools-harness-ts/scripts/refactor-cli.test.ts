@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { options } from './agent-output';
 import { fix } from './refactor-cli';
 
@@ -43,7 +44,7 @@ function setupDemoPackage(root: string): string {
 }
 
 test('fix supports check dry-run and write mode with idempotent strict-ts fixes', () => {
-  const cache = join(import.meta.dir, '../../../.cache');
+  const cache = join(findWorkspaceRoot(import.meta.dir), '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'refactor-cli-'));
   const cwd = process.cwd();

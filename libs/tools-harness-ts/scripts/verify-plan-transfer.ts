@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import {
   arrayOf,
   isBoolean,
@@ -14,7 +15,10 @@ import {
 } from './json-narrow';
 import { workspace } from './workspace-tools';
 
-const DIRECTORY = join(import.meta.dirname, '../../../.cache/verify-ci');
+const DIRECTORY = join(
+  findWorkspaceRoot(import.meta.dirname),
+  '.cache/verify-ci'
+);
 const FILES = [
   'plan.json',
   'planning.json',
