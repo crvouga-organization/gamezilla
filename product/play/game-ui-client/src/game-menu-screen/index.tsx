@@ -8,6 +8,7 @@ import {
   type StateSubject,
   Subject,
 } from '@platform/ui-semantic-client/semantic-state';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import styles from '@product/game-ui-client/game-menu-screen/game-menu-screen.module.css';
@@ -246,8 +247,12 @@ export function TournamentRoster(props: {
                   </span>
                   <bdi class={styles['entrantName']}>{props.name(id)}</bdi>
                   <Show when={id === props.me}>
-                    <span class={`${styles['self']} text textCaption`}>
-                      <Trans>You</Trans>
+                    <span class={styles['self']}>
+                      <Status
+                        subject="participant"
+                        meaning="info"
+                        label={<Trans>You</Trans>}
+                      />
                     </span>
                   </Show>
                 </div>

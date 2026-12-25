@@ -132,13 +132,10 @@
   overflow-wrap: anywhere;
 }
 .self {
+  display: flex;
   flex-shrink: 0;
   max-width: 40%;
   margin-inline-start: auto;
-  padding: var(--ui-space-1) var(--ui-space-2);
-  border-radius: var(--ui-radius-full);
-  background: var(--ui-color-tint-active);
-  overflow-wrap: anywhere;
 }
 
 .seatIdentity,
