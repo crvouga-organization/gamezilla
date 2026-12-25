@@ -1671,6 +1671,7 @@
         "@platform/assert-shared": "workspace:*",
       },
       "devDependencies": {
+        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/pubsub-contract-harness": "workspace:*",
@@ -1702,6 +1703,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
@@ -1841,8 +1843,10 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
+        "@platform/pubsub-websocket-shared": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
       },
@@ -1859,6 +1863,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/attribute-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
