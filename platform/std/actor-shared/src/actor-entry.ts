@@ -34,7 +34,10 @@ export function actorEntry<I, O, E>(
         const data = await handle(input, { signal, emit });
         signal.throwIfAborted();
         if (!definition.output(data)) throw new Error('Invalid actor result');
-        port.post(resultFrame(id, data, start, clock));
+        port.post(
+          resultFrame(id, data, start, clock),
+          definition.transferOutput?.(data)
+        );
       } catch (error) {
         if (jobs.has(id)) port.post(failureFrame(id, error));
       } finally {

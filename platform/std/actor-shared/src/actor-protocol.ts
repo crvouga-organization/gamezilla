@@ -18,7 +18,7 @@ export function isReadyFrame(
 }
 
 export type ActorPort = {
-  readonly post: (value: unknown) => void;
+  readonly post: (value: unknown, transfer?: readonly Transferable[]) => void;
   readonly listen: (
     receive: (value: unknown) => void,
     fail: (error: Error) => void
@@ -37,6 +37,7 @@ export type ActorDefinition<I, O, E = never> = {
   readonly name: string;
   readonly input: (value: unknown) => value is I;
   readonly output: (value: unknown) => value is O;
+  readonly transferOutput?: (output: O) => readonly Transferable[];
   readonly event?: (value: unknown) => value is E;
   readonly create: () => (input: I, context: ActorContext<E>) => O | Promise<O>;
 };
@@ -91,8 +92,10 @@ export function localPorts(
         own.receive = receive;
         own.fail = fail;
       },
-      post(value) {
-        const copy = structuredClone(value);
+      post(value, transfer) {
+        const copy = transfer
+          ? structuredClone(value, { transfer: [...transfer] })
+          : structuredClone(value);
         const deliver = () =>
           void Promise.resolve()
             .then(() => other.receive?.(copy))
