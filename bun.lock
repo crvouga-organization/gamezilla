@@ -6259,7 +6259,6 @@
       "name": "@product/game-plugins-client",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/room-client": "workspace:*",
         "@product/battleship-client": "workspace:*",
         "@product/chess-root-client": "workspace:*",
         "@product/connect-four-client": "workspace:*",
@@ -6271,6 +6270,7 @@
         "@product/pong-client": "workspace:*",
         "@product/quoridor-client": "workspace:*",
         "@product/sokoban-client": "workspace:*",
+        "@product/spaces-client": "workspace:*",
         "@product/spaces-shared": "workspace:*",
         "@product/word-tiles-client": "workspace:*",
       },
@@ -8653,6 +8653,7 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",

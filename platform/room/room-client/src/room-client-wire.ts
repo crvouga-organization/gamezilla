@@ -49,7 +49,7 @@ export type StateEnv = Pick<
   AnyWireEnv,
   'core' | 'sendSync' | 'notify' | 'flushOutbound'
 > & {
-  readonly reduced?: RoomState;
+  readonly reconcile?: () => void;
   readonly receipts: Pick<Receipts, 'end' | 'commit'>;
   readonly persist: Pick<
     RoomClientPersist,
@@ -69,10 +69,15 @@ type Rejected = Extract<
   { kind: typeof ROOM_WIRE_KIND.rejected }
 >;
 
+function reconcile(env: StateEnv): void {
+  if (env.reconcile) env.reconcile();
+  else rebase(env.core);
+}
+
 function resetToEmpty(env: StateEnv): void {
   resetCommitted(env.core);
   env.persist.resetCommitted();
-  rebase(env.core);
+  reconcile(env);
   env.notify();
 }
 
@@ -144,9 +149,9 @@ function appendWelcome(
   suffix: readonly LogEntry[]
 ): void {
   const core = env.core;
-  appendCommitted(core, suffix, undefined, env.reduced);
+  appendCommitted(core, suffix);
   env.persist.appendCommitted(suffix);
-  rebase(core);
+  reconcile(env);
   if (msg.lastSeq !== core.lastSeq) {
     env.notify();
     env.sendSync();
@@ -177,8 +182,8 @@ export function applyWelcome(env: StateEnv, msg: Welcome): void {
   }
 }
 
-function ackQueued(env: StateEnv, commandId: string): void {
-  if (dropQueued(env.core, commandId) === 'overlay') rebase(env.core);
+export function ackQueued(env: StateEnv, commandId: string): void {
+  if (dropQueued(env.core, commandId) === 'overlay') reconcile(env);
   env.persist.queueChanged();
 }
 
@@ -188,7 +193,7 @@ function appendBatch(
   suffix: readonly LogEntry[]
 ) {
   const core = env.core;
-  appendCommitted(core, suffix, undefined, env.reduced);
+  appendCommitted(core, suffix);
   env.persist.appendCommitted(suffix);
   if (
     commandId !== undefined &&
@@ -198,7 +203,7 @@ function appendBatch(
     env.persist.queueChanged();
   } else {
     if (commandId !== undefined) dropQueued(core, commandId);
-    rebase(core);
+    reconcile(env);
     if (commandId !== undefined) env.persist.queueChanged();
   }
 }

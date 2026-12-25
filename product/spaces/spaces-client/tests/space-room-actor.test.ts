@@ -1,12 +1,15 @@
+import { serialize } from 'bun:jsc';
 import { expect, test } from 'bun:test';
 import { installActorHost } from '@platform/actor-shared/actor';
-import { localPorts } from '@platform/actor-shared/actor-protocol';
+import { envelope, localPorts } from '@platform/actor-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
-import { committedRoomActorEntry } from '@platform/room-client/room-actor';
+import { registeredRoomActorEntry } from '@platform/room-client/room-actor';
 import { ScheduleEffect } from '@platform/room-shared/builtin';
 import type { ClientTransport } from '@platform/room-shared/transport';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { SpaceRoomFactory } from '@product/spaces-client/create-space-room';
+import { seatedSpaceModule } from '@product/spaces-client/seated-space-module';
 import { withGameRegistry } from '@product/spaces-client/space-room-composer';
 import { SpaceDeviceControlChanged } from '@product/spaces-device-shared/space-device-state';
 import {
@@ -46,22 +49,26 @@ function connection() {
   };
 }
 
-function worker(registry: string) {
-  const entry = committedRoomActorEntry('space-room', registry, (now) => ({
-    ...compose(now),
-    decide: () => {
-      throw new Error('device permissions must stay local');
-    },
-  }));
+function worker(registry: string, replies: unknown[] = []) {
+  const entry = registeredRoomActorEntry('space-room', registry, (now, seat) =>
+    seatedSpaceModule(compose(now), seat, now)
+  );
   return installActorHost((name) => {
     if (name !== 'space-room') return null;
     const [client, remote] = localPorts();
-    entry(remote);
+    entry({
+      ...remote,
+      post(value) {
+        const message = envelope(value);
+        if (message?.kind === 'result') replies.push(message.data);
+        remote.post(value);
+      },
+    });
     return client;
   });
 }
 
-async function openHosted() {
+async function openHosted(clientId = () => 'phone') {
   const { clock, timers } = createHarnessClock({ startMs: 1234 });
   const { deliver, transport } = connection();
   const module = compose(clock.now);
@@ -74,7 +81,7 @@ async function openHosted() {
     kv: new KvImplInMemory(),
     transport,
     myId: 'alice',
-    clientId: () => 'phone',
+    clientId,
     module: withGameRegistry(
       {
         ...module,
@@ -140,7 +147,7 @@ test.each([true, false])(
       expect(CounterRoomAttr.count.from(room.state.read())).toBe(2);
       expect(CounterRoomAttr.count.from(room.confirmed.read())).toBe(2);
       expect(room.diagnostics.pendingIds()).toEqual([]);
-      expect(localReductions()).toBe(matching ? 2 : 5);
+      expect(localReductions()).toBe(matching ? 1 : 5);
     } finally {
       room.close();
       uninstall();
@@ -189,6 +196,90 @@ test('a committed control transfer removes the pending overlay and host wake on 
     expect(clock.pendingOneShotCount()).toBe(0);
     expect(room.command(Increment({})).error).not.toBeNull();
     expect(room.diagnostics.pendingIds()).toHaveLength(1);
+  } finally {
+    room.close();
+    uninstall();
+  }
+});
+
+const refused = { type: ROOM_ERROR_TYPE.conflict, reason: 'stale' };
+
+test('a refusal replays the surviving space command remotely and retains the large untouched roster', async () => {
+  const replies: unknown[] = [];
+  const uninstall = worker('[]', replies);
+  const { room, deliver, localReductions } = await openHosted();
+  try {
+    const entries = Array.from({ length: 256 }, (_, i) => ({
+      seq: i + 1,
+      event: SpaceSeatJoined({ memberId: 'member-' + String(i) }),
+    }));
+    deliver({
+      v: 1,
+      kind: 'welcome',
+      fromSeq: 0,
+      lastSeq: entries.length,
+      entries,
+    });
+    await room.whenReady();
+    const roster = room.confirmed.read()[SpaceMembersRoomAttr.seats.key];
+    const first = room.command(Increment({}));
+    const second = room.command(Increment({}));
+    deliver({
+      v: 1,
+      kind: 'committed',
+      entries: [{ seq: 257, event: CounterIncremented({}) }],
+    });
+    deliver({ v: 1, kind: 'rejected', commandId: first.id, error: refused });
+    expect(await first.wait()).toMatchObject({
+      kind: 'refused',
+      source: 'server',
+    });
+    if (second.id === null) throw new Error('missing second command');
+    expect(room.diagnostics.pendingIds()).toEqual([second.id]);
+    expect(CounterRoomAttr.count.from(room.state.read())).toBe(2);
+    expect(CounterRoomAttr.count.from(room.confirmed.read())).toBe(1);
+    expect(localReductions()).toBe(2);
+    expect(roster).toBeDefined();
+    expect(room.state.read()[SpaceMembersRoomAttr.seats.key]).toBe(roster);
+    expect(room.confirmed.read()[SpaceMembersRoomAttr.seats.key]).toBe(roster);
+    expect(replies).toHaveLength(3);
+    const full = serialize(room.confirmed.read()).byteLength;
+    expect(serialize(replies[1]).byteLength).toBeLessThan(full / 10);
+    expect(serialize(replies[2]).byteLength).toBeLessThan(full / 10);
+    deliver({ v: 1, kind: 'rejected', commandId: second.id, error: refused });
+    await second.wait();
+    expect(room.state.read()).toBe(room.confirmed.read());
+  } finally {
+    room.close();
+    uninstall();
+  }
+});
+
+test('a device change while a rebase is in flight discards the former device overlay', async () => {
+  let current = 'phone';
+  const uninstall = worker('[]');
+  const { room, deliver } = await openHosted(() => current);
+  try {
+    deliver({ v: 1, kind: 'welcome', fromSeq: 0, lastSeq: 0, entries: [] });
+    await room.whenReady();
+    const receipt = room.command(Increment({}));
+    const observed = new Promise<void>((resolve) => {
+      const stop = room.confirmed.watch(() => {
+        stop();
+        resolve();
+      });
+    });
+    deliver({
+      v: 1,
+      kind: 'committed',
+      entries: [{ seq: 1, event: CounterIncremented({}) }],
+    });
+    current = 'tablet';
+    await observed;
+    expect(CounterRoomAttr.count.from(room.state.read())).toBe(1);
+    expect(room.command(Increment({})).error).not.toBeNull();
+    if (receipt.id === null) throw new Error('missing queued command');
+    expect(room.diagnostics.pendingIds()).toEqual([receipt.id]);
   } finally {
     room.close();
     uninstall();

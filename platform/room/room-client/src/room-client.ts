@@ -22,11 +22,11 @@ import {
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import type { RoomClientConfig, RoomStateActor } from './room-client-config';
 import type { ClientCore } from './room-client-core';
 import { applyDispatch, createClientCore } from './room-client-core';
 import type { RoomClientPersist } from './room-client-persist';
 import { createRoomClientPersist } from './room-client-persist';
+import type { RoomClientConfig, RoomStateActor } from './room-client-protocol';
 import {
   OFFLINE_STATUS,
   type RoomStatus,
@@ -62,7 +62,7 @@ import { restoreRoom } from './room-replay.actor';
 import { RoomSignalSubscriptions } from './room-signal-subscriptions';
 import { createSyncRetry, type SyncRetry } from './room-sync-retry';
 
-export type { RoomClientConfig } from './room-client-config';
+export type { RoomClientConfig } from './room-client-protocol';
 
 const EMPTY_ROSTER: readonly RoomActor[] = Object.freeze([]);
 
@@ -217,8 +217,9 @@ export class RoomClient<
     if (!actor || typeof identity !== 'string') return null;
     if (typeof actor === 'string' && effects !== null) return null;
     return new RoomInbox({
-      name: typeof actor === 'string' ? actor : actor.committed,
+      name: typeof actor === 'string' ? actor : actor.name,
       registry: typeof actor === 'string' ? null : actor.registry,
+      seat: typeof actor === 'string' ? () => null : actor.seat,
       clock: this.clock,
       identity,
       env: this.env,
