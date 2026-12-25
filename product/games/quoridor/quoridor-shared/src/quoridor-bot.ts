@@ -112,7 +112,10 @@ export function evaluateQuoridor(
     .sort((a, b) => b.score - a.score);
 }
 
-function pick(actions: readonly string[], random: () => number): string | null {
+export function pickQuoridorAction(
+  actions: readonly string[],
+  random: () => number
+): string | null {
   if (actions.length === 0) return null;
   const index = Math.min(
     actions.length - 1,
@@ -126,7 +129,7 @@ function race(game: Quoridor, random: () => number): string | null {
   if (moves.length === 0) return legalQuoridorActions(game)[0] ?? null;
   const distance = (cell: number) => quoridorDistance(game, game.turn, cell);
   const best = Math.min(...moves.map(distance));
-  return pick(
+  return pickQuoridorAction(
     moves
       .filter((cell) => distance(cell) === best)
       .map((cell) => quoridorCellName(cell, game.size)),
@@ -184,11 +187,7 @@ function counterplay(
   return worst;
 }
 
-function searchClassic(
-  game: Quoridor,
-  choices: readonly QuoridorEvaluation[],
-  random: () => number
-) {
+function searchClassic(game: Quoridor, choices: readonly QuoridorEvaluation[]) {
   let alpha = -Infinity;
   let best: string[] = [];
   for (const choice of choices.slice(0, 8)) {
@@ -200,7 +199,7 @@ function searchClassic(
     }
     if (value === alpha) best.push(choice.action);
   }
-  return pick(best, random);
+  return best;
 }
 
 export function chooseQuoridorAction(
@@ -209,18 +208,22 @@ export function chooseQuoridorAction(
   random: () => number
 ): string | null {
   if (difficulty === 'easy') return race(game, random);
+  const options = quoridorReplies(game, difficulty);
+  return typeof options === 'string'
+    ? options
+    : pickQuoridorAction(options, random);
+}
+
+export function quoridorReplies(game: Quoridor, difficulty: 'medium' | 'hard') {
   const finish = pawnMoves(game).find((cell) =>
     quoridorGoal(game, game.turn, cell)
   );
   if (finish !== undefined) return quoridorCellName(finish, game.size);
   const choices = evaluateQuoridor(game, difficulty === 'hard');
   if (difficulty === 'hard' && game.mode === 'classic')
-    return searchClassic(game, choices, random);
+    return searchClassic(game, choices);
   const best = choices[0];
-  if (best === undefined) return null;
+  if (best === undefined) return [];
   const tied = choices.filter((choice) => choice.score === best.score);
-  return pick(
-    tied.map((choice) => choice.action),
-    random
-  );
+  return tied.map((choice) => choice.action);
 }

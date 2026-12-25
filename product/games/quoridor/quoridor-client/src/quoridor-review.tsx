@@ -26,6 +26,7 @@ import {
   quoridorGoal,
   quoridorWall,
 } from '@product/quoridor-shared/quoridor';
+import { quoridorSearch } from '@product/quoridor-shared/quoridor-analysis';
 import {
   evaluateQuoridor,
   type QuoridorEvaluation,
@@ -157,9 +158,9 @@ function reviewMood(regret: boolean, played: QuoridorEvaluation) {
 export function quoridorVerdict(
   game: Quoridor,
   action: string,
-  ply: number
+  ply: number,
+  choices = evaluateQuoridor(game)
 ): MoveVerdict | null {
-  const choices = evaluateQuoridor(game);
   const best = choices[0];
   const played = choices.find((entry) => entry.action === action);
   if (!best || !played) return null;
@@ -217,7 +218,27 @@ function guide(tip?: GameCompanionTip | null): CompanionRemark {
   };
 }
 
+function suggest(position: string, choices: readonly QuoridorEvaluation[]) {
+  const game = decodeQuoridor(position);
+  const best = choices[0];
+  if (!best) return null;
+  return quoridorHint(game, choices, {
+    label: label(best.action),
+    reason: explain(game, best),
+  });
+}
+
 export const quoridorCompanion: GameCompanion = {
+  tasks: quoridorSearch.tasks({
+    verdict: (move, ply, choices) =>
+      quoridorVerdict(
+        decodeQuoridor(move.before),
+        move.action ?? move.label,
+        ply,
+        choices
+      ),
+    hint: suggest,
+  }),
   review: ({ moves, from = 0 }) => {
     let ply = from;
     return {
@@ -235,16 +256,8 @@ export const quoridorCompanion: GameCompanion = {
       },
     };
   },
-  suggest: (position) => {
-    const game = decodeQuoridor(position);
-    const choices = evaluateQuoridor(game);
-    const best = choices[0];
-    if (!best) return null;
-    return quoridorHint(game, choices, {
-      label: label(best.action),
-      reason: explain(game, best),
-    });
-  },
+  suggest: (position) =>
+    suggest(position, evaluateQuoridor(decodeQuoridor(position))),
   greet: () => guide(),
   watch: (position) => {
     const side = present(QUORIDOR_SIDES[decodeQuoridor(position).turn], 'side');
