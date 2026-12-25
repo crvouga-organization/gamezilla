@@ -249,7 +249,8 @@ function valueLines(kind: EntryProps['valueKind']): 2 | 4 | undefined {
   return kind === 'details' || kind === 'timestamp' ? 2 : undefined;
 }
 
-function titleLines(props: EntryProps): 2 | undefined {
+function titleLines(props: EntryProps): 1 | 2 | undefined {
+  if (props.subject === 'seat') return 1;
   return props.benefit || props.control !== undefined ? 2 : undefined;
 }
 

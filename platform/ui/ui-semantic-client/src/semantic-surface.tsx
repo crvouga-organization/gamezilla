@@ -31,7 +31,10 @@ import {
 } from '@platform/ui-client/overlay-portal';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
-import { ThemeProvider } from '@platform/ui-client/theme-context';
+import {
+  ThemeProvider,
+  useThemeLayout,
+} from '@platform/ui-client/theme-context';
 import { ToastProvider } from '@platform/ui-client/toaster';
 import { iconSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
@@ -70,6 +73,7 @@ export type SurfaceProps = {
 };
 
 export function Surface(props: SurfaceProps): JSX.Element {
+  const { layout } = useThemeLayout();
   const plan = () => surfacePolicy.defaults[props.purpose];
   return (
     <ResponsiveSurface
@@ -79,7 +83,11 @@ export function Surface(props: SurfaceProps): JSX.Element {
       label={props.name}
       kind={plan().kind}
       size={plan().size}
-      presentation={plan().presentation}
+      presentation={
+        props.purpose === 'groupedForm'
+          ? surfacePolicy.panel(layout(), 'grouped')
+          : plan().presentation
+      }
       height={plan().height}
       maxHeight={plan().maxHeight}
       closable={!props.pending}

@@ -3,6 +3,7 @@ import {
   acceptBlack,
   becomeReady,
   expectInvitationToBlack,
+  expectStartable,
   inviteToBlack,
   playGameSessionE4,
   readWhiteName,
@@ -89,7 +90,7 @@ async function seats(d: Director) {
         await expect(p.page.getByText(/3 min +\+ 2 sec/).first()).toBeVisible();
         await becomeReady(p.ui);
       });
-      await a.see('game-session-startable', 'Ready to start');
+      await expectStartable(a.ui);
     }
   );
 }

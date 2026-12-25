@@ -78,6 +78,7 @@ export function pagePlan(purpose: PagePurpose) {
 }
 
 export type EntrySubject =
+  | 'seat'
   | 'account'
   | 'creation'
   | 'availability'
@@ -88,6 +89,7 @@ export type EntrySubject =
   | 'current'
   | 'general';
 const subjects = {
+  seat: 'neutral',
   account: 'brand',
   creation: 'brand',
   availability: 'success',

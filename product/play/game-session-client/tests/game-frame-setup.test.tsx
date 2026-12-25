@@ -94,16 +94,14 @@ test('a start reason names the first blocker and its count', () => {
     '1 closed seat needs a player or a bot.'
   );
   expect(line(seated(['person', 'invitation', 'bot'], ['white']))).toBe(
-    'Waiting for 1 invitation to be answered.'
+    'Waiting for the invited player to accept.'
   );
   expect(line(seated(['person', 'person', 'bot'], []))).toBe(
     'Waiting for 2 people to be ready.'
   );
   const shared = seated(['person', 'local', 'local'], ['white']);
   expect(line(shared)).toBe('The host needs a seat to play on one device.');
-  expect(line({ ...shared, creator: shared.white.person })).toBe(
-    'Ready to start.'
-  );
+  expect(line({ ...shared, creator: shared.white.person })).toBeNull();
 });
 
 function everySeating(

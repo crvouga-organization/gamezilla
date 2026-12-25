@@ -133,6 +133,7 @@
 .dockStatus {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: var(--ui-space-1);
   min-width: 0;
   min-block-size: calc(

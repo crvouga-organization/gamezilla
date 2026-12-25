@@ -116,9 +116,9 @@ function TargetStepper(props: { readonly feed: FeedProps }): JSX.Element {
  */
 export function PuzzleFeedTargetView(props: FeedProps): JSX.Element {
   return (
-    <Section purpose="play">
+    <>
       <TargetMode feed={props} />
       <TargetStepper feed={props} />
-    </Section>
+    </>
   );
 }

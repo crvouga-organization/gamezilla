@@ -153,6 +153,14 @@ describe('Play Bots before any game', () => {
   playBotsStartPart3();
 });
 
+test('offline Start states the timing on the button alone', () => {
+  mountBots(() => soloSetup({ connection: 'needed' }));
+  expect(screen.queryByTestId('game-session-startable')).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'Start when back online' })
+  ).toBeEnabled();
+});
+
 function soloBotSetupPart1(): void {
   test('starts in one press, with no readiness to give first', () => {
     let starts = 0;
@@ -169,9 +177,8 @@ function soloBotSetupPart1(): void {
     );
     expect(filled()).toEqual(['game-session-start']);
     expect(shown('game-session-ready')).toBe(false);
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Ready to start.'
-    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Start game' })).toBeEnabled();
     fireEvent.click(screen.getByTestId('game-session-start'));
     expect(starts).toBe(1);
     expect(chosen).toEqual([]);
@@ -293,9 +300,7 @@ describe('a set-up that includes another person', () => {
     mountFrame(() => soloSetup());
     expect(filled()).toEqual(['game-session-ready']);
     expect(shown('game-session-start')).toBe(false);
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Everyone else is in. Get ready to start.'
-    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
   });
 });
 

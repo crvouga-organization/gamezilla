@@ -321,6 +321,7 @@ export function PreparationStep(
 ): JSX.Element {
   return (
     <GameLobbyDock
+      statusLines={props.task === 'start' ? 2 : undefined}
       status={'progress' in props ? props.progress : undefined}
       reserveStart={props.task === 'start' && props.reserveStart}
     >
@@ -329,12 +330,29 @@ export function PreparationStep(
   );
 }
 
-/** Leave room for the seat badges to wrap as a live player name arrives. */
+/** Keep seat tags visible and allow only the name to shrink. */
 export function SetupSeatIdentity(props: {
+  name: JSX.Element;
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <div class="flex flex-wrap items-center content-start gap-ui-sm holdsLines2">
+    <div class={styles['seatIdentity']}>
+      <span class={styles['seatName']}>{props.name}</span>
+      {props.children}
+    </div>
+  );
+}
+
+/** Seat, clock and readiness share the second line below the player's name. */
+export function SetupSeatDetails(props: {
+  side: JSX.Element;
+  label: string;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class={styles['seatDetails']}>
+      {props.side}
+      <span class={styles['slotLabel']}>{props.label}</span>
       {props.children}
     </div>
   );

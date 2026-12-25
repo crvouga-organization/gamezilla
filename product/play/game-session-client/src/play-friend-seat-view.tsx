@@ -6,7 +6,9 @@ import {
   EntryOperation,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 
 import type { JSX } from '@solidjs/web';
@@ -18,6 +20,7 @@ import {
   FrameChoiceRow,
   type FrameChoices,
 } from './game-frame-choice';
+import { FrameHolderName } from './game-frame-people';
 import type {
   FrameSeatChoices,
   FrameSetup,
@@ -56,7 +59,7 @@ function OwnSeatRows(props: SeatProps): JSX.Element {
         invitation()?.canRevoke === true
       }
     >
-      <Collection scope="topic" title={props.seat.sideLabel}>
+      <Collection scope="topic">
         <Show when={props.seat.canSit}>
           <FrameChoiceRow
             choices={props.choices}
@@ -207,7 +210,7 @@ function HolderRows(props: HolderProps): JSX.Element {
   );
 }
 
-/** One seat's choices at a friend's table, inline on Setup. */
+/** Keep seat changes separate from the table and wait for confirmation before closing. */
 export function FrameSeatSection(
   props: { readonly session: Props } & {
     readonly seat: FrameSetupSeat;
@@ -216,25 +219,45 @@ export function FrameSeatSection(
 ): JSX.Element {
   const choices = createFrameChoices(props.onClose);
   return (
-    <>
-      <OwnSeatRows
-        seat={props.seat}
-        people={props.session.people}
-        onChoose={props.session.onChoose}
-        choices={choices}
-      />
-      <Show when={props.seat.choices}>
-        {(offered) => (
-          <HolderRows
-            seat={props.seat}
+    <Surface
+      purpose="groupedForm"
+      visible
+      title={
+        <Show
+          when={props.seat.holder.kind === 'person'}
+          fallback={props.seat.sideLabel}
+        >
+          <FrameHolderName
+            holder={props.seat.holder}
+            plainName={props.seat.plainName}
             people={props.session.people}
-            onChoose={props.session.onChoose}
-            choices={choices}
-            offered={offered()}
           />
-        )}
-      </Show>
-    </>
+        </Show>
+      }
+      onClose={props.onClose}
+      pending={choices.pending() !== null}
+      closeDataSet={{ testid: 'game-session-seat-close' }}
+    >
+      <Section purpose="directory">
+        <OwnSeatRows
+          seat={props.seat}
+          people={props.session.people}
+          onChoose={props.session.onChoose}
+          choices={choices}
+        />
+        <Show when={props.seat.choices}>
+          {(offered) => (
+            <HolderRows
+              seat={props.seat}
+              people={props.session.people}
+              onChoose={props.session.onChoose}
+              choices={choices}
+              offered={offered()}
+            />
+          )}
+        </Show>
+      </Section>
+    </Surface>
   );
 }
 

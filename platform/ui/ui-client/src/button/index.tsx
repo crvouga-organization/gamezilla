@@ -76,6 +76,7 @@ export type ButtonProps = {
   name?: string | undefined;
   value?: string | undefined;
   'aria-label'?: string | undefined;
+  'aria-describedby'?: string | undefined;
   /** A toggle: whether it is on. Colour never carries that alone. */
   'aria-pressed'?: boolean | undefined;
   /** The one of a set that is chosen now (the move being looked at). */
@@ -260,6 +261,7 @@ export function Button(props: ButtonProps): JSX.Element {
       disabled={state().nonInteractive}
       aria-busy={state().phase === 'loading' ? 'true' : undefined}
       aria-label={props['aria-label']}
+      aria-describedby={props['aria-describedby']}
       aria-pressed={ariaBoolean(props['aria-pressed'])}
       aria-current={ariaBoolean(props['aria-current'])}
       aria-expanded={ariaBoolean(props['aria-expanded'])}

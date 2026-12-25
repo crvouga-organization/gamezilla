@@ -72,13 +72,14 @@ function theLobbyPart2(): void {
   );
 }
 
-test('seat names have room to wrap and readiness has a stable column', () => {
+test('seat names stay with their tags and leave the row available for editing', () => {
   mountFrame(() => setupProps(), 390);
   for (const side of ['white', 'black']) {
     const name = screen.getByTestId(`game-session-${side}-person`);
     const row = screen.getByTestId(`game-session-${side}-choices`);
-    expect(name.closest('.holdsLines2')).not.toBeNull();
-    expect(row.querySelector('[class~="w-2/5"]')).not.toBeNull();
+    expect(row.contains(name)).toBe(true);
+    expect(name.closest('.holdsLines2')).toBeNull();
+    expect(row.querySelector('[class~="w-2/5"]')).toBeNull();
   }
 });
 
@@ -103,7 +104,12 @@ function theLobbyPart3(): void {
     expect(shown('game-session-white-holder')).toBe(false);
     expect(shown('game-session-black-holder')).toBe(false);
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
-    expect(shown('game-session-black-holder')).toBe(true);
+    const editor = screen.getByRole('dialog');
+    expect(
+      editor.contains(screen.getByTestId('game-session-black-holder'))
+    ).toBe(true);
+    fireEvent.click(screen.getByTestId('game-session-seat-close'));
+    expect(shown('game-session-black-holder')).toBe(false);
   });
 }
 
@@ -123,9 +129,7 @@ function theLobbyPart4(): void {
       'Unrated'
     );
     const dock = document.querySelector('[data-component="GameLobbyDock"]');
-    expect(dock?.contains(screen.getByTestId('game-session-startable'))).toBe(
-      true
-    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
     expect(dock?.contains(screen.getByTestId('game-session-start'))).toBe(true);
     const scroller = document.querySelector('[data-component="ScrollView"]');
     expect(scroller?.contains(dock)).toBe(false);
@@ -229,9 +233,7 @@ function theLobbyPart7(): void {
       'game-session-ready',
     ]);
     expect(screen.queryByTestId('game-session-start')).toBeNull();
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Everyone else is in. Get ready to start.'
-    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
   });
 }
 
@@ -295,6 +297,9 @@ function theLobbyPart9(): void {
       screen.getByTestId('game-session-black-invitation').textContent
     ).toContain('avery invites you to play Second side.');
     const roster = screen.getByTestId('game-session-setup-seats');
+    expect(screen.getByTestId('game-session-startable').textContent).toBe(
+      'Accept to play Second side, or decline.'
+    );
     const invitation = screen.getByTestId('game-session-black-invitation');
     expect(
       roster.compareDocumentPosition(invitation) &

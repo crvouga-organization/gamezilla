@@ -105,9 +105,7 @@ test('setup keeps the cover, title and help aligned across destinations', async 
   }
 });
 
-test('a seat picker near the bottom shows all choices above its trigger', async ({
-  page,
-}) => {
+test('the seat editor keeps every holder option in view', async ({ page }) => {
   await verifyStoryScenario(
     page,
     'screens-game-sessions-setup--friends-and-bots',
@@ -225,4 +223,49 @@ test('a long guide centers and scrolls on a short screen', async ({ page }) => {
   if (!rect) throw new Error('Missing help');
   expect(rect.y + rect.height / 2).toBeCloseTo(180, 0);
   expect(rect.x + rect.width / 2).toBeCloseTo(195, 0);
+});
+test('seat tags share the name line at narrow and wide widths', async ({
+  page,
+}) => {
+  for (const width of [320, 390, 1440]) {
+    await verifyStoryScenario(
+      page,
+      'screens-game-sessions-setup--long-content',
+      {
+        width,
+        height: 844,
+        globals: {},
+        suffix: '',
+      }
+    );
+    const row = page.getByTestId('game-session-white-choices');
+    const positions = await row.evaluate((el) => {
+      const rect = (part: string) => {
+        const node = el.querySelector(
+          '[data-testid="game-session-white-' + part + '"]'
+        );
+        if (!node) throw new Error('Missing seat ' + part);
+        return node.getBoundingClientRect();
+      };
+      const center = (box: DOMRect) => box.y + box.height / 2;
+      const name = rect('person');
+      const host = rect('host');
+      const you = rect('you');
+      return {
+        hostOffset: Math.abs(center(host) - center(name)),
+        youOffset: Math.abs(center(you) - center(name)),
+        fits:
+          you.right <= el.getBoundingClientRect().right &&
+          host.right <= you.left,
+      };
+    });
+    expect(positions.hostOffset).toBeLessThanOrEqual(1);
+    expect(positions.youOffset).toBeLessThanOrEqual(1);
+    expect(positions.fits).toBe(true);
+    await row.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(row).toBeFocused();
+  }
 });

@@ -250,6 +250,8 @@ test('a menu fits beside the field, a longer list takes the available edge', () 
     expect(surfacePolicy.panel(view, 'help')).toBe('modal');
     expect(surfacePolicy.choice(view, 24)).toBe('responsive');
   }
+  expect(surfacePolicy.panel(phone, 'grouped')).toBe('responsive');
+  expect(surfacePolicy.panel(desktop, 'grouped')).toBe('modal');
   expect(surfacePolicy.choice(phone, 7)).toBe('responsive');
   expect(surfacePolicy.choice(desktop, 7)).toBe('modal');
   expect(surfacePolicy.choice({ ...phone, height: 360 }, 4)).toBe('responsive');

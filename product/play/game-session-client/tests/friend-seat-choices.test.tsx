@@ -8,7 +8,7 @@ afterEach(cleanup);
 const shown = (id: string): boolean => screen.queryByTestId(id) !== null;
 
 test.each([390, 1440] as const)(
-  'at %ipx seat choices expand inline in the lobby without opening a side drawer',
+  'at %ipx seat choices open in a separate dialog and dismiss without changing the seat',
   (width) => {
     mountFrame(
       () =>
@@ -30,38 +30,27 @@ test.each([390, 1440] as const)(
       width
     );
     const trigger = screen.getByTestId('game-session-black-choices');
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(
-      screen
-        .getByTestId('game-session-black-claim')
-        .closest('[data-testid="game-session-content"]')
-    ).not.toBeNull();
-    expect(document.querySelector('[data-component="ModalScrim"]')).toBeNull();
-    expect(
-      document.querySelector('[data-component="ResponsiveSurface"]')
-    ).toBeNull();
-    fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    const claim = screen.getByTestId('game-session-black-claim');
+    expect(screen.getByRole('dialog').contains(claim)).toBe(true);
+    expect(trigger.contains(claim)).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-seat-close'));
     expect(shown('game-session-black-claim')).toBe(false);
   }
 );
 
-test('opening another seat switches the inline choices without a modal scrim', () => {
+test('reopening the editor for another seat only shows its choices', () => {
   mountFrame(() => setupProps(), 1440);
   const white = screen.getByTestId('game-session-white-choices');
   const black = screen.getByTestId('game-session-black-choices');
   fireEvent.click(white);
-  expect(white).toHaveAttribute('aria-expanded', 'true');
   expect(shown('game-session-white-release')).toBe(true);
   expect(shown('game-session-black-holder')).toBe(false);
+  fireEvent.click(screen.getByTestId('game-session-seat-close'));
   fireEvent.click(black);
-  expect(white).toHaveAttribute('aria-expanded', 'false');
-  expect(black).toHaveAttribute('aria-expanded', 'true');
   expect(shown('game-session-white-release')).toBe(false);
   expect(shown('game-session-black-holder')).toBe(true);
-  expect(document.querySelector('[data-component="ModalScrim"]')).toBeNull();
 });
 
 test('an invited seat answered from the dock does not open an empty seat disclosure', () => {

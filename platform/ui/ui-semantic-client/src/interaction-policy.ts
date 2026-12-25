@@ -88,6 +88,7 @@ export type SurfacePurpose =
   | 'activity'
   | 'settings'
   | 'details'
+  | 'groupedForm'
   | 'form';
 
 type SurfacePlan = Pick<
@@ -110,6 +111,7 @@ const surfacePlan: Readonly<Record<SurfacePurpose, SurfacePlan>> = {
   activity: { height: 'stable' },
   settings: { size: 'large', height: 'stable' },
   details: { size: 'large' },
+  groupedForm: { size: 'medium' },
   form: { size: 'medium' },
 };
 

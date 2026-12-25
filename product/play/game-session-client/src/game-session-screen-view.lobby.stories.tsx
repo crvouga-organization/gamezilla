@@ -62,7 +62,7 @@ export const StartAndPlay: Story = {
 /** The game's options and the clock are agreed behind their own rows, each showing what is chosen. */
 export const HostWithOptions: Story = { args: FRAME_WITH_OPTIONS };
 
-/** An open seat: Start is held back and the start line says why; getting ready comes first. */
+/** An open seat while the host gets ready. */
 export const WaitingForPlayers: Story = {
   args: {
     status: status({
@@ -273,7 +273,7 @@ export const ChoiceRefused: Story = {
   args: { error: 'That seat was just taken by someone else.' },
 };
 
-/** Long names wrap inside their rows and never push the clock or the chevron away. */
+/** Long names leave the tags and seat controls visible. */
 export const LongContent: Story = {
   args: {
     title: 'Connect Four: the extended tournament edition',
@@ -292,13 +292,13 @@ export const LongContent: Story = {
           person('jordan'),
           'jordan_plays_every_single_evening_online'
         ),
-        { ready: false, choices: HOST_CHOICES }
+        { ready: true, choices: HOST_CHOICES }
       ),
     ]),
   },
 };
 
-/** A seat's choices sit on the lobby itself, inviting a person among them. */
+/** Open a seat to invite someone without moving the roster. */
 export const OpenSeat: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
@@ -497,9 +497,10 @@ export const FriendsAndBots: Story = {
     await userEvent.click(
       await canvas.findByTestId('game-session-red-choices')
     );
-    await expect(canvas.getByTestId('game-session-red-holder')).toHaveAttribute(
-      'data-value',
-      'easy'
-    );
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByTestId(
+        'game-session-red-holder'
+      )
+    ).toHaveAttribute('data-value', 'easy');
   },
 };
