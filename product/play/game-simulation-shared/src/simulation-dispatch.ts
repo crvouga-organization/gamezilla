@@ -11,11 +11,10 @@ import {
   SimulationStateChanged,
   SubmitSimulationInput,
 } from './simulation-messages';
+import type { SimulationPosition } from './simulation-playback';
 import type { SimulationReplica } from './simulation-replica';
 import type { ReplicaOptions } from './simulation-replica-options';
 import { UNKNOWN_SIMULATION_ORIGIN } from './simulation-replica-origin';
-
-import type { SpectatorPosition } from './simulation-spectator-playback';
 
 type Options = ReplicaOptions & {
   readonly gameId?: string;
@@ -27,7 +26,7 @@ type Options = ReplicaOptions & {
 type Remote = ActorRef<
   SimulationWork,
   PreparedSimulation | null,
-  SpectatorPosition
+  SimulationPosition
 >;
 
 export class SimulationDispatch {
@@ -35,7 +34,8 @@ export class SimulationDispatch {
   private readonly pending = new Set<SimulationWork>();
   private framePending = false;
   private disabled = false;
-  private latest: SpectatorPosition | null = null;
+  private latest: SimulationPosition | null = null;
+  private playerStream = false;
   private encoded: unknown = null;
   private position: string | null = null;
   private visible = true;
@@ -47,7 +47,7 @@ export class SimulationDispatch {
     );
     if (this.visible === visible) return;
     this.visible = visible;
-    if (!visible && this.actor && this.options.watching()) this.post(null, 0);
+    if (this.actor) this.post(null, 0);
   }
 
   samplePosition(): string | null {
@@ -55,16 +55,10 @@ export class SimulationDispatch {
       this.latest === null || this.actor !== null,
       'streamed position requires a live actor'
     );
-    if (
-      this.latest &&
-      this.latest.epoch === this.options.generation() &&
-      this.options.watching() &&
-      !this.replica.isPaused()
-    ) {
-      this.replica.displaySpectator(this.latest);
-      this.encoded = null;
-      this.position = this.latest.position;
-    } else {
+    if (!this.visible) return this.position;
+    if (this.actor && this.replica.isPaused())
+      return this.replica.confirmedPosition() ?? this.position;
+    if (!this.streamed()) {
       const state = this.replica.sample();
       if (state !== null && state !== this.encoded) {
         this.encoded = state;
@@ -72,6 +66,22 @@ export class SimulationDispatch {
       }
     }
     return this.position;
+  }
+
+  private streamed(): boolean {
+    assert.ok(this.visible, 'streaming requires a visible presentation');
+    const frame = this.latest;
+    if (!frame) return this.playerStream;
+    if (frame.epoch !== this.options.generation()) return true;
+    if ((frame.input === undefined) !== this.options.watching()) return false;
+    if (frame.input !== undefined) {
+      if (this.replica.needsFeedback(frame.input, frame.tick)) return false;
+      if (frame.tick < (this.replica.sampledTick() ?? 0)) return true;
+    }
+    this.replica.display(frame);
+    this.encoded = null;
+    this.position = frame.position;
+    return true;
   }
 
   constructor(
@@ -85,6 +95,9 @@ export class SimulationDispatch {
       'pending work requires an actor'
     );
     this.latest = null;
+    this.playerStream = false;
+    this.encoded = null;
+    this.position = null;
     this.actor?.stop();
     this.actor = null;
     this.pending.clear();
@@ -93,6 +106,7 @@ export class SimulationDispatch {
   }
 
   checkHealth(): void {
+    if (this.pending.size === 0) return;
     const oldest = this.pending.values().next().value;
     if (oldest && this.options.clock.now() - oldest.at > 500) this.fallback();
   }
@@ -100,7 +114,9 @@ export class SimulationDispatch {
   private fallback(): void {
     assert.ok(this.actor !== null, 'fallback requires an active actor');
     const pending = [...this.pending];
+    const position = this.position;
     this.reset();
+    this.position = position;
     this.disabled = true;
     for (const queued of pending) this.apply(queued);
   }
@@ -127,6 +143,7 @@ export class SimulationDispatch {
         if (
           frame.epoch === this.options.generation() &&
           frame.revision === this.latest?.revision &&
+          frame.input === this.latest.input &&
           frame.tick >= this.latest.tick
         )
           this.latest = frame;
@@ -170,14 +187,26 @@ export class SimulationDispatch {
     const epoch = this.options.generation();
     if (epoch === undefined) return;
     const actor = this.actor;
-    const work = {
+    const snapshot = message?.type === SimulationStateChanged.type;
+    const watching = this.options.watching();
+    const work: SimulationWork = {
       epoch,
       message,
       target,
       at: this.options.clock.now(),
-      watching: this.options.watching(),
+      watching,
+      ...(!watching &&
+        actor && {
+          player: {
+            input: this.replica.playerInput(),
+            onDevice: this.options.onDevice === true,
+            held: snapshot ? this.replica.heldSides() : [],
+          },
+        }),
       stream: this.visible,
-      origin: this.options.origin?.() ?? UNKNOWN_SIMULATION_ORIGIN,
+      origin: snapshot
+        ? (this.options.origin?.() ?? UNKNOWN_SIMULATION_ORIGIN)
+        : UNKNOWN_SIMULATION_ORIGIN,
     };
     if (!actor) return this.apply(work);
     this.pending.add(work);
@@ -195,6 +224,14 @@ export class SimulationDispatch {
     );
   }
 
+  private prepare(epoch: string, frame: PreparedSimulation): void {
+    if (!this.replica.current(epoch, frame)) return;
+    assert.ok(this.actor !== null, 'prepared frames require a live actor');
+    this.playerStream = frame.playerErrors !== undefined;
+    this.latest = this.visible ? (frame.position ?? null) : null;
+    this.replica.prepare(frame);
+  }
+
   private apply(work: SimulationWork, frame?: PreparedSimulation): void {
     const { message, epoch, at } = work;
     assert.ok(
@@ -208,10 +245,7 @@ export class SimulationDispatch {
       message &&
       !SubmitSimulationInput.is(message) &&
       this.replica.receive(message, epoch, frame, at);
-    if (frame) {
-      this.latest = frame.position ?? null;
-      this.replica.prepare(frame);
-    }
+    if (frame) this.prepare(epoch, frame);
     if (accepted) this.options.accepted?.(message);
   }
 }

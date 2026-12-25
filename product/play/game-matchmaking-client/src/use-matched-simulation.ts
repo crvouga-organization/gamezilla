@@ -88,9 +88,8 @@ function connectPresentation(wiring: PresentationWiring): () => void {
     setShown,
     watching,
   } = wiring;
-  const definition = rules.simulation(
-    rules.forPosition(untrack(current).fen).id
-  );
+  const gameId = rules.forPosition(untrack(current).fen).id;
+  const definition = rules.simulation(gameId);
   if (definition === undefined) {
     throw new Error('the matched game has no simulation for its position');
   }
@@ -100,6 +99,7 @@ function connectPresentation(wiring: PresentationWiring): () => void {
       matchRoomGame(live.state.read())
     );
   const connection = connectSimulationPresentation({
+    gameId,
     simulation: definition,
     clock,
     ...(framePort === undefined ? {} : { frames: framePort }),
