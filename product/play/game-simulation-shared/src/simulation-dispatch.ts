@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import { type ActorRef, openActor } from '@platform/async-shared/actor';
 import type { Message } from '@platform/message-shared/message';
 import {
@@ -35,6 +36,10 @@ export class SimulationDispatch {
   ) {}
 
   reset(): void {
+    assert.ok(
+      this.actor !== null || this.pending.size === 0,
+      'pending work requires an actor'
+    );
     this.actor?.stop();
     this.actor = null;
     this.pending.clear();
@@ -48,6 +53,7 @@ export class SimulationDispatch {
   }
 
   private fallback(): void {
+    assert.ok(this.actor !== null, 'fallback requires an active actor');
     const pending = [...this.pending];
     this.reset();
     this.disabled = true;
@@ -55,6 +61,10 @@ export class SimulationDispatch {
   }
 
   private open(): void {
+    assert.ok(
+      !this.disabled || this.actor === null,
+      'disabled dispatch cannot retain an actor'
+    );
     const { gameId, simulation } = this.options;
     if (
       this.disabled ||
@@ -107,6 +117,10 @@ export class SimulationDispatch {
   }
 
   private post(message: Message | null, target: number): void {
+    assert.nonNegativeInteger(
+      target,
+      'simulation target must be a nonnegative tick'
+    );
     const epoch = this.options.generation();
     if (epoch === undefined) return;
     const actor = this.actor;

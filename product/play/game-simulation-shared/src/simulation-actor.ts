@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { ActorDefinition } from '@platform/async-shared/actor';
 import {
   isMessageEnvelope,
@@ -12,13 +13,13 @@ import {
   SimulationStateChanged,
   SubmitSimulationInput,
 } from './simulation-messages';
-import { reconcileTimeline } from './simulation-reconcile';
 import type {
   replicaTimeline,
   SimulationOrigin,
 } from './simulation-replica-origin';
 import {
   acceptedSnapshot,
+  reconcileTimeline,
   startsNewPlayback,
 } from './simulation-replica-snapshots';
 import {
@@ -142,10 +143,15 @@ class SimulationWorker {
   private readonly spectator;
 
   constructor(private readonly simulation: RegisteredSimulation) {
+    assert.positive(
+      simulation.timing.tickRate,
+      'worker tick rate must be positive'
+    );
     this.spectator = new SimulationSpectatorPlayback(simulation);
   }
 
   private snapshot(message: Message, work: SimulationWork) {
+    assert.number(work.at, 'snapshot arrival time must be finite');
     const snapshot = acceptedSnapshot(message, work.epoch, this.latest);
     if (!snapshot) return null;
     const state = this.simulation.codec.decode(snapshot.state);
@@ -189,6 +195,7 @@ class SimulationWorker {
     const timeline = this.timeline;
     if (!timeline) return [];
     const { tickRate, snapshotRate } = this.simulation.timing;
+    assert.positive(snapshotRate, 'worker snapshot rate must be positive');
     const horizon = tick + Math.ceil(tickRate / snapshotRate) + 3;
     const end = timeline.advanceTo(Math.max(horizon, target));
     const states: unknown[] = [];

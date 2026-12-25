@@ -42,5 +42,6 @@
     "simulation-messages",
     "simulation-actor"
   ],
+  "gameNames": true,
   "language": "typescript"
 }
