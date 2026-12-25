@@ -4,6 +4,10 @@ import {
   type SqlClient,
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
+import {
+  attachQueryProjector,
+  queryProjector,
+} from '@platform/sql-client-shared/query-projection';
 import type { Sql } from '@platform/sql-shared/sql';
 import { bindTxToDb } from './merge-upsert';
 import type { TableChangeBus } from './table-change-bus';
@@ -104,6 +108,8 @@ export function createTableChangeSqlClient(
       return result;
     },
   };
+  const projector = queryProjector(db);
+  if (projector !== undefined) attachQueryProjector(client, projector);
   bindTxToDb(client, db);
   return client;
 }

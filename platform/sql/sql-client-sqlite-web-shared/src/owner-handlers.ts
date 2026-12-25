@@ -5,11 +5,13 @@ import type {
   SqlClient,
 } from '@platform/sql-client-shared/interface';
 import type { Value } from '@platform/sql-shared/sql';
+import { isOpRequest } from './broker-message-guards';
 import type { OwnerLane, RunExclusive } from './owner-queue';
 import { laneOfSql } from './owner-queue';
 import type { RpcRequest, RpcResponse, SqlWire } from './rpc';
 import { RPC_ERROR_TX_ABORTED, serializeError, withErrorCode } from './rpc';
 import { isSqlWire, sqlBatchFromWire, sqlFromWire } from './sql-wire';
+import { workerProjections } from './sqlite-worker-client';
 
 type StmtPayload = {
   readonly stmtId: string;
@@ -205,7 +207,14 @@ async function handleQuery(
   request: RpcRequest
 ): Promise<RpcResponse> {
   const sql = checkedPayload(request, isSqlWire);
-  const rows = await deps.runExclusive(() => querySql(deps, sql), laneOf(sql));
+  const rows = await deps.runExclusive(async () => {
+    const db = await deps.ensureOpen();
+    if (isOpRequest(request, 'query') && 'projection' in request.payload) {
+      const project = workerProjections.get(db);
+      if (project !== undefined) return project(request.payload);
+    }
+    return db.query(sqlFromWire(sql));
+  }, laneOf(sql));
   return { id: request.id, ok: true, result: rows };
 }
 

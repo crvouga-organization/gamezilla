@@ -13,6 +13,7 @@ import type {
   SqliteWorkerResponse,
 } from './protocol';
 import { isSqliteWorkerRequest } from './protocol';
+import { QueryProjections } from './query-projection';
 import type { SqlWire } from './rpc';
 import { serializeError } from './rpc';
 import { sqlBatchFromWire, sqlFromWire } from './sql-wire';
@@ -43,6 +44,7 @@ function unknownOpError(request: { readonly op?: unknown }): Error {
 }
 
 class SqliteWorkerHostImpl implements SqliteWorkerHost {
+  private readonly projections = new QueryProjections();
   private opened: SqliteWorkerOpenedDatabase | null = null;
   private inTx = false;
   private failedBegin: unknown = null;
@@ -179,6 +181,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   }
 
   private async closeDb(): Promise<void> {
+    this.projections.clear();
     this.resetTxState();
     const opened = this.opened;
     if (opened === null) return;
@@ -193,6 +196,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
 
   private async importOp(bytes: Uint8Array): Promise<null> {
     this.resetTxState();
+    this.projections.clear();
     await this.requireDb().importDatabaseBytes(bytes);
     return null;
   }
@@ -234,6 +238,10 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       case 'open':
         return this.open(request.args.dbName);
       case 'query':
+        if ('projection' in request.args)
+          return this.projections.run(request.args, (wire) =>
+            this.queryOp(wire)
+          );
         return this.queryOp(request.args);
       case 'run':
         return this.runOp(request.args);

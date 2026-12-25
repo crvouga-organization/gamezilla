@@ -1,10 +1,11 @@
 import type { Timers } from '@platform/clock-shared/types';
 import { isEqual } from '@platform/equal-shared/is-equal';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { queryProjector } from '@platform/sql-client-shared/query-projection';
 import type { Sql } from '@platform/sql-shared/sql';
 import { errorChainMessageMatches } from '@platform/sync-engine-shared/error-cause-chain';
-
 import type { TableChangeBus } from './table-change-bus';
+import { applyWatchPatch, isRows } from './watch-patch';
 
 export type ScheduleNotify = (notify: () => void) => void;
 
@@ -69,6 +70,7 @@ type WatchState<T extends Record<string, unknown>> = {
   pending: boolean;
   retryTimer: unknown;
   failures: number;
+  version: string | null;
 };
 
 function notifyListeners<T extends Record<string, unknown>>(
@@ -122,7 +124,14 @@ function publishRows<T extends Record<string, unknown>>(
   watch: WatchState<T>,
   next: readonly T[]
 ): void {
-  let changed = !watch.hydrated || watch.snapshot.length !== next.length;
+  if (!watch.hydrated || watch.snapshot.length === 0) {
+    if (watch.hydrated && next.length === 0) return;
+    watch.snapshot = next;
+    watch.hydrated = true;
+    notifyListeners(watch);
+    return;
+  }
+  let changed = watch.snapshot.length !== next.length;
   const shared = next.map((row, index) => {
     const previous = watch.snapshot[index];
     if (previous !== undefined && sameRow(previous, row)) return previous;
@@ -135,15 +144,55 @@ function publishRows<T extends Record<string, unknown>>(
   notifyListeners(watch);
 }
 
-function applyRead<T extends Record<string, unknown>>(
-  watch: WatchState<T>,
-  next: readonly T[]
+function clearRetry<T extends Record<string, unknown>>(
+  watch: WatchState<T>
 ): void {
   watch.failures = 0;
   if (watch.retryTimer !== null)
     watch.args.timers.clearTimeout(watch.retryTimer);
   watch.retryTimer = null;
-  publishRows(watch, next);
+}
+
+function forget<T extends Record<string, unknown>>(
+  watch: WatchState<T>,
+  base: string | null
+): void {
+  if (base === null) return;
+  void queryProjector(watch.args.db)
+    ?.read({
+      sql: 'SELECT 1',
+      values: [],
+      projection: { kind: 'forget', base },
+    })
+    .catch(() => undefined);
+}
+
+async function readProjected<T extends Record<string, unknown>>(
+  watch: WatchState<T>,
+  projector: NonNullable<ReturnType<typeof queryProjector>>
+): Promise<void> {
+  const { query, db } = watch.args;
+  const base = watch.version;
+  const version = projector.version();
+  const result = await projector.read({
+    sql: query.sql,
+    values: query.values,
+    projection: { kind: 'watch', base, version },
+  });
+  if (watch.closed) return forget(watch, version);
+  clearRetry(watch);
+  watch.version = version;
+  if (isRows<T>(result)) return publishRows(watch, result);
+  const next = applyWatchPatch(watch.snapshot, base, result);
+  if (next === null) {
+    watch.version = null;
+    forget(watch, version);
+    const rows = await db.query(query);
+    if (!watch.closed) publishRows(watch, rows);
+  } else if (next !== watch.snapshot) {
+    watch.snapshot = next;
+    notifyListeners(watch);
+  }
 }
 
 async function refreshWatch<T extends Record<string, unknown>>(
@@ -156,7 +205,12 @@ async function refreshWatch<T extends Record<string, unknown>>(
   }
   watch.reading = true;
   try {
-    applyRead(watch, await watch.args.db.query(watch.args.query));
+    const projector = queryProjector(watch.args.db);
+    if (projector !== undefined) return await readProjected(watch, projector);
+    const rows = await watch.args.db.query(watch.args.query);
+    if (watch.closed) return;
+    clearRetry(watch);
+    publishRows(watch, rows);
   } catch (error) {
     if (watch.closed) return;
     scheduleRetry(watch);
@@ -182,6 +236,8 @@ function closeWatch<T extends Record<string, unknown>>(
   disposeBus: () => void
 ): void {
   watch.closed = true;
+  forget(watch, watch.version);
+  watch.version = null;
   if (watch.retryTimer !== null)
     watch.args.timers.clearTimeout(watch.retryTimer);
   watch.retryTimer = null;
@@ -208,6 +264,7 @@ export function createSqlWatch<T extends Record<string, unknown>>(
     pending: false,
     retryTimer: null,
     failures: 0,
+    version: null,
   };
   const disposeBus = args.bus.subscribe((changed) => {
     if (intersects(watch.dependencies, changed)) watch.rerun();
