@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import {
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -99,4 +100,62 @@ test('names the failing files, formats the others and exits non-zero', () => {
   expect(stderr).toContain('[reorg] biome failed (exit 1) on 2 files');
   expect(stderr).toContain('broken.ts');
   expect(read('sound.ts')).toBe("export const sound = 'yes';\n");
+});
+
+const PINS = 'governance-reviewed-files.ts';
+const MIRROR = '.github/workflows/factory-scope.yml';
+const digest = (text: string) =>
+  new Bun.CryptoHasher('sha256').update(text).digest('hex');
+
+function pinnedMove(reviewed: string) {
+  const { root, git, write, read, run } = fixture();
+  const commit = () =>
+    git(
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.org',
+      'commit',
+      '-qam',
+      'pins'
+    );
+  const rule = "export const rule = 'before';\n";
+  for (const path of ['before/scripts', 'after/scripts', '.github/workflows'])
+    mkdirSync(join(root, path), { recursive: true });
+  const pins = (path: string, pin: string) =>
+    `export const reviewedFiles = new Map(\n  Object.entries({\n    '${path}':\n      '${pin}',\n  })\n);\n`;
+  const mirror = (path: string, pin: string) =>
+    `const reviewedFiles = new Map([\n  ['${path}', '${pin}'],\n]);\n`;
+  write('before/scripts/rule.ts', rule);
+  write(`before/scripts/${PINS}`, pins('before/scripts/rule.ts', reviewed));
+  write(MIRROR, mirror('before/scripts/rule.ts', reviewed));
+  git('add', '.');
+  commit();
+  git('mv', 'before/scripts/rule.ts', 'after/scripts/rule.ts');
+  git('mv', `before/scripts/${PINS}`, `after/scripts/${PINS}`);
+  write('after/scripts/rule.ts', "export const rule = 'after'");
+  write(`after/scripts/${PINS}`, pins('after/scripts/rule.ts', reviewed));
+  write(MIRROR, mirror('after/scripts/rule.ts', reviewed));
+  return { read, run };
+}
+
+test('pins a moved reviewed file to its formatted content in both lists', () => {
+  const { read, run } = pinnedMove(digest("export const rule = 'before';\n"));
+  const { code, stdout, stderr } = run();
+  expect(code, stderr).toBe(0);
+  const moved = digest("export const rule = 'after';\n");
+  expect(read(`after/scripts/${PINS}`)).toContain(moved);
+  expect(read(MIRROR)).toContain(moved);
+  expect(stdout).toContain(`-> after/scripts/rule.ts ${moved}`);
+  expect(run().code).toBe(0);
+});
+
+test('refuses to pin a file whose committed content was not reviewed', () => {
+  const unreviewed = digest('something else');
+  const { read, run } = pinnedMove(unreviewed);
+  const { code, stderr } = run();
+  expect(code).toBe(1);
+  expect(stderr).toContain('did not match its reviewed digest');
+  expect(read(`after/scripts/${PINS}`)).toContain(unreviewed);
+  expect(read(MIRROR)).toContain(unreviewed);
 });
