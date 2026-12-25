@@ -1,10 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
@@ -18,9 +15,10 @@ import {
   useEventTime,
 } from '@platform/ui-semantic-client/semantic-status';
 import { Career } from '@product/game-ui-client/game-result/completion';
+import { RecordList } from '@product/ui-records-client/listing';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
+import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import {
   ArchiveControls,
   NoSavedGames,
@@ -346,20 +344,19 @@ function HistoryRecords(props: {
   return (
     <Switch
       fallback={
-        <Collection
-          scope="sequence"
-          dataSet={{ testid: 'game-history-records' }}
+        <RecordList
+          testId="game-history-records"
+          items={props.shown}
+          identify={(record) => record.id}
         >
-          <For each={props.shown}>
-            {(record) => (
-              <RecordRow
-                record={record}
-                people={props.history.people}
-                onSelect={props.history.onSelect}
-              />
-            )}
-          </For>
-        </Collection>
+          {(record) => (
+            <RecordRow
+              record={record()}
+              people={props.history.people}
+              onSelect={props.history.onSelect}
+            />
+          )}
+        </RecordList>
       }
     >
       <Match

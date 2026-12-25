@@ -1,12 +1,14 @@
 import { BooksArt, PuzzleArt } from '@platform/ui-client/illustration';
+import { InlineVirtualList } from '@platform/ui-client/inline-virtual-list';
 import {
   PreviewCard,
   PreviewCardGrid,
 } from '@platform/ui-client/preview-card-grid';
 import { PreviewThumbnail } from '@platform/ui-client/preview-thumbnail';
 import { useDrawingTurn } from '@platform/ui-client/screen-slot';
+import { StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { type Accessor, createMemo, For, Show } from 'solid-js';
 
 import { libraryPlan, publicationPolicy } from './listing-policy';
 
@@ -76,49 +78,89 @@ type LibraryProps<T extends Work> = {
   testId: (id: string) => string;
 };
 
+// A group fits whole rows in the one, two and three column card layouts.
+const GROUP_SIZE = 6;
+
+/** Keep the responsive grid within each measured group. Only read visible cards. */
+export function Catalogue<T>(props: {
+  readonly items: readonly T[];
+  readonly children: (
+    items: Accessor<readonly T[]>,
+    first: boolean,
+    last: Accessor<boolean>
+  ) => JSX.Element;
+}): JSX.Element {
+  const count = createMemo(() => Math.ceil(props.items.length / GROUP_SIZE));
+  const groups = createMemo(() => {
+    const ends: number[] = [];
+    for (let index = 1; index <= count(); index++) {
+      ends.push(index * GROUP_SIZE);
+    }
+    return ends;
+  });
+  const estimate = createMemo(() => {
+    const length = props.items.length;
+    return (index: number) =>
+      Math.min(GROUP_SIZE, length - index * GROUP_SIZE) * 96;
+  });
+  return (
+    <InlineVirtualList
+      items={groups()}
+      keyExtractor={String}
+      estimateSize={estimate()}
+      overscan={1}
+      renderItem={(end) => {
+        const items = createMemo(() =>
+          props.items.slice(end - GROUP_SIZE, end)
+        );
+        const last = () => end >= props.items.length;
+        return (
+          <StackVertical paddingBottom={last() ? 'none' : 'sm'}>
+            {props.children(items, end === GROUP_SIZE, last)}
+          </StackVertical>
+        );
+      }}
+    />
+  );
+}
+
 /** Retain each record's focus and board while synchronisation replaces its data. */
 export function Library<T extends Work>(props: LibraryProps<T>): JSX.Element {
-  const entries = createMemo(
-    () => new Map(props.items.map((item) => [item.id, item]))
-  );
   return (
     <Show when={props.items.length > 0}>
-      <PreviewCardGrid
-        title={props.title}
-        footer={props.note}
-        layout={libraryPlan[props.purpose]}
-      >
-        <For each={Array.from(entries().keys())}>
-          {(id) => {
-            const entry = createMemo(() => entries().get(id));
-            const caption = createMemo(() => {
-              const item = entry();
-              return item && props.describe(item);
-            });
-            const progress = createMemo(() => {
-              const item = entry();
-              return item && props.progress?.(item);
-            });
-            return (
-              <PreviewCard
-                picture={
-                  <Publication
-                    purpose="library"
-                    kind={entry()?.kind ?? 'puzzle'}
-                    preview={entry()?.preview}
-                    renderPreview={props.renderPreview}
+      <Catalogue items={props.items}>
+        {(items, first, last) => (
+          <PreviewCardGrid
+            title={first ? props.title : undefined}
+            footer={last() ? props.note : undefined}
+            layout={libraryPlan[props.purpose]}
+          >
+            <For each={items()} keyed={(entry) => entry.id}>
+              {(entry) => {
+                const caption = createMemo(() => props.describe(entry()));
+                const progress = createMemo(() => props.progress?.(entry()));
+                return (
+                  <PreviewCard
+                    picture={
+                      <Publication
+                        purpose="library"
+                        kind={entry().kind ?? 'puzzle'}
+                        preview={entry().preview}
+                        renderPreview={props.renderPreview}
+                      />
+                    }
+                    title={entry().title || props.defaultTitle}
+                    caption={caption()}
+                    meta={progress()}
+                    onClick={() => props.onOpen(entry().id)}
+                    dataSet={{ testid: props.testId(entry().id) }}
                   />
-                }
-                title={entry()?.title || props.defaultTitle}
-                caption={caption()}
-                meta={progress()}
-                onClick={() => props.onOpen(id)}
-                dataSet={{ testid: props.testId(id) }}
-              />
-            );
-          }}
-        </For>
-      </PreviewCardGrid>
+                );
+              }}
+            </For>
+          </PreviewCardGrid>
+        )}
+      </Catalogue>
     </Show>
   );
 }

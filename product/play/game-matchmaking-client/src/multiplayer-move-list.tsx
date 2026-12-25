@@ -7,7 +7,7 @@ import {
 } from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type { MultiplayerMovesShown } from './multiplayer-game-view';
 
 type ListProps = {
@@ -25,21 +25,31 @@ type ListProps = {
  * shows.
  */
 export function MultiplayerMoveList(props: ListProps): JSX.Element {
-  const moves = createMemo((): readonly RecordedMove[] =>
-    props.moves.moves.map((move) => ({
-      ply: move.ply,
-      label: move.san,
-      participant: move.participant,
-      accessibleName: t`Show the position after ${move.name}`,
-      testId: `multiplayer-move-${String(move.ply)}`,
-    }))
-  );
+  const moves = {
+    get length() {
+      return props.moves.moves.length;
+    },
+    at(index: number): RecordedMove | undefined {
+      const move = props.moves.moves.at(index);
+      if (!move) return undefined;
+      const gameId = props.moves.gameId;
+      return {
+        ply: move.ply,
+        label: move.san,
+        participant:
+          move.participant ??
+          (gameId && move.side ? { gameId, side: move.side } : undefined),
+        accessibleName: t`Show the position after ${move.name}`,
+        testId: `multiplayer-move-${String(move.ply)}`,
+      };
+    },
+  };
   return (
     <>
       <MoveRecord
         source="match"
         current={props.moves.shownPly}
-        moves={moves()}
+        moves={moves}
         onSelect={props.onChoose}
         heading={props.moves.heading}
         dataSet={{ testid: 'multiplayer-move-list' }}

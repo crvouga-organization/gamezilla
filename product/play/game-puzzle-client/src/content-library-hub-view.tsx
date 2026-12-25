@@ -24,7 +24,7 @@ import {
   ContentKindChip,
   ContentRowCaption,
 } from '@product/puzzle-publication-client/content-chips';
-import { Publication } from '@product/ui-records-client/library';
+import { Catalogue, Publication } from '@product/ui-records-client/library';
 import { Continuation } from '@product/ui-records-client/listing';
 
 import type { JSX } from '@solidjs/web';
@@ -181,12 +181,33 @@ function EditionCard(props: {
 function EditionSection(props: {
   title: JSX.Element;
   testid?: string | undefined;
-  children: JSX.Element;
+  view: View;
+  editions: readonly ContentLibraryEdition[];
+  source: 'bundled' | 'published';
 }): JSX.Element {
   return (
     <Section purpose="collection" testId={props.testid}>
       <Heading purpose="section">{props.title}</Heading>
-      <Related relationship="catalog">{props.children}</Related>
+      <Catalogue items={props.editions}>
+        {(editions) => (
+          <Related relationship="catalog">
+            <For each={editions()} keyed={(edition) => edition.id}>
+              {(edition) => (
+                <EditionCard
+                  view={props.view}
+                  edition={edition()}
+                  testid={
+                    props.source === 'bundled'
+                      ? `content-bundled-${edition().document_id}`
+                      : `content-published-${edition().id}`
+                  }
+                  showKind={props.source === 'published'}
+                />
+              )}
+            </For>
+          </Related>
+        )}
+      </Catalogue>
     </Section>
   );
 }
@@ -293,17 +314,10 @@ function StarterPacks(props: { view: View }): JSX.Element {
       <EditionSection
         title={<Trans>Packs</Trans>}
         testid="content-starter-packs"
-      >
-        <For each={props.view.bundledPacks} keyed={(pack) => pack.id}>
-          {(pack) => (
-            <EditionCard
-              view={props.view}
-              edition={pack()}
-              testid={`content-bundled-${pack().document_id}`}
-            />
-          )}
-        </For>
-      </EditionSection>
+        view={props.view}
+        editions={props.view.bundledPacks}
+        source="bundled"
+      />
     </Show>
   );
 }
@@ -340,7 +354,6 @@ function NothingPublished(props: { view: View }): JSX.Element {
 
 function PublishedPacks(props: { view: View }): JSX.Element {
   const { t } = useLingui();
-  const ids = () => props.view.published.map((entry) => entry.id);
   const nothingToShow = () =>
     props.view.bundledPacks.length === 0 &&
     props.view.published.length === 0 &&
@@ -356,26 +369,12 @@ function PublishedPacks(props: { view: View }): JSX.Element {
         dataSet={{ testid: 'content-library-browse' }}
       >
         <Show when={props.view.published.length > 0}>
-          <EditionSection title={<Trans>From other players</Trans>}>
-            <For each={ids()}>
-              {(id) => {
-                const entry = () =>
-                  props.view.published.find((revision) => revision.id === id);
-                return (
-                  <Show when={entry()}>
-                    {(edition) => (
-                      <EditionCard
-                        view={props.view}
-                        edition={edition()}
-                        testid={`content-published-${id}`}
-                        showKind
-                      />
-                    )}
-                  </Show>
-                );
-              }}
-            </For>
-          </EditionSection>
+          <EditionSection
+            title={<Trans>From other players</Trans>}
+            view={props.view}
+            editions={props.view.published}
+            source="published"
+          />
         </Show>
         <Continuation
           testId="content-more-published"

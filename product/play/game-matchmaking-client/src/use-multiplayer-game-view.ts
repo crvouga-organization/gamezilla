@@ -64,10 +64,8 @@ function useGameRecord(
 function movesOf(view: OwnBoard, gameId: string): MultiplayerMovesShown {
   const earlier = view.earlier();
   return {
-    moves: view.moves().map(({ side, ...move }) => ({
-      ...move,
-      participant: side === undefined ? undefined : { gameId, side },
-    })),
+    gameId,
+    moves: view.moves(),
     shownPly: view.shownPly(),
     reviewing: earlier === null ? null : { after: earlier.move?.name ?? null },
   };

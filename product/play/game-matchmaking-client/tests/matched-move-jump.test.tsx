@@ -106,3 +106,24 @@ test.each([2, 40])(
     expect(screen.queryByTestId(error)).toBeNull();
   }
 );
+
+test('a long match jumps across windows without renumbering its moves', () => {
+  const ply = review(2000);
+  const rows = () =>
+    screen.getByTestId('multiplayer-move-list').querySelectorAll('li');
+  expect(rows().length).toBeLessThanOrEqual(80);
+  expect(screen.getByTestId('multiplayer-move-2000')).toHaveAttribute(
+    'aria-current',
+    'step'
+  );
+  jump('413', 'Enter');
+  expect(screen.queryByTestId('multiplayer-move-2000')).toBeNull();
+  expect(screen.getByTestId('multiplayer-move-413')).toHaveAttribute(
+    'aria-current',
+    'step'
+  );
+  fireEvent.click(screen.getByTestId('multiplayer-move-414'));
+  flush();
+  expect(ply()).toBe(414);
+  expect(rows().length).toBeLessThanOrEqual(80);
+});

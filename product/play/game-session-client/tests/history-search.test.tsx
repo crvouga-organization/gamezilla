@@ -402,3 +402,42 @@ test('a multiplayer name and rating must belong to the same opponent', () => {
     expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
   }
 });
+
+test('history mounts a phone window and searches every loaded game', () => {
+  const clock = createHarnessClock();
+  const controls = createHistoryControls();
+  const opened: [string, number | undefined][] = [];
+  const records = Array.from(
+    { length: 500 },
+    (_, index): GameHistoryRow => ({
+      id: String(index),
+      outcome: 'won',
+      players: [],
+      endedAt: null,
+      label: 'Victory',
+      notation: index === 499 ? ['e4', 'Nf6'] : ['d4'],
+    })
+  );
+  const phone = { width: 390, height: 720 };
+  renderWithI18n(() => (
+    <ClockProvider clock={clock.clock} timers={clock.timers}>
+      <TaskContext scope="content" viewport={phone} collection={phone}>
+        <GameHistoryScreenView
+          controls={controls}
+          loading={false}
+          records={records}
+          statistics={{ wins: records.length, losses: 0, draws: 0 }}
+          onSelect={(id, ply) => opened.push([id, ply])}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const mounted = screen.getAllByTestId('game-history-record');
+  expect(mounted.length).toBeLessThan(20);
+  fireEvent.input(screen.getByLabelText('Search game history'), {
+    target: { value: 'Nf6' },
+  });
+  flush();
+  fireEvent.click(screen.getByTestId('game-history-record'));
+  expect(opened).toEqual([['499', 2]]);
+});

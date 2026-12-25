@@ -118,7 +118,7 @@ type ReplayProps = Position &
     readonly description: JSX.Element;
     readonly players: JSX.Element;
     readonly board: JSX.Element;
-    readonly moves: readonly RecordedMove[];
+    readonly moves: Pick<readonly RecordedMove[], 'length' | 'at'>;
     readonly moveHeading: string;
     readonly actions: JSX.Element;
     readonly progress: JSX.Element;

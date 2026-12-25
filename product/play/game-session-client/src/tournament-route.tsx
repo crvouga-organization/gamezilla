@@ -26,8 +26,9 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@product/turn-game-client/turn-games-context';
+import { RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import {
   ArenaTime,
   ArenaWithdrawal,
@@ -398,24 +399,28 @@ function History(props: { model: Model; route: StandingsProps }) {
     <Show
       when={!props.route.view.tournament && props.model.history().length > 0}
     >
-      <Collection scope="topic" title={t`Past tournaments`}>
-        <For each={props.model.history()}>
+      <Collection scope="directory" title={t`Past tournaments`}>
+        <RecordList
+          items={props.model.history()}
+          identify={(entry) => entry.id}
+        >
           {(entry, index) => (
             <Entry
               behavior="open"
               title={
                 <>
-                  #{props.model.history().length - index()} ·{' '}
-                  {formatName(entry.format)} · {props.model.name(entry.game)}
+                  #{props.model.history().length - index} ·{' '}
+                  {formatName(entry().format)} ·{' '}
+                  {props.model.name(entry().game)}
                 </>
               }
-              description={<Names players={entry.players} />}
-              value={new Date(entry.createdAt).toISOString().slice(0, 10)}
+              description={<Names players={entry().players} />}
+              value={new Date(entry().createdAt).toISOString().slice(0, 10)}
               dataSet={{ testid: 'tournament-archive' }}
-              run={() => props.route.choose({ tournament: entry.id })}
+              run={() => props.route.choose({ tournament: entry().id })}
             />
           )}
-        </For>
+        </RecordList>
       </Collection>
     </Show>
   );
