@@ -218,12 +218,13 @@ test.each(['node_modules/.bin/tool', '.cache/evidence', '.feedback'])(
 test('moves a path a tracked hidden folder spells from the root', () => {
   const { git, run, write, read } = fixture();
   const action = '.github/actions/prepare/action.yml';
-  write('pkgs/x/config.json', '{}');
-  write(action, 'run: bun -p "require(\'../../pkgs/x/config.json\')"\n');
+  write(action, 'run: bun -p "require(\'../../pkgs/x/generated.json\')"\n');
   git('add', '.');
   const result = run('--write');
   expect(result.code, result.stderr).toBe(0);
-  expect(read(action)).toContain(`require('../../${newPackage}/config.json')`);
+  expect(read(action)).toContain(
+    `require('../../${newPackage}/generated.json')`
+  );
 });
 
 test('leaves a path to the folder of all old packages alone and reports it', () => {
