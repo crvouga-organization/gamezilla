@@ -170,29 +170,44 @@ export const nextRequestArrivesAgain = nextRequestAfter(
   'request arrives again'
 );
 
-export const FAULT_ACTIONS: readonly CatalogAction<MatchWorld>[] = [
-  nextRequest('nextRequestIsLost', { kind: 'request is lost' }),
-  nextRequest('nextAnswerIsLost', { kind: 'answer is lost' }),
-  nextRequest('connectionBreaksAfterNextAnswer', {
-    kind: 'connection breaks after the answer',
+export const SEARCH_FAULTS = {
+  nextRequestIsLost: nextRequest('nextRequestIsLost', {
+    kind: 'request is lost',
   }),
-  nextRequestAfter('nextRequestIsLate', 'request is late'),
+  nextAnswerIsLost: nextRequest('nextAnswerIsLost', { kind: 'answer is lost' }),
+  connectionBreaksAfterNextAnswer: nextRequest(
+    'connectionBreaksAfterNextAnswer',
+    {
+      kind: 'connection breaks after the answer',
+    }
+  ),
+  nextRequestIsLate: nextRequestAfter('nextRequestIsLate', 'request is late'),
   nextRequestArrivesAgain,
   deviceGoesOffline,
   deviceComesBack,
-  nextConflicts('nextSavesConflict', 'command'),
-  nextSave('nextSaveFails', { kind: 'command', trouble: 'fails' }),
-  nextSave('nextSaveLosesItsAnswer', {
+  nextSavesConflict: nextConflicts('nextSavesConflict', 'command'),
+  nextSaveFails: nextSave('nextSaveFails', {
+    kind: 'command',
+    trouble: 'fails',
+  }),
+  nextSaveLosesItsAnswer: nextSave('nextSaveLosesItsAnswer', {
     kind: 'command',
     trouble: 'loses its answer',
   }),
-  nextConflicts('nextDeliveriesConflict', 'delivery'),
-  nextSave('nextDeliveryFails', { kind: 'delivery', trouble: 'fails' }),
-  nextSave('nextDeliveryLosesItsAnswer', {
+  nextDeliveriesConflict: nextConflicts('nextDeliveriesConflict', 'delivery'),
+  nextDeliveryFails: nextSave('nextDeliveryFails', {
+    kind: 'delivery',
+    trouble: 'fails',
+  }),
+  nextDeliveryLosesItsAnswer: nextSave('nextDeliveryLosesItsAnswer', {
     kind: 'delivery',
     trouble: 'loses its answer',
   }),
   serverStopsAfterSaving,
+};
+
+export const FAULT_ACTIONS: readonly CatalogAction<MatchWorld>[] = [
+  ...Object.values(SEARCH_FAULTS),
   nextRoomCall('nextRoomCallFails', { kind: 'fails' }),
   nextRoomCall('nextRoomCallLosesItsAnswer', { kind: 'loses its answer' }),
   nextRoomCallIsLate,

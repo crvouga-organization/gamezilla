@@ -10,11 +10,11 @@ import type { Gen } from '@platform/test-runtime-shared/gen';
 import type { Rng } from '@platform/test-runtime-shared/rng';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { anyOf, anyPick } from '@product/game-scenarios-harness/draws';
-import { atTheSameTime, matchActions } from './actions';
+import { atTheSameTime, matchActions, SEARCH_ACTIONS } from './actions';
 import type { Choice, Opening } from './choices';
 import { CHOICES, farPositions, USUAL_OPENING, WINNING_LINES } from './choices';
 import { acceptsStep, FAULT_ACTIONS, MATCH_FAULTS } from './faults';
-import { matchInvariants } from './invariants';
+import { matchInvariants, SEARCH_INVARIANTS } from './invariants';
 import type { MatchParts } from './parts';
 import { PRODUCTION_PARTS } from './parts';
 import { observeMatches, recover } from './recovery';
@@ -44,6 +44,28 @@ const GROUPS: Gathering = {
   title: 'Matched games of three and four people',
   takesPart: ({ seats }) => seats > 2,
 };
+
+const SEARCH: Gathering = {
+  id: 'matches/search',
+  title: 'Opponent searches, cancellations and retries with one seat left',
+  takesPart: () => true,
+};
+
+function anySearch(choices: readonly Choice[]): Gen<MatchArgs> {
+  const games = [...new Set(choices.map(({ game }) => game))];
+  return (rng) => {
+    const game = anyOf(games, rng);
+    const offered = choices.filter((choice) => choice.game === game);
+    const first = anyOf(offered, rng);
+    const others = offered.filter(({ id }) => id !== first.id);
+    const mix = others.length > 0 && anyPick(rng) % 3 === 0;
+    return {
+      choices: mix ? [first.id, anyOf(others, rng).id] : [first.id],
+      opening: USUAL_OPENING,
+      begins: 'waiting',
+    };
+  };
+}
 
 const SOON_OVER = 2;
 const BEGINNINGS: readonly Beginning[] = [
@@ -134,7 +156,8 @@ export function matchTarget(
   const [usual] = choices;
   if (usual === undefined)
     throw new Error(`${gathering.id}: no offered choice takes part`);
-  const actions = matchActions(choices);
+  const searching = gathering.id === SEARCH.id;
+  const actions = searching ? SEARCH_ACTIONS : matchActions(choices);
   return systemTarget<MatchWorld>({
     id: gathering.id,
     title: gathering.title,
@@ -155,15 +178,19 @@ export function matchTarget(
       'Production commands, permissions, receipts, outbox, consumers and match rooms run on an in-memory database and in-memory rooms. Devices and their connections are simulated from what the client does; screens, push messages and the control of one space by several devices are not.',
     system: defineSystem<MatchWorld, MatchArgs>({
       name: gathering.id.replace('/', '.'),
-      args: { choices: [usual.id], opening: USUAL_OPENING, begins: 'paired' },
-      sample: () => anyMatch(choices),
+      args: {
+        choices: [usual.id],
+        opening: USUAL_OPENING,
+        begins: searching ? 'waiting' : 'paired',
+      },
+      sample: () => (searching ? anySearch(choices) : anyMatch(choices)),
       runtimes: [MATCH_RUNTIME],
       create: (session, args) => openMatchWorld(session, args, parts),
       actions: [...actions, ...FAULT_ACTIONS],
     }),
     overlapping: atTheSameTime(actions),
     faults: MATCH_FAULTS,
-    invariants: matchInvariants(choices),
+    invariants: searching ? SEARCH_INVARIANTS : matchInvariants(choices),
     accepts: acceptsStep,
     observe: observeMatches,
     settle: recover,
@@ -172,10 +199,15 @@ export function matchTarget(
   });
 }
 
-export const MATCH_GATHERINGS = { pairs: PAIRS, groups: GROUPS } as const;
+export const MATCH_GATHERINGS = {
+  pairs: PAIRS,
+  groups: GROUPS,
+  search: SEARCH,
+} as const;
 
 export const MATCHES = {
   pairs: matchTarget(PAIRS),
   groups: matchTarget(GROUPS),
+  search: matchTarget(SEARCH),
 };
 export const MATCH_TARGETS: readonly ScenarioTarget[] = Object.values(MATCHES);

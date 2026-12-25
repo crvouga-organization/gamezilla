@@ -44,6 +44,7 @@ export const INVARIANT = {
   range: 'opponent-search.pairs-people-who-accept-each-other',
   sides: 'opponent-search.first-side-is-shared-fairly',
   searchEnds: 'opponent-search.ends-with-a-game-or-a-stop',
+  assignment: 'opponent-search.every-seat-receives-the-same-match',
   ratings: 'matched-rating.moves-once-the-right-way',
   notices: 'matched-notice.tells-its-people-the-truth-and-stays-dismissed',
   noticesArrive: 'matched-notice.arrives-and-leaves-in-time',

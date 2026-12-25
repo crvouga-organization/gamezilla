@@ -145,6 +145,20 @@ describe('a workflow that tries to escape its budget', () => {
     ).toContain('expected exactly one required check named verify:end');
   });
 
+  test('the verdict cannot filter PRs or skip a direct trigger', () => {
+    const file = 'pr-checks.yml';
+    const source = repository()[file] ?? '';
+    for (const unsafe of [
+      source.replace("== 'pull_request'", "== 'push'"),
+      source.replace('on:\n', 'on:\n  pull_request:\n'),
+      source.replace('    if:', '    needs: optional\n    if:'),
+    ]) {
+      expect(violations(withWorkflow(file, unsafe))).toContain(
+        'a skipped required check counts as a pass'
+      );
+    }
+  });
+
   test('a skippable required check is refused', () => {
     expect(
       violations(

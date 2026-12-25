@@ -178,6 +178,16 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
     evidence: 'the search and what ended it',
     basis: `${SPECS}/finding-an-opponent.feature, ${SPECS}/finding-an-opponent-devices.feature and platform/matchmaking/specs/search-identity.feature`,
   },
+  assignment: {
+    contract:
+      'When a match is saved, every seat keeps its original search identity and choice and both the search and player record point to that game. Nobody else is assigned to it.',
+    guarantee: 'transaction',
+    scope: 'every new match formed from waiting searches',
+    severity: 'critical',
+    evidence:
+      'the waiting searches, the new game and its assigned search and player records',
+    basis: `${SPECS}/finding-an-opponent.feature and ${SPECS}/four-seat-matchmaking.feature`,
+  },
   ratings: {
     contract:
       'A finished matched game moves the rating of each of its people for its speed exactly once and the right way: up for the winner, down for the loser, unchanged for a draw between equals. An aborted game and everybody else keep their ratings.',
@@ -314,6 +324,19 @@ export const MATCH_INVARIANTS: readonly SystemInvariant<MatchWorld>[] = [
   ...invariantsOf(WHILE_PLAYING, 'step'),
   ...invariantsOf(AFTER_ALL_TROUBLE, 'settled'),
 ];
+
+const DURING_PLAY: ReadonlySet<string> = new Set([
+  INVARIANT.movesStay,
+  INVARIANT.turns,
+  INVARIANT.thinking,
+  INVARIANT.draws,
+  INVARIANT.setups,
+  INVARIANT.rematches,
+]);
+
+export const SEARCH_INVARIANTS = MATCH_INVARIANTS.filter(
+  ({ id }) => !DURING_PLAY.has(id)
+);
 
 const ONLY_FOR: Readonly<Record<string, (choice: Choice) => boolean>> = {
   [INVARIANT.setups]: ({ play }) => play === 'setup',

@@ -20,7 +20,7 @@ import type { Life } from './game-ledger';
 import { isUnfinished, truthOf } from './game-ledger';
 import { someMove, wholeSetup } from './moves';
 import type { Person } from './people';
-import { deviceNamed, spaceOf } from './people';
+import { DEVICES, deviceNamed, spaceOf } from './people';
 import type { Deed } from './rulings';
 import type { MatchWorld } from './world';
 import { chooseSetup, findOpponent, moveAt, play, tableIn } from './world';
@@ -76,6 +76,15 @@ function anyDevice(person: string, { devices }: MatchWorld, rng: Rng): string {
 function someDevice(world: MatchWorld, suits: Suits): Gen<string> {
   const seats = seatsIn(world);
   const suited = seats.filter(suits);
+  if (world.begins === 'waiting') {
+    const armed = DEVICES.filter(
+      (device) =>
+        suited.some(({ person }) => person === device.person) &&
+        world.devices.isOnline(device) &&
+        world.devices.expected(device) !== null
+    );
+    if (armed.length > 0) return (rng) => anyOf(armed, rng).id;
+  }
   return (rng) => {
     const isUsual = anyPick(rng) % 9 > 0 && suited.length > 0;
     const { person } = anyOf(isUsual ? suited : seats, rng);
@@ -224,7 +233,12 @@ function isIdle(seat: Seat): boolean {
 
 export const findChessOpponent = defineAction<MatchWorld, [string, string]>({
   name: 'findChessOpponent',
-  weight: (world) => (seatsIn(world).filter(isIdle).length > 1 ? 2.5 : 0.5),
+  weight: (world) =>
+    world.begins === 'waiting'
+      ? 5
+      : seatsIn(world).filter(isIdle).length > 1
+        ? 2.5
+        : 0.5,
   sample: (world) => {
     const device = someDevice(world, isIdle);
     return (rng) => {
@@ -278,10 +292,12 @@ function isLooking(seat: Seat): boolean {
   return isSeeking(seat) || isAskingToSeek(seat);
 }
 
-const stopFindingChessOpponent = defineAction<MatchWorld, [string]>({
+export const stopFindingChessOpponent = defineAction<MatchWorld, [string]>({
   name: 'stopFindingChessOpponent',
   weight: (world) =>
-    seatsIn(world).some(isAskingToSeek) ? 4 : wantedWhen(isSeeking, 0.6)(world),
+    seatsIn(world).some(isAskingToSeek)
+      ? 4
+      : wantedWhen(isSeeking, world.begins === 'waiting' ? 2 : 0.6)(world),
   sample: (world) => someDevice(world, isLooking),
   act: (world, deviceId) => {
     const device = present(deviceNamed(deviceId), `the device ${deviceId}`);
@@ -452,6 +468,12 @@ export const timePasses = defineAction<MatchWorld, [number]>({
   act: (world, ms) =>
     world.session.advanceTime(Math.min(ms, longestWaitMs(world))),
 });
+
+export const SEARCH_ACTIONS: readonly CatalogAction<MatchWorld>[] = [
+  findChessOpponent,
+  stopFindingChessOpponent,
+  timePasses,
+];
 
 const MATCH_ACTIONS: readonly CatalogAction<MatchWorld>[] = [
   findChessOpponent,

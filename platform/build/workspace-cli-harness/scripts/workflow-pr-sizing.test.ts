@@ -34,7 +34,7 @@ function sizingCommand() {
 }
 
 const PR_SIZING_CASES = [
-  [1, { filename: 'README.md' }, 1],
+  [1, { filename: 'README.md' }, 1, true],
   [1, { filename: 'mise.toml' }, 12],
   [
     1,
@@ -101,21 +101,26 @@ const PR_SIZING_CASES = [
     12,
   ],
   [101, { filename: 'README.md' }, 12],
-  [1, { filename: 'README.md' }, 1],
+  [1, { filename: 'README.md', previous_filename: 'docs/guide.md' }, 12],
+  [1, { filename: 'SECURITY.md', previous_filename: 'README.md' }, 1, true],
 ] as const;
 
-test('PR sizing accounts for shared sources and renames', () => {
-  const command = sizingCommand();
-  const dir = mkdtempSync(join(tmpdir(), 'pr-size-'));
-  try {
-    writeFileSync(
-      join(dir, 'gh'),
-      '#!/bin/sh\ncase "$2" in */contents/bun.lock*) cat "$LOCK" ;; *) echo "$FILES" ;; esac\n',
-      {
-        mode: 0o755,
-      }
-    );
-    for (const [count, file, expected] of PR_SIZING_CASES) {
+for (const [count, file, expected, solo] of PR_SIZING_CASES) {
+  const path =
+    'previous_filename' in file
+      ? `${file.previous_filename} → ${file.filename}`
+      : file.filename;
+  test(`PR sizing for ${path} (file count ${String(count)})`, () => {
+    const command = sizingCommand();
+    const dir = mkdtempSync(join(tmpdir(), 'pr-size-'));
+    try {
+      writeFileSync(
+        join(dir, 'gh'),
+        '#!/bin/sh\ncase "$2" in */contents/bun.lock*) cat "$LOCK" ;; *) echo "$FILES" ;; esac\n',
+        {
+          mode: 0o755,
+        }
+      );
       const env = {
         ...sizingEnv(dir),
         NUMBER: '1',
@@ -124,17 +129,16 @@ test('PR sizing accounts for shared sources and renames', () => {
         LOCK: join(import.meta.dirname, '../../../../bun.lock'),
         FILES: JSON.stringify(Array.from({ length: count }, () => file)),
       };
-      writeFileSync(env.GITHUB_OUTPUT, '');
       expect(spawnSync('bash', ['-c', command], { env }).status).toBe(0);
       const shards = Array.from({ length: expected }, (_, index) => index + 1);
       expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
-        'shards=' + JSON.stringify(shards)
+        (solo ? 'solo=true\n' : '') + 'shards=' + JSON.stringify(shards)
       );
+    } finally {
+      removeTree(dir);
     }
-  } finally {
-    removeTree(dir);
-  }
-});
+  });
+}
 
 function mockRunHistory(dir: string) {
   writeFileSync(
