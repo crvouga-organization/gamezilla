@@ -11,12 +11,14 @@
   },
   "scripts": {
     "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
-    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
   },
   "dependencies": {
     "@lingui/core": "catalog:",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@product/game-menu-client": "workspace:*",

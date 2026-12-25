@@ -134,6 +134,29 @@ function race(game: Quoridor, random: () => number): string | null {
   );
 }
 
+// Classic counterplay considers only walls touching the runner. Generate
+// those anchors in board order before doing any path checks.
+function counterReplies(game: Quoridor, x: number, y: number) {
+  const replies = pawnMoves(game).map((cell) =>
+    quoridorCellName(cell, game.size)
+  );
+  if (game.remaining[game.turn] === 0) return replies;
+  for (const row of [y - 1, y]) {
+    for (const column of [x - 1, x]) {
+      if (
+        row < 0 ||
+        column < 0 ||
+        row >= game.size - 1 ||
+        column >= game.size - 1
+      )
+        continue;
+      const anchor = quoridorCellName(row * game.size + column, game.size);
+      replies.push(anchor + 'h', anchor + 'v');
+    }
+  }
+  return replies;
+}
+
 function counterplay(
   game: Quoridor,
   choice: QuoridorEvaluation,
@@ -149,14 +172,10 @@ function counterplay(
   const y = Math.floor(cell / game.size);
   const cost = wallCost(game);
   let worst = choice.score;
-  for (const reply of legalQuoridorActions(next)) {
+  for (const reply of counterReplies(next, x, y)) {
+    const after = playQuoridor(next, reply);
+    if (after === null) continue;
     const wall = quoridorWall(reply, game.size);
-    if (
-      wall &&
-      (Math.abs(wall.x + 0.5 - x) > 0.5 || Math.abs(wall.y + 0.5 - y) > 0.5)
-    )
-      continue;
-    const after = present(playQuoridor(next, reply), 'counterplay');
     if (after.winner !== null) return -100;
     const margin =
       quoridorDistance(after, next.turn) - routeAfterStep(after, game.turn);

@@ -7,19 +7,42 @@ import {
   type Frame,
   powered,
   readDepot,
-  solveRelay,
+  type solveRelay,
 } from '@product/sokoban-shared/relay-rules';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { requestRelaySolution } from './relay-solver';
 
 export function RelayReplay(props: { rows: string[]; close: () => void }) {
   const { t } = useLingui();
   const board = createMemo(() => readDepot(props.rows));
-  const result = createMemo(() => solveRelay(board()));
+  const [result, setResult] = createSignal<
+    ReturnType<typeof solveRelay> | 'failed' | null
+  >(null);
+  const [index, setIndex] = createSignal(0);
+  createEffect(
+    () => props.rows,
+    (rows) => {
+      setIndex(0);
+      setResult(null);
+      return requestRelaySolution(rows, setResult);
+    }
+  );
+  const message = () => {
+    switch (result()) {
+      case null:
+        return t`Checking…`;
+      case 'failed':
+        return t`Something went wrong`;
+      case 'limit':
+        return t`Search limit reached. Solvability is unknown.`;
+      default:
+        return t`No solution exists for this layout.`;
+    }
+  };
   const path = createMemo(() => {
     const value = result();
-    return typeof value === 'string' ? [] : value;
+    return Array.isArray(value) ? value : [];
   });
-  const [index, setIndex] = createSignal(0);
   const frame = () => path()[index()];
   const end = () => path().length - 1;
   const summary = (current: Frame) =>
@@ -30,9 +53,7 @@ export function RelayReplay(props: { rows: string[]; close: () => void }) {
         when={frame()}
         fallback={
           <Narrative purpose="body" update="event">
-            {result() === 'limit'
-              ? t`Search limit reached. Solvability is unknown.`
-              : t`No solution exists for this layout.`}
+            {message()}
           </Narrative>
         }
       >
