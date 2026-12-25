@@ -6,6 +6,8 @@ import {
   openingDocument,
 } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 
+const repoRoot = join(import.meta.dirname, '../../..');
+
 describe('designSystemViteSetup', () => {
   test('provides the boot canvas color and inline document fragment plugin', () => {
     const setup = designSystemViteSetup({
@@ -32,10 +34,7 @@ describe('designSystemViteSetup', () => {
 });
 
 test('installed keeps the display font without the browser recovery endpoint', () => {
-  const { policy, render } = openingDocument(
-    import.meta.dirname + '/../../..',
-    'installed'
-  );
+  const { policy, render } = openingDocument(repoRoot, 'installed');
   expect(policy.recovery).toBeNull();
   expect(policy.preload).not.toBeNull();
   const html = render('<script type="module" src="./src/root.ts"></script>');
@@ -46,10 +45,7 @@ test('installed keeps the display font without the browser recovery endpoint', (
 });
 
 test('site keeps the display font and emits the browser recovery endpoint', () => {
-  const { policy, render } = openingDocument(
-    import.meta.dirname + '/../../..',
-    'site'
-  );
+  const { policy, render } = openingDocument(repoRoot, 'site');
   expect(policy.recovery).toEqual({
     path: 'pkgs/ui-shell-client-ts/src/unregister.html',
     file: 'unregister.html',
@@ -79,7 +75,6 @@ test.each(['application', 'installed', 'site'] as const)(
 test.each(['application', 'installed', 'site'] as const)(
   '%s adds component styles without restyling the whole page on first open',
   (subject) => {
-    const repoRoot = join(import.meta.dirname, '../../..');
     const html = openingDocument(repoRoot, subject).render(
       '<script type="module" src="./src/root.ts"></script>'
     );
