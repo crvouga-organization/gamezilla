@@ -1,5 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { DATA_TABLE_SELECTION_COL_WIDTH } from '@platform/ui-devtools-shared/data-table-metrics';
+import { FieldName } from '@platform/ui-client/field-label';
 import type {
   DataTableColumn,
   DataTableOrderDir,
@@ -43,11 +43,10 @@ export function DataTableHeader<T>(props: {
               class={`${styles['cell']} ${styles['selectionCell']}`}
               scope="col"
             >
-              <div
-                class="box items-center justify-center"
-                style={{ width: cssPx(DATA_TABLE_SELECTION_COL_WIDTH) }}
-              >
+              <div class="box items-center justify-center pt-1">
+                <FieldName>{t`All`}</FieldName>
                 <Membership
+                  labelledByHeading
                   value={selection().checked}
                   partial={selection().indeterminate}
                   change={selection().onToggle}

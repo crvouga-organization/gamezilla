@@ -119,13 +119,17 @@ function ManagedOption(props: {
 }
 
 export function Membership(
-  props: Named & Value<boolean> & { partial?: boolean | undefined }
+  props: Named &
+    Value<boolean> & { partial?: boolean | undefined; labelledByHeading?: true }
 ): JSX.Element {
   return (
     <Checkbox
       checked={props.value}
       onToggle={props.change}
-      label={props.label ?? props.accessibleName}
+      label={
+        props.label ??
+        (props.labelledByHeading ? undefined : props.accessibleName)
+      }
       aria-label={props.accessibleName}
       disabled={props.disabled}
       dataSet={props.dataSet}
