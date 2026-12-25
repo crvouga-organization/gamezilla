@@ -369,7 +369,7 @@ function assertVerdictGuard(check: string): void {
   }
 }
 
-test('a single runner executes the same PR gate and a missing matrix never passes', () => {
+test('code PRs run contracts alongside even one shard and the solo fallback retains the full gate', () => {
   const source = parseWorkflowYaml(
     readFileSync(
       join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
@@ -380,14 +380,16 @@ test('a single runner executes the same PR gate and a missing matrix never passe
   const contracts = fieldOf(source['jobs'], 'verify-contracts');
   const shards = fieldOf(source['jobs'], 'verify-shards');
   const end = fieldOf(source['jobs'], 'verify-end');
+  for (const job of [contracts, shards])
+    expect(fieldOf(job, 'needs')).toEqual(['verify-size']);
   expect(fieldOf(contracts, 'if')).toBe(
-    "needs.verify-size.outputs.shards != '[1]'"
+    "needs.verify-size.outputs.solo != 'true'"
   );
   expect(fieldOf(shards, 'if')).toBe(
-    "needs.verify-size.outputs.shards != '[1]'"
+    "needs.verify-size.outputs.solo != 'true'"
   );
   expect(fieldOf(fieldOf(end, 'env'), 'VERIFY_PR_SHARD')).toBe(
-    "${{ needs.verify-size.outputs.shards == '[1]' && '1/1' || '' }}"
+    "${{ needs.verify-size.outputs.solo == 'true' && '1/1' || '' }}"
   );
   const contractSteps = listItems(fieldOf(contracts, 'steps'), 'steps');
   const matrix = listItems(fieldOf(shards, 'steps'), 'steps');
