@@ -20,7 +20,10 @@ type Acquire = (signal: AbortSignal) => Promise<Lease>;
 
 function endpoint(port: MessagePort, dispose: () => void): ActorPort {
   return {
-    post: (value) => port.postMessage(value),
+    post(value, transfer) {
+      if (transfer) port.postMessage(value, [...transfer]);
+      else port.postMessage(value);
+    },
     listen(receive, fail) {
       port.onmessage = ({ data }: MessageEvent<unknown>) => {
         if (data === null) fail(new Error('Actor worker closed'));
@@ -95,8 +98,8 @@ function clientPort(
   });
   return {
     ...port,
-    post(data) {
-      port.post(data);
+    post(data, transfer) {
+      port.post(data, transfer);
       if (envelope(data)?.kind !== 'ask') return;
       pending++;
       if (pending === 1 && state.ready)

@@ -35,8 +35,8 @@ function observe(port: ActorPort, stats: Counters, clock: Clock): ActorPort {
   stats.starts++;
   stats.inflight.add(times);
   return {
-    post(value) {
-      port.post(value);
+    post(value, transfer) {
+      port.post(value, transfer);
       const msg = envelope(value);
       if (msg?.kind === 'cancel') stats.cancelled++;
       if (msg?.kind !== 'ask') return;

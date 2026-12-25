@@ -158,3 +158,20 @@ test('an incompatible host cannot acknowledge requests', async () => {
   await expect(result).rejects.toThrow('Unexpected actor reply');
   expect(ref.pending()).toBe(0);
 });
+
+test('actors can hand off output ownership while leaving input intact', async () => {
+  const bytes = new Uint8Array([9, 4]);
+  const ref = openActor({
+    name: 'transfer',
+    input: number,
+    output: (value): value is Uint8Array => value instanceof Uint8Array,
+    create: () => () => bytes,
+    transferOutput: (output) => [output.buffer],
+  });
+  try {
+    expect(await ref.ask(1)).toEqual(new Uint8Array([9, 4]));
+    expect(bytes.byteLength).toBe(0);
+  } finally {
+    ref.stop();
+  }
+});
