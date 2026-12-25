@@ -20,7 +20,15 @@ function storyComponentFiles(directory: string): string[] {
     });
 }
 
-export function configureDocgen(plugin: Plugin, directories: string[]): void {
+export type DocgenSources = {
+  readonly components: readonly string[];
+  readonly features: readonly string[];
+};
+
+export function configureDocgen(
+  plugin: Plugin,
+  { components, features }: DocgenSources
+): void {
   if (plugin.name !== 'storybook:solid-component-meta') return;
   const transform = plugin.transform;
   if (!transform || typeof transform !== 'object') return;
@@ -28,15 +36,10 @@ export function configureDocgen(plugin: Plugin, directories: string[]): void {
   if (typeof id !== 'object' || id instanceof RegExp || Array.isArray(id))
     throw new Error('The Solid docgen hook filter changed; review its scope');
   const excludes = id?.exclude ?? [];
-  const isLibrary = (directory: string): boolean =>
-    /[/\\]libs[/\\]/.test(directory);
-  const roots = directories
-    .filter((directory) => !isLibrary(directory))
-    .map((directory) => `${escape(directory)}/.+\\.(?:tsx|jsx)`);
-  const files = directories
-    .filter(isLibrary)
-    .flatMap(storyComponentFiles)
-    .map(escape);
+  const roots = components.map(
+    (directory) => `${escape(directory)}/.+\\.(?:tsx|jsx)`
+  );
+  const files = features.flatMap(storyComponentFiles).map(escape);
   transform.filter = {
     ...transform.filter,
     id: {
