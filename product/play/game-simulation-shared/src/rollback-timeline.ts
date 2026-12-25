@@ -189,7 +189,6 @@ export class RollbackTimeline<S, I> {
       states.length <= this.options.maxRollbackTicks,
       'prediction exceeds rollback window'
     );
-    // An input may have been captured while this window was in flight.
     if (JSON.stringify(this.pending()) !== JSON.stringify(pending)) return;
     this.states = [this.base.state, ...states];
     this.dirtyFrom = Number.POSITIVE_INFINITY;

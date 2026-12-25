@@ -11,20 +11,36 @@ import {
 import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import { raceGame } from './reference-race-game';
 
+function installSimulation() {
+  const simulation = present(
+    raceGame.registration.simulation,
+    'test simulation'
+  );
+  let close = () => {};
+  const uninstall = installActorHost((name) => {
+    const [caller, worker] = localPorts();
+    actorEntry(simulationActor(name, simulation))(worker);
+    close = worker.close;
+    return caller;
+  });
+  return { simulation, uninstall, close: () => close() };
+}
+
+const snapshot = (revision: number) =>
+  SimulationStateChanged({
+    version: 1,
+    epoch: 'race',
+    paused: false,
+    revision,
+    tick: revision,
+    state: raceGame.registration.rules.initial(),
+    acknowledged: {},
+  });
+
 test.each(['closed', 'stalled'])(
   'remote simulation predicts and sends synchronously, fences refresh and survives a %s actor',
   async (failure) => {
-    const simulation = present(
-      raceGame.registration.simulation,
-      'test simulation'
-    );
-    let close = () => {};
-    const uninstall = installActorHost((name) => {
-      const [caller, worker] = localPorts();
-      actorEntry(simulationActor(name, simulation))(worker);
-      close = worker.close;
-      return caller;
-    });
+    const { simulation, uninstall, close } = installSimulation();
     const sent: number[] = [];
     let now = 0;
     let accepted = Promise.withResolvers<void>();
@@ -48,16 +64,6 @@ test.each(['closed', 'stalled'])(
       send: (message): string | null => dispatch.send(message),
     });
     const dispatch = new SimulationDispatch(options, replica);
-    const snapshot = (revision: number) =>
-      SimulationStateChanged({
-        version: 1,
-        epoch: 'race',
-        paused: false,
-        revision,
-        tick: revision,
-        state: raceGame.registration.rules.initial(),
-        acknowledged: {},
-      });
     try {
       dispatch.receive(snapshot(1));
       dispatch.reset();
