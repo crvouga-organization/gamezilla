@@ -5,8 +5,6 @@ import {
 } from '@platform/async-shared/actor';
 import type { Timers } from '@platform/clock-shared/types';
 
-// Keep ordinary signals and commands synchronous. Limit the backlog behind a
-// cold worker and replay the original strings locally if it stalls or fails.
 const BULK_FRAME_LENGTH = 16 * 1024;
 const MAX_BACKLOG = 64;
 
@@ -34,7 +32,13 @@ export class OrderedDecoder<T> {
     if (raw.length < BULK_FRAME_LENGTH || this.local)
       return this.deliver(this.decode(raw), epoch);
     this.pending.push({ raw, epoch });
-    this.start(raw, epoch);
+    try {
+      this.actor ??= openActor(this.definition);
+    } catch {
+      return this.fallback();
+    }
+    if (!this.actor.remote) return this.fallback();
+    void this.drain(this.actor);
   }
 
   stop(): void {
@@ -50,45 +54,38 @@ export class OrderedDecoder<T> {
     this.actor = undefined;
   }
 
-  private start(raw: string, epoch: number): void {
-    try {
-      this.actor ??= openActor(this.definition);
-    } catch {
-      return this.fallback();
-    }
-    if (!this.actor.remote) return this.fallback();
-    this.timeout = this.timers.setTimeout(() => this.fallback(), 1000);
-    void this.actor.ask(raw).then(
-      (value) => {
+  private async drain(actor: ActorRef<string, T>): Promise<void> {
+    for (let i = 0; i < MAX_BACKLOG; i++) {
+      const next = this.pending[0];
+      if (!next) return;
+      const { raw, epoch } = next;
+      let value: T;
+      if (raw.length < BULK_FRAME_LENGTH) {
+        value = this.decode(raw);
+      } else {
+        this.timeout = this.timers.setTimeout(() => this.fallback(), 1000);
+        try {
+          value = await actor.ask(raw);
+        } catch {
+          return this.fallback();
+        }
         if (this.stopped || this.local) return;
         this.timers.clearTimeout(this.timeout);
         this.timeout = undefined;
-        this.pending.shift();
-        try {
-          this.deliver(value, epoch);
-        } finally {
-          this.drain();
-        }
-      },
-      () => this.fallback()
-    );
+      }
+      this.pending.shift();
+      if (!this.pending.length) return this.deliver(value, epoch);
+      this.deliver(value, epoch);
+    }
+    if (this.pending.length) this.fallback();
   }
 
   private fallback(): void {
     if (this.stopped || this.local) return;
     this.local = true;
     this.release();
-    this.drain();
-  }
-
-  private drain(): void {
-    while (this.pending.length) {
-      const next = this.pending[0];
-      if (next === undefined) return;
-      const { raw, epoch } = next;
-      if (!this.local && raw.length >= BULK_FRAME_LENGTH)
-        return this.start(raw, epoch);
-      this.pending.shift();
+    for (const { raw, epoch } of this.pending.splice(0)) {
+      if (this.stopped) return;
       this.deliver(this.decode(raw), epoch);
     }
   }

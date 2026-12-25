@@ -219,3 +219,28 @@ test('a stalled room decoder replays the original backlog once in order', async 
     uninstall();
   }
 });
+
+test('a full room decoder backlog falls back before timeout without duplicate delivery', async () => {
+  const rig = await websocketRig();
+  const uninstall = installActorHost(() => ({
+    listen: () => {},
+    post: () => {},
+    close: () => {},
+  }));
+  try {
+    const seen: unknown[] = [];
+    rig.transport.subscribe((value) => seen.push(value));
+    const expected = Array.from({ length: 64 }, (_, i) => i);
+    for (const value of expected) {
+      const padding = value === 0 ? ' '.repeat(20000) : '';
+      rig.socket.onmessage?.({ data: padding + String(value) });
+    }
+    expect(seen).toEqual(expected);
+    rig.clock.advance(1000);
+    await Promise.resolve();
+    expect(seen).toEqual(expected);
+  } finally {
+    rig.dispose();
+    uninstall();
+  }
+});

@@ -205,32 +205,55 @@ test('resets sync retries across partial welcome progress and clears timers on c
   expect(rig.clock.pendingOneShotCount()).toBe(0);
 });
 
+async function prepareStoredRoom(fail: boolean) {
+  const { committed, queue } = keyValueRoomClientKeywords('space-1');
+  const storage = new KeyValueClientRoomStorage(
+    new KvImplInMemory(),
+    committed,
+    queue
+  );
+  await storage.appendCommitted(
+    Array.from({ length: 512 }, (_, i) => ({
+      seq: i + 1,
+      event: i === 10 ? RoomEventWithheld({}) : TICK_EVENT,
+    }))
+  );
+  await storage.saveQueued([{ id: 'q', ts: 1, payload: TICK_EVENT }]);
+  const names: string[] = [];
+  const uninstall = installActorHost((name) => {
+    names.push(name);
+    if (fail) throw new Error('worker unavailable');
+    const [client, worker] = localPorts();
+    replayEntry(worker);
+    return client;
+  });
+  return { storage, names, uninstall };
+}
+
+function acceptRestoredCommand(
+  double: ReturnType<typeof createTransportDouble>
+): void {
+  double.deliver({
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.welcome,
+    fromSeq: 512,
+    lastSeq: 512,
+    entries: [],
+  });
+  double.deliver({
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.committed,
+    commandId: 'q',
+    entries: [{ seq: 513, event: TICK_EVENT }],
+  });
+}
+
 test.each([true, false])(
   'restored room history skips withheld events before applying pending commands (worker failure %s)',
   async (fail) => {
     const time = createHarnessClock();
     const double = createTransportDouble();
-    const { committed, queue } = keyValueRoomClientKeywords('space-1');
-    const storage = new KeyValueClientRoomStorage(
-      new KvImplInMemory(),
-      committed,
-      queue
-    );
-    await storage.appendCommitted(
-      Array.from({ length: 512 }, (_, i) => ({
-        seq: i + 1,
-        event: i === 10 ? RoomEventWithheld({}) : TICK_EVENT,
-      }))
-    );
-    await storage.saveQueued([{ id: 'q', ts: 1, payload: TICK_EVENT }]);
-    const names: string[] = [];
-    const uninstall = installActorHost((name) => {
-      names.push(name);
-      if (fail) throw new Error('worker unavailable');
-      const [client, worker] = localPorts();
-      replayEntry(worker);
-      return client;
-    });
+    const { storage, names, uninstall } = await prepareStoredRoom(fail);
     try {
       let reductions = 0;
       const room = await RoomClient.open({
@@ -253,19 +276,7 @@ test.each([true, false])(
         expect(names).toEqual(['room-replay']);
         expect(reductions).toBe(512);
         expect(room.history.read()).toHaveLength(512);
-        double.deliver({
-          v: WIRE_VERSION,
-          kind: ROOM_WIRE_KIND.welcome,
-          fromSeq: 512,
-          lastSeq: 512,
-          entries: [],
-        });
-        double.deliver({
-          v: WIRE_VERSION,
-          kind: ROOM_WIRE_KIND.committed,
-          commandId: 'q',
-          entries: [{ seq: 513, event: TICK_EVENT }],
-        });
+        acceptRestoredCommand(double);
         expect(room.history.read()).toHaveLength(513);
         expect(reductions).toBe(514);
         expect(room.diagnostics.pendingIds()).toEqual([]);

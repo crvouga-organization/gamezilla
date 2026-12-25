@@ -221,26 +221,31 @@ test('credentials travel as query parameters on the hub address', async () => {
   }
 });
 
+function installHubDecoder(fail: boolean) {
+  const names: string[] = [];
+  const uninstall = installActorHost((name) => {
+    names.push(name);
+    if (fail)
+      return {
+        listen: () => {},
+        post: () => {
+          throw new Error('closed');
+        },
+        close: () => {},
+      };
+    const [client, worker] = localPorts();
+    decodeEntry(worker);
+    return client;
+  });
+  return { names, uninstall };
+}
+
 test.each([true, false])(
   'bulk pubsub messages precede small messages and stop at disconnect (failed worker %s)',
   async (fail) => {
     const hub = manualHub();
     const time = createHarnessClock();
-    const names: string[] = [];
-    const uninstall = installActorHost((name) => {
-      names.push(name);
-      if (fail)
-        return {
-          listen: () => {},
-          post: () => {
-            throw new Error('closed');
-          },
-          close: () => {},
-        };
-      const [client, worker] = localPorts();
-      decodeEntry(worker);
-      return client;
-    });
+    const { names, uninstall } = installHubDecoder(fail);
     const pubsub = createWebSocketPubSub({
       url: 'ws://app.example/api/pubsub',
       credentials: async () => ({}),

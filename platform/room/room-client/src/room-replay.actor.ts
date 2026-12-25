@@ -12,8 +12,6 @@ import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
 import { RoomEventWithheld } from '@platform/room-shared/private-events';
 import type { LogEntry } from '@platform/room-shared/types';
 
-// Only the sparse set of non-reducing offsets crosses back. Application
-// reducers and optimistic effects remain on the owning RoomClient.
 function replaySkips(entries: readonly unknown[]): number[] {
   const skips: number[] = [];
   for (const [index, entry] of entries.entries()) {
@@ -50,22 +48,24 @@ export async function prepareReplay(
   timers: Timers
 ): Promise<ReadonlySet<number>> {
   if (entries.length < 512) return new Set(replaySkips(entries));
+  const skips = await remoteReplay(entries, timers).catch(() => null);
+  return new Set(skips ?? replaySkips(entries));
+}
+
+async function remoteReplay(
+  entries: readonly LogEntry[],
+  timers: Timers
+): Promise<number[] | null> {
+  const actor = openActor(replay);
   try {
-    const actor = openActor(replay);
+    if (!actor.remote) return null;
+    const timeout = timers.setTimeout(actor.stop, 1000);
     try {
-      if (actor.remote) {
-        const timeout = timers.setTimeout(actor.stop, 1000);
-        try {
-          return new Set(await actor.ask(entries));
-        } finally {
-          timers.clearTimeout(timeout);
-        }
-      }
+      return await actor.ask(entries);
     } finally {
-      actor.stop();
+      timers.clearTimeout(timeout);
     }
-  } catch {
-    // Validate again locally before allowing recovery to erase a corrupt log.
+  } finally {
+    actor.stop();
   }
-  return new Set(replaySkips(entries));
 }
