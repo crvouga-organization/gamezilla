@@ -5,15 +5,15 @@ import {
   writePgn,
 } from '@product/chess-rules-shared/notation';
 import { parseUci } from '@product/chess-rules-shared/uci';
-import { type Entry, isBook, LIMIT, MAX_PLIES } from './study-book';
+import { type Entry, isBook, LIMIT, MAX_PLIES } from './study-entries';
 import {
   FEN_LIMIT,
   MAX_MOVES,
   PGN_LIMIT,
   type PgnGame,
   parseGames,
-  visitStudy,
 } from './study-pgn';
+import { visitStudy } from './study-pgn-export';
 
 export type PgnJob =
   | { kind: 'parse' | 'variant'; source: string }
@@ -124,7 +124,7 @@ function validGames(value: unknown): value is PgnGame[] {
 }
 
 export const studyPgn: ActorDefinition<PgnJob, Result, string> = {
-  name: 'chess-study-pgn',
+  name: 'study-pgn',
   input: validJob,
   event: (value): value is string =>
     typeof value === 'string' && !!value && value.length <= PGN_LIMIT,
