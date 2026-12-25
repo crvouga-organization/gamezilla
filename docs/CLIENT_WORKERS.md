@@ -1,29 +1,40 @@
 # Client worker checklist
 
-Keep input and rendering responsive during sync, play, analysis and imports. Use **F01** to verify the remaining device risks. The ranks below are the original estimates.
+Keep input and rendering responsive during sync, play, analysis and imports. Use **F01** to verify the remaining device risks. The ranks below are the original estimates. Open items include partially migrated paths, platform limitations and device checks. Use current traces to decide what to move next.
 
 [Latest pass](#frame-headroom) · [Actors](#actor-abstraction) · [Foundation](#foundation) · [1–15](#exceptional-return) · [16–35](#very-high-return) · [36–60](#high-return) · [61–90](#medium-return) · [91–111](#low-return) · [Verification](#verification) · [Work log](#work-log)
 
 ## Tracking progress
 
-- Keep IDs stable. Add new candidates after W111. Check only verified decisions. Reopen on regressions.
+- Keep IDs stable. Add new candidates after W121. Check only verified decisions. Reopen on regressions.
 - Log owner, date, decision, tests, measurements and next action. Group related IDs. Use **moved**, **optimized in place**, **kept on main** or **already covered**. Leave deferred work unchecked.
 - Update on landing or when decisions change. Keep player data, tokens and private traces out.
 
 ## Frame headroom
 
-2026-12-25 · Codex · Checked rows cover the listed workloads. [Earlier probes and ownership](CLIENT_WORKER_EVIDENCE.md) describe the baseline. Times are local fixture measurements. Byte comparisons use serialized payloads as a proxy for transfer volume.
+Codex · 2026-12-25 · Local measurements only. [Earlier work](CLIENT_WORKER_EVIDENCE.md) covers ownership, lint and baseline tests. Serialized bytes approximate message size. F01 and V11 still require device traces.
 
-- [x] **1, 8, 15 · Sync.** SQLite derives boot topics from changed tables and dependencies. A [membership index](../product/spaces/spaces-shared/tests/profile-foreign-topics.test.ts) lives for one refresh. With 1,000 profiles, 50 spaces and 600 memberships, median derivation fell from 121 to 0.6 ms over ten Bun runs. A 4,096-row refresh fell from 151,553 to 41 bytes. Indexed reconnect coverage for 1,000 scopes fell from 23–26 to 0.034 ms. Startup, repair and clear use one owner program in a transaction. Cold startup fell from 16 requests to 3, repair from 34 to 3. Both compiled programs passed cold and warm startup, subscription and replay on in-memory SQLite WASM. The controller retains auth, lifecycle, retry and external effects.
-- [x] **2, 11 · Layout.** Twenty title updates caused 20 layouts instead of 60 in Chromium. Square fitting took two probes instead of five. Windowed lists mounted fewer than 20 rows for 500 games or 200 tournaments and fewer than 30 cards for 300 puzzles. The same ten of 164 browser assertions failed on both revisions. Parsing dates once cut the median sort for 5,000 history records from 14.6 to 1.3 ms in 30 Bun runs. The invite picker drew zero portraits while closed and fewer than 50 of 2,000 when opened.
-- [x] **3, 5, 13, 14 · Play.** Player streams encode corrected Pong and Light Cycles positions. Across 1,200 simulated frames per game, steady UI encodes reached zero and combined response characters fell from 3.82M to 1.31M and 10.58M to 1.27M. Keep immediate control previews local. Cached trails and masks reduced geometry from 5.7 to 2.8 µs. Solo bot wake p95 stayed under 0.07 ms. Neither warrants another transfer. Matchmaking practice uses scheduled bot searches when offered and cancels stale answers.
-- [x] **4, 6 · Rooms.** Actors patch committed state and reconcile deterministic commands. Permissions, randomness and device effects stay local. A hundred updates in a 256-member space fell from 968,896 to 98,025 bytes. Restoring 512 saved entries with one queued command needed one UI reduction.
-- [x] **7 · SQL views.** Immutable pages and mapped rows cut median single-change work for 5,000 rows from 152 to 19 µs. Consumers requesting full arrays still materialize them.
-- [x] **9, 10, 18 · Hosting.** All 26 actors started in both production bundles under Bun. The stack startup path used 1,961,357 of 1,998,000 bytes. Both install the [host](../product/app-shell/app-actors-client/src/actor-host.ts) and warm sync. Gameplay startup overlaps snapshot reads. [Delivery tests](../product/app-shell/app-actors-client/tests/actor-delivery.test.ts) cover pooled bursts, overflow and pressure. Yield after 24 callbacks or 1 ms. Reduce two slots to one after repeated misses. Restore after 24 stable frames. Realtime, rooms and sync bypass the queue. In each bundle, both games processed 21 snapshots and published 65 positions without tick regression while SQLite ran hundreds of membership refreshes. This checks progress only. Keep V01 and V11 open for real frames.
-- [x] **12 · Replay.** [Seek tests](../product/play/game-session-client/tests/session-replay.test.tsx) cover stale results and worker loss. Five hundred seeks needed two requests or none with checkpoints. In a browser without a worker, history yields between games after eight records or 2 ms and retains finished pages on failure.
-- [x] **16 · Media.** Chrome median main task over five runs fell from 53.4 to 2.2 ms for a 4,096 × 3,072 JPEG and 24.7 to 4.7 ms for a 4.4M-character export. A 16 MiB attachment took 2.1 ms on main instead of 5.8 ms but completion rose from 6 to 11.5 ms.
-- [x] **17 · Diagnostics.** A bounded ring cut 10,000 events from 30.6 to 0.65 ms. Preparing 128 spans fell from 0.209 to 0.089 ms on main with a 0.48 ms round trip. Use the actor at 32 items. Keep small batches and lifecycle flushes local. Ingress rejects compressed requests.
-- [x] **19, 20 · Persistence.** A 583-clip refresh needed one index write and zero OPFS body reads. Batch 32 physical deletes at a time. One hundred consecutive history updates shared one write. Keep durability barriers.
+### Interaction pass
+
+- [x] **W112 · Hidden panes.** [Release display watches](../platform/sync-engine/sync-engine-client/tests/solid-bindings.test.tsx) until reveal. Keep commands, account state and [match restoration](../product/play/game-matchmaking-client/src/return-to-game-offer.tsx) live. All 939 game scenarios passed after fixing stale match restoration. Fifty hidden notifications caused zero display reads, previously 50. Five replacements of a hidden 2,000-row list dropped key lookups from 10,000 to zero. [Observers, timers and artwork](../platform/ui/ui-client/tests/kept-screen-resources.test.tsx) pause too.
+- [x] **W113 · Delivery.** [Fold repeated SQL updates](../platform/std/clock-client/tests/display-refresh.test.tsx) after hydration. Check time every six reads. [Pooled replies](../product/app-shell/app-actors-client/tests/actor-delivery.test.ts) include immediate promise and reactive callbacks. Both queues yield at 1 ms or 24 items with an 80 ms fallback. These are soft limits. One callback can overrun. Gameplay, sync and room commits bypass pacing.
+- [x] **W114 · Scheduling.** [Pause speculative imports and mounts](../platform/std/clock-shared/tests/foreground-work.test.ts) during startup, input, hidden pages, simulation and slow frames. Limit new pool work to one slot. Resume queued work in separate turns. In-flight imports can finish.
+- [x] **W115 · Input.** [Invite picker](../platform/ui/ui-semantic-client/tests/portrait-choice.test.tsx) maps visible rows and overscan. Replacing 10,000 entries with the same people fell from 7.5 to under 0.01 ms closed and 13.6 to 0.2–0.4 ms open. [Restoring focus](../platform/ui/ui-client/tests/screen-focus.test.tsx) near the start of 130 controls cut ancestor checks from 129 to two.
+- [x] **W116 · Sync.** [Entity batches](../platform/sync-engine/sync-engine-client/tests/sync-entity-payload.test.ts) from 16 KiB cross the UI as blobs. SQLite revalidates before merging. Median clone and validation for 4,096 rows fell from 3.43 to 0.04 ms in 30 V8 runs. Owner parsing added 0.65 ms. Result queries retain schema validation.
+- [x] **W117 · History.** A [single correction](../product/play/game-session-client/tests/history-projection.test.tsx) across 5,000 games of 100 moves fell from 25.3 to 2.9 ms with 4,999 rows retained. Across 100 games, [position search](../product/play/game-session-client/tests/history-explorer.test.tsx) reduced calling-thread work from 48.7 to 1.04 ms in Quoridor, 13.8 to 0.39 in Connect Four and 0.76 to 0.26 in chess.
+- [x] **W118 · Text search.** [Index large archives](../product/play/game-session-client/tests/history-index.test.tsx) once per immutable move list, starting at 12,000 uncached moves. A 500,000-move literal search took 66 ms originally. The built actor took 3.83 ms to send pages and collect results plus 1.58 ms to search, 20.9 ms elapsed across ten warm Bun runs. Excludes rendering. Numbered searches skip this index. Longest-turn ranking waits for expansion.
+- [x] **W119 · Frames.** Omit duplicate boards and reuse validated positions. Across 1,200 frames, serialized publications shrank another 16–28% for Pong and 58–79% for Light Cycles. All six position hashes matched. [Concurrency tests](../product/app-shell/app-shell-harness/tests/responsiveness-during-sync.test.ts) exercise Pong input and Search through a 500-request sync and reconnect using virtual time.
+- [x] **W120 · Hosting.** All 27 actors started in each production bundle. Pong and Light Cycles each accepted 21 snapshots and published 65 positions without tick regression alongside 509–552 SQLite WASM refreshes. Stack startup used 1,967,527 of 1,998,000 bytes.
+- [x] **W121 · Date search.** [Compare local calendar days](../product/play/game-session-client/tests/history-index.test.tsx) without formatting every timestamp. Date-only filters skip player and move lookups. Median first month filter over 5,000 games fell from 14.82 to 1.34 ms across 15 Bun runs. Repeat filters took 0.16 ms. Tested in three time zones. Excludes rendering.
+
+### Earlier measurements
+
+- [x] **1, 8, 15 · Sync.** [Membership indexing](../product/spaces/spaces-shared/tests/profile-foreign-topics.test.ts) cut refresh derivation from 121 to 0.6 ms. A 4,096-row request shrank from 151,553 to 41 bytes. Reconnect coverage for 1,000 scopes fell from 23–26 to 0.034 ms. Cold startup fell from 16 requests to three, repair from 34 to three.
+- [x] **2, 11 · Layout.** Twenty title changes caused 20 layouts instead of 60 in Chromium. Square fitting needed two probes instead of five. Windowing mounted fewer than 20 of 500 games or 200 tournaments, fewer than 30 of 300 puzzles. Ten of 164 browser assertions failed on both revisions. Sorting 5,000 dated records fell from 14.6 to 1.3 ms.
+- [x] **3–7, 13, 14 · Play and SQL.** Streaming removed steady UI encodes. Immediate control previews stay local. A hundred updates in a 256-member space shrank from 968,896 to 98,025 bytes. Restoring 512 entries and one queued command needed one UI reduction. One mapped update among 5,000 rows fell from 152 to 19 µs.
+- [x] **9, 10, 12, 18 · Hosting and replay.** Lazy hosts overlap simulation startup with reads. [Five hundred seeks](../product/play/game-session-client/tests/session-replay.test.tsx) needed two requests or none with checkpoints. Local replay yields after eight games or 2 ms.
+- [x] **16, 17 · Media and diagnostics.** Chrome median main task fell from 53.4 to 2.2 ms for a 4,096 × 3,072 JPEG and 24.7 to 4.7 ms for a 4.4M-character export. A bounded ring cut 10,000 events from 30.6 to 0.65 ms. Offload batches of 32 spans or more.
+- [x] **19, 20 · Persistence.** A 583-clip refresh needed one index write and zero OPFS body reads. Batch 32 deletes. One hundred consecutive history updates shared one write. Keep durability barriers.
 
 ## Actor abstraction
 
@@ -31,35 +42,35 @@ Keep actor identity and state ownership independent of the execution host. Featu
 
 ### Contracts and ownership
 
-- [x] **A01** Map current ownership in the [SQLite RPC protocol](../platform/sql/sql-client-sqlite-web-shared/src/rpc.ts), [owner queue](../platform/sql/sql-client-sqlite-web-shared/src/owner-queue.ts) and [sync port](../platform/sync-engine/sync-engine-client/src/sync-engine-port.ts). Identify reusable pieces before extracting code.
-- [ ] **A02** Evaluate a thin TypeScript runtime against XState v5 (already used in [navigation](../product/spaces/spaces-client/src/play-navigation.ts)), Effect and worker RPC libraries. Record bundle cost, ordering, supervision, testability and adapter effort. Keep library types private. Use state machines where lifecycle complexity warrants them.
-- [x] **A03** Define actor and reference contracts for typed commands, queries, replies, events, snapshot subscriptions and unsubscribe. Validate payloads and failures at runtime. Specify acknowledgement versus completion and cancellation semantics.
-- [ ] **A04** Define stable addresses, per-session actor registries and generation IDs. Reject replies from previous instances and accounts. Inject clocks, IDs, storage and network ports.
-- [x] **A05** Choose ownership for database transactions, sync, mutation uploads, subscriptions, pubsub, rooms, presence and simulation. Document which responsibilities stay together. Keep analysis, dictionaries, replay and telemetry independently schedulable.
-- [ ] **A06** Introduce platform contracts, runtime, browser adapter and harness packages as needed. Keep product behavior in its own context. Expose SolidJS signals through a presentation adapter that disposes subscriptions with the view.
+- [x] **A01** Map the [SQLite protocol](../platform/sql/sql-client-sqlite-web-shared/src/rpc.ts), [owner queue](../platform/sql/sql-client-sqlite-web-shared/src/owner-queue.ts) and [sync port](../platform/sync-engine/sync-engine-client/src/sync-engine-port.ts) before extraction.
+- [ ] **A02** Compare the TypeScript runtime with [XState](../product/spaces/spaces-client/src/play-navigation.ts), Effect and RPC libraries on size, ordering, supervision, testing and adapter effort. Keep library types private.
+- [x] **A03** Type commands, queries, replies, events and subscriptions. Validate payloads and failures. Define acknowledgement, completion, cancellation and unsubscribe.
+- [ ] **A04** Scope actor addresses and generations to sessions. Reject stale replies. Inject clocks, IDs, storage and networking.
+- [x] **A05** Assign transactions, sync, uploads, pubsub, presence, rooms and simulation. Schedule analysis, dictionaries, replay and telemetry independently.
+- [ ] **A06** Separate platform ports, runtime, adapters and harness from product behavior. Dispose Solid subscriptions with the view.
 - [x] **A07** Enforce the [worker boundary](../platform/build/workspace-cli-harness/scripts/worker-boundary.ts) in client and shared production lint. See the work log for scope and tests.
 
 ### Runtime and hosts
 
-- [x] **A08** Implement asynchronous local delivery with private state, ordered mailboxes and explicit behavior while a handler awaits I/O. Test reentrancy and avoid actor request cycles.
-- [x] **A09** Build a deterministic host with a virtual clock, controlled delivery and structured cloning. Test the same protocol against local and real worker hosts.
-- [x] **A10** Implement a dedicated worker host with startup handshake, version negotiation, correlated requests, timeouts, cancellation and cleanup. Register implementations locally by ID instead of sending functions.
-- [x] **A11** Prove W07 in both hosts. Stream verdicts, cancel on navigation and compare outputs with the existing reviewer. Record bundle and latency measurements.
-- [ ] **A12** Implement supervision for start, suspend, resume, stop and failure. Bound restart attempts, settle outstanding requests, restore state and resubscribe from a verified revision.
-- [ ] **A13** Define overload behavior per message type. Preserve discrete inputs and committed order, persist writes, coalesce replaceable movement and presence, cancel stale searches, recover snapshot gaps and sample telemetry.
-- [ ] **A14** Make retries safe across a crash after commit and before acknowledgement. Use durable mutation IDs and reconciliation. Test that a timeout never triggers a duplicate effect.
-- [ ] **A15** Add actor inspection with queue depth, oldest message age, execution and delivery timing, dropped messages, errors and restarts. Redact payloads and bound diagnostic retention.
-- [ ] **A16** Add shared hosting for compatible tabs and a dedicated host fallback with leader election. Test account isolation, tab handoff, reconnect, worker loss and database ownership.
-- [ ] **A17** Prove the sync path W10 → W06 → W01 → W02 → W05 without routing full tables through the UI. Verify optimistic feedback, auth renewal, refusal and offline recovery. Review abstractions against both pilots before expanding.
-- [x] **A18** Add lazy computation pools with device-aware limits, idle release and cancellation. Keep CPU-heavy jobs away from realtime and durable writes.
-- [ ] **A19** Use actors for room and simulation lifecycle. Benchmark direct MessageChannel connections and transferable snapshot buffers for the frame path. Apply F06 before introducing shared memory.
-- [ ] **A20** Run fault scenarios with delayed, duplicated and reordered network messages, slow consumers, partitions, ownership loss, cancellation races and crashes. Replay with a fixed seed and compare final state across hosts.
-- [ ] **A21** Evaluate Bun and native adapters only for identified consumers. Treat any remote host as a separate authenticated trust boundary with explicit privacy and failure contracts.
-- [ ] **A22** Retire legacy worker access incrementally as actors assume ownership. Remove obsolete lint permissions and add a negative test for each retired path.
+- [x] **A08** Deliver locally through ordered asynchronous mailboxes. Test reentrancy during I/O and avoid request cycles.
+- [x] **A09** Compare deterministic local delivery and structured cloning against real workers.
+- [x] **A10** Use registered IDs, versioned startup, correlation, deadlines, cancellation and cleanup.
+- [x] **A11** Prove W07 in both hosts. Check verdict parity, streaming, navigation cancellation, latency and bundle size.
+- [ ] **A12** Supervise start, suspension, recovery and failure. Limit retries, settle requests and resume at a verified revision.
+- [ ] **A13** Preserve inputs, commits and writes. Coalesce movement and presence, cancel stale searches, recover gaps and sample telemetry.
+- [ ] **A14** Reconcile durable mutation IDs across a crash between commit and acknowledgement. Test duplicate prevention.
+- [ ] **A15** Inspect queue depth, age, execution, delivery, drops, errors and restarts. Bound retention and redact payloads.
+- [ ] **A16** Test shared hosting and leader election across accounts, tab handoff, reconnect, worker loss and database ownership.
+- [ ] **A17** Verify W10 → W06 → W01 → W02 → W05 through offline recovery, refusals, auth renewal and optimistic feedback. W116 covers bulk tables.
+- [x] **A18** Pool lazy work by device capacity. Support idle release and cancellation. Isolate realtime and writes.
+- [ ] **A19** Benchmark direct channels and transferable frames for room and simulation actors. Check F06 before shared memory.
+- [ ] **A20** Replay seeded delays, duplication, reordering, slow consumers, partitions, ownership loss, cancellation and crashes across hosts.
+- [ ] **A21** Evaluate native adapters for named consumers. Require authentication, privacy and failure contracts for remote hosts.
+- [ ] **A22** Remove obsolete worker permissions as actors take over. Test each ban.
 
 ### Lint scope
 
-The package lint checks production client, shared and isomorphic sources. Only named adapters may use their listed low-level primitives. Existing browser coordination rules still apply. Tests, harnesses, tooling scripts and server code have separate policies. When introducing a host, grant only its transport file the required operations and test that adjacent modules remain blocked. Do not expose raw worker handles through domain contracts.
+Production client, shared and isomorphic code keeps worker operations inside named adapters. Test adjacent modules for forbidden access. Keep raw handles private. Browser coordination, tests, tools and servers retain their own rules.
 
 ## Foundation
 
@@ -107,7 +118,7 @@ Schedule after the relevant worker boundary is in place.
 - [ ] **W20** Sequence and transmit player inputs while preserving capture timestamps.
 - [x] **W21** Schedule and encode spectator frames independently of rendering in Pong and Light Cycles. Track device timing under V11.
 - [x] **W22** Reconstruct historical games from stored moves.
-- [ ] **W23** Index historical positions and group matching continuations.
+- [x] **W23** Index historical positions and group matching continuations.
 - [x] **W24** Derive push topics from held rows and update affected subscriptions.
 - [ ] **W25** Partition and publish optimistic changes to peer subscribers.
 - [ ] **W26** Validate sync caches, detect drift and recover missing data.
@@ -117,7 +128,7 @@ Schedule after the relevant worker boundary is in place.
 - [ ] **W30** Solve puzzles and generate candidate solutions.
 - [ ] **W31** Compute on-demand hints and cancel them when the position changes.
 - [x] **W32** Filter local players in SQLite. [Rank and moderate](../product/search/local-profiles-client/tests/profile-ranking.test.ts) batches of 64 or more in an actor.
-- [ ] **W33** Transform batches of stored games into history records.
+- [x] **W33** Transform batches of stored games into history records.
 - [x] **W34** Prepare feedback attachments and metadata.
 - [x] **W35** Prepare large account exports and incremental PGN exports.
 
@@ -144,7 +155,7 @@ Bundle with related work when representative traces show a benefit.
 - [ ] **W52** Aggregate puzzle pack progress and library summaries.
 - [ ] **W53** Plan puzzle content subscriptions and preloads.
 - [ ] **W54** Validate large batches of locally authored puzzle content.
-- [ ] **W55** Compare and serialize large drafts during autosave.
+- [x] **W55** Compare the four draft fields directly. Serialize only for persistence.
 - [ ] **W56** Manage offline blob staging, upload progress and retries.
 - [x] **W57** Decode and convert large attachment payloads.
 - [x] **W58** Prune stale audio cache entries.
@@ -179,7 +190,7 @@ Require evidence of a user-visible cost before scheduling. Prefer reducing or el
 - [x] **W82** Maintain large audio caches.
 - [ ] **W83** Decode and transform large assets.
 - [ ] **W84** Prepare bulk localization data for large catalogs.
-- [ ] **W85** Warm caches during idle periods with cancellation on user activity.
+- [x] **W85** Gate prewarming on foreground activity and cancel on disposal.
 - [ ] **W86** Normalize prefetched data before navigation.
 - [ ] **W87** Prepare large clipboard exports while retaining browser-required UI access.
 - [ ] **W88** Process large developer console JSON payloads.
@@ -216,7 +227,7 @@ Default to keeping these on the main thread. Revisit only when a trace implicate
 
 Use [frame observations](../platform/observability/observability-client/src/experience-frames.ts), [interaction timing](../platform/observability/observability-client/src/interaction-timing.ts) and [simulation telemetry](../product/play/game-session-shared/src/simulation-telemetry.ts). Compare the same scenario and dataset before and after. Report total completion time, main-thread CPU, worker queue delay, bytes copied, peak memory and frame timing. Separate network wait from CPU time.
 
-[Budget tests](../product/play/game-session-shared/tests/simulation-budget.test.ts) check threshold arithmetic at 60, 90 and 120 Hz. Callback time excludes subsequent reactive work and paint. Input-to-render samples end at presentation. Refresh losses are inferred. Validate actual device targets under F01.
+[Budget tests](../product/play/game-session-shared/tests/simulation-budget.test.ts) check threshold arithmetic at 60, 90 and 120 Hz. Simulation callback timing excludes later reactive work and paint. Input-to-render samples end at presentation. Refresh losses are inferred. Validate actual device targets under F01.
 
 | Measure | Initial target |
 |---|---|
@@ -233,10 +244,10 @@ Use [frame observations](../platform/observability/observability-client/src/expe
 
 Check each scenario once repeatable coverage exists. Link the test in the work log. Rerun affected scenarios on future changes following the [regression guide](EXPLORATORY_AND_REGRESSION_TESTING.md).
 
-- [ ] **V01** Play Pong during a large sync and compare input latency and frame times.
+- [ ] **V01** Repeat W119 on physical hardware and compare input latency and frame times.
 - [ ] **V02** Play Light Cycles through delayed and reordered updates. Verify final state against deterministic replay.
 - [ ] **V03** Navigate during chess analysis. Verify cancellation and absence of stale verdicts.
-- [ ] **V04** Type during reconnect and verify input responsiveness and ordering.
+- [x] **V04** Type during reconnect and verify input responsiveness and ordering.
 - [ ] **V05** Open Word Tiles with a cold dictionary and verify first lookup, repeat lookup and memory use.
 - [x] **V06** Import a large compressed catalogue, then test cancellation and malformed input.
 - [x] **V07** Scrub a long replay rapidly and verify the final requested position.
