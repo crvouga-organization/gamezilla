@@ -1,0 +1,64 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "live-games-drain-carry-on-with-paused-player",
+  "summary": "services/live-games crashes with Error: drain timeout seed=e1b3f671d9c03196 now=1700000000400 pending=25 net=1 held=bob:toClient,bob:toServ…",
+  "invariant": null,
+  "issue": 3771,
+  "failedAt": "5e751d9ce879ed72e280d43ed182002913175330",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "2a28b9ff3b26a1dd",
+    "scenario": {
+      "target": "services/live-games",
+      "fidelity": "in-process",
+      "seed": 1299488802,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "serverKill",
+          "args": []
+        },
+        {
+          "action": "pauseNetwork",
+          "args": ["bob"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": [
+            {
+              "link": "room:client:alice>room:server",
+              "nth": 7,
+              "deliveries": []
+            },
+            {
+              "link": "room:server>room:client:alice",
+              "nth": 35,
+              "deliveries": []
+            },
+            {
+              "link": "room:server>room:client:alice",
+              "nth": 36,
+              "deliveries": []
+            },
+            {
+              "link": "room:server>room:client:alice",
+              "nth": 37,
+              "deliveries": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

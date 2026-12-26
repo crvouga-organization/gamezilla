@@ -199,6 +199,7 @@ export async function drainRoomHarness<
     await Promise.resolve();
     await ctx.scheduler.runFor(0);
     await flushRoomAux(ctx);
+    let wasIdle = false;
     if (ctx.network.netPendingCount() === 0) {
       await Promise.resolve();
       await Promise.resolve();
@@ -206,10 +207,10 @@ export async function drainRoomHarness<
       await ctx.scheduler.runFor(0);
       await flushRoomAux(ctx);
       if (ctx.network.netPendingCount() === 0) return;
-      continue;
+      wasIdle = true;
     }
     if (round === carryOnAfterMs) return;
-    await ctx.scheduler.runFor(1);
+    if (!wasIdle) await ctx.scheduler.runFor(1);
   }
   throw new Error(
     `drain timeout seed=${ctx.seed.toString(16)} now=${String(ctx.now())} pending=${String(ctx.scheduler.pendingTaskCount())} net=${String(ctx.network.netPendingCount())} held=${ctx.network.heldSummary().join(',')}`
