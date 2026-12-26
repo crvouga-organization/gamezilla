@@ -644,6 +644,12 @@
       "replays": "0b5ec0e90b141fb0",
       "minimumSteps": 1
     },
+    "overlapping-draw-offer-publishes-before-decline": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "6554eaa5c826ce90",
+      "minimumSteps": 1
+    },
     "overlapping-export-keeps-notification-order": {
       "target": "commands/everybody",
       "invariant": "commands.overlapping-saves-act-in-turn",

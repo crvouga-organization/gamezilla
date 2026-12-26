@@ -1,0 +1,191 @@
+import { expect, test } from 'bun:test';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+import {
+  MATCH_GAME_KEY,
+  type MatchRoomGame,
+  MultiplayerGameChanged,
+  matchRoomGameSchema,
+} from '@product/game-matchmaking-shared/match-room';
+import { offerMultiplayerDrawMutation } from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import { seedMultiplayerGame } from './seed-multiplayer-game';
+
+const billingSubscriptions = defineTable({
+  domain: 'billing',
+  name: 'billing_subscriptions',
+  columns: {
+    account_id: 'text',
+    status: 'text',
+    current_period_end: 'timestamp',
+    cancel_at_period_end: 'boolean',
+    confirmed_at: 'timestamp',
+  },
+});
+
+const stubRules: GameRules = {
+  id: 'stub-turn',
+  recognizes: (position) => position.startsWith('stub:'),
+  initial: () => 'stub:0',
+  play: () => null,
+  replay: () => 'stub:0',
+  legal: () => [],
+  canWin: () => true,
+  moves: () => [],
+};
+
+const GAMES = createTurnGames([{ rules: stubRules, capabilities: {} }]);
+
+function roomGame(
+  actorId: string,
+  overrides: Partial<MatchRoomGame> = {}
+): MatchRoomGame {
+  return {
+    id: 'game-1',
+    white_id: actorId,
+    black_id: 'bob',
+    fen: 'stub:1',
+    pgn: '1. e4',
+    revision: 1,
+    turn: 'bob',
+    outcome: 'ongoing',
+    reason: null,
+    time_control: '5+0',
+    white_ms: 299_000,
+    black_ms: 300_000,
+    clock_at_ms: CASE_NOW_MS,
+    paused_at_ms: null,
+    draw_offer_by: '',
+    rematch_offer_by: '',
+    stakes: 'casual',
+    ...overrides,
+  };
+}
+
+function makeRooms(
+  overrides: Partial<Pick<RoomServicePort, 'read' | 'send'>>
+): RoomServicePort {
+  return {
+    read: overrides.read ?? (async () => ({})),
+    hasAuthority: async () => false,
+    send: overrides.send ?? (async () => ({ ok: true, state: {} })),
+    setAvailability: async () => {},
+    disconnect: async () => {},
+    sendAndDisconnect: async () => ({ ok: true, state: {} }),
+    eraseIdentity: async () => {},
+  };
+}
+
+async function openOfferFixture() {
+  const db = await openConformanceDb([
+    ...SPACES_TABLES,
+    ...MULTIPLAYER_TABLES,
+    billingSubscriptions,
+    matchmakingOwners,
+  ]);
+  await reconcileOutbox(db);
+  const env = {
+    ...mutationEnvFor('free account', CASE_NOW_MS),
+    turnGames: GAMES,
+  };
+  const iso = env.now().toISOString();
+  await db.run(sql`
+    INSERT INTO spaces (id, host_id, host_member_id, host_account_id, created_at, updated_at, deleted_at, ended_at)
+    VALUES (${'space-1'}, ${env.actorId}, ${env.actorId}, ${env.accountId}, ${iso}, ${iso}, ${null}, ${null})
+  `);
+  await seedMultiplayerGame(db, {
+    id: 'game-1',
+    white_id: env.actorId,
+    black_id: 'bob',
+    fen: 'stub:1',
+    pgn: '1. e4',
+    revision: 1,
+    turn: 'bob',
+    outcome: 'ongoing',
+    time_control: '5+0',
+    white_ms: 300_000,
+    black_ms: 300_000,
+    clock_at_ms: CASE_NOW_MS,
+    stakes: 'casual',
+  });
+  await db.run(sql`
+    INSERT INTO chess_multiplayer_players (id, game_id, owner_id, created_at, updated_at, deleted_at)
+    VALUES (${'player-1'}, ${'game-1'}, ${env.actorId}, ${iso}, ${iso}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO matchmaking_owners (id, current_id, available)
+    VALUES (${env.actorId}, ${null}, ${false}), (${'bob'}, ${null}, ${false})
+  `);
+  return { db, env };
+}
+
+function roomsAfterDecline(actorId: string): RoomServicePort {
+  const offered = roomGame(actorId, { draw_offer_by: actorId });
+  const declined = roomGame(actorId, { draw_offer_by: '' });
+  return makeRooms({
+    send: async (_topic, _id, payload) => ({
+      ok: true,
+      state: {
+        [MATCH_GAME_KEY]: MultiplayerGameChanged.is(payload)
+          ? declined
+          : offered,
+      },
+    }),
+    read: async () => ({ [MATCH_GAME_KEY]: declined }),
+  });
+}
+
+async function publishedOffers(db: SqlClient): Promise<readonly string[]> {
+  const published = await db.query(
+    sql<{
+      payload: string;
+    }>`SELECT payload FROM outbox_events WHERE type = ${MultiplayerGameChanged.type}`
+  );
+  return published.map(
+    ({ payload }) =>
+      matchRoomGameSchema.parse(JSON.parse(payload)).draw_offer_by ?? ''
+  );
+}
+
+test('a prepared offer still publishes the offer after the room has already declined it', async () => {
+  const { db, env } = await openOfferFixture();
+  try {
+    const liveEnv = { ...env, rooms: roomsAfterDecline(env.actorId) };
+    const args = {
+      spaceId: 'space-1',
+      gameId: 'game-1',
+      requestId: 'r-offer-then-decline',
+    };
+    const prepared = await offerMultiplayerDrawMutation.prepare?.(
+      { tx: db, env: liveEnv },
+      args
+    );
+    await offerMultiplayerDrawMutation.run(
+      { tx: db, env: liveEnv, prepared },
+      args
+    );
+    const [row] = await db.query(
+      sql<{
+        draw_offer_by: string | null;
+      }>`SELECT draw_offer_by FROM chess_multiplayer_games WHERE id = ${'game-1'}`
+    );
+    expect(row?.draw_offer_by ?? '').toBe('');
+    expect(await publishedOffers(db)).toContain(env.actorId);
+  } finally {
+    await db.disconnect();
+  }
+});
