@@ -2,6 +2,22 @@
 
 Storybook fixtures shown individually. [Download the offline gallery](./board-3950.zip) and open the extracted HTML for zoom controls and embedded videos.
 
+## Battleship · Replay
+
+### Phone
+![Fleet switch below the board](./touch-replay.png)
+
+[Switching fleets with arrow keys](./touch-fleets.mp4)
+
+### Desktop
+![Desktop replay](./touch-wide.png)
+
+## Phone · Battleship radar
+![Radar cell targets](./touch-radar.png)
+
+## Phone · Connect Four Pop Out
+![Both actions visible](./touch-pop.png)
+
 ## Quoridor · 390 × 480
 
 ### Lesson with hint
