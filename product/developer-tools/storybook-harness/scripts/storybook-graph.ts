@@ -5,8 +5,8 @@ import {
   workspaceCategory,
   workspaceTier,
 } from '@platform/fs-server/workspaces';
-import { isFeaturePackage } from '@product/ui-quality-shared/component-packages';
 import ts from 'typescript';
+import { previewAnnotations } from '../storybook/entrypoints';
 import {
   componentModule,
   resolveComponentImport,
@@ -80,22 +80,129 @@ export function storyReachability(
   return reached;
 }
 
+const STORYBOOK_PREVIEW =
+  'product/developer-tools/storybook-harness/storybook/preview.tsx';
+
+const PREVIEW_PARAMETERS: readonly (readonly [string, string])[] = [
+  ['appRouter', 'apps/stack/src/storybook-preview.example.tsx'],
+  ['productShell', 'apps/stack/src/storybook-preview.example.tsx'],
+  [
+    'catalogLesson',
+    'product/game-catalog/game-plugins-client/src/game-menu-preview.example.tsx',
+  ],
+  [
+    'spaceInGameChessExample',
+    'product/games/chess/chess-board-client/src/chess-board/space-preview.example.tsx',
+  ],
+];
+
+const STORYBOOK_GLOBAL_SERVERS = new Set([
+  '@product/app-shell-vite-server',
+  '@platform/vite-exports-server',
+]);
+
+const STORYBOOK_GLOBAL_HARNESSES = new Set([
+  '@product/storybook-harness',
+  '@product/ui-quality-harness',
+  '@product/experience-coverage-harness',
+  '@product/experience-harness',
+]);
+
+const STORYBOOK_GLOBAL_FILES = new Set([
+  '.github/workflows/ui-quality.yml',
+  'apps/client/public/favicon.ico',
+  ...previewAnnotations,
+]);
+
+export function reExports(ast: ts.SourceFile): string[] {
+  const result: string[] = [];
+  for (const node of ast.statements) {
+    if (
+      !ts.isExportDeclaration(node) ||
+      node.isTypeOnly ||
+      node.moduleSpecifier === undefined ||
+      !ts.isStringLiteral(node.moduleSpecifier)
+    )
+      continue;
+    if (
+      node.exportClause !== undefined &&
+      ts.isNamedExports(node.exportClause) &&
+      node.exportClause.elements.every((spec) => spec.isTypeOnly)
+    )
+      continue;
+    result.push(node.moduleSpecifier.text);
+  }
+  return result;
+}
+
+export function previewImpactTargets(path: string, text: string): string[] {
+  if (!/\.(?:stories|example)\.tsx$/.test(path)) return [];
+  const targets = new Set<string>();
+  if (path.endsWith('.stories.tsx')) targets.add(moduleId(STORYBOOK_PREVIEW));
+  for (const [token, annotation] of PREVIEW_PARAMETERS) {
+    if (text.includes(token)) targets.add(moduleId(annotation));
+  }
+  return [...targets];
+}
+
+function isNonStorybookPath(file: string): boolean {
+  return (
+    file.includes('/tests/') ||
+    /\.test\.[cm]?[jt]sx?$/.test(file) ||
+    file.endsWith('.md') ||
+    file.startsWith('docs/') ||
+    file.includes('/specs/') ||
+    file.startsWith('product/developer-tools/release-gate-harness/goal/') ||
+    file.startsWith('.github/workflows/') ||
+    file.startsWith('mise-tasks/')
+  );
+}
+
+function isIgnoredNonStorybookFile(
+  file: string,
+  reached: ReadonlyMap<string, readonly string[]>
+): boolean {
+  if (STORYBOOK_GLOBAL_FILES.has(file)) return false;
+  if (isNonStorybookPath(file)) return true;
+  const owner = storyWorkspaceOf(file);
+  if (owner === undefined) return false;
+  if (
+    workspaceTier(owner) === 'apps' ||
+    owner.name === '@product/test-console-client' ||
+    owner.path.startsWith('platform/testing/')
+  )
+    return !reached.has(moduleId(file));
+  const category = workspaceCategory(owner);
+  if (category === 'server') return !STORYBOOK_GLOBAL_SERVERS.has(owner.name);
+  if (category === 'harness')
+    return !STORYBOOK_GLOBAL_HARNESSES.has(owner.name);
+  return false;
+}
+
+function isScopedStorybookFile(
+  file: string,
+  reached: ReadonlyMap<string, readonly string[]>
+): boolean {
+  if (STORYBOOK_GLOBAL_FILES.has(file)) return false;
+  if (file.endsWith('.stories.tsx')) return true;
+  const owner = storyWorkspaceOf(file);
+  if (owner === undefined) return false;
+  if (workspaceTier(owner) === 'apps') return reached.has(moduleId(file));
+  return (
+    workspaceCategory(owner) === 'client' &&
+    file.startsWith(owner.path + '/src/') &&
+    /(?:\.[cm]?tsx?|\.module\.css)$/.test(file)
+  );
+}
+
 export function affectedStories(
   changes: readonly string[],
   reached: ReadonlyMap<string, readonly string[]>
 ): string[] {
   const affected = new Set<string>();
   for (const file of changes) {
-    const owner = storyWorkspaceOf(file);
-    if (
-      !file.endsWith('.stories.tsx') &&
-      (owner === undefined ||
-        !isFeaturePackage({ name: owner.name, tier: workspaceTier(owner) }) ||
-        workspaceCategory(owner) !== 'client' ||
-        !file.startsWith(owner.path + '/src/') ||
-        !/\.tsx?$/.test(file))
-    )
-      return [];
+    if (isIgnoredNonStorybookFile(file, reached)) continue;
+    if (!isScopedStorybookFile(file, reached)) return [];
     const consumers = reached.get(moduleId(file));
     if (!consumers?.length) return [];
     for (const story of consumers) affected.add(story);

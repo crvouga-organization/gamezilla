@@ -218,8 +218,14 @@ test('TestFlight-only dispatch skips Android and Play promotion', () => {
       'default'
     )
   ).toBe(false);
+  expect(valueAt(workflow, 'on', 'pull_request', 'types')).toEqual([
+    'opened',
+    'synchronize',
+    'reopened',
+    'ready_for_review',
+  ]);
   expect(valueAt(workflow, 'jobs', 'mobile-android', 'if')).toBe(
-    "github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)"
+    "github.event_name != 'schedule' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)"
   );
   expect(valueAt(workflow, 'jobs', 'mobile-play', 'needs')).toBe(
     'mobile-android'

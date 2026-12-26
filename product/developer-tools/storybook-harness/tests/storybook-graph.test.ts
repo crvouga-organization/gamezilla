@@ -5,7 +5,9 @@ import {
   dependency,
   lazyImports,
   moduleId,
+  previewImpactTargets,
   publicBindings,
+  reExports,
   storyReachability,
   testingEntrypoint,
 } from '../scripts/storybook-graph';
@@ -52,6 +54,85 @@ test('PR coverage includes transitive consumers and falls back for unknown or sh
   expect(affectedStories([source, directory + 'shared.tsx'], reached)).toEqual(
     []
   );
+});
+
+test('PR coverage ignores non-Storybook files, scopes component modules and CSS modules, and fails closed on global inputs', () => {
+  const feature = 'product/play/how-to-play-client/src/tour.tsx';
+  const component = 'product/play/game-ui-client/src/game-tile/index.tsx';
+  const cssModule =
+    'product/play/game-ui-client/src/game-tile/game-tile.module.css';
+  const shellExample = 'apps/stack/src/storybook-shell.example.tsx';
+  const featureStory = 'product/play/how-to-play-client/src/tour.stories.tsx';
+  const tileStory =
+    'product/play/game-ui-client/src/game-tile/game-tile.stories.tsx';
+  const reached = new Map([
+    [moduleId(feature), [featureStory]],
+    [moduleId(component), [tileStory]],
+    [moduleId(cssModule), [tileStory]],
+    [moduleId(shellExample), [featureStory, tileStory]],
+  ]);
+  expect(
+    affectedStories(
+      [
+        feature,
+        'product/play/how-to-play-client/tests/tour.test.ts',
+        'product/play/how-to-play-client/src/tour.test.tsx',
+        'product/play/specs/tour.feature',
+        'docs/guide.md',
+        'product/play/game-session-server/src/session.ts',
+        'platform/testing/bun-test-solid-client/src/babel.config.cjs',
+        'apps/client/src/main.tsx',
+        '.github/workflows/verify-pr.yml',
+      ],
+      reached
+    )
+  ).toEqual([featureStory]);
+  expect(affectedStories([component, cssModule], reached)).toEqual([tileStory]);
+  expect(affectedStories([shellExample], reached)).toEqual([
+    featureStory,
+    tileStory,
+  ]);
+  for (const globalChange of [
+    'platform/ui/ui-client/src/theme.css',
+    'platform/ui/ui-shared/src/design-tokens.json',
+    'product/app-shell/app-shell-vite-server/src/design-system-plugins.ts',
+    'product/developer-tools/storybook-harness/storybook/preview.tsx',
+    'apps/stack/src/storybook-preview.example.tsx',
+    'apps/client/public/favicon.ico',
+    '.github/workflows/ui-quality.yml',
+    'bun.lock',
+  ])
+    expect(affectedStories([feature, globalChange], reached)).toEqual([]);
+});
+
+test('reExports and previewImpactTargets capture barrel forwards and Storybook preview decorators', () => {
+  expect(
+    reExports(
+      parse(
+        "export * from './all'; export { A, type B } from './named'; export type { C } from './types'; export { type D } from './only-type';"
+      )
+    )
+  ).toEqual(['./all', './named']);
+  expect(
+    previewImpactTargets(
+      'product/play/how-to-play-client/src/tour.stories.tsx',
+      'export default { parameters: { appRouter: true } };'
+    )
+  ).toEqual([
+    moduleId('product/developer-tools/storybook-harness/storybook/preview.tsx'),
+    moduleId('apps/stack/src/storybook-preview.example.tsx'),
+  ]);
+  expect(
+    previewImpactTargets(
+      'product/play/game-matchmaking-client/src/matchmaking-screen-view.example.tsx',
+      'export const params = { appRouter: true, catalogLesson: true };'
+    )
+  ).toEqual([
+    moduleId('apps/stack/src/storybook-preview.example.tsx'),
+    moduleId(
+      'product/game-catalog/game-plugins-client/src/game-menu-preview.example.tsx'
+    ),
+  ]);
 });
 
 test('renamed entrypoints and forwarded exports resolve only the imported value', () => {

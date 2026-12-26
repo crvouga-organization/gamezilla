@@ -7,19 +7,23 @@ on:
     - cron: '45 11 * * *'
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'product/*/*-client/src/**'
       - 'product/games/*/*-client/src/**'
-      - 'platform/*/*-client/src/**'
-      - 'platform/*/*-client/*.css'
-      - 'apps/client/src/**'
+      - 'platform/ui/*-client/src/**'
+      - 'platform/ui/*-client/*.css'
+      - 'platform/i18n/*-client/src/**'
+      - 'apps/stack/src/storybook-*.example.tsx'
       - 'product/developer-tools/storybook-harness/storybook/**'
       - 'product/developer-tools/storybook-harness/scripts/storybook-*.ts'
       - 'product/developer-tools/ui-quality-shared/**'
       - 'platform/ui/ui-shared/src/**'
       - 'product/developer-tools/ui-quality-harness/**'
       - '.github/workflows/ui-quality.yml'
+      - '!product/developer-tools/test-console-client/**'
+      - '!**/*.test.ts'
+      - '!**/*.test.tsx'
   merge_group:
     types: [checks_requested]
   workflow_dispatch:
@@ -58,7 +62,7 @@ env:
   SECRETS_ENV: dev
   UICLIP_SCOPE: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'all' || inputs.scope || 'screens' }}
   UICLIP_PATTERN: ${{ inputs.pattern || '' }}
-  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || '18' }}
+  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || (github.event_name == 'pull_request' && '6' || '18') }}
   UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '4' }}
   UICLIP_MODEL_REV: '505d4731'
 
@@ -69,6 +73,7 @@ defaults:
 jobs:
   ui-quality-prepare:
     name: ui-quality:prepare
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -287,7 +292,7 @@ jobs:
   ui-quality-report:
     name: ui-quality:report
     needs: [ui-quality-prepare, ui-quality-shard]
-    if: always() && !cancelled()
+    if: always() && !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

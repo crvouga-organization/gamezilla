@@ -19,9 +19,9 @@ import {
 const ACCOUNT_RUNNER_POOL = 20;
 const RESERVE_SLOTS = 2;
 const HARD_MAX_SHARDS = 18;
-const MIN_SCENARIOS_PER_SHARD = 12;
-const LARGE_SWEEP_THRESHOLD = 200;
-const LARGE_SWEEP_MIN_SHARDS = 12;
+const MIN_SCENARIOS_PER_SHARD = 120;
+const LARGE_SWEEP_THRESHOLD = 1000;
+const LARGE_SWEEP_MIN_SHARDS = 4;
 
 export function checkedOutCommit() {
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], {
