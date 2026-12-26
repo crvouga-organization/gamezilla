@@ -35,6 +35,7 @@ const REQUESTED = z.object({
   key: z.string(),
   replay: z.unknown(),
   fidelity: z.enum(FIDELITIES).nullable(),
+  invariant: z.string().nullable().optional(),
 });
 
 const FAILURE = z.object({

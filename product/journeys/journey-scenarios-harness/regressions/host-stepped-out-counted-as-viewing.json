@@ -1,0 +1,77 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "host-stepped-out-counted-as-viewing",
+  "summary": "A host who stepped out of their space was still counted as viewing it because the room gateway stripped away: and lobby: clientId prefixes",
+  "invariant": "spaces.viewers-agree-on-who-is-there",
+  "issue": 3776,
+  "failedAt": "d934c7fe0359300689dc65419e5409f98ecfb6cd",
+  "minimumSteps": 12,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "b08e63c0c4591034",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "localhost",
+      "seed": 29,
+      "input": {
+        "game": 1,
+        "state": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "startGame",
+          "args": ["alice", "bob", 0]
+        },
+        {
+          "action": "reloadApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "cancelGame",
+          "args": ["bob"]
+        },
+        {
+          "action": "removeFromSpace",
+          "args": ["alice", "bob"]
+        },
+        {
+          "action": "startSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "startAnotherSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "startSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob", 2]
+        },
+        {
+          "action": "startGame",
+          "args": ["tablet", "bob", 1]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 1]
+        },
+        {
+          "action": "makeWrongMove",
+          "args": ["tablet", 0]
+        }
+      ],
+      "decisions": null
+    }
+  }
+}
