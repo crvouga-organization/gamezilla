@@ -282,6 +282,7 @@ function useLessonFilters(props: { lesson: GameLesson; room: Classroom }) {
 }
 
 function useLessonSearch(props: { lesson: GameLesson; room: Classroom }) {
+  const [finding, setFinding] = createSignal(false);
   const [query, setQuery] = createSignal('');
   const { options, current, setFilter } = useLessonFilters(props);
   const reset = () => {
@@ -296,47 +297,65 @@ function useLessonSearch(props: { lesson: GameLesson; room: Classroom }) {
       current()
     )
   );
-  return { query, setQuery, options, current, setFilter, reset, matches };
+  const toggle = () => {
+    if (finding()) reset();
+    setFinding(!finding());
+  };
+  return {
+    finding,
+    toggle,
+    query,
+    setQuery,
+    options,
+    current,
+    setFilter,
+    reset,
+    matches,
+  };
+}
+
+function LessonSearch(props: { search: ReturnType<typeof useLessonSearch> }) {
+  const { t } = useLingui();
+  return (
+    <>
+      <Action
+        scope="item"
+        purpose="support"
+        label={props.search.finding() ? t`Close search` : t`Find a lesson`}
+        run={props.search.toggle}
+        dataSet={{ testid: 'practice-find' }}
+      />
+      <Show when={props.search.finding()}>
+        <Field
+          meaning="search"
+          name="lesson-search"
+          accessibleName={t`Search lessons and skill checks`}
+          placeholder={t`Search by title`}
+          value={props.search.query()}
+          onEdit={props.search.setQuery}
+          dataSet={{ testid: 'practice-search', sensitive: 'true' }}
+        />
+        <Show when={props.search.options().length > 1}>
+          <Choice<LessonFilter>
+            purpose="classification"
+            accessibleName={t`Show lessons by progress`}
+            options={props.search.options()}
+            value={props.search.current()}
+            change={props.search.setFilter}
+          />
+        </Show>
+      </Show>
+    </>
+  );
 }
 
 function LessonList(props: { lesson: GameLesson; room: Classroom }) {
-  const { t } = useLingui();
-  const [finding, setFinding] = createSignal(false);
-  const { query, setQuery, options, current, setFilter, reset, matches } =
-    useLessonSearch(props);
+  const search = useLessonSearch(props);
+  const { matches, reset } = search;
   return (
     <>
       <Show when={!props.room.watching()}>
-        <Action
-          scope="item"
-          purpose="support"
-          label={finding() ? t`Close search` : t`Find a lesson`}
-          run={() => {
-            if (finding()) reset();
-            setFinding(!finding());
-          }}
-          dataSet={{ testid: 'practice-find' }}
-        />
-        <Show when={finding()}>
-          <Field
-            meaning="search"
-            name="lesson-search"
-            accessibleName={t`Search lessons and skill checks`}
-            placeholder={t`Search by title`}
-            value={query()}
-            onEdit={setQuery}
-            dataSet={{ testid: 'practice-search', sensitive: 'true' }}
-          />
-          <Show when={options().length > 1}>
-            <Choice<LessonFilter>
-              purpose="classification"
-              accessibleName={t`Show lessons by progress`}
-              options={options()}
-              value={current()}
-              change={setFilter}
-            />
-          </Show>
-        </Show>
+        <LessonSearch search={search} />
         <SkillCheckReview
           lesson={props.lesson.filter((step) => matches().has(step.id))}
           room={props.room}
@@ -345,8 +364,18 @@ function LessonList(props: { lesson: GameLesson; room: Classroom }) {
       <Show when={matches().size === 0}>
         <NoMatches reset={reset} />
       </Show>
-      <LessonGroup {...props} challenge={false} matches={matches()} />
-      <LessonGroup {...props} challenge={true} matches={matches()} />
+      <LessonGroup
+        lesson={props.lesson}
+        room={props.room}
+        challenge={false}
+        matches={matches()}
+      />
+      <LessonGroup
+        lesson={props.lesson}
+        room={props.room}
+        challenge={true}
+        matches={matches()}
+      />
     </>
   );
 }
