@@ -1,0 +1,4 @@
+{
+  "summary": "GitHub skipped the two-hour Exploratory Testing schedule on main for more than seven hours. Health only restarts a stopped chain in the first fifteen minutes of an even UTC hour, so last success aged past the five-hour limit and Monitors failed. CI Watchdog now dispatches Exploratory Testing once three hours have passed since its last run on main.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/exploration-catch-up.test.ts"
+}

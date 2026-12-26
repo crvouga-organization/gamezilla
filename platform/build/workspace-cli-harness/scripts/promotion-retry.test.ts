@@ -291,6 +291,7 @@ echo "$*" >> "$CALLS"
 case "$*" in
   *deploy.yml/runs*) exit 1;;
   *health.yml/runs*) date -u +%FT%TZ;;
+  *exploratory-testing.yml/runs*) date -u +%FT%TZ;;
 esac
 `,
       { mode: 0o755 }
@@ -317,7 +318,8 @@ esac
       calls.filter((line) => line.includes('deploy.yml/runs'))
     ).toHaveLength(1);
     expect(calls.join('\n')).toContain('status=queued');
-    expect(calls.at(-1)).toContain('health.yml/runs');
+    expect(calls.join('\n')).toContain('health.yml/runs');
+    expect(calls.at(-1)).toContain('exploratory-testing.yml/runs');
     expect(result.status).toBe(1);
     expect(result.stdout).toContain(
       'Promotion recovery could not be confirmed'
@@ -358,6 +360,7 @@ case "$*" in
   */jobs/24/rerun*) exit ${code};;
   *status=queued*) echo '${JSON.stringify(queued)}'; echo '${JSON.stringify({ ...queued, id: 18 })}';;
   *health.yml/runs*) date -u +%FT%TZ;;
+  *exploratory-testing.yml/runs*) date -u +%FT%TZ;;
 esac
 `,
         { mode: 0o755 }
