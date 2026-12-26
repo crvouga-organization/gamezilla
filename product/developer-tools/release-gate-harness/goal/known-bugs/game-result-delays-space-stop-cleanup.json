@@ -1,0 +1,4 @@
+{
+  "summary": "After retiring a multiplayer match, GameResultDialog opens on top of the space bar right after multiplayer-dismiss closes (or after the final-position hold), making space-stop inert. tapSpaceBarControl previously passed the full 40s live timeout to its first tap attempt before checking dismissGameResult, adding ~40s to every matchmaking health check and pushing health:prd past its 1800s deadline so health:objectives and health:verdict also timed out. tapSpaceBarControl now bounds each pre-dismissal tap slice to 1.5s across the full timeout budget, confirmLeaving waits for multiplayer-dismiss to hide, enterHostedSpace dismisses late game results, and leavingCommand stops polling as soon as the match finishes.",
+  "regressionTest": "product/spaces/spaces-harness/tests/tap-space-bar-control.test.ts"
+}
