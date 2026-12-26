@@ -1,6 +1,7 @@
 import type { Timers } from '@platform/clock-shared/types';
 
 import type { BunWebView } from './bun-webview-host';
+import { embedInScript } from './embed-in-script';
 
 const POPUP_SIZE = { width: 520, height: 680 } as const;
 
@@ -134,7 +135,7 @@ export class BunWebviewPopups {
     const answer = await answerOf(
       this.ports.timers,
       popup.view.evaluate(
-        `document.querySelector(${JSON.stringify(selector)}) !== null`
+        `document.querySelector(${embedInScript(selector)}) !== null`
       )
     );
     if (answer === null) this.drop(popup.id);
@@ -162,7 +163,7 @@ export class BunWebviewPopups {
     if (!popup.named && popup.view.loading !== true) {
       const named = await within(
         this.ports.timers,
-        popup.view.evaluate(`window.name = ${JSON.stringify(popup.name)}`),
+        popup.view.evaluate(`window.name = ${embedInScript(popup.name)}`),
         'naming'
       ).then(
         () => true,
@@ -175,7 +176,7 @@ export class BunWebviewPopups {
       popup.named = true;
     }
     await this.opener.evaluate(
-      `(function(){ var p = window.__bunWebviewPopups; if (!p) return; p.open.forEach(function(e){ if (e.id === ${String(entry.id)}) e.href = ${JSON.stringify(href)}; }); })()`
+      `(function(){ var p = window.__bunWebviewPopups; if (!p) return; p.open.forEach(function(e){ if (e.id === ${embedInScript(entry.id)}) e.href = ${embedInScript(href)}; }); })()`
     );
   }
 

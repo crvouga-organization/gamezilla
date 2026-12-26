@@ -1,8 +1,9 @@
 const BLOCK_SCALARS: ReadonlySet<string> = new Set(['|', '|-', '>', '>-']);
+const RUN_PREFIX = 'run:';
+const LINE_TERMINATOR = /[\n\r\u2028\u2029]/;
 
 function lineIndent(line: string): number {
-  const match = /^\s*/.exec(line);
-  return match === null ? 0 : match[0].length;
+  return line.length - line.trimStart().length;
 }
 
 function unquoteRun(inline: string): string {
@@ -15,10 +16,11 @@ function unquoteRun(inline: string): string {
 function readRunLine(
   line: string
 ): { readonly indent: number; readonly inline: string } | null {
-  const match = /^(\s*)run:\s*(.*)$/.exec(line);
-  if (match === null) return null;
-  const indent = match[1]?.length ?? 0;
-  const raw = match[2] ?? '';
+  const trimmedStart = line.trimStart();
+  if (!trimmedStart.startsWith(RUN_PREFIX)) return null;
+  const indent = line.length - trimmedStart.length;
+  const raw = trimmedStart.slice(RUN_PREFIX.length).trimStart();
+  if (LINE_TERMINATOR.test(raw)) return null;
   return { indent, inline: raw.replace(/^&\S+\s+/, '').trim() };
 }
 

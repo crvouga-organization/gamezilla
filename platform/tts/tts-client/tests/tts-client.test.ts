@@ -60,3 +60,41 @@ test('localRecordings returns an empty set on 404 for localhost without firing a
   ).rejects.toThrow('Recording not downloaded');
   expect(urls).toEqual(['http://127.0.0.1:4173/api/tts/recordings']);
 });
+
+test('trims multiple trailing slashes and handles long repeated slash runs in linear time', async () => {
+  const repeatedSlashes = '/'.repeat(200_000);
+  const cases = [
+    {
+      apiUrl: 'https://example.test///',
+      expectedPrefix: 'https://example.test/api/tts/audio/',
+    },
+    {
+      apiUrl: '///',
+      expectedPrefix: '/api/tts/audio/',
+    },
+    {
+      apiUrl: `https://example.test${repeatedSlashes}`,
+      expectedPrefix: 'https://example.test/api/tts/audio/',
+    },
+    {
+      apiUrl: `https://example.test${repeatedSlashes}a`,
+      expectedPrefix: `https://example.test${repeatedSlashes}a/api/tts/audio/`,
+    },
+  ];
+
+  for (const { apiUrl, expectedPrefix } of cases) {
+    const calls: string[] = [];
+    const client = new TtsClient({
+      apiUrl,
+      objectStore: new ObjectStoreImplInMemory(),
+      fetch: async (url) => {
+        calls.push(String(url));
+        return new Response('mp3', {
+          headers: { 'Content-Type': 'audio/mpeg' },
+        });
+      },
+    });
+    const result = await client.loadRecording(request);
+    expect(calls).toEqual([`${expectedPrefix}${result.hash}.mp3`]);
+  }
+});

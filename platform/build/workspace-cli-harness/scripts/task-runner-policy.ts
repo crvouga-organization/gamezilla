@@ -61,13 +61,59 @@ function stripEnvironment(command: string): string {
   return rest;
 }
 
+const WHITESPACE = /\s/;
+const RUN_INVOCATION = /\b(?:bun|npm|pnpm|yarn)\s+run\s+/g;
+const RUN_FLAG = /^-[\w-]+(?:=\S+)?$/;
+const SHELL_SEPARATORS = new Set(['&&', '||', ';', '|']);
+
+function scanWhile(
+  text: string,
+  from: number,
+  matchWhitespace: boolean
+): number {
+  for (let i = from; i < text.length; i += 1) {
+    if (WHITESPACE.test(text[i] ?? '') !== matchWhitespace) return i;
+  }
+  return text.length;
+}
+
+function calledScriptAfter(
+  command: string,
+  start: number,
+  scripts: Scripts
+): string | null {
+  let cursor = start;
+  let flagValuePending = false;
+  const limit = command.length - start;
+  for (let step = 0; step < limit; step += 1) {
+    const tokenStart = scanWhile(command, cursor, true);
+    if (tokenStart >= command.length) return null;
+    const end = scanWhile(command, tokenStart, false);
+    const token = command.slice(tokenStart, end);
+    cursor = end;
+    if (SHELL_SEPARATORS.has(token)) return null;
+    if (RUN_FLAG.test(token)) {
+      flagValuePending = !token.includes('=') && token !== '--';
+      continue;
+    }
+    if (token.startsWith('-')) return null;
+    if (Object.hasOwn(scripts, token)) return token;
+    if (!flagValuePending) return null;
+    flagValuePending = false;
+  }
+  return null;
+}
+
 function scriptCalls(command: string, scripts: Scripts): readonly string[] {
   const calls: string[] = [];
-  for (const match of command.matchAll(
-    /\b(?:bun|npm|pnpm|yarn)\s+run\s+((?:--?[\w-]+(?:[= ]\S+)?\s+)*)([^\s-]\S*)/g
-  )) {
-    const name = match[2] ?? '';
-    if (Object.hasOwn(scripts, name)) calls.push(name);
+  for (const match of command.matchAll(RUN_INVOCATION)) {
+    if (match.index === undefined) continue;
+    const called = calledScriptAfter(
+      command,
+      match.index + match[0].length,
+      scripts
+    );
+    if (called !== null) calls.push(called);
   }
   return calls;
 }
