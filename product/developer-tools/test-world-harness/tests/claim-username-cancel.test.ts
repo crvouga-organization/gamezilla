@@ -37,7 +37,11 @@ function textOf(state: ClaimState, id: string): string {
 }
 
 function settleLeaving(state: ClaimState, id: string): void {
-  if (id === Handles.profileEditUsername && state.screen === 'leaving')
+  if (state.screen !== 'leaving') return;
+  if (
+    id === Handles.profileEditUsername ||
+    id === Handles.profileUsernameCancel
+  )
     state.screen = 'edit';
 }
 
@@ -86,6 +90,7 @@ function claimNode(state: ClaimState, id: string) {
         if (!visibleOn(state.screen, id)) throw new Error(`${id} hidden`);
       },
       hidden: async () => {
+        settleLeaving(state, id);
         if (visibleOn(state.screen, id)) throw new Error(`${id} shown`);
       },
       text: async (expected) => {
