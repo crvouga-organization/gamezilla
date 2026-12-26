@@ -90,6 +90,17 @@ test('cron ticks do not wake the live-update hub', async () => {
   expect(result).toMatchObject({ hubPublishes: 0 });
 }, 60_000);
 
+// regression: cold-ready-probe-pays-unreadiness-modules
+test('a placed cron loads the readiness modules without opening Postgres or waking the hub', async () => {
+  const { result } = await runWorker('--hub', '--self-binding');
+  expect(result).toMatchObject({
+    readinessDbLoaded: 1,
+    rootHealthBootLoaded: 1,
+    readinessDbOpened: 0,
+    hubPublishes: 0,
+  });
+}, 60_000);
+
 // regression: sign-in-request-waits-for-the-whole-app-to-boot
 test('a preflight starts the app without holding its own answer', async () => {
   const { result } = await runWorker('--preflight');
