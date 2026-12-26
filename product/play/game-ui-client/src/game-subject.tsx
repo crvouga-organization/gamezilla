@@ -387,6 +387,7 @@ function timeTerms(terms: Conditions): JSX.Element {
       </>
     );
   }
+  if (terms.play === 'bots' && terms.phase === 'entry') return null;
   const clock =
     terms.phase === 'setup' && terms.clock !== 'configurable'
       ? terms.clock

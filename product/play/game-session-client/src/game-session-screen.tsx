@@ -219,6 +219,15 @@ function useFrameNavigation(
 function useBoardConfirm(model: GameSessionScreenModel) {
   const confirm = createFrameConfirm();
   createEffect(
+    () =>
+      model.current()?.mode === 'vs-bot' &&
+      model.aftermath.rematch()?.total === 1,
+    (finishedSolo) => {
+      if (finishedSolo && untrack(confirm.asked)?.operation === 'resign')
+        confirm.close();
+    }
+  );
+  createEffect(
     () => {
       const game = model.current();
       return [game?.id, game?.revision, game?.status] as const;
