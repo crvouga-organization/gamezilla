@@ -172,3 +172,27 @@ test('screen artwork waits for its visible turn and completed drawings stay moun
   expect(view.getByTestId('next').textContent).toBe('ready');
   expect(clock.nextDueAt()).toBeNull();
 });
+
+test('useDrawingTurn invokes beforePostPaint before flushing the painted drawing turn', () => {
+  const { clock, timers } = createHarnessClock();
+  const { frame: base, flushFrame } = createControlledFramePort();
+  const order: string[] = [];
+  const frame: FramePort = {
+    ...base,
+    beforePostPaint: () => order.push('beforePostPaint'),
+  };
+  render(() => (
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <DrawingSlot id="slot-1" onReady={() => order.push('draw-1')} />
+      <DrawingSlot id="slot-2" onReady={() => order.push('draw-2')} />
+    </ClockProvider>
+  ));
+  flushFrame(16);
+  clock.advance(0);
+  flush();
+  expect(order).toEqual(['beforePostPaint', 'draw-1']);
+
+  clock.advance(40);
+  flush();
+  expect(order).toEqual(['beforePostPaint', 'draw-1', 'draw-2']);
+});

@@ -10,9 +10,10 @@ const css = readFileSync(
   'utf8'
 ).replace(/\s+/g, ' ');
 
-test('a puzzle reserves room for stacked commands before a second action appears', () => {
+test('a puzzle reserves room for stacked commands through solving and the result', () => {
   expect(css).toContain(
     '&[data-puzzle-attempt] { --controls-room: calc(7rem + env(safe-area-inset-bottom, 0px));'
   );
   expect(css).not.toContain('[data-component="PuzzleActions"] button + button');
+  expect(css).not.toContain('[data-component="PuzzleActions"]');
 });
