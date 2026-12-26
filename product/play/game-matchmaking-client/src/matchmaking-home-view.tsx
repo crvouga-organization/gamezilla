@@ -332,7 +332,8 @@ function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
   );
 }
 
-function MatchSettings(props: FindProps): JSX.Element {
+function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
+  const props = input.match;
   const gameName = useSetupGameName();
   return (
     <MultiplayerLobbyPlace
@@ -364,7 +365,7 @@ function MatchSettings(props: FindProps): JSX.Element {
 
 export function MatchmakingHomeView(props: FindProps): JSX.Element {
   return (
-    <Show when={props.returnTo} fallback={<MatchSettings {...props} />}>
+    <Show when={props.returnTo} fallback={<MatchSettings match={props} />}>
       {(game) => (
         <MultiplayerMenuPlace
           stage={props.stage}

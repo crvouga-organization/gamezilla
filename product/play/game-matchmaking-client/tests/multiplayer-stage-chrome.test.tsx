@@ -140,9 +140,9 @@ test('a search uses the play screen layout with loading board and Stop in GameCo
       'data-variant',
       'solid'
     );
-    expect(screen.getByTestId('multiplayer-search-stats').children).toHaveLength(
-      2
-    );
+    expect(
+      screen.getByTestId('multiplayer-search-stats').children
+    ).toHaveLength(2);
     expect(screen.getByTestId('multiplayer-waiting-outlook')).toHaveTextContent(
       'Back stops the search.'
     );
