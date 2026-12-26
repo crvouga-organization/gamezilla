@@ -7,7 +7,7 @@ export const NOTIFICATIONS_PRIVACY: AccountPrivacyContribution = {
     tx.query(
       sql<
         Record<string, unknown>
-      >`SELECT category, title, subtitle, body, created_at, read_at, dismissed_at FROM notifications WHERE user_id = ${env.actorId}`
+      >`SELECT category, title, subtitle, body, created_at, read_at, dismissed_at FROM notifications WHERE user_id = ${env.actorId} ORDER BY created_at, id`
     ),
   withdraw: async ({ tx, env }) => {
     await tx.run(
