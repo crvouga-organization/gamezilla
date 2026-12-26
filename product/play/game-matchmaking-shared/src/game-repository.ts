@@ -226,6 +226,7 @@ export class MultiplayerGameRepository {
       readonly server: boolean;
       readonly decidedInRoom?: boolean;
       readonly turnTime?: string | undefined;
+      readonly announce?: MultiplayerGame;
       readonly publish?: {
         readonly createId: () => string;
         readonly serverNow?: () => Date;
@@ -261,7 +262,7 @@ export class MultiplayerGameRepository {
     }
     const followed = Promise.all([
       ...(ratingWrite === undefined ? [] : [ratingWrite]),
-      this.publishSaved(game, nowMs, publish),
+      this.publishSaved(write.announce ?? game, nowMs, publish),
       this.afterServerWrite(before, game, nowMs, {
         ended,
         synthetic: publish?.synthetic,
