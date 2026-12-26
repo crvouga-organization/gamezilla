@@ -17,7 +17,16 @@ import {
   Walls,
 } from '@product/game-ui-client/game-tile/puzzle-art';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createContext, Show, useContext } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createSignal,
+  onCleanup,
+  onSettled,
+  Show,
+  useContext,
+} from 'solid-js';
+import { rasterizePaintedSvg } from './tile-raster';
 
 export type GameTileMotif =
   | 'checkered'
@@ -88,6 +97,59 @@ export type GameTileProps = {
   dataSet?: ComponentDataSet | undefined;
 };
 
+function TileArtwork(props: { readonly motif: GameTileMotif }): JSX.Element {
+  const [picture, setPicture] = createSignal<string>();
+  let svg: SVGSVGElement | undefined;
+  const cachePicture = (): void => {
+    const node = svg;
+    if (node === undefined) return;
+    void rasterizePaintedSvg(node).then(
+      (next) => {
+        if (next !== undefined) setPicture(next);
+      },
+      () => undefined
+    );
+  };
+  onSettled(cachePicture);
+  if (typeof MutationObserver !== 'undefined') {
+    const observer = new MutationObserver(cachePicture);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    onCleanup(() => observer.disconnect());
+  }
+  return (
+    <>
+      <svg
+        ref={(node) => {
+          svg = node;
+        }}
+        role="img"
+        aria-hidden="true"
+        viewBox="0 0 40 40"
+        class={styles['art']}
+      >
+        <Show when={artwork[props.motif]} keyed>
+          {(Draw) => <Draw />}
+        </Show>
+      </svg>
+      <Show when={picture()}>
+        {(src) => (
+          <img
+            alt=""
+            class={styles['picture']}
+            src={src()}
+            width={40}
+            height={40}
+            draggable="false"
+          />
+        )}
+      </Show>
+    </>
+  );
+}
+
 /**
  * `GameTile` -- a game's small square picture, beside its name wherever a
  * game is picked: a miniature of its playing surface in that surface's own
@@ -120,19 +182,7 @@ export function GameTile(props: GameTileProps): JSX.Element {
             </span>
           }
         >
-          {(motif) => {
-            const Artwork = artwork[motif];
-            return (
-              <svg
-                role="img"
-                aria-hidden="true"
-                viewBox="0 0 40 40"
-                class={styles['art']}
-              >
-                <Artwork />
-              </svg>
-            );
-          }}
+          {(motif) => <TileArtwork motif={motif} />}
         </Show>
       </span>
     </span>
