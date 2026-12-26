@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health measured the published browse section shrinking when an empty published list finished syncing and the list-end spinner left with no reserved slot. Pack journeys then failed layout stability. The browse list now keeps that end slot even when nobody has published yet.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-packs-library-layout.test.tsx"
+}

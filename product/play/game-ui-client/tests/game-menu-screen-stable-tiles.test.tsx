@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
@@ -118,4 +119,91 @@ test('support choices keep their activity and reserved status line when a choice
   expect(howToPlay.closest('li')?.dataset['activity']).toBe('support');
   expect(howToPlay.textContent).toContain('1 of 13 lessons complete');
   expect(howToPlay.getBoundingClientRect().height).toBe(reserved);
+});
+
+const SUPPORT_TILES = [
+  'game-choice-how-to-play',
+  'game-choice-study',
+  'game-choice-history',
+  'game-choice-settings',
+] as const;
+
+function supportChoices(status: string | undefined): readonly GameMenuChoice[] {
+  return [
+    {
+      key: 'how-to-play',
+      title: 'How to play',
+      status,
+      destination: 'instructions',
+      dataSet: { testid: 'game-choice-how-to-play' },
+      onClick: () => undefined,
+    },
+    {
+      key: 'study',
+      title: 'Practice and analysis',
+      destination: 'study',
+      dataSet: { testid: 'game-choice-study' },
+      onClick: () => undefined,
+    },
+    {
+      key: 'history',
+      title: 'History and stats',
+      destination: 'history',
+      dataSet: { testid: 'game-choice-history' },
+      onClick: () => undefined,
+    },
+    {
+      key: 'settings',
+      title: 'Settings',
+      destination: 'settings',
+      dataSet: { testid: 'game-choice-settings' },
+      onClick: () => undefined,
+    },
+  ];
+}
+
+function supportSlots(getByTestId: (id: string) => HTMLElement) {
+  return SUPPORT_TILES.map((id) => {
+    const tile = getByTestId(id);
+    const slot = tile.querySelector('[class*="statusSlot"]');
+    expect(slot).not.toBeNull();
+    return { tile, slot };
+  });
+}
+
+// regression: health-game-menu-settings-tile-collapses
+test('support tiles keep their height when a neighbour status line fills in', () => {
+  const [status, setStatus] = createSignal<string | undefined>(undefined);
+  const { getByTestId } = renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 757 }}>
+      <GameMenuScreen
+        screenId="game-home"
+        title="Chess"
+        gameId="chess"
+        choices={supportChoices(status())}
+      />
+    </ThemeProvider>
+  ));
+
+  const slots = supportSlots(getByTestId);
+  const slotHeights = slots.map(
+    ({ slot }) => slot?.getBoundingClientRect().height ?? -1
+  );
+
+  setStatus('1 of 13 lessons complete');
+  flush();
+
+  for (const [index, id] of SUPPORT_TILES.entries()) {
+    const current = present(slots[index], `support tile ${id}`);
+    expect(getByTestId(id)).toBe(current.tile);
+    expect(current.tile.querySelector('[class*="statusSlot"]')).toBe(
+      current.slot
+    );
+    expect(current.slot?.getBoundingClientRect().height ?? -1).toBe(
+      present(slotHeights[index], `status slot height ${id}`)
+    );
+  }
+  expect(getByTestId('game-choice-how-to-play').textContent).toContain(
+    '1 of 13 lessons complete'
+  );
 });

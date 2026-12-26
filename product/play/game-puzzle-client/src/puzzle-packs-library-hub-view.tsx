@@ -380,11 +380,7 @@ function PublishedPacks(props: { view: View }): JSX.Element {
         </Show>
         <Continuation
           testId="content-more-published"
-          reserveTestId={
-            props.view.published.length > 0
-              ? 'content-published-end'
-              : undefined
-          }
+          reserveTestId="content-published-end"
           page={{
             hasMore: () => props.view.more.published,
             more: () => props.view.onMorePublished(),
