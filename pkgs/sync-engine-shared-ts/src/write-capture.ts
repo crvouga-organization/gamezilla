@@ -479,7 +479,8 @@ async function executeManagedWrite<T extends Record<string, unknown>>(
   ) {
     bumpRequestReadVersion(deps.tx, 'access');
   }
-  if (!NON_DOMAIN_WRITE_TABLES.has(request.table)) {
+  const isNonDomain = NON_DOMAIN_WRITE_TABLES.has(request.table);
+  if (!isNonDomain) {
     noteSaveWaveTable(deps.tx, request.table);
   }
   const fullReturning = isFullReturning(request.query);
@@ -490,6 +491,7 @@ async function executeManagedWrite<T extends Record<string, unknown>>(
     fullReturning,
     table: request.table,
     capture: deps.capture,
+    ...(isNonDomain ? { allowUntrackedIds: true } : {}),
   });
 }
 

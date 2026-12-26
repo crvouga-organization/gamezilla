@@ -1,10 +1,7 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { ident, join } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  querySqlChunks,
-  runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+import { querySqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import { SYNC_ENGINE_OPTIMISTIC_PEER_ROWS } from '@pkgs/sync-engine-shared-ts/tables';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import { resolveDbCacheKey } from './merge-upsert';
@@ -24,7 +21,7 @@ export function isOptimisticPeerCacheKnownEmpty(db: object): boolean {
   return peerRowsEmpty.get(resolveDbCacheKey(db)) === true;
 }
 
-async function hasActivePeerMarkers(tx: SqlClient): Promise<boolean> {
+export async function hasActivePeerMarkers(tx: SqlClient): Promise<boolean> {
   const key = resolveDbCacheKey(tx);
   if (peerRowsEmpty.get(key) === true) return false;
   const hit = await tx.query(sql<{ hit: number }>`
@@ -56,12 +53,14 @@ export async function clearOptimisticPeerRows(
   nowIso: string
 ): Promise<void> {
   if (peerRowsEmpty.get(resolveDbCacheKey(tx)) === true) return;
+  const writes: Promise<void>[] = [];
   for (const [table, rows] of Object.entries(tables)) {
     assertTableName(table);
     const ids = collectIds(rows);
     if (ids.length === 0) continue;
-    await softDeletePeerRowsChunked(tx, table, ids, nowIso);
+    writes.push(softDeletePeerRowsChunked(tx, table, ids, nowIso));
   }
+  await Promise.all(writes);
 }
 
 function collectPresentIds(rows: readonly QueryRow[]): Set<string> {
@@ -93,15 +92,22 @@ async function softDeletePeerRowsChunked(
   nowIso: string
 ): Promise<void> {
   if (ids.length === 0) return;
-  await runSqlChunks(ids, Math.max(2, MAX_SQLITE_VARS - 1), async (chunk) => {
-    await tx.run(sql`
-      UPDATE ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
-      SET deleted_at = ${nowIso}, updated_at = ${nowIso}
-      WHERE table_name = ${table}
-        AND row_id IN (${join(chunk.map((id) => sql`${id}`))})
-        AND deleted_at IS NULL
-    `);
-  });
+  const chunkSize = Math.max(2, MAX_SQLITE_VARS - 3);
+  const chunkCount = Math.ceil(ids.length / chunkSize);
+  const writes: Promise<unknown>[] = [];
+  for (let index = 0; index < chunkCount; index += 1) {
+    const chunk = ids.slice(index * chunkSize, (index + 1) * chunkSize);
+    writes.push(
+      tx.run(sql`
+        UPDATE ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
+        SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+        WHERE table_name = ${table}
+          AND row_id IN (${join(chunk.map((id) => sql`${id}`))})
+          AND deleted_at IS NULL
+      `)
+    );
+  }
+  await Promise.all(writes);
 }
 
 async function softDeleteOrphanRows(
@@ -111,19 +117,22 @@ async function softDeleteOrphanRows(
   nowIso: string
 ): Promise<void> {
   if (orphans.length === 0) return;
-  await runSqlChunks(
-    orphans,
-    Math.max(2, MAX_SQLITE_VARS - 1),
-    async (chunk) => {
-      await tx.run(sql`
+  const chunkSize = Math.max(2, MAX_SQLITE_VARS - 3);
+  const chunkCount = Math.ceil(orphans.length / chunkSize);
+  const writes: Promise<unknown>[] = [];
+  for (let index = 0; index < chunkCount; index += 1) {
+    const chunk = orphans.slice(index * chunkSize, (index + 1) * chunkSize);
+    writes.push(
+      tx.run(sql`
         UPDATE ${ident(table)}
         SET deleted_at = ${nowIso}
         WHERE id IN (${join(chunk.map((id) => sql`${id}`))})
           AND deleted_at IS NULL
-      `);
-      await softDeletePeerRowsChunked(tx, table, chunk, nowIso);
-    }
-  );
+      `),
+      softDeletePeerRowsChunked(tx, table, chunk, nowIso)
+    );
+  }
+  await Promise.all(writes);
 }
 
 async function loadPendingMutationIds(tx: SqlClient): Promise<Set<string>> {
@@ -171,24 +180,34 @@ async function healOrphansForTable(
   );
   const healable = markersWithoutPendingOwnWrites(markers, pendingIds);
   const { confirmed, orphans } = partitionPeerMarkers(healable, present);
-  await softDeletePeerRowsChunked(tx, table, confirmed, nowIso);
-  await softDeleteOrphanRows(tx, table, orphans, nowIso);
+  await Promise.all([
+    softDeletePeerRowsChunked(tx, table, confirmed, nowIso),
+    softDeleteOrphanRows(tx, table, orphans, nowIso),
+  ]);
   return orphans.length > 0;
 }
 
 export async function healOptimisticPeerOrphans(
   tx: SqlClient,
   snapshotTables: Readonly<Record<string, readonly QueryRow[]>>,
-  nowIso: string
+  nowIso: string,
+  options?: { readonly hasMarkers?: boolean }
 ): Promise<readonly string[]> {
-  if (!(await hasActivePeerMarkers(tx))) return [];
+  if (options?.hasMarkers !== true && !(await hasActivePeerMarkers(tx))) {
+    return [];
+  }
 
   const pendingIds = await loadPendingMutationIds(tx);
+  const results = await Promise.all(
+    Object.entries(snapshotTables).map(async ([table, rows]) =>
+      (await healOrphansForTable(tx, table, rows, { nowIso, pendingIds }))
+        ? table
+        : null
+    )
+  );
   const changed: string[] = [];
-  for (const [table, rows] of Object.entries(snapshotTables)) {
-    if (await healOrphansForTable(tx, table, rows, { nowIso, pendingIds })) {
-      if (!changed.includes(table)) changed.push(table);
-    }
+  for (const table of results) {
+    if (table !== null && !changed.includes(table)) changed.push(table);
   }
   return changed;
 }

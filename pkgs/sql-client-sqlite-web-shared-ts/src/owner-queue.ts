@@ -29,7 +29,8 @@ export function laneOfSql(sqlText: string): OwnerLane | undefined {
 
 type Job = {
   readonly lane: OwnerLane | undefined;
-  overtaken: number;
+  backgroundOvertaken: number;
+  foregroundOvertaken: number;
   readonly run: () => Promise<void>;
 };
 
@@ -48,17 +49,28 @@ function canOvertake(
   return false;
 }
 
+function overtakenCount(lane: OwnerLane, ahead: Job): number {
+  return lane === 'foreground-transaction'
+    ? ahead.foregroundOvertaken
+    : ahead.backgroundOvertaken;
+}
+
+function recordOvertake(lane: OwnerLane, ahead: Job): void {
+  if (lane === 'foreground-transaction') ahead.foregroundOvertaken += 1;
+  else ahead.backgroundOvertaken += 1;
+}
+
 function enqueue(waiting: Job[], job: Job): void {
   let at = waiting.length;
   if (job.lane === 'transaction' || job.lane === 'foreground-transaction') {
     for (const ahead of waiting.toReversed()) {
       if (
         !canOvertake(job.lane, ahead.lane) ||
-        ahead.overtaken >= MAX_OVERTAKES
+        overtakenCount(job.lane, ahead) >= MAX_OVERTAKES
       ) {
         break;
       }
-      ahead.overtaken += 1;
+      recordOvertake(job.lane, ahead);
       at -= 1;
     }
   }
@@ -73,7 +85,8 @@ export function createOwnerQueue(): RunExclusive {
     new Promise<T>((resolve, reject) => {
       enqueue(waiting, {
         lane,
-        overtaken: 0,
+        backgroundOvertaken: 0,
+        foregroundOvertaken: 0,
         run: () => Promise.resolve().then(fn).then(resolve, reject),
       });
       tail = tail.then(runHead);

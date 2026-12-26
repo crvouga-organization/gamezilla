@@ -51,17 +51,6 @@ export async function upsertSnapshot(
   row: SnapshotWrite,
   nowIso: string
 ): Promise<void> {
-  const updated = await tx.run(sql`
-    UPDATE sync_engine_query_snapshots SET
-      query_name = ${row.query_name}, kind = ${row.kind}, state = ${row.state},
-      value = ${row.value}, hash = ${row.hash}, checkpoint = ${row.checkpoint},
-      sources = ${row.sources}, period = ${row.period}, bytes = ${row.bytes},
-      retention = ${row.retention}, validated_at = ${row.validated_at},
-      source_as_of = ${row.source_as_of}, updated_at = ${nowIso},
-      deleted_at = NULL
-    WHERE id = ${row.scope_hash}
-  `);
-  if (updated.changes > 0) return;
   await tx.run(sql`
     INSERT INTO sync_engine_query_snapshots (
       id, scope_hash, query_name, kind, state, value, hash, checkpoint,
@@ -75,6 +64,21 @@ export async function upsertSnapshot(
       ${row.validated_at}, ${row.source_as_of}, ${nowIso}, ${nowIso},
       ${nowIso}, ${null}
     )
+    ON CONFLICT (id) DO UPDATE SET
+      query_name = excluded.query_name,
+      kind = excluded.kind,
+      state = excluded.state,
+      value = excluded.value,
+      hash = excluded.hash,
+      checkpoint = excluded.checkpoint,
+      sources = excluded.sources,
+      period = excluded.period,
+      bytes = excluded.bytes,
+      retention = excluded.retention,
+      validated_at = excluded.validated_at,
+      source_as_of = excluded.source_as_of,
+      updated_at = excluded.updated_at,
+      deleted_at = NULL
   `);
 }
 

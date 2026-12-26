@@ -3,10 +3,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { bulk, ident, join, unsafe } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  querySqlChunks,
-  runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
 
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { sqliteWireValue } from '@pkgs/sync-engine-shared-ts/sqlite-wire-value';
@@ -47,6 +43,41 @@ export function resolveDbCacheKey(tx: object): object {
 
 export function invalidateTableColumnsCache(db: object): void {
   pragmaCache.delete(resolveDbCacheKey(db));
+}
+
+function cachedTableColumns(
+  tx: SqlClient,
+  table: string
+): readonly string[] | undefined {
+  assertTableName(table);
+  return pragmaCache.get(resolveDbCacheKey(tx))?.get(table);
+}
+
+export function allTableColumnsCached(
+  tx: SqlClient,
+  tables: readonly string[]
+): boolean {
+  const byTable = pragmaCache.get(resolveDbCacheKey(tx));
+  if (byTable === undefined) return tables.length === 0;
+  return tables.every((table) => byTable.has(table));
+}
+
+export async function warmTableColumns(
+  db: SqlClient,
+  tables: readonly string[]
+): Promise<void> {
+  if (tables.length === 0) return;
+  const key = resolveDbCacheKey(db);
+  const cached = pragmaCache.get(key);
+  const uncached: string[] = [];
+  const seen = new Set<string>();
+  for (const table of tables) {
+    if (seen.has(table) || cached?.has(table) === true) continue;
+    seen.add(table);
+    uncached.push(table);
+  }
+  if (uncached.length === 0) return;
+  await Promise.all(uncached.map((table) => tableColumns(db, table)));
 }
 
 async function tableColumns(
@@ -133,29 +164,32 @@ async function upsertRowsSameCols(args: {
 
   assert.positiveInteger(cols.length, `${table}: upsert requires columns`);
   const maxRows = Math.max(2, Math.floor(MAX_SQLITE_VARS / cols.length));
-  let changes = 0;
-  await runSqlChunks(filledRows, maxRows, async (chunk) => {
+  const chunkCount = Math.ceil(filledRows.length / maxRows);
+  const writes: Promise<{ readonly changes: number }>[] = [];
+  for (let index = 0; index < chunkCount; index += 1) {
+    const chunk = filledRows.slice(index * maxRows, (index + 1) * maxRows);
     const data = chunk.map((row) => cols.map((c) => sqliteWireValue(row[c])));
-
     if (assignments.length === 0) {
-      const inserted = await tx.run(sql`
-        INSERT INTO ${ident(table)} (${join(colIdents)})
-        VALUES ${bulk(data)}
-        ON CONFLICT (id) DO NOTHING
-      `);
-      changes += inserted.changes;
-      return;
+      writes.push(
+        tx.run(sql`
+          INSERT INTO ${ident(table)} (${join(colIdents)})
+          VALUES ${bulk(data)}
+          ON CONFLICT (id) DO NOTHING
+        `)
+      );
+    } else {
+      writes.push(
+        tx.run(sql`
+          INSERT INTO ${ident(table)} (${join(colIdents)})
+          VALUES ${bulk(data)}
+          ON CONFLICT (id) DO UPDATE SET ${join(assignments)}
+          WHERE ${join(differences, ' OR ')}
+        `)
+      );
     }
-
-    const written = await tx.run(sql`
-      INSERT INTO ${ident(table)} (${join(colIdents)})
-      VALUES ${bulk(data)}
-      ON CONFLICT (id) DO UPDATE SET ${join(assignments)}
-      WHERE ${join(differences, ' OR ')}
-    `);
-    changes += written.changes;
-  });
-  return changes;
+  }
+  const results = await Promise.all(writes);
+  return results.reduce((sum, result) => sum + result.changes, 0);
 }
 
 async function upsertRowsIntersect(args: {
@@ -183,16 +217,17 @@ async function upsertRowsIntersect(args: {
     table,
     skipInvalidIds: args.skipInvalidIds === true,
   });
-  let changes = 0;
-  for (const group of bySig.values()) {
-    changes += await upsertRowsSameCols({
-      tx,
-      table,
-      cols: group.cols,
-      filledRows: group.rows,
-    });
-  }
-  return changes > 0;
+  const counts = await Promise.all(
+    [...bySig.values()].map((group) =>
+      upsertRowsSameCols({
+        tx,
+        table,
+        cols: group.cols,
+        filledRows: group.rows,
+      })
+    )
+  );
+  return counts.some((count) => count > 0);
 }
 
 function groupRowsForUpsert(args: {
@@ -259,12 +294,21 @@ export async function assertCompleteNewRowImages(
   );
   const ids = [...new Set(partial.flatMap(validRowIdOf))];
   if (ids.length === 0) return;
-  const found = await querySqlChunks(ids, MAX_SQLITE_VARS, (chunk) =>
-    tx.query(sql<{ id: string }>`
-      SELECT id FROM ${ident(table)}
-      WHERE id IN (${join(chunk.map((id) => sql`${id}`))})
-    `)
-  );
+  const chunkCount = Math.ceil(ids.length / MAX_SQLITE_VARS);
+  const queries: Promise<{ id: string }[]>[] = [];
+  for (let index = 0; index < chunkCount; index += 1) {
+    const chunk = ids.slice(
+      index * MAX_SQLITE_VARS,
+      (index + 1) * MAX_SQLITE_VARS
+    );
+    queries.push(
+      tx.query(sql<{ id: string }>`
+        SELECT id FROM ${ident(table)}
+        WHERE id IN (${join(chunk.map((id) => sql`${id}`))})
+      `)
+    );
+  }
+  const found = (await Promise.all(queries)).flat();
   const held = new Set(found.map((row) => row.id));
   for (const row of partial) {
     const id = row['id'];
@@ -278,21 +322,25 @@ export async function assertCompleteNewRowImages(
   }
 }
 
-export async function mergeTable(args: {
+export function mergeTable(args: {
   readonly tx: SqlClient;
   readonly table: string;
   readonly rows: readonly QueryRow[];
   readonly env: MutationEnv;
   readonly skipInvalidIds?: boolean;
 }): Promise<boolean> {
-  const cols = await tableColumns(args.tx, args.table);
-  if (cols.length === 0) return false;
-  return upsertRowsIntersect({
-    tx: args.tx,
-    table: args.table,
-    rows: args.rows,
-    localCols: cols,
-    env: args.env,
-    ...(args.skipInvalidIds === true ? { skipInvalidIds: true } : {}),
-  });
+  const runWithCols = (cols: readonly string[]): Promise<boolean> =>
+    cols.length === 0
+      ? Promise.resolve(false)
+      : upsertRowsIntersect({
+          tx: args.tx,
+          table: args.table,
+          rows: args.rows,
+          localCols: cols,
+          env: args.env,
+          ...(args.skipInvalidIds === true ? { skipInvalidIds: true } : {}),
+        });
+  const cached = cachedTableColumns(args.tx, args.table);
+  if (cached !== undefined) return runWithCols(cached);
+  return tableColumns(args.tx, args.table).then(runWithCols);
 }
