@@ -1,6 +1,35 @@
-const HARNESS_TEST = /(^|\/)tests\/harness\/(.+\/)?[^/]+\.test\.tsx?$/;
+const HARNESS_DIR = 'tests/harness/';
+const TEST_TS = '.test.ts';
+const TEST_TSX = '.test.tsx';
 const FIXTURE_APP_DIR = /^example-/;
 const EXAMPLE_APP = 'example-app';
+
+function testSuffixLength(file: string): number {
+  if (file.endsWith(TEST_TSX)) return TEST_TSX.length;
+  if (file.endsWith(TEST_TS)) return TEST_TS.length;
+  return 0;
+}
+
+function hasHarnessDirectory(file: string, lastSlash: number): boolean {
+  const markerLength = HARNESS_DIR.length;
+  const lastMarkerStart = lastSlash - markerLength + 1;
+  for (let at = 0; at <= lastMarkerStart; at++) {
+    if (at !== 0 && file[at - 1] !== '/') continue;
+    if (!file.startsWith(HARNESS_DIR, at)) continue;
+    // `(.+\/)?` cannot consume a remainder that is only `/` plus the file name.
+    if (lastSlash !== at + markerLength) return true;
+  }
+  return false;
+}
+
+function isHarnessTest(file: string): boolean {
+  const suffixLength = testSuffixLength(file);
+  if (suffixLength === 0) return false;
+  const lastSlash = file.lastIndexOf('/');
+  if (lastSlash < 0) return false;
+  if (file.length - lastSlash - 1 <= suffixLength) return false;
+  return hasHarnessDirectory(file, lastSlash);
+}
 
 function directories(files: readonly string[]): readonly string[] {
   const out = new Set<string>();
@@ -22,7 +51,7 @@ export function behaviorTestViolations(input: {
 }): readonly string[] {
   const files = input.files.filter((file) => !file.startsWith('node_modules/'));
   const out: string[] = [];
-  const harnessTests = files.filter((file) => HARNESS_TEST.test(file));
+  const harnessTests = files.filter((file) => isHarnessTest(file));
   if (harnessTests.length > 0) {
     out.push(
       `test files under tests/harness/ — a behavior test is a scenario or Quint model in its context's specs folder, bound through the harness; tests/harness/ holds only support/:\n    ${harnessTests.join('\n    ')}`
