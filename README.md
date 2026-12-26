@@ -2,6 +2,22 @@
 
 Storybook fixtures shown individually. [Download the offline gallery](./board-3950.zip) and open the extracted HTML for zoom controls and embedded videos.
 
+## Quoridor · 390 × 480
+
+### Lesson with hint
+![Lesson](./short-lesson.png)
+
+### Playing
+![Playing](./short-play.png)
+
+### Coordinates
+![Coordinates](./short-picker.png)
+
+[Keyboard recording](./short-keys.mp4)
+
+### Rotated wall preview
+![Rotated wall](./short-wall.png)
+
 ## Replay · 390 × 844
 
 ![Report alongside commentary](./review-phone.png)
