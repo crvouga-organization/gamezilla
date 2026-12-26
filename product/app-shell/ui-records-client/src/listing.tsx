@@ -106,7 +106,10 @@ export function Entries<T>(props: EntriesProps<T>): JSX.Element {
   });
 }
 
-import { ListEndLoader } from '@platform/ui-client/list-end-loader';
+import {
+  ListEndLoader,
+  ListEndReserve,
+} from '@platform/ui-client/list-end-loader';
 /** Request the next set of records when more are available. */
 export function Continuation(props: {
   readonly page: { hasMore: () => boolean; more: () => void };
@@ -114,9 +117,24 @@ export function Continuation(props: {
   readonly syncing?: boolean | undefined;
   readonly label: string;
   readonly testId?: string;
+  readonly reserveTestId?: string | undefined;
 }): JSX.Element {
+  const pending = () => props.page.hasMore() || props.syncing === true;
   return (
-    <Show when={props.page.hasMore() || props.syncing === true}>
+    <Show
+      when={pending()}
+      fallback={
+        <Show when={props.reserveTestId !== undefined}>
+          <ListEndReserve
+            dataSet={
+              props.reserveTestId === undefined
+                ? undefined
+                : { testid: props.reserveTestId }
+            }
+          />
+        </Show>
+      }
+    >
       <ListEndLoader
         loadedCount={props.loadedCount}
         onReach={() => props.page.more()}

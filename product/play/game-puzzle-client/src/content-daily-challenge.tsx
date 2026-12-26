@@ -301,7 +301,9 @@ function DailyCard(props: DailyCardProps): JSX.Element {
             </Phrase>
             <DailyProgress pick={props.slot.pick} state={state()} />
           </Section>
-          <Phrase purpose="metadata">{details()}</Phrase>
+          <Phrase purpose="metadata" testId="content-daily-details">
+            {details() || '\u00a0'}
+          </Phrase>
           <Phrase purpose="metadata" testId="content-daily-streak">
             {dailyStreakText(state().standing.game)}
           </Phrase>

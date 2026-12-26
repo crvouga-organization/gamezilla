@@ -119,10 +119,12 @@ function EditionFacts(props: {
   edition: ContentLibraryEdition;
   showKind: boolean;
 }): JSX.Element {
-  const progress = () =>
-    (props.edition.progress?.total ?? 0) > 0
+  const progress = () => {
+    if (props.edition.kind !== 'pack') return undefined;
+    return (props.edition.progress?.total ?? 0) > 0
       ? props.edition.progress
-      : undefined;
+      : { completed: 0, total: 0 };
+  };
   return (
     <Section purpose="overview">
       <Section purpose="sequence">
@@ -378,6 +380,11 @@ function PublishedPacks(props: { view: View }): JSX.Element {
         </Show>
         <Continuation
           testId="content-more-published"
+          reserveTestId={
+            props.view.published.length > 0
+              ? 'content-published-end'
+              : undefined
+          }
           page={{
             hasMore: () => props.view.more.published,
             more: () => props.view.onMorePublished(),
