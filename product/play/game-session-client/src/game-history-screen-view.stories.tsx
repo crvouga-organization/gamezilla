@@ -303,7 +303,9 @@ export const Archive: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('game-history-load-more'));
+    const more = await canvas.findByTestId('game-history-load-more');
+    more.scrollIntoView({ block: 'center', inline: 'nearest' });
+    await userEvent.click(more);
     await expect(args.onLoadMore).toHaveBeenCalled();
   },
 };
