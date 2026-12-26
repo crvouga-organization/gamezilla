@@ -632,6 +632,12 @@
       "replays": "761a728c76927edb",
       "minimumSteps": 22
     },
+    "deletion-during-move-left-the-daily-clock-running": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "658452a7b7924a7c",
+      "minimumSteps": 2
+    },
     "notification-action-echo": {
       "target": "commands/everybody",
       "invariant": "commands.deleted-person-leaves-nothing",
