@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health opened Settings on a returning device and saw a boot spinner for a few frames. The /more route was eager, but MoreRoute still deferred SettingsScreen, and Settings preload waited until 60s after reveal. Choosing Settings immediately therefore suspended into BootLoadingShell. SettingsScreen now loads with the /more route so a return visit never waits on that chunk.",
+  "regressionTest": "product/app-shell/app-root-client/tests/more-route-eager.test.ts"
+}
