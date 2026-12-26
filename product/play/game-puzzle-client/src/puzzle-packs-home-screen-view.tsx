@@ -15,30 +15,31 @@ import type {
   ContentHistoryPlace,
   ContentPlayPlace,
 } from '@product/puzzle-draft-client/content-places';
+import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-import type { ContentLibraryProgress } from './content-library-card';
-import { ContentPlayPacksView } from './content-library-hub-view';
+import type { PuzzlePacksLibraryProgress } from './puzzle-packs-library-card';
+import { ContentPlayPacksView } from './puzzle-packs-library-hub-view';
 import {
   ContentCreationsView,
   ContentHistoryView,
-  ContentLibraryPlaytestsView,
-} from './content-library-list-view';
+  PuzzlePacksLibraryPlaytestsView,
+} from './puzzle-packs-library-list-view';
 import type { ContentCreateState } from './use-content-create';
 
 type ContentPreviewSource = {
   readonly preview?: string | undefined;
 };
 
-export type ContentLibraryEdition = Pick<
+export type PuzzlePacksLibraryEdition = Pick<
   ContentRevision,
   'id' | 'document_id' | 'kind' | 'difficulty'
 > &
   ContentPreviewSource & {
     readonly title: string;
     readonly description: string;
-    readonly progress?: ContentLibraryProgress | undefined;
+    readonly progress?: PuzzlePacksLibraryProgress | undefined;
     readonly resume?:
       | {
           readonly revisionId: string;
@@ -48,30 +49,30 @@ export type ContentLibraryEdition = Pick<
       | undefined;
   };
 
-export type ContentLibraryDraft = ContentPreviewSource & {
+export type PuzzlePacksLibraryDraft = ContentPreviewSource & {
   readonly id: string;
   readonly kind: ContentKind;
   readonly title: string;
   readonly status: 'draft' | 'published' | 'withdrawn';
 };
 
-export type ContentLibraryAttempt = ContentPreviewSource & {
+export type PuzzlePacksLibraryAttempt = ContentPreviewSource & {
   readonly id: string;
   readonly title: string;
   readonly completed: boolean;
   readonly difficulty?: string | undefined;
   readonly pack?:
-    | (ContentLibraryProgress & { readonly title: string })
+    | (PuzzlePacksLibraryProgress & { readonly title: string })
     | undefined;
 };
 
-type ContentLibraryMore = {
+type PuzzlePacksLibraryMore = {
   readonly owned: boolean;
   readonly attempts: boolean;
   readonly published: boolean;
 };
 
-type ContentLibraryPlace =
+type PuzzlePacksLibraryPlace =
   | ContentPlayPlace
   | ContentBuildPlace
   | ContentHistoryPlace;
@@ -89,9 +90,9 @@ export type PuzzlePacksHomeScreenViewProps = {
   /** `loading` until the stored library is read. */
   readonly status: 'loading' | 'ready';
   /** The small screen shown: the section's list, or one of build's lists. */
-  readonly place: ContentLibraryPlace;
+  readonly place: PuzzlePacksLibraryPlace;
   readonly gameId?: string | undefined;
-  readonly onOpen: (place: ContentLibraryPlace) => void;
+  readonly onOpen: (place: PuzzlePacksLibraryPlace) => void;
   /** The game's name. */
   readonly title: string;
   /** Where creating a draft from the hub stands. */
@@ -101,14 +102,14 @@ export type PuzzlePacksHomeScreenViewProps = {
   /** The game has a puzzle editor, so a puzzle (not only a pack) can be made. */
   readonly canCreatePuzzle: boolean;
   readonly onCreate: (kind: ContentKind) => void;
-  readonly bundledPacks: readonly ContentLibraryEdition[];
+  readonly bundledPacks: readonly PuzzlePacksLibraryEdition[];
   /** Set when the person may not read their own content. */
   readonly personalDenial?: DenialView | undefined;
-  readonly drafts: readonly ContentLibraryDraft[];
-  readonly attempts: readonly ContentLibraryAttempt[];
-  readonly playtests: readonly ContentLibraryAttempt[];
-  readonly published: readonly ContentLibraryEdition[];
-  readonly more: ContentLibraryMore;
+  readonly drafts: readonly PuzzlePacksLibraryDraft[];
+  readonly attempts: readonly PuzzlePacksLibraryAttempt[];
+  readonly playtests: readonly PuzzlePacksLibraryAttempt[];
+  readonly published: readonly PuzzlePacksLibraryEdition[];
+  readonly more: PuzzlePacksLibraryMore;
   /** The library is still receiving rows from the server. */
   readonly syncing: boolean;
   /**
@@ -134,10 +135,11 @@ export type PuzzlePacksHomeScreenViewProps = {
 };
 
 function usePlaceTitle(props: PuzzlePacksHomeScreenViewProps): () => string {
+  const modeLabel = usePuzzleModeLabel();
   const { t } = useLingui();
   return () =>
     ({
-      packs: t`Play puzzles`,
+      packs: modeLabel('puzzle-packs'),
       creations: t`Build puzzles`,
       playtests: t`Playtests`,
       history: t`History and stats`,
@@ -211,7 +213,7 @@ function LibraryPlace(props: {
         <ContentCreationsView view={props.collection} />
       </Match>
       <Match when={props.collection.place.screen === 'playtests'}>
-        <ContentLibraryPlaytestsView view={props.collection} />
+        <PuzzlePacksLibraryPlaytestsView view={props.collection} />
       </Match>
       <Match when={props.collection.place.screen === 'history'}>
         <ContentHistoryView view={props.collection} />
@@ -228,7 +230,7 @@ function LibraryPlace(props: {
  * stats) is the person's figures, what they left unfinished and what they
  * solved. Each list loads more on its own. A draft that could not be created
  * and a puzzle that could not be started are said first. Data arrives as
- * props; `ContentLibraryScreen` reads it from the synced library.
+ * props; `PuzzlePacksLibraryScreen` reads it from the synced library.
  */
 export function PuzzlePacksHomeScreenView(
   props: PuzzlePacksHomeScreenViewProps

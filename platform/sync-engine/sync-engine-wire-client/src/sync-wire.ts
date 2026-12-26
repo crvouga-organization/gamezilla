@@ -26,6 +26,7 @@ type WireResult =
 
 const PACK_QUERY_BYTES = 16 * 1024;
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 const emptyBytes = encoder.encode('{"queries":[]}').length;
 
 function queryBodies(rows: readonly QueryRequestItem[]): Chunk[] {
@@ -71,7 +72,7 @@ export async function processWire(
   }
   try {
     const value: unknown = JSON.parse(
-      new TextDecoder().decode(await task.bytes.arrayBuffer())
+      decoder.decode(await task.bytes.arrayBuffer())
     );
     if (task.queryCount !== undefined) {
       const responses = validateWireQueryBatch(
@@ -107,12 +108,7 @@ export const syncWire: ActorDefinition<WireTask, WireResult> = {
   name: 'sync-wire',
   input(value): value is WireTask {
     if (!record(value)) return false;
-    const { kind, bytes, queryCount, rows, fit } = value;
-    if (kind === 'decode')
-      return (
-        bytes instanceof Blob &&
-        (queryCount === undefined || Number.isSafeInteger(queryCount))
-      );
+    const { kind, rows, fit } = value;
     if (!Array.isArray(rows)) return false;
     if (kind === 'queries')
       return rows.every(
@@ -134,12 +130,10 @@ export const syncWire: ActorDefinition<WireTask, WireResult> = {
   },
   output(value): value is WireResult {
     if (!record(value)) return false;
-    const { kind, chunks, chunk, message } = value;
+    const { kind, chunks, chunk } = value;
     if (kind === 'queries')
       return Array.isArray(chunks) && chunks.every(isChunk);
-    if (kind === 'mutations') return isChunk(chunk);
-    if (kind === 'invalid') return typeof message === 'string';
-    return kind === 'decode' && 'value' in value;
+    return kind === 'mutations' && isChunk(chunk);
   },
   create: () => (task) => processWire(task, true),
 };

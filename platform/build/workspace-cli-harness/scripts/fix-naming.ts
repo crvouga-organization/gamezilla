@@ -87,9 +87,7 @@ function workspaceManifest(path: string): WorkspaceManifest | undefined {
 }
 
 function loadAliases(paths: readonly string[]): AliasRule[] {
-  const rules = ['tsconfig.paths.json', 'tsconfig.json'].flatMap(
-    tsconfigAliasRules
-  );
+  const rules = tsconfigAliasRules('tsconfig.json');
   const manifests = paths
     .filter(isWorkspaceManifestPath)
     .map(workspaceManifest)

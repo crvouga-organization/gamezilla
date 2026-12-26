@@ -44,6 +44,7 @@ for (const id of [
     await s.apply(establishGameSession, game.shared.id, { history });
     await s.apply(openGameHistory, 'alice');
     const ui = await s.read(actorUi, 'alice');
+    await ui.get('history-menu').tap();
     await ui.get('history-explore').tap();
     const choose = ui.get('history-continuation');
     await choose.tap();
@@ -98,6 +99,7 @@ test('chess finds a later reply to a repeated position and replays that ply', as
   await s.apply(establishGameSession, game.shared.id, { history });
   await s.apply(openGameHistory, 'alice');
   const ui = await s.read(actorUi, 'alice');
+  await ui.get('history-menu').tap();
   await ui.get('history-explore').tap();
   const choose = ui.get('history-continuation');
   await choose.tap();

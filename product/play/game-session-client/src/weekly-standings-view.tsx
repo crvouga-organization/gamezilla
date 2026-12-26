@@ -2,16 +2,20 @@ import { t } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { Activity } from '@platform/ui-semantic-client/semantic-session';
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import type {
   GameSession,
   GameSessions,
 } from '@product/game-session-shared/game-session-state';
+import {
+  GameListPage,
+  GameListRow,
+} from '@product/game-ui-client/game-result/completion';
+import { GameListFilter } from '@product/game-ui-client/return-to-game';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { standings, WEEK, weeklyResults, weekStart } from './weekly-standings';
@@ -19,10 +23,14 @@ import { WeeklySummary } from './weekly-summary';
 
 export type WeeklyView = {
   tournament?: string;
+  mineFor?: string | undefined;
   week?: number | undefined;
   person?: string;
   gameOnly?: boolean;
 };
+export function weeklyParent(view: WeeklyView) {
+  return view.person ? { week: view.week, gameOnly: !!view.gameOnly } : null;
+}
 type Props = {
   sessions: GameSessions;
   view: WeeklyView;
@@ -85,8 +93,7 @@ function Ranking(props: {
         }
       >
         {(player) => (
-          <Entry
-            behavior="open"
+          <GameListRow
             title={
               <>
                 #{player.rank} · {props.context.name(player.person)}
@@ -106,8 +113,8 @@ function Ranking(props: {
             value={
               <Plural value={player.points} one="# point" other="# points" />
             }
-            dataSet={{ testid: 'weekly-player' }}
-            run={() =>
+            testId="weekly-player"
+            open={() =>
               props.context.choose({
                 ...props.context.view,
                 person: player.person,
@@ -120,52 +127,27 @@ function Ranking(props: {
   );
 }
 
-function Table(props: {
+function PlayerGames(props: {
   context: Props;
-  players: ReturnType<typeof standings>;
+  player: ReturnType<typeof standings>[number];
 }) {
-  const selected = () =>
-    props.players.find((p) => p.person === props.context.view.person);
   return (
-    <Show
-      when={selected()}
-      fallback={<Ranking context={props.context} players={props.players} />}
-    >
-      {(player) => (
-        <>
-          <Action
-            purpose="support"
-            scope="item"
-            label={t`All players`}
-            run={() =>
-              props.context.choose({
-                week: props.context.view.week,
-                gameOnly: !!props.context.view.gameOnly,
-              })
-            }
-          />
-          <WeeklySummary player={player()} />
-          <Collection
-            scope="topic"
-            title={props.context.name(player().person)}
-            summary={<Trans>Select a game to review the result.</Trans>}
-          >
-            <For each={player().results}>
-              {(result) => (
-                <ScoredGame
-                  result={result}
-                  person={player().person}
-                  context={props.context}
-                />
-              )}
-            </For>
-          </Collection>
-        </>
-      )}
-    </Show>
+    <>
+      <WeeklySummary player={props.player} />
+      <Collection scope="topic" title={props.context.name(props.player.person)}>
+        <For each={props.player.results}>
+          {(result) => (
+            <ScoredGame
+              result={result}
+              person={props.player.person}
+              context={props.context}
+            />
+          )}
+        </For>
+      </Collection>
+    </>
   );
 }
-
 function Opponents(props: {
   game: GameSession;
   person: string;
@@ -206,27 +188,19 @@ function useWeeklyResults(props: Props) {
   return { now, week, weeks, players };
 }
 
-/** The weekly standings: players ranked for a chosen week, with earlier weeks one step back. */
-export function WeeklyStandings(props: Props) {
-  const { now, week, weeks, players } = useWeeklyResults(props);
+function WeeklyRules() {
   return (
-    <Activity
-      purpose="records"
-      route="game-history"
-      title={<Trans>Weekly standings</Trans>}
-      description={
+    <Details
+      purpose="help"
+      title={t`Scoring and rules`}
+      toggleTestId="weekly-help"
+    >
+      <Narrative purpose="metadata">
         <Trans>
           Play friends in this space. Only the first qualifying result per game
           with the same players counts each week. Ratings stay unchanged.
         </Trans>
-      }
-    >
-      <Action
-        purpose="support"
-        scope="item"
-        label={t`Back to history`}
-        run={() => props.choose(null)}
-      />
+      </Narrative>
       <Narrative purpose="metadata" testId="weekly-rules">
         <Trans>
           Win 3 · Shared win 2 · Draw 1 · Loss 0. Weeks start Monday UTC. Select
@@ -235,31 +209,64 @@ export function WeeklyStandings(props: Props) {
           withdrawals don’t count.
         </Trans>
       </Narrative>
-      <Action
-        purpose="support"
-        scope="item"
-        label={
-          props.view.gameOnly ? t`Show all games` : t`Only ${props.gameName}`
+    </Details>
+  );
+}
+
+/** The weekly standings: players ranked for a chosen week, with earlier weeks one step back. */
+export function WeeklyStandings(props: Props) {
+  const { now, week, weeks, players } = useWeeklyResults(props);
+  const selected = createMemo(() =>
+    players().find((player) => player.person === props.view.person)
+  );
+  return (
+    <GameListPage
+      kind="standings"
+      scope={JSON.stringify([
+        props.gameId,
+        week(),
+        !!props.view.gameOnly,
+        props.view.person,
+      ])}
+      title={<Trans>Weekly standings</Trans>}
+      actions={<WeeklyRules />}
+    >
+      <Show
+        when={selected()}
+        fallback={
+          <GameListFilter<'all' | 'game'>
+            label={t`Filter by game`}
+            testId="weekly-games"
+            topics={[
+              { value: 'all', label: t`All games` },
+              { value: 'game', label: props.gameName },
+            ]}
+            current={props.view.gameOnly ? 'game' : 'all'}
+            choose={(key) =>
+              props.choose({ week: props.view.week, gameOnly: key === 'game' })
+            }
+          >
+            {() => (
+              <>
+                <WeekControls
+                  weeks={weeks()}
+                  current={week()}
+                  change={(week) =>
+                    props.choose({
+                      week: week === now() ? undefined : week,
+                      gameOnly: !!props.view.gameOnly,
+                    })
+                  }
+                />
+                <Ranking context={props} players={players()} />
+              </>
+            )}
+          </GameListFilter>
         }
-        run={() =>
-          props.choose({
-            week: props.view.week,
-            gameOnly: !props.view.gameOnly,
-          })
-        }
-      />
-      <WeekControls
-        weeks={weeks()}
-        current={week()}
-        change={(week) =>
-          props.choose({
-            week: week === now() ? undefined : week,
-            gameOnly: !!props.view.gameOnly,
-          })
-        }
-      />
-      <Table context={props} players={players()} />
-    </Activity>
+      >
+        {(player) => <PlayerGames context={props} player={player()} />}
+      </Show>
+    </GameListPage>
   );
 }
 
@@ -269,8 +276,7 @@ function ScoredGame(props: {
   context: Props;
 }) {
   return (
-    <Entry
-      behavior="open"
+    <GameListRow
       title={props.context.title(props.result.game.fen)}
       description={
         <Opponents
@@ -282,8 +288,8 @@ function ScoredGame(props: {
       value={
         <Plural value={props.result.points} one="# point" other="# points" />
       }
-      dataSet={{ testid: 'weekly-result' }}
-      run={() => props.context.open(props.result.game)}
+      testId="weekly-result"
+      open={() => props.context.open(props.result.game)}
     />
   );
 }

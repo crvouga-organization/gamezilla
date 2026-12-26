@@ -1,15 +1,15 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
 import { PuzzleFinish } from '@product/game-companion-client/puzzle-tasks';
 import { Attempt } from '@product/game-companion-client/review';
 import { useResultReveal } from '@product/game-ui-client/game-activity';
+import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
+import type { PuzzleFeedStageScreenViewProps } from './puzzle-feed-play-screen-model';
 import { PuzzleStatusLine, puzzleShowsResult } from './puzzle-status-line';
 
 export type PuzzleBoardFrameProps = {
   readonly screenId: string;
-  readonly view: PuzzleStageScreenViewProps;
+  readonly view: PuzzleFeedStageScreenViewProps;
   /** On the title's line (what a finished puzzle did to the rating). */
   readonly standing?: JSX.Element;
   readonly positionNotice?: JSX.Element;
@@ -22,6 +22,7 @@ export type PuzzleBoardFrameProps = {
 };
 
 export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
+  const label = usePuzzleModeLabel();
   const settled = useResultReveal(() => props.view.status !== 'solving');
   const flashing = () => props.view.status === 'solved' && !settled();
   return (
@@ -35,13 +36,13 @@ export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
             ? 'correction'
             : 'attempt'
       }
-      testId={Handles.chessPuzzleBoardFrame}
+      testId={Handles.puzzleFeedBoardFrame}
       board={(available) => (
         <PuzzleFinish flashing={flashing()}>
           {props.view.board?.(available)}
         </PuzzleFinish>
       )}
-      title={<Trans>Puzzles</Trans>}
+      title={label('puzzle-feed')}
       standing={props.standing}
       context={
         <>

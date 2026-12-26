@@ -1,4 +1,5 @@
-import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { present } from '@platform/assert-shared/present';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { ChevronRightIcon } from '@platform/ui-client/icons';
 import type { MainMenuItem } from '@platform/ui-client/main-menu-item-row';
 import { useConfirmNavigation } from '@platform/ui-client/pending-navigation';
@@ -15,27 +16,26 @@ import styles from '@product/game-ui-client/game-menu-screen/game-menu-screen.mo
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
-import {
-  GameLobbyDock,
-  GameLobbyScreen,
-  GameModeCard,
-} from '../game-lobby/index';
+import { GameLobbyScreen, GameModeCard } from '../game-lobby/index';
 
 const destinations = {
-  puzzles: 'puzzle',
-  statistics: 'stats',
-  study: 'theme',
-  tournaments: 'tournaments',
-  history: 'history',
-  sharedPlay: 'friends',
-  practiceBot: 'automation',
-  matchmaking: 'matchmaking',
-  settings: 'settings',
-  instructions: 'rules',
-  play: 'games',
-  findPlayers: 'search',
-  buildPuzzle: 'theme',
-} as const satisfies Record<string, StateSubject>;
+  puzzles: { subject: 'puzzle', activity: 'play' },
+  statistics: { subject: 'stats', activity: 'support' },
+  study: { subject: 'theme', activity: 'support' },
+  tournaments: { subject: 'tournaments', activity: 'play' },
+  history: { subject: 'history', activity: 'support' },
+  sharedPlay: { subject: 'friends', activity: 'play' },
+  practiceBot: { subject: 'automation', activity: 'play' },
+  matchmaking: { subject: 'matchmaking', activity: 'play' },
+  settings: { subject: 'settings', activity: 'support' },
+  instructions: { subject: 'rules', activity: 'support' },
+  play: { subject: 'games', activity: 'play' },
+  findPlayers: { subject: 'search', activity: 'play' },
+  buildPuzzle: { subject: 'theme', activity: 'support' },
+} as const satisfies Record<
+  string,
+  { subject: StateSubject; activity: 'play' | 'support' }
+>;
 
 export type GameMenuChoice = Pick<
   MainMenuItem,
@@ -52,15 +52,12 @@ export type GameMenuScreenProps = {
   /** The game's name. */
   title: JSX.Element;
   gameId: string;
-  /** One line under the name: what the game is. */
-  subtitle?: JSX.Element | undefined;
-  /** Optional help button beside the game name and player count. */
+  /** Optional help button beside the game name. */
   help?: JSX.Element;
-  /** How many people one game seats, said after the subtitle; left out for a game played alone. */
-  players?: number | undefined;
   /**
-   * Destinations in display order, all with equal visual emphasis. A
-   * choice's `status` says what is happening behind it right now
+   * Destinations in display order. Play spans the menu, while supporting
+   * activities share a row when space allows.
+   * A choice's `status` says what is happening behind it right now
    * ("Searching for an opponent…", "2 of 13 lessons complete") under its
    * title; it is left out while nothing is, never a standing description.
    */
@@ -95,18 +92,23 @@ function ChoiceTile(props: {
     >
       <Show when={props.choice()?.destination}>
         {(destination) => (
-          <Subject subject={destinations[destination()]} use="destination" />
+          <Subject
+            subject={destinations[destination()].subject}
+            use="destination"
+          />
         )}
       </Show>
       <span class={styles['words']}>
         <span class="text textHeading">{props.choice()?.title}</span>
-        <Show when={props.choice()?.status}>
-          {(status) => (
-            <span class={`${styles['status']} text textCaption`}>
-              {status()}
-            </span>
-          )}
-        </Show>
+        <span class={styles['statusSlot']}>
+          <Show when={props.choice()?.status}>
+            {(status) => (
+              <span class={`${styles['status']} text textCaption`}>
+                {status()}
+              </span>
+            )}
+          </Show>
+        </span>
       </span>
       <span class={styles['chevron']} aria-hidden="true">
         <ChevronRightIcon size="md" />
@@ -115,10 +117,21 @@ function ChoiceTile(props: {
   );
 }
 
-/** A centered game identity followed by every destination in the game's order. */
-export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
+function GameMenuChoices(props: {
+  choices: readonly GameMenuChoice[];
+  opening?: string | undefined;
+}): JSX.Element {
   const choiceByKey = createMemo(
     () => new Map(props.choices.map((choice) => [choice.key, choice]))
+  );
+  const activityByKey = createMemo(
+    () =>
+      new Map(
+        props.choices.map((choice) => [
+          choice.key,
+          destinations[choice.destination].activity,
+        ])
+      )
   );
   const choiceKeys = createMemo(
     () => props.choices.map((choice) => choice.key),
@@ -129,6 +142,30 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
     }
   );
   return (
+    <ul class={styles['grid']}>
+      <For each={choiceKeys()}>
+        {(key) => {
+          const choice = () => choiceByKey().get(key);
+          return (
+            <li
+              class={styles['item']}
+              data-activity={present(
+                activityByKey().get(key),
+                `game menu activity for ${key}`
+              )}
+            >
+              <ChoiceTile choice={choice} opening={props.opening === key} />
+            </li>
+          );
+        }}
+      </For>
+    </ul>
+  );
+}
+
+/** A centered game identity followed by every destination in the game's order. */
+export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
+  return (
     <GameLobbyScreen
       screenId={props.screenId}
       dataSet={{ component: 'GameMenuScreen', ...props.dataSet }}
@@ -137,31 +174,9 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
         gameId={props.gameId}
         title={props.title}
         help={props.help}
-        eyebrow={
-          <>
-            {props.subtitle}
-            <Show when={(props.players ?? 0) > 1 && props.players}>
-              {(players) => (
-                <span data-fact="players">
-                  <Plural value={players()} one="# player" other="# players" />
-                </span>
-              )}
-            </Show>
-          </>
-        }
+        eyebrow={undefined}
       />
-      <ul class={styles['grid']}>
-        <For each={choiceKeys()}>
-          {(key) => (
-            <li class={styles['item']}>
-              <ChoiceTile
-                choice={() => choiceByKey().get(key)}
-                opening={props.opening === key}
-              />
-            </li>
-          )}
-        </For>
-      </ul>
+      <GameMenuChoices choices={props.choices} opening={props.opening} />
     </GameLobbyScreen>
   );
 }
@@ -265,75 +280,7 @@ export function TournamentRoster(props: {
   );
 }
 
-type PreparationRequest =
-  | { activity: 'puzzle'; help?: JSX.Element }
-  | { activity: 'table'; id: string }
-  | { activity: 'matchmaking'; stage: string };
-/** Group the requirements for starting play with the next available action. */
-export function Preparation(
-  props: PreparationRequest & {
-    next?: JSX.Element;
-    /** `beside`: a wide host reads `aside`, then `next`, then `exit` in a second column. */
-    arrangement?: 'column' | 'beside' | undefined;
-    /** What `next` acts on: the game's settings, or who to invite. */
-    aside?: JSX.Element | undefined;
-    /** The way out (cancel), after and apart from `next`. */
-    exit?: JSX.Element | undefined;
-    children: JSX.Element;
-  }
-): JSX.Element {
-  return (
-    <GameLobbyScreen
-      screenId={
-        props.activity === 'puzzle'
-          ? 'puzzle-setup'
-          : props.activity === 'table'
-            ? props.id
-            : `matchmaking-${props.stage}`
-      }
-      dataSet={
-        props.activity === 'matchmaking'
-          ? { testid: 'multiplayer-screen', stage: props.stage }
-          : undefined
-      }
-      dock={props.next}
-      columns={props.arrangement === 'beside' ? 'two' : 'one'}
-      aside={props.aside}
-      exit={props.exit}
-    >
-      <Show when={props.activity === 'puzzle'}>
-        <GameModeCard
-          title={<Trans>Puzzles</Trans>}
-          help={props.activity === 'puzzle' ? props.help : undefined}
-          eyebrow={<Trans>Rated practice</Trans>}
-        />
-      </Show>
-      {props.children}
-    </GameLobbyScreen>
-  );
-}
-type Step =
-  | {
-      task: 'start';
-      reserveStart?: boolean | undefined;
-      progress: JSX.Element;
-    }
-  | { task: 'search'; progress: JSX.Element }
-  | { task: 'opening' | 'return' | 'stop-search' | 'practice' };
-/** Explain one requirement in the preparation sequence. */
-export function PreparationStep(
-  props: Step & { children: JSX.Element }
-): JSX.Element {
-  return (
-    <GameLobbyDock
-      statusLines={props.task === 'start' ? 2 : undefined}
-      status={'progress' in props ? props.progress : undefined}
-      reserveStart={props.task === 'start' && props.reserveStart}
-    >
-      {props.children}
-    </GameLobbyDock>
-  );
-}
+export { Preparation, PreparationStep } from '../game-lobby/index';
 
 /** Keep seat tags visible and allow only the name to shrink. */
 export function SetupSeatIdentity(props: {

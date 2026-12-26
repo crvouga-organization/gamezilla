@@ -3,13 +3,13 @@ import { describe, expect, test } from 'bun:test';
 import {
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
-} from '@product/game-puzzle-shared/feed-config';
-import type { PuzzleCandidateRow } from '@product/game-puzzle-shared/next-puzzle-selection';
+} from '@product/game-puzzle-shared/puzzle-feed-config';
+import type { PuzzleCandidateRow } from '@product/game-puzzle-shared/puzzle-feed-selection';
 import {
   buildPuzzleCandidatesSql,
   pickNextPuzzle,
   puzzleSelectionHalfWindow,
-} from '@product/game-puzzle-shared/next-puzzle-selection';
+} from '@product/game-puzzle-shared/puzzle-feed-selection';
 import {
   PUZZLE_RATING_DEFAULT_RD,
   PUZZLE_RATING_RD_MIN,

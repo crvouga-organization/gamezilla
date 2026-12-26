@@ -77,13 +77,13 @@ type StatsRowsProps = {
   >;
 };
 
-function TrainingRows(props: StatsRowsProps): JSX.Element {
+function PuzzleCollectionRows(props: StatsRowsProps): JSX.Element {
   return (
     <>
       <Entry
         behavior="open"
         identity={<Subject subject="puzzle" />}
-        title={<Trans>Puzzles to revisit</Trans>}
+        title={<Trans>Puzzles to Revisit</Trans>}
         description={
           <Show
             when={props.stats.practiced !== undefined}
@@ -120,7 +120,7 @@ function TrainingRows(props: StatsRowsProps): JSX.Element {
       <Entry
         behavior="open"
         identity={<Subject subject="puzzle" />}
-        title={<Trans>Saved puzzles</Trans>}
+        title={<Trans>Saved Puzzles</Trans>}
         description={
           <Trans>
             Bookmarks on this device stay saved after you solve them.
@@ -175,7 +175,7 @@ function StatsRows(props: StatsRowsProps): JSX.Element {
         run={() => props.stats.onOpen({ screen: 'log' })}
         dataSet={{ testid: 'chess-stats-open-log' }}
       />
-      <TrainingRows stats={props.stats} />
+      <PuzzleCollectionRows stats={props.stats} />
     </Collection>
   );
 }
@@ -256,7 +256,7 @@ export function PuzzleStatsTrendView(
   );
 }
 
-function EmptyTrainingList(props: {
+function EmptyPuzzleCollection(props: {
   saved: boolean;
   queue: PuzzleStatsScreenViewProps['queue'];
 }): JSX.Element {
@@ -315,9 +315,9 @@ export function PuzzleStatsLogView(
       route="puzzle-stats-log"
       title={titleOf(props, () =>
         saved() ? (
-          <Trans>Saved puzzles</Trans>
+          <Trans>Saved Puzzles</Trans>
         ) : revisit() ? (
-          <Trans>Puzzles to revisit</Trans>
+          <Trans>Puzzles to Revisit</Trans>
         ) : (
           <Trans>Game log</Trans>
         )
@@ -327,7 +327,7 @@ export function PuzzleStatsLogView(
     >
       <Show
         when={props.place.screen === 'log' || entries().length > 0}
-        fallback={<EmptyTrainingList saved={saved()} queue={props.queue} />}
+        fallback={<EmptyPuzzleCollection saved={saved()} queue={props.queue} />}
       >
         <PuzzleGameLog
           entries={entries()}

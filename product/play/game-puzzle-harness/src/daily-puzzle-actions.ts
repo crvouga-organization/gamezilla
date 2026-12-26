@@ -4,7 +4,7 @@ import {
   dailyDayOf,
   UTC_DAY_MS,
 } from '@platform/turn-game-shared/daily-puzzles';
-import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import { SeedBuiltInPacks } from '@product/puzzle-catalogue-server/seed-built-in-packs';
 import {
   changeAttemptFor,
@@ -13,8 +13,8 @@ import {
 } from './attempt-actions';
 import type { ContentHarness } from './content-system';
 import {
-  DAILY_GAMES,
-  type DailyGame,
+  DAILY_PUZZLE_GAMES,
+  type DailyPuzzleGame,
   dailyRevisionOn,
   harnessDay,
 } from './daily-puzzle-day';
@@ -46,7 +46,7 @@ async function startDaily(
   s: ContentHarness,
   clientId: string,
   day: number,
-  game?: DailyGame
+  game?: DailyPuzzleGame
 ): Promise<void> {
   const revision = await dailyRevisionOn(s, clientId, day, game);
   await startAttemptFor(s, clientId, {
@@ -69,7 +69,7 @@ async function finishDaily(
 
 type DailySolve = {
   readonly daysAgo?: number;
-  readonly game?: DailyGame;
+  readonly game?: DailyPuzzleGame;
   readonly hint?: boolean;
 };
 
@@ -92,7 +92,7 @@ export const offerDailyPuzzles = defineAction({
       logger: createNoopLogger(),
       pubsub: null,
     }).run(
-      DAILY_GAMES.map((gameId) => ({
+      DAILY_PUZZLE_GAMES.map((gameId) => ({
         gameId,
         rulesVersion: s.content.rulesVersion,
         packs: [DAILY_PACK],

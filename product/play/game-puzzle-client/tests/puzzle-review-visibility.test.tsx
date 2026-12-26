@@ -2,14 +2,14 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { PuzzleFeedContext } from '@product/game-puzzle-client/puzzle-feed-context';
-import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-feed-game-context';
 import { PuzzleReviewBoard } from '@product/game-puzzle-client/puzzle-review-board';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/puzzle-feed-config';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { StageProviders } from './puzzle-stage-providers';
-import { game } from './sprint-fixture';
+import { game } from './puzzle-challenges/puzzle-challenge-fixture';
+import { StageProviders } from './puzzle-practice/puzzle-feed/puzzle-feed-stage-providers';
 
 afterEach(cleanup);
 
@@ -41,7 +41,7 @@ function showReview(hideFutureMoves?: true) {
             <PuzzleReviewBoard
               scope="statistics"
               companionId={undefined}
-              fen="start"
+              initialPosition="start"
               moves="first finish"
               reviewCursor={
                 hideFutureMoves
@@ -54,7 +54,7 @@ function showReview(hideFutureMoves?: true) {
       </TurnGamesProvider>
     </StageProviders>
   ));
-  const frame = screen.getByTestId('chess-puzzle-board-frame');
+  const frame = screen.getByTestId('puzzle-feed-board-frame');
   frame.getBoundingClientRect = () => new DOMRect(0, 0, 300, 300);
   frame.dispatchEvent(new Event('ui-testing:element-layout'));
   flush();

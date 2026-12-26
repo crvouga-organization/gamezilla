@@ -106,6 +106,8 @@ export function useBotDraft(
         return game ? gameSessionPersonSide(game, model.myId()) : null;
       }),
       canConfigure: () => editing() || model.canConfigure(),
+      canInvite: () =>
+        editing() ? model.canInviteAtNewTable() : model.canInvite(),
       canBot: () => editing() || model.canBot(),
     },
     choose: async (input: GameSessionInput) => {
@@ -123,10 +125,12 @@ export function useBotDraft(
       if (model.current()) setChanges([]);
     },
     challenge: async (person?: string, settings?: FriendSettings) => {
+      if (!editing()) return;
+      const ready = person === undefined && settings && !settings.local;
       await model.challenge(
         person,
         settings,
-        editing() ? changes() : undefined
+        ready ? [...changes(), { operation: 'ready' }] : changes()
       );
       if (model.current()) setChanges([]);
     },

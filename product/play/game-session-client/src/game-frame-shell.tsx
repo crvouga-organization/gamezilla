@@ -84,19 +84,6 @@ function ResignMessage(props: {
   );
 }
 
-function CancelMessage(props: {
-  readonly beforeGame: boolean | undefined;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.beforeGame === true}
-      fallback={<Trans>The game ends for everyone, with no result.</Trans>}
-    >
-      <Trans>Nobody has played yet. The game is called off for everyone.</Trans>
-    </Show>
-  );
-}
-
 function ConfirmFailure(props: { readonly cancelling: boolean }): JSX.Element {
   return (
     <Show
@@ -122,7 +109,6 @@ function ConfirmModal(props: {
   readonly confirm: FrameConfirm;
   readonly asked: AskedConfirm;
   readonly onChoose: Choose;
-  readonly beforeGame: boolean | undefined;
   readonly resignMessage: string | undefined;
   readonly localTurn?: string | undefined;
   readonly drawnByResigning: boolean | undefined;
@@ -146,7 +132,7 @@ function ConfirmModal(props: {
             )
           }
         >
-          <CancelMessage beforeGame={props.beforeGame} />
+          <Trans>The game ends for everyone, with no result.</Trans>
         </Show>
       }
       cancelLabel={
@@ -234,8 +220,6 @@ export function FrameConfirmDialog(props: {
   readonly botTakeback?: boolean;
   readonly confirm: FrameConfirm;
   readonly onChoose: Choose;
-  /** Still set up, nobody has played: cancelling says so, not "no result". */
-  readonly beforeGame?: boolean | undefined;
   readonly resignMessage?: string | undefined;
   readonly localTurn?: string | undefined;
   readonly drawnByResigning?: boolean | undefined;
@@ -254,7 +238,6 @@ export function FrameConfirmDialog(props: {
             confirm={props.confirm}
             asked={asked}
             onChoose={props.onChoose}
-            beforeGame={props.beforeGame}
             resignMessage={props.resignMessage}
             drawnByResigning={props.drawnByResigning}
             localTurn={props.localTurn}
@@ -316,14 +299,8 @@ export function FrameLobbyPage(
     readonly screenId: string;
     /** Omit for a lobby with no one command (before any game). */
     readonly dock?: JSX.Element | undefined;
-    /**
-     * The game's agreed settings:
-     * a second column beside the lobby on a wide host, with the dock under
-     * it. A phone reads it after the lobby's body, over the pinned dock.
-     */
+    /** Settings follow the players in the scrolling body. */
     readonly aside?: JSX.Element | undefined;
-    /** Cancelling the game: after the dock and apart from it. */
-    readonly exit?: JSX.Element | undefined;
     readonly children: JSX.Element;
   }
 ): JSX.Element {
@@ -332,9 +309,7 @@ export function FrameLobbyPage(
       activity="table"
       id={props.screenId}
       next={props.dock}
-      arrangement={props.aside === undefined ? 'column' : 'beside'}
       aside={props.aside}
-      exit={props.exit}
     >
       <Section
         purpose="chapter"
@@ -347,7 +322,11 @@ export function FrameLobbyPage(
           beforeGame={props.phase === 'none' || props.phase === 'configuring'}
         />
         {props.children}
-        <FrameStatusView status={props.status} context="already-reported" />
+        <Show when={props.status}>
+          {(status) => (
+            <FrameStatusView status={status()} context="already-reported" />
+          )}
+        </Show>
       </Section>
     </Preparation>
   );

@@ -839,7 +839,7 @@ jobs:
           set -euo pipefail
           [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
           git merge-base --is-ancestor "$REVISION" origin/main
-          cp --parents workspace-tools.json platform/build/workspace-cli-harness/scripts/{checked-shape,lint-package-inputs,workspace-tools,ci-stage,pr-load}.ts "$RUNNER_TEMP"
+          cp --parents platform/build/workspace-cli-harness/workspace-tools.json platform/build/workspace-cli-harness/scripts/{checked-shape,lint-package-inputs,workspace-tools,ci-stage,pr-load}.ts "$RUNNER_TEMP"
           git switch --detach "$REVISION"
       - uses: ./.github/actions/setup
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}

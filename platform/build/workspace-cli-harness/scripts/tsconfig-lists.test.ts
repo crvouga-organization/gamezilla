@@ -3,11 +3,14 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import ts from 'typescript';
 import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
+import { tsconfigViolations } from './p10-config-policy';
 import {
   type AliasPackage,
   pathAliases,
   readAliasPackages,
+  rootProject,
   tierProject,
   tiers,
   tsconfigDrift,
@@ -181,10 +184,73 @@ describe('a workspace with folders that hold no manifest', () => {
   });
 
   test('a file that does not exist yet is drift', () => {
-    expect(
-      tsconfigDrift(root, new Map([['tsconfig.paths.json', { a: 1 }]]))
-    ).toEqual(['tsconfig.paths.json']);
+    expect(tsconfigDrift(root, new Map([['tsconfig.json', { a: 1 }]]))).toEqual(
+      ['tsconfig.json']
+    );
   });
+});
+
+test('the root project shares aliases and discovers new sources without an index scan', () => {
+  const root = mkdtempSync(join(tmpdir(), 'tsconfig-root-'));
+  try {
+    const dir = 'product/games/pong/pong-shared';
+    const workspace = pkg(dir, '@product/pong-shared');
+    const project = rootProject(
+      ['product/games/*/*', '!product/games/*/skip'],
+      [workspace]
+    );
+    expect(project['extends']).toBe('./tsconfig.base.json');
+    expect(project['compilerOptions']).toEqual({
+      paths: pathAliases([workspace]),
+    });
+    const write = (path: string) => {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), '{}');
+    };
+    write('tsconfig.base.json');
+    write('apps/tools.ts');
+    for (const path of [
+      'root.ts',
+      'src/a.ts',
+      'src/sync/b.tsx',
+      'src/c.d.ts',
+      'node_modules/dep/x.ts',
+      'dist/types.d.ts',
+      '.cache/check.ts',
+      'web-build/entry.ts',
+    ]) {
+      write(dir + '/' + path);
+    }
+    write('product/games/pong/skip/src/x.ts');
+    const parsed = ts.parseJsonConfigFileContent(project, ts.sys, root);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.fileNames.sort()).toEqual([
+      join(root, 'apps/tools.ts'),
+      ...['root.ts', 'src/a.ts', 'src/c.d.ts', 'src/sync/b.tsx'].map((path) =>
+        join(root, dir, path)
+      ),
+    ]);
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
+});
+
+test('only a nested project can inherit the root aliases', () => {
+  expect(
+    tsconfigViolations('tsconfig.json', '{"extends":"./tsconfig.json"}')
+  ).toHaveLength(1);
+  expect(
+    tsconfigViolations(
+      'apps/demo/tsconfig.json',
+      '{"extends":"../../tsconfig.json"}'
+    )
+  ).toEqual([]);
+  expect(
+    tsconfigViolations(
+      'apps/demo/tsconfig.json',
+      '{"extends":"../tsconfig.json"}'
+    )
+  ).toHaveLength(1);
 });
 
 test('the generated files match the workspace manifests', () => {

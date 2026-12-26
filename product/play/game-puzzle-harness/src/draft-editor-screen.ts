@@ -1,11 +1,11 @@
 import {
-  readContentLibrary,
-  workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
-import {
   type ContentDraft,
   contentBody,
 } from '@product/game-puzzle-shared/content-types';
+import {
+  readPuzzlePacksLibrary,
+  workingContentDraft,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { contentClient, currentContentEditor } from './content-actions';
 import {
   openContentPlace,
@@ -29,7 +29,7 @@ export async function workingDraftOn(
   documentId: string
 ): Promise<ContentDraft | null> {
   return workingContentDraft(
-    await readContentLibrary(contentClient(s, clientId).db),
+    await readPuzzlePacksLibrary(contentClient(s, clientId).db),
     documentId
   );
 }

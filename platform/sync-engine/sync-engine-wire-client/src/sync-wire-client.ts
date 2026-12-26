@@ -1,4 +1,8 @@
-import { type ActorRef, openRemoteActor } from '@platform/actor-shared/actor';
+import {
+  type ActorDefinition,
+  type ActorRef,
+  openRemoteActor,
+} from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
 import type {
   BlobChunkUpload,
@@ -12,6 +16,7 @@ import {
   type QueryRequestItem,
 } from '@platform/sync-engine-shared/v2';
 import { raceUntilAborted } from '@platform/sync-engine-snapshots-client/race-until-aborted';
+import { syncDecode } from './sync-decode';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
 import { SyncHttpServerError } from './sync-http-server-error';
@@ -19,23 +24,59 @@ import { processWire, syncWire } from './sync-wire';
 
 type Task = Parameters<typeof processWire>[0];
 type Result = Awaited<ReturnType<typeof processWire>>;
-const runtime: { worker?: ActorRef<Task, Result> } = {};
+type DecodeTask = Extract<Task, { kind: 'decode' }>;
+type DecodeResult = Extract<Result, { kind: 'decode' | 'invalid' }>;
+type Slot<I, O> = {
+  readonly def: Omit<ActorDefinition<I, O>, 'create'>;
+  ref?: ActorRef<I, O>;
+};
+const planSlot: Slot<Task, Result> = { def: syncWire };
+const decodeSlot: Slot<DecodeTask, DecodeResult> = { def: syncDecode };
 
-async function run(task: Task, signal?: AbortSignal): Promise<Result> {
+function ensure<I, O>(slot: Slot<I, O>): ActorRef<I, O> | null {
+  if (slot.ref) {
+    try {
+      slot.ref.subscribe(() => {})();
+      return slot.ref;
+    } catch {
+      delete slot.ref;
+    }
+  }
+  const actor = openRemoteActor(slot.def);
+  if (actor) slot.ref = actor;
+  return actor;
+}
+
+export function warmSyncWire(): void {
+  ensure(planSlot);
+  ensure(decodeSlot);
+}
+
+async function ask<I extends Task, O extends Result>(
+  slot: Slot<I, O>,
+  task: I,
+  signal?: AbortSignal
+): Promise<Result> {
   signal?.throwIfAborted();
-  const actor = runtime.worker ?? openRemoteActor(syncWire);
-  if (!actor) return processWire(task);
-  try {
-    runtime.worker = actor;
-    return await actor.ask(task, signal ? { signal } : undefined);
-  } catch {
-    signal?.throwIfAborted();
-    if (runtime.worker === actor && actor.pending() === 0) {
-      actor.stop();
-      delete runtime.worker;
+  const actor = ensure(slot);
+  if (actor) {
+    try {
+      return await actor.ask(task, signal ? { signal } : undefined);
+    } catch {
+      signal?.throwIfAborted();
+      if (slot.ref === actor && actor.pending() === 0) {
+        actor.stop();
+        delete slot.ref;
+      }
     }
   }
   return processWire(task);
+}
+
+function run(task: Task, signal?: AbortSignal): Promise<Result> {
+  return task.kind === 'decode'
+    ? ask(decodeSlot, task, signal)
+    : ask(planSlot, task, signal);
 }
 
 const bodies = new WeakMap<readonly unknown[], string>();
@@ -46,6 +87,7 @@ export async function queryChunks(
 ) {
   if (rows.length === 0) return [];
   assert.ok(rows.length <= MAX_QUERY_BATCH * 256, 'query sweep batch cap');
+  ensure(decodeSlot);
   if (reuse && bodies.has(rows)) return [rows];
   const result = await run({ kind: 'queries', rows });
   if (result.kind !== 'queries') throw new Error('Invalid query plan');
@@ -71,6 +113,7 @@ export async function prepareUpload(
   rows: readonly MutationRequestItem[],
   signal: AbortSignal | null
 ) {
+  ensure(decodeSlot);
   const result = await raceUntilAborted(
     run({ kind: 'mutations', rows, fit: true }, signal ?? undefined),
     signal
@@ -85,6 +128,7 @@ export async function prepareUpload(
 }
 
 export async function encodedUpload(rows: readonly MutationRequestItem[]) {
+  ensure(decodeSlot);
   const prepared = bodies.get(rows);
   if (prepared !== undefined) return prepared;
   const result = await run({ kind: 'mutations', rows, fit: false });

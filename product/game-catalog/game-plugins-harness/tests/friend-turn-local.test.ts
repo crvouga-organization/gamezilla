@@ -97,7 +97,7 @@ test.each([
     await ui.get('play-friend-challenge').expect.hidden();
     await ui.get('friend-device').expect.hidden();
     const create = ui.get('game-session-create');
-    await create.expect.text('Create game');
+    await create.expect.text("I'm ready");
     await create.tap();
     await ui.get('game-session-black-choices').tap();
     await ui.get('game-session-black-holder').tap();

@@ -1294,7 +1294,7 @@
         "**/product/play/game-puzzle-shared/src/completion.ts",
         "**/product/play/game-puzzle-shared/src/hint-stage.ts",
         "**/product/play/game-puzzle-shared/src/move-history.ts",
-        "**/product/play/game-puzzle-shared/src/next-puzzle-selection.ts",
+        "**/product/play/game-puzzle-shared/src/puzzle-feed-selection.ts",
         "**/product/play/game-puzzle-shared/src/opponent-stage.ts",
         "**/product/play/game-puzzle-shared/src/opponent-stager.ts",
         "**/product/play/game-puzzle-shared/src/pick-state.ts",

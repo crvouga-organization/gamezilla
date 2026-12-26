@@ -396,7 +396,7 @@ function evaluateItem(
     .filter((thread) => threadCountsForItem(thread, item, input.nowMs))
     .sort((a, b) => b.updatedAtMs - a.updatedAtMs);
   const newest = counted[0];
-  const skip = counted.length >= MAX_ITEM_RETRIES;
+  const skip = item.sloRepairMerged || counted.length >= MAX_ITEM_RETRIES;
   const excludeInstanceId =
     counted.length >= 1 && newest?.providerInstanceId
       ? newest.providerInstanceId

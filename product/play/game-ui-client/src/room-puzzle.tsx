@@ -393,7 +393,7 @@ function Stopwatch(): JSX.Element {
   );
 }
 
-function RunArt(props: { mode: 'survival' | 'timed' }): JSX.Element {
+function RunArt(props: { mode: 'sprint' | 'survival' }): JSX.Element {
   return (
     <svg
       aria-hidden="true"
@@ -435,8 +435,8 @@ function RunArt(props: { mode: 'survival' | 'timed' }): JSX.Element {
 }
 
 /** Illustrates the selected run and displays its localized goal and guidance before play. */
-export function PuzzleRunIntro(props: {
-  mode: 'survival' | 'timed';
+export function PuzzleChallengeIntro(props: {
+  mode: 'sprint' | 'survival';
   goal: JSX.Element;
   guidance: JSX.Element;
 }): JSX.Element {

@@ -1,11 +1,16 @@
 // @io-wall-ok process environment
+import { join } from 'node:path';
+
 export function startDevTools() {
   if (!process.env['WORKSPACE_LAUNCH_LOG']) return;
-  const child = Bun.spawn([process.execPath, '--hot', 'tools.ts'], {
-    stdin: 'ignore',
-    stdout: 'inherit',
-    stderr: 'inherit',
-  });
+  const child = Bun.spawn(
+    [process.execPath, '--hot', join(import.meta.dir, '../../tools.ts')],
+    {
+      stdin: 'ignore',
+      stdout: 'inherit',
+      stderr: 'inherit',
+    }
+  );
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
   let stopping = false;
   const stop = () => {

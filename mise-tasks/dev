@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Start the checkout-owned development stack"
-set -euo pipefail
-cd "$MISE_PROJECT_ROOT"
-exec ./platform/build/workspace-cli-harness/workspace/run.sh "$@"

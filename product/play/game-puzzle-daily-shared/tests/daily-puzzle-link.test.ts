@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import {
   dailyNumberOfParam,
-  dailyPuzzleDaysPath,
+  dailyPuzzleArchivePath,
   dailyPuzzlePath,
 } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 
 describe('daily puzzle link', () => {
   test('a link names the game and the number of the day', () => {
     expect(dailyPuzzlePath('example-game', 22)).toBe('/daily/example-game/22');
-    expect(dailyPuzzleDaysPath('example-game')).toBe('/daily/example-game');
+    expect(dailyPuzzleArchivePath('example-game')).toBe('/daily/example-game');
   });
 
   test('only a whole number from 1 up is a day', () => {

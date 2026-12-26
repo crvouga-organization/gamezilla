@@ -2,6 +2,7 @@ import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import { waitUntil } from '@platform/ui-testing-shared/wait';
 import {
   type ContentJourneyDevice,
+  contentTap,
   openContentSection,
 } from './content-journey-device';
 
@@ -30,5 +31,5 @@ export async function discoverJourneyContent(
       description: `published edition ${revisionId}`,
     }
   );
-  await target.tap(device);
+  await contentTap(device, `content-published-${revisionId}`);
 }

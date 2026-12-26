@@ -13,7 +13,7 @@ const friends = {
 const puzzles = {
   route: 'puzzles',
   parent: 'Puzzles',
-  title: 'Daily puzzles',
+  title: 'Daily Puzzles',
   description: 'Practice tactics with a fresh set of positions every day.',
 };
 const catalogue = {

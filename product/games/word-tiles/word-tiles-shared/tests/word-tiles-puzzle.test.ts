@@ -7,7 +7,7 @@ import {
   decodePuzzle,
   encodePuzzle,
   scorePlacement,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from '@product/word-tiles-shared/word-tiles-starter';
@@ -17,7 +17,7 @@ beforeAll(async () => {
   await lexicon();
 });
 
-const rules = wordTilesPuzzleContent.rules;
+const rules = wordTilesPuzzlePacks.rules;
 const CAT = boardWith([['g8', 'across', 'CAT']]);
 const STARTER_SCORES: Readonly<Record<string, number>> = {
   'first-word': 10,
@@ -44,7 +44,7 @@ function playHints(puzzle: string): string {
   if (!start.accepted) throw new Error('definition refused');
   let { state } = start;
   for (let taken = 0; taken < MOST_HINTS; taken += 1) {
-    const action = wordTilesPuzzleContent.hint?.(puzzle, state) ?? null;
+    const action = wordTilesPuzzlePacks.hint?.(puzzle, state) ?? null;
     if (action === null) return state;
     const played = rules.apply(puzzle, state, action);
     if (!played.accepted) throw new Error(`${action} refused`);
@@ -117,14 +117,14 @@ describe('definitions and publication', () => {
     const def = definition(EMPTY_BOARD, 'CATDOGS', 10);
     const short = JSON.stringify({ v: 1, played: 'play:h8=0.i8=1', score: 99 });
     expect(
-      wordTilesPuzzleContent.validatePublication?.(def, {
+      wordTilesPuzzlePacks.validatePublication?.(def, {
         actions: ['play:h8=0.i8=1'],
         state: short,
       }).valid
     ).toBe(false);
-    expect(wordTilesPuzzleContent.validatePublication?.(def).valid).toBe(true);
+    expect(wordTilesPuzzlePacks.validatePublication?.(def).valid).toBe(true);
     const impossible = definition(EMPTY_BOARD, 'QZ', 500);
-    expect(wordTilesPuzzleContent.solver?.solve(impossible).status).toBe(
+    expect(wordTilesPuzzlePacks.solver?.solve(impossible).status).toBe(
       'unsolvable'
     );
   });
@@ -135,7 +135,7 @@ describe('hints', () => {
     for (const puzzle of WORD_TILES_STARTER.puzzles) {
       const initial = rules.initial(puzzle.definition);
       if (!initial.accepted) throw new Error(puzzle.id);
-      const action = wordTilesPuzzleContent.hint?.(
+      const action = wordTilesPuzzlePacks.hint?.(
         puzzle.definition,
         initial.state
       );
@@ -144,7 +144,7 @@ describe('hints', () => {
       if (!played.accepted) throw new Error(puzzle.id);
       expect(rules.complete(puzzle.definition, played.state)).toBe(true);
       expect(
-        wordTilesPuzzleContent.hint?.(puzzle.definition, played.state)
+        wordTilesPuzzlePacks.hint?.(puzzle.definition, played.state)
       ).toBeNull();
     }
   });
@@ -164,6 +164,6 @@ describe('hints', () => {
     const impossible = definition(EMPTY_BOARD, 'QZ', 500);
     const initial = rules.initial(impossible);
     if (!initial.accepted) throw new Error('definition refused');
-    expect(wordTilesPuzzleContent.hint?.(impossible, initial.state)).toBeNull();
+    expect(wordTilesPuzzlePacks.hint?.(impossible, initial.state)).toBeNull();
   });
 });

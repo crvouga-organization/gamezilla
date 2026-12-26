@@ -342,7 +342,7 @@ test('a new global dependency, a new global variable, or aliases in the base con
     'global-alias:tsconfig.base.json',
   ]);
   expect(violations[0]?.message).toContain('$TURBO_ROOT$/biome.json');
-  expect(violations[2]?.message).toContain('tsconfig.paths.json');
+  expect(violations[2]?.message).toContain('tsconfig.json');
   expect(
     globalInputViolations(
       {
@@ -361,8 +361,11 @@ test('stale derived files are reported with the one command that fixes them', ()
   ).toEqual([]);
   const [edges, slices, lists] = derivedViolations({
     srcEdges: ['platform/db/a/turbo.json'],
-    biomeSlices: ['biome.shared.json', 'platform/db/a/biome-scope.json'],
-    tsconfigLists: ['tsconfig.paths.json'],
+    biomeSlices: [
+      'platform/build/workspace-cli-harness/biome.shared.json',
+      'platform/db/a/biome-scope.json',
+    ],
+    tsconfigLists: ['tsconfig.json'],
   });
   expect(edges?.message).toContain('bun run cache:sync');
   expect(slices?.message).toContain('2 Biome slices out of date');

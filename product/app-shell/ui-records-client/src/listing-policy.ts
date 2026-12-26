@@ -1,7 +1,13 @@
 import type { VirtualListPanelPlace } from '@platform/ui-client/virtual-list';
 
-type Purpose = 'inbox' | 'friends' | 'search' | 'activity';
-const estimates = { inbox: 72, friends: 56, search: 60, activity: 64 };
+type Purpose = 'inbox' | 'friends' | 'search' | 'activity' | 'records';
+const estimates = {
+  inbox: 72,
+  friends: 56,
+  search: 60,
+  activity: 64,
+  records: 68,
+};
 export function recordEstimate(purpose: Purpose) {
   return estimates[purpose];
 }

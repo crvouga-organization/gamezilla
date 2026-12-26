@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Dispatch or report a hosted PR workload benchmark"
-set -euo pipefail
-cd "$MISE_PROJECT_ROOT"
-exec bun platform/build/workspace-cli-harness/scripts/pr-load-report.ts "$@"

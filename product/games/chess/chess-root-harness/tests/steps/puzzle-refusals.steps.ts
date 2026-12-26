@@ -39,10 +39,8 @@ const returnFromEarlierBoard = scenarioAction({
   name: 'returnFromEarlierBoard',
   act: async (s, actor: Actor) => {
     const ui = await actorUi(s, actor);
-    await ui.get('chess-puzzle-return-live').tap();
-    await ui
-      .get('chess-puzzle-return-live')
-      .expect.hidden({ timeoutMs: 20000 });
+    await ui.get('puzzle-feed-return-live').tap();
+    await ui.get('puzzle-feed-return-live').expect.hidden({ timeoutMs: 20000 });
   },
 });
 

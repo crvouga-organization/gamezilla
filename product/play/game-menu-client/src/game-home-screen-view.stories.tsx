@@ -11,24 +11,27 @@ import {
 } from './game-home-screen-view';
 import { storyGame } from './game-menu-catalog.example';
 
+const SETTINGS = { screen: 'settings', title: 'Settings' };
+
 const CHOICES: readonly GameMenuChoiceView[] = [
   { screen: 'multiplayer', title: 'Find a match' },
   { screen: 'vs-human', title: 'Play with friends' },
   { screen: 'vs-bot', title: 'Play against bots' },
   { screen: 'history', title: 'History and stats' },
+  SETTINGS,
 ];
 
 const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
   ...CHOICES.slice(0, 2),
   {
     screen: 'puzzle',
-    title: 'Solve rated puzzles',
+    title: 'Puzzle Feed',
   },
   {
     screen: 'history',
     title: 'History and stats',
   },
-  { screen: 'settings', title: 'Settings' },
+  SETTINGS,
 ];
 
 const meta = {
@@ -41,29 +44,33 @@ const meta = {
     catalogLesson: true,
     controls: { exclude: ['choices', 'subtitle', 'lesson'] },
   },
-  render: (args, context) => (
-    <GameHomeScreenView
-      Study={args.Study}
-      title={args.title}
-      speaker={args.speaker}
-      subtitle={args.subtitle}
-      players={args.players}
-      cues={args.cues}
-      progress={args.progress}
-      choices={args.choices}
-      onChoose={args.onChoose}
-      opening={args.opening}
-      place={args.place}
-      onOpen={args.onOpen}
-      gameId={storyGame(context.loaded, { id: args.gameId }).id}
-      lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
-    />
-  ),
+  render: (args, context) => {
+    const [, updateArgs] = useArgs();
+    return (
+      <GameHomeScreenView
+        Study={args.Study}
+        title={args.title}
+        speaker={args.speaker}
+        subtitle={args.subtitle}
+        cues={args.cues}
+        progress={args.progress}
+        choices={args.choices}
+        opening={args.opening}
+        onChoose={args.onChoose}
+        place={args.place}
+        gameId={storyGame(context.loaded, { id: args.gameId }).id}
+        lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
+        onOpen={(place) => {
+          args.onOpen(place);
+          if (place.screen !== 'study') updateArgs({ place });
+        }}
+      />
+    );
+  },
   args: {
     title: 'Connect Four',
     gameId: games.connectFour,
     subtitle: 'Drop discs and line up four',
-    players: 2,
     choices: CHOICES,
     onChoose: fn(),
     place: { screen: 'home' },
@@ -74,9 +81,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The game's name, what it is and how many play, over every way in as equal
- * rows in the one order all games share: the ways to play, then looking
- * back and learning.
+ * The game's name and ways to play above history and lessons.
  */
 export const SharedChoices: Story = {
   parameters: {
@@ -113,7 +118,7 @@ function NoStudy(): JSX.Element {
 
 /**
  * The longest menu a game can have: every way to play, puzzles, the looks
- * back, practice, lessons and settings, still one list of equal rows.
+ * back, practice, lessons and settings, all directly accessible.
  */
 export const EveryChoice: Story = {
   args: {
@@ -154,7 +159,6 @@ export const LiveStatus: Story = {
       <GameHomeScreenView
         title={args.title}
         subtitle={args.subtitle}
-        players={args.players}
         choices={args.choices}
         onChoose={args.onChoose}
         place={args.place}
@@ -208,7 +212,6 @@ export const ManyPlayers: Story = {
     title: 'Hearts',
     gameId: games.hearts,
     subtitle: 'Avoid hearts and the queen of spades',
-    players: 4,
     choices: [
       {
         screen: 'multiplayer',
@@ -222,21 +225,29 @@ export const ManyPlayers: Story = {
         screen: 'vs-bot',
         title: 'Play against bots',
       },
+      SETTINGS,
     ],
   },
 };
 
 /** A puzzle-only game: playing, building and its history are separate choices, with a direct route to its lesson. */
 export const OwnChoicesOnly: Story = {
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Numberlink',
+    },
+  },
   args: {
     title: 'Numberlink',
     gameId: games.numberlink,
     subtitle: 'Connect every pair of numbers',
-    players: 1,
     choices: [
       {
         screen: 'puzzle-library',
-        title: 'Solve puzzles',
+        title: 'Puzzle Packs',
       },
       {
         screen: 'puzzle-build',
@@ -246,6 +257,7 @@ export const OwnChoicesOnly: Story = {
         screen: 'puzzle-history',
         title: 'History and stats',
       },
+      SETTINGS,
     ],
   },
 };
@@ -285,28 +297,6 @@ export const OpenHistory: Story = {
 /** The how to play row opens the lesson. */
 export const OpenHowToPlay: Story = {
   parameters: { test: { restoreMocks: false } },
-  render: (args, context) => {
-    const [, updateArgs] = useArgs();
-    return (
-      <GameHomeScreenView
-        Study={args.Study}
-        title={args.title}
-        speaker={args.speaker}
-        subtitle={args.subtitle}
-        cues={args.cues}
-        progress={args.progress}
-        choices={args.choices}
-        onChoose={args.onChoose}
-        place={args.place}
-        gameId={storyGame(context.loaded, { id: args.gameId }).id}
-        lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
-        onOpen={(place) => {
-          args.onOpen(place);
-          updateArgs({ place });
-        }}
-      />
-    );
-  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('game-choice-how-to-play'));

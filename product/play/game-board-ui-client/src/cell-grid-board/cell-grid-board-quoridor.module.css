@@ -265,12 +265,7 @@
     [data-quoridor-turn]
     + [data-quoridor-access]
     + [data-quoridor-notes] {
-    min-block-size: calc(
-      var(--quoridor-tool-room) -
-      var(--quoridor-turn-room) -
-      var(--ui-space-1) *
-      2
-    );
+    min-block-size: var(--ui-control-size-md);
   }
   [data-quoridor-mode]:has(> [data-quoridor-coordinates]) {
     position: relative;
@@ -454,23 +449,22 @@
   [data-game-fixed="true"]
     [data-board-workspace="true"]
     [data-quoridor-mode]:has(> [data-board-input]) {
-    grid-template-rows: 0 auto repeat(2, var(--quoridor-route-room));
-    & > [data-quoridor-routes],
     & > [data-quoridor-confirmation] {
       grid-area: 4 / 1 / 5 / -1;
-      align-self: start;
+      place-self: start end;
       margin-block-start: var(--ui-space-1);
     }
     & > [data-quoridor-routes] {
-      justify-self: start;
+      grid-area: 1 / 1 / 2 / -1;
     }
-    & > [data-quoridor-confirmation] {
-      justify-self: end;
-    }
+    grid-template-rows: var(--quoridor-route-room) auto var(
+        --quoridor-route-room
+      ) var(--controls-room);
     & > [data-quoridor-surface] {
       --quoridor-tool-room: calc(
-        (var(--ui-control-size-md) + var(--ui-space-1)) *
-        2
+        2 *
+        var(--quoridor-route-room) +
+        var(--controls-room)
       );
     }
   }

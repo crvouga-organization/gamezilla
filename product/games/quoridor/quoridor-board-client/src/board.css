@@ -50,28 +50,23 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) max-content;
       align-items: center;
-    }
+      &
+        > :is(
+          [data-quoridor-surface],
+          [data-quoridor-tools],
+          [data-quoridor-notes],
+          [data-quoridor-access]
+        ) {
+        grid-column: 1 / -1;
+      }
 
-    [data-quoridor-mode]:has(> [data-quoridor-confirmation])
-      > :is(
-        [data-quoridor-surface],
-        [data-quoridor-tools],
-        [data-quoridor-notes],
-        [data-quoridor-access]
-      ) {
-      grid-column: 1 / -1;
-    }
-
-    [data-quoridor-mode]:has(> [data-quoridor-confirmation])
-      > [data-quoridor-coordinates] {
-      grid-area: 3 / 1;
+      & > [data-quoridor-coordinates] {
+        grid-area: 3 / 1;
+      }
     }
 
     [data-quoridor-mode] > [data-quoridor-confirmation] {
       grid-area: 3 / 2;
-    }
-
-    [data-quoridor-mode] > [data-quoridor-confirmation] {
       flex-wrap: nowrap;
     }
   }
@@ -149,9 +144,10 @@
 }
 
 @container game-column (height < 540px) or (
-  (width < 880px) and (height <= 640px)
+  (width < 880px) and ((height <= 640px) or (aspect-ratio >= 0.5))
 ) {
   [data-game-fixed="true"] [data-game-board-stage] [data-quoridor-mode] {
+    --surface-width: clamp(20rem, 100vw - 2rem, 23rem);
     --row-room: calc(var(--ui-control-size-md) + var(--ui-space-1));
     --board-height: calc(100cqb - var(--row-room));
     display: grid;
@@ -161,10 +157,10 @@
 
     & > [data-quoridor-surface] {
       grid-area: 1 / 1 / 2 / -1;
-      width: min(
-        100%,
-        max(clamp(20rem, 100vw - 2rem, 23rem), var(--board-height))
-      );
+      width: min(100%, max(var(--surface-width), var(--board-height)));
+      @container game-column (width < 880px) and (height >= 440px) {
+        width: 100%;
+      }
       aspect-ratio: 1;
       max-height: var(--board-height);
       & [data-board-theme="quoridor"][data-fill] {
@@ -261,16 +257,16 @@
   [data-game-fixed="true"]
     [data-game-board-stage]
     [data-quoridor-mode]:has(> [data-board-input]) {
-    --board-height: calc(100cqb - 2 * var(--row-room));
-    @container quoridor-room (width < 23.5rem) {
-      --board-height: calc(100cqb - 2 * var(--row-room) - var(--ui-space-1));
-      & [data-board-theme="quoridor"][data-fill] {
-        --quoridor-gap: calc(var(--ui-space-1) / 2);
-      }
-    }
+    --board-height: calc(
+      100cqb -
+      var(--row-room) -
+      var(--controls-room, var(--row-room)) -
+      var(--quoridor-row-gap, var(--ui-space-1))
+    );
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(var(--ui-control-size-md), auto) var(
-        --ui-control-size-md
+        --controls-room,
+        var(--ui-control-size-md)
       );
     & [data-board-theme="quoridor"][data-fill]:has([data-preview-wall="v"]) {
       grid-auto-rows: minmax(auto, 1fr);
@@ -355,6 +351,7 @@
     [data-game-board-stage]
     > [data-game-board]:has([data-quoridor-surface]) {
     padding-block-end: env(safe-area-inset-bottom, 0px);
+    --quoridor-row-gap: 0px;
   }
 }
 @container game-column (width < 550px) and (height < 440px) {
@@ -368,6 +365,16 @@
   }
   [data-game-column] > [data-game-fixed="true"]:has([data-quoridor-mode]) {
     --controls-room: var(--ui-control-size-md);
+    --status-room: 2.25rem;
+    --rail-min: 5.375rem;
+    & [data-quoridor-mode] {
+      --row-room: var(--ui-control-size-md);
+      --quoridor-row-gap: 0px;
+      row-gap: var(--quoridor-row-gap);
+      & > [data-quoridor-surface] [data-board-theme="quoridor"][data-fill] {
+        padding-inline: max(0px, (100% - var(--grid-width)) / 2);
+      }
+    }
     & [data-game-players] [data-component="GamePlayerRail"] {
       padding-block: 0;
       &[data-seats-3plus="true"] [data-component="GamePlayerChip"] > * {
@@ -388,10 +395,10 @@
       visibility: hidden;
     }
     & [data-game-board-stage] > [data-game-board]:has([data-quoridor-surface]) {
-      grid-row: 3 / -1;
+      grid-row: 4 / -1;
     }
-    & [data-game-information] {
-      visibility: hidden;
+    & [data-quoridor-mode]:has(> [data-board-input]) {
+      grid-template-rows: auto var(--row-room) var(--controls-room);
     }
   }
 }
@@ -410,7 +417,25 @@
   }
 }
 
-@container quoridor-room (height < 296px) {
+[role="dialog"]:has([data-quoridor-mode]) [data-component="ScrollViewContent"] {
+  padding-inline: var(--ui-space-1);
+}
+[role="dialog"] [data-component="ScrollViewContent"] > *,
+[role="dialog"] [data-quoridor-mode],
+[role="dialog"] [data-quoridor-surface] {
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+}
+[role="dialog"] [data-board-theme="quoridor"][data-fill="true"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: min(100%, calc(9 * 24px + 8 * var(--ui-space-1)));
+  --quoridor-gap: var(--ui-space-1);
+  padding: 0;
+}
+
+@container quoridor-room (height < 340px) {
   [data-game-fixed="true"]
     [data-game-board-stage]
     [data-quoridor-mode]
@@ -449,20 +474,11 @@
       grid-template-columns: auto minmax(0, 1fr) auto auto;
       & > [data-quoridor-surface] {
         grid-area: 1 / 1 / 2 / 3;
-        --surface-width: 22.75rem;
         --rail-width: max(16rem, 32cqi);
         width: var(--surface-width);
         justify-self: start;
-        margin-inline-start: max(
-          0px,
-          (
-            100cqi -
-            var(--rail-width) -
-            var(--surface-width) -
-            var(--ui-space-2)
-          ) /
-          2
-        );
+        --free: calc(100cqi - var(--rail-width) - var(--surface-width));
+        margin-inline-start: max(0px, var(--free) / 2 - var(--ui-space-1));
       }
       & > [data-quoridor-routes] {
         grid-area: 2 / 3;
@@ -476,9 +492,9 @@
     }
   }
 }
-@container game-column ((width >= 550px) and (height < 350px)) or (
-  (width < 22rem) and (height <= 640px)
-) {
+@container game-column (height < 350px) or (
+  (width < 550px) and (height < 440px)
+) or ((width < 22rem) and (height <= 640px)) {
   [data-game-fixed]
     [data-game-board-stage]
     [data-quoridor-mode]:has(> [data-board-input]) {

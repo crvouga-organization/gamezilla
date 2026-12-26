@@ -13,8 +13,8 @@ export function builtInPackSets(): readonly BuiltInPackSet[] {
   return GAME_PUZZLE_PACKS.map(({ gameId, packs }) => {
     const game = GAME_DEFINITIONS.find((entry) => entry.id === gameId);
     const rulesVersion =
-      game !== undefined && 'puzzleContent' in game
-        ? game.puzzleContent?.rulesVersion
+      game !== undefined && 'puzzlePacks' in game
+        ? game.puzzlePacks?.rulesVersion
         : undefined;
     assert.ok(
       rulesVersion !== undefined,

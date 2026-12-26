@@ -2,6 +2,10 @@
 Feature: Continue and complete puzzle packs
   When Bob plays a pack, he wants to see and resume his progress, so each completed puzzle brings him closer to finishing the collection.
 
+  A game offering puzzles alone must provide Puzzle Packs. A game with
+  turns can offer Puzzle Packs alongside a Puzzle Feed. In both cases the
+  pack keeps the same progress for each puzzle edition.
+
   Rule: A pack reports each chosen puzzle edition's progress
 
     Scenario: A new pack shows every puzzle unplayed

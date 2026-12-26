@@ -12,7 +12,7 @@ import {
 import { publishContentDraft } from '@product/game-puzzle-harness/content-publication-actions';
 import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
 import { startPublishedThroughScreen } from '@product/game-puzzle-harness/start-screen-actions';
-import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { readPuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 
 test('the shared screen hydrates its requested edition without a global content session', async () => {
   await using run = await CONTENT_TARGET.open(
@@ -26,7 +26,8 @@ test('the shared screen hydrates its requested edition without a global content 
   expect(
     await run.read(
       async (s) =>
-        (await readContentLibrary(contentClient(s, 'bob:phone').db)).revisions
+        (await readPuzzlePacksLibrary(contentClient(s, 'bob:phone').db))
+          .revisions
     )
   ).toEqual([]);
   await run.apply(startPublishedThroughScreen, 'bob:phone', 'River');

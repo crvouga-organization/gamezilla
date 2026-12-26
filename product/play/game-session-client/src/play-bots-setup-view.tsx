@@ -1,17 +1,13 @@
-import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import {
-  Details,
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { PracticeOpponent } from '@product/game-ui-client/game-subject';
 import { Side } from '@product/game-ui-client/participants';
 
 import type { JSX } from '@solidjs/web';
@@ -48,88 +44,6 @@ function SeatName(props: {
   );
 }
 
-function botLine(level: BotDifficulty | undefined): string {
-  switch (level) {
-    case 'easy':
-      return t`I'm still learning the game. Take your time.`;
-    case 'medium':
-      return t`I play a steady game. Let's see how you do.`;
-    case 'hard':
-      return t`I don't give much away. Bring your best game.`;
-    case undefined:
-      return t`Ready when you are.`;
-  }
-}
-
-function OpponentHelp(props: { level: BotDifficulty | undefined }) {
-  return (
-    <Details
-      purpose="help"
-      title={t`About this opponent`}
-      toggleTestId="play-bots-opponent-help"
-    >
-      <Narrative purpose="body">{botLine(props.level)}</Narrative>
-    </Details>
-  );
-}
-
-function BotOpponent(
-  props: { readonly session: Props } & {
-    readonly seat: FrameSetupSeat;
-    readonly speaks: boolean;
-  }
-): JSX.Element {
-  const side = () => props.seat.side;
-  const offered = () => props.seat.choices;
-  const levels = () => offered()?.difficulties ?? [];
-  const level = () =>
-    props.seat.holder.kind === 'bot' ? props.seat.holder.level : undefined;
-  return (
-    <PracticeOpponent
-      identity={
-        <FrameHolderAvatar
-          holder={props.seat.holder}
-          plainName={props.seat.plainName}
-          purpose="opponent"
-          setup
-          people={props.session.people}
-        />
-      }
-      name={<SeatName seat={props.seat} people={props.session.people} />}
-      seat={
-        <>
-          <SeatFacts seat={props.seat} />
-          <Show when={props.speaks}>
-            <OpponentHelp level={level()} />
-          </Show>
-        </>
-      }
-      message={undefined}
-      id={
-        offered() === null
-          ? `play-bots-${side()}`
-          : `play-bots-${side()}-choices`
-      }
-      strength={{
-        get side() {
-          return side();
-        },
-        get levels() {
-          return levels();
-        },
-        get selected() {
-          return offered()?.difficulty;
-        },
-        choose: (difficulty) => {
-          void props.session
-            .onChoose({ operation: 'difficulty', side: side(), difficulty })
-            .catch(() => undefined);
-        },
-      }}
-    />
-  );
-}
-
 function PersonSeatRow(
   props: { readonly session: Props } & { readonly seat: FrameSetupSeat }
 ): JSX.Element {
@@ -158,26 +72,21 @@ export function BotTable(props: { readonly session: Props }): JSX.Element {
   const bots = () => props.session.setup.seats.filter(isBot);
   const people = () => props.session.setup.seats.filter((seat) => !isBot(seat));
   const soloYou = () => people().length === 1 && people()[0]?.own === true;
-  const showPeople = () =>
-    people().length > 0 && !(props.session.phase === 'none' && soloYou());
+  const showPeople = () => people().length > 0 && !soloYou();
   return (
     <Section purpose="chapter" testId="play-bots-setup-seats">
       <For keyed={false} each={bots()}>
         {(seat) => (
           <Show
-            when={
-              bots().length > 1 &&
-              (seat().choices?.difficulties.length ?? 0) > 1
-            }
+            when={(seat().choices?.difficulties.length ?? 0) > 1}
             fallback={
-              <BotOpponent
-                session={props.session}
-                seat={seat()}
-                speaks={bots().length === 1}
-              />
+              <Show when={!seat().choices}>
+                <SeatName seat={seat()} people={props.session.people} />
+              </Show>
             }
           >
             <BotSeatChoice
+              single={bots().length === 1}
               seat={seat()}
               friends={false}
               choose={(input) => {
@@ -188,14 +97,7 @@ export function BotTable(props: { readonly session: Props }): JSX.Element {
         )}
       </For>
       <Show when={showPeople()}>
-        <Collection
-          scope="topic"
-          title={
-            <Show when={soloYou()} fallback={<Trans>Players</Trans>}>
-              <Trans>You</Trans>
-            </Show>
-          }
-        >
+        <Collection scope="topic" title={<Trans>Players</Trans>}>
           <For keyed={false} each={people()}>
             {(seat) => <PersonSeatRow session={props.session} seat={seat()} />}
           </For>

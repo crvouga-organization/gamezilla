@@ -7,6 +7,7 @@ import { WEEK } from '@product/game-session-client/weekly-standings';
 import {
   WeeklyStandings,
   type WeeklyView,
+  weeklyParent,
 } from '@product/game-session-client/weekly-standings-view';
 import {
   type GameSession,
@@ -37,7 +38,7 @@ function mount(width: number) {
   };
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext scope="content" viewport={{ width, height: 640 }}>
+      <TaskContext scope="workspace" viewport={{ width, height: 640 }}>
         <Show when={view()}>
           {(state) => (
             <WeeklyStandings
@@ -57,7 +58,15 @@ function mount(width: number) {
       </TaskContext>
     </ClockProvider>
   ));
-  return { time, opened, view };
+  return {
+    time,
+    opened,
+    view,
+    back: () => {
+      change(weeklyParent(view() ?? {}));
+      flush();
+    },
+  };
 }
 function click(text: string) {
   fireEvent.click(screen.getByText(text));
@@ -67,7 +76,7 @@ for (const width of [320, 1280])
   test(
     'review scoring games across weeks and filter by game at ' + width,
     () => {
-      const { opened, view } = mount(width);
+      const { opened, view, back } = mount(width);
       expect(screen.getAllByTestId('weekly-player')[0]?.textContent).toContain(
         '6 points'
       );
@@ -76,19 +85,22 @@ for (const width of [320, 1280])
       expect(screen.getAllByTestId('weekly-result')).toHaveLength(2);
       click('Pong');
       expect(opened).toEqual(['b']);
-      click('All players');
-      click('Only Chess');
+      back();
+      click('Chess');
       click('3 points');
       expect(screen.getAllByTestId('weekly-result')).toHaveLength(1);
       click('Chess');
+      back();
       click('Previous active week');
       click('3 points');
       click('Chess');
       expect(opened).toEqual(['b', 'a', 'old']);
+      back();
       click('Newer week');
-      click('Show all games');
+      click('All games');
       expect(screen.getByText('6 points')).toBeTruthy();
-      click('Back to history');
+      expect(screen.queryByText('Back to history')).toBeNull();
+      back();
       expect(view()).toBeNull();
     }
   );
@@ -102,16 +114,27 @@ test('current standings roll over to a new week and retain the previous results'
 });
 
 test('the current week stays live after filtering and returning from a previous week', () => {
-  const { time } = mount(320);
-  click('Only Chess');
+  const { time, back } = mount(320);
+  click('Chess');
   click('Previous active week');
   click('Newer week');
   click('3 points');
   expect(screen.getByTestId('weekly-summary').textContent).toContain('1 win');
-  click('All players');
+  back();
   time.clock.advance(1);
   flush();
   expect(screen.queryAllByTestId('weekly-player')).toHaveLength(0);
   click('Previous active week');
   expect(screen.getByText('3 points')).toBeTruthy();
+});
+
+test('scoring rules are available on demand and dismiss with Escape', () => {
+  mount(320);
+  expect(screen.queryByTestId('weekly-rules')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Scoring and rules' }));
+  flush();
+  expect(screen.getByTestId('weekly-rules').textContent).toContain('Win 3');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  flush();
+  expect(screen.queryByTestId('weekly-rules')).toBeNull();
 });

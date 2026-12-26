@@ -5,7 +5,6 @@ import { Details } from '@platform/ui-semantic-client/semantic-content';
 import {
   GameLobbyScreen,
   GameModeCard,
-  GameOpponentCard,
 } from '@product/game-ui-client/game-lobby';
 import {
   GamePlayerChip,
@@ -37,32 +36,24 @@ test('the current turn belongs to the list item even when the viewer has a named
   expect(current().map((item) => item.textContent)).toEqual(['Far']);
 });
 
-test('a wide lobby only splits when the second column has content', () => {
+test('wide lobby settings appear in the same scrolling column', () => {
   const [options, showOptions] = createSignal(false);
   const view = render(() => (
     <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
       <GameLobbyScreen
         screenId="setup"
-        columns="two"
         aside={<Show when={options()}>Clock</Show>}
       >
         <GameModeCard eyebrow="Play" title="Round" />
       </GameLobbyScreen>
     </ThemeProvider>
   ));
-  const lobby = view.container.querySelector(
-    '[data-component="GameLobbyScreen"]'
-  );
-  expect(lobby?.getAttribute('data-columns')).toBe('one');
+  const body = view.container.querySelector('[data-component="ScrollView"]');
+  expect(screen.queryByText('Clock')).toBeNull();
   showOptions(true);
   flush();
-  expect(lobby?.getAttribute('data-columns')).toBe('two');
-  expect(screen.getByRole('complementary').textContent).toBe('Clock');
-});
-
-test('empty opponent speech leaves a single identity in the setup row', () => {
-  render(() => <GameOpponentCard avatar="A" name="Alex" line="" />);
-  expect(screen.getAllByText('Alex')).toHaveLength(1);
+  expect(body?.contains(screen.getByText('Clock'))).toBe(true);
+  expect(screen.queryByRole('complementary')).toBeNull();
 });
 
 test('a setup disclosure names its editor only while it is mounted', () => {

@@ -8,7 +8,7 @@ import {
 import { reviewSokobanDeadlock } from '@product/sokoban-shared/sokoban-cues';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import { decodeSokobanPosition } from '@product/sokoban-shared/sokoban-position';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
 const SokobanPlayerView = deferredComponent(
@@ -16,7 +16,7 @@ const SokobanPlayerView = deferredComponent(
   'SokobanPlayerView'
 );
 
-const rules = sokobanPuzzleContent.rules;
+const rules = sokobanPuzzlePacks.rules;
 
 function starter(id: string) {
   const entry = sokobanStarterPack.puzzles.find((puzzle) => puzzle.id === id);
