@@ -8,13 +8,13 @@ import {
   boardRoomLimit,
   createBoardRoomFitter,
   FIT_TRIES,
-} from './game-board-room-limit';
+} from '../board-fit/index';
 
 export {
   boardRoomFit,
   boardRoomLimit,
   createBoardRoomFitter,
-} from './game-board-room-limit';
+} from '../board-fit/index';
 
 function smallestIn(style: CSSStyleDeclaration): number | undefined {
   const set = Number.parseFloat(
