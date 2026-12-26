@@ -68,9 +68,8 @@ function fixture(root: string) {
     'package.json':
       '{"name":"fixture","workspaces":["apps/*","product/*/*","platform/*/*"]}',
     'bun.lock': '{}',
-    'tsconfig.json': '{}',
     'tsconfig.base.json': '{}',
-    'tsconfig.paths.json':
+    'tsconfig.json':
       '{"compilerOptions":{"module":"esnext","moduleResolution":"bundler","noLib":true,"types":[]}}',
     'a.ts':
       'export interface Shape { area():number }\nexport function size(n:number){return n}',

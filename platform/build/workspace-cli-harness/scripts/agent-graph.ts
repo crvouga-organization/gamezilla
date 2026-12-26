@@ -15,7 +15,7 @@ const cacheFile = '.cache/agent-imports.json';
 
 export function compilerOptions() {
   const config = ts.getParsedCommandLineOfConfigFile(
-    resolve('tsconfig.paths.json'),
+    resolve('tsconfig.json'),
     {},
     {
       ...ts.sys,
@@ -48,7 +48,6 @@ function version() {
     import.meta.path,
     import.meta.dir + '/source-imports.ts',
     'tsconfig.base.json',
-    'tsconfig.paths.json',
     'tsconfig.json',
     'package.json',
     'bun.lock',

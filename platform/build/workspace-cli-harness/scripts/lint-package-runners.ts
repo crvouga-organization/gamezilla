@@ -1,11 +1,15 @@
 // @io-wall-ok filesystem process environment
 
 import { spawn } from 'node:child_process';
-import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { argumentBatches } from './argument-batches';
 import type { WorkspacePackage } from './biome-scope';
-import { scopedBiomeConfig, workspaceDeps } from './biome-scope';
+import {
+  scopedBiomeConfig,
+  workspaceDeps,
+  writeBiomeScope,
+} from './biome-scope';
 import { REPO_ROOT, readChecked } from './lint-package-inputs';
 import {
   isBiomeFile,
@@ -17,7 +21,7 @@ import { repositoryWorkspace } from './workspace-model';
 
 function run(tool: string, args: readonly string[]): Promise<boolean> {
   return new Promise((resolveRun) => {
-    const child = spawn(join(REPO_ROOT, 'node_modules/.bin', tool), args, {
+    const child = spawn(tool, args, {
       cwd: REPO_ROOT,
       stdio: 'inherit',
     });
@@ -31,12 +35,15 @@ export function solidTargets(pkg: string): readonly string[] {
     'platform/build/workspace-cli-harness/port/solid-scope.json',
     isSolidScope
   );
-  return [
+  const targets = [
     ...scope.dirs,
     ...scope.files,
     ...(scope.reactivityDirs ?? []),
     ...(scope.noDestructureDirs ?? []),
-  ].filter((path) => path.startsWith(`${pkg}/`));
+  ];
+  return targets.includes(pkg)
+    ? [pkg]
+    : targets.filter((path) => path.startsWith(`${pkg}/`));
 }
 
 function workspacePackages(): ReadonlyMap<string, WorkspacePackage> {
@@ -74,12 +81,11 @@ export async function biomeOk(options: BiomeCheckOptions): Promise<boolean> {
     keep(packages),
     pluginScope
   );
-  const configPath = join(REPO_ROOT, `.biome-scope.${scope}.json`);
-  writeFileSync(configPath, JSON.stringify(config));
+  const configPath = writeBiomeScope(REPO_ROOT, scope, config);
   try {
     let ok = true;
     for (const batch of argumentBatches(targets)) {
-      const batchOk = await run('biome', [
+      const batchOk = await run(join(REPO_ROOT, 'node_modules/.bin/biome'), [
         'check',
         '--error-on-warnings',
         `--config-path=${configPath}`,
@@ -94,28 +100,32 @@ export async function biomeOk(options: BiomeCheckOptions): Promise<boolean> {
   }
 }
 
-export async function oxlintOk(
+export function bunLintArgs(
+  pkg: string,
+  project: string | null,
+  targets: readonly string[],
+  fix = false
+): string[] {
+  const threads = process.env['VERIFY_LINT_THREADS'];
+  return [
+    'lint',
+    '--no-script',
+    '--type-aware',
+    '--max-warnings=0',
+    ...(project === null ? [] : [`--tsconfig=${join(pkg, project)}`]),
+    ...(threads ? [`--threads=${threads}`] : []),
+    ...(fix ? ['--fix'] : []),
+    ...targets,
+  ];
+}
+
+export function bunLintOk(
   pkg: string,
   targets: readonly string[]
 ): Promise<boolean> {
-  const dir = join(REPO_ROOT, pkg);
   const manifest = readChecked(`${pkg}/package.json`, isPackageManifest);
-  const project = tcProject(manifest.scripts?.['tc']);
-  const local =
-    project === null || existsSync(join(dir, 'tsconfig.json'))
-      ? null
-      : join(dir, 'jsconfig.json');
-  if (local !== null) {
-    writeFileSync(local, JSON.stringify({ extends: `./${project}` }));
-  }
-  try {
-    const threads = process.env['VERIFY_LINT_THREADS'];
-    return await run('oxlint', [
-      '--deny-warnings',
-      ...(threads ? [`--threads=${threads}`] : []),
-      ...targets,
-    ]);
-  } finally {
-    if (local !== null) rmSync(local, { force: true });
-  }
+  return run(
+    process.execPath,
+    bunLintArgs(pkg, tcProject(manifest.scripts?.['tc']), targets)
+  );
 }
