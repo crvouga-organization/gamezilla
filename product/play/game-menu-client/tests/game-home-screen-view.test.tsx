@@ -273,6 +273,38 @@ test.each([390, 1440])(
   }
 );
 
+test.each([390, 1440])(
+  'at %ipx Create puzzles is a compact choice just before Settings',
+  (width) => {
+    const onChoose = mock((_screen: string) => undefined);
+    const view = menu({
+      width,
+      lesson: LESSON,
+      place: { screen: 'home' },
+      choices: [
+        { screen: 'puzzle-library', title: 'Solve puzzles' },
+        { screen: 'puzzle-build', title: 'Create puzzles' },
+        { screen: 'puzzle-history', title: 'History and stats' },
+        { screen: 'settings', title: 'Settings' },
+      ],
+      onChoose,
+    });
+    const items = view.getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Solve puzzles',
+      'History and stats',
+      'How to play',
+      'Create puzzles',
+      'Settings',
+    ]);
+    const create = view.getByTestId('game-choice-puzzle-build');
+    expect(create.closest('li')?.dataset['activity']).toBe('support');
+    create.click();
+    expect(onChoose).toHaveBeenCalledWith('puzzle-build');
+    view.unmount();
+  }
+);
+
 test('a supporting choice opens through the same onChoose', () => {
   const onChoose = mock((_screen: string) => undefined);
   const view = menu({

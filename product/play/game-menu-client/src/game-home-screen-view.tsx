@@ -135,13 +135,17 @@ function GameMenuHub(props: {
   const lessonStanding = useLessonStanding(() => props.game);
   const choices = createMemo((): GameMenuChoice[] => {
     const rows: GameMenuChoice[] = [];
+    let builder: GameMenuChoice | undefined;
     let settings: GameMenuChoice | undefined;
     for (const choice of props.game.choices) {
       const row = menuChoice(choice, () => props.game.onChoose(choice.screen));
       if (choice.screen === SHARED_GAME_SCREEN.settings) settings = row;
+      else if (choice.screen === SHARED_GAME_SCREEN.puzzleBuildHome)
+        builder = row;
       else rows.push(row);
     }
     rows.push(...ownChoices(props.game, lessonStanding()));
+    if (builder) rows.push(builder);
     if (settings) rows.push(settings);
     return rows;
   });

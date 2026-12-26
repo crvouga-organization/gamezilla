@@ -30,7 +30,7 @@ const destinations = {
   instructions: { subject: 'rules', activity: 'support' },
   play: { subject: 'games', activity: 'play' },
   findPlayers: { subject: 'search', activity: 'play' },
-  buildPuzzle: { subject: 'theme', activity: 'play' },
+  buildPuzzle: { subject: 'theme', activity: 'support' },
 } as const satisfies Record<
   string,
   { subject: StateSubject; activity: 'play' | 'support' }
