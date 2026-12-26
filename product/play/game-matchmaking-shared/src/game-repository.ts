@@ -236,9 +236,10 @@ export class MultiplayerGameRepository {
     const { server, publish } = write;
     const ended = endsGame(before, after);
     const decided = { ...after, stakes: before.stakes ?? null };
-    const stopped = ended
-      ? stopMultiplayerClock(before, decided, nowMs)
-      : decided;
+    const stopped =
+      ended && write.decidedInRoom !== true
+        ? stopMultiplayerClock(before, decided, nowMs)
+        : decided;
     let persistRating: (() => Promise<void>) | undefined;
     const game =
       server && ended

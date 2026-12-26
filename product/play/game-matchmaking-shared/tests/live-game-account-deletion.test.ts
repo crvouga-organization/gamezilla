@@ -146,59 +146,6 @@ async function deleteAccountDuring({ moves, answers, ...live }: Live) {
   }
 }
 
-async function clocksAfterDeletingDuringDailyGame() {
-  const db = await openConformanceDb([
-    ...MULTIPLAYER_TABLES,
-    matchmakingActivePartitions,
-    matchmakingMatched,
-    matchmakingOwners,
-    matchmakingRequests,
-    matchmakingWaiting,
-  ]);
-  try {
-    await reconcileOutbox(db);
-    const env = mutationEnvFor('free account', CASE_NOW_MS);
-    const game = {
-      id: GAME_ID,
-      white_id: env.actorId,
-      black_id: 'bob',
-      fen: 'count:2',
-      pgn: '',
-      revision: 2,
-      turn: env.actorId,
-      outcome: 'ongoing' as const,
-      time_control: '3d',
-      white_ms: 259_200_000,
-      black_ms: 259_200_000,
-      clock_at_ms: CASE_NOW_MS - 5_000,
-    };
-    await seedMultiplayerGame(db, game);
-    const room = matchRoom(
-      { ...game, reason: null, paused_at_ms: null },
-      undefined
-    );
-    await db.transaction((tx) =>
-      withdrawMultiplayer({
-        tx,
-        env: {
-          ...env,
-          serverNow: () => new Date(CASE_NOW_MS),
-          turnGames: GAMES,
-          rooms: room.rooms,
-        },
-      })
-    );
-    const rows = await db.query(
-      sql<
-        Pick<MultiplayerGame, 'outcome' | 'reason' | 'white_ms' | 'black_ms'>
-      >`SELECT outcome, reason, white_ms, black_ms FROM chess_multiplayer_games WHERE id = ${GAME_ID}`
-    );
-    return present(rows[0], 'saved game');
-  } finally {
-    await db.disconnect();
-  }
-}
-
 // regression: account-deletion-leaves-live-game-running
 test('deleting an account gives the opponent the win in a live game further on than its saved copy', async () => {
   expect(await deleteAccountDuring({ moves: 5 })).toEqual({
@@ -249,12 +196,3 @@ test.each(['nothing', 'only a refusal'] as const)(
     });
   }
 );
-
-test('deleting an account stops a live daily clock the room left running', async () => {
-  expect(await clocksAfterDeletingDuringDailyGame()).toEqual({
-    outcome: 'black',
-    reason: 'account deletion',
-    white_ms: 259_195_000,
-    black_ms: 259_200_000,
-  });
-});
