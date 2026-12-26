@@ -97,3 +97,18 @@ function PageLoader(props: ListEndLoaderProps): JSX.Element {
     </div>
   );
 }
+
+/** Keeps the list-end slot after the last page, without a spinner. */
+export function ListEndReserve(props: {
+  readonly dataSet?: ComponentDataSet | undefined;
+}): JSX.Element {
+  return (
+    <div
+      class="box items-center py-4"
+      aria-hidden="true"
+      {...componentDataAttrs('ListEndReserve', props.dataSet)}
+    >
+      <span class="box size-6" />
+    </div>
+  );
+}

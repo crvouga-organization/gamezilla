@@ -2,19 +2,17 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { SubRoute } from '@product/app-module-client/client';
 import { type Component, createComponent, onSettled } from 'solid-js';
+import { DeferredAccount } from './account-route';
 import {
   AccountDeviceLoading,
   AccountDevicesLoading,
-  AccountLoading,
 } from './account-route-loading';
 import { DEV_INSPECTOR_ENABLED } from './dev-inspector-enabled';
 import MoreScreen from './more';
 
 export type AppRouteEntry = SubRoute;
 
-const AccountScreen = deferredComponent(() => import('./account'), {
-  fallback: () => createComponent(AccountLoading, {}),
-});
+const AccountScreen = DeferredAccount;
 const AccountDeviceScreen = deferredComponent(
   () => import('./account-device'),
   {

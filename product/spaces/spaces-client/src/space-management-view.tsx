@@ -91,7 +91,6 @@ function PeoplePanel(
 ): JSX.Element {
   return (
     <Section purpose="members">
-      {props.people}
       <Show when={props.onActivity} keyed>
         {(open) => (
           <Action
@@ -102,6 +101,7 @@ function PeoplePanel(
           />
         )}
       </Show>
+      {props.people}
     </Section>
   );
 }

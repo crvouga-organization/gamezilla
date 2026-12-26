@@ -17,3 +17,16 @@ test('Settings stays deferred for the startup budget and can preload as soon as 
   const { DeferredSettings } = await import('@product/app-root-client/more');
   expect(typeof DeferredSettings.preload).toBe('function');
 });
+
+// regression: health-account-chunk-freezes-journeys
+test('Account stays deferred and preloads as soon as the app is usable', async () => {
+  const source = await Bun.file(
+    new URL('../src/product-app.tsx', import.meta.url)
+  ).text();
+  expect(source).toContain('DeferredAccount.preload');
+  const route = await Bun.file(
+    new URL('../src/account-route.tsx', import.meta.url)
+  ).text();
+  expect(route).toContain('export const DeferredAccount');
+  expect(route).toContain('deferredComponent');
+});

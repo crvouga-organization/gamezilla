@@ -32,6 +32,7 @@ import {
 import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Loading, onCleanup, onSettled, Show } from 'solid-js';
+import { DeferredAccount } from './account-route';
 import { AppBarHost, SpaceBarDestinations } from './app-bar-host';
 import { AppHeaderGlobalMenu } from './app-header-global-menu';
 import { AppProvidersOuter, AppProvidersSession } from './app-providers';
@@ -177,6 +178,7 @@ function PrefetchAfterOpening(props: {
       props.onOpened();
       if (isTabRoutePath(subs.routes, pathname())) void warmTabs();
       void DeferredSettings.preload();
+      void DeferredAccount.preload();
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
     };

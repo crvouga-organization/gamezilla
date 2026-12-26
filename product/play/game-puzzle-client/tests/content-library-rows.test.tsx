@@ -176,6 +176,26 @@ test('a starter pack row shows its cover and how many are solved', () => {
   expect(screen.queryByTestId('content-pack-continue')).toBeNull();
 });
 
+// regression: health-pack-progress-grows-published-cards
+test('a pack keeps its solved line while progress is still unknown', () => {
+  renderPlace('packs', {
+    published: [
+      {
+        id: 'revision-pack',
+        document_id: 'document-pack',
+        kind: 'pack',
+        title: 'Weekend counts',
+        description: '',
+        difficulty: '',
+      },
+    ],
+  });
+  const pack = screen.getByTestId('content-published-revision-pack');
+  expect(pack.querySelector('[data-testid="content-pack-solved"]')).not.toBe(
+    null
+  );
+});
+
 test('over a choice of packs, the one under way leads with Continue', () => {
   const pack = (id: string, completed: number) => ({
     id,

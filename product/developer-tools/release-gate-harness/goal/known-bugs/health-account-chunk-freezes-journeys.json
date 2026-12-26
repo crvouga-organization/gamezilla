@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health failed matchmaking, Battleship, Quoridor and chess-puzzle journeys when Account opened and evaluating the deferred account chunk froze the main thread for more than 100 ms. Account stays deferred for the startup budget and now preloads as soon as the app is usable, the same way Settings does.",
+  "regressionTest": "product/app-shell/app-root-client/tests/more-route-eager.test.ts"
+}

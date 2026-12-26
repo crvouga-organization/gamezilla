@@ -182,3 +182,12 @@ test('published packs stay mounted while the daily card takes its reserved place
       .compareDocumentPosition(browse) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
 });
+
+// regression: health-daily-details-fill-in-after-reserve
+test('the reserved daily card keeps its details line before the puzzle is known', async () => {
+  mountPlayPacks(() => new Promise(() => undefined));
+  const daily = screen.getByTestId('content-daily-challenge');
+  const details = daily.querySelector('[data-testid="content-daily-details"]');
+  expect(details).not.toBeNull();
+  expect(details?.textContent?.trim().length).toBeGreaterThan(0);
+});

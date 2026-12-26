@@ -278,6 +278,35 @@ test('a list at its last page has no spinner under it', () => {
   }
 });
 
+// regression: health-published-list-end-collapses
+test('published packs keep the list-end slot after the last page arrives', () => {
+  const [more, setMore] = createSignal(true);
+  renderLibrary(
+    mergeProps(VIEW, {
+      published: [
+        {
+          ...PUBLISHED_PUZZLE,
+          id: 'revision-pack',
+          kind: 'pack' as const,
+          difficulty: '',
+        },
+      ],
+      get more() {
+        return { owned: false, attempts: false, published: more() };
+      },
+    })
+  );
+  const browse = screen.getByTestId('content-library-browse');
+  expect(screen.getByTestId('content-more-published')).toBeTruthy();
+  setMore(false);
+  flush();
+  expect(screen.queryByTestId('content-more-published')).toBeNull();
+  expect(screen.queryAllByRole('status')).toEqual([]);
+  expect(
+    browse.querySelector('[data-testid="content-published-end"]')
+  ).not.toBeNull();
+});
+
 // regression: pack-list-empty-art-while-loading-more
 test('the empty art never shows under a list that has rows or is still loading', () => {
   const art = 'No published puzzles yet';

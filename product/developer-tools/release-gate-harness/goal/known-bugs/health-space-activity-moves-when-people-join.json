@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health failed a guest rejoin journey when See activity sat under the people list. The guest's row appeared, the button moved down, and the host's People sheet measured a layout shift. See activity now stays above the list so joining people cannot push it.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-management-activity.test.tsx"
+}
