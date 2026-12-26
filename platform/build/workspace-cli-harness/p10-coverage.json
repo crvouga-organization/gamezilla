@@ -160,8 +160,8 @@
           "check": "package and layer import boundaries"
         },
         {
-          "existing": "knip.json",
-          "check": "unused exports are reported by deps:unused"
+          "existing": "package.json",
+          "check": "unused exports are reported by deps:unused (knip config in package.json)"
         }
       ],
       "gaps": [

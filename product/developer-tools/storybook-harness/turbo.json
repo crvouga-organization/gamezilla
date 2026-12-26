@@ -63,7 +63,6 @@
         "!**/*.md",
         "$TURBO_ROOT$/apps/stack/src/storybook-*.ts",
         "$TURBO_ROOT$/apps/stack/src/storybook-*.tsx",
-        "$TURBO_ROOT$/lingui.solid.config.ts",
         "$TURBO_ROOT$/lingui.config.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/catalog/lingui-scope.ts",
         "$TURBO_ROOT$/apps/client/public/favicon.ico",

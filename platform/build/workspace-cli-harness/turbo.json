@@ -25,8 +25,9 @@
         "$TURBO_ROOT$/apps/*/turbo.json",
         "$TURBO_ROOT$/{product/*/*,product/games/*/*}/turbo.json",
         "$TURBO_ROOT$/platform/*/*/turbo.json",
-        "$TURBO_ROOT$/biome.shared.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/biome.shared.json",
         "$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/biome-scope.json",
+        "$TURBO_ROOT$/apps/tools.ts",
         "$TURBO_ROOT$/apps/stack/scripts/**",
         "$TURBO_ROOT$/apps/api/scripts/**",
         "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
@@ -61,7 +62,7 @@
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json",
         "$TURBO_ROOT$/apps/stack/wrangler.toml",
-        "$TURBO_ROOT$/workspace-tools.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json",
         "$TURBO_ROOT$/product/brand/product-identity-shared-neutral/product-identity.json",
         "$TURBO_ROOT$/product/brand/product-identity-shared-neutral/fixtures/**"
       ],
@@ -72,7 +73,7 @@
     "src": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/workspace-tools.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json",
         "!scripts/verify-task-costs*.json"
       ],
       "dependsOn": [
@@ -96,7 +97,7 @@
     "tc": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/workspace-tools.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json",
         "!scripts/verify-task-costs*.json"
       ]
     },
@@ -110,8 +111,7 @@
         "$TURBO_ROOT$/apps/*/package.json",
         "$TURBO_ROOT$/{product/*/*,product/games/*/*}/package.json",
         "$TURBO_ROOT$/platform/*/*/package.json",
-        "$TURBO_ROOT$/platform/build/workspace-cli-harness/package.json",
-        "$TURBO_ROOT$/.syncpackrc.cjs"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/package.json"
       ],
       "outputs": [],
       "outputLogs": "errors-only"
@@ -162,7 +162,7 @@
         "$TURBO_ROOT$/opencode.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sync-agent-commands.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sync-agent-mcp.ts",
-        "$TURBO_ROOT$/workspace-tools.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json"
       ],
       "outputs": [],
       "outputLogs": "errors-only"
@@ -176,7 +176,7 @@
         "$TURBO_ROOT$/turbo.json",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/biome.json",
-        "$TURBO_ROOT$/biome.shared.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/biome.shared.json",
         "$TURBO_ROOT$/tsconfig.paths.json",
         "$TURBO_ROOT$/{product,platform}/tsconfig.json",
         "$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/package.json",

@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Stop processes owned by this checkout"
-set -euo pipefail
-cd "$MISE_PROJECT_ROOT"
-exec ./platform/build/workspace-cli-harness/workspace/teardown.sh "$@"

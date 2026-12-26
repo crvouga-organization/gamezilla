@@ -28,7 +28,7 @@ test('each rebuild runs once, however many of its files conflicted', () => {
   const plan = planGeneratedConflicts([
     'product/play/a-client/biome-scope.json',
     'product/play/b-client/biome-scope.json',
-    'biome.shared.json',
+    'platform/build/workspace-cli-harness/biome.shared.json',
   ]);
   expect(plan.manual).toEqual([]);
   expect(plan.rebuilds).toEqual([['bun', 'run', 'cache:sync']]);

@@ -25,7 +25,8 @@ export const GENERATED_RULES: readonly GeneratedRule[] = [
   {
     name: 'Biome scope slices',
     matches: (path) =>
-      path === 'biome.shared.json' || path.endsWith('/biome-scope.json'),
+      path === 'platform/build/workspace-cli-harness/biome.shared.json' ||
+      path.endsWith('/biome-scope.json'),
     settle: 'theirs',
     rebuild: ['bun', 'run', 'cache:sync'],
   },
