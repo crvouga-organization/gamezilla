@@ -426,7 +426,8 @@ test('both issue and PR workers leave SLO closure to verified recovery', () => {
     'sloRepairMerged',
     'armed squash headline and message',
     'Before any merge or auto-merge',
-    'Skip without charging retries',
+    'no counted bad events after the repair deployed',
+    'never launch it',
   ]);
   expect(prompt.indexOf('disable unsafe auto-merge')).toBeGreaterThan(0);
   expect(prompt.indexOf('disable unsafe auto-merge')).toBeLessThan(
