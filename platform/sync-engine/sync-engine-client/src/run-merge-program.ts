@@ -94,6 +94,13 @@ function takePreparedTables(
   return tables;
 }
 
+function peekPreparedTables(
+  load: ReplayLoader,
+  id: string
+): EntityTables | undefined {
+  return preparedTablesByLoader.get(load)?.get(id);
+}
+
 function replaySlotFor(
   load: ReplayLoader,
   gamesLoaded: boolean
@@ -244,9 +251,11 @@ async function executeMergeWork(args: {
   switch (work.kind) {
     case 'full': {
       const prepared =
-        input.prepareId !== undefined
-          ? takePreparedTables(load, input.prepareId)
-          : undefined;
+        input.prepareId === undefined
+          ? undefined
+          : work.input.mergePhase === 'apply'
+            ? peekPreparedTables(load, input.prepareId)
+            : takePreparedTables(load, input.prepareId);
       return applyFullMerge(deps, {
         ...work.input,
         ...(prepared !== undefined ? { tables: prepared } : {}),

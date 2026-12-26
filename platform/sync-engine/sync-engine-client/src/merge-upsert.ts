@@ -20,7 +20,7 @@ import {
   type MergeGroup,
   planGroups,
 } from '@platform/sync-engine-wire-client/merge-plan';
-import type { PreparedTables } from './merge-preparation';
+import type { PreparedTables } from './merge-bulk-prepare';
 
 const TABLE_NAME_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 
