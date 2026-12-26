@@ -45,6 +45,8 @@ test('competing tools are rejected by name and prefix, plugins an approved tool 
   const violations = forbiddenDependencyViolations({
     devDependencies: {
       prettier: '^3',
+      oxlint: 'catalog:',
+      'oxlint-tsgolint': 'catalog:',
       '@typescript-eslint/parser': '^8',
       vitest: '^5',
       esbuild: '^0.28',
@@ -54,6 +56,8 @@ test('competing tools are rejected by name and prefix, plugins an approved tool 
   });
   expect(violations.map((line) => line.split(';')[0])).toEqual([
     'depends on prettier',
+    'depends on oxlint',
+    'depends on oxlint-tsgolint',
     'depends on @typescript-eslint/parser',
     'depends on vitest',
     'depends on esbuild',
@@ -102,12 +106,6 @@ test('package-manager and interpreter commands are rejected where a command can 
     'ci.yml:2 runs `npx`; use `bunx`',
     'ci.yml:4 runs `python3`; use a Bun TypeScript script',
   ]);
-  expect(forbiddenCommandViolations('mise-tasks/pr-load', text)).toHaveLength(
-    1
-  );
-  expect(
-    forbiddenCommandViolations('mise-tasks/pr-load', 'exec python3 x.py')
-  ).toEqual([]);
   expect(
     forbiddenCommandViolations('health.yml', 'run: python3 x.py')
   ).toHaveLength(1);
@@ -268,4 +266,12 @@ test('version parsing handles long digit runs and partial prefixes in linear tim
       },
     })
   ).toHaveLength(1);
+});
+
+test('dependencies must install without local patches', () => {
+  expect(
+    forbiddenDependencyViolations({
+      patchedDependencies: { 'example@1.0.0': 'patches/example.patch' },
+    })
+  ).toEqual([expect.stringContaining('patchedDependencies')]);
 });

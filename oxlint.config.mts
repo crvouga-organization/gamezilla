@@ -1,7 +1,11 @@
-import { type DummyRuleMap, defineConfig } from 'oxlint';
 import scope from './platform/build/workspace-cli-harness/port/solid-scope.json' with {
   type: 'json',
 };
+
+type LintRules = Record<
+  string,
+  'off' | 'error' | readonly ['error', ...unknown[]]
+>;
 
 type SolidScope = {
   readonly dirs: readonly string[];
@@ -119,7 +123,7 @@ const TYPESCRIPT_RULES = {
   'eslint/prefer-const': 'error',
   'eslint/prefer-rest-params': 'error',
   'eslint/prefer-spread': 'error',
-} satisfies DummyRuleMap;
+} satisfies LintRules;
 
 const JSX_A11Y_RULES = {
   'jsx-a11y/alt-text': 'error',
@@ -178,7 +182,7 @@ const JSX_A11Y_RULES = {
   'jsx-a11y/lang': 'error',
   'jsx-a11y/no-aria-hidden-on-focusable': 'error',
   'jsx-a11y/prefer-tag-over-role': 'off',
-} satisfies DummyRuleMap;
+} satisfies LintRules;
 
 const SOLID_REACTIVITY_RULES = {
   'solid/reactivity': 'error',
@@ -213,7 +217,7 @@ const SOLID_RULES = {
   'solid/self-closing-comp': 'error',
   'solid/style-prop': 'error',
   'solid/validate-jsx-nesting': 'error',
-} satisfies DummyRuleMap;
+} satisfies LintRules;
 
 const GLOBAL_TYPESCRIPT_RULES = {
   'typescript/no-array-delete': 'error',
@@ -225,7 +229,7 @@ const GLOBAL_TYPESCRIPT_RULES = {
   'typescript/no-unsafe-unary-minus': 'error',
 } as const;
 
-export default defineConfig({
+export default {
   plugins: ['typescript'],
   jsPlugins: ['@shadcn/lint'],
   settings: {
@@ -289,4 +293,4 @@ export default defineConfig({
       rules: { 'shadcn/no-raw-colors': 'off' },
     },
   ],
-});
+} as const;

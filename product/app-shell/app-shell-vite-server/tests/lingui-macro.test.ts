@@ -8,10 +8,7 @@ import {
 import type { Plugin } from 'vite';
 
 const linguiConfig = getConfig({
-  configPath: resolve(
-    import.meta.dirname,
-    '../../../../lingui.solid.config.ts'
-  ),
+  configPath: resolve(import.meta.dirname, '../../../../lingui.config.ts'),
 });
 
 type Handler = (

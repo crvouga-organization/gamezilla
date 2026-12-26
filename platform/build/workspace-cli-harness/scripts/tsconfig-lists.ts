@@ -25,9 +25,31 @@ export type AliasPackage = {
   readonly sources: ReadonlySet<string>;
 };
 
-const PATHS_FILE = 'tsconfig.paths.json';
-
 const SOURCE_FILES = '**/*.{ts,tsx}';
+
+export function rootProject(
+  globs: readonly string[],
+  packages: readonly AliasPackage[]
+): JsonRecord {
+  const include = globs
+    .filter((glob) => !glob.startsWith('!'))
+    .flatMap((glob) => [`${glob}/**/*.ts`, `${glob}/**/*.tsx`]);
+  return {
+    extends: './tsconfig.base.json',
+    compilerOptions: { paths: pathAliases(packages) },
+    include: ['apps/*.ts', ...include],
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/web-build/**',
+      '**/.cache/**',
+      'product/app-shell/app-root-shared/locales/*/messages.ts',
+      ...globs
+        .filter((glob) => glob.startsWith('!'))
+        .map((glob) => glob.slice(1) + '/**'),
+    ],
+  };
+}
 
 function isTypeScript(pkg: AliasPackage): boolean {
   return pkg.language === undefined || pkg.language === 'typescript';
@@ -165,7 +187,7 @@ export function tierProject(
     }
   }
   return {
-    extends: `../${PATHS_FILE}`,
+    extends: '../tsconfig.json',
     compilerOptions: { jsx: 'preserve', jsxImportSource: '@solidjs/web' },
     include,
     exclude,
@@ -208,13 +230,7 @@ function derivedProjects(root: string): ReadonlyMap<string, JsonRecord> {
   const packages = readAliasPackages(root);
   const globs = workspaceGlobs(root);
   const files = new Map<string, JsonRecord>([
-    [
-      PATHS_FILE,
-      {
-        extends: './tsconfig.base.json',
-        compilerOptions: { paths: pathAliases(packages) },
-      },
-    ],
+    ['tsconfig.json', rootProject(globs, packages)],
   ]);
   for (const tier of tiers(globs))
     files.set(`${tier}/tsconfig.json`, tierProject(tier, globs, packages));

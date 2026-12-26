@@ -1,0 +1,4 @@
+{
+  "summary": "An SLO issue with a merged repair was relaunched every sweep: sloRepairMerged only exempted completed attempts from the retry budget, so the selector kept returning launch while workers re-confirmed the same pre-repair window residue and opened no PR. A merged repair now pauses dispatch (selector skip) until fresh Health evidence shows bad events after the repair deployed. Closure still waits for the unprovisioned signed repair receipt.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-model-selection.test.ts"
+}

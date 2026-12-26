@@ -96,7 +96,7 @@
       "dependsOn": ["^src", "//#task:i18n:compile"]
     },
     "tc": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/tsconfig.paths.json"]
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/tsconfig.json"]
     },
     "test": {
       "inputs": [
