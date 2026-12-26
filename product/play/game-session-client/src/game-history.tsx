@@ -274,7 +274,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             profiles={r.profiles()}
             notation={replayNotation(props.record, r.players(), r.rules)}
             copyNotation={(text) => r.clipboard.writeText(text)}
-            reportOpen={props.initialPly === undefined}
+            reportOpen={false}
             scored={r.scored()}
             team={team()}
             outcome={team() && outcome() === 'draw' ? 'team' : outcome()}
@@ -323,6 +323,7 @@ function RecordStudy(props: {
   );
 }
 type HistoryProps = {
+  puzzleStats?: (() => JSX.Element) | undefined;
   tournaments?: boolean;
   onPlayFriends?: (() => void) | undefined;
   modeControl?: (() => JSX.Element) | undefined;
@@ -342,7 +343,12 @@ function useArchiveSelection(model: ReturnType<typeof useGameRecords>) {
     });
   }
   function back() {
-    if (controls.performance) return () => controls.onPerformance(null);
+    const view = controls.performance;
+    if (view)
+      return () =>
+        controls.onPerformance(
+          view.label ? { dimension: view.dimension } : null
+        );
     if (controls.line) return () => controls.onLine(null);
     return undefined;
   }
@@ -357,6 +363,21 @@ function useHistoryList(
 ) {
   const choices = useGameChoicesName();
   const { controls, rows, explore, back } = useArchiveSelection(model);
+  const space = useSpaceRoomSessionId();
+  const owner = useMyId();
+  const archiveId = createMemo(() =>
+    JSON.stringify([
+      'history',
+      owner(),
+      space(),
+      props.gameId,
+      model.bookmarks.active(),
+      controls.performance,
+      controls.line,
+      controls.gameType,
+      controls.filter,
+    ])
+  );
   const effective = useHistoryEffectiveQuery(() => controls.query);
   const names = useHistoryNames(
     () =>
@@ -372,9 +393,11 @@ function useHistoryList(
         onPress={back() ?? props.onBack}
         label={back() ? t`Game history` : (props.backLabel ?? choices())}
       />
-      <DefineSpaceTitle title={t`Game history`} />
+      <DefineSpaceTitle title={t`History and stats`} />
       <GameHistoryScreenView
+        archiveId={archiveId()}
         modeControl={props.modeControl}
+        puzzleStats={props.puzzleStats}
         practice={<HistoryPractice records={model.records()} />}
         onWeekly={() => weekly({})}
         onTournaments={() => weekly({ tournament: '' })}
@@ -452,7 +475,9 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
               ? t`Tournaments`
               : weekly()
                 ? t`Weekly standings`
-                : undefined
+                : model.bookmarks.active()
+                  ? t`Saved games`
+                  : t`Game history`
           }
           record={selection.record}
           initialPly={selection.ply}
@@ -465,6 +490,7 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
 
 /** A game's History and stats: wires `GameHistoryScreenView` to the space. */
 export function GameHistory(props: HistoryProps): JSX.Element {
+  const choices = useGameChoicesName();
   const space = useSpaceRoomSessionId();
   const owner = useMyId();
   const mode = useHistoryMode(() => props.gameId, props.tournaments);
@@ -484,13 +510,20 @@ export function GameHistory(props: HistoryProps): JSX.Element {
       decision={decision()}
       testId="game-history-denial"
       denied={(denial) => (
-        <GameHistoryScreenView
-          denial={denial}
-          loading={false}
-          statistics={{ wins: 0, losses: 0, draws: 0 }}
-          records={[]}
-          onSelect={() => undefined}
-        />
+        <>
+          <DefineBackButton
+            onPress={props.onBack}
+            label={props.backLabel ?? choices()}
+          />
+          <GameHistoryScreenView
+            puzzleStats={props.puzzleStats}
+            denial={denial}
+            loading={false}
+            statistics={{ wins: 0, losses: 0, draws: 0 }}
+            records={[]}
+            onSelect={() => undefined}
+          />
+        </>
       )}
     >
       <Show when={scope()} keyed>
@@ -499,6 +532,7 @@ export function GameHistory(props: HistoryProps): JSX.Element {
             when={props.tournaments}
             fallback={
               <AllowedGameHistory
+                puzzleStats={props.puzzleStats}
                 onPlayFriends={props.onPlayFriends}
                 gameId={mode.gameId()}
                 modeControl={mode.control}

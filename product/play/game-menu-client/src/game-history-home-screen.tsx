@@ -1,23 +1,26 @@
-import { t } from '@lingui/core/macro';
-import {
-  DefineBackButton,
-  DefineSpaceTitle,
-  useGameChoicesName,
-} from '@product/spaces-client/spaces-nav-context';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import { usePuzzleGame } from '@product/game-puzzle-client/puzzle-game-context';
 import type { JSX } from '@solidjs/web';
 import { GameHistoryHomeScreenView } from './game-history-home-screen-view';
+import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
-/** History and stats in a space: the hub, back to the game's choices. */
+const GameHistory = deferredComponent(
+  () => import('@product/game-session-client/game-history'),
+  'GameHistory'
+);
+
+/** Games with puzzles open the same archive, with a shortcut to puzzle stats. */
 export function GameHistoryHomeScreen(props: {
   onOpen: (screen: string) => void;
   onBack: () => void;
 }): JSX.Element {
-  const choices = useGameChoicesName();
+  const { gameId } = usePuzzleGame();
   return (
-    <>
-      <DefineBackButton onPress={props.onBack} label={choices()} />
-      <DefineSpaceTitle title={t`History and stats`} />
-      <GameHistoryHomeScreenView onOpen={props.onOpen} />
-    </>
+    <GameHistory
+      gameId={gameId}
+      onPlayFriends={() => props.onOpen(SHARED_GAME_SCREEN.vsHuman)}
+      onBack={props.onBack}
+      puzzleStats={() => <GameHistoryHomeScreenView onOpen={props.onOpen} />}
+    />
   );
 }

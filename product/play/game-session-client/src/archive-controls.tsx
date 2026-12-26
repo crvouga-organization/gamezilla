@@ -30,7 +30,9 @@ export function NoSavedGames() {
     />
   );
 }
-function SavedGamesControl(props: { bookmarks: SavedGames | undefined }) {
+export function SavedGamesControl(props: {
+  bookmarks: SavedGames | undefined;
+}) {
   return (
     <Show when={props.bookmarks}>
       {(saved) => (
@@ -63,8 +65,6 @@ function SavedGamesControl(props: { bookmarks: SavedGames | undefined }) {
 }
 
 export function ArchiveControls(props: {
-  bookmarks: SavedGames | undefined;
-  populated: boolean;
   onTournaments?: (() => void) | undefined;
   onWeekly: (() => void) | undefined;
 }) {
@@ -87,11 +87,6 @@ export function ArchiveControls(props: {
           label={t`Weekly standings`}
           run={() => props.onWeekly?.()}
         />
-      </Show>
-      <Show
-        when={props.bookmarks && (props.bookmarks.active() || props.populated)}
-      >
-        <SavedGamesControl bookmarks={props.bookmarks} />
       </Show>
     </Section>
   );
