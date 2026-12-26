@@ -14,6 +14,7 @@ import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';
 
 const BASE_URL = 'http://harness.local';
 const IDP_URL = 'http://idp.harness';
+const IDP_ORIGIN = new URL(IDP_URL).origin;
 const CALLBACK = 'myapp://sso-callback';
 const SECRET = 'auth-system-secret-0123456789abcdef';
 const CLIENT_ID = 'harness.apps.googleusercontent.com';
@@ -52,7 +53,7 @@ async function bootNodes(): Promise<{
       input instanceof Request && init === undefined
         ? input
         : new Request(input, init);
-    if (request.url.startsWith(IDP_URL)) return google(request);
+    if (new URL(request.url).origin === IDP_ORIGIN) return google(request);
     return app.request(request);
   };
 
@@ -138,5 +139,23 @@ describe('createInProcessOpenAuthSession / harness parity', () => {
 
     await expect(port.signIn('google')).rejects.toThrow();
     expect(await port.getFreshToken()).toBeNull();
+  });
+});
+
+describe('in-process wire origin routing', () => {
+  test('routes only requests with the exact IdP origin to the simulated provider', async () => {
+    const { wire } = await bootNodes();
+    const legitimate = await wire(
+      `${IDP_URL}/.well-known/openid-configuration`
+    );
+    expect(legitimate.status).toBe(200);
+
+    for (const lookalike of [
+      `${IDP_URL}.evil.example/.well-known/openid-configuration`,
+      `${IDP_URL}@evil.example/.well-known/openid-configuration`,
+      `${IDP_URL}:8080/.well-known/openid-configuration`,
+    ]) {
+      expect((await wire(lookalike)).status).toBe(404);
+    }
   });
 });
