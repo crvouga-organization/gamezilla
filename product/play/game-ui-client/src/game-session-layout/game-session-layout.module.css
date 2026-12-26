@@ -334,9 +334,11 @@
       var(--board-room) var(--controls-room);
     &:not(:has([data-has-status], [data-has-history])) {
       --status-room: 0px;
-      grid-template-rows:
-        minmax(0, auto) minmax(0, auto) minmax(0, auto)
-        minmax(var(--board-room), 1fr) var(--controls-room);
+      [data-screen="game-lesson"] & {
+        grid-template-rows:
+          minmax(0, auto) minmax(0, auto) minmax(0, auto)
+          minmax(var(--board-room), 1fr) var(--controls-room);
+      }
     }
     & [data-game-board-stage] {
       row-gap: 0;
