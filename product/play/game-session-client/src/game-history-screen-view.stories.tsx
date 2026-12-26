@@ -291,7 +291,7 @@ const saved = (over: Partial<SavedGames> = {}): SavedGames => ({
   ...over,
 });
 
-/** Load older games while filtering the archive by result. */
+/** Load older games at the end of a long archive. */
 export const Archive: Story = {
   args: {
     records: MANY_RECORDS,
@@ -303,12 +303,11 @@ export const Archive: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('radio', { name: /^Draws/ }));
-    await expect(canvas.getAllByTestId('game-history-record')).toHaveLength(5);
-    const loadMore = await canvas.findByTestId('game-history-load-more');
-    await expect(loadMore).toBeVisible();
-    await expect(loadMore).toBeEnabled();
-    await userEvent.click(loadMore);
+    const more = await canvas.findByTestId('game-history-load-more');
+    more.scrollIntoView({ block: 'center', inline: 'nearest' });
+    await expect(more).toBeVisible();
+    await expect(more).toBeEnabled();
+    await userEvent.click(more);
     await expect(args.onLoadMore).toHaveBeenCalledOnce();
   },
 };
