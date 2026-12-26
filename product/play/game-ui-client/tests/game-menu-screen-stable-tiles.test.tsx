@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
@@ -118,4 +120,25 @@ test('support choices keep their activity and reserved status line when a choice
   expect(howToPlay.closest('li')?.dataset['activity']).toBe('support');
   expect(howToPlay.textContent).toContain('1 of 13 lessons complete');
   expect(howToPlay.getBoundingClientRect().height).toBe(reserved);
+});
+
+test('a title with no status is centred in the reserved title + status height', () => {
+  const css = readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/game-menu-screen/game-menu-screen.module.css'
+    ),
+    'utf8'
+  );
+  const wordsStart = css.indexOf('.words {');
+  const words = css.slice(wordsStart, css.indexOf('}', wordsStart));
+  expect(words).toContain('justify-content: center;');
+  expect(words.replace(/\s+/g, ' ')).toContain(
+    'var(--ui-text-title-leading) + var(--ui-text-caption-leading)'
+  );
+  const emptyStart = css.indexOf('.statusSlot:empty {');
+  expect(emptyStart).toBeGreaterThan(-1);
+  expect(css.slice(emptyStart, css.indexOf('}', emptyStart))).toContain(
+    'display: none;'
+  );
 });
