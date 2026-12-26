@@ -1,9 +1,14 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import {
@@ -47,10 +52,18 @@ function DayRows(
       <Collection
         scope="directory"
         title={<Trans>Days</Trans>}
-        note={
-          <Trans>
-            Earlier days are for practice. Only today adds to a run.
-          </Trans>
+        help={
+          <Details
+            purpose="help"
+            title={t`Daily puzzle runs`}
+            toggleTestId="daily-puzzle-days-help"
+          >
+            <Narrative purpose="body">
+              <Trans>
+                Earlier days are for practice. Only today adds to a run.
+              </Trans>
+            </Narrative>
+          </Details>
         }
       >
         <RecordList items={props.days} identify={(day) => String(day.number)}>

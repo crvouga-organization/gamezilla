@@ -25,6 +25,8 @@
     "@product/journey-scenarios-harness#test:unit:2": 75,
     "@product/journey-scenarios-harness#test:unit:3": 55,
     "@product/journey-scenarios-harness#test:unit:4": 55,
+    "@product/journey-scenarios-harness#test:unit:5": 55,
+    "@product/journey-scenarios-harness#test:unit:6": 55,
     "@product/command-scenarios-harness#test": 80,
     "@platform/workspace-cli-harness#test": 78,
     "@product/match-scenarios-harness#test": 77,

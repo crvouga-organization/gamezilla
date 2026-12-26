@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@platform/lingui-solid-client/macro';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type {
   PuzzleAutoAdvance,
   PuzzleFeedHistoryFilter,
@@ -49,16 +48,17 @@ const ADVANCE: readonly FeedOption<PuzzleAutoAdvance>[] = [
 ];
 
 function ChoiceRows<Key extends string>(props: {
-  readonly title: JSX.Element;
+  readonly title: string;
+  readonly trigger: string;
   readonly choices: readonly FeedOption<Key>[];
   readonly selected: Key;
   readonly testId: (key: Key) => string;
   readonly onChoose: (key: Key) => void;
 }): JSX.Element {
   return (
-    <Choice
-      purpose="preference"
+    <SetupChoice
       label={props.title}
+      dataSet={{ testid: props.trigger }}
       value={props.selected}
       change={props.onChoose}
       options={props.choices.map((choice) => ({
@@ -76,7 +76,8 @@ export function PuzzleFeedHistoryView(props: {
 }): JSX.Element {
   return (
     <ChoiceRows
-      title={<Trans>Play history</Trans>}
+      trigger="puzzle-history"
+      title={t`Play history`}
       choices={HISTORY}
       selected={props.feed.config.historyFilter}
       testId={Handles.chessPuzzleFeedHistorySegment}
@@ -91,7 +92,8 @@ export function PuzzleFeedAdvanceView(props: {
 }): JSX.Element {
   return (
     <ChoiceRows
-      title={<Trans>After solving</Trans>}
+      trigger="puzzle-advance"
+      title={t`After solving`}
       choices={ADVANCE}
       selected={props.feed.config.autoAdvance}
       testId={Handles.chessPuzzleFeedAutoAdvanceSegment}

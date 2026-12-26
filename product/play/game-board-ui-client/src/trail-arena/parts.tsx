@@ -16,7 +16,7 @@ import {
 } from './geometry';
 import styles from './trail-arena.module.css';
 import type {
-  TrailArenaProps,
+  TrailCourse,
   TrailCrash,
   TrailOverlay,
   TrailPortal,
@@ -465,10 +465,7 @@ function TorusRails(props: {
 }
 
 /** Draws the configured barriers, speed pads, warp portals, edge gates and torus rails in board coordinates. */
-export function CourseMarkers(props: {
-  arenaId: string;
-  board: TrailArenaProps;
-}) {
+export function CourseMarkers(props: { arenaId: string; board: TrailCourse }) {
   const id = () => `${props.arenaId}-barrier`;
   return (
     <>
@@ -529,7 +526,7 @@ export function CourseMarkers(props: {
 /** Draws the shrinking storm hazard perimeter and upcoming warning border. */
 export function StormOverlay(props: {
   arenaId: string;
-  board: TrailArenaProps;
+  board: TrailCourse;
 }): JSX.Element {
   const patternId = () => `${props.arenaId}-storm`;
   return (

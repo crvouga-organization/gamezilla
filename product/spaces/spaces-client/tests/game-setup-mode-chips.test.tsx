@@ -1,12 +1,26 @@
 import { expect, mock, test } from 'bun:test';
-
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { fireEvent, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { GameSetupMode, GameSetupModeContext } from '../src/game-setup-mode';
 
-test('the game mode is picked from chips, not a tab bar', () => {
+function renderSetup(content: () => JSX.Element) {
+  const time = createHarnessClock();
+  return renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        {content()}
+      </TaskContext>
+    </ClockProvider>
+  ));
+}
+
+test('mode shows both supported games inline', () => {
   const onSelect = mock((_game: string) => {});
-  renderWithI18n(() => (
+  renderSetup(() => (
     <GameSetupModeContext
       value={{
         segments: [
@@ -20,9 +34,7 @@ test('the game mode is picked from chips, not a tab bar', () => {
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  const group = screen.getByRole('radiogroup', { name: 'Mode' });
-  expect(group.closest('[data-component="ChipGroup"]')).not.toBeNull();
-  expect(screen.queryByRole('tablist')).toBeNull();
+  expect(screen.getByRole('radiogroup', { name: 'Mode' })).toBeVisible();
   expect(screen.getByRole('radio', { name: 'Duel' })).toHaveAttribute(
     'aria-checked',
     'true'
@@ -31,9 +43,9 @@ test('the game mode is picked from chips, not a tab bar', () => {
   expect(onSelect).toHaveBeenCalledWith('trio');
 });
 
-test('a player-count family labels its setup chips Players while rule variants stay Mode', () => {
+test('a player-count family labels its selector Players while rule variants stay Mode', () => {
   const onSelect = mock((_game: string) => {});
-  const view = renderWithI18n(() => (
+  const view = renderSetup(() => (
     <GameSetupModeContext
       value={{
         segments: [
@@ -48,12 +60,16 @@ test('a player-count family labels its setup chips Players while rule variants s
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  expect(screen.getByRole('radiogroup', { name: 'Players' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('radio', { name: '3 players' }));
+  expect(screen.getByRole('radiogroup', { name: 'Players' })).toBeVisible();
+  expect(screen.getByRole('radio', { name: '2' })).toHaveAttribute(
+    'aria-checked',
+    'true'
+  );
+  fireEvent.click(screen.getByRole('radio', { name: '3' }));
   expect(onSelect).toHaveBeenCalledWith('race-3');
   view.unmount();
 
-  renderWithI18n(() => (
+  renderSetup(() => (
     <GameSetupModeContext
       value={{
         segments: [
@@ -68,5 +84,39 @@ test('a player-count family labels its setup chips Players while rule variants s
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  expect(screen.getByRole('radiogroup', { name: 'Mode' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Mode Classic' })).toBeTruthy();
+});
+
+test('matchmaking shows only supported player counts and respects host control', () => {
+  const searches = [{ kind: 'matchmaking', screen: 'find' }] as const;
+  renderSetup(() => (
+    <GameSetupModeContext
+      value={{
+        segments: [
+          { key: 'race', label: '2 players', players: 2, actions: searches },
+          {
+            key: 'race-3',
+            label: '3 players',
+            players: 3,
+            actions: [{ kind: 'vs-bot', screen: 'bots' }],
+          },
+          { key: 'race-4', label: '4 players', players: 4, actions: searches },
+        ],
+        selected: 'race-4',
+        onSelect: undefined,
+      }}
+    >
+      <GameSetupMode activity="matchmaking" />
+    </GameSetupModeContext>
+  ));
+  expect(screen.queryByRole('radio', { name: '3' })).toBeNull();
+  expect(screen.getByRole('radio', { name: '2' })).toBeDisabled();
+  expect(screen.getByTestId('game-modes')).toHaveAttribute(
+    'data-value',
+    'race-4'
+  );
+  expect(screen.getByRole('radio', { name: '4' })).toHaveAttribute(
+    'aria-checked',
+    'true'
+  );
 });

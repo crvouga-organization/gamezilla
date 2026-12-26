@@ -1,3 +1,4 @@
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory } from './game-frame-board.example';
@@ -61,7 +62,7 @@ export const StartAndPlay: Story = {
 /** The game's options and the clock are agreed behind their own rows, each showing what is chosen. */
 export const HostWithOptions: Story = { args: FRAME_WITH_OPTIONS };
 
-/** An open seat: Start is held back and the start line says why; getting ready comes first. */
+/** An open seat while the host gets ready. */
 export const WaitingForPlayers: Story = {
   args: {
     status: status({
@@ -272,7 +273,7 @@ export const ChoiceRefused: Story = {
   args: { error: 'That seat was just taken by someone else.' },
 };
 
-/** Long names wrap inside their rows and never push the clock or the chevron away. */
+/** Long names leave the tags and seat controls visible. */
 export const LongContent: Story = {
   args: {
     title: 'Connect Four: the extended tournament edition',
@@ -291,13 +292,13 @@ export const LongContent: Story = {
           person('jordan'),
           'jordan_plays_every_single_evening_online'
         ),
-        { ready: false, choices: HOST_CHOICES }
+        { ready: true, choices: HOST_CHOICES }
       ),
     ]),
   },
 };
 
-/** A seat's choices sit on the lobby itself, inviting a person among them. */
+/** Open a seat to invite someone without moving the roster. */
 export const OpenSeat: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
@@ -378,6 +379,15 @@ export const OtherGameBeingSetUp: Story = {
   ),
 };
 
+function heartsSeat(player: FrameSetupSeat): FrameSetupSeat {
+  const names = { white: 'South', black: 'West', red: 'North', blue: 'East' };
+  return {
+    ...player,
+    sideLabel: names[player.side],
+    participant: { gameId: games.hearts, side: player.side },
+  };
+}
+
 function botSeat(
   side: 'black' | 'red' | 'blue',
   level: 'easy' | 'medium' | 'hard'
@@ -389,15 +399,16 @@ function botSeat(
 }
 
 /**
- * A four-seat game against bots: each bot has its own strength, chosen on
- * its card, and Start game is still one press.
+ * Set each opponent’s strength independently before starting Hearts.
  */
 export const BotTableManyBots: Story = {
   args: {
+    title: 'Hearts',
+    goal: 'Avoid the hearts and the queen of spades. The lowest score wins.',
     sides: ['white', 'black', 'red', 'blue'],
     status: status({
       lineup:
-        'Red circle: avery. Yellow diamond: Bot (easy). Third seat: Bot (medium). Fourth seat: Bot (hard).',
+        'South: avery. West: Bot (easy). North: Bot (medium). East: Bot (hard).',
       description: 'Ready to start.',
       actor: 'none',
       ready: true,
@@ -408,11 +419,13 @@ export const BotTableManyBots: Story = {
         botSeat('black', 'easy'),
         botSeat('red', 'medium'),
         botSeat('blue', 'hard'),
-      ],
-      { options: HOST_CLOCK_ONLY }
+      ].map(heartsSeat),
+      { options: null }
     ),
   },
-  render: (args) => <FrameStory session={args} mode="vs-bot" />,
+  render: (args) => (
+    <FrameStory session={args} mode="vs-bot" gameId={games.hearts} />
+  ),
 };
 
 /**
@@ -453,4 +466,41 @@ export const WatchingBotSetup: Story = {
     ),
   },
   render: (args) => <FrameStory session={args} mode="vs-bot" />,
+};
+
+/** Two friends share a four-seat table with independently configured bots. */
+export const FriendsAndBots: Story = {
+  args: {
+    title: 'Hearts',
+    goal: 'Avoid the hearts and the queen of spades. The lowest score wins.',
+    sides: ['white', 'black', 'red', 'blue'],
+    status: status({
+      lineup:
+        'South: avery. West: jordan_plays. North: Bot (easy). East: Bot (hard).',
+      description: 'Ready to start.',
+      actor: 'none',
+      ready: true,
+    }),
+    setup: setup(
+      [
+        HOST_SEAT,
+        setupSeat(JORDAN, { ready: true, choices: HOST_CHOICES }),
+        botSeat('red', 'easy'),
+        botSeat('blue', 'hard'),
+      ].map(heartsSeat),
+      { options: null }
+    ),
+  },
+  render: (args) => <FrameStory session={args} gameId={games.hearts} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('game-session-red-choices')
+    );
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByTestId(
+        'game-session-red-holder'
+      )
+    ).toHaveAttribute('data-value', 'easy');
+  },
 };

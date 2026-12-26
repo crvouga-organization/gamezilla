@@ -1,12 +1,16 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Attempt } from '@product/game-companion-client/review';
 import { PUZZLE_REPLY_WINDOW_MS } from '@product/game-puzzle-shared/opponent-stage';
 import { formatPuzzleClock } from '@product/game-puzzle-shared/puzzle-clock';
+import { PuzzleRunIntro } from '@product/game-ui-client/game-activity';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, dynamicComponent, Show, untrack } from 'solid-js';
@@ -290,7 +294,7 @@ function SprintStart(props: {
         label={t`Back to puzzles`}
         run={props.onExit}
       />
-      <Show when={props.runs !== undefined}>
+      <Show when={props.runs === null || props.runs?.length}>
         <SprintHistory
           mode={props.mode}
           runs={props.runs ?? null}
@@ -328,13 +332,26 @@ function SprintBest(props: {
   );
 }
 
+function PracticeRules(props: { mode: SprintMode }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Details
+      purpose="help"
+      title={props.mode === 'survival' ? t`Survival rules` : t`Sprint rules`}
+      toggleTestId="puzzle-practice-rules"
+    >
+      {props.mode === 'survival' ? <SurvivalRules /> : <SprintRules />}
+    </Details>
+  );
+}
+
 function SprintRules(): JSX.Element {
   return (
     <Narrative purpose="guidance">
       <Trans>
-        Solve as many full lines as you can in 60 seconds. A wrong move or skip
-        advances to the next puzzle. Practice uses your past rated puzzles. Your
-        rating stays the same.
+        You have 60 seconds to solve puzzles you’ve played before. Finish all
+        the moves in a puzzle to score a point. If you skip or make a wrong
+        move, you’ll go straight to the next puzzle. Your rating stays the same.
       </Trans>
     </Narrative>
   );
@@ -401,6 +418,29 @@ function RunResults(props: { report: Report; retry: () => void }) {
   );
 }
 
+function RunIntro(props: { mode: SprintMode }) {
+  const mode = props.mode;
+  return (
+    <PuzzleRunIntro
+      mode={mode}
+      goal={
+        mode === 'survival' ? (
+          <Trans>How many can you solve in a row?</Trans>
+        ) : (
+          <Trans>How many can you solve in a minute?</Trans>
+        )
+      }
+      guidance={
+        mode === 'survival' ? (
+          <Trans>Take your time. One wrong move ends your streak.</Trans>
+        ) : (
+          <Trans>Stuck? Skip ahead and keep solving.</Trans>
+        )
+      }
+    />
+  );
+}
+
 /** A timed run of puzzles, with its running score and results. */
 export function PuzzleSprint(props: {
   owner: string;
@@ -418,20 +458,22 @@ export function PuzzleSprint(props: {
         <SprintSetup
           mode={mode}
           result={result()?.summary ?? null}
+          help={
+            <Show when={!result()}>
+              <PracticeRules mode={mode} />
+            </Show>
+          }
           report={
-            <Show
-              when={result()}
-              keyed
-              fallback={
-                mode === 'survival' ? <SurvivalRules /> : <SprintRules />
-              }
-            >
+            <Show when={result()} keyed>
               {(report) => (
                 <RunResults report={report} retry={() => state.retry(report)} />
               )}
             </Show>
           }
         >
+          <Show when={!result()}>
+            <RunIntro mode={mode} />
+          </Show>
           <SprintBest mode={mode} scores={scores} />
           <SprintStart
             mode={mode}

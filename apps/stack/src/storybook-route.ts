@@ -84,52 +84,16 @@ const STACK_ROUTES: Readonly<Record<string, string>> = {
   'screens-spaces-share': '/space/story-room',
 };
 
-const SPACE_BODY_PREFIX = 'screens-games-';
-const SPACE_BODIES = new Set([
-  'screens-matchmaking-home',
-  'screens-matchmaking-stage',
-  'screens-matchmaking-private-setup',
-  'screens-matchmaking-result',
-  'screens-matchmaking-searching',
-  'screens-matchmaking-status',
+const SPACE_FAMILIES = [
+  'screens-games-',
+  'screens-matchmaking-',
   'screens-game-home',
-  'screens-game-home-how-to-play',
-  'screens-game-home-settings',
-  'screens-game-sessions-home',
-  'screens-game-sessions-setup',
-  'screens-game-sessions-stage',
-  'screens-game-sessions-stage-board-priority',
-  'screens-game-sessions-result',
-  'screens-history-home',
-  'screens-history-games',
-  'screens-history-replay',
-  'screens-puzzles-import',
-  'screens-puzzles-import-source',
-  'screens-puzzles-import-status',
-  'screens-puzzles-stage',
-  'screens-puzzles-stage-line',
-  'screens-puzzles-result',
-  'screens-puzzles-setup',
-  'screens-puzzle-packs-stage',
-  'screens-puzzle-packs-stage-progress',
-  'screens-puzzle-packs-builder',
-  'screens-puzzle-packs-builder-board',
-  'screens-puzzle-packs-builder-copies',
-  'screens-puzzle-packs-builder-details',
-  'screens-puzzle-packs-builder-pack-editor',
-  'screens-puzzle-packs-builder-pack-preview',
-  'screens-puzzle-packs-builder-preview',
-  'screens-puzzle-packs-builder-publish',
-  'screens-puzzle-packs-edition',
-  'screens-puzzle-packs-home',
-  'screens-puzzle-packs-home-creations',
-  'screens-puzzle-packs-home-history',
-  'screens-puzzle-packs-home-playtests',
-  'screens-puzzles-review',
-  'screens-puzzles-stats',
-  'screens-puzzles-stats-log',
-  'screens-puzzles-stats-trend',
-]);
+  'screens-game-sessions-',
+  'screens-history-',
+  'screens-puzzles-',
+  'screens-puzzle-packs-',
+  'screens-space-puzzles-',
+];
 
 const SELF_FRAMED_SPACE_BODIES = new Set(['screens-space-home']);
 
@@ -140,7 +104,10 @@ export function storyRoute(id: string, override?: StoryRoute): StoryRoute {
   if (tab !== undefined) return { pathname: tab, tab: true, spaceBody: false };
   if (SELF_FRAMED_SPACE_BODIES.has(family))
     return { pathname: '/space/story-room', tab: false, spaceBody: 'story' };
-  if (SPACE_BODIES.has(family) || family.startsWith(SPACE_BODY_PREFIX))
+  if (
+    STACK_ROUTES[family] === undefined &&
+    SPACE_FAMILIES.some((prefix) => family.startsWith(prefix))
+  )
     return {
       pathname: '/space/story-room',
       tab: false,

@@ -1,6 +1,12 @@
 import { t } from '@lingui/core/macro';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
-import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
+import {
+  Choice,
+  SetupChoice,
+} from '@platform/ui-semantic-client/semantic-selection';
+import {
+  GameSetupModeContext,
+  modeArtwork,
+} from '@product/spaces-client/game-setup-mode';
 import { createMemo, createSignal, Show, useContext } from 'solid-js';
 
 export function useHistoryMode(initial: () => string, tournaments = false) {
@@ -17,19 +23,33 @@ export function useHistoryMode(initial: () => string, tournaments = false) {
       : initial();
   });
   const prefix = tournaments ? 'tournament-mode' : 'history-mode';
+  const options = () =>
+    modes().map((segment) => ({
+      ...segment,
+      art: modeArtwork(segment),
+      testid: prefix + '-' + segment.key,
+    }));
+  const change = (id: string) => select({ from: initial(), id });
   const control = () => (
     <Show when={modes().length > 1}>
-      <Choice
-        purpose="mode"
-        label={tournaments ? t`Tournament game mode` : t`Game history by mode`}
-        options={modes().map((segment) => ({
-          ...segment,
-          testid: prefix + '-' + segment.key,
-        }))}
-        value={gameId()}
-        change={(id) => select({ from: initial(), id })}
-        dataSet={{ testid: prefix }}
-      />
+      {tournaments ? (
+        <SetupChoice
+          label={t`Tournament game mode`}
+          options={options()}
+          value={gameId()}
+          change={change}
+          dataSet={{ testid: prefix }}
+        />
+      ) : (
+        <Choice
+          purpose="mode"
+          label={t`Game history by mode`}
+          options={options()}
+          value={gameId()}
+          change={change}
+          dataSet={{ testid: prefix }}
+        />
+      )}
     </Show>
   );
   return { gameId, control };

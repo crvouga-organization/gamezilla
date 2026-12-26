@@ -72,13 +72,14 @@ function theLobbyPart2(): void {
   );
 }
 
-test('seat names have room to wrap and readiness has a stable column', () => {
+test('seat names stay with their tags and leave the row available for editing', () => {
   mountFrame(() => setupProps(), 390);
   for (const side of ['white', 'black']) {
     const name = screen.getByTestId(`game-session-${side}-person`);
     const row = screen.getByTestId(`game-session-${side}-choices`);
-    expect(name.closest('.holdsLines2')).not.toBeNull();
-    expect(row.querySelector('[class~="w-2/5"]')).not.toBeNull();
+    expect(row.contains(name)).toBe(true);
+    expect(name.closest('.holdsLines2')).toBeNull();
+    expect(row.querySelector('[class~="w-2/5"]')).toBeNull();
   }
 });
 
@@ -100,10 +101,15 @@ function theLobbyPart3(): void {
     );
     expect(shown('game-session-white-choices')).toBe(false);
     expect(screen.getByTestId('game-session-white').tagName).not.toBe('BUTTON');
-    expect(shown('game-session-white-take')).toBe(false);
-    expect(shown('game-session-black-take')).toBe(false);
+    expect(shown('game-session-white-holder')).toBe(false);
+    expect(shown('game-session-black-holder')).toBe(false);
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
-    expect(shown('game-session-black-take')).toBe(true);
+    const editor = screen.getByRole('dialog');
+    expect(
+      editor.contains(screen.getByTestId('game-session-black-holder'))
+    ).toBe(true);
+    fireEvent.click(screen.getByTestId('game-session-seat-close'));
+    expect(shown('game-session-black-holder')).toBe(false);
   });
 }
 
@@ -114,17 +120,16 @@ function theLobbyPart4(): void {
     );
     const mode = screen.getByTestId('game-session-mode');
     expect(mode.querySelector('h1')?.textContent).toBe('Counting race');
-    expect(mode.textContent).toContain(
-      'Count to ten before the other side does.'
-    );
+    const goal = 'Count to ten before the other side does.';
+    expect(screen.queryByText(goal)).toBeNull();
+    fireEvent.click(screen.getByTestId('game-session-guide'));
+    expect(screen.getByText(goal)).toBeVisible();
     expect(mode.textContent).toContain('Untimed');
     expect(screen.getByTestId('game-session-unrated').textContent).toBe(
       'Unrated'
     );
     const dock = document.querySelector('[data-component="GameLobbyDock"]');
-    expect(dock?.contains(screen.getByTestId('game-session-startable'))).toBe(
-      true
-    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
     expect(dock?.contains(screen.getByTestId('game-session-start'))).toBe(true);
     const scroller = document.querySelector('[data-component="ScrollView"]');
     expect(scroller?.contains(dock)).toBe(false);
@@ -228,9 +233,7 @@ function theLobbyPart7(): void {
       'game-session-ready',
     ]);
     expect(screen.queryByTestId('game-session-start')).toBeNull();
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Everyone else is in. Get ready to start.'
-    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
   });
 }
 
@@ -294,6 +297,9 @@ function theLobbyPart9(): void {
       screen.getByTestId('game-session-black-invitation').textContent
     ).toContain('avery invites you to play Second side.');
     const roster = screen.getByTestId('game-session-setup-seats');
+    expect(screen.getByTestId('game-session-startable').textContent).toBe(
+      'Accept to play Second side, or decline.'
+    );
     const invitation = screen.getByTestId('game-session-black-invitation');
     expect(
       roster.compareDocumentPosition(invitation) &
@@ -327,6 +333,7 @@ function aSeatPart1(): void {
     const text = (id: string) => screen.getByTestId(id).textContent ?? '';
     expect(screen.queryByTestId('game-session-black-bot')).toBeNull();
     expect(screen.queryByTestId('custom-black-difficulty-medium')).toBeNull();
+    fireEvent.click(screen.getByTestId('game-session-black-holder'));
     expect(screen.getByTestId('game-session-black-local')).toBeTruthy();
     expect(text('game-session-black-invitable')).toContain('jordan');
     expect(text('game-session-black-take')).toContain('Me');
@@ -350,15 +357,16 @@ function aSeatPart2(): void {
       })
     );
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
+    fireEvent.click(screen.getByTestId('game-session-black-holder'));
     fireEvent.click(screen.getByTestId('game-session-black-open'));
     expect(chosen).toEqual([{ operation: 'open', side: 'black' }]);
-    expect(screen.getByTestId('game-session-black-take')).toBeDisabled();
-    fireEvent.click(screen.getByTestId('game-session-black-close'));
+    expect(screen.getByTestId('game-session-black-holder')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('game-session-black-holder'));
     expect(chosen).toHaveLength(1);
     accept();
     await Promise.resolve();
     await Promise.resolve();
-    expect(screen.queryByTestId('game-session-black-take')).toBeNull();
+    expect(screen.queryByTestId('game-session-black-holder')).toBeNull();
   });
 }
 
@@ -371,10 +379,11 @@ function aSeatPart3(): void {
       })
     );
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
+    fireEvent.click(screen.getByTestId('game-session-black-holder'));
     fireEvent.click(screen.getByTestId('game-session-black-open'));
     await Promise.resolve();
     await Promise.resolve();
-    expect(screen.getByTestId('game-session-black-open')).not.toBeDisabled();
+    expect(screen.getByTestId('game-session-black-holder')).not.toBeDisabled();
     expect(screen.getByTestId('game-session-error').textContent).toContain(
       'Only the host may change who sits here.'
     );
@@ -484,6 +493,10 @@ test.each([0, 5])(
     edit('minutes', '181');
     edit('increment', '61');
     edit('minutes', '10');
+    if (base > 0) {
+      fireEvent.click(screen.getByTestId('game-session-time'));
+      fireEvent.click(screen.getByTestId('game-session-timed'));
+    }
     await Promise.resolve();
     expect(chosen).toEqual([]);
     expect(screen.getByText(/The table keeps its previous clock/)).toBeTruthy();
@@ -493,6 +506,7 @@ test.each([0, 5])(
       expect(
         screen.getByText('Choose Timed to apply this clock.')
       ).toBeTruthy();
+      fireEvent.click(screen.getByTestId('game-session-time'));
       fireEvent.click(screen.getByTestId('game-session-timed'));
     }
     await Promise.resolve();

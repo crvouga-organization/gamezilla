@@ -14,7 +14,7 @@ import { pongStatus } from './pong-status';
 const PongBoard = deferredComponent(() => import('./pong-board'), 'PongBoard');
 
 function choiceLabel(
-  group: Extract<GameOptionGroup, { kind: 'choice' }>,
+  group: Extract<GameOptionGroup<unknown>, { kind: 'choice' }>,
   value: string
 ) {
   if (group.id === 'powers' && value === 'standard') return group.label();

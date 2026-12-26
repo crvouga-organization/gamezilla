@@ -6,7 +6,7 @@ import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createUniqueId, Show } from 'solid-js';
 import { frameStartLine } from './game-frame-setup-copy';
 import type { FrameStart } from './game-frame-view-types';
 
@@ -42,7 +42,9 @@ function startsAtOnce(props: StartProps): boolean {
   );
 }
 
-function FrameReadinessButton(props: StartProps): JSX.Element {
+function FrameReadinessButton(
+  props: StartProps & { reasonId: string }
+): JSX.Element {
   return (
     <Show when={startsAtOnce(props) ? null : props.start.readiness}>
       {(readiness) => (
@@ -51,6 +53,11 @@ function FrameReadinessButton(props: StartProps): JSX.Element {
           ready={readiness().ready}
           label={readiness().ready ? t`I'm not ready` : t`I'm ready`}
           dataSet={{ testid: 'game-session-ready' }}
+          describedBy={
+            !readiness().ready && readiness().blocked
+              ? props.reasonId
+              : undefined
+          }
           disabled={!readiness().ready && readiness().blocked}
           run={() =>
             readiness().ready
@@ -63,7 +70,12 @@ function FrameReadinessButton(props: StartProps): JSX.Element {
   );
 }
 
-function StartButton(props: { readonly session: StartProps }): JSX.Element {
+function StartButton(props: {
+  readonly session: StartProps;
+  readonly reasonId: string;
+}): JSX.Element {
+  const disabled = () =>
+    props.session.start.reason !== null && !startsAtOnce(props.session);
   return (
     <Show
       when={
@@ -86,44 +98,11 @@ function StartButton(props: { readonly session: StartProps }): JSX.Element {
           props.session.onStart?.() ??
           props.session.onChoose({ operation: 'start' })
         }
-        disabled={
-          props.session.start.reason !== null && !startsAtOnce(props.session)
-        }
+        disabled={disabled()}
+        describedBy={disabled() ? props.reasonId : undefined}
       />
     </Show>
   );
-}
-
-function lastToGetReady(start: FrameStart): string {
-  return start.canStart
-    ? t`Everyone else is in. Get ready to start.`
-    : t`Everyone else is ready. Get ready to play.`;
-}
-
-function reasonLine(
-  start: FrameStart,
-  reason: FrameStart['reason'],
-  invitedTo: string | undefined
-): string {
-  if (reason?.kind === 'invitations' && invitedTo !== undefined)
-    return t`Accept to play ${invitedTo}, or decline.`;
-  const last =
-    reason?.kind === 'unready' && reason.count === 1 && mustGetReady(start);
-  return last ? lastToGetReady(start) : frameStartLine(reason);
-}
-
-function startLine(
-  start: FrameStart,
-  invitedTo?: string,
-  offline?: boolean,
-  atOnce?: boolean
-): string {
-  const reason = atOnce === true ? null : start.reason;
-  if (mustGetReady(start) && start.readiness?.blocked === true)
-    return t`Finish your private setup to get ready.`;
-  if (reason === null && offline === true)
-    return t`Ready to start once you're back online.`;
-  return reasonLine(start, reason, invitedTo);
 }
 
 type StartFacts = StartProps & {
@@ -131,74 +110,59 @@ type StartFacts = StartProps & {
   readonly watching?: boolean | undefined;
 };
 
-function StartStatus(props: { readonly session: StartFacts }): JSX.Element {
+function startLine(session: StartFacts): string | null {
+  const { start, invitedTo } = session;
+  if (startsAtOnce(session)) return null;
+  if (mustGetReady(start) && start.readiness?.blocked === true)
+    return t`Finish your private setup to get ready.`;
+  const reason = start.reason;
+  if (reason?.kind === 'invitations' && invitedTo !== undefined)
+    return t`Accept to play ${invitedTo}, or decline.`;
+  if (mustGetReady(start)) return null;
+  return frameStartLine(reason);
+}
+
+function StartStatus(props: {
+  readonly session: StartFacts;
+  readonly reasonId: string;
+}): JSX.Element {
+  const waiting = () =>
+    (props.session.watching === true && !props.session.start.canStart) ||
+    (props.session.start.hostStarts && !mustGetReady(props.session.start));
   return (
-    <Show
-      when={
-        props.session.watching !== true &&
-        !(props.session.start.hostStarts && !mustGetReady(props.session.start))
-      }
-      fallback={
-        <>
+    <>
+      <Show when={waiting()}>
+        <Narrative
+          purpose="instruction"
+          update="event"
+          testId="game-session-host-starts"
+        >
+          <Trans>Waiting for the host to start.</Trans>
+        </Narrative>
+      </Show>
+      <Show when={startLine(props.session)}>
+        {(line) => (
           <Narrative
-            purpose="instruction"
-            update="event"
-            testId="game-session-host-starts"
-          >
-            <Trans>Waiting for the host to start.</Trans>
-          </Narrative>
-          <Narrative
+            id={props.reasonId}
             purpose="metadata"
+            update="event"
             testId="game-session-startable"
             liveValue
           >
-            <Show
-              when={props.session.start.reason !== null}
-              fallback={<Trans>Everyone is ready.</Trans>}
-            >
-              {startLine(props.session.start, props.session.invitedTo)}
-            </Show>
+            {line()}
           </Narrative>
-        </>
-      }
-    >
-      <Narrative
-        purpose="instruction"
-        update="event"
-        testId="game-session-startable"
-        liveValue
-      >
-        {startLine(
-          props.session.start,
-          props.session.invitedTo,
-          props.session.offline,
-          startsAtOnce(props.session)
         )}
-      </Narrative>
-      <Show when={props.session.start.hostStarts}>
+      </Show>
+      <Show when={props.session.start.hostStarts && !waiting()}>
         <Narrative purpose="metadata" testId="game-session-host-starts">
-          <Show
-            when={mustGetReady(props.session.start)}
-            fallback={<Trans>Waiting for the host to start.</Trans>}
-          >
-            <Trans>The host starts the game once you're ready.</Trans>
-          </Show>
+          <Trans>The host starts the game once you're ready.</Trans>
         </Narrative>
       </Show>
-    </Show>
+    </>
   );
 }
 
-/**
- * Starting the game, in the lobby's dock: why it cannot start yet (or
- * "Ready to start."), then the one thing to do next as the dock's filled
- * command, first. The board stays visible while the player is
- * getting ready; once the viewer is ready Start leads, held back until the
- * game can start, and taking readiness back is the quiet command under it.
- * Start is not shown before then: one filled command, nothing inert.
- * Someone who may not start it is told the host will. A member with no
- * seat (`seat`) takes one here.
- */
+/** Start leads once the viewer is ready. Only a blocker or a next step needs a caption. */
 export function FrameStartView(
   props: StartProps & {
     readonly seat?: JSX.Element | undefined;
@@ -216,18 +180,24 @@ export function FrameStartView(
     readonly alone?: boolean | undefined;
   }
 ): JSX.Element {
+  const reasonId = createUniqueId();
   return (
     <PreparationStep
       task="start"
-      progress={<StartStatus session={props} />}
-      reserveStart={props.start.canStart && props.alone !== true}
+      progress={<StartStatus session={props} reasonId={reasonId} />}
+      reserveStart={
+        props.start.canStart &&
+        props.start.readiness !== null &&
+        props.alone !== true
+      }
     >
       {props.seat}
-      <StartButton session={props} />
+      <StartButton session={props} reasonId={reasonId} />
       <Show
         when={!(props.alone === true && props.start.readiness?.ready === true)}
       >
         <FrameReadinessButton
+          reasonId={reasonId}
           start={props.start}
           onChoose={props.onChoose}
           onReady={props.onReady}

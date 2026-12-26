@@ -12,7 +12,7 @@ A feature is answered by an observation, or explained by a gap that says why it 
 | --- | --- | --- | --- | --- | --- |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 97 | 69 | 28 | 0 | 26 |
 | [CardGames.io](rivals/CARDGAMES_IO.md) | 96 | 96 | 0 | 0 | 55 |
-| [Chess.com](rivals/CHESS_COM.md) | 90 | 85 | 5 | 0 | 71 |
+| [Chess.com](rivals/CHESS_COM.md) | 90 | 85 | 5 | 0 | 74 |
 | [CrazyGames](rivals/CRAZYGAMES.md) | 96 | 93 | 3 | 0 | 36 |
 | [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 90 | 42 | 48 | 0 | 12 |
 | [Flow Free](rivals/FLOW_FREE.md) | 65 | 35 | 30 | 0 | 13 |
@@ -78,8 +78,8 @@ Dates follow the freshness policy. `bun run competitive status` lists what is du
 | Month | Records |
 | --- | --- |
 | 2026-12 | 1 |
-| 2027-01 | 184 |
-| 2027-02 | 592 |
+| 2027-01 | 181 |
+| 2027-02 | 595 |
 | 2027-03 | 859 |
 | 2027-06 | 518 |
 | 2027-12 | 20 |

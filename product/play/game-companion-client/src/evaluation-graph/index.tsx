@@ -96,6 +96,7 @@ function SeekSlider(props: EvaluationGraphProps): JSX.Element {
  * arrow keys move the board through the whole game, including pending moves.
  */
 export function EvaluationGraph(props: EvaluationGraphProps): JSX.Element {
+  const { t } = useLingui();
   const points = createMemo(() => pointsOf(props.verdicts, props.total));
   const marks = createMemo(() =>
     props.verdicts.filter((verdict) => MARKED.has(verdict.grade))
@@ -103,35 +104,42 @@ export function EvaluationGraph(props: EvaluationGraphProps): JSX.Element {
   const left = (ply: number): string =>
     percent((ply / Math.max(1, props.total)) * 100);
   return (
-    <div
-      class={styles['graph']}
-      data-size={props.size ?? 'md'}
-      {...dataAttrs({ component: 'EvaluationGraph', ...props.dataSet })}
-    >
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <rect width={points().at(-1)?.x ?? 0} height="100" />
-        <path d={areaOf(points())} />
-        <line x1="0" x2="100" y1="50" y2="50" />
-      </svg>
+    <label class="box gap-1 text textLabel">
+      {t`Move through the game`}
       <span
-        class={styles['cursor']}
-        style={{ left: left(props.ply) }}
-        aria-hidden="true"
-      />
-      <For each={marks()}>
-        {(verdict) => (
-          <span
-            class={styles['dot']}
-            data-grade={verdict.grade}
-            style={{
-              left: left(verdict.ply),
-              top: percent(100 - verdict.firstSeatShare * 100),
-            }}
-            aria-hidden="true"
-          />
-        )}
-      </For>
-      <SeekSlider {...props} />
-    </div>
+        class={styles['graph']}
+        data-size={props.size ?? 'md'}
+        {...dataAttrs({ component: 'EvaluationGraph', ...props.dataSet })}
+      >
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <rect width={points().at(-1)?.x ?? 0} height="100" />
+          <path d={areaOf(points())} />
+          <line x1="0" x2="100" y1="50" y2="50" />
+        </svg>
+        <span
+          class={styles['cursor']}
+          style={{ left: left(props.ply) }}
+          aria-hidden="true"
+        />
+        <For each={marks()}>
+          {(verdict) => (
+            <span
+              class={styles['dot']}
+              data-grade={verdict.grade}
+              style={{
+                left: left(verdict.ply),
+                top: percent(100 - verdict.firstSeatShare * 100),
+              }}
+              aria-hidden="true"
+            />
+          )}
+        </For>
+        <SeekSlider {...props} />
+      </span>
+    </label>
   );
 }

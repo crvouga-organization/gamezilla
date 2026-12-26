@@ -1,19 +1,26 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import {
   Collection,
   EntryOperation,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { botSeatOptions } from './bot-seat-choice';
 import { FriendInvitees } from './friend-invitees';
 import {
   createFrameChoices,
   FrameChoiceRow,
   type FrameChoices,
 } from './game-frame-choice';
+import { FrameHolderName } from './game-frame-people';
 import type {
   FrameSeatChoices,
   FrameSetup,
@@ -52,7 +59,7 @@ function OwnSeatRows(props: SeatProps): JSX.Element {
         invitation()?.canRevoke === true
       }
     >
-      <Collection scope="topic" title={props.seat.sideLabel}>
+      <Collection scope="topic">
         <Show when={props.seat.canSit}>
           <FrameChoiceRow
             choices={props.choices}
@@ -128,63 +135,82 @@ function InviteeRows(props: {
   );
 }
 
-function HolderRows(
-  props: SeatProps & { readonly offered: FrameSeatChoices }
-): JSX.Element {
-  const side = () => props.seat.side;
-  const kind = () => props.seat.holder.kind;
+type HolderProps = SeatProps & { readonly offered: FrameSeatChoices };
+function holderValue(props: HolderProps) {
+  const kind = props.seat.holder.kind;
+  if (kind === 'person' && props.seat.own) return 'take';
+  if (kind === 'bot' && props.offered.bots && props.offered.difficulty)
+    return props.offered.difficulty;
+  if (kind === 'closed') return 'close';
+  if (kind === 'open' || (kind === 'local' && props.offered.localPlayers))
+    return kind;
+  return 'current';
+}
+
+function chooseHolder(
+  props: HolderProps,
+  operation: SeatOperation | BotDifficulty | 'current'
+) {
+  if (operation === 'current' || operation === holderValue(props)) return;
+  if (operation === 'easy' || operation === 'medium' || operation === 'hard') {
+    props.choices.choose(operation, () =>
+      props.onChoose({
+        operation: 'difficulty',
+        side: props.seat.side,
+        difficulty: operation,
+      })
+    );
+    return;
+  }
+  props.choices.choose(operation, seatChoice(props, operation));
+}
+
+function HolderRows(props: HolderProps): JSX.Element {
+  const id = () => `game-session-${props.seat.side}`;
+  const current = () => holderValue(props);
+  const title = () => t`Who plays ${props.seat.sideLabel}`;
   return (
-    <Collection
-      scope="topic"
-      title={<Trans>Who plays {props.seat.sideLabel}</Trans>}
-    >
+    <>
       <Show when={!props.seat.reserved}>
-        <FrameChoiceRow
-          choices={props.choices}
-          id={`game-session-${side()}-take`}
-          leading={<EntryOperation operation="claimSeat" />}
-          subject="account"
-          title={<Trans>Me</Trans>}
-          selected={props.seat.own && kind() === 'person'}
-          operation={seatChoice(props, 'take')}
-        />
-        <Show when={props.offered.localPlayers}>
-          <FrameChoiceRow
-            choices={props.choices}
-            id={`game-session-${side()}-local`}
-            leading={<EntryOperation operation="localPlayer" />}
-            subject="help"
-            title={<Trans>A player on this device</Trans>}
-            selected={kind() === 'local'}
-            operation={seatChoice(props, 'local')}
-          />
-        </Show>
-        <FrameChoiceRow
-          choices={props.choices}
-          id={`game-session-${side()}-open`}
-          leading={<EntryOperation operation="openSeat" />}
-          subject="risk"
-          title={<Trans>Open seat</Trans>}
-          caption={<Trans>Anyone in this space may sit</Trans>}
-          selected={kind() === 'open'}
-          operation={seatChoice(props, 'open')}
-        />
-        <FrameChoiceRow
-          choices={props.choices}
-          id={`game-session-${side()}-close`}
-          leading={<EntryOperation operation="closeSeat" />}
-          title={<Trans>Closed seat</Trans>}
-          caption={<Trans>Nobody may sit until you choose</Trans>}
-          selected={kind() === 'closed'}
-          operation={seatChoice(props, 'close')}
+        <SetupChoice
+          label={title()}
+          dataSet={{ testid: `${id()}-holder` }}
+          value={current()}
+          disabled={props.choices.pending() !== null}
+          options={[
+            ...(current() === 'current'
+              ? [{ key: 'current' as const, label: props.seat.plainName }]
+              : []),
+            { key: 'take', label: t`Me`, testid: `${id()}-take` },
+            ...(props.offered.localPlayers
+              ? [
+                  {
+                    key: 'local' as const,
+                    label: t`A player on this device`,
+                    testid: `${id()}-local`,
+                  },
+                ]
+              : []),
+            { key: 'open', label: t`Open seat`, testid: `${id()}-open` },
+            ...(props.offered.bots ? botSeatOptions(props.seat, true) : []),
+            { key: 'close', label: t`Closed seat`, testid: `${id()}-close` },
+          ]}
+          change={(operation) => chooseHolder(props, operation)}
         />
       </Show>
-      <InviteeRows session={props} />
-    </Collection>
+      <Show when={props.offered.invitees?.length}>
+        <Collection
+          scope="topic"
+          title={props.seat.reserved ? title() : <Trans>Invite a player</Trans>}
+        >
+          <InviteeRows session={props} />
+        </Collection>
+      </Show>
+    </>
   );
 }
 
-/** One seat's choices at a friend's table, inline on Setup. */
+/** Keep seat changes separate from the table and wait for confirmation before closing. */
 export function FrameSeatSection(
   props: { readonly session: Props } & {
     readonly seat: FrameSetupSeat;
@@ -193,25 +219,45 @@ export function FrameSeatSection(
 ): JSX.Element {
   const choices = createFrameChoices(props.onClose);
   return (
-    <>
-      <OwnSeatRows
-        seat={props.seat}
-        people={props.session.people}
-        onChoose={props.session.onChoose}
-        choices={choices}
-      />
-      <Show when={props.seat.choices}>
-        {(offered) => (
-          <HolderRows
-            seat={props.seat}
+    <Surface
+      purpose="groupedForm"
+      visible
+      title={
+        <Show
+          when={props.seat.holder.kind === 'person'}
+          fallback={props.seat.sideLabel}
+        >
+          <FrameHolderName
+            holder={props.seat.holder}
+            plainName={props.seat.plainName}
             people={props.session.people}
-            onChoose={props.session.onChoose}
-            choices={choices}
-            offered={offered()}
           />
-        )}
-      </Show>
-    </>
+        </Show>
+      }
+      onClose={props.onClose}
+      pending={choices.pending() !== null}
+      closeDataSet={{ testid: 'game-session-seat-close' }}
+    >
+      <Section purpose="directory">
+        <OwnSeatRows
+          seat={props.seat}
+          people={props.session.people}
+          onChoose={props.session.onChoose}
+          choices={choices}
+        />
+        <Show when={props.seat.choices}>
+          {(offered) => (
+            <HolderRows
+              seat={props.seat}
+              people={props.session.people}
+              onChoose={props.session.onChoose}
+              choices={choices}
+              offered={offered()}
+            />
+          )}
+        </Show>
+      </Section>
+    </Surface>
   );
 }
 

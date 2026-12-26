@@ -13,7 +13,12 @@ import {
   type GameSide,
   TWO_PLAYER_SIDES,
 } from '@platform/turn-game-shared/game-rules';
+import { CourtPreview } from '@product/game-board-ui-client/rally';
 import { usePaddleGuidance } from '@product/game-board-ui-client/rally/instructions';
+import {
+  type PongArena,
+  pongArenaGeometry,
+} from '@product/pong-shared/pong-arena';
 import { PONG_CONFIG } from '@product/pong-shared/pong-config';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
@@ -64,6 +69,14 @@ export function pongBoardOf(
   };
 }
 
+function courtPreview(arena: PongArena) {
+  return () => [
+    <CourtPreview
+      rules={PONG_CONFIG}
+      obstacles={pongArenaGeometry(arena, PONG_CONFIG)}
+    />,
+  ];
+}
 export const pongFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
   players: fixedPlayers(2),
@@ -84,11 +97,31 @@ export const pongFrame: GameFrame<JSX.Element> = {
       label: () => t`Court`,
       default: 'classic',
       options: [
-        { value: 'classic', label: () => t`Open` },
-        { value: 'bumpers', label: () => t`Pinball` },
-        { value: 'portals', label: () => t`Portals` },
-        { value: 'barriers', label: () => t`Moving walls` },
-        { value: 'vortex', label: () => t`Spin arena` },
+        {
+          value: 'classic',
+          preview: courtPreview('classic'),
+          label: () => t`Open`,
+        },
+        {
+          value: 'bumpers',
+          preview: courtPreview('bumpers'),
+          label: () => t`Pinball`,
+        },
+        {
+          value: 'portals',
+          preview: courtPreview('portals'),
+          label: () => t`Portals`,
+        },
+        {
+          value: 'barriers',
+          preview: courtPreview('barriers'),
+          label: () => t`Moving walls`,
+        },
+        {
+          value: 'vortex',
+          preview: courtPreview('vortex'),
+          label: () => t`Spin arena`,
+        },
       ],
       read: (position) => readPosition(position)?.variant?.arena ?? 'classic',
       encode: (value) => `arena=${value}`,

@@ -311,22 +311,29 @@ export const FleetBuilder: Story = {
 
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const choose = async (option: string) =>
-      userEvent.click(canvas.getByTestId('game-session-option-' + option));
-    await choose('fleet-8.432');
+    const picker = within(canvasElement.ownerDocument.body);
+    const chooseFleet = async (fleet: string) => {
+      await userEvent.click(canvas.getByTestId('game-session-option-fleet'));
+      await userEvent.click(
+        await picker.findByTestId('game-session-option-fleet-' + fleet)
+      );
+    };
+    await chooseFleet('8.432');
     await expect(canvas.queryByTestId('game-session-setup-cell-i1')).toBeNull();
     await expect(
       canvas.getByTestId('game-session-setup-cell-h8')
     ).toBeVisible();
-    await choose('fleet-10.4332221111');
+    await chooseFleet('10.4332221111');
     await expect(
-      canvas.getByTestId('game-session-option-spacing-no-touch')
-    ).toHaveAttribute('aria-checked', 'true');
-    await choose('fleet-12.543322211');
+      canvas.getByTestId('game-session-option-spacing')
+    ).toHaveAttribute('data-value', 'no-touch');
+    await chooseFleet('12.543322211');
     await expect(
       canvas.getByTestId('game-session-setup-cell-l12')
     ).toBeVisible();
-    await choose('hull1-increase');
+    await userEvent.click(
+      canvas.getByTestId('game-session-option-hull1-increase')
+    );
     await expect(
       canvas.getByTestId('game-session-option-hull1-value')
     ).toHaveTextContent('3');

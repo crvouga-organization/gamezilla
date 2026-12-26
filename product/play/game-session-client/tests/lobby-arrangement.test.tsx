@@ -91,7 +91,7 @@ test('lobby readiness stays available without a pre-game private setup board', (
   expect(screen.queryByTestId('game-session-setup')).toBeNull();
 });
 
-test('the people to invite are named once over the list, and each row names its press', () => {
+test('setup keeps the roster and targeted invitations in space People', () => {
   mountFrame(() =>
     frameProps({
       phase: 'none',
@@ -103,12 +103,11 @@ test('the people to invite are named once over the list, and each row names its 
       opponents: [{ person: 'bob-id', plainName: 'bob', disabled: false }],
     })
   );
-  const list = screen.getByTestId('play-friend-opponents');
-  expect(list.textContent).toContain('Invite someone here to play');
-  const row = screen.getByTestId('play-friend-challenge');
-  expect(row.textContent).toContain('bob');
-  expect(row.textContent).not.toContain('Invite');
-  expect(row.getAttribute('aria-label')).toBe('Invite bob to play');
+  expect(screen.queryByTestId('play-friend-opponents')).toBeNull();
+  expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
+  expect(screen.getByTestId('game-session-create')).toHaveTextContent(
+    'Create game'
+  );
 });
 
 test('at a bot table shared with another person, readiness can still be taken back', () => {

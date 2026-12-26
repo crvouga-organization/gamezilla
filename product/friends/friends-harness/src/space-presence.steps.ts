@@ -66,6 +66,7 @@ Then(
     const name = await w.s.read(nameEveryoneSeesOf, person);
     if (name === null) throw new Error(`${person} has no profile to identify`);
     await w.s.apply(focusActor, actor);
+    await w.s.apply(openSpaceMembers, actor);
     const ui = await w.s.read(actorUi, actor);
     await ui.get(Handles.spaceActivityButton).tap();
     const list = ui.get(Handles.spaceActivityList);

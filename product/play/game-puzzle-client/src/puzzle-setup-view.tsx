@@ -1,6 +1,7 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
+  Details,
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
@@ -213,6 +214,7 @@ function PracticeChoices(
  * the available ways to start solving. A watcher waits for the host.
  */
 export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
+  const { t } = useLingui();
   const intent = usePuzzleStart(props);
   return (
     <Section
@@ -224,6 +226,20 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
       {props.notices}
       <Preparation
         activity="puzzle"
+        help={
+          <Details
+            purpose="help"
+            title={t`Puzzle difficulty`}
+            toggleTestId="puzzle-setup-help"
+          >
+            <Narrative purpose="body">
+              <Trans>
+                Automatic matches puzzles to your rating. Choose Custom to set a
+                target rating.
+              </Trans>
+            </Narrative>
+          </Details>
+        }
         next={
           <Show when={props.stage !== 'waiting'}>
             <PreparationStep task="practice">

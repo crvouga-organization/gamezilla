@@ -115,6 +115,7 @@ type Command = Request & {
   label: JSX.Element;
   run: () => Promise<void>;
   disabled?: boolean;
+  describedBy?: string | undefined;
   loadingLabel?: JSX.Element;
   acknowledgement?: string;
   dataSet?: ComponentDataSet;
@@ -155,6 +156,7 @@ export function GameCommand(props: Command): JSX.Element {
   return (
     <Action
       operation={action}
+      describedBy={props.describedBy}
       purpose={plan().primary ? 'primary' : 'alternative'}
       scope={plan().scope}
       task={plan().task}

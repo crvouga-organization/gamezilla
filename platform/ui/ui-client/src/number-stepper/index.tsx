@@ -9,6 +9,7 @@ import {
   NumberInputIncrement,
 } from '@ui-sdk/solid/number-input';
 import { createUniqueId, dynamicComponent, Show } from 'solid-js';
+import { FieldName } from '../field-label/index';
 import { useUiCue } from '../theme-context/index';
 
 export type NumberStepperProps = {
@@ -87,7 +88,7 @@ function StepperButton(props: {
     <Step
       render={(part) => <button {...part} aria-controls={props.controlId} />}
       class={[
-        'clickable clickableTint size-11 shrink-0 items-center justify-center rounded-full border border-outline text-text',
+        'clickable clickableTint size-11 shrink-0 items-center justify-center rounded-control text-text',
         { 'opacity-disabled cursor-not-allowed': props.disabled },
       ]}
       data-component="NumberStepperButton"
@@ -151,7 +152,7 @@ function StepperControls(props: {
   const testId = (part: 'decrease' | 'increase' | 'value') =>
     stepperPartTestId(props.stepper.dataSet?.['testid'], part);
   return (
-    <div class="box flex-row items-center gap-2">
+    <div class="input flex flex-row items-center">
       <StepperButton
         controlId={props.controlId}
         disabled={props.model.off() || props.stepper.value <= props.stepper.min}
@@ -161,7 +162,7 @@ function StepperControls(props: {
         testId={testId('decrease')}
       />
       <div
-        class="text textStat min-w-12 text-center"
+        class="text textStat flex-1 min-w-0 text-center"
         role="spinbutton"
         id={props.controlId}
         data-testid={testId('value')}
@@ -184,6 +185,7 @@ function StepperControls(props: {
           )
         }
       >
+        {props.stepper.min < 0 && props.stepper.value > 0 ? '+' : ''}
         {String(props.stepper.value)}
       </div>
       <StepperButton
@@ -205,8 +207,7 @@ function StepperControls(props: {
  * - The value is the `stat` type style (Nunito Sans, tabular figures), in a
  *   `role="spinbutton"` cell with `aria-valuenow` / `min` / `max`. It is the
  *   one tab stop: the arrow keys step it, Home and End jump to the bounds.
- * - Minus and plus are 44px round secondary controls (transparent, the 3:1
- *   `outline` edge, ink glyph) with the hover / press tint. They stay out of
+ * - Minus and plus occupy 44px at each end of the field. They stay out of
  *   the tab order (the spinbutton is the keyboard path) but are named and
  *   reachable by touch screen readers.
  * - At a bound the control that would pass it is disabled, and the reason
@@ -235,13 +236,10 @@ export function NumberStepper(props: NumberStepperProps): JSX.Element {
           props.onChange(value);
         }
       }}
-      class={[
-        'box flex-row items-center justify-between gap-3 py-1',
-        { 'opacity-disabled': model.off() },
-      ]}
+      class={['box w-full gap-1', { 'opacity-disabled': model.off() }]}
       {...dataAttrs({ component: 'NumberStepper', ...props.dataSet })}
     >
-      <span class="text textLabel flex-1">{props.label}</span>
+      <FieldName>{props.label}</FieldName>
       <StepperControls
         stepper={props}
         model={model}

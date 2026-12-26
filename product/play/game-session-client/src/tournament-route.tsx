@@ -8,7 +8,6 @@ import {
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import { shortRoster } from '@product/game-session-shared/arena-membership';
 import {
   type Tournament,
@@ -16,6 +15,12 @@ import {
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
+import {
+  TournamentRoster,
+  TournamentSetup,
+} from '@product/game-ui-client/game-menu-screen';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
+import { UserUsername } from '@product/profile-client/user-username';
 import {
   DefineBackButton,
   DefineSpaceTitle,
@@ -28,6 +33,7 @@ import {
 import { RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { usePersonName } from './game-session-status';
 import {
   ArenaTime,
   ArenaWithdrawal,
@@ -46,21 +52,31 @@ import { type Actions, useTournamentActions } from './use-tournament-actions';
 import type { StandingsProps } from './weekly-route';
 import { competitiveGame, tournamentResults } from './weekly-standings';
 
-function RegistrationCount(props: { entry: Tournament; limit: number }) {
+function EntrantAvatar(props: { id: string }) {
+  const name = usePersonName(() => props.id);
   return (
-    <Narrative
-      purpose="metadata"
-      update="event"
-      testId="tournament-registration"
-    >
-      <Trans>Registration open</Trans>
-      {' · '}
-      {props.entry.players.length}/{props.limit}
-      {' · '}
-      <Names players={props.entry.players} />
-    </Narrative>
+    <UserProfileAvatar profileId={props.id} name={name()} purpose="roster" />
   );
 }
+
+function RegistrationList(props: {
+  entry: Tournament;
+  limit: number;
+  me: string;
+}) {
+  return (
+    <TournamentRoster
+      players={props.entry.players}
+      limit={props.limit}
+      me={props.me}
+      avatar={(id) => <EntrantAvatar id={id} />}
+      name={(id) => (
+        <UserUsername profileId={id} purpose="player" withAt={false} />
+      )}
+    />
+  );
+}
+
 function Registration(props: {
   entry: Tournament;
   me: string;
@@ -73,14 +89,14 @@ function Registration(props: {
   const ready = useStartReady(() => props.entry.startsAt);
   const canStart = () => ready() && props.entry.players.length >= size().min;
   return (
-    <Section purpose="report">
+    <Section purpose="workflow">
       <Schedule startsAt={props.entry.startsAt} ready={ready()} />
-      <RegistrationCount entry={props.entry} limit={size().max} />
-      <Section purpose="quickActions">
+      <RegistrationList entry={props.entry} limit={size().max} me={props.me} />
+      <Section purpose="decisions" scope="task">
         <Show when={props.actions.host()}>
           <Action
             purpose="primary"
-            scope="task"
+            scope="choice"
             task="play"
             label={t`Start tournament`}
             dataSet={{ testid: 'tournament-start' }}
@@ -100,7 +116,7 @@ function Registration(props: {
           purpose={
             !joined() && !props.actions.host() ? 'primary' : 'alternative'
           }
-          scope="task"
+          scope="choice"
           task={joined() ? 'leave' : undefined}
           label={joined() ? t`Leave tournament` : t`Join tournament`}
           dataSet={{
@@ -133,16 +149,16 @@ function CloseConfirmation(props: {
   cancel: () => void;
 }) {
   return (
-    <Section purpose="report">
+    <Section purpose="workflow">
       <Narrative purpose="metadata">
         {props.entry.first === null
           ? t`Cancel registration for everyone?`
           : t`Freeze these results and move this tournament to past tournaments?`}
       </Narrative>
-      <Section purpose="quickActions">
+      <Section purpose="decisions" scope="task">
         <Action
           purpose={props.archiving ? 'primary' : 'request-removal'}
-          scope="task"
+          scope="choice"
           label={t`Confirm`}
           dataSet={{ testid: 'tournament-confirm' }}
           disabled={props.actions.disabled() || props.actions.playing()}
@@ -157,7 +173,7 @@ function CloseConfirmation(props: {
         />
         <Action
           purpose="alternative"
-          scope="task"
+          scope="choice"
           label={t`Go back`}
           run={props.cancel}
         />
@@ -487,29 +503,28 @@ export function TournamentView(page: {
           props.choose(props.view.tournament ? { tournament: '' } : null)
         }
       />
-      <Activity
-        purpose="records"
-        route="game-history"
-        title={
+      <TournamentSetup
+        gameId={model.game()}
+        title={model.name(model.game())}
+        format={
           <>
-            {formatName(model.selected())} · {model.name(model.game())}
+            {formatName(model.selected())} ·{' '}
+            {model.size().min === model.size().max
+              ? t`${model.size().min} players`
+              : t`${model.size().min}–${model.size().max} players`}
           </>
         }
-        description={
-          model.size().min === model.size().max
-            ? t`Private to this space · ${model.size().min} players`
-            : t`Private to this space · ${model.size().min}–${model.size().max} players`
+        help={
+          <TournamentRules
+            swiss={model.selected() === 'swiss'}
+            arena={model.arena()}
+            seats={model.seats()}
+          />
         }
       >
         <Show when={model.entry()}>
           {(entry) => (
-            <TournamentSummary
-              swiss={model.selected() === 'swiss'}
-              arena={model.arena()}
-              seats={model.seats()}
-              entry={entry()}
-              timed={model.timed()}
-            />
+            <TournamentSummary entry={entry()} timed={model.timed()} />
           )}
         </Show>
         <Feedback actions={actions} />
@@ -520,9 +535,8 @@ export function TournamentView(page: {
           me={props.myId}
           modeControl={props.modeControl}
         />
-        <TournamentRules arena={model.arena()} seats={model.seats()} />
         <History model={model} route={props} />
-      </Activity>
+      </TournamentSetup>
     </>
   );
 }

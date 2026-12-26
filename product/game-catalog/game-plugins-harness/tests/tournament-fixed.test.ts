@@ -16,7 +16,10 @@ import {
 test('a Connect Four tournament locks Pop Out in paired setup and starts the game with those rules', async () => {
   await using s = await openConformanceHarness({ mode: 'fast' });
   const { alice, link } = await hostTournament(s, 'connect-four');
+  await alice.get('tournament-settings').tap();
+  await alice.get('tournament-variant-choice').tap();
   await alice.get('tournament-rules-fixed').tap();
+  await alice.get('game-session-option-mode').tap();
   await alice.get('game-session-option-mode-pop-out').tap();
   await alice.get('tournament-create').tap();
   await alice.get('tournament-registration').expect.visible();
@@ -38,7 +41,7 @@ test('a Connect Four tournament locks Pop Out in paired setup and starts the gam
   await alice
     .get('game-session-setup-options')
     .expect.text('Pop Out', { exact: false });
-  await alice.get('game-session-option-mode-classic').expect.hidden();
+  await alice.get('game-session-option-mode').expect.hidden();
   await alice.get('game-session-options-close').tap();
 
   const game = turnConformanceGameOf({ id: 'connect-four' }, 'fixed rules');

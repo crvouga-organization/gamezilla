@@ -1,0 +1,51 @@
+@layer components {
+  .inputTextarea {
+    resize: vertical;
+  }
+}
+
+@media (pointer: coarse) {
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="file"],
+    [type="color"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="image"]
+  ),
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable="false"]) {
+    font-size: max(var(--ui-font-size-base), 1em);
+  }
+}
+
+.inputTrigger.inputTriggerLarge {
+  background: var(--ui-color-surface);
+  background-image: var(--ui-finish-surface);
+  min-height: var(--ui-control-size-lg);
+  border-color: var(--ui-color-border);
+  border-radius: var(--ui-radius-card);
+  width: 100%;
+}
+
+.inputTriggerLarge .controlLabel {
+  font-size: var(--ui-font-size-lg);
+  font-weight: var(--ui-font-weight-semibold);
+}
+
+.box:not([class*="flex-row"]) > .btn {
+  align-self: stretch;
+}
+
+.box > .btn:only-child {
+  width: 100%;
+}
+
+.box.flex-row.flex-wrap > .flex-1:is(.btn, :has(.btn)) {
+  flex-basis: max-content;
+  max-width: 100%;
+}

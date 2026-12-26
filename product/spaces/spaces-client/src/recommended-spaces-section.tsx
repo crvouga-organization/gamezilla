@@ -6,7 +6,11 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Emblem } from '@platform/ui-semantic-client/semantic-identity';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -129,6 +133,7 @@ type Recommendations = {
 function RecommendationRows(
   props: Recommendations & { readonly onShowAll: () => void }
 ): JSX.Element {
+  const { t } = useLingui();
   return (
     <Show
       when={props.spaces.length > 0}
@@ -148,11 +153,19 @@ function RecommendationRows(
       <Collection
         scope="topic"
         title={<Trans>Recommended spaces</Trans>}
-        summary={
-          <Trans>
-            Counts include only visible members. Select a space to see its host
-            or join to play.
-          </Trans>
+        help={
+          <Details
+            purpose="help"
+            title={t`Recommended spaces`}
+            toggleTestId="recommended-spaces-help"
+          >
+            <Narrative purpose="body">
+              <Trans>
+                Counts include only visible members. Select a space to see its
+                host or join to play.
+              </Trans>
+            </Narrative>
+          </Details>
         }
       >
         <For each={props.spaces}>

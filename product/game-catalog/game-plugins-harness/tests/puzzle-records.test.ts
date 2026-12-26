@@ -135,7 +135,9 @@ test('Chess sprint and survival keep separate records across an app restart', as
   await runSprints(s, first, latest);
   await s.apply(press, 'Puzzle survival');
   await shown(s, 'Puzzles ready: 2');
-  await shown(s, 'No completed runs on this device yet');
+  expect((await s.read(actorPage, actor)).textContent).not.toContain(
+    'Run history'
+  );
   await s.apply(press, 'Start survival');
   await play(s, latest);
   await play(s, first);

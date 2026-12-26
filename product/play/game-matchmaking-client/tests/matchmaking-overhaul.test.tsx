@@ -74,7 +74,7 @@ describe('searching stage UX', () => {
 });
 
 describe('time control picker UX', () => {
-  test('shows pool ratings beside speeds and daily explanation', () => {
+  test('shows pool ratings and the daily explanation only in clock help', () => {
     mountScreen({
       stage: 'idle',
       props: {
@@ -85,9 +85,12 @@ describe('time control picker UX', () => {
         ],
       },
     });
+    screen.getByTestId('multiplayer-clock-select').click();
+    expect(document.body.textContent).not.toContain('1623');
+    screen.getByTestId('multiplayer-clock-guide').click();
     expect(document.body.textContent).toContain('1623');
     expect(document.body.textContent).toContain('1488?');
-    expect(document.body.textContent).toContain('Max time per move');
+    expect(document.body.textContent).toContain('Daily clocks');
   });
 });
 

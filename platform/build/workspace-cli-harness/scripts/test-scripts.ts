@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem
 
 import { posix } from 'node:path';
+import { UNIT_PART_TASKS } from './test-parts';
 
 export const GATE_TEST_SCRIPTS = [
   'test',
@@ -179,13 +180,7 @@ function rootRelativeRunner(script: string, dir: string): string {
   );
 }
 
-const UNIT_SHARDS = [
-  'test',
-  'test:unit:1',
-  'test:unit:2',
-  'test:unit:3',
-  'test:unit:4',
-] as const;
+const UNIT_SHARDS = ['test', ...UNIT_PART_TASKS] as const;
 const SHARD_FLAG = /(?:^|\s)--shard(?:=|\s)/;
 
 function shardProblems(scripts: Readonly<Record<string, string>>): string[] {

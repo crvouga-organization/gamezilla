@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import type { GameSeatStat } from '@platform/turn-game-shared/game-frame';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import { seatBotLevels } from '@product/game-session-shared/game-session-options';
 import type {
   GameSession,
   GameSessionParticipant,
@@ -256,7 +257,9 @@ function useSeatChoices(model: GameSessionScreenModel) {
     if (frameReservedSeats(game))
       return frameReservedChoices(game, side, model);
     const id = rules.forPosition(game.fen).id;
-    const bot = model.canBot() && game[side].kind === 'bot';
+    const levels = model.canBot()
+      ? seatBotLevels(game, side, rules)
+      : undefined;
     return {
       localPlayers:
         rules.capability(id, 'vs-human')?.localPlayers === true &&
@@ -264,10 +267,8 @@ function useSeatChoices(model: GameSessionScreenModel) {
         game.sides.every(
           (seat) => !game[seat].person || game[seat].person === game.creator
         ),
-      bots: model.canBot(),
-      difficulties: bot
-        ? (rules.capability(id, 'vs-bot')?.bots.difficulties ?? [])
-        : [],
+      bots: levels !== undefined,
+      difficulties: levels ?? [],
       difficulty: game.difficulty[side],
       invitees:
         model.canInvite() &&

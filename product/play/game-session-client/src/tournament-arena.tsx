@@ -6,7 +6,7 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import {
   arenaPaused,
   assignedToArena,
@@ -23,9 +23,9 @@ export function ArenaDuration(props: {
   change: (minutes: number) => void;
 }) {
   return (
-    <Choice
-      purpose="mode"
-      label={<Trans>Arena duration</Trans>}
+    <SetupChoice
+      dataSet={{ testid: 'tournament-duration' }}
+      label={t`Arena duration`}
       value={String(props.minutes)}
       change={(value) => props.change(Number(value))}
       options={[5, 15, 30, 60].map((minutes) => ({

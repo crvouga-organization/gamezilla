@@ -34,7 +34,7 @@ test('a space whose name is still unknown shows only the screen title', () => {
   expect(screen.queryByTestId('name')).toBeNull();
 });
 
-test('renaming a space on a phone replaces the settings icon node instead of shifting it beside the wider name', () => {
+test('renaming a space keeps the same settings icon on a phone', () => {
   const [name, setName] = createSignal("Alice's space");
   renderUi(
     () => (
@@ -64,10 +64,10 @@ test('renaming a space on a phone replaces the settings icon node instead of shi
   expect(screen.getByTestId('space-settings')).toBe(button);
   const nextSvg = button.querySelector('svg');
   expect(nextSvg).not.toBeNull();
-  expect(nextSvg).not.toBe(firstSvg);
+  expect(nextSvg).toBe(firstSvg);
 });
 
-test('a loading space name omits the settings icon until the name resolves so it never shifts beside the fallback label', () => {
+test('settings stays available while the space name loads', () => {
   const [name, setName] = createSignal('');
   renderUi(
     () => (
@@ -88,11 +88,12 @@ test('a loading space name omits the settings icon until the name resolves so it
     { width: 390, height: 757 }
   );
   const button = screen.getByTestId('space-settings');
-  expect(button.querySelector('svg')).toBeNull();
+  const icon = button.querySelector('svg');
+  expect(icon).not.toBeNull();
 
   setName('Space');
   flush();
 
   expect(screen.getByTestId('space-settings')).toBe(button);
-  expect(button.querySelector('svg')).not.toBeNull();
+  expect(button.querySelector('svg')).toBe(icon);
 });

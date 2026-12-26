@@ -85,20 +85,18 @@ for (const [role, story] of [
   ['guest', 'screens-space-device-control--host-returns'],
   ['host', 'screens-space-home--many-people'],
 ] as const) {
-  test(`storybook integration: overflowing ${role} roster can scroll with the keyboard`, async ({
+  test(`storybook integration: ${role} picker keeps People in the bar without a roster`, async ({
     page,
   }) => {
     await openSpace(page, story, 280);
-    const roster = page.locator(
-      `[data-component="SpaceLauncher"] [data-guest="${role === 'guest'}"]`
-    );
-    const people = roster.locator('section');
+    const launcher = page.locator('[data-component="SpaceLauncher"]');
+    await expect(launcher).toBeVisible();
+    await expect(launcher.locator('[data-member]')).toHaveCount(0);
+    const people = page.getByRole('banner').getByRole('button', {
+      name: /^People(?:, \d+)? in this space/,
+    });
     await expect(people).toBeVisible();
-    await expect(roster).toHaveAttribute('tabindex', '0');
-    await roster.focus();
-    await page.keyboard.press('ArrowDown');
-    await expect
-      .poll(() => roster.evaluate((el) => el.scrollTop))
-      .toBeGreaterThan(0);
+    await people.focus();
+    await expect(people).toBeFocused();
   });
 }

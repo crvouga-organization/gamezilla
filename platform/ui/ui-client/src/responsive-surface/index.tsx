@@ -43,6 +43,8 @@ export type ResponsiveSurfaceProps = {
   dismissOnBackdrop?: boolean | undefined;
   /** Optional title row above `children`; also names the dialog. */
   title?: JSX.Element | undefined;
+  /** Interactive help beside the title, excluded from the dialog name. */
+  help?: JSX.Element | undefined;
   /**
    * Modal width bucket on wide layouts. Default `medium`. Compact layouts
    * use the full width inside the 16px backdrop margin, unless `inset`.
@@ -176,6 +178,7 @@ function SurfaceContent(props: {
   const header = (): JSX.Element => (
     <ResponsiveSurfaceHeader
       title={props.surface.title}
+      help={props.surface.help}
       onClose={props.surface.onClose}
       closable={props.surface.closable}
       closeDataSet={props.surface.closeDataSet}

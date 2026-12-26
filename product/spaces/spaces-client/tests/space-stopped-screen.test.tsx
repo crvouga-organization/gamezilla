@@ -117,9 +117,8 @@ test('the stopped screen shows the game it was on and its activity, newest first
     'It stopped while on A Game'
   );
   expect(screen.queryByTestId(Handles.spaceActivityList)).toBeNull();
-  const activity = screen.getByTestId(Handles.spaceActivityButton);
-  expect(activity.closest('[data-space-row="tools"]')).not.toBeNull();
-  fireEvent.click(activity);
+  expect(screen.queryByTestId(Handles.spaceActivityButton)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'See activity' }));
   await SpaceActivitySheet.preload();
   flush();
   expect(screen.getByRole('dialog', { name: 'Space activity' })).toBeDefined();

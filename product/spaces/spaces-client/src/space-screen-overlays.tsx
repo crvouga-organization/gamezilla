@@ -51,7 +51,10 @@ export function useSpaceOverlays() {
     page,
     navigate,
     activityOpen,
-    openActivity: () => setActivityOpen(true),
+    openActivity: () => {
+      navigate(null);
+      setActivityOpen(true);
+    },
     closeActivity: () => setActivityOpen(false),
     openMembers,
     removing,
@@ -121,6 +124,7 @@ export function SpaceScreenOverlays(
             spaceName={props.spaceName}
             page={current()}
             onNavigate={props.overlays.navigate}
+            onActivity={props.overlays.openActivity}
             onClose={() => props.overlays.navigate(null)}
             onRename={canRename() ? () => setRenaming(true) : undefined}
             canManage={canManage()}

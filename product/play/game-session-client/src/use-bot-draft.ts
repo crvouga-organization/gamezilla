@@ -21,19 +21,17 @@ function updateDraft(
     );
     return input.operation === 'untimed' ? rest : [...rest, input];
   }
-  if (input.operation === 'difficulty') {
+  if (input.operation === 'difficulty' || input.operation === 'open') {
     const swap = previous.findLastIndex(
       (change) => change.operation === 'swap'
     );
-    return [
-      ...previous.filter(
-        (change, index) =>
-          index < swap ||
-          change.operation !== 'difficulty' ||
-          change.side !== input.side
-      ),
-      input,
-    ];
+    const rest = previous.filter(
+      (change, index) =>
+        index < swap ||
+        (change.operation !== 'difficulty' && change.operation !== 'open') ||
+        change.side !== input.side
+    );
+    return input.operation === 'open' && swap < 0 ? rest : [...rest, input];
   }
   return [...previous, input];
 }
@@ -108,7 +106,7 @@ export function useBotDraft(
         return game ? gameSessionPersonSide(game, model.myId()) : null;
       }),
       canConfigure: () => editing() || model.canConfigure(),
-      canBot: () => (mode === 'vs-bot' && editing()) || model.canBot(),
+      canBot: () => editing() || model.canBot(),
     },
     choose: async (input: GameSessionInput) => {
       if (dismissFinishedBotGame(model, mode, input)) {

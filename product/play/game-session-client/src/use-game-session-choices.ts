@@ -215,7 +215,9 @@ async function startOnOneDevice(
 ) {
   const own = gameSessionPersonSide(game, host);
   if (game.creator !== host || own === null) return;
-  const others = game.sides.filter((side) => side !== own);
+  const others = game.sides.filter(
+    (side) => side !== own && game[side].kind !== 'bot'
+  );
   if (!others.every((side) => game[side].kind === 'open')) return;
   for (const side of others) {
     const current = latest();

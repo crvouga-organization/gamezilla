@@ -155,6 +155,7 @@ export type GameDefinition = GameOwnRoom & {
 };
 
 export type GameClientMode = {
+  readonly emblem?: 'duel' | 'four-way' | 'hill';
   readonly game: string;
   readonly name: string;
 };

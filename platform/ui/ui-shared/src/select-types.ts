@@ -2,12 +2,13 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import type { JSX } from '@solidjs/web';
 import type { ComponentDataSet } from './component-id';
 
-export type SelectSize = 'sm' | 'md';
+export type SelectSize = 'sm' | 'md' | 'lg';
 
 export type SelectValue = string | number;
 
 export type SelectOption<T extends SelectValue = string> = {
   label: JSX.Element;
+  triggerLabel?: string;
   value: T;
   preview?: JSX.Element | undefined;
   disabled?: boolean | undefined;
@@ -27,8 +28,11 @@ export type SelectProps<T extends SelectValue = string> = {
   onValueChange: (value: T) => void;
   /** Optional label above the trigger. */
   label?: JSX.Element | undefined;
+  help?: JSX.Element | undefined;
   /** Title in the surface; defaults to `label` when set, else `"Choose"`. */
   surfaceTitle?: JSX.Element | undefined;
+  /** The semantic layer chooses placement based on the available room and option count. */
+  surfacePresentation?: 'dropdown' | 'modal' | 'responsive' | undefined;
   /** Content rendered at the top of the surface body (below the title). */
   surfaceExtra?: JSX.Element | undefined;
   disabled?: boolean | undefined;
