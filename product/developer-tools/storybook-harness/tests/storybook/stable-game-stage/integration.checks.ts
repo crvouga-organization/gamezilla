@@ -33,6 +33,13 @@ async function expectFullWidth(page: Page, drawing: Locator) {
   expect(box.width).toBeCloseTo(viewport.width, 0);
 }
 
+async function showLessonHint(page: Page) {
+  const hint = page.getByTestId('practice-hint');
+  if (!(await hint.isVisible()))
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+  await hint.click();
+}
+
 async function dialogueLayout(page: Page) {
   const stage = page.locator('[data-game-fixed]');
   return {
@@ -165,7 +172,7 @@ test('stable game stage keeps the reported Quoridor positions on phone and table
   }
 });
 
-test('phone layouts fit the full player list and setup controls above the board', async ({
+test('phone layouts fit all players above the board and bot difficulty above Start', async ({
   page,
 }) => {
   for (const viewport of [
@@ -184,12 +191,12 @@ test('phone layouts fit the full player list and setup controls above the board'
       expect(box.y + box.height).toBeLessThanOrEqual(turn.y + 1);
     }
 
-    await open(page, 'screens-game-sessions-home--play-bot-arranges-first');
-    const difficulty = page.getByRole('radiogroup', { name: 'Difficulty' });
+    await open(page, 'screens-game-sessions-home--play-bot');
+    const difficulty = page.getByTestId('play-bots-difficulty');
     await expect(difficulty).toBeInViewport({ ratio: 1 });
     const options = await rect(difficulty);
-    const board = await rect(page.locator('[data-game-board]'));
-    expect(options.y + options.height).toBeLessThanOrEqual(board.y + 1);
+    const start = await rect(page.getByTestId('game-session-start'));
+    expect(options.y + options.height).toBeLessThanOrEqual(start.y + 1);
     await expect(page.getByTestId('game-session-start')).toBeInViewport({
       ratio: 1,
     });
@@ -362,7 +369,7 @@ for (const [width, height] of [
       await verifyPlayArea(page);
       await expectFullWidth(page, drawing);
       const layout = await dialogueLayout(page);
-      await page.getByTestId('practice-hint').click();
+      await showLessonHint(page);
       expect(await dialogueLayout(page)).toEqual(layout);
       await verifyPlayArea(page);
       expect(await rect(drawing)).toEqual(before);

@@ -7,6 +7,14 @@
   [data-game-board-content] > :has(.deployment) {
     max-block-size: 100cqb;
     overflow-y: auto;
+    & .deployment [data-board-fits="itself"] {
+      max-inline-size: min(
+        100%,
+        var(--whole-board-fit, 100%),
+        100cqb -
+        var(--ui-space-8)
+      );
+    }
   }
 }
 .columns {
