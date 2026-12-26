@@ -717,6 +717,12 @@
       "replays": "faa507e7e4f2b0f7",
       "minimumSteps": 25
     },
+    "sign-in-claim-username-waits-for-handle": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "4572abdb06f43f00",
+      "minimumSteps": 6
+    },
     "sign-in-methods-room-holds-size": {
       "target": "journeys/people",
       "invariant": "app.account-menu-stays-in-reach",

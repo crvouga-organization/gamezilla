@@ -1,0 +1,94 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "sign-in-claim-username-waits-for-handle",
+  "summary": "First sign-in claims a username and then taps Back; Cancel must finish leaving the handle editor before that Back tap.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3911,
+  "failedAt": "cb756e86eecdb6bce7c0cdec26cc434dc915b185",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "26f074cb990bf550",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "localhost",
+      "seed": 12,
+      "input": {
+        "game": 1,
+        "state": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "openPuzzles",
+                "args": ["alice", 0]
+              },
+              {
+                "action": "stepOutOfSpace",
+                "args": ["alice"]
+              },
+              {
+                "action": "startGame",
+                "args": ["alice", "bob", 2]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "startSpace",
+                "args": ["carol"]
+              },
+              {
+                "action": "startSpace",
+                "args": ["tablet"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "returnToSpace",
+          "args": ["alice", 0]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "openPuzzles",
+                "args": ["tablet", 0]
+              },
+              {
+                "action": "stopSpace",
+                "args": ["alice"]
+              },
+              {
+                "action": "moveOnToNextPuzzle",
+                "args": ["alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        }
+      ],
+      "decisions": null
+    }
+  }
+}
