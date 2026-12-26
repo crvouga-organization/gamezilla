@@ -30,15 +30,19 @@ import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
 import { UiTestError } from '@platform/ui-testing-shared/ui-test-error';
 import { waitUntil } from '@platform/ui-testing-shared/wait';
 import { pressBrowserKey } from './browser-key';
-import type { BunWebviewHost } from './bun-webview-host';
+import type { BunWebView, BunWebviewHost } from './bun-webview-host';
 import { embedInScript } from './embed-in-script';
 import type { PressTarget } from './native-click';
 import { nativeClick, sendNativeClick } from './native-click';
 import { diagnosePress } from './press-diagnosis';
-import { pressableTargetScript } from './pressable-target';
+import {
+  pressableTargetScript,
+  pressStillOfferedScript,
+} from './pressable-target';
 import { firstVisibleExpr, visibilityScript } from './visibility-script';
 
 const ELEMENT_NOT_FOUND_SENTINEL = '__uiTestingElementNotFound';
+const PRESS_REMOUNT_LIMIT = 3;
 
 const IS_TEXT_FIELD = `(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)`;
 
@@ -122,6 +126,54 @@ function pressTarget(selector: string, options?: UiWaitOptions): PressTarget {
     : { selector, timeoutMs: options.timeoutMs };
 }
 
+async function pressSelector(
+  view: BunWebView,
+  selector: string,
+  options: UiWaitOptions | undefined,
+  timers: BunWebviewHost['timers']
+): Promise<void> {
+  try {
+    await sendNativeClick(view, pressTarget(selector, options));
+  } catch (error) {
+    throw new UiTestError(
+      `${String(error)}; ${await diagnosePress(view, selector, timers)}`,
+      { cause: error }
+    );
+  }
+}
+
+async function pressMarkedTarget({
+  view,
+  target,
+  selector,
+  options,
+  timers,
+  pressId,
+  retry,
+}: {
+  readonly view: BunWebView;
+  readonly target: string;
+  readonly selector: string;
+  readonly options: UiWaitOptions | undefined;
+  readonly timers: BunWebviewHost['timers'];
+  readonly pressId: number;
+  readonly retry: boolean;
+}): Promise<boolean> {
+  try {
+    await nativeClick(view, pressTarget(target, options), 'primary', 'click');
+    return true;
+  } catch (error) {
+    const diagnosis = await diagnosePress(view, target, timers, pressId);
+    if (
+      retry &&
+      diagnosis === 'the element is gone' &&
+      (await view.evaluate(pressStillOfferedScript(selector))) === true
+    )
+      return false;
+    throw new UiTestError(`${String(error)}; ${diagnosis}`, { cause: error });
+  }
+}
+
 export function createPressIdSequence(): () => number {
   let last = 0;
   return () => {
@@ -155,35 +207,31 @@ export class BunWebviewDriverNode implements DriverNode {
   async tap(options?: UiWaitOptions): Promise<void> {
     await this.waitVisible(options);
     const view = await this.view();
-    const pressId = this.host.nextPressId();
-    const target = await view.evaluate(
-      pressableTargetScript(cssPath(this.path), pressId)
-    );
-    if (typeof target === 'string') {
-      try {
-        await nativeClick(
-          view,
-          pressTarget(target, options),
-          'primary',
-          'click'
-        );
-      } catch (error) {
-        throw new UiTestError(
-          `${String(error)}; ${await diagnosePress(view, target, this.host.timers, pressId)}`,
-          { cause: error }
-        );
-      }
-      return;
-    }
     const selector = cssPath(this.path);
-    try {
-      await sendNativeClick(view, pressTarget(selector, options));
-    } catch (error) {
-      throw new UiTestError(
-        `${String(error)}; ${await diagnosePress(view, selector, this.host.timers)}`,
-        { cause: error }
+    for (let attempt = 0; attempt < PRESS_REMOUNT_LIMIT; attempt += 1) {
+      if (attempt > 0) await this.waitVisible(options);
+      const pressId = this.host.nextPressId();
+      const target = await view.evaluate(
+        pressableTargetScript(selector, pressId)
       );
+      if (typeof target !== 'string') {
+        await pressSelector(view, selector, options, this.host.timers);
+        return;
+      }
+      const pressed = await pressMarkedTarget({
+        view,
+        target,
+        selector,
+        options,
+        timers: this.host.timers,
+        pressId,
+        retry: attempt + 1 < PRESS_REMOUNT_LIMIT,
+      });
+      if (pressed) return;
     }
+    throw new UiTestError(
+      `node ${formatTestIdPath(this.path)} tap: the marked control kept remounting`
+    );
   }
 
   async tapAt(position: TapPosition, options?: GestureOptions): Promise<void> {

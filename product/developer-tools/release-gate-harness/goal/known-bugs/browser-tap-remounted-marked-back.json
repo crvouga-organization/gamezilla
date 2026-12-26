@@ -1,0 +1,4 @@
+{
+  "summary": "After first sign-in the journey claims a username on Edit profile and taps nav-back. Settings stays mounted in a hidden keep-alive pane, so the driver marks the visible back button. Solid then remounts that button, the marker disappears, and the tap times out even though a new visible back control is still on the same screen. The driver now re-marks that still-offered control and retries, and it does not press the next screen's back after navigation.",
+  "regressionTest": "platform/testing/ui-testing-bun-webview-harness/tests/nav-back-hidden-dup.test.ts"
+}

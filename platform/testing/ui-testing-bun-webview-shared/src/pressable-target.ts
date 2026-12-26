@@ -1,6 +1,16 @@
 import { visiblePredicateSource } from './visibility-script';
 
-const TRACK_PRESS_TARGET = `function track(target, marked) {
+const TRACK_PRESS_TARGET = `function screenOf(el) {
+      var host = el && el.closest ? el.closest('[data-screen]') : null;
+      return host === null ? null : host.getAttribute('data-screen');
+    }
+    function remember(el) {
+      window.__uiTestingPressOrigin = {
+        href: String(location.href),
+        screen: screenOf(el)
+      };
+    }
+    function track(target, marked) {
       var state = { id: id, selector: target, stop: stop };
       var frame = requestAnimationFrame(scrollIfNeeded);
       window.__uiTestingPressVisibility = state;
@@ -50,6 +60,7 @@ export function pressableTargetScript(
     if (shown.length === 1) {
       var only = shown[0];
       only.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+      remember(only);
       if (all.length === 1) return track(selector, null);
       ${markVisible('only', 'id')}
     }
@@ -67,10 +78,28 @@ export function pressableTargetScript(
         var y = r.top + r.height / 2;
         var hit = document.elementFromPoint(x, y);
         if (hit !== null && (hit === el || el.contains(hit))) {
+          remember(el);
           ${markVisible('el', 'id')}
         }
       }
     }
     return null;
+  })()`;
+}
+
+export function pressStillOfferedScript(selector: string): string {
+  return `(function(){
+    var origin = window.__uiTestingPressOrigin;
+    if (!origin || String(location.href) !== origin.href) return false;
+    ${visiblePredicateSource(false)}
+    var all = document.querySelectorAll(${JSON.stringify(selector)});
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!visible(el)) continue;
+      var host = el.closest ? el.closest('[data-screen]') : null;
+      var screen = host === null ? null : host.getAttribute('data-screen');
+      if (screen === origin.screen) return true;
+    }
+    return false;
   })()`;
 }
