@@ -357,3 +357,116 @@ test('deferred room-fit style updates on stage do not re-trigger fit observer in
     board.fixed.remove();
   }
 });
+
+function routeTrialHeight(width: number): number {
+  if (width >= 390) return 710;
+  if (width >= 330) return 678;
+  if (width >= 300) return 666;
+  if (width >= 275) return 650;
+  return 680;
+}
+
+function mountRefusingBoard() {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  stage.setAttribute('data-game-board-stage', '');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  cell.style.setProperty('--game-stage-room', '1');
+  box.append(surface);
+  stage.append(box);
+  cell.append(stage);
+  fixed.append(cell);
+  document.body.append(fixed);
+
+  let boardWidth = 390;
+  let probes = 0;
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  const origRemoveProperty = stage.style.removeProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
+    if (prop === '--game-board-room') {
+      const parsed = Number.parseFloat(value ?? '');
+      boardWidth = Number.isFinite(parsed) ? parsed : 390;
+      probes += 1;
+    }
+    origSetProperty(prop, value, priority);
+  };
+  stage.style.removeProperty = (prop) => {
+    if (prop === '--game-board-room') boardWidth = 390;
+    return origRemoveProperty(prop);
+  };
+  const currentZoom = () => Number(surface.style.zoom || 1);
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 620 },
+    scrollWidth: { value: 390 },
+    scrollHeight: {
+      get: () =>
+        Math.max(620, Math.round(routeTrialHeight(boardWidth) * currentZoom())),
+    },
+  });
+  Object.defineProperties(surface, {
+    offsetWidth: { get: () => boardWidth },
+    offsetHeight: { get: () => routeTrialHeight(boardWidth) },
+    scrollWidth: { get: () => boardWidth },
+    scrollHeight: { get: () => routeTrialHeight(boardWidth) },
+  });
+  surface.getBoundingClientRect = () =>
+    new DOMRect(0, 0, boardWidth, routeTrialHeight(boardWidth));
+  return { fixed, stage, box, surface, probes: () => probes };
+}
+
+test('deferred room-fit that wraps after two probes never commits intermediate widths and caches full-width refusal', async () => {
+  const view = document.defaultView;
+  if (!view) throw new Error('Missing test window');
+  const board = mountRefusingBoard();
+  const committed: (number | undefined)[] = [];
+  let latestRoom: number | undefined;
+  const { limit, dispose } = createRoot((stop) => {
+    const room = createStageRoomFit(
+      () => board.stage,
+      () => board.box,
+      () => board.surface,
+      {
+        onLimit: (fit) => {
+          latestRoom = fit;
+          committed.push(fit);
+          if (fit === undefined)
+            board.stage.style.removeProperty('--game-board-room');
+          else board.stage.style.setProperty('--game-board-room', `${fit}px`);
+        },
+      }
+    );
+    createCompositeFit(
+      () => board.box,
+      () => board.surface,
+      () => latestRoom
+    );
+    return { limit: room, dispose: stop };
+  });
+  try {
+    flush();
+    await Promise.resolve();
+    expect(board.probes()).toBeLessThanOrEqual(2);
+    expect(committed.every((fit) => fit === undefined)).toBe(true);
+    expect(Number(board.surface.style.zoom)).toBeCloseTo(619 / 710);
+
+    await settlePaintTurns(view);
+    expect(limit()).toBeUndefined();
+    expect(committed.every((fit) => fit === undefined)).toBe(true);
+    expect(board.stage.style.getPropertyValue('--game-board-room')).toBe('');
+    expect(Number(board.surface.style.zoom)).toBeCloseTo(619 / 710);
+
+    const settledProbes = board.probes();
+    window.dispatchEvent(new (eventConstructor(window))('resize'));
+    flush();
+    await settlePaintTurns(view);
+    expect(board.probes()).toBe(settledProbes);
+    expect(limit()).toBeUndefined();
+  } finally {
+    dispose();
+    board.fixed.remove();
+  }
+});
