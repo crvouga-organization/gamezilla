@@ -177,6 +177,7 @@ export async function openRequestDb(
   const ping = async () => {
     await unjudged?.query(sql<{ alive: number }>`SELECT 1 AS alive`);
   };
+  await ping().catch(() => undefined);
   const pool = adaptPgClientAsPool(client, dbScope, connectionString, {
     skipDefaultPublicPin: true,
   });
