@@ -65,7 +65,7 @@ export function useQuickPlay(): QuickPlay {
   };
   const open = async (game: string, kind: QuickPlayKind): Promise<void> => {
     if (!(await waitForPaint())) return;
-    preloadSpaceEntry();
+    void preloadSpaceEntry();
     ensureGamesLoaded();
     const spaceId = await ownSpace();
     if (left || spaceId === null) return;
