@@ -31,6 +31,31 @@ test('SpaceBar reserves the destructive end-action footprint while membership pe
   expect(css).toMatch(
     /\.endActionReserve\s*\{[^}]*inline-size:\s*calc\(var\(--ui-space-hairline\)\s*\+\s*var\(--ui-control-size-md\)\)/s
   );
+  const wideCompactBlock = css.slice(
+    css.indexOf('@container space-bar (width >= 22rem)')
+  );
+  expect(wideCompactBlock).toMatch(
+    /&\s+\.endActionReserve\s*\{[^}]*inline-size:\s*calc\(\s*var\(--ui-space-hairline\)\s*\+\s*var\(--tool-gap\)\s*\+\s*var\(--ui-control-size-md\)\s*\)/s
+  );
+});
+
+test('GameLobbyScreen keeps its compact dock pinned and preserves stable scrollbar gutters', () => {
+  const css = readPkgCss(
+    '../../../play/game-ui-client/src/game-lobby/game-lobby.module.css'
+  );
+  expect(css).not.toContain(
+    '.screen[data-measure="menu"][data-columns="one"]:has(.mode) > :first-child'
+  );
+  expect(css).not.toContain('scrollbar-gutter: auto');
+});
+
+test('Quoridor coordinate picker reserves a fixed minimum label track across Move and Wall tools', () => {
+  const css = readPkgCss(
+    '../../../games/quoridor/quoridor-board-client/src/board.css'
+  );
+  expect(css).toMatch(
+    /\[data-quoridor-coordinates\]\s+\[data-component="Select"\]\s*\{[^}]*grid-template-columns:\s*minmax\(var\(--ui-control-size-md\),\s*auto\)\s+minmax\(0,\s*1fr\);/s
+  );
 });
 
 test('compact SpaceBar keeps StatusIconSlot reserved at 390px and only collapses it under 22rem', () => {
