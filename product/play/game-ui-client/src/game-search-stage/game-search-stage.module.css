@@ -261,6 +261,18 @@
   }
 }
 
+[data-game-column]:has(> [data-game-fixed][data-match-search]) {
+  align-self: center;
+  width: 100%;
+  max-width: min(100svh, var(--ui-max-width-prose));
+}
+
+@container game-column (height < 440px) {
+  .boardOverlay {
+    display: none;
+  }
+}
+
 [data-game-fixed="true"][data-match-search="true"] {
   & [data-game-information] {
     flex-flow: column;

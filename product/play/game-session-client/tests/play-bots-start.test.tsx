@@ -186,43 +186,49 @@ function soloBotSetupPart1(): void {
 }
 
 function soloBotSetupPart2(): void {
-  test("chooses the bot's strength on its card, with the clock on the same screen", () => {
-    const chosen: GameSessionInput[] = [];
-    mountBots(() =>
-      soloSetup({
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
-        setup: hostSetup({
-          start: UNREADY,
-          options: {
-            players: null,
-            groups: [],
-            position: 'fixture',
-            editable: true,
-            clock: { minutes: 5, increment: 3 },
-          },
-        }),
-      })
-    );
-    const card = screen.getByTestId('play-bots-black-choices');
-    expect(card.dataset['component']).toBe('GameOpponentCard');
-    expect(card.textContent).not.toContain('I play a steady game.');
-    expect(screen.getByTestId('play-bots-black-person').textContent).toBe(
-      'Bot (medium)'
-    );
-    const strength = screen.getByTestId('play-bots-black-difficulty');
-    expect(strength.textContent).toContain('Medium');
-
-    fireEvent.click(screen.getByTestId('play-bots-black-difficulty-hard'));
-    expect(chosen).toEqual([
-      { operation: 'difficulty', side: 'black', difficulty: 'hard' },
-    ]);
-    expect(filled()).toEqual(['game-session-start']);
-    fireEvent.click(screen.getByTestId('game-session-options'));
-    expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
-    expect(shown('play-bots-opponent-help')).toBe(false);
-  });
+  test.each([390, 1440] as const)(
+    'chooses difficulty without a bot card at %i',
+    (width) => {
+      const chosen: GameSessionInput[] = [];
+      mountFrame(
+        () =>
+          soloSetup({
+            onChoose: async (input) => {
+              chosen.push(input);
+            },
+            setup: hostSetup({
+              start: UNREADY,
+              options: {
+                players: null,
+                groups: [],
+                position: 'fixture',
+                editable: true,
+                clock: { minutes: 5, increment: 3 },
+              },
+            }),
+          }),
+        width,
+        'vs-bot'
+      );
+      expect(shown('play-bots-black-person')).toBe(false);
+      expect(shown('play-bots-cancel')).toBe(false);
+      expect(
+        document.querySelector('[data-component="GameOpponentCard"]')
+      ).toBeNull();
+      expect(screen.getByLabelText('Difficulty')).toBeVisible();
+      const strength = screen.getByTestId('play-bots-black-difficulty');
+      expect(strength).toHaveAttribute('data-value', 'medium');
+      fireEvent.click(strength);
+      fireEvent.click(screen.getByTestId('play-bots-black-difficulty-hard'));
+      expect(chosen).toEqual([
+        { operation: 'difficulty', side: 'black', difficulty: 'hard' },
+      ]);
+      expect(filled()).toEqual(['game-session-start']);
+      expect(shown('game-session-options')).toBe(false);
+      expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
+      expect(shown('play-bots-opponent-help')).toBe(false);
+    }
+  );
 }
 
 function soloBotSetupPart3(): void {
@@ -347,7 +353,7 @@ const ARENA_OPTIONS = {
 };
 
 describe('pre-setup game options', () => {
-  test('bot pre-setup surfaces Arena inline, summarizes remaining rules, hides solo You, and omits read-only Players', () => {
+  test('bot pre-setup surfaces Arena inline, shows remaining rules, hides solo You, and omits read-only Players', () => {
     const chosen: GameSessionInput[] = [];
     mountBots(() =>
       entryProps({
@@ -363,9 +369,7 @@ describe('pre-setup game options', () => {
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
 
-    const toggle = screen.getByTestId('game-session-options');
-    expect(toggle.textContent).toContain('Round wins to win: 3 · Classic');
-    fireEvent.click(toggle);
+    expect(shown('game-session-options')).toBe(false);
     expect(shown('game-session-players')).toBe(false);
     expect(shown('game-session-option-speed')).toBe(true);
     expect(screen.getAllByTestId('game-session-option-arena')).toHaveLength(1);
@@ -385,7 +389,7 @@ describe('pre-setup game options', () => {
     expect(shown('game-session-option-arena-labyrinth')).toBe(true);
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
-    fireEvent.click(screen.getByTestId('game-session-options'));
+    expect(shown('game-session-options')).toBe(false);
     expect(shown('game-session-option-speed')).toBe(true);
     expect(shown('game-session-players')).toBe(false);
   });
@@ -406,13 +410,12 @@ test('a fixed difficulty starts without a selector', () => {
   expect(chosen).toEqual(['hard']);
 });
 
-test('optional variants stay under Game settings', () => {
+test('a single optional variant is immediately editable', () => {
   const options = {
     ...ARENA_OPTIONS,
     groups: ARENA_OPTIONS.groups.filter((group) => group.id === 'speed'),
   };
   mountBots(() => entryProps({ setup: hostSetup({ options }) }));
-  expect(shown('game-session-option-speed')).toBe(false);
-  fireEvent.click(screen.getByTestId('game-session-options'));
+  expect(shown('game-session-options')).toBe(false);
   expect(shown('game-session-option-speed')).toBe(true);
 });

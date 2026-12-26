@@ -132,8 +132,6 @@ test('setup settings open inline with no nested cards', async ({ page }) => {
   for (const [story, toggle] of [
     ['puzzles-setup--ready', 'puzzle-more-settings'],
     ['history-tournaments--new-round-robin', 'tournament-settings'],
-    ['games-light-cycles-stage-variants--arena-picker', 'game-session-options'],
-    ['games-pong-stage--court-picker', 'game-session-options'],
   ] as const) {
     await verifyStoryScenario(page, 'screens-' + story, phone);
     const settings = page.locator('[data-settings="inline"]').first();
@@ -143,6 +141,19 @@ test('setup settings open inline with no nested cards', async ({ page }) => {
       settings.locator('button[aria-expanded="true"]').first()
     ).toBeVisible();
     await expect(settings.locator('.cardPaint')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+});
+
+test('game rules are visible without opening settings', async ({ page }) => {
+  for (const story of [
+    'games-light-cycles-stage-variants--arena-picker',
+    'games-pong-stage--court-picker',
+  ]) {
+    await verifyStoryScenario(page, 'screens-' + story, phone);
+    await expect(page.getByTestId('game-session-options')).toHaveCount(0);
+    await expect(page.getByTestId('game-session-setup-seats')).toHaveCount(0);
+    await expect(page.getByTestId('game-session-setup-options')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
   }
 });

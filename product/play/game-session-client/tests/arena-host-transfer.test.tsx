@@ -3,9 +3,9 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import { canCancelSetup } from '@product/game-session-client/setup-return';
 import { useArenaExpired } from '@product/game-session-client/tournament-arena';
-import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
-import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {
   FrameScenario,
@@ -20,13 +20,14 @@ afterEach(cleanup);
 function pendingPairing() {
   const time = createHarnessClock();
   const [host, setHost] = createSignal(false);
-  const sent: GameSessionInput[] = [];
+  let eligible = () => false;
   const seats = [
     setupSeat('white', { kind: 'person', person: 'avery-id' }, 'Avery'),
     setupSeat('black', { kind: 'invitation', person: 'jordan-id' }, 'Jordan'),
   ];
   function Lobby() {
     const expired = useArenaExpired(() => 300_000);
+    eligible = () => canCancelSetup(false, expired(), host());
     return (
       <FrameScenario
         mode="vs-human"
@@ -46,9 +47,6 @@ function pendingPairing() {
                 hostStarts: false,
               },
             }),
-            onChoose: async (input) => {
-              sent.push(input);
-            },
           })
         }
       />
@@ -61,30 +59,25 @@ function pendingPairing() {
       </TaskContext>
     </SyncedClock>
   ));
-  return { clock: time.clock, setHost, sent };
+  return { clock: time.clock, setHost, eligible };
 }
 
-test('a new space host can cancel another creator’s pending Arena pairing only after expiry', async () => {
-  const { clock, setHost, sent } = pendingPairing();
-  const cancel = () => screen.queryByTestId('game-session-cancel');
+test('a new space host can cancel another creator’s pending Arena pairing only after expiry', () => {
+  const { clock, setHost, eligible } = pendingPairing();
+
   setHost(true);
   clock.advance(299_999);
   flush();
-  expect(cancel()).toBeNull();
+  expect(eligible()).toBe(false);
   clock.advance(1);
   flush();
-  expect(screen.getByTestId('game-session-cancel')).toBeEnabled();
+  expect(eligible()).toBe(true);
   expect(screen.queryByTestId('game-session-start')).toBeNull();
   setHost(false);
   flush();
-  expect(cancel()).toBeNull();
+  expect(eligible()).toBe(false);
   setHost(true);
   flush();
-  fireEvent.click(screen.getByTestId('game-session-cancel'));
-  expect(sent).toEqual([]);
-  fireEvent.click(screen.getByRole('button', { name: 'Keep the game' }));
-  expect(sent).toEqual([]);
-  fireEvent.click(screen.getByTestId('game-session-cancel'));
-  fireEvent.click(screen.getByTestId('game-session-cancel-confirm'));
-  await waitFor(() => expect(sent).toEqual([{ operation: 'cancel' }]));
+  expect(eligible()).toBe(true);
+  expect(screen.queryByTestId('game-session-cancel')).toBeNull();
 });
