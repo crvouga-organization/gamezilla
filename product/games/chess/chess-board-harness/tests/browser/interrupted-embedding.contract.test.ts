@@ -2,13 +2,15 @@ import { expect, test } from 'bun:test';
 import { CAPTURE, REPLACEMENT } from '@product/chess-board-harness/positions';
 import { Chess } from 'chess.js';
 import { useBrowserExample } from './browser-fixture';
+import {
+  escapeScriptLiteral,
+  interruptedEmbeddingActionScript,
+} from './interrupted-embedding-script';
 
 const browser = useBrowserExample();
 
 async function act(script: string) {
-  await browser.view.evaluate(
-    `(() => {${script}; return window.boardExample.paint();})()`
-  );
+  await browser.view.evaluate(interruptedEmbeddingActionScript(script));
 }
 async function raster() {
   await act('document.querySelector("[data-testid=browser-board]").focus()');
@@ -34,13 +36,13 @@ test.each([reply.fen(), REPLACEMENT])(
     for (const turn of [false, true]) {
       const orientation = turn ? 'black' : 'white';
       await act(
-        `window.boardExample.reset({fen:${JSON.stringify(CAPTURE)},size:undefined,showCoordinates:false,highlightLastMove:false}); window.boardExample.parent(320); window.boardExample.move('e4','d5'); window.boardExample.freeze(75)`
+        `window.boardExample.reset({fen:${escapeScriptLiteral(CAPTURE)},size:undefined,showCoordinates:false,highlightLastMove:false}); window.boardExample.parent(320); window.boardExample.move('e4','d5'); window.boardExample.freeze(75)`
       );
       expect(
         await browser.view.evaluate<number>('document.getAnimations().length')
       ).toBeGreaterThan(0);
       await act(
-        `window.boardExample.parent(639.5); window.boardExample.configure({orientation:"${orientation}"}); window.boardExample.configure({fen:${JSON.stringify(fen)}}); window.boardExample.advance(1000)`
+        `window.boardExample.parent(639.5); window.boardExample.configure({orientation:${escapeScriptLiteral(orientation)}}); window.boardExample.configure({fen:${escapeScriptLiteral(fen)}}); window.boardExample.advance(1000)`
       );
       await browser.view.evaluate(`(async () => {
         const animations = document.getAnimations();
@@ -67,7 +69,7 @@ test.each([reply.fen(), REPLACEMENT])(
       await act('window.boardExample.advance(1000)');
       expect((await raster()).equals(final)).toBe(true);
       await act(
-        `window.boardExample.reset({fen:${JSON.stringify(fen)},size:undefined,orientation:"${orientation}",showCoordinates:false,highlightLastMove:false,animations:false}); window.boardExample.parent(639.5)`
+        `window.boardExample.reset({fen:${escapeScriptLiteral(fen)},size:undefined,orientation:${escapeScriptLiteral(orientation)},showCoordinates:false,highlightLastMove:false,animations:false}); window.boardExample.parent(639.5)`
       );
       expect((await raster()).equals(final)).toBe(true);
     }
