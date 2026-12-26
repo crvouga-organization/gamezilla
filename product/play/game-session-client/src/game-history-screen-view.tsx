@@ -501,7 +501,15 @@ function HistoryBrowser(props: {
               matches={matches()}
             />
           }
-          filters={type.control()}
+          filters={
+            <>
+              {type.control()}
+              <OlderGames
+                loading={props.history.loading}
+                onLoadMore={props.history.onLoadMore}
+              />
+            </>
+          }
         >
           <Show when={!model.shortList()}>
             <HistoryGames
@@ -512,10 +520,6 @@ function HistoryBrowser(props: {
             />
           </Show>
         </Performance>
-        <OlderGames
-          loading={props.history.loading}
-          onLoadMore={props.history.onLoadMore}
-        />
       </Show>
     </>
   );

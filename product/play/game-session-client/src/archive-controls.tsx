@@ -107,6 +107,7 @@ export function OlderGames(
         label={props.loading ? t`Loading older games…` : t`Load older games`}
         disabled={props.loading}
         run={() => props.onLoadMore?.()}
+        dataSet={{ testid: 'game-history-load-more' }}
       />
     </Show>
   );
