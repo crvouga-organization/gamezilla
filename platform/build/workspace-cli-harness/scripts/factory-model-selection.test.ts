@@ -440,7 +440,25 @@ test('retry budget excludes infra, queued, prefix-mismatch, and merged-SLO threa
     },
   });
   expect(result.items['99']?.countedFailures).toBe(0);
-  expect(result.items['99']?.skip).toBe(false);
+  expect(result.items['99']?.skip).toBe(true);
+  expect(result.items['99']?.modelByWorker['env-a']).toEqual({
+    decision: 'none',
+  });
+});
+
+test('a merged SLO repair pauses dispatch instead of relaunching every sweep (regression: factory-slo-relaunch-loop)', () => {
+  const result = policy({
+    items: [
+      item(3313, { sloRepairMerged: true }),
+      item(3314, { sloRepairMerged: false }),
+    ],
+  });
+  expect(result.items['3313']?.skip).toBe(true);
+  expect(result.items['3313']?.modelByWorker['env-a']).toEqual({
+    decision: 'none',
+  });
+  expect(result.items['3314']?.skip).toBe(false);
+  expect(result.items['3314']?.modelByWorker['env-a']?.decision).toBe('launch');
 });
 
 test('retry budget skips items with three or more counted failures in 6 hours', () => {
