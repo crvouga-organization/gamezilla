@@ -31,6 +31,7 @@
     "@platform/db-schema-shared": "workspace:*",
     "@platform/db-schema-sqlite-shared": "workspace:*",
     "@platform/pubsub-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
     "@platform/sql-client-sqlite-server": "workspace:*",
     "@product/app-pubsub-server": "workspace:*",
     "@types/bun": "catalog:",
