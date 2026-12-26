@@ -236,6 +236,59 @@ function changingStatus(step: number, ply: number) {
   return step === 1 ? 'Atlas to move' : 'Your turn';
 }
 
+function TransitionSurface(props: {
+  square: boolean;
+  step: number;
+  reviewing: boolean;
+  finished: boolean;
+  previous: () => void;
+}): JSX.Element {
+  return (
+    <GameBoardSurface
+      viewportFit={props.square ? 'square' : undefined}
+      players={
+        <GamePlayerRail aria-label="Players">
+          <GamePlayerChip
+            name="You"
+            active={props.step === 0}
+            trailing={
+              <GameClock
+                label="You"
+                value={props.step === 0 ? '10:00' : '9:59'}
+              />
+            }
+          />
+          <GamePlayerChip
+            name={props.step === 1 ? 'Atlas the patient strategist' : 'Atlas'}
+            active={props.step === 1}
+            trailing={
+              <Show when={props.step > 0}>
+                <GameClock label="Atlas" low value="0:08" />
+              </Show>
+            }
+          />
+        </GamePlayerRail>
+      }
+      tools={
+        <Show when={props.reviewing}>
+          <Button title="Previous move" onClick={props.previous} />
+        </Show>
+      }
+    >
+      <Show
+        when={props.square}
+        fallback={
+          <DiscDropBoardExample
+            interactive={!props.reviewing && !props.finished}
+          />
+        }
+      >
+        <SquarePosition />
+      </Show>
+    </GameBoardSurface>
+  );
+}
+
 export function BoardTransitions(props: { square: boolean }): JSX.Element {
   const [step, setStep] = createSignal(0);
   const [ply, setPly] = createSignal(30);
@@ -283,51 +336,13 @@ export function BoardTransitions(props: { square: boolean }): JSX.Element {
             />
           }
         >
-          <GameBoardSurface
-            viewportFit={props.square ? 'square' : undefined}
-            players={
-              <GamePlayerRail aria-label="Players">
-                <GamePlayerChip
-                  name="You"
-                  active={step() === 0}
-                  trailing={
-                    <GameClock
-                      label="You"
-                      value={step() === 0 ? '10:00' : '9:59'}
-                    />
-                  }
-                />
-                <GamePlayerChip
-                  name={step() === 1 ? 'Atlas the patient strategist' : 'Atlas'}
-                  active={step() === 1}
-                  trailing={
-                    <Show when={step() > 0}>
-                      <GameClock label="Atlas" low value="0:08" />
-                    </Show>
-                  }
-                />
-              </GamePlayerRail>
-            }
-            tools={
-              <Show when={reviewing()}>
-                <Button
-                  title="Previous move"
-                  onClick={() => setPly((value) => Math.max(0, value - 1))}
-                />
-              </Show>
-            }
-          >
-            <Show
-              when={props.square}
-              fallback={
-                <DiscDropBoardExample
-                  interactive={!reviewing() && !finished()}
-                />
-              }
-            >
-              <SquarePosition />
-            </Show>
-          </GameBoardSurface>
+          <TransitionSurface
+            square={props.square}
+            step={step()}
+            reviewing={reviewing()}
+            finished={finished()}
+            previous={() => setPly((value) => Math.max(0, value - 1))}
+          />
         </GameBoardTemplate>
       </GameScreen>
     </ExampleRoot>

@@ -299,8 +299,6 @@
         --controls-room: calc(4.5rem + env(safe-area-inset-bottom, 0px));
       }
     }
-    /* The board and controls are anchored to the bottom of the column.
-       Only the upper tracks share remaining space as their content changes. */
     --rail-limit: 14.25rem;
     &:has([data-board-workspace]):not(
         :has([data-game-players], [data-game-slot="companion"])

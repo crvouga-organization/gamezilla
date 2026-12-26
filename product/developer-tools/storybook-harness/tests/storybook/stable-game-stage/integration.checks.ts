@@ -362,7 +362,10 @@ for (const [width, height] of [
       await verifyPlayArea(page);
       await expectFullWidth(page, drawing);
       const layout = await dialogueLayout(page);
-      await page.getByTestId('practice-hint').click();
+      const hint = page.getByTestId('practice-hint');
+      if (!(await hint.isVisible()))
+        await page.getByRole('button', { name: 'More', exact: true }).click();
+      await hint.click();
       expect(await dialogueLayout(page)).toEqual(layout);
       await verifyPlayArea(page);
       expect(await rect(drawing)).toEqual(before);

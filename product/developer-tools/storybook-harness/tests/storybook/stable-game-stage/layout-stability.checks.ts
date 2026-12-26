@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
@@ -20,12 +21,11 @@ function startSampling(page: Page, selector: string) {
       return box && [box.x, box.y, box.width, box.height];
     };
     const start = measure();
-    if (!start || !start[2] || !start[3])
-      throw new Error('Missing initial board');
+    if (!start?.[2] || !start[3]) throw new Error('Missing initial board');
     let frames = 0;
     let missing = 0;
     const maximum = [0, 0, 0, 0];
-    let id = 0;
+    let stopped = false;
     const sample = () => {
       const current = measure();
       frames++;
@@ -37,11 +37,18 @@ function startSampling(page: Page, selector: string) {
             Math.abs(value - (start[i] ?? 0))
           );
         });
-      id = requestAnimationFrame(sample);
     };
-    sample();
+    const frameLimit = 10000;
+    const observe = async () => {
+      for (let frame = 0; frame < frameLimit && !stopped; frame++) {
+        sample();
+        await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+      }
+    };
+    void observe();
     return () => {
-      cancelAnimationFrame(id);
+      stopped = true;
+      if (frames === frameLimit) throw new Error('Board observation timed out');
       return { start, frames, missing, maximum };
     };
   }, selector);
