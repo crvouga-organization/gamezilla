@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
 import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
+import { BunWebviewPopups } from '@platform/ui-testing-bun-webview-shared/bun-webview-popups';
 import { embedInScript } from '@platform/ui-testing-bun-webview-shared/embed-in-script';
 import { Window } from 'happy-dom';
 
@@ -139,5 +140,112 @@ test('driver scripts escape values that would close a script element', async () 
   } finally {
     await driver.close();
     await window.happyDOM.close();
+  }
+});
+
+function createEvaluatedView(
+  window: Window,
+  scripts: string[],
+  getUrl?: () => string
+): BunWebView & { readonly url?: string } {
+  const base: BunWebView = {
+    navigate: async () => undefined,
+    click: async () => undefined,
+    press: async () => undefined,
+    evaluate: async (script) => {
+      scripts.push(script);
+      return window.eval(script);
+    },
+    screenshot: async () => new Uint8Array(),
+    close: () => undefined,
+  };
+  if (getUrl === undefined) return base;
+  return {
+    ...base,
+    get url() {
+      return getUrl();
+    },
+  };
+}
+
+function createPopupBreakoutHarness(popupTestId: string) {
+  const openerWindow = new Window({
+    url: 'http://127.0.0.1:33334/',
+    settings: { enableJavaScriptEvaluation: true },
+  });
+  const popupWindow = new Window({
+    url: 'http://127.0.0.1:33334/oauth/authorize',
+    settings: { enableJavaScriptEvaluation: true },
+  });
+  const markerEl = popupWindow.document.createElement('button');
+  markerEl.setAttribute('data-testid', popupTestId);
+  popupWindow.document.body.appendChild(markerEl);
+
+  const openerScripts: string[] = [];
+  const popupScripts: string[] = [];
+  let currentPopupUrl = 'http://127.0.0.1:33334/oauth/authorize';
+  const openerView = createEvaluatedView(openerWindow, openerScripts);
+  const popupView = createEvaluatedView(
+    popupWindow,
+    popupScripts,
+    () => currentPopupUrl
+  );
+  const popups = new BunWebviewPopups(
+    { timers: createHarnessClock().timers, logger: { warn: () => undefined } },
+    openerView,
+    async () => undefined,
+    { createView: () => popupView }
+  );
+  return {
+    openerWindow,
+    popupWindow,
+    openerScripts,
+    popupScripts,
+    popupView,
+    popups,
+    getPopupUrl: () => currentPopupUrl,
+    setPopupUrl: (url: string) => {
+      currentPopupUrl = url;
+    },
+  };
+}
+
+function assertMarkedScriptsEscaped(
+  scripts: readonly string[],
+  marker: string
+): void {
+  const matched = scripts.filter((script) => script.includes(marker));
+  expect(matched.length).toBeGreaterThan(0);
+  for (const script of matched) assertEscapedScript(script, marker);
+}
+
+test('popup scripts escape href, name, and selector values that would close a script element', async () => {
+  const popupName = `popup${BREAKOUT}`;
+  const popupHref = `http://127.0.0.1:33334/oauth/callback?next=${BREAKOUT}`;
+  const popupTestId = `popup-target${BREAKOUT}`;
+  const selector = `[data-testid=${JSON.stringify(popupTestId)}]`;
+  const harness = createPopupBreakoutHarness(popupTestId);
+  try {
+    await harness.popups.sync();
+    harness.openerWindow.eval(
+      `window.__popupHandle = window.open(${embedInScript(harness.getPopupUrl())}, ${embedInScript(popupName)});`
+    );
+    await harness.popups.sync();
+    harness.setPopupUrl(popupHref);
+    await harness.popups.sync();
+
+    expect(await harness.popups.showing(selector)).toBe(harness.popupView);
+    expect(harness.popupWindow.name).toBe(popupName);
+    expect(
+      harness.openerWindow.eval('window.__popupHandle.location.href')
+    ).toBe(popupHref);
+
+    assertMarkedScriptsEscaped(harness.openerScripts, 'e.href =');
+    assertMarkedScriptsEscaped(harness.popupScripts, 'window.name =');
+    assertMarkedScriptsEscaped(harness.popupScripts, 'document.querySelector(');
+  } finally {
+    await harness.popups.closeAll();
+    await harness.openerWindow.happyDOM.close();
+    await harness.popupWindow.happyDOM.close();
   }
 });
