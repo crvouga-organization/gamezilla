@@ -260,8 +260,12 @@ function CourtHeader(props: PaddleCourtProps): JSX.Element {
             class={styles['activity']}
             data-testid={`${props.testId}-activity`}
           >
-            <span>{activity().label()}</span>
-            <strong>{activity().detail()}</strong>
+            <span>
+              <SwapText>{activity().label()}</SwapText>
+            </span>
+            <strong>
+              <SwapText>{activity().detail()}</SwapText>
+            </strong>
           </div>
         )}
       </Show>

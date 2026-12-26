@@ -40,6 +40,9 @@ test('compact battleship radar keeps cells at least 25px and scrolls within shor
   expect(css).toMatch(
     /@container arena-room \(height < 490px\)[\s\S]*?:has\(\s*\[data-battleship-rounds\]\s*\)\s*\{\s*max-block-size: 100cqb;\s*overflow-y: auto;/
   );
+  expect(css).toMatch(
+    /@container arena-room \(height < 430px\)[\s\S]*?& \.whole \{[\s\S]*?var\(--whole-board-fit, 100%\)/
+  );
 });
 
 test('hearts card table opens player status once the pass action is no longer offered', async () => {

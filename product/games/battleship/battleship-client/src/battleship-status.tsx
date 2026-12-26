@@ -22,7 +22,6 @@ import {
   shotsThrough,
   shotTimeline,
 } from '@product/battleship-shared/battleship-review';
-import type { JSX } from '@solidjs/web';
 import {
   createEffect,
   createMemo,
@@ -160,22 +159,19 @@ function createReviewTools(
           setShow(!show());
         }}
       />
-      <Show when={show()}>
-        <Narrative purpose="guidance" update="event" liveValue>
-          {reviewHint(battle(), events()[cursor() - 1])}
-        </Narrative>
-      </Show>
+      <Narrative purpose="setup" update="event" liveValue>
+        {reviewHint(battle(), events()[cursor() - 1])}
+      </Narrative>
     </>
   );
 }
 function reviewStats(position: () => BattleshipPosition) {
   return (
     <>
-      {' '}
-      <Narrative purpose="guidance" update="event">
+      <Narrative purpose="setup" update="event">
         {recapStats('white', position().shots.white)}
       </Narrative>
-      <Narrative purpose="guidance" update="event">
+      <Narrative purpose="setup" update="event">
         {recapStats('black', position().shots.black)}
       </Narrative>
     </>
@@ -227,40 +223,15 @@ export function useBattleReview(battle: () => BattleshipPosition) {
         run={reset}
       />
       {tools()}
-      <Narrative purpose="guidance" update="event" liveValue>
+      <Narrative purpose="setup" update="event" liveValue>
         {launchText(events(), cursor())}
       </Narrative>
       {reviewStats(position)}
     </>
   );
-  const controls = () => (
-    <Show when={battle().winner}>
-      <ReplayControls reset={reset} steps={steps} />
-    </Show>
-  );
+  const controls = () => <Show when={battle().winner}>{steps()}</Show>;
   const fleets = createMemo(() => revealedFleets(battle()));
   return { position, controls, fleets };
-}
-
-function ReplayControls(props: {
-  reset: () => void;
-  steps: () => JSX.Element;
-}) {
-  const [open, setOpen] = createSignal(false);
-  return (
-    <>
-      <Action
-        purpose="alternative"
-        label={open() ? t`Close replay` : t`Replay moves`}
-        expanded={open()}
-        run={() => {
-          if (open()) props.reset();
-          setOpen(!open());
-        }}
-      />
-      <Show when={open()}>{props.steps()}</Show>
-    </>
-  );
 }
 
 export const LOCK_ON_MS = 900;

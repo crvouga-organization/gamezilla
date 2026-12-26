@@ -386,25 +386,27 @@ export function usePeoplePicker(
   });
   const active = createMemo(() => canSearch() && open());
   const debounced = useDebouncedSearchQuery(query, active);
-  const session = createPickerSession(active, query, debounced, (current) => {
-    const known = useKnownUserProfiles(current);
-    const search = current()
-      ? usePeopleSearch(current, current, canSearch)
-      : undefined;
-    return {
-      choices: createProfileChoices(
-        known.matches,
-        listedIds,
-        () => search?.results ?? []
-      ),
-      loading: () => known.isLoading() || search?.searching === true,
-    };
+  const live = createMemo(() => (active() ? query().trim() : undefined));
+  const known = createMemo(() => {
+    const text = live();
+    if (text === undefined) return undefined;
+    return untrack(() => useKnownUserProfiles(() => text));
   });
+  const remote = createPickerSession(active, query, debounced, (current) =>
+    current() ? usePeopleSearch(current, current, canSearch) : undefined
+  );
+  const knownMatches = createMemo(() => known()?.matches());
+  const remoteResults = createMemo(() => remote()?.results ?? []);
+  const choices = createProfileChoices(knownMatches, listedIds, remoteResults);
   return {
     canSearch,
     setOpen,
-    choices: () => session()?.choices(),
-    searching: () => active() && (session()?.loading() ?? true),
+    choices: () => choices(),
+    searching: () =>
+      active() &&
+      ((known()?.isLoading() ?? true) ||
+        (live() !== '' &&
+          (debounced() !== live() || remote()?.searching === true))),
   };
 }
 

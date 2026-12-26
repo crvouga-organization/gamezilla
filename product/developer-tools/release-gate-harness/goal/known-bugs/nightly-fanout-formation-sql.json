@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly match formation now starts with the waits pool query, so the fanout cost harness looks for that statement instead of the old distinct partition select.",
+  "regressionTest": "product/game-catalog/game-plugins-harness/tests/matchmaking-fanout-cost.test.ts"
+}

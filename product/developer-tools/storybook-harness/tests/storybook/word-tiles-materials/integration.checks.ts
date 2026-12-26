@@ -23,14 +23,14 @@ for (const width of [390, 1440]) {
           const icon = root.locator('[data-component="GameTile"]');
           await expect(icon).toBeVisible();
           await expect(icon).toHaveAttribute('aria-hidden', 'true');
-          await expect(icon.locator('svg text')).toHaveText([
-            'C',
-            '3',
-            'A',
-            '1',
-            'T',
-            '1',
-          ]);
+          // regression: nightly-word-tiles-artwork-svg-text
+          await expect(icon.locator('svg text')).toHaveCount(0);
+          await expect(
+            icon.locator('rect[data-state="committed"]')
+          ).toHaveCount(3);
+          await expect(
+            icon.locator('g[fill="var(--word-ink)"] path')
+          ).toHaveCount(6);
           const cover = await icon.locator(':scope > span').evaluate((node) => {
             const paint = getComputedStyle(node, '::after');
             return {

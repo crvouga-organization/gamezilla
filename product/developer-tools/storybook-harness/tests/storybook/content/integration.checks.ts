@@ -126,9 +126,8 @@ for (const sample of [
     await open(page, sample.story, 390);
     const owner = page.locator(sample.owner);
     await expect(owner).toHaveCount(1);
-    const label = owner
-      .locator('p:not([aria-hidden="true"] p)')
-      .filter({ hasText: sample.label });
+    // regression: nightly-loading-feedback-label-not-paragraph
+    const label = owner.getByText(sample.label, { exact: true });
     await expect(label).toBeVisible();
     expect(await textBounds(label)).toEqual([]);
     const box = await owner.boundingBox();

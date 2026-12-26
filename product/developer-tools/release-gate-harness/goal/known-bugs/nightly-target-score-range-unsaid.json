@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly Light Cycles refused an out-of-range target score without telling the creator the allowed range. Count options now show From min to max beside the stepper.",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-setup.test.tsx"
+}

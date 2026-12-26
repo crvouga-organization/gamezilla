@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly four-seat Find no longer printed the group size on the idle screen. The count now lives in How it works, so the harness reads that help text.",
+  "regressionTest": "product/game-catalog/game-plugins-harness/tests/multiseat-feedback.test.ts"
+}

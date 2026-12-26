@@ -426,6 +426,7 @@ function scanCssFileForHasViolations(file: string): string[] {
   ).map((rule) => `${relPath}: ${rule.label}`);
 }
 
+// regression: nightly-puzzle-actions-universal-has
 test('audited UI and game CSS modules contain zero global-invalidation :has() patterns', () => {
   const auditedRoots = [
     'platform/ui/ui-client/src',

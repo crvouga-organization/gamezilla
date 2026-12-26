@@ -9197,7 +9197,7 @@
                           "product/play/specs/game-session-clock.feature#rule-running-out-of-time-ends-play-even-when-a-move-arrives-at-that-moment",
                           "product/play/specs/game-session-clock.feature#rule-the-creator-may-choose-an-untimed-game-session-only-before-it-starts",
                           "product/play/specs/game-session-sides.feature#rule-the-creator-changes-the-participants-only-before-the-game-session-starts",
-                          "product/play/specs/game-session-sides.feature#rule-bots-play-only-in-a-game-session-against-a-bot-where-every-side-but-the-creator-s-is-a-bot-from-the-start",
+                          "product/play/specs/game-session-sides.feature#rule-a-bot-game-starts-with-bots-in-every-other-seat-friends-can-fill-spare-open-seats-with-bots-at-offered-strengths-while-keeping-at-least-two-places-for-people",
                           "product/play/specs/game-session-sides.feature#rule-one-person-takes-at-most-one-side",
                           "product/play/specs/game-session-sides.feature#rule-swapping-the-sides-requires-people-to-become-ready-again",
                           "product/play/specs/game-session-sides.feature#rule-a-closed-side-cannot-be-claimed",
@@ -9329,7 +9329,7 @@
                         "snapshot": "Side choices cannot duplicate a person or bypass the creator’s authority.",
                         "confidence": "assumed",
                         "source": [
-                          "product/play/specs/game-session-sides.feature#scenario-a-game-session-with-people-has-no-bot-to-assign",
+                          "product/play/specs/game-session-sides.feature#scenario-a-two-seat-game-session-with-people-has-no-spare-seat-for-a-bot",
                           "product/play/specs/game-session-open-places.feature#scenario-someone-else-cannot-release-the-second-side",
                           "product/play/specs/game-session-sides.feature#scenario-a-closed-side-refuses-another-person"
                         ],

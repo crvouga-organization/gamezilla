@@ -193,12 +193,16 @@ function renderOptions(editable: boolean) {
   return { applied, settle: () => settle() };
 }
 
+// regression: nightly-target-score-range-unsaid
 test('the host steps a count option, which applies the choice it encodes', async () => {
   const options = renderOptions(true);
   const value = screen.getByTestId('game-session-option-target-score-value');
   expect(value.getAttribute('aria-valuenow')).toBe('3');
   expect(value.getAttribute('aria-valuemin')).toBe('1');
   expect(value.getAttribute('aria-valuemax')).toBe('9');
+  expect(
+    screen.getByTestId('game-session-option-target-score-range').textContent
+  ).toContain('From 1 to 9');
   fireEvent.click(
     screen.getByTestId('game-session-option-target-score-increase')
   );

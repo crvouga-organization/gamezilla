@@ -19,8 +19,7 @@ function heldFrames(): AnimationFramePort & { paint: () => void } {
 }
 
 async function drain(): Promise<void> {
-  await Promise.resolve();
-  await Promise.resolve();
+  for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
 }
 
 test('afterFirstRender resolves in the task after the next frame', async () => {
@@ -76,6 +75,28 @@ test('afterNextPaint resolves in the task after the next paint and falls back wh
   time.clock.advance(1);
   await drain();
   expect(hidden).toBe(true);
+});
+
+// regression: nightly-paint-turns-share-one-frame
+test('afterNextPaint finishes concurrent waiters on separate paint frames', async () => {
+  const time = createHarnessClock();
+  const frames = heldFrames();
+  const order: string[] = [];
+  void afterNextPaint(time.timers, frames).then(() => order.push('first'));
+  void afterNextPaint(time.timers, frames).then(() => order.push('second'));
+
+  await drain();
+  expect(order).toEqual([]);
+
+  frames.paint();
+  time.clock.advance(0);
+  await drain();
+  expect(order).toEqual(['first']);
+
+  frames.paint();
+  time.clock.advance(0);
+  await drain();
+  expect(order).toEqual(['first', 'second']);
 });
 
 test('createSerializedPaintYield mounts concurrent deferred callers on separate paint frames', async () => {

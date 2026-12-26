@@ -101,7 +101,7 @@ export async function targetScoreRefusalShown(
   const range = (await actorUi(s, actor)).get(TARGET_RANGE);
   return (
     (await range.isVisible()) &&
-    ((await range.text()) ?? '').includes('from 1 to 9')
+    ((await range.text()) ?? '').toLowerCase().includes('from 1 to 9')
   );
 }
 

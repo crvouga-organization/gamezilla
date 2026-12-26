@@ -31,8 +31,17 @@ function formatProblem(entry: BrowserConsoleEntry): string {
   return `  [${entry.kind}] ${entry.url}: ${detail}`;
 }
 
+function isScriptlessFrameNoise(message: string): boolean {
+  return (
+    message.includes("Blocked script execution in 'about:srcdoc'") &&
+    message.includes('sandboxed') &&
+    message.includes('allow-scripts')
+  );
+}
+
 function recordEntry(state: TrackerState, entry: BrowserConsoleEntry): void {
   if (!isLayoutGoverned(entry.url)) return;
+  if (isScriptlessFrameNoise(entry.message)) return;
   state.entries.push(entry);
 }
 

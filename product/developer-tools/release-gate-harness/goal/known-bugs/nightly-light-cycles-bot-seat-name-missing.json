@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly Light Cycles practice setup listed each bot as a difficulty choice without the play-bots seat name, so the harness could not read Nova as a medium or hard bot. Each multi-bot choice now shows Bot (level) under the same seat test id as a single practice opponent.",
+  "regressionTest": "product/games/light-cycles/specs/light-cycles-bots-and-modes.feature"
+}

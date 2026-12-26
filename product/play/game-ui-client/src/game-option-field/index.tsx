@@ -225,6 +225,11 @@ function CountOption(props: { field: GameOptionCountField }): JSX.Element {
                 { 'text-destructive': message().tone === 'error' },
               ]}
               data-tone={message().tone ?? 'hint'}
+              data-testid={
+                props.field.testId === undefined
+                  ? undefined
+                  : `${props.field.testId}-range`
+              }
             >
               {message().text}
             </p>
@@ -385,6 +390,7 @@ function CountRule(props: { rule: Named & GameRuleCount }) {
       min={min()}
       max={max()}
       onChange={draft.change}
+      message={{ text: t`From ${min()} to ${max()}` }}
     />
   );
 }

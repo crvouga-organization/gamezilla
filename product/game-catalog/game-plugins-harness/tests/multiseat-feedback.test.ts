@@ -106,6 +106,7 @@ test('four-seat resign confirmation explains the draw that all players receive',
 }, 180_000);
 
 // regression: multiseat-matchmaking-count
+// regression: nightly-four-seat-find-help-count
 test('a four-seat search states its required group size before and while waiting', async () => {
   await using s = await openConformanceHarness();
   await s.apply(signInWithGoogle, 'alice');
@@ -114,7 +115,9 @@ test('a four-seat search states its required group size before and while waiting
   expect(
     await s.read(shownMultiplayerText, 'alice', 'multiplayer-find')
   ).toContain('Find players');
-  expect(await s.read(actorHtml, 'alice')).toContain('4 players including you');
+  expect(
+    await s.read(shownMultiplayerText, 'alice', 'multiplayer-find-players')
+  ).toContain('3 more players');
   await s.apply(
     pressControlWithKeyboard,
     'alice',

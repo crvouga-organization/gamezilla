@@ -304,9 +304,9 @@
   --activity-space: calc(var(--ui-space-8) + var(--ui-space-2));
 }
 .activity {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   min-height: var(--ui-space-8);
   padding-inline: var(--ui-space-3);
   gap: var(--ui-space-2);
@@ -317,19 +317,16 @@
   font-size: var(--ui-font-size-sm);
   font-variant-numeric: tabular-nums;
 }
+.activity span,
 .activity strong {
-  flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity strong {
   color: var(--ui-color-game-pong-two);
   text-align: end;
-}
-
-.activity span:empty {
-  display: none;
-}
-.activity span:empty + strong {
-  text-align: start;
 }
 
 @media (orientation: landscape) and (max-height: 560px) {

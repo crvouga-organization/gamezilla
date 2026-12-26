@@ -13,10 +13,8 @@ import {
 
 export type {
   FactoryPolicyInput,
-  ItemSample,
   ModelSelectionInput,
   ProviderSample,
-  QuotaErrorSample,
   ThreadSample,
 } from './factory-model-input';
 export {
@@ -32,13 +30,13 @@ export type ModelSelection =
     }
   | { readonly decision: 'none' };
 
-export type QuotaCheckTarget = {
+type QuotaCheckTarget = {
   readonly environmentId: string;
   readonly threadId: string;
   readonly providerInstanceId: string;
 };
 
-export type ItemPolicyDecision = {
+type ItemPolicyDecision = {
   readonly countedFailures: number;
   readonly skip: boolean;
   readonly excludeInstanceId?: string;
@@ -73,7 +71,7 @@ const RETRY_WINDOW_MS = 6 * 60 * 60_000;
 const MIN_WORK_ITEMS = 15;
 const MAX_ITEM_RETRIES = 3;
 
-export const MODEL_PREFERENCES: readonly Preference[] = [
+const MODEL_PREFERENCES: readonly Preference[] = [
   {
     family: 'grok',
     preferredInstanceIds: ['grok_2'],
