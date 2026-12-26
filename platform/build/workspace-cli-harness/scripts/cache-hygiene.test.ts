@@ -361,7 +361,10 @@ test('stale derived files are reported with the one command that fixes them', ()
   ).toEqual([]);
   const [edges, slices, lists] = derivedViolations({
     srcEdges: ['platform/db/a/turbo.json'],
-    biomeSlices: ['biome.shared.json', 'platform/db/a/biome-scope.json'],
+    biomeSlices: [
+      'platform/build/workspace-cli-harness/biome.shared.json',
+      'platform/db/a/biome-scope.json',
+    ],
     tsconfigLists: ['tsconfig.paths.json'],
   });
   expect(edges?.message).toContain('bun run cache:sync');

@@ -17,7 +17,7 @@ export default defineConfig({
     linguiMacro({
       descriptorFields: 'all',
       linguiConfig: getConfig({
-        configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
+        configPath: resolve(repoRoot, 'lingui.config.ts'),
       }),
     }),
     solid(),
