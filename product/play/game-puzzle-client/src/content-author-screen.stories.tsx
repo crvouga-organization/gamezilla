@@ -1,4 +1,4 @@
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import {
   markWritten,
   storedText,
@@ -18,7 +18,7 @@ import { StoryPuzzleGame, type StoryWrite } from './content-story-game.example';
 
 type AuthorStoryProps = {
   readonly documentId: string;
-  readonly content: ContentLibrary;
+  readonly content: PuzzlePacksLibrary;
   readonly place: ContentBuilderPlace;
   readonly onOpen: (subject: unknown) => void;
 };
@@ -104,7 +104,7 @@ const PACK_ARGS = {
 
 const meta = {
   id: 'screens-puzzle-packs-builder-session',
-  title: 'Screens/Space/Puzzle packs/Builder session',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Packs/Builder session',
   component: ContentAuthorScreen,
   render: (args) => (
     <AuthorStory

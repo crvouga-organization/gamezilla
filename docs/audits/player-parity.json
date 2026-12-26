@@ -650,7 +650,7 @@
       "partial": "daily",
       "gap": "Check account changes, device sleep and synchronized choices. Add verified content for other games.",
       "accept": "Offer one published puzzle per UTC date, reopen attempts and avoid duplicate credit.",
-      "evidence": "game-puzzle-client-ts/tests/puzzle-daily.test.tsx, games-harness-ts/tests/daily-pack-puzzle.test.ts, runtime-harness-ts/tests/daily-pack-challenge.test.ts, game-puzzle-client-ts/tests/content-daily-challenge.test.tsx"
+      "evidence": "product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-feed-daily.test.tsx, product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts, product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts, product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx"
     },
     {
       "features": ["standings", "cross-game events"],
@@ -927,7 +927,7 @@
       "partial": "packs",
       "gap": "Uses best stars and recent activity for shipped revisions. No rating calibration or personal mistake generation.",
       "accept": "Resume unfinished replays first. Surface 1, 2 and 3 star reviews after 1, 3 and 7 UTC days respectively, without duplicating the daily pick. Recover attempts beyond the recent page.",
-      "evidence": "game-puzzle-client-ts/tests/{content-daily-challenge,content-pack-return}.test.tsx and game-puzzle-shared-ts/tests/pack-progress-query.test.ts"
+      "evidence": "product/play/game-puzzle-client/tests/puzzle-practice/{daily-puzzles/puzzle-pack-daily,puzzle-packs/puzzle-pack-return}.test.tsx and product/play/game-puzzle-shared/tests/pack-progress-query.test.ts"
     },
     {
       "features": ["path obstruction check"],

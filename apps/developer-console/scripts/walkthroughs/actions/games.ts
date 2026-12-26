@@ -1,5 +1,4 @@
 import { expect } from '@playwright/test';
-import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
 import { passThreeHeartsCards } from '@product/app-shell-harness/hearts-trick-journey';
 import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
 import {
@@ -15,6 +14,7 @@ import {
   expectNextPuzzleReady,
   solveChessPuzzleByHint,
 } from '@product/app-shell-harness/puzzle-gestures';
+import { openPuzzlePacksLibrary } from '@product/app-shell-harness/puzzle-packs-library-navigation';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
@@ -138,7 +138,7 @@ function packs(id: string, name: string): Plan {
                 .first()
                 .waitFor();
             }
-            await openContentLibrary(a.ui, id, section);
+            await openPuzzlePacksLibrary(a.ui, id, section);
             await a.see(control);
           }
         );
@@ -326,7 +326,7 @@ export const games: Plan[] = [
         async () => {
           await startChessPuzzle(a.ui);
           await expectPuzzlePlayable(a.ui);
-          await a.see(H.chessPuzzleBoard);
+          await a.see(H.puzzleFeedBoard);
         }
       );
       await d.step(
@@ -335,9 +335,9 @@ export const games: Plan[] = [
         'A summary replaces the puzzle',
         async () => {
           await solveChessPuzzleByHint(a.ui).catch(async (e) => {
-            if (!(await a.loc(H.chessPuzzleSummary).isVisible())) throw e;
+            if (!(await a.loc(H.puzzleFeedSummary).isVisible())) throw e;
           });
-          await a.see(H.chessPuzzleSummary);
+          await a.see(H.puzzleFeedSummary);
           await a.verify('Puzzle solved', () =>
             a.page.getByText('Solved', { exact: true }).first().innerText()
           );
@@ -349,7 +349,7 @@ export const games: Plan[] = [
         'A new challenge is ready',
         async () => {
           await expectNextPuzzleReady(a.ui);
-          await a.see(H.chessPuzzleBoard);
+          await a.see(H.puzzleFeedBoard);
         }
       );
     },
@@ -465,7 +465,7 @@ games.push({
       async () => {
         await startChessPuzzle(a.ui);
         await expectPuzzlePlayable(a.ui);
-        await a.see(H.chessPuzzleActionSkip);
+        await a.see(H.puzzleFeedActionSkip);
       }
     );
     await d.step(
@@ -473,9 +473,9 @@ games.push({
       'Skip the puzzle',
       'The attempt is marked skipped and the next puzzle is offered',
       async () => {
-        await a.hit(H.chessPuzzleActionSkip);
-        await a.see(H.chessPuzzleSummary, 'skipped');
-        await a.see(H.chessPuzzleSummaryNext);
+        await a.hit(H.puzzleFeedActionSkip);
+        await a.see(H.puzzleFeedSummary, 'skipped');
+        await a.see(H.puzzleFeedSummaryNext);
       }
     );
     await d.step(
@@ -484,8 +484,8 @@ games.push({
       'Another puzzle is playable',
       async () => {
         await expectNextPuzzleReady(a.ui);
-        await a.see(H.chessPuzzleBoard);
-        await a.absent(H.chessPuzzleSummary);
+        await a.see(H.puzzleFeedBoard);
+        await a.absent(H.puzzleFeedSummary);
       }
     );
   },

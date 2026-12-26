@@ -1,6 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
-import type { BundledPuzzle } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzle } from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   type NotationPair,
   type NumberlinkNotation,

@@ -352,7 +352,8 @@ function validateThemesSection(
     SoundThemeId,
     ReadonlyMap<FeedbackEventId, string | null>
   >();
-  for (const theme of VALID_THEMES) result.set(theme, new Map());
+  for (const theme of VALID_THEMES)
+    result.set(theme, new Map<FeedbackEventId, string | null>());
   if (rawThemes === undefined) return result;
   if (!isRecord(rawThemes)) {
     pushIssue(ctx, {

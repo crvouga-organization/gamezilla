@@ -19,7 +19,7 @@ type AttemptInput = {
 
 const KEEP_ATTEMPTS = 'product/puzzles/specs/keep-attempts.feature';
 const PUZZLE_CONTENT =
-  'platform/turn-game/turn-game-shared/src/puzzle-content.ts';
+  'platform/turn-game/turn-game-shared/src/game-puzzle-packs.ts';
 
 const CONTRACTS: readonly Contract<AttemptAspect>[] = [
   {

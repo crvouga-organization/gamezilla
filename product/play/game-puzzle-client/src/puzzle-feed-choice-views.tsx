@@ -3,10 +3,10 @@ import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type {
   PuzzleAutoAdvance,
   PuzzleFeedHistoryFilter,
-} from '@product/game-puzzle-shared/feed-config';
+} from '@product/game-puzzle-shared/puzzle-feed-config';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
+import type { PuzzleFeedSettingsModel } from './puzzle-feed-play-screen-model';
 
 type FeedOption<Key extends string> = {
   readonly key: Key;
@@ -80,7 +80,7 @@ export function PuzzleFeedHistoryView(props: {
       title={t`Play history`}
       choices={HISTORY}
       selected={props.feed.config.historyFilter}
-      testId={Handles.chessPuzzleFeedHistorySegment}
+      testId={Handles.puzzleFeedHistorySegment}
       onChoose={(historyFilter) => props.feed.onChange({ historyFilter })}
     />
   );
@@ -96,7 +96,7 @@ export function PuzzleFeedAdvanceView(props: {
       title={t`After solving`}
       choices={ADVANCE}
       selected={props.feed.config.autoAdvance}
-      testId={Handles.chessPuzzleFeedAutoAdvanceSegment}
+      testId={Handles.puzzleFeedAutoAdvanceSegment}
       onChoose={(autoAdvance) => props.feed.onChange({ autoAdvance })}
     />
   );

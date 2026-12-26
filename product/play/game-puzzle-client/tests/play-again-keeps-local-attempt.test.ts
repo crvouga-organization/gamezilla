@@ -11,7 +11,7 @@ import {
 } from '@platform/sync-engine-client/mutation-upload-queue';
 import { healOptimisticPeerOrphans } from '@platform/sync-engine-client/optimistic-peer-rows';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
 import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
 import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
@@ -29,7 +29,7 @@ type AttemptDb = ReturnType<typeof SqlClientImplEmulatesSqlite.open>;
 type KeptMutation = ReturnType<typeof keptAttemptMutations>[number];
 
 function keptAttemptMutations() {
-  const catalog = createPuzzleContentCatalog([]);
+  const catalog = createPuzzlePacksCatalog([]);
   return [
     restartPuzzleAttemptMutation(catalog),
     startPuzzleAttemptMutation(catalog),

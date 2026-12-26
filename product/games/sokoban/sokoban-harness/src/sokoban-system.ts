@@ -1,8 +1,8 @@
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   BundledPuzzlePack,
-  PuzzleContent,
-} from '@platform/turn-game-shared/puzzle-content';
+  PuzzlePacks,
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   type ContentHarness,
   type ContentHarnessGame,
@@ -13,16 +13,16 @@ import type { ExampleRules } from '@product/game-puzzle-harness/example-app-rule
 import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
 import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
 import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 import { SOKOBAN_ACTIONS } from './sokoban-action-list';
 import { SAVED_SOKOBAN } from './sokoban-invariants';
 
-function sokobanContentFor(rules: ExampleRules): PuzzleContent {
+function sokobanContentFor(rules: ExampleRules): PuzzlePacks {
   return {
-    ...sokobanPuzzleContent,
+    ...sokobanPuzzlePacks,
     get rulesVersion() {
-      return sokobanPuzzleContent.rulesVersion + rules.version - 1;
+      return sokobanPuzzlePacks.rulesVersion + rules.version - 1;
     },
   };
 }
@@ -41,7 +41,7 @@ function shippedPacks(): readonly BundledPuzzlePack[] {
   ];
 }
 
-const client = sokobanGameClient.puzzleContent;
+const client = sokobanGameClient.puzzlePacks;
 if (client === undefined) throw new Error('Sokoban registers no puzzle client');
 
 const SOKOBAN_GAME: ContentHarnessGame = {

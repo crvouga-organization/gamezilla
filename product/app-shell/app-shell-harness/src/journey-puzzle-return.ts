@@ -126,16 +126,16 @@ export async function savedWrong(w: AppWorld): Promise<Path> {
       }),
       hosted(d),
       via('Opens chess choices', 'Games: Chess choices', async () => {
-        await d.see(H.chessPuzzlePlayScreen);
+        await d.see(H.puzzleFeedPlayScreen);
       }),
       via('Opens chess puzzles', 'App: Puzzles', async () => {
-        await d.see(H.chessPuzzlePlayScreen);
+        await d.see(H.puzzleFeedPlayScreen);
       }),
       via(
         'The saved attempt has a wrong-move result',
         'Puzzles: Wrong move',
         async () => {
-          await d.see(H.chessPuzzleActionRetry);
+          await d.see(H.puzzleFeedActionRetry);
           expect(await readPuzzleState(d.s, d.id)).toBe('wrong');
         }
       ),
@@ -169,10 +169,10 @@ function openMateInTwo(d: Device): Transition {
     await d.w.s.apply(openPuzzleFeedSettings, d.id);
     await d.hit('puzzle-more-settings');
     await d.hit('puzzle-theme-settings');
-    await d.hit(H.chessPuzzleFeedThemeOption('mateIn2'));
+    await d.hit(H.puzzleFeedThemeOption('mateIn2'));
     await d.hit('puzzle-theme-settings-close');
     await d.w.s.apply(savePuzzleFeedSettings, d.id);
-    await d.see(H.chessPuzzlePlayScreen);
+    await d.see(H.puzzleFeedPlayScreen);
     expect(await isPuzzleAttemptRated(d.s, d.id)).toBe(true);
   });
 }
@@ -202,7 +202,7 @@ export async function help(w: AppWorld): Promise<Path> {
         await w.s.apply(playNextSolutionMove, d.id);
         await waitSolverMayMove(d.s, d.id);
         await w.s.advanceTime(1200);
-        await d.see(H.chessPuzzleMovePly(2));
+        await d.see(H.puzzleFeedMovePly(2));
         fen = await board(d);
         expect(fen).toBeTruthy();
       }),
@@ -214,9 +214,9 @@ export async function help(w: AppWorld): Promise<Path> {
         expect(await readPuzzleOnBoard(d.s, d.id)).toBe(initial);
         expect(await starts(d)).toHaveLength(1);
         expect(
-          await d.ui.get(H.chessPuzzleSummary).attribute('data-outcome')
+          await d.ui.get(H.puzzleFeedSummary).attribute('data-outcome')
         ).toBe('solved');
-        await d.text(H.chessPuzzleStatusLabel, 'Failed');
+        await d.text(H.puzzleFeedStatusLabel, 'Failed');
       },
     },
   };
@@ -227,8 +227,8 @@ function reviewAndReturn(d: Device, reached: () => string | null) {
       'Reviews an earlier reached position',
       'Puzzles: Reviewing',
       async () => {
-        await d.hit(H.chessPuzzleMovePly(0));
-        await d.see('chess-puzzle-return-live');
+        await d.hit(H.puzzleFeedMovePly(0));
+        await d.see('puzzle-feed-return-live');
         expect(await board(d)).not.toBe(reached());
       }
     ),
@@ -236,8 +236,8 @@ function reviewAndReturn(d: Device, reached: () => string | null) {
       'Returns to the current puzzle position',
       'Puzzles: Solving',
       async () => {
-        await d.hit('chess-puzzle-return-live');
-        await d.hidden('chess-puzzle-return-live');
+        await d.hit('puzzle-feed-return-live');
+        await d.hidden('puzzle-feed-return-live');
         expect(await board(d)).toBe(reached());
       }
     ),
@@ -245,7 +245,7 @@ function reviewAndReturn(d: Device, reached: () => string | null) {
 }
 
 async function signInAtLimit(d: Device) {
-  await d.hit(H.chessPuzzleLimit + '-action');
+  await d.hit(H.puzzleFeedLimit + '-action');
   await d.hit(H.authMethodGoogle);
   await completeProviderSignIn({
     s: d.s,
@@ -255,10 +255,10 @@ async function signInAtLimit(d: Device) {
     done: () => signedInToastShown(d.ui),
   });
   await dismissSignedIn(d.ui);
-  await d.hidden(H.chessPuzzleLimit);
+  await d.hidden(H.puzzleFeedLimit);
   await d.w.s.advanceTime(1000);
-  if (await d.ui.get(H.chessPuzzleStart).isVisible())
-    await d.hit(H.chessPuzzleStart);
+  if (await d.ui.get(H.puzzleFeedStart).isVisible())
+    await d.hit(H.puzzleFeedStart);
 }
 export async function limit(w: AppWorld): Promise<Path> {
   const d = await device(w);
@@ -278,8 +278,8 @@ export async function limit(w: AppWorld): Promise<Path> {
         'Requests another rated puzzle past the guest allowance',
         'Puzzles: Daily allowance reached',
         async () => {
-          await d.hit(H.chessPuzzleSummaryNext);
-          await d.see(H.chessPuzzleLimit);
+          await d.hit(H.puzzleFeedSummaryNext);
+          await d.see(H.puzzleFeedLimit);
           await d.guest();
           expect(await starts(d)).toHaveLength(20);
         }
@@ -313,7 +313,7 @@ function editPuzzleDifficulty(
   return [
     via('Opens puzzle feed choices', 'App: Puzzle feed', async () => {
       await w.s.apply(openPuzzleFeedSettings, d.id);
-      await d.see(H.chessPuzzleFeedOffsetIncrease);
+      await d.see(H.puzzleFeedOffsetIncrease);
     }),
     via(
       'Edits the feed with permission',
@@ -360,14 +360,14 @@ export async function feed(w: AppWorld): Promise<Path> {
         'Puzzle Feed: Feed saved',
         async () => {
           await w.s.apply(savePuzzleFeedSettings, d.id);
-          await d.hidden(H.chessPuzzleFeedOffsetIncrease);
+          await d.hidden(H.puzzleFeedOffsetIncrease);
         }
       ),
       via(
         'Returns to puzzles after saving the feed',
         'App: Puzzles',
         async () => {
-          await d.see(H.chessPuzzlePlayScreen);
+          await d.see(H.puzzleFeedPlayScreen);
         }
       ),
       via('The puzzle becomes ready', 'Puzzles: Solving', async () => {
@@ -387,7 +387,7 @@ export async function feed(w: AppWorld): Promise<Path> {
 export async function practice(w: AppWorld): Promise<Path> {
   const d = await device(w);
   await w.journey.openLink('/chess/puzzle/01Xbe');
-  await d.see(H.chessPuzzleBoardFrame);
+  await d.see(H.puzzleFeedBoardFrame);
   expect(await solving(d)).toBe('01Xbe');
   await solve(d)[2]();
   await w.s.apply(stopSpace, d.id);
@@ -400,7 +400,7 @@ export async function practice(w: AppWorld): Promise<Path> {
         expect(await starts(d)).toHaveLength(1);
         await w.journey.openLink('/chess/puzzle/01Xbe');
         await takeSpaceControlIfNeeded(d.ui);
-        await d.see(H.chessPuzzleBoardFrame);
+        await d.see(H.puzzleFeedBoardFrame);
       }),
       via(
         'The linked puzzle opens for practice',

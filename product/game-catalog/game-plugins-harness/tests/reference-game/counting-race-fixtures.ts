@@ -1,4 +1,4 @@
-import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { GameFixtures } from '@product/game-session-harness/harness-game';
 import type {
   KnownPuzzles,

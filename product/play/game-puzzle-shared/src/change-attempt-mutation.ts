@@ -7,7 +7,7 @@ import {
   type MutationDb,
   MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import {
   readMutationPermissionSnapshot,
   requireInMutationSnapshot,
@@ -148,7 +148,7 @@ function readChangeAttemptAhead(
 }
 
 export const changePuzzleAttemptMutation = (
-  puzzleContents: PuzzleContentCatalog
+  puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'changePuzzleAttempt',
@@ -157,10 +157,10 @@ export const changePuzzleAttemptMutation = (
     args: changeAttemptArgs,
     readAhead: readChangeAttemptAhead,
     async run(baseCtx, args) {
-      const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
+      const ctx: ContentMutationCtx = { ...baseCtx, puzzlePacksCatalog };
       const { attempt, definition, parent, history, existingPosition } =
         await loadChangeAttemptInputs(ctx, args);
-      const game = contentGame(ctx.puzzleContents, attempt.game_id);
+      const game = contentGame(ctx.puzzlePacksCatalog, attempt.game_id);
       requireAttemptRules(game, attempt.rules_version);
       const next = advanceAttemptHistory({
         game,

@@ -4,8 +4,8 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type {
   PuzzleCatalogueSource,
-  PuzzlesCapability,
-} from '@platform/turn-game-shared/game-puzzles';
+  PuzzleFeedCapability,
+} from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   createTurnGames,
   type GameRules,
@@ -43,7 +43,7 @@ function game(id: string, file: boolean) {
     acceptsHeader: () => true,
     read: () => null,
   };
-  const puzzles: PuzzlesCapability = {
+  const puzzles: PuzzleFeedCapability = {
     namespace: `${id}/`,
     content: { validate: () => ({ ok: true }) },
     marks: (_position, action) => ({ from: null, to: action }),

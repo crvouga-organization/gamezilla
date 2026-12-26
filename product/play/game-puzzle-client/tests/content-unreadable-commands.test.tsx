@@ -6,14 +6,14 @@ import type { MutationClient } from '@platform/sync-engine-client/create-mutatio
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import type { GameCues } from '@platform/turn-game-shared/game-cue';
 import type {
-  PuzzleContent,
+  PuzzlePacks,
   PuzzleRules,
-} from '@platform/turn-game-shared/puzzle-content';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+} from '@platform/turn-game-shared/game-puzzle-packs';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
-import { ContentAttemptControls } from '@product/game-puzzle-client/content-attempt-controls';
-import { useContentAttemptRestart } from '@product/game-puzzle-client/content-attempt-restart';
+import { PuzzlePackAttemptControls } from '@product/game-puzzle-client/puzzle-pack-attempt-controls';
+import { usePuzzlePackAttemptRestart } from '@product/game-puzzle-client/puzzle-pack-attempt-restart';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { ContentDraftPlaytest } from '@product/puzzle-builder-client/content-draft-playtest';
 import {
@@ -21,9 +21,9 @@ import {
   ContentGameProvider,
 } from '@product/puzzle-draft-client/game-context';
 import {
-  ContentLibraryProvider,
-  type ContentLibraryState,
-} from '@product/puzzle-draft-client/library-context';
+  PuzzlePacksLibraryProvider,
+  type PuzzlePacksLibraryState,
+} from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, flush, type SourceAccessor } from 'solid-js';
@@ -42,7 +42,7 @@ function constant<T>(value: T): SourceAccessor<T> {
   return createMemo(() => value);
 }
 
-const CONTENT: PuzzleContent = {
+const CONTENT: PuzzlePacks = {
   get rules(): PuzzleRules {
     return unusedMember();
   },
@@ -50,7 +50,7 @@ const CONTENT: PuzzleContent = {
   history: 'snapshots',
 };
 
-const CATALOG: PuzzleContentCatalog = { byId: unusedMember };
+const CATALOG: PuzzlePacksCatalog = { byId: unusedMember };
 
 const MUTATIONS: MutationClient = {
   query: unusedMember,
@@ -58,12 +58,12 @@ const MUTATIONS: MutationClient = {
   drain: unusedMember,
 };
 
-const LIBRARY: ContentLibraryState = {
+const LIBRARY: PuzzlePacksLibraryState = {
   content: unusedMember,
   play: unusedMember,
   isLoading: unusedMember,
   isFetching: unusedMember,
-  get pages(): ContentLibraryState['pages'] {
+  get pages(): PuzzlePacksLibraryState['pages'] {
     return unusedMember();
   },
 };
@@ -97,7 +97,7 @@ function mount(
   ui: () => JSX.Element,
   options?: {
     mutations: MutationClient;
-    play: ContentLibraryState['play'];
+    play: PuzzlePacksLibraryState['play'];
     createId: () => string;
   }
 ): void {
@@ -111,7 +111,7 @@ function mount(
             random={() => 0.5}
           >
             <ContentGameProvider value={value}>
-              <ContentLibraryProvider
+              <PuzzlePacksLibraryProvider
                 value={{
                   content: LIBRARY.content,
                   play: options?.play ?? LIBRARY.play,
@@ -123,7 +123,7 @@ function mount(
                 }}
               >
                 {ui()}
-              </ContentLibraryProvider>
+              </PuzzlePacksLibraryProvider>
             </ContentGameProvider>
           </IdProvider>
         </MutationClientContext>
@@ -140,7 +140,7 @@ function disabled(testId: string): boolean {
   );
 }
 
-type ControlsProps = Parameters<typeof ContentAttemptControls>[0];
+type ControlsProps = Parameters<typeof PuzzlePackAttemptControls>[0];
 type PlaytestProps = Parameters<typeof ContentDraftPlaytest>[0];
 
 const restart: ControlsProps['restart'] = {
@@ -177,11 +177,11 @@ test('Play again opens the new attempt after the local reads show its board', as
     completions: [],
   });
   let id = 0;
-  let controls: ReturnType<typeof useContentAttemptRestart> | undefined;
+  let controls: ReturnType<typeof usePuzzlePackAttemptRestart> | undefined;
   mount(
     { ...game(), open: (subject) => opened.push(subject) },
     () => {
-      controls = useContentAttemptRestart(() => solvedAttempt);
+      controls = usePuzzlePackAttemptRestart(() => solvedAttempt);
       return null;
     },
     {
@@ -233,7 +233,7 @@ const writer: ControlsProps['writer'] = {
 // regression: puzzle-unreadable-content-keeps-commands
 test('unreadable puzzle content disables Undo, Redo and Restart', () => {
   mount(game(), () => (
-    <ContentAttemptControls
+    <PuzzlePackAttemptControls
       writer={writer}
       restart={restart}
       progress={{ complete: false, canUndo: true, canRedo: true }}
@@ -247,7 +247,7 @@ test('unreadable puzzle content disables Undo, Redo and Restart', () => {
 
 test('readable content with an unopenable position keeps Restart', () => {
   mount(game(), () => (
-    <ContentAttemptControls
+    <PuzzlePackAttemptControls
       writer={writer}
       restart={restart}
       progress={null}

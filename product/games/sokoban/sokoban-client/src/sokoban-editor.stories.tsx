@@ -1,5 +1,5 @@
 import { StoryPuzzleBuilder } from '@product/game-puzzle-client/content-builder-story.example';
-import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -10,7 +10,7 @@ import { TWO_CRATES } from './sokoban-player.example';
 
 function renderInBuilder(args: PuzzleEditorProps, live = false) {
   const [definition, setDefinition] = createSignal(() => args.definition);
-  const authoring = sokobanGameClient.puzzleContent.authoring;
+  const authoring = sokobanGameClient.puzzlePacks.authoring;
   const onChange = (next: string) => {
     if (live) setDefinition(next);
     args.onChange(next);

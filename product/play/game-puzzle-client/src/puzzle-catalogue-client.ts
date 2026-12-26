@@ -9,14 +9,14 @@ import {
 } from '@product/puzzle-import-shared/catalogue-load';
 import { createComponent } from 'solid-js';
 import type { CatalogueLoadCopy } from './catalogue-load-client';
-import type { GamePuzzlesClient } from './puzzle-client';
+import type { PuzzleFeedClient } from './puzzle-feed-client';
 
 const GAMES_PAGE = deferredModule(() => import('./catalogue-games-route'));
 const LOAD_PAGE = deferredModule(() => import('./catalogue-load-route'));
 
 export type CatalogueGameClient = {
   readonly id: string;
-  readonly puzzles?: Pick<GamePuzzlesClient, 'catalogue'> | undefined;
+  readonly puzzles?: Pick<PuzzleFeedClient, 'catalogue'> | undefined;
 };
 
 export type CatalogueGamesSource = {

@@ -229,7 +229,7 @@ export function PuzzleTasks(props: Attempt): JSX.Element {
         </Show>
       }
     >
-      <Section purpose="playCommands" testId="chess-puzzle-action-row">
+      <Section purpose="playCommands" testId="puzzle-feed-action-row">
         <FittedRow
           ids={ids()}
           primary={plan.lead() !== undefined}
@@ -270,8 +270,8 @@ function ReviewAction(props: {
       }
       dataSet={{
         testid: props.retry
-          ? 'chess-puzzle-action-retry'
-          : 'chess-puzzle-summary-next',
+          ? 'puzzle-feed-action-retry'
+          : 'puzzle-feed-summary-next',
       }}
     />
   );

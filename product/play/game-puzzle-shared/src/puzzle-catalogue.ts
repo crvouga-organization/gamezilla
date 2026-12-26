@@ -1,7 +1,7 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { bulk } from '@platform/sql-shared/sql';
-import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { puzzleNamespaceOf } from './puzzle-namespace';
 

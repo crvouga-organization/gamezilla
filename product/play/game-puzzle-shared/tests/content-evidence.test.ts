@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
 import { readContentDraft } from '@product/game-puzzle-shared/content-store';
 import { publishPuzzleContentMutation as publish } from '@product/game-puzzle-shared/publish-content-mutation';
@@ -16,7 +16,7 @@ import {
 } from './content-fixture';
 import { pileContent } from './pile-game';
 
-function provenPile(rulesVersion = 1): PuzzleContent {
+function provenPile(rulesVersion = 1): PuzzlePacks {
   return {
     ...pileContent(),
     rulesVersion,
@@ -36,8 +36,8 @@ function withProvenPile(
   return withContentFixture((fixture) =>
     run({
       ...fixture,
-      puzzleContents: createPuzzleContentCatalog([
-        { id: 'pile', puzzleContent: provenPile() },
+      puzzlePacksCatalog: createPuzzlePacksCatalog([
+        { id: 'pile', puzzlePacks: provenPile() },
       ]),
     })
   );
@@ -49,7 +49,7 @@ async function playTo(
   actions: readonly string[]
 ): Promise<void> {
   await f.db.transaction((tx) =>
-    playtest(f.puzzleContents).run(
+    playtest(f.puzzlePacksCatalog).run(
       { tx, env: f.env },
       {
         documentId: 'river',
@@ -61,7 +61,7 @@ async function playTo(
   );
   for (const [index, action] of actions.entries())
     await f.db.transaction((tx) =>
-      changePuzzleAttemptMutation(f.puzzleContents).run(
+      changePuzzleAttemptMutation(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           attemptId: `${draftId}-test`,
@@ -79,7 +79,7 @@ function publishWith(
   playtestAttemptId?: string
 ): Promise<void> {
   return f.db.transaction((tx) =>
-    publish(f.puzzleContents).run(
+    publish(f.puzzlePacksCatalog).run(
       { tx, env: f.env },
       {
         documentId: 'river',
@@ -146,7 +146,7 @@ test('details-only edits keep replayable evidence while board edits drop it', as
     await createContentFixture(f, { id: 'river', title: 'River' });
     await playTo(f, 'river-first', ['take1', 'take2']);
     await f.db.transaction((tx) =>
-      validate(f.puzzleContents).run(
+      validate(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           documentId: 'river',
@@ -175,7 +175,7 @@ test('details-only edits publish from the kept evidence without another playtest
     await createContentFixture(f, { id: 'river', title: 'River' });
     await playTo(f, 'river-first', ['take2', 'take1']);
     await f.db.transaction((tx) =>
-      validate(f.puzzleContents).run(
+      validate(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           documentId: 'river',
@@ -214,7 +214,7 @@ test('a playtest or kept evidence from earlier rules no longer proves the draft'
     await createContentFixture(f, { id: 'river', title: 'River' });
     await playTo(f, 'river-first', ['take1', 'take2']);
     await f.db.transaction((tx) =>
-      validate(f.puzzleContents).run(
+      validate(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           documentId: 'river',
@@ -225,8 +225,8 @@ test('a playtest or kept evidence from earlier rules no longer proves the draft'
     );
     const changed: ContentFixture = {
       ...f,
-      puzzleContents: createPuzzleContentCatalog([
-        { id: 'pile', puzzleContent: provenPile(2) },
+      puzzlePacksCatalog: createPuzzlePacksCatalog([
+        { id: 'pile', puzzlePacks: provenPile(2) },
       ]),
     };
     await expect(

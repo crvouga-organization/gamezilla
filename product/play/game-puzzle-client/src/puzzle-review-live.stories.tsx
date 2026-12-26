@@ -6,13 +6,13 @@ import { PuzzleReviewAttr } from '@product/game-puzzle-shared/puzzle-review-sele
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { StoryTables } from './content-story-engine.example';
-import { PuzzleReviewScreen } from './puzzle-review-screen';
 import {
   brokenKv,
+  puzzleModeTables,
   STORY_PUZZLES,
-  StoryPuzzleTraining,
-  trainingTables,
-} from './puzzle-story-training.example';
+  StoryPuzzleModes,
+} from './puzzle-modes-story.example';
+import { PuzzleReviewScreen } from './puzzle-review-screen';
 
 type ReviewStoryProps = {
   readonly solveIdx: number;
@@ -39,14 +39,14 @@ function StoryStudy(props: GameStudyProps) {
 const [TRAP] = STORY_PUZZLES;
 
 const unreadableTables: StoryTables = {
-  ...trainingTables(),
+  ...puzzleModeTables(),
   chess_puzzles: () => [{ ...TRAP, moves: 'h1h9 a1a9' }],
 };
 
 function ReviewStory(props: ReviewStoryProps) {
   return (
-    <StoryPuzzleTraining
-      tables={props.tables ?? trainingTables()}
+    <StoryPuzzleModes
+      tables={props.tables ?? puzzleModeTables()}
       kv={props.kv}
       client={{ Study: StoryStudy }}
       state={{
@@ -55,13 +55,13 @@ function ReviewStory(props: ReviewStoryProps) {
       }}
     >
       {() => <PuzzleReviewScreen />}
-    </StoryPuzzleTraining>
+    </StoryPuzzleModes>
   );
 }
 
 const meta = {
   id: 'screens-puzzles-review-session',
-  title: 'Screens/Space/Puzzles/Review session',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Review session',
   component: PuzzleReviewScreen,
   render: (args) => (
     <ReviewStory solveIdx={args.solveIdx} kv={args.kv} tables={args.tables} />

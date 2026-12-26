@@ -5,7 +5,7 @@ import { permittedBoardImport } from './board-import-contract';
 test('puzzle board composition and deterministic story motion use public contracts', () => {
   expect(
     permittedBoardImport(
-      'chess-puzzle-board.tsx',
+      'puzzle-feed-board.tsx',
       false,
       '@product/chess-board-client/position'
     )
@@ -22,7 +22,7 @@ test('puzzle board composition and deterministic story motion use public contrac
 test('internal board modules and production motion overrides stay forbidden', () => {
   expect(
     permittedBoardImport(
-      'chess-puzzle-board.tsx',
+      'puzzle-feed-board.tsx',
       true,
       '@product/chess-board-shared/chess-board-types'
     )
@@ -35,7 +35,7 @@ test('internal board modules and production motion overrides stay forbidden', ()
   ]) {
     expect(
       permittedBoardImport(
-        'chess-puzzle-board.tsx',
+        'puzzle-feed-board.tsx',
         false,
         '@product/chess-board-client/' + part
       )
@@ -43,7 +43,7 @@ test('internal board modules and production motion overrides stay forbidden', ()
   }
   expect(
     permittedBoardImport(
-      'chess-puzzle-board.tsx',
+      'puzzle-feed-board.tsx',
       false,
       '@product/chess-board-client/testing'
     )
@@ -57,14 +57,14 @@ test('internal board modules and production motion overrides stay forbidden', ()
   ).toBe(false);
   expect(
     permittedBoardImport(
-      'chess-puzzle-board.tsx',
+      'puzzle-feed-board.tsx',
       false,
       '@product/chess-board-core-shared/types'
     )
   ).toBe(false);
   expect(
     permittedBoardImport(
-      'chess-puzzle-board.tsx',
+      'puzzle-feed-board.tsx',
       true,
       '@product/chess-board-core-shared/types'
     )

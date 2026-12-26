@@ -1,9 +1,9 @@
 import { puzzleAvailabilityMessage } from '@product/game-puzzle-shared/attempt-availability';
 import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import {
-  readContentLibrary,
+  readPuzzlePacksLibrary,
   workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
@@ -13,7 +13,7 @@ export async function contentDraftAvailable(
   clientId: string,
   title: string
 ): Promise<boolean> {
-  const library = await readContentLibrary(contentClient(s, clientId).db);
+  const library = await readPuzzlePacksLibrary(contentClient(s, clientId).db);
   return [s.documents.get(title), s.editors.get(clientId)?.documentId].some(
     (id) => storedText(workingContentDraft(library, id ?? '')?.title) === title
   );

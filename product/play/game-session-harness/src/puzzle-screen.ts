@@ -87,7 +87,7 @@ async function boardReadyNow(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const frame = ui.get(Handles.chessPuzzleBoardFrame);
+  const frame = ui.get(Handles.puzzleFeedBoardFrame);
   if (!(await frame.isVisible())) return false;
   await frame.layout();
   const board = ui.get(PUZZLE_BOARD);
@@ -101,7 +101,7 @@ async function resultShownNow(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  return ui.get(Handles.chessPuzzleSummary).isVisible();
+  return ui.get(Handles.puzzleFeedSummary).isVisible();
 }
 
 async function waitBoardReady(s: ProductHarness, actorId: string) {
@@ -146,7 +146,7 @@ export async function pressEmptyFeedAction(
   );
   const ui = await actorUi(s, actorId);
   await ui
-    .get(`${Handles.chessPuzzleEmptyPool}-action`)
+    .get(`${Handles.puzzleFeedEmptyPool}-action`)
     .tap({ timeoutMs: WAIT_MS });
 }
 
@@ -156,8 +156,8 @@ async function openPuzzleChoice(
   gameId: string
 ): Promise<void> {
   const ui = await actorUi(s, actorId);
-  if (await ui.get(Handles.chessPuzzlePlayScreen).isVisible()) return;
-  if (await ui.get(Handles.chessPuzzleSetup).isVisible()) return;
+  if (await ui.get(Handles.puzzleFeedPlayScreen).isVisible()) return;
+  if (await ui.get(Handles.puzzleFeedSetup).isVisible()) return;
   if (!(await ui.get(Handles.gameChoice('puzzle')).isVisible())) {
     await ui.get(Handles.gameMenu(gameId)).tap({ timeoutMs: WAIT_MS });
     await ui
@@ -167,8 +167,8 @@ async function openPuzzleChoice(
   await ui.get(Handles.gameChoice('puzzle')).tap({ timeoutMs: WAIT_MS });
 }
 
-export const openGamePuzzles = scenarioAction({
-  name: 'openGamePuzzles',
+export const openPuzzleFeed = scenarioAction({
+  name: 'openPuzzleFeed',
   act: async (s, actorId: string, gameId: string) => {
     await waitActiveSpace(s, actorId);
     await openPuzzleChoice(s, actorId, gameId);
@@ -186,16 +186,16 @@ async function puzzleStartAvailable(
   actorId: string
 ): Promise<true | null> {
   const ui = await actorUi(s, actorId);
-  if (await ui.get(Handles.chessPuzzlePlayScreen).isVisible()) return true;
-  const start = ui.get(Handles.chessPuzzleStart);
+  if (await ui.get(Handles.puzzleFeedPlayScreen).isVisible()) return true;
+  const start = ui.get(Handles.puzzleFeedStart);
   return (await start.isVisible()) &&
     (await start.attribute('disabled')) === null
     ? true
     : null;
 }
 
-export const openGamePuzzlesNoWait = scenarioAction({
-  name: 'openGamePuzzlesNoWait',
+export const openPuzzleFeedNoWait = scenarioAction({
+  name: 'openPuzzleFeedNoWait',
   act: async (s, actorId: string, gameId: string) => {
     await openPuzzleChoice(s, actorId, gameId);
     await requestPuzzleStart(s, actorId);
@@ -207,7 +207,7 @@ export const leavePuzzleForGameChoices = scenarioAction({
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
     await leavePuzzleBoard(s, actorId);
-    if (await ui.get(Handles.chessPuzzleSetup).isVisible())
+    if (await ui.get(Handles.puzzleFeedSetup).isVisible())
       await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
     await ui
       .get(Handles.gameChoice('puzzle'))
@@ -221,8 +221,8 @@ async function stepTowardPuzzles(
 ): Promise<true | null> {
   const ui = await actorUi(s, actorId);
   if (
-    (await ui.get(Handles.chessPuzzlePlayScreen).isVisible()) ||
-    (await ui.get(Handles.chessPuzzleSetup).isVisible())
+    (await ui.get(Handles.puzzleFeedPlayScreen).isVisible()) ||
+    (await ui.get(Handles.puzzleFeedSetup).isVisible())
   )
     return true;
   const puzzle = ui.get(Handles.gameChoice('puzzle'));
@@ -238,8 +238,8 @@ async function stepTowardPuzzles(
   return null;
 }
 
-export const goBackToGamePuzzles = scenarioAction({
-  name: 'goBackToGamePuzzles',
+export const goBackToPuzzleFeed = scenarioAction({
+  name: 'goBackToPuzzleFeed',
   act: async (s, actorId: string) => {
     await pollUntil(s, () => stepTowardPuzzles(s, actorId), {
       maxMs: WAIT_MS,
@@ -270,7 +270,7 @@ async function startOffered(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const start = ui.get(Handles.chessPuzzleStart);
+  const start = ui.get(Handles.puzzleFeedStart);
   return (
     (await start.isVisible()) && (await start.attribute('disabled')) === null
   );
@@ -285,8 +285,8 @@ export async function readPuzzleView(
 ): Promise<PuzzleView> {
   await bringToFront(s, actorId);
   if (
-    (await visible(s, actorId, [Handles.chessPuzzlePlayScreen])) ||
-    (await visible(s, actorId, [Handles.chessPuzzleSetup]))
+    (await visible(s, actorId, [Handles.puzzleFeedPlayScreen])) ||
+    (await visible(s, actorId, [Handles.puzzleFeedSetup]))
   )
     return 'Board';
   if (await visible(s, actorId, [Handles.gameChoice('puzzle')]))
@@ -311,16 +311,16 @@ async function nextPuzzleControl(
   actorId: string
 ): Promise<string> {
   const ui = await actorUi(s, actorId);
-  return (await ui.get(Handles.chessPuzzleSummaryNext).isVisible())
-    ? Handles.chessPuzzleSummaryNext
-    : Handles.chessPuzzleActionNext;
+  return (await ui.get(Handles.puzzleFeedSummaryNext).isVisible())
+    ? Handles.puzzleFeedSummaryNext
+    : Handles.puzzleFeedActionNext;
 }
 
 export const takePuzzleHint = scenarioAction({
   name: 'takePuzzleHint',
   act: async (s, actorId: string) => {
     await pressToFirstHint(s, actorId, () =>
-      tapControl(s, actorId, Handles.chessPuzzleActionHint)
+      tapControl(s, actorId, Handles.puzzleFeedActionHint)
     );
     await waitPuzzleHelp(s, actorId, 'highlight');
   },
@@ -329,7 +329,7 @@ export const takePuzzleHint = scenarioAction({
 export const askPuzzleIdea = scenarioAction({
   name: 'askPuzzleIdea',
   act: async (s, actorId: string) => {
-    await tapControl(s, actorId, Handles.chessPuzzleActionHint);
+    await tapControl(s, actorId, Handles.puzzleFeedActionHint);
     await pollUntil(
       s,
       async () => ((await readPuzzleIdeaShown(s, actorId)) ? true : null),
@@ -341,7 +341,7 @@ export const askPuzzleIdea = scenarioAction({
 export const takeSecondPuzzleHint = scenarioAction({
   name: 'takeSecondPuzzleHint',
   act: async (s, actorId: string) => {
-    await tapControl(s, actorId, Handles.chessPuzzleActionHint);
+    await tapControl(s, actorId, Handles.puzzleFeedActionHint);
     await waitPuzzleHelp(s, actorId, 'solution');
   },
 });
@@ -350,12 +350,12 @@ export const showPuzzleSolution = scenarioAction({
   name: 'showPuzzleSolution',
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
-    const solution = ui.get(Handles.chessPuzzleActionSolution);
+    const solution = ui.get(Handles.puzzleFeedActionSolution);
     if (await solution.isVisible()) {
       await solution.tap({ timeoutMs: WAIT_MS });
     } else {
       const press = () =>
-        ui.get(Handles.chessPuzzleActionHint).tap({ timeoutMs: WAIT_MS });
+        ui.get(Handles.puzzleFeedActionHint).tap({ timeoutMs: WAIT_MS });
       if ((await readPuzzleHelp(s, actorId)) === 'none')
         await pressToFirstHint(s, actorId, press);
       for (let presses = 0; presses < 2; presses++) {
@@ -370,7 +370,7 @@ export const showPuzzleSolution = scenarioAction({
 export const skipGamePuzzle = scenarioAction({
   name: 'skipGamePuzzle',
   act: async (s, actorId: string) => {
-    await tapControl(s, actorId, Handles.chessPuzzleActionSkip);
+    await tapControl(s, actorId, Handles.puzzleFeedActionSkip);
     await waitPuzzleState(s, actorId, 'skipped');
   },
 });
@@ -378,7 +378,7 @@ export const skipGamePuzzle = scenarioAction({
 export const retryGamePuzzle = scenarioAction({
   name: 'retryGamePuzzle',
   act: async (s, actorId: string) => {
-    await tapControl(s, actorId, Handles.chessPuzzleActionRetry);
+    await tapControl(s, actorId, Handles.puzzleFeedActionRetry);
     await waitPuzzleState(s, actorId, 'solving');
     await waitBoardSettled(s, actorId);
   },
@@ -388,7 +388,7 @@ export const retryGamePuzzleIfOffered = scenarioAction({
   name: 'retryGamePuzzleIfOffered',
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
-    const retry = ui.get(Handles.chessPuzzleActionRetry);
+    const retry = ui.get(Handles.puzzleFeedActionRetry);
     if (await retry.isVisible()) await retry.tap();
   },
 });
@@ -470,7 +470,7 @@ export const stepThroughPuzzleLine = scenarioAction({
     const ui = await actorUi(s, actorId);
     const step = await reachPuzzleCommand(
       ui,
-      Handles.chessPuzzleMoveNav(direction)
+      Handles.puzzleFeedMoveNav(direction)
     );
     await step.tap();
     await s.session.waitForIdle();
@@ -484,8 +484,8 @@ export const choosePuzzleLineMove = scenarioAction({
     const ui = await actorUi(s, actorId);
     const target =
       move === 0
-        ? Handles.chessPuzzleMoveNav('start')
-        : Handles.chessPuzzleMovePly(move - 1);
+        ? Handles.puzzleFeedMoveNav('start')
+        : Handles.puzzleFeedMovePly(move - 1);
     const control = await reachPuzzleCommand(ui, target);
     await control.tap({
       timeoutMs: WAIT_MS,
@@ -502,7 +502,7 @@ export const advancePuzzlesAfterASecond = scenarioAction({
     await showMorePuzzleSettings(s, actorId);
     await ui.get('puzzle-advance').tap({ timeoutMs: WAIT_MS });
     await ui
-      .get(Handles.chessPuzzleFeedAutoAdvanceSegment('after1s'))
+      .get(Handles.puzzleFeedAutoAdvanceSegment('after1s'))
       .tap({ timeoutMs: WAIT_MS });
     await startPuzzles(s, actorId);
     await waitNextPuzzle(s, actorId);
@@ -510,11 +510,11 @@ export const advancePuzzlesAfterASecond = scenarioAction({
 });
 
 export const PUZZLE_SCREEN_ACTIONS = [
-  openGamePuzzles,
-  openGamePuzzlesNoWait,
+  openPuzzleFeed,
+  openPuzzleFeedNoWait,
   moveOnWithoutWaiting,
   leavePuzzleForGameChoices,
-  goBackToGamePuzzles,
+  goBackToPuzzleFeed,
   askPuzzleIdea,
   takePuzzleHint,
   takeSecondPuzzleHint,

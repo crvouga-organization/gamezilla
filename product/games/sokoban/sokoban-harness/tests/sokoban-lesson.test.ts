@@ -4,7 +4,7 @@ import { sokobanLesson } from '@product/sokoban-client/sokoban-lesson';
 import { reviewSokobanDeadlock } from '@product/sokoban-shared/sokoban-cues';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import { decodeSokobanPosition } from '@product/sokoban-shared/sokoban-position';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 
 function lesson(id: string) {
   const step = present(
@@ -38,7 +38,7 @@ test('the stuck crate lesson opens on a real dead end that only undo solves', ()
   let position = freed;
   for (const [index, action] of ['l', 'u', 'r', 'r'].entries())
     position = present(step.play(position, action, index + 1), action);
-  expect(sokobanPuzzleContent.rules.complete(definition, position)).toBe(true);
+  expect(sokobanPuzzlePacks.rules.complete(definition, position)).toBe(true);
   expect(step.reachedGoal?.(position, 5)).toBe(true);
 });
 
@@ -54,5 +54,5 @@ test('walking by tap asks for the square behind the crate, then for the crate', 
   expect(step.nextPrompt?.(position, walk.length)).toContain('Tap the crate');
   position = present(step.play(position, 'r', walk.length), 'push');
   expect(step.reachedGoal?.(position, walk.length + 1)).toBe(true);
-  expect(sokobanPuzzleContent.rules.complete(definition, position)).toBe(true);
+  expect(sokobanPuzzlePacks.rules.complete(definition, position)).toBe(true);
 });

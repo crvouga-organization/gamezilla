@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
 import { checkNumberlinkPaths } from '@product/numberlink-shared/numberlink-path-check';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { numberlinkReview } from '@product/numberlink-shared/numberlink-replay';
 import {
   routePacks,
@@ -188,7 +188,7 @@ test('legal terrain solution prefixes stay reachable in either path order', () =
   )) {
     let state = '{"paths":[]}';
     for (const action of puzzle.witness) {
-      const result = numberlinkPuzzleContent.rules.apply(
+      const result = numberlinkPuzzlePacks.rules.apply(
         puzzle.definition,
         state,
         action
