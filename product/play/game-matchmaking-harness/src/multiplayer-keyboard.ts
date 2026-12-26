@@ -7,7 +7,7 @@ import {
   multiplayerPlaceHolding,
   openMultiplayerPlace,
 } from './multiplayer-places';
-import { clockChoiceOf } from './multiplayer-search-ui';
+import { clockChoiceOf, openClockPicker } from './multiplayer-search-ui';
 import { openFindingAnOpponent } from './opponent-seeking';
 
 async function openWithKeyboard(
@@ -25,6 +25,7 @@ export const seekOpponentWithKeyboard = scenarioAction({
     const ui = await actorUi(s, actor);
     forgetMultiplayerReply(s, actor);
     await openWithKeyboard(s, actor, 'home');
+    await openClockPicker(ui, timeControl, true);
     await ui
       .get(
         `multiplayer-time-control-${timeControlKey(clockChoiceOf(timeControl))}`

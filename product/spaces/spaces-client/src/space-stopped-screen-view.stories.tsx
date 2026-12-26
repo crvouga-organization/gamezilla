@@ -108,7 +108,7 @@ export const WithHistory: Story = {
       await canvas.findByTestId(Handles.spaceStoppedLastGame)
     ).toHaveTextContent('It stopped while on Word Tiles');
     await expect(canvas.queryByTestId(Handles.spaceActivityList)).toBeNull();
-    await userEvent.click(canvas.getByTestId(Handles.spaceActivityButton));
+    await userEvent.click(canvas.getByRole('button', { name: 'See activity' }));
     const list = await within(canvasElement.ownerDocument.body).findByTestId(
       Handles.spaceActivityList
     );
@@ -127,8 +127,7 @@ export const WithHistory: Story = {
 };
 
 /**
- * Activity kept on this device is offered by name beside the way back:
- * See activity opens the same sheet as the top bar's icon.
+ * Activity kept on this device is offered by name beside the way back.
  */
 export const ActivityKept: Story = {
   args: { ...WithHistory.args },

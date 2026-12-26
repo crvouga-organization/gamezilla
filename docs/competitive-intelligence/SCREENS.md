@@ -426,6 +426,10 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [chess-com.owner.main-menu-3](rivals/CHESS_COM.md#chess-comownermain-menu-3) Play menu on a later visit
 
+![Play menu with 3 + 2 selected](../../docs/competitive-intelligence/images/chess-com-7a1b0dae3322096c.webp)
+
+[chess-com.owner.main-menu-4](rivals/CHESS_COM.md#chess-comownermain-menu-4) Play menu with 3 + 2 selected
+
 ![Battleship page](../../docs/competitive-intelligence/images/crazygames-ba529fb45d27dcd1.webp)
 
 [crazygames.battleship-desktop.loaded](rivals/CRAZYGAMES.md#crazygamesbattleship-desktoploaded) Battleship page
@@ -623,6 +627,14 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 ![Choose Time sheet on a later visit](../../docs/competitive-intelligence/images/chess-com-c00626ebb296d11b.webp)
 
 [chess-com.owner.choose-time-2](rivals/CHESS_COM.md#chess-comownerchoose-time-2) Choose Time sheet on a later visit
+
+![Choose Time with 3 + 2 selected](../../docs/competitive-intelligence/images/chess-com-d3aba3401e357003.webp)
+
+[chess-com.owner.choose-time-3](rivals/CHESS_COM.md#chess-comownerchoose-time-3) Choose Time with 3 + 2 selected
+
+![More Time Controls with custom clock fields](../../docs/competitive-intelligence/images/chess-com-653c19771bcbd1d6.webp)
+
+[chess-com.owner.choose-time-4](rivals/CHESS_COM.md#chess-comownerchoose-time-4) More Time Controls with custom clock fields
 
 ![Monthly bot challenge introduction](../../docs/competitive-intelligence/images/chess-com-eaa19c511e42e578.webp)
 

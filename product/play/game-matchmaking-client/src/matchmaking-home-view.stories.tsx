@@ -11,7 +11,10 @@ import {
   STORY_PARAMETERS,
   storyArgs,
 } from './matchmaking-screen-view.example';
-import { MatchmakingStartExample } from './matchmaking-start.example';
+import {
+  MatchmakingStartExample,
+  playerSearch,
+} from './matchmaking-start.example';
 import { MatchProviders } from './multiplayer-match.example';
 
 const meta = {
@@ -44,14 +47,14 @@ export const FirstVisit: Story = {
   args: { find: { players: 2, timed: false, timeControl: '5+0', fresh: true } },
 };
 
-/** A game with clock choices: every clock inline, the chosen one marked. */
+/** A game with clock choices: show the chosen clock before opening the picker. */
 export const FindTimed: Story = {
   args: TIMED,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByTestId('multiplayer-time-control-5-0')
-    ).toHaveAttribute('aria-pressed', 'true');
+      await canvas.findByTestId('multiplayer-clock-select')
+    ).toHaveAttribute('data-value', '5+0');
   },
 };
 
@@ -224,10 +227,10 @@ export const LongContent: Story = {
 export const RatingNotSettled: Story = {
   args: { ratings: [{ pool: 'game', rating: 1534, games: 4 }] },
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
-      await within(canvasElement).findByTestId(
-        'multiplayer-rating-game-settles'
-      )
+      await canvas.findByTestId('multiplayer-rating-game-settles')
     ).toBeVisible();
   },
 };
@@ -247,13 +250,9 @@ export const LastGameRecord: Story = {
 export const HowItWorks: Story = {
   args: TIMED,
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: /How it works/ })
-    );
-    await expect(
-      await canvas.findByText('Casual or rated, you choose')
-    ).toBeVisible();
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
+    await expect(await canvas.findByText('Cancel a search')).toBeVisible();
   },
 };
 
@@ -261,15 +260,18 @@ export const HowItWorks: Story = {
 export const Casual: Story = {
   args: { ...TIMED, find: { ...TIMED.find, stakes: 'casual' } },
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
     await expect(
-      await canvas.findByRole('radio', { name: 'Casual' })
-    ).toBeChecked();
+      await canvas.findByTestId('multiplayer-stakes')
+    ).toHaveAttribute('data-value', 'casual');
+    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
       canvas.getByTestId('multiplayer-stakes-note')
     ).toHaveTextContent('Your rating stays the same, win or lose.');
+    await userEvent.keyboard('{Escape}');
     await userEvent.click(canvas.getByRole('radio', { name: 'Rated' }));
     await expect(args.onChooseStakes).toHaveBeenCalledWith('rated');
+    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
       canvas.getByTestId('multiplayer-stakes-note')
     ).toHaveTextContent(
@@ -282,7 +284,10 @@ export const Casual: Story = {
 export const ChooseTimeControl: Story = {
   args: TIMED,
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-clock-select')
+    );
     await userEvent.click(
       await canvas.findByTestId('multiplayer-time-control-3-2')
     );
@@ -292,15 +297,18 @@ export const ChooseTimeControl: Story = {
   },
 };
 
-/** The ratings and the guide are inline on the setup. */
+/** The clock picker includes ratings at each speed. */
 export const Ratings: Story = {
   args: TIMED,
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-clock-select')
+    );
+    await userEvent.click(await canvas.findByTestId('multiplayer-clock-guide'));
     await expect(
       await canvas.findByTestId('multiplayer-rating-blitz-value')
     ).toHaveTextContent('1623');
-    await expect(await canvas.findByTestId('multiplayer-guide')).toBeVisible();
   },
 };
 
@@ -329,8 +337,8 @@ export const KingOfTheHill: Story = {
       value={{
         gameName: 'Quoridor',
         segments: [
-          { key: 'classic', label: 'Classic' },
-          { key: 'hill', label: 'King of the Hill' },
+          { key: 'classic', label: 'Classic', emblem: 'duel' },
+          { key: 'hill', label: 'King of the Hill', emblem: 'hill' },
         ],
         selected: 'hill',
         onSelect: fn(),
@@ -342,8 +350,8 @@ export const KingOfTheHill: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('radio', { name: 'King of the Hill' })
-    ).toBeChecked();
+      canvas.getByRole('radio', { name: /King of the Hill/ })
+    ).toHaveAttribute('aria-checked', 'true');
   },
 };
 
@@ -369,7 +377,11 @@ export const ChessIncrement: Story = {
     find: { ...TIMED.find, customIncrement: true },
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-clock-select')
+    );
+    await userEvent.click(await canvas.findByTestId('multiplayer-more-clocks'));
     await userEvent.click(
       await canvas.findByRole('button', {
         name: 'Increase Seconds added per move',
@@ -378,11 +390,22 @@ export const ChessIncrement: Story = {
     await expect(await canvas.findByText('5 min + 1 sec')).toBeVisible();
     await userEvent.click(canvas.getByTestId('multiplayer-time-control-1d'));
     await expect(canvas.queryByTestId('chess-increment')).toBeNull();
-    await userEvent.click(canvas.getByTestId('multiplayer-time-control-5-0'));
+    await userEvent.click(canvas.getByTestId('multiplayer-clock-select'));
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-time-control-5-0')
+    );
   },
 };
 
 export const FleetPresets: Story = {
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Battleship',
+    },
+  },
   args: {
     ...TIMED,
     title: 'Battleship',
@@ -399,19 +422,43 @@ export const FleetPresets: Story = {
   },
   render: (args) => renderStory({ gameId: games.battleship })(args),
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-clock-select')
+    );
+    const presets = await canvas.findByTestId('multiplayer-presets');
+    await userEvent.click(presets);
     const salvo = await canvas.findByTestId('multiplayer-preset-salvo');
     await userEvent.click(salvo);
-    await expect(salvo).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      canvas.getByTestId('multiplayer-clock-select')
+    ).toHaveAttribute('data-value', 'salvo/5+3');
     await userEvent.click(canvas.getByTestId('multiplayer-find'));
     await expect(args.onFind).toHaveBeenCalledWith('salvo/5+3');
   },
 };
 
+export const LightCyclesPlayers: Story = {
+  render: (args) => playerSearch(games.lightCycles, 'Light Cycles')(args),
+  args: {
+    title: 'Light Cycles',
+    goal: 'Outlast the other riders.',
+    find: { players: 2, timed: false, timeControl: '5+0' },
+  },
+};
+
 function wordTilesSearch(players: 3 | 4): Story {
   return {
-    render: (args) =>
-      renderStory({ gameId: games.wordTiles + '-' + players })(args),
+    parameters: {
+      storyRoute: {
+        pathname: '/space/story-room',
+        tab: false,
+        spaceBody: 'shell',
+        spaceTitle:
+          players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
+      },
+    },
+    render: playerSearch(games.wordTiles, 'Word Tiles'),
     args: {
       title: players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
       goal: 'Build words on the board. The highest score wins.',
@@ -419,10 +466,34 @@ function wordTilesSearch(players: 3 | 4): Story {
       ratings: SPEED_RATINGS,
     },
     play: async ({ canvasElement }) => {
-      const canvas = within(canvasElement);
+      const canvas = within(canvasElement.ownerDocument.body);
+      const counts = within(await canvas.findByTestId('game-modes'));
+      const chips = counts.getAllByRole('radio');
+      await expect(chips.map((chip) => chip.textContent)).toEqual([
+        '2',
+        '3',
+        '4',
+      ]);
+      if (canvasElement.clientWidth >= 390) {
+        const rows = chips.map((chip) => chip.getBoundingClientRect().top);
+        await expect(new Set(rows).size).toBe(1);
+      }
+      await userEvent.click(counts.getByRole('radio', { name: '2' }));
+      await expect(canvas.getByTestId('game-modes')).toHaveAttribute(
+        'data-value',
+        games.wordTiles
+      );
+      await userEvent.click(
+        counts.getByRole('radio', { name: String(players) })
+      );
+      await userEvent.click(
+        await canvas.findByTestId('multiplayer-clock-select')
+      );
       const rapid = await canvas.findByTestId('multiplayer-time-control-10-5');
       await userEvent.click(rapid);
-      await expect(rapid).toHaveAttribute('aria-pressed', 'true');
+      await expect(
+        canvas.getByTestId('multiplayer-clock-select')
+      ).toHaveAttribute('data-value', '10+5');
     },
   };
 }
@@ -443,7 +514,11 @@ export const SettledRatings: Story = {
     })),
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-clock-select')
+    );
+    await userEvent.click(await canvas.findByTestId('multiplayer-clock-guide'));
     await expect(
       await canvas.findByTestId('multiplayer-rating-rapid-games')
     ).toHaveTextContent('32 rated games');
@@ -465,9 +540,15 @@ export const NothingRatedYet: Story = {
     })),
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-clock-select')
+    );
+    await userEvent.click(await canvas.findByTestId('multiplayer-clock-guide'));
     await expect(
       await canvas.findByTestId('multiplayer-rating-settles')
-    ).toHaveTextContent('It goes after 12 rated games.');
+    ).toHaveTextContent(
+      'Your rating is an estimate until you’ve played 12 rated games.'
+    );
   },
 };

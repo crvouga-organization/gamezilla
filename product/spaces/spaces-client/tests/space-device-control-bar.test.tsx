@@ -414,7 +414,9 @@ test('mirrored game status remains readable while game buttons are disabled', ()
       </GameVisit>
     </VisitSession>
   ));
-  expect(screen.getByRole('status').textContent).toBe('Alice has three points');
+  expect(
+    screen.getAllByRole('status').map((node) => node.textContent)
+  ).toContain('Alice has three points');
   expect(screen.getByRole('main').hasAttribute('inert')).toBe(false);
   expect(
     screen.getByRole('button', { name: 'Make a move' }).closest('fieldset')

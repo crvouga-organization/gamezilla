@@ -17,11 +17,11 @@ function connectingDevice(
 ): {
   ui: Driver;
   taps: string[];
-  visible: string[];
+  enabled: string[];
 } {
   let connected = false;
   const taps: string[] = [];
-  const visible: string[] = [];
+  const enabled: string[] = [];
   const unused = (): never => {
     throw new Error('unused gesture');
   };
@@ -42,7 +42,12 @@ function connectingDevice(
       clear: unused,
       key: unused,
       scroll: unused,
-      wait: unused,
+      wait: async (state) => {
+        if (id !== first || state !== 'enabled')
+          throw new Error('unexpected wait');
+        if (!connected) throw new Error('connection needed');
+        enabled.push(id);
+      },
       isVisible: unused,
       text: unused,
       tap: async () => {
@@ -51,10 +56,7 @@ function connectingDevice(
       },
       expect: {
         visible: async () => {
-          if (id === first) {
-            if (!connected) throw new Error('connection needed');
-            visible.push(id);
-          }
+          if (id === first) throw new Error('expected an enabled button');
         },
         hidden: async () => {
           if (id !== 'game-session-connection-needed')
@@ -66,7 +68,7 @@ function connectingDevice(
       },
     }),
   };
-  return { ui, taps, visible };
+  return { ui, taps, enabled };
 }
 
 test('bot play can start locally without waiting for the room', async () => {
@@ -82,9 +84,9 @@ test('bot play can start locally without waiting for the room', async () => {
 test.each(JOURNEYS)(
   '%p waits for a fresh room before checking the start button (regression: game-session-journey-before-room-connected)',
   async (journey, choice) => {
-    const { ui, taps, visible } = connectingDevice(true, choice);
+    const { ui, taps, enabled } = connectingDevice(true, choice);
     await journey(ui);
-    expect(visible).toContain(choice);
+    expect(enabled).toContain(choice);
     expect(taps).not.toContain(choice);
   }
 );

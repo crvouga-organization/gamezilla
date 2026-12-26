@@ -1,6 +1,10 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { GameCues } from '@platform/turn-game-shared/game-cue';
 import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import type { CompanionSpeaker } from '@product/game-companion-client/guidance';
 import {
   type GameMenuChoice,
@@ -10,10 +14,11 @@ import { GameHubDeck } from '@product/game-ui-client/game-subject';
 import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
 import type { GameLesson } from '@product/how-to-play-client/lesson';
 import { GameHowToPlayView } from '@product/how-to-play-client/tour';
+import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
 import { Handles } from '@product/test-ids-shared/handles';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch, useContext } from 'solid-js';
 import type { GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
@@ -129,6 +134,18 @@ function ownChoices(
 function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
+  const { t } = useLingui();
+  const family = useContext(GameSetupModeContext);
+  const playerOptions = createMemo(() => {
+    const counts = new Set(
+      family?.segments.flatMap(({ players }) =>
+        players === undefined ? [] : [players]
+      )
+    );
+    if (counts.size < 2) return undefined;
+    const options = [...counts].sort((a, b) => a - b).join(', ');
+    return t`${options} players`;
+  });
   const lessonStanding = useLessonStanding(() => props.game);
   const choices = createMemo((): GameMenuChoice[] => {
     const rows = props.game.choices.map((choice) =>
@@ -146,8 +163,21 @@ function GameMenuHub(props: {
       dataSet={{ testid: Handles.gameChoices }}
       title={props.game.title}
       gameId={props.game.gameId}
-      subtitle={props.game.subtitle}
-      players={props.game.players}
+      help={
+        <Show when={props.game.subtitle}>
+          {(subtitle) => (
+            <Details
+              purpose="help"
+              title={t`About this game`}
+              toggleTestId="game-menu-help"
+            >
+              <Narrative purpose="body">{subtitle()}</Narrative>
+            </Details>
+          )}
+        </Show>
+      }
+      subtitle={playerOptions()}
+      players={playerOptions() ? undefined : props.game.players}
       choices={choices()}
       opening={props.game.opening}
     />

@@ -277,11 +277,14 @@ describe('Select', () => {
     );
   });
 
-  test('popover select keeps its max-height cap', () => {
+  test('popover keeps the focus ring inside every row at the scroll edges', () => {
     renderUi(() => <Harness />, { width: 1440, height: 900 });
     fireEvent.click(screen.getByRole('button', { name: 'Fruit Banana' }));
     const scroller = mustQuery('[data-component="ScrollView"]');
     expect(scroller.className).toMatch(/\bmax-h-90\b/);
+    for (const option of screen.getAllByRole('option')) {
+      expect(option).toHaveClass('rounded-control', '-outline-offset-2');
+    }
   });
 
   test('disabled trigger does not open; placeholder shows when nothing matches', () => {

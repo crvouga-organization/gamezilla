@@ -5,7 +5,10 @@ import {
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
@@ -229,10 +232,23 @@ function PlayStyleGroup(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Collection scope="topic" title={<Trans>How you play</Trans>}>
+    <Collection
+      scope="topic"
+      title={<Trans>How you play</Trans>}
+      help={
+        <Details
+          purpose="help"
+          title={t`Play style`}
+          toggleTestId="profile-play-style-help"
+        >
+          <Narrative purpose="body">
+            <Trans>Shown on your profile as a badge.</Trans>
+          </Narrative>
+        </Details>
+      }
+    >
       <PreferenceSelection<PlayStyle | ''>
         title={t`Play style`}
-        description={t`Shown on your profile as a badge.`}
         value={props.playStyle}
         change={props.onPlayStyle}
         options={[

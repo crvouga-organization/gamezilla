@@ -1,12 +1,14 @@
-import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { ChevronRightIcon } from '@platform/ui-client/icons';
 import type { MainMenuItem } from '@platform/ui-client/main-menu-item-row';
 import { useConfirmNavigation } from '@platform/ui-client/pending-navigation';
 import { useUiCue } from '@platform/ui-client/theme-context';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
 import {
   type StateSubject,
   Subject,
 } from '@platform/ui-semantic-client/semantic-state';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import styles from '@product/game-ui-client/game-menu-screen/game-menu-screen.module.css';
@@ -17,9 +19,7 @@ import {
   GameLobbyDock,
   GameLobbyScreen,
   GameModeCard,
-  GameSetupDetails,
 } from '../game-lobby/index';
-import { GameTile, gameMotif } from '../game-tile/index';
 
 const destinations = {
   puzzles: 'puzzle',
@@ -54,6 +54,8 @@ export type GameMenuScreenProps = {
   gameId: string;
   /** One line under the name: what the game is. */
   subtitle?: JSX.Element | undefined;
+  /** Optional help button beside the game name and player count. */
+  help?: JSX.Element;
   /** How many people one game seats, said after the subtitle; left out for a game played alone. */
   players?: number | undefined;
   /**
@@ -131,24 +133,23 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
       screenId={props.screenId}
       dataSet={{ component: 'GameMenuScreen', ...props.dataSet }}
     >
-      <header class={styles['hero']} data-layout="hero">
-        <span class={styles['art']}>
-          <GameTile motif={gameMotif(props.gameId)} size="cover" />
-        </span>
-        <div class={styles['heroWords']}>
-          <h1 class="text textTitle min-w-0 break-words">{props.title}</h1>
-          <Show when={props.subtitle}>
-            <p class="text textCaption">{props.subtitle}</p>
-          </Show>
-          <Show when={(props.players ?? 0) > 1 && props.players}>
-            {(players) => (
-              <p class="text textCaption" data-fact="players">
-                <Plural value={players()} one="# player" other="# players" />
-              </p>
-            )}
-          </Show>
-        </div>
-      </header>
+      <GameModeCard
+        gameId={props.gameId}
+        title={props.title}
+        help={props.help}
+        eyebrow={
+          <>
+            {props.subtitle}
+            <Show when={(props.players ?? 0) > 1 && props.players}>
+              {(players) => (
+                <span data-fact="players">
+                  <Plural value={players()} one="# player" other="# players" />
+                </span>
+              )}
+            </Show>
+          </>
+        }
+      />
       <ul class={styles['grid']}>
         <For each={choiceKeys()}>
           {(key) => (
@@ -169,22 +170,103 @@ export function PuzzleThemes(props: {
   selected: number;
   children: JSX.Element;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
-    <GameSetupDetails
-      testId="puzzle-theme-settings"
-      title={<Trans>Themes</Trans>}
-      value={
+    <Details
+      purpose="alternatives"
+      toggleTestId="puzzle-theme-settings"
+      closeTestId="puzzle-theme-settings-close"
+      title={t`Themes`}
+      summary={
         <Show when={props.selected > 0} fallback={<Trans>Any theme</Trans>}>
           <Trans>{props.selected} chosen</Trans>
         </Show>
       }
     >
       {props.children}
-    </GameSetupDetails>
+    </Details>
   );
 }
+export function TournamentSetup(props: {
+  gameId: string;
+  title: string;
+  format: JSX.Element;
+  help: JSX.Element;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <GameLobbyScreen screenId="game-history">
+      <GameModeCard
+        gameId={props.gameId}
+        title={props.title}
+        eyebrow={props.format}
+        help={props.help}
+      />
+      {props.children}
+    </GameLobbyScreen>
+  );
+}
+
+export function TournamentRoster(props: {
+  players: readonly string[];
+  limit: number;
+  me: string;
+  avatar: (id: string) => JSX.Element;
+  name: (id: string) => JSX.Element;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <table
+      class={styles['roster']}
+      data-testid="tournament-registration"
+      aria-label={t`Registered players`}
+    >
+      <caption>
+        <span class={styles['registration']} role="status">
+          <span class="text textLabel">
+            <Trans>Registration open</Trans>
+          </span>
+          <span class="text textCaption textNumeral">
+            <Trans>
+              {props.players.length}/{props.limit} players
+            </Trans>
+          </span>
+        </span>
+      </caption>
+      <tbody>
+        <For each={props.players}>
+          {(id, index) => (
+            <tr>
+              <td class={styles['ordinal']}>
+                <span class="text textCaption textNumeral">{index() + 1}</span>
+              </td>
+              <th scope="row">
+                <div class={styles['entrant']}>
+                  <span aria-hidden="true" class="flex shrink-0">
+                    {props.avatar(id)}
+                  </span>
+                  <bdi class={styles['entrantName']}>{props.name(id)}</bdi>
+                  <Show when={id === props.me}>
+                    <span class={styles['self']}>
+                      <Status
+                        subject="participant"
+                        meaning="info"
+                        label={<Trans>You</Trans>}
+                      />
+                    </span>
+                  </Show>
+                </div>
+              </th>
+            </tr>
+          )}
+        </For>
+      </tbody>
+    </table>
+  );
+}
+
 type PreparationRequest =
-  | { activity: 'puzzle' }
+  | { activity: 'puzzle'; help?: JSX.Element }
   | { activity: 'table'; id: string }
   | { activity: 'matchmaking'; stage: string };
 /** Group the requirements for starting play with the next available action. */
@@ -222,6 +304,7 @@ export function Preparation(
       <Show when={props.activity === 'puzzle'}>
         <GameModeCard
           title={<Trans>Puzzles</Trans>}
+          help={props.activity === 'puzzle' ? props.help : undefined}
           eyebrow={<Trans>Rated practice</Trans>}
         />
       </Show>
@@ -243,36 +326,52 @@ export function PreparationStep(
 ): JSX.Element {
   return (
     <GameLobbyDock
+      statusLines={props.task === 'start' ? 2 : undefined}
       status={'progress' in props ? props.progress : undefined}
-      reserveStart={
-        props.task === 'opening' ||
-        (props.task === 'start' && props.reserveStart)
-      }
-      statusLines={props.task === 'opening' ? 2 : undefined}
+      reserveStart={props.task === 'start' && props.reserveStart}
     >
       {props.children}
     </GameLobbyDock>
   );
 }
 
-/** Leave room for the seat badges to wrap as a live player name arrives. */
+/** Keep seat tags visible and allow only the name to shrink. */
 export function SetupSeatIdentity(props: {
+  name: JSX.Element;
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <div class="flex flex-wrap items-center content-start gap-ui-sm holdsLines2">
+    <div class={styles['seatIdentity']}>
+      <span class={styles['seatName']}>{props.name}</span>
+      {props.children}
+    </div>
+  );
+}
+
+/** Seat, clock and readiness share the second line below the player's name. */
+export function SetupSeatDetails(props: {
+  side: JSX.Element;
+  label: string;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class={styles['seatDetails']}>
+      {props.side}
+      <span class={styles['slotLabel']}>{props.label}</span>
       {props.children}
     </div>
   );
 }
 
 export function SearchGuide(props: { children: JSX.Element }): JSX.Element {
+  const { t } = useLingui();
   return (
-    <GameSetupDetails
-      testId="multiplayer-guide"
-      title={<Trans>How it works</Trans>}
+    <Details
+      purpose="help"
+      toggleTestId="multiplayer-guide"
+      title={t`How it works`}
     >
       {props.children}
-    </GameSetupDetails>
+    </Details>
   );
 }

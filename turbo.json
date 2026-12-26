@@ -284,6 +284,7 @@
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/task-runner-policy.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/tc-scope.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/turbo-config.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/test-parts.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/test-scripts.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/toolchain-policy.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/unsettled-queries.ts",
@@ -2760,6 +2761,28 @@
       "outputs": []
     },
     "test:unit:4": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "test:unit:5": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "test:unit:6": {
       "dependsOn": ["^src"],
       "inputs": [
         "$TURBO_DEFAULT$",

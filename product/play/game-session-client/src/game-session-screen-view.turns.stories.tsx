@@ -11,6 +11,7 @@ import {
   MID_GAME_MOVES,
   MID_GAME_RECORD,
   MORGAN,
+  PEOPLE,
   FRAME_PLAYING as PLAYING,
   person,
   playSeat,
@@ -201,7 +202,7 @@ export const BotTableClaimWin: Story = {
       canClaimWin: true,
       canResign: true,
       away: {
-        person: '0b6a1c52-0000-4000-8000-000000000002',
+        person: PEOPLE.jordan,
         plainName: 'jordan_plays',
         twoSided: true,
       },

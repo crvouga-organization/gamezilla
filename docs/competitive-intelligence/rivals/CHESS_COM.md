@@ -178,15 +178,15 @@ Evidence: [chess-com.doc.live-settings](../rivals/CHESS_COM.md#chess-comdoclive-
 
 #### chess-com.clock-options.chess
 
-available · fact, verified · 5/5 · observed 2026-12-10 · review by 2027-03-10
+available · fact, verified · 5/5 · observed 2026-12-25 · review by 2027-03-25
 
-Twelve presets are shown at once: 1 min, 1+1, 2+1; 3 min, 3+2, 5 min; 10 min, 10+5, 15+10; and 1, 3 or 7 days per move, with more behind a toggle. Bot games default to No Timer and offer a slightly different set that includes 5+5 and 30 min.
+Twelve presets are shown at once: 1 min, 1+1, 2+1; 3 min, 3+2, 5 min; 10 min, 10+5, 15+10; and 1, 3 or 7 days per move, grouped by speed. More Time Controls expands the grid to 21 presets, including 30 seconds and 20 seconds plus one, and reveals custom minutes, seconds and increment fields. Bot games default to No Timer and offer a slightly different set that includes 5+5 and 30 min.
 
 **Why.** Four named rows of three equal tiles make a technical choice scannable in seconds, with rare options folded away and no slider to tune.
 
-**Limits.** The options behind More Time Controls were not captured.
+**Limits.** The captures do not show which custom values are accepted.
 
-Evidence: [chess-com.owner.choose-time-1](../rivals/CHESS_COM.md#chess-comownerchoose-time-1), [chess-com.owner.choose-time-2](../rivals/CHESS_COM.md#chess-comownerchoose-time-2), [chess-com.owner.game-session-bot-options-1](../rivals/CHESS_COM.md#chess-comownergame-session-bot-options-1)
+Evidence: [chess-com.owner.choose-time-1](../rivals/CHESS_COM.md#chess-comownerchoose-time-1), [chess-com.owner.choose-time-2](../rivals/CHESS_COM.md#chess-comownerchoose-time-2), [chess-com.owner.game-session-bot-options-1](../rivals/CHESS_COM.md#chess-comownergame-session-bot-options-1), [chess-com.owner.choose-time-3](../rivals/CHESS_COM.md#chess-comownerchoose-time-3), [chess-com.owner.choose-time-4](../rivals/CHESS_COM.md#chess-comownerchoose-time-4)
 
 #### chess-com.clubs-or-groups
 
@@ -320,13 +320,13 @@ Evidence: [chess-com.owner.game-history-1](../rivals/CHESS_COM.md#chess-comowner
 
 #### chess-com.game-setup-options
 
-available · fact, verified · 4/5 · observed 2026-12-10 · review by 2027-01-24
+available · fact, verified · 4/5 · observed 2026-12-25 · review by 2027-02-08
 
 Setup is split by depth. Start Game needs only a time. Custom adds opponent, game type, a rated switch and a rating range. Bot and guided games have their own trays with side tiles for white, random and black, and time or level choices. A green Play button stays in the same place in each.
 
 **Why.** Defaults let nearly everyone skip the form while detail is one step deeper. The custom form loses a point for the unexplained infinity signs in its rating range and for having no side choice.
 
-Evidence: [chess-com.owner.main-menu-2](../rivals/CHESS_COM.md#chess-comownermain-menu-2), [chess-com.owner.game-session-setup-1](../rivals/CHESS_COM.md#chess-comownergame-session-setup-1), [chess-com.owner.game-session-bot-options-1](../rivals/CHESS_COM.md#chess-comownergame-session-bot-options-1), [chess-com.owner.play-guide-1](../rivals/CHESS_COM.md#chess-comownerplay-guide-1)
+Evidence: [chess-com.owner.main-menu-2](../rivals/CHESS_COM.md#chess-comownermain-menu-2), [chess-com.owner.game-session-setup-1](../rivals/CHESS_COM.md#chess-comownergame-session-setup-1), [chess-com.owner.game-session-bot-options-1](../rivals/CHESS_COM.md#chess-comownergame-session-bot-options-1), [chess-com.owner.play-guide-1](../rivals/CHESS_COM.md#chess-comownerplay-guide-1), [chess-com.owner.main-menu-4](../rivals/CHESS_COM.md#chess-comownermain-menu-4), [chess-com.owner.choose-time-4](../rivals/CHESS_COM.md#chess-comownerchoose-time-4)
 
 #### chess-com.guest-play
 
@@ -688,7 +688,7 @@ Evidence: [chess-com.document.app-store-listing](../rivals/CHESS_COM.md#chess-co
 
 #### chess-com.quick-pairing.chess
 
-available · fact, verified · 5/5 · observed 2026-12-10 · review by 2027-01-24
+available · fact, verified · 5/5 · observed 2026-12-25 · review by 2027-02-08
 
 Start Game searches at once for the time shown above it. The board layout is already in place during the search, and in one captured session a three plus two opponent was found and six moves were played within the same clock minute as the search.
 
@@ -696,7 +696,7 @@ Start Game searches at once for the time shown above it. The board layout is alr
 
 **Limits.** Three sessions were captured, all on popular short time controls.
 
-Evidence: [chess-com.owner.main-menu-3](../rivals/CHESS_COM.md#chess-comownermain-menu-3), [chess-com.owner.matchmaking-searching-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-searching-2), [chess-com.owner.matchmaking-vs-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-vs-2), [chess-com.owner.matchmaking-playing-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-playing-2)
+Evidence: [chess-com.owner.main-menu-3](../rivals/CHESS_COM.md#chess-comownermain-menu-3), [chess-com.owner.matchmaking-searching-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-searching-2), [chess-com.owner.matchmaking-vs-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-vs-2), [chess-com.owner.matchmaking-playing-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-playing-2), [chess-com.owner.main-menu-4](../rivals/CHESS_COM.md#chess-comownermain-menu-4)
 
 #### chess-com.reconnect-recovery
 
@@ -782,15 +782,15 @@ Evidence: [chess-com.doc.voice](../rivals/CHESS_COM.md#chess-comdocvoice), [ches
 
 #### chess-com.setup-presets
 
-available · fact, verified · 5/5 · observed 2026-12-10 · review by 2027-01-24
+available · fact, verified · 5/5 · observed 2026-12-25 · review by 2027-02-08
 
 The play menu shows the current time control on a selector directly above Start Game, so the setup shown is started in one press. Result screens repeat the time just played as a button, New 1 min or New 3 + 2, which searches for a new opponent without returning to setup.
 
 **Why.** The time control travels with the player from menu to result as a labelled one press action, so repeating a session never reopens a form.
 
-**Limits.** The selector read 1 min on every captured visit. Whether it remembers the last choice or keeps a default is not proven.
+**Limits.** The menu shows 1 min and 3 + 2 on different visits. The captures do not establish whether a choice persists across sessions.
 
-Evidence: [chess-com.owner.main-menu-1](../rivals/CHESS_COM.md#chess-comownermain-menu-1), [chess-com.owner.choose-time-1](../rivals/CHESS_COM.md#chess-comownerchoose-time-1), [chess-com.owner.matchmaking-endgame-modal-1](../rivals/CHESS_COM.md#chess-comownermatchmaking-endgame-modal-1), [chess-com.owner.matchmaking-endgame-modal-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-endgame-modal-2)
+Evidence: [chess-com.owner.main-menu-1](../rivals/CHESS_COM.md#chess-comownermain-menu-1), [chess-com.owner.choose-time-1](../rivals/CHESS_COM.md#chess-comownerchoose-time-1), [chess-com.owner.matchmaking-endgame-modal-1](../rivals/CHESS_COM.md#chess-comownermatchmaking-endgame-modal-1), [chess-com.owner.matchmaking-endgame-modal-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-endgame-modal-2), [chess-com.owner.main-menu-4](../rivals/CHESS_COM.md#chess-comownermain-menu-4), [chess-com.owner.choose-time-3](../rivals/CHESS_COM.md#chess-comownerchoose-time-3), [chess-com.owner.choose-time-4](../rivals/CHESS_COM.md#chess-comownerchoose-time-4)
 
 #### chess-com.shareable-result
 
@@ -2207,6 +2207,30 @@ The same twelve preset sheet about two weeks later, again opening with 1 min out
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
+#### chess-com.owner.choose-time-3
+
+**Choose Time with 3 + 2 selected**
+
+ios · 828×1792 · not-recorded · player · owner-capture · 2026-12-25 · address not recorded
+
+Choose Time shows three presets each for Bullet, Blitz, Rapid and Daily. A green outline marks 3 + 2 in the Blitz row. More Time Controls is collapsed below the twelve tiles.
+
+![Choose Time with 3 + 2 selected](../../../docs/competitive-intelligence/images/chess-com-d3aba3401e357003.webp)
+
+**Limits.** The exact address was not recorded. The date is when the file was last changed.
+
+#### chess-com.owner.choose-time-4
+
+**More Time Controls with custom clock fields**
+
+ios · 828×1792 · not-recorded · player · owner-capture · 2026-12-25 · address not recorded
+
+The expanded sheet keeps 3 + 2 outlined and adds 30 sec and 20 sec + 1 to Bullet, 5 + 3 to Blitz, 20, 30 and 60 minutes to Rapid, and 2, 5 and 14 days per move to Daily. A Custom row below the 21 presets has empty min, sec and inc fields and an arrow button.
+
+![More Time Controls with custom clock fields](../../../docs/competitive-intelligence/images/chess-com-653c19771bcbd1d6.webp)
+
+**Limits.** The exact address was not recorded. The date is when the file was last changed.
+
 #### chess-com.owner.game-history-1
 
 **Full game history of another member**
@@ -2542,6 +2566,18 @@ The play menu about two weeks later, identical in order and labels, with 1 min s
 ![Play menu on a later visit](../../../docs/competitive-intelligence/images/chess-com-d630b33e5232bf00.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
+
+#### chess-com.owner.main-menu-4
+
+**Play menu with 3 + 2 selected**
+
+ios · 828×1792 · not-recorded · player · owner-capture · 2026-12-25 · address not recorded
+
+The Play menu shows a lightning bolt, 3 + 2 and a down chevron in a selector directly above Start Game. Below it are options for tournaments, friends, bots and guided play, followed by More.
+
+![Play menu with 3 + 2 selected](../../../docs/competitive-intelligence/images/chess-com-7a1b0dae3322096c.webp)
+
+**Limits.** The exact address was not recorded. The date is when the file was last changed.
 
 #### chess-com.owner.matchmaking-endgame-board-1
 

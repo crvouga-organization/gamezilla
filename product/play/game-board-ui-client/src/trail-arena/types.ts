@@ -127,3 +127,15 @@ export type TrailArenaProps = TrailControls & {
 };
 
 export const TRAIL_RIDER_INDICES: readonly TrailRiderIndex[] = [0, 1, 2, 3];
+
+export type TrailCourse = Pick<
+  TrailArenaProps,
+  | 'width'
+  | 'height'
+  | 'barriers'
+  | 'portals'
+  | 'speedPads'
+  | 'storm'
+  | 'gates'
+  | 'torus'
+>;

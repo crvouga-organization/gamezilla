@@ -2,12 +2,17 @@ import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import {
+  Details,
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Quantity } from '@platform/ui-semantic-client/semantic-field';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { ChoiceOption } from '@platform/ui-semantic-client/semantic-selection';
+import { Related } from '@platform/ui-semantic-client/semantic-section';
+import {
+  type ChoiceArtwork,
+  ChoiceOption,
+  SetupChoice,
+} from '@platform/ui-semantic-client/semantic-selection';
 import { Pace } from '@platform/ui-semantic-client/semantic-session';
 import { MULTIPLAYER_SETTLED_GAMES } from '@product/game-matchmaking-shared/multiplayer-rating';
 import {
@@ -22,50 +27,15 @@ import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import {
   anyProvisional,
-  MultiplayerRatingFigure,
-  MultiplayerRatingGameCount,
   type MultiplayerRatingView,
 } from './multiplayer-ratings';
+import { MultiplayerRatingsView } from './multiplayer-ratings-view';
 import { SpeedName } from './speed-name';
 import { timeControlChoiceText, timeControlWords } from './time-control-name';
 
-function Separator(): JSX.Element {
-  return (
-    <Phrase purpose="citation" meaning="inactive">
-      ·
-    </Phrase>
-  );
-}
-
-function SpeedRating(props: {
-  readonly rating: MultiplayerRatingView;
-}): JSX.Element {
-  return (
-    <>
-      <Separator />
-      <Phrase
-        purpose="reference"
-        testId={`multiplayer-rating-${props.rating.pool}-value`}
-      >
-        <MultiplayerRatingFigure rating={props.rating} />
-      </Phrase>
-      <Separator />
-      <MultiplayerRatingGameCount rating={props.rating} />
-    </>
-  );
-}
-
-function controlName(id: string): string {
-  const label = timeControlChoiceText(id);
-  const words = timeControlWords(id);
-  return words.includes(label)
-    ? words
-    : [label, words].filter(Boolean).join(' · ');
-}
-
 function SpeedSection(props: {
   readonly speed: ClockSpeed;
-  readonly rating: MultiplayerRatingView | undefined;
+  readonly extra?: boolean;
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
@@ -77,26 +47,21 @@ function SpeedSection(props: {
           <Phrase purpose="citation">
             <SpeedName speed={props.speed} />
           </Phrase>
-          <Show when={props.rating}>
-            {(rating) => <SpeedRating rating={rating()} />}
-          </Show>
         </Pace>
       }
-      note={
-        props.speed === 'daily' ? <Trans>Max time per move</Trans> : undefined
-      }
-      dataSet={
-        props.rating === undefined
-          ? undefined
-          : { testid: `multiplayer-rating-${props.rating.pool}` }
-      }
     >
-      <Section purpose="commands">
-        <For each={TIME_CONTROLS.filter((c) => c.speed === props.speed)}>
+      <Related relationship="presets">
+        <For
+          each={TIME_CONTROLS.filter((c) => c.speed === props.speed).filter(
+            (c, index) =>
+              (index >= 3 && props.timeControl !== c.id) ===
+              (props.extra === true)
+          )}
+        >
           {(control) => (
             <ChoiceOption
               label={timeControlChoiceText(control.id)}
-              name={controlName(control.id)}
+              name={timeControlWords(control.id)}
               selected={props.timeControl === control.id}
               run={() => props.onChoose(control.id)}
               dataSet={{
@@ -105,12 +70,12 @@ function SpeedSection(props: {
             />
           )}
         </For>
-      </Section>
+      </Related>
     </Collection>
   );
 }
 
-function ClockBudget(props: {
+export function ClockBudget(props: {
   readonly timeControl: string;
   readonly players: number;
 }): JSX.Element {
@@ -149,38 +114,41 @@ function ClockBudget(props: {
   );
 }
 
+export type GamePreset = { id: string; name: string; art?: ChoiceArtwork };
+
 function PresetSection(props: {
-  readonly presets: readonly { id: string; name: string }[];
+  readonly presets: readonly GamePreset[];
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
   return (
-    <Collection
-      scope="directory"
-      title={<Trans>Game presets</Trans>}
-      note={
-        <Trans>
-          Each preset is matched separately. Choose a clock below to play the
-          standard rules.
-        </Trans>
+    <SetupChoice
+      help={
+        <Details
+          purpose="help"
+          title={t`How game presets work`}
+          toggleTestId="multiplayer-preset-guide"
+        >
+          <Narrative purpose="metadata">
+            <Trans>
+              Each preset pairs you with players using the same rules. For a
+              standard game, just choose a time.
+            </Trans>
+          </Narrative>
+        </Details>
       }
-    >
-      <Section purpose="commands">
-        <For each={props.presets}>
-          {(preset) => (
-            <ChoiceOption
-              label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
-              name={`${preset.name} · ${controlName(preset.id)}`}
-              selected={props.timeControl === preset.id}
-              run={() => props.onChoose(preset.id)}
-              dataSet={{
-                testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
-              }}
-            />
-          )}
-        </For>
-      </Section>
-    </Collection>
+      accessibleName={t`Game preset`}
+      placeholder={t`Choose a preset`}
+      value={props.timeControl}
+      dataSet={{ testid: 'multiplayer-presets' }}
+      options={props.presets.map((preset) => ({
+        key: preset.id,
+        art: preset.art,
+        label: `${preset.name} · ${timeControlChoiceText(preset.id)}`,
+        testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
+      }))}
+      change={props.onChoose}
+    />
   );
 }
 
@@ -191,7 +159,7 @@ function StillSettling(props: {
     <Show when={anyProvisional(props.ratings)}>
       <Narrative purpose="metadata" testId="multiplayer-rating-settles">
         <Trans>
-          A “?” marks a rating that is still settling. It goes after{' '}
+          Your rating is an estimate until you’ve played{' '}
           {MULTIPLAYER_SETTLED_GAMES} rated games.
         </Trans>
       </Narrative>
@@ -200,71 +168,136 @@ function StillSettling(props: {
 }
 
 type TimeControlProps = {
-  readonly players: number;
+  readonly modeName?: string | undefined;
   readonly customIncrement?: boolean | undefined;
-  readonly presets?: readonly { id: string; name: string }[] | undefined;
+  readonly presets?: readonly GamePreset[] | undefined;
   readonly timeControl: string;
-  /** The person's rating at each speed, shown beside the speed it belongs to. */
   readonly ratings: readonly MultiplayerRatingView[];
   readonly onChoose: (timeControl: string) => void;
 };
 
-function SpeedChoices(props: {
-  readonly speeds: readonly ClockSpeed[];
-  readonly clock: TimeControlProps;
-}): JSX.Element {
+function ClockGuide(props: { clock: TimeControlProps }): JSX.Element {
   return (
-    <For each={props.speeds}>
-      {(speed) => (
-        <SpeedSection
-          speed={speed}
-          rating={props.clock.ratings.find((rating) => rating.pool === speed)}
-          timeControl={props.clock.timeControl}
-          onChoose={props.clock.onChoose}
-        />
-      )}
-    </For>
+    <Details
+      purpose="help"
+      title={t`Time controls and ratings`}
+      toggleTestId="multiplayer-clock-guide"
+    >
+      <Narrative purpose="metadata">
+        <Trans>
+          3 + 2 means 3 minutes each, plus 2 seconds per move. Daily clocks give
+          you up to the chosen number of days per move.
+        </Trans>
+      </Narrative>
+      <MultiplayerRatingsView
+        ratings={props.clock.ratings}
+        modeName={props.clock.modeName}
+      />
+      <StillSettling ratings={props.clock.ratings} />
+    </Details>
   );
 }
 
-/**
- * The clock a search is for, inline on the setup: what the chosen clock
- * means in plain words, then every offered time control grouped by its
- * speed, each speed under the person's rating at it, the chosen one marked.
- */
-export function MultiplayerTimeControlView(
-  props: TimeControlProps
-): JSX.Element {
+function hasCustomIncrement(clock: TimeControlProps) {
+  return (
+    clock.customIncrement && timeControlOf(clock.timeControl)?.daysPerMove === 0
+  );
+}
+
+function MoreClocks(props: {
+  clock: TimeControlProps;
+  choose: (id: string) => void;
+}) {
+  const speeds = () =>
+    MULTIPLAYER_SPEEDS.filter((speed) =>
+      TIME_CONTROLS.filter((c) => c.speed === speed)
+        .slice(3)
+        .some((c) => c.id !== props.clock.timeControl)
+    );
+  return (
+    <Show when={speeds().length || hasCustomIncrement(props.clock)}>
+      <Details
+        purpose="alternatives"
+        title={t`More time controls`}
+        toggleTestId="multiplayer-more-clocks"
+      >
+        <For each={speeds()}>
+          {(speed) => (
+            <SpeedSection
+              extra
+              speed={speed}
+              timeControl={props.clock.timeControl}
+              onChoose={props.choose}
+            />
+          )}
+        </For>
+        <Show when={hasCustomIncrement(props.clock)}>
+          <IncrementChoice
+            timeControl={props.clock.timeControl}
+            onChoose={props.clock.onChoose}
+          />
+        </Show>
+      </Details>
+    </Show>
+  );
+}
+
+function ClockMenu(props: {
+  clock: TimeControlProps;
+  close: () => void;
+}): JSX.Element {
+  const choose = (id: string) => {
+    props.clock.onChoose(id);
+    props.close();
+  };
   return (
     <>
-      <ClockBudget players={props.players} timeControl={props.timeControl} />
-      <Show when={props.presets?.length ? props.presets : undefined}>
+      <Show
+        when={props.clock.presets?.length ? props.clock.presets : undefined}
+      >
         {(presets) => (
           <PresetSection
             presets={presets()}
-            timeControl={props.timeControl}
-            onChoose={props.onChoose}
+            timeControl={props.clock.timeControl}
+            onChoose={choose}
           />
         )}
       </Show>
-      <SpeedChoices
-        speeds={MULTIPLAYER_SPEEDS.filter((speed) => speed !== 'daily')}
-        clock={props}
-      />
-      <Show
-        when={
-          props.customIncrement &&
-          timeControlOf(props.timeControl)?.daysPerMove === 0
-        }
-      >
-        <IncrementChoice
-          timeControl={props.timeControl}
-          onChoose={props.onChoose}
-        />
-      </Show>
-      <SpeedChoices speeds={['daily']} clock={props} />
-      <StillSettling ratings={props.ratings} />
+      <For each={MULTIPLAYER_SPEEDS}>
+        {(speed) => (
+          <SpeedSection
+            speed={speed}
+            timeControl={props.clock.timeControl}
+            onChoose={choose}
+          />
+        )}
+      </For>
+      <MoreClocks clock={props.clock} choose={choose} />
     </>
+  );
+}
+
+export function MultiplayerTimeControlView(
+  props: TimeControlProps
+): JSX.Element {
+  const preset = () =>
+    props.presets?.find((item) => item.id === props.timeControl);
+  const speed = () => timeControlOf(props.timeControl)?.speed ?? '';
+  return (
+    <SetupChoice
+      title={t`Time control`}
+      surfaceHelp={<ClockGuide clock={props} />}
+      dataSet={{ testid: 'multiplayer-clock-select' }}
+      value={props.timeControl}
+      label={
+        <>
+          {preset()?.name ?? <SpeedName speed={speed()} />} ·{' '}
+          {timeControlChoiceText(props.timeControl)}
+        </>
+      }
+    >
+      {(close) => <ClockMenu clock={props} close={close} />}
+    </SetupChoice>
   );
 }
 

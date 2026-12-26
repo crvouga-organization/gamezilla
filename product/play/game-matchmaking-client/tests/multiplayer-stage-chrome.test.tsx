@@ -62,11 +62,12 @@ test('an untimed game has no clock row and no fake clock', () => {
   expect(container.querySelector('[data-component="GameClock"]')).toBeNull();
 });
 
-test('the inline clocks mark the chosen control pressed and no other', () => {
+test('the clock presets mark the chosen control pressed and no other', () => {
   mountScreen({
     stage: 'idle',
     props: { find: { players: 2, timed: true, timeControl: '3+2' } },
   });
+  screen.getByTestId('multiplayer-clock-select').click();
   const pressed = [
     ...document.querySelectorAll('[data-testid^="multiplayer-time-control-"]'),
   ].filter((button) => button.getAttribute('aria-pressed') === 'true');

@@ -281,11 +281,18 @@ describe('small hosts', () => {
 describe('small hosts', () => {
   test('FieldLabel points at its control and marks required and hint', () => {
     render(() => (
-      <FieldLabel testId="label" for="email" required hint="optional">
+      <FieldLabel
+        testId="label"
+        for="email"
+        required
+        hint="optional"
+        help={<button type="button">About email</button>}
+      >
         {'Email'}
       </FieldLabel>
     ));
     const label = byTestId('label');
+    expect(label.nextElementSibling?.textContent).toBe('About email');
     expect(label.tagName).toBe('LABEL');
     expect(label.getAttribute('for')).toBe('email');
     expect(label.textContent).toBe('Email*optional');

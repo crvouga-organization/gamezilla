@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 
@@ -74,13 +74,14 @@ export function useBotSettings(props: { readonly session: FramePlaceProps }) {
   const fallback = () => (
     <Show when={selected()}>
       {(value) => (
-        <Choice
-          purpose="preference"
-          label={<Trans>Difficulty</Trans>}
+        <SetupChoice
+          dataSet={{ testid: 'play-bots-difficulty' }}
+          label={t`Difficulty`}
           value={value()}
           change={setLevel}
           options={levels().map((key) => ({
             key,
+            testid: `play-bots-difficulty-${key}`,
             label:
               key === 'easy' ? t`Easy` : key === 'medium' ? t`Medium` : t`Hard`,
           }))}

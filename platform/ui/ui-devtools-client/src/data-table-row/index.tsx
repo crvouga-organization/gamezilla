@@ -123,6 +123,7 @@ export function DataTableRow<T>(props: DataTableRowProps<T>): JSX.Element {
               style={{ width: cssPx(DATA_TABLE_SELECTION_COL_WIDTH) }}
             >
               <Membership
+                labelledByHeading
                 value={selection().selected}
                 change={selection().onToggle}
                 accessibleName={t`Select row`}

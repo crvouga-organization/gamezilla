@@ -22,7 +22,9 @@ test('opening a floating tooltip carries it to its button without moving its lay
   layer.getBoundingClientRect = () =>
     DOMRect.fromRect({ width: 94, height: 30 });
   fireEvent.mouseEnter(anchor);
-  expect(layer.style.getPropertyValue('translate')).toBe('43px 450px');
+  expect(layer.style.getPropertyValue('translate')).toBe('43px 454px');
+  expect(layer.getAttribute('data-side')).toBe('bottom');
+  expect(layer.style.getPropertyValue('--tip-x')).toBe('47px');
   expect([layer.style.left, layer.style.top]).toEqual(['', '']);
   mounted.unmount();
 });

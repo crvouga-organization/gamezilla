@@ -1,49 +1,50 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
-import { SearchGuide } from '@product/game-ui-client/game-menu-screen';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 
-/** What a search does, in three short points, available from setup. */
-export function MultiplayerGuideView(): JSX.Element {
+/** What a search does, available from setup. */
+export function MultiplayerGuideView(props: {
+  children: JSX.Element;
+}): JSX.Element {
   return (
-    <SearchGuide>
-      <Collection
-        scope="topic"
-        title={<Trans>How it works</Trans>}
-        dataSet={{ testid: 'multiplayer-guide-points' }}
-      >
-        <Entry
-          behavior="read"
-          topic="ratedPlay"
-          title={<Trans>Casual or rated, you choose</Trans>}
-          description={
-            <Trans>
-              A match is rated only when everyone in it chose Rated. Then your
-              rating moves once.
-            </Trans>
-          }
-        />
-        <Entry
-          behavior="read"
-          topic="takeBreak"
-          title={<Trans>Stop whenever you like</Trans>}
-          description={
-            <Trans>A search waits until you stop it or are matched.</Trans>
-          }
-        />
-        <Entry
-          behavior="read"
-          topic="playTogether"
-          title={<Trans>Only people you can play</Trans>}
-          description={
-            <Trans>Never someone you've blocked, or who blocked you.</Trans>
-          }
-        />
-      </Collection>
-    </SearchGuide>
+    <Details
+      purpose="help"
+      title={t`How it works`}
+      toggleTestId="multiplayer-guide"
+    >
+      <Section purpose="description">
+        {props.children}
+        <Collection
+          scope="topic"
+          dataSet={{ testid: 'multiplayer-guide-points' }}
+        >
+          <Entry
+            behavior="read"
+            topic="takeBreak"
+            title={<Trans>Cancel a search</Trans>}
+            description={
+              <Trans>You can cancel any time before the game starts.</Trans>
+            }
+          />
+          <Entry
+            behavior="read"
+            topic="playTogether"
+            title={<Trans>Blocked players</Trans>}
+            description={
+              <Trans>
+                You won’t be matched if either of you blocked the other.
+              </Trans>
+            }
+          />
+        </Collection>
+      </Section>
+    </Details>
   );
 }

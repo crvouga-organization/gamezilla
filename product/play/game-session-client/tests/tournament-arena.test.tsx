@@ -32,20 +32,20 @@ afterEach(cleanup);
 test('the host can choose each Arena duration in minutes', () => {
   const [minutes, change] = createSignal(15);
   renderWithI18n(() => (
-    <TaskContext scope="content">
+    <TaskContext>
       <ArenaDuration minutes={minutes()} change={change} />
     </TaskContext>
   ));
-  expect(
-    screen.getByRole('radiogroup', { name: 'Arena duration' })
-  ).toBeDefined();
+  const trigger = screen.getByTestId('tournament-duration');
+  expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
   for (const value of [5, 15, 30, 60]) {
+    fireEvent.click(trigger);
     const option = screen.getByTestId(`tournament-duration-${value}`);
     expect(option.textContent).toContain(`${value} min`);
     fireEvent.click(option);
     flush();
     expect(minutes()).toBe(value);
-    expect(option.getAttribute('aria-checked')).toBe('true');
+    expect(trigger.textContent).toContain(`${value} min`);
   }
 });
 

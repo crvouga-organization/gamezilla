@@ -7,7 +7,10 @@ import {
   pollUntil,
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
-import type { ProductHarness } from '@product/test-world-harness/harness';
+import type {
+  HarnessActor,
+  ProductHarness,
+} from '@product/test-world-harness/harness';
 import {
   openMultiplayerPlace,
   tapMultiplayerControl,
@@ -16,6 +19,21 @@ import { holdOpponentPool } from './opponent-pool-hold';
 
 export function clockChoiceOf(timeControl: string): string {
   return timeControl.split('/').at(-1) ?? timeControl;
+}
+
+export async function openClockPicker(
+  ui: HarnessActor['ui'],
+  timeControl: string,
+  keyboard = false
+) {
+  const press = (id: string) =>
+    keyboard ? ui.get(id).key('enter') : ui.get(id).tap();
+  await press('multiplayer-clock-select');
+  if (
+    clockChoiceOf(timeControl) === '5+3' &&
+    !(await ui.get('multiplayer-time-control-5-3').isVisible())
+  )
+    await press('multiplayer-more-clocks');
 }
 
 const searches = new WeakMap<ProductHarness, Set<string>>();
@@ -36,12 +54,14 @@ export const requestGameOpponent = scenarioAction({
           : true,
       { maxMs: 15000, description: 'the choices of a new opponent search' }
     );
-    if (timeControlOf(timeControl) !== null)
+    if (timeControlOf(timeControl) !== null) {
+      await openClockPicker(ui, timeControl);
       await tapMultiplayerControl(
         s,
         actor,
         `multiplayer-time-control-${timeControlKey(clockChoiceOf(timeControl))}`
       );
+    }
     await ui.get('multiplayer-find').wait('enabled');
     const actors = searches.get(s) ?? new Set<string>();
     actors.add(actor);

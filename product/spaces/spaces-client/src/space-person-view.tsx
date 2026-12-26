@@ -7,7 +7,14 @@ import {
 import { DeviceAvatar } from '@product/profile-client/device-avatar';
 import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+} from 'solid-js';
 
 export type SpacePerson = {
   readonly id: string;
@@ -53,4 +60,30 @@ export function SpacePersonName(props: {
       )}
     </Show>
   );
+}
+
+function folded(value: string) {
+  return value.trim().normalize('NFC').toLowerCase();
+}
+
+export function usePlayerSearch<T>(
+  listed: Accessor<readonly T[]>,
+  name: (player: T) => string,
+  count: Accessor<number>
+) {
+  const [query, setQuery] = createSignal<string>();
+  const searchable = () => count() >= 5 || query() !== undefined;
+  const results = createMemo(() => {
+    const needle = folded(query() ?? '').replace(/^@/, '');
+    if (!needle) return listed();
+    return listed().filter((person) => folded(name(person)).includes(needle));
+  });
+  createEffect(
+    () => [listed(), count()],
+    () => {
+      if (untrack(() => count() < 5 && results().length === 0))
+        setQuery(undefined);
+    }
+  );
+  return { query, setQuery, searchable, results };
 }

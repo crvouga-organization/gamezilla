@@ -34,6 +34,15 @@ export async function showPuzzleSetup(
   await ui.get(Handles.chessPuzzleSetup).expect.visible({ timeoutMs: WAIT_MS });
 }
 
+export async function showMorePuzzleSettings(
+  s: ProductHarness,
+  actorId: string
+): Promise<void> {
+  const ui = await actorUi(s, actorId);
+  if (!(await ui.get('puzzle-advance').isVisible()))
+    await ui.get('puzzle-more-settings').tap({ timeoutMs: WAIT_MS });
+}
+
 export async function requestPuzzleStart(
   s: ProductHarness,
   actorId: string

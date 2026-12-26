@@ -1,9 +1,11 @@
 import { GameSubject } from '@product/game-ui-client/game-subject';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, merge } from 'solid-js';
 import type { MatchmakingScreenViewProps } from './matchmaking-screen-view';
 import {
+  renderStory,
   STORY_GAME,
   StoryAnnouncement,
   StoryPlaces,
@@ -53,4 +55,44 @@ export function MatchmakingStartExample(props: {
       />
     </GameSubject>
   );
+}
+
+export function playerSearch(gameId: string, gameName: string) {
+  const segments = [2, 3, 4].map((players) => ({
+    key: players === 2 ? gameId : gameId + '-' + players,
+    label: players + ' players',
+    players,
+  }));
+  return (args: MatchmakingScreenViewProps) => {
+    const [chosen, choose] = createSignal(() =>
+      segments.find((item) => item.players === args.find.players)
+    );
+    return (
+      <GameSetupModeContext
+        value={{
+          gameName,
+          segments,
+          get selected() {
+            return chosen()?.key ?? gameId;
+          },
+          onSelect: (id) => choose(segments.find((item) => item.key === id)),
+        }}
+      >
+        {renderStory({
+          get gameId() {
+            return chosen()?.key ?? gameId;
+          },
+        })(
+          merge(args, {
+            get find() {
+              return {
+                ...args.find,
+                players: chosen()?.players ?? args.find.players,
+              };
+            },
+          })
+        )}
+      </GameSetupModeContext>
+    );
+  };
 }

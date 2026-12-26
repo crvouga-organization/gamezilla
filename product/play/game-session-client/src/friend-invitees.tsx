@@ -2,16 +2,9 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { usePlayerSearch } from '@product/spaces-client/space-person-view';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  For,
-  Show,
-  untrack,
-} from 'solid-js';
+import { type Accessor, For, Show } from 'solid-js';
 import type { FrameInvitee } from './game-frame-view-types';
 
 type InviteeListProps = {
@@ -20,26 +13,11 @@ type InviteeListProps = {
   children: (person: Accessor<FrameInvitee>) => JSX.Element;
 };
 
-function folded(value: string) {
-  return value.trim().normalize('NFC').toLowerCase();
-}
-
 export function FriendInvitees(props: InviteeListProps) {
-  const [query, setQuery] = createSignal<string>();
-  const searchable = () => props.listed.length >= 5 || query() !== undefined;
-  const results = createMemo(() => {
-    const needle = folded(query() ?? '').replace(/^@/, '');
-    if (!needle) return props.listed;
-    return props.listed.filter((person) =>
-      folded(person.plainName).includes(needle)
-    );
-  });
-  createEffect(
+  const { query, setQuery, searchable, results } = usePlayerSearch(
     () => props.listed,
-    (players) => {
-      if (untrack(() => players.length < 5 && results().length === 0))
-        setQuery(undefined);
-    }
+    (person) => person.plainName,
+    () => props.listed.length
   );
   return (
     <>

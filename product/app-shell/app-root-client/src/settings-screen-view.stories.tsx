@@ -24,6 +24,19 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const ConnectionHelp: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const help = await canvas.findByTestId('settings-connection-help');
+    await userEvent.click(help);
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole('dialog', {
+      name: 'Without a connection',
+    });
+    await expect(dialog).toHaveTextContent('Changes sync when you reconnect.');
+  },
+};
+
 /** Billing is offered when the person may view it. */
 export const WithBilling: Story = { args: { canViewBilling: true } };
 

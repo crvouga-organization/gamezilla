@@ -183,7 +183,7 @@ function renderTournament(options: MountOptions) {
     const spaceGames = createMemo(() => ({ current: null, history: [] }));
     return (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <TaskContext scope="content">
+        <TaskContext>
           <ModerationProvider rules={shippedModerationRules()}>
             <SyncEngineProvider value={syncEngine}>
               <TurnGamesProvider
@@ -219,41 +219,65 @@ function renderTournament(options: MountOptions) {
   return { ...result, sent };
 }
 
-test('create tournament is a solid primary CTA and scoring and rules is a disclosure card after the setup form', () => {
-  const { container } = renderTournament({ host: true });
+test('creation keeps its primary action and combines format and scoring in help', () => {
+  renderTournament({ host: true });
 
   const create = screen.getByTestId('tournament-create');
   expect(create).toHaveAttribute('data-component', 'Button');
   expect(create).toHaveAttribute('data-variant', 'solid');
   expect(create).toHaveAttribute('data-face', 'primary');
   expect(create).toHaveAttribute('data-size', 'lg');
-  expect(create.closest('[data-component="Surface"]')).not.toBeNull();
+  expect(create.closest('[data-component="Surface"]')).toBeNull();
+  expect(create.classList.contains('w-full')).toBe(true);
 
   const rulesToggle = screen.getByTestId('tournament-rules');
   expect(rulesToggle.tagName).toBe('BUTTON');
   expect(rulesToggle).toHaveAttribute('aria-expanded', 'false');
-  expect(
-    rulesToggle.closest('[data-component="DisclosureCard"]')
-  ).not.toBeNull();
-
-  expect(
-    create.compareDocumentPosition(rulesToggle) &
-      Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
-
-  expect(
-    container.querySelectorAll(
-      '[data-component="Button"][data-variant="ghost"]'
-    )
-  ).toHaveLength(0);
+  expect(rulesToggle).toHaveAttribute('aria-haspopup', 'dialog');
+  expect(screen.queryByText(/Each group of 2 plays once/)).toBeNull();
 
   fireEvent.click(rulesToggle);
   flush();
   expect(rulesToggle).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText(/Each group of 2 plays once/)).toBeVisible();
   expect(
     screen.getByText(/Win 3 · Shared win 2 · Draw 1 · Loss 0/)
   ).toBeInTheDocument();
 });
+
+test('the host can fold away a scheduled start without losing the delay', () => {
+  const { sent } = renderTournament({ host: true });
+  const settings = screen.getByTestId('tournament-settings');
+  expect(settings).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(settings);
+  fireEvent.click(screen.getByTestId('tournament-delay'));
+  fireEvent.click(screen.getByTestId('tournament-delay-60'));
+  fireEvent.click(settings);
+  expect(settings).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(screen.getByTestId('tournament-create'));
+  expect(sent).toEqual([
+    { operation: 'create', game: 'race', delayMinutes: 60 },
+  ]);
+});
+
+function expectFlatRegistrationLayout() {
+  for (const id of [
+    'tournament-registration',
+    'tournament-start',
+    'tournament-leave',
+    'tournament-close',
+  ]) {
+    expect(
+      screen.getByTestId(id).closest('[data-component="Surface"]')
+    ).toBeNull();
+  }
+  expect(
+    screen.getByTestId('tournament-start').classList.contains('flex-1')
+  ).toBe(true);
+  expect(
+    screen.getByTestId('tournament-leave').classList.contains('flex-1')
+  ).toBe(true);
+}
 
 test('registration, close, and live fixture controls render as solid or outlined buttons rather than ghost text', () => {
   const registration: Tournament = {
@@ -272,6 +296,13 @@ test('registration, close, and live fixture controls render as solid or outlined
     fixture: 'cup-1',
   });
 
+  expectFlatRegistrationLayout();
+  const roster = screen.getByRole('table', { name: 'Registered players' });
+  expect(roster).toHaveTextContent('2/6 players');
+  const rows = screen.getAllByRole('row');
+  expect(rows).toHaveLength(2);
+  expect(rows[0]).toHaveTextContent('You');
+  expect(rows[1]).not.toHaveTextContent('You');
   expect(screen.getByTestId('tournament-start')).toHaveAttribute(
     'data-face',
     'primary'
@@ -291,6 +322,11 @@ test('registration, close, and live fixture controls render as solid or outlined
 
   fireEvent.click(screen.getByTestId('tournament-close'));
   flush();
+  expect(
+    screen
+      .getByTestId('tournament-confirm')
+      .closest('[data-component="Surface"]')
+  ).toBeNull();
   expect(screen.getByTestId('tournament-confirm')).toHaveAttribute(
     'data-face',
     'danger-outline'
@@ -304,6 +340,34 @@ test('registration, close, and live fixture controls render as solid or outlined
       '[data-component="Button"][data-variant="ghost"]'
     )
   ).toHaveLength(0);
+});
+
+test('a full arena lists every entrant in registration order and disables joining', () => {
+  const players = Array.from({ length: 8 }, (_, i) => `player-${i}`);
+  renderTournament({
+    entries: [
+      {
+        id: 'full',
+        game: 'race',
+        seats: 2,
+        players,
+        format: 'arena',
+        durationMinutes: 5,
+        createdAt: 1,
+        first: null,
+        limit: null,
+      },
+    ],
+    host: false,
+  });
+  expect(screen.getByTestId('tournament-registration')).toHaveTextContent(
+    '8/8 players'
+  );
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(
+    players.map((_, i) => String(i + 1))
+  );
+  expect(screen.queryByText('You')).toBeNull();
+  expect(screen.getByTestId('tournament-join')).toBeDisabled();
 });
 
 test('guests joining open registration see Join tournament as a primary button', () => {
@@ -322,6 +386,9 @@ test('guests joining open registration see Join tournament as a primary button',
     me: 'bob',
   });
 
+  expect(
+    screen.getByTestId('tournament-join').classList.contains('flex-1')
+  ).toBe(true);
   expect(screen.getByTestId('tournament-join')).toHaveAttribute(
     'data-face',
     'primary'

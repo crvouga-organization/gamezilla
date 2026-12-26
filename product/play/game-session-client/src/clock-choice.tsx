@@ -1,8 +1,12 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@platform/lingui-solid-client/macro';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createSignal, Show } from 'solid-js';
 import { ClockTimeFields, validClock } from './clock-time-fields';
+
+export function clockLabel(minutes: number, increment: number) {
+  if (minutes === 0) return t`Untimed`;
+  return increment === 0 ? t`${minutes} min` : t`${minutes} + ${increment}`;
+}
 
 const clocks = [
   { key: 'none', minutes: 0, increment: 0 },
@@ -44,18 +48,20 @@ export function ClockChoice(props: {
   const prefix = props.choices.flexible ? 'tournament-time-' : 'friend-time-';
   return (
     <>
-      <Choice
-        purpose="mode"
-        label={<Trans>Time control</Trans>}
+      <SetupChoice
+        dataSet={{
+          testid: props.choices.flexible ? 'tournament-time' : 'friend-time',
+        }}
+        label={t`Time control`}
         value={time()}
         change={setTime}
         options={[
           ...(props.choices.flexible
             ? [{ key: 'any', label: t`Any clock`, testid: prefix + 'any' }]
             : []),
-          ...clocks.map(({ key, minutes }) => ({
+          ...clocks.map(({ key, minutes, increment }) => ({
             key,
-            label: minutes === 0 ? t`Untimed` : key,
+            label: clockLabel(minutes, increment),
             testid: prefix + key,
           })),
           { key: 'custom', label: t`Custom`, testid: prefix + 'custom' },

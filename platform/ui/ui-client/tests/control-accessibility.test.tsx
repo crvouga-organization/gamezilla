@@ -74,7 +74,9 @@ test('only an unhandled Enter outside composition submits a text field', () => {
   expect(edits).toBe(0);
   fireEvent.keyDown(input, { key: 'Enter' });
   expect(edits).toBe(1);
-  expect(view.getByText('Name').getAttribute('for')).toBe(input.id);
+  expect(view.getByText('Name').closest('label')?.getAttribute('for')).toBe(
+    input.id
+  );
   expect(input.id).not.toBe('');
 });
 

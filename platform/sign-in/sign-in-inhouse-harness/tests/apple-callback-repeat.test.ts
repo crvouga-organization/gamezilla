@@ -16,10 +16,12 @@ import { Hono } from 'hono';
 const SCHEME = 'myapp';
 const BASE_URL = 'https://api.app.example';
 const IDP_URL = 'https://apple.idp.test';
+const IDP_ORIGIN = new URL(IDP_URL).origin;
 const PREFIX = '/api';
 const SECRET = 'auth-system-secret-0123456789abcdef';
 const CALLBACK = oauthClientCallbackUrl('https://www.app.example', SCHEME);
 const CALLBACK_PATH = `${BASE_URL}${PREFIX}/auth/callback/apple`;
+const CALLBACK_URL = new URL(CALLBACK_PATH);
 const CLIENT_ID = 'test.apple-repeat.signin';
 const TEAM_ID = 'TEAMREPEAT';
 const KEY_ID = 'KEYREPEAT1';
@@ -122,11 +124,16 @@ async function bootAppleAuth(): Promise<{
   const app = new Hono().route(PREFIX, authApp);
   const wire: Wire = async (input, init) => {
     const href = hrefOf(input);
+    const url = new URL(href);
     const request = new Request(href, init);
-    if (href.startsWith(CALLBACK_PATH) && request.method === 'POST') {
+    if (
+      url.origin === CALLBACK_URL.origin &&
+      url.pathname === CALLBACK_URL.pathname &&
+      request.method === 'POST'
+    ) {
       posted.body = await request.clone().text();
     }
-    if (href.startsWith(IDP_URL)) {
+    if (url.origin === IDP_ORIGIN) {
       const response = await apple.fetch(request);
       if ((await response.clone().text()).includes('oauth-mock-form-post')) {
         posted.handoffPolicy =
@@ -213,5 +220,28 @@ describe('apple form_post callback', () => {
     expect(secondCode).not.toBe(firstCode);
     expect(await sessionStatus(wire, firstCode)).not.toBe(200);
     expect(await sessionStatus(wire, secondCode)).toBe(200);
+  });
+});
+
+describe('apple wire origin routing', () => {
+  test('matches IdP origin and callback URL strictly when routing', async () => {
+    const { wire, posted } = await bootAppleAuth();
+    const legitimate = await wire(
+      `${IDP_URL}/.well-known/openid-configuration`
+    );
+    expect(legitimate.status).toBe(200);
+
+    for (const lookalike of [
+      `${IDP_URL}.evil.example/.well-known/openid-configuration`,
+      `${IDP_URL}@evil.example/.well-known/openid-configuration`,
+    ]) {
+      expect((await wire(lookalike)).status).toBe(404);
+    }
+
+    await wire(`${CALLBACK_PATH}-other`, {
+      method: 'POST',
+      body: 'spoofed=1',
+    });
+    expect(posted.body).toBe('');
   });
 });

@@ -247,25 +247,13 @@ test('who is here is the top bar\u2019s first action, never a row of faces, at a
 });
 
 // regression: space-activity-hidden-until-game
-test('Activity is in the top bar from the launcher on, drawn like People', () => {
-  for (const width of [390, 1440]) {
-    const onActivity = mock();
-    mount({ role: 'host', people: [you(AVERY)], width, onActivity });
-    const activity = screen.getByTestId(Handles.spaceActivityButton);
-    expect(activity.closest('[data-space-row="tools"]')).not.toBeNull();
-    fireEvent.click(activity);
-    expect(onActivity).toHaveBeenCalledTimes(1);
-    if (width === 1440) {
-      const people = screen.getByTestId(Handles.spaceMembersButton);
-      for (const attr of ['data-component', 'data-intent', 'data-variant']) {
-        expect(activity.getAttribute(attr)).toBe(people.getAttribute(attr));
-      }
-      expect(activity.getAttribute('data-component')).toBe('Button');
-      expect(activity.textContent).toContain('Activity');
-    }
-    cleanup();
+test.each([390, 1440])(
+  'Activity stays out of the launcher bar at %ipx',
+  (width) => {
+    mount({ role: 'host', people: [you(AVERY)], width, onActivity: mock() });
+    expect(screen.queryByTestId(Handles.spaceActivityButton)).toBeNull();
   }
-});
+);
 
 // regression: space-games-no-visible-invite
 test('Settings opens the space administration for its host', () => {
@@ -295,7 +283,7 @@ test('each tile says how many play and how many watch, once', () => {
   ]);
 });
 
-test('space home shows who is in the space with active or idle status and never instructs picking an N-player game', () => {
+test('the host opens People from the bar without active or idle chips in the picker', () => {
   const onPeople = mock();
   const container = mount({
     role: 'host',
@@ -309,26 +297,9 @@ test('space home shows who is in the space with active or idle status and never 
   expect(screen.getByRole('heading', { name: 'Pick a game' })).toBeTruthy();
   expect(container.textContent).not.toMatch(/Pick a game for \d+ players/);
 
-  const presence = screen.getByRole('region', { name: 'In this space' });
-  const averyChip = presence.querySelector('[data-member="avery"]');
-  const samChip = presence.querySelector('[data-member="sam"]');
-  const joChip = presence.querySelector('[data-member="jo"]');
-
-  expect(averyChip?.getAttribute('data-activity')).toBe('active');
-  expect(averyChip?.textContent).toContain('You');
-  expect(averyChip?.textContent).toContain('Active');
-
-  expect(samChip?.getAttribute('data-activity')).toBe('active');
-  expect(samChip?.textContent).toContain('sam');
-  expect(samChip?.textContent).toContain('Active');
-
-  expect(joChip?.getAttribute('data-activity')).toBe('idle');
-  expect(joChip?.textContent).toContain('jo');
-  expect(joChip?.textContent).toContain('Idle');
-
-  const openPeople = presence.querySelector('button');
-  if (openPeople === null) throw new Error('expected presence button');
-  fireEvent.click(openPeople);
+  expect(screen.queryByRole('region', { name: 'In this space' })).toBeNull();
+  expect(container.querySelector('[data-member]')).toBeNull();
+  fireEvent.click(screen.getByTestId(Handles.spaceMembersButton));
   expect(onPeople).toHaveBeenCalledTimes(1);
 });
 

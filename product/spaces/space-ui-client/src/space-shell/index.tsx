@@ -10,7 +10,6 @@ import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import { IconButton } from '@platform/ui-client/icon-button';
 import {
-  ActivityIcon,
   ChevronLeftIcon,
   LogOutIcon,
   Minimize2Icon,
@@ -27,8 +26,9 @@ import {
   usePullToRefresh,
   useScreenRefresh,
 } from '@platform/ui-client/pull-to-refresh';
-import { type UiCueChoice, useUiCue } from '@platform/ui-client/theme-context';
+import type { UiCueChoice } from '@platform/ui-client/theme-context';
 import { ToastStack } from '@platform/ui-client/toast-stack';
+import { Tooltip } from '@platform/ui-client/tooltip';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import {
@@ -36,7 +36,6 @@ import {
   type SpaceSessionStatus,
   useSpaceSessionStatus,
 } from '@platform/ui-semantic-client/semantic-session';
-import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameCommandBar } from '@product/game-ui-client/game-action-bar';
@@ -51,7 +50,7 @@ import {
   LiveBoards,
 } from '../space-in-game-template/space-action-bar';
 import type { SpacePersonCapability } from '../space-person-actions';
-import { activityTone, type SpaceUpdate, spaceDataSet } from '../space-types';
+import { type SpaceUpdate, spaceDataSet } from '../space-types';
 import styles from './space-shell.module.css';
 
 function useStageBlocked(session: SpaceSessionStatus | null) {
@@ -141,7 +140,9 @@ function SpaceStage(props: {
       data-settles="together"
       data-scroll={props.shell.stage ?? 'scroll'}
       {...pull.hostAttrs()}
-      {...(props.readOnly && stageScrolls() ? { tabindex: 0 } : {})}
+      {...((props.readOnly || !props.shell.onStop) && stageScrolls()
+        ? { tabindex: 0 }
+        : {})}
     >
       <PullToRefreshIndicator
         phase={pull.phase()}
@@ -251,6 +252,7 @@ export type SpaceShellChrome = {
   onMembers?: (() => void) | undefined;
   /** How many people are in the space now; People shows it. */
   presentCount?: number | undefined;
+  peopleChange?: { text: string } | undefined;
   /**
    * The host is here alone: People reads as an invitation, in the same place
    * and as wide as before. Unset where nobody can be invited.
@@ -305,8 +307,9 @@ function CompactBarButton(
     <IconButton
       label={props.label}
       size="lg"
-      tooltip="default"
+      tooltip={props.action === 'people' ? 'none' : 'default'}
       tooltipPlacement="left"
+      tooltipFloating
       cue={
         props.cue ??
         (props.destructive ? 'press-destructive' : 'press-secondary')
@@ -386,84 +389,6 @@ function BarButton(props: BarButtonProps): JSX.Element {
   );
 }
 
-function ActivityTold(props: {
-  activity: SpaceUpdate | null | undefined;
-}): JSX.Element {
-  return (
-    <DecisionSubject subject={props.activity}>
-      {(activity, current) => (
-        <span
-          class={styles['activityTold']}
-          data-open={String(current())}
-          data-tone={activityTone(activity.event)}
-          data-space-row="told"
-          aria-hidden="true"
-        >
-          <ActivityIcon size="lg" color="icon" />
-          <span class={styles['activityText']}>{activity.text}</span>
-        </span>
-      )}
-    </DecisionSubject>
-  );
-}
-
-function ActivityButton(props: SpaceBarProps): JSX.Element {
-  const { t } = useLingui();
-  const mode = useLayoutMode();
-  const label = () => t`Space activity`;
-  const dataSet = () =>
-    spaceDataSet({ action: 'activity' }, props.testIds?.activity);
-  return (
-    <Show when={props.onActivity} keyed>
-      {(press) => (
-        <span class={styles['activityPlace']}>
-          <Show
-            when={mode() === 'wide'}
-            fallback={
-              <IconButton
-                label={label()}
-                aria-label={[label(), props.activity?.text]
-                  .filter(Boolean)
-                  .join(': ')}
-                aria-haspopup="dialog"
-                size="lg"
-                tooltip="default"
-                tooltipPlacement="left"
-                onClick={press}
-                cue="press-secondary"
-                dataSet={{
-                  ...dataSet(),
-                  open: String(props.activity != null),
-                  ...(props.activity
-                    ? { tone: activityTone(props.activity.event) }
-                    : {}),
-                }}
-              >
-                <ActivityIcon size="lg" color="icon" />
-              </IconButton>
-            }
-          >
-            <Button
-              title={t`Activity`}
-              aria-label={label()}
-              size="sm"
-              icon={ActivityIcon}
-              intent="neutral"
-              variant="ghost"
-              onClick={press}
-              dataSet={dataSet()}
-            />
-          </Show>
-          <ActivityTold activity={props.activity} />
-          <VisuallyHidden role="status" aria-live="polite">
-            {props.activity?.text}
-          </VisuallyHidden>
-        </span>
-      )}
-    </Show>
-  );
-}
-
 function EndAction(props: SpaceBarProps & { following: boolean }) {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
@@ -513,7 +438,6 @@ function SpaceTools(
   props: SpaceBarProps & { following: boolean }
 ): JSX.Element {
   const { t } = useLingui();
-  const mode = useLayoutMode();
   const people = (): string => {
     if (props.inviting) return t`Invite people`;
     return props.presentCount === undefined || props.presentCount < 1
@@ -522,31 +446,40 @@ function SpaceTools(
   };
   return (
     <div class={styles['spaceBarTools']} data-space-row="tools">
-      <Show when={mode() === 'wide'}>
-        <BarButton
-          action="settings"
-          label={t`Space settings`}
-          shortLabel={t`Settings`}
-          icon={SettingsIcon}
-          onPress={props.onSettings}
-          testId={props.testIds?.settings}
-        />
-      </Show>
       <BarButton
-        action="people"
-        label={people()}
-        shortLabel={t`People`}
-        icon={props.inviting ? UserPlusIcon : UsersIcon}
-        count={props.inviting ? undefined : props.presentCount}
-        other={
-          props.inviting === undefined
-            ? undefined
-            : { label: t`Invite`, told: props.inviting }
-        }
-        onPress={props.onMembers}
-        testId={props.testIds?.people}
+        action="settings"
+        label={t`Space settings`}
+        shortLabel={t`Settings`}
+        icon={SettingsIcon}
+        onPress={props.onSettings}
+        testId={props.testIds?.settings}
       />
-      <ActivityButton {...props} />
+      <Show when={props.onMembers}>
+        <Tooltip
+          floating
+          placement="bottom"
+          label={people()}
+          callout={props.peopleChange}
+        >
+          <BarButton
+            action="people"
+            label={people()}
+            shortLabel={t`People`}
+            icon={props.inviting ? UserPlusIcon : UsersIcon}
+            count={props.inviting ? undefined : props.presentCount}
+            other={
+              props.inviting === undefined
+                ? undefined
+                : { label: t`Invite`, told: props.inviting }
+            }
+            onPress={props.onMembers}
+            testId={props.testIds?.people}
+          />
+        </Tooltip>
+      </Show>
+      <VisuallyHidden role="status" aria-live="polite">
+        {props.activity?.text}
+      </VisuallyHidden>
       <BarButton
         action="minimize"
         label={t`Minimize space`}
@@ -594,52 +527,6 @@ function Where(props: SpaceBarProps): JSX.Element {
   );
 }
 
-function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
-  const { t } = useLingui();
-  const cue = useUiCue();
-  const { opening, openAfterShowing } = useShownChoice();
-  const name = (): string =>
-    props.spaceName ? t`${props.spaceName}, space settings` : t`Space settings`;
-  return (
-    <div class={styles['place']} data-space-row="place">
-      <Show
-        when={props.onSettings}
-        keyed
-        fallback={
-          <span class={`${styles['placeName']} text textLabel truncate`}>
-            {props.spaceName}
-          </span>
-        }
-      >
-        {(press) => (
-          <button
-            type="button"
-            class={styles['placeButton']}
-            aria-label={name()}
-            title={t`Space settings`}
-            aria-busy={opening() === undefined ? undefined : 'true'}
-            onClick={() => {
-              cue('press-secondary');
-              openAfterShowing('settings', press);
-            }}
-            {...dataAttrs({
-              component: 'SpaceNameSettings',
-              ...spaceDataSet({ action: 'settings' }, props.testIds?.settings),
-            })}
-          >
-            <span class={`${styles['placeName']} text textLabel truncate`}>
-              {props.spaceName}
-            </span>
-            <Show when={props.spaceName} keyed>
-              {(_name) => <SettingsIcon size="sm" color="icon" />}
-            </Show>
-          </button>
-        )}
-      </Show>
-    </div>
-  );
-}
-
 function SpaceBar(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
@@ -670,9 +557,6 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
           {globalStatus()}
         </span>
         <Where {...props} />
-        <Show when={mode() !== 'wide'}>
-          <SpaceNameSettings {...props} />
-        </Show>
         <span
           class={styles['sessionStatus']}
           data-has-session={session === null ? undefined : 'true'}

@@ -8,7 +8,12 @@ import {
   type LightCyclesHeading,
   stepCell,
 } from './light-cycles-heading';
-import { arenaGates, arenaSizeOf } from './light-cycles-spawns';
+import {
+  arenaGates,
+  arenaSizeOf,
+  CIRCUIT_NAMES,
+  TOUR_NAMES,
+} from './light-cycles-spawns';
 
 export type ArenaPreset = (typeof PRESETS)[number];
 
@@ -281,20 +286,6 @@ function cachedLayout(
   }
   return found;
 }
-
-const CIRCUIT_NAMES: readonly CourseLayoutName[] = [
-  'vault',
-  'islands',
-  'switchbacks',
-];
-const TOUR_NAMES: readonly CourseLayoutName[] = [
-  'islands',
-  'labyrinth',
-  'portals',
-  'speedway',
-  'storm',
-  'vault',
-];
 
 function layoutNameFor(arena: Arena): CourseLayoutName | undefined {
   if (arena.arena === 'tour') {

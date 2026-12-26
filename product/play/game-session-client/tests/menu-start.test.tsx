@@ -30,7 +30,8 @@ test('Start uses the selected difficulty without another setup step', () => {
     390,
     'vs-bot'
   );
-  fireEvent.click(screen.getByText('Hard'));
+  fireEvent.click(screen.getByTestId('play-bots-difficulty'));
+  fireEvent.click(screen.getByTestId('play-bots-difficulty-hard'));
   fireEvent.click(screen.getByTestId('game-session-start'));
   expect(chosen).toEqual(['hard']);
 });

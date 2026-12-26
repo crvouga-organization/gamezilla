@@ -4,7 +4,7 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { createServerTimedValue } from './server-time';
 
@@ -27,9 +27,9 @@ export function StartDelay(props: {
   const choice = props.choice;
   return (
     <>
-      <Choice
-        purpose="mode"
-        label={<Trans>Earliest start</Trans>}
+      <SetupChoice
+        dataSet={{ testid: 'tournament-delay' }}
+        label={t`Earliest start`}
         value={choice.value()}
         change={choice.change}
         options={[
@@ -60,13 +60,6 @@ export function StartDelay(props: {
             dataSet={{ testid: 'tournament-delay-minutes' }}
           />
         </Section>
-      </Show>
-      <Show when={choice.value() !== '0'}>
-        <Narrative purpose="metadata">
-          <Trans>
-            Players can join immediately. The host starts play after the wait.
-          </Trans>
-        </Narrative>
       </Show>
     </>
   );

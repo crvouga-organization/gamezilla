@@ -12,6 +12,7 @@ async function expectNoClock(s: OpenHarness) {
   const ui = await s.read(actorUi, 'alice');
   await ui.get('play-friend-mode').expect.visible();
   for (const id of [
+    'friend-time',
     'friend-time-custom',
     'friend-time-none',
     'friend-time-3+2',
@@ -31,17 +32,17 @@ async function checkEntry(s: OpenHarness, id: string, local: boolean) {
   if (id !== 'pong') expect(await selectedSetupMode(ui, id)).toBe(true);
   const create = ui.get('game-session-create');
   const oneDevice = ui.get('friend-device-local');
-  await create.expect.text('Open table for anyone here');
-  await ui.get('play-friend-opponents').expect.visible();
+  await create.expect.text('Create game');
+  await ui.get('play-friend-challenge').expect.hidden();
   await expectNoClock(s);
   if (!local) {
-    await oneDevice.expect.hidden();
+    await ui.get('friend-device').expect.hidden();
     return;
   }
   await oneDevice.expect.text('One device');
   await oneDevice.tap();
   await create.expect.text('Start game');
-  await ui.get('play-friend-opponents').expect.hidden();
+  await ui.get('play-friend-challenge').expect.hidden();
   await expectNoClock(s);
 }
 

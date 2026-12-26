@@ -19,6 +19,7 @@ async function playing() {
   run.local.answer();
   await screen.findByText(start);
   expect(screen.getByText('Puzzles ready: 4')).toBeVisible();
+  expect(screen.getByText('How many can you solve in a minute?')).toBeVisible();
   click(start);
   return run;
 }
@@ -157,6 +158,19 @@ test('unreadable device storage does not block practice, and a partial line earn
   expect(screen.getByText(/Device best unavailable/)).toBeVisible();
 });
 
+test('survival rules are available before the first move', async () => {
+  const run = mountSprint('alice', new KvImplInMemory(), 'survival');
+  run.local.answer();
+  await screen.findByText('Start survival');
+  expect(screen.getByText('How many can you solve in a row?')).toBeVisible();
+  expect(screen.getByText(/Take your time/)).toBeVisible();
+  expect(screen.queryByText('Run history')).toBeNull();
+  click('Survival rules');
+  expect(
+    screen.getByText(/The first wrong move ends your streak/)
+  ).toBeVisible();
+});
+
 async function survival(storage = new KvImplInMemory()) {
   const run = mountSprint('alice', storage, 'survival');
   expect(screen.queryByText('Start survival')).toBeNull();
@@ -164,8 +178,8 @@ async function survival(storage = new KvImplInMemory()) {
   await screen.findByText('Start survival');
   expect(screen.getByText('Puzzles ready: 4')).toBeVisible();
   expect(
-    screen.getByText(/The first wrong move ends your streak/)
-  ).toBeVisible();
+    screen.queryByText(/The first wrong move ends your streak/)
+  ).toBeNull();
   click('Start survival');
   const move = (action: string) => {
     run.board().onAction(action);

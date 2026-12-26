@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { Tournament } from '@product/game-session-shared/space-tournament';
 import type { JSX } from '@solidjs/web';
@@ -12,7 +15,7 @@ import {
   createTournamentOptions,
   TournamentOptions,
 } from './tournament-options';
-import { FormatChoice, FormatRules } from './tournament-rules';
+import { FormatChoice } from './tournament-rules';
 import { createStartDelay, StartDelay } from './tournament-schedule';
 import type { Actions } from './use-tournament-actions';
 
@@ -61,28 +64,33 @@ function TournamentSetupForm(props: {
   const model = props.model;
   const draft = useTournamentDraft(model, props.actions);
   return (
-    <Section purpose="report">
+    <Section purpose="form">
       {props.modeControl?.()}
       <Section purpose="description">
         <FormatChoice format={model.format()} change={model.setFormat} />
-        <FormatRules
-          seats={model.seats()}
-          arena={model.arena()}
-          swiss={model.selected() === 'swiss'}
-        />
       </Section>
       <Show when={model.arena()}>
         <ArenaDuration minutes={draft.minutes()} change={draft.setMinutes} />
       </Show>
-      <TournamentOptions choice={draft.rules} />
-      <Section purpose="description">
-        <StartDelay choice={draft.start} />
-      </Section>
       <Show when={model.timed()}>
         <Section purpose="description">
           <ClockChoice choices={draft.choice} />
         </Section>
       </Show>
+      <Details
+        purpose="alternatives"
+        title={
+          draft.start.delay() === null || draft.rules.selection() === null
+            ? t`Check game rules and start time`
+            : t`Game rules and start time`
+        }
+        toggleTestId="tournament-settings"
+      >
+        <Section purpose="form">
+          <TournamentOptions choice={draft.rules} />
+          <StartDelay choice={draft.start} />
+        </Section>
+      </Details>
       <Action
         purpose="primary"
         scope="step"
@@ -106,12 +114,7 @@ export function CreateTournament(props: {
     <Show
       when={props.actions.host() && model.available()}
       fallback={
-        <Section purpose="introduction">
-          <FormatRules
-            seats={model.seats()}
-            arena={model.arena()}
-            swiss={model.selected() === 'swiss'}
-          />
+        <Section purpose="description">
           <Narrative purpose="metadata">
             <Trans>
               Ask the space host to open registration for a game with friends.

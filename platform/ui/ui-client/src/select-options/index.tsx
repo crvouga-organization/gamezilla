@@ -35,7 +35,6 @@ function optionElements(host: HTMLElement): HTMLElement[] {
 function DefaultOptionRow<T extends SelectValue>(props: {
   option: SelectOption<T>;
   selected: boolean;
-  fill: boolean;
   onPick: () => void;
 }): JSX.Element {
   const finishCurrent = (event: Event): void => {
@@ -60,7 +59,7 @@ function DefaultOptionRow<T extends SelectValue>(props: {
       )}
       class={[
         'clickable clickableTint w-full min-h-11 flex-row items-center gap-3 text-left disabled:opacity-disabled',
-        props.fill ? 'p-3 rounded-control' : 'py-3 px-4',
+        'p-3 rounded-control -outline-offset-2',
         { 'bg-tint-subtle': props.selected },
       ]}
       {...dataAttrs({ component: 'SelectOption', ...props.option.dataSet })}
@@ -76,14 +75,9 @@ function DefaultOptionRow<T extends SelectValue>(props: {
   );
 }
 
-function OptionSeparator(): JSX.Element {
-  return <div class="box border-b border-border ml-4" aria-hidden="true" />;
-}
-
 function CustomOptionRow<T extends SelectValue>(props: {
   option: SelectOption<T>;
   selected: boolean;
-  fill: boolean;
   onPick: () => void;
   render: SelectRenderOption<T>;
 }): JSX.Element {
@@ -92,9 +86,8 @@ function CustomOptionRow<T extends SelectValue>(props: {
       value={props.option.value}
       disabled={props.option.disabled === true}
       class={[
-        'box min-w-0',
+        'box min-w-0 rounded-control overflow-hidden -outline-offset-2',
         {
-          'rounded-control overflow-hidden': props.fill,
           'bg-tint-subtle': props.selected && props.option.disabled !== true,
         },
       ]}
@@ -108,38 +101,29 @@ function CustomOptionRow<T extends SelectValue>(props: {
 function SelectOptionEntry<T extends SelectValue>(props: {
   option: SelectOption<T>;
   selected: boolean;
-  last: boolean;
-  fill: boolean;
   renderOption: SelectRenderOption<T> | undefined;
   onPick: () => void;
 }): JSX.Element {
   return (
-    <>
-      <Show
-        when={props.renderOption}
-        fallback={
-          <DefaultOptionRow
-            option={props.option}
-            selected={props.selected}
-            fill={props.fill}
-            onPick={props.onPick}
-          />
-        }
-      >
-        {(render) => (
-          <CustomOptionRow
-            option={props.option}
-            selected={props.selected}
-            fill={props.fill}
-            onPick={() => props.onPick()}
-            render={render()}
-          />
-        )}
-      </Show>
-      <Show when={!props.last && !props.fill}>
-        <OptionSeparator />
-      </Show>
-    </>
+    <Show
+      when={props.renderOption}
+      fallback={
+        <DefaultOptionRow
+          option={props.option}
+          selected={props.selected}
+          onPick={props.onPick}
+        />
+      }
+    >
+      {(render) => (
+        <CustomOptionRow
+          option={props.option}
+          selected={props.selected}
+          onPick={() => props.onPick()}
+          render={render()}
+        />
+      )}
+    </Show>
   );
 }
 
@@ -178,7 +162,7 @@ export function SelectOptions<T extends SelectValue>(
   return (
     <ScrollView grow={fill()} maxHeight={fill() ? undefined : 'md'}>
       <Listbox<T>
-        class={['box', { 'gap-1': fill() }]}
+        class="box gap-1"
         data-component="SelectOptions"
         ref={(el) => {
           hostEl = el;
@@ -193,12 +177,10 @@ export function SelectOptions<T extends SelectValue>(
         aria-label={props.label}
       >
         <For keyed={false} each={props.options}>
-          {(option, index) => (
+          {(option) => (
             <SelectOptionEntry
               option={option()}
               selected={option().value === props.value}
-              last={index === props.options.length - 1}
-              fill={fill()}
               renderOption={props.renderOption}
               onPick={() => pickIfEnabled(option())}
             />

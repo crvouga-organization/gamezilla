@@ -47,6 +47,12 @@
   padding: var(--ui-space-2) var(--ui-space-5) var(--ui-space-5);
   min-width: 0;
 }
+@media (max-width: 22rem) {
+  .trigger,
+  .body {
+    padding-inline: var(--ui-space-2);
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .trigger:hover {
     background: var(--ui-color-surface-muted);
@@ -60,5 +66,31 @@
 @media (prefers-reduced-motion: reduce) {
   .chevron {
     transition: none;
+  }
+}
+
+.inline .trigger {
+  min-height: 3.25rem;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  border: var(--ui-space-hairline) solid var(--ui-color-border);
+}
+.inline .trigger:active {
+  background: var(--ui-color-interactive-press);
+}
+.inline .body {
+  padding: var(--ui-space-4) 0 0;
+}
+.inline .summary {
+  overflow-wrap: anywhere;
+}
+.inline .summary:empty {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .inline .trigger:hover {
+    background: var(--ui-color-surface-muted);
+    border-radius: var(--ui-radius-md);
   }
 }

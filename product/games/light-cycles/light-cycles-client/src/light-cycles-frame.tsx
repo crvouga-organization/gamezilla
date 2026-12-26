@@ -11,6 +11,7 @@ import {
 import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { TrailPreview } from '@product/game-board-ui-client/race';
 import {
   LIGHT_CYCLES_CONFIG,
   LIGHT_CYCLES_RIDERS,
@@ -18,11 +19,22 @@ import {
   type LightCyclesRiderCount,
 } from '@product/light-cycles-shared/light-cycles-config';
 import {
+  courseChoice,
+  courseLayout,
+  stormSnapshot,
+} from '@product/light-cycles-shared/light-cycles-course';
+import {
   lightCyclesDuelShared,
   lightCyclesQuadShared,
   lightCyclesTrioShared,
 } from '@product/light-cycles-shared/light-cycles-game';
-import { arenaSizeOf } from '@product/light-cycles-shared/light-cycles-spawns';
+import {
+  arenaGates,
+  arenaSizeOf,
+  CIRCUIT_NAMES,
+  lightCyclesSpawn,
+  TOUR_NAMES,
+} from '@product/light-cycles-shared/light-cycles-spawns';
 import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, merge } from 'solid-js';
@@ -126,6 +138,45 @@ function lightCyclesPlayers(
   };
 }
 
+function coursePreview(read: PositionReader, key: string) {
+  return (position: string) => {
+    const state = read(position);
+    const { width, height } = state ?? LIGHT_CYCLES_CONFIG;
+    const course = courseChoice({}, key) ?? {};
+    const count = state?.riders.length ?? 2;
+    const rotation =
+      course.arena === 'tour'
+        ? TOUR_NAMES
+        : course.circuit
+          ? CIRCUIT_NAMES
+          : ['single'];
+    return rotation.map((_, index) => {
+      const arena = { width, height, ...course, round: index + 1 };
+      const layout = courseLayout(arena);
+      assert.inRange(count, 2, 4, 'preview rider count');
+      const starts = Array.from({ length: count }, (_, seat) =>
+        lightCyclesSpawn(arena, count, seat, index + 1)
+      );
+      return (
+        <TrailPreview
+          starts={starts}
+          course={{
+            width,
+            height,
+            barriers: layout?.blocks,
+            portals: layout?.portals,
+            speedPads: layout?.speedPads,
+            storm: layout?.storm
+              ? stormSnapshot({ ...arena, storm: 3 })
+              : undefined,
+            gates: state?.gates ? arenaGates(arena) : undefined,
+            torus: state?.torus,
+          }}
+        />
+      );
+    });
+  };
+}
 function arenaOption(readPosition: PositionReader) {
   return {
     kind: 'choice' as const,
@@ -133,13 +184,41 @@ function arenaOption(readPosition: PositionReader) {
     label: () => t`Arena`,
     default: 'open',
     options: [
-      { value: 'open', label: () => t`Open grid` },
-      { value: 'circuit', label: () => t`Circuit` },
-      { value: 'labyrinth', label: () => t`Labyrinth` },
-      { value: 'portals', label: () => t`Warp portals` },
-      { value: 'speedway', label: () => t`Speedway` },
-      { value: 'storm', label: () => t`Storm zone` },
-      { value: 'tour', label: () => t`Grand tour` },
+      {
+        value: 'open',
+        preview: coursePreview(readPosition, 'open'),
+        label: () => t`Open grid`,
+      },
+      {
+        value: 'labyrinth',
+        preview: coursePreview(readPosition, 'labyrinth'),
+        label: () => t`Labyrinth`,
+      },
+      {
+        value: 'portals',
+        preview: coursePreview(readPosition, 'portals'),
+        label: () => t`Warp portals`,
+      },
+      {
+        value: 'speedway',
+        preview: coursePreview(readPosition, 'speedway'),
+        label: () => t`Speedway`,
+      },
+      {
+        value: 'storm',
+        preview: coursePreview(readPosition, 'storm'),
+        label: () => t`Storm zone`,
+      },
+      {
+        value: 'circuit',
+        preview: coursePreview(readPosition, 'circuit'),
+        label: () => t`Circuit`,
+      },
+      {
+        value: 'tour',
+        preview: coursePreview(readPosition, 'tour'),
+        label: () => t`Grand tour`,
+      },
     ],
     read: (position: string) => {
       const state = readPosition(position);
@@ -231,7 +310,7 @@ function lightCyclesOptions(
     {
       kind: 'count',
       id: 'target-score',
-      label: () => t`Round wins to win`,
+      label: () => t`Rounds to win`,
       min: 1,
       max: 9,
       default: LIGHT_CYCLES_CONFIG.targetScore,

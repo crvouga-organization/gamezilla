@@ -42,7 +42,7 @@ const HINTING_GAMES: readonly HintingGame[] = GAME_CLIENT_DEFINITIONS.flatMap(
   }
 );
 
-function variantChoice(option: GameOptionGroup): VariantChoice {
+function variantChoice(option: GameOptionGroup<unknown>): VariantChoice {
   return {
     encoded:
       option.kind === 'choice'

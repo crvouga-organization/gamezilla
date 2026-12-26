@@ -24,8 +24,8 @@ export function frameViewerNotice(
   }
 }
 
-export function frameStartLine(reason: FrameStartReason | null): string {
-  if (reason === null) return t`Ready to start.`;
+export function frameStartLine(reason: FrameStartReason | null): string | null {
+  if (reason === null) return null;
   switch (reason.kind) {
     case 'arena-expired':
       return t`The Arena has ended. The host can cancel this setup, then archive the tournament.`;
@@ -47,8 +47,8 @@ export function frameStartLine(reason: FrameStartReason | null): string {
       });
     case 'invitations':
       return plural(reason.count, {
-        one: 'Waiting for # invitation to be answered.',
-        other: 'Waiting for # invitations to be answered.',
+        one: 'Waiting for the invited player to accept.',
+        other: 'Waiting for # invited players to accept.',
       });
     case 'unready':
       return plural(reason.count, {

@@ -21,6 +21,7 @@ async function register(s: OpenHarness) {
   for (const actor of [host, ...guests])
     actors.set((await s.read(gameSessionView, actor)).myId, actor);
   const alice = await openTournament(s, host);
+  await alice.get('tournament-format').tap();
   await alice.get('tournament-format-swiss').tap();
   await alice.get('tournament-create').tap();
   const start = alice.get('tournament-start');

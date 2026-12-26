@@ -11,17 +11,19 @@ export type GamePlayers = {
   readonly modes?: Readonly<Partial<Record<FrameSeatCount, string>>>;
 };
 
-type GameOptionChoice = {
+type GameOptionChoice<View> = {
+  readonly preview?: (position: string) => readonly View[];
+  readonly art?: { readonly lines: string; readonly accent: string };
   readonly value: string;
   readonly label: () => string;
 };
 
-export type GameOptionGroup =
+export type GameOptionGroup<View = never> =
   | {
       readonly kind: 'choice';
       readonly id: string;
       readonly label: () => string;
-      readonly options: readonly GameOptionChoice[];
+      readonly options: readonly GameOptionChoice<View>[];
       readonly default: string;
       readonly read: (position: string) => string;
       readonly encode: (value: string) => string;
@@ -96,7 +98,7 @@ export type GameFrame<View> = {
   readonly players: GamePlayers;
   readonly drawOffers: boolean | ((position: string) => boolean);
   readonly playfield?: PlayfieldKind;
-  readonly options: readonly GameOptionGroup[];
+  readonly options: readonly GameOptionGroup<View>[];
   readonly target?: (position: string) => string;
   readonly seats: {
     readonly stat: (position: string, side: GameSide) => GameSeatStat | null;

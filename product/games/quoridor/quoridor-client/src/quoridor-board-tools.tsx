@@ -66,6 +66,7 @@ export function quoridorTargetOptions(
     .filter((cell) => cell.enabled)
     .map((cell) => ({
       value: cell.id,
+      triggerLabel: cell.id,
       label:
         tool === 'move'
           ? squareDescription(cell)
@@ -89,18 +90,8 @@ export function QuoridorTargetPicker(props: {
       <Section purpose="field">
         <Selection
           purpose="coordinate"
-          accessibleName={
-            props.tool === 'move'
-              ? t`Move to a coordinate`
-              : props.tool === 'h'
-                ? t`Wall starts above a square`
-                : t`Wall starts to the right of a square`
-          }
-          placeholder={
-            props.tool === 'move'
-              ? t`Choose destination`
-              : t`Choose wall anchor`
-          }
+          label={props.tool === 'move' ? t`Move` : t`Wall`}
+          placeholder={t`Pick`}
           question={
             props.tool === 'move'
               ? t`Choose destination`
