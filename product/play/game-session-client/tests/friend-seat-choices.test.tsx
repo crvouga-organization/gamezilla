@@ -87,7 +87,7 @@ test('an invited seat answered from the dock does not open an empty seat disclos
   expect(screen.getByTestId('game-session-black').tagName).not.toBe('BUTTON');
 });
 
-test.each([390, 1280])(
+test.each([390, 1440])(
   'at %ipx a solo host can share from an open seat before getting ready',
   (width) => {
     const actions: string[] = [];
