@@ -9,9 +9,7 @@ import {
   run as runMerge,
 } from './sqlite-merge-program';
 
-export function prepare(input: Parameters<typeof prepareMerge>[0]) {
-  return prepareMerge(input);
-}
+export const prepare = prepareMerge;
 
 export async function run(
   tx: Parameters<typeof runMerge>[0],

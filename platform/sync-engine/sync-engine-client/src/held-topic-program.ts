@@ -1,8 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
 import {
-  programPreparers,
+  prepareSqliteProgram,
   transactionPrograms,
 } from '@platform/sql-client-shared/statements';
 import type { QueryChannelsCtx } from '@platform/sync-engine-shared/queries-types';
@@ -123,11 +124,16 @@ async function tryHeldTopicProgram(
   input: HeldTopicInput,
   previous: TableTopics
 ): Promise<TableTopics | null | undefined> {
-  await programPreparers.get(db)?.({ module, input });
+  await prepareSqliteProgram(db, module, {
+    kind: 'prepare',
+    target: 'held-topics',
+  });
   return db.transaction(async (tx) => {
     const run = transactionPrograms.get(tx);
     if (!run) return undefined;
-    const reply = await run({ module, input });
+    const pending = run({ module, input });
+    schedulePipelinedCommit(tx);
+    const reply = await pending;
     if (reply === null) return undefined;
     if (reply['pending'] === true) return null;
     if (reply['pending'] !== false)

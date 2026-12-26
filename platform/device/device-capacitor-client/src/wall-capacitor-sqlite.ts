@@ -273,7 +273,9 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
     const lane =
       mode === 'foreground-local-write'
         ? 'foreground-transaction'
-        : 'transaction';
+        : mode === 'read-only-snapshot'
+          ? 'read'
+          : 'transaction';
     return this.runExclusive(async () => {
       await this.execRun('BEGIN', []);
       let commitPromise: Promise<RunResult> | undefined;

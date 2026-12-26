@@ -159,7 +159,14 @@ test('the SQLite watch program returns a validated cursor and keeps stored histo
   expect(watchProjection('unknown')).toBeUndefined();
 });
 
-test('the shipped SQLite program prepares held-topic and watch inputs before opening a transaction', async () => {
-  await expect(prepare(input)).resolves.toBeUndefined();
-  await expect(prepare({ kind: 'watch-program' })).resolves.toBeUndefined();
+test('prepare preloads held-topics and replay modules outside a SQLite transaction', async () => {
+  await expect(
+    prepare({ kind: 'prepare', target: 'base' })
+  ).resolves.toBeUndefined();
+  await expect(
+    prepare({ kind: 'prepare', target: 'held-topics' })
+  ).resolves.toBeUndefined();
+  await expect(
+    prepare({ kind: 'prepare', target: 'replay', gamesLoaded: false })
+  ).resolves.toBeUndefined();
 });

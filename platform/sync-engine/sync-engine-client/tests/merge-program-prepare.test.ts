@@ -15,7 +15,8 @@ import { applyFullMerge } from '@platform/sync-engine-client/merge';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import { bindTxToDb } from '@platform/sync-engine-client/merge-upsert';
 import {
-  prepareMergeProgram,
+  prepareMergeReplay,
+  prepareMergeTables,
   runMergeProgram,
 } from '@platform/sync-engine-client/run-merge-program';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
@@ -152,6 +153,45 @@ function corruptPackedPayloadInTx(
   };
 }
 
+function createPreparedProgramDb(args: {
+  readonly observed: ReturnType<typeof createObservedDb>;
+  readonly createId: () => string;
+  readonly registry: MutationRegistry;
+}) {
+  let replayLoads = 0;
+  let replayLoadedInTx = false;
+  const preparedTargets: string[] = [];
+  const loadReplay = async () => {
+    replayLoads += 1;
+    if (args.observed.isInTx()) replayLoadedInTx = true;
+    return { registry: args.registry, services: {} };
+  };
+  const db = programDb(
+    args.observed.db,
+    (tx, input) =>
+      runMergeProgram(
+        tx,
+        corruptPackedPayloadInTx(input),
+        args.createId,
+        loadReplay
+      ),
+    async (input) => {
+      preparedTargets.push(input.target);
+      if (input.target === 'replay') {
+        await prepareMergeReplay(loadReplay, input.gamesLoaded);
+      } else if (input.target === 'packed-tables') {
+        await prepareMergeTables(loadReplay, input);
+      }
+    }
+  );
+  return {
+    db,
+    preparedTargets,
+    replayLoads: () => replayLoads,
+    replayLoadedInTx: () => replayLoadedInTx,
+  };
+}
+
 async function openPreparedMergeFixture() {
   const raw = SqlClientImplEmulatesSqlite.open();
   await raw.connect();
@@ -170,30 +210,9 @@ async function openPreparedMergeFixture() {
   };
   const observed = createObservedDb(raw);
   const registry: MutationRegistry = { [saveNote.name]: saveNote };
-  let replayLoads = 0;
-  let replayLoadedInTx = false;
-  let prepareCalls = 0;
-  const loadReplay = async () => {
-    replayLoads += 1;
-    if (observed.isInTx()) replayLoadedInTx = true;
-    return { registry, services: {} };
-  };
-  const db = programDb(
-    observed.db,
-    (tx, input) =>
-      runMergeProgram(
-        tx,
-        corruptPackedPayloadInTx(input),
-        createId,
-        loadReplay
-      ),
-    async (input) => {
-      prepareCalls += 1;
-      await prepareMergeProgram(input, loadReplay);
-    }
-  );
+  const harness = createPreparedProgramDb({ observed, createId, registry });
   const bus = createTableChangeBus();
-  const appDb = createTableChangeSqlClient(db, bus);
+  const appDb = createTableChangeSqlClient(harness.db, bus);
   const mutationClient = createMutationClient({
     db: appDb,
     env,
@@ -204,12 +223,12 @@ async function openPreparedMergeFixture() {
   registerMergeProgram(env, 'program-test.js', false);
   return {
     raw,
-    deps: { db, registry: {}, env, bus, clientId: 'device-1' },
+    deps: { db: harness.db, registry: {}, env, bus, clientId: 'device-1' },
     mutationClient,
     observed,
-    prepareCalls: () => prepareCalls,
-    replayLoads: () => replayLoads,
-    replayLoadedInTx: () => replayLoadedInTx,
+    preparedTargets: harness.preparedTargets,
+    replayLoads: harness.replayLoads,
+    replayLoadedInTx: harness.replayLoadedInTx,
   };
 }
 
@@ -233,7 +252,11 @@ test('merge programs prepare packed snapshots and replay context outside the tra
         tables: packedNoteTables('1', 'h1', 'server-v1'),
       })
     ).toBe('applied');
-    expect(fixture.prepareCalls()).toBe(1);
+    expect(fixture.preparedTargets).toEqual([
+      'base',
+      'packed-tables',
+      'replay',
+    ]);
     expect(fixture.replayLoads()).toBe(1);
     expect(fixture.replayLoadedInTx()).toBe(false);
     const pragmasAfterFirstMerge = fixture.observed.pragmaQueries();
@@ -247,7 +270,12 @@ test('merge programs prepare packed snapshots and replay context outside the tra
         tables: packedNoteTables('2', 'h2', 'server-v2'),
       })
     ).toBe('applied');
-    expect(fixture.prepareCalls()).toBe(2);
+    expect(fixture.preparedTargets).toEqual([
+      'base',
+      'packed-tables',
+      'replay',
+      'packed-tables',
+    ]);
     expect(fixture.replayLoads()).toBe(1);
     expect(fixture.replayLoadedInTx()).toBe(false);
     expect(fixture.observed.pragmaQueries()).toBe(pragmasAfterFirstMerge);

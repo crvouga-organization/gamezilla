@@ -40,20 +40,25 @@ function importProgram(
 }
 
 function createProgramLoader() {
-  const loadedPrograms = new Map<string, Promise<SqliteProgram>>();
+  let cached: {
+    readonly module: string;
+    readonly pending: Promise<SqliteProgram>;
+  } | null = null;
+
   const loadProgram = (
     program: Pick<TransactionProgram, 'module'>
   ): Promise<SqliteProgram> => {
-    const cached = loadedPrograms.get(program.module);
-    if (cached !== undefined) return cached;
-    const pending = importProgram(program);
-    loadedPrograms.set(program.module, pending);
-    void pending.catch(() => {
-      if (loadedPrograms.get(program.module) === pending)
-        loadedPrograms.delete(program.module);
+    if (cached !== null && cached.module === program.module) {
+      return cached.pending;
+    }
+    const pending = importProgram(program).catch((error: unknown) => {
+      if (cached?.pending === pending) cached = null;
+      throw error;
     });
+    cached = { module: program.module, pending };
     return pending;
   };
+
   return {
     prepareProgram: async (program: TransactionProgram): Promise<void> => {
       const loaded = await loadProgram(program).catch(() => null);

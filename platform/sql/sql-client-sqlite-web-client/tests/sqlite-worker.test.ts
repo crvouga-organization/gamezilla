@@ -2,7 +2,6 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
-  programPreparers,
   runSqlStatements,
   transactionPrograms,
 } from '@platform/sql-client-shared/statements';
@@ -466,54 +465,4 @@ test('owner runs a program in one worker call, rolls back failures and negotiate
   await old.client.transaction(async (tx) => {
     expect(transactionPrograms.has(tx)).toBe(false);
   });
-});
-
-test('prepareProgram runs off the sqlite worker queue without blocking foreground local writes', async () => {
-  const prepareStarted = Promise.withResolvers<void>();
-  const releasePrepare = Promise.withResolvers<void>();
-  const order: string[] = [];
-  await using db = await openBatchFixture(
-    false,
-    async () => ({}),
-    async () => {
-      order.push('prepare:start');
-      prepareStarted.resolve();
-      await releasePrepare.promise;
-      order.push('prepare:done');
-    }
-  );
-  const prepare = programPreparers.get(db.client);
-  expect(prepare).toBeDefined();
-  const preparing = prepare?.({
-    module: 'program-test.js',
-    input: { kind: 'held-topics' },
-  });
-  await prepareStarted.promise;
-
-  await db.client.transaction(async (tx) => {
-    await tx.run(insertRow(42));
-    order.push('foreground:committed');
-  }, 'foreground-local-write');
-
-  expect(order).toEqual(['prepare:start', 'foreground:committed']);
-  releasePrepare.resolve();
-  await preparing;
-  expect(order).toEqual([
-    'prepare:start',
-    'foreground:committed',
-    'prepare:done',
-  ]);
-  expect(
-    await db.client.query<{ id: number }>(
-      sql`SELECT id FROM batch_rows WHERE id = ${42}`
-    )
-  ).toEqual([{ id: 42 }]);
-
-  await using old = await openBatchFixture(true, async () => ({}));
-  await expect(
-    programPreparers.get(old.client)?.({
-      module: 'program-test.js',
-      input: { kind: 'held-topics' },
-    })
-  ).resolves.toBeUndefined();
 });

@@ -2,86 +2,99 @@ import {
   type HeldTopicInput,
   runHeldTopicProgram,
 } from '@platform/sync-engine-client/held-topic-program';
+import type {
+  MergeTablesPrepareInput,
+  ProgramPrepareInput,
+} from '@platform/sync-engine-client/merge-preparation';
 import {
-  prepareMergeProgram,
+  prepareMergeReplay,
+  prepareMergeTables,
   runMergeProgram,
 } from '@platform/sync-engine-client/run-merge-program';
 import { wallCreateId } from '@product/app-root-client/wall-create-id';
 
-type ReplayContext = Parameters<typeof runMergeProgram>[3] extends (
-  gamesLoaded: boolean
-) => Promise<infer R>
-  ? R
-  : never;
+type ReplayContext = Awaited<ReturnType<Parameters<typeof runMergeProgram>[3]>>;
 
-const programCache: {
-  boot: Promise<
+const heldTopicsCache: {
+  pending: Promise<
     typeof import('@product/app-shell-shared/app-subs-boot') | null
   > | null;
-  basicReplay: Promise<ReplayContext> | null;
-  fullReplay: Promise<ReplayContext> | null;
-} = {
-  boot: null,
-  basicReplay: null,
-  fullReplay: null,
-};
+} = { pending: null };
+const replayContextCache: {
+  base: Promise<ReplayContext> | null;
+  withGames: Promise<ReplayContext> | null;
+} = { base: null, withGames: null };
 
-function loadHeldTopicsBoot() {
-  programCache.boot ??= import('@product/app-shell-shared/app-subs-boot').catch(
-    () => {
-      programCache.boot = null;
-      return null;
-    }
-  );
-  return programCache.boot;
+function loadHeldTopics() {
+  if (heldTopicsCache.pending === null) {
+    const pending = import('@product/app-shell-shared/app-subs-boot').catch(
+      () => {
+        if (heldTopicsCache.pending === pending) heldTopicsCache.pending = null;
+        return null;
+      }
+    );
+    heldTopicsCache.pending = pending;
+  }
+  return heldTopicsCache.pending;
 }
 
 function loadReplayContext(gamesLoaded: boolean): Promise<ReplayContext> {
-  const cached = gamesLoaded
-    ? programCache.fullReplay
-    : (programCache.basicReplay ?? programCache.fullReplay);
-  if (cached !== null) return cached;
-  const pending = (async (): Promise<ReplayContext> => {
-    const [mutations, plugins, moderation] = await Promise.all([
-      import('@product/app-shell-shared/app-subs-mutations'),
-      import('@product/app-shell-shared/boot-game-plugins'),
-      import('@product/moderation-shared/moderation-rules'),
-    ]);
-    if (gamesLoaded) await plugins.loadBootGamePlugins();
-    return {
-      registry: await mutations.loadAppMutations(),
-      services: {
-        turnGames: plugins.BOOT_TURN_GAMES,
-        contentRules: moderation.shippedModerationRules().current(),
-      },
-    };
-  })();
-  if (gamesLoaded) programCache.fullReplay = pending;
-  else programCache.basicReplay = pending;
-  void pending.catch(() => {
-    if (gamesLoaded && programCache.fullReplay === pending)
-      programCache.fullReplay = null;
-    if (!gamesLoaded && programCache.basicReplay === pending)
-      programCache.basicReplay = null;
-  });
+  const existing = gamesLoaded
+    ? replayContextCache.withGames
+    : (replayContextCache.base ?? replayContextCache.withGames);
+  if (existing !== null) return existing;
+  const pending = Promise.all([
+    import('@product/app-shell-shared/app-subs-mutations'),
+    import('@product/app-shell-shared/boot-game-plugins'),
+    import('@product/moderation-shared/moderation-rules'),
+  ])
+    .then(async ([mutations, plugins, moderation]) => {
+      if (gamesLoaded) await plugins.loadBootGamePlugins();
+      return {
+        registry: await mutations.loadAppMutations(),
+        services: {
+          turnGames: plugins.BOOT_TURN_GAMES,
+          contentRules: moderation.shippedModerationRules().current(),
+        },
+      };
+    })
+    .catch((error: unknown) => {
+      if (gamesLoaded && replayContextCache.withGames === pending)
+        replayContextCache.withGames = null;
+      if (!gamesLoaded && replayContextCache.base === pending)
+        replayContextCache.base = null;
+      throw error;
+    });
+  if (gamesLoaded) replayContextCache.withGames = pending;
+  else replayContextCache.base = pending;
   return pending;
 }
 
-export type WatchProgramPrepareInput = {
-  readonly kind: 'watch-program';
-};
+function isPrepareInput(
+  input: unknown
+): input is ProgramPrepareInput | MergeTablesPrepareInput {
+  return (
+    typeof input === 'object' &&
+    input !== null &&
+    'kind' in input &&
+    input.kind === 'prepare' &&
+    'target' in input
+  );
+}
 
-export async function prepare(
-  input:
-    | Parameters<typeof runMergeProgram>[1]
-    | HeldTopicInput
-    | WatchProgramPrepareInput
-): Promise<void> {
-  if ('kind' in input) {
-    if (input.kind === 'held-topics') await loadHeldTopicsBoot();
+export async function prepare(input: unknown): Promise<void> {
+  if (!isPrepareInput(input)) return;
+  if (input.target === 'held-topics') {
+    await loadHeldTopics();
     return;
   }
-  await prepareMergeProgram(input, loadReplayContext);
+  if (input.target === 'replay') {
+    await prepareMergeReplay(loadReplayContext, input.gamesLoaded);
+    return;
+  }
+  if (input.target === 'packed-tables') {
+    await prepareMergeTables(loadReplayContext, input);
+  }
 }
 
 export async function run(
@@ -89,7 +102,7 @@ export async function run(
   input: Parameters<typeof runMergeProgram>[1] | HeldTopicInput
 ) {
   if ('kind' in input) {
-    const boot = await loadHeldTopicsBoot();
+    const boot = await loadHeldTopics();
     if (!boot) return null;
     return runHeldTopicProgram(tx, input, boot.SQLITE_HELD_TOPICS);
   }

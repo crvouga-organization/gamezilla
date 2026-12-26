@@ -23,7 +23,7 @@ export async function memoryBackend(): Promise<SqliteWorkerBackend> {
   return createMemorySqliteWorkerBackend(await sqlite3Ready);
 }
 
-type FakeProgramOption =
+type FakeWorkerProgramHooks =
   | Parameters<typeof createSqliteWorkerHost>[1]
   | {
       readonly run?: Parameters<typeof createSqliteWorkerHost>[1];
@@ -34,7 +34,7 @@ export function createFakeWorker(
   backend: SqliteWorkerBackend,
   onTerminate?: () => void,
   trace?: { requests: SqliteWorkerRequest[]; legacy: boolean },
-  program?: FakeProgramOption
+  program?: FakeWorkerProgramHooks
 ): SqliteWorkerHandle {
   const channel = new MessageChannel();
   const runProgram = typeof program === 'function' ? program : program?.run;
@@ -115,7 +115,12 @@ export async function openBatchFixture(
             backend,
             undefined,
             { requests, legacy },
-            { run: program, prepare: prepareProgram }
+            prepareProgram === undefined
+              ? program
+              : {
+                  ...(program !== undefined ? { run: program } : {}),
+                  prepare: prepareProgram,
+                }
           ),
       }),
   });

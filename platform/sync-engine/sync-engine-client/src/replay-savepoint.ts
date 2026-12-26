@@ -1,4 +1,3 @@
-import { deferredModule } from '@platform/async-shared/deferred';
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { raw } from '@platform/sql-shared/sql';
 import { isMutationError } from '@platform/sync-engine-shared/failures';
@@ -8,17 +7,12 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import {
+  AST_MUTATION_SQL,
+  LOCAL_WRITE_CAPTURE,
   type MutationRegistrySource,
   peekMutationRegistry,
   resolveMutationRegistry,
 } from './framework-options';
-
-export const LOCAL_WRITE_CAPTURE = deferredModule(
-  () => import('@platform/sync-engine-shared/write-capture')
-);
-export const AST_MUTATION_SQL = deferredModule(
-  () => import('@platform/sync-engine-shared/wrap-mutation-db')
-);
 
 type Replay = (db: SqlTx) => Promise<void>;
 

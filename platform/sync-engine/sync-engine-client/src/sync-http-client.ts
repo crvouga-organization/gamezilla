@@ -21,6 +21,7 @@ import {
   encodedUpload,
   syncLimitError,
   throwForServerError,
+  warmSyncWire,
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
@@ -427,6 +428,7 @@ function primeRoute(
   anonIdHeader: string,
   path: string
 ): Promise<void> {
+  warmSyncWire();
   const bearer =
     options.auth.getAccountId() === null
       ? null

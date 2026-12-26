@@ -273,9 +273,9 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     return null;
   }
 
-  private dispatchAdmin(
+  private async dispatchLifecycle(
     request: SqliteWorkerRequest
-  ): Promise<SqliteWorkerResult> | SqliteWorkerResult {
+  ): Promise<SqliteWorkerResult> {
     switch (request.op) {
       case 'open':
         return this.open(request.args.dbName);
@@ -307,7 +307,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       case 'runBatch':
         return this.batchOp(request.args.statements);
       default:
-        return this.dispatchAdmin(request);
+        return this.dispatchLifecycle(request);
     }
   }
 

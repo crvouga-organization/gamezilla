@@ -13,6 +13,7 @@ import {
   isPackedTables,
   unpackTables,
 } from '@platform/sync-engine-wire-client/query-wire-response';
+import { LOCAL_WRITE_CAPTURE } from './framework-options';
 import {
   clearLocalCache,
   getLocalSchemaTargetVersion,
@@ -27,6 +28,7 @@ import {
 } from './merge';
 import {
   type MergeProgramInput,
+  type MergeTablesPrepareInput,
   markWorkerTransactionDb,
 } from './merge-preparation';
 import { bindTxToDb, invalidateTableColumnsCache } from './merge-upsert';
@@ -34,7 +36,6 @@ import {
   invalidateOptimisticPeerCache,
   isOptimisticPeerCacheKnownEmpty,
 } from './optimistic-peer-rows';
-import { LOCAL_WRITE_CAPTURE } from './replay-savepoint';
 import { applyResultSnapshotTx, SNAPSHOT_TABLES } from './result-merge';
 import { createTableChangeBus } from './table-change-bus';
 
@@ -140,30 +141,24 @@ function loadCachedReplay(
   return slot.pending;
 }
 
-export async function prepareMergeProgram(
-  input: MergeProgramInput,
-  load: ReplayLoader
+export async function prepareMergeReplay(
+  load: ReplayLoader,
+  gamesLoaded: boolean
 ): Promise<void> {
-  assert.string(input.identity.deviceId, 'Merge program requires a device id');
-  const pending: Promise<unknown>[] = [];
-  if (input.work.kind === 'full' && input.prepareId !== undefined) {
-    const tables = input.work.input.tables;
-    if (isPackedTables(tables)) {
-      const prepareId = input.prepareId;
-      pending.push(
-        unpackTables(tables, input.work.input).then((unpacked) => {
-          rememberPreparedTables(load, prepareId, unpacked);
-        })
-      );
-    }
-  }
-  if (input.prepareReplay === true || input.work.kind === 'wipe') {
-    pending.push(
-      LOCAL_WRITE_CAPTURE.load(),
-      loadCachedReplay(load, input.gamesLoaded)
-    );
-  }
-  if (pending.length > 0) await Promise.all(pending);
+  await Promise.all([
+    LOCAL_WRITE_CAPTURE.load(),
+    loadCachedReplay(load, gamesLoaded),
+  ]);
+}
+
+export async function prepareMergeTables(
+  load: ReplayLoader,
+  input: MergeTablesPrepareInput
+): Promise<void> {
+  assert.nonEmptyString(input.prepareId, 'Merge prepare id required');
+  if (!isPackedTables(input.tables)) return;
+  const unpacked = await unpackTables(input.tables, input);
+  rememberPreparedTables(load, input.prepareId, unpacked);
 }
 
 function transactionView(tx: SqlClient): SqlClient {

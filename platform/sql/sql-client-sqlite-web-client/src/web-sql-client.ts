@@ -1,5 +1,5 @@
 import {
-  programPreparers,
+  transactionProgramPreparers,
   transactionPrograms,
 } from '@platform/sql-client-shared/statements';
 // @io-wall-ok random
@@ -137,10 +137,15 @@ function attachWipeChannelLifecycle(
 ): void {
   const wipeChannel = webTabChannels()?.open(channelName);
   wipeChannel?.listen((data: PrepareWipeMessage | null) => {
-    if (data?.type !== 'prepare-wipe') return;
-    void client.disconnect().finally(() => {
-      wipeChannel.post({ type: 'wipe-ready', requestId: data.requestId });
-    });
+    if (
+      data !== null &&
+      typeof data === 'object' &&
+      data.type === 'prepare-wipe'
+    ) {
+      void client.disconnect().finally(() => {
+        wipeChannel.post({ type: 'wipe-ready', requestId: data.requestId });
+      });
+    }
   });
 }
 
@@ -197,8 +202,10 @@ function isObjectValue(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function isRowList<T extends Record<string, unknown>>(v: unknown): v is T[] {
-  return Array.isArray(v) && v.every(isObjectValue);
+function isRowList<T extends Record<string, unknown>>(
+  value: unknown
+): value is T[] {
+  return Array.isArray(value) && value.every(isObjectValue);
 }
 
 function parseRows<T extends Record<string, unknown>>(
@@ -211,8 +218,8 @@ function parseRows<T extends Record<string, unknown>>(
 }
 
 function isRunResult(value: unknown): value is RunResult {
+  if (!isObjectValue(value)) return false;
   return (
-    isObjectValue(value) &&
     typeof value['changes'] === 'number' &&
     typeof value['lastInsertRowid'] === 'number'
   );
@@ -227,14 +234,16 @@ function recordOf(value: unknown): Record<string, unknown> {
   return isObjectValue(value) ? value : {};
 }
 
-function parseStringField(
-  value: unknown,
-  key: 'stmtId' | 'txId',
-  errorMessage: string
-): string {
-  const field = recordOf(value)[key];
-  if (typeof field === 'string') return field;
-  throw new Error(errorMessage);
+function parseStmtId(value: unknown): string {
+  const { stmtId } = recordOf(value);
+  if (typeof stmtId === 'string') return stmtId;
+  throw new Error('prepare returned no statement id');
+}
+
+function parseTxId(value: unknown): string {
+  const { txId } = recordOf(value);
+  if (typeof txId === 'string') return txId;
+  throw new Error('beginTx returned no transaction id');
 }
 
 function parseBytes(value: unknown): Uint8Array {
@@ -252,10 +261,8 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
   const { transport, ensureConnected, query, cache, key } = args;
   const ready = (async () => {
     await ensureConnected();
-    const stmtId = parseStringField(
-      await transport.request('prepare', serializeSql(query)),
-      'stmtId',
-      'prepare returned no statement id'
+    const stmtId = parseStmtId(
+      await transport.request('prepare', serializeSql(query))
     );
     const entry = cache.get(key);
     if (entry !== undefined) {
@@ -380,13 +387,13 @@ async function runTransaction<T>(args: {
   return gate.use(async () => {
     const begin = await transport.request(
       'beginTx',
-      mode === 'foreground-local-write' ? { priority: 'foreground' } : {}
+      mode === 'foreground-local-write'
+        ? { priority: 'foreground' }
+        : mode === 'read-only-snapshot'
+          ? { priority: 'read' }
+          : {}
     );
-    const txId = parseStringField(
-      begin,
-      'txId',
-      'beginTx returned no transaction id'
-    );
+    const txId = parseTxId(begin);
     const tx = openWebTx(transport, prepare, txId, begin);
     const scheduledCommit = armPipelinedCommit(transport, tx, txId);
     try {
@@ -449,19 +456,14 @@ function attachWebProjections(
 ): void {
   attachQueryProjector(client, {
     version: () => crypto.randomUUID(),
-    read: (q) =>
-      q.projection.kind === 'forget'
-        ? transport.request('query', q)
-        : gate.use(() => transport.request('query', q)),
+    read: (query) =>
+      query.projection.kind === 'forget'
+        ? transport.request('query', query)
+        : gate.use(() => transport.request('query', query)),
   });
-  programPreparers.set(client, (program) =>
-    gate
-      .use(() => transport.request('prepareProgram', { program }))
-      .then(
-        () => undefined,
-        () => undefined
-      )
-  );
+  transactionProgramPreparers.set(client, async (program) => {
+    await gate.use(() => transport.request('prepareProgram', { program }));
+  });
 }
 
 export function createWebSqlClient(
