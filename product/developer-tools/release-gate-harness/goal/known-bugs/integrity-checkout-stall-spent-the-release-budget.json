@@ -1,0 +1,4 @@
+{
+  "summary": "Release 51947586184 built and verified the upload, then Check release integrity spent 155 s in git fetch while the previous 39 successful releases finished that checkout in 3–8 s. Only 37 s of the 290 s budget remained, so Generate companion audio and Publish release data were refused at admission. Release checkouts now abort an HTTPS transfer that stays under 1000 bytes/s for 20 s, and actions/checkout retries the fetch.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/rollback-checkout.test.ts"
+}
