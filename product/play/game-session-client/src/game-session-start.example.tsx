@@ -97,6 +97,7 @@ function navigationStage(page: Page) {
 export function BotDifficultyExample(props: {
   session: GameSessionScreenViewProps;
 }): JSX.Element {
+  const [clock,setClock]=createSignal({minutes:0,increment:0});
   const [difficulty, setDifficulty] = createSignal(BOT_CHOICES.difficulty);
   const [started, setStarted] = createSignal(false);
   return (
@@ -114,10 +115,12 @@ export function BotDifficultyExample(props: {
                 choices: { ...BOT_CHOICES, difficulty: difficulty() },
               },
             ],
-            { options: HOST_CLOCK_ONLY }
+            { options: {...HOST_CLOCK_ONLY,clock:clock()} }
           );
         },
         onChoose: async (input) => {
+          if(input.operation==='clock')setClock({minutes:input.minutes,increment:input.increment});
+          if(input.operation==='untimed')setClock({minutes:0,increment:0});
           if (input.operation === 'difficulty') setDifficulty(input.difficulty);
         },
         onStartBots: async () => {

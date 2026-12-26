@@ -4,7 +4,7 @@ import type { ProductHarness } from '@product/test-world-harness/harness';
 const SHEET_CLOSERS = [
   'game-session-resume',
   'game-session-back-to-live',
-  'game-session-options-close',
+
 ];
 
 export async function gameSessionScreen(

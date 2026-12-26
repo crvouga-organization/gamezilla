@@ -224,7 +224,7 @@ function soloBotSetupPart2(): void {
         { operation: 'difficulty', side: 'black', difficulty: 'hard' },
       ]);
       expect(filled()).toEqual(['game-session-start']);
-      fireEvent.click(screen.getByTestId('game-session-options'));
+      expect(shown('game-session-options')).toBe(false);
       expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
       expect(shown('play-bots-opponent-help')).toBe(false);
     }
@@ -353,7 +353,7 @@ const ARENA_OPTIONS = {
 };
 
 describe('pre-setup game options', () => {
-  test('bot pre-setup surfaces Arena inline, summarizes remaining rules, hides solo You, and omits read-only Players', () => {
+  test('bot pre-setup surfaces Arena inline, shows remaining rules, hides solo You, and omits read-only Players', () => {
     const chosen: GameSessionInput[] = [];
     mountBots(() =>
       entryProps({
@@ -369,9 +369,7 @@ describe('pre-setup game options', () => {
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
 
-    const toggle = screen.getByTestId('game-session-options');
-    expect(toggle.textContent).toContain('Round wins to win: 3 · Classic');
-    fireEvent.click(toggle);
+    expect(shown('game-session-options')).toBe(false);
     expect(shown('game-session-players')).toBe(false);
     expect(shown('game-session-option-speed')).toBe(true);
     expect(screen.getAllByTestId('game-session-option-arena')).toHaveLength(1);
@@ -391,7 +389,7 @@ describe('pre-setup game options', () => {
     expect(shown('game-session-option-arena-labyrinth')).toBe(true);
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
-    fireEvent.click(screen.getByTestId('game-session-options'));
+    expect(shown('game-session-options')).toBe(false);
     expect(shown('game-session-option-speed')).toBe(true);
     expect(shown('game-session-players')).toBe(false);
   });
@@ -412,13 +410,12 @@ test('a fixed difficulty starts without a selector', () => {
   expect(chosen).toEqual(['hard']);
 });
 
-test('optional variants stay under Game settings', () => {
+test('a single optional variant is immediately editable', () => {
   const options = {
     ...ARENA_OPTIONS,
     groups: ARENA_OPTIONS.groups.filter((group) => group.id === 'speed'),
   };
   mountBots(() => entryProps({ setup: hostSetup({ options }) }));
-  expect(shown('game-session-option-speed')).toBe(false);
-  fireEvent.click(screen.getByTestId('game-session-options'));
+  expect(shown('game-session-options')).toBe(false);
   expect(shown('game-session-option-speed')).toBe(true);
 });

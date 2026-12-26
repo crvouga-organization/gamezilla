@@ -36,7 +36,7 @@ test.each([390, 1440])(
       width
     );
     const seats = screen.getByTestId('game-session-setup-seats');
-    const settings = screen.getByTestId('game-session-options');
+    const settings = screen.getByTestId('game-session-setup-clock');
     expect(screen.queryByTestId('game-session-cancel')).toBeNull();
     const start = screen.getByTestId('game-session-start');
     const body = seats.closest('[data-component="ScrollView"]');
@@ -158,7 +158,7 @@ test('the host keeps a read-only row above settings until a seat reopens', () =>
   setOpen(false);
   flush();
   const status = screen.getByText('No open seats');
-  expect(follows(status, screen.getByTestId('game-session-options'))).toBe(
+  expect(follows(status, screen.getByTestId('game-session-setup-clock'))).toBe(
     true
   );
   fireEvent.click(status);

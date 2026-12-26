@@ -55,15 +55,13 @@ const SEAT_PLACE_OPERATIONS: readonly string[] = [
   'revoke',
 ];
 
-const CLOCK_PLACE_OPERATIONS: readonly string[] = ['swap', 'clock', 'untimed'];
+
 
 const GAME_MENU_OPERATIONS: readonly string[] = ['offer', 'resign', 'cancel'];
 
 function placeRow(input: GameSessionInput, probe: GameSessionProbe): string {
   if ('side' in input && SEAT_PLACE_OPERATIONS.includes(input.operation))
     return `game-session-${input.side}-choices`;
-  if (CLOCK_PLACE_OPERATIONS.includes(input.operation))
-    return 'game-session-options';
   if (
     GAME_MENU_OPERATIONS.includes(input.operation) &&
     probe.current?.status === 'active'
@@ -115,7 +113,8 @@ async function revealControl(
     (await ui.get('game-session-new').isVisible())
   ) {
     await ui.get('game-session-new').tap();
-  } else if (row === '') await closeGameSessionSheets(s, actor);
+  } else if (input.operation==='untimed') await revealChoice(s,actor,'game-session-time',input);
+  else if (row === '') await closeGameSessionSheets(s, actor);
   else await revealChoice(s, actor, row, input);
   if (
     input.operation === 'clock' &&

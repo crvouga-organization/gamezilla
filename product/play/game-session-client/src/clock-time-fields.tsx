@@ -23,7 +23,7 @@ export function ClockTimeFields(props: {
   readonly onMinutes: (value: string) => void;
   readonly onIncrement: (value: string) => void;
   readonly onSave?: () => void;
-  readonly timed?: boolean;
+
 }) {
   const commit = () => {
     if (validClock(props.minutes, props.increment)) props.onSave?.();
@@ -62,14 +62,14 @@ export function ClockTimeFields(props: {
       <Show when={props.onSave}>
         <ClockSaveHint
           valid={validClock(props.minutes, props.increment)}
-          timed={props.timed === true}
+
         />
       </Show>
     </Section>
   );
 }
 
-function ClockSaveHint(props: { valid: boolean; timed: boolean }) {
+function ClockSaveHint(props: { valid: boolean }) {
   return (
     <Narrative purpose="metadata">
       <Show
@@ -81,12 +81,7 @@ function ClockSaveHint(props: { valid: boolean; timed: boolean }) {
           </Trans>
         }
       >
-        <Show
-          when={props.timed}
-          fallback={<Trans>Choose Timed to apply this clock.</Trans>}
-        >
           <Trans>Each time is saved as you leave its field.</Trans>
-        </Show>
       </Show>
     </Narrative>
   );

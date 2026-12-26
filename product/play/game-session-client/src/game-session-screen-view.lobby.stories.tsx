@@ -63,7 +63,7 @@ export const StartAndPlay: Story = {
   render: (args) => <GameSessionStartExample session={args} />,
 };
 
-/** The game's options and the clock are agreed behind their own rows, each showing what is chosen. */
+/** The host can adjust the clock and rules directly. */
 export const HostWithOptions: Story = { args: FRAME_WITH_OPTIONS };
 
 /** An open seat while the host gets ready. */
@@ -220,12 +220,12 @@ export const AllSeatsTaken: Story = {
   },
 };
 
-/** A timed game while set up: the host reads the time once, under Game settings. */
+/** A timed game while set up: the host reads the time once, in the clock fields. */
 export const TimedSetup: Story = {
   args: FRAME_TIMED,
   play: async ({ canvas }) => {
     await expect(canvas.queryByTestId('game-session-white-clock')).toBeNull();
-    await expect(canvas.getByTestId('game-session-options')).toBeVisible();
+    await expect(canvas.getByTestId('game-session-minutes')).toBeVisible();
   },
 };
 

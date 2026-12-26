@@ -5,7 +5,6 @@ import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
-import { MatchSettings } from '@product/game-ui-client/game-subject';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
 import { ClockTimeFields, validClock } from './clock-time-fields';
@@ -19,41 +18,6 @@ import type { FrameOptions } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 
 type Props = FramePlaceProps;
-
-function shortLabel(text: string): string {
-  const split = text.indexOf(' · ');
-  return split > 0 ? text.slice(0, split) : text;
-}
-
-function optionValueLabel(
-  option: GameOptionGroup<JSX.Element>,
-  position: string
-): { readonly text: string; readonly changed: boolean } {
-  if (option.kind === 'count') {
-    const value = option.read(position);
-    return {
-      text: `${option.label()}: ${String(value)}`,
-      changed: value !== option.default,
-    };
-  }
-  const value = option.read(position);
-  const chosen = option.options.find((each) => each.value === value);
-  return {
-    text: shortLabel(chosen ? chosen.label() : value),
-    changed: value !== option.default,
-  };
-}
-
-function rulesSummary(
-  groups: readonly GameOptionGroup<JSX.Element>[],
-  position: string
-): string | undefined {
-  if (groups.length === 0) return undefined;
-  const entries = groups.map((group) => optionValueLabel(group, position));
-  const changed = entries.filter((entry) => entry.changed);
-  const picked = (changed.length > 0 ? changed : entries).slice(0, 2);
-  return picked.map((entry) => entry.text).join(' · ');
-}
 
 export function primaryRuleOption(
   options: FrameOptions | null
@@ -206,14 +170,15 @@ function FrameClockSection(props: {
         increment={increment()}
         onChoose={props.onChoose}
       />
-      <ClockTimeFields
-        minutes={minutes()}
-        increment={increment()}
-        onMinutes={setMinutes}
-        onIncrement={setIncrement}
-        onSave={save}
-        timed={props.clock.minutes > 0}
-      />
+      <Show when={props.clock.minutes > 0}>
+        <ClockTimeFields
+          minutes={minutes()}
+          increment={increment()}
+          onMinutes={setMinutes}
+          onIncrement={setIncrement}
+          onSave={save}
+        />
+      </Show>
       <Show when={!props.clock.fixedSeats}>
         <SidesSection choices={choices} onChoose={props.onChoose} />
       </Show>
@@ -233,14 +198,8 @@ export function FrameAgreedSections(props: {
       ? all
       : all.filter((group) => group.id !== props.excludeOptionId);
   };
-  const summary = () =>
-    props.options ? rulesSummary(groups(), props.options.position) : undefined;
   return (
-    <Show when={props.options?.clock || groups().length > 0}>
-      <MatchSettings
-        clock={props.options?.clock ?? undefined}
-        summary={summary()}
-      >
+    <>
         <Show when={props.options?.clock}>
           {(clock) => (
             <FrameClockSection clock={clock()} onChoose={props.onChoose} />
@@ -256,7 +215,6 @@ export function FrameAgreedSections(props: {
             />
           )}
         </Show>
-      </MatchSettings>
-    </Show>
+    </>
   );
 }

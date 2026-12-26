@@ -86,11 +86,10 @@ async function press(canvasElement: HTMLElement, testId: string) {
   await userEvent.click(await pageOf(canvasElement).findByTestId(testId));
 }
 
-/** The host's game settings opened: the clock, the sides and the game's own rules. */
+/** The host's inline settings: the clock, the sides and the game's own rules. */
 export const SettingsOpen: Story = {
   args: { setup: setup([HOST_SEAT, setupSeat(JORDAN)], { options: OPTIONS }) },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, 'game-session-options');
     await expect(
       await pageOf(canvasElement).findByTestId('game-session-setup-clock')
     ).toBeVisible();
@@ -102,7 +101,6 @@ export const ClockInvalid: Story = {
   ...SettingsOpen,
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
-    await press(canvasElement, 'game-session-options');
     await userEvent.clear(
       inputWithin(await page.findByTestId('game-session-minutes'))
     );
@@ -126,7 +124,6 @@ export const SettingsForGuest: Story = {
     ),
   },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, 'game-session-options');
     await expect(
       await pageOf(canvasElement).findByText('The host chooses these.')
     ).toBeVisible();
