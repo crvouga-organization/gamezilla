@@ -390,6 +390,7 @@ export function actorBundleViolations(
   const required = [
     'sync-post',
     'sync-wire',
+    'sync-decode',
     'space-room',
     'match-room',
     'pong-simulation',
