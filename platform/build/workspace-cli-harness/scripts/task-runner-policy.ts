@@ -10,6 +10,8 @@ export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
   agent: 'bounded repository queries and local diagnostics on stdout',
   competitive: 'bounded answers from the rival knowledge base on stdout',
   factory: 'pauses, resumes and reports the software factory on stdout',
+  'factory:manager-task':
+    'renders the desired T3 manager scheduled task on stdout',
   tools: 'private browser workspace for people',
   obs: 'its stdout is the data agents parse (`--json`)',
   own: 'supervises an arbitrary command it is handed',
