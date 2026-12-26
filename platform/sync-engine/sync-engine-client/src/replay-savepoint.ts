@@ -7,14 +7,11 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import {
-  AST_MUTATION_SQL,
-  LOCAL_WRITE_CAPTURE,
-} from './create-mutation-client';
-import {
   type MutationRegistrySource,
   peekMutationRegistry,
   resolveMutationRegistry,
 } from './framework-options';
+import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './local-write-capture';
 
 type Replay = (db: SqlTx) => Promise<void>;
 

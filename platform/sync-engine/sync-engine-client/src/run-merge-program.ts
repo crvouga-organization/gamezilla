@@ -13,13 +13,13 @@ import {
   isPackedTables,
   unpackTables,
 } from '@platform/sync-engine-wire-client/query-wire-response';
-import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
 import {
   clearLocalCache,
   getLocalSchemaTargetVersion,
   type LocalDomainSchema,
   migrateLocalSchema,
 } from './local-schema-migrate';
+import { LOCAL_WRITE_CAPTURE } from './local-write-capture';
 import {
   applyFullMerge,
   applyRowImages,
