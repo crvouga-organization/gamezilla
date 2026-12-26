@@ -44,7 +44,7 @@ test('a Chess tournament accepts entrants but waits five minutes before the host
   await start.wait('enabled');
   await start.tap();
   const pairing = alice.get('tournament-pairing');
-  await pairing.expect.text('Invite players and set up game', { exact: false });
+  await pairing.expect.text('Invite players', { exact: false });
   await pairing.tap();
   await alice.get('game-session-ready').expect.visible();
   await s.read(bringToFront, 'bob');

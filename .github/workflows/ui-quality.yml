@@ -353,7 +353,11 @@ jobs:
           total=$(jq -er 'select(type=="array" and length>0 and length<=18 and .==[range(1;length+1)]) | length' <<< "$EXPECTED")
           cd product/developer-tools/ui-quality-harness/.cache/uiclip/shards-in
           for ((i=1; i<=total; i++)); do
-            test -s "ui-quality-shard-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i/shard-$i.json"
+            nested="ui-quality-shard-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i/shard-$i.json"
+            if [[ -s "$nested" ]]; then
+              continue
+            fi
+            [[ "$total" -eq 1 && -s "shard-$i.json" ]]
           done
       - name: Reject incomplete sweeps and hard UI violations before saving a baseline
         env:

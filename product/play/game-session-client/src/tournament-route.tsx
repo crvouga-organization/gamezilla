@@ -6,22 +6,18 @@ import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { shortRoster } from '@product/game-session-shared/arena-membership';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   TournamentsAttr,
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
-import {
-  TournamentRoster,
-  TournamentSetup,
-} from '@product/game-ui-client/game-menu-screen';
+import { TournamentSetup } from '@product/game-ui-client/game-menu-screen';
 import {
   GameListPage,
   GameListRow,
 } from '@product/game-ui-client/game-result/completion';
-import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
-import { UserUsername } from '@product/profile-client/user-username';
 import {
   DefineBackButton,
   DefineSpaceTitle,
@@ -34,110 +30,23 @@ import {
 import { RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
-import { usePersonName } from './game-session-status';
 import {
   ArenaTime,
   ArenaWithdrawal,
   useArenaExpired,
 } from './tournament-arena';
+import { Registration } from './tournament-registration';
 import {
   formatName,
   TournamentRules,
   TournamentSummary,
 } from './tournament-rules';
-import { Schedule, useStartReady } from './tournament-schedule';
 import { CreateTournament } from './tournament-setup';
 import { Names, TournamentTable } from './tournament-table';
 import { useStandingsReplay } from './use-standings-replay';
 import { type Actions, useTournamentActions } from './use-tournament-actions';
 import type { StandingsProps } from './weekly-route';
 import { competitiveGame, tournamentResults } from './weekly-standings';
-
-function EntrantAvatar(props: { id: string }) {
-  const name = usePersonName(() => props.id);
-  return (
-    <UserProfileAvatar profileId={props.id} name={name()} purpose="roster" />
-  );
-}
-
-function RegistrationList(props: {
-  entry: Tournament;
-  limit: number;
-  me: string;
-}) {
-  return (
-    <TournamentRoster
-      players={props.entry.players}
-      limit={props.limit}
-      me={props.me}
-      avatar={(id) => <EntrantAvatar id={id} />}
-      name={(id) => (
-        <UserUsername profileId={id} purpose="player" withAt={false} />
-      )}
-    />
-  );
-}
-
-function Registration(props: {
-  entry: Tournament;
-  me: string;
-  actions: Actions;
-}) {
-  const joined = createMemo(() => props.entry.players.includes(props.me));
-  const size = createMemo(() =>
-    tournamentSize(props.entry.seats, props.entry.format)
-  );
-  const ready = useStartReady(() => props.entry.startsAt);
-  const canStart = () => ready() && props.entry.players.length >= size().min;
-  return (
-    <Section purpose="workflow">
-      <Schedule startsAt={props.entry.startsAt} ready={ready()} />
-      <RegistrationList entry={props.entry} limit={size().max} me={props.me} />
-      <Section purpose="decisions" scope="task">
-        <Show when={props.actions.host()}>
-          <Action
-            purpose="primary"
-            scope="choice"
-            task="play"
-            label={t`Start tournament`}
-            dataSet={{ testid: 'tournament-start' }}
-            disabled={
-              !canStart() || props.actions.disabled() || props.actions.playing()
-            }
-            run={() =>
-              void props.actions.send({
-                operation: 'start',
-                id: props.entry.id,
-                expected: tournamentRevision(props.entry),
-              })
-            }
-          />
-        </Show>
-        <Action
-          purpose={
-            !joined() && !props.actions.host() ? 'primary' : 'alternative'
-          }
-          scope="choice"
-          task={joined() ? 'leave' : undefined}
-          label={joined() ? t`Leave tournament` : t`Join tournament`}
-          dataSet={{
-            testid: joined() ? 'tournament-leave' : 'tournament-join',
-          }}
-          disabled={
-            props.actions.disabled() ||
-            (!joined() && props.entry.players.length >= size().max)
-          }
-          run={() =>
-            void props.actions.send({
-              operation: joined() ? 'leave' : 'join',
-              id: props.entry.id,
-            })
-          }
-        />
-      </Section>
-    </Section>
-  );
-}
 
 function closeLabel(entry: Tournament, finished: boolean) {
   if (entry.first === null) return t`Cancel registration`;
@@ -151,6 +60,7 @@ function CloseConfirmation(props: {
 }) {
   return (
     <Section purpose="workflow">
+      <DefineBackButton label={t`Tournaments`} onPress={props.cancel} />
       <Narrative purpose="metadata">
         {props.entry.first === null
           ? t`Cancel registration for everyone?`
@@ -475,11 +385,16 @@ function LiveFixture(page: {
   actions: Actions;
 }) {
   const { route: props, model, actions } = page;
+  const configuring = useSpaceRoomSelector((state) => {
+    const game = GameSessionsAttr.from(state).current;
+    return game?.status === 'configuring' ? game.tournamentId : undefined;
+  });
+  const setup = () => !!configuring() && configuring() === model.entry()?.id;
   return (
     <Show
       when={
-        actions.fixture() &&
-        actions.fixture() === model.entry()?.id &&
+        (setup() ||
+          (!!actions.fixture() && actions.fixture() === model.entry()?.id)) &&
         props.onPlayFriends
       }
     >
@@ -488,7 +403,7 @@ function LiveFixture(page: {
           purpose="primary"
           scope="task"
           task="play"
-          label={t`Open live game`}
+          label={setup() ? t`Open game setup` : t`Open live game`}
           dataSet={{ testid: 'tournament-watch' }}
           run={() => props.onPlayFriends?.()}
         />
@@ -520,7 +435,9 @@ export function TournamentView(page: {
 }) {
   const props = page.route;
   const model = useTournament(props);
-  const actions = page.actions;
+  const content = () => (
+    <TournamentContent model={model} route={props} actions={page.actions} />
+  );
   const rules = () => (
     <TournamentRules
       swiss={model.selected() === 'swiss'}
@@ -533,38 +450,59 @@ export function TournamentView(page: {
       <DefineSpaceTitle title={t`Tournaments`} />
       <TournamentBack route={props} />
       <Show
-        when={model.scores() && model.entry()}
-        fallback={
-          <TournamentSetup
-            gameId={model.game()}
-            title={model.name(model.game())}
-            format={
-              <>
-                {formatName(model.selected())} ·{' '}
-                {model.size().min === model.size().max
-                  ? t`${model.size().min} players`
-                  : t`${model.size().min}–${model.size().max} players`}
-              </>
-            }
-            help={rules()}
-          >
-            <TournamentContent model={model} route={props} actions={actions} />
-          </TournamentSetup>
-        }
+        when={!props.view.tournament || model.entry()}
+        fallback={<MissingTournament route={props} />}
       >
-        {(entry) => (
-          <GameListPage
-            kind="tournaments"
-            scope={entry().id}
-            title={model.name(entry().game)}
-            description={formatName(entry().format)}
-            actions={rules()}
-          >
-            <TournamentContent model={model} route={props} actions={actions} />
-          </GameListPage>
-        )}
+        <Show
+          when={model.scores() && model.entry()}
+          fallback={
+            <TournamentSetup
+              gameId={model.game()}
+              title={model.name(model.game())}
+              format={
+                <>
+                  {formatName(model.selected())} ·{' '}
+                  {model.size().min === model.size().max
+                    ? t`${model.size().min} players`
+                    : t`${model.size().min}–${model.size().max} players`}
+                </>
+              }
+              help={rules()}
+            >
+              {content()}
+            </TournamentSetup>
+          }
+        >
+          {(entry) => (
+            <GameListPage
+              kind="tournaments"
+              scope={entry().id}
+              title={model.name(entry().game)}
+              description={formatName(entry().format)}
+              actions={rules()}
+            >
+              {content()}
+            </GameListPage>
+          )}
+        </Show>
       </Show>
     </>
+  );
+}
+
+function MissingTournament(page: { route: StandingsProps }) {
+  return (
+    <Section purpose="workflow">
+      <Narrative purpose="metadata">
+        <Trans>This tournament is no longer available.</Trans>
+      </Narrative>
+      <Action
+        purpose="primary"
+        scope="step"
+        label={t`Back to tournaments`}
+        run={() => page.route.choose({ tournament: '' })}
+      />
+    </Section>
   );
 }
 
