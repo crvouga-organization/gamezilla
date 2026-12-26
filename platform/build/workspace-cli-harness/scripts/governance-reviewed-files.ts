@@ -3,17 +3,17 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'tsconfig.base.json':
       '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0',
     'oxlint.config.mts':
-      '25972d347302f9e3beb9cb95056cbbf36fdb3a30d9331e198347a1d8d62aeb3c',
+      '25972d347302f9e3beb9cb95056cbbf36fdb3a30d9331e198347a1d8d62aeb3c 3a66a83b83ff9dfe8bdd3be3ccf26fe64ae8bed26482148359a7837a69f81794',
     'biome.json':
       'c19e72a0ab4a59ae8a429f26506a6b5b36039d8d5d25e7808a96125326d199db',
     'platform/build/workspace-cli-harness/port/solid-scope.json':
       '2618cd85ee567178c2933de8c5f808e6cbf0e5c74b4ac71c6d154a7f0e2add86',
     'platform/build/workspace-cli-harness/scripts/lint-package.ts':
-      'f93acb97bb3c8089eeed3e84d38bcdaefd71cb25900d22dd5f5948bfda9c2a88',
+      'f93acb97bb3c8089eeed3e84d38bcdaefd71cb25900d22dd5f5948bfda9c2a88 751b3d3bb3e9afe9c9cdb7833dadb1f107c866b4a7ff5684683fde48dd316aa8',
     'platform/build/workspace-cli-harness/scripts/p10-policy.ts':
       '236bd2315c28d712efda60435a9b319baca7c790e65978f7c7f7878f46a088b3',
     'platform/build/workspace-cli-harness/scripts/p10-config-policy.ts':
-      'd87d215cece649a5d59c1ae933db33b60771972c9b15f958c049c2ee19ec13fe',
+      'd87d215cece649a5d59c1ae933db33b60771972c9b15f958c049c2ee19ec13fe 242e59fd16b7d3f5551506295c78e019613df38bc367f94a536dd11277f72039',
     'platform/build/workspace-cli-harness/scripts/source-comments.ts':
       'ea7b80dacf1fe53421bec30150b03386d1094ceab36b462f95d7eb534b850c5e',
     'product/developer-tools/release-gate-harness/scripts/coverage-thresholds.ts':
