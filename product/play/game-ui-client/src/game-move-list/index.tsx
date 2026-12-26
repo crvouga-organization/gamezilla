@@ -1,3 +1,7 @@
+import {
+  cancelFrameBatch,
+  scheduleFrameBatch,
+} from '@platform/ui-client/observe-element-resize';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
@@ -472,25 +476,29 @@ function createFrameCallback(
   readRoot: () => HTMLDivElement | undefined,
   run: (node: HTMLDivElement) => void
 ): { readonly schedule: () => void; readonly cancel: () => void } {
-  let frame: number | null = null;
+  let scheduled = false;
+  const flush = (): void => {
+    scheduled = false;
+    const node = readRoot();
+    if (node?.isConnected) run(node);
+  };
   const cancel = (): void => {
-    if (frame === null) return;
-    readRoot()?.ownerDocument.defaultView?.cancelAnimationFrame(frame);
-    frame = null;
+    if (!scheduled) return;
+    scheduled = false;
+    const view = readRoot()?.ownerDocument.defaultView;
+    if (view !== null && view !== undefined) cancelFrameBatch(view, flush);
   };
   const schedule = (): void => {
     const node = readRoot();
     if (node === undefined) return;
     const view = node.ownerDocument.defaultView;
-    if (view === null) {
+    if (view === null || typeof view.requestAnimationFrame !== 'function') {
       run(node);
       return;
     }
-    if (frame !== null) return;
-    frame = view.requestAnimationFrame(() => {
-      frame = null;
-      if (node.isConnected) run(node);
-    });
+    if (scheduled) return;
+    scheduled = true;
+    scheduleFrameBatch(view, flush, 'write');
   };
   return { schedule, cancel };
 }
