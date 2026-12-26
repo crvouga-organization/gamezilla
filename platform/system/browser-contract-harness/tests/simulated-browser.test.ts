@@ -27,6 +27,24 @@ test('Firefox Back reports a complete restore or a fresh page after leaving', as
   expect(answersOf(back, engine)).toEqual([restored, reloaded]);
 });
 
+test('Firefox return after leaving reads kept changes or shows a fresh page', async () => {
+  const kept = present(
+    CONTRACT_CASES.find(
+      ({ id }) => id === 'storage/a-kept-page-returns-to-changes'
+    ),
+    'Kept page storage contract'
+  );
+  const engine = 'firefox';
+  const restored = await withSimulatedBrowser({ engine, scripts }, kept.play);
+  const reloaded = await withSimulatedBrowser(
+    { engine, scripts, otherwise: { keepsPages: false } },
+    kept.play
+  );
+  expect(restored).toEqual(['visible', 'restored', 'reads 1']);
+  expect(reloaded).toEqual(['shown']);
+  expect(answersOf(kept, engine)).toEqual([restored, reloaded]);
+});
+
 describe.each([...ENGINES])('the simulated %s', (engine) => {
   const cases = CONTRACT_CASES.filter(
     ({ cannot }) => cannot?.[engine] === undefined
