@@ -91,7 +91,9 @@ final class GoogleSignInTests: XCTestCase {
         let owners = [springboard, app, auth, browser]
         let alice = NSPredicate(format: "label CONTAINS[c] 'Alice Tester' OR label CONTAINS[c] 'alice@gmail.com'")
         var accepted = false
-        let deadline = ProcessInfo.processInfo.systemUptime + 35
+        let promptBudget: TimeInterval = 35
+        let chooserBudgetAfterPrompt: TimeInterval = 25
+        var deadline = ProcessInfo.processInfo.systemUptime + promptBudget
         var chooser: XCUIApplication?
         func tapAlice(in owner: XCUIApplication, requireHittable: Bool) -> Bool {
             let account = owner.descendants(matching: .any).matching(alice).firstMatch
@@ -107,6 +109,11 @@ final class GoogleSignInTests: XCTestCase {
                     if accept.exists && accept.isHittable {
                         accept.tap()
                         accepted = true
+                        deadline = max(
+                            deadline,
+                            ProcessInfo.processInfo.systemUptime
+                                + chooserBudgetAfterPrompt
+                        )
                     }
                 }
                 if tapAlice(in: owner, requireHittable: true) { break }

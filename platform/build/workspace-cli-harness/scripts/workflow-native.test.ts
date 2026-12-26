@@ -160,3 +160,17 @@ test('the iOS offline startup suite gets a second attempt when a starved simulat
   expect(suite).toContain('XCTAssertLessThan(coldAfterLaunch, 20');
   expect(suite).toContain('XCTAssertLessThan(warmAfterLaunch, 20');
 });
+
+test('the iOS Google sign-in suite keeps waiting for the account chooser after the late iOS prompt', () => {
+  const suite = readFileSync(
+    join(ROOT, 'apps/client/ios/App/tests/offline-startup.swift'),
+    'utf8'
+  );
+  expect(suite).toContain('let promptBudget: TimeInterval = 35');
+  expect(suite).toContain('let chooserBudgetAfterPrompt: TimeInterval = 25');
+  expect(suite).toContain('accepted = true');
+  expect(suite).toContain('+ chooserBudgetAfterPrompt');
+  expect(suite).toContain(
+    'Google emulator chooser missing. Accepted iOS prompt:'
+  );
+});
