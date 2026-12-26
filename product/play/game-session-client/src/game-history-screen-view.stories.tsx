@@ -291,7 +291,7 @@ const saved = (over: Partial<SavedGames> = {}): SavedGames => ({
   ...over,
 });
 
-/** The whole archive of a space: standings, tournaments, saved games and older games to load. */
+/** Load older games while filtering the archive by result. */
 export const Archive: Story = {
   args: {
     records: MANY_RECORDS,
@@ -303,8 +303,13 @@ export const Archive: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('game-history-load-more'));
-    await expect(args.onLoadMore).toHaveBeenCalled();
+    await userEvent.click(await canvas.findByRole('radio', { name: /^Draws/ }));
+    await expect(canvas.getAllByTestId('game-history-record')).toHaveLength(5);
+    const loadMore = await canvas.findByTestId('game-history-load-more');
+    await expect(loadMore).toBeVisible();
+    await expect(loadMore).toBeEnabled();
+    await userEvent.click(loadMore);
+    await expect(args.onLoadMore).toHaveBeenCalledOnce();
   },
 };
 
