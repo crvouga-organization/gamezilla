@@ -1,6 +1,6 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { useMyId } from '@product/auth-client/use-current-user';
-import type { PuzzlePlayerProps } from '@product/puzzle-draft-client/puzzle-content-client';
+import type { PuzzlePackPlayerProps } from '@product/puzzle-draft-client/puzzle-packs-client';
 import { useSpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
 import {
   useSpaceRoomClientId,
@@ -39,7 +39,7 @@ function samePosition(a: Scope, b: Scope): boolean {
 }
 
 type Timers = ReturnType<typeof useTimers>;
-type ShowPath = NonNullable<PuzzlePlayerProps['pathPreview']>['show'];
+type ShowPath = NonNullable<PuzzlePackPlayerProps['pathPreview']>['show'];
 
 function createPreviewSender(room: Room, scope: Scope, timers: Timers) {
   let staged: (() => string) | undefined;
@@ -113,7 +113,7 @@ function receivePaths(
 
 export function usePuzzlePathPreview(
   scope: () => Scope
-): NonNullable<PuzzlePlayerProps['pathPreview']> {
+): NonNullable<PuzzlePackPlayerProps['pathPreview']> {
   const me = useMyId();
   const clientId = useSpaceRoomClientId();
   const spaceId = useSpaceRoomSessionId();
@@ -133,7 +133,7 @@ export function createPuzzlePathPreview(
   room: () => Room | undefined,
   following: () => boolean,
   scope: () => Scope
-): NonNullable<PuzzlePlayerProps['pathPreview']> {
+): NonNullable<PuzzlePackPlayerProps['pathPreview']> {
   const timers = useTimers();
   const target = createMemo(
     () => ({ room: room(), scope: scope(), following: following() }),

@@ -30,12 +30,12 @@ function stripProbe(text: string | null): string {
 }
 
 async function solved(ui: Driver): Promise<boolean> {
-  return ui.get(Handles.chessPuzzleSummary).isVisible();
+  return ui.get(Handles.puzzleFeedSummary).isVisible();
 }
 
 async function expectedMove(ui: Driver): Promise<string> {
   try {
-    return stripProbe(await ui.get(Handles.chessPuzzleExpectedUci).text());
+    return stripProbe(await ui.get(Handles.puzzleFeedExpectedAction).text());
   } catch {
     return '';
   }
@@ -49,18 +49,18 @@ type Solver = {
 const PROBED: Solver = {
   read: expectedMove,
   play: (ui, from, to) =>
-    new ChessBoardFlows(ui, Handles.chessPuzzleBoard).drag(from, to),
+    new ChessBoardFlows(ui, Handles.puzzleFeedBoard).drag(from, to),
 };
 
 function squareId(square: Square): string {
-  return chessBoardSquareTestId(Handles.chessPuzzleBoard, square);
+  return chessBoardSquareTestId(Handles.puzzleFeedBoard, square);
 }
 
 async function squarePosition(
   ui: Driver,
   square: Square
 ): Promise<TapPosition> {
-  const board = await ui.get(Handles.chessPuzzleBoard).layout();
+  const board = await ui.get(Handles.puzzleFeedBoard).layout();
   const box = await ui.get(squareId(square)).layout();
   check(board !== null && box !== null, `${square} is not on the board`);
   assert.positive(board.width, 'chess puzzle board width must be positive');
@@ -97,15 +97,15 @@ async function said(ui: Driver): Promise<string> {
 
 async function requestHint(ui: Driver): Promise<boolean> {
   if (await solved(ui)) return false;
-  await ui.get(Handles.chessPuzzleActionHint).wait('visible', {
+  await ui.get(Handles.puzzleFeedActionHint).wait('visible', {
     timeoutMs: JOURNEY_WAIT_MS,
     description: 'chess puzzle hint or solved summary',
-    visibleOr: [Handles.chessPuzzleSummary],
+    visibleOr: [Handles.puzzleFeedSummary],
   });
   if (await solved(ui)) return false;
-  if (!(await ui.get(Handles.chessPuzzleActionHint).isVisible())) return false;
+  if (!(await ui.get(Handles.puzzleFeedActionHint).isVisible())) return false;
   try {
-    await tap(ui, Handles.chessPuzzleActionHint);
+    await tap(ui, Handles.puzzleFeedActionHint);
     return true;
   } catch (error) {
     if (contentControlDisappeared(error) && (await solved(ui))) return false;
@@ -133,9 +133,9 @@ function hinted(): Solver {
     play: async (ui, from, to) => {
       const start = await squarePosition(ui, from);
       const end = await squarePosition(ui, to);
-      await ui.get(Handles.chessPuzzleBoard).drag(start, end);
+      await ui.get(Handles.puzzleFeedBoard).drag(start, end);
       if (to[1] === '1' || to[1] === '8') {
-        const queen = chessBoardPromotionTestId(Handles.chessPuzzleBoard, 'q');
+        const queen = chessBoardPromotionTestId(Handles.puzzleFeedBoard, 'q');
         if (await ui.get(queen).isVisible()) await tap(ui, queen);
       }
     },
@@ -149,12 +149,12 @@ async function nextMove(
 ): Promise<string | null> {
   for (let look = 0; look < LOOK_LIMIT; look += 1) {
     if (await solved(ui)) return null;
-    const frame = ui.get(Handles.chessPuzzleBoardFrame);
+    const frame = ui.get(Handles.puzzleFeedBoardFrame);
     if (await frame.isVisible()) await frame.layout();
     const uci = await solver.read(ui, played);
     if (uci.length >= 4 && uci !== played) return uci;
     await ui
-      .get(Handles.chessPuzzleSummary)
+      .get(Handles.puzzleFeedSummary)
       .expect.visible({ timeoutMs: LOOK_SETTLE_MS })
       .catch(() => undefined);
   }
@@ -167,7 +167,7 @@ async function solveWith(ui: Driver, solver: Solver): Promise<void> {
   for (let move = 0; move < MOVE_LIMIT; move += 1) {
     const uci = await nextMove(ui, solver, played);
     if (uci === null) break;
-    await ui.get(Handles.chessPuzzleBoard).layout();
+    await ui.get(Handles.puzzleFeedBoard).layout();
     const from = uci.slice(0, 2);
     const to = uci.slice(2, 4);
     if (!isSquare(from) || !isSquare(to))
@@ -175,7 +175,7 @@ async function solveWith(ui: Driver, solver: Solver): Promise<void> {
     await solver.play(ui, from, to);
     played = uci;
   }
-  await expectVisible(ui, Handles.chessPuzzleSummary);
+  await expectVisible(ui, Handles.puzzleFeedSummary);
 }
 
 export async function solveChessPuzzle(ui: Driver): Promise<void> {
@@ -187,9 +187,9 @@ export async function solveChessPuzzleByHint(ui: Driver): Promise<void> {
 }
 
 export async function expectNextPuzzleReady(ui: Driver): Promise<void> {
-  await tap(ui, Handles.chessPuzzleSummaryNext);
+  await tap(ui, Handles.puzzleFeedSummaryNext);
   await ui
-    .get(Handles.chessPuzzleSummary)
+    .get(Handles.puzzleFeedSummary)
     .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
   await expectPuzzlePlayable(ui);
 }

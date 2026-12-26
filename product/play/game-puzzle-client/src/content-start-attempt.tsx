@@ -15,10 +15,10 @@ import { useDecision } from '@product/permissions-client/use-can';
 import { useRefusalWords } from '@product/permissions-client/use-refusal-words';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
-import { useContentPackChoiceReady } from './use-content-pack-choice-ready';
+import { usePuzzlePackChoiceReady } from './use-puzzle-pack-choice-ready';
 
 function useStartLabels(resuming: () => boolean): OperationLabels {
   const { t } = useLingui();
@@ -43,7 +43,7 @@ type StartAttemptProps = {
 
 function useStartAttempt(
   props: StartAttemptProps,
-  choiceReady: ReturnType<typeof useContentPackChoiceReady>,
+  choiceReady: ReturnType<typeof usePuzzlePackChoiceReady>,
   saved: () => string | undefined,
   onStarted: (attemptId: string) => void
 ) {
@@ -82,7 +82,7 @@ function useResumableAttempt(
   props: StartAttemptProps
 ): () => string | undefined {
   const game = useContentGame();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   return createMemo(() => {
     const opening = chooseAttemptOpening({
       content: data.content(),
@@ -123,7 +123,7 @@ function ContinueAttemptButton(props: {
  */
 export function ContentStartAttempt(props: StartAttemptProps): JSX.Element {
   const decision = useDecision(PERMISSION.puzzlesPlay);
-  const choiceReady = useContentPackChoiceReady(
+  const choiceReady = usePuzzlePackChoiceReady(
     () => props.revisionId,
     () => props.packRevisionId
   );

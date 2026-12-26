@@ -1,6 +1,6 @@
 import { dailyPuzzleIdOf } from '@platform/turn-game-shared/daily-puzzles';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import type { DailyGame } from '@product/game-puzzle-daily-shared/daily-games';
+import type { DailyPuzzleGame } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import {
   dailyStanding,
   dailyStreak,
@@ -9,7 +9,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {
-  type DailyGameToday,
+  type DailyPuzzleGameToday,
   DailyPuzzlesScreenView,
 } from './daily-puzzles-screen-view';
 import { dailyScoreText, daysInARow } from './daily-result-text';
@@ -28,12 +28,12 @@ function useOverallStreak() {
 
 /** `/daily`: today's puzzle in every game that has one. */
 export function DailyPuzzlesScreen(props: {
-  readonly games: readonly DailyGame[];
+  readonly games: readonly DailyPuzzleGame[];
 }): JSX.Element {
   const { results, today, streak } = useOverallStreak();
   const title = useGameTitle();
   const router = useRouter();
-  const games = createMemo((): readonly DailyGameToday[] => {
+  const games = createMemo((): readonly DailyPuzzleGameToday[] => {
     const day = today();
     if (day === null) return [];
     return props.games.flatMap((game) => {

@@ -1,5 +1,5 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { readPuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { changeBuilderTitle } from './builder-session';
 import {
   contentClient,
@@ -49,9 +49,9 @@ export async function publishFixturePuzzle(
       `The fixture publication failed: ${JSON.stringify(s.lastResult.get('alice:phone'))}`
     );
   await waitForContent(s, async () =>
-    (await readContentLibrary(contentClient(s, 'bob:phone').db)).revisions.some(
-      (revision) => revision.id === editor.parentId
-    )
+    (
+      await readPuzzlePacksLibrary(contentClient(s, 'bob:phone').db)
+    ).revisions.some((revision) => revision.id === editor.parentId)
   );
 }
 export const arrangePublishedContent = defineAction({

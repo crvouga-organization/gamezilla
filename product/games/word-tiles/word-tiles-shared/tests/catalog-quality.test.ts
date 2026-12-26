@@ -1,14 +1,14 @@
 import { beforeAll, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import {
-  assertPuzzleContent,
+  assertPuzzlePacks,
   type BundledPuzzle,
   type BundledPuzzlePack,
   replayPuzzleEvidence,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   decodePuzzle,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from '@product/word-tiles-shared/word-tiles-starter';
@@ -28,19 +28,19 @@ function difficultyRank(difficulty: string): number {
 
 function checkPuzzleWitness(puzzle: BundledPuzzle): string | null {
   const replay = replayPuzzleEvidence(
-    wordTilesPuzzleContent.rules,
+    wordTilesPuzzlePacks.rules,
     puzzle.definition,
     puzzle.witness
   );
   if (
     !replay.valid ||
-    !wordTilesPuzzleContent.rules.complete(
+    !wordTilesPuzzlePacks.rules.complete(
       puzzle.definition,
       replay.evidence.state
     )
   )
     return `${puzzle.id}: witness does not solve puzzle`;
-  const pub = wordTilesPuzzleContent.validatePublication?.(
+  const pub = wordTilesPuzzlePacks.validatePublication?.(
     puzzle.definition,
     replay.evidence
   );
@@ -82,11 +82,7 @@ beforeAll(async () => {
 
 test('all 12 Word Tiles packs (144 puzzles) and starter pack pass validation, replay, and monotonic ordering', () => {
   expect(() =>
-    assertPuzzleContent(
-      'word-tiles',
-      wordTilesPuzzleContent,
-      wordTilesSeedPacks
-    )
+    assertPuzzlePacks('word-tiles', wordTilesPuzzlePacks, wordTilesSeedPacks)
   ).not.toThrow();
 
   expect(wordTilesSeedPacks).toHaveLength(12);

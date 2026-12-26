@@ -12,6 +12,7 @@ import {
   type QueryRequestItem,
 } from '@platform/sync-engine-shared/v2';
 import { raceUntilAborted } from '@platform/sync-engine-snapshots-client/race-until-aborted';
+import { syncDecode } from './sync-decode';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
 import { SyncHttpServerError } from './sync-http-server-error';
@@ -19,9 +20,15 @@ import { processWire, syncWire } from './sync-wire';
 
 type Task = Parameters<typeof processWire>[0];
 type Result = Awaited<ReturnType<typeof processWire>>;
-const runtime: { worker?: ActorRef<Task, Result> } = {};
+type DecodeTask = Extract<Task, { kind: 'decode' }>;
+type DecodeResult = Extract<Result, { kind: 'decode' | 'invalid' }>;
+type PlanTask = Exclude<Task, DecodeTask>;
+const runtime: {
+  worker?: ActorRef<PlanTask, Result>;
+  decoder?: ActorRef<DecodeTask, DecodeResult>;
+} = {};
 
-async function run(task: Task, signal?: AbortSignal): Promise<Result> {
+async function runPlan(task: PlanTask, signal?: AbortSignal): Promise<Result> {
   signal?.throwIfAborted();
   const actor = runtime.worker ?? openRemoteActor(syncWire);
   if (!actor) return processWire(task);
@@ -36,6 +43,38 @@ async function run(task: Task, signal?: AbortSignal): Promise<Result> {
     }
   }
   return processWire(task);
+}
+
+async function decodeLocal(task: DecodeTask): Promise<DecodeResult> {
+  const result = await processWire(task);
+  if (result.kind === 'decode' || result.kind === 'invalid') return result;
+  return { kind: 'invalid', message: 'Invalid sync reply' };
+}
+
+async function runDecode(
+  task: DecodeTask,
+  signal?: AbortSignal
+): Promise<DecodeResult> {
+  signal?.throwIfAborted();
+  const actor = runtime.decoder ?? openRemoteActor(syncDecode);
+  if (!actor) return decodeLocal(task);
+  try {
+    runtime.decoder = actor;
+    return await actor.ask(task, signal ? { signal } : undefined);
+  } catch {
+    signal?.throwIfAborted();
+    if (runtime.decoder === actor && actor.pending() === 0) {
+      actor.stop();
+      delete runtime.decoder;
+    }
+  }
+  return decodeLocal(task);
+}
+
+async function run(task: Task, signal?: AbortSignal): Promise<Result> {
+  return task.kind === 'decode'
+    ? runDecode(task, signal)
+    : runPlan(task, signal);
 }
 
 const bodies = new WeakMap<readonly unknown[], string>();

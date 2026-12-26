@@ -5,13 +5,13 @@ import {
 } from '@platform/sounds-client/solid';
 import { soundPrimaryUrlForEvent } from '@platform/sounds-shared/sound-evidence';
 import type {
+  PuzzleFeedCapability,
   PuzzleRecord,
-  PuzzlesCapability,
-} from '@platform/turn-game-shared/game-puzzles';
+} from '@platform/turn-game-shared/game-puzzle-feed';
 import type { TurnGameCapabilities } from '@platform/turn-game-shared/game-rules';
 import { Pressable } from '@platform/ui-client/pressable';
 import { defineGameClient } from '@product/game-menu-client/game-client';
-import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-client';
+import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-feed-client';
 import { assertHarnessGame } from '@product/game-session-harness/harness-game';
 import type { PuzzleFixture } from '@product/game-session-harness/known-puzzles';
 import { extraPuzzleRating } from '@product/game-session-harness/known-puzzles';
@@ -91,7 +91,7 @@ function PuzzleBoard(props: PuzzleBoardProps) {
   );
 }
 
-const PUZZLES: PuzzlesCapability = {
+const PUZZLES: PuzzleFeedCapability = {
   namespace: 'solo-count/',
   lineMode: 'solver-only',
   content: {
@@ -234,7 +234,7 @@ export const SOLO_COUNT_GAME = assertHarnessGame({
       sides: { white: 'Counter', black: 'Nobody' },
       endings: { 'counted to seven': 'Reached seven.' },
     }),
-    puzzles: {
+    puzzleFeed: {
       Board: PuzzleBoard,
       themes: {
         choices: ['short', 'long'],

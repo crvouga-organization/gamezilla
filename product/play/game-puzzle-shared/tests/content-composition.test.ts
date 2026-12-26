@@ -8,12 +8,12 @@ import { gamePuzzleSubs } from '@product/game-puzzle-shared/sub';
 import { pileContent } from './pile-game';
 
 test('a puzzle-only registration mounts shared persistence and injects its rules without a turn game', () => {
-  const puzzleContent = pileContent();
-  const games = [{ id: 'pile', puzzleContent }];
+  const puzzlePacks = pileContent();
+  const games = [{ id: 'pile', puzzlePacks }];
   expect(() => gamePuzzleSubs(games)).not.toThrow();
   const app = composeSubs(gamePuzzleSubs(games));
   expect(app.turnGames.games).toEqual([]);
-  expect(app.puzzleContents.byId('pile')).toBe(puzzleContent);
+  expect(app.puzzlePacksCatalog.byId('pile')).toBe(puzzlePacks);
   expect(app.tableNames).toContain('puzzle_content_attempts');
   expect(Object.values(app.queries).map((query) => query.name)).toContain(
     'puzzleContentPublished'

@@ -243,7 +243,7 @@ export const DailyTacticSolved: Story = {
 };
 
 /** The rules of a survival run, beside its board. */
-export const SurvivalRules: Story = {
+export const PuzzleSurvivalRules: Story = {
   render: () => <StoryStudy kv={studyKv()} />,
   play: async ({ canvasElement }) => {
     const { page, press, openLines } = studyPage(canvasElement);

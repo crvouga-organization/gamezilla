@@ -25,7 +25,7 @@ const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
   ...CHOICES.slice(0, 2),
   {
     screen: 'puzzle',
-    title: 'Solve rated puzzles',
+    title: 'Puzzle Feed',
   },
   {
     screen: 'history',
@@ -247,7 +247,7 @@ export const OwnChoicesOnly: Story = {
     choices: [
       {
         screen: 'puzzle-library',
-        title: 'Solve puzzles',
+        title: 'Puzzle Packs',
       },
       {
         screen: 'puzzle-build',

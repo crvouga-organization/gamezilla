@@ -3,7 +3,7 @@ import { bindDecisions } from '@platform/dmn-shared/registry';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { chessPuzzlePlayerMoves } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { puzzleMovesAfterOpponentSetup } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
@@ -86,7 +86,7 @@ async function seedSolvedPuzzle(
     )
     ON CONFLICT (id) DO NOTHING
   `);
-  const moves = chessPuzzlePlayerMoves(SOLVED_LINE);
+  const moves = puzzleMovesAfterOpponentSetup(SOLVED_LINE);
   for (let index = 0; index < moves.length; index += 1) {
     const uci = moves[index];
     if (uci === undefined) continue;

@@ -4,13 +4,13 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
-import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import { WarehouseBuilder } from '@product/sokoban-board-client/warehouse';
 import { sokobanCorrections } from '@product/sokoban-shared/sokoban-definition';
 import {
   checkSokobanBoardSolvability,
   type SokobanBoardSolvability,
-} from '@product/sokoban-shared/sokoban-puzzle-content';
+} from '@product/sokoban-shared/sokoban-puzzle-packs';
 import {
   type SokobanBoard,
   squareName,

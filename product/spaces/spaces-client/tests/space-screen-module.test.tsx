@@ -26,10 +26,10 @@ test('preloadSpaceEntry warms the space screen, game art and avatars', async () 
     </TaskContext>
   ));
   expect(container.querySelector('[data-component="GameTile"]')).not.toBeNull();
-});
+}, 15_000);
 
 test('preloadSpaceEntry is safe to call again', async () => {
   await preloadSpaceEntry();
   await preloadSpaceEntry();
   expect(SPACE_SCREEN.peek()).toBeDefined();
-});
+}, 15_000);

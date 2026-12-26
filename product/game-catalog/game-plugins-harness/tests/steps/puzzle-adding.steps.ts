@@ -21,7 +21,7 @@ import {
 } from '@product/game-session-harness/puzzle-import-ui';
 import { openLoaderPlace } from '@product/game-session-harness/puzzle-loader-places';
 import { readPuzzleState } from '@product/game-session-harness/puzzle-probe';
-import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { openPuzzleFeed } from '@product/game-session-harness/puzzle-screen';
 import { followPuzzleStopChoice } from '@product/game-session-harness/puzzle-stop-choice';
 import {
   reopenSpaceLink,
@@ -58,7 +58,7 @@ async function ongoing(w: HarnessWorld) {
 }
 async function solverPlaysEarlierPool(w: HarnessWorld) {
   await w.s.apply(reopenSpaceLink, 'alice', String(w.memo.get(SOLVER_SPACE)));
-  await w.s.apply(openGamePuzzles, 'alice', puzzleGameId(w));
+  await w.s.apply(openPuzzleFeed, 'alice', puzzleGameId(w));
   expect(await w.s.read(readPuzzleState, 'alice')).toBe('solving');
 }
 

@@ -3,12 +3,12 @@ import { StoryCountingPlayer } from '@product/puzzle-workspace-client/content-st
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { ContentAttemptRestartConfirm } from './content-attempt-restart';
+import { StoryAttemptControls } from './content-story.example';
+import { PuzzlePackAttemptRestartConfirm } from './puzzle-pack-attempt-restart';
 import {
   ATTEMPT_STORY_ARGS,
   ATTEMPT_STORY_PARAMETERS,
-} from './content-attempt-story.example';
-import { StoryAttemptControls } from './content-story.example';
+} from './puzzle-pack-attempt-story.example';
 import {
   PuzzlePackStageScreenView,
   type PuzzlePackStageScreenViewProps,
@@ -60,7 +60,7 @@ function render(args: PuzzlePackStageScreenViewProps) {
 
 const meta = {
   id: 'screens-puzzle-packs-stage',
-  title: 'Screens/Space/Puzzle packs/Stage',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Packs/Stage',
   component: PuzzlePackStageScreenView,
   tags: ['autodocs'],
   render,
@@ -227,7 +227,7 @@ export const DailyPerfect: Story = {
       time: { now: 72_000, best: 58_000 },
       leastMoves: 5,
     },
-    daily: { line: 'Daily puzzle No. 22 · 5 days in a row', onShare: fn() },
+    daily: { line: 'Daily Puzzle No. 22 · 5 days in a row', onShare: fn() },
   },
   render: (args) => render({ ...args, next: <StoryNextPuzzle /> }),
   play: async ({ args, canvasElement }) => {
@@ -249,7 +249,7 @@ export const DailyPractice: Story = {
       time: { now: null, best: null },
       leastMoves: 5,
     },
-    daily: { line: 'Daily puzzle No. 9 · Practice', onShare: undefined },
+    daily: { line: 'Daily Puzzle No. 9 · Practice', onShare: undefined },
   },
   render: (args) => render({ ...args, next: <StoryNextPuzzle /> }),
 };
@@ -269,7 +269,7 @@ export const ConfirmRestart: Story = {
     render({
       ...args,
       confirms: (
-        <ContentAttemptRestartConfirm
+        <PuzzlePackAttemptRestartConfirm
           tools={{
             asking: () => true,
             close: fn(),
@@ -287,7 +287,7 @@ export const RestartFailed: Story = {
     render({
       ...args,
       confirms: (
-        <ContentAttemptRestartConfirm
+        <PuzzlePackAttemptRestartConfirm
           tools={{
             asking: () => true,
             close: fn(),

@@ -19,7 +19,7 @@ async function puzzleBoard(
   actorId: string
 ): Promise<ChessBoardFlows> {
   const ui = await actorUi(s, actorId);
-  return new ChessBoardFlows(ui, Handles.chessPuzzleBoard);
+  return new ChessBoardFlows(ui, Handles.puzzleFeedBoard);
 }
 
 async function puzzleBoardForMove(
@@ -35,8 +35,8 @@ export async function readPuzzleBoardProbe(
 ): Promise<ChessBoardProbe | null> {
   try {
     const ui = await actorUi(s, actorId);
-    await ui.get(Handles.chessPuzzleBoardFrame).layout();
-    await ui.get(Handles.chessPuzzleBoard).layout();
+    await ui.get(Handles.puzzleFeedBoardFrame).layout();
+    await ui.get(Handles.puzzleFeedBoard).layout();
     return await (await puzzleBoard(s, actorId)).readProbe();
   } catch {
     return null;
@@ -104,7 +104,7 @@ export async function readPuzzleBoardDestinations(
 ): Promise<readonly Square[]> {
   const ui = await actorUi(s, actorId);
   const layer = ui.get(
-    chessBoardLayerTestId(Handles.chessPuzzleBoard, 'squares')
+    chessBoardLayerTestId(Handles.puzzleFeedBoard, 'squares')
   );
   const paint = parseChessBoardPaint(await layer.text());
   return paint
@@ -123,6 +123,6 @@ export async function pickPuzzlePromotion(
 ): Promise<void> {
   const ui = await actorUi(s, actorId);
   await ui
-    .get(chessBoardPromotionTestId(Handles.chessPuzzleBoard, piece))
+    .get(chessBoardPromotionTestId(Handles.puzzleFeedBoard, piece))
     .tap({ timeoutMs: WAIT_MS });
 }

@@ -1,4 +1,4 @@
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import { buildPuzzleMoveHistory } from '@product/game-puzzle-shared/move-history';
 import {
   PUZZLE_PLAY_STATUS,
@@ -20,8 +20,8 @@ import {
   useSpaceRoomSelector,
 } from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
-import type { PuzzleLineModel } from './puzzle-play-screen-model';
+import { usePuzzleGame } from './puzzle-feed-game-context';
+import type { PuzzleLineModel } from './puzzle-feed-play-screen-model';
 import { usePuzzleMoveWriting } from './use-puzzle-notation';
 
 function readPuzzleLineSignals() {

@@ -1,8 +1,8 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   discoverContent,
-  readContentLibrary,
-} from '@product/game-puzzle-shared/content-library';
+  readPuzzlePacksLibrary,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import {
   contentClient,
@@ -17,7 +17,7 @@ import {
   connectContentDevice,
   disconnectContentDevice,
 } from './offline-actions';
-import { arrangePackFor } from './pack-fixtures';
+import { arrangePackFor } from './puzzle-pack-fixtures';
 
 type RecoveryPack = { readonly pack: string; readonly titles: string };
 
@@ -30,7 +30,7 @@ async function arrangeRecoveryPack(
   for (const clientId of ['alice:phone', 'alice:tablet', 'bob:phone'])
     await waitForContent(s, async () => {
       const published = discoverContent(
-        await readContentLibrary(contentClient(s, clientId).db),
+        await readPuzzlePacksLibrary(contentClient(s, clientId).db),
         'counting'
       );
       return titles.every((title) =>
@@ -144,7 +144,7 @@ export const republishChosenRecoveryPuzzle = defineAction({
     if (!s.offline.has('alice:phone'))
       await waitForContent(s, async () =>
         discoverContent(
-          await readContentLibrary(contentClient(s, 'alice:phone').db),
+          await readPuzzlePacksLibrary(contentClient(s, 'alice:phone').db),
           'counting'
         ).some((edition) => edition.document_id === id)
       );

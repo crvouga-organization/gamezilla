@@ -18,8 +18,8 @@ const screens = [
   'screens-game-sessions-stage--against-bot',
   'screens-game-sessions-result--bot-opponent',
   'screens-history-replay--bot-opponent',
-  'screens-puzzles-stage--hint',
-  'screens-puzzles-result--solved',
+  'screens-puzzle-feed-stage--hint',
+  'screens-puzzle-feed-result--solved',
 ];
 
 for (const id of screens) {
@@ -47,7 +47,7 @@ for (const id of screens) {
           });
         }
       }
-      if (id === 'screens-puzzles-stage--hint') {
+      if (id === 'screens-puzzle-feed-stage--hint') {
         await expect(portrait).toHaveAttribute('width', '64');
         await page
           .locator('[data-component="CompanionFace"]:visible')

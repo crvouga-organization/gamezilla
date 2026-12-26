@@ -25,7 +25,7 @@ export function attemptDailyLine(
   standing: DailyStanding,
   today: number
 ): string {
-  const day = t`Daily puzzle No. ${standing.number}`;
+  const day = t`Daily Puzzle No. ${standing.number}`;
   if (standing.score?.counts === true && standing.game.current > 0)
     return `${day} · ${daysInARow(standing.game.current)}`;
   return standing.number === dailyNumberOf(today) ? day : t`${day} · Practice`;

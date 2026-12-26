@@ -46,7 +46,7 @@ export function GameHowToPlay(props: {
       title={props.game.title}
       subtitle={props.game.caption}
       lesson={props.game.lesson}
-      cues={props.game.puzzleContent?.cues ?? props.game.presentation?.cues}
+      cues={props.game.puzzlePacks?.cues ?? props.game.presentation?.cues}
       progress={props.progress}
       choices={[]}
       place={place()}

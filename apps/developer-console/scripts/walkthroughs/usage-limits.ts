@@ -40,10 +40,10 @@ async function hitHintLimit(d: Director): Promise<void> {
     async () => {
       await startChessPuzzle(a.ui);
       await expectPuzzlePlayable(a.ui);
-      await a.see(H.chessPuzzleActionHint);
-      await a.hit(H.chessPuzzleActionHint);
+      await a.see(H.puzzleFeedActionHint);
+      await a.hit(H.puzzleFeedActionHint);
       await a.attribute('puzzle-assistant', 'data-observation', 'idea');
-      await a.hit(H.chessPuzzleActionHint);
+      await a.hit(H.puzzleFeedActionHint);
       await a.see('puzzle-hint-limit', "You've used today's hints");
       await a.see('puzzle-hint-limit-action', 'View usage & recharge');
     }
@@ -80,10 +80,10 @@ async function hitPuzzleLimit(d: Director): Promise<void> {
     'The puzzle limit alert appears with a link to Usage',
     async () => {
       await a.hit(H.gameMenu('chess'), H.gameChoice('puzzle'));
-      await a.see(H.chessPuzzleSetup);
-      await a.hit(H.chessPuzzleStart);
-      await a.see(H.chessPuzzleLimit, "You've reached today's puzzle limit");
-      await a.see('chess-puzzle-limit-action', 'View usage & recharge');
+      await a.see(H.puzzleFeedSetup);
+      await a.hit(H.puzzleFeedStart);
+      await a.see(H.puzzleFeedLimit, "You've reached today's puzzle limit");
+      await a.see('puzzle-feed-limit-action', 'View usage & recharge');
     }
   );
 }
@@ -95,7 +95,7 @@ async function hitMatchedLimit(d: Director): Promise<void> {
     'Dismiss the puzzle limit modal, open Matchmaking, and try to find an opponent past the daily matched-games limit',
     'The matchmaking limit modal appears with a link to Usage',
     async () => {
-      await a.hit('chess-puzzle-limit-dismiss');
+      await a.hit('puzzle-feed-limit-dismiss');
       await a.hit(H.navBack);
       await a.hit(H.gameChoice('multiplayer'));
       await a.see('multiplayer-find');
