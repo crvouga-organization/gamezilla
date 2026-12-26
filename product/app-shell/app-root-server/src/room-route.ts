@@ -36,6 +36,8 @@ export const ROOM_ACTOR_GRANTS_HEADER = 'x-actor-grants';
 
 const SPACE_ROOM_PREFIX = 'space:';
 
+const SPACE_CLIENT_ID_PREFIXES = ['away:', 'lobby:'] as const;
+
 const MATCH_ROOM_PREFIX = 'chess-match:';
 
 const REMATCH_GAME_PREFIX = 'rematch:';
@@ -104,7 +106,7 @@ async function openRoom(
   const grants = (await decideRoomGrants(roomGrants, { topic, actor })) ?? [];
   const refusal = roomRefusal(topic, grants);
   if (refusal !== null) return c.json({ error: refusal }, 403);
-  const clientId = parseClientId(c.req.raw);
+  const clientId = parseClientId(c.req.raw, topic);
   const stub = ns.get(ns.idFromName(topic));
   const headers = new Headers(c.req.raw.headers);
   injectRequestHeaders(headers);
@@ -357,10 +359,23 @@ function parseAnonId(request: Request): string | null {
   return h.length > 0 ? h : null;
 }
 
-function parseClientId(request: Request): string | null {
+function spaceClientUuid(value: string, topic: string): string | null {
+  if (!topic.startsWith(SPACE_ROOM_PREFIX)) return null;
+  for (const prefix of SPACE_CLIENT_ID_PREFIXES) {
+    if (value.startsWith(prefix)) return value.slice(prefix.length);
+  }
+  return null;
+}
+
+function isValidClientId(value: string, topic: string): boolean {
+  if (value.length === 0) return false;
+  return isUuid(spaceClientUuid(value, topic) ?? value);
+}
+
+function parseClientId(request: Request, topic: string): string | null {
   const url = new URL(request.url);
   const q = url.searchParams.get('clientId')?.trim() ?? '';
-  if (q.length > 0 && isUuid(q)) return q;
+  if (isValidClientId(q, topic)) return q;
   const h = request.headers.get(ROOM_ACTOR_CLIENT_ID_HEADER)?.trim() ?? '';
-  return h.length > 0 && isUuid(h) ? h : null;
+  return isValidClientId(h, topic) ? h : null;
 }

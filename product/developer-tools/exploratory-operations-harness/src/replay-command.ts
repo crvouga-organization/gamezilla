@@ -21,7 +21,7 @@ export const replayCommand: Command = async (args, surroundings) => {
     surroundings.github(),
     Number(required('issue', values.issue))
   );
-  const { replay, discovery } = record;
+  const { replay, discovery, invariant } = record;
   if (replay === null) {
     surroundings.print(
       'the recording was too large for the issue; its run keeps it as an artifact'
@@ -33,8 +33,15 @@ export const replayCommand: Command = async (args, surroundings) => {
   const key = `issue ${String(values.issue)}`;
   return withScratchFolder(async (folder) => {
     if (values.original)
-      return playAtRevision(discovery.sha, { key, replay, fidelity }, folder);
-    const [played] = await playReplays([{ key, replay, fidelity }], folder);
+      return playAtRevision(
+        discovery.sha,
+        { key, replay, fidelity, invariant },
+        folder
+      );
+    const [played] = await playReplays(
+      [{ key, replay, fidelity, invariant }],
+      folder
+    );
     if (played === undefined) throw new Error('the replay gave no result');
     surroundings.print(played.text);
     return exitCodeOf(played);

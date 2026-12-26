@@ -1,6 +1,7 @@
 import {
   doubtAbout,
   missingAt,
+  unseenAt,
 } from '@platform/deterministic-scenario-shared/fidelity-gaps';
 import type {
   ScenarioOutcome,
@@ -21,21 +22,34 @@ import type {
 
 type Verdict = { readonly verdict: ReplayVerdict; readonly detail: string };
 
+function unsupportedReason(
+  outcome: ScenarioOutcome,
+  invariant: string | null
+): string | null {
+  const { unsupported } = outcome;
+  if (unsupported === undefined) return null;
+  if (invariant !== null) {
+    const reason = unsupported[invariant];
+    return reason === undefined ? null : `${invariant}: ${reason}`;
+  }
+  return Object.entries(unsupported)
+    .map(([id, reason]) => `${id}: ${reason}`)
+    .join(', ');
+}
+
 function judge(
   target: ScenarioTarget,
   outcome: ScenarioOutcome,
-  recorded: string | null
+  recorded: string | null,
+  invariant: string | null
 ): Verdict {
   const { failure } = outcome;
-  if (failure === null && outcome.unsupported !== undefined)
-    return {
-      verdict: 'unsupported',
-      detail: Object.entries(outcome.unsupported)
-        .map(([id, reason]) => `${id}: ${reason}`)
-        .join(', '),
-    };
-  if (failure === null)
-    return { verdict: 'passes', detail: 'every invariant held' };
+  if (failure === null) {
+    const gap = unsupportedReason(outcome, invariant);
+    return gap === null
+      ? { verdict: 'passes', detail: 'every invariant held' }
+      : { verdict: 'unsupported', detail: gap };
+  }
   const detail = `${failure.invariant ?? failure.kind}: ${failure.message}`;
   if (failure.fingerprint === recorded)
     return { verdict: 'fails-as-recorded', detail };
@@ -93,7 +107,7 @@ async function alsoWarm(
 }
 
 export async function replayed(
-  { key, replay, fidelity }: RequestedReplay,
+  { key, replay, fidelity, invariant = null }: RequestedReplay,
   targets: readonly ScenarioTarget[],
   limitsAt: LimitsAt
 ): Promise<Replayed> {
@@ -109,6 +123,9 @@ export async function replayed(
         verdict: 'unsupported',
         detail: missing.join('; '),
       });
+    const unseen = unseenAt(target, invariant, at);
+    if (unseen !== null)
+      return notPlayed(key, { verdict: 'unsupported', detail: unseen });
     const play = (): Promise<ScenarioOutcome> =>
       replayScenario(
         target,
@@ -118,7 +135,7 @@ export async function replayed(
         limitsAt(at)
       );
     const outcome = at === 'in-process' ? await alsoWarm(play) : await play();
-    const verdict = judge(target, outcome, fingerprint);
+    const verdict = judge(target, outcome, fingerprint, invariant);
     return {
       key,
       ...verdict,
