@@ -1,10 +1,16 @@
-import { LOCAL_WRITE_CAPTURE } from '@platform/sync-engine-client/create-mutation-client';
 import {
   type HeldTopicInput,
   runHeldTopicProgram,
 } from '@platform/sync-engine-client/held-topic-program';
-import type { ProgramPrepareInput } from '@platform/sync-engine-client/merge-preparation';
-import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
+import type {
+  MergeTablesPrepareInput,
+  ProgramPrepareInput,
+} from '@platform/sync-engine-client/merge-preparation';
+import {
+  prepareMergeReplay,
+  prepareMergeTables,
+  runMergeProgram,
+} from '@platform/sync-engine-client/run-merge-program';
 import { wallCreateId } from '@product/app-root-client/wall-create-id';
 
 type ReplayContext = Awaited<ReturnType<Parameters<typeof runMergeProgram>[3]>>;
@@ -64,7 +70,9 @@ function loadReplayContext(gamesLoaded: boolean): Promise<ReplayContext> {
   return pending;
 }
 
-function isPrepareInput(input: unknown): input is ProgramPrepareInput {
+function isPrepareInput(
+  input: unknown
+): input is ProgramPrepareInput | MergeTablesPrepareInput {
   return (
     typeof input === 'object' &&
     input !== null &&
@@ -81,10 +89,11 @@ export async function prepare(input: unknown): Promise<void> {
     return;
   }
   if (input.target === 'replay') {
-    await Promise.all([
-      loadReplayContext(input.gamesLoaded),
-      LOCAL_WRITE_CAPTURE.load(),
-    ]);
+    await prepareMergeReplay(loadReplayContext, input.gamesLoaded);
+    return;
+  }
+  if (input.target === 'packed-tables') {
+    await prepareMergeTables(loadReplayContext, input);
   }
 }
 

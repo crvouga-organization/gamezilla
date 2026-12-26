@@ -20,7 +20,11 @@ import {
   type MergeGroup,
   mergePlan,
 } from '@platform/sync-engine-wire-client/merge-plan';
-import type { EntityTables } from '@platform/sync-engine-wire-client/query-wire-response';
+import {
+  type EntityTables,
+  isPackedTables,
+  type MergeTables,
+} from '@platform/sync-engine-wire-client/query-wire-response';
 import type {
   denyScope,
   MergeApplierDeps,
@@ -30,6 +34,7 @@ import type {
 import {
   invalidateTableColumnsCache,
   prefetchTableColumns,
+  resolveDbCacheKey,
 } from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
@@ -42,6 +47,19 @@ export type { ProgramPrepareInput };
 const BULK_ROWS = 512;
 type Planner = ActorRef<MergeBatch, MergeGroup[]>;
 const planners = new WeakMap<SqlClient, Planner>();
+const workerTransactionDbs = new WeakSet<object>();
+const prepareSeqs = new WeakMap<object, number>();
+
+export function markWorkerTransactionDb(db: object): void {
+  workerTransactionDbs.add(db);
+}
+
+function nextPrepareIdFor(db: object, clientId: string | undefined): string {
+  const key = resolveDbCacheKey(db);
+  const next = (prepareSeqs.get(key) ?? 0) + 1;
+  prepareSeqs.set(key, next);
+  return `${clientId ?? ''}:${next}`;
+}
 
 export function stopMergePreparation(db: SqlClient) {
   planners.get(db)?.stop();
@@ -81,6 +99,7 @@ export async function prepareBulkMerge(
   tables: EntityTables,
   now: () => Date
 ): Promise<PreparedTables | undefined> {
+  if (workerTransactionDbs.has(db)) return undefined;
   const large = Object.keys(tables).filter(
     (name) => (tables[name]?.length ?? 0) >= BULK_ROWS
   );
@@ -156,6 +175,16 @@ export type MergeProgramInput = {
   >;
   readonly nowIso: string;
   readonly gamesLoaded: boolean;
+  readonly prepareId?: string;
+};
+
+export type MergeTablesPrepareInput = {
+  readonly kind: 'prepare';
+  readonly target: 'packed-tables';
+  readonly prepareId: string;
+  readonly tables: Extract<MergeTables, { readonly bytes: Blob }>;
+  readonly checkpoint: string;
+  readonly hash: string;
 };
 
 const registered = new WeakMap<
@@ -265,20 +294,48 @@ async function prepareReplayOutsideTx(
   await prepareSqliteProgram(deps.db, registration.module, input);
 }
 
+async function preparePackedTablesOutsideTx(
+  deps: Pick<MergeApplierDeps, 'db'> &
+    Partial<Pick<MergeApplierDeps, 'clientId'>>,
+  registration: { readonly module: string },
+  work: RequestedWork
+): Promise<string | undefined> {
+  if (work.kind !== 'full' || !isPackedTables(work.input.tables)) return;
+  const prepare = transactionProgramPreparers.get(deps.db);
+  if (prepare === undefined) return;
+  const prepareId = nextPrepareIdFor(deps.db, deps.clientId);
+  const input: MergeTablesPrepareInput = {
+    kind: 'prepare',
+    target: 'packed-tables',
+    prepareId,
+    tables: work.input.tables,
+    checkpoint: work.input.checkpoint,
+    hash: work.input.hash,
+  };
+  await prepare({ module: registration.module, input });
+  return prepareId;
+}
+
 async function prepareMergeProgramOutsideTx(
   deps: Pick<MergeApplierDeps, 'db'> &
     Partial<Pick<MergeApplierDeps, 'clientId'>>,
   registration: { readonly module: string; readonly gamesLoaded: boolean },
   work: RequestedWork
-): Promise<void> {
-  if (!transactionProgramPreparers.has(deps.db)) return;
+): Promise<string | undefined> {
+  if (!transactionProgramPreparers.has(deps.db)) return undefined;
   await prepareSqliteProgram(deps.db, registration.module, {
     kind: 'prepare',
     target: 'base',
   });
-  if (work.kind === 'wipe' || work.kind === 'full' || work.kind === 'images') {
-    await prepareReplayOutsideTx(deps, registration, work.kind);
-  }
+  const replay =
+    work.kind === 'wipe' || work.kind === 'full' || work.kind === 'images'
+      ? prepareReplayOutsideTx(deps, registration, work.kind)
+      : Promise.resolve();
+  const [, prepareId] = await Promise.all([
+    replay,
+    preparePackedTablesOutsideTx(deps, registration, work),
+  ]);
+  return prepareId;
 }
 
 function runMergeProgramTx(args: {
@@ -290,8 +347,9 @@ function runMergeProgramTx(args: {
   };
   readonly work: RequestedWork;
   readonly isCurrent: (() => boolean) | undefined;
+  readonly prepareId: string | undefined;
 }) {
-  const { deps, registration, work, isCurrent } = args;
+  const { deps, registration, work, isCurrent, prepareId } = args;
   const { actorId, deviceId, accountId, isAnon } = deps.env;
   const canPipelineCommit =
     isCurrent === undefined && (work.kind === 'images' || work.kind === 'deny');
@@ -305,6 +363,7 @@ function runMergeProgramTx(args: {
       identity: { actorId, deviceId, accountId, isAnon },
       nowIso: deps.env.now().toISOString(),
       gamesLoaded: registration.gamesLoaded,
+      ...(prepareId === undefined ? {} : { prepareId }),
     };
     const pending = run({ module: registration.module, input });
     if (canPipelineCommit) schedulePipelinedCommit(tx);
@@ -323,7 +382,11 @@ export async function tryMergeProgram(
 ): Promise<'applied' | 'stale' | undefined> {
   const registration = registered.get(deps.env);
   if (!registration) return;
-  await prepareMergeProgramOutsideTx(deps, registration, work);
+  const prepareId = await prepareMergeProgramOutsideTx(
+    deps,
+    registration,
+    work
+  );
   const isCurrent =
     work.kind === 'result' ? work.input.isCurrent : fence?.isCurrent;
   const commitEmpty = peerEmptyProbe(deps.db);
@@ -333,6 +396,7 @@ export async function tryMergeProgram(
       registration,
       work,
       isCurrent,
+      prepareId,
     });
     if (work.kind === 'schema') {
       invalidateTableColumnsCache(deps.db);

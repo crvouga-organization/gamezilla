@@ -281,8 +281,8 @@ function useLessonFilters(props: { lesson: GameLesson; room: Classroom }) {
   return { options, current, setFilter };
 }
 
-function LessonList(props: { lesson: GameLesson; room: Classroom }) {
-  const { t } = useLingui();
+function useLessonSearch(props: { lesson: GameLesson; room: Classroom }) {
+  const [finding, setFinding] = createSignal(false);
   const [query, setQuery] = createSignal('');
   const { options, current, setFilter } = useLessonFilters(props);
   const reset = () => {
@@ -297,27 +297,65 @@ function LessonList(props: { lesson: GameLesson; room: Classroom }) {
       current()
     )
   );
+  const toggle = () => {
+    if (finding()) reset();
+    setFinding(!finding());
+  };
+  return {
+    finding,
+    toggle,
+    query,
+    setQuery,
+    options,
+    current,
+    setFilter,
+    reset,
+    matches,
+  };
+}
+
+function LessonSearch(props: { search: ReturnType<typeof useLessonSearch> }) {
+  const { t } = useLingui();
   return (
     <>
-      <Show when={!props.room.watching()}>
+      <Action
+        scope="item"
+        purpose="support"
+        label={props.search.finding() ? t`Close search` : t`Find a lesson`}
+        run={props.search.toggle}
+        dataSet={{ testid: 'practice-find' }}
+      />
+      <Show when={props.search.finding()}>
         <Field
           meaning="search"
           name="lesson-search"
           accessibleName={t`Search lessons and skill checks`}
           placeholder={t`Search by title`}
-          value={query()}
-          onEdit={setQuery}
+          value={props.search.query()}
+          onEdit={props.search.setQuery}
           dataSet={{ testid: 'practice-search', sensitive: 'true' }}
         />
-        <Show when={options().length > 1}>
+        <Show when={props.search.options().length > 1}>
           <Choice<LessonFilter>
             purpose="classification"
             accessibleName={t`Show lessons by progress`}
-            options={options()}
-            value={current()}
-            change={setFilter}
+            options={props.search.options()}
+            value={props.search.current()}
+            change={props.search.setFilter}
           />
         </Show>
+      </Show>
+    </>
+  );
+}
+
+function LessonList(props: { lesson: GameLesson; room: Classroom }) {
+  const search = useLessonSearch(props);
+  const { matches, reset } = search;
+  return (
+    <>
+      <Show when={!props.room.watching()}>
+        <LessonSearch search={search} />
         <SkillCheckReview
           lesson={props.lesson.filter((step) => matches().has(step.id))}
           room={props.room}

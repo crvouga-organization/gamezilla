@@ -1,6 +1,15 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
-import type { MergeProgramInput } from '@platform/sync-engine-client/merge-preparation';
+import {
+  type ProgramPrepareInput,
+  transactionProgramPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
+import type {
+  MergeProgramInput,
+  MergeTablesPrepareInput,
+} from '@platform/sync-engine-client/merge-preparation';
+
+type PrepareInput = ProgramPrepareInput | MergeTablesPrepareInput;
 
 function isMergeInput(value: unknown): value is MergeProgramInput {
   return (
@@ -13,14 +22,26 @@ function isMergeInput(value: unknown): value is MergeProgramInput {
     'gamesLoaded' in value
   );
 }
+
+function isPrepareInput(value: unknown): value is PrepareInput {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'kind' in value &&
+    value.kind === 'prepare' &&
+    'target' in value
+  );
+}
+
 export function programDb(
   raw: SqlClient,
   execute: (
     tx: SqlClient,
     input: MergeProgramInput
-  ) => Promise<Record<string, unknown> | null>
+  ) => Promise<Record<string, unknown> | null>,
+  prepare?: (input: PrepareInput) => Promise<void>
 ): SqlClient {
-  return {
+  const client: SqlClient = {
     connect: () => raw.connect(),
     disconnect: () => raw.disconnect(),
     prepare: (q) => raw.prepare(q),
@@ -36,4 +57,12 @@ export function programDb(
         return fn(tx);
       }),
   };
+  if (prepare !== undefined) {
+    transactionProgramPreparers.set(client, async (program) => {
+      if (!isPrepareInput(program.input))
+        throw new Error('Missing prepare input');
+      await prepare(structuredClone(program.input));
+    });
+  }
+  return client;
 }

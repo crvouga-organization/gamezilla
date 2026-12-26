@@ -128,14 +128,14 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
     .evaluate((root) =>
       root.dispatchEvent(new CustomEvent('advance-story-time', { detail: 600 }))
     );
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByTestId('practice-complete-dialog')).toHaveCount(0);
   await page.getByTestId('practice-details').click();
   await expect(explanation).toBeInViewport({ ratio: 1 });
 });
 
 test.describe('touch wall release', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-  test('a winning gap release cannot click through to the completion dialog', async ({
+  test('a winning gap release cannot click through to the next lesson', async ({
     page,
   }) => {
     await page.goto(
