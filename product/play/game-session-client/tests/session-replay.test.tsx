@@ -1,11 +1,38 @@
-import { expect, mock, test } from 'bun:test';
+import { expect, mock, spyOn, test } from 'bun:test';
 import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { replayHost } from './replay-host';
-import { fixtureRules, mountReview } from './review-fixture';
+import { fixtureRules, mountReview, turns } from './review-fixture';
+
+test('refreshing the registry with the same rules keeps one pending replay', async () => {
+  const [registry, refresh] = createSignal(turns);
+  const host = replayHost(turns);
+  const warn = spyOn(console, 'warn');
+  try {
+    const mounted = mountReview('abc', {
+      ...turns,
+      turnsForPosition: (fen) => registry().turnsForPosition(fen),
+    });
+    try {
+      refresh({ ...turns });
+      flush();
+      await host.drain();
+      expect(host.sent).toHaveLength(1);
+      expect(mounted.review.recordedMoves()).toEqual([]);
+      expect(warn.mock.calls.flat().join(' ')).not.toContain(
+        'STRICT_READ_UNTRACKED'
+      );
+    } finally {
+      mounted.dispose();
+    }
+  } finally {
+    warn.mockRestore();
+    host.uninstall();
+  }
+});
 
 function remoteReview(publicLog: boolean) {
   const replay = mock(fixtureRules.replay);

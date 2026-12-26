@@ -52,10 +52,6 @@ export function useGameSessionReview(model: ReviewModel) {
   const [error, setError] = createSignal('');
   const game = useReviewedGame(model, selection);
   const replay = createMemo(game, { equals: sameReplay });
-  const turns = createMemo(() => {
-    const chosen = replay();
-    return chosen && rules.turnsForPosition(chosen.fen);
-  });
   const [point, setPoint] = createSignal<ReviewPoint | null>((previous) =>
     retainedPoint(game(), previous)
   );
@@ -69,6 +65,7 @@ export function useGameSessionReview(model: ReviewModel) {
       selection() === 'live' &&
       (point() === null || displayedPly() === model.current()?.moves.length)
   );
+  const { turns, ...board } = useSessionReplay(replay, displayedPly, rules);
   const seek = (value: number): void => {
     const chosen = game();
     if (
@@ -87,7 +84,6 @@ export function useGameSessionReview(model: ReviewModel) {
     setPoint(null);
     setError('');
   };
-  const board = useSessionReplay(replay, displayedPly, rules);
   return {
     game,
     ...board,

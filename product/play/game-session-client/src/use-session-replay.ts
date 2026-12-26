@@ -1,4 +1,5 @@
 import type {
+  GameRules,
   RecordedMove,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
@@ -27,16 +28,18 @@ type Loaded = Pick<Replay, 'game' | 'source'> & {
   moves?: readonly RecordedMove[];
 };
 
-function useLine(game: () => GameSession | null, rules: TurnGames) {
+function useLine(
+  game: () => GameSession | null,
+  rules: TurnGames,
+  turns: () => GameRules | null | undefined
+) {
   const [ready, setReady] = createSignal<Loaded | null>(null);
-  createEffect(game, (chosen) => {
+  const request = () => ({ chosen: game(), available: turns() });
+  createEffect(request, ({ chosen, available }) => {
     setReady(null);
     if (!chosen) return;
     const source = sessionSource(chosen);
-    const actor =
-      source.actions.length && rules.turnsForPosition(source.fen)
-        ? openReplayActor()
-        : null;
+    const actor = source.actions.length && available ? openReplayActor() : null;
     const fallback = () => setReady({ game: chosen, source });
     if (!actor) {
       fallback();
@@ -71,8 +74,7 @@ function useLine(game: () => GameSession | null, rules: TurnGames) {
     if (!loaded || loaded.game !== game()) return null;
     const { fen, actions } = loaded.source;
     if (!loaded.moves) assertGameSessionPosition(loaded.game, rules);
-    const moves =
-      loaded.moves ?? rules.turnsForPosition(fen)?.moves(fen, '', actions);
+    const moves = loaded.moves ?? turns()?.moves(fen, '', actions);
     const log = moves
       ? historyPublicLog({ moves, actions, position: fen, matched: false })
       : [];
@@ -199,7 +201,11 @@ export function useSessionReplay(
   displayedPly: () => number,
   rules: TurnGames
 ) {
-  const line = useLine(game, rules);
+  const turns = createMemo(() => {
+    const chosen = game();
+    return chosen && rules.turnsForPosition(chosen.fen);
+  });
+  const line = useLine(game, rules, turns);
   const resolved = useSelection(line, displayedPly, rules);
   const selection = createMemo<Selection | null>(
     (previous) =>
@@ -209,6 +215,7 @@ export function useSessionReplay(
     () => selection()?.ply ?? game()?.moves.length ?? 0
   );
   return {
+    turns,
     fen: createMemo(() => selection()?.fen ?? game()?.fen ?? ''),
     recordedMoves: createMemo(() => line()?.moves),
     playedMoves: createMemo(() =>
