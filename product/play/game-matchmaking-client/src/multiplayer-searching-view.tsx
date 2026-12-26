@@ -15,7 +15,6 @@ import {
   type MultiplayerSearchStats,
   type MultiplayerSearchView,
   type MultiplayerSearchYou,
-  MultiplayerStopSearch,
   offlineSeatLabel,
   SearchSeat,
   searchStatItems,
@@ -33,7 +32,6 @@ import {
 type SearchingProps = MultiplayerPlaceFrame & {
   readonly search: MultiplayerSearchView;
   readonly devicePending?: boolean;
-  readonly onStop: () => Promise<void>;
   /** Who is searching, for their seat in the player rail. */
   readonly you?: MultiplayerSearchYou | undefined;
   /** The game's initial board, rendered behind the searching loading overlay. */
@@ -75,25 +73,6 @@ function SearchingSeats(props: {
   );
 }
 
-function SearchingCommands(props: {
-  readonly watching?: boolean | undefined;
-  readonly disabled: boolean;
-  readonly help: WaitingHelp | undefined;
-  readonly onStop: () => Promise<void>;
-}): JSX.Element {
-  return (
-    <Show when={!props.watching}>
-      <TurnActions scope="session" name={t`Search actions`}>
-        <WaitingHelpControl help={props.help} />
-        <MultiplayerStopSearch
-          disabled={props.disabled}
-          onStop={props.onStop}
-        />
-      </TurnActions>
-    </Show>
-  );
-}
-
 function SearchingOutlook(props: {
   readonly searching: SearchingProps;
   readonly offline: boolean;
@@ -109,7 +88,7 @@ function SearchingOutlook(props: {
   );
 }
 
-/** Search status and players above the board preview, with Stop at the foot. */
+/** Search status and players above the board preview. The space Back action stops the search. */
 export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
   const offline = (): boolean => props.offline === true;
   return (
@@ -153,12 +132,18 @@ export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
         }
         outlook={<SearchingOutlook searching={props} offline={offline()} />}
         commands={
-          <SearchingCommands
-            watching={props.search.watching}
-            help={props.help}
-            disabled={offline() || props.devicePending === true}
-            onStop={props.onStop}
-          />
+          <Show
+            when={
+              !props.search.watching &&
+              !offline() &&
+              !props.devicePending &&
+              (props.help?.practice || props.help?.otherClock)
+            }
+          >
+            <TurnActions scope="session" name={t`Search actions`}>
+              <WaitingHelpControl help={props.help} />
+            </TurnActions>
+          </Show>
         }
       />
     </MultiplayerStagePlace>

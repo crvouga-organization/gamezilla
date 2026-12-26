@@ -271,12 +271,12 @@ test.each([false, true])(
       expect(f.state.error()).toBeTruthy();
       mountScreen({
         stage: h.search()?.standing === 'waiting' ? 'searching' : 'idle',
-        props: { error: f.state.error(), onStop: stop },
+        props: { error: f.state.error() },
       });
       expect(screen.getByTestId('multiplayer-error').textContent).toContain(
-        'Press Stop searching to try again'
+        'Press Back to try again'
       );
-      expect(screen.getByTestId('multiplayer-stop')).toBeEnabled();
+      expect(screen.getByTestId('multiplayer-waiting')).toBeVisible();
       expect(screen.queryByTestId('multiplayer-find')).toBeNull();
       control = true;
       await stop();

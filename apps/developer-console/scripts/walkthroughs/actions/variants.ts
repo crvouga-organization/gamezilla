@@ -231,11 +231,11 @@ export const variants: Plan[] = [
       const a = d.actor('A');
       await d.step(
         ['cancel', 'Matchmaking', 'A'],
-        'Stop searching',
+        'Go back to stop searching',
         'The host can search again without a game starting',
         async () => {
-          await a.hit('multiplayer-stop');
-          await a.see('multiplayer-find');
+          await a.hit(H.navBack);
+          await a.see(H.gameChoices);
           await a.absent('multiplayer-waiting');
           await a.absent('multiplayer-game');
         }

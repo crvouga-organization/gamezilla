@@ -436,8 +436,10 @@ export const findGameOpponentOutsideSpaces = scenarioAction({
 export const stopSeekingOpponent = scenarioAction({
   name: 'stopSeekingOpponent',
   act: async (s, actor: string) => {
-    const stop = (await actorUi(s, actor)).get('multiplayer-stop');
-    if (await stop.isVisible()) {
+    const ui = await actorUi(s, actor);
+    if (await ui.get('multiplayer-waiting-offline').isVisible()) return;
+    if (await ui.get('multiplayer-waiting').isVisible()) {
+      const stop = ui.get(Handles.navBack);
       await forgetMultiplayerReply(s, actor);
       const heldBack =
         (await stop.attribute('disabled')) !== null ||

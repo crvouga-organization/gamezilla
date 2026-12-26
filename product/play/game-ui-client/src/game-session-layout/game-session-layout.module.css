@@ -333,6 +333,11 @@
     grid-template-rows:
       minmax(0, auto) minmax(0, auto) minmax(var(--status-room), 1fr)
       var(--board-room) var(--controls-room);
+    &[data-match-search] {
+      grid-template-rows:
+        minmax(0, auto) minmax(0, auto) minmax(0, auto)
+        minmax(0, 1fr) var(--controls-room);
+    }
     &:not(:has([data-has-status], [data-has-history])) {
       --status-room: 0px;
       [data-screen="game-lesson"] & {

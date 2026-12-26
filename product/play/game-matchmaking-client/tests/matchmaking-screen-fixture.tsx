@@ -93,7 +93,6 @@ function base(): ScreenProps {
       timeControl: '5+0',
       seconds: 3,
     },
-    onStop: accepted(),
     ratings: [{ pool: 'game', rating: 1512, games: 7 }],
     game: GAME,
     commands: commands(),
@@ -154,7 +153,6 @@ function Screen(props: {
       searchStats={props.screen.searchStats}
       waitingHelp={props.screen.waitingHelp}
       waitingCrowd={props.screen.waitingCrowd}
-      onStop={props.screen.onStop}
       you={props.screen.you}
       ratings={props.screen.ratings}
       game={props.screen.game}

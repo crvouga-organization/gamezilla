@@ -11,6 +11,7 @@ import {
   openFindingAnOpponent,
 } from '@product/game-matchmaking-harness/opponent-seeking';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   restartApp,
   restoreNetwork,
@@ -72,12 +73,12 @@ async function stopPendingFindAndReconnect(
   const held = net.holdHttp(actor, mutations);
   try {
     await ui.get('multiplayer-find').tap();
-    await ui.get('multiplayer-stop').wait('enabled');
+    await ui.get('multiplayer-waiting').wait('visible');
     await s.until(async () => held.requestsStarted() > 0, { maxMs: 5_000 });
     expect(held.requestsStarted()).toBeGreaterThan(0);
     expect(await s.read(waitingSearchCount)).toBe(pool.people.length - 1);
     expect((await s.read(storedMultiplayerSnapshot)).games).toHaveLength(0);
-    await ui.get('multiplayer-stop').tap();
+    await ui.get(Handles.navBack).tap();
     await cutConnection({ s }, actor);
   } finally {
     net.releaseHttp(actor, mutations);
@@ -96,7 +97,7 @@ test('Stop before Find reaches the server keeps a waiting opponent unmatched aft
   const { games } = await s.read(storedMultiplayerSnapshot);
   expect(games).toHaveLength(0);
   expect(await s.read(waitingSearchCount)).toBe(1);
-  await ui.get('multiplayer-find').expect.visible();
+  await ui.get(Handles.gameChoices).expect.visible();
 }, 60_000);
 
 test.each(queues)(
@@ -105,6 +106,8 @@ test.each(queues)(
     await using s = await openConformanceHarness();
     const ui = await stopPendingFindAndReconnect(s, pool);
     await s.advanceTime(5_000);
+    await ui.get(Handles.gameChoices).expect.visible();
+    await s.apply(openFindingAnOpponent, actor, pool.gameId);
     const find = ui.get('multiplayer-find');
     await find.wait('enabled');
     expect((await s.read(storedMultiplayerSnapshot)).games).toHaveLength(0);
@@ -158,7 +161,7 @@ test.each(
       if (!match) throw new Error('Game missing after Find');
       id = match.id;
       expect(await s.read(waitingSearchCount)).toBe(0);
-      await ui.get('multiplayer-stop').expect.hidden();
+      await ui.get('multiplayer-waiting').expect.hidden();
       await cutConnection({ s }, actor);
     } finally {
       net.releaseHttp(actor, mutations);

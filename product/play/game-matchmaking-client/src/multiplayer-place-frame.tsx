@@ -54,7 +54,7 @@ export function MultiplayerMenuPlace(
 
 /**
  * Before a game: what is about to be played over the one command that
- * moves on (find an opponent, stop looking), held at the foot of the
+ * starts the search, held at the foot of the
  * screen.
  */
 export function MultiplayerLobbyPlace(

@@ -194,7 +194,7 @@ test('a bigger game says how many players it finds, and names its command so', (
 });
 
 // regression: chess-shows-another-games-search
-test('Chess identifies the existing Connect Four search and offers Stop', () => {
+test('Chess identifies the existing Connect Four search without a duplicate exit', () => {
   mountScreen({
     stage: 'searching',
     props: {
@@ -214,9 +214,7 @@ test('Chess identifies the existing Connect Four search and offers Stop', () => 
   );
   expect(screen.getByRole('timer').textContent).toContain('37 days');
   expect(screen.queryByText('Checkmate the other king to win.')).toBeNull();
-  expect(screen.getByTestId('multiplayer-stop').textContent).toBe(
-    'Stop searching'
-  );
+  expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
   expect(screen.getByTestId('multiplayer-waiting-outlook').textContent).toBe(
     'This is taking a while. The search goes on until you stop it.'
   );
@@ -225,9 +223,7 @@ test('Chess identifies the existing Connect Four search and offers Stop', () => 
 test('a paused search does not promise a game while the device is offline', () => {
   mountScreen({ stage: 'searching', props: { online: false } });
   expect(screen.queryByTestId('multiplayer-waiting-outlook')).toBeNull();
-  expect(screen.getByTestId('multiplayer-stop').textContent).toBe(
-    'Stop searching'
-  );
+  expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
 });
 
 // regression: matchmaking-columns-lopsided

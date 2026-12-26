@@ -85,7 +85,6 @@ export type MatchmakingScreenViewProps = {
   readonly gamesLeft?: MatchedGamesLeftView | undefined;
   /** The search under way; set in the `searching` stage. */
   readonly search: MultiplayerSearchView | null;
-  readonly onStop: () => Promise<void>;
   /** Who is searching, as their own seat shows them. */
   readonly you?: MultiplayerSearchYou | undefined;
   /** The game's initial board preview for the searching loading state. */
@@ -343,7 +342,6 @@ function SearchingPlace(props: { readonly match: Props }): JSX.Element {
           stats={props.match.searchStats}
           help={props.match.waitingHelp}
           crowd={props.match.waitingCrowd}
-          onStop={props.match.onStop}
           devicePending={props.match.devicePending === true}
           offline={!props.match.online}
         />

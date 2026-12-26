@@ -11,6 +11,7 @@ import {
   openFindingAnOpponent,
 } from '@product/game-matchmaking-harness/opponent-seeking';
 import { readGameCuesHeard } from '@product/game-session-harness/game-cues-heard';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   restartApp,
   restoreNetwork,
@@ -38,7 +39,7 @@ async function selectClock(s: OpenHarness) {
 async function startSearch(s: OpenHarness) {
   const ui = await selectClock(s);
   await ui.get('multiplayer-find').tap();
-  await ui.get('multiplayer-stop').expect.visible();
+  await ui.get('multiplayer-waiting').expect.visible();
   return ui;
 }
 
@@ -64,17 +65,17 @@ async function stopWithLostFindReply(
   const held = net.holdHttp(actor, mutations);
   try {
     await ui.get('multiplayer-find').tap();
-    await ui.get('multiplayer-stop').wait('enabled');
+    await ui.get('multiplayer-waiting').wait('visible');
     await s.until(async () => held.requestsStarted() > 0, { maxMs: 5_000 });
     if (!visibleBeforeStop) {
-      await ui.get('multiplayer-stop').tap();
+      await ui.get(Handles.navBack).tap();
       expect(await s.read(waitingSearchCount)).toBe(0);
     }
     held.acceptWithoutAnswer();
     await s.until(waitingSearchCount, { maxMs: 5_000, pred: (n) => n === 1 });
     if (visibleBeforeStop) {
       await waitForSearch(s, '5+0', 'waiting');
-      await ui.get('multiplayer-stop').tap();
+      await ui.get(Handles.navBack).tap();
     }
     await cutConnection({ s }, actor);
   } finally {
@@ -93,7 +94,7 @@ test.each([
     await stopWithLostFindReply(s, visibleBeforeStop);
     if (restart) await s.apply(restartApp, actor);
     await s.apply(restoreNetwork);
-    if (restart) await s.apply(openFindingAnOpponent, actor, 'chess');
+    await s.apply(openFindingAnOpponent, actor, 'chess');
     const first = await waitForSearch(s, '5+0', 'ended');
     expect(await s.read(waitingSearchCount)).toBe(0);
     const ui = await s.read(actorUi, actor);
@@ -114,20 +115,22 @@ test('a replacement search survives the earlier Stop reply and accepts its own S
   const net = await s.read((world) => world.harness.net);
   net.holdHttp(actor, mutations).acceptWithoutAnswer();
   try {
-    await ui.get('multiplayer-stop').tap();
+    await ui.get(Handles.navBack).tap();
     expect(await waitForSearch(s, '5+0', 'ended')).toBe(first);
     await s.apply(givenOpponentSearch, actor, '3+0');
     await waitForSearch(s, '3+0', 'waiting');
   } finally {
     net.releaseHttp(actor, mutations);
   }
-  const stop = ui.get('multiplayer-stop');
+  await s.apply(openFindingAnOpponent, actor, 'chess');
+  await ui.get('multiplayer-waiting').expect.visible();
+  const stop = ui.get(Handles.navBack);
   await stop.wait('enabled');
   const replacement = (await s.read(multiplayerView, actor)).search;
   expect(replacement?.standing).toBe('waiting');
   expect(replacement?.search_id).not.toBe(first);
   await stop.tap();
-  await ui.get('multiplayer-find').expect.visible();
+  await ui.get(Handles.gameChoices).expect.visible();
   expect(await waitForSearch(s, '3+0', 'ended')).toBe(replacement?.search_id);
 }, 60_000);
 
@@ -135,7 +138,9 @@ test('Stop after a clock change ends the new search when its Find reply is delay
   await using s = await openConformanceHarness();
   const ui = await startSearch(s);
   await waitForSearch(s, '5+0', 'waiting');
-  await ui.get('multiplayer-stop').tap();
+  await ui.get(Handles.navBack).tap();
+  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.gameChoice('multiplayer')).tap();
   await ui.get('multiplayer-clock-select').tap();
   await ui.get('multiplayer-time-control-3-0').tap();
   await waitForSearch(s, '5+0', 'ended');
@@ -144,13 +149,13 @@ test('Stop after a clock change ends the new search when its Find reply is delay
   try {
     await ui.get('multiplayer-find').tap();
     await waitForSearch(s, '3+0', 'waiting');
-    await ui.get('multiplayer-stop').tap();
+    await ui.get(Handles.navBack).tap();
     await cutConnection({ s }, actor);
   } finally {
     net.releaseHttp(actor, mutations);
   }
   await s.apply(restoreNetwork);
-  await ui.get('multiplayer-find').expect.visible();
+  await ui.get(Handles.gameChoices).expect.visible();
   await waitForSearch(s, '3+0', 'ended');
 }, 60_000);
 
@@ -165,7 +170,7 @@ test('a late Stop reaching the server after pairing leaves the same game open', 
   const held = net.holdHttp(actor, mutations, { admitted: true });
   let id: string;
   try {
-    await ui.get('multiplayer-stop').tap();
+    await ui.get(Handles.navBack).tap();
     await s.until(async () => held.requestsStarted() > 0, { maxMs: 5000 });
     expect(await s.read(waitingSearchCount)).toBe(1);
     await s.apply(sendMultiplayerCommand, 'bob', {
@@ -185,7 +190,7 @@ test('a late Stop reaching the server after pairing leaves the same game open', 
   await s.advanceTime(5_000);
   await board.expect.visible();
   expect(await board.attribute('data-game-id')).toBe(id);
-  await ui.get('multiplayer-stop').expect.hidden();
+  await ui.get('multiplayer-waiting').expect.hidden();
   expect(await s.read(waitingSearchCount)).toBe(0);
   const { games, current } = await s.read(storedMultiplayerSnapshot);
   expect(games.map((game) => [game.id, game.outcome])).toEqual([
@@ -194,12 +199,12 @@ test('a late Stop reaching the server after pairing leaves the same game open', 
   expect(current.map((row) => row.game_id)).toEqual([id, id]);
 }, 60_000);
 
-test('stopping matchmaking shows Find immediately without a blank screen and sounds on start and stop', async () => {
+test('Back clears the wait and returns to the menu with start and stop sounds', async () => {
   await using s = await openConformanceHarness();
   const ui = await selectClock(s);
   const net = await s.read((world) => world.harness.net);
   await ui.get('multiplayer-find').tap();
-  await ui.get('multiplayer-stop').expect.visible();
+  await ui.get('multiplayer-waiting').expect.visible();
   await waitForSearch(s, '5+0', 'waiting');
   await s.until((world) => readGameCuesHeard(world, actor), {
     maxMs: 5_000,
@@ -208,9 +213,9 @@ test('stopping matchmaking shows Find immediately without a blank screen and sou
 
   const held = net.holdHttp(actor, mutations, { admitted: true });
   try {
-    await ui.get('multiplayer-stop').tap();
+    await ui.get(Handles.navBack).tap();
     await s.until(async () => held.requestsStarted() > 0, { maxMs: 5_000 });
-    await ui.get('multiplayer-find').expect.visible();
+    await ui.get('multiplayer-waiting').expect.hidden();
     await s.until((world) => readGameCuesHeard(world, actor), {
       maxMs: 5_000,
       pred: (cues) => cues.includes('search-stopped'),
@@ -218,6 +223,6 @@ test('stopping matchmaking shows Find immediately without a blank screen and sou
   } finally {
     net.releaseHttp(actor, mutations);
   }
-  await ui.get('multiplayer-find').expect.visible();
+  await ui.get(Handles.gameChoices).expect.visible();
   await waitForSearch(s, '5+0', 'ended');
 }, 60_000);

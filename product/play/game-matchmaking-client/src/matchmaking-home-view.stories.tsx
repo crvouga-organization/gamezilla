@@ -14,7 +14,7 @@ import {
 import {
   MatchmakingStartExample,
   playerSearch,
-  SearchAndStopExample,
+  SearchExample,
 } from './matchmaking-start.example';
 import { MatchProviders } from './multiplayer-match.example';
 
@@ -553,16 +553,15 @@ export const NothingRatedYet: Story = {
   },
 };
 
-/** Stop a pending search and return to the same setup. */
-export const SearchAndStop: Story = {
+/** The search explains how to stop it with Back. */
+export const SearchWithSettings: Story = {
   args: TIMED,
-  render: (args) => <SearchAndStopExample match={args} />,
+  render: (args) => <SearchExample match={args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('multiplayer-find'));
-    await userEvent.click(await canvas.findByTestId('multiplayer-stop'));
     await expect(
-      await canvas.findByTestId('multiplayer-clock-select')
-    ).toHaveAttribute('data-value', '5+0');
+      await canvas.findByTestId('multiplayer-waiting-outlook')
+    ).toHaveTextContent('Back stops the search.');
   },
 };

@@ -220,27 +220,25 @@ test('Chess offers custom increments and 5+3 directly in the clock picker', asyn
   );
 }, 120_000);
 
-test.each(['Stop', 'Back'])(
-  '%s returns to the same match settings, then Back returns to the menu',
-  async (action) => {
-    await using s = await openGameMenu('chess');
-    const ui = await s.read(actorUi, 'alice');
-    await s.apply(tap, Handles.gameChoice('multiplayer'));
-    await ui.get('multiplayer-clock-select').tap();
-    await ui.get('multiplayer-time-control-5-3').tap();
-    await s.apply(tap, 'multiplayer-find');
-    await ui.get('multiplayer-waiting').expect.visible();
-    if (action === 'Stop') await s.apply(tap, 'multiplayer-stop');
-    else await s.apply(goBackInGame, 'alice');
-    await ui.get('multiplayer-find').expect.visible();
-    expect(
-      await ui.get('multiplayer-clock-select').attribute('data-value')
-    ).toBe('5+3');
-    await s.apply(goBackInGame, 'alice');
-    await ui.get(Handles.gameChoice('multiplayer')).expect.visible();
-  },
-  120_000
-);
+test('Back stops the search and returns to the menu with match settings saved', async () => {
+  await using s = await openGameMenu('chess');
+  const ui = await s.read(actorUi, 'alice');
+  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await ui.get('multiplayer-clock-select').tap();
+  await ui.get('multiplayer-time-control-5-3').tap();
+  await s.apply(tap, 'multiplayer-find');
+  await ui.get('multiplayer-waiting').expect.visible();
+  await ui.get('multiplayer-stop').expect.hidden();
+  await s.apply(goBackInGame, 'alice');
+  await ui.get(Handles.gameChoices).expect.visible();
+  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await ui.get('multiplayer-find').expect.visible();
+  expect(await ui.get('multiplayer-clock-select').attribute('data-value')).toBe(
+    '5+3'
+  );
+  await s.apply(goBackInGame, 'alice');
+  await ui.get(Handles.gameChoice('multiplayer')).expect.visible();
+}, 120_000);
 
 test('matched Chess returns to setup after a draw offer and restore', async () => {
   await using s = await openGameMenu('chess');
