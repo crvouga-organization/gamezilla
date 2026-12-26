@@ -10,10 +10,11 @@ import { type MoveGrade, MoveGradeMark } from '../move-strip';
 import styles from './game-move-list.module.css';
 import {
   createFrameCallback,
+  createTurnWindow,
   syncMarkedMoveView,
+  type Turn,
   updateStripOnScroll,
-} from './move-list-view';
-import { createTurnWindow, type Turn } from './turn-window';
+} from './turn-window';
 
 export type GameMoveListEntry = {
   readonly ply: number;
