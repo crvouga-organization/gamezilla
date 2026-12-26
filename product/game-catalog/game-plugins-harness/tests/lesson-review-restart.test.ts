@@ -15,7 +15,7 @@ async function finishLesson(ui: Driver) {
   await ui.get('practice-board-column-4').tap();
   await ui.get('practice-board-column-7').tap();
   await ui.get('practice-board-column-7').tap();
-  await ui.get('practice-complete-dialog').expect.visible();
+  await ui.get('practice-next').expect.visible();
   await ui.get('practice-syllabus').tap();
 }
 
@@ -34,6 +34,7 @@ test('a signed-in player can finish a hinted skill check unaided from the review
   await finishLesson(ui);
   await ui.get(lesson).expect.text('Review again', { exact: false });
   await ui.get('practice-review').expect.visible();
+  await ui.get('practice-find').tap();
   await ui.get('practice-search').input('Disc');
   await ui.get(lesson).expect.hidden();
 
@@ -47,6 +48,7 @@ test('a signed-in player can finish a hinted skill check unaided from the review
   if (!(await reopened.get(lesson).isVisible()))
     await reopened.get('game-choice-how-to-play').tap();
   await reopened.get(lesson).expect.text('Review again', { exact: false });
+  await reopened.get('practice-find').tap();
   await reopened.get('practice-search').input('Edge');
   await reopened.get('practice-lesson-1').expect.hidden();
   await reopened.get(lesson).expect.text('Review again', { exact: false });

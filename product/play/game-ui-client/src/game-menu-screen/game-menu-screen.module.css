@@ -91,6 +91,8 @@
 }
 .statusSlot {
   min-height: var(--ui-text-caption-leading);
+  height: var(--ui-text-caption-leading);
+  overflow: hidden;
 }
 .status {
   color: var(--ui-color-text-secondary);

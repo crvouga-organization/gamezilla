@@ -36,6 +36,9 @@
     min-height: 0;
     min-width: 0;
     overflow: clip;
+    [data-screen="game-lesson"] & {
+      overflow-clip-margin: 1px;
+    }
     border-radius: var(--ui-radius-sm);
   }
   & [data-game-board-content] {

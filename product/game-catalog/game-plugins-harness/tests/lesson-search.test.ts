@@ -30,6 +30,8 @@ test('syllabus search on a small phone combines title and progress, announces no
   try {
     await ui.launch();
     await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-search').expect.hidden();
+    await ui.get('practice-find').tap();
     const search = ui.get('practice-search');
     await search.input('  THREAT   block  ');
     await ui
@@ -59,6 +61,9 @@ test('syllabus search on a small phone combines title and progress, announces no
     await search.clear();
     await ui.get('practice-lesson-1').expect.visible();
     await ui.get('practice-lesson-3').expect.hidden();
+    await ui.get('practice-find').tap();
+    await ui.get('practice-search').expect.hidden();
+    await ui.get('practice-lesson-3').expect.visible();
     expect([...store.saved]).toEqual(['block-the-threat']);
   } finally {
     await ui.close();
@@ -72,12 +77,15 @@ test('syllabus search opens the last unfinished lesson by its original number an
   try {
     await ui.launch();
     await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-find').tap();
     selectSyllabusControl(ui, 'Unfinished');
     await ui.get('practice-search').input('Disc DROP');
     await ui.get('practice-lesson-1').key('enter');
     await ui.get('practice-board-column-4').tap();
     await ui.get('practice-complete-dialog').expect.visible();
     await ui.get('practice-next').tap();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-find').tap();
     await ui.get('practice-course-complete').expect.visible();
     expect(store.saved.size).toBe(lesson.length);
     expect(syllabusControl(ui, 'Unfinished')).toBeUndefined();
@@ -107,6 +115,7 @@ test('filter completed skill checks by assistance and reopen the chosen skill, e
   try {
     await ui.launch();
     await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-find').tap();
     await ui.get('practice-course-complete').expect.visible();
     selectSyllabusControl(ui, 'Needs review');
     await ui.get('practice-lesson-1').expect.hidden();
@@ -145,12 +154,13 @@ test('castling after syllabus search completes the lesson when the board paints 
   try {
     await ui.launch();
     await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-find').tap();
     await ui.get('practice-search').input('Castle');
     await ui.get('practice-lesson-5').tap();
     await ui.get('practice-board-square-e1').wait('visible');
     await ui.get('practice-board-square-e1').key('enter');
     await ui.get('practice-board-square-g1').key('enter');
-    await ui.get('practice-complete-dialog').wait('visible');
+    await ui.get('practice-next').wait('visible');
     expect([...store.saved]).toEqual(['castle-your-king']);
     await ui.get('practice-next').tap();
     await ui
