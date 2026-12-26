@@ -83,44 +83,6 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-.opponent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
-  min-width: 0;
-  padding: var(--ui-space-3);
-  border: var(--ui-space-hairline) solid transparent;
-  border-radius: var(--ui-radius-card);
-  background: var(--ui-color-surface);
-  background-image: var(--ui-finish-surface);
-  box-shadow: var(--ui-elev-card);
-}
-.opponentHead {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-3);
-  min-width: 0;
-}
-.opponentFace {
-  display: flex;
-  flex: none;
-}
-.opponentWords {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-  min-width: 0;
-}
-.opponentWords[data-inline="true"] {
-  flex: none;
-  flex-flow: row wrap;
-  align-items: center;
-  column-gap: var(--ui-space-3);
-}
-.opponentCaption {
-  color: var(--ui-color-text-secondary);
-}
 .dock {
   display: flex;
   flex: none;
@@ -128,6 +90,11 @@
   min-width: 0;
   padding-block: var(--ui-space-3)
     calc(var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
+}
+.screen > .dock {
+  max-block-size: 60%;
+  scrollbar-gutter: stable;
+  overflow-y: auto;
 }
 .dock[data-inset="true"] {
   padding-inline: var(--ui-space-4);
@@ -181,42 +148,8 @@
 .dockActions :global([data-component="MenuSection"]) > * {
   background: var(--ui-color-surface-elevated);
 }
-.screen[data-wide="true"] > :first-child {
+.screen[data-wide="true"]:not(:has(> .dock)) > :first-child {
   flex: 0 1 auto;
-}
-.screen[data-wide="true"] > .dock {
-  padding-block: var(--ui-space-2) var(--ui-space-6);
-}
-
-.screen[data-columns="two"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 22.5rem);
-  grid-template-rows: minmax(0, 1fr);
-  column-gap: var(--ui-space-8);
-  align-items: start;
-  max-width: var(--ui-max-width-space);
-}
-.screen[data-columns="two"] > :first-child {
-  max-height: 100%;
-}
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-4);
-  min-width: 0;
-  max-height: 100%;
-  padding-block: var(--ui-space-4) var(--ui-space-6);
-  overflow-y: auto;
-}
-.side > .dock {
-  padding-block: 0;
-}
-.sideExit {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-4);
-  min-width: 0;
-  margin-block-start: var(--ui-space-6);
 }
 
 .screen [data-component="ScrollViewContent"] > p,
@@ -239,4 +172,13 @@
 
 .eyebrow:empty {
   display: none;
+}
+
+@media (max-height: 30rem) {
+  .dockStatus:empty {
+    display: none;
+  }
+  .dockActions[data-reserve-start] {
+    min-block-size: var(--ui-control-size-lg);
+  }
 }

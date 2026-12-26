@@ -27,7 +27,6 @@ import {
 const TARGET = 'game-session-option-target-score';
 const TARGET_VALUE = `${TARGET}-value`;
 const TARGET_RANGE = `${TARGET}-range`;
-const OPTIONS_ROW = 'game-session-options';
 
 const SETTLED_MS = 5000;
 
@@ -59,7 +58,7 @@ async function readTargetStepper(s: ProductHarness, actor: string) {
 export const chooseTargetScore = scenarioAction({
   name: 'chooseTargetScore',
   act: async (s, actor: string, target: number) => {
-    if (!(await openGameSessionPlace(s, actor, OPTIONS_ROW, TARGET_VALUE))) {
+    if (!(await (await actorUi(s, actor)).get(TARGET_VALUE).isVisible())) {
       await chooseGameSession(s, actor, {
         operation: 'rules',
         choice: String(target),
@@ -89,7 +88,7 @@ export async function targetScoreShown(
   const who = actor ?? lightCyclesObserver(s);
   const board = await lightCyclesBoard(s, who);
   if (board !== null) return board.targetScore;
-  if (!(await openGameSessionPlace(s, who, OPTIONS_ROW, TARGET_VALUE)))
+  if (!(await (await actorUi(s, who)).get(TARGET_VALUE).isVisible()))
     throw new Error(`${who} sees no target score`);
   return (await readTargetStepper(s, who)).value;
 }
