@@ -31,12 +31,14 @@ const dbScope = createPostgresDbScope('public');
 type Measured = {
   clockMs: number;
   outcomes: string[];
+  sqlLogs: string[];
   uninstall: () => void;
 };
 
 const measured: Measured = {
   clockMs: 0,
   outcomes: [],
+  sqlLogs: [],
   uninstall: () => undefined,
 };
 
@@ -44,6 +46,7 @@ const pg = await startEmulatesPostgres({
   port: await freePostgresPort(),
   dataDir: mkdtempSync(join(tmpdir(), 'pg-storage-answers-')),
   onLog: (entry) => {
+    measured.sqlLogs.push(entry.sql);
     if (entry.sql.includes('slow_answer'))
       measured.clockMs += SLOW_STATEMENT_MS;
   },
@@ -66,6 +69,7 @@ function recordStorageOutcomes(): void {
 beforeEach(() => {
   measured.clockMs = 0;
   measured.outcomes = [];
+  measured.sqlLogs = [];
   recordStorageOutcomes();
   measured.uninstall = installSyncPerformance(() => measured.clockMs);
 });
@@ -116,6 +120,15 @@ test('each read, write and commit is judged, not the connection handshake', asyn
       )
     ).rejects.toThrow();
     expect(measured.outcomes.slice(5)).toEqual(['bad']);
+  } finally {
+    await sqlClient.disconnect();
+  }
+});
+
+test('opening a request connection sends no extra round-trip SQL before the first request query', async () => {
+  const { sqlClient } = await openTaking(0);
+  try {
+    expect(measured.sqlLogs).toEqual([]);
   } finally {
     await sqlClient.disconnect();
   }
