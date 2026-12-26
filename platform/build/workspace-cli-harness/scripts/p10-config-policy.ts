@@ -427,9 +427,12 @@ function readOnly(value: unknown): boolean {
 }
 
 function passesToken(value: unknown): boolean {
-  return /\$\{\{[^}]*\bgithub\s*(?:\.\s*token\b|\[|\)|\}\})/i.test(
-    JSON.stringify(value)
-  );
+  const parts = String(JSON.stringify(value)).split('${{');
+  return parts.slice(1).some((part) => {
+    const i = part.indexOf('}');
+    const end = i < 0 ? part.length : i + (part[i + 1] === '}' ? 2 : 0);
+    return /\bgithub\s*(?:\.\s*token\b|\[|\)|\}\})/i.test(part.slice(0, end));
+  });
 }
 
 function scopedStep(
