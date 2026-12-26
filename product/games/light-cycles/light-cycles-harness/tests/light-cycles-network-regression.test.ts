@@ -115,6 +115,25 @@ test('an arena that ended by its committed result is not counted as stalled whil
   expect(observed).toMatchObject({ round: 4, scores: [0, 0, 0, 3] });
 });
 
+test('the Quad arena keeps running through a round boundary after every rider disconnects', async () => {
+  await verifyLightCyclesRecording(
+    lightCyclesRecording(25, [
+      { action: 'dropConnection', args: ['erin'] },
+      { action: 'dropConnection', args: ['bob'] },
+      { action: 'dropConnection', args: ['alice'] },
+      { action: 'forgeCommand', args: ['spectator'] },
+      { action: 'dropConnection', args: ['dave'] },
+      { action: 'impairLink', args: ['alice', 0, 0] },
+      { action: 'steerRider', args: ['black', 'reversed'] },
+      { action: 'steerRider', args: ['white', 'reversed'] },
+      { action: 'steerRider', args: ['white', 'burst'] },
+      { action: 'dropConnection', args: ['carol'] },
+      { action: 'impairLink', args: ['dave', 0, 0] },
+      { action: 'advanceArena', args: [3517] },
+    ])
+  );
+});
+
 test('an arena called off after all four riders stay away for 30 seconds is not counted as stalled and converges', async () => {
   const { observed } = await verifyLightCyclesRecording(
     lightCyclesRecording(708143916, [
