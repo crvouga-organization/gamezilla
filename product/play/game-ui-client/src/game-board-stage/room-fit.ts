@@ -1,4 +1,11 @@
 import {
+  afterPaint as afterClockPaint,
+  type ClockContextValue,
+  type FramePort,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
+import {
   createFitObserver,
   scheduleFitSettle,
   settleBeforePaint,
@@ -102,6 +109,8 @@ export function createStageRoomFit(
     typeof callbacks === 'function' ? callbacks : callbacks?.onNarrowed;
   const onLimit =
     typeof callbacks === 'function' ? undefined : callbacks?.onLimit;
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
   const [limit, setLimit] = createSignal<number>();
   createEffect(
     () => [root(), region(), board()] as const,
@@ -114,7 +123,7 @@ export function createStageRoomFit(
         return undefined;
       }
       const read = createRoomFitRead(
-        { stage, box, surface, view },
+        { stage, box, surface, view, frame, timers },
         (fit, width) => {
           onNarrowed?.(
             fit !== undefined && width !== undefined && fit < width - 1
@@ -125,6 +134,7 @@ export function createStageRoomFit(
       );
       const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
       const observer = createFitObserver(view, read.measure, {
+        passes: 1,
         mutationsFilter: (record) => {
           const affects = roomFitMutationAffectsStage(surface, record);
           if (affects) read.invalidate();
@@ -154,6 +164,8 @@ type RoomFitParts = {
   readonly box: HTMLElement;
   readonly surface: HTMLElement;
   readonly view: Window;
+  readonly frame?: FramePort | undefined;
+  readonly timers?: ClockContextValue['timers'] | undefined;
 };
 
 function drawnBoardWidth(surface: HTMLElement): number {
@@ -338,13 +350,14 @@ function probeRoomFit(args: {
     args.maxTries
   );
   probe.finish(fitted.limit);
-  if (fixedCell)
+  if (fixedCell) {
     updateFixedProbeState(
       proportional,
       sample,
       fitted.limit,
       probe.lastHeight()
     );
+  }
   return fitted;
 }
 
@@ -356,14 +369,16 @@ type RoomFitContext = {
   defer: () => void;
 };
 
-function afterPaint(view: Window, run: () => void): () => void {
+function afterBoardPaint(parts: RoomFitParts, run: () => void): () => void {
+  if (parts.frame?.synchronizedWithPaint && parts.timers !== undefined)
+    return afterClockPaint(parts.frame, parts.timers, run);
   let timeout: number | undefined;
-  const frame = view.requestAnimationFrame(() => {
-    timeout = view.setTimeout(run, 0);
+  const frame = parts.view.requestAnimationFrame(() => {
+    timeout = parts.view.setTimeout(run, 0);
   });
   return () => {
-    view.cancelAnimationFrame(frame);
-    if (timeout !== undefined) view.clearTimeout(timeout);
+    parts.view.cancelAnimationFrame(frame);
+    if (timeout !== undefined) parts.view.clearTimeout(timeout);
   };
 }
 
@@ -427,17 +442,18 @@ function measureManagedRoom(
 function createRoomFitRead(
   parts: RoomFitParts,
   report: (limit: number | undefined, width?: number) => void
-): {
-  readonly measure: () => number | undefined;
-  readonly invalidate: () => void;
-  readonly dispose: () => void;
-} {
+) {
   const proportional: ProportionalState = {
     ratio: undefined,
     predicted: undefined,
     refusedHeight: undefined,
   };
   let cancelAfterPaint: (() => void) | undefined;
+  let remainingTries = 0;
+  const clearDeferred = (): void => {
+    cancelAfterPaint?.();
+    cancelAfterPaint = undefined;
+  };
   const ctx: RoomFitContext = {
     parts,
     fit: createBoardRoomFitter(),
@@ -445,32 +461,40 @@ function createRoomFitRead(
     report,
     defer: () => undefined,
   };
-  const measure = (maxTries: number): number | undefined => {
+  const runMeasure = (maxTries: number): number | undefined => {
     const state = readRoomCellState(parts);
     if (state.kind !== 'managed') {
+      remainingTries = 0;
       resetProportional(proportional);
       report(undefined);
       return state.kind === 'unmanaged' ? 0 : undefined;
     }
     const fitted = measureManagedRoom(ctx, state.cell, state.style, maxTries);
-    if (!fitted.settled) ctx.defer();
+    if (!fitted.settled && remainingTries > 0) ctx.defer();
+    else remainingTries = 0;
     return fitted.limit;
   };
   ctx.defer = () => {
-    cancelAfterPaint?.();
-    cancelAfterPaint = afterPaint(parts.view, () => {
+    clearDeferred();
+    cancelAfterPaint = afterBoardPaint(parts, () => {
       cancelAfterPaint = undefined;
-      measure(FIT_TRIES);
+      const tries = Math.min(PRE_PAINT_FIT_TRIES, remainingTries);
+      remainingTries = Math.max(0, remainingTries - tries);
+      if (tries > 0) runMeasure(tries);
     });
   };
   return {
     invalidate: () => {
       proportional.refusedHeight = undefined;
     },
-    measure: () => measure(PRE_PAINT_FIT_TRIES),
+    measure: () => {
+      clearDeferred();
+      remainingTries = Math.max(0, FIT_TRIES - PRE_PAINT_FIT_TRIES);
+      return runMeasure(PRE_PAINT_FIT_TRIES);
+    },
     dispose: () => {
-      cancelAfterPaint?.();
-      cancelAfterPaint = undefined;
+      remainingTries = 0;
+      clearDeferred();
     },
   };
 }
