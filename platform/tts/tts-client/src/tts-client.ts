@@ -35,7 +35,11 @@ export type RecordingRequest = TtsSynthesizeRequest & {
 };
 
 function trimBaseUrl(url: string): string {
-  return url.replace(/\/+$/, '');
+  let end = url.length;
+  for (let i = url.length - 1; i >= 0 && url[i] === '/'; i -= 1) {
+    end = i;
+  }
+  return end === url.length ? url : url.slice(0, end);
 }
 
 export const TTS_LIVE_OBJECT_URLS = 16;
