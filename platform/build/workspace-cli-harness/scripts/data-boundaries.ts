@@ -66,7 +66,15 @@ const SOCKET_MODULE = new Set([
   '@platform/pubsub-websocket-shared/socket',
 ]);
 const HTTP_CLIENT_NAMES = new Set(['useHttpClient', 'HttpClientProvider']);
-const RPC_CLIENT_PACKAGE = /^(hono\/client|@hono\/[^/]*client[^/]*)$/;
+const HONO_SCOPE = '@hono/';
+
+function isRpcClientPackage(name: string): boolean {
+  if (name === 'hono/client') return true;
+  if (!name.startsWith(HONO_SCOPE)) return false;
+  const pkg = name.slice(HONO_SCOPE.length);
+  return !pkg.includes('/') && pkg.includes('client');
+}
+
 const PROVIDER_PACKAGE = new RegExp(
   [
     '^@platform/payments-(stripe|paddle|providers)(-[a-z]+)*(/|$)',
@@ -151,7 +159,7 @@ function moduleUse(
   if (client) return { rule: 'http-client', construct: `imports ${name}` };
   if (SOCKET_MODULE.has(name))
     return { rule: 'socket', construct: `imports ${name}` };
-  if (RPC_CLIENT_PACKAGE.test(name))
+  if (isRpcClientPackage(name))
     return { rule: 'rpc-client', construct: `imports ${name}` };
   if (PROVIDER_PACKAGE.test(name))
     return { rule: 'provider-sdk', construct: `imports ${name}` };
