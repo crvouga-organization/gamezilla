@@ -746,6 +746,12 @@
       "invariant": "app.offered-actions-finish",
       "replays": "842a5c62746f308a",
       "minimumSteps": 4
+    },
+    "unblock-after-failed-block-upload": {
+      "target": "journeys/people",
+      "invariant": "app.offered-actions-finish",
+      "replays": "4a92c1851ae8cf34",
+      "minimumSteps": 49
     }
   }
 }
