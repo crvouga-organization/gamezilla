@@ -183,3 +183,29 @@ export function createWorkerRoomService(args: {
     observeAuthority: args.observeAuthority,
   });
 }
+
+export function createBootAfterResponse(args: {
+  readonly isPending: () => boolean;
+  readonly boot: (env: ApiWorkerEnv) => Promise<unknown>;
+  readonly warn: (error: unknown) => void;
+  readonly timers: Pick<Timers, 'setTimeout'>;
+}) {
+  async function bootAfterResponse(env: ApiWorkerEnv): Promise<void> {
+    await new Promise<void>((resolve) => {
+      args.timers.setTimeout(resolve, 0);
+    });
+    try {
+      await args.boot(env);
+    } catch (error: unknown) {
+      args.warn(error);
+    }
+  }
+
+  return {
+    bootAfterResponse,
+    isPending: args.isPending,
+    warmProductApp(env: ApiWorkerEnv): Promise<void> {
+      return args.isPending() ? bootAfterResponse(env) : Promise.resolve();
+    },
+  };
+}
