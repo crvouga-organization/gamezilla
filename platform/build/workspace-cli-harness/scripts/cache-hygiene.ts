@@ -319,7 +319,7 @@ export function globalInputViolations(
       message: [
         'tsconfig.base.json has compilerOptions.paths.',
         '  Why: it is a global dependency, and every new or renamed package edits the aliases, so each one reran the whole corpus.',
-        '  Fix: put the aliases in tsconfig.paths.json. Packages resolve each other through node_modules and their `exports`.',
+        '  Fix: put the aliases in tsconfig.json. Packages resolve each other through node_modules and their `exports`.',
       ].join('\n'),
     });
   return violations;
@@ -347,7 +347,7 @@ export function derivedViolations(drifted: Drifted): Violation[] {
     ],
     [
       'tsconfig lists',
-      'tsconfig.paths.json or a tier tsconfig.json does not match the workspace manifests',
+      'The root or a tier tsconfig.json does not match the workspace manifests',
       drifted.tsconfigLists,
       'a package without its alias cannot import itself in a test, and a story outside its tier project gets no docs',
     ],
