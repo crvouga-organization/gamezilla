@@ -201,7 +201,7 @@ export function criticalInputs(names: readonly string[]) {
     'patches',
     'tsconfig.base.json',
     'package.json',
-    'workspace-tools.json',
+    'platform/build/workspace-cli-harness/workspace-tools.json',
     'platform/testing/test-runtime-shared/src/junit-cases.ts',
     'product/developer-tools/test-world-harness/scripts',
     'product/developer-tools/test-world-harness/src',
