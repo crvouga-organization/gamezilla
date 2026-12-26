@@ -40,6 +40,22 @@ const PR_SIZING_CASES = [
     1,
     {
       filename:
+        'platform/build/workspace-cli-harness/scripts/task-runner-policy.ts',
+    },
+    12,
+  ],
+  [
+    1,
+    {
+      filename:
+        'platform/build/workspace-cli-harness/scripts/task-runner-policy.test.ts',
+    },
+    1,
+  ],
+  [
+    1,
+    {
+      filename:
         'product/developer-tools/test-world-harness/scripts/spec-parts.ts',
     },
     12,
