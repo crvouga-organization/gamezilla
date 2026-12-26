@@ -30,6 +30,7 @@ test('the wall coordinate row grows with wrapped labels instead of overlapping C
     .split('[data-quoridor-mode]:has(> [data-board-input])')[1]
     ?.split('\n  }')[0];
   expect(block).toContain('var(--controls-room, var(--row-room))');
+  expect(block).toContain('var(--ui-space-1)');
   expect(block).not.toContain('--quoridor-gap:');
   expect(block).toContain(
     'grid-template-rows: auto minmax(var(--ui-control-size-md), auto)'

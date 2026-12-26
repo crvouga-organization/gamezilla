@@ -49,6 +49,9 @@ test('the fixed grid keeps controls below the board in their own reserved row', 
   expect(layout).toContain(
     '--board-room: max(0px, 100cqb - var(--rail-room) - var(--controls-room));'
   );
+  expect(layout.replace(/\s+/g, ' ')).toContain(
+    '&:not(:has([data-has-status], [data-has-history])) { --status-room: 0px; grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(0, auto) minmax(var(--board-room), 1fr) var(--controls-room);'
+  );
   expect(RAIL).toContain('grid-area: 4 / 1;');
   expect(RAIL).toContain('grid-area: 5 / 1;');
   expect(FIXED_STAGE).toContain('grid-template: subgrid / subgrid;');

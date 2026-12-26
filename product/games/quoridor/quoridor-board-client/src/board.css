@@ -262,7 +262,8 @@
     --board-height: calc(
       100cqb -
       var(--row-room) -
-      var(--controls-room, var(--row-room))
+      var(--controls-room, var(--row-room)) -
+      var(--ui-space-1)
     );
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(var(--ui-control-size-md), auto) var(
