@@ -308,9 +308,10 @@
       }
     }
     --rail-limit: 14.25rem;
-    &:has([data-board-workspace][data-seat-count="2"]):not(
-        :has([data-game-slot="companion"])
-      ) {
+    &:has(
+        [data-seat-count="2"][data-board-workspace],
+        [data-seat-count="2"] [data-paired-panels]
+      ):not(:has([data-game-slot="companion"])) {
       --rail-limit: 11rem;
     }
     &:has([data-board-workspace]):not(
@@ -349,6 +350,30 @@
     & [data-game-tools] {
       grid-area: 5 / 1;
       inline-size: var(--tools-room);
+      &
+        [data-component="GameActionBar"]:has(
+          > button[aria-pressed]:nth-child(2):last-child
+        ) {
+        gap: var(--ui-space-1);
+        padding-inline: calc(var(--ui-space-1) / 2);
+        & > button[aria-pressed] {
+          flex: 1 1 0;
+          min-width: 0;
+          padding-inline: calc(var(--ui-space-1) / 2);
+          & p {
+            font-size: var(--ui-text-caption-size);
+            line-height: 1.2;
+          }
+          & [data-component="Icon"] {
+            display: none;
+          }
+          &[aria-pressed="true"] {
+            color: var(--ui-color-text);
+            background: var(--ui-color-tint-subtle);
+            box-shadow: inset 0 0 0 var(--ui-ring-focus) var(--ui-color-tint);
+          }
+        }
+      }
       max-block-size: 100%;
       justify-self: start;
       align-self: center;

@@ -321,3 +321,23 @@ test('storybook integration: short wall preview preserves adjacent touch targets
   );
   expect(smallest).toBeGreaterThanOrEqual(24);
 });
+
+test('storybook integration: both Pop Out actions fit the phone command row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const observer = await observeBoard(
+    page,
+    'screens-games-connect-four-variants--pop-out-practice',
+    '[data-board-drawing]'
+  );
+  const drop = page.getByTestId('game-session-board-drop');
+  const pop = page.getByTestId('game-session-board-pop');
+  await expect(drop).toHaveAttribute('aria-pressed', 'true');
+  for (const action of [pop, drop]) {
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await action.press('Enter');
+    await expect(action).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expectStable(page, observer);
+});
