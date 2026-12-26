@@ -35,7 +35,7 @@ export class DefinedPuzzleGame implements GameDefinition {
     );
     assert.defined(
       game.puzzlePacks,
-      'DefinedPuzzleGame requires puzzle content'
+      'DefinedPuzzleGame requires Puzzle Packs'
     );
     this.id = game.id;
     this.puzzlePacks = game.puzzlePacks;

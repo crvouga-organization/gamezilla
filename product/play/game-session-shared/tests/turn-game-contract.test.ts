@@ -13,6 +13,7 @@ import {
   type TurnGame,
   type TurnGameDefinition,
 } from '@product/game-session-shared/game-definition';
+import { DefinedPuzzleGame } from '@product/game-session-shared/puzzle-game-definition';
 
 const rulesOf = (id: string): GameRules => ({
   id,
@@ -88,6 +89,18 @@ test('one registry accepts standalone puzzles and a turn game offering authored 
   expectTypeOf(copy).not.toExtend<AnyGameRegistration>();
   expect(() => assertGameDefinitions('games', [copy])).toThrow(
     'was not made by'
+  );
+});
+
+test('a puzzle-only game cannot be constructed without Puzzle Packs', () => {
+  const missing = Object.assign(
+    { id: 'solo', puzzlePacks: content },
+    {
+      puzzlePacks: undefined,
+    }
+  );
+  expect(() => new DefinedPuzzleGame(missing)).toThrow(
+    'DefinedPuzzleGame requires Puzzle Packs'
   );
 });
 
