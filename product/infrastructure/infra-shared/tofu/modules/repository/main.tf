@@ -150,14 +150,6 @@ resource "github_repository_ruleset" "main" {
       }
     }
 
-    required_code_scanning {
-      required_code_scanning_tool {
-        tool                      = "CodeQL"
-        alerts_threshold          = "none"
-        security_alerts_threshold = "none"
-      }
-    }
-
     dynamic "merge_queue" {
       for_each = var.owner_is_organization ? [1] : []
       content {

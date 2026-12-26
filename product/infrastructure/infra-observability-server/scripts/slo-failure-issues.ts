@@ -269,17 +269,18 @@ function repairsFor(target: Target): readonly SloRepair[] {
   try {
     const payload = verifiedPayload(target.receipt, target.publicKey);
     if (!payload) return [];
-    const committedAt =
-      Number(
-        commitObject(['show', '-s', '--format=%ct', run.sha])?.toString().trim()
-      ) * 1000;
     const globs = committedWorkspaceGlobs(run.sha);
     return readSignedRepairs(payload, {
       run,
       repository: target.repository,
       measuredAt: target.document.generatedAt,
       workItemsDigest: target.workItemsDigest,
-      committedAt,
+      commitTime(sha) {
+        const text = commitObject(['show', '-s', '--format=%ct', sha])
+          ?.toString()
+          .trim();
+        return text === undefined ? Number.NaN : Number(text) * 1000;
+      },
       testDigest(path) {
         if (!commitOwnsTest(run.sha, globs, path)) return null;
         const file = commitObject(['cat-file', 'blob', `${run.sha}:${path}`]);
