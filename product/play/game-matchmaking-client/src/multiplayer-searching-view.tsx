@@ -109,13 +109,7 @@ function SearchingOutlook(props: {
   );
 }
 
-/**
- * A search under way, using the same play-screen frame as live matches:
- * the game's board in its loading state on the left and the match sidebar
- * on the right holding the game heading and stakes, the seats, live search
- * status and timer, queue/online stats, search details, and Stop searching
- * at the foot of the sidebar.
- */
+/** Search status and players above the board preview, with Stop at the foot. */
 export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
   const offline = (): boolean => props.offline === true;
   return (

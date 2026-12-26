@@ -316,13 +316,9 @@ export function FrameLobbyPage(
     readonly screenId: string;
     /** Omit for a lobby with no one command (before any game). */
     readonly dock?: JSX.Element | undefined;
-    /**
-     * The game's agreed settings:
-     * a second column beside the lobby on a wide host, with the dock under
-     * it. A phone reads it after the lobby's body, over the pinned dock.
-     */
+    /** Settings follow the players in the scrolling body. */
     readonly aside?: JSX.Element | undefined;
-    /** Cancelling the game: after the dock and apart from it. */
+    /** Cancellation closes the scrolling body above the dock. */
     readonly exit?: JSX.Element | undefined;
     readonly children: JSX.Element;
   }

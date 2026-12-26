@@ -212,16 +212,9 @@ export type GameLobbyScreenProps = {
   children: JSX.Element;
   /** A `GameLobbyDock`: stays at the foot of the screen. */
   dock?: JSX.Element | undefined;
-  /**
-   * `two` gives a wide host a second column beside the lobby: `aside`, the
-   * dock under it, then `exit`. A phone keeps one column either way, with
-   * `aside` and `exit` closing the scrolling body. `auto` splits only
-   * when the aside has content. Defaults to `one`.
-   */
-  columns?: 'one' | 'two' | 'auto' | undefined;
-  /** What the command acts on (the game's settings, who to invite), beside the body when wide. */
+  /** Optional settings or invitations below the roster. */
   aside?: JSX.Element | undefined;
-  /** The way out of the lobby (cancel), kept after and apart from the dock. */
+  /** Cancellation closes the scrolling body, separate from the dock. */
   exit?: JSX.Element | undefined;
   /** `full` for a lobby with a board to set up. Defaults to `menu`. */
   measure?: 'menu' | 'full' | undefined;
@@ -232,11 +225,7 @@ export type GameLobbyScreenProps = {
 
 /**
  * `GameLobbyScreen` -- a game's lobby inside a host's chrome: one column at
- * a menu's measure that scrolls, over a dock that never does. The command
- * that moves the lobby on (get ready, start, find an opponent) is always in
- * the same place, however long the roster above it grows. On a wide host
- * the dock closes the column instead, right under the lobby, so the
- * command is never a pane's height away from what it acts on.
+ * a menu's measure, with the next action at the foot of the screen.
  *
  * @example
  * ```tsx
@@ -256,12 +245,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
     if (props.onRefresh === false || props.measure === 'full') return undefined;
     return props.onRefresh ?? screenRefresh();
   };
-  const slots: LobbySlots = {
-    dock: createScreenSlot(() => props.dock),
-    aside: createScreenSlot(() => props.aside),
-    exit: createScreenSlot(() => props.exit),
-  };
-  const split = () => mode() === 'wide' && splitLobby(props.columns, slots);
+  const dock = createScreenSlot(() => props.dock);
   let root: HTMLDivElement | undefined;
   useScreenFocus(
     () => root,
@@ -275,7 +259,6 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
       class={styles['screen']}
       data-measure={props.measure ?? 'menu'}
       data-wide={String(mode() === 'wide')}
-      data-columns={split() ? 'two' : 'one'}
       {...dataAttrs({
         component: 'GameLobbyScreen',
         ...props.dataSet,
@@ -295,60 +278,15 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
         onRefresh={refresh()}
       >
         {props.children}
-        <Show when={!split()}>
-          {slots.aside.content()}
-          {slots.exit.content()}
-        </Show>
+        {props.aside}
+        {props.exit}
       </ScrollView>
-      <LobbyFoot slots={slots} split={split()} inset={mode() !== 'wide'} />
+      <Show when={dock.present()}>
+        <footer class={styles['dock']} data-inset={String(mode() !== 'wide')}>
+          {dock.content()}
+        </footer>
+      </Show>
     </div>
-  );
-}
-
-type LobbySlots = Record<
-  'dock' | 'aside' | 'exit',
-  ReturnType<typeof createScreenSlot>
->;
-
-function splitLobby(
-  columns: GameLobbyScreenProps['columns'],
-  slots: LobbySlots
-): boolean {
-  if (columns === 'auto') return slots.aside.present();
-  return (
-    columns === 'two' &&
-    (slots.aside.present() || slots.dock.present() || slots.exit.present())
-  );
-}
-
-function LobbyFoot(props: {
-  slots: LobbySlots;
-  split: boolean;
-  inset: boolean;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.split}
-      fallback={
-        <Show when={props.slots.dock.present()}>
-          <footer class={styles['dock']} data-inset={String(props.inset)}>
-            {props.slots.dock.content()}
-          </footer>
-        </Show>
-      }
-    >
-      <aside class={styles['side']}>
-        {props.slots.aside.content()}
-        <Show when={props.slots.dock.present()}>
-          <footer class={styles['dock']} data-inset="false">
-            {props.slots.dock.content()}
-          </footer>
-        </Show>
-        <Show when={props.slots.exit.present()}>
-          <div class={styles['sideExit']}>{props.slots.exit.content()}</div>
-        </Show>
-      </aside>
-    </Show>
   );
 }
 
@@ -360,11 +298,9 @@ type PreparationRequest =
 export function Preparation(
   props: PreparationRequest & {
     next?: JSX.Element;
-    /** Wide hosts split for visible settings. Override for a fixed arrangement. */
-    arrangement?: 'column' | 'beside' | undefined;
     /** What `next` acts on: the game's settings, or who to invite. */
     aside?: JSX.Element | undefined;
-    /** The way out (cancel), after and apart from `next`. */
+    /** The way out (cancel), before and apart from `next`. */
     exit?: JSX.Element | undefined;
     children: JSX.Element;
   }
@@ -384,13 +320,6 @@ export function Preparation(
           : undefined
       }
       dock={props.next}
-      columns={
-        props.arrangement === 'beside'
-          ? 'two'
-          : props.arrangement === 'column'
-            ? 'one'
-            : 'auto'
-      }
       aside={props.aside}
       exit={props.exit}
     >

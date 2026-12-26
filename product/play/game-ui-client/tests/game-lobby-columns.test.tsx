@@ -13,12 +13,11 @@ import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
 
-function renderLobby(width: number, columns: 'one' | 'two') {
+function renderLobby(width: number) {
   return render(() => (
     <ThemeProvider fixedLayout={{ width, height: 900 }}>
       <GameLobbyScreen
         screenId="vs-human"
-        columns={columns}
         aside={<p data-testid="terms">Untimed</p>}
         exit={<p data-testid="exit">Cancel game</p>}
         dock={
@@ -48,29 +47,10 @@ function parts(container: HTMLElement) {
   return { side, scroller, dock };
 }
 
-test('two columns on a wide host: the aside, the dock and the exit share the second column in that order', () => {
-  const { container } = renderLobby(1440, 'two');
-  const { side, scroller, dock } = parts(container);
-  if (side === null) throw new Error('Expected the second column');
-  const terms = screen.getByTestId('terms');
-  const exit = screen.getByTestId('exit');
-  expect([...side.children].map((part) => part.contains(terms))).toEqual([
-    true,
-    false,
-    false,
-  ]);
-  expect(side.children[1]?.contains(dock)).toBe(true);
-  expect(side.children[2]?.contains(exit)).toBe(true);
-  expect(scroller.contains(terms)).toBe(false);
-});
-
-test.each([
-  [390, 'two'],
-  [1440, 'one'],
-] as const)(
-  'at %ipx with columns %s the aside and the exit close the scrolling body over the dock',
-  (width, columns) => {
-    const { container } = renderLobby(width, columns);
+test.each([390, 1440])(
+  'at %ipx settings and exit close the scrolling body above the dock',
+  (width) => {
+    const { container } = renderLobby(width);
     const { side, scroller, dock } = parts(container);
     expect(side).toBeNull();
     expect(scroller.contains(screen.getByTestId('terms'))).toBe(true);
@@ -97,7 +77,7 @@ test('only live readiness reserves space for a status update', () => {
   ).toEqual([undefined, '2', undefined]);
 });
 
-test('preparation splits for visible settings only and preserves the action across changes', () => {
+test('preparation keeps the dock in place as settings appear and disappear', () => {
   const [visible, setVisible] = createSignal(false);
   const { container } = render(() => (
     <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
@@ -124,9 +104,11 @@ test('preparation splits for visible settings only and preserves the action acro
   expect(parts(container).side).toBeNull();
   setVisible(true);
   flush();
-  expect(parts(container).side?.contains(screen.getByText('Clock'))).toBe(true);
+  expect(parts(container).scroller.contains(screen.getByText('Clock'))).toBe(
+    true
+  );
   expect(parts(container).dock.textContent).toBe('CreateInvite');
-  expect(parts(container).side?.contains(create)).toBe(true);
+  expect(parts(container).dock.contains(create)).toBe(true);
   setVisible(false);
   flush();
   expect(parts(container).side).toBeNull();
