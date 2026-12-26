@@ -78,11 +78,13 @@ function RegistrationList(props: {
   );
 }
 
-function Registration(props: {
+type RegistrationProps = {
   entry: Tournament;
   me: string;
   actions: Actions;
-}) {
+};
+
+function useRegistration(props: RegistrationProps) {
   const joined = createMemo(() => props.entry.players.includes(props.me));
   const size = createMemo(() =>
     tournamentSize(props.entry.seats, props.entry.format)
@@ -102,6 +104,12 @@ function Registration(props: {
       return t`You’re in. Waiting for the host to start.`;
     return undefined;
   };
+  return { joined, size, ready, missing, full, canStart, waiting };
+}
+
+function Registration(props: RegistrationProps) {
+  const { joined, size, ready, missing, full, canStart, waiting } =
+    useRegistration(props);
   return (
     <Section purpose="workflow">
       <Schedule startsAt={props.entry.startsAt} ready={ready()} />
@@ -506,6 +514,48 @@ function LiveFixture(page: {
   );
 }
 
+function TournamentContent(page: {
+  route: StandingsProps;
+  actions: Actions;
+  model: Model;
+}) {
+  const { route: props, actions, model } = page;
+  return (
+    <TournamentSetup
+      gameId={model.game()}
+      title={model.name(model.game())}
+      format={
+        <>
+          {formatName(model.selected())} ·{' '}
+          {model.size().min === model.size().max
+            ? t`${model.size().min} players`
+            : t`${model.size().min}–${model.size().max} players`}
+        </>
+      }
+      help={
+        <TournamentRules
+          swiss={model.selected() === 'swiss'}
+          arena={model.arena()}
+          seats={model.seats()}
+        />
+      }
+    >
+      <Show when={model.entry()}>
+        {(entry) => <TournamentSummary entry={entry()} timed={model.timed()} />}
+      </Show>
+      <Feedback actions={actions} />
+      <LiveFixture route={props} model={model} actions={actions} />
+      <Competition
+        model={model}
+        actions={actions}
+        me={props.myId}
+        modeControl={props.modeControl}
+      />
+      <History model={model} route={props} />
+    </TournamentSetup>
+  );
+}
+
 /** A tournament page: its rounds, standings and the way to join or play on. */
 export function TournamentView(page: {
   route: StandingsProps;
@@ -543,40 +593,7 @@ export function TournamentView(page: {
           </Section>
         }
       >
-        <TournamentSetup
-          gameId={model.game()}
-          title={model.name(model.game())}
-          format={
-            <>
-              {formatName(model.selected())} ·{' '}
-              {model.size().min === model.size().max
-                ? t`${model.size().min} players`
-                : t`${model.size().min}–${model.size().max} players`}
-            </>
-          }
-          help={
-            <TournamentRules
-              swiss={model.selected() === 'swiss'}
-              arena={model.arena()}
-              seats={model.seats()}
-            />
-          }
-        >
-          <Show when={model.entry()}>
-            {(entry) => (
-              <TournamentSummary entry={entry()} timed={model.timed()} />
-            )}
-          </Show>
-          <Feedback actions={actions} />
-          <LiveFixture route={props} model={model} actions={actions} />
-          <Competition
-            model={model}
-            actions={actions}
-            me={props.myId}
-            modeControl={props.modeControl}
-          />
-          <History model={model} route={props} />
-        </TournamentSetup>
+        <TournamentContent route={props} actions={actions} model={model} />
       </Show>
     </>
   );

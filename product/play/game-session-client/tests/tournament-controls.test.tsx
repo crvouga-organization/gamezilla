@@ -95,17 +95,22 @@ function tournamentActions(
   };
 }
 
-function renderTournament(options: MountOptions) {
-  const time = createHarnessClock();
-  const sent: TournamentRequest[] = [];
-  const opened: (string | undefined)[] = [];
-  let gamesOpened = 0;
+function captureNavigation() {
   let back = () => {};
   function CaptureBack() {
     const handler = useSpacesNavBack();
     back = () => handler()?.();
     return null;
   }
+  return { CaptureBack, back: () => back() };
+}
+
+function renderTournament(options: MountOptions) {
+  const time = createHarnessClock();
+  const sent: TournamentRequest[] = [];
+  const opened: (string | undefined)[] = [];
+  let gamesOpened = 0;
+  const { CaptureBack, back } = captureNavigation();
   const room = tournamentRoom(options);
   const rules = createTurnGames([
     { rules: raceRules, capabilities: { 'vs-human': {} } },
@@ -153,7 +158,7 @@ function renderTournament(options: MountOptions) {
     ...result,
     sent,
     opened,
-    back: () => back(),
+    back,
     gamesOpened: () => gamesOpened,
   };
 }
@@ -368,15 +373,7 @@ test('arena pairing and withdrawal controls render as outlined and danger-outlin
     first: 0,
     limit: null,
   };
-  const room: AnyRoomClient = {
-    state: fixed(GameSessionsAttr({ current: null, history: [] })),
-    status: fixed(OFFLINE_STATUS),
-    history: fixed([]),
-    roster: fixed([]),
-    command: () => {
-      throw new Error('Unexpected room command');
-    },
-  };
+  const room = tournamentRoom({ entries: [arena] });
   const { container } = renderWithI18n(() => (
     <TaskContext scope="content">
       <RoomClientsProvider rooms={new Map([[SPACE_ROOM_NAME, room]])}>
