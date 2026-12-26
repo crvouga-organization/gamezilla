@@ -49,10 +49,13 @@ export const BROWSER_CAPABILITIES: readonly BrowserCapability[] = [
   {
     name: 'Workers and shared workers',
     port: null,
-    adapters: [`${ADAPTERS}/web-tab-workers.ts`],
+    adapters: [
+      `${ADAPTERS}/web-tab-workers.ts`,
+      `${ADAPTERS}/actor-transport.ts`,
+    ],
     model: `${MODEL}/browser-workers.ts`,
     proves: ['workers/'],
-    gap: 'A shared worker that the browser ends on its own is simulated and not compared.',
+    gap: 'The model simulates a browser ending a shared worker. The contract cases do not compare that behavior or actor pool reuse with a real browser.',
   },
   {
     name: 'Page lifecycle',
@@ -92,7 +95,7 @@ export const BROWSER_CAPABILITIES: readonly BrowserCapability[] = [
   {
     name: 'Network',
     port: 'platform/device/device-shared/src/network-state.ts',
-    adapters: [],
+    adapters: [`${ADAPTERS}/sync-post.ts`, `${ADAPTERS}/sync-post.actor.ts`],
     model: null,
     proves: [],
     gap: 'Simulated by the scenario network, which was never compared with a real browser: silent sockets, requests at page end, CORS preflights and cookies.',
