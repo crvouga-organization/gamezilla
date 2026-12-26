@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { serializePaintedSvg } from '../src/game-tile/tile-raster';
+import { serializePaintedSvg } from '../src/game-tile/index';
 
 test('a cached game tile picture resolves CSS paint so resizing does not restyle live vectors', () => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
