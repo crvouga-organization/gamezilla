@@ -101,7 +101,8 @@
       padding: var(--ui-space-1) var(--ui-space-1)
         calc(var(--ui-space-2) + env(safe-area-inset-bottom, 0px));
     }
-    &:has([data-game-tools]) {
+    &:has([data-game-tools]),
+    &:has([data-component="PuzzleActions"] > * > button + button) {
       --controls-room: calc(7rem + env(safe-area-inset-bottom, 0px));
     }
     & [data-game-tools] {

@@ -170,6 +170,18 @@
     line-height: var(--ui-leading-lg);
   }
 
+  @media (max-width: 380px) {
+    .btn[data-size="md"] {
+      padding: 0 var(--ui-space-md);
+    }
+
+    .btn[data-size="lg"] {
+      padding: 0 var(--ui-space-lg);
+      font-size: var(--ui-font-size-base);
+      line-height: var(--ui-leading-base);
+    }
+  }
+
   .clickable.fab {
     max-width: 100%;
     min-height: var(--ui-control-size-lg);
