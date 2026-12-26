@@ -1,0 +1,4 @@
+{
+  "summary": "The opening Word Tiles relay rack repeated the rules in a line above the board, crowding the board on a phone.",
+  "regressionTest": "product/games/word-tiles/word-tiles-client/tests/word-tiles-relay.test.tsx"
+}

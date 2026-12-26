@@ -330,7 +330,9 @@ test('iOS stops a stuck simulator phase itself and keeps its output', () => {
   );
   expect(script).toContain('bounded "$cap" "xcodebuild test" xcodebuild');
   expect(script).not.toMatch(/^\s*xcrun simctl bootstatus/m);
-  expect(script).toMatch(/^\s*run_tests \d+ -skip-testing/m);
+  expect(script).toMatch(
+    /^\s*run_tests \d+ -retry-tests-on-failure -test-iterations 2 -skip-testing/m
+  );
   expect(script).toMatch(/^\s*run_tests \d+ -only-testing/m);
   expect(script).toContain('output tail');
   const start = steps.find(
