@@ -125,7 +125,7 @@ test('release checkout aborts a silent git fetch stall so the retry can finish i
   }
 });
 
-function dataCheckoutStep() {
+function namedCheckoutStep() {
   const deploy = requireRecord(
     Bun.YAML.parse(
       readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8')
@@ -140,14 +140,14 @@ function dataCheckoutStep() {
   return { jobs, checkout };
 }
 
-function dataCheckoutEnv() {
-  const { jobs } = dataCheckoutStep();
-  const dataJob = requireRecord(jobs['release-data'], 'release-data');
-  const dataSteps = requireArray(dataJob['steps'], 'release-data steps');
-  const checkoutRecord = dataSteps
-    .map((entry, index) => requireRecord(entry, `release-data step ${index}`))
+function checkoutEnv(id: string) {
+  const { jobs } = namedCheckoutStep();
+  const job = requireRecord(jobs[id], id);
+  const jobSteps = requireArray(job['steps'], `${id} steps`);
+  const checkoutRecord = jobSteps
+    .map((entry, index) => requireRecord(entry, `${id} step ${index}`))
     .find((entry) => entry['name'] === 'Check out the release tree');
-  return requireRecord(checkoutRecord?.['env'], 'release data checkout env');
+  return requireRecord(checkoutRecord?.['env'], `${id} checkout env`);
 }
 
 function writeTinyOrigin(origin: string): string {
@@ -177,13 +177,17 @@ function writeTinyOrigin(origin: string): string {
 }
 
 test('release data skips bulky documentation while integrity scans the full tree', () => {
-  const { jobs, checkout } = dataCheckoutStep();
-  const integrity = stepsIn(
-    jobs['release-integrity'],
-    'release-integrity'
-  ).find((step) => step.uses?.startsWith('actions/checkout@'))?.with;
-  expect(integrity).toBeDefined();
-  expect(integrity?.['sparse-checkout']).toBeUndefined();
+  const { checkout } = namedCheckoutStep();
+  const integrity = checkout('release-integrity');
+  expect(integrity?.uses).toBeUndefined();
+  expect(integrity?.run).toContain(
+    'git -C "$workspace" checkout --progress -B main FETCH_HEAD'
+  );
+  expect(integrity?.run).not.toContain('sparse-checkout');
+  expect(integrity?.run).toContain(
+    'config --local --unset-all http.https://github.com/.extraheader'
+  );
+  expect(integrity?.run).not.toContain('|| true');
   for (const id of ['release-data', 'release-indexes']) {
     const step = checkout(id);
     expect(step?.uses, id).toBeUndefined();
@@ -197,13 +201,13 @@ test('release data skips bulky documentation while integrity scans the full tree
   }
 });
 
-function assertBoundedCheckoutScript(script: string): void {
+function assertBoundedCheckoutScript(script: string, id: string): void {
   expect(script).toContain(
     'timeout --kill-after=5 "$CHECKOUT_TIMEOUT_SECONDS"'
   );
   expect(script).toContain('CHECKOUT_ATTEMPTS');
   expect(script).not.toContain('--filter=blob:none');
-  const env = dataCheckoutEnv();
+  const env = checkoutEnv(id);
   expect(env['CHECKOUT_TIMEOUT_SECONDS']).toBe('20');
   expect(env['CHECKOUT_ATTEMPTS']).toBe('2');
 }
@@ -235,10 +239,10 @@ function runCheckoutScript(input: {
 // regression: data-checkout-blob-stall-spent-the-release-budget
 test('release data checkout aborts a stalled blob fetch and retries inside the job budget', () => {
   const script = requireString(
-    dataCheckoutStep().checkout('release-data')?.run,
+    namedCheckoutStep().checkout('release-data')?.run,
     'release data checkout'
   );
-  assertBoundedCheckoutScript(script);
+  assertBoundedCheckoutScript(script, 'release-data');
 
   const cache = join(ROOT, '.cache');
   mkdirSync(cache, { recursive: true });
@@ -284,6 +288,70 @@ test('release data checkout aborts a stalled blob fetch and retries inside the j
     expect(
       spawnSync('test', [
         '!',
+        '-e',
+        join(fixture, 'docs/competitive-intelligence/images/skip.bin'),
+      ]).status
+    ).toBe(0);
+  } finally {
+    server.stop(true);
+    removeTree(fixture, { whenLocked: 'leave' });
+    removeTree(origin, { whenLocked: 'leave' });
+    removeTree(scriptPath, { whenLocked: 'leave' });
+  }
+}, 15_000);
+
+// regression: integrity-checkout-slow-fetch-spent-the-release-budget
+test('integrity checkout aborts a fetch that outlasts the wall clock and retries inside the job budget', () => {
+  const script = requireString(
+    namedCheckoutStep().checkout('release-integrity')?.run,
+    'release integrity checkout'
+  );
+  assertBoundedCheckoutScript(script, 'release-integrity');
+
+  const cache = join(ROOT, '.cache');
+  mkdirSync(cache, { recursive: true });
+  const fixture = mkdtempSync(join(cache, 'release-integrity-checkout-'));
+  const scriptPath = join(
+    cache,
+    `release-integrity-checkout-${String(process.pid)}.sh`
+  );
+  const origin = mkdtempSync(join(cache, 'release-integrity-origin-'));
+  const server = Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    fetch() {
+      return new Promise(() => {});
+    },
+  });
+  try {
+    writeFileSync(scriptPath, script);
+    const started = Date.now();
+    const stalled = runCheckoutScript({
+      scriptPath,
+      fixture,
+      remote: `http://127.0.0.1:${String(server.port)}/repo.git`,
+      sha: '0'.repeat(40),
+      timeoutSeconds: '2',
+      attempts: '1',
+    });
+    expect(stalled.status).not.toBe(0);
+    expect(Date.now() - started).toBeLessThan(8_000);
+
+    const sha = writeTinyOrigin(origin);
+    const checked = runCheckoutScript({
+      scriptPath,
+      fixture,
+      remote: `file://${origin}`,
+      sha,
+      timeoutSeconds: '20',
+      attempts: '2',
+    });
+    expect(checked.status, checked.stderr.toString()).toBe(0);
+    expect(readFileSync(join(fixture, 'package.json'), 'utf8')).toContain(
+      '"name"'
+    );
+    expect(
+      spawnSync('test', [
         '-e',
         join(fixture, 'docs/competitive-intelligence/images/skip.bin'),
       ]).status
