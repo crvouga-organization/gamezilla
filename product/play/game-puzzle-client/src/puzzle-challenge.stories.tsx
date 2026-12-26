@@ -42,7 +42,7 @@ function PuzzleChallengeStory(props: PuzzleChallengeStoryProps) {
 }
 
 const meta = {
-  id: 'screens-puzzles-sprint',
+  id: 'screens-puzzle-challenges',
   title: 'Screens/Space/Puzzle Challenges',
   component: PuzzleChallenge,
   render: (args) => (

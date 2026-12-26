@@ -5,7 +5,9 @@ describe('screen story shell routes', () => {
   test('profile editors and account dialogs retain their real navigation context', () => {
     for (const [family, pathname] of [
       ['screens-matchmaking-link', '/chess/multiplayer'],
-      ['screens-puzzles-link', '/chess/puzzle/story-puzzle'],
+      ['screens-puzzle-feed-link', '/chess/puzzle/story-puzzle'],
+      ['screens-daily-puzzles', '/daily'],
+      ['screens-daily-puzzle-archive', '/daily/story-game'],
       ['screens-profile-details', '/profile/details'],
       ['screens-profile-social-privacy', '/profile/social-privacy'],
       ['screens-account-sign-in', '/more/account'],
@@ -52,15 +54,15 @@ test('game setup, history and puzzle stories retain the space shell', () => {
     'screens-history-home',
     'screens-history-tournaments',
     'screens-history-practice',
-    'screens-puzzles-sprint',
+    'screens-puzzle-challenges',
     'screens-game-sessions-setup-details',
     'screens-game-sessions-play-bots',
     'screens-matchmaking-live-match',
     'screens-game-home-lessons',
-    'screens-puzzles-stage-line',
-    'screens-puzzles-setup',
-    'screens-puzzles-stats-log',
-    'screens-puzzles-stats-trend',
+    'screens-puzzle-feed-stage-line',
+    'screens-puzzle-feed-setup',
+    'screens-puzzle-feed-stats-log',
+    'screens-puzzle-feed-stats-trend',
   ]) {
     expect(storyRoute(`${family}--default`)).toMatchObject({
       pathname: '/space/story-room',

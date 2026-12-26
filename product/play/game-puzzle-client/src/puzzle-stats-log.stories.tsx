@@ -10,7 +10,7 @@ import {
 } from './puzzle-stats-story.example';
 
 const meta = {
-  id: 'screens-puzzles-stats-log',
+  id: 'screens-puzzle-feed-stats-log',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Stats log',
   component: PuzzleStatsScreenView,
   tags: ['autodocs'],

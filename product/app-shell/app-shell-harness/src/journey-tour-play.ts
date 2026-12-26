@@ -79,7 +79,7 @@ function editFeed(d: Device): Transition[] {
     via('The puzzle becomes ready', 'Puzzles: Solving', async () => {
       await solving(d);
     }),
-    via('Opens puzzle feed choices', 'App: Puzzle feed', async () => {
+    via('Opens puzzle feed choices', 'App: Puzzle Feed', async () => {
       await w.s.apply(openPuzzleFeedSettings, d.id);
       await d.see(H.puzzleFeedOffsetIncrease);
     }),

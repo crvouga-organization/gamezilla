@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { DailyPuzzleArchiveScreenView } from './daily-puzzle-archive-screen-view';
 
 const meta = {
-  id: 'screens-puzzles-daily-archive',
+  id: 'screens-daily-puzzle-archive',
   title: 'Screens/Puzzle Practice/Daily Puzzles/Daily Puzzle Archive',
   component: DailyPuzzleArchiveScreenView,
   tags: ['autodocs'],

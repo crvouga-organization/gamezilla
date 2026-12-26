@@ -18,7 +18,7 @@ import { createMemo, Show } from 'solid-js';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { newCandidate } from './word-tiles-candidate';
 import { boardCells } from './word-tiles-cells';
-import { DailyPractice } from './word-tiles-daily';
+import { DailyPuzzlesLink } from './word-tiles-daily-puzzles-link';
 import {
   framePosition,
   WordTilesPuzzlePlayerView,
@@ -36,7 +36,7 @@ export function WordTilesPuzzlePlayer(
   });
   const disabled = () => props.disabled || props.readOnly === true;
   return (
-    <DailyPractice
+    <DailyPuzzlesLink
       disabled={disabled() || props.context?.kind === 'playtest'}
       library={openLibrary}
     >
@@ -51,7 +51,7 @@ export function WordTilesPuzzlePlayer(
         lexicon={lexicon.state()}
         onRetryLexicon={lexicon.retry}
       />
-    </DailyPractice>
+    </DailyPuzzlesLink>
   );
 }
 

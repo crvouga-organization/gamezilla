@@ -25,7 +25,7 @@ const WHOLE_LINE: PuzzleScene = {
 };
 
 const meta = {
-  id: 'screens-puzzles-result',
+  id: 'screens-puzzle-feed-result',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Result',
   component: ChessPuzzleBoard,
   tags: ['autodocs'],

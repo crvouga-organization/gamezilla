@@ -536,7 +536,7 @@ A daily puzzle changes at midnight UTC, but it is chosen on each device from tha
 
 **Limits.** The choice is stored on the device, so another device may show another puzzle.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-daily.ts), [source](../../product/play/game-puzzle-client/src/puzzle-daily-view.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-daily.test.tsx), [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-daily.ts), [source](../../product/play/game-puzzle-client/src/puzzle-feed-daily-view.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-feed-daily.test.tsx), [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu)
 
 #### ours.daily-puzzle.connect-four
 
@@ -572,13 +572,13 @@ Proof: [source](../../product/games/light-cycles/light-cycles-client/src/light-c
 
 present · 2/5
 
-One shared daily challenge is picked by UTC date with a countdown to the next one. It walks through the 1,059 shipped pack puzzles in their pack order, one a day.
+One shared Daily Puzzle is picked by UTC date with a countdown to the next one. It walks through the 1,059 shipped pack puzzles in their pack order, one a day.
 
 **Why.** Tomorrow's daily is simply the next puzzle in a pack anyone can already open, so it can be solved early, stays at one difficulty for weeks, and has no streak, archive or comparison.
 
 **Limits.** Searched streak, calendar and leaderboard in the daily files: not found.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-daily-challenge.tsx), [source](../../product/play/game-puzzle-client/src/content-daily-puzzle.ts), [test](../../product/play/game-puzzle-client/tests/content-daily-challenge.test.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/daily-pack-puzzle.test.ts), [test](../../product/app-shell/app-shell-harness/tests/daily-pack-challenge.test.ts), [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts), [test](../../product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts), [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks)
 
 #### ours.daily-puzzle.pong
 
@@ -604,13 +604,13 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-game-c
 
 present · 2/5
 
-One shared daily challenge is picked by UTC date with a countdown to the next one. It walks through the 1,092 shipped pack puzzles in their pack order, one a day.
+One shared Daily Puzzle is picked by UTC date with a countdown to the next one. It walks through the 1,092 shipped pack puzzles in their pack order, one a day.
 
 **Why.** Tomorrow's daily is simply the next puzzle in a pack anyone can already open, so it can be solved early, stays at one difficulty for weeks, and has no streak, archive or comparison.
 
 **Limits.** Searched streak, calendar and leaderboard in the daily files: not found.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-daily-challenge.tsx), [source](../../product/play/game-puzzle-client/src/content-daily-puzzle.ts), [test](../../product/play/game-puzzle-client/tests/content-daily-challenge.test.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/daily-pack-puzzle.test.ts), [test](../../product/app-shell/app-shell-harness/tests/daily-pack-challenge.test.ts)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts), [test](../../product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts)
 
 #### ours.daily-puzzle.word-tiles
 
@@ -620,7 +620,7 @@ One shared daily word challenge is picked by UTC date by walking through 144 shi
 
 **Why.** With 144 puzzles the cycle repeats in under five months, and there is no shared score table or streak.
 
-Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-daily.tsx), [source](../../product/play/game-puzzle-client/src/content-daily-puzzle.ts), [source](../../product/games/word-tiles/word-tiles-shared/src/word-tiles-seed-packs.ts), [test](../../product/game-catalog/game-plugins-harness/tests/daily-pack-puzzle.test.ts)
+Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-daily-puzzles-link.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [source](../../product/games/word-tiles/word-tiles-shared/src/word-tiles-seed-packs.ts), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts)
 
 #### ours.dark-appearance
 
@@ -2752,7 +2752,7 @@ The product counts puzzles solved in a row, best puzzle streak, survival runs an
 
 **Limits.** Searched for streak, daily, consecutive and day count in puzzle, profile and history source.
 
-Proof: [source](../../product/play/game-puzzle-shared/src/stats.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [source](../../product/play/game-puzzle-client/src/content-daily-challenge.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-survival.tsx), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx)
+Proof: [source](../../product/play/game-puzzle-shared/src/stats.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-survival.tsx), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx)
 
 #### ours.structured-lessons
 

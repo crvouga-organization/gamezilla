@@ -60,7 +60,7 @@ function ReviewStory(props: ReviewStoryProps) {
 }
 
 const meta = {
-  id: 'screens-puzzles-review-session',
+  id: 'screens-puzzle-feed-review-session',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Review session',
   component: PuzzleReviewScreen,
   render: (args) => (

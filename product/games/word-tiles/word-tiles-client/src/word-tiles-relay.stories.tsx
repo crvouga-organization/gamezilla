@@ -16,7 +16,7 @@ import {
   type StoryObj,
 } from 'storybook-solidjs-vite';
 import { STORY_LEXICON } from './word-tiles-board-view.example';
-import { DailyPractice } from './word-tiles-daily';
+import { DailyPuzzlesLink } from './word-tiles-daily-puzzles-link';
 import { WordTilesPuzzlePlayerView } from './word-tiles-puzzle-player-view';
 
 const RELAY = wordTilesSeedPacks[0]?.puzzles[0];
@@ -58,7 +58,7 @@ type Story = StoryObj<typeof meta>;
 /** The way to today's daily puzzle, over a puzzle from a pack. */
 export const DailyPuzzleOpen: Story = {
   render: (args) => (
-    <DailyPractice disabled={false} library={args.onReturnToLibrary}>
+    <DailyPuzzlesLink disabled={false} library={args.onReturnToLibrary}>
       <WordTilesPuzzlePlayerView
         definition={args.definition}
         state={args.state}
@@ -68,12 +68,12 @@ export const DailyPuzzleOpen: Story = {
         onReturnToLibrary={args.onReturnToLibrary}
         onRetryLexicon={args.onRetryLexicon}
       />
-    </DailyPractice>
+    </DailyPuzzlesLink>
   ),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Daily word puzzle' })
+      await canvas.findByRole('button', { name: 'Daily Puzzles' })
     );
     await expect(args.onReturnToLibrary).toHaveBeenCalled();
   },

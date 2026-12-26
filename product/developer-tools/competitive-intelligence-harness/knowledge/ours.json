@@ -1525,15 +1525,15 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/puzzle-daily.ts"
+          "path": "product/play/game-puzzle-client/src/puzzle-feed-daily.ts"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/puzzle-daily-view.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-feed-daily-view.tsx"
         },
         {
           "kind": "test",
-          "path": "product/play/game-puzzle-client/tests/puzzle-daily.test.tsx"
+          "path": "product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-feed-daily.test.tsx"
         },
         {
           "kind": "observed",
@@ -1608,7 +1608,7 @@
       "feature": "daily-puzzle",
       "game": "numberlink",
       "status": "present",
-      "statement": "One shared daily challenge is picked by UTC date with a countdown to the next one. It walks through the 1,059 shipped pack puzzles in their pack order, one a day.",
+      "statement": "One shared Daily Puzzle is picked by UTC date with a countdown to the next one. It walks through the 1,059 shipped pack puzzles in their pack order, one a day.",
       "quality": {
         "rating": 2,
         "reason": "Tomorrow's daily is simply the next puzzle in a pack anyone can already open, so it can be solved early, stays at one difficulty for weeks, and has no streak, archive or comparison."
@@ -1616,23 +1616,23 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-daily-challenge.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-daily-puzzle.ts"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-daily.ts"
         },
         {
           "kind": "test",
-          "path": "product/play/game-puzzle-client/tests/content-daily-challenge.test.tsx"
+          "path": "product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx"
         },
         {
           "kind": "test",
-          "path": "product/game-catalog/game-plugins-harness/tests/daily-pack-puzzle.test.ts"
+          "path": "product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts"
         },
         {
           "kind": "test",
-          "path": "product/app-shell/app-shell-harness/tests/daily-pack-challenge.test.ts"
+          "path": "product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts"
         },
         {
           "kind": "observed",
@@ -1687,7 +1687,7 @@
       "feature": "daily-puzzle",
       "game": "sokoban",
       "status": "present",
-      "statement": "One shared daily challenge is picked by UTC date with a countdown to the next one. It walks through the 1,092 shipped pack puzzles in their pack order, one a day.",
+      "statement": "One shared Daily Puzzle is picked by UTC date with a countdown to the next one. It walks through the 1,092 shipped pack puzzles in their pack order, one a day.",
       "quality": {
         "rating": 2,
         "reason": "Tomorrow's daily is simply the next puzzle in a pack anyone can already open, so it can be solved early, stays at one difficulty for weeks, and has no streak, archive or comparison."
@@ -1695,23 +1695,23 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-daily-challenge.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-daily-puzzle.ts"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-daily.ts"
         },
         {
           "kind": "test",
-          "path": "product/play/game-puzzle-client/tests/content-daily-challenge.test.tsx"
+          "path": "product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx"
         },
         {
           "kind": "test",
-          "path": "product/game-catalog/game-plugins-harness/tests/daily-pack-puzzle.test.ts"
+          "path": "product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts"
         },
         {
           "kind": "test",
-          "path": "product/app-shell/app-shell-harness/tests/daily-pack-challenge.test.ts"
+          "path": "product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts"
         }
       ],
       "limitations": [
@@ -1730,11 +1730,11 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/games/word-tiles/word-tiles-client/src/word-tiles-daily.tsx"
+          "path": "product/games/word-tiles/word-tiles-client/src/word-tiles-daily-puzzles-link.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-daily-puzzle.ts"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-daily.ts"
         },
         {
           "kind": "source",
@@ -1742,7 +1742,7 @@
         },
         {
           "kind": "test",
-          "path": "product/game-catalog/game-plugins-harness/tests/daily-pack-puzzle.test.ts"
+          "path": "product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts"
         }
       ],
       "limitations": []
@@ -8474,7 +8474,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-daily-challenge.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx"
         },
         {
           "kind": "source",

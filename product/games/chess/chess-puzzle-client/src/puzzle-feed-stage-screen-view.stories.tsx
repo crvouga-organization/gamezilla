@@ -16,7 +16,7 @@ import {
 } from './chess-puzzle-story.example';
 
 const meta = {
-  id: 'screens-puzzles-stage',
+  id: 'screens-puzzle-feed-stage',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Stage',
   component: ChessPuzzleBoard,
   tags: ['autodocs'],

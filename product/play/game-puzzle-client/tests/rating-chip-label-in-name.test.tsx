@@ -16,7 +16,7 @@ test("a hidden puzzle rating inside a button says nothing the button's name leav
   const { container } = render(() => (
     <Activate intent="open-edition" run={() => {}}>
       <Supplement purpose="description">
-        Puzzle feed. Automatic target 1500.
+        Puzzle Feed. Automatic target 1500.
       </Supplement>
       <Narrative purpose="identifier">pool01</Narrative>
       <PuzzleRating rating={null} />
@@ -32,7 +32,7 @@ test('a hidden puzzle rating keeps its prefix out of the visible label', () => {
   const { container } = render(() => (
     <Activate intent="open-edition" run={() => {}}>
       <Supplement purpose="description">
-        Puzzle feed. Automatic target 1500.
+        Puzzle Feed. Automatic target 1500.
       </Supplement>
       <Narrative purpose="instruction">Puzzle</Narrative>
       <PuzzleRating rating={null} prefix="Puzzle rating" />

@@ -6,7 +6,7 @@ import { PuzzleFeedSetupView } from './puzzle-feed-setup-view';
 import { STORY_FEED, STORY_FEED_CONFIG } from './puzzle-screen-story.example';
 
 const meta = {
-  id: 'screens-puzzles-setup',
+  id: 'screens-puzzle-feed-setup',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Setup',
   component: PuzzleFeedSetupView,
   decorators: [

@@ -3,7 +3,7 @@ import { CatalogueLoadScreenView } from './catalogue-load-screen-view';
 import { STORY_LOAD_ARGS } from './catalogue-load-story.example';
 
 const meta = {
-  id: 'screens-puzzles-import-status',
+  id: 'screens-puzzle-feed-import-status',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Import status',
   component: CatalogueLoadScreenView,
   tags: ['autodocs'],

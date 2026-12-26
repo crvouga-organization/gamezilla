@@ -71,10 +71,10 @@ export function sharedScreens(
   const toHub = () => navigation.show(SHARED_GAME_SCREEN.historyHome);
   return [
     ...playScreens(game, offers, navigation),
-    ...contentSharedScreens(game, navigation),
+    ...puzzlePacksScreens(game, navigation),
     ...(game.puzzleFeed === undefined
       ? []
-      : puzzleScreens(historyHub(game, offers), toHub)),
+      : puzzleFeedScreens(historyHub(game, offers), toHub)),
     ...(offersTournaments(offers)
       ? [
           {
@@ -167,22 +167,22 @@ function playScreens(
   ];
 }
 
-function contentSharedScreens(
+function puzzlePacksScreens(
   game: GameClient,
   navigation: VisitedGameScreen
 ): readonly SharedScreen[] {
   const content = game.shared.puzzlePacks;
-  const contentClient = game.puzzlePacks;
-  if (contentClient === undefined || content === undefined) return [];
+  const puzzlePacksClient = game.puzzlePacks;
+  if (puzzlePacksClient === undefined || content === undefined) return [];
   const id = game.shared.id;
-  return contentScreens(game).map(({ screen, section }) => ({
+  return puzzlePackSections(game).map(({ screen, section }) => ({
     screen,
     Screen: () => (
       <PuzzlePacksExperience
         gameId={id}
         title={game.title}
         content={content}
-        client={contentClient}
+        client={puzzlePacksClient}
         section={section}
         onOpenPacks={() => navigation.show(SHARED_GAME_SCREEN.puzzlePacksHome)}
         onBack={navigation.showChoices}
@@ -191,13 +191,13 @@ function contentSharedScreens(
   }));
 }
 
-function contentScreens(
+function puzzlePackSections(
   game: GameClient
 ): readonly { screen: string; section: ContentSection }[] {
   return [
     { screen: SHARED_GAME_SCREEN.puzzlePacksHome, section: 'play' },
     { screen: SHARED_GAME_SCREEN.puzzleBuildHome, section: 'build' },
-    ...(contentHistory(game)
+    ...(hasPuzzlePacksHistory(game)
       ? [
           {
             screen: SHARED_GAME_SCREEN.puzzleHistoryHome,
@@ -208,7 +208,7 @@ function contentScreens(
   ];
 }
 
-function contentHistory(game: GameClient): boolean {
+function hasPuzzlePacksHistory(game: GameClient): boolean {
   return game.puzzlePacks !== undefined && game.puzzleFeed === undefined;
 }
 
@@ -218,7 +218,7 @@ function historyScreens(
   navigation: GameScreen
 ): readonly SharedScreen[] {
   if (!offers('history')) return [];
-  const puzzleStats = game.puzzles
+  const puzzleStats = game.puzzleFeed
     ? () => <GameHistoryHomeScreenView onOpen={navigation.show} />
     : undefined;
   const Screen = () => (
@@ -282,7 +282,7 @@ function settingsScreen(
   ];
 }
 
-function puzzleScreens(hub: boolean, toHub: () => void): SharedScreen[] {
+function puzzleFeedScreens(hub: boolean, toHub: () => void): SharedScreen[] {
   return [
     {
       screen: SHARED_GAME_SCREEN.puzzleFeedHome,
@@ -316,7 +316,7 @@ function historyChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
       screen: SHARED_GAME_SCREEN.historyHome,
       title: () => <Trans>History and stats</Trans>,
     });
-  if (contentHistory(game))
+  if (hasPuzzlePacksHistory(game))
     choices.push({
       screen: SHARED_GAME_SCREEN.puzzleHistoryHome,
       title: () =>

@@ -277,7 +277,7 @@ for (const [width, height] of [
   }) => {
     await openGame(
       page,
-      'screens-puzzles-stage--wrong-move&args=ratingChange:unrated;elapsedMs:160000',
+      'screens-puzzle-feed-stage--wrong-move&args=ratingChange:unrated;elapsedMs:160000',
       width,
       height
     );

@@ -311,7 +311,7 @@ function editPuzzleDifficulty(
 ): Transition[] {
   const w = d.w;
   return [
-    via('Opens puzzle feed choices', 'App: Puzzle feed', async () => {
+    via('Opens puzzle feed choices', 'App: Puzzle Feed', async () => {
       await w.s.apply(openPuzzleFeedSettings, d.id);
       await d.see(H.puzzleFeedOffsetIncrease);
     }),

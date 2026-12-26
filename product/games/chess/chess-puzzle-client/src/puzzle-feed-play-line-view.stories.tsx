@@ -15,7 +15,7 @@ import {
 } from './chess-puzzle-story.example';
 
 const meta = {
-  id: 'screens-puzzles-stage-line',
+  id: 'screens-puzzle-feed-stage-line',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Stage line',
   component: ChessPuzzleBoard,
   tags: ['autodocs'],

@@ -10,7 +10,7 @@ import {
 } from './catalogue-load-story.example';
 
 const meta = {
-  id: 'screens-puzzles-import',
+  id: 'screens-puzzle-feed-import',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Import',
   component: CatalogueLoadScreenView,
   tags: ['autodocs'],

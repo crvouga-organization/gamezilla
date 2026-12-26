@@ -10,7 +10,7 @@ import {
 } from './puzzle-screen-story.example';
 
 const meta = {
-  id: 'screens-space-puzzles-grid-stage',
+  id: 'screens-puzzle-feed-grid-stage',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Grid Stage',
   component: PuzzleFeedStageScreenView,
   tags: ['autodocs'],

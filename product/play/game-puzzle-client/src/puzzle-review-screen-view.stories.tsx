@@ -50,7 +50,7 @@ function renderAt(
 }
 
 const meta = {
-  id: 'screens-puzzles-review',
+  id: 'screens-puzzle-feed-review',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Review',
   component: PuzzleReviewScreenView,
   tags: ['autodocs'],

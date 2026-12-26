@@ -16,7 +16,7 @@ const waiting = (id: string, title: string): DailyPuzzleGameToday => ({
 });
 
 const meta = {
-  id: 'screens-puzzles-daily',
+  id: 'screens-daily-puzzles',
   title: 'Screens/Puzzle Practice/Daily Puzzles/Today',
   component: DailyPuzzlesScreenView,
   tags: ['autodocs'],

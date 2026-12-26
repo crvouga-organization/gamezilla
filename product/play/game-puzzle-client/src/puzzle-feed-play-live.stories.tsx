@@ -33,7 +33,7 @@ function PlayStory(props: PlayStoryProps) {
 }
 
 const meta = {
-  id: 'screens-puzzles-in-a-space',
+  id: 'screens-puzzle-feed-in-a-space',
   title: 'Screens/Space/Puzzle Practice/Puzzle Feed/In a space',
   component: PuzzleFeedPlayScreen,
   render: (args) => <PlayStory role={args.role} state={args.state} />,

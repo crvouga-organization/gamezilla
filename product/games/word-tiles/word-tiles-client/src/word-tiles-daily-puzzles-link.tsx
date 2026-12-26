@@ -5,7 +5,7 @@ import type { JSX } from '@solidjs/web';
 import { type ParentProps, Show } from 'solid-js';
 
 /** The way from any word puzzle to the daily one, kept in the puzzle library. */
-export function DailyPractice(
+export function DailyPuzzlesLink(
   props: ParentProps<{ disabled: boolean; library: () => void }>
 ): JSX.Element {
   return (
@@ -14,7 +14,7 @@ export function DailyPractice(
         <Section purpose="boardControls">
           <Action
             purpose="alternative"
-            label={t`Daily word puzzle`}
+            label={t`Daily Puzzles`}
             run={props.library}
           />
         </Section>
