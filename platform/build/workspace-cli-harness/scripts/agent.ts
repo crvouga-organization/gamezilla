@@ -24,7 +24,7 @@ search text [--ast]                         rg literal or ast-grep pattern
 check [--path workspace | --full]            changed owners or release
 check --tests --path file                    focused Bun tests
 types                                        one type check across packages
-fix [--path pkg] [--check | --write]         deterministic refactoring passes
+fix [--path pkg] [--lint] [--check | --write] deterministic refactoring passes
 diff | doctor | stats | bench
 metrics --session ID [--outcome success|failure]  local stats for commands with --session ID
 run [options] -- executable args...          bounded local command
@@ -82,7 +82,8 @@ async function dispatch(o: Options): Promise<Report> {
   if (o.cmd === 'scope') return (await import('./agent-scope')).scope(o.path);
   if (o.cmd === 'metrics') return (await import('./agent-metrics')).metrics(o);
   if (o.cmd === 'bench') return (await import('./agent-bench')).benchmark(o);
-  if (o.cmd === 'fix') return (await import('./refactor-cli')).fix(o);
+  if (o.cmd === 'fix')
+    return runLocalCommand(async () => (await import('./refactor-cli')).fix(o));
   return (await import('./agent-query')).query(o);
 }
 

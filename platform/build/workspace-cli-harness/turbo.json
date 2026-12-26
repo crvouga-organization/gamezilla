@@ -177,7 +177,7 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/biome.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/biome.shared.json",
-        "$TURBO_ROOT$/tsconfig.paths.json",
+        "$TURBO_ROOT$/tsconfig.json",
         "$TURBO_ROOT$/{product,platform}/tsconfig.json",
         "$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/package.json",
         "$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/turbo.json",

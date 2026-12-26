@@ -1,644 +1,1017 @@
 {
-  "extends": "./tsconfig.paths.json",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@apps/api/*": ["./apps/api/src/*"],
+      "@apps/api/worker": ["./apps/api/src/server.ts"],
+      "@apps/client/*": ["./apps/client/src/*"],
+      "@apps/developer-console/*": ["./apps/developer-console/src/*"],
+      "@apps/review-console/*": ["./apps/review-console/src/*"],
+      "@apps/stack/*": ["./apps/stack/src/*"],
+      "@platform/a11y-shared/*": ["./platform/ui/a11y-shared/src/*"],
+      "@platform/actor-shared/*": ["./platform/std/actor-shared/src/*"],
+      "@platform/alloy-server/*": [
+        "./platform/spec-languages/alloy-server/src/*"
+      ],
+      "@platform/alloy-shared/*": [
+        "./platform/spec-languages/alloy-shared/src/*"
+      ],
+      "@platform/assert-shared/*": ["./platform/std/assert-shared/src/*"],
+      "@platform/async-client/*": ["./platform/std/async-client/src/*"],
+      "@platform/async-local-shared/*": [
+        "./platform/std/async-local-shared/src/*"
+      ],
+      "@platform/async-shared/*": ["./platform/std/async-shared/src/*"],
+      "@platform/attribute-shared/*": ["./platform/std/attribute-shared/src/*"],
+      "@platform/browser-client/*": ["./platform/system/browser-client/src/*"],
+      "@platform/browser-contract-harness/*": [
+        "./platform/system/browser-contract-harness/src/*"
+      ],
+      "@platform/browser-database-scenarios-harness/*": [
+        "./platform/sql/browser-database-scenarios-harness/src/*"
+      ],
+      "@platform/browser-model-harness/*": [
+        "./platform/system/browser-model-harness/src/*"
+      ],
+      "@platform/browser-shared/*": ["./platform/system/browser-shared/src/*"],
+      "@platform/bun-test-solid-client/*": [
+        "./platform/testing/bun-test-solid-client/src/*"
+      ],
+      "@platform/cache-shared/*": ["./platform/std/cache-shared/src/*"],
+      "@platform/clock-client/*": ["./platform/std/clock-client/src/*"],
+      "@platform/clock-shared/*": ["./platform/std/clock-shared/src/*"],
+      "@platform/collab-shared/*": ["./platform/room/collab-shared/src/*"],
+      "@platform/conformance-server/*": [
+        "./platform/spec-languages/conformance-server/src/*"
+      ],
+      "@platform/conformance-shared/*": [
+        "./platform/spec-languages/conformance-shared/src/*"
+      ],
+      "@platform/database-url-policy-server/*": [
+        "./platform/sql/database-url-policy-server/src/*"
+      ],
+      "@platform/database-url-policy-shared/*": [
+        "./platform/sql/database-url-policy-shared/src/*"
+      ],
+      "@platform/db-indexes-formal-harness/*": [
+        "./platform/db/db-indexes-formal-harness/src/*"
+      ],
+      "@platform/db-indexes-harness/*": [
+        "./platform/db/db-indexes-harness/src/*"
+      ],
+      "@platform/db-indexes-postgres-shared/*": [
+        "./platform/db/db-indexes-postgres-shared/src/*"
+      ],
+      "@platform/db-indexes-shared/*": [
+        "./platform/db/db-indexes-shared/src/*"
+      ],
+      "@platform/db-indexes-sqlite-shared/*": [
+        "./platform/db/db-indexes-sqlite-shared/src/*"
+      ],
+      "@platform/db-schema-harness/*": [
+        "./platform/db/db-schema-harness/src/*"
+      ],
+      "@platform/db-schema-postgres-server/*": [
+        "./platform/db/db-schema-postgres-server/src/*"
+      ],
+      "@platform/db-schema-postgres-shared/*": [
+        "./platform/db/db-schema-postgres-shared/src/*"
+      ],
+      "@platform/db-schema-shared/*": ["./platform/db/db-schema-shared/src/*"],
+      "@platform/db-schema-sqlite-shared/*": [
+        "./platform/db/db-schema-sqlite-shared/src/*"
+      ],
+      "@platform/db-seed-shared/*": ["./platform/db/db-seed-shared/src/*"],
+      "@platform/deterministic-scenario-shared/*": [
+        "./platform/testing/deterministic-scenario-shared/src/*"
+      ],
+      "@platform/dev-owner-server/*": [
+        "./platform/build/dev-owner-server/src/*"
+      ],
+      "@platform/device-capacitor-client/*": [
+        "./platform/device/device-capacitor-client/src/*"
+      ],
+      "@platform/device-client/*": ["./platform/device/device-client/src/*"],
+      "@platform/device-shared/*": ["./platform/device/device-shared/src/*"],
+      "@platform/dmn-server/*": ["./platform/spec-languages/dmn-server/src/*"],
+      "@platform/dmn-shared/*": ["./platform/spec-languages/dmn-shared/src/*"],
+      "@platform/entity-store-shared/*": [
+        "./platform/db/entity-store-shared/src/*"
+      ],
+      "@platform/equal-shared/*": ["./platform/std/equal-shared/src/*"],
+      "@platform/exploratory-testing-shared/*": [
+        "./platform/testing/exploratory-testing-shared/src/*"
+      ],
+      "@platform/fs-server/*": ["./platform/system/fs-server/src/*"],
+      "@platform/gherkin-server/*": [
+        "./platform/spec-languages/gherkin-server/src/*"
+      ],
+      "@platform/gherkin-shared/*": [
+        "./platform/spec-languages/gherkin-shared/src/*"
+      ],
+      "@platform/git-shared/*": ["./platform/system/git-shared/src/*"],
+      "@platform/glicko2-shared/*": [
+        "./platform/matchmaking/glicko2-shared/src/*"
+      ],
+      "@platform/glob-match-shared/*": [
+        "./platform/std/glob-match-shared/src/*"
+      ],
+      "@platform/http-client-shared/*": [
+        "./platform/system/http-client-shared/src/*"
+      ],
+      "@platform/http-context-client/*": [
+        "./platform/system/http-context-client/src/*"
+      ],
+      "@platform/i18n-shared/*": ["./platform/i18n/i18n-shared/src/*"],
+      "@platform/intl-format-client/*": [
+        "./platform/i18n/intl-format-client/src/*"
+      ],
+      "@platform/keyword-shared/*": ["./platform/std/keyword-shared/src/*"],
+      "@platform/kv-client/*": ["./platform/kv/kv-client/src/*"],
+      "@platform/kv-postgres-shared/*": [
+        "./platform/kv/kv-postgres-shared/src/*"
+      ],
+      "@platform/kv-shared/*": ["./platform/kv/kv-shared/src/*"],
+      "@platform/kv-web-client/*": ["./platform/kv/kv-web-client/src/*"],
+      "@platform/layout-stability-shared/*": [
+        "./platform/observability/layout-stability-shared/src/*"
+      ],
+      "@platform/lingui-solid-client/*": [
+        "./platform/i18n/lingui-solid-client/src/*"
+      ],
+      "@platform/logger-client/*": [
+        "./platform/observability/logger-client/src/*"
+      ],
+      "@platform/logger-shared/*": [
+        "./platform/observability/logger-shared/src/*"
+      ],
+      "@platform/matchmaking-formal-harness/*": [
+        "./platform/matchmaking/matchmaking-formal-harness/src/*"
+      ],
+      "@platform/matchmaking-harness/*": [
+        "./platform/matchmaking/matchmaking-harness/src/*"
+      ],
+      "@platform/matchmaking-server/*": [
+        "./platform/matchmaking/matchmaking-server/src/*"
+      ],
+      "@platform/matchmaking-shared/*": [
+        "./platform/matchmaking/matchmaking-shared/src/*"
+      ],
+      "@platform/matchmaking-sql-server/*": [
+        "./platform/matchmaking/matchmaking-sql-server/src/*"
+      ],
+      "@platform/matchmaking-sql-shared/*": [
+        "./platform/matchmaking/matchmaking-sql-shared/src/*"
+      ],
+      "@platform/message-shared/*": ["./platform/std/message-shared/src/*"],
+      "@platform/ndjson-client/*": ["./platform/system/ndjson-client/src/*"],
+      "@platform/ndjson-server/*": ["./platform/system/ndjson-server/src/*"],
+      "@platform/ndjson-shared/*": ["./platform/system/ndjson-shared/src/*"],
+      "@platform/notification-adapter-shared/*": [
+        "./platform/system/notification-adapter-shared/src/*"
+      ],
+      "@platform/object-store-client/*": [
+        "./platform/object-store/object-store-client/src/*"
+      ],
+      "@platform/object-store-node-fs-server/*": [
+        "./platform/object-store/object-store-node-fs-server/src/*"
+      ],
+      "@platform/object-store-node-fs-shared/*": [
+        "./platform/object-store/object-store-node-fs-shared/src/*"
+      ],
+      "@platform/object-store-opfs-client/*": [
+        "./platform/object-store/object-store-opfs-client/src/*"
+      ],
+      "@platform/object-store-opfs-shared/*": [
+        "./platform/object-store/object-store-opfs-shared/src/*"
+      ],
+      "@platform/object-store-s3-shared/*": [
+        "./platform/object-store/object-store-s3-shared/src/*"
+      ],
+      "@platform/object-store-shared/*": [
+        "./platform/object-store/object-store-shared/src/*"
+      ],
+      "@platform/observability-archive-shared/*": [
+        "./platform/observability/observability-archive-shared/src/*"
+      ],
+      "@platform/observability-cli-shared/*": [
+        "./platform/observability/observability-cli-shared/src/*"
+      ],
+      "@platform/observability-client/*": [
+        "./platform/observability/observability-client/src/*"
+      ],
+      "@platform/observability-mcp-shared/*": [
+        "./platform/observability/observability-mcp-shared/src/*"
+      ],
+      "@platform/observability-runtime-shared/*": [
+        "./platform/observability/observability-runtime-shared/src/*"
+      ],
+      "@platform/observability-server/*": [
+        "./platform/observability/observability-server/src/*"
+      ],
+      "@platform/observability-shared/*": [
+        "./platform/observability/observability-shared/src/*"
+      ],
+      "@platform/observability-transport-client/*": [
+        "./platform/observability/observability-transport-client/src/*"
+      ],
+      "@platform/openslo-server/*": [
+        "./platform/spec-languages/openslo-server/src/*"
+      ],
+      "@platform/openslo-shared/*": [
+        "./platform/spec-languages/openslo-shared/src/*"
+      ],
+      "@platform/os-server/*": ["./platform/system/os-server/src/*"],
+      "@platform/os-shared/*": ["./platform/system/os-shared/src/*"],
+      "@platform/outbox-formal-harness/*": [
+        "./platform/outbox/outbox-formal-harness/src/*"
+      ],
+      "@platform/outbox-shared/*": ["./platform/outbox/outbox-shared/src/*"],
+      "@platform/payments-app-stores-server/*": [
+        "./platform/payments/payments-app-stores-server/src/*"
+      ],
+      "@platform/payments-harness/*": [
+        "./platform/payments/payments-harness/src/*"
+      ],
+      "@platform/payments-paddle-harness/*": [
+        "./platform/payments/payments-paddle-harness/src/*"
+      ],
+      "@platform/payments-paddle-shared/*": [
+        "./platform/payments/payments-paddle-shared/src/*"
+      ],
+      "@platform/payments-providers-server/*": [
+        "./platform/payments/payments-providers-server/src/*"
+      ],
+      "@platform/payments-shared/*": [
+        "./platform/payments/payments-shared/src/*"
+      ],
+      "@platform/payments-stripe-harness/*": [
+        "./platform/payments/payments-stripe-harness/src/*"
+      ],
+      "@platform/payments-stripe-server/*": [
+        "./platform/payments/payments-stripe-server/src/*"
+      ],
+      "@platform/payments-stripe-shared/*": [
+        "./platform/payments/payments-stripe-shared/src/*"
+      ],
+      "@platform/policy-shared/*": ["./platform/policy/policy-shared/src/*"],
+      "@platform/polyfill-shared/*": ["./platform/std/polyfill-shared/src/*"],
+      "@platform/postgres-emulates-server/*": [
+        "./platform/sql/postgres-emulates-server/src/*"
+      ],
+      "@platform/postgres-local-shared/*": [
+        "./platform/sql/postgres-local-shared/src/*"
+      ],
+      "@platform/postgres-sqlite-compat-shared/*": [
+        "./platform/sql/postgres-sqlite-compat-shared/src/*"
+      ],
+      "@platform/property-shared/*": [
+        "./platform/testing/property-shared/src/*"
+      ],
+      "@platform/pubsub-contract-harness/*": [
+        "./platform/pubsub/pubsub-contract-harness/src/*"
+      ],
+      "@platform/pubsub-shared/*": ["./platform/pubsub/pubsub-shared/src/*"],
+      "@platform/pubsub-websocket-server/*": [
+        "./platform/pubsub/pubsub-websocket-server/src/*"
+      ],
+      "@platform/pubsub-websocket-shared/*": [
+        "./platform/pubsub/pubsub-websocket-shared/src/*"
+      ],
+      "@platform/quint-server/*": [
+        "./platform/spec-languages/quint-server/src/*"
+      ],
+      "@platform/quint-shared/*": [
+        "./platform/spec-languages/quint-shared/src/*"
+      ],
+      "@platform/regression-testing-harness/*": [
+        "./platform/testing/regression-testing-harness/src/*"
+      ],
+      "@platform/resource-naming-shared/*": [
+        "./platform/build/resource-naming-shared/src/*"
+      ],
+      "@platform/response-rules-shared/*": [
+        "./platform/std/response-rules-shared/src/*"
+      ],
+      "@platform/room-adapter-bun-server/*": [
+        "./platform/room/room-adapter-bun-server/src/*"
+      ],
+      "@platform/room-adapter-durable-object-server/*": [
+        "./platform/room/room-adapter-durable-object-server/src/*"
+      ],
+      "@platform/room-adapter-durable-object-shared/*": [
+        "./platform/room/room-adapter-durable-object-shared/src/*"
+      ],
+      "@platform/room-adapter-memory-shared/*": [
+        "./platform/room/room-adapter-memory-shared/src/*"
+      ],
+      "@platform/room-adapter-web-shared/*": [
+        "./platform/room/room-adapter-web-shared/src/*"
+      ],
+      "@platform/room-client/*": ["./platform/room/room-client/src/*"],
+      "@platform/room-formal-harness/*": [
+        "./platform/room/room-formal-harness/src/*"
+      ],
+      "@platform/room-harness/*": ["./platform/room/room-harness/src/*"],
+      "@platform/room-server/*": ["./platform/room/room-server/src/*"],
+      "@platform/room-shared/*": ["./platform/room/room-shared/src/*"],
+      "@platform/s3-server/*": ["./platform/object-store/s3-server/src/*"],
+      "@platform/secret-store-shared/*": [
+        "./platform/secrets/secret-store-shared/src/*"
+      ],
+      "@platform/secret-string-shared/*": [
+        "./platform/secrets/secret-string-shared/src/*"
+      ],
+      "@platform/secrets-config-server/*": [
+        "./platform/secrets/secrets-config-server/src/*"
+      ],
+      "@platform/secrets-config-shared/*": [
+        "./platform/secrets/secrets-config-shared/src/*"
+      ],
+      "@platform/secure-storage-client/*": [
+        "./platform/secrets/secure-storage-client/src/*"
+      ],
+      "@platform/secure-storage-shared/*": [
+        "./platform/secrets/secure-storage-shared/src/*"
+      ],
+      "@platform/secure-storage-web-client/*": [
+        "./platform/secrets/secure-storage-web-client/src/*"
+      ],
+      "@platform/service-scenarios-harness/*": [
+        "./platform/testing/service-scenarios-harness/src/*"
+      ],
+      "@platform/sign-in-client/*": ["./platform/sign-in/sign-in-client/src/*"],
+      "@platform/sign-in-harness/*": [
+        "./platform/sign-in/sign-in-harness/src/*"
+      ],
+      "@platform/sign-in-inhouse-client/*": [
+        "./platform/sign-in/sign-in-inhouse-client/src/*"
+      ],
+      "@platform/sign-in-inhouse-harness/*": [
+        "./platform/sign-in/sign-in-inhouse-harness/src/*"
+      ],
+      "@platform/sign-in-inhouse-server/*": [
+        "./platform/sign-in/sign-in-inhouse-server/src/*"
+      ],
+      "@platform/sign-in-inhouse-shared/*": [
+        "./platform/sign-in/sign-in-inhouse-shared/src/*"
+      ],
+      "@platform/sign-in-scenarios-harness/*": [
+        "./platform/sign-in/sign-in-scenarios-harness/src/*"
+      ],
+      "@platform/sign-in-shared/*": ["./platform/sign-in/sign-in-shared/src/*"],
+      "@platform/solid-context-client/*": [
+        "./platform/ui/solid-context-client/src/*"
+      ],
+      "@platform/sounds-client/*": ["./platform/sounds/sounds-client/src/*"],
+      "@platform/sounds-shared/*": ["./platform/sounds/sounds-shared/src/*"],
+      "@platform/sql-cli-prod-server/*": [
+        "./platform/sql/sql-cli-prod-server/src/*"
+      ],
+      "@platform/sql-cli-prod-shared/*": [
+        "./platform/sql/sql-cli-prod-shared/src/*"
+      ],
+      "@platform/sql-cli-shared/*": ["./platform/sql/sql-cli-shared/src/*"],
+      "@platform/sql-client-harness/*": [
+        "./platform/sql/sql-client-harness/src/*"
+      ],
+      "@platform/sql-client-postgres-server/*": [
+        "./platform/sql/sql-client-postgres-server/src/*"
+      ],
+      "@platform/sql-client-postgres-shared/*": [
+        "./platform/sql/sql-client-postgres-shared/src/*"
+      ],
+      "@platform/sql-client-shared/*": [
+        "./platform/sql/sql-client-shared/src/*"
+      ],
+      "@platform/sql-client-sqlite-client/*": [
+        "./platform/sql/sql-client-sqlite-client/src/*"
+      ],
+      "@platform/sql-client-sqlite-server/*": [
+        "./platform/sql/sql-client-sqlite-server/src/*"
+      ],
+      "@platform/sql-client-sqlite-shared/*": [
+        "./platform/sql/sql-client-sqlite-shared/src/*"
+      ],
+      "@platform/sql-client-sqlite-web-client/*": [
+        "./platform/sql/sql-client-sqlite-web-client/src/*"
+      ],
+      "@platform/sql-client-sqlite-web-server/*": [
+        "./platform/sql/sql-client-sqlite-web-server/src/*"
+      ],
+      "@platform/sql-client-sqlite-web-shared/*": [
+        "./platform/sql/sql-client-sqlite-web-shared/src/*"
+      ],
+      "@platform/sql-context-client/*": [
+        "./platform/sql/sql-context-client/src/*"
+      ],
+      "@platform/sql-shared/*": ["./platform/sql/sql-shared/src/*"],
+      "@platform/srp-lint-harness/*": [
+        "./platform/build/srp-lint-harness/src/*"
+      ],
+      "@platform/storage-and-pubsub-scenarios-harness/*": [
+        "./platform/testing/storage-and-pubsub-scenarios-harness/src/*"
+      ],
+      "@platform/storage-scenarios-harness/*": [
+        "./platform/db/storage-scenarios-harness/src/*"
+      ],
+      "@platform/sync-engine-client/*": [
+        "./platform/sync-engine/sync-engine-client/src/*"
+      ],
+      "@platform/sync-engine-harness/*": [
+        "./platform/sync-engine/sync-engine-harness/src/*"
+      ],
+      "@platform/sync-engine-results-shared/*": [
+        "./platform/sync-engine/sync-engine-results-shared/src/*"
+      ],
+      "@platform/sync-engine-server/*": [
+        "./platform/sync-engine/sync-engine-server/src/*"
+      ],
+      "@platform/sync-engine-shared/*": [
+        "./platform/sync-engine/sync-engine-shared/src/*"
+      ],
+      "@platform/sync-engine-snapshots-client/*": [
+        "./platform/sync-engine/sync-engine-snapshots-client/src/*"
+      ],
+      "@platform/sync-engine-wire-client/*": [
+        "./platform/sync-engine/sync-engine-wire-client/src/*"
+      ],
+      "@platform/test-console-shared/*": [
+        "./platform/testing/test-console-shared/src/*"
+      ],
+      "@platform/test-runtime-shared/*": [
+        "./platform/testing/test-runtime-shared/src/*"
+      ],
+      "@platform/text-safety-shared/*": [
+        "./platform/text-safety/text-safety-shared/src/*"
+      ],
+      "@platform/ts-reset-shared/*": ["./platform/std/ts-reset-shared/src/*"],
+      "@platform/tts-client/*": ["./platform/tts/tts-client/src/*"],
+      "@platform/tts-elevenlabs-shared/*": [
+        "./platform/tts/tts-elevenlabs-shared/src/*"
+      ],
+      "@platform/tts-server/*": ["./platform/tts/tts-server/src/*"],
+      "@platform/tts-shared/*": ["./platform/tts/tts-shared/src/*"],
+      "@platform/turn-game-shared/*": [
+        "./platform/turn-game/turn-game-shared/src/*"
+      ],
+      "@platform/ui-devtools-shared/*": [
+        "./platform/ui/ui-devtools-shared/src/*"
+      ],
+      "@platform/ui-testing-bun-webview-server/*": [
+        "./platform/testing/ui-testing-bun-webview-server/src/*"
+      ],
+      "@platform/ui-testing-bun-webview-shared/*": [
+        "./platform/testing/ui-testing-bun-webview-shared/src/*"
+      ],
+      "@platform/ui-testing-shared/*": [
+        "./platform/testing/ui-testing-shared/src/*"
+      ],
+      "@platform/ui-testing-solid-dom-client/*": [
+        "./platform/testing/ui-testing-solid-dom-client/src/*"
+      ],
+      "@platform/ui-testing-solid-dom-shared/*": [
+        "./platform/testing/ui-testing-solid-dom-shared/src/*"
+      ],
+      "@platform/uuid-client/*": ["./platform/std/uuid-client/src/*"],
+      "@platform/uuid-shared/*": ["./platform/std/uuid-shared/src/*"],
+      "@platform/vite-exports-server/*": [
+        "./platform/build/vite-exports-server/src/*"
+      ],
+      "@platform/word-filter-shared/*": [
+        "./platform/text-safety/word-filter-shared/src/*"
+      ],
+      "@product/account-privacy-client/*": [
+        "./product/profile/account-privacy-client/src/*"
+      ],
+      "@product/account-privacy-harness/*": [
+        "./product/profile/account-privacy-harness/src/*"
+      ],
+      "@product/account-privacy-server/*": [
+        "./product/profile/account-privacy-server/src/*"
+      ],
+      "@product/account-privacy-shared/*": [
+        "./product/profile/account-privacy-shared/src/*"
+      ],
+      "@product/app-actors-client/*": [
+        "./product/app-shell/app-actors-client/src/*"
+      ],
+      "@product/app-config-client/*": [
+        "./product/app-shell/app-config-client/src/*"
+      ],
+      "@product/app-config-server/*": [
+        "./product/app-shell/app-config-server/src/*"
+      ],
+      "@product/app-config-shared/*": [
+        "./product/app-shell/app-config-shared/src/*"
+      ],
+      "@product/app-env-client/*": ["./product/app-shell/app-env-client/src/*"],
+      "@product/app-module-client/*": [
+        "./product/app-shell/app-module-client/src/*"
+      ],
+      "@product/app-module-shared/*": [
+        "./product/app-shell/app-module-shared/src/*"
+      ],
+      "@product/app-pubsub-server/*": [
+        "./product/app-shell/app-pubsub-server/src/*"
+      ],
+      "@product/app-root-client/*": [
+        "./product/app-shell/app-root-client/src/*"
+      ],
+      "@product/app-root-server/*": [
+        "./product/app-shell/app-root-server/src/*"
+      ],
+      "@product/app-root-shared/*": [
+        "./product/app-shell/app-root-shared/src/*"
+      ],
+      "@product/app-shell-client/*": [
+        "./product/app-shell/app-shell-client/src/*"
+      ],
+      "@product/app-shell-harness/*": [
+        "./product/app-shell/app-shell-harness/src/*"
+      ],
+      "@product/app-shell-server/*": [
+        "./product/app-shell/app-shell-server/src/*"
+      ],
+      "@product/app-shell-shared/*": [
+        "./product/app-shell/app-shell-shared/src/*"
+      ],
+      "@product/app-shell-vite-server/*": [
+        "./product/app-shell/app-shell-vite-server/src/*"
+      ],
+      "@product/arcade-scenarios-harness/*": [
+        "./product/game-catalog/arcade-scenarios-harness/src/*"
+      ],
+      "@product/auth-client/*": ["./product/auth/auth-client/src/*"],
+      "@product/auth-server/*": ["./product/auth/auth-server/src/*"],
+      "@product/auth-shared/*": ["./product/auth/auth-shared/src/*"],
+      "@product/battleship-client/*": [
+        "./product/games/battleship/battleship-client/src/*"
+      ],
+      "@product/battleship-harness/*": [
+        "./product/games/battleship/battleship-harness/src/*"
+      ],
+      "@product/battleship-shared/*": [
+        "./product/games/battleship/battleship-shared/src/*"
+      ],
+      "@product/billing-client/*": ["./product/billing/billing-client/src/*"],
+      "@product/billing-harness/*": ["./product/billing/billing-harness/src/*"],
+      "@product/billing-server/*": ["./product/billing/billing-server/src/*"],
+      "@product/billing-shared/*": ["./product/billing/billing-shared/src/*"],
+      "@product/browser-device-scenarios-harness/*": [
+        "./product/app-shell/browser-device-scenarios-harness/src/*"
+      ],
+      "@product/chess-board-core-shared/*": [
+        "./product/games/chess/chess-board-core-shared/src/*"
+      ],
+      "@product/chess-board-harness/*": [
+        "./product/games/chess/chess-board-harness/src/*"
+      ],
+      "@product/chess-companion-shared/*": [
+        "./product/games/chess/chess-companion-shared/src/*"
+      ],
+      "@product/chess-game-shared/*": [
+        "./product/games/chess/chess-game-shared/src/*"
+      ],
+      "@product/chess-match-shared/*": [
+        "./product/games/chess/chess-match-shared/src/*"
+      ],
+      "@product/chess-puzzle-client/*": [
+        "./product/games/chess/chess-puzzle-client/src/*"
+      ],
+      "@product/chess-puzzle-harness/*": [
+        "./product/games/chess/chess-puzzle-harness/src/*"
+      ],
+      "@product/chess-puzzle-server/*": [
+        "./product/games/chess/chess-puzzle-server/src/*"
+      ],
+      "@product/chess-puzzle-shared/*": [
+        "./product/games/chess/chess-puzzle-shared/src/*"
+      ],
+      "@product/chess-root-client/*": [
+        "./product/games/chess/chess-root-client/src/*"
+      ],
+      "@product/chess-root-harness/*": [
+        "./product/games/chess/chess-root-harness/src/*"
+      ],
+      "@product/chess-rules-shared/*": [
+        "./product/games/chess/chess-rules-shared/src/*"
+      ],
+      "@product/chess-study-client/*": [
+        "./product/games/chess/chess-study-client/src/*"
+      ],
+      "@product/command-scenarios-harness/*": [
+        "./product/app-shell/command-scenarios-harness/src/*"
+      ],
+      "@product/command-server-harness/*": [
+        "./product/app-shell/command-server-harness/src/*"
+      ],
+      "@product/companion-audio-server/*": [
+        "./product/play/companion-audio-server/src/*"
+      ],
+      "@product/competitive-intelligence-harness/*": [
+        "./product/developer-tools/competitive-intelligence-harness/src/*"
+      ],
+      "@product/competitive-intelligence-shared/*": [
+        "./product/developer-tools/competitive-intelligence-shared/src/*"
+      ],
+      "@product/connect-four-client/*": [
+        "./product/games/connect-four/connect-four-client/src/*"
+      ],
+      "@product/connect-four-harness/*": [
+        "./product/games/connect-four/connect-four-harness/src/*"
+      ],
+      "@product/connect-four-shared/*": [
+        "./product/games/connect-four/connect-four-shared/src/*"
+      ],
+      "@product/experience-coverage-harness/*": [
+        "./product/developer-tools/experience-coverage-harness/src/*"
+      ],
+      "@product/experience-harness/*": [
+        "./product/developer-tools/experience-harness/src/*"
+      ],
+      "@product/exploratory-findings-server/*": [
+        "./product/developer-tools/exploratory-findings-server/src/*"
+      ],
+      "@product/exploratory-operations-harness/*": [
+        "./product/developer-tools/exploratory-operations-harness/src/*"
+      ],
+      "@product/exploratory-self-test-harness/*": [
+        "./product/developer-tools/exploratory-self-test-harness/src/*"
+      ],
+      "@product/exploratory-testing-harness/*": [
+        "./product/developer-tools/exploratory-testing-harness/src/*"
+      ],
+      "@product/feedback-client/*": [
+        "./product/feedback/feedback-client/src/*"
+      ],
+      "@product/feedback-harness/*": [
+        "./product/feedback/feedback-harness/src/*"
+      ],
+      "@product/feedback-server/*": [
+        "./product/feedback/feedback-server/src/*"
+      ],
+      "@product/feedback-shared/*": [
+        "./product/feedback/feedback-shared/src/*"
+      ],
+      "@product/friends-client/*": ["./product/friends/friends-client/src/*"],
+      "@product/friends-harness/*": ["./product/friends/friends-harness/src/*"],
+      "@product/friends-server/*": ["./product/friends/friends-server/src/*"],
+      "@product/friends-shared/*": ["./product/friends/friends-shared/src/*"],
+      "@product/game-analysis-shared/*": [
+        "./product/play/game-analysis-shared/src/*"
+      ],
+      "@product/game-assistant-shared/*": [
+        "./product/play/game-assistant-shared/src/*"
+      ],
+      "@product/game-catalog-shared/*": [
+        "./product/game-catalog/game-catalog-shared/src/*"
+      ],
+      "@product/game-companion-shared/*": [
+        "./product/play/game-companion-shared/src/*"
+      ],
+      "@product/game-matchmaking-client/*": [
+        "./product/play/game-matchmaking-client/src/*"
+      ],
+      "@product/game-matchmaking-harness/*": [
+        "./product/play/game-matchmaking-harness/src/*"
+      ],
+      "@product/game-matchmaking-search-shared/*": [
+        "./product/play/game-matchmaking-search-shared/src/*"
+      ],
+      "@product/game-matchmaking-shared/*": [
+        "./product/play/game-matchmaking-shared/src/*"
+      ],
+      "@product/game-matchmaking-upkeep-shared/*": [
+        "./product/play/game-matchmaking-upkeep-shared/src/*"
+      ],
+      "@product/game-menu-client/*": ["./product/play/game-menu-client/src/*"],
+      "@product/game-plugins-client/*": [
+        "./product/game-catalog/game-plugins-client/src/*"
+      ],
+      "@product/game-plugins-harness/*": [
+        "./product/game-catalog/game-plugins-harness/src/*"
+      ],
+      "@product/game-plugins-shared/*": [
+        "./product/game-catalog/game-plugins-shared/src/*"
+      ],
+      "@product/game-puzzle-client/*": [
+        "./product/play/game-puzzle-client/src/*"
+      ],
+      "@product/game-puzzle-daily-shared/*": [
+        "./product/play/game-puzzle-daily-shared/src/*"
+      ],
+      "@product/game-puzzle-harness/*": [
+        "./product/play/game-puzzle-harness/src/*"
+      ],
+      "@product/game-puzzle-shared/*": [
+        "./product/play/game-puzzle-shared/src/*"
+      ],
+      "@product/game-replay-client/*": [
+        "./product/game-catalog/game-replay-client/src/*"
+      ],
+      "@product/game-scenarios-harness/*": [
+        "./product/game-catalog/game-scenarios-harness/src/*"
+      ],
+      "@product/game-session-app-module-shared/*": [
+        "./product/play/game-session-app-module-shared/src/*"
+      ],
+      "@product/game-session-client/*": [
+        "./product/play/game-session-client/src/*"
+      ],
+      "@product/game-session-formal-harness/*": [
+        "./product/play/game-session-formal-harness/src/*"
+      ],
+      "@product/game-session-harness/*": [
+        "./product/play/game-session-harness/src/*"
+      ],
+      "@product/game-session-server/*": [
+        "./product/play/game-session-server/src/*"
+      ],
+      "@product/game-session-shared/*": [
+        "./product/play/game-session-shared/src/*"
+      ],
+      "@product/game-simulation-protocol-shared/*": [
+        "./product/play/game-simulation-protocol-shared/src/*"
+      ],
+      "@product/game-simulation-shared/*": [
+        "./product/play/game-simulation-shared/src/*"
+      ],
+      "@product/hearts-client/*": [
+        "./product/games/hearts/hearts-client/src/*"
+      ],
+      "@product/hearts-harness/*": [
+        "./product/games/hearts/hearts-harness/src/*"
+      ],
+      "@product/hearts-shared/*": [
+        "./product/games/hearts/hearts-shared/src/*"
+      ],
+      "@product/how-to-play-client/*": [
+        "./product/play/how-to-play-client/src/*"
+      ],
+      "@product/infra-cost-shared/*": [
+        "./product/infrastructure/infra-cost-shared/src/*"
+      ],
+      "@product/infra-database-server/*": [
+        "./product/infrastructure/infra-database-server/src/*"
+      ],
+      "@product/infra-observability-server/*": [
+        "./product/infrastructure/infra-observability-server/src/*"
+      ],
+      "@product/infra-observability-shared/*": [
+        "./product/infrastructure/infra-observability-shared/src/*"
+      ],
+      "@product/infra-secrets-server/*": [
+        "./product/infrastructure/infra-secrets-server/src/*"
+      ],
+      "@product/infra-secrets-shared/*": [
+        "./product/infrastructure/infra-secrets-shared/src/*"
+      ],
+      "@product/infra-server/*": [
+        "./product/infrastructure/infra-server/src/*"
+      ],
+      "@product/infra-shared/*": [
+        "./product/infrastructure/infra-shared/src/*"
+      ],
+      "@product/infra-storage-shared/*": [
+        "./product/infrastructure/infra-storage-shared/src/*"
+      ],
+      "@product/journey-scenarios-harness/*": [
+        "./product/journeys/journey-scenarios-harness/src/*"
+      ],
+      "@product/light-cycles-client/*": [
+        "./product/games/light-cycles/light-cycles-client/src/*"
+      ],
+      "@product/light-cycles-harness/*": [
+        "./product/games/light-cycles/light-cycles-harness/src/*"
+      ],
+      "@product/light-cycles-shared/*": [
+        "./product/games/light-cycles/light-cycles-shared/src/*"
+      ],
+      "@product/light-cycles-simulation-shared/*": [
+        "./product/games/light-cycles/light-cycles-simulation-shared/src/*"
+      ],
+      "@product/live-game-scenarios-harness/*": [
+        "./product/play/live-game-scenarios-harness/src/*"
+      ],
+      "@product/local-profiles-client/*": [
+        "./product/search/local-profiles-client/src/*"
+      ],
+      "@product/match-scenarios-harness/*": [
+        "./product/game-catalog/match-scenarios-harness/src/*"
+      ],
+      "@product/membership-scenarios-harness/*": [
+        "./product/billing/membership-scenarios-harness/src/*"
+      ],
+      "@product/moderation-client/*": [
+        "./product/moderation/moderation-client/src/*"
+      ],
+      "@product/moderation-shared/*": [
+        "./product/moderation/moderation-shared/src/*"
+      ],
+      "@product/notifications-client/*": [
+        "./product/notifications/notifications-client/src/*"
+      ],
+      "@product/notifications-harness/*": [
+        "./product/notifications/notifications-harness/src/*"
+      ],
+      "@product/notifications-server/*": [
+        "./product/notifications/notifications-server/src/*"
+      ],
+      "@product/notifications-shared/*": [
+        "./product/notifications/notifications-shared/src/*"
+      ],
+      "@product/numberlink-client/*": [
+        "./product/games/numberlink/numberlink-client/src/*"
+      ],
+      "@product/numberlink-harness/*": [
+        "./product/games/numberlink/numberlink-harness/src/*"
+      ],
+      "@product/numberlink-shared/*": [
+        "./product/games/numberlink/numberlink-shared/src/*"
+      ],
+      "@product/observability-cli-server/*": [
+        "./product/infrastructure/observability-cli-server/src/*"
+      ],
+      "@product/observatory-actions-harness/*": [
+        "./product/observatory/observatory-actions-harness/src/*"
+      ],
+      "@product/observatory-client/*": [
+        "./product/observatory/observatory-client/src/*"
+      ],
+      "@product/observatory-harness/*": [
+        "./product/observatory/observatory-harness/src/*"
+      ],
+      "@product/observatory-server/*": [
+        "./product/observatory/observatory-server/src/*"
+      ],
+      "@product/observatory-shared/*": [
+        "./product/observatory/observatory-shared/src/*"
+      ],
+      "@product/permissions-client/*": [
+        "./product/permissions/permissions-client/src/*"
+      ],
+      "@product/permissions-harness/*": [
+        "./product/permissions/permissions-harness/src/*"
+      ],
+      "@product/permissions-server/*": [
+        "./product/permissions/permissions-server/src/*"
+      ],
+      "@product/permissions-shared/*": [
+        "./product/permissions/permissions-shared/src/*"
+      ],
+      "@product/pong-client/*": ["./product/games/pong/pong-client/src/*"],
+      "@product/pong-harness/*": ["./product/games/pong/pong-harness/src/*"],
+      "@product/pong-shared/*": ["./product/games/pong/pong-shared/src/*"],
+      "@product/product-brand-shared/*": [
+        "./product/brand/product-brand-shared/src/*"
+      ],
+      "@product/product-identity-shared/*": [
+        "./product/brand/product-identity-shared/src/*"
+      ],
+      "@product/profile-client/*": ["./product/profile/profile-client/src/*"],
+      "@product/profile-harness/*": ["./product/profile/profile-harness/src/*"],
+      "@product/profile-shared/*": ["./product/profile/profile-shared/src/*"],
+      "@product/puzzle-builder-client/*": [
+        "./product/puzzles/puzzle-builder-client/src/*"
+      ],
+      "@product/puzzle-catalogue-server/*": [
+        "./product/puzzles/puzzle-catalogue-server/src/*"
+      ],
+      "@product/puzzle-draft-client/*": [
+        "./product/puzzles/puzzle-draft-client/src/*"
+      ],
+      "@product/puzzle-import-shared/*": [
+        "./product/puzzles/puzzle-import-shared/src/*"
+      ],
+      "@product/puzzle-models-harness/*": [
+        "./product/game-catalog/puzzle-models-harness/src/*"
+      ],
+      "@product/puzzle-pack-builder-client/*": [
+        "./product/puzzles/puzzle-pack-builder-client/src/*"
+      ],
+      "@product/puzzle-publication-client/*": [
+        "./product/puzzles/puzzle-publication-client/src/*"
+      ],
+      "@product/puzzle-scenarios-harness/*": [
+        "./product/game-catalog/puzzle-scenarios-harness/src/*"
+      ],
+      "@product/puzzle-workspace-client/*": [
+        "./product/puzzles/puzzle-workspace-client/src/*"
+      ],
+      "@product/quick-play-client/*": [
+        "./product/play/quick-play-client/src/*"
+      ],
+      "@product/quoridor-client/*": [
+        "./product/games/quoridor/quoridor-client/src/*"
+      ],
+      "@product/quoridor-harness/*": [
+        "./product/games/quoridor/quoridor-harness/src/*"
+      ],
+      "@product/quoridor-shared/*": [
+        "./product/games/quoridor/quoridor-shared/src/*"
+      ],
+      "@product/regression-corpus-harness/*": [
+        "./product/developer-tools/regression-corpus-harness/src/*"
+      ],
+      "@product/room-app-server/*": [
+        "./product/app-shell/room-app-server/src/*"
+      ],
+      "@product/room-app-shared/*": [
+        "./product/app-shell/room-app-shared/src/*"
+      ],
+      "@product/scenario-catalog-harness/*": [
+        "./product/developer-tools/scenario-catalog-harness/src/*"
+      ],
+      "@product/scenario-player-harness/*": [
+        "./product/developer-tools/scenario-player-harness/src/*"
+      ],
+      "@product/search-client/*": ["./product/search/search-client/src/*"],
+      "@product/search-harness/*": ["./product/search/search-harness/src/*"],
+      "@product/search-shared/*": ["./product/search/search-shared/src/*"],
+      "@product/sokoban-client/*": [
+        "./product/games/sokoban/sokoban-client/src/*"
+      ],
+      "@product/sokoban-harness/*": [
+        "./product/games/sokoban/sokoban-harness/src/*"
+      ],
+      "@product/sokoban-mechanics-shared/*": [
+        "./product/games/sokoban/sokoban-mechanics-shared/src/*"
+      ],
+      "@product/sokoban-shared/*": [
+        "./product/games/sokoban/sokoban-shared/src/*"
+      ],
+      "@product/space-realtime-scenarios-harness/*": [
+        "./product/spaces/space-realtime-scenarios-harness/src/*"
+      ],
+      "@product/space-scenarios-harness/*": [
+        "./product/spaces/space-scenarios-harness/src/*"
+      ],
+      "@product/spaces-client/*": ["./product/spaces/spaces-client/src/*"],
+      "@product/spaces-device-shared/*": [
+        "./product/spaces/spaces-device-shared/src/*"
+      ],
+      "@product/spaces-harness/*": ["./product/spaces/spaces-harness/src/*"],
+      "@product/spaces-server/*": ["./product/spaces/spaces-server/src/*"],
+      "@product/spaces-shared/*": ["./product/spaces/spaces-shared/src/*"],
+      "@product/test-console-client/*": [
+        "./product/developer-tools/test-console-client/src/*"
+      ],
+      "@product/test-ids-shared/*": [
+        "./product/app-shell/test-ids-shared/src/*"
+      ],
+      "@product/test-world-harness/*": [
+        "./product/developer-tools/test-world-harness/src/*"
+      ],
+      "@product/turn-game-client/*": ["./product/play/turn-game-client/src/*"],
+      "@product/turn-game-scenarios-harness/*": [
+        "./product/game-catalog/turn-game-scenarios-harness/src/*"
+      ],
+      "@product/ui-audit-harness/*": [
+        "./product/developer-tools/ui-audit-harness/src/*"
+      ],
+      "@product/ui-quality-harness/*": [
+        "./product/developer-tools/ui-quality-harness/src/*"
+      ],
+      "@product/ui-quality-shared/*": [
+        "./product/developer-tools/ui-quality-shared/src/*"
+      ],
+      "@product/user-search-client/*": [
+        "./product/search/user-search-client/src/*"
+      ],
+      "@product/user-search-shared/*": [
+        "./product/search/user-search-shared/src/*"
+      ],
+      "@product/walkthrough-harness/*": [
+        "./product/developer-tools/walkthrough-harness/src/*"
+      ],
+      "@product/word-tiles-client/*": [
+        "./product/games/word-tiles/word-tiles-client/src/*"
+      ],
+      "@product/word-tiles-harness/*": [
+        "./product/games/word-tiles/word-tiles-harness/src/*"
+      ],
+      "@product/word-tiles-shared/*": [
+        "./product/games/word-tiles/word-tiles-shared/src/*"
+      ]
+    }
+  },
   "include": [
-    "apps/tools.ts",
-    "platform/std/ts-reset-shared/src/index.ts",
-    "apps/api/src/**/*.ts",
-    "apps/api/src/**/*.d.ts",
-    "apps/api/tests/**/*.ts",
-    "apps/client/src/**/*.ts",
-    "apps/client/src/**/*.tsx",
-    "apps/client/tests/**/*.ts",
-    "apps/client/tests/**/*.tsx",
-    "apps/stack/src/**/*.ts",
-    "apps/stack/src/**/*.tsx",
-    "apps/stack/scripts/**/*.ts",
-    "platform/*/*/tests/**/*.ts",
-    "platform/*/*/tests/**/*.tsx",
-    "product/developer-tools/web-dev-env-server/scripts/**/*.ts",
-    "product/*/*/tests/**/*.ts",
-    "product/*/*/tests/**/*.tsx",
-    "product/games/*/*/tests/**/*.ts",
-    "product/games/*/*/tests/**/*.tsx",
-    "apps/*/tests/**/*.ts",
-    "apps/*/tests/**/*.tsx",
-    "platform/payments/payments-shared/src/**/*.ts",
-    "platform/payments/payments-paddle-shared/src/**/*.ts",
-    "platform/payments/payments-paddle-harness/src/**/*.ts",
-    "platform/payments/payments-providers-server/src/**/*.ts",
-    "platform/payments/payments-stripe-shared/src/**/*.ts",
-    "platform/payments/payments-stripe-harness/src/**/*.ts",
-    "platform/payments/payments-stripe-server/src/**/*.ts",
-    "platform/payments/payments-stripe-shared/scripts/**/*.ts",
-    "platform/payments/payments-stripe-harness/scripts/**/*.ts",
-    "platform/payments/payments-stripe-server/scripts/**/*.ts",
-    "platform/ui/ui-shared/src/**/*.ts",
-    "platform/ui/ui-client/src/**/*.ts",
-    "product/play/game-companion-client/src/**/*.ts",
-    "product/play/game-ui-client/src/**/*.ts",
-    "product/play/game-board-ui-client/src/**/*.ts",
-    "product/spaces/space-ui-client/src/**/*.ts",
-    "platform/ui/design-system-client/src/**/*.ts",
-    "product/play/game-sensory-client/src/**/*.ts",
-    "product/developer-tools/storybook-harness/src/**/*.ts",
-    "platform/ui/ui-shared/src/**/*.tsx",
-    "platform/ui/ui-client/src/**/*.tsx",
-    "product/play/game-companion-client/src/**/*.tsx",
-    "product/play/game-ui-client/src/**/*.tsx",
-    "product/play/game-board-ui-client/src/**/*.tsx",
-    "product/spaces/space-ui-client/src/**/*.tsx",
-    "platform/ui/design-system-client/src/**/*.tsx",
-    "product/play/game-sensory-client/src/**/*.tsx",
-    "product/developer-tools/storybook-harness/src/**/*.tsx",
-    "platform/ui/ui-shared/tests/**/*.ts",
-    "platform/ui/ui-client/tests/**/*.ts",
-    "product/play/game-ui-client/tests/**/*.ts",
-    "product/play/game-board-ui-client/tests/**/*.ts",
-    "product/spaces/space-ui-client/tests/**/*.ts",
-    "product/developer-tools/storybook-harness/tests/**/*.ts",
-    "platform/ui/ui-shared/tests/**/*.tsx",
-    "platform/ui/ui-client/tests/**/*.tsx",
-    "product/play/game-ui-client/tests/**/*.tsx",
-    "product/play/game-board-ui-client/tests/**/*.tsx",
-    "product/spaces/space-ui-client/tests/**/*.tsx",
-    "product/developer-tools/storybook-harness/tests/**/*.tsx",
-    "platform/ui/ui-shared/scripts/**/*.ts",
-    "platform/ui/ui-client/scripts/**/*.ts",
-    "product/developer-tools/storybook-harness/scripts/**/*.ts",
-    "platform/ui/ui-catalog-client/src/**/*.ts",
-    "platform/ui/ui-devtools-client/src/**/*.ts",
-    "platform/ui/ui-devtools-shared/src/**/*.ts",
-    "platform/ui/ui-catalog-client/src/**/*.tsx",
-    "platform/ui/ui-devtools-client/src/**/*.tsx",
-    "platform/ui/ui-devtools-shared/src/**/*.tsx",
-    "platform/sync-engine/sync-engine-shared/src/**/*.ts",
-    "platform/sync-engine/sync-engine-client/src/**/*.ts",
-    "platform/sync-engine/sync-engine-harness/src/**/*.ts",
-    "platform/sync-engine/sync-engine-server/src/**/*.ts",
-    "platform/sync-engine/sync-engine-shared/src/**/*.tsx",
-    "platform/sync-engine/sync-engine-client/src/**/*.tsx",
-    "platform/sync-engine/sync-engine-harness/src/**/*.tsx",
-    "platform/sync-engine/sync-engine-server/src/**/*.tsx",
-    "platform/room/room-harness/src/**/*.ts",
-    "platform/room/room-shared/src/**/*.ts",
-    "platform/room/room-client/src/**/*.ts",
-    "platform/room/room-server/src/**/*.ts",
-    "platform/room/room-harness/src/**/*.tsx",
-    "platform/room/room-shared/src/**/*.tsx",
-    "platform/room/room-client/src/**/*.tsx",
-    "platform/room/room-server/src/**/*.tsx",
-    "platform/room/room-adapter-durable-object-shared/src/**/*.ts",
-    "platform/room/room-adapter-durable-object-server/src/**/*.ts",
-    "platform/room/room-adapter-durable-object-harness/src/**/*.ts",
-    "platform/room/room-adapter-memory-shared/src/**/*.ts",
-    "platform/room/room-adapter-web-shared/src/**/*.ts",
-    "platform/room/collab-shared/src/**/*.ts",
-    "product/spaces/collab-ui-client/src/**/*.ts",
-    "product/spaces/collab-ui-client/src/**/*.tsx",
-    "product/billing/billing-harness/src/**/*.ts",
-    "product/billing/billing-shared/src/**/*.ts",
-    "product/billing/billing-client/src/**/*.ts",
-    "product/billing/billing-server/src/**/*.ts",
-    "product/billing/billing-harness/src/**/*.tsx",
-    "product/billing/billing-shared/src/**/*.tsx",
-    "product/billing/billing-client/src/**/*.tsx",
-    "product/billing/billing-server/src/**/*.tsx",
-    "product/billing/billing-harness/scripts/**/*.ts",
-    "product/billing/billing-shared/scripts/**/*.ts",
-    "product/billing/billing-client/scripts/**/*.ts",
-    "product/billing/billing-server/scripts/**/*.ts",
-    "product/permissions/permissions-client/src/**/*.ts",
-    "product/permissions/permissions-shared/src/**/*.ts",
-    "product/permissions/permissions-harness/src/**/*.ts",
-    "product/permissions/permissions-server/src/**/*.ts",
-    "product/permissions/permissions-client/src/**/*.tsx",
-    "product/permissions/permissions-shared/src/**/*.tsx",
-    "product/permissions/permissions-harness/src/**/*.tsx",
-    "product/permissions/permissions-server/src/**/*.tsx",
-    "product/games/chess/chess-game-shared/src/**/*.ts",
-    "product/games/chess/chess-puzzle-harness/src/**/*.ts",
-    "product/games/chess/chess-root-harness/src/**/*.ts",
-    "product/games/chess/chess-root-client/src/**/*.ts",
-    "product/games/chess/chess-puzzle-client/src/**/*.ts",
-    "product/games/chess/chess-study-client/src/**/*.ts",
-    "product/play/game-puzzle-client/src/**/*.ts",
-    "product/games/chess/chess-puzzle-shared/src/**/*.ts",
-    "product/play/game-matchmaking-client/src/**/*.ts",
-    "product/play/game-session-client/src/**/*.ts",
-    "product/games/chess/chess-puzzle-server/src/**/*.ts",
-    "product/play/game-puzzle-daily-shared/src/**/*.ts",
-    "product/play/game-puzzle-shared/src/**/*.ts",
-    "product/play/game-session-shared/src/**/*.ts",
-    "product/play/game-session-app-module-shared/src/**/*.ts",
-    "product/play/game-matchmaking-shared/src/**/*.ts",
-    "product/games/chess/chess-game-shared/tests/**/*.ts",
-    "product/games/chess/chess-puzzle-harness/tests/**/*.ts",
-    "product/games/chess/chess-root-harness/tests/**/*.ts",
-    "product/games/chess/chess-root-client/tests/**/*.ts",
-    "product/games/chess/chess-puzzle-client/tests/**/*.ts",
-    "product/games/chess/chess-study-client/tests/**/*.ts",
-    "product/play/game-puzzle-client/tests/**/*.ts",
-    "product/games/chess/chess-puzzle-shared/tests/**/*.ts",
-    "product/play/game-matchmaking-client/tests/**/*.ts",
-    "product/play/game-session-client/tests/**/*.ts",
-    "product/games/chess/chess-puzzle-server/tests/**/*.ts",
-    "product/play/game-puzzle-daily-shared/tests/**/*.ts",
-    "product/play/game-puzzle-shared/tests/**/*.ts",
-    "product/play/game-session-shared/tests/**/*.ts",
-    "product/play/game-matchmaking-shared/tests/**/*.ts",
-    "product/games/chess/chess-game-shared/src/**/*.tsx",
-    "product/games/chess/chess-puzzle-harness/src/**/*.tsx",
-    "product/games/chess/chess-root-harness/src/**/*.tsx",
-    "product/games/chess/chess-root-client/src/**/*.tsx",
-    "product/games/chess/chess-puzzle-client/src/**/*.tsx",
-    "product/games/chess/chess-study-client/src/**/*.tsx",
-    "product/play/game-puzzle-client/src/**/*.tsx",
-    "product/puzzles/puzzle-publication-client/src/**/*.ts",
-    "product/puzzles/puzzle-publication-client/src/**/*.tsx",
-    "product/puzzles/puzzle-draft-client/src/**/*.ts",
-    "product/puzzles/puzzle-draft-client/src/**/*.tsx",
-    "product/puzzles/puzzle-workspace-client/src/**/*.tsx",
-    "product/puzzles/puzzle-workspace-client/src/**/*.ts",
-    "product/puzzles/puzzle-builder-client/src/**/*.ts",
-    "product/puzzles/puzzle-pack-builder-client/src/**/*.tsx",
-    "product/puzzles/puzzle-builder-client/src/**/*.tsx",
-    "product/games/chess/chess-puzzle-shared/src/**/*.tsx",
-    "product/play/game-matchmaking-client/src/**/*.tsx",
-    "product/play/game-session-client/src/**/*.tsx",
-    "product/games/chess/chess-puzzle-server/src/**/*.tsx",
-    "product/play/game-puzzle-shared/src/**/*.tsx",
-    "product/play/game-session-shared/src/**/*.tsx",
-    "product/play/game-session-app-module-shared/src/**/*.tsx",
-    "product/play/game-matchmaking-shared/src/**/*.tsx",
-    "product/games/chess/chess-game-shared/scripts/**/*.ts",
-    "product/games/chess/chess-puzzle-harness/scripts/**/*.ts",
-    "product/games/chess/chess-root-harness/scripts/**/*.ts",
-    "product/games/chess/chess-root-client/scripts/**/*.ts",
-    "product/games/chess/chess-puzzle-client/scripts/**/*.ts",
-    "product/games/chess/chess-puzzle-shared/scripts/**/*.ts",
-    "product/play/game-matchmaking-client/scripts/**/*.ts",
-    "product/play/game-session-client/scripts/**/*.ts",
-    "product/games/chess/chess-puzzle-server/scripts/**/*.ts",
-    "product/play/game-puzzle-shared/scripts/**/*.ts",
-    "product/play/game-session-shared/scripts/**/*.ts",
-    "product/play/game-matchmaking-shared/scripts/**/*.ts",
-    "product/games/chess/chess-board-client/src/**/*.ts",
-    "product/games/chess/chess-board-shared/src/**/*.ts",
-    "product/games/chess/chess-board-harness/src/**/*.ts",
-    "product/games/chess/chess-board-client/src/**/*.tsx",
-    "product/games/chess/chess-board-shared/src/**/*.tsx",
-    "product/games/chess/chess-board-harness/src/**/*.tsx",
-    "product/games/chess/chess-board-client/tests/**/*.ts",
-    "product/games/chess/chess-board-shared/tests/**/*.ts",
-    "product/games/chess/chess-board-harness/tests/**/*.ts",
-    "product/games/chess/chess-board-client/tests/**/*.tsx",
-    "product/games/chess/chess-board-shared/tests/**/*.tsx",
-    "product/games/chess/chess-board-harness/tests/**/*.tsx",
-    "platform/sounds/sounds-shared/src/**/*.ts",
-    "platform/sounds/sounds-client/src/**/*.ts",
-    "product/play/sounds-catalog-server/src/**/*.ts",
-    "platform/sounds/sounds-shared/src/**/*.tsx",
-    "platform/sounds/sounds-client/src/**/*.tsx",
-    "product/play/sounds-catalog-server/src/**/*.tsx",
-    "platform/sounds/sounds-shared/scripts/**/*.ts",
-    "platform/sounds/sounds-client/scripts/**/*.ts",
-    "product/play/sounds-catalog-server/scripts/**/*.ts",
-    "apps/api/scripts/**/*.ts",
-    "platform/sql/postgres-emulates-server/src/**/*.ts",
-    "platform/sql/postgres-local-shared/src/**/*.ts",
-    "platform/sql/postgres-emulates-server/scripts/**/*.ts",
-    "platform/sql/postgres-local-shared/scripts/**/*.ts",
-    "platform/object-store/s3-server/src/**/*.ts",
-    "platform/object-store/s3-server/src/**/*.d.ts",
-    "product/friends/friends-harness/src/**/*.ts",
-    "product/friends/friends-client/src/**/*.ts",
-    "product/friends/friends-shared/src/**/*.ts",
-    "product/friends/friends-server/src/**/*.ts",
-    "product/friends/friends-harness/src/**/*.tsx",
-    "product/friends/friends-client/src/**/*.tsx",
-    "product/friends/friends-shared/src/**/*.tsx",
-    "product/friends/friends-server/src/**/*.tsx",
-    "product/play/quick-play-client/src/**/*.ts",
-    "product/play/quick-play-client/src/**/*.tsx",
-    "product/search/search-harness/src/**/*.ts",
-    "product/search/search-shared/src/**/*.ts",
-    "product/search/search-client/src/**/*.ts",
-    "product/search/search-harness/src/**/*.tsx",
-    "product/search/search-shared/src/**/*.tsx",
-    "product/search/search-client/src/**/*.tsx",
-    "product/search/user-search-client/src/**/*.ts",
-    "product/search/user-search-shared/src/**/*.ts",
-    "product/search/user-search-client/src/**/*.tsx",
-    "product/search/user-search-shared/src/**/*.tsx",
-    "product/developer-tools/test-world-harness/scripts/**/*.ts",
-    "product/developer-tools/test-world-harness/src/**/*.ts",
-    "product/developer-tools/test-world-harness/src/**/*.tsx",
-    "product/developer-tools/test-world-harness/tests/**/*.ts",
-    "product/developer-tools/test-world-harness/tests/**/*.tsx",
-    "product/app-shell/app-root-client/src/**/*.ts",
-    "product/app-shell/app-root-shared/src/**/*.ts",
-    "product/app-shell/app-root-client/src/**/*.tsx",
-    "product/app-shell/app-root-shared/src/**/*.tsx",
-    "product/app-shell/app-root-client/tests/**/*.ts",
-    "product/app-shell/app-root-shared/tests/**/*.ts",
-    "product/app-shell/app-root-client/tests/**/*.tsx",
-    "product/app-shell/app-env-client/src/**/*.ts",
-    "product/app-shell/app-env-client/src/**/*.tsx",
-    "product/app-shell/app-root-shared/tests/**/*.tsx",
-    "product/app-shell/app-module-shared/src/**/*.ts",
-    "product/app-shell/app-module-client/src/**/*.ts",
-    "product/app-shell/room-app-server/src/**/*.ts",
-    "product/app-shell/room-app-shared/src/**/*.ts",
-    "product/app-shell/app-root-server/src/**/*.ts",
-    "product/app-shell/app-root-shared/src/**/*.d.ts",
-    "product/app-shell/app-root-server/src/**/*.d.ts",
-    "product/app-shell/app-root-server/tests/**/*.ts",
-    "product/app-shell/app-module-shared/src/**/*.tsx",
-    "product/app-shell/app-module-client/src/**/*.tsx",
-    "product/app-shell/app-module-shared/tests/**/*.ts",
-    "product/app-shell/app-module-client/tests/**/*.ts",
-    "product/profile/profile-harness/src/**/*.ts",
-    "product/profile/profile-client/src/**/*.ts",
-    "product/profile/profile-shared/src/**/*.ts",
-    "product/profile/profile-harness/src/**/*.tsx",
-    "product/profile/profile-client/src/**/*.tsx",
-    "product/profile/profile-shared/src/**/*.tsx",
-    "product/auth/auth-client/src/**/*.ts",
-    "product/auth/auth-shared/src/**/*.ts",
-    "product/auth/auth-server/src/**/*.ts",
-    "product/auth/auth-client/src/**/*.tsx",
-    "product/auth/auth-shared/src/**/*.tsx",
-    "product/auth/auth-server/src/**/*.tsx",
-    "product/spaces/spaces-harness/src/**/*.ts",
-    "product/spaces/spaces-shared/src/**/*.ts",
-    "product/spaces/spaces-client/src/**/*.ts",
-    "product/spaces/spaces-server/src/**/*.ts",
-    "product/spaces/spaces-harness/src/**/*.tsx",
-    "product/spaces/spaces-shared/src/**/*.tsx",
-    "product/spaces/spaces-client/src/**/*.tsx",
-    "product/spaces/spaces-server/src/**/*.tsx",
-    "product/spaces/spaces-harness/scripts/**/*.ts",
-    "product/spaces/spaces-shared/scripts/**/*.ts",
-    "product/spaces/spaces-client/scripts/**/*.ts",
-    "product/spaces/spaces-server/scripts/**/*.ts",
-    "platform/tts/tts-client/src/**/*.ts",
-    "platform/tts/tts-server/src/**/*.ts",
-    "platform/tts/tts-shared/src/**/*.ts",
-    "platform/tts/tts-client/src/**/*.tsx",
-    "platform/tts/tts-server/src/**/*.tsx",
-    "platform/tts/tts-shared/src/**/*.tsx",
-    "product/app-shell/app-config-shared/src/**/*.ts",
-    "product/app-shell/app-config-client/src/**/*.ts",
-    "product/app-shell/app-config-server/src/**/*.ts",
-    "product/app-shell/app-config-shared/src/**/*.tsx",
-    "product/app-shell/app-config-client/src/**/*.tsx",
-    "product/app-shell/app-config-server/src/**/*.tsx",
-    "product/app-shell/app-config-shared/scripts/**/*.ts",
-    "product/app-shell/app-config-client/scripts/**/*.ts",
-    "product/app-shell/app-config-server/scripts/**/*.ts",
-    "product/app-shell/app-shell-harness/src/**/*.ts",
-    "product/app-shell/app-shell-shared/src/**/*.ts",
-    "product/app-shell/app-shell-client/src/**/*.ts",
-    "product/app-shell/app-shell-server/src/**/*.ts",
-    "product/app-shell/app-shell-harness/scripts/**/*.ts",
-    "product/app-shell/app-shell-shared/scripts/**/*.ts",
-    "product/app-shell/app-shell-client/scripts/**/*.ts",
-    "product/app-shell/app-shell-server/scripts/**/*.ts",
-    "platform/matchmaking/matchmaking-shared/src/**/*.ts",
-    "platform/matchmaking/matchmaking-server/src/**/*.ts",
-    "platform/matchmaking/matchmaking-sql-shared/src/**/*.ts",
-    "platform/matchmaking/matchmaking-sql-server/src/**/*.ts",
-    "platform/matchmaking/matchmaking-harness/src/**/*.ts",
-    "platform/sql/postgres-sqlite-compat-shared/src/**/*.ts",
-    "product/notifications/notifications-harness/src/**/*.ts",
-    "product/notifications/notifications-shared/src/**/*.ts",
-    "product/notifications/notifications-client/src/**/*.ts",
-    "product/notifications/notifications-server/src/**/*.ts",
-    "product/notifications/notifications-harness/src/**/*.tsx",
-    "product/notifications/notifications-shared/src/**/*.tsx",
-    "product/notifications/notifications-client/src/**/*.tsx",
-    "product/notifications/notifications-server/src/**/*.tsx",
-    "product/notifications/notifications-harness/sync/**/*.ts",
-    "product/notifications/notifications-shared/sync/**/*.ts",
-    "product/notifications/notifications-client/sync/**/*.ts",
-    "product/notifications/notifications-server/sync/**/*.ts",
-    "product/game-catalog/game-plugins-client/src/**/*.ts",
-    "product/game-catalog/game-plugins-shared/src/**/*.ts",
-    "product/game-catalog/game-plugins-client/src/**/*.tsx",
-    "product/game-catalog/game-plugins-shared/src/**/*.tsx",
-    "product/play/game-assistant-shared/src/**/*.ts",
-    "product/play/game-assistant-shared/src/**/*.tsx",
-    "product/play/game-assistant-shared/tests/**/*.ts",
-    "apps/client/scripts/**/*.ts",
-    "platform/std/assert-shared/src/**/*.ts",
-    "platform/std/async-local-shared/src/**/*.ts",
-    "platform/std/async-local-harness/src/**/*.ts",
-    "platform/std/async-local-shared/src/**/*.tsx",
-    "platform/std/async-local-harness/src/**/*.tsx",
-    "platform/sign-in/sign-in-shared/src/**/*.ts",
-    "platform/sign-in/sign-in-client/src/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-client/src/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-shared/src/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-server/src/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-harness/src/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-client/tests/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-shared/tests/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-server/tests/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-harness/tests/**/*.ts",
-    "platform/sign-in/sign-in-inhouse-client/src/**/*.tsx",
-    "platform/sign-in/sign-in-inhouse-shared/src/**/*.tsx",
-    "platform/sign-in/sign-in-inhouse-server/src/**/*.tsx",
-    "platform/sign-in/sign-in-inhouse-harness/src/**/*.tsx",
-    "platform/sign-in/sign-in-harness/src/**/*.ts",
-    "platform/observability/logger-shared/src/**/*.ts",
-    "platform/observability/logger-client/src/**/*.ts",
-    "platform/observability/logger-shared/src/**/*.tsx",
-    "platform/observability/logger-client/src/**/*.tsx",
-    "platform/secrets/secrets-config-shared/src/**/*.ts",
-    "platform/secrets/secrets-config-server/src/**/*.ts",
-    "platform/i18n/i18n-shared/src/**/*.ts",
-    "platform/std/equal-shared/src/**/*.ts",
-    "platform/observability/layout-stability-shared/src/**/*.ts",
-    "platform/std/polyfill-shared/src/**/*.ts",
-    "platform/system/git-shared/src/**/*.ts",
-    "platform/std/ts-reset-shared/src/**/*.ts",
-    "platform/std/keyword-shared/src/**/*.ts",
-    "product/moderation/moderation-client/src/**/*.ts",
-    "product/moderation/moderation-client/src/**/*.tsx",
-    "product/moderation/moderation-client/tests/**/*.ts",
-    "product/moderation/moderation-client/tests/**/*.tsx",
-    "product/moderation/moderation-shared/src/**/*.ts",
-    "product/moderation/moderation-shared/tests/**/*.ts",
-    "platform/text-safety/text-safety-shared/src/**/*.ts",
-    "platform/text-safety/text-safety-shared/tests/**/*.ts",
-    "platform/text-safety/word-filter-shared/src/**/*.ts",
-    "platform/text-safety/word-filter-shared/tests/**/*.ts",
-    "platform/policy/policy-shared/src/**/*.ts",
-    "platform/policy/policy-shared/tests/**/*.ts",
-    "platform/ui/colors-shared/src/**/*.ts",
-    "platform/std/uuid-shared/src/**/*.ts",
-    "platform/std/uuid-client/src/**/*.ts",
-    "platform/std/uuid-shared/src/**/*.tsx",
-    "platform/std/uuid-client/src/**/*.tsx",
-    "platform/std/clock-shared/src/**/*.ts",
-    "platform/std/clock-client/src/**/*.ts",
-    "platform/std/clock-shared/src/**/*.tsx",
-    "platform/std/clock-client/src/**/*.tsx",
-    "platform/testing/bun-test-solid-client/src/**/*.ts",
-    "platform/testing/bun-test-solid-client/src/**/*.tsx",
-    "platform/system/http-client-shared/src/**/*.ts",
-    "platform/system/http-context-client/src/**/*.ts",
-    "platform/system/http-client-shared/src/**/*.tsx",
-    "platform/system/http-context-client/src/**/*.tsx",
-    "platform/db/db-schema-shared/src/**/*.ts",
-    "platform/db/db-schema-harness/src/**/*.ts",
-    "platform/db/db-schema-harness/scripts/**/*.ts",
-    "platform/db/db-schema-harness/tests/**/*.ts",
-    "platform/db/db-schema-postgres-shared/src/**/*.ts",
-    "platform/db/db-schema-postgres-server/src/**/*.ts",
-    "platform/db/db-schema-postgres-shared/tests/**/*.ts",
-    "platform/db/db-schema-postgres-server/tests/**/*.ts",
-    "platform/db/db-schema-sqlite-shared/src/**/*.ts",
-    "platform/db/db-schema-sqlite-harness/src/**/*.ts",
-    "platform/db/db-schema-sqlite-shared/tests/**/*.ts",
-    "platform/db/db-schema-sqlite-harness/tests/**/*.ts",
-    "platform/db/db-indexes-shared/src/**/*.ts",
-    "platform/db/db-indexes-harness/src/**/*.ts",
-    "platform/db/db-indexes-shared/tests/**/*.ts",
-    "platform/db/db-indexes-harness/tests/**/*.ts",
-    "platform/db/db-indexes-postgres-shared/src/**/*.ts",
-    "platform/db/db-indexes-postgres-harness/src/**/*.ts",
-    "platform/db/db-indexes-postgres-shared/tests/**/*.ts",
-    "platform/db/db-indexes-postgres-harness/tests/**/*.ts",
-    "platform/db/db-indexes-sqlite-shared/src/**/*.ts",
-    "platform/db/db-indexes-sqlite-harness/src/**/*.ts",
-    "platform/db/db-indexes-sqlite-shared/tests/**/*.ts",
-    "platform/db/db-indexes-sqlite-harness/tests/**/*.ts",
-    "platform/db/db-seed-shared/src/**/*.ts",
-    "platform/sql/sql-shared/src/**/*.ts",
-    "platform/sql/sql-harness/src/**/*.ts",
-    "platform/sql/sql-shared/scripts/**/*.ts",
-    "platform/sql/sql-harness/scripts/**/*.ts",
-    "platform/pubsub/pubsub-shared/src/**/*.ts",
-    "platform/pubsub/pubsub-websocket-shared/src/**/*.ts",
-    "platform/pubsub/pubsub-websocket-server/src/**/*.ts",
-    "platform/std/async-shared/src/**/*.ts",
-    "platform/std/async-client/src/**/*.ts",
-    "platform/object-store/object-store-shared/src/**/*.ts",
-    "platform/object-store/object-store-client/src/**/*.ts",
-    "platform/object-store/object-store-shared/src/**/*.tsx",
-    "platform/object-store/object-store-client/src/**/*.tsx",
-    "platform/object-store/object-store-opfs-shared/src/**/*.ts",
-    "platform/device/device-shared/src/**/*.ts",
-    "platform/device/device-client/src/**/*.ts",
-    "product/games/chess/chess-board-core-shared/src/**/*.ts",
-    "product/games/chess/chess-companion-shared/src/**/*.ts",
-    "product/games/chess/chess-companion-shared/tests/**/*.ts",
-    "product/games/chess/chess-rules-shared/src/**/*.ts",
-    "platform/matchmaking/glicko2-shared/src/**/*.ts",
-    "platform/matchmaking/glicko2-shared/tests/**/*.ts",
-    "product/games/chess/chess-rules-shared/tests/**/*.ts",
-    "product/games/chess/chess-board-core-shared/tests/**/*.ts",
-    "platform/device/device-shared/tests/**/*.ts",
-    "platform/device/device-client/tests/**/*.ts",
-    "platform/object-store/object-store-opfs-shared/tests/**/*.ts",
-    "platform/object-store/object-store-node-fs-server/src/**/*.ts",
-    "platform/object-store/object-store-node-fs-shared/src/**/*.ts",
-    "platform/object-store/object-store-s3-shared/src/**/*.ts",
-    "platform/object-store/object-store-s3-server/src/**/*.ts",
-    "platform/object-store/object-store-s3-server/scripts/**/*.ts",
-    "platform/secrets/secure-storage-shared/src/**/*.ts",
-    "platform/secrets/secure-storage-client/src/**/*.ts",
-    "platform/secrets/secret-store-shared/src/**/*.ts",
-    "platform/secrets/secret-string-shared/src/**/*.ts",
-    "platform/secrets/secret-string-harness/src/**/*.ts",
-    "platform/ui/tailwind-shared/src/**/*.ts",
-    "platform/ui/tailwind-harness/src/**/*.ts",
-    "platform/std/attribute-shared/src/**/*.ts",
-    "platform/std/message-shared/src/**/*.ts",
-    "platform/outbox/outbox-shared/src/**/*.ts",
-    "platform/outbox/outbox-harness/src/**/*.ts",
-    "platform/sql/sql-client-shared/src/**/*.ts",
-    "platform/sql/sql-context-client/src/**/*.ts",
-    "platform/sql/sql-client-contract-harness/tests/**/*.ts",
-    "platform/sql/sql-client-harness/src/**/*.ts",
-    "platform/sql/sql-client-sqlite-web-shared/scripts/**/*.ts",
-    "platform/sql/sql-client-sqlite-web-server/scripts/**/*.ts",
-    "platform/sql/sql-client-sqlite-web-client/scripts/**/*.ts",
-    "platform/sql/sql-client-sqlite-web-shared/src/**/*.ts",
-    "platform/sql/sql-client-sqlite-web-server/src/**/*.ts",
-    "platform/sql/sql-client-sqlite-web-client/src/**/*.ts",
-    "platform/sql/sql-client-sqlite-shared/src/**/*.ts",
-    "platform/sql/sql-client-sqlite-server/src/**/*.ts",
-    "platform/sql/sql-client-sqlite-client/src/**/*.ts",
-    "platform/sql/sql-client-postgres-server/src/**/*.ts",
-    "platform/sql/sql-client-postgres-shared/src/**/*.ts",
-    "platform/sql/sql-client-shared/tests/**/*.ts",
-    "platform/sql/sql-context-client/tests/**/*.ts",
-    "platform/sql/sql-client-shared/src/**/*.tsx",
-    "platform/sql/sql-context-client/src/**/*.tsx",
-    "platform/sql/sql-client-shared/src/**/*.d.ts",
-    "platform/sql/sql-context-client/src/**/*.d.ts",
-    "platform/sql/sql-cli-shared/src/**/*.ts",
-    "platform/sql/sql-cli-harness/src/**/*.ts",
-    "platform/sql/sql-cli-shared/src/**/*.tsx",
-    "platform/sql/sql-cli-harness/src/**/*.tsx",
-    "platform/kv/kv-shared/src/**/*.ts",
-    "platform/kv/kv-client/src/**/*.ts",
-    "platform/kv/kv-postgres-shared/src/**/*.ts",
-    "platform/kv/kv-postgres-harness/src/**/*.ts",
-    "platform/kv/kv-web-client/src/**/*.ts",
-    "platform/db/entity-store-shared/src/**/*.ts",
-    "platform/db/entity-store-harness/src/**/*.ts",
-    "platform/observability/observability-client/src/**/*.ts",
-    "platform/observability/observability-shared/src/**/*.ts",
-    "platform/observability/observability-server/src/**/*.ts",
-    "platform/observability/observability-harness/src/**/*.ts",
-    "platform/observability/observability-client/src/**/*.tsx",
-    "platform/observability/observability-shared/src/**/*.tsx",
-    "platform/observability/observability-server/src/**/*.tsx",
-    "platform/observability/observability-harness/src/**/*.tsx",
-    "platform/system/ndjson-client/src/**/*.ts",
-    "platform/system/ndjson-server/src/**/*.ts",
-    "platform/system/ndjson-shared/src/**/*.ts",
-    "platform/system/ndjson-harness/src/**/*.ts",
-    "platform/system/os-server/src/**/*.ts",
-    "platform/system/fs-server/src/**/*.ts",
-    "platform/build/dev-owner-server/src/**/*.ts",
-    "platform/system/os-shared/src/**/*.ts",
-    "platform/testing/ui-testing-shared/src/**/*.ts",
-    "platform/testing/ui-testing-shared/src/**/*.tsx",
-    "product/developer-tools/test-console-client/src/**/*.ts",
-    "platform/testing/test-console-shared/src/**/*.ts",
-    "platform/testing/test-runtime-shared/src/**/*.ts",
-    "product/developer-tools/test-console-client/src/**/*.tsx",
-    "platform/testing/test-console-shared/src/**/*.tsx",
-    "platform/sql/database-url-policy-server/src/**/*.ts",
-    "platform/sql/database-url-policy-shared/src/**/*.ts",
-    "product/infrastructure/infra-database-server/src/**/*.ts",
-    "product/infrastructure/infra-storage-shared/src/**/*.ts",
-    "product/infrastructure/infra-observability-shared/src/**/*.ts",
-    "product/infrastructure/infra-observability-server/src/**/*.ts",
-    "product/infrastructure/infra-observability-server/scripts/**/*.ts",
-    "product/infrastructure/infra-observability-shared/tests/**/*.ts",
-    "product/infrastructure/infra-observability-server/tests/**/*.ts",
-    "product/app-shell/app-pubsub-server/src/**/*.ts",
-    "product/infrastructure/infra-shared/src/**/*.ts",
-    "product/infrastructure/infra-server/src/**/*.ts",
-    "product/infrastructure/infra-shared/scripts/**/*.ts",
-    "product/infrastructure/infra-server/scripts/**/*.ts",
-    "product/infrastructure/infra-secrets-shared/src/**/*.ts",
-    "product/infrastructure/infra-secrets-server/src/**/*.ts",
-    "platform/object-store/object-store-shared/scripts/**/*.ts",
-    "platform/object-store/object-store-client/scripts/**/*.ts",
-    "platform/testing/ui-testing-solid-dom-shared/src/**/*.ts",
-    "platform/testing/ui-testing-solid-dom-client/src/**/*.ts",
-    "platform/testing/ui-testing-solid-dom-shared/src/**/*.tsx",
-    "platform/testing/ui-testing-solid-dom-client/src/**/*.tsx",
-    "platform/testing/ui-testing-bun-webview-shared/src/**/*.ts",
-    "platform/testing/ui-testing-bun-webview-server/src/**/*.ts",
-    "platform/testing/ui-testing-bun-webview-harness/src/**/*.ts",
-    "platform/testing/ui-testing-bun-webview-shared/src/**/*.tsx",
-    "platform/testing/ui-testing-bun-webview-server/src/**/*.tsx",
-    "platform/testing/ui-testing-bun-webview-harness/src/**/*.tsx",
-    "platform/secrets/secure-storage-web-client/src/**/*.ts",
-    "platform/secrets/secure-storage-web-client/src/**/*.tsx",
-    "product/play/companion-audio-server/src/**/*.ts",
-    "platform/tts/tts-elevenlabs-shared/src/**/*.ts",
-    "product/play/companion-audio-server/src/**/*.tsx",
-    "platform/tts/tts-elevenlabs-shared/src/**/*.tsx",
-    "product/developer-tools/release-gate-harness/**/*.ts",
-    "platform/build/workspace-cli-harness/**/*.ts",
-    "platform/ui/solid-context-client/src/**/*.ts",
-    "platform/ui/solid-context-client/src/**/*.tsx",
-    "product/app-shell/app-shell-vite-server/src/**/*.ts",
-    "product/app-shell/test-ids-shared/src/**/*.ts",
-    "product/profile/account-privacy-harness/src/**/*.ts",
-    "product/profile/account-privacy-shared/src/**/*.ts",
-    "product/profile/account-privacy-client/src/**/*.ts",
-    "product/profile/account-privacy-server/src/**/*.ts",
-    "product/profile/account-privacy-harness/src/**/*.tsx",
-    "product/profile/account-privacy-shared/src/**/*.tsx",
-    "product/profile/account-privacy-client/src/**/*.tsx",
-    "product/profile/account-privacy-server/src/**/*.tsx",
-    "product/feedback/feedback-client/src/**/*.ts",
-    "product/feedback/feedback-shared/src/**/*.ts",
-    "product/feedback/feedback-harness/src/**/*.ts",
-    "product/feedback/feedback-server/src/**/*.ts",
-    "product/feedback/feedback-client/src/**/*.tsx",
-    "product/feedback/feedback-shared/src/**/*.tsx",
-    "product/feedback/feedback-harness/src/**/*.tsx",
-    "product/feedback/feedback-server/src/**/*.tsx",
-    "product/feedback/feedback-client/scripts/**/*.ts",
-    "product/feedback/feedback-shared/scripts/**/*.ts",
-    "product/feedback/feedback-harness/scripts/**/*.ts",
-    "product/feedback/feedback-server/scripts/**/*.ts",
-    "platform/observability/observability-runtime-shared/src/**/*.ts",
-    "platform/object-store/object-store-opfs-client/src/**/*.ts",
-    "platform/object-store/object-store-opfs-client/tests/**/*.ts",
-    "product/games/quoridor/quoridor-shared/src/**/*.ts",
-    "product/games/quoridor/quoridor-shared/src/**/*.tsx",
-    "product/games/quoridor/quoridor-shared/scripts/**/*.ts",
-    "product/games/quoridor/quoridor-client/src/**/*.ts",
-    "product/games/quoridor/quoridor-client/src/**/*.tsx",
-    "product/games/quoridor/quoridor-client/scripts/**/*.ts",
-    "product/games/quoridor/quoridor-harness/src/**/*.ts",
-    "product/games/quoridor/quoridor-harness/src/**/*.tsx",
-    "product/games/quoridor/quoridor-harness/scripts/**/*.ts",
-    "product/games/word-tiles/word-tiles-shared/src/**/*.ts",
-    "product/games/word-tiles/word-tiles-shared/src/**/*.tsx",
-    "product/games/word-tiles/word-tiles-shared/scripts/**/*.ts",
-    "product/games/word-tiles/word-tiles-client/src/**/*.ts",
-    "product/games/word-tiles/word-tiles-client/src/**/*.tsx",
-    "product/games/word-tiles/word-tiles-client/scripts/**/*.ts",
-    "product/games/word-tiles/word-tiles-harness/src/**/*.ts",
-    "product/games/word-tiles/word-tiles-harness/src/**/*.tsx",
-    "product/games/word-tiles/word-tiles-harness/scripts/**/*.ts",
-    "product/games/connect-four/connect-four-shared/src/**/*.ts",
-    "product/games/numberlink/numberlink-shared/src/**/*.ts",
-    "product/games/numberlink/numberlink-harness/src/**/*.ts",
-    "product/games/sokoban/sokoban-mechanics-shared/src/**/*.ts",
-    "product/games/sokoban/sokoban-shared/src/**/*.ts",
-    "product/games/sokoban/sokoban-harness/src/**/*.ts",
-    "product/play/game-puzzle-harness/src/**/*.ts",
-    "product/games/connect-four/connect-four-shared/src/**/*.tsx",
-    "product/games/connect-four/connect-four-shared/scripts/**/*.ts",
-    "product/games/battleship/battleship-shared/src/**/*.ts",
-    "product/games/battleship/battleship-shared/src/**/*.tsx",
-    "product/games/battleship/battleship-shared/scripts/**/*.ts",
-    "product/games/battleship/battleship-client/src/**/*.ts",
-    "product/games/battleship/battleship-client/src/**/*.tsx",
-    "product/games/battleship/battleship-client/scripts/**/*.ts",
-    "product/games/battleship/battleship-harness/src/**/*.ts",
-    "product/games/battleship/battleship-harness/src/**/*.tsx",
-    "product/games/battleship/battleship-harness/scripts/**/*.ts",
-    "product/games/hearts/hearts-shared/src/**/*.ts",
-    "product/games/hearts/hearts-shared/src/**/*.tsx",
-    "product/games/hearts/hearts-shared/scripts/**/*.ts",
-    "product/games/hearts/hearts-client/src/**/*.ts",
-    "product/games/hearts/hearts-client/src/**/*.tsx",
-    "product/games/hearts/hearts-client/scripts/**/*.ts",
-    "product/games/hearts/hearts-harness/src/**/*.ts",
-    "product/games/hearts/hearts-harness/src/**/*.tsx",
-    "product/games/hearts/hearts-harness/scripts/**/*.ts",
-    "product/games/connect-four/connect-four-client/src/**/*.ts",
-    "product/games/connect-four/connect-four-client/src/**/*.tsx",
-    "product/games/connect-four/connect-four-client/scripts/**/*.ts",
-    "product/play/game-menu-client/src/**/*.ts",
-    "product/play/how-to-play-client/src/**/*.ts",
-    "product/play/game-menu-client/src/**/*.tsx",
-    "product/play/how-to-play-client/src/**/*.tsx",
-    "product/play/game-menu-client/scripts/**/*.ts",
-    "product/play/how-to-play-client/scripts/**/*.ts",
-    "product/game-catalog/game-plugins-harness/src/**/*.ts",
-    "product/game-catalog/game-plugins-harness/src/**/*.tsx",
-    "product/game-catalog/game-plugins-harness/scripts/**/*.ts",
-    "platform/build/srp-lint-harness/src/**/*.ts",
-    "platform/build/srp-lint-harness/scripts/**/*.ts",
-    "platform/build/srp-lint-harness/tests/**/*.ts",
-    "product/games/connect-four/connect-four-harness/src/**/*.ts",
-    "product/games/connect-four/connect-four-harness/src/**/*.tsx",
-    "product/games/connect-four/connect-four-harness/scripts/**/*.ts"
+    "apps/*.ts",
+    "apps/*/**/*.ts",
+    "apps/*/**/*.tsx",
+    "product/*/*/**/*.ts",
+    "product/*/*/**/*.tsx",
+    "product/games/*/*/**/*.ts",
+    "product/games/*/*/**/*.tsx",
+    "platform/*/*/**/*.ts",
+    "platform/*/*/**/*.tsx"
   ],
-  "exclude": ["node_modules", "dist", "web-build"]
+  "exclude": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/web-build/**",
+    "**/.cache/**",
+    "product/app-shell/app-root-shared/locales/*/messages.ts"
+  ]
 }

@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { options } from './agent-output';
+import { solidTargets } from './lint-package-runners';
 import { fix } from './refactor-cli';
 
 function setupDemoPackage(root: string): string {
@@ -67,4 +69,39 @@ test('fix supports check dry-run and write mode with idempotent strict-ts fixes'
     process.chdir(cwd);
     removeTree(root, { whenLocked: 'leave' });
   }
+});
+
+test('the Bun lint pass fixes in place without replacing a workspace jsconfig', () => {
+  const root = mkdtempSync(join(tmpdir(), 'refactor-cli-'));
+  const cwd = process.cwd();
+  try {
+    const file = setupDemoPackage(root);
+    const pkg = 'product/play/demo-shared';
+    const local = join(root, pkg, 'jsconfig.json');
+    const sample = 'export let answer = 42;\n';
+    writeFileSync(file, sample);
+    writeFileSync(local, '{"include":["keep.js"]}');
+    writeFileSync(
+      join(root, 'oxlint.config.mts'),
+      "export default {rules:{'eslint/prefer-const':'error'}};"
+    );
+    process.chdir(root);
+    const run = (pass: string, mode: string) =>
+      fix(options(['fix', '--path', pkg, pass, mode])).rows[0];
+    expect(run('--lint', '--check')).toContain('nonzero=1');
+    expect(readFileSync(file, 'utf8')).toBe(sample);
+    expect(run('--oxlint', '--write')).toContain('nonzero=0');
+    expect(readFileSync(file, 'utf8')).toContain('export const answer');
+    expect(readFileSync(local, 'utf8')).toBe('{"include":["keep.js"]}');
+    expect(run('--lint', '--check')).toContain('nonzero=0');
+  } finally {
+    process.chdir(cwd);
+    removeTree(root, { whenLocked: 'leave' });
+  }
+});
+
+test('lint covers an entire named workspace, including tests and examples', () => {
+  const dir = 'product/play/game-companion-client';
+  expect(solidTargets(dir)).toContain(dir);
+  expect(solidTargets('product/play/game-companion')).toEqual([]);
 });
