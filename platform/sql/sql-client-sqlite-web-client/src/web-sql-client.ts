@@ -1,10 +1,12 @@
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  transactionProgramPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 // @io-wall-ok random
 
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { webTabChannels } from '@platform/browser-client/web-tab-channels';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
-import type { TabChannel } from '@platform/browser-shared/tab-channels';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
 import {
@@ -129,28 +131,20 @@ type PrepareWipeMessage = {
   readonly requestId: string;
 };
 
-function onPrepareWipeMessage(
-  client: WebSqlClient,
-  wipeChannel: TabChannel,
-  data: PrepareWipeMessage
-): void {
-  void client.disconnect().finally(() => {
-    wipeChannel.post({
-      type: 'wipe-ready',
-      requestId: data.requestId,
-    });
-  });
-}
-
 function attachWipeChannelLifecycle(
   client: WebSqlClient,
   channelName: string
 ): void {
   const wipeChannel = webTabChannels()?.open(channelName);
   wipeChannel?.listen((data: PrepareWipeMessage | null) => {
-    if (data === null || typeof data !== 'object') return;
-    if (data.type === 'prepare-wipe') {
-      onPrepareWipeMessage(client, wipeChannel, data);
+    if (
+      data !== null &&
+      typeof data === 'object' &&
+      data.type === 'prepare-wipe'
+    ) {
+      void client.disconnect().finally(() => {
+        wipeChannel.post({ type: 'wipe-ready', requestId: data.requestId });
+      });
     }
   });
 }
@@ -218,22 +212,21 @@ function parseRows<T extends Record<string, unknown>>(
   value: unknown,
   op: string
 ): T[] {
-  if (!isRowList<T>(value)) {
+  if (!isRowList<T>(value))
     throw new Error(`${op} returned a value that is not a row list`);
-  }
   return value;
 }
 
 function isRunResult(value: unknown): value is RunResult {
   if (!isObjectValue(value)) return false;
-  const { changes, lastInsertRowid } = value;
-  return typeof changes === 'number' && typeof lastInsertRowid === 'number';
+  return (
+    typeof value['changes'] === 'number' &&
+    typeof value['lastInsertRowid'] === 'number'
+  );
 }
 
 function parseRunResult(value: unknown, op: string): RunResult {
-  if (!isRunResult(value)) {
-    throw new Error(`${op} returned no run result`);
-  }
+  if (!isRunResult(value)) throw new Error(`${op} returned no run result`);
   return value;
 }
 
@@ -394,7 +387,11 @@ async function runTransaction<T>(args: {
   return gate.use(async () => {
     const begin = await transport.request(
       'beginTx',
-      mode === 'foreground-local-write' ? { priority: 'foreground' } : {}
+      mode === 'foreground-local-write'
+        ? { priority: 'foreground' }
+        : mode === 'read-only-snapshot'
+          ? { priority: 'read' }
+          : {}
     );
     const txId = parseTxId(begin);
     const tx = openWebTx(transport, prepare, txId, begin);
@@ -463,6 +460,9 @@ function attachWebProjections(
       query.projection.kind === 'forget'
         ? transport.request('query', query)
         : gate.use(() => transport.request('query', query)),
+  });
+  transactionProgramPreparers.set(client, async (program) => {
+    await gate.use(() => transport.request('prepareProgram', { program }));
   });
 }
 

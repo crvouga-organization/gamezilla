@@ -4,7 +4,15 @@ import type {
   ProgramResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
+import {
+  type ProgramPrepareInput,
+  preparedProgramEntry,
+  prepareSqliteProgram,
+  transactionProgramPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
+import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import {
   MAX_SQLITE_VARS,
@@ -28,6 +36,8 @@ import {
   peerEmptyProbe,
 } from './optimistic-peer-rows';
 import type { RowPush } from './scope-progress';
+
+export type { ProgramPrepareInput };
 
 const BULK_ROWS = 512;
 type Planner = ActorRef<MergeBatch, MergeGroup[]>;
@@ -217,6 +227,94 @@ function checkedResult(reply: ProgramResult, work: RequestedWork) {
   return { changed, rebased, peerEmpty };
 }
 
+export function warmMergeProgramReplay(db: SqlClient, env: MutationEnv): void {
+  const registration = registered.get(env);
+  if (!registration) return;
+  void prepareSqliteProgram(db, registration.module, {
+    kind: 'prepare',
+    target: 'replay',
+    gamesLoaded: registration.gamesLoaded,
+  });
+}
+
+async function prepareReplayOutsideTx(
+  deps: Pick<MergeApplierDeps, 'db'> &
+    Partial<Pick<MergeApplierDeps, 'clientId'>>,
+  registration: { readonly module: string; readonly gamesLoaded: boolean },
+  workKind: RequestedWork['kind']
+): Promise<void> {
+  const input: ProgramPrepareInput = {
+    kind: 'prepare',
+    target: 'replay',
+    gamesLoaded: registration.gamesLoaded,
+  };
+  const entry = preparedProgramEntry(deps.db, registration.module, input);
+  if (entry !== undefined) {
+    if (entry !== true) await entry;
+    return;
+  }
+  if (workKind !== 'wipe') {
+    if (deps.clientId === undefined) return;
+    const rows = await deps.db.query(
+      sql<{
+        readonly hit: number;
+      }>`SELECT 1 AS hit FROM sync_engine_mutations WHERE client_id = ${deps.clientId} AND deleted_at IS NULL LIMIT 1`
+    );
+    if (rows.length === 0) return;
+  }
+  await prepareSqliteProgram(deps.db, registration.module, input);
+}
+
+async function prepareMergeProgramOutsideTx(
+  deps: Pick<MergeApplierDeps, 'db'> &
+    Partial<Pick<MergeApplierDeps, 'clientId'>>,
+  registration: { readonly module: string; readonly gamesLoaded: boolean },
+  work: RequestedWork
+): Promise<void> {
+  if (!transactionProgramPreparers.has(deps.db)) return;
+  await prepareSqliteProgram(deps.db, registration.module, {
+    kind: 'prepare',
+    target: 'base',
+  });
+  if (work.kind === 'wipe' || work.kind === 'full' || work.kind === 'images') {
+    await prepareReplayOutsideTx(deps, registration, work.kind);
+  }
+}
+
+function runMergeProgramTx(args: {
+  readonly deps: Pick<MergeApplierDeps, 'env' | 'db'> &
+    Partial<Pick<MergeApplierDeps, 'clientId'>>;
+  readonly registration: {
+    readonly module: string;
+    readonly gamesLoaded: boolean;
+  };
+  readonly work: RequestedWork;
+  readonly isCurrent: (() => boolean) | undefined;
+}) {
+  const { deps, registration, work, isCurrent } = args;
+  const { actorId, deviceId, accountId, isAnon } = deps.env;
+  const canPipelineCommit =
+    isCurrent === undefined && (work.kind === 'images' || work.kind === 'deny');
+  return deps.db.transaction(async (tx) => {
+    const run = transactionPrograms.get(tx);
+    if (!run) throw new ProgramRollback(undefined);
+    if (isCurrent?.() === false) throw new ProgramRollback('stale');
+    const input: MergeProgramInput = {
+      work: serializeWork(work),
+      clientId: deps.clientId,
+      identity: { actorId, deviceId, accountId, isAnon },
+      nowIso: deps.env.now().toISOString(),
+      gamesLoaded: registration.gamesLoaded,
+    };
+    const pending = run({ module: registration.module, input });
+    if (canPipelineCommit) schedulePipelinedCommit(tx);
+    const reply = await pending;
+    if (reply === null) throw new ProgramRollback(undefined);
+    if (isCurrent?.() === false) throw new ProgramRollback('stale');
+    return checkedResult(reply, work);
+  });
+}
+
 export async function tryMergeProgram(
   deps: Pick<MergeApplierDeps, 'env' | 'bus' | 'db'> &
     Partial<Pick<MergeApplierDeps, 'clientId'>>,
@@ -225,26 +323,16 @@ export async function tryMergeProgram(
 ): Promise<'applied' | 'stale' | undefined> {
   const registration = registered.get(deps.env);
   if (!registration) return;
-  const { actorId, deviceId, accountId, isAnon } = deps.env;
+  await prepareMergeProgramOutsideTx(deps, registration, work);
   const isCurrent =
     work.kind === 'result' ? work.input.isCurrent : fence?.isCurrent;
   const commitEmpty = peerEmptyProbe(deps.db);
   try {
-    const result = await deps.db.transaction(async (tx) => {
-      const run = transactionPrograms.get(tx);
-      if (!run) throw new ProgramRollback(undefined);
-      if (isCurrent?.() === false) throw new ProgramRollback('stale');
-      const input: MergeProgramInput = {
-        work: serializeWork(work),
-        clientId: deps.clientId,
-        identity: { actorId, deviceId, accountId, isAnon },
-        nowIso: deps.env.now().toISOString(),
-        gamesLoaded: registration.gamesLoaded,
-      };
-      const reply = await run({ module: registration.module, input });
-      if (reply === null) throw new ProgramRollback(undefined);
-      if (isCurrent?.() === false) throw new ProgramRollback('stale');
-      return checkedResult(reply, work);
+    const result = await runMergeProgramTx({
+      deps,
+      registration,
+      work,
+      isCurrent,
     });
     if (work.kind === 'schema') {
       invalidateTableColumnsCache(deps.db);
