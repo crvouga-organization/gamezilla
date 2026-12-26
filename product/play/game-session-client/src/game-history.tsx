@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import { useClipboard } from '@platform/device-client/solid';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { GameListVisit } from '@product/game-ui-client/return-to-game';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { UserUsername } from '@product/profile-client/user-username';
@@ -374,6 +375,7 @@ function useHistoryList(
       />
       <DefineSpaceTitle title={t`Game history`} />
       <GameHistoryScreenView
+        gameId={props.gameId}
         modeControl={props.modeControl}
         practice={<HistoryPractice records={model.records()} />}
         onWeekly={() => weekly({})}
@@ -495,26 +497,28 @@ export function GameHistory(props: HistoryProps): JSX.Element {
     >
       <Show when={scope()} keyed>
         {(_scope) => (
-          <Show
-            when={props.tournaments}
-            fallback={
-              <AllowedGameHistory
-                onPlayFriends={props.onPlayFriends}
-                gameId={mode.gameId()}
+          <GameListVisit gameId={mode.gameId()}>
+            <Show
+              when={props.tournaments}
+              fallback={
+                <AllowedGameHistory
+                  onPlayFriends={props.onPlayFriends}
+                  gameId={mode.gameId()}
+                  modeControl={mode.control}
+                  onBack={props.onBack}
+                  backLabel={props.backLabel}
+                />
+              }
+            >
+              <TournamentHome
                 modeControl={mode.control}
+                gameId={mode.gameId()}
                 onBack={props.onBack}
-                backLabel={props.backLabel}
+                onPlayFriends={props.onPlayFriends}
+                review={RecordReview}
               />
-            }
-          >
-            <TournamentHome
-              modeControl={mode.control}
-              gameId={mode.gameId()}
-              onBack={props.onBack}
-              onPlayFriends={props.onPlayFriends}
-              review={RecordReview}
-            />
-          </Show>
+            </Show>
+          </GameListVisit>
         )}
       </Show>
     </DecisionGate>

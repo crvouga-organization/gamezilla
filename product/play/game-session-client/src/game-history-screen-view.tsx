@@ -1,20 +1,21 @@
 import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
-import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
-import {
-  Empty,
-  Restriction,
-} from '@platform/ui-semantic-client/semantic-state';
+import { Restriction } from '@platform/ui-semantic-client/semantic-state';
 import {
   Status,
   useEventTime,
 } from '@platform/ui-semantic-client/semantic-status';
-import { Career } from '@product/game-ui-client/game-result/completion';
+import {
+  Career,
+  GameListEmpty,
+  GameListPage,
+  GameListRow,
+} from '@product/game-ui-client/game-result/completion';
+import { GameListFilter } from '@product/game-ui-client/return-to-game';
 import { RecordList } from '@product/ui-records-client/listing';
 
 import type { JSX } from '@solidjs/web';
@@ -78,6 +79,7 @@ export type GameHistoryRow = {
 };
 
 export type HistoryData = {
+  gameId?: string;
   modeControl?: (() => JSX.Element) | undefined;
   readonly onTournaments?: () => void;
   readonly onWeekly?: () => void;
@@ -225,8 +227,7 @@ function RecordRow(props: {
   readonly onSelect: (id: string, ply?: number) => void;
 }): JSX.Element {
   return (
-    <Entry
-      behavior="open"
+    <GameListRow
       title={
         <HistoryPlayers
           players={props.record.players}
@@ -238,7 +239,7 @@ function RecordRow(props: {
       description={
         <RecordCaption record={props.record} people={props.people} />
       }
-      control={
+      badge={
         <Show
           when={props.record.outcome}
           fallback={
@@ -255,8 +256,8 @@ function RecordRow(props: {
           {(outcome) => <OutcomeBadge outcome={outcome()} />}
         </Show>
       }
-      dataSet={{ testid: 'game-history-record' }}
-      run={() =>
+      testId="game-history-record"
+      open={() =>
         props.record.matchingPly === undefined
           ? props.onSelect(props.record.id)
           : props.onSelect(props.record.id, props.record.matchingPly)
@@ -272,8 +273,7 @@ function ResultFilter(props: {
   readonly children: (filter: HistoryFilter) => JSX.Element;
 }): JSX.Element {
   return (
-    <Topics<HistoryFilter>
-      purpose="sections"
+    <GameListFilter<HistoryFilter>
       label={t`Show games by result`}
       testId="game-history-filter"
       topics={[
@@ -289,7 +289,7 @@ function ResultFilter(props: {
       choose={props.onFilter}
     >
       {props.children}
-    </Topics>
+    </GameListFilter>
   );
 }
 
@@ -298,10 +298,8 @@ function NoHistory(props: {
   readonly pending: boolean;
 }): JSX.Element {
   return (
-    <Empty
-      read={{ pending: props.pending }}
-      scope="section"
-      subject="history"
+    <GameListEmpty
+      pending={props.pending}
       title={<Trans>No finished games yet</Trans>}
       body={
         <Trans>
@@ -316,7 +314,7 @@ function NoHistory(props: {
               onClick: props.onPlay,
             }
       }
-      dataSet={{ testid: 'game-history-empty' }}
+      testId="game-history-empty"
     />
   );
 }
@@ -325,16 +323,14 @@ function NoGamesWithResult(props: {
   readonly onShowAll: () => void;
 }): JSX.Element {
   return (
-    <Empty
-      scope="section"
-      subject="history"
+    <GameListEmpty
       title={<Trans>No games with this result</Trans>}
       body={<Trans>Your other finished games are still here.</Trans>}
       action={{
         label: <Trans>Show all games</Trans>,
         onClick: props.onShowAll,
       }}
-      dataSet={{ testid: 'game-history-filter-empty' }}
+      testId="game-history-filter-empty"
     />
   );
 }
@@ -378,9 +374,7 @@ function HistoryRecords(props: {
         />
       </Match>
       <Match when={props.shown.length === 0 && props.searching}>
-        <Empty
-          scope="section"
-          subject="history"
+        <GameListEmpty
           title={<Trans>No matching games</Trans>}
           body={<Trans>Try another search or adjust your filters.</Trans>}
         />
@@ -428,16 +422,15 @@ export function GameHistoryScreenView(
       {denied(props) ? (
         <Restriction denial={props.denial} />
       ) : (
-        <Activity
-          purpose="records"
-          route="game-history"
+        <GameListPage
+          kind="history"
+          scope={props.gameId ?? ''}
           title={<Trans>History and stats</Trans>}
           description={
             props.bookmarks?.active() ? (
               <Trans>Games bookmarked on this device.</Trans>
             ) : undefined
           }
-          dataSet={{ component: 'GameHistoryScreen' }}
         >
           {props.modeControl?.()}
           <ArchiveControls
@@ -448,7 +441,7 @@ export function GameHistoryScreenView(
           />
           {props.practice}
           <HistoryBrowser history={props} />
-        </Activity>
+        </GameListPage>
       )}
     </>
   );

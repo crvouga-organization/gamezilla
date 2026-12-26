@@ -10,6 +10,8 @@ import {
   Related,
   Section,
 } from '@platform/ui-semantic-client/semantic-section';
+import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
@@ -371,5 +373,96 @@ export function WinRanking(props: {
         />
       </Show>
     </Section>
+  );
+}
+
+/** The host owns Back. Keep the selection above this page when opening another screen. */
+export function GameListPage(props: {
+  kind: 'history' | 'standings' | 'tournaments';
+  scope: string;
+  title: JSX.Element;
+  description?: JSX.Element;
+  actions?: JSX.Element;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Activity
+      purpose="records"
+      route="game-history"
+      recordId={JSON.stringify([props.kind, props.scope])}
+      title={props.title}
+      description={props.description}
+      actions={props.actions}
+      dataSet={
+        props.kind === 'history'
+          ? { component: 'GameHistoryScreen' }
+          : undefined
+      }
+    >
+      {props.children}
+    </Activity>
+  );
+}
+
+/** Use within a collection or a virtualized RecordList. Static scores have no activation target. */
+export function GameListRow(props: {
+  title: JSX.Element;
+  description?: JSX.Element;
+  value?: JSX.Element;
+  badge?: JSX.Element;
+  testId: string;
+  open?: () => void;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.open}
+      fallback={
+        <Entry
+          behavior="read"
+          title={props.title}
+          description={props.description}
+          value={props.value}
+          valueKind="details"
+          control={props.badge}
+          dataSet={{ testid: props.testId }}
+        />
+      }
+    >
+      {(open) => (
+        <Entry
+          behavior="open"
+          title={props.title}
+          description={props.description}
+          value={props.value}
+          valueKind="details"
+          control={props.badge}
+          dataSet={{ testid: props.testId }}
+          run={() => open()()}
+        />
+      )}
+    </Show>
+  );
+}
+
+/** Only replace the list on an initial read. Keep existing rows during pagination. */
+export function GameListEmpty(props: {
+  title: JSX.Element;
+  body: JSX.Element;
+  pending?: boolean;
+  failure?: { title: string; retry: () => void; offline?: boolean } | undefined;
+  action?: { label: JSX.Element; onClick: () => void } | undefined;
+  testId?: string;
+}): JSX.Element {
+  return (
+    <Empty
+      scope="section"
+      subject="history"
+      announce
+      read={{ pending: !!props.pending, failure: props.failure }}
+      title={props.title}
+      body={props.body}
+      action={props.action}
+      dataSet={props.testId ? { testid: props.testId } : undefined}
+    />
   );
 }

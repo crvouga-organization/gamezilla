@@ -2,16 +2,20 @@ import { t } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { Activity } from '@platform/ui-semantic-client/semantic-session';
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type {
   GameSession,
   GameSessions,
 } from '@product/game-session-shared/game-session-state';
+import {
+  GameListPage,
+  GameListRow,
+} from '@product/game-ui-client/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { standings, WEEK, weeklyResults, weekStart } from './weekly-standings';
@@ -19,6 +23,7 @@ import { WeeklySummary } from './weekly-summary';
 
 export type WeeklyView = {
   tournament?: string;
+  mineFor?: string | undefined;
   week?: number | undefined;
   person?: string;
   gameOnly?: boolean;
@@ -85,8 +90,7 @@ function Ranking(props: {
         }
       >
         {(player) => (
-          <Entry
-            behavior="open"
+          <GameListRow
             title={
               <>
                 #{player.rank} · {props.context.name(player.person)}
@@ -106,8 +110,8 @@ function Ranking(props: {
             value={
               <Plural value={player.points} one="# point" other="# points" />
             }
-            dataSet={{ testid: 'weekly-player' }}
-            run={() =>
+            testId="weekly-player"
+            open={() =>
               props.context.choose({
                 ...props.context.view,
                 person: player.person,
@@ -206,27 +210,9 @@ function useWeeklyResults(props: Props) {
   return { now, week, weeks, players };
 }
 
-/** The weekly standings: players ranked for a chosen week, with earlier weeks one step back. */
-export function WeeklyStandings(props: Props) {
-  const { now, week, weeks, players } = useWeeklyResults(props);
+function WeeklyRules() {
   return (
-    <Activity
-      purpose="records"
-      route="game-history"
-      title={<Trans>Weekly standings</Trans>}
-      description={
-        <Trans>
-          Play friends in this space. Only the first qualifying result per game
-          with the same players counts each week. Ratings stay unchanged.
-        </Trans>
-      }
-    >
-      <Action
-        purpose="support"
-        scope="item"
-        label={t`Back to history`}
-        run={() => props.choose(null)}
-      />
+    <Details purpose="help" title={t`Scoring and rules`}>
       <Narrative purpose="metadata" testId="weekly-rules">
         <Trans>
           Win 3 · Shared win 2 · Draw 1 · Loss 0. Weeks start Monday UTC. Select
@@ -235,19 +221,52 @@ export function WeeklyStandings(props: Props) {
           withdrawals don’t count.
         </Trans>
       </Narrative>
-      <Action
-        purpose="support"
-        scope="item"
-        label={
-          props.view.gameOnly ? t`Show all games` : t`Only ${props.gameName}`
-        }
-        run={() =>
-          props.choose({
-            week: props.view.week,
-            gameOnly: !props.view.gameOnly,
-          })
-        }
-      />
+    </Details>
+  );
+}
+
+/** The weekly standings: players ranked for a chosen week, with earlier weeks one step back. */
+export function WeeklyStandings(props: Props) {
+  const { now, week, weeks, players } = useWeeklyResults(props);
+  return (
+    <GameListPage
+      kind="standings"
+      scope={JSON.stringify([
+        props.gameId,
+        week(),
+        !!props.view.gameOnly,
+        props.view.person,
+      ])}
+      title={<Trans>Weekly standings</Trans>}
+    >
+      <Narrative purpose="metadata">
+        <Trans>
+          Play friends in this space. Only the first qualifying result per game
+          with the same players counts each week. Ratings stay unchanged.
+        </Trans>
+      </Narrative>
+      <Section purpose="quickActions">
+        <Action
+          purpose="support"
+          scope="item"
+          label={t`Back to history`}
+          run={() => props.choose(null)}
+        />
+        <Action
+          purpose="support"
+          scope="item"
+          label={
+            props.view.gameOnly ? t`Show all games` : t`Only ${props.gameName}`
+          }
+          run={() =>
+            props.choose({
+              week: props.view.week,
+              gameOnly: !props.view.gameOnly,
+            })
+          }
+        />
+        <WeeklyRules />
+      </Section>
       <WeekControls
         weeks={weeks()}
         current={week()}
@@ -259,7 +278,7 @@ export function WeeklyStandings(props: Props) {
         }
       />
       <Table context={props} players={players()} />
-    </Activity>
+    </GameListPage>
   );
 }
 
@@ -269,8 +288,7 @@ function ScoredGame(props: {
   context: Props;
 }) {
   return (
-    <Entry
-      behavior="open"
+    <GameListRow
       title={props.context.title(props.result.game.fen)}
       description={
         <Opponents
@@ -282,8 +300,8 @@ function ScoredGame(props: {
       value={
         <Plural value={props.result.points} one="# point" other="# points" />
       }
-      dataSet={{ testid: 'weekly-result' }}
-      run={() => props.context.open(props.result.game)}
+      testId="weekly-result"
+      open={() => props.context.open(props.result.game)}
     />
   );
 }
