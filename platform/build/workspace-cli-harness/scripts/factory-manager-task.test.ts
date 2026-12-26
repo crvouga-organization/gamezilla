@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import {
   FACTORY_MANAGER_TASK_TITLE,
   loadFactoryManagerConfig,
+  parseGitHubRepo,
   renderFactoryManagerTask,
 } from './factory-manager-task';
 
@@ -13,7 +14,7 @@ const ROOT = join(import.meta.dirname, '..', '..', '..', '..');
 test('rendered task fetches the config from its actual repo path', () => {
   const { intervalMs } = loadFactoryManagerConfig(CONFIG);
   const task = renderFactoryManagerTask({
-    repo: 'crvouga-organization/gamezilla',
+    repo: 'example-org/example-repo',
     repoRoot: ROOT,
     configPath: CONFIG,
     intervalMs,
@@ -25,7 +26,7 @@ test('rendered task fetches the config from its actual repo path', () => {
   expect(task.schedule).toEqual({ type: 'interval', everyMs: intervalMs });
   expect(task.prompt).toContain(`is ${rel} on REPO's default branch`);
   expect(task.prompt).toContain(
-    `gh api 'repos/crvouga-organization/gamezilla/contents/${rel}'`
+    `gh api 'repos/example-org/example-repo/contents/${rel}'`
   );
   expect(existsSync(join(ROOT, rel))).toBe(true);
   expect(task.prompt).not.toContain('libs/tools-harness-ts');
@@ -40,6 +41,17 @@ test('rendered prompt follows a moved config instead of a hardcoded path', () =>
   });
   expect(task.prompt).toContain(`contents/somewhere/else/factory-manager.json`);
   expect(task.prompt).not.toContain('platform/build/workspace-cli-harness');
+});
+
+test('parses GitHub owner/name from HTTPS, SSH, and slug forms', () => {
+  expect(parseGitHubRepo('owner/name')).toBe('owner/name');
+  expect(parseGitHubRepo('https://github.com/owner/name.git\n')).toBe(
+    'owner/name'
+  );
+  expect(parseGitHubRepo('git@github.com:owner/name.git')).toBe('owner/name');
+  expect(() => parseGitHubRepo('https://example.invalid/repo')).toThrow(
+    RangeError
+  );
 });
 
 test('render rejects non-positive intervals and paths outside the repo', () => {

@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { slashPath } from '@platform/os-shared/slash-path';
@@ -16,6 +17,30 @@ export type FactoryManagerTask = {
   readonly schedule: { readonly type: 'interval'; readonly everyMs: number };
   readonly prompt: string;
 };
+
+function trimTrailingSlashes(text: string): string {
+  let end = text.length;
+  for (let i = text.length - 1; i >= 0 && text[i] === '/'; i -= 1) end = i;
+  return text.slice(0, end);
+}
+
+export function parseGitHubRepo(remoteUrl: string): string {
+  let path = trimTrailingSlashes(remoteUrl.trim());
+  const marker = 'github.com';
+  const index = path.toLowerCase().indexOf(marker);
+  if (index >= 0) {
+    const rest = path.slice(index + marker.length);
+    if (!rest.startsWith('/') && !rest.startsWith(':')) {
+      throw new RangeError(`cannot parse GitHub owner/name from ${remoteUrl}`);
+    }
+    path = rest.slice(1);
+  }
+  if (path.endsWith('.git')) path = path.slice(0, -4);
+  if (!/^[\w.-]+\/[\w.-]+$/.test(path)) {
+    throw new RangeError(`cannot parse GitHub owner/name from ${remoteUrl}`);
+  }
+  return path;
+}
 
 export function renderFactoryManagerTask(input: {
   readonly repo: string;
@@ -70,13 +95,28 @@ export function loadFactoryManagerConfig(configPath: string): {
   return { intervalMs };
 }
 
-const USAGE = `Usage: bun run factory:manager-task [--help]
+function resolveRepo(argv: readonly string[], cwd: string): string {
+  const flagIndex = argv.indexOf('--repo');
+  const explicit = flagIndex >= 0 ? argv[flagIndex + 1] : undefined;
+  if (explicit) return parseGitHubRepo(explicit);
+  const remote = spawnSync('git', ['remote', 'get-url', 'origin'], {
+    cwd,
+    encoding: 'utf8',
+  });
+  if (remote.status !== 0) {
+    throw new Error(`cannot resolve origin remote: ${remote.stderr.trim()}`);
+  }
+  return parseGitHubRepo(remote.stdout);
+}
+
+const USAGE = `Usage: bun run factory:manager-task [--repo owner/name] [--help]
 
 Render the desired T3 Code scheduled task ("Factory · Manager") from
-factory-manager.json and this file's own location, as JSON on stdout. The
-live task lives in T3 server state on the manager machine, not in git; the
-only write API is the T3 MCP schedule_task tool (no t3 CLI subcommand exists
-for scheduled tasks). To apply: find the task by title with
+factory-manager.json and this file's own location, as JSON on stdout.
+Defaults --repo to the checkout's git origin remote. The live task lives
+in T3 server state on the manager machine, not in git; the only write API
+is the T3 MCP schedule_task tool (no t3 CLI subcommand exists for
+scheduled tasks). To apply: find the task by title with
 list_scheduled_tasks, then schedule_task with only the rendered prompt and
 schedule — never touch its bound thread or project — then verify with
 run_scheduled_task_now.`;
@@ -86,10 +126,11 @@ if (import.meta.main) {
     process.stdout.write(`${USAGE}\n`);
   } else {
     const configPath = resolve(import.meta.dirname, 'factory-manager.json');
+    const repoRoot = workspaceRoot(import.meta.dirname);
     const { intervalMs } = loadFactoryManagerConfig(configPath);
     const task = renderFactoryManagerTask({
-      repo: 'crvouga-organization/gamezilla',
-      repoRoot: workspaceRoot(import.meta.dirname),
+      repo: resolveRepo(process.argv.slice(2), repoRoot),
+      repoRoot,
       configPath,
       intervalMs,
     });
