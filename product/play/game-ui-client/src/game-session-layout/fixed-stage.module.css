@@ -229,7 +229,7 @@
     }
   }
   @container stage-strip (max-width: 8rem) {
-    .strip > :not(button) {
+    .strip:has(> button) > :not(button) {
       display: none;
     }
   }
@@ -259,6 +259,9 @@
 }
 .commands[inert] {
   pointer-events: none;
+}
+.commands[data-controls-covered] {
+  visibility: hidden;
 }
 
 .companion {
@@ -348,7 +351,7 @@
     }
   }
   .fixed[data-puzzle-attempt] > .commands {
-    block-size: fit-content;
+    block-size: min(7rem, 42cqb);
   }
   .fixed[data-puzzle-attempt] > .companion:has([data-has-heading="true"]) {
     block-size: 7.5rem;
