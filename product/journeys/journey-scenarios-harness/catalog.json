@@ -657,6 +657,12 @@
       "replays": "7642a9d8f7a6bfa8",
       "minimumSteps": 8
     },
+    "claim-username-cancel-returns-to-edit": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "1f7c899ba0df01fb",
+      "minimumSteps": 7
+    },
     "closed-device-stays-signed-in-after-signing-out-everywhere": {
       "target": "journeys/app",
       "invariant": "accounts.device-shows-its-account",

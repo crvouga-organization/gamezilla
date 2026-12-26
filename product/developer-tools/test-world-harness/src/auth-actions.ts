@@ -143,6 +143,9 @@ export const claimActorUsername = scenarioAction({
     await ui.get(Handles.profileUsernameSave).tap({ timeoutMs: WAIT_MS });
     await ui.get(Handles.profileUsernameSaved).expect.text('Saved');
     await ui.get(Handles.profileUsernameCancel).tap({ timeoutMs: WAIT_MS });
+    await ui
+      .get(Handles.profileEditUsername)
+      .expect.visible({ timeoutMs: WAIT_MS });
   },
 });
 
