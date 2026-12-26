@@ -316,7 +316,10 @@ function LiveAccompaniedGame(
   props: LiveCompanionStoryArgs & { readonly game: LiveCompanionStoryGame }
 ): JSX.Element {
   const session = usePlayedOut(props);
-  const live = useLiveCompanion({ current: session, mySide: () => 'white' });
+  const live = useLiveCompanion(
+    { current: session, mySide: () => 'white' },
+    () => props.game.moves.slice(0, session().moves.length)
+  );
   const board = untrack(() =>
     props.game.board({
       get position() {

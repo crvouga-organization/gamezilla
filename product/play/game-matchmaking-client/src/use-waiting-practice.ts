@@ -15,6 +15,7 @@ import {
   playPractice,
   practiceHand,
   practiceStanding,
+  searchPractice,
   startPractice,
   type WaitingPractice,
 } from './waiting-practice';
@@ -34,16 +35,44 @@ export type PracticeModel = {
 
 function useComputerAnswer(
   waiting: Accessor<WaitingPractice | null>,
-  answer: (practice: WaitingPractice) => void
+  answer: (practice: WaitingPractice) => (() => void) | null
 ): void {
   const timers = useTimers();
   createEffect(waiting, (practice) => {
     if (practice === null) return undefined;
+    let stop: (() => void) | null = null;
     const timer = timers.setTimeout(() => {
-      answer(practice);
+      if (waiting() === practice) stop = answer(practice);
     }, PRACTICE_ANSWER_MS);
-    return () => timers.clearTimeout(timer);
+    return () => {
+      timers.clearTimeout(timer);
+      stop?.();
+    };
   });
+}
+
+function practiceReply(
+  games: ReturnType<typeof useTurnGames>,
+  random: () => number,
+  game: Accessor<WaitingPractice | null>,
+  keep: (next: WaitingPractice) => void
+) {
+  return (practice: WaitingPractice) => {
+    let active = true;
+    const apply = (action: string | null) => {
+      if (!active || game() !== practice) return;
+      active = false;
+      const next =
+        action === null ? null : playPractice(games, practice, action);
+      keep(next ?? answerPractice(games, practice, random));
+    };
+    const stop = searchPractice(games, practice, random, apply);
+    if (!stop) apply(null);
+    return () => {
+      active = false;
+      stop?.();
+    };
+  };
 }
 
 export function useWaitingPractice(
@@ -76,7 +105,7 @@ export function useWaitingPractice(
   };
   useComputerAnswer(
     () => (standing() === 'theirs' ? game() : null),
-    (practice) => keep(answerPractice(games, practice, random))
+    practiceReply(games, random, game, keep)
   );
   return {
     offered,

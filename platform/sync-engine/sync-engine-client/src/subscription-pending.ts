@@ -7,13 +7,11 @@ import {
 } from '@platform/sync-engine-shared/canonical';
 import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
-import type {
-  QueryRequestItem,
-  QueryResponse,
-} from '@platform/sync-engine-shared/v2';
+import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import type * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
+import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { MergeApplierDeps } from './merge';
-import type * as queryRetry from './query-network-retry';
 
 export type QueryRequest = QueryRequestItem;
 
@@ -39,9 +37,7 @@ export type ActiveSubscription = {
 
 export type SubscriptionRuntimeOptions = {
   readonly db: SqlClient;
-  readonly postQueries: (
-    requests: readonly QueryRequest[]
-  ) => Promise<readonly QueryResponse[]>;
+  readonly postQueries: PostQueries;
   readonly getMergeDeps: () => MergeApplierDeps;
   readonly queryRegistry?: QueryRegistry | undefined;
   readonly onError: (error: unknown) => void;

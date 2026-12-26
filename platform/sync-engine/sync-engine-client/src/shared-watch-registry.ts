@@ -4,8 +4,9 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import type { ScheduleNotify } from './sql-watch';
-import { createSqlWatch, queryTableNames } from './sql-watch';
-import type { WatchSubscription } from './sync-engine-port';
+import { createSqlWatch, queryTableNames, watchKey } from './sql-watch';
+import { WatchRows } from './sql-watch-rows';
+import type { SqlWatchSubscription } from './sync-engine-port';
 import type { TableChangeBus } from './table-change-bus';
 
 const MAX_WARM_SNAPSHOTS = 64;
@@ -20,14 +21,11 @@ export function isRowRecords<T extends Record<string, unknown>>(
   return rows.every(isRowObject);
 }
 
-function watchQueryKey(sql: string, paramsKey: string): string {
-  return `${sql}\0${paramsKey}`;
-}
-
 export type WatchSqlHandle<
   T extends Record<string, unknown> = Record<string, unknown>,
 > = {
   getSnapshot(): readonly T[];
+  getRows?(): WatchRows<T>;
   getHydrated(): boolean;
   isCurrent(): boolean;
   subscribe(listener: () => void): () => void;
@@ -54,7 +52,7 @@ function getOrCreateEntry(
   open: OpenWatchSql,
   query: Sql<Record<string, unknown>>
 ): RegistryEntry {
-  const key = watchQueryKey(query.sql, JSON.stringify(query.values));
+  const key = watchKey(query);
   const existing = entries.get(key);
   if (existing !== undefined) {
     return existing;
@@ -75,33 +73,58 @@ function getOrCreateEntry(
   return entry;
 }
 
+type Snapshot<T extends Record<string, unknown>> = WatchRows<T> | readonly T[];
+
+function snapshotOf(handle: WatchSqlHandle): Snapshot<Record<string, unknown>> {
+  return handle.getRows?.() ?? handle.getSnapshot();
+}
+
+function isSnapshot<T extends Record<string, unknown>>(
+  value: Snapshot<Record<string, unknown>>
+): value is Snapshot<T> {
+  return value instanceof WatchRows || isRowRecords<T>(value);
+}
+
+function readSnapshot<T extends Record<string, unknown>>(
+  key: string,
+  handle: WatchSqlHandle,
+  previous: Snapshot<T>
+): Snapshot<T> {
+  const next = snapshotOf(handle);
+  if (next === previous) return previous;
+  if (isSnapshot<T>(next)) return next;
+  throw new TypeError(`watch snapshot for ${key} holds a non-row value`);
+}
+
 function createWatchSubscription<T extends Record<string, unknown>>(
   entries: Map<string, RegistryEntry>,
   open: OpenWatchSql,
   query: Sql<T>,
   onClose?: OnCloseWatchSql
-): WatchSubscription<readonly T[]> {
-  const key = watchQueryKey(query.sql, JSON.stringify(query.values));
-  let cachedSnapshot: readonly T[] = [];
+): SqlWatchSubscription<T> {
+  const key = watchKey(query);
+  let cachedSnapshot: Snapshot<T> = [];
   let cachedHydrated = false;
 
   const syncCacheFromEntry = (): void => {
     const entry = entries.get(key);
     if (entry === undefined) return;
-    const snapshot = entry.handle.getSnapshot();
-    if (snapshot !== cachedSnapshot) {
-      if (!isRowRecords<T>(snapshot)) {
-        throw new TypeError(`watch snapshot for ${key} holds a non-row value`);
-      }
-      cachedSnapshot = snapshot;
-    }
+    cachedSnapshot = readSnapshot(key, entry.handle, cachedSnapshot);
     cachedHydrated = entry.handle.getHydrated();
   };
 
   return {
     getSnapshot: () => {
       syncCacheFromEntry();
-      return cachedSnapshot;
+      return cachedSnapshot instanceof WatchRows
+        ? cachedSnapshot.array()
+        : cachedSnapshot;
+    },
+    getRowPages: () => {
+      syncCacheFromEntry();
+      return cachedSnapshot instanceof WatchRows
+        ? cachedSnapshot.pages
+        : [cachedSnapshot];
     },
     getHydrated: () => {
       syncCacheFromEntry();
@@ -137,20 +160,20 @@ export function createSharedWatchRegistry(
 ): {
   watch<T extends Record<string, unknown>>(
     query: Sql<T>
-  ): WatchSubscription<readonly T[]>;
+  ): SqlWatchSubscription<T>;
 } {
   const entries = new Map<string, RegistryEntry>();
   return {
     watch<T extends Record<string, unknown>>(
       query: Sql<T>
-    ): WatchSubscription<readonly T[]> {
+    ): SqlWatchSubscription<T> {
       return createWatchSubscription(entries, open, query, onClose);
     },
   };
 }
 
 type WarmSnapshotEntry = {
-  readonly snapshot: readonly Record<string, unknown>[];
+  readonly snapshot: Snapshot<Record<string, unknown>>;
   readonly dependencies: ReadonlySet<string>;
 };
 
@@ -179,7 +202,7 @@ function rememberWarmSnapshot(
     const oldest = warm.keys().next().value;
     if (oldest !== undefined) warm.delete(oldest);
   }
-  warm.set(key, { snapshot: handle.getSnapshot(), dependencies });
+  warm.set(key, { snapshot: snapshotOf(handle), dependencies });
   const check: Assert = hotAssert();
   check.ok(
     warm.size <= MAX_WARM_SNAPSHOTS,
@@ -204,7 +227,7 @@ export function createSqlWatchRegistry(args: {
   });
   const registry = createSharedWatchRegistry(
     (query) => {
-      const key = watchQueryKey(query.sql, JSON.stringify(query.values));
+      const key = watchKey(query);
       const cached = warm.get(key);
       if (cached !== undefined) warm.delete(key);
       const handle = createSqlWatch({

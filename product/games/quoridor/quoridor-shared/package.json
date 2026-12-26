@@ -17,6 +17,7 @@
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
+    "@product/game-analysis-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*"
   },
   "devDependencies": {

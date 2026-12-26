@@ -18,6 +18,7 @@
     "@product/chess-board-core-shared": "workspace:*",
     "@product/chess-match-shared": "workspace:*",
     "@product/chess-puzzle-shared": "workspace:*",
+    "@product/game-analysis-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*"
   },
   "devDependencies": {

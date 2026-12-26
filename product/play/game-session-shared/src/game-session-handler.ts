@@ -36,7 +36,7 @@ import {
   gameSessionHandsRules,
   gameSessionHidden,
 } from './game-session-hands';
-import { soloGameSession } from './game-session-local';
+import { currentWake, soloGameSession } from './game-session-local';
 import { configuredGameSession } from './game-session-options';
 import {
   expireGameSession,
@@ -51,7 +51,6 @@ import { changedGameSessions, refuseGameSession } from './game-session-result';
 import type { GameSession, GameSessions } from './game-session-state';
 import {
   GameSessionsAttr,
-  gameSessionAwaitingSetup,
   gameSessionBotPlays,
   gameSessionPersonSide,
   gameSessionTerminal,
@@ -323,23 +322,6 @@ export function handleGameSessionChoice(
     return createChoiceResult(context, ctx, created);
   }
   return playChoiceResult(state, ctx, choice, context);
-}
-
-function currentWake(
-  game: GameSession | null,
-  wake: GameSessionWake
-): game is GameSession {
-  return (
-    game !== null &&
-    game.status === 'active' &&
-    !gameSessionAwaitingSetup(game) &&
-    game.id === wake.gameId &&
-    game.moves.length === wake.ply &&
-    (!game.rewound || wake.revision === game.revision) &&
-    (game.awaiting.length > 0
-      ? game.awaiting.includes(wake.side)
-      : game.turn === wake.side)
-  );
 }
 
 function choosesRoomBotMove(

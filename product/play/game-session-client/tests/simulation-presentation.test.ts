@@ -133,7 +133,7 @@ test('a refresh keeps the control a player is still holding', () => {
   }
 });
 
-test('a court that has not moved is not encoded again on every refresh', () => {
+test('a stationary court publishes once per change across repeated refreshes', () => {
   const time = createHarnessClock();
   const race = present(
     raceGame.registration.simulation,
@@ -160,7 +160,8 @@ test('a court that has not moved is not encoded again on every refresh', () => {
     connection.refresh();
     listeners.receive(snapshot('race:1', true));
     for (let ms = 0; ms < 500; ms += 10) time.clock.advance(10);
-    expect(views.length).toBeGreaterThan(20);
+    expect(views).toHaveLength(2);
+    expect(views[0]?.stale).toBe(true);
     expect(views.at(-1)).toEqual({
       position: raceGame.registration.rules.initial(),
       paused: true,
@@ -171,6 +172,7 @@ test('a court that has not moved is not encoded again on every refresh', () => {
     listeners.receive(snapshot('race:1', true, 3, moved));
     for (let ms = 0; ms < 100; ms += 10) time.clock.advance(10);
     expect(encoded).toHaveLength(2);
+    expect(views).toHaveLength(3);
     expect(views.at(-1)?.position).toBe(moved);
   } finally {
     connection.dispose();

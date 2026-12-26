@@ -160,6 +160,7 @@ function useQueue(scope: Scope) {
     update(undefined);
     const ids = scope.records.map((record) => record.id);
     void readDueGames(scope.kv, {
+      timers,
       owner: scope.owner,
       gameId: scope.gameId,
       ids,
@@ -254,20 +255,32 @@ function wrappedIndex(offset: number, count: number): number {
   return count > 0 ? offset % count : 0;
 }
 
-function QueueStart(props: {
+function indexRecords(rows: Scope['records']) {
+  const records = new Map<string, GameHistoryRecord>();
+  for (const row of rows) {
+    if (!records.has(row.id)) records.set(row.id, row);
+  }
+  return records;
+}
+
+type QueueStartProps = {
   result: Queue;
   scope: Scope;
   start: StartPractice;
-}) {
+};
+
+function QueueStart(props: QueueStartProps) {
   const [offset, setOffset] = createSignal(0);
-  const count = () =>
-    props.result.games.reduce((sum, game) => sum + game.count, 0);
+  const count = createMemo(() =>
+    props.result.games.reduce((sum, game) => sum + game.count, 0)
+  );
+  const byId = createMemo(() => indexRecords(props.scope.records));
   const games = () => props.result.games.length;
   const index = () => wrappedIndex(offset(), games());
-  const record = () =>
-    props.scope.records.find(
-      (row) => row.id === props.result.games[index()]?.id
-    );
+  const record = () => {
+    const current = props.result.games[index()];
+    return current && byId().get(current.id);
+  };
   return (
     <Show when={record()} keyed>
       {(current) => (

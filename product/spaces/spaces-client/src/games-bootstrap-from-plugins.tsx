@@ -15,6 +15,7 @@ import { SpaceModuleProvider } from './space-module-context';
 import {
   preloadSpaceRoomComposer,
   SPACE_ROOM_COMPOSER,
+  withGameRegistry,
 } from './space-room-composer';
 
 export type GamesBootstrapFromPluginsProps = {
@@ -66,11 +67,14 @@ export function GamesBootstrapFromPlugins(
     const loaded = composer();
     if (props.ready === false || loaded === undefined) return undefined;
     if ('error' in loaded) throw loaded.error;
-    return loaded.composeSpaceRoomModule(props.games, {
-      now: clock.now,
-      random,
-      authority: false,
-    });
+    return withGameRegistry(
+      loaded.composeSpaceRoomModule(props.games, {
+        now: clock.now,
+        random,
+        authority: false,
+      }),
+      props.games
+    );
   });
   const rules = createMemo(() =>
     createTurnGames(

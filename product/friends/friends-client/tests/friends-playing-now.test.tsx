@@ -246,3 +246,55 @@ test('with nobody playing the friends list is one untitled panel', () => {
   expect(container.querySelector('[data-testid^="friends-group-"]')).toBeNull();
   expect(container.textContent).toContain('@quinn');
 });
+
+test('hosted rooms precede guest-only rooms even when guests appear first', () => {
+  const friends = Array.from({ length: 5000 }, (_, i) => ({
+    userId: String(i),
+  }));
+  const live = new Map([
+    ['0', { spaceId: 'guest-only', hosting: false }],
+    ['1', { spaceId: 'second', hosting: false }],
+    ['2', { spaceId: 'first', hosting: true }],
+    ['3', { spaceId: 'first', hosting: true }],
+    ['4', { spaceId: 'second', hosting: true }],
+    ['5', { spaceId: 'guest-only', hosting: false }],
+  ]);
+  const ordered = liveFriendsFirst(friends, live);
+  expect(ordered.slice(0, 6).map((f) => f.userId)).toEqual([
+    '2',
+    '3',
+    '4',
+    '1',
+    '0',
+    '5',
+  ]);
+  expect(ordered.slice(6)).toEqual(friends.slice(6));
+});
+
+test('a long friends list checks presence once per friend and only mounts nearby rows', () => {
+  const friends = Array.from({ length: 1000 }, (_, index) => ({
+    ...QUINN,
+    userId: String(index),
+  }));
+  let checks = 0;
+  const container = renderWide(() => (
+    <FriendsListScreenView
+      status="ready"
+      friends={friends}
+      playing={(friend) => {
+        checks++;
+        return friend.userId === '999';
+      }}
+      onOpenFriend={() => undefined}
+      onFindFriends={() => undefined}
+      onRetry={() => undefined}
+    />
+  ));
+  expect(
+    container.querySelector('[data-testid="friends-group-playing"]')
+  ).not.toBeNull();
+  expect(container.querySelectorAll('[data-panel-place]').length).toBeLessThan(
+    30
+  );
+  expect(checks).toBe(friends.length);
+});

@@ -22,6 +22,13 @@ import {
   type StoredMutation,
   toWireRow,
 } from '@platform/sync-engine-snapshots-client/stored-mutation-rows';
+import { SyncHttpPayloadTooLargeError } from '@platform/sync-engine-wire-client/sync-http-payload-too-large-error';
+import { parseRateLimitRetryMs } from '@platform/sync-engine-wire-client/sync-http-rate-limit-error';
+import { prepareUpload } from '@platform/sync-engine-wire-client/sync-wire-client';
+import {
+  oversizedVerdict,
+  validMutationResponse,
+} from '@platform/sync-engine-wire-client/valid-mutation-response';
 import { MutationRetries } from './cancel-unaccepted-mutation';
 import {
   buildUploadAckStatements,
@@ -32,15 +39,8 @@ import {
   readPushPositions,
   topicsWithSkippedPushes,
 } from './scope-progress';
-import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
-import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 import { createPendingChangeTiming } from './sync-reachability';
 import type { TableChangeBus } from './table-change-bus';
-import {
-  fitUploadBatch,
-  oversizedVerdict,
-  validMutationResponse,
-} from './valid-mutation-response';
 
 export { storeRejection } from './mutation-status';
 
@@ -416,8 +416,9 @@ export class MutationUploadQueue {
   private async drainOnce(): Promise<boolean> {
     const signal = this.availabilityAbort?.signal ?? null;
     const queued = await this.readQueued();
-    if (!this.running || queued.length === 0) return false;
-    const wire = fitUploadBatch(queued.map(toWireRow));
+    if (queued.length === 0) return false;
+    const wire = await prepareUpload(queued.map(toWireRow), signal);
+    if (wire === null) return false;
     if (wire.length === 0) return this.refuseTooLarge(queued.slice(0, 1));
     const pending = queued.slice(0, wire.length);
     await this.options.waitUntilAvailable?.(signal);

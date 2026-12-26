@@ -1,5 +1,6 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
 import {
   isMacPlatform,
@@ -27,12 +28,18 @@ export function useKeyboardShortcutsEnabled(
   return () => enabled() && (scope?.() ?? true);
 }
 
+function useActiveShortcuts(enabled: Accessor<boolean>): Accessor<boolean> {
+  const screen = useScreenActive();
+  const scoped = useKeyboardShortcutsEnabled(enabled);
+  return createMemo(() => scoped() && screen());
+}
+
 export function useDocumentShortcuts(options: {
   readonly enabled: Accessor<boolean>;
   readonly onKeyDown: (ev: WebKeyboardEventLike) => boolean | undefined;
 }): void {
-  const active = useKeyboardShortcutsEnabled(options.enabled);
-  createEffect(createMemo(active), (isActive) => {
+  const active = useActiveShortcuts(options.enabled);
+  createEffect(active, (isActive) => {
     if (!isActive || typeof document === 'undefined') return undefined;
     const listener = (ev: KeyboardEvent) => {
       if (
@@ -300,9 +307,9 @@ export function useKeyMapShortcuts<T extends string>(
   const surfaceStack = useSurfaceStackOptional();
   const tracker = createKeyPressTracker<T>();
   const heldKeys = new Map<string, T>();
-  const active = useKeyboardShortcutsEnabled(options.enabled);
+  const active = useActiveShortcuts(options.enabled);
 
-  createEffect(createMemo(active), (isActive) => {
+  createEffect(active, (isActive) => {
     if (!isActive || typeof document === 'undefined') return undefined;
     const clearAll = (): void => {
       heldKeys.clear();
@@ -383,40 +390,44 @@ function revealModifierForKey(key: string): RevealModifier | null {
 }
 
 export function useShortcutHintsVisible(): Accessor<boolean> {
+  const active = useScreenActive();
   const keyboard = useHoverCapable();
   const [held, setHeld] = createSignal(false);
 
-  createEffect(createMemo(keyboard), (isKeyboard) => {
-    if (!isKeyboard || typeof document === 'undefined') {
-      setHeld(false);
-      return undefined;
+  createEffect(
+    () => active() && keyboard(),
+    (isKeyboard) => {
+      if (!isKeyboard || typeof document === 'undefined') {
+        setHeld(false);
+        return undefined;
+      }
+      const modifiers = new Set<RevealModifier>();
+      const publish = (): void => {
+        setHeld(modifiers.size > 0);
+      };
+      const clearAll = (): void => {
+        if (modifiers.size === 0) return;
+        modifiers.clear();
+        publish();
+      };
+      const onKeyDown = (event: KeyboardEvent): void => {
+        if (isEditableTarget(event.target)) return;
+        if (event.altKey) modifiers.add('Alt');
+        if (event.metaKey) modifiers.add('Meta');
+        if (event.ctrlKey) modifiers.add('Control');
+        const mod = revealModifierForKey(event.key);
+        if (mod !== null) modifiers.add(mod);
+        publish();
+      };
+      const onKeyUp = (event: KeyboardEvent): void => {
+        const mod = revealModifierForKey(event.key);
+        if (mod === null) return;
+        modifiers.delete(mod);
+        publish();
+      };
+      return attachDocumentKeyListeners({ onKeyDown, onKeyUp, clearAll });
     }
-    const modifiers = new Set<RevealModifier>();
-    const publish = (): void => {
-      setHeld(modifiers.size > 0);
-    };
-    const clearAll = (): void => {
-      if (modifiers.size === 0) return;
-      modifiers.clear();
-      publish();
-    };
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (isEditableTarget(event.target)) return;
-      if (event.altKey) modifiers.add('Alt');
-      if (event.metaKey) modifiers.add('Meta');
-      if (event.ctrlKey) modifiers.add('Control');
-      const mod = revealModifierForKey(event.key);
-      if (mod !== null) modifiers.add(mod);
-      publish();
-    };
-    const onKeyUp = (event: KeyboardEvent): void => {
-      const mod = revealModifierForKey(event.key);
-      if (mod === null) return;
-      modifiers.delete(mod);
-      publish();
-    };
-    return attachDocumentKeyListeners({ onKeyDown, onKeyUp, clearAll });
-  });
+  );
 
   return () => keyboard() && held();
 }

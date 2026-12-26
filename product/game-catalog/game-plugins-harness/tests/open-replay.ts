@@ -25,3 +25,8 @@ export async function openReplay(s: OpenHarness, actor: string) {
   await s.apply(openGameHistory, actor);
   return openReplayRecord(s, actor);
 }
+
+export async function openAnalysis(ui: Driver) {
+  await ui.get('companion-analysis-open').tap();
+  await ui.get('companion-analysis-path').expect.visible();
+}

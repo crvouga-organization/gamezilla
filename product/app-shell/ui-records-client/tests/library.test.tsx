@@ -81,3 +81,59 @@ test('sync refreshes a focused library card’s details without remounting its b
     view.unmount();
   }
 });
+
+test('the last saved puzzle can be reached by scrolling without drawing intervening boards', () => {
+  const items = Array.from({ length: 600 }, (_, index) => ({
+    id: String(index),
+    title: 'Puzzle ' + String(index),
+    preview: 'Board ' + String(index),
+  }));
+  const previews: string[] = [];
+  const opened: string[] = [];
+  const view = renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 720 }}>
+      <div
+        style={{ 'overflow-y': 'auto' }}
+        ref={(element) => {
+          Object.defineProperties(element, {
+            clientWidth: { value: 390 },
+            clientHeight: { value: 720 },
+          });
+        }}
+      >
+        <Library
+          purpose="attempts"
+          title="Attempts"
+          items={items}
+          defaultTitle="Saved"
+          renderPreview={(definition) => {
+            previews.push(definition);
+            return definition;
+          }}
+          describe={(item) => item.id}
+          onOpen={(id) => opened.push(id)}
+          testId={(id) => 'attempt-' + id}
+        />
+      </div>
+    </ThemeProvider>
+  ));
+  try {
+    flush();
+    expect(view.getByTestId('attempt-0')).toBeInTheDocument();
+    expect(previews.length).toBeLessThan(30);
+    const list = view.container.querySelector<HTMLElement>('[role="list"]');
+    if (!list) throw new Error('Missing list');
+    const scroller = list.parentElement?.parentElement;
+    if (!(scroller instanceof HTMLElement))
+      throw new Error('Missing puzzle scroller');
+    scroller.scrollTop = Number.parseFloat(list.style.height) - 720;
+    scroller.dispatchEvent(new Event('scroll'));
+    flush();
+    view.getByTestId('attempt-599').click();
+    expect(opened).toEqual(['599']);
+    expect(view.queryByTestId('attempt-0')).toBeNull();
+    expect(previews.length).toBeLessThan(60);
+  } finally {
+    view.unmount();
+  }
+});

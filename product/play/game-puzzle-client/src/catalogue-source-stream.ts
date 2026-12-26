@@ -7,10 +7,8 @@ import {
   readCsvHeader,
   verifiedCatalogueHeader,
 } from '@product/puzzle-import-shared/catalogue-csv-scan';
-import {
-  isZstdFile,
-  zstdDecoded,
-} from '@product/puzzle-import-shared/catalogue-zstd-stream';
+import { isZstdFile } from '@product/puzzle-import-shared/catalogue-zstd-stream';
+import { decodedCatalogue } from './catalogue-decode';
 import { readCatalogueFile } from './catalogue-file-reading';
 
 const MAX_HEADER_READS = MAX_RECORD_BYTES + 2;
@@ -32,33 +30,11 @@ function joined(parts: readonly Uint8Array[]): Uint8Array {
   return out;
 }
 
-function abortable(
-  stream: ReadableStream<Uint8Array>,
-  signal: AbortSignal
-): ReadableStream<Uint8Array> {
-  const reader = stream.getReader();
-  return new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      if (signal.aborted) {
-        await reader.cancel();
-        controller.error(signal.reason);
-        return;
-      }
-      const next = await reader.read();
-      if (next.done) controller.close();
-      else controller.enqueue(next.value);
-    },
-    cancel: () => reader.cancel(),
-  });
-}
-
-function headerChecked(
-  stream: ReadableStream<Uint8Array>,
+async function checkedPrefix(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
   source: HeaderSource
-): ReadableStream<Uint8Array> {
-  const reader = stream.getReader();
+): Promise<Uint8Array> {
   const held: Uint8Array[] = [];
-  let checked = false;
   const readUntilHeader = async (): Promise<Uint8Array | undefined> => {
     const next = await reader.read();
     if (!next.done) held.push(next.value);
@@ -69,28 +45,59 @@ function headerChecked(
     );
     if (header.state !== 'ready') return undefined;
     verifiedCatalogueHeader(source, header.record);
-    checked = true;
-    held.length = 0;
     return bytes;
   };
-  const checkHeader = async (): Promise<Uint8Array> => {
-    const bytes = await boundedAttemptsAsync(MAX_HEADER_READS, readUntilHeader);
-    if (bytes === undefined)
-      throw new CatalogueSourceError('The CSV contains an oversized record.');
-    return bytes;
+  const prefix = await boundedAttemptsAsync(MAX_HEADER_READS, readUntilHeader);
+  if (prefix === undefined)
+    throw new CatalogueSourceError('The CSV contains an oversized record.');
+  return prefix;
+}
+
+function headerChecked(
+  stream: ReadableStream<Uint8Array>,
+  source: HeaderSource,
+  signal: AbortSignal
+): ReadableStream<Uint8Array> {
+  const reader = stream.getReader();
+  let checked = false;
+  const abort = () => {
+    void reader.cancel().catch(() => undefined);
   };
-  return new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      if (!checked) {
-        controller.enqueue(await checkHeader());
-        return;
-      }
-      const next = await reader.read();
-      if (next.done) controller.close();
-      else controller.enqueue(next.value);
+  const detach = () => signal.removeEventListener('abort', abort);
+  return new ReadableStream<Uint8Array>(
+    {
+      start() {
+        if (signal.aborted) abort();
+        else signal.addEventListener('abort', abort, { once: true });
+      },
+      async pull(controller) {
+        try {
+          signal.throwIfAborted();
+          const next = checked
+            ? await reader.read()
+            : {
+                done: false as const,
+                value: await checkedPrefix(reader, source),
+              };
+          checked = true;
+          signal.throwIfAborted();
+          if (next.done) {
+            detach();
+            controller.close();
+          } else controller.enqueue(next.value);
+        } catch (error) {
+          detach();
+          abort();
+          controller.error(signal.aborted ? signal.reason : error);
+        }
+      },
+      cancel() {
+        detach();
+        return reader.cancel();
+      },
     },
-    cancel: () => reader.cancel(),
-  });
+    { highWaterMark: 0 }
+  );
 }
 
 export function catalogueSourceStream(
@@ -98,9 +105,8 @@ export function catalogueSourceStream(
   source: HeaderSource,
   signal: AbortSignal
 ): ReadableStream<Uint8Array> {
-  const read = abortable(readCatalogueFile(file, source.name), signal);
-  return headerChecked(
-    isZstdFile(file.name) ? zstdDecoded(read) : read,
-    source
-  );
+  const read = isZstdFile(file.name)
+    ? decodedCatalogue(file, source.name)
+    : readCatalogueFile(file, source.name);
+  return headerChecked(read, source, signal);
 }

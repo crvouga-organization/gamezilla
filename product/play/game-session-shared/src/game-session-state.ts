@@ -162,16 +162,30 @@ export const EMPTY_GAME_SESSIONS: GameSessions = { current: null, history: [] };
 
 const PARSED = new WeakMap<object, GameSessions>();
 
+function rememberGameSessions(
+  value: unknown,
+  parsed: GameSessions
+): GameSessions {
+  if (typeof value === 'object' && value !== null) PARSED.set(value, parsed);
+  PARSED.set(parsed, parsed);
+  return parsed;
+}
+
+export function validateGameSessions(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  const checked = gameSessionsSchema.safeParse(value);
+  if (!checked.success) return false;
+  if (PARSED.get(value) !== value) rememberGameSessions(value, checked.data);
+  return true;
+}
+
 function parseGameSessions(value: unknown): GameSessions {
   if (value === undefined) return EMPTY_GAME_SESSIONS;
   if (typeof value === 'object' && value !== null) {
     const known = PARSED.get(value);
     if (known !== undefined) return known;
   }
-  const parsed = gameSessionsSchema.parse(value);
-  if (typeof value === 'object' && value !== null) PARSED.set(value, parsed);
-  PARSED.set(parsed, parsed);
-  return parsed;
+  return rememberGameSessions(value, gameSessionsSchema.parse(value));
 }
 const ns = createAttrNamespace(GAME_PLATFORM_NAMESPACE, 'custom');
 export const GameSessionsAttr = ns.json('games', parseGameSessions);

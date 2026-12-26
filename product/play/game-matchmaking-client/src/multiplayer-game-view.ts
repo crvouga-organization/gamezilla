@@ -7,9 +7,11 @@ type MultiplayerMoveShown = {
   readonly numbering: string;
   readonly name: string;
   readonly participant?: Participant | undefined;
+  readonly side?: Participant['side'] | undefined;
 };
 
 export type MultiplayerMovesShown = {
+  readonly gameId?: string;
   readonly moves: readonly MultiplayerMoveShown[];
   readonly shownPly: number;
   readonly reviewing: { readonly after: string | null } | null;

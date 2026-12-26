@@ -1,7 +1,8 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, onSettled, Show } from 'solid-js';
+import { createEffect, createMemo, Show } from 'solid-js';
 import { nearestAncestor } from '../scroll';
 import { Spinner } from '../spinner/index';
 
@@ -32,9 +33,10 @@ function watchNearViewport(
   reached: () => void
 ): () => void {
   if (typeof IntersectionObserver === 'undefined') return () => undefined;
+  let watching = true;
   const observer = new IntersectionObserver(
     (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) reached();
+      if (watching && entries.some((entry) => entry.isIntersecting)) reached();
     },
     {
       root: nearestAncestor(element, scrollsVertically),
@@ -42,7 +44,10 @@ function watchNearViewport(
     }
   );
   observer.observe(element);
-  return () => observer.disconnect();
+  return () => {
+    watching = false;
+    observer.disconnect();
+  };
 }
 
 /**
@@ -74,9 +79,10 @@ export function ListEndLoader(props: ListEndLoaderProps): JSX.Element {
 }
 
 function PageLoader(props: ListEndLoaderProps): JSX.Element {
+  const active = useScreenActive();
   let element: HTMLDivElement | undefined;
-  onSettled(() => {
-    if (element === undefined) return undefined;
+  createEffect(active, (visible) => {
+    if (!visible || element === undefined) return undefined;
     return watchNearViewport(element, () => props.onReach());
   });
   return (

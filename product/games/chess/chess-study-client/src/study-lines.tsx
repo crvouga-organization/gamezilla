@@ -1,13 +1,10 @@
 import { t } from '@lingui/core/macro';
 import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
-import {
-  applyUci,
-  isDrawnPosition,
-  type PositionStatus,
-} from '@product/chess-rules-shared/moves';
-import type { TrainingSide } from './study-book';
+import { isDrawnPosition } from '@product/chess-rules-shared/moves';
+import type { TrainingSide } from './study-entries';
+import { play, type StudyMove } from './study-position';
 
-export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+export { play, START, type StudyMove } from './study-position';
 
 export function tactics(): readonly PracticeLine[] {
   return [
@@ -49,18 +46,6 @@ export function tactics(): readonly PracticeLine[] {
       explanation: t`The queen draws the rook beside its own king. The knight jumps in where no other piece can block the check.`,
     },
   ];
-}
-
-export type StudyMove = {
-  readonly fen: string;
-  readonly san: string;
-  readonly uci: string;
-  readonly isDraw?: boolean;
-} & Partial<PositionStatus>;
-
-export function play(position: string, action: string): StudyMove | null {
-  const result = applyUci(position, action);
-  return result.ok ? result : null;
 }
 
 export function trace(

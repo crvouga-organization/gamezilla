@@ -438,3 +438,48 @@ export function hashedSqliteWorker(
     },
   };
 }
+
+export function sqliteTransactionProgram(options: {
+  repoRoot: string;
+  sqlWorkersDir: string;
+  entry: string;
+}): Plugin {
+  return {
+    name: 'sqlite-transaction-program',
+    async config() {
+      const outDir = join(options.sqlWorkersDir, 'programs');
+      const built = await build({
+        configFile: false,
+        publicDir: false,
+        base: './',
+        logLevel: 'silent',
+        plugins: [workspaceExportsResolver({ repoRoot: options.repoRoot })],
+        build: {
+          outDir,
+          emptyOutDir: true,
+          copyPublicDir: false,
+          modulePreload: false,
+          target: 'es2022',
+          lib: { entry: options.entry, formats: ['es'] },
+          rolldownOptions: {
+            output: {
+              entryFileNames: 'program-[hash].js',
+              chunkFileNames: 'chunk-[hash].js',
+            },
+          },
+        },
+      });
+      const output = Array.isArray(built) ? built[0] : built;
+      const entry =
+        output && 'output' in output
+          ? output.output.find((item) => item.type === 'chunk' && item.isEntry)
+          : undefined;
+      if (!entry) throw new Error('Missing SQLite program entry');
+      return {
+        define: {
+          __SQLITE_TRANSACTION_PROGRAM__: JSON.stringify(entry.fileName),
+        },
+      };
+    },
+  };
+}

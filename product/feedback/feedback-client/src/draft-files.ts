@@ -22,6 +22,8 @@ import type {
   ScreenshotFile,
 } from '@product/feedback-shared/types';
 import type { BugReportNotice } from './copy';
+import { readLargeAttachment } from './feedback-media';
+import { toBlobPart } from './media-bytes';
 import type { BugReportStorage, Draft } from './storage';
 
 export type ChosenFile = {
@@ -46,14 +48,6 @@ type AddOutcome =
   | { readonly refused: BugReportNotice }
   | { readonly added: 'screenshot' | 'attachment' }
   | { readonly cancelled: true };
-
-function toBlobPart(bytes: Uint8Array): BlobPart {
-  return bytes.buffer instanceof ArrayBuffer &&
-    bytes.byteOffset === 0 &&
-    bytes.byteLength === bytes.buffer.byteLength
-    ? bytes.buffer
-    : bytes.slice();
-}
 
 function fileBlob(file: ChosenFile): () => Promise<Blob> {
   return (
@@ -198,6 +192,7 @@ export async function addToDraft(
   draft: Draft,
   file: ChosenFile
 ): Promise<AddOutcome> {
+  if (environment.signal?.aborted) return { cancelled: true };
   const pictureSized = SCREENSHOT_TYPE.test(file.contentType);
   if (pictureSized && file.size > MAX_SCREENSHOT_BYTES) {
     const resized = await tryNormalizedScreenshot(environment, draft, file);
@@ -205,7 +200,10 @@ export async function addToDraft(
   }
   if (!pictureSized && file.size > MAX_ATTACHMENT_BYTES)
     return addCompressedVideo(environment, draft, file);
-  const bytes = await file.read();
+  const prepared = await readLargeAttachment(file, environment.signal);
+  if (environment.signal?.aborted) return { cancelled: true };
+  const bytes = prepared ?? (await file.read());
+  if (environment.signal?.aborted) return { cancelled: true };
   return addDecodedFile(environment, draft, file, bytes);
 }
 

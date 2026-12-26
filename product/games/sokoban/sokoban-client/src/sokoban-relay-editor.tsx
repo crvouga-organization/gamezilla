@@ -5,7 +5,10 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
-import { DepotBuilder } from '@product/sokoban-board-client/warehouse';
+import {
+  DepotBuilder,
+  RelayReplay,
+} from '@product/sokoban-board-client/warehouse';
 import {
   type RelaySymbol,
   relayIssue,
@@ -14,7 +17,6 @@ import {
 
 import { createMemo, createSignal, Show } from 'solid-js';
 
-import { RelayReplay } from './relay-replay';
 import { SokobanSizeControls } from './sokoban-size-controls';
 
 type EditorProps = {

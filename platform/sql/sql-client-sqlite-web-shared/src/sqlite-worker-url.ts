@@ -17,3 +17,9 @@ const SQLITE_WORKER_PATH =
     : '/sql-workers/sqlite-worker.js';
 
 export const SQLITE_WORKER_URL = `${SQLITE_WORKER_PATH}?${SQLITE_WORKER_FLAGS.join('&')}`;
+
+export function sqliteProgramUrl(name: string): string {
+  if (typeof name !== 'string' || !/^program-[A-Za-z0-9_-]+\.js$/.test(name))
+    throw new Error('Invalid SQLite program name');
+  return '/sql-workers/programs/' + name;
+}

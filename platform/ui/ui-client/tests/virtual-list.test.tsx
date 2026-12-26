@@ -1,9 +1,148 @@
 import { afterEach, expect, test } from 'bun:test';
+import { InlineVirtualList } from '@platform/ui-client/inline-virtual-list';
+import { KeepAlivePane } from '@platform/ui-client/screen-focus';
 import { VirtualList } from '@platform/ui-client/virtual-list';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+import { recordResizeTargets } from './resize-targets';
 
 afterEach(cleanup);
+
+test('a prewarmed list waits for visibility and recovers a row measurement interrupted by navigation', async () => {
+  const [active, show] = createSignal(false);
+  const { targets, restore } = recordResizeTargets();
+  try {
+    const view = render(() => (
+      <KeepAlivePane paneId="results" active={active}>
+        <VirtualList
+          items={['First', 'Second']}
+          keyExtractor={(item) => item}
+          renderItem={(item) => item}
+          fixedViewport={{ width: 300, height: 200 }}
+        />
+      </KeepAlivePane>
+    ));
+    expect(view.queryByText('First')).toBeNull();
+    show(true);
+    flush();
+    const row = view.getByText('First');
+    show(false);
+    flush();
+    await Promise.resolve();
+    expect(targets()).toHaveLength(0);
+    show(true);
+    flush();
+    expect(view.getByText('First')).toBe(row);
+    expect(targets()).toContain(row);
+    view.unmount();
+    expect(targets()).toHaveLength(0);
+  } finally {
+    restore();
+  }
+});
+
+test('a retained list keeps its rows and scroll position without processing hidden updates', async () => {
+  const [active, show] = createSignal(true);
+  const rows = Array.from({ length: 2_000 }, (_, i) => `row-${i}`);
+  const [items, setItems] = createSignal(rows);
+  let keys = 0;
+  const view = render(() => (
+    <KeepAlivePane paneId="friends" active={active}>
+      <VirtualList
+        dataSet={{ testid: 'scroller' }}
+        items={items()}
+        keyExtractor={(item) => {
+          keys++;
+          return item;
+        }}
+        renderItem={(item) => item}
+        estimateSize={40}
+        fixedViewport={{ width: 300, height: 200 }}
+      />
+    </KeepAlivePane>
+  ));
+  const scroller = view.getByTestId('scroller');
+  const scroll = (top: number) => {
+    scroller.scrollTop = top;
+    scroller.dispatchEvent(new Event('scroll'));
+    flush();
+  };
+  scroll(4000);
+  await Promise.resolve();
+  const retained = view.getByText('row-100');
+  show(false);
+  flush();
+  keys = 0;
+  scroll(0);
+  for (let i = 0; i < 5; i++) {
+    setItems([...rows].reverse());
+    flush();
+  }
+  expect(keys).toBe(0);
+  expect(view.getByText('row-100')).toBe(retained);
+  show(true);
+  flush();
+  expect(scroller.scrollTop).toBe(4000);
+  expect(view.getByText('row-1899')).toBeInTheDocument();
+  scroll(8000);
+  expect(view.getByText('row-1799')).toBeInTheDocument();
+});
+
+test('an inline list detaches its row, viewport and margin observers until the parent screen returns', async () => {
+  const { targets, restore } = recordResizeTargets();
+  const [active, show] = createSignal(true);
+  try {
+    const view = render(() => (
+      <div
+        data-testid="scroll"
+        style={{ 'overflow-y': 'auto' }}
+        ref={(el) => {
+          Object.defineProperty(el, 'clientHeight', { value: 200 });
+        }}
+      >
+        <KeepAlivePane paneId="profile" active={active}>
+          <InlineVirtualList
+            dataSet={{ testid: 'inline' }}
+            items={Array.from({ length: 200 }, (_, i) => `row-${i}`)}
+            keyExtractor={(item) => item}
+            renderItem={(item) => item}
+            estimateSize={40}
+          />
+        </KeepAlivePane>
+      </div>
+    ));
+    const scroll = view.getByTestId('scroll');
+    view.getByTestId('inline').getBoundingClientRect = () =>
+      new DOMRect(0, -scroll.scrollTop, 300, 8000);
+    await Promise.resolve();
+    expect(targets()).toContain(scroll);
+    const content = scroll.firstElementChild;
+    if (!content) throw new Error('Missing scroll content');
+    expect(targets()).toContain(content);
+    scroll.scrollTop = 1600;
+    scroll.dispatchEvent(new Event('scroll'));
+    flush();
+    await Promise.resolve();
+    expect(view.getByText('row-40')).toBeInTheDocument();
+    show(false);
+    flush();
+    expect(targets()).toHaveLength(0);
+    scroll.scrollTop = 4000;
+    scroll.dispatchEvent(new Event('scroll'));
+    flush();
+    show(true);
+    flush();
+    await Promise.resolve();
+    expect(view.getByText('row-100')).toBeInTheDocument();
+    expect(targets()).toContain(scroll);
+    expect(targets()).toContain(view.getByText('row-100'));
+    expect(targets().every((element) => element.isConnected)).toBeTrue();
+    view.unmount();
+    expect(targets()).toHaveLength(0);
+  } finally {
+    restore();
+  }
+});
 
 test('scrolling keeps measurements until the list or row estimates change', () => {
   const rows = Array.from({ length: 2_000 }, (_, i) => ({ id: `row-${i}` }));
@@ -40,4 +179,36 @@ test('scrolling keeps measurements until the list or row estimates change', () =
   setHeight(80);
   flush();
   expect(view.getByText('row-1949')).toBeInTheDocument();
+});
+
+test('a focused button survives scrolling until focus leaves its row', () => {
+  const view = render(() => (
+    <VirtualList
+      dataSet={{ testid: 'scroller' }}
+      items={Array.from({ length: 2000 }, (_, i) => 'row-' + String(i))}
+      keyExtractor={(id) => id}
+      renderItem={(id) => <button type="button">{id}</button>}
+      estimateSize={40}
+      fixedViewport={{ width: 300, height: 200 }}
+    />
+  ));
+  const scroller = view.getByTestId('scroller');
+  const first = view.getByText('row-0');
+  first.focus();
+  flush();
+  scroller.scrollTop = 4000;
+  scroller.dispatchEvent(new Event('scroll'));
+  flush();
+  expect(document.activeElement).toBe(first);
+  const next = view.getByText('row-100');
+  expect(next.closest('[role="listitem"]')?.getAttribute('aria-posinset')).toBe(
+    '101'
+  );
+  expect(next.closest('[role="listitem"]')?.getAttribute('aria-setsize')).toBe(
+    '2000'
+  );
+  next.focus();
+  flush();
+  expect(view.queryByText('row-0')).toBeNull();
+  expect(document.activeElement).toBe(next);
 });

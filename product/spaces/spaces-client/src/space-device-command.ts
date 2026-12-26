@@ -7,7 +7,7 @@ import { initialSpaceDeviceToken } from '@product/spaces-device-shared/space-dev
 import {
   isSpaceDevicePassiveCommand,
   SpaceDeviceCommand,
-  SpaceDeviceControlAttr,
+  spaceDeviceControlFor,
   UseSpaceDevice,
 } from '@product/spaces-shared/space-device-control';
 
@@ -25,7 +25,7 @@ export function prepareSpaceDeviceCommand(
   }
   if (isSpaceDevicePassiveCommand(payload) || SpaceDeviceCommand.is(payload))
     return payload;
-  const control = SpaceDeviceControlAttr.controls.from(state)[memberId];
+  const control = spaceDeviceControlFor(state, memberId);
   return SpaceDeviceCommand({
     clientId,
     token: control?.token ?? initialSpaceDeviceToken(clientId),
@@ -38,6 +38,6 @@ export function spaceDeviceCanControl(
   memberId: string,
   clientId: string
 ): boolean {
-  const control = SpaceDeviceControlAttr.controls.from(state)[memberId];
+  const control = spaceDeviceControlFor(state, memberId);
   return control === undefined || control.clientId === clientId;
 }

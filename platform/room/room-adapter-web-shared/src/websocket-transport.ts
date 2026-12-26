@@ -1,10 +1,12 @@
 // @io-wall-ok network
 import { Assert } from '@platform/assert-shared/assert';
 import type { Clock, Timers } from '@platform/clock-shared/types';
+import { OrderedDecoder } from '@platform/pubsub-websocket-shared/ordered-decoder';
 import type {
   ClientTransport,
   ClientTransportHandlers,
 } from '@platform/room-shared/transport';
+import { PONG_FRAME_TEXT } from '@platform/room-shared/wire';
 import type { Random } from '@platform/uuid-shared/create-id';
 import { closeRoomSocket } from './close-room-socket';
 import type { HeartbeatState } from './heartbeat';
@@ -17,6 +19,7 @@ import {
   startHeartbeat,
 } from './heartbeat';
 import { ReconnectSchedule } from './reconnect-schedule';
+import { decodeRoom, roomDecode } from './room-decode.actor';
 
 const crash: Assert = Assert.crash();
 
@@ -68,6 +71,7 @@ export class WebSocketRoomTransport implements ClientTransport {
   private openGeneration = 0;
   private lastResolvedUrl = '';
   private messageHandlers = new Set<(raw: unknown) => void>();
+  private frames: OrderedDecoder<unknown> | undefined;
   private readonly decoder = new TextDecoder();
   private handlerSets: ClientTransportHandlers[] = [];
   private readonly heartbeat: HeartbeatState = {
@@ -199,6 +203,7 @@ export class WebSocketRoomTransport implements ClientTransport {
       'WebSocketRoomTransport: openGeneration must be non-negative'
     );
     this.destroyed = true;
+    this.frames?.stop();
     this.openGeneration += 1;
     this.clearConnectTimeout();
     clearHeartbeat(this.heartbeat, this.timers);
@@ -216,6 +221,7 @@ export class WebSocketRoomTransport implements ClientTransport {
       reason,
       'WebSocketRoomTransport: socket release reason must be non-empty'
     );
+    this.frames?.stop();
     const socket = this.socket;
     if (socket === null) return;
     this.socket = null;
@@ -300,14 +306,8 @@ export class WebSocketRoomTransport implements ClientTransport {
     );
   }
 
-  private handleMessage(data: string | ArrayBuffer): void {
-    const raw = typeof data === 'string' ? data : this.decoder.decode(data);
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw) as unknown;
-    } catch {
-      return;
-    }
+  private handleMessage(parsed: unknown): void {
+    if (parsed === undefined) return;
     if (isPongWire(parsed)) {
       const elapsed = acknowledgeHeartbeat(
         this.heartbeat,
@@ -322,6 +322,25 @@ export class WebSocketRoomTransport implements ClientTransport {
     }
   }
 
+  private createDecoder(
+    ws: WebSocket,
+    generation: number
+  ): OrderedDecoder<unknown> {
+    crash.positiveInteger(generation, 'decoder needs a live socket generation');
+    this.frames?.stop();
+    const frames = new OrderedDecoder(
+      roomDecode,
+      decodeRoom,
+      (parsed) => {
+        if (this.socket === ws && generation === this.openGeneration)
+          this.handleMessage(parsed);
+      },
+      this.timers
+    );
+    this.frames = frames;
+    return frames;
+  }
+
   private attachSocket(resolved: string, generation: number): void {
     crash.nonEmptyString(
       resolved,
@@ -333,6 +352,7 @@ export class WebSocketRoomTransport implements ClientTransport {
     );
     if (this.destroyed || generation !== this.openGeneration) return;
     const ws = new WebSocket(resolved);
+    const frames = this.createDecoder(ws, generation);
     this.socket = ws;
     this.armConnectTimeout(generation);
 
@@ -356,7 +376,11 @@ export class WebSocketRoomTransport implements ClientTransport {
 
     ws.onmessage = (ev: MessageEvent<string | ArrayBuffer>) => {
       if (this.destroyed || generation !== this.openGeneration) return;
-      this.handleMessage(ev.data);
+      if (this.socket !== ws) return;
+      const raw =
+        typeof ev.data === 'string' ? ev.data : this.decoder.decode(ev.data);
+      if (raw === PONG_FRAME_TEXT) return this.handleMessage(decodeRoom(raw));
+      frames.receive(raw);
     };
 
     ws.onerror = () => {
@@ -367,6 +391,7 @@ export class WebSocketRoomTransport implements ClientTransport {
     };
 
     ws.onclose = () => {
+      frames.stop();
       if (this.destroyed || generation !== this.openGeneration) return;
       this.clearConnectTimeout();
       this.socket = null;

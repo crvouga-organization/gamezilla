@@ -3,6 +3,7 @@ import type { Logger } from '@platform/logger-shared/logger';
 import type { WebSocketPubSubCredentials } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import type { HeldTopicProgram } from '@platform/sync-engine-client/held-topic-program';
 import type {
   GetFreshAuthToken,
   SyncClientAuth,
@@ -10,6 +11,9 @@ import type {
 import type { Random } from '@platform/uuid-shared/create-id';
 import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
+import type { ChannelsCtx } from '@product/app-module-shared/sync';
+import { canSubscribeToTopic } from '@product/app-module-shared/sync';
 
 export async function readPubSubUrlFromLocalDb(
   db: SqlClient
@@ -60,4 +64,33 @@ export function pubsubSocketUrl(synced: string, apiUrl: string): string {
   if (url.protocol === 'https:') url.protocol = 'wss:';
   if (url.protocol === 'http:') url.protocol = 'ws:';
   return url.toString();
+}
+
+export function appHeldTopicProgram(
+  app: ComposedSubs,
+  module: string | undefined,
+  canSubscribe: typeof canSubscribeToTopic | undefined
+): HeldTopicProgram | undefined {
+  if (
+    !module ||
+    !('sqliteTopicMap' in app) ||
+    app.sqliteTopicMap !== app.topicMap
+  )
+    return;
+  return { module, filter: canSubscribe === canSubscribeToTopic };
+}
+
+export function createMembershipChannels(args: {
+  readonly auth: SyncClientAuth;
+  readonly userId: string;
+}): {
+  readonly getChannelsCtx: () => ChannelsCtx;
+  readonly onBindTopicRefresh: (refresh: () => void) => void;
+} {
+  return {
+    onBindTopicRefresh: (_refresh) => undefined,
+    getChannelsCtx: () => ({
+      actorId: args.auth.getAccountId() ?? args.userId,
+    }),
+  };
 }

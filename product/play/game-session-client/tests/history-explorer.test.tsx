@@ -1,6 +1,18 @@
 import { expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { GameHistoryRow } from '@product/game-session-client/game-history-screen-view';
-import { continuations } from '@product/game-session-client/history-explorer';
+import {
+  continuations,
+  HistoryExplorer,
+} from '@product/game-session-client/history-explorer';
+import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+import { replayHost } from './replay-host';
+import { turns } from './review-fixture';
 
 function record(
   id: string,
@@ -83,4 +95,54 @@ test('identical openings on the same side remain distinct by format', () => {
   expect(
     continuations(rows, ['First · Classic', '4']).games.map((row) => row.id)
   ).toEqual(['Classic']);
+});
+
+test('large exact opening searches match local order, counts and replay plies across worker pages', async () => {
+  const rows = Array.from({ length: 160 }, (_, i) =>
+    record(
+      String(i),
+      i % 10 ? 'First' : 'Second',
+      i % 3 ? 'won' : 'lost',
+      i % 2 ? ['word one', 'reply', 'later'] : ['word', 'one', 'later']
+    )
+  );
+  const line = ['First', 'word one'];
+  const expected = continuations(rows, line);
+  const host = replayHost(turns);
+  const { clock, timers } = createHarnessClock();
+  const [path, setPath] = createSignal(['First', 'word']);
+  try {
+    renderWithI18n(() => (
+      <ClockProvider clock={clock} timers={timers}>
+        <TaskContext scope="content" viewport={{ width: 375, height: 700 }}>
+          <HistoryExplorer line={path()} records={rows} change={() => {}}>
+            {(games) => (
+              <Observation testId="matches">
+                {JSON.stringify(games)}
+              </Observation>
+            )}
+          </HistoryExplorer>
+        </TaskContext>
+      </ClockProvider>
+    ));
+    expect(host.sent).toHaveLength(1);
+    setPath(line);
+    flush();
+    expect(screen.queryByTestId('matches')).toBeNull();
+    await host.drain();
+    expect(host.sent).toHaveLength(4);
+    expect(host.closed()).toBe(2);
+    expect(screen.getByTestId('matches').textContent).toBe(
+      JSON.stringify(expected.games)
+    );
+    const reply = screen.getByTestId('history-continuation');
+    expect(reply).toHaveTextContent('reply');
+    expect(reply).toHaveTextContent(
+      String(expected.choices[0]?.count) + ' games'
+    );
+    expect(reply).toHaveTextContent(String(expected.choices[0]?.won) + ' wins');
+  } finally {
+    cleanup();
+    host.uninstall();
+  }
 });

@@ -2,13 +2,20 @@ import type { Message } from '@platform/message-shared/message';
 import type { LiveRoomRuntime } from '@platform/room-shared/runtime';
 import {
   ROOM_ERROR_TYPE,
+  type RoomCommand,
   type RoomModule,
   type RoomState,
 } from '@platform/room-shared/types';
+import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
 import {
   PreviewPuzzlePath,
+  SpaceDeviceCommand,
+  UseSpaceDevice,
   unwrapSpaceDeviceCommand,
 } from './space-device-control';
+
+import { SpaceMembersRoomAttr } from './space-members-messages';
+import type { SpaceModule } from './space-module';
 
 type Factory = NonNullable<
   RoomModule<RoomState, Message, Message, string>['live']
@@ -55,5 +62,51 @@ export function deviceControlledRuntime(create?: Factory): Factory {
       },
     };
     return guarded;
+  };
+}
+
+type RoomSeat = { readonly host: boolean; readonly clientId: string | null };
+
+function withHostSeat(
+  state: RoomState,
+  myId: string,
+  now: () => number
+): RoomState {
+  const seats = SpaceMembersRoomAttr.seats.from(state);
+  const joinedAt = new Date(now()).toISOString();
+  return {
+    ...state,
+    ...SpaceMembersRoomAttr.seats({ ...seats, [myId]: { joinedAt } }),
+  };
+}
+
+function issuingDeviceId(command: RoomCommand, presenceId: string): string {
+  const deviceId = spaceDeviceClientId(presenceId);
+  return SpaceDeviceCommand.is(command.payload) &&
+    command.payload.payload.clientId === deviceId
+    ? deviceId
+    : presenceId;
+}
+
+export function seatedSpaceModule(
+  module: SpaceModule,
+  seat: () => RoomSeat,
+  now: () => number
+): SpaceModule {
+  return {
+    ...module,
+    decide: (state, command, identity) => {
+      const { host, clientId } = seat();
+      const result = module.decide(
+        host ? withHostSeat(state, identity, now) : state,
+        clientId === null
+          ? command
+          : { ...command, clientId: issuingDeviceId(command, clientId) },
+        identity
+      );
+      return UseSpaceDevice.is(command.payload) && result.ok
+        ? { ok: true, events: [] }
+        : result;
+    },
   };
 }

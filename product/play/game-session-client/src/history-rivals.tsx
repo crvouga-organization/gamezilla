@@ -20,9 +20,12 @@ export function rivalGroups(
 ) {
   const totals = new Map<string, Choice>();
   const games = new Map<string, GameHistoryRow[]>();
+  const opponents = new Set<string>();
   for (const row of rows) {
     if (!personal(row.outcome)) continue;
-    const opponents = new Set(row.players.filter(rival).map((p) => p.person));
+    opponents.clear();
+    for (const player of row.players)
+      if (rival(player)) opponents.add(player.person);
     for (const person of opponents) {
       countResult(totals, person, row.outcome);
       const played = games.get(person) ?? [];
@@ -31,6 +34,14 @@ export function rivalGroups(
     }
   }
 
+  labelRivals(totals, names);
+  return { games, choices: sortedChoices(totals) };
+}
+
+function labelRivals(
+  totals: Map<string, Choice>,
+  names: ReadonlyMap<string, string> | undefined
+) {
   const seen = new Map<string, number>();
   for (const [key, stats] of totals) {
     const name = names?.get(key)?.trim() || t`Player`;
@@ -39,5 +50,4 @@ export function rivalGroups(
     stats.key = key;
     stats.label = index === 1 ? name : t`${name} (${index})`;
   }
-  return { games, choices: sortedChoices(totals) };
 }

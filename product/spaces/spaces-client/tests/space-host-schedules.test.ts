@@ -5,7 +5,11 @@ import {
 } from '@platform/clock-shared/harness-clock';
 import { ScheduleEffect } from '@platform/room-shared/builtin';
 import { startSpaceHostSchedules } from '@product/spaces-client/space-host-schedules';
-import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
+import {
+  CounterIncremented,
+  CounterRoomAttr,
+  Increment,
+} from '@product/spaces-shared/counter';
 
 const ROUND_TRIP_MS = 50;
 const TURN_MS = 60_000;
@@ -123,4 +127,93 @@ test('the next turn is not held back by the attempts of the turn before', async 
   await game.pass(600);
   expect(game.sent.at(-1)).toEqual({ turn: 1, at: 38_500 });
   game.stop();
+});
+
+test('searches survive unrelated state notifications and cancel on replacement or close', async () => {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  let refresh: () => void = () => {};
+  let revision = 0;
+  const sent: unknown[] = [];
+  const cancelled: number[] = [];
+  const fallback: number[] = [];
+  const finish: Array<() => void> = [];
+  const stop = startSpaceHostSchedules(
+    {
+      state: {
+        read: () => CounterRoomAttr.count(revision),
+        watch: (listener) => {
+          refresh = listener;
+          return () => {};
+        },
+      },
+      command: (command) => sent.push(command),
+    },
+    {
+      recoverLocalEffects: () => [
+        ScheduleEffect({
+          id: 'same',
+          at: 50,
+          payload: revision === 0 ? Increment({}) : CounterIncremented({}),
+        }),
+      ],
+      prepareLocalCommand: (_state, payload, at) => {
+        fallback.push(at);
+        return payload;
+      },
+      startScheduledCommand: (_state, _payload, _at, complete) => {
+        const index = finish.length;
+        finish.push(() => complete(null));
+        return () => cancelled.push(index);
+      },
+    },
+    { clock, timers, createId: () => 'scheduled', topic: 'test' }
+  );
+  await pass(clock, 100);
+  refresh();
+  await pass(clock, 2000);
+  expect(finish).toHaveLength(1);
+  revision++;
+  refresh();
+  finish[0]?.();
+  expect(sent).toHaveLength(0);
+  await pass(clock, 100);
+  expect(finish).toHaveLength(2);
+  await pass(clock, 50);
+  finish[1]?.();
+  expect(fallback).toEqual([2100]);
+  expect(sent).toEqual([CounterIncremented({})]);
+  refresh();
+  await pass(clock, 5000);
+  stop();
+  finish[2]?.();
+  expect(cancelled).toEqual([0, 2]);
+  expect(sent).toHaveLength(1);
+});
+
+test('immediate scheduled results send once without invoking fallback', async () => {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  const sent: unknown[] = [];
+  const result = CounterIncremented({});
+  const stop = startSpaceHostSchedules(
+    {
+      state: { read: () => CounterRoomAttr.count(0), watch: () => () => {} },
+      command: (command) => sent.push(command),
+    },
+    {
+      recoverLocalEffects: () => [
+        ScheduleEffect({ id: 'bot', at: 50, payload: Increment({}) }),
+      ],
+      prepareLocalCommand: () => {
+        throw new Error('unexpected fallback');
+      },
+      startScheduledCommand: (_state, _payload, _at, complete) => {
+        complete(result);
+        return () => {};
+      },
+    },
+    { clock, timers, createId: () => 'scheduled', topic: 'test' }
+  );
+  await pass(clock, 100);
+  stop();
+  expect(sent).toEqual([result]);
 });

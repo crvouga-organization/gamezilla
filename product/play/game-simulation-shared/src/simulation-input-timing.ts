@@ -38,6 +38,16 @@ export class SimulationInputTiming {
     return durations;
   }
 
+  acknowledgeAll(
+    acknowledged: Readonly<Record<string, number>>,
+    at: number
+  ): number[] {
+    const samples: number[] = [];
+    for (const side of this.players.keys())
+      samples.push(...this.acknowledge(side, acknowledged[side] ?? 0, at));
+    return samples;
+  }
+
   clear(): void {
     this.players.clear();
   }
@@ -46,6 +56,17 @@ export class SimulationInputTiming {
 export function heldInputCadence() {
   let lastSentAt = Number.NEGATIVE_INFINITY;
   const changes = new Map<GameSide, number>();
+
+  function changedBefore(
+    changed: ReadonlySet<GameSide>,
+    now: number,
+    interval: number
+  ) {
+    for (const side of changed)
+      if (now - (changes.get(side) ?? Number.NEGATIVE_INFINITY) >= interval)
+        return true;
+    return false;
+  }
 
   return function due(
     changed: ReadonlySet<GameSide>,
@@ -57,10 +78,7 @@ export function heldInputCadence() {
     const interval = 1000 / cadenceRate;
     if (
       now - lastSentAt < interval - 1 &&
-      !Array.from(changed).some(
-        (side) =>
-          now - (changes.get(side) ?? Number.NEGATIVE_INFINITY) >= interval
-      )
+      !changedBefore(changed, now, interval)
     )
       return false;
     lastSentAt = now;

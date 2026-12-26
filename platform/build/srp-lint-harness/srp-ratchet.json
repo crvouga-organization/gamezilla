@@ -578,8 +578,7 @@
   "product/play/game-ui-client": {
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
+    "SRP-PKG-FILES": 1
   },
   "platform/spec-languages/gherkin-shared": {
     "SRP-MOD-EXPORTS": 1,

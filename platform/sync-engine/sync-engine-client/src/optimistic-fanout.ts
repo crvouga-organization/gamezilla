@@ -11,10 +11,7 @@ import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partiti
 import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
 import { fanoutRowsWithinCap } from '@platform/sync-engine-shared/select-fanout-rows';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
-import {
-  topicMapCtxFromEnv,
-  topicsFromWriteCapture,
-} from '@platform/sync-engine-shared/topic-map';
+import { topicMapCtxFromEnv } from '@platform/sync-engine-shared/topic-map';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 
 const MAX_OUTBOUND_LIVE = 256;
@@ -49,27 +46,15 @@ export async function buildOptimisticFanout(
   if (!fanoutRowsWithinCap(rows)) return [];
 
   if (topicMap === undefined) return [];
-  const scrubbedCapture: WriteCaptureSnapshot = {
-    tables: Object.keys(rows).sort(),
-    ids: capture.ids,
-    images: rows,
-  };
-  const topics = await topicsFromWriteCapture({
-    topicMap,
-    capture: scrubbedCapture,
-    ctx,
-    db: args.db,
-  });
-  if (topics.length === 0) return [];
-
   const partitioned = await partitionFanoutRowsByTopic({
+    restrictCompanionsToPrimaryTopics: true,
     topicMap,
     ctx,
     rows,
     db: args.db,
   });
   const items: OutboundLiveItem[] = [];
-  for (const topic of topics) {
+  for (const topic of [...partitioned.keys()].sort()) {
     if (topic.startsWith('system:')) continue;
     const topicRows = partitioned.get(topic) ?? {};
     const tableNames = Object.keys(topicRows).sort((a, b) =>

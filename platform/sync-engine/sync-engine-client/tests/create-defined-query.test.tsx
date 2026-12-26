@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
@@ -187,4 +188,35 @@ describe('createQuery(definition, params)', () => {
     flush();
     expect(fake.opened).toEqual(['u1']);
   });
+});
+
+test('screen query bursts share a slot and access loss cancels a deferred answer', () => {
+  const fake = fakeEngine();
+  const waiting = new Set<() => void>();
+  const enqueue = (run: () => void) => {
+    waiting.add(run);
+    return () => waiting.delete(run);
+  };
+  const refresh = Object.assign(enqueue, { initial: enqueue });
+  const view = render(() => (
+    <SyncEngineProvider value={fake.engine}>
+      <ScreenActivityContext value={{ active: () => true, refresh }}>
+        <Probe userId={() => 'u1'} />
+      </ScreenActivityContext>
+    </SyncEngineProvider>
+  ));
+  fake.publish('u1', available(1));
+  fake.publish('u1', available(2));
+  expect(waiting.size).toBe(1);
+  expect(screen.getByTestId('out')).toHaveTextContent('reading');
+  for (const run of waiting) run();
+  waiting.clear();
+  flush();
+  expect(screen.getByTestId('out')).toHaveTextContent('value:2');
+  fake.publish('u1', available(3));
+  expect(waiting.size).toBe(1);
+  fake.publish('u1', { availability: 'denied' });
+  expect(waiting.size).toBe(0);
+  expect(screen.getByTestId('out')).toHaveTextContent('denied');
+  view.unmount();
 });

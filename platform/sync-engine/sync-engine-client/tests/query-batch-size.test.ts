@@ -3,8 +3,8 @@ import { postQueryBatch } from '@platform/sync-engine-client/post-query-batch';
 import {
   MAX_QUERY_BATCH,
   MAX_QUERY_BODY_BYTES,
-  type QueryRequestItem,
-} from '@platform/sync-engine-shared/v2';
+} from '@platform/sync-engine-shared/bounds';
+import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
 
 async function sentBatches(requests: readonly QueryRequestItem[]) {
   const batches: number[] = [];

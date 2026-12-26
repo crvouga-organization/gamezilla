@@ -33,61 +33,41 @@ export function compositeScale(
   return Math.min(1, heightScale, widthScale);
 }
 
-function workspaceFillState(
-  content: HTMLElement
-): 'pending' | 'filled' | 'none' {
-  const workspace = content.querySelector('[data-word-tile-workspace]');
-  if (workspace === null) return 'none';
-  return workspace.hasAttribute('data-fill') ? 'filled' : 'pending';
-}
-
 const SMALLEST_RELAXATION = 0.01;
+const COMPOSITE_SETTLE_PASSES = 6;
 
 function drawnHeight(content: HTMLElement): number {
   let top = Number.POSITIVE_INFINITY;
   let bottom = 0;
   for (const child of content.children) {
-    if (!(child instanceof HTMLElement) || child.offsetHeight === 0) continue;
-    top = Math.min(top, child.offsetTop);
-    bottom = Math.max(
-      bottom,
-      child.offsetTop + Math.max(child.offsetHeight, child.scrollHeight)
-    );
+    if (!(child instanceof HTMLElement)) continue;
+    const height = child.offsetHeight;
+    if (height === 0) continue;
+    const y = child.offsetTop;
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y + Math.max(height, child.scrollHeight));
   }
   return bottom > top ? bottom - top : content.scrollHeight;
-}
-
-function roomierScale(
-  box: HTMLElement,
-  content: HTMLElement,
-  scale: number
-): number {
-  if (scale === 1) return scale;
-  const next = compositeScale(
-    box.clientWidth,
-    box.clientHeight,
-    0,
-    drawnHeight(content)
-  );
-  return next - scale > SMALLEST_RELAXATION ? next : scale;
 }
 
 function createRelaxations(content: HTMLElement) {
   let refused = Number.POSITIVE_INFINITY;
   let trying: number | null = null;
-  const fitsItself = (): boolean =>
-    content.querySelector('[data-board-fits="itself"]') !== null;
   return {
-    allowed: (): boolean => drawnHeight(content) < refused,
-    tried: (): void => {
-      trying = drawnHeight(content);
-      if (fitsItself()) refused = trying;
+    roomierScale(width: number, height: number, scale: number): number {
+      trying = null;
+      if (scale === 1) return scale;
+      const drawn = drawnHeight(content);
+      if (drawn >= refused) return scale;
+      const next = compositeScale(width, height, 0, drawn);
+      if (next - scale <= SMALLEST_RELAXATION) return scale;
+      trying = drawn;
+      if (content.querySelector('[data-board-fits="itself"]') !== null)
+        refused = drawn;
+      return next;
     },
     overflowed: (): void => {
       if (trying !== null) refused = trying;
-      trying = null;
-    },
-    held: (): void => {
       trying = null;
     },
     forget: (): void => {
@@ -109,25 +89,46 @@ function pendingRoomUpdate(
   return stage.style.getPropertyValue('--game-board-room') !== `${pending}px`;
 }
 
-function pendingWorkspaceRoom(content: HTMLElement, height: number): boolean {
-  const workspace = content.querySelector<HTMLElement>(
-    '[data-word-tile-workspace][data-fill="true"]'
-  );
-  if (workspace === null) return false;
+function pendingWorkspaceRoom(
+  workspace: HTMLElement | null,
+  height: number
+): boolean {
+  if (workspace?.getAttribute('data-fill') !== 'true') return false;
   const room = Number.parseFloat(
     workspace.style.getPropertyValue('--word-tile-room')
   );
   return Number.isFinite(room) && room > height;
 }
 
-function pendingCompositeRoom(
+type CompositeRoom = {
+  readonly width: number;
+  readonly height: number;
+  readonly workspace: HTMLElement | null;
+};
+
+function compositeRoom(
   box: HTMLElement,
-  content: HTMLElement,
-  height: number,
-  roomLimit?: Accessor<number | undefined>
+  content: HTMLElement
+): CompositeRoom | undefined {
+  const workspace = content.querySelector<HTMLElement>(
+    '[data-word-tile-workspace]'
+  );
+  if (workspace && !workspace.hasAttribute('data-fill')) return undefined;
+  const width = box.clientWidth;
+  const height = box.clientHeight;
+  if (width <= 0 || height <= 0) return undefined;
+  return { width, height, workspace };
+}
+
+function needsReflow(
+  previous: CompositeRoom | undefined,
+  room: CompositeRoom
 ): boolean {
   return (
-    pendingRoomUpdate(box, roomLimit) || pendingWorkspaceRoom(content, height)
+    !previous ||
+    previous.workspace !== room.workspace ||
+    previous.width !== room.width ||
+    room.height > previous.height
   );
 }
 
@@ -136,47 +137,19 @@ function fitContents(
   content: HTMLElement,
   roomLimit?: Accessor<number | undefined>
 ) {
-  let width = 0;
-  let height = 0;
+  let previousRoom: CompositeRoom | undefined;
   let scale = 1;
-  let fills = false;
   const relaxations = createRelaxations(content);
   const zoom = (next: number): void => {
+    if (next === scale) return;
     scale = next;
     if (next === 1) content.style.removeProperty('zoom');
     else content.style.zoom = String(next);
   };
-  const relax = (): void => {
-    relaxations.held();
-    if (!relaxations.allowed()) return;
-    const next = roomierScale(box, content, scale);
-    if (next === scale) return;
-    relaxations.tried();
-    zoom(next);
-  };
-  const boxChanged = (reset: boolean, filling: boolean): boolean =>
-    reset ||
-    filling !== fills ||
-    width !== box.clientWidth ||
-    height !== box.clientHeight;
-  return (reset = false) => {
-    const state = workspaceFillState(content);
-    if (state === 'pending') return scale;
-    const filling = state === 'filled';
-    if (boxChanged(reset, filling)) {
-      fills = filling;
-      width = box.clientWidth;
-      height = box.clientHeight;
-      const wasZoomed = scale !== 1;
-      zoom(1);
-      relaxations.forget();
-      if (wasZoomed) return undefined;
-    }
-    if (scale === 1 && pendingCompositeRoom(box, content, height, roomLimit))
-      return scale;
+  const fit = ({ width, height }: CompositeRoom): void => {
     if (box.scrollHeight <= height && box.scrollWidth <= width) {
-      relax();
-      return scale;
+      zoom(relaxations.roomierScale(width, height, scale));
+      return;
     }
     relaxations.overflowed();
     const next = compositeScale(
@@ -186,7 +159,36 @@ function fitContents(
       content.scrollHeight
     );
     if (next > 0 && next < scale) zoom(next);
+  };
+  const read = (reset = false): number | undefined => {
+    const room = compositeRoom(box, content);
+    if (!room) return scale;
+    const reflow = reset || needsReflow(previousRoom, room);
+    previousRoom = room;
+    if (reflow) {
+      relaxations.forget();
+      if (scale !== 1) {
+        zoom(1);
+        return undefined;
+      }
+    }
+    if (
+      !pendingRoomUpdate(box, roomLimit) &&
+      !pendingWorkspaceRoom(room.workspace, room.height)
+    )
+      fit(room);
     return scale;
+  };
+  return {
+    read,
+    settle(reset: boolean): void {
+      for (let pass = 0; pass < COMPOSITE_SETTLE_PASSES; pass++) {
+        const previous = scale;
+        read(pass === 0 && reset);
+        if (scale === previous) return;
+      }
+    },
+    clear: () => zoom(1),
   };
 }
 
@@ -196,19 +198,6 @@ const COMPOSITE_FIT_ATTRIBUTES = [
   'data-has-notice',
   'aria-expanded',
 ];
-
-const COMPOSITE_SETTLE_PASSES = 6;
-
-type ReadFit = (reset?: boolean) => number | undefined;
-
-function settleFit(read: ReadFit, reset: boolean): void {
-  let previous = read(reset);
-  for (let pass = 1; pass < COMPOSITE_SETTLE_PASSES; pass++) {
-    const next = read();
-    if (next === previous) return;
-    previous = next;
-  }
-}
 
 function observeAddedChildren(
   records: readonly MutationRecord[],
@@ -226,11 +215,11 @@ function observeCompositeChanges(
   view: Window,
   content: HTMLElement,
   observer: ReturnType<typeof createFitObserver>,
-  read: ReadFit
+  settle: (reset: boolean) => void
 ): () => void {
   let collapsed = false;
   const run = (): void => {
-    settleFit(read, collapsed);
+    settle(collapsed);
     collapsed = false;
   };
   const schedule = (): void => {
@@ -273,7 +262,7 @@ export function createCompositeFit(
       const view = box?.ownerDocument.defaultView;
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
-      const read = fitContents(box, content, roomLimit);
+      const { read, settle, clear } = fitContents(box, content, roomLimit);
       const stop = settleBeforePaint(view, read, { passes: 1, after: true });
       const observer = createFitObserver(view, read, { after: true });
       for (const element of [box, content, ...content.children])
@@ -282,11 +271,11 @@ export function createCompositeFit(
         view,
         content,
         observer,
-        read
+        settle
       );
       const onResize = (event: Event): void => {
         if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
-        else read();
+        else if (read() === undefined) read();
       };
       view.addEventListener('resize', onResize);
       return () => {
@@ -294,6 +283,7 @@ export function createCompositeFit(
         stopChanges();
         observer?.disconnect();
         view.removeEventListener('resize', onResize);
+        clear();
       };
     }
   );
@@ -329,8 +319,8 @@ function followingSiblingsOf(
   return siblings.slice(siblings.indexOf(element) + 1);
 }
 
-function contentTop(stage: HTMLElement): number {
-  let top = stage.getBoundingClientRect().top;
+function contentTop(stage: HTMLElement, rect: DOMRect): number {
+  let top = rect.top;
   for (const parent of ancestorsOf(stage)) top += parent.scrollTop;
   return top;
 }
@@ -339,9 +329,11 @@ function belowStage(stage: HTMLElement, rect: DOMRect): number {
   const cell = stage.parentElement;
   const layout = cell?.parentElement;
   if (!cell || !layout) return 0;
+  const rows = followingSiblingsOf(cell);
+  if (rows.length === 0) return 0;
   const gap = Number.parseFloat(getComputedStyle(layout).rowGap) || 0;
   let below = 0;
-  for (const row of followingSiblingsOf(cell)) {
+  for (const row of rows) {
     const box = row.getBoundingClientRect();
     const under =
       box.top >= rect.bottom - 1 &&
@@ -392,8 +384,9 @@ function bindViewportSquareFit(
       clear();
       return;
     }
-    if (observer === undefined) attach();
-    else if (event?.isTrusted === true) scheduleFitSettle(view);
+    if (cancelSettle === undefined) attach();
+    else if (event?.isTrusted === true && observer !== undefined)
+      scheduleFitSettle(view);
     else read();
   };
   if (view.innerWidth >= BREAKPOINT_MIN_TABLET) attach();
@@ -444,7 +437,7 @@ export function createViewportSquareFit(
         const height = view.visualViewport?.height ?? view.innerHeight;
         const below = belowStage(stage, rect);
         const available =
-          height - contentTop(stage) - chrome - below - spacing[4];
+          height - contentTop(stage, rect) - chrome - below - spacing[4];
         const fit = Math.max(maxWidth.form, Math.floor(available));
         setLimit(fit);
         return fit;

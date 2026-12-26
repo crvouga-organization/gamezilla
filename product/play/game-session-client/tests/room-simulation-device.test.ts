@@ -1,6 +1,50 @@
 import { expect, test } from 'bun:test';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { SimulationStateChanged } from '@product/game-simulation-shared/simulation-messages';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import { deviceSimulation } from './reference-device-simulation';
+import { raceGame } from './reference-race-game';
+
+test('an unrelated room update leaves the running local game selected and checks only its owner', async () => {
+  const rig = deviceSimulation();
+  const first = rig.device('first');
+  const rules = createTurnGames([raceGame.registration]);
+  let lookups = 0;
+  let otherReads = 0;
+  const connection = first.connect({
+    ...rules,
+    forPosition: (position) => {
+      lookups++;
+      return rules.forPosition(position);
+    },
+  });
+  try {
+    await rig.settle();
+    const before = first.saved.length;
+    lookups = 0;
+    rig.state = {
+      ...rig.state,
+      [SpaceDeviceControlAttr.controls.key]: {
+        alice: { clientId: 'first', token: 'first-1' },
+        get bob() {
+          otherReads++;
+          return { clientId: 'other', token: 'other-1' };
+        },
+      },
+    };
+    rig.notify();
+    expect(connection.replica.control('white', 3)).toBe(true);
+    rig.clock.advance(50);
+    await rig.settle();
+    expect(first.saved.length).toBeGreaterThan(before);
+    expect({ lookups, otherReads }).toEqual({ lookups: 0, otherReads: 0 });
+    rig.transfer('phone', 'phone-1');
+    expect(connection.replica.control('white', 4)).toBe(false);
+    expect(rig.errors).toEqual([]);
+  } finally {
+    connection.dispose();
+  }
+});
 
 test('a follower observes the shared court without starting a runner or accepting input', async () => {
   const rig = deviceSimulation();

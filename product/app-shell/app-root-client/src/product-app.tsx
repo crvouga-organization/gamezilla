@@ -48,12 +48,13 @@ import {
   EMBEDDED_APP_HOST,
 } from './embedded-app-context';
 import { EmbeddedHrefPersistence } from './embedded-href-persistence';
+import { DeferredSettings } from './more';
 import { originAvailabilityFor } from './origin-availability-for-env';
 import { RootErrorBoundary } from './root-error-boundary';
 import { ScreenExperience } from './screen-experience';
 import { SyncStatusRoot } from './sync-status-context';
 import { PersistentTabDeck } from './tabs-layout';
-import { stageTabImports } from './turn-gap';
+import { stageTabImports, yieldForPrewarm } from './turn-gap';
 import { WorkOfflineStatus } from './work-offline-status';
 
 export type ProductAppProps = {
@@ -85,7 +86,7 @@ function AppStatus(): JSX.Element {
 function createTabWarmer(
   subs: ReturnType<typeof useAppSubs>,
   enabled: () => boolean,
-  disposed: () => boolean
+  signal: AbortSignal
 ): () => Promise<void> {
   let warming: Promise<void> | undefined;
   return () => {
@@ -94,8 +95,11 @@ function createTabWarmer(
       subs.routes.flatMap((route) =>
         route.tab && route.component.preload ? [route.component.preload] : []
       ),
-      disposed
-    ));
+      () => signal.aborted || !enabled(),
+      () => yieldForPrewarm(signal)
+    ).finally(() => {
+      if (!enabled()) warming = undefined;
+    }));
   };
 }
 
@@ -103,17 +107,19 @@ function prefetchInStages(
   warmTabs: () => Promise<void>,
   pool: ReturnType<typeof useSyncEnginePool>,
   subs: ReturnType<typeof useAppSubs>,
-  disposed: () => boolean
+  signal: AbortSignal
 ): Promise<void> {
   return stageTabImports(
     [
       warmTabs,
+      DeferredSettings.preload,
       () => pool.mutationRegistry(),
       () =>
         CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
       () => subs.prefetch(),
     ],
-    disposed
+    () => signal.aborted,
+    () => yieldForPrewarm(signal)
   );
 }
 
@@ -141,10 +147,12 @@ function PrefetchAfterOpening(props: {
   const opening = useOpening();
   const env = useClientEnv();
   const pathname = usePathname();
+  const lifetime = new AbortController();
   let disposed = false;
   let disposeGuards: (() => void) | undefined;
   onCleanup(() => {
     disposed = true;
+    lifetime.abort();
     disposeGuards?.();
   });
   const installGuards = (): void => {
@@ -154,12 +162,12 @@ function PrefetchAfterOpening(props: {
   };
   const warmTabs = createTabWarmer(
     subs,
-    () => props.prewarmTabs,
-    () => disposed
+    () => props.prewarmTabs && isTabRoutePath(subs.routes, pathname()),
+    lifetime.signal
   );
   const runPrefetch = (): void => {
     if (disposed) return;
-    void prefetchInStages(warmTabs, pool, subs, () => disposed).then(() => {
+    void prefetchInStages(warmTabs, pool, subs, lifetime.signal).then(() => {
       if (disposed) return;
       reportAppPrefetched();
       props.onPrefetched();

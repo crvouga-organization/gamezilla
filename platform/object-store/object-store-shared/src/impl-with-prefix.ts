@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { objectSize } from './helpers';
 import type { ObjectStore, StoredObject } from './interface';
 import { assertLogicalObjectKey } from './namespace-guard';
 
@@ -35,6 +36,10 @@ export class ObjectStoreWithPrefix implements ObjectStore {
     return this.inner.get(this.scopedKey(key));
   }
 
+  size(key: string): Promise<number | null> {
+    return objectSize(this.inner, this.scopedKey(key));
+  }
+
   put(key: string, bytes: Uint8Array, contentType: string): Promise<void> {
     return this.inner.put(this.scopedKey(key), bytes, contentType);
   }
@@ -55,9 +60,13 @@ export class ObjectStoreWithPrefix implements ObjectStore {
     return this.inner.getUri(this.scopedKey(key));
   }
 
-  async listKeys(prefix = ''): Promise<readonly string[]> {
+  async listKeys(
+    prefix = '',
+    signal?: AbortSignal
+  ): Promise<readonly string[]> {
     const scopedPrefix = `${this.prefix}${prefix}`;
-    const keys = await this.inner.listKeys(scopedPrefix);
+    const keys = await this.inner.listKeys(scopedPrefix, signal);
+    signal?.throwIfAborted();
     return keys.map((k) => k.slice(this.prefix.length));
   }
 

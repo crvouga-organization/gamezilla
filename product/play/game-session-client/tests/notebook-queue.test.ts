@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { notebookKey } from '../src/analysis-notebook';
+import { reviewBuckets, storeIndex } from '../src/notebook-index';
 import { readDueGames } from '../src/notebook-queue';
 
 const attr = asKeyword('game.analysis/variations');
@@ -12,6 +13,7 @@ const line = {
   notes: { 0: 'private note' },
 };
 const options = {
+  timers: { setTimeout: queueMicrotask },
   owner: 'alice',
   gameId: 'example',
   now: 10,
@@ -124,4 +126,121 @@ test('counts failed games once, continues reading and recovers on retry', async 
   const recovered = await read();
   expect(recovered.failed).toBe(0);
   expect(recovered.games.map((game) => game.id)).toEqual(['a', 'bad', 'b']);
+});
+
+test('large queues bound concurrent reads, preserve ties and cancel before another batch', async () => {
+  const kv = new KvImplInMemory();
+  const ids = Array.from({ length: 21 }, (_, i) => String(i));
+  for (const id of ids)
+    await save(kv, id, [{ ...line, practice: { white: review(5) } }]);
+  const get = kv.get.bind(kv);
+  let reads = 0;
+  let active = 0;
+  let peak = 0;
+  let cancel = false;
+  kv.get = async (key) => {
+    const sequence = ++reads;
+    peak = Math.max(peak, ++active);
+    const value = await get(key);
+    if (sequence % 2 === 0) await Promise.resolve();
+    active--;
+    return value;
+  };
+  const result = await readDueGames(kv, { ...options, ids });
+  expect(peak).toBe(8);
+  expect(result.games.map((game) => game.id)).toEqual(ids);
+  reads = 0;
+  const pending = readDueGames(kv, {
+    ...options,
+    ids,
+    cancelled: () => cancel,
+  });
+  cancel = true;
+  expect(await pending).toEqual(empty);
+  expect(reads).toBe(8);
+});
+
+test('large archives yield during migration then read only owner-scoped due dates, including empty slots', async () => {
+  let reads = 0;
+  const kv = new KvImplInMemory({
+    onFault: () => {
+      reads++;
+      return null;
+    },
+  });
+  const ids = Array.from({ length: 500 }, (_, i) => String(i));
+  const entries = [
+    { ...line, practice: { white: review(8), black: review(12) } },
+  ];
+  await save(kv, '4', entries);
+  await save(kv, '9', entries);
+  let yields = 0;
+  const timers = {
+    setTimeout(fn: () => void, delay: number) {
+      expect(delay).toBe(0);
+      yields++;
+      queueMicrotask(fn);
+    },
+  };
+  const initial = await readDueGames(kv, { ...options, ids, timers });
+  expect(yields).toBeGreaterThan(8);
+  expect(initial.games.map((game) => game.id)).toEqual(['4', '9']);
+  expect(initial.next).toBe(12);
+  reads = 0;
+  const warm = await readDueGames(kv, {
+    ...options,
+    ids: ids.toReversed(),
+    now: 12,
+  });
+  expect(reads).toBeLessThanOrEqual(16);
+  expect(warm.games.map((game) => [game.id, game.count])).toEqual([
+    ['9', 2],
+    ['4', 2],
+  ]);
+  expect(warm.next).toBe(Infinity);
+  const bucket = reviewBuckets(options.owner, options.gameId)('4');
+  expect(JSON.stringify(await kv.get(bucket.key))).not.toContain('private');
+  await kv.put(bucket.key, { [attr]: 'damaged' });
+  expect(await readDueGames(kv, { ...options, ids })).toEqual(initial);
+  expect(await readDueGames(kv, { ...options, ids, owner: 'bob' })).toEqual(
+    empty
+  );
+  expect(await readDueGames(kv, { ...options, ids, gameId: 'other' })).toEqual(
+    empty
+  );
+});
+
+test('cancelling the backfill at a task boundary discards partial results and allows resumption', async () => {
+  const kv = new KvImplInMemory();
+  const ids = Array.from({ length: 240 }, (_, i) => String(i));
+  const entries = [{ ...line, practice: { white: review(1) } }];
+  await save(kv, '0', entries);
+  let stop = false;
+  const timers = {
+    setTimeout(fn: () => void) {
+      stop = true;
+      queueMicrotask(fn);
+    },
+  };
+  expect(
+    await readDueGames(kv, { ...options, ids, timers, cancelled: () => stop })
+  ).toEqual(empty);
+  expect(stop).toBe(true);
+  expect((await readDueGames(kv, { ...options, ids })).games).toEqual([
+    { id: '0', count: 1, due: 1 },
+  ]);
+});
+
+test('an out-of-range cached date is rebuilt before practice tries to display it', async () => {
+  const kv = new KvImplInMemory();
+  const ids = Array.from({ length: 40 }, (_, i) => String(i));
+  const bucket = reviewBuckets(options.owner, options.gameId)('4');
+  await save(kv, '4', [{ ...line, practice: { white: review(5) } }]);
+  await storeIndex(kv, bucket, {
+    scope: bucket.scope,
+    items: { $4: [Number.MAX_SAFE_INTEGER] },
+  });
+  const result = await readDueGames(kv, { ...options, ids });
+  expect(result.games).toEqual([{ id: '4', count: 1, due: 5 }]);
+  expect(result.next).toBe(Infinity);
 });

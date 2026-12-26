@@ -16,9 +16,11 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
     "@platform/async-shared": "workspace:*",
+    "@platform/cache-shared": "workspace:*",
     "@platform/clock-client": "workspace:*",
     "@platform/device-client": "workspace:*",
     "@platform/intl-format-client": "workspace:*",

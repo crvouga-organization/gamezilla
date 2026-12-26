@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import type { BotSearch } from './game-companion';
 import type { PuzzlesCapability } from './game-puzzles';
 import type { GameRecordMetadata } from './game-record';
 import type { RegisteredSimulation } from './game-simulation';
@@ -202,6 +203,7 @@ export type GameNoticeText = {
   readonly ending: (reason: string) => string | undefined;
 };
 export type GameBotChoices = {
+  readonly search?: BotSearch;
   readonly difficulties: readonly BotDifficulty[];
   readonly delayMs?: number | undefined;
   readonly choose?: (
@@ -240,6 +242,7 @@ export type MatchmakingCapability = {
     }
 );
 export type HistoryCapability = {
+  readonly positionKey?: (position: string) => string | undefined;
   readonly record: (
     position: string,
     history: string,

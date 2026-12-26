@@ -1,11 +1,22 @@
 import { t } from '@lingui/core/macro';
-import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
-import { createMemo } from 'solid-js';
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
 } from './game-history-screen-view';
-import { historyMoveIndex, type historyNotation } from './history-notation';
+import {
+  countOutcomes,
+  localDayIndex,
+  matchPly,
+  parseHistorySearch,
+} from './history-filter';
+
+export { countOutcomes, parseHistorySearch } from './history-filter';
+
+import { historyMoveIndex } from './history-notation';
+import { useArchiveSearch } from './use-archive-search';
+import { useHistoryIndex } from './use-history-index';
 
 function searchablePlayers(
   record: GameHistoryRow,
@@ -20,83 +31,61 @@ function searchablePlayers(
   return players.map((name) => name.normalize('NFC').toLowerCase());
 }
 
-function ratingRange(term: string) {
-  const match = /^(\d{3,4})(?:([+-])|\.\.(\d{3,4}))(?: |$)/.exec(term);
-  if (!match) return null;
-  const low = match[2] === '-' ? 0 : Number(match[1]);
-  const high = match[2] === '+' ? Infinity : Number(match[3] ?? match[1]);
-  return {
-    length: match[0].length,
-    accepts: (rating: string | null | undefined) => {
-      if (!rating) return false;
-      const value = Number(rating.replace(/\?$/, ''));
-      return low <= value && value <= high;
+export function historySearchNeedsNames(
+  query: ReturnType<typeof parseHistorySearch>,
+  hasPlayerDimension = false
+) {
+  return hasPlayerDimension || query.text.length > 0;
+}
+
+const QUERY_SETTLE_MS = 300;
+
+export type HistoryQuery = ReturnType<typeof useHistoryEffectiveQuery>;
+
+export function useHistoryEffectiveQuery(query: () => string) {
+  const timers = untrack(useOptionalTimers);
+  const input = createMemo(() => parseHistorySearch(query()));
+  if (!timers) return input;
+  const initial = untrack(input);
+  const [effective, apply] = createSignal(
+    initial.incomplete ? parseHistorySearch('') : initial
+  );
+  createEffect(input, (candidate) => {
+    if (!candidate.incomplete) {
+      apply(candidate);
+      return;
+    }
+    const timer = timers.setTimeout(() => apply(candidate), QUERY_SETTLE_MS);
+    return () => timers.clearTimeout(timer);
+  });
+  return effective;
+}
+
+function playerIndex(props: GameHistoryScreenViewProps) {
+  return createMemo(
+    () => {
+      const names = props.names;
+      return props.records.map((record) => searchablePlayers(record, names));
     },
-  };
+    { lazy: true }
+  );
 }
 
-function searchCriteria(term: string) {
-  const period = dateFilter(term);
-  const query = term.slice(period?.length ?? 0);
-  const range = ratingRange(query);
-  const original = query.slice(range?.length ?? 0);
-  const playerOnly = original.startsWith('@');
-  const text = original.replace(/^@/, '').toLowerCase();
-  const opponents = (row: GameHistoryRow, names: readonly string[]) => {
-    if (!range) return names;
-    if (row.outcome === null) return [];
-    return names.filter((_, i) => range.accepts(row.players[i]?.rating));
-  };
-  function matchingPlayers(row: GameHistoryRow, names: readonly string[]) {
-    const players = opponents(row, names);
-    if (range && !players.length) return null;
-    if (playerOnly && !players.some((name) => name.includes(text))) return null;
-    return players;
-  }
-  return { period, matchingPlayers, playerOnly, text, original };
+function ratingMatches(
+  row: GameHistoryRow,
+  range: ReturnType<typeof parseHistorySearch>['range']
+) {
+  return (
+    !range ||
+    (row.outcome !== null && row.players.some((p) => range.accepts(p.rating)))
+  );
 }
 
-function localDayIndex() {
-  const days = new WeakMap<GameHistoryRow, string>();
-  const formatter = dateTimeFormat('en', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return (row: GameHistoryRow) => {
-    if (!row.endedAt) return '';
-    const known = days.get(row);
-    if (known !== undefined) return known;
-    const date = new Date(row.endedAt);
-    if (!Number.isFinite(date.getTime())) return '';
-    const parts = formatter.formatToParts(date);
-    const part = (type: string) =>
-      parts.find((item) => item.type === type)?.value;
-    const day = [part('year'), part('month'), part('day')].join('-');
-    days.set(row, day);
-    return day;
-  };
-}
-
-function dateFilter(query: string) {
-  const match =
-    /^(\d{4}-\d{2}(?:-\d{2})?)(?:\.\.(\d{4}-\d{2}(?:-\d{2})?))?(?: |$)/.exec(
-      query
-    );
-  if (!match?.[1]) return null;
-  const start = match[1];
-  const end = match[2] ?? start;
-  const valid = [start, end].every((value) => {
-    const iso = value.length === 7 ? value + '-01' : value;
-    const date = new Date(iso);
-    return (
-      Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso)
-    );
-  });
-  return {
-    length: match[0].length,
-    matches: (day: string) =>
-      valid && day >= start && day.slice(0, end.length) <= end,
+function indexMode(query: HistoryQuery, enabled: () => boolean) {
+  return () => {
+    const { playerOnly, text } = query();
+    if (enabled() || !text || playerOnly) return 'skip' as const;
+    return text.includes('.') ? ('plain' as const) : ('all' as const);
   };
 }
 
@@ -105,63 +94,57 @@ export function useHistorySearch(
   query: () => string,
   type?: { active: () => boolean; accepts: (row: GameHistoryRow) => boolean }
 ) {
-  const term = createMemo(() =>
-    query().trim().replace(/\s+/g, ' ').normalize('NFC')
+  const criteria =
+    untrack(() => props.effectiveQuery) ?? useHistoryEffectiveQuery(query);
+  const term = () => criteria().term;
+  const remote = useArchiveSearch(props, criteria, () =>
+    type?.active() ? props.controls.gameType : 'all'
   );
-  const moves = historyMoveIndex();
+  const prepared = useHistoryIndex(
+    () => props.records,
+    indexMode(criteria, remote.enabled)
+  );
+  const moves = historyMoveIndex(prepared.cache);
   const localDay = localDayIndex();
-  const index = createMemo(() =>
-    props.records.map((record) => searchablePlayers(record, props.names))
-  );
+  const index = playerIndex(props);
   const matches = createMemo(() => {
+    if (remote.enabled()) return remote.result()?.matches ?? [];
     if (!term())
       return type?.active()
         ? props.records.filter(type.accepts)
         : props.records;
-    const needle = searchCriteria(term());
+    const needle = criteria();
+    if (!prepared.ready()) return [];
     const { period } = needle;
+    if (!needle.original)
+      return props.records.filter((row) => {
+        if (type && !type.accepts(row)) return false;
+        if (period && !period.matches(localDay(row))) return false;
+        return ratingMatches(row, needle.range);
+      });
+    const players = needle.text ? index() : undefined;
     return props.records.flatMap((row, i) => {
       if (type && !type.accepts(row)) return [];
       if (period && !period.matches(localDay(row))) return [];
-      const names = needle.matchingPlayers(row, index()[i] ?? []);
-      if (!names) return [];
-      if (needle.playerOnly || !needle.text) return [row];
-      return matchRecord(row, needle, names, moves(row.notation, row.numbered));
+      const ply = matchPly(
+        row,
+        needle,
+        players?.[i] ?? row.players.map(() => ''),
+        moves
+      );
+      if (ply === null) return [];
+      return ply ? [{ ...row, matchingPly: ply }] : [row];
     });
   });
   const totals = createMemo(() => {
     if (!term() && !type?.active()) return props.statistics;
-    return countOutcomes(matches());
+    return remote.result()?.totals ?? countOutcomes(matches());
   });
-  return { term, matches, totals };
-}
-
-function matchRecord(
-  row: GameHistoryRow,
-  needle: { text: string; original: string },
-  players: readonly string[],
-  find: ReturnType<typeof historyNotation> | undefined
-): GameHistoryRow[] {
-  const { text, original } = needle;
-  const matchingPly = find?.(
-    row.numbered && text.includes('.') ? original : text
-  );
-  if (matchingPly !== undefined) return [{ ...row, matchingPly }];
-  const ending = row.label.normalize('NFC').toLowerCase();
-  return players.some((name) => name.includes(text)) ||
-    row.clock?.normalize('NFC').toLowerCase() === text ||
-    row.variant?.normalize('NFC').toLowerCase().includes(text) ||
-    ending.includes(text)
-    ? [row]
-    : [];
-}
-
-export function countOutcomes(rows: readonly GameHistoryRow[]) {
-  const result = { wins: 0, losses: 0, draws: 0 };
-  for (const row of rows) {
-    if (row.outcome === 'won') result.wins++;
-    if (row.outcome === 'lost') result.losses++;
-    if (row.outcome === 'draw') result.draws++;
-  }
-  return result;
+  return {
+    term,
+    matches,
+    totals,
+    ready: () =>
+      remote.enabled() ? Boolean(remote.result()) : prepared.ready(),
+  };
 }

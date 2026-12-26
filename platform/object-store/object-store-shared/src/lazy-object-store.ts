@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { objectSize } from './helpers';
 import type { ObjectStore, StoredObject } from './interface';
 
 class LazyObjectStore implements ObjectStore {
@@ -21,6 +22,9 @@ class LazyObjectStore implements ObjectStore {
   async get(key: string): Promise<StoredObject | null> {
     return (await this.store()).get(key);
   }
+  async size(key: string): Promise<number | null> {
+    return objectSize(await this.store(), key);
+  }
   async put(key: string, bytes: Uint8Array, contentType: string) {
     return (await this.store()).put(key, bytes, contentType);
   }
@@ -36,8 +40,8 @@ class LazyObjectStore implements ObjectStore {
   async getUri(key: string) {
     return (await this.store()).getUri(key);
   }
-  async listKeys(prefix?: string) {
-    return (await this.store()).listKeys(prefix);
+  async listKeys(prefix?: string, signal?: AbortSignal) {
+    return (await this.store()).listKeys(prefix, signal);
   }
   withPrefix(prefix: string): ObjectStore {
     if (!prefix) throw new Error('Object store prefix must be non-empty');

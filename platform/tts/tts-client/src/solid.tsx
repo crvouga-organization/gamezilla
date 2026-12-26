@@ -1,4 +1,6 @@
 import { deferredModule } from '@platform/async-shared/deferred';
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import type { Timers } from '@platform/clock-shared/types';
 import {
   useHttpClient,
   useOptionalOriginAvailability,
@@ -70,6 +72,7 @@ type TtsRuntime = {
 type LazyTtsOptions = {
   readonly apiUrl: string;
   readonly objectStore: ObjectStore;
+  readonly timers: Timers | undefined;
   readonly fetch: FetchFn;
   readonly audio: AudioPlaybackPort;
   readonly volume: () => number;
@@ -87,6 +90,7 @@ const PLAY_SYNTHESIZED = deferredModule(() => import('./play-synthesized'));
 async function buildTtsRuntime(options: {
   readonly apiUrl: string;
   readonly objectStore: ObjectStore;
+  readonly timers: Timers | undefined;
   readonly fetch: FetchFn;
   readonly audio: AudioPlaybackPort;
   readonly volume: () => number;
@@ -99,6 +103,7 @@ async function buildTtsRuntime(options: {
   const client = new clientMod.TtsClient({
     apiUrl: options.apiUrl,
     objectStore: options.objectStore,
+    timers: options.timers,
     fetch: options.fetch,
   });
   const player = playerMod.createTtsPlayerController({
@@ -331,6 +336,7 @@ function wireTtsEffects(args: {
  */
 export function TtsProvider(props: TtsProviderProps): JSX.Element {
   const objectStore = useObjectStore();
+  const timers = useOptionalTimers();
   const http = useHttpClient();
   const audio = useAudioPlaybackPort();
   const soundsPref = useOptionalSoundsPreference();
@@ -346,6 +352,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
     createLazyTtsController({
       apiUrl: props.apiUrl,
       objectStore,
+      timers,
       fetch: props.fetch ?? http.fetch.bind(http),
       audio,
       volume: () => untrack(speechVolume),

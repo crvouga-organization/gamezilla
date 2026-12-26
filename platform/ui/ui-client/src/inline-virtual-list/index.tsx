@@ -1,3 +1,4 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { VirtualListViewport } from '@platform/ui-shared/virtual-list-types';
@@ -6,13 +7,20 @@ import {
   observeElementOffset,
   observeElementRect,
 } from '@tanstack/virtual-core';
-import { createMemo, createSignal, onSettled, Show, untrack } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+} from 'solid-js';
 import { useTestViewport } from '../test-viewport/index';
 import type { VirtualListPanelPlace } from '../virtual-list/index';
 import { VirtualRows } from '../virtual-list/index';
 import {
   createListVirtualizer,
   type ListVirtualizer,
+  useActiveList,
 } from '../virtual-list/virtualizer';
 
 export type InlineVirtualListProps<ItemT> = {
@@ -133,8 +141,10 @@ function createInlineVirtualizer<ItemT>(
 }
 
 function createScrollMargin(host: Host): () => number {
+  const active = useScreenActive();
   const [layout, setLayout] = createSignal(0);
-  onSettled(() => {
+  createEffect(active, (visible) => {
+    if (!visible) return;
     const scroller = resolveScroller(host);
     setLayout((n) => n + 1);
     if (scroller === null || typeof ResizeObserver === 'undefined') return;
@@ -164,8 +174,9 @@ function createScrollMargin(host: Host): () => number {
  * fixes the viewport.
  */
 export function InlineVirtualList<ItemT>(
-  props: InlineVirtualListProps<ItemT>
+  input: InlineVirtualListProps<ItemT>
 ): JSX.Element {
+  const props = useActiveList(input);
   const host: Host = { element: undefined, scroller: null, resolved: false };
   const margin = createScrollMargin(host);
   const testViewport = useTestViewport();

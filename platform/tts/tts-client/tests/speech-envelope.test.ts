@@ -100,3 +100,11 @@ test('extractSpeechEnvelope decodes audio via OfflineAudioContext and closes gra
   expect(envelope).not.toBeNull();
   expect(envelope?.length).toBe(10);
 });
+
+test('RMS smoothing keeps the original neighbours and partial final window', () => {
+  const samples = new Float32Array([1, -1, 0, 0, 1]);
+  expect(computeRmsEnvelope(samples, 50)).toEqual([0.75, 0.5, 0.75]);
+  expect(samples).toEqual(new Float32Array([1, -1, 0, 0, 1]));
+  expect(computeRmsEnvelope(new Float32Array([1]), 50)).toEqual([1]);
+  expect(computeRmsEnvelope(new Float32Array(3), 50)).toEqual([0, 0]);
+});

@@ -15,6 +15,10 @@ import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
 } from './game-history-screen-view';
+import { validDelta } from './history-filter';
+
+export { validDelta } from './history-filter';
+
 import type { GameHistoryRecord } from './use-game-records';
 
 export function ratingText(row: GameHistoryRow) {
@@ -32,14 +36,6 @@ export type RatingSample = {
   time: number;
   delta: number;
 };
-
-export function validDelta(value: number | null | undefined): value is number {
-  return (
-    value != null &&
-    Number.isSafeInteger(value) &&
-    Math.abs(value) <= RATING_MAX - RATING_MIN
-  );
-}
 
 function validStart(value: number, pool: string) {
   const speed = pool.split(':').at(-1);
@@ -99,11 +95,11 @@ export function ratingLabel(pool: string | undefined) {
 }
 
 function series(rows: readonly GameHistoryRow[]) {
-  const points = rows
-    .flatMap((row) =>
-      row.ratingSample ? [{ row, sample: row.ratingSample }] : []
-    )
-    .sort((a, b) => a.sample.time - b.sample.time);
+  const points: { id: string; sample: RatingSample }[] = [];
+  for (const { id, ratingSample } of rows) {
+    if (ratingSample) points.push({ id, sample: ratingSample });
+  }
+  points.sort((a, b) => a.sample.time - b.sample.time);
   const latest = points.at(-1)?.sample;
   const first = points[0]?.sample;
   if (!first || !latest) return undefined;
@@ -112,15 +108,19 @@ function series(rows: readonly GameHistoryRow[]) {
   let loss = 0;
   let best = '';
   let worst = '';
-  for (const { row, sample } of points) {
+  const values: number[] = [];
+  let provisional = false;
+  for (const { id, sample } of points) {
+    values.push(sample.start);
+    provisional ||= sample.text.endsWith('?');
     net += sample.delta;
     if (sample.delta > gain) {
       gain = sample.delta;
-      best = row.id;
+      best = id;
     }
     if (sample.delta < loss) {
       loss = sample.delta;
-      worst = row.id;
+      worst = id;
     }
   }
   return {
@@ -131,8 +131,8 @@ function series(rows: readonly GameHistoryRow[]) {
     loss,
     best,
     worst,
-    values: points.map((p) => p.sample.start),
-    provisional: points.some((p) => p.sample.text.endsWith('?')),
+    values,
+    provisional,
   };
 }
 

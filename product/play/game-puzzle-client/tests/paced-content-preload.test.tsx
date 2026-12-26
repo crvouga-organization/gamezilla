@@ -147,6 +147,41 @@ test('paced preload keeps puzzleContentPackProgress immediate, bounds in-flight 
   expect(readyAccessor()).toBe(true);
 });
 
+test('useContentSubscriptions does not churn when an unrelated update returns the same plan array', async () => {
+  const recorder = createRecordingSyncEngine();
+  const specs = [
+    { name: 'puzzleContentPlatformPacks', params: { gameId: 'garden' } },
+  ] as const;
+  const [unrelated, setUnrelated] = createSignal(0);
+  let readyAccessor: () => boolean = () => false;
+
+  function Probe() {
+    readyAccessor = useContentSubscriptions(() => {
+      unrelated();
+      return specs;
+    });
+    return null;
+  }
+
+  render(() => (
+    <SyncEngineProvider value={recorder.engine}>
+      <Probe />
+    </SyncEngineProvider>
+  ));
+
+  await flushMicrotasks();
+  expect(recorder.subscribed).toHaveLength(1);
+  for (const entry of recorder.pending.splice(0)) entry.resolve(true);
+  await flushMicrotasks();
+  expect(readyAccessor()).toBe(true);
+
+  setUnrelated(1);
+  await flushMicrotasks();
+  expect(recorder.subscribed).toHaveLength(1);
+  expect(recorder.unsubscribed).toHaveLength(0);
+  expect(readyAccessor()).toBe(true);
+});
+
 test('useContentSubscriptions clears ready synchronously when a newly planned spec such as the daily edition is added', async () => {
   const recorder = createRecordingSyncEngine();
   const baseSpec: SyncEngineQuerySubscriptionSpec = {

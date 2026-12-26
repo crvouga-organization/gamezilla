@@ -1,5 +1,6 @@
 // @io-wall-ok timers
 import { afterEach, expect, test } from 'bun:test';
+import { KeepAlivePane } from '@platform/ui-client/screen-focus';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { scheduleFrameBatch } from '../src/measure';
@@ -19,37 +20,30 @@ test('useBodyScrolled batches its initial scroll read with scheduleFrameBatch in
 
   try {
     let scrolled: (() => boolean) | undefined;
-    let host: HTMLDivElement | undefined;
-    let scroller: HTMLDivElement | undefined;
     const siblingReads: string[] = [];
+    const [active, show] = createSignal(true);
 
     function Harness() {
       const [root, setRoot] = createSignal<HTMLElement | undefined>();
       scrolled = useBodyScrolled(root);
       return (
-        <div
-          ref={(el) => {
-            host = el;
-            setRoot(el);
-          }}
-        >
-          <div
-            ref={(el) => {
-              scroller = el;
-            }}
-            class="scroll"
-          />
+        <div ref={setRoot}>
+          <div data-testid="scroller" class="scroll" />
         </div>
       );
     }
 
-    const view = render(() => <Harness />);
+    const view = render(() => (
+      <KeepAlivePane paneId="compact" active={active}>
+        <Harness />
+      </KeepAlivePane>
+    ));
     flush();
-    if (!host || !scroller) throw new Error('Harness did not mount');
+    const scroller = view.getByTestId('scroller');
     Object.defineProperties(scroller, {
       scrollHeight: { configurable: true, value: 800 },
       clientHeight: { configurable: true, value: 400 },
-      scrollTop: { configurable: true, value: 24 },
+      scrollTop: { configurable: true, value: 24, writable: true },
     });
 
     scheduleFrameBatch(window, () => siblingReads.push('read'), 'read');
@@ -60,6 +54,18 @@ test('useBodyScrolled batches its initial scroll read with scheduleFrameBatch in
     flush();
     expect(siblingReads).toEqual(['read']);
     expect(scrolled?.()).toBe(true);
+    show(false);
+    flush();
+    scroller.scrollTop = 0;
+    scroller.dispatchEvent(new Event('scroll'));
+    flush();
+    expect(scrolled?.()).toBe(true);
+    show(true);
+    flush();
+    expect(frames).toHaveLength(2);
+    frames[1]?.(16);
+    flush();
+    expect(scrolled?.()).toBe(false);
     view.unmount();
   } finally {
     window.requestAnimationFrame = origRaf;

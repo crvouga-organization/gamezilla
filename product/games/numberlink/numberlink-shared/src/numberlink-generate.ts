@@ -23,16 +23,26 @@ export function canGenerate(board: NumberlinkDefinition) {
 }
 
 function shuffleWalk(walk: Cell[], random: () => number) {
+  const options: number[] = [];
   for (let step = 0; step < walk.length * 3; step++) {
     if (random() < 0.5) walk.reverse();
     const head = present(walk[0], 'walk head');
-    const options = walk.flatMap((cell, i) =>
-      i > 1 && Math.abs(cell.x - head.x) + Math.abs(cell.y - head.y) === 1
-        ? [i]
-        : []
-    );
+
+    options.length = 0;
+    for (let i = 2; i < walk.length; i++) {
+      const cell = present(walk[i], 'walk cell');
+      if (Math.abs(cell.x - head.x) + Math.abs(cell.y - head.y) === 1)
+        options.push(i);
+    }
     const cut = options[Math.floor(random() * options.length)];
-    if (cut !== undefined) walk.splice(0, cut, ...walk.slice(0, cut).reverse());
+    if (cut === undefined) continue;
+    const half = Math.floor(cut / 2);
+    for (let left = 0; left < half; left++) {
+      const right = cut - 1 - left;
+      const first = present(walk[left], 'prefix start');
+      walk[left] = present(walk[right], 'prefix end');
+      walk[right] = first;
+    }
   }
 }
 

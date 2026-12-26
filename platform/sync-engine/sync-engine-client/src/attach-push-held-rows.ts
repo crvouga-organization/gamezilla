@@ -8,39 +8,70 @@ import type {
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
-import type {
-  TopicMap,
-  TopicMapCtx,
-} from '@platform/sync-engine-shared/topic-map';
 import {
   subscribeTables,
+  type TopicMap,
   topicsFromHeldRows,
 } from '@platform/sync-engine-shared/topic-map';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { AttachPushOptions } from './push-subscriptions';
+import type { ActiveSubscription } from './subscription-runtime';
 
-function isLiveRow(row: QueryRow): boolean {
-  return row['deleted_at'] == null;
-}
+export type TableTopics = ReadonlyMap<string, readonly Topic[]>;
 
-async function loadLiveRows(
-  db: SqlClient,
-  tables: readonly string[]
-): Promise<Record<string, QueryRow[]>> {
-  const valid = tables.filter((table) =>
+async function loadLiveRows(db: SqlClient, tables: ReadonlySet<string>) {
+  const valid = [...tables].filter((table) =>
     /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(table)
   );
   const entries = await mapSqlPerTable(valid, async (table) => {
     const rows = await db.query(sql<QueryRow>`
-      SELECT * FROM ${ident(table)}
-      WHERE deleted_at IS NULL
+      SELECT * FROM ${ident(table)} WHERE deleted_at IS NULL
     `);
-    return [table, rows.filter(isLiveRow)] as const;
+    return [table, rows.filter((row) => row['deleted_at'] == null)] as const;
   });
-  const out: Record<string, QueryRow[]> = {};
+  const held: Record<string, QueryRow[]> = {};
   for (const [table, live] of entries) {
-    if (live.length > 0) out[table] = live;
+    if (live.length > 0) held[table] = live;
   }
-  return out;
+  return held;
+}
+
+export async function readHeldTopics(
+  db: SqlClient,
+  topicMap: TopicMap,
+  actorId: string,
+  {
+    driving,
+    sources,
+  }: {
+    readonly driving: readonly string[];
+    readonly sources: ReadonlySet<string>;
+  }
+): Promise<TableTopics> {
+  const byTable = new Map<string, readonly Topic[]>();
+  if (driving.length === 0) return byTable;
+  const held = await loadLiveRows(db, sources);
+  const ctx = { actorId, deviceId: '', accountId: null, isAnon: false };
+  for (const table of driving) {
+    byTable.set(
+      table,
+      topicsFromHeldRows({
+        topicMap,
+        ctx,
+        held,
+        liveRowsByTable: { [table]: held[table] ?? [] },
+        entryTopics: [],
+      })
+    );
+  }
+  return byTable;
+}
+
+export async function hasPendingMutations(db: SqlClient): Promise<boolean> {
+  const rows = await db.query(sql<{ present: number }>`
+    SELECT 1 AS present FROM sync_engine_mutations WHERE deleted_at IS NULL LIMIT 1
+  `);
+  return rows.length > 0;
 }
 
 function hydratesOf(query: QueryContract | undefined): readonly string[] {
@@ -48,109 +79,97 @@ function hydratesOf(query: QueryContract | undefined): readonly string[] {
   return query.hydrates;
 }
 
-function collectSubscribeHydrates(
-  active: readonly { readonly name: string }[],
+export function collectSubscribeHydrates(
+  active: readonly ActiveSubscription[],
   queryRegistry: QueryRegistry,
   subTables: ReadonlySet<string>
 ): string[] {
   const tableUnion = new Set<string>();
   for (const sub of active) {
-    const query = queryRegistry[sub.name];
-    for (const t of hydratesOf(query)) {
+    for (const t of hydratesOf(queryRegistry[sub.name])) {
       if (subTables.has(t)) tableUnion.add(t);
     }
   }
   return [...tableUnion];
 }
 
-function entryTopicsForSub(args: {
-  readonly query: QueryContract;
-  readonly params: Readonly<Record<string, unknown>>;
-  readonly channelsCtx: QueryChannelsCtx;
-  readonly defaultEntryChannel:
-    | ((params: unknown, ctx: QueryChannelsCtx) => readonly Topic[])
-    | undefined;
-}): readonly Topic[] {
-  if (args.query.entryChannel === false) return [];
+type Channels = {
+  readonly queryRegistry: QueryRegistry;
+  readonly defaultEntryChannel?: AttachPushOptions['defaultEntryChannel'];
+};
+
+function entryTopics(
+  options: Channels,
+  sub: ActiveSubscription,
+  ctx: QueryChannelsCtx
+): readonly Topic[] {
+  const query = options.queryRegistry[sub.name];
+  if (query?.entryChannel === false) return [];
   return (
-    args.query.entryChannel?.(args.params, args.channelsCtx) ??
-    args.defaultEntryChannel?.(args.params, args.channelsCtx) ??
+    query?.entryChannel?.(sub.params, ctx) ??
+    options.defaultEntryChannel?.(sub.params, ctx) ??
     []
   );
 }
 
-function liveRowsForQuery(
-  hydrates: readonly string[],
-  subTables: ReadonlySet<string>,
-  allLive: Readonly<Record<string, QueryRow[]>>
-): Record<string, QueryRow[]> {
-  const liveRowsByTable: Record<string, QueryRow[]> = {};
-  for (const table of hydrates) {
-    if (!subTables.has(table)) continue;
-    const rows = allLive[table];
-    if (rows !== undefined) liveRowsByTable[table] = rows;
+export async function deriveScopeRowTopics(
+  args: Channels & {
+    readonly db: SqlClient;
+    readonly topicMap: TopicMap | undefined;
+    readonly channelsCtx: QueryChannelsCtx;
+    readonly active: readonly ActiveSubscription[];
   }
-  return liveRowsByTable;
-}
-
-export async function deriveScopeRowTopics(args: {
-  readonly db: SqlClient;
-  readonly queryRegistry: QueryRegistry;
-  readonly topicMap: TopicMap | undefined;
-  readonly defaultEntryChannel:
-    | ((params: unknown, ctx: QueryChannelsCtx) => readonly Topic[])
-    | undefined;
-  readonly channelsCtx: QueryChannelsCtx;
-  readonly active: readonly {
-    readonly scope: string;
-    readonly name: string;
-    readonly params: Readonly<Record<string, unknown>>;
-  }[];
-}): Promise<Map<string, readonly Topic[]>> {
+): Promise<Map<string, readonly Topic[]>> {
   const result = new Map<string, readonly Topic[]>();
   if (args.topicMap === undefined) return result;
-
-  const mapCtx: TopicMapCtx = {
-    actorId: args.channelsCtx.actorId,
-    deviceId: '',
-    accountId: null,
-    isAnon: false,
-  };
-
-  const subTables = subscribeTables(args.topicMap);
+  const tables = subscribeTables(args.topicMap);
   const driving = collectSubscribeHydrates(
     args.active,
     args.queryRegistry,
-    subTables
+    tables
   );
-  const allLive =
-    driving.length > 0 ? await loadLiveRows(args.db, [...subTables]) : {};
-
+  const byTable = await readHeldTopics(
+    args.db,
+    args.topicMap,
+    args.channelsCtx.actorId,
+    { driving, sources: tables }
+  );
   for (const sub of args.active) {
     const query = args.queryRegistry[sub.name];
-    if (query === undefined) {
-      result.set(sub.scope, []);
-      continue;
-    }
-    result.set(
-      sub.scope,
-      topicsFromHeldRows({
-        topicMap: args.topicMap,
-        liveRowsByTable: liveRowsForQuery(
-          hydratesOf(query),
-          subTables,
-          allLive
-        ),
-        held: allLive,
-        entryTopics: entryTopicsForSub({
-          query,
-          params: sub.params,
-          channelsCtx: args.channelsCtx,
-          defaultEntryChannel: args.defaultEntryChannel,
-        }),
-        ctx: mapCtx,
-      })
+    const topics = new Set(
+      query ? entryTopics(args, sub, args.channelsCtx) : []
     );
+    for (const table of hydratesOf(query)) {
+      for (const topic of byTable.get(table) ?? []) topics.add(topic);
+    }
+    result.set(sub.scope, [...topics].sort());
   }
   return result;
+}
+
+export function planTopics(
+  options: AttachPushOptions,
+  active: readonly ActiveSubscription[],
+  ctx: QueryChannelsCtx,
+  byTable: TableTopics
+) {
+  const desired = new Map<Topic, Set<string>>();
+  const covered = new Set<string>();
+  const add = (topic: Topic, scope: string) => {
+    let scopes = desired.get(topic);
+    if (!scopes) {
+      if (options.canSubscribe?.(topic, ctx) === false) return;
+      scopes = new Set();
+      desired.set(topic, scopes);
+    }
+    scopes.add(scope);
+    covered.add(scope);
+  };
+  for (const sub of active) {
+    for (const topic of entryTopics(options, sub, ctx)) add(topic, sub.scope);
+    for (const table of hydratesOf(options.queryRegistry[sub.name])) {
+      for (const topic of byTable.get(table) ?? []) add(topic, sub.scope);
+    }
+  }
+  return { desired, covered };
 }

@@ -218,11 +218,16 @@ export type Timers = {
   readonly clearTimeout: (handle: unknown) => void;
 };
 
-function targetsOf<T extends { readonly stage: string }>(
-  all: readonly T[],
-  stage: string
-): readonly T[] {
-  return all.filter((target) => target.stage === stage);
+function indexTargets<T extends { readonly stage: string }>(
+  targets: readonly T[]
+) {
+  const grouped = new Map<string, T[]>();
+  for (const target of targets) {
+    const existing = grouped.get(target.stage);
+    if (existing) existing.push(target);
+    else grouped.set(target.stage, [target]);
+  }
+  return (stage: string): readonly T[] => grouped.get(stage) ?? [];
 }
 
 type ExperienceRecorder = {
@@ -243,11 +248,12 @@ function createTimedRecorder<Stage extends string>(args: {
   readonly now: () => number;
   readonly timers?: Timers;
 }) {
+  const targetsOf = indexTargets(args.targets);
   const pending = new Map<object, () => void>();
   let closed = false;
   const record = (stage: Stage, value: number | boolean | null) => {
     if (closed) return;
-    for (const target of targetsOf(args.targets, stage))
+    for (const target of targetsOf(stage))
       args.count(target, judge(target, value));
   };
   const begin = (stage: Stage, elapsedBeforeStartMs = 0) => {
@@ -255,7 +261,7 @@ function createTimedRecorder<Stage extends string>(args: {
     const start = args.now() - Math.max(0, elapsedBeforeStartMs);
     const deadline = Math.max(
       0,
-      ...targetsOf(args.targets, stage).map((target) => target.limit)
+      ...targetsOf(stage).map((target) => target.limit)
     );
     const token = {};
     let settled = false;
@@ -267,8 +273,7 @@ function createTimedRecorder<Stage extends string>(args: {
       if (timer !== undefined) args.timers?.clearTimeout(timer);
       if (success) record(stage, args.now() - start);
       else if (!closed)
-        for (const target of targetsOf(args.targets, stage))
-          args.count(target, 'bad');
+        for (const target of targetsOf(stage)) args.count(target, 'bad');
     };
     if (args.timers !== undefined && deadline > 0)
       timer = args.timers.setTimeout(
@@ -352,9 +357,10 @@ export type ServiceRecorder = {
 export function createServiceRecorder(
   metric: Record = createMetric(SERVICE_TARGET_METRIC)
 ): ServiceRecorder {
+  const targetsOf = indexTargets(SERVICE_TARGETS);
   return {
     record: (stage, value) => {
-      for (const target of targetsOf(SERVICE_TARGETS, stage))
+      for (const target of targetsOf(stage))
         metric(1, {
           [SERVICE_TARGET_DIMENSION]: target.id,
           'app.outcome': judge(target, value),

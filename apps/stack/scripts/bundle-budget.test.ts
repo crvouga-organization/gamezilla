@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  actorBootReference,
+  actorBundleViolations,
   BUNDLE_BUDGETS,
   budgetsWithoutReleaseConfiguration,
   bundleBudgetViolations,
@@ -351,4 +353,33 @@ test('boot.js static closure stays isolated from full-browser-runtime and openin
   const [violation] = bundleBudgetViolations(bloated, HTML);
   expect(violation).toContain('boot closure');
   expect(violation).toContain('192000 bytes exceeds the 120000 byte budget');
+});
+
+test('the live application must reference the actor host and emit the sync and game actors', () => {
+  const path = 'assets/actor-worker-boot-Jx12_t-4.js';
+  const actorBoot = actorBootReference(`const url = "/${path}"`);
+  const runtime = {
+    path: 'assets/full-browser-runtime-a.js',
+    bytes: 1,
+    actorBoot,
+  };
+  const workers = [
+    { path, bytes: 1 },
+    ...[
+      'sync-post',
+      'sync-wire',
+      'space-room',
+      'match-room',
+      'pong-simulation',
+      'light-cycles-simulation',
+    ].map((name) => ({ path: `assets/${name}.actor-abc.js`, bytes: 1 })),
+  ];
+  expect(actorBundleViolations([...workers, runtime], HTML)).toEqual([]);
+  expect(actorBundleViolations(workers, HTML)).toHaveLength(1);
+  expect(
+    actorBundleViolations([runtime, ...workers.slice(1)], HTML)
+  ).toHaveLength(1);
+  expect(
+    actorBundleViolations([runtime, ...workers.slice(0, -1)], HTML)
+  ).toEqual(['Missing bundled actor light-cycles-simulation']);
 });

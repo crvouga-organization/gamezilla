@@ -15,6 +15,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*",

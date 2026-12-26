@@ -9,12 +9,23 @@ import {
   idents,
   join,
   raw,
+  rebindSql,
   retypeSql,
   sql,
   unsafe,
 } from '@platform/sql-shared/sql';
 
 describe('sql composition and flattening', () => {
+  test('rebinding preserves nested placeholders, original values and arity', () => {
+    const original = sql`SELECT id FROM items WHERE id IN (${join([1, 2])})`;
+    const rebound = rebindSql(original, [3, 4]);
+    expect(rebound.text).toBe(original.text);
+    expect(rebound.sql).toBe(original.sql);
+    expect(rebound.values).toEqual([3, 4]);
+    expect(original.values).toEqual([1, 2]);
+    expect(() => rebindSql(original, [3])).toThrow('preserve SQL arity');
+  });
+
   test('formats placeholders for sqlite, named and postgres dialects and inspects cleanly', () => {
     const where = sql`status = ${'open'} AND score >= ${10}`;
     const query = sql`SELECT ${idents(['u.id', 'u.name'])} FROM ${ident('users')} u WHERE ${where}`;

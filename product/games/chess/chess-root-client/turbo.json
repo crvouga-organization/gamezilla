@@ -10,6 +10,7 @@
         "@product/chess-board-client#src",
         "@product/chess-companion-shared#src",
         "@product/chess-game-shared#src",
+        "@product/chess-match-shared#src",
         "@product/chess-puzzle-client#src",
         "@product/chess-study-client#src",
         "@product/game-menu-client#src",

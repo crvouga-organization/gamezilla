@@ -115,6 +115,15 @@ export type GameDefinition = GameOwnRoom & {
     string
   >[];
   readonly recoverLocalEffects?: (state: RoomState) => readonly RoomEffect[];
+  readonly startScheduledCommand?: (
+    state: RoomState,
+    payload: Message,
+    turn: {
+      at: number;
+      random: Random;
+      complete: (command: Message | null) => void;
+    }
+  ) => (() => void) | null;
   readonly prepareLocalCommand?: (
     state: RoomState,
     payload: Message,

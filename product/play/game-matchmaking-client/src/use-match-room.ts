@@ -76,6 +76,7 @@ function openMatchRoom(
   void RoomClient.open({
     topic,
     module: matchRoomModule,
+    stateActor: 'match-room',
     transport,
     identity,
     storage: new KeyValueClientRoomStorage(

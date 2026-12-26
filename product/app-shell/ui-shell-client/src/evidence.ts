@@ -1,4 +1,3 @@
-import { assert } from '@platform/assert-shared/singleton';
 import {
   ANNOTATION_INK_TOKENS,
   type AnnotationInk,
@@ -9,10 +8,13 @@ import {
   type NormalizedPoint,
   strokePixelRect,
 } from '@product/feedback-shared/annotation';
-import type {
-  ImageNormalizationInput,
-  ImageNormalizationOptions,
-  ImageNormalizationPort,
+import {
+  DEFAULT_MAX_DIMENSION,
+  type EvidenceMediaPort,
+  type ImageNormalizationInput,
+  type ImageNormalizationOptions,
+  type ImageNormalizationPort,
+  JPEG_QUALITIES,
 } from '@product/feedback-shared/evidence';
 import type {
   BugReportAnnotation,
@@ -21,13 +23,11 @@ import type {
   ScreenBox,
   ScreenshotFile,
 } from '@product/feedback-shared/types';
-import { browserScreenshotPort } from './private-screenshot';
+import { browserScreenshotPort, encodeCanvas } from './private-screenshot';
 import { browserVideoCompressionPort } from './private-video';
 
 type HostWindow = Window & typeof globalThis;
 
-const DEFAULT_MAX_DIMENSION = 1920;
-const QUALITIES = [0.86, 0.72, 0.56] as const;
 const DECODE_TIMEOUT_MS = 10_000;
 
 type DecodedImage = {
@@ -110,20 +110,10 @@ async function encodeJpegWithin(
   maxBytes: number,
   signal: AbortSignal | undefined
 ): Promise<ScreenshotFile | null> {
-  for (const quality of QUALITIES) {
+  for (const quality of JPEG_QUALITIES) {
     if (signal?.aborted) return null;
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/jpeg', quality)
-    );
-    if (!blob || blob.size === 0 || blob.size > maxBytes) continue;
-    const buffer = await blob.arrayBuffer();
-    assert.nonNegativeInteger(
-      buffer.byteLength,
-      'encoded JPEG buffer length must be non-negative'
-    );
-    const bytes = new Uint8Array(buffer);
-    if (signal?.aborted) return null;
-    return { contentType: 'image/jpeg', bytes };
+    const file = await encodeCanvas(canvas, signal, quality, maxBytes);
+    if (file) return file;
   }
   return null;
 }
@@ -131,12 +121,30 @@ async function encodeJpegWithin(
 async function normalizeImageFile(
   document: Document,
   file: ImageNormalizationInput,
-  options: ImageNormalizationOptions
+  options: ImageNormalizationOptions,
+  media?: EvidenceMediaPort
 ): Promise<ScreenshotFile | null> {
   const view = document.defaultView;
   if (!view || options.signal?.aborted) return null;
   const blob = await file.blob();
   if (options.signal?.aborted) return null;
+  const bg = view
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue('--ui-color-bg')
+    .trim();
+  const resized = await media?.jpeg(blob, bg, options);
+  if (options.signal?.aborted) return null;
+  if (resized) return resized;
+  return normalizeLocally(view, blob, bg, options);
+}
+
+async function normalizeLocally(
+  view: HostWindow,
+  blob: Blob,
+  bg: string,
+  options: ImageNormalizationOptions
+): Promise<ScreenshotFile | null> {
+  const { document } = view;
   const decoded =
     (await decodeWithBitmap(view, blob)) ??
     (await decodeWithImageElement(document, view, blob, options.signal));
@@ -153,10 +161,6 @@ async function normalizeImageFile(
     canvas.height = size.height;
     const context = canvas.getContext('2d');
     if (!context) return null;
-    const bg = view
-      .getComputedStyle(document.documentElement)
-      .getPropertyValue('--ui-color-bg')
-      .trim();
     if (bg) {
       context.fillStyle = bg;
       context.fillRect(0, 0, size.width, size.height);
@@ -169,19 +173,20 @@ async function normalizeImageFile(
 }
 
 function browserImageNormalizationPort(
-  document: Document
+  document: Document,
+  media?: EvidenceMediaPort
 ): ImageNormalizationPort {
   return {
     normalize: (file, options) =>
-      normalizeImageFile(document, file, options).catch(() => null),
+      normalizeImageFile(document, file, options, media).catch(() => null),
   };
 }
 
-export function captureEvidence(document: Document) {
+export function captureEvidence(document: Document, media?: EvidenceMediaPort) {
   return {
-    screenshot: browserScreenshotPort(document),
-    normalizeImage: browserImageNormalizationPort(document),
-    compressVideo: browserVideoCompressionPort(document),
+    screenshot: browserScreenshotPort(document, media),
+    normalizeImage: browserImageNormalizationPort(document, media),
+    compressVideo: browserVideoCompressionPort(document, media),
   };
 }
 
@@ -193,7 +198,13 @@ export function savePicture(window: HostWindow, url: string): void {
   link.click();
 }
 
-async function asPng(window: Window, source: Blob): Promise<Blob> {
+async function asPng(
+  window: Window,
+  source: Blob,
+  media?: EvidenceMediaPort
+): Promise<Blob> {
+  const png = await media?.png(source);
+  if (png) return png;
   const bitmap = await window.createImageBitmap(source);
   const canvas = window.document.createElement('canvas');
   canvas.width = bitmap.width;
@@ -213,13 +224,21 @@ async function asPng(window: Window, source: Blob): Promise<Blob> {
 
 export async function copyPicture(
   window: HostWindow,
-  source: Blob
+  source: Blob | Promise<Blob>,
+  media?: EvidenceMediaPort
 ): Promise<boolean> {
+  const png = Promise.resolve(source).then((blob) =>
+    asPng(window, blob, media)
+  );
+  void png.catch(() => undefined);
   try {
-    const png = await asPng(window, source);
-    await window.navigator.clipboard.write([
-      new window.ClipboardItem({ 'image/png': png }),
-    ]);
+    let item: ClipboardItem;
+    try {
+      item = new window.ClipboardItem({ 'image/png': png });
+    } catch {
+      item = new window.ClipboardItem({ 'image/png': await png });
+    }
+    await window.navigator.clipboard.write([item]);
     return true;
   } catch {
     return false;
@@ -446,23 +465,11 @@ export function renderPickerCanvas(
   }
 }
 
-export async function exportAnnotatedCanvas(
+export function exportAnnotatedCanvas(
   canvas: HTMLCanvasElement,
   quality = 0.86
 ): Promise<ScreenshotFile | null> {
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', quality)
-  );
-  if (!blob) return null;
-  const buffer = await blob.arrayBuffer();
-  assert.nonNegativeInteger(
-    buffer.byteLength,
-    'annotated canvas JPEG buffer length must be non-negative'
-  );
-  return {
-    contentType: 'image/jpeg',
-    bytes: new Uint8Array(buffer),
-  };
+  return encodeCanvas(canvas, undefined, quality);
 }
 
 export function loadCanvasImage(

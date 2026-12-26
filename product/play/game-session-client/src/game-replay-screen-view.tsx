@@ -388,8 +388,13 @@ function ReplaySubtitle(props: {
 }
 
 function createRecord(props: GameReplayScreenViewProps) {
-  return createMemo((): readonly RecordedMove[] =>
-    props.moves.map((move, index) => {
+  return {
+    get length() {
+      return props.moves.length;
+    },
+    at(index: number): RecordedMove | undefined {
+      const move = props.moves.at(index);
+      if (!move) return undefined;
       const ply = index + 1;
       const word = props.moveHeading.toLowerCase();
       const named = word === '' ? move.label : `${word} ${move.label}`;
@@ -404,8 +409,8 @@ function createRecord(props: GameReplayScreenViewProps) {
             : t`Move ${ply} · ${named}, ${move.sideLabel}`,
         testId: `game-history-review-move-${String(ply)}`,
       };
-    })
-  );
+    },
+  };
 }
 
 /** Review a completed game, seek to a recorded turn, and inspect the companion’s analysis. */
@@ -423,7 +428,7 @@ export function GameReplayScreenView(
     <Replay
       pace={props.pace}
       board={props.board}
-      moves={moves()}
+      moves={moves}
       moments={reviewMoments(props.review)}
       moveHeading={props.moveHeading}
       ply={props.ply}

@@ -75,3 +75,45 @@ test('a membership consults the held rows of other subscription tables', async (
     await db.disconnect();
   }
 });
+
+test('a sweep resolves held rows once for all scopes but keeps their entry channels distinct', async () => {
+  const db = await seededDatabase();
+  let calls = 0;
+  try {
+    const topics = await deriveScopeRowTopics({
+      db,
+      queryRegistry: {
+        members: {
+          storage: 'entities',
+          authority: 'server',
+          name: 'members',
+          run: async () => ({}),
+          hydrates: ['spaces_users'],
+        },
+      },
+      topicMap: {
+        spaces_users: {
+          topics: () => [],
+          subscribeTopics: () => {
+            calls++;
+            return ['room:common'];
+          },
+        },
+      },
+      defaultEntryChannel: (params) =>
+        params && typeof params === 'object' && 'a' in params
+          ? ['room:a']
+          : ['room:b'],
+      channelsCtx: { actorId: 'me' },
+      active: [
+        { scope: 'a', name: 'members', params: { a: true } },
+        { scope: 'b', name: 'members', params: { b: true } },
+      ],
+    });
+    expect(calls).toBe(2);
+    expect(topics.get('a')).toEqual(['room:a', 'room:common']);
+    expect(topics.get('b')).toEqual(['room:b', 'room:common']);
+  } finally {
+    await db.disconnect();
+  }
+});

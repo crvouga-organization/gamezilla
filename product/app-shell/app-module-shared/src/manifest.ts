@@ -17,7 +17,7 @@ type TopicMapFor<TableName extends string> = {
 
 export type ForeignTopicMapEntry = Pick<
   TopicMapEntry,
-  'topics' | 'topicsByRow' | 'subscribeTopics'
+  'topics' | 'topicsByRow' | 'subscribeTopics' | 'subscribeTopicsForRows'
 >;
 
 export type ForeignTopicMap = Readonly<Record<string, ForeignTopicMapEntry>>;

@@ -4,6 +4,7 @@ export type BundleFile = {
   readonly path: string;
   readonly bytes: number;
   readonly imports?: readonly string[];
+  readonly actorBoot?: string | undefined;
   readonly preloads?: Readonly<Record<string, readonly string[]>>;
 };
 
@@ -370,4 +371,37 @@ export function chunkImportCycles(
     }
   }
   return cycles;
+}
+
+export function actorBootReference(source: string) {
+  return /assets\/actor-worker-boot-[\w-]+\.js/.exec(source)?.[0];
+}
+
+export function actorBundleViolations(
+  files: readonly BundleFile[],
+  html: string
+): readonly string[] {
+  const startup = startupCodePaths(files, html);
+  const boot = files.find(
+    (file) => startup.has(file.path) && file.actorBoot
+  )?.actorBoot;
+  if (!boot || !files.some((file) => file.path === boot))
+    return ['Web startup must reference a bundled client actor host'];
+  const required = [
+    'sync-post',
+    'sync-wire',
+    'space-room',
+    'match-room',
+    'pong-simulation',
+    'light-cycles-simulation',
+  ];
+  return required.flatMap((name) =>
+    files.some(
+      (file) =>
+        file.path.startsWith(`assets/${name}.actor-`) &&
+        file.path.endsWith('.js')
+    )
+      ? []
+      : [`Missing bundled actor ${name}`]
+  );
 }

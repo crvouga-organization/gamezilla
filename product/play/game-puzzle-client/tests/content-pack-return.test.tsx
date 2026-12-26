@@ -15,7 +15,7 @@ import type { ContentRevision } from '@product/game-puzzle-shared/content-types'
 import { indexPacks } from '@product/game-puzzle-shared/pack-progress';
 import { storedText } from '@product/moderation-shared/user-written';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createRoot, flush } from 'solid-js';
+import { createRoot, createSignal, flush } from 'solid-js';
 import { VIEW } from './content-library-fixtures';
 
 afterEach(cleanup);
@@ -323,4 +323,49 @@ test('the weekly review follows the most recent replay across UTC midnight', () 
   expect(at('1970-04-05T00:59:59.999+01:00')?.next.daysSince).toBe(7);
   expect(at('1970-04-05T01:00:00.000+01:00')).toBeNull();
   expect(at('invalid')).toBeNull();
+});
+
+test('credit changes update only affected packs while moderation still refreshes titles', () => {
+  createRoot((dispose) => {
+    const [play, setPlay] = createSignal<AttemptLibrary>(
+      { attempts: [], positions: [], completions: [] },
+      { ownedWrite: true }
+    );
+    const [hidden, hide] = createSignal(false, { ownedWrite: true });
+    const lists = useLibraryLists(
+      {
+        content: () => content,
+        play,
+        pages: {
+          published: { documents: () => [] },
+          owned: { limit: () => 1 },
+          attempts: { limit: () => 1 },
+        },
+      },
+      {
+        game,
+        gameId,
+        myId: () => 'me',
+        text: {
+          title: (entry) =>
+            hidden() ? 'Hidden' : (storedText(entry?.title) ?? ''),
+          description: () => '',
+        },
+      }
+    );
+    const before = lists.bundled();
+    setPlay({ ...play(), completions: [completion(row('A1'))] });
+    flush();
+    const after = lists.bundled();
+    expect(after[0]?.progress?.completed).toBe(1);
+    expect(after[1]).toBe(before[1]);
+    setPlay({ ...play(), completions: [] });
+    flush();
+    expect(lists.bundled()[0]?.progress?.completed).toBe(0);
+    expect(lists.bundled()[1]).toBe(before[1]);
+    hide(true);
+    flush();
+    expect(lists.bundled()[1]?.title).toBe('Hidden');
+    dispose();
+  });
 });

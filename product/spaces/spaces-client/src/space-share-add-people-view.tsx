@@ -21,7 +21,8 @@ export type SpaceShareAddPeopleViewProps = {
   readonly query: string;
   readonly onQueryChange: (query: string) => void;
   /** People to offer, already without those who have access. */
-  readonly candidates: readonly SpaceAddCandidate[];
+  readonly candidates: Pick<readonly SpaceAddCandidate[], 'length' | 'at'>;
+  readonly onOpenChange?: ((open: boolean) => void) | undefined;
   /** The people search is still answering. */
   readonly searching: boolean;
   /** A person is being added; the search waits for the answer. */
@@ -109,6 +110,7 @@ export function SpaceShareAddPeopleView(
     <Show when={props.access.allowed}>
       <MemberSearch
         results={props.candidates}
+        onOpenChange={props.onOpenChange}
         query={props.query}
         change={props.onQueryChange}
         select={props.onPick}

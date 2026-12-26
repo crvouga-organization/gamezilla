@@ -1,10 +1,41 @@
 import type { Timers } from '@platform/clock-shared/types';
-import { isEqual } from '@platform/equal-shared/is-equal';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import type { Sql } from '@platform/sql-shared/sql';
+import type {
+  SqlClient,
+  WatchProgram,
+} from '@platform/sql-client-shared/interface';
+import { queryProjector } from '@platform/sql-client-shared/interface';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import { errorChainMessageMatches } from '@platform/sync-engine-shared/error-cause-chain';
-
+import { WatchRows } from './sql-watch-rows';
 import type { TableChangeBus } from './table-change-bus';
+
+declare const __SQLITE_TRANSACTION_PROGRAM__: string | undefined;
+const moduleName =
+  typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string'
+    ? __SQLITE_TRANSACTION_PROGRAM__
+    : undefined;
+const programs = new WeakMap<Sql<unknown>, WatchProgram>();
+
+export function withWatchProgram<T>(
+  query: Sql<T>,
+  name: string,
+  module = moduleName
+) {
+  if (!module) return query;
+  const projected = sql<T>`${query}`;
+  programs.set(projected, { name, module });
+  return projected;
+}
+
+function watchProgram(query: Sql<unknown>) {
+  return programs.get(query);
+}
+
+export function watchKey(query: Sql<unknown>) {
+  const program = watchProgram(query);
+  const base = query.sql + '\0' + JSON.stringify(query.values);
+  return program ? base + '\0' + JSON.stringify(program) : base;
+}
 
 export type ScheduleNotify = (notify: () => void) => void;
 
@@ -15,6 +46,7 @@ const notifySynchronously: ScheduleNotify = (notify) => notify();
 
 export type SqlWatchHandle<T extends Record<string, unknown>> = {
   readonly getSnapshot: () => readonly T[];
+  readonly getRows: () => WatchRows<T>;
   readonly getHydrated: () => boolean;
   readonly isCurrent: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;
@@ -53,7 +85,7 @@ export type SqlWatchArgs<T extends Record<string, unknown>> = {
   readonly query: Sql<T>;
   readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
   readonly scheduleNotify?: ScheduleNotify;
-  readonly initialSnapshot?: readonly T[] | undefined;
+  readonly initialSnapshot?: readonly T[] | WatchRows<T> | undefined;
 };
 
 type WatchState<T extends Record<string, unknown>> = {
@@ -62,13 +94,14 @@ type WatchState<T extends Record<string, unknown>> = {
   readonly listeners: Set<() => void>;
   readonly dependencies: ReadonlySet<string>;
   readonly rerun: () => void;
-  snapshot: readonly T[];
+  snapshot: WatchRows<T>;
   hydrated: boolean;
   closed: boolean;
   reading: boolean;
   pending: boolean;
   retryTimer: unknown;
   failures: number;
+  version: string | null;
 };
 
 function notifyListeners<T extends Record<string, unknown>>(
@@ -94,56 +127,71 @@ function scheduleRetry<T extends Record<string, unknown>>(
   }, delay);
 }
 
-function sameRow(
-  previous: Record<string, unknown>,
-  next: Record<string, unknown>
-): boolean {
-  if (previous === next) return true;
-  if (
-    Object.getPrototypeOf(previous) !== Object.prototype ||
-    Object.getPrototypeOf(next) !== Object.prototype
-  )
-    return isEqual(previous, next);
-  const keys = Object.keys(previous);
-  const nextKeys = Object.keys(next);
-  if (keys.length !== nextKeys.length) return false;
-  for (const [i, key] of keys.entries()) {
-    if (key !== nextKeys[i]) return isEqual(previous, next);
-    const left = previous[key];
-    const right = next[key];
-    if (Object.is(left, right)) continue;
-    if (typeof left !== 'object' || typeof right !== 'object') return false;
-    return isEqual(previous, next);
-  }
-  return true;
-}
-
 function publishRows<T extends Record<string, unknown>>(
   watch: WatchState<T>,
-  next: readonly T[]
+  next: WatchRows<T> | null
 ): void {
-  let changed = !watch.hydrated || watch.snapshot.length !== next.length;
-  const shared = next.map((row, index) => {
-    const previous = watch.snapshot[index];
-    if (previous !== undefined && sameRow(previous, row)) return previous;
-    changed = true;
-    return row;
-  });
-  if (!changed) return;
-  watch.snapshot = shared;
+  if (next === null) throw new TypeError('Expected SQL watch rows');
+  clearRetry(watch);
+  if (watch.hydrated && next === watch.snapshot) return;
+  watch.snapshot = next;
   watch.hydrated = true;
   notifyListeners(watch);
 }
 
-function applyRead<T extends Record<string, unknown>>(
-  watch: WatchState<T>,
-  next: readonly T[]
+function clearRetry<T extends Record<string, unknown>>(
+  watch: WatchState<T>
 ): void {
   watch.failures = 0;
   if (watch.retryTimer !== null)
     watch.args.timers.clearTimeout(watch.retryTimer);
   watch.retryTimer = null;
-  publishRows(watch, next);
+}
+
+function forget<T extends Record<string, unknown>>(
+  watch: WatchState<T>,
+  base: string | null
+): void {
+  if (base === null) return;
+  void queryProjector(watch.args.db)
+    ?.read({
+      sql: 'SELECT 1',
+      values: [],
+      projection: { kind: 'forget', base },
+    })
+    .catch(() => undefined);
+}
+
+async function readProjected<T extends Record<string, unknown>>(
+  watch: WatchState<T>,
+  projector: NonNullable<ReturnType<typeof queryProjector>>
+): Promise<void> {
+  const { query, db } = watch.args;
+  const base = watch.version;
+  const version = projector.version();
+  const program = watchProgram(query);
+  const result = await projector.read({
+    sql: query.sql,
+    values: query.values,
+    projection: {
+      kind: 'watch',
+      base,
+      version,
+      ...(program ? { program } : {}),
+    },
+  });
+  if (watch.closed) return forget(watch, version);
+  const next = Array.isArray(result)
+    ? watch.snapshot.replace(result)
+    : watch.snapshot.patch(base, result);
+  if (next !== null) {
+    watch.version = version;
+    return publishRows(watch, next);
+  }
+  watch.version = null;
+  forget(watch, version);
+  const rows = await db.query(query);
+  if (!watch.closed) publishRows(watch, watch.snapshot.replace(rows));
 }
 
 async function refreshWatch<T extends Record<string, unknown>>(
@@ -156,7 +204,11 @@ async function refreshWatch<T extends Record<string, unknown>>(
   }
   watch.reading = true;
   try {
-    applyRead(watch, await watch.args.db.query(watch.args.query));
+    const projector = queryProjector(watch.args.db);
+    if (projector !== undefined) return await readProjected(watch, projector);
+    const rows = await watch.args.db.query(watch.args.query);
+    if (watch.closed) return;
+    publishRows(watch, watch.snapshot.replace(rows));
   } catch (error) {
     if (watch.closed) return;
     scheduleRetry(watch);
@@ -182,6 +234,8 @@ function closeWatch<T extends Record<string, unknown>>(
   disposeBus: () => void
 ): void {
   watch.closed = true;
+  forget(watch, watch.version);
+  watch.version = null;
   if (watch.retryTimer !== null)
     watch.args.timers.clearTimeout(watch.retryTimer);
   watch.retryTimer = null;
@@ -201,13 +255,14 @@ export function createSqlWatch<T extends Record<string, unknown>>(
     rerun: () => {
       void refreshWatch(watch).catch(logWatchError);
     },
-    snapshot: args.initialSnapshot ?? [],
+    snapshot: WatchRows.initial(args.initialSnapshot ?? []),
     hydrated: hasWarmSnapshot,
     closed: false,
     reading: false,
     pending: false,
     retryTimer: null,
     failures: 0,
+    version: null,
   };
   const disposeBus = args.bus.subscribe((changed) => {
     if (intersects(watch.dependencies, changed)) watch.rerun();
@@ -215,7 +270,8 @@ export function createSqlWatch<T extends Record<string, unknown>>(
   if (!hasWarmSnapshot) watch.rerun();
 
   return {
-    getSnapshot: () => watch.snapshot,
+    getSnapshot: () => watch.snapshot.array(),
+    getRows: () => watch.snapshot,
     getHydrated: () => watch.hydrated,
     isCurrent: () =>
       watch.hydrated &&

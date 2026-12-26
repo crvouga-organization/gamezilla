@@ -1,6 +1,8 @@
 import {
+  attachQueryProjector,
   copyPipelinedCommit,
   type PreparedStatement,
+  queryProjector,
   type SqlClient,
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
@@ -104,6 +106,8 @@ export function createTableChangeSqlClient(
       return result;
     },
   };
+  const projector = queryProjector(db);
+  if (projector !== undefined) attachQueryProjector(client, projector);
   bindTxToDb(client, db);
   return client;
 }

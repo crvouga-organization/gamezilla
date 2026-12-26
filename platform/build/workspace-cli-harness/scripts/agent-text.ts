@@ -41,6 +41,8 @@ export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'THIRD_PARTY_NOTICES.md': 4096,
   'docs/BDD.md': 12288,
   'docs/BROWSER.md': 8192,
+  'docs/CLIENT_WORKERS.md': 24576,
+  'docs/CLIENT_WORKER_EVIDENCE.md': 9216,
   'docs/EXPLORATORY_AND_REGRESSION_TESTING.md': 16384,
   'docs/audits/bdd/rubric.md': 8192,
   'docs/audits/bdd/inventory.md': 96256,

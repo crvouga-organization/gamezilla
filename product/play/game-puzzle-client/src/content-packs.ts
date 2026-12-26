@@ -13,13 +13,16 @@ import {
   type ContentLibrary,
   discoverContent,
 } from '@product/game-puzzle-shared/content-library';
-import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
-import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
+import type {
+  ContentRevision,
+  PackDefinition,
+} from '@product/game-puzzle-shared/content-types';
 import {
   indexedPackProgress,
   indexPacks,
   type PackIndex,
   type PackPuzzleProgress,
+  packDefinition,
 } from '@product/game-puzzle-shared/pack-progress';
 
 function byCodeUnit(a: string, b: string): number {
@@ -51,15 +54,22 @@ export function shippedPacks(
     );
 }
 
-export function shippedPackItems(packs: readonly ContentRevision[]) {
-  return packs.flatMap((pack) => {
-    const items = decodePackDefinition(pack.definition)?.items ?? [];
-    return items.map((item) => ({ pack, item }));
-  });
+export type ShippedPackItem = {
+  readonly pack: ContentRevision;
+  readonly item: Readonly<PackDefinition['items'][number]>;
+};
+
+export function* shippedPackItems(
+  packs: readonly ContentRevision[]
+): Generator<ShippedPackItem> {
+  for (const pack of packs) {
+    const items = packDefinition(pack)?.items ?? [];
+    for (const item of items) yield { pack, item };
+  }
 }
 
 export function matchesPackItem(
-  choice: ReturnType<typeof shippedPackItems>[number],
+  choice: ShippedPackItem,
   puzzle: ContentRevision | undefined,
   game: PuzzleContent
 ): puzzle is ContentRevision {

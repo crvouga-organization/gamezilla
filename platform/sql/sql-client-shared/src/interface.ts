@@ -133,3 +133,56 @@ export function assertQuery<T extends Record<string, unknown>>(
     sql: query.sql,
   });
 }
+
+type Statement = { readonly sql: string; readonly values: readonly Value[] };
+type Row = Record<string, unknown>;
+
+export type WatchProgram = { readonly module: string; readonly name: string };
+
+export type QueryProjection =
+  | {
+      readonly kind: 'hash';
+      readonly tables: readonly (readonly [string, Statement])[];
+      readonly limit: number;
+    }
+  | {
+      readonly kind: 'watch';
+      readonly program?: WatchProgram | undefined;
+      readonly base: string | null;
+      readonly version: string;
+    }
+  | { readonly kind: 'forget'; readonly base: string };
+
+export type ProjectedQuery = Statement & {
+  readonly projection: QueryProjection;
+};
+export type WatchPatch<T extends Row = Row> = {
+  readonly base: string;
+  readonly length: number;
+  readonly changes: readonly (readonly [number, T | number])[];
+};
+
+export type ProjectionResult = Row[] | string | WatchPatch | null;
+type Projector = {
+  readonly version: () => string;
+  readonly read: (query: ProjectedQuery) => Promise<unknown>;
+};
+
+const projectors = new WeakMap<object, Projector>();
+
+export function attachQueryProjector(db: object, projector: Projector): void {
+  projectors.set(db, projector);
+}
+
+export function queryProjector(db: object): Projector | undefined {
+  return projectors.get(db);
+}
+
+export type TransactionProgram = {
+  readonly module: string;
+  readonly input: unknown;
+};
+export type ProgramResult = Readonly<Record<string, unknown>>;
+export type ProgramRunner = (
+  program: TransactionProgram
+) => Promise<ProgramResult | null>;

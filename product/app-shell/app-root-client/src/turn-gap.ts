@@ -1,5 +1,6 @@
 // @io-wall-ok timers
 
+import { whenForegroundIdle } from '@platform/clock-shared/foreground-work';
 import type { Timers } from '@platform/clock-shared/types';
 
 type FrameRequester = {
@@ -81,4 +82,20 @@ export async function stageTabImports(
       .then(load)
       .catch(() => undefined);
   }
+}
+
+export async function yieldForPrewarm(signal: AbortSignal): Promise<void> {
+  await yieldMacrotask();
+  if (signal.aborted) return;
+  return new Promise<void>((resolve) => {
+    function cancel() {
+      stop();
+      resolve();
+    }
+    signal.addEventListener('abort', cancel, { once: true });
+    const stop = whenForegroundIdle(() => {
+      signal.removeEventListener('abort', cancel);
+      resolve();
+    });
+  });
 }

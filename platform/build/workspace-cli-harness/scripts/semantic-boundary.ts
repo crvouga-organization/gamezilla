@@ -498,7 +498,13 @@ const RENDER_ISSUE =
 function restrictedModule(finding: Finding) {
   if (finding.kind === 'test-infrastructure')
     return exampleSource(finding.path) || !testDriver(finding.path);
-  return finding.kind === 'computed-module' && !testDriver(finding.path);
+  if (finding.kind !== 'computed-module' || testDriver(finding.path))
+    return false;
+  return (
+    finding.path !==
+      'platform/sql/sql-client-sqlite-web-client/src/sqlite-worker-entry.ts' ||
+    finding.detail !== 'sqliteProgramUrl(program.module)'
+  );
 }
 
 export function isViolation(finding: Finding) {

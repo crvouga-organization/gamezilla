@@ -3,6 +3,7 @@ import type {
   PreparedStatement,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
+import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import type {
   ActiveTx,
   OwnerHandlerDeps,
@@ -325,4 +326,48 @@ test('handleOwnerRequest: resetDatabase invokes deps and clears active tx', asyn
   expect(res).toEqual({ id: 'r', ok: true, result: null });
   expect(resetCalls).toEqual(['reset']);
   expect(deps.getActiveTx()).toBeNull();
+});
+
+test('a different origin cannot dispatch a program against another tab’s transaction', async () => {
+  const db = createStubClient();
+  let calls = 0;
+  transactionPrograms.set(db, async () => ({ calls: ++calls }));
+  const deps = createDeps({ ensureOpen: async () => db });
+  const request = { dbName: 'db', origin: 'owner' };
+  const txId = 'tx_1';
+  const payload = { txId, program: { module: 'program-test.js', input: {} } };
+  await handleOwnerRequest(deps, {
+    ...request,
+    id: 'b',
+    op: 'beginTx',
+    payload: {},
+  });
+  expect(
+    (
+      await handleOwnerRequest(deps, {
+        ...request,
+        id: 'other',
+        op: 'txProgram',
+        origin: 'other',
+        payload,
+      })
+    ).ok
+  ).toBe(false);
+  expect(
+    (
+      await handleOwnerRequest(deps, {
+        ...request,
+        id: 'ok',
+        op: 'txProgram',
+        payload,
+      })
+    ).ok
+  ).toBe(true);
+  await handleOwnerRequest(deps, {
+    ...request,
+    id: 'c',
+    op: 'commitTx',
+    payload: { txId },
+  });
+  expect(calls).toBe(1);
 });

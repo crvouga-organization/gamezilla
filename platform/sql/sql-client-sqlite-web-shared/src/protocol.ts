@@ -1,4 +1,10 @@
-import type { RunResult } from '@platform/sql-client-shared/interface';
+import type {
+  ProgramResult,
+  ProjectedQuery,
+  ProjectionResult,
+  RunResult,
+  TransactionProgram,
+} from '@platform/sql-client-shared/interface';
 import type { SerializedError, SqlWire } from './rpc';
 
 export type SqliteWorkerOp = keyof SqliteWorkerOps;
@@ -9,12 +15,16 @@ export type SqliteWorkerOps = {
     readonly result: SqliteWorkerOpenResult;
   };
   readonly query: {
-    readonly args: SqlWire;
-    readonly result: Record<string, unknown>[];
+    readonly args: SqlWire | ProjectedQuery;
+    readonly result: ProjectionResult;
   };
   readonly run: {
     readonly args: SqlWire;
     readonly result: RunResult;
+  };
+  readonly program: {
+    readonly args: TransactionProgram;
+    readonly result: ProgramResult | null;
   };
   readonly runBatch: {
     readonly args: { readonly statements: readonly SqlWire[] };
@@ -41,6 +51,7 @@ export type SqliteWorkerOps = {
 export type SqliteWorkerOpenResult = {
   readonly persistent: boolean;
   readonly vfs: string;
+  readonly supportsProgram?: true;
   readonly supportsRunBatch?: true;
 };
 

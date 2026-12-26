@@ -1,5 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import { objectSize } from '@platform/object-store-shared/helpers';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
+
+import { AUDIO_BATCH, AudioRemovals, nextTurn } from './audio-maintenance';
 
 export type TtsAudioCacheLimits = {
   readonly maxEntries: number;
@@ -13,6 +17,7 @@ export const TTS_AUDIO_CACHE_LIMITS: TtsAudioCacheLimits = {
 
 export const TTS_AUDIO_INDEX_KEY = 'index.json';
 const MAX_INDEX_WRITES = 64;
+const INDEX_DELAY_MS = 100;
 
 type IndexEntry = readonly [key: string, bytes: number];
 
@@ -21,6 +26,8 @@ function isIndexEntry(value: unknown): value is IndexEntry {
     Array.isArray(value) &&
     value.length === 2 &&
     typeof value[0] === 'string' &&
+    value[0].length > 0 &&
+    value[0] !== TTS_AUDIO_INDEX_KEY &&
     typeof value[1] === 'number' &&
     Number.isSafeInteger(value[1]) &&
     value[1] > 0
@@ -39,33 +46,59 @@ function parseIndex(text: string): readonly IndexEntry[] | null {
 export class TtsAudioCache {
   private readonly entries = new Map<string, number>();
   private readonly writing = new Set<string>();
+  private readonly lifetime = new AbortController();
+  private readonly removals: AudioRemovals;
+  private cancelIndex: (() => void) | undefined;
+  private lastIndex: string | undefined;
   private totalBytes = 0;
   private loaded: Promise<void> | undefined;
   private persisting: Promise<void> | undefined;
   private sweeping: Promise<void> | undefined;
   private dirty = false;
+  private queued = false;
 
   constructor(
     readonly store: ObjectStore,
-    private readonly limits: TtsAudioCacheLimits = TTS_AUDIO_CACHE_LIMITS
-  ) {}
+    private readonly limits: TtsAudioCacheLimits = TTS_AUDIO_CACHE_LIMITS,
+    private readonly timers?: Timers
+  ) {
+    assert.nonNegativeInteger(
+      limits.maxEntries,
+      'cache entry limit must be non-negative'
+    );
+    assert.nonNegativeInteger(
+      limits.maxBytes,
+      'cache byte limit must be non-negative'
+    );
+    this.removals = new AudioRemovals(store, timers, this.lifetime.signal);
+  }
+
+  dispose(): void {
+    this.lifetime.abort();
+    this.flush();
+  }
+
+  private unavailable(key: string): boolean {
+    return this.lifetime.signal.aborted || this.removals.has(key);
+  }
 
   async contains(key: string): Promise<boolean> {
     await this.load();
-    const stored = await this.store.get(key);
+    if (this.unavailable(key)) return false;
+    const bytes = await objectSize(this.store, key);
+    if (this.unavailable(key)) return false;
     const size = this.entries.get(key);
-    if (stored) await stored.body.cancel();
     if (
-      !stored ||
-      stored.size <= 0 ||
-      (size !== undefined && stored.size !== size)
+      bytes === null ||
+      bytes <= 0 ||
+      (size !== undefined && bytes !== size)
     ) {
       this.forget(key);
-      if (stored) await this.store.delete(key);
+      if (bytes !== null && !this.writing.has(key))
+        await this.store.delete(key);
       return false;
     }
-    this.remember(key, stored.size);
-    this.evict();
+    this.remember(key, bytes);
     return true;
   }
 
@@ -73,12 +106,13 @@ export class TtsAudioCache {
     await this.load();
     this.writing.add(key);
     try {
+      await this.removals.replace(key);
+      if (this.lifetime.signal.aborted) return;
       await this.store.put(key, bytes, contentType);
     } finally {
       this.writing.delete(key);
     }
-    this.remember(key, bytes.byteLength);
-    this.evict();
+    if (!this.lifetime.signal.aborted) this.remember(key, bytes.byteLength);
   }
 
   forget(key: string): void {
@@ -97,9 +131,12 @@ export class TtsAudioCache {
   async settled(): Promise<void> {
     await this.loaded;
     await this.sweeping;
+    await this.removals.settled();
     for (let turn = 0; turn < MAX_INDEX_WRITES; turn++) {
-      if (this.persisting === undefined) return;
-      await this.persisting;
+      this.flush();
+      const current = this.persisting;
+      await current;
+      if (!this.dirty && current === this.persisting) return;
     }
   }
 
@@ -112,6 +149,7 @@ export class TtsAudioCache {
       this.totalBytes,
       'cache totalBytes must remain non-negative'
     );
+    if (this.lifetime.signal.aborted) return Promise.resolve();
     this.loaded ??= this.readIndex().then((indexed) => {
       this.sweeping = this.sweep(indexed).catch(() => undefined);
     });
@@ -119,41 +157,64 @@ export class TtsAudioCache {
   }
 
   private async readIndex(): Promise<boolean> {
+    assert.equals(this.entries.size, 0, 'load index only into an empty cache');
     const stored = await this.store.get(TTS_AUDIO_INDEX_KEY).catch(() => null);
     if (stored === null) return false;
     const text = await new Response(stored.body).text();
     const index = parseIndex(text);
-    if (!index) return false;
+    if (!index || this.lifetime.signal.aborted) return false;
+    this.lastIndex = text;
     for (const [key, bytes] of index) this.place(key, bytes);
     this.evict();
     return true;
   }
 
-  private async sweep(indexed: boolean): Promise<void> {
-    const keys = await this.store.listKeys();
-    const strays = keys.filter(
-      (key) =>
-        key !== TTS_AUDIO_INDEX_KEY &&
-        !this.entries.has(key) &&
-        !this.writing.has(key)
+  private occupied(key: string): boolean {
+    return (
+      this.entries.has(key) || this.writing.has(key) || this.removals.has(key)
     );
-    for (const key of strays) {
-      if (indexed && !/^[0-9a-f]{32}$/.test(key)) await this.store.delete(key);
-      else await this.adopt(key);
-    }
-    this.evict();
   }
 
-  private async adopt(key: string): Promise<boolean> {
-    const stored = await this.store.get(key);
-    if (stored === null) return false;
-    await stored.body.cancel();
-    if (!this.entries.has(key)) this.remember(key, stored.size);
-    return true;
+  private async sweep(indexed: boolean): Promise<void> {
+    const { signal } = this.lifetime;
+    await nextTurn(this.timers, signal);
+    if (signal.aborted) return;
+    const keys = await this.store.listKeys('', signal);
+    let scanned = 0;
+    try {
+      for (const key of keys) {
+        if (scanned === AUDIO_BATCH) {
+          await nextTurn(this.timers, signal);
+          scanned = 0;
+        }
+        if (signal.aborted) return;
+        scanned++;
+        if (key === TTS_AUDIO_INDEX_KEY || this.occupied(key)) continue;
+        if (indexed && !/^[0-9a-f]{32}$/.test(key)) this.removals.enqueue(key);
+        else await this.adopt(key);
+      }
+    } finally {
+      if (this.dirty) this.persist();
+    }
+  }
+
+  private async adopt(key: string): Promise<void> {
+    const bytes = await objectSize(this.store, key);
+    if (bytes === null || this.lifetime.signal.aborted || this.occupied(key))
+      return;
+    assert.nonNegativeInteger(
+      bytes,
+      'stored recording length must be non-negative'
+    );
+    if (!bytes) return this.removals.enqueue(key);
+    this.place(key, bytes);
+    this.evict();
+    this.dirty = true;
   }
 
   private remember(key: string, bytes: number): void {
     this.place(key, bytes);
+    this.evict();
     this.persist();
   }
 
@@ -176,22 +237,19 @@ export class TtsAudioCache {
     );
   }
 
-  private evict(): number {
+  private evict(): void {
     assert.nonNegativeInteger(
       this.totalBytes,
       'cache totalBytes must remain non-negative before eviction'
     );
-    const evicted: string[] = [];
+    if (!this.overLimit()) return;
     for (const [key, bytes] of this.entries) {
       if (!this.overLimit()) break;
       this.entries.delete(key);
       this.totalBytes -= bytes;
-      evicted.push(key);
+      if (!this.writing.has(key)) this.removals.enqueue(key);
     }
-    if (evicted.length === 0) return 0;
     this.persist();
-    void this.store.deleteMany(evicted).catch(() => undefined);
-    return evicted.length;
   }
 
   private persist(): void {
@@ -199,27 +257,47 @@ export class TtsAudioCache {
       this.totalBytes,
       'cache totalBytes must remain non-negative when persisting'
     );
+    if (this.lifetime.signal.aborted) return;
     this.dirty = true;
-    this.persisting ??= this.writeIndex();
+    if (this.cancelIndex || this.queued) return;
+    const timers = this.timers;
+    if (!timers) return this.flush();
+    const handle = timers.setTimeout(() => this.flush(), INDEX_DELAY_MS);
+    this.cancelIndex = () => timers.clearTimeout(handle);
   }
 
-  private async writeIndex(): Promise<void> {
+  private flush(): void {
+    assert.ok(
+      !this.cancelIndex || !this.queued,
+      'at most one index snapshot may be queued'
+    );
+    this.cancelIndex?.();
+    this.cancelIndex = undefined;
+    if (!this.dirty || this.queued) return;
+    this.queued = true;
+    this.persisting = this.writeIndex(this.persisting);
+  }
+
+  private async writeIndex(previous: Promise<void> | undefined): Promise<void> {
+    await previous;
+    this.queued = false;
     assert.nonNegativeInteger(
       this.totalBytes,
       'cache totalBytes must remain non-negative when writing index'
     );
-    await Promise.resolve();
-    for (let writes = 0; this.dirty && writes < MAX_INDEX_WRITES; writes++) {
-      this.dirty = false;
-      const text = JSON.stringify([...this.entries]);
-      await this.store
-        .put(
+    this.dirty = false;
+    const text = JSON.stringify([...this.entries]);
+    if (text !== this.lastIndex) {
+      try {
+        await this.store.put(
           TTS_AUDIO_INDEX_KEY,
           new TextEncoder().encode(text),
           'application/json'
-        )
-        .catch(() => undefined);
+        );
+        this.lastIndex = text;
+      } catch {
+        this.lastIndex = undefined;
+      }
     }
-    this.persisting = undefined;
   }
 }

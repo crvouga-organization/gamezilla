@@ -9,7 +9,10 @@ import {
 } from './game-session-effects';
 import { gameSessionFeedProjector } from './game-session-feed';
 import { gameSessionHandsAudience } from './game-session-hands';
-import { prepareLocalGameSessionCommand } from './game-session-local';
+import {
+  prepareLocalGameSessionCommand,
+  startScheduledBot,
+} from './game-session-local';
 import { gameSessionCommandPermission } from './game-session-permissions';
 import {
   createGameSessionCommandRouter,
@@ -41,6 +44,8 @@ export function withGameSessions(
         }
       : {}),
     availabilityChange: createGameSessionAvailabilityChange(rules),
+    startScheduledCommand: (state, payload, turn) =>
+      startScheduledBot(state, payload, turn, rules),
     prepareLocalCommand: (state, payload, at, random) =>
       prepareLocalGameSessionCommand(state, payload, { at, random }, rules),
     recoverLocalEffects: (state) =>

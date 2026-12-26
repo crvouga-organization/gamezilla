@@ -22,18 +22,11 @@ import {
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import type { RoomClientConfig } from './room-client-config';
 import type { ClientCore } from './room-client-core';
-import {
-  appendCommitted,
-  applyDispatch,
-  assertHydratable,
-  createClientCore,
-  rebase,
-  resetCommitted,
-} from './room-client-core';
+import { applyDispatch, createClientCore } from './room-client-core';
 import type { RoomClientPersist } from './room-client-persist';
 import { createRoomClientPersist } from './room-client-persist';
+import type { RoomClientConfig, RoomStateActor } from './room-client-protocol';
 import {
   OFFLINE_STATUS,
   type RoomStatus,
@@ -62,12 +55,14 @@ import {
   commandFrame,
   connectTransport,
 } from './room-client-wire';
+import { RoomInbox } from './room-inbox';
 import { OptimisticEffectSession } from './room-optimistic-effects';
 import { createReadmission } from './room-readmission';
+import { restoreRoom } from './room-replay.actor';
 import { RoomSignalSubscriptions } from './room-signal-subscriptions';
 import { createSyncRetry, type SyncRetry } from './room-sync-retry';
 
-export type { RoomClientConfig } from './room-client-config';
+export type { RoomClientConfig } from './room-client-protocol';
 
 const EMPTY_ROSTER: readonly RoomActor[] = Object.freeze([]);
 
@@ -86,16 +81,8 @@ export class RoomClient<
     config: RoomClientConfig<S2, C2, E2, I2>
   ): Promise<RoomClient<S2, C2, E2, I2>> {
     const r = new RoomClient(config);
-    try {
-      await r.hydrateLocal();
-    } catch {
-      try {
-        await config.storage.resetCommitted();
-        await r.hydrateLocal();
-      } catch {
-        r.resetToEmptyLocalState();
-      }
-    }
+    await restoreRoom(r.core, config.storage, config.timers, r.inbox);
+    r.captureStatus();
     r.attachTransport();
     connectTransport(config.transport, config.onError);
     return r;
@@ -106,6 +93,7 @@ export class RoomClient<
   }
 
   private readonly core: ClientCore<S, C, E, Identity>;
+  private readonly inbox: RoomInbox | null;
   private readonly persist: RoomClientPersist;
   private readonly env: WireEnv<S, C, E, Identity>;
   private readonly storage: ClientRoomStorage;
@@ -220,7 +208,25 @@ export class RoomClient<
       reportError: (err) => this.reportError(err),
       notify: () => this.notify(),
     };
+    this.inbox = this.createInbox(config.stateActor);
     this.captureStatus();
+  }
+
+  private createInbox(actor: RoomStateActor | undefined) {
+    const { identity, effects } = this.core;
+    if (!actor || typeof identity !== 'string') return null;
+    if (typeof actor === 'string' && effects !== null) return null;
+    return new RoomInbox({
+      name: typeof actor === 'string' ? actor : actor.name,
+      registry: typeof actor === 'string' ? null : actor.registry,
+      seat: typeof actor === 'string' ? () => null : actor.seat,
+      clock: this.clock,
+      identity,
+      env: this.env,
+      timers: this.timers,
+      local: (frame) => this.applyWire(frame),
+      welcomed: (before) => this.afterWelcome(before),
+    });
   }
 
   private loadRecovery() {
@@ -283,28 +289,6 @@ export class RoomClient<
     this.onError?.(err);
   }
 
-  private resetToEmptyLocalState(): void {
-    resetCommitted(this.core);
-    this.core.queue.length = 0;
-    rebase(this.core);
-    this.captureStatus();
-  }
-
-  private async hydrateLocal(): Promise<void> {
-    const { lastSeq, entries } = await this.storage.loadCommitted();
-    assertHydratable(entries);
-    const queued = await this.storage.loadQueued();
-    resetCommitted(this.core);
-    if (entries.length > 0) {
-      appendCommitted(this.core, entries);
-    } else {
-      this.core.lastSeq = Math.max(0, Math.floor(lastSeq));
-    }
-    this.core.queue = queued;
-    rebase(this.core);
-    this.captureStatus();
-  }
-
   private buildSyncRetry(transport: ClientTransport): SyncRetry {
     return createSyncRetry({
       timers: this.timers,
@@ -326,6 +310,7 @@ export class RoomClient<
     if (this.destroyed) throw new Error('RoomClient is destroyed');
     if (transport === this.transport) return;
     this.syncRetry.cancel();
+    this.inbox?.reset();
     this.unsubTransport?.();
     this.unsubHandlers?.();
     this.transport.destroy();
@@ -358,6 +343,7 @@ export class RoomClient<
         this.notify();
       },
       onClose: () => {
+        this.inbox?.reset();
         this.syncRetry.cancel();
         this.hasRoster = false;
         this.core.synced = false;
@@ -392,6 +378,12 @@ export class RoomClient<
     if (this.destroyed) return;
     const msg = parseServerToClientWire(raw);
     if (msg === null) return;
+    if (this.inbox) this.inbox.receive(msg);
+    else this.applyWire(msg);
+  }
+
+  private applyWire(msg: ServerToClientWire): void {
+    assert.ok(!this.destroyed, 'closed rooms cannot apply frames');
     switch (msg.kind) {
       case ROOM_WIRE_KIND.signal:
         if (this.core.synced) this.signals.publish(msg.payload);
@@ -418,6 +410,10 @@ export class RoomClient<
   ): void {
     const beforeSeq = this.core.lastSeq;
     applyWelcome(this.env, msg);
+    this.afterWelcome(beforeSeq);
+  }
+
+  private afterWelcome(beforeSeq: number): void {
     if (this.core.synced) {
       this.syncRetry.cancel();
       this.readmission.admitted();
@@ -509,6 +505,7 @@ export class RoomClient<
     this.receipts.end('closed');
     this.notify();
     this.onClose?.();
+    this.inbox?.reset();
     this.unsubTransport?.();
     this.unsubTransport = null;
     this.unsubHandlers?.();

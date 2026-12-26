@@ -158,3 +158,19 @@ test('searching while the list is open updates the move and its replay target', 
   flush();
   expect(screen.queryByTestId('history-longest-turns')).toBeNull();
 });
+
+test('collapsed longest turns stops checking when the first eligible turn is found', () => {
+  let checked = 0;
+  const rows = Array.from({ length: 50 }, (_, i) => ({
+    ...record(String(i), 'draw'),
+    get turnUse() {
+      checked++;
+      return { ply: 1, spentMs: 1000 + i };
+    },
+  }));
+  const opened = compare(320, rows);
+  expect(checked).toBeLessThan(5);
+  click('history-longest-turns');
+  click('history-turn-1');
+  expect(opened).toEqual([['49', 1]]);
+});

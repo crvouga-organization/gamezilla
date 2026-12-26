@@ -1,3 +1,4 @@
+import { frameCadence } from '@platform/clock-shared/frame-cadence';
 import { recordExperience } from '@platform/observability-shared/experience-metrics';
 import { createMetric } from '@platform/observability-shared/metric-contract';
 import type { SimulationReplicaSample } from '@product/game-simulation-shared/simulation-replica';
@@ -135,19 +136,52 @@ const resyncs = createMetric({
   dimensions,
 });
 
-const DROPPED_FRAME_MS = 1.5 * (1000 / 60);
+function missedBudget(name: string, description: string) {
+  return createMetric({
+    name,
+    description,
+    unit: '{event}',
+    type: 'counter',
+    dimensions,
+  });
+}
+
+const overFast = missedBudget(
+  'game.simulation.work.over.two',
+  'Live presentation callbacks taking at least 2 ms'
+);
+const overTail = missedBudget(
+  'game.simulation.work.over.four',
+  'Live presentation callbacks taking at least 4 ms'
+);
+const slowInput = missedBudget(
+  'game.simulation.input.over.target',
+  'Control changes waiting at least 25 ms for a presented position'
+);
+const missedRefresh = missedBudget(
+  'game.simulation.refresh.missed',
+  'Estimated missed refreshes at the observed display cadence'
+);
 
 export function simulationReplicaMeasures(mode: 'room' | 'matched' | 'local') {
   const attributes = { 'game.mode': mode };
   let snapsSeen = 0;
   let resyncsSeen = 0;
-  return (sample: SimulationReplicaSample): void => {
+  let inputs = 0;
+  let lateInputs = 0;
+  function measure(sample: SimulationReplicaSample): void {
     for (const milliseconds of sample.acknowledgmentMs)
       inputAcknowledgment(milliseconds / 1000, attributes);
     for (const error of sample.predictionErrors)
       predictionError(error, attributes);
-    for (const milliseconds of sample.inputRenderMs)
+    for (const milliseconds of sample.inputRenderMs) {
       inputRender(milliseconds / 1000, attributes);
+      inputs++;
+      if (milliseconds >= 25) {
+        lateInputs++;
+        slowInput(1, attributes);
+      }
+    }
     snapshotAge(sample.snapshotAgeMs / 1000, attributes);
     pendingInputs(sample.pendingInputs, attributes);
     if (sample.presentationDelayMs !== null)
@@ -161,17 +195,58 @@ export function simulationReplicaMeasures(mode: 'room' | 'matched' | 'local') {
       resyncs(sample.resyncs - resyncsSeen, attributes);
     resyncsSeen = sample.resyncs;
     if (sample.reconciled) reconciliations(1, attributes);
-  };
+  }
+  return Object.assign(measure, {
+    inspect: () => ({
+      inputs,
+      lateInputs,
+      inputP95Under25: inputs ? lateInputs * 20 <= inputs : null,
+    }),
+  });
 }
 
 export function simulationFrameMeasures(mode: 'room' | 'matched' | 'local') {
   const attributes = { 'game.mode': mode };
-  return (intervalMs: number): void => {
+  const missed = frameCadence();
+  let count = 0;
+  let measured = 0;
+  let overTwo = 0;
+  let overFour = 0;
+  let lost = 0;
+  let stalls = 0;
+  function measure(intervalMs: number, workMs = Number.NaN): void {
+    if (!(intervalMs > 0) || !Number.isFinite(intervalMs)) return;
+    count++;
     recordExperience('play-frame', intervalMs);
     frameInterval(intervalMs / 1000, attributes);
     frames(1, attributes);
-    if (intervalMs > DROPPED_FRAME_MS) droppedFrames(1, attributes);
-  };
+    if (intervalMs > 25) droppedFrames(1, attributes);
+    const skipped = missed(intervalMs);
+    lost += skipped;
+    if (skipped > 0) missedRefresh(skipped, attributes);
+    if (!Number.isFinite(workMs) || workMs < 0) return;
+    measured++;
+    if (workMs >= 2) {
+      overTwo++;
+      overFast(1, attributes);
+    }
+    if (workMs >= 4) {
+      overFour++;
+      overTail(1, attributes);
+    }
+    if (workMs >= 50) stalls++;
+  }
+  return Object.assign(measure, {
+    inspect: () => ({
+      count,
+      measured,
+      lost,
+      stalls,
+      workP95Under2: measured ? overTwo * 20 <= measured : null,
+      workP99Under4: measured ? overFour * 100 <= measured : null,
+      droppedUnderOnePerThousand: count ? lost * 1000 < count + lost : null,
+    }),
+  });
 }
 
 export function simulationMeasures(mode: 'room' | 'matched' | 'local') {

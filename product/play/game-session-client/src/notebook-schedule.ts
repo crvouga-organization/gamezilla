@@ -22,7 +22,7 @@ function increment(value: number) {
   return Math.min(value + 1, Number.MAX_SAFE_INTEGER);
 }
 
-function timestamp(value: unknown): value is number {
+export function timestamp(value: unknown): value is number {
   return count(value) && Number.isFinite(new Date(value).getTime());
 }
 

@@ -36,7 +36,9 @@ import {
   type LightCyclesCrash,
   type LightCyclesRider,
   type LightCyclesState,
+  patchTrails,
   plannedHeading,
+  type TrailChange,
   trailMark,
 } from './light-cycles-state';
 
@@ -107,7 +109,7 @@ function decayTrails(
   const limit = state.trailLimit;
   const previous = state.tails;
   if (limit === undefined || previous === undefined) return { trails };
-  const cells = trails.split('');
+  const changes: TrailChange[] = [];
   const tails = previous.map((history, index) => {
     const seat = present(state.seats[index], 'state.seats[index]');
     const outcome = outcomes.find((item) => item.seat === seat);
@@ -115,12 +117,12 @@ function decayTrails(
     const next = [...history, outcome.y * state.width + outcome.x];
     if (next.length > limit) {
       const oldest = next.shift();
-      if (oldest !== undefined && cells[oldest] === trailMark(seat))
-        cells[oldest] = EMPTY_CELL;
+      if (oldest !== undefined && trails[oldest] === trailMark(seat))
+        changes.push({ at: oldest, mark: EMPTY_CELL });
     }
     return next;
   });
-  return { trails: cells.join(''), tails };
+  return { trails: patchTrails(trails, changes), tails };
 }
 
 function applyMovementStep(

@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "include": ["../../std/ts-reset-shared/src/ts-reset.ts", "./src/**/*.ts"],
+  "exclude": ["node_modules"]
+}

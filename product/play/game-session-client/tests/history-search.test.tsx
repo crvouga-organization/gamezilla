@@ -62,6 +62,29 @@ test('merged history honors time zones and keeps undated games last', () => {
   ).toEqual([3, 1, 2, 0]);
 });
 
+test('large history reads each timestamp once and preserves equal and invalid time order', () => {
+  let reads = 0;
+  const dates = [
+    'invalid',
+    '2026-02-10T12:00:00Z',
+    '2026-02-10T13:00:00+01:00',
+    null,
+  ];
+  const records = Array.from({ length: 500 }, (_, id) => ({
+    id,
+    get endedAt() {
+      reads++;
+      return dates[id % dates.length] ?? null;
+    },
+  }));
+  const first = records[1];
+  const ordered = newestFirst(records);
+  expect(reads).toBe(500);
+  expect(ordered[0]).toBe(first);
+  expect(ordered.slice(0, 4).map((row) => row.id)).toEqual([1, 2, 5, 6]);
+  expect(ordered.slice(250, 254).map((row) => row.id)).toEqual([0, 3, 4, 7]);
+});
+
 function historyRows(numbered: boolean, extraOpponent: boolean) {
   const records: GameHistoryRow[] = (
     ['won', 'lost', 'draw', 'cancelled', null, 'won'] as const
@@ -401,4 +424,43 @@ test('a multiplayer name and rating must belong to the same opponent', () => {
     search(query);
     expect(screen.queryAllByTestId('game-history-record')).toHaveLength(0);
   }
+});
+
+test('history mounts a phone window and searches every loaded game', () => {
+  const clock = createHarnessClock();
+  const controls = createHistoryControls();
+  const opened: [string, number | undefined][] = [];
+  const records = Array.from(
+    { length: 500 },
+    (_, index): GameHistoryRow => ({
+      id: String(index),
+      outcome: 'won',
+      players: [],
+      endedAt: null,
+      label: 'Victory',
+      notation: index === 499 ? ['e4', 'Nf6'] : ['d4'],
+    })
+  );
+  const phone = { width: 390, height: 720 };
+  renderWithI18n(() => (
+    <ClockProvider clock={clock.clock} timers={clock.timers}>
+      <TaskContext scope="content" viewport={phone} collection={phone}>
+        <GameHistoryScreenView
+          controls={controls}
+          loading={false}
+          records={records}
+          statistics={{ wins: records.length, losses: 0, draws: 0 }}
+          onSelect={(id, ply) => opened.push([id, ply])}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const mounted = screen.getAllByTestId('game-history-record');
+  expect(mounted.length).toBeLessThan(20);
+  fireEvent.input(screen.getByLabelText('Search game history'), {
+    target: { value: 'Nf6' },
+  });
+  flush();
+  fireEvent.click(screen.getByTestId('game-history-record'));
+  expect(opened).toEqual([['499', 2]]);
 });

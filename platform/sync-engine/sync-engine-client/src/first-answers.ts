@@ -73,3 +73,15 @@ export function markFirstOnNetworkError(
     markSweepFirst(entry);
   }
 }
+
+export function waitForFirstAnswers(
+  entries: ReadonlyMap<string, PendingEntry>,
+  scopes?: readonly string[]
+): Promise<void> {
+  const waits: Promise<void>[] = [];
+  for (const key of scopes === undefined ? entries.keys() : new Set(scopes)) {
+    const entry = entries.get(key);
+    if (entry) waits.push(entry.firstSync);
+  }
+  return Promise.all(waits).then(() => undefined);
+}

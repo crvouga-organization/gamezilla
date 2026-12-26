@@ -1,36 +1,18 @@
-import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   RELATIVE_TIME_TICK_MS,
   relativeTimeParts,
 } from '@platform/ui-shared/relative-time-format';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
-
-function createLiveNow(restart: Accessor<unknown>): Accessor<number> {
-  const clock = useClock();
-  const timers = useTimers();
-  const [nowMs, setNowMs] = createSignal(clock.now());
-  createEffect(restart, () => {
-    setNowMs(clock.now());
-    const id = timers.setInterval(() => {
-      setNowMs(clock.now());
-    }, RELATIVE_TIME_TICK_MS);
-    return () => {
-      timers.clearInterval(id);
-    };
-  });
-  return nowMs;
-}
+import type { Accessor } from 'solid-js';
 
 export function useRelativeTimeLabel(at: Accessor<string>): Accessor<string> {
   const { t } = useLingui();
-  const nowMs = createLiveNow(at);
-  const parts = createMemo(() => relativeTimeParts(at(), nowMs()));
+  const parts = createDisplayTimedValue(
+    (nowMs) => relativeTimeParts(at(), nowMs),
+    (part, nowMs) =>
+      part.kind === 'raw' ? null : nowMs + RELATIVE_TIME_TICK_MS
+  );
   return () => {
     const p = parts();
     switch (p.kind) {

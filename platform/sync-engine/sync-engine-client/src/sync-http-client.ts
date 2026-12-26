@@ -10,19 +10,21 @@ import {
   BlobRefusedError,
   isBlobRefusalCode,
 } from '@platform/sync-engine-shared/failures';
-import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
+import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
+import {
+  createBlobTransport,
+  decodeSync,
+  encodedUpload,
+  syncLimitError,
+  throwForServerError,
+} from '@platform/sync-engine-wire-client/sync-wire-client';
+import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
 import { postQueriesVia } from './post-query-batch';
-import type { QueryRequest } from './subscription-runtime';
-import { createBlobTransport } from './sync-blob-transport';
-import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
-import { SyncHttpRateLimitError } from './sync-http-rate-limit-error';
-import { SyncHttpServerError } from './sync-http-server-error';
-import { validMutationResponse } from './valid-mutation-response';
 
 export type SyncHttpFetch = (
   input: RequestInfo | URL,
@@ -188,9 +190,7 @@ function authHeadersFromBearer(
 }
 
 export type SyncHttpClient = {
-  readonly postQueries: (
-    requests: readonly QueryRequest[]
-  ) => Promise<readonly QueryResponse[]>;
+  readonly postQueries: PostQueries;
   readonly postMutations: (
     mutations: readonly MutationUploadRow[]
   ) => Promise<unknown>;
@@ -202,6 +202,7 @@ export type SyncHttpClient = {
 type SyncRequest = {
   readonly method: 'GET' | 'POST' | 'PUT' | 'OPTIONS';
   readonly path: string;
+  readonly queryCount?: number;
   readonly body?: string | Uint8Array;
   readonly headers?: Readonly<Record<string, string>>;
 };
@@ -252,28 +253,6 @@ async function throwForUnauthorized(response: Response): Promise<never> {
   );
 }
 
-function retryAfterMsOf(response: Response): number {
-  const retryHeader = response.headers.get('Retry-After');
-  return retryHeader !== null && /^\d+$/.test(retryHeader)
-    ? Number(retryHeader) * 1_000
-    : 2_000;
-}
-
-async function throwForPayloadTooLarge(response: Response): Promise<never> {
-  const json = await readJsonRecord(response);
-  throw new SyncHttpPayloadTooLargeError(
-    typeof json.maxBytes === 'number' ? json.maxBytes : null
-  );
-}
-
-async function throwForServerError(
-  response: Response,
-  path: string
-): Promise<never> {
-  const text = await response.text().catch(() => '');
-  throw new SyncHttpServerError(path, response.status, text);
-}
-
 async function throwForFailedStatus(
   response: Response,
   path: string
@@ -290,9 +269,11 @@ async function throwForFailure(
 ): Promise<void> {
   await throwIfBlobRefused(response);
   if (response.status === 401) await throwForUnauthorized(response);
-  if (response.status === 429)
-    throw new SyncHttpRateLimitError(retryAfterMsOf(response));
-  if (response.status === 413) await throwForPayloadTooLarge(response);
+  if (response.status === 429 || response.status === 413)
+    throw syncLimitError(
+      response,
+      response.status === 413 ? (await readJsonRecord(response)).maxBytes : null
+    );
   if (response.status >= 500) await throwForServerError(response, path);
   if (!response.ok) await throwForFailedStatus(response, path);
 }
@@ -335,7 +316,7 @@ async function sendNetworkRequest(
     deviceId,
   });
   await throwForFailure(response, request.path);
-  return response.json();
+  return decodeSync(response, request.queryCount);
 }
 
 type MeasuredStage = {
@@ -375,14 +356,14 @@ async function retryAuthedOnUnauthorized(args: {
 
 async function readAuthedResult(args: {
   readonly response: Response;
-  readonly path: string;
+  readonly request: SyncRequest;
   readonly finish: ReturnType<typeof beginSyncMeasurement> | undefined;
   readonly measured?: MeasuredStage | undefined;
 }): Promise<unknown> {
-  const { response, path, finish, measured } = args;
+  const { response, request, finish, measured } = args;
   try {
-    await throwForFailure(response, path);
-    const result: unknown = await response.json();
+    await throwForFailure(response, request.path);
+    const result = await decodeSync(response, request.queryCount);
     finish?.(measured?.success?.(result) ?? true);
     return result;
   } catch (error) {
@@ -435,7 +416,7 @@ async function sendAuthed(
   }
   return readAuthedResult({
     response: first,
-    path: request.path,
+    request,
     finish: finishFirst,
     measured,
   });
@@ -480,11 +461,11 @@ export function createSyncHttpClient(
     postQueries: (requests) =>
       withSpan('sync.work.read', () =>
         postQueriesVia(
-          (path, body) =>
+          (path, body, queryCount) =>
             sendAuthed(
               options,
               anonIdHeader,
-              { method: 'POST', path, body },
+              { method: 'POST', path, body, queryCount },
               { stage: 'read' }
             ),
           paths.query,
@@ -492,14 +473,14 @@ export function createSyncHttpClient(
         )
       ),
     postMutations: (mutations) =>
-      withSpan('sync.work.write', () =>
+      withSpan('sync.work.write', async () =>
         sendAuthed(
           options,
           anonIdHeader,
           {
             method: 'POST',
             path: paths.mutations,
-            body: JSON.stringify({ mutations }),
+            body: await encodedUpload(mutations),
           },
           {
             stage: 'write',

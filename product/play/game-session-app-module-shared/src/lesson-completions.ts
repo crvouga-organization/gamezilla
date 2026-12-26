@@ -1,4 +1,3 @@
-import { defineTable } from '@platform/db-schema-shared/define-table';
 import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
@@ -6,16 +5,7 @@ import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
 import * as z from 'zod';
 
-export const lessonCompletions = defineTable({
-  domain: 'game',
-  name: 'game_lesson_completions',
-  columns: {
-    owner_id: 'text',
-    game_id: 'text',
-    lesson_id: 'text',
-  },
-  uniqueIndexes: [['owner_id', 'game_id', 'lesson_id']],
-});
+export { lessonCompletions } from './tables';
 
 export type GameLessonCompletionRow = {
   readonly id: string;

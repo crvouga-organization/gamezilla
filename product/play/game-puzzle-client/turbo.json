@@ -4,9 +4,11 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/async-client#src",
         "@platform/async-shared#src",
+        "@platform/cache-shared#src",
         "@platform/clock-client#src",
         "@platform/device-client#src",
         "@platform/intl-format-client#src",

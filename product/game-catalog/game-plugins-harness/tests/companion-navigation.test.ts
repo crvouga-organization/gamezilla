@@ -9,7 +9,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
-import { openReplay } from './open-replay';
+import { openAnalysis, openReplay } from './open-replay';
 import { present } from './present-value';
 
 type Harness = Awaited<ReturnType<typeof openConformanceHarness>>;
@@ -78,7 +78,7 @@ async function revisitBranches(ui: Ui, labels: readonly string[]) {
   await ui.get('companion-analysis-undo').tap();
   await path.expect.text(first);
   await ui.get('companion-analysis-close').tap();
-  await ui.get('companion-analysis-open').tap();
+  await openAnalysis(ui);
   await path.expect.text(first);
   await ui.get('companion-analysis-next').tap();
   await path.expect.text(branch);
@@ -107,7 +107,7 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
     await s.apply(establishGameSession, game.shared.id, { history });
     const ui = await openReplay(s, 'alice');
     for (const _move of labels) await ui.get('game-history-review-back').tap();
-    await ui.get('companion-analysis-open').tap();
+    await openAnalysis(ui);
     await seekWhileThinking(s, ui, labels);
     await revisitBranches(ui, labels);
     await ui.get('companion-analysis-close').tap();

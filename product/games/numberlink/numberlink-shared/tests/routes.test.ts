@@ -99,3 +99,40 @@ test('redraws count toward par and old snapshots keep their original move count'
     100
   );
 });
+
+test('a draw at the upper bound skips the cut and preserves the original walk', () => {
+  const { definition, solution } = generateNumberlink(
+    { width: 3, height: 2, pairs: [], coverage: 'all', format: 1 },
+    () => 1
+  );
+  expect(
+    solution.paths.map((path) => path.cells.map((cell) => cell.x))
+  ).toEqual([
+    [0, 1, 2],
+    [2, 1, 0],
+  ]);
+  expect(numberlinkComplete(definition, solution)).toBe(true);
+});
+
+test('seeded walk preserves cut order and consumes two draws per shuffle step', () => {
+  let seed = 17;
+  let draws = 0;
+  const { solution } = generateNumberlink(
+    { width: 5, height: 4, pairs: [], coverage: 'all', format: 1 },
+    () => {
+      draws++;
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+  );
+  expect(draws).toBe(120);
+  expect(
+    solution.paths.map((path) => path.cells.map((cell) => cell.y * 5 + cell.x))
+  ).toEqual([
+    [10, 15, 16, 17],
+    [12, 11, 6, 5],
+    [0, 1, 2, 7],
+    [8, 3, 4, 9],
+    [14, 19, 18, 13],
+  ]);
+});

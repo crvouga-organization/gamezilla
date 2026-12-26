@@ -103,3 +103,32 @@ test('an empty or invalid jump reports an invalid ply to the room and only expli
   expect(calls).toEqual([93, -1, -1, -1, -1, 0]);
   checkList(0);
 });
+
+test('seeking within the same list keeps the visible move labels', () => {
+  const [shown, show] = createSignal(120);
+  let reads = 0;
+  const movers = moves.map(() => ({
+    participant: { gameId: 'fixture', side: 'white' as const },
+    get sideLabel() {
+      reads++;
+      return 'White';
+    },
+  }));
+  mountFrame(
+    () =>
+      frameProps({
+        record: record(moves, { displayedPly: shown(), movers }),
+        onSeek: (ply) => show(ply),
+      }),
+    1440
+  );
+  expect(reads).toBeGreaterThanOrEqual(40);
+  click(moveId(118));
+  reads = 0;
+  click(moveId(119));
+  checkList(119);
+  expect(reads).toBe(1);
+  click(moveId(81));
+  checkList(81);
+  expect(reads).toBeGreaterThanOrEqual(40);
+});

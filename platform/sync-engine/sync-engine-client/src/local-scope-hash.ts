@@ -1,4 +1,5 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { queryProjector } from '@platform/sql-client-shared/interface';
 import { Sql } from '@platform/sql-shared/sql';
 import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
@@ -37,6 +38,9 @@ export async function computeLocalScopeHash(args: {
     },
   };
 
+  const limit = args.query.limit ?? DEFAULT_QUERY_LIMIT;
+  const hash = await projectedHash(args.db, args.query, ctx.env, parsed);
+  if (hash !== undefined) return hash;
   let tables: Readonly<Record<string, readonly QueryRow[]>>;
   try {
     tables = await args.query.run(ctx, parsed);
@@ -44,7 +48,69 @@ export async function computeLocalScopeHash(args: {
     return null;
   }
 
-  const limit = args.query.limit ?? DEFAULT_QUERY_LIMIT;
-  const limited = applyHardLimit(tables, limit);
-  return hashQueryTables(limited);
+  return hashQueryTables(applyHardLimit(tables, limit));
+}
+
+async function projectedHash(
+  db: SqlClient,
+  query: QueryDef<unknown>,
+  env: QueryCtx['env'],
+  params: unknown
+): Promise<string | null | undefined> {
+  const projector = queryProjector(db);
+  const limit = query.limit ?? DEFAULT_QUERY_LIMIT;
+  if (projector === undefined) return undefined;
+  const plan = await captureTables(query, env, params);
+  if (plan === null) return undefined;
+  try {
+    const hash = await projector.read({
+      sql: 'SELECT 1',
+      values: [],
+      projection: { kind: 'hash', tables: plan, limit },
+    });
+    return typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash)
+      ? hash
+      : undefined;
+  } catch {
+    return null;
+  }
+}
+
+async function captureTables(
+  query: QueryDef<unknown>,
+  env: QueryCtx['env'],
+  params: unknown
+): Promise<[string, Pick<Sql<unknown>, 'sql' | 'values'>][] | null> {
+  const reads = new Map<readonly QueryRow[], Sql<unknown>>();
+  let inspected = false;
+  function inspect(): never {
+    inspected = true;
+    throw new Error('Query requires local rows');
+  }
+  async function capture(statement: Sql<unknown>): Promise<QueryRow[]> {
+    const rows = new Proxy<QueryRow[]>([], {
+      get: (_, key) => (key === 'then' ? undefined : inspect()),
+      set: inspect,
+      has: inspect,
+      ownKeys: inspect,
+      getOwnPropertyDescriptor: inspect,
+      defineProperty: inspect,
+      deleteProperty: inspect,
+    });
+    reads.set(rows, statement);
+    return rows;
+  }
+  try {
+    const tables = await query.run({ env, db: { query: capture } }, params);
+    const plan: [string, Pick<Sql<unknown>, 'sql' | 'values'>][] = [];
+    for (const [name, rows] of Object.entries(tables)) {
+      const statement = reads.get(rows);
+      if (statement === undefined) return null;
+      reads.delete(rows);
+      plan.push([name, { sql: statement.sql, values: statement.values }]);
+    }
+    return inspected || reads.size !== 0 || plan.length === 0 ? null : plan;
+  } catch {
+    return null;
+  }
 }

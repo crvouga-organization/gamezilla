@@ -1,4 +1,6 @@
+import { transactionPrograms } from '@platform/sql-client-shared/statements';
 // @io-wall-ok random
+
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { webTabChannels } from '@platform/browser-client/web-tab-channels';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
@@ -7,6 +9,7 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
 import {
   attachPipelinedCommit,
+  attachQueryProjector,
   type PreparedStatement,
   type RunResult,
   type SqlClient,
@@ -327,6 +330,12 @@ function openWebTx(
     prepare,
     transaction: async (innerFn) => innerFn(tx),
   };
+  if (recordOf(begin)['supportsProgram'] === true) {
+    transactionPrograms.set(tx, async (program) => {
+      const result = await transport.request('txProgram', { txId, program });
+      return result === null ? null : recordOf(result);
+    });
+  }
   if (recordOf(begin)['supportsRunBatch'] === true) {
     tx.runBatch = async (statements) => {
       await transport.request('txRunBatch', {
@@ -443,6 +452,20 @@ function createChangeFeed(dbName: string, transport: WebSqlTransport) {
   };
 }
 
+function attachWebProjections(
+  client: WebSqlClient,
+  transport: WebSqlTransport,
+  gate: ConnectionGate
+): void {
+  attachQueryProjector(client, {
+    version: () => crypto.randomUUID(),
+    read: (query) =>
+      query.projection.kind === 'forget'
+        ? transport.request('query', query)
+        : gate.use(() => transport.request('query', query)),
+  });
+}
+
 export function createWebSqlClient(
   dbName: string,
   options: WebSqlClientOptions
@@ -499,6 +522,7 @@ export function createWebSqlClient(
         mode,
       }),
   };
+  attachWebProjections(client, transport, gate);
   attachLifecycle(client, transport, options, gate);
   return client;
 }

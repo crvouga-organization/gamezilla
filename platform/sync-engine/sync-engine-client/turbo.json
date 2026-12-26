@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/async-shared#src",
         "@platform/clock-shared#src",
@@ -20,6 +21,7 @@
         "@platform/sync-engine-results-shared#src",
         "@platform/sync-engine-shared#src",
         "@platform/sync-engine-snapshots-client#src",
+        "@platform/sync-engine-wire-client#src",
         "@platform/uuid-shared#src"
       ]
     }

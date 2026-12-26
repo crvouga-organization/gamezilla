@@ -108,11 +108,17 @@ class ObjectStoreImplCacheApi implements ObjectStore {
     );
   }
 
-  async listKeys(prefix = ''): Promise<readonly string[]> {
+  async listKeys(
+    prefix = '',
+    signal?: AbortSignal
+  ): Promise<readonly string[]> {
+    signal?.throwIfAborted();
     const cache = await this.openCache();
     const urlPrefix = `${CACHE_ORIGIN}/${this.baseDir}/`;
     const keys: string[] = [];
-    for (const req of await cache.keys()) {
+    const requests = await cache.keys();
+    signal?.throwIfAborted();
+    for (const req of requests) {
       if (!req.url.startsWith(urlPrefix)) continue;
       keys.push(decodeURIComponent(req.url.slice(urlPrefix.length)));
     }

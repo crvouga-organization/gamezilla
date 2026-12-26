@@ -3,7 +3,11 @@
 import { deferredModule } from '@platform/async-shared/deferred';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import {
+  monotonicClock,
+  wallClock,
+  wallTimers,
+} from '@platform/clock-shared/wall';
 import {
   wallWebAppLifecycle,
   wallWebClipboard,
@@ -148,6 +152,7 @@ function wallWebAnimationFramePort(): AnimationFramePort {
   const fallback = createTimerAnimationFramePort(wallClock, wallTimers);
   const beforePostPaintListeners = new Set<() => void>();
   return {
+    monotonicNow: monotonicClock.now,
     synchronizedWithPaint:
       typeof globalThis.requestAnimationFrame === 'function',
     request: (callback) => {

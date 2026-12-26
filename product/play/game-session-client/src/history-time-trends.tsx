@@ -9,19 +9,29 @@ import type {
 import { personalGame } from './history-explorer';
 import { clockText } from './replay-time';
 
+function recordedTurn(row: GameHistoryRow) {
+  const turn = row.turnUse;
+  if (
+    !turn ||
+    !personalGame(row) ||
+    !Number.isFinite(turn.spentMs) ||
+    turn.spentMs <= 0
+  )
+    return undefined;
+  const move = row.notation[turn.ply - 1];
+  return move ? { ...turn, move, row } : undefined;
+}
+
+export function hasRecordedTurns(rows: readonly GameHistoryRow[]) {
+  return rows.some(recordedTurn);
+}
+
 export function rankedTurns(rows: readonly GameHistoryRow[]) {
-  const turns = rows.flatMap((row) => {
-    const turn = row.turnUse;
-    if (
-      !turn ||
-      !personalGame(row) ||
-      !Number.isFinite(turn.spentMs) ||
-      turn.spentMs <= 0
-    )
-      return [];
-    const move = row.notation?.[turn.ply - 1];
-    return move ? [{ ...turn, move, row }] : [];
-  });
+  const turns: NonNullable<ReturnType<typeof recordedTurn>>[] = [];
+  for (const row of rows) {
+    const turn = recordedTurn(row);
+    if (turn) turns.push(turn);
+  }
   return turns.sort((a, b) => b.spentMs - a.spentMs);
 }
 
@@ -38,21 +48,27 @@ function windowOfFive(group: DatedTurn[], offset: number) {
   return undefined;
 }
 
-function trends(rows: readonly GameHistoryRow[]) {
+function keepLatest(group: DatedTurn[], turn: DatedTurn) {
+  const before = group.findIndex((other) => other.at < turn.at);
+  if (before >= 0) group.splice(before, 0, turn);
+  else if (group.length < 10) group.push(turn);
+  if (group.length > 10) group.pop();
+}
+
+function trends(turns: ReturnType<typeof rankedTurns>) {
   const groups = new Map<string, DatedTurn[]>();
-  for (const turn of rankedTurns(rows)) {
+  for (const turn of turns) {
     const { endedAt, clock, variant } = turn.row;
     if (!clock || !endedAt) continue;
     const at = Date.parse(endedAt);
     if (!Number.isFinite(at)) continue;
     const key = JSON.stringify([clock, variant]);
     const group = groups.get(key) ?? [];
-    group.push({ ...turn, at });
-    groups.set(key, group);
+    if (!group.length) groups.set(key, group);
+    keepLatest(group, { ...turn, at });
   }
   return [...groups.values()].flatMap((group) => {
     if (group.length < 10) return [];
-    group.sort((a, b) => b.at - a.at);
     const recent = windowOfFive(group, 0);
     const prior = windowOfFive(group, 5);
     if (!recent || !prior) return [];
@@ -64,9 +80,12 @@ function trends(rows: readonly GameHistoryRow[]) {
 
 export function HistoryTimeTrends(props: {
   rows: readonly GameHistoryRow[];
+  ranked?: ReturnType<typeof rankedTurns>;
   onSelect: GameHistoryScreenViewProps['onSelect'];
 }) {
-  const groups = createMemo(() => trends(props.rows));
+  const groups = createMemo(() =>
+    trends(props.ranked ?? rankedTurns(props.rows))
+  );
   return (
     <Show when={groups().length}>
       <Narrative purpose="metadata">

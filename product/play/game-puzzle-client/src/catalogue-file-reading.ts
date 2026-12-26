@@ -1,7 +1,7 @@
 const READ_BYTES = 1024 * 1024;
 
 export function readCatalogueFile(
-  file: File,
+  file: Blob,
   name: string,
   onRead?: (bytes: number) => void
 ): ReadableStream<Uint8Array> {

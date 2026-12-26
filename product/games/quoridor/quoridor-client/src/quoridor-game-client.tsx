@@ -6,10 +6,7 @@ import {
   defineGameClient,
   type GameClientPresentation,
 } from '@product/game-menu-client/game-client';
-import {
-  decodeQuoridor,
-  type QuoridorMode,
-} from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor';
 import { quoridorCues } from '@product/quoridor-shared/quoridor-cues';
 import {
   quoridorFourGameShared,
@@ -40,24 +37,10 @@ function modeName(mode: QuoridorMode): string {
   return t`Classic Quoridor`;
 }
 
-function historyPositionKey(position: string) {
-  const game = decodeQuoridor(position);
-  return JSON.stringify([
-    game.mode,
-    game.size,
-    game.startingWalls,
-    game.turn,
-    game.pawns,
-    game.remaining,
-    [...game.walls].sort(),
-    game.winner,
-  ]);
-}
-
 function presentation(mode: QuoridorMode): GameClientPresentation {
   const fourPlayer = mode !== 'classic';
   return {
-    historyPositionKey,
+    historyPositionKey: quoridorGameShared.capabilities.history.positionKey,
     canFlip: false,
     Study: (props) => (
       <QuoridorStudy

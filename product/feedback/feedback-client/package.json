@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/clock-client": "workspace:*",

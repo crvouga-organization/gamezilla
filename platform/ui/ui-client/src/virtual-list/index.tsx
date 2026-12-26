@@ -26,6 +26,7 @@ import styles from './virtual-list.module.css';
 import {
   createListVirtualizer,
   type ListVirtualizer,
+  useActiveList,
   type VirtualItem,
 } from './virtualizer';
 
@@ -124,6 +125,10 @@ function VirtualRow<ItemT>(props: {
         return (
           <div
             role="listitem"
+            aria-posinset={index + 1}
+            aria-setsize={props.rows.items.length}
+            onFocusIn={() => props.rows.virtualizer.focus(index)}
+            onFocusOut={() => props.rows.virtualizer.focus(null)}
             class={panel().class}
             data-panel-place={panel().place}
             data-index={index}
@@ -350,8 +355,9 @@ function VirtualListHost<ItemT>(props: {
  * `onRefresh` to enable pull-to-refresh.
  */
 export function VirtualList<ItemT>(
-  props: VirtualListProps<ItemT>
+  input: VirtualListProps<ItemT>
 ): JSX.Element {
+  const props = useActiveList(input);
   const edge = useContentEdgePadding();
   const active = useScreenActive();
   let scroller: HTMLDivElement | undefined;

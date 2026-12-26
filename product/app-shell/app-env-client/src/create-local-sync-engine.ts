@@ -9,6 +9,7 @@ import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { WebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
+import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type {
   GetFreshAuthToken,
@@ -43,7 +44,9 @@ import type { ConfigService } from '@product/auth-shared/config-service-types';
 import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
 import { traceBrowserStartup } from './browser-boundaries';
 import {
+  appHeldTopicProgram,
   type ClientPubSubArgs,
+  createMembershipChannels,
   readPubSubUrlFromLocalDb,
   sessionPubSubCredentials,
 } from './create-client-pubsub';
@@ -75,6 +78,7 @@ export type CreateAppLocalSyncEngineArgs = {
   readonly lifecycle?: AppLifecycle | undefined;
   readonly moderation: ModerationRules;
   readonly mutationRegistry?: MutationRegistry | undefined;
+  readonly useAppReplay?: boolean;
   readonly loadMutationRegistry?: (() => Promise<MutationRegistry>) | undefined;
   readonly openSqlClient?: OpenSqlClient | undefined;
   readonly syncLease?: SyncLeasePort | undefined;
@@ -89,11 +93,12 @@ export type CreateAppLocalSyncEngineArgs = {
 
 export type CreateAppLocalSyncEnginePoolArgs = Omit<
   CreateAppLocalSyncEngineArgs,
-  'mutationRegistry' | 'loadMutationRegistry'
+  'mutationRegistry' | 'loadMutationRegistry' | 'useAppReplay'
 >;
 
+declare const __SQLITE_TRANSACTION_PROGRAM__: string | undefined;
 function mutationEnv(args: CreateAppLocalSyncEngineArgs, app: ComposedSubs) {
-  return {
+  const env = {
     ...localSyncActor({
       accountId: args.auth.getAccountId(),
       deviceId: args.auth.getDeviceId() ?? '',
@@ -105,6 +110,20 @@ function mutationEnv(args: CreateAppLocalSyncEngineArgs, app: ComposedSubs) {
     contentRules: args.moderation.current(),
     turnGames: app.turnGames,
   };
+  if (
+    typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string' &&
+    args.useAppReplay &&
+    args.mutationRegistry === undefined &&
+    'sqliteReplay' in app.mutations &&
+    app.mutations.sqliteReplay === true
+  ) {
+    registerMergeProgram(
+      env,
+      __SQLITE_TRANSACTION_PROGRAM__,
+      app.turnGames.games.length > 0
+    );
+  }
+  return env;
 }
 
 function sessionQuerySpecs(
@@ -117,21 +136,6 @@ function sessionQuerySpecs(
       actorId: mutationEnv(args, app).actorId,
     }),
   ];
-}
-
-function createMembershipChannels(args: {
-  readonly auth: SyncClientAuth;
-  readonly userId: string;
-}): {
-  readonly getChannelsCtx: () => ChannelsCtx;
-  readonly onBindTopicRefresh: (refresh: () => void) => void;
-} {
-  return {
-    onBindTopicRefresh: (_refresh) => undefined,
-    getChannelsCtx: () => ({
-      actorId: args.auth.getAccountId() ?? args.userId,
-    }),
-  };
 }
 
 function pushOptions(
@@ -160,6 +164,13 @@ function pushOptions(
       onBindTopicRefresh: pushCtx.onBindTopicRefresh,
       rowImageFanout: true,
       topicMap: app.topicMap,
+      heldTopicProgram: appHeldTopicProgram(
+        app,
+        typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string'
+          ? __SQLITE_TRANSACTION_PROGRAM__
+          : undefined,
+        args.canSubscribe
+      ),
       defaultEntryChannel,
       ...(args.canSubscribe !== undefined
         ? { canSubscribe: args.canSubscribe }
@@ -230,6 +241,20 @@ function webChangeBridge(db: SqlClient) {
   };
 }
 
+function schemaOptions(app: ComposedSubs, db: SqlClient) {
+  return {
+    domainSchema: app.schema,
+    ownerProgram:
+      typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string' &&
+      isChangeNotifyingSqlClient(db) &&
+      'sqliteSchema' in app.mutations &&
+      app.mutations.sqliteSchema === app.schema &&
+      'sqliteCache' in app.mutations &&
+      app.mutations.sqliteCache === app.tableNames,
+    cacheTableNames: app.tableNames,
+  };
+}
+
 function buildEngine(params: {
   readonly args: CreateAppLocalSyncEngineArgs;
   readonly app: ComposedSubs;
@@ -246,10 +271,7 @@ function buildEngine(params: {
   const pubsubUrlHolder = pubsubUrlHolderFor(args.databaseName);
   return createLocalSyncEngine({
     db,
-    localSchema: {
-      domainSchema: app.schema,
-      cacheTableNames: app.tableNames,
-    },
+    localSchema: schemaOptions(app, db),
     ...(args.mutationRegistry !== undefined
       ? { mutationRegistry: args.mutationRegistry }
       : { loadMutationRegistry: args.loadMutationRegistry }),

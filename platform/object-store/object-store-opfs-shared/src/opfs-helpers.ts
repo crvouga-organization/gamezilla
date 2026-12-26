@@ -86,11 +86,13 @@ async function childDirectory(
 
 async function scanDirectory(
   dir: PendingOpfsDir,
-  suffixes: OpfsSuffixes
+  suffixes: OpfsSuffixes,
+  signal?: AbortSignal
 ): Promise<OpfsDirScan> {
   const keys: string[] = [];
   const subdirs: PendingOpfsDir[] = [];
   for await (const name of dir.handle.keys()) {
+    signal?.throwIfAborted();
     if (name.endsWith(suffixes.meta)) continue;
     if (name.endsWith(suffixes.bin)) {
       keys.push(joinRel(dir.rel, name.slice(0, -suffixes.bin.length)));
@@ -100,16 +102,19 @@ async function scanDirectory(
     if (child !== null)
       subdirs.push({ handle: child, rel: joinRel(dir.rel, name) });
   }
+  signal?.throwIfAborted();
   return { keys, subdirs };
 }
 
 async function scanSubdirectory(
   dir: PendingOpfsDir,
-  suffixes: OpfsSuffixes
+  suffixes: OpfsSuffixes,
+  signal?: AbortSignal
 ): Promise<OpfsDirScan> {
   try {
-    return await scanDirectory(dir, suffixes);
+    return await scanDirectory(dir, suffixes, signal);
   } catch {
+    signal?.throwIfAborted();
     return { keys: [], subdirs: [] };
   }
 }
@@ -126,19 +131,20 @@ function absorbScan(
 export async function walkOpfsKeys(
   dir: OpfsDirHandle,
   relDir: string,
-  suffixes: OpfsSuffixes
+  suffixes: OpfsSuffixes,
+  signal?: AbortSignal
 ): Promise<string[]> {
   const keys: string[] = [];
   const pending: PendingOpfsDir[] = [];
   absorbScan(
     keys,
     pending,
-    await scanDirectory({ handle: dir, rel: relDir }, suffixes)
+    await scanDirectory({ handle: dir, rel: relDir }, suffixes, signal)
   );
   for (let visited = 1; visited < MAX_OPFS_DIRECTORIES; visited++) {
     const next = pending.pop();
     if (next === undefined) return keys;
-    absorbScan(keys, pending, await scanSubdirectory(next, suffixes));
+    absorbScan(keys, pending, await scanSubdirectory(next, suffixes, signal));
   }
   if (pending.length === 0) return keys;
   throw new RangeError(`OPFS tree exceeds ${MAX_OPFS_DIRECTORIES} directories`);

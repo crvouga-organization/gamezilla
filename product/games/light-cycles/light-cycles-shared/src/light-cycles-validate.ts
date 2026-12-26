@@ -35,8 +35,7 @@ function matchesConfig(
     state.height === config.height &&
     state.targetScore === config.targetScore &&
     state.maxRounds === config.maxRounds &&
-    count(state.round, 1, config.maxRounds) &&
-    count(state.phaseTick, 0, Number.MAX_SAFE_INTEGER)
+    count(state.round, 1, config.maxRounds)
   );
 }
 
@@ -123,7 +122,7 @@ function validScores(state: LightCyclesState): boolean {
   return !state.scores.some((_, index) => reachedTarget(state, index));
 }
 
-function validCountdown(state: LightCyclesState, config: LightCyclesConfig) {
+function validCountdown(state: LightCyclesState) {
   const start = lightCyclesRoundStart(
     state.seats,
     { width: state.width, height: state.height },
@@ -131,7 +130,6 @@ function validCountdown(state: LightCyclesState, config: LightCyclesConfig) {
     state.trailLimit
   );
   return (
-    state.phaseTick < config.countdownTicks &&
     state.trails === start.trails &&
     state.riders.every((rider, index) => {
       const spawn = present(start.riders[index], 'start.riders[index]');
@@ -155,7 +153,7 @@ function validRoundWinner(state: LightCyclesState): boolean {
 
 function validResult(state: LightCyclesState): boolean {
   const result = state.result;
-  if (result === null || state.phaseTick !== 0) return false;
+  if (result === null) return false;
   if (result.reason === 'round limit')
     return (
       state.round === state.maxRounds &&
@@ -169,20 +167,16 @@ function validResult(state: LightCyclesState): boolean {
   );
 }
 
-function validPhase(state: LightCyclesState, config: LightCyclesConfig) {
+function validPhase(state: LightCyclesState) {
   const playing = state.phase === 'countdown' || state.phase === 'running';
   if (playing) {
     if (state.result !== null) return false;
     if ((state.roundWinner === null) !== (state.round === 1)) return false;
-    return state.phase === 'running' || validCountdown(state, config);
+    return state.phase === 'running' || validCountdown(state);
   }
   if (!validRoundWinner(state)) return false;
   if (state.phase === 'completed') return validResult(state);
-  return (
-    state.result === null &&
-    state.round < state.maxRounds &&
-    state.phaseTick < config.roundOverTicks
-  );
+  return state.result === null && state.round < state.maxRounds;
 }
 
 function validStorm(state: LightCyclesState): boolean {
@@ -231,6 +225,18 @@ function validTails(state: LightCyclesState): boolean {
   return total === painted;
 }
 
+export function validLightCyclesTick(
+  state: LightCyclesState,
+  config: LightCyclesConfig
+): boolean {
+  const { phaseTick, phase } = state;
+  if (!count(phaseTick, 0, Number.MAX_SAFE_INTEGER) || !validStorm(state))
+    return false;
+  if (phase === 'countdown') return phaseTick < config.countdownTicks;
+  if (phase === 'round-over') return phaseTick < config.roundOverTicks;
+  return phase !== 'completed' || phaseTick === 0;
+}
+
 function validGlide({ glide }: LightCyclesState) {
   return glide === undefined || (glide >= 0 && glide <= 1);
 }
@@ -242,12 +248,12 @@ export function isValidLightCyclesState(
     validGlide(state) &&
     validShape(state, config) &&
     validCourse(state) &&
-    validStorm(state) &&
+    validLightCyclesTick(state, config) &&
     validRiders(state, config) &&
     validTails(state) &&
     validCrashes(state) &&
     validScores(state) &&
-    validPhase(state, config)
+    validPhase(state)
   );
 }
 

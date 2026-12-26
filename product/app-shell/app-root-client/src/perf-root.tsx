@@ -1,5 +1,9 @@
 import { deferredModule } from '@platform/async-shared/deferred';
-import { useTimers } from '@platform/clock-client/solid';
+import {
+  useOptionalVisibilityPort,
+  useTimers,
+  type VisibilityPort,
+} from '@platform/clock-client/solid';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   EMPTY_PERF_SNAPSHOT,
@@ -16,7 +20,10 @@ import { PerfSamplerProvider } from './perf-sampler-context';
 
 const WALL_PERF = deferredModule(() => import('./wall'));
 
-function createDeferredWallPerfSampler(timers: Timers): PerfSampler {
+function createDeferredWallPerfSampler(
+  timers: Timers,
+  visibility: VisibilityPort | undefined
+): PerfSampler {
   const listeners = new Set<PerfListener>();
   let inner: PerfSampler | null = null;
   let innerUnsubs: (() => void)[] = [];
@@ -39,7 +46,7 @@ function createDeferredWallPerfSampler(timers: Timers): PerfSampler {
       loading = true;
       void WALL_PERF.load().then(
         ({ createWallPerfSampler }) => {
-          attachInner(createWallPerfSampler({ timers }));
+          attachInner(createWallPerfSampler({ timers, visibility }));
         },
         () => {
           loading = false;
@@ -91,7 +98,8 @@ export function PerfRoot(props: {
 }): JSX.Element {
   const timers = useTimers();
   const sampler =
-    untrack(() => props.sampler) ?? createDeferredWallPerfSampler(timers);
+    untrack(() => props.sampler) ??
+    createDeferredWallPerfSampler(timers, untrack(useOptionalVisibilityPort));
   return (
     <PerfHudPreferenceProvider>
       <PerfHudGate sampler={sampler}>{props.children}</PerfHudGate>

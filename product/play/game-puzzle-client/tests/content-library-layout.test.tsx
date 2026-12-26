@@ -369,3 +369,41 @@ test('returning from a pack restores the library scroll for its game and space',
   flush();
   expect(screen.getByTestId('content-library').scrollTop).toBe(0);
 });
+
+test('a long catalogue only draws nearby editions and retains focus across a refresh', () => {
+  let reads = 0;
+  const editions = Array.from({ length: 300 }, (_, index) => ({
+    ...PUBLISHED_PUZZLE,
+    get id() {
+      reads++;
+      return 'edition-' + String(index);
+    },
+    title: 'Puzzle ' + String(index),
+  }));
+  const [published, refresh] = createSignal(editions);
+  const played: string[] = [];
+  const view = mergeProps(VIEW, {
+    get published() {
+      return published();
+    },
+    onPlay: (id: string) => played.push(id),
+  });
+  const phone = { width: 390, height: 720 };
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={phone} collection={phone}>
+      {libraryView(view)}
+    </TaskContext>
+  ));
+  const card = screen.getByTestId('content-published-edition-0');
+  card.focus();
+  expect(
+    document.querySelectorAll('[data-testid^="content-published-"]').length
+  ).toBeLessThan(30);
+  expect(reads).toBeLessThan(editions.length);
+  refresh(editions.map((entry) => ({ ...entry, title: 'Updated' })));
+  flush();
+  expect(document.activeElement).toBe(card);
+  expect(card.textContent).toContain('Updated');
+  fireEvent.click(card);
+  expect(played).toEqual(['edition-0']);
+});

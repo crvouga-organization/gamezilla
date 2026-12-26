@@ -61,6 +61,7 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",

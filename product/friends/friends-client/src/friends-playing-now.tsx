@@ -199,31 +199,31 @@ export function liveFriendsFirst<T extends { readonly userId: string }>(
     { readonly hosting: boolean; readonly spaceId: string }
   >
 ): T[] {
-  const rank = (friend: T): number => {
-    const space = live.get(friend.userId);
-    if (space === undefined) return 2;
-    return space.hosting ? 0 : 1;
-  };
-  const byRank = friends
-    .map((friend, index) => ({ friend, index }))
-    .sort((a, b) => rank(a.friend) - rank(b.friend) || a.index - b.index);
-  const roomOrder = new Map<string, number>();
-  for (const { friend } of byRank) {
-    const space = live.get(friend.userId);
-    if (space !== undefined && !roomOrder.has(space.spaceId)) {
-      roomOrder.set(space.spaceId, roomOrder.size);
+  const rooms = new Map<string, T[]>();
+  const offline: T[] = [];
+  for (const hosting of [true, false]) {
+    for (const friend of friends) {
+      const space = live.get(friend.userId);
+      if (space === undefined && !hosting) offline.push(friend);
+      if (space === undefined || space.hosting !== hosting) continue;
+      const group = rooms.get(space.spaceId) ?? [];
+      group.push(friend);
+      rooms.set(space.spaceId, group);
     }
   }
-  const room = (friend: T): number => {
-    const space = live.get(friend.userId);
-    return space === undefined
-      ? roomOrder.size
-      : (roomOrder.get(space.spaceId) ?? roomOrder.size);
-  };
-  return byRank
-    .map((entry, order) => ({ ...entry, order }))
-    .sort((a, b) => room(a.friend) - room(b.friend) || a.order - b.order)
-    .map((entry) => entry.friend);
+  return flattenRooms(rooms, offline);
+}
+
+function flattenRooms<T>(
+  rooms: ReadonlyMap<string, readonly T[]>,
+  offline: readonly T[]
+): T[] {
+  const ordered: T[] = [];
+  for (const group of rooms.values()) {
+    for (const friend of group) ordered.push(friend);
+  }
+  for (const friend of offline) ordered.push(friend);
+  return ordered;
 }
 
 export function usePlayingRooms(
@@ -237,8 +237,10 @@ export function usePlayingRooms(
     if (live.isLoading() || liveTitles.isLoading() || open.isLoading())
       return [];
     const rooms = new Map<string, RoomFriend[]>();
-    for (const friend of liveFriendsFirst(friends(), live.byPerson())) {
-      const space = live.byPerson().get(friend.userId);
+    const byPerson = live.byPerson();
+    const openIds = new Set(open.spaceIds());
+    for (const friend of liveFriendsFirst(friends(), byPerson)) {
+      const space = byPerson.get(friend.userId);
       if (space === undefined) continue;
       const entries = rooms.get(space.spaceId) ?? [];
       entries.push({ friend, hosting: space.hosting });
@@ -249,7 +251,7 @@ export function usePlayingRooms(
         spaceId,
         title: liveTitles.titles().get(spaceId) ?? null,
         friends: entries,
-        action: open.spaceIds().includes(spaceId) ? 'open' : 'join',
+        action: openIds.has(spaceId) ? 'open' : 'join',
         onJoin: () => openSpaceDetail(router, spaceId),
       })
     );

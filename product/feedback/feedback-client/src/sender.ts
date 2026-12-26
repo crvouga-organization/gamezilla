@@ -5,6 +5,7 @@ import type {
   BugReportFiles,
   BugReportSubmission,
 } from '@product/feedback-shared/types';
+import { toBlobPart } from './media-bytes';
 
 export type SendOutcome = 'sent' | 'limit' | 'later' | 'failed';
 
@@ -14,14 +15,6 @@ export type SendBugReport = (
 ) => Promise<SendOutcome>;
 
 export const SEND_DEADLINE_MS = 120_000;
-
-function toBlobPart(bytes: Uint8Array): BlobPart {
-  return bytes.buffer instanceof ArrayBuffer &&
-    bytes.byteOffset === 0 &&
-    bytes.byteLength === bytes.buffer.byteLength
-    ? bytes.buffer
-    : bytes.slice();
-}
 
 function outcomeOf(status: number): SendOutcome {
   if (status >= 200 && status < 300) return 'sent';

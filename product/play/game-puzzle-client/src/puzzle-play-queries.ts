@@ -1,5 +1,8 @@
 import sql, { empty } from '@platform/sql-shared/sql';
-import { createQuery } from '@platform/sync-engine-client/create-query';
+import {
+  createMappedQuery,
+  createQuery,
+} from '@platform/sync-engine-client/create-query';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
@@ -175,6 +178,7 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
   const myId = useMyId();
   const query = () => sql<InteractionSqlRow>`
       SELECT
+        id,
         activity_order,
         puzzle_id,
         kind,
@@ -189,15 +193,15 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
       ORDER BY ${newestPuzzleInteractions}, id DESC
       LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
-  const { rows, isLoading } = createQuery(query);
+  const { rows, isLoading } = createMappedQuery(query, interactionRowFromSql);
   return {
-    rows: createMemo(() => rows().map(interactionRowFromSql).reverse()),
+    rows: createMemo(() => rows().toReversed()),
     ready: createMemo(() => myId().length > 0 && !isLoading()),
   };
 }
 
 type InteractionHistory = {
-  readonly rows: Accessor<PuzzleInteractionRow[]>;
+  readonly rows: Accessor<readonly PuzzleInteractionRow[]>;
   readonly isLoading: Accessor<boolean>;
 };
 
@@ -210,6 +214,7 @@ function useInteractionHistory(
   const { namespace } = usePuzzleGame();
   const query = () => sql<InteractionSqlRow>`
       SELECT
+        id,
         activity_order,
         puzzle_id,
         kind,
@@ -225,9 +230,9 @@ function useInteractionHistory(
       ORDER BY ${newestPuzzleInteractions}, id ASC
       LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
-  const { rows, isLoading } = createQuery(query);
+  const { rows, isLoading } = createMappedQuery(query, interactionRowFromSql);
   return {
-    rows: createMemo(() => rows().map(interactionRowFromSql)),
+    rows,
     isLoading: createMemo(() => ownerId().length > 0 && isLoading()),
   };
 }

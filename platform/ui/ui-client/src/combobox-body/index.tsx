@@ -2,7 +2,6 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComboboxKeyEvent } from '@platform/ui-shared/combobox-key-nav';
 import type {
-  ComboboxOption,
   ComboboxRenderOption,
   ComboboxValue,
 } from '@platform/ui-shared/combobox-types';
@@ -15,12 +14,13 @@ import { ComboboxSearch } from '../combobox-search/index';
 import { LoadingState } from '../loading-state/index';
 import { ModalButton, ModalFooter } from '../modal-parts/index';
 import { Notice } from '../notice/index';
+import type { ComboboxResults } from '../use-combobox-controller';
 
 export type ComboboxBodyProps<T extends ComboboxValue> = {
   query: string;
   setQuery: (query: string) => void;
   searchPlaceholder: LocalizedString;
-  options: readonly ComboboxOption<T>[];
+  options: ComboboxResults<T>;
   value: T | null;
   values: ReadonlySet<T> | undefined;
   highlightedIndex: number;

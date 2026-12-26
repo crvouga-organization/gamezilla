@@ -25,6 +25,7 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
 }
 
 export function createAppSyncEnginePool(options: {
+  readonly useAppReplay?: boolean;
   readonly globalKey?: string | undefined;
   readonly loadMutations: () => Promise<MutationRegistry>;
 }): AppSyncEnginePool {
@@ -42,6 +43,7 @@ export function createAppSyncEnginePool(options: {
           return engine.createAppLocalSyncEngine({
             ...args,
             loadMutationRegistry: loadMutations,
+            useAppReplay: options.useAppReplay === true,
           });
         })
       );

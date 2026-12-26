@@ -7,12 +7,13 @@ import type {
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
-import type {
-  QueryRequestItem,
-  QueryResponse,
-} from '@platform/sync-engine-shared/v2';
+import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
+import type {
+  PostQueries,
+  SyncQueryResponse,
+} from '@platform/sync-engine-wire-client/query-wire-response';
 import {
   askedFor,
   isHttpNetworkError,
@@ -45,9 +46,7 @@ export type SweepEntry = PendingEntry;
 
 export type SubscriptionSweepContext = {
   readonly db: SqlClient;
-  readonly postQueries: (
-    requests: readonly QueryRequestItem[]
-  ) => Promise<readonly QueryResponse[]>;
+  readonly postQueries: PostQueries;
   readonly getMergeDeps: () => MergeApplierDeps;
   readonly queryRegistry?: QueryRegistry;
   readonly onError: (error: unknown) => void;
@@ -57,7 +56,7 @@ export type SubscriptionSweepContext = {
     notice: QueryRetryNotice | null
   ) => void;
   readonly onScopeSettled?: (scope: string) => void;
-  readonly onAnswered?: (scope: string, response: QueryResponse) => void;
+  readonly onAnswered?: (scope: string, response: SyncQueryResponse) => void;
   readonly rereadIfReadBeforeAck?: (scope: string) => boolean;
   readonly askAgain?: (scope: string) => void;
   readonly ensureBusWatch: () => void;
@@ -240,7 +239,7 @@ async function fitsContract(
 async function settleResultSnapshot(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
-  response: Extract<QueryResponse, { status: 'ok'; result: unknown }>,
+  response: Extract<SyncQueryResponse, { status: 'ok'; result: unknown }>,
   settlement: Settlement
 ): Promise<boolean> {
   const contract = ctx.queryRegistry?.[entry.spec.name];
@@ -288,7 +287,7 @@ async function settleResultSnapshot(
 async function settleEntitySnapshot(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
-  response: Extract<QueryResponse, { status: 'ok'; tables: unknown }>,
+  response: Extract<SyncQueryResponse, { status: 'ok'; tables: unknown }>,
   settlement: Settlement
 ): Promise<boolean> {
   let rebasedPending = false;
@@ -321,7 +320,7 @@ async function settleEntitySnapshot(
 async function handleNonNotModifiedResponse(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
-  response: Exclude<QueryResponse, { status: 'not_modified' }>,
+  response: Exclude<SyncQueryResponse, { status: 'not_modified' }>,
   settlement: Settlement
 ): Promise<boolean> {
   if (response.status === 'retry_later') {
@@ -395,7 +394,7 @@ function recordClean(
 async function applyEntryResponse(input: {
   readonly args: Parameters<typeof applySweepResponses>[0];
   readonly entry: SweepEntry;
-  readonly response: QueryResponse;
+  readonly response: SyncQueryResponse;
   readonly deferred: DeferredNotModified[];
   readonly newlyClean: CleanCandidate[];
 }): Promise<void> {
@@ -423,7 +422,7 @@ export async function applySweepResponses(args: {
   readonly ctx: SubscriptionSweepContext;
   readonly active: readonly SweepEntry[];
   readonly gens: Map<string, number>;
-  readonly responses: readonly QueryResponse[];
+  readonly responses: readonly SyncQueryResponse[];
   readonly cleanBeforeSweep?: ReadonlySet<string>;
   readonly verifiedCleanScopes?: ReadonlySet<string>;
   readonly startScopeVersions?: ReadonlyMap<string, number>;

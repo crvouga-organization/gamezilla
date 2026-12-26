@@ -2,8 +2,36 @@ import { InlineVirtualList } from '@platform/ui-client/inline-virtual-list';
 import { List } from '@platform/ui-client/list';
 import { ScreenBodyVirtualList } from '@platform/ui-client/screen-body-virtual-list';
 import type { JSX } from '@solidjs/web';
-import { For, Show, untrack } from 'solid-js';
+import { type Accessor, createMemo, For, Show, untrack } from 'solid-js';
 import { membershipAt, recordEstimate } from './listing-policy';
+
+export function RecordList<T>(props: {
+  readonly items: readonly T[];
+  readonly identify: (item: T) => string;
+  readonly testId?: string;
+  readonly children: (
+    row: Accessor<NonNullable<T>>,
+    index: number
+  ) => JSX.Element;
+}): JSX.Element {
+  const ids = createMemo(() => props.items.map(props.identify));
+  return (
+    <InlineVirtualList
+      items={ids()}
+      keyExtractor={(id) => id}
+      estimateSize={recordEstimate('activity')}
+      dataSet={
+        props.testId === undefined ? undefined : { testid: props.testId }
+      }
+      panel
+      renderItem={(_, index) => (
+        <Show when={props.items[index]}>
+          {(item) => props.children(item, index)}
+        </Show>
+      )}
+    />
+  );
+}
 
 type EntriesProps<T> = {
   readonly items: readonly T[];

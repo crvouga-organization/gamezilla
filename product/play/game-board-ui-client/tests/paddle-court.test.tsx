@@ -246,3 +246,35 @@ test('a court tap leaves a target to reach, cancellation stops it', () => {
   fireEvent.pointerCancel(view.element, point);
   expect(view.directions).toEqual([['first', 0]]);
 });
+
+test('a drag skips duplicate targets and refreshes its bounds after scrolling', () => {
+  const view = court(['first']);
+  let top = 0;
+  let reads = 0;
+  view.element.getBoundingClientRect = () => {
+    reads++;
+    return new DOMRect(0, top, 600, 400);
+  };
+  const contact = {
+    pointerId: 1,
+    pointerType: 'touch',
+    clientX: 100,
+    clientY: 100,
+  };
+  fireEvent.pointerDown(view.element, contact);
+  for (let i = 0; i < 20; i++) fireEvent.pointerMove(view.element, contact);
+  expect(reads).toBe(1);
+  expect(view.targets).toEqual([['first', 0.25]]);
+  top = 50;
+  const win = view.element.ownerDocument.defaultView;
+  if (win) {
+    const Scroll = eventConstructor(win);
+    win.dispatchEvent(new Scroll('scroll'));
+  }
+  fireEvent.pointerMove(view.element, contact);
+  expect(reads).toBe(2);
+  expect(view.targets).toEqual([
+    ['first', 0.25],
+    ['first', 0.125],
+  ]);
+});

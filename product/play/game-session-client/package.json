@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
     "@platform/clock-client": "workspace:*",
@@ -58,6 +59,7 @@
     "@product/spaces-client": "workspace:*",
     "@product/spaces-shared": "workspace:*",
     "@product/turn-game-client": "workspace:*",
+    "@product/ui-records-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
@@ -68,6 +70,7 @@
     "@platform/observability-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
     "@platform/room-adapter-memory-shared": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
     "@platform/sql-client-sqlite-server": "workspace:*",
     "@platform/ui-evidence-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",

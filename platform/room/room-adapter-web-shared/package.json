@@ -12,9 +12,11 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/message-shared": "workspace:*",
+    "@platform/pubsub-websocket-shared": "workspace:*",
     "@platform/room-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*"
   },

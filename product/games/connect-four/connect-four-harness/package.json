@@ -25,7 +25,9 @@
     "@product/test-world-harness": "workspace:*"
   },
   "devDependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",

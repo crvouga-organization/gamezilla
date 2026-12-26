@@ -1,6 +1,17 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { ObjectStore } from './interface';
 
+export async function objectSize(
+  store: ObjectStore,
+  key: string
+): Promise<number | null> {
+  if (store.size) return store.size(key);
+  const stored = await store.get(key);
+  if (!stored) return null;
+  await stored.body.cancel();
+  return stored.size;
+}
+
 export async function readBytes(
   stream: ReadableStream<Uint8Array>
 ): Promise<Uint8Array> {

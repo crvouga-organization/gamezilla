@@ -242,10 +242,10 @@ function useFrameState(props: FrameProps) {
   const model = props.model;
   const review = useGameSessionReview(model);
   const heard = useHeardTable(model);
-  const live = useLiveCompanion(model);
+  const live = useLiveCompanion(model, review.currentMoves);
   const reviewed = useFrameReview(model, review);
   const board = useFrameBoard(model, review, heard.arrival, () =>
-    review.live() ? live.pointed() : reviewed.pointed(review.displayedPly())
+    review.live() ? live.pointed() : reviewed.pointed(review.boardPly())
   );
   const refusal = useRefusalText();
   const status = useStageStatus(model, board);

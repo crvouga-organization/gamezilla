@@ -18,6 +18,7 @@ import type {
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
 import {
+  collectSubscriptionTopics,
   defineTopicMap,
   resolveTopicsByRow,
   type TopicMap,
@@ -126,6 +127,20 @@ function mergeTopicEntry(
             return rows.map((_, i) =>
               uniqueTopics(left[i] ?? [], right[i] ?? [])
             );
+          },
+        }
+      : {}),
+    ...(base.subscribeTopicsForRows || extra.subscribeTopicsForRows
+      ? {
+          subscribeTopicsForRows: (rows, ctx, held) => {
+            const topics = new Set<Topic>();
+            const add = (values: readonly Topic[]) => {
+              for (const topic of values) topics.add(topic);
+            };
+            const batch = { rows, ctx, held };
+            collectSubscriptionTopics(base, batch, add);
+            collectSubscriptionTopics(extra, batch, add);
+            return [...topics];
           },
         }
       : {}),

@@ -16,19 +16,21 @@ import {
 import {
   canCollapseQuery,
   collapseSearchSeparators,
-  escapeLikePattern,
   normalizeSearchQuery,
   type SearchableUserFields,
   scoreUserSearchMatch,
   tokenizeSearchQuery,
   typoAnchorChunks,
-  usernamePrefixBounds,
 } from '@product/user-search-shared/user-search-match';
 import {
   USER_SEARCH_MAX_RESULTS,
   USER_SEARCH_RATE_LIMIT,
   USER_SEARCH_RATE_WINDOW_MS,
 } from '@product/user-search-shared/user-search-types';
+import {
+  escapeLikePattern,
+  usernamePrefixBounds,
+} from '@product/user-search-shared/username-prefix';
 import { privacyFromRow } from './social-privacy-db';
 
 const MAX_QUERY_TOKENS = 6;

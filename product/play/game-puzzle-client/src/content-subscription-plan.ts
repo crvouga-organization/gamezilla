@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
 import type { SyncEngineQuerySubscriptionSpec } from '@platform/sync-engine-client/sync-engine-port';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
@@ -50,25 +51,26 @@ function openedRootIds(view: ContentSubject, attempt: Attempt | undefined) {
   ];
 }
 
-function definitionItems(selection: Selection, rootIds: readonly string[]) {
+function selectedDefinitions(selection: Selection, rootIds: readonly string[]) {
   const { content, subject: view } = selection;
-  const document =
-    view.kind === 'builder'
-      ? content.documents.find((entry) => entry.id === view.documentId)
-      : undefined;
-  const draft = content.drafts.find(
-    (entry) => entry.id === document?.working_draft_id
-  );
-  const definitions = content.revisions
-    .filter(
-      (edition) => rootIds.includes(edition.id) && edition.kind === 'pack'
-    )
-    .map((edition) => edition.definition);
-  if (document?.kind === 'pack' && draft !== undefined)
-    definitions.push(draft.definition);
-  return definitions.flatMap(
-    (definition) => decodePackDefinition(definition)?.items ?? []
-  );
+  const packIds: string[] = [];
+  const definitions: string[] = [];
+  for (const id of rootIds) {
+    const pack = content.revisions.find((edition) => edition.id === id);
+    if (pack?.kind !== 'pack') continue;
+    packIds.push(id);
+    definitions.push(pack.definition);
+  }
+  if (view.kind === 'builder') {
+    const doc = content.documents.find((entry) => entry.id === view.documentId);
+    if (doc?.kind === 'pack') {
+      const draft = content.drafts.find(
+        (entry) => entry.id === doc.working_draft_id
+      );
+      if (draft) definitions.push(draft.definition);
+    }
+  }
+  return { packIds, definitions };
 }
 
 function selectedRootIds(selection: Selection): string[] {
@@ -136,10 +138,7 @@ function viewRequests(selection: Selection): Plan {
   }
 }
 
-function editionRequests(
-  rootIds: readonly string[],
-  items: PackDefinition['items']
-): Plan {
+function editionRequests(rootIds: readonly string[], items: PackItems): Plan {
   return [
     ...batches('puzzleContentEditions', editionIdsOf(rootIds, items)),
     ...batches(
@@ -151,10 +150,7 @@ function editionRequests(
   ];
 }
 
-function editionIdsOf(
-  rootIds: readonly string[],
-  items: PackDefinition['items']
-): string[] {
+function editionIdsOf(rootIds: readonly string[], items: PackItems): string[] {
   return [
     ...rootIds,
     ...items.flatMap((item) =>
@@ -163,10 +159,7 @@ function editionIdsOf(
   ];
 }
 
-function rootBatchRequests(
-  rootIds: readonly string[],
-  items: PackDefinition['items']
-): Plan {
+function rootBatchRequests(rootIds: readonly string[], items: PackItems): Plan {
   return [
     ...editionRequests(rootIds, items),
     ...batches(
@@ -191,55 +184,135 @@ function packRequests(gameId: string, revisionId: string): Plan {
   ];
 }
 
-export function contentSubscriptionPlan(selection: Selection): Plan {
-  const rootIds = selectedRootIds(selection);
-  const packIds = rootIds.filter((id) =>
-    selection.content.revisions.some(
-      (entry) => entry.id === id && entry.kind === 'pack'
+type PackItems = readonly PackDefinition['items'][number][];
+
+export function createPackDefinitionItemsCache(capacity = 256) {
+  const cache = createBoundedCache<string, PackItems>(capacity);
+  function items(definition: string): PackItems {
+    const cached = cache.get(definition);
+    if (cached) return cached;
+    const decoded = decodePackDefinition(definition)?.items ?? [];
+    cache.set(definition, decoded);
+    return decoded;
+  }
+  return { items, clear: cache.clear };
+}
+
+function remember() {
+  let last: { keys: readonly string[]; requests: Plan } | undefined;
+  function read(keys: readonly string[], build: () => Plan) {
+    const entry = last;
+    if (
+      entry?.keys.length === keys.length &&
+      keys.every((key, index) => key === entry.keys[index])
     )
-  );
-  return [
-    ...sharedRequests(selection),
-    ...viewRequests(selection),
-    ...rootBatchRequests(rootIds, definitionItems(selection, rootIds)),
-    ...batches('puzzleContentEditions', selection.dailyEditionIds ?? []),
+      return entry.requests;
+    const requests = build();
+    last = { keys, requests };
+    return requests;
+  }
+  return {
+    read,
+    clear: () => {
+      last = undefined;
+    },
+  };
+}
+
+type Items = ReturnType<typeof createPackDefinitionItemsCache>['items'];
+type Reuse = ReturnType<typeof remember>['read'];
+
+function subscribe(selection: Selection, items: Items, reuse: Reuse) {
+  const rootIds = selectedRootIds(selection);
+  const { packIds, definitions } = selectedDefinitions(selection, rootIds);
+  const common = sharedRequests(selection);
+  const view = viewRequests(selection);
+  const daily = selection.dailyEditionIds ?? [];
+  const key = JSON.stringify([rootIds, packIds, common, view, daily]);
+  return reuse([key, ...definitions], () => [
+    ...common,
+    ...view,
+    ...rootBatchRequests(rootIds, definitions.flatMap(items)),
+    ...batches('puzzleContentEditions', daily),
     ...packIds.flatMap((id) => packRequests(selection.gameId, id)),
-  ];
+  ]);
 }
 
 const MAX_PRELOAD_EDITION_IDS = 80;
 
-export function contentPreloadPlan(selection: Selection): Plan {
-  const { content, gameId } = selection;
+function preload({ content, gameId }: Selection, decode: Items, reuse: Reuse) {
   const loaded = new Set(content.revisions.map((edition) => edition.id));
-  const packs = content.revisions.filter(
-    (edition) => edition.kind === 'pack' && isBundledContent(edition.id)
-  );
-  if (packs.length === 0) return [];
-  const requests: Plan = [
-    { name: 'puzzleContentPackProgress', params: { gameId } },
-  ];
-  let plannedEditionIds = 0;
-  for (const pack of packs) {
-    const items = decodePackDefinition(pack.definition)?.items ?? [];
-    const hydrated =
-      items.length > 0 &&
+  const packs: { id: string; items: PackItems }[] = [];
+  const key = [gameId];
+  let total = 0;
+  let any = false;
+  for (const pack of content.revisions) {
+    if (pack.kind !== 'pack' || !isBundledContent(pack.id)) continue;
+    any = true;
+    const items = decode(pack.definition);
+    if (
+      items.length &&
       items.every(
         (item) => item.revisionId !== null && loaded.has(item.revisionId)
-      );
-    if (hydrated) continue;
-    const packEditionIds = new Set(editionIdsOf([pack.id], items)).size;
-    if (
-      plannedEditionIds > 0 &&
-      plannedEditionIds + packEditionIds > MAX_PRELOAD_EDITION_IDS
-    ) {
-      break;
-    }
-    plannedEditionIds += packEditionIds;
-    requests.push(
-      ...editionRequests([pack.id], items),
-      ...packItemsRequest(pack.id)
-    );
+      )
+    )
+      continue;
+    const count = new Set(editionIdsOf([pack.id], items)).size;
+    if (total > 0 && total + count > MAX_PRELOAD_EDITION_IDS) break;
+    total += count;
+    packs.push({ id: pack.id, items });
+    key.push(pack.id, pack.definition);
   }
-  return requests;
+  key.push(String(any));
+  return reuse(key, () => {
+    if (!any) return [];
+    const requests: Plan = [
+      { name: 'puzzleContentPackProgress', params: { gameId } },
+    ];
+    for (const pack of packs)
+      requests.push(
+        ...editionRequests([pack.id], pack.items),
+        ...packItemsRequest(pack.id)
+      );
+    return requests;
+  });
+}
+
+export function createContentPlanMemo() {
+  const cache = createPackDefinitionItemsCache();
+  const current = remember();
+  const upcoming = remember();
+  let latest:
+    | { gameId: string; revisions: ContentLibrary['revisions']; requests: Plan }
+    | undefined;
+  function preloadRequests(selection: Selection) {
+    const {
+      gameId,
+      content: { revisions },
+    } = selection;
+    if (latest?.revisions === revisions && latest.gameId === gameId)
+      return latest.requests;
+    const requests = preload(selection, cache.items, upcoming.read);
+    latest = { gameId, revisions, requests };
+    return requests;
+  }
+  return {
+    subscription: (selection: Selection) =>
+      subscribe(selection, cache.items, current.read),
+    preload: preloadRequests,
+    clear() {
+      latest = undefined;
+      current.clear();
+      upcoming.clear();
+      cache.clear();
+    },
+  };
+}
+
+export function contentSubscriptionPlan(selection: Selection) {
+  return createContentPlanMemo().subscription(selection);
+}
+
+export function contentPreloadPlan(selection: Selection) {
+  return createContentPlanMemo().preload(selection);
 }

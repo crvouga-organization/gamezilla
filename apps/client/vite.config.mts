@@ -9,7 +9,10 @@ import {
   workspaceOwner,
   workspaceTier,
 } from '@platform/fs-server/workspaces';
-import { sqliteWebAssets } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
+import {
+  sqliteTransactionProgram,
+  sqliteWebAssets,
+} from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import {
   CLIENT_BOOT_ENTRIES,
@@ -86,6 +89,14 @@ function productPlugins(
       opening: '/src/main.tsx',
       openingGroups,
       bootEntries: [...bootEntries, ...DEFERRED_SCREEN_ENTRIES],
+    }),
+    sqliteTransactionProgram({
+      repoRoot,
+      sqlWorkersDir: resolve(clientDir, 'public/sql-workers'),
+      entry: resolve(
+        repoRoot,
+        'product/app-shell/app-shell-client/src/sqlite-program.ts'
+      ),
     }),
     sqliteWebAssets({
       repoRoot,
@@ -185,6 +196,7 @@ export default defineConfig(({ mode }) => {
     },
     worker: {
       format: 'es',
+      plugins: () => [workspaceExportsResolver({ repoRoot })],
     },
     optimizeDeps: productOptimizeDeps(),
     build: {

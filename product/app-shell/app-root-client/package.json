@@ -45,6 +45,7 @@
     "@platform/observability-client": "workspace:*",
     "@platform/observability-runtime-shared": "workspace:*",
     "@platform/observability-shared": "workspace:*",
+    "@platform/observability-transport-client": "workspace:*",
     "@platform/pubsub-shared": "workspace:*",
     "@platform/pubsub-websocket-shared": "workspace:*",
     "@platform/room-shared": "workspace:*",

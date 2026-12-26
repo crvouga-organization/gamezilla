@@ -5,14 +5,15 @@ import {
   useOptionalTimers,
 } from '@platform/clock-client/solid';
 import type { Timers } from '@platform/clock-shared/types';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   children,
+  createEffect,
   createMemo,
   createSignal,
   flush,
-  onCleanup,
 } from 'solid-js';
 
 export function createScreenSlot(read: Accessor<JSX.Element>) {
@@ -31,19 +32,27 @@ export function createScreenSlot(read: Accessor<JSX.Element>) {
   return { content, present };
 }
 
+type Queue = (start: () => void) => () => void;
+
+function useVisibleTurn(schedule: Queue): Accessor<boolean> {
+  const active = useScreenActive();
+  const [ready, setReady] = createSignal(false);
+  createEffect(
+    () => !ready() && active(),
+    (waiting) => (waiting ? schedule(() => setReady(true)) : undefined)
+  );
+  return ready;
+}
+
 export function useStageReady(priority: 'immediate' | 'after-controls') {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
   if (priority === 'immediate' || !frame?.synchronizedWithPaint || !timers)
     return () => true;
-  const [ready, setReady] = createSignal(false);
-  onCleanup(afterPaint(frame, timers, () => setReady(true)));
-  return ready;
+  return useVisibleTurn((start) => afterPaint(frame, timers, start));
 }
 
 const DRAWING_SPACING_MS = 40;
-
-type Queue = (start: () => void) => () => void;
 
 const queues = new WeakMap<FramePort, Queue>();
 
@@ -115,7 +124,5 @@ export function useDrawingTurn(): Accessor<boolean> {
   if (!frame?.synchronizedWithPaint || !timers) return () => true;
   const queue = queues.get(frame) ?? createQueue(frame, timers);
   queues.set(frame, queue);
-  const [turn, setTurn] = createSignal(false);
-  onCleanup(queue(() => setTurn(true)));
-  return turn;
+  return useVisibleTurn(queue);
 }

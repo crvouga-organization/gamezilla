@@ -9,7 +9,6 @@ import {
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { shortRoster } from '@product/game-session-shared/arena-membership';
-import type { GameSession } from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   TournamentsAttr,
@@ -31,8 +30,9 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@product/turn-game-client/turn-games-context';
+import { RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { usePersonName } from './game-session-status';
 import {
   ArenaTime,
@@ -47,6 +47,7 @@ import {
 import { Schedule, useStartReady } from './tournament-schedule';
 import { CreateTournament } from './tournament-setup';
 import { Names, TournamentTable } from './tournament-table';
+import { useStandingsReplay } from './use-standings-replay';
 import { type Actions, useTournamentActions } from './use-tournament-actions';
 import type { StandingsProps } from './weekly-route';
 import { competitiveGame, tournamentResults } from './weekly-standings';
@@ -252,10 +253,7 @@ function useTournament(props: StandingsProps) {
       competitiveGame(rules, fen)
     );
   });
-  const open = (game: GameSession) => {
-    const record = props.model.spaceRecord(game);
-    if (record) props.select(record);
-  };
+  const open = useStandingsReplay(props);
   const seats = createMemo(() => gameSides(rules.byId(game())).length);
   return {
     entry,
@@ -414,24 +412,28 @@ function History(props: { model: Model; route: StandingsProps }) {
     <Show
       when={!props.route.view.tournament && props.model.history().length > 0}
     >
-      <Collection scope="topic" title={t`Past tournaments`}>
-        <For each={props.model.history()}>
+      <Collection scope="directory" title={t`Past tournaments`}>
+        <RecordList
+          items={props.model.history()}
+          identify={(entry) => entry.id}
+        >
           {(entry, index) => (
             <Entry
               behavior="open"
               title={
                 <>
-                  #{props.model.history().length - index()} ·{' '}
-                  {formatName(entry.format)} · {props.model.name(entry.game)}
+                  #{props.model.history().length - index} ·{' '}
+                  {formatName(entry().format)} ·{' '}
+                  {props.model.name(entry().game)}
                 </>
               }
-              description={<Names players={entry.players} />}
-              value={new Date(entry.createdAt).toISOString().slice(0, 10)}
+              description={<Names players={entry().players} />}
+              value={new Date(entry().createdAt).toISOString().slice(0, 10)}
               dataSet={{ testid: 'tournament-archive' }}
-              run={() => props.route.choose({ tournament: entry.id })}
+              run={() => props.route.choose({ tournament: entry().id })}
             />
           )}
-        </For>
+        </RecordList>
       </Collection>
     </Show>
   );

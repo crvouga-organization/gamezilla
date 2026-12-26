@@ -47,6 +47,7 @@
         "@platform/sync-engine-server#src",
         "@platform/sync-engine-shared#src",
         "@platform/sync-engine-snapshots-client#src",
+        "@platform/sync-engine-wire-client#src",
         "@platform/test-runtime-shared#src",
         "@platform/ui-evidence-server#src",
         "@platform/uuid-shared#src"

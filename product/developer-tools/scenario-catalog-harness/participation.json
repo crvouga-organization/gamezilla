@@ -3,6 +3,10 @@
     "product/games/chess/chess-companion-shared": {
       "excluded": "Gives advice about a position. Advice has no single right answer to compare with, and no rule of play depends on it.",
       "checkedBy": "product/games/chess/chess-companion-shared/tests/engine.test.ts"
+    },
+    "product/games/light-cycles/light-cycles-simulation-shared": {
+      "excluded": "Registers the two-, three- and four-player actor entry points. The network scenarios run the shared rules directly and cannot vary which entry point the client loads.",
+      "checkedBy": "product/games/light-cycles/light-cycles-simulation-shared/tests/light-cycles-actor.test.ts"
     }
   },
   "systems": {

@@ -394,7 +394,7 @@ test('source selection and analyzer switches are enforced', () => {
     expect(biomeViolations({ ...config, ...changed })).not.toEqual([]);
 });
 
-test('nonliteral loading is confined to owned harness globs and two browser loaders', () => {
+test('nonliteral loading is confined to owned harness globs and three browser loaders', () => {
   const source = files.filter(
     (path) => /\.[cm]?[jt]sx?$/.test(path) && workspaceSource(path)
   );
@@ -408,6 +408,7 @@ test('nonliteral loading is confined to owned harness globs and two browser load
       'product/app-shell/app-shell-harness/src/journeys.steps.ts import(`./${file}`)',
       'product/developer-tools/scenario-catalog-harness/src/load-targets.ts import(join(REPOSITORY, path))',
       'platform/sql/sql-client-sqlite-client/src/impl-sqlite-wasm.ts import(href)',
+      'platform/sql/sql-client-sqlite-web-client/src/sqlite-worker-entry.ts import(sqliteProgramUrl(program.module))',
       'platform/ui/ui-recovery-client/src/opening.ts import(/* @vite-ignore */ url)',
     ].sort()
   );

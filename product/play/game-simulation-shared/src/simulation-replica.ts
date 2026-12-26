@@ -1,11 +1,14 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Message } from '@platform/message-shared/message';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
 import type { RollbackTimeline } from './rollback-timeline';
-import { SimulationAuthorityClock } from './simulation-authority-clock';
+import type { PreparedSimulation } from './simulation-actor';
 import type { SimulationCommandOutbox } from './simulation-command-outbox';
-import { redrawnAt, SimulationCorrection } from './simulation-correction';
-import type { SimulationInputLead } from './simulation-input-lead';
+import {
+  insertReplicaInput,
+  SimulationPlayerPlayback,
+} from './simulation-correction';
 import {
   heldInputCadence,
   SimulationInputTiming,
@@ -16,24 +19,20 @@ import {
   type SimulationSnapshotPayload,
   SubmitSimulationInput,
 } from './simulation-messages';
-import { SimulationPlayhead } from './simulation-playhead';
-import { simulationPredictionErrors } from './simulation-prediction-errors';
+import { SimulationSpectatorPlayback } from './simulation-playback';
 import type { ReplicaOptions } from './simulation-replica-options';
-import {
-  replicaTimeline,
-  type SimulationOrigin,
-  UNKNOWN_SIMULATION_ORIGIN,
-} from './simulation-replica-origin';
+import { UNKNOWN_SIMULATION_ORIGIN } from './simulation-replica-origin';
 import {
   acceptedSnapshot,
   arrivalIntervalMs,
-  replicaAuthorityTick,
+  type ReplicaBase,
+  reconcileTimeline,
+  replicaBase,
   replicaCommandOutbox,
-  replicaInputLead,
   replicaPresentationDelayMs,
+  simulationPredictionErrors,
   startsNewPlayback,
 } from './simulation-replica-snapshots';
-import { SimulationSpectatorPlayback } from './simulation-spectator-playback';
 
 export type { SimulationReplicaSample } from './simulation-replica-options';
 
@@ -41,7 +40,7 @@ type Rendered = { readonly epoch: string; readonly tick: number };
 
 export class SimulationReplica {
   private latest: SimulationSnapshotPayload | null = null;
-  private latestState: unknown = null;
+  private latestBase: ReplicaBase | null = null;
   private timeline: RollbackTimeline<unknown, unknown> | null = null;
   private rendered: Rendered | null = null;
   private receivedAt = 0;
@@ -51,10 +50,11 @@ export class SimulationReplica {
   private corrections = 0;
   private readonly changedAt = new Map<GameSide, number>();
   private inputRenderMs: number[] = [];
-  private readonly playback: SimulationAuthorityClock;
+  private readonly playback: SimulationPlayerPlayback;
+  private change = 0;
+  private respondAt = 0;
+  private streaming = false;
   private readonly inputTiming;
-  private readonly lead: SimulationInputLead;
-  private readonly stamped = new Map<string, number>();
   private readonly sequences = new Map<GameSide, number>();
   private readonly lastTicks = new Map<GameSide, number>();
   private readonly held = new Map<GameSide, unknown>();
@@ -63,51 +63,91 @@ export class SimulationReplica {
     null;
   private readonly commands: SimulationCommandOutbox | null;
   private readonly spectator: SimulationSpectatorPlayback;
-  private readonly correction: SimulationCorrection;
-  private readonly pace: SimulationPlayhead;
 
   constructor(private readonly options: ReplicaOptions) {
     const timing = options.simulation.timing;
     assert.positive(timing.tickRate, 'replica tickRate must be positive');
     this.spectator = new SimulationSpectatorPlayback(options.simulation);
-    this.correction = new SimulationCorrection(options.simulation);
-    this.pace = new SimulationPlayhead(timing.tickRate);
-    this.playback = new SimulationAuthorityClock(timing.tickRate);
+    this.playback = new SimulationPlayerPlayback(
+      options.simulation,
+      options.onDevice
+    );
     this.inputTiming = new SimulationInputTiming(
       Math.min(64, timing.maxQueuedInputs)
     );
-    this.lead = replicaInputLead(options);
     this.commands = replicaCommandOutbox(options);
   }
 
-  receive(message: Message, expectedEpoch: string): boolean {
+  private remoteFrame: PreparedSimulation['watched'] = null;
+  private requestFrame: ((target: number) => void) | undefined;
+
+  offload(request: ((target: number) => void) | undefined): void {
+    assert.ok(
+      request === undefined || typeof request === 'function',
+      'frame requester must be callable'
+    );
+    if (!request && this.rendered && this.options.watching())
+      this.spectator.resume(this.rendered.tick, this.options.clock.now());
+    this.streaming = false;
+    this.requestFrame = request;
+    this.remoteFrame = null;
+  }
+
+  current(epoch: string, frame: PreparedSimulation): boolean {
+    return (
+      this.latest?.epoch === epoch &&
+      this.latest.revision === frame.revision &&
+      this.latest.tick === frame.tick
+    );
+  }
+
+  prepare(frame: PreparedSimulation): void {
+    if (
+      frame.revision !== this.latest?.revision ||
+      frame.tick !== this.timeline?.confirmedTick()
+    )
+      return;
+    assert.nonNegativeInteger(frame.tick, 'prepared tick must be nonnegative');
+    this.streaming = frame.playerErrors !== undefined;
+    if (this.streaming) return;
+    this.remoteFrame = frame.watched;
+    if (!frame.watched && !frame.position)
+      this.timeline.restorePrediction(frame.states, frame.pending);
+  }
+
+  receive(
+    message: Message,
+    expectedEpoch: string,
+    prepared?: PreparedSimulation,
+    arrivedAt?: number
+  ): boolean {
     assert.string(expectedEpoch, 'expected epoch must be a string');
     if (SimulationInputRelayed.is(message))
       return this.relayed(message.payload, expectedEpoch);
     const snapshot = acceptedSnapshot(message, expectedEpoch, this.latest);
     if (snapshot === null) return false;
-    const state = this.options.simulation.codec.decode(snapshot.state);
-    if (state === null) return false;
+    const base = replicaBase(this.options.simulation, snapshot, prepared);
+    if (base === null) return false;
     const previous = this.latest;
     if (startsNewPlayback(previous, snapshot))
       this.resetForNewPlayback(previous, snapshot);
     const arrivalMs = this.receivedAt;
     this.latest = snapshot;
-    this.latestState = state;
+    this.latestBase = base;
     this.heldOn = null;
     this.commands?.acknowledge(
       snapshot.acknowledged,
-      this.options.simulation.rounds?.current(state)
+      prepared?.round ?? this.options.simulation.rounds?.current(base.state)
     );
-    this.receivedAt = this.options.clock.now();
+    this.receivedAt = arrivedAt ?? this.options.clock.now();
+    this.playback.arrive(snapshot, this.receivedAt);
     if (!snapshot.paused) {
-      this.playback.arrive(snapshot.tick, this.receivedAt);
-      this.spectator.arrive(snapshot.tick, state, this.receivedAt);
+      this.spectator.arrive(base, this.receivedAt);
     }
-    const predictionErrors = this.reconcile(snapshot, state);
+    const predictionErrors = this.reconcile(snapshot, base, prepared);
     this.measure(
       previous !== null,
-      this.acknowledge(snapshot),
+      this.inputTiming.acknowledgeAll(snapshot.acknowledged, this.receivedAt),
       predictionErrors,
       arrivalIntervalMs(previous, snapshot, this.receivedAt - arrivalMs)
     );
@@ -118,28 +158,15 @@ export class SimulationReplica {
     payload: SimulationRelayedInputPayload,
     expectedEpoch: string
   ): boolean {
-    const timeline = this.timeline;
-    if (
-      timeline === null ||
-      payload.epoch !== expectedEpoch ||
-      payload.epoch !== this.latest?.epoch
-    )
-      return false;
-    const value = this.options.simulation.parseInput(payload.value);
-    if (value === null) return false;
-    const key = `${payload.playerId}:${payload.sequence}`;
-    const stampedTick = this.stamped.get(key);
-    if (stampedTick !== undefined) {
-      this.stamped.delete(key);
-      this.lead.observe(stampedTick, payload.at);
-    }
-    const result = timeline.insert({
-      playerId: payload.playerId,
-      sequence: payload.sequence,
-      tick: payload.tick,
-      value,
-    });
-    if (result === 'inserted' || result === 'moved') this.correction.mark();
+    if (this.latest?.epoch !== expectedEpoch) return false;
+    const result = insertReplicaInput(
+      this.options.simulation,
+      this.timeline,
+      payload,
+      expectedEpoch
+    );
+    if (result === null) return false;
+    this.playback.relay(payload, result);
     return (
       result === 'inserted' || result === 'moved' || result === 'unchanged'
     );
@@ -151,7 +178,6 @@ export class SimulationReplica {
   ): void {
     assert.nonNegativeInteger(snapshot.tick, 'playback tick invalid');
     this.inputTiming.clear();
-    this.stamped.clear();
     this.timeline = null;
     const heldOn = previous ?? this.heldOn;
     if (heldOn?.epoch !== snapshot.epoch || heldOn.paused !== snapshot.paused)
@@ -162,78 +188,51 @@ export class SimulationReplica {
       this.sequences.clear();
     }
     this.commands?.reset(snapshot.acknowledged);
-    this.playback.reset();
+    this.playback.reset(false);
+    this.respondAt = 0;
     this.spectator.reset();
-    this.correction.reset();
-    this.pace.reset();
   }
 
   private reconcile(
     snapshot: SimulationSnapshotPayload,
-    state: unknown
+    base: ReplicaBase,
+    prepared?: PreparedSimulation
   ): readonly number[] {
-    assert.nonNegativeInteger(snapshot.tick, 'reconcile tick invalid');
-    const base = {
-      tick: snapshot.tick,
-      state,
-      acknowledged: snapshot.acknowledged,
-    };
-    if (snapshot.paused) {
-      this.timeline = null;
-      return [];
+    assert.nonNegativeInteger(
+      snapshot.tick,
+      'snapshot tick must be nonnegative'
+    );
+    assert.ok(
+      !prepared ||
+        (prepared.tick === snapshot.tick &&
+          prepared.revision === snapshot.revision),
+      'prepared prediction must match the snapshot'
+    );
+    const { simulation, origin } = this.options;
+    const { timeline, comparison } = reconcileTimeline(
+      simulation,
+      this.timeline,
+      { snapshot, base, origin: origin ?? (() => UNKNOWN_SIMULATION_ORIGIN) },
+      prepared
+    );
+    this.timeline = timeline;
+    if (!comparison) return [];
+    if (!comparison.agreed) {
+      this.corrections++;
+      this.playback.correct();
     }
-    const timeline = this.timeline;
-    if (timeline === null) {
-      this.timeline = replicaTimeline(
-        this.options.simulation,
-        this.origin(),
-        base
-      );
-      return [];
-    }
-    if (snapshot.tick <= timeline.confirmedTick()) return [];
-    const confirmed = timeline.confirm(snapshot.tick);
-    const predicted = confirmed ? timeline.confirmed() : null;
-    const agreed =
-      predicted !== null &&
-      this.options.simulation.codec.encode(predicted) === snapshot.state;
-    if (agreed) return this.predictionErrors(predicted, state, 0);
-    this.corrections++;
-    this.correction.mark();
-    timeline.rebase(base);
-    return predicted === null
+    if (prepared?.playerErrors) return prepared.playerErrors;
+    return comparison.predicted === null
       ? []
-      : this.predictionErrors(predicted, state, null);
-  }
-
-  private predictionErrors(
-    predicted: unknown,
-    authoritative: unknown,
-    agreed: 0 | null
-  ): readonly number[] {
-    const { simulation } = this.options;
-    const compared = { predicted, authoritative, agreed };
-    return simulationPredictionErrors(simulation, this.held.keys(), compared);
-  }
-
-  private acknowledge(snapshot: SimulationSnapshotPayload): readonly number[] {
-    const samples: number[] = [];
-    const sides = new Set<GameSide>([
-      ...this.sequences.keys(),
-      ...(this.commands?.sides() ?? []),
-    ]);
-    for (const side of sides)
-      samples.push(
-        ...this.inputTiming.acknowledge(
-          side,
-          snapshot.acknowledged[side] ?? 0,
-          this.receivedAt
-        )
-      );
-    return samples;
+      : simulationPredictionErrors(simulation, this.held.keys(), {
+          predicted: comparison.predicted,
+          authoritative: base.state,
+          agreed: comparison.agreed ? 0 : null,
+        });
   }
 
   control(side: GameSide, input: unknown): boolean {
+    this.options.wake?.();
     const value = this.options.simulation.parseInput(input);
     if (value === null || this.latest === null || this.latest.paused)
       return false;
@@ -266,6 +265,7 @@ export class SimulationReplica {
   }
 
   pump(): void {
+    if (!this.held.size) return;
     const snapshot = this.latest;
     const now = this.options.clock.now();
     if (
@@ -300,20 +300,23 @@ export class SimulationReplica {
 
   private submit(
     side: GameSide,
-    input: {
-      readonly sequence: number;
-      readonly tick: number;
-      readonly value: unknown;
-    }
+    input: Omit<SimulationInput<unknown>, 'playerId'>
   ): boolean {
     const snapshot = this.latest;
     if (snapshot === null) return false;
     const now = this.options.clock.now();
+    assert.positiveInteger(
+      input.sequence,
+      'submitted sequence must be positive'
+    );
     this.sequences.set(side, input.sequence);
     this.lastTicks.set(side, input.tick);
     this.timeline?.insert({ playerId: side, ...input });
-    if (this.stamped.size < 256)
-      this.stamped.set(`${side}:${input.sequence}`, input.tick);
+    if (this.commands || this.changed.has(side)) {
+      this.change++;
+      this.respondAt = input.tick;
+    }
+    this.playback.stamp(side, input.sequence, input.tick);
     this.inputTiming.record(side, input.sequence, now);
     const sent = this.options.send(
       SubmitSimulationInput({
@@ -330,31 +333,44 @@ export class SimulationReplica {
     return true;
   }
 
-  private authorityTick(
-    snapshot: SimulationSnapshotPayload,
-    now: number
-  ): number {
-    if (this.playback.started())
-      return Math.max(snapshot.tick, this.playback.tick(now));
-    return replicaAuthorityTick(
-      snapshot.tick,
-      this.receivedAt,
-      now,
-      this.options.simulation.timing.tickRate
-    );
-  }
-
-  private presentTarget(
-    snapshot: SimulationSnapshotPayload,
-    now: number
-  ): number {
-    return this.authorityTick(snapshot, now) + this.lead.current();
-  }
-
   private inputTick(snapshot: SimulationSnapshotPayload, now: number): number {
     const rendered = Math.round(this.sampledTick() ?? snapshot.tick);
     return (
-      Math.max(rendered, Math.floor(this.presentTarget(snapshot, now))) + 1
+      Math.max(rendered, Math.floor(this.playback.target(snapshot, now))) + 1
+    );
+  }
+
+  playerInput(): number {
+    return this.change;
+  }
+
+  heldSides(): readonly GameSide[] {
+    return [...this.held.keys()];
+  }
+
+  display(frame: Rendered & { readonly through?: number }): void {
+    assert.number(frame.tick, 'displayed tick must be finite');
+    const now = this.options.clock.now();
+    this.measureIfDue(now);
+    if (frame === this.rendered) return;
+    this.rendered = frame;
+    if (!this.options.watching()) {
+      this.playback.follow(frame.through ?? frame.tick, now);
+      if (!this.respondAt) this.recordInputRender(now);
+    }
+  }
+
+  needsFeedback(input: number, tick: number): boolean {
+    const snapshot = this.latest;
+    if (!snapshot || snapshot.paused) return false;
+    assert.number(tick, 'feedback tick must be finite');
+    if (input !== this.change) return true;
+    if (tick >= this.respondAt) {
+      this.respondAt = 0;
+      return false;
+    }
+    return (
+      this.playback.target(snapshot, this.options.clock.now()) >= this.respondAt
     );
   }
 
@@ -368,7 +384,8 @@ export class SimulationReplica {
     const now = this.options.clock.now();
     this.measureIfDue(now);
     const timeline = this.timeline;
-    if (timeline === null || snapshot.paused) return this.latestState;
+    if (timeline === null || snapshot.paused)
+      return this.latestBase?.state ?? null;
     const watched = this.watched(snapshot.epoch, now);
     if (watched !== null) return watched.state;
     return this.predicted(snapshot, timeline, now);
@@ -377,7 +394,8 @@ export class SimulationReplica {
   private watched(epoch: string, now: number): { state: unknown } | null {
     assert.number(now, 'spectator sample timestamp must be finite');
     if (!this.options.watching()) return null;
-    const watched = this.spectator.sample(now);
+    if (this.remoteFrame) this.requestFrame?.(0);
+    const watched = this.remoteFrame ?? this.spectator.sample(now);
     if (watched !== null) this.rendered = { epoch, tick: watched.tick };
     return watched;
   }
@@ -388,30 +406,18 @@ export class SimulationReplica {
     now: number
   ): unknown | null {
     assert.number(now, 'predicted sample timestamp must be finite');
-    const { simulation } = this.options;
-    const target = this.presentTarget(snapshot, now);
-    const at = Math.max(
-      timeline.confirmedTick(),
-      this.rendered?.tick ?? Number.NEGATIVE_INFINITY,
-      this.pace.advance(target, now)
+    this.playback.tick = this.rendered?.tick ?? null;
+    const state = this.playback.sample(
+      timeline,
+      this.playback.target(snapshot, now),
+      now,
+      this.streaming ? undefined : this.requestFrame
     );
-    timeline.advanceTo(Math.ceil(at));
-    const tick = Math.min(at, timeline.presentTick());
-    this.pace.hold(tick);
-    const state = redrawnAt(simulation, timeline, tick) ?? timeline.present();
-    const { canPresentPrediction, presentPrediction } = simulation.presentation;
-    if (canPresentPrediction?.(timeline.confirmed(), state) === false) {
-      const confirmed = timeline.confirmedTick();
-      if (this.rendered !== null && confirmed < this.rendered.tick) return null;
-      this.rendered = { epoch: snapshot.epoch, tick: confirmed };
-      return timeline.confirmed();
-    }
+    const tick = this.playback.tick;
+    if (state === null || tick === null) return null;
     this.rendered = { epoch: snapshot.epoch, tick };
-    this.recordInputRender(now);
-    const predicted = this.correction.present(state, tick, now, (shown) =>
-      redrawnAt(simulation, timeline, shown)
-    );
-    return presentPrediction?.(timeline.confirmed(), predicted) ?? predicted;
+    if (this.playback.predicted) this.recordInputRender(now);
+    return state;
   }
 
   private measureIfDue(now: number): void {
@@ -422,6 +428,7 @@ export class SimulationReplica {
   }
 
   private recordInputRender(now: number): void {
+    if (!this.changedAt.size) return;
     for (const [side, changed] of this.changedAt) {
       if (this.inputRenderMs.length < 256)
         this.inputRenderMs.push(now - changed);
@@ -433,7 +440,7 @@ export class SimulationReplica {
     const snapshot = this.latest;
     if (snapshot === null) return null;
     const timeline = this.timeline;
-    return timeline === null
+    return timeline === null || this.streaming
       ? snapshot.state
       : this.options.simulation.codec.encode(timeline.confirmed());
   }
@@ -442,13 +449,18 @@ export class SimulationReplica {
     return this.latest?.paused ?? true;
   }
 
+  freshForMs(): number {
+    return this.latest === null
+      ? -1
+      : 1000 - (this.options.clock.now() - this.receivedAt);
+  }
+
   isStale(): boolean {
-    return (
-      this.latest === null || this.options.clock.now() - this.receivedAt > 1000
-    );
+    return this.freshForMs() < 0;
   }
 
   release(): void {
+    this.options.wake?.();
     this.held.clear();
     this.changed.clear();
   }
@@ -470,22 +482,16 @@ export class SimulationReplica {
 
   private forget(): void {
     assert.defined(this.playback, 'replica playback clock must remain defined');
+    this.remoteFrame = null;
     this.latest = null;
-    this.latestState = null;
+    this.latestBase = null;
     this.timeline = null;
     this.commands?.reset({});
     this.changedAt.clear();
-    this.stamped.clear();
     this.inputTiming.clear();
-    this.playback.reset();
+    this.playback.reset(true);
+    this.respondAt = 0;
     this.spectator.reset();
-    this.correction.reset();
-    this.pace.reset();
-    this.lead.reset();
-  }
-
-  private origin(): SimulationOrigin {
-    return this.options.origin?.() ?? UNKNOWN_SIMULATION_ORIGIN;
   }
 
   private drainInputRender(): readonly number[] {
@@ -500,7 +506,7 @@ export class SimulationReplica {
     const snapshot = this.latest;
     if (snapshot === null || this.rendered === null) return null;
     return replicaPresentationDelayMs(
-      this.authorityTick(snapshot, now),
+      this.playback.authorityTick(snapshot, now),
       this.rendered.tick,
       this.options.simulation.timing.tickRate
     );

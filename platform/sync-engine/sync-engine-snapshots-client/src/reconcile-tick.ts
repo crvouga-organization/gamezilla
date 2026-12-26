@@ -12,9 +12,13 @@ type QuietScope = {
   wasPushed: boolean;
 };
 
+type Answer =
+  | Exclude<QueryResponse, { status: 'ok' }>
+  | { readonly status: 'ok'; readonly hash: string };
+
 type Backoff = {
   readonly due: (scope: string, pushed: boolean) => boolean;
-  readonly answered: (scope: string, response: QueryResponse) => void;
+  readonly answered: (scope: string, response: Answer) => void;
   readonly forget: (scope: string) => void;
   readonly reset: () => void;
 };
@@ -35,7 +39,7 @@ type ReconcileTickOptions = {
   readonly ask: (scopes: 'all' | readonly string[]) => void;
 };
 
-function isUnchanged(state: QuietScope, response: QueryResponse): boolean {
+function isUnchanged(state: QuietScope, response: Answer): boolean {
   if (response.status === 'not_modified') return true;
   if (response.status !== 'ok') return false;
   const same = response.hash === state.hash;

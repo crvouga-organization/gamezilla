@@ -16,6 +16,11 @@ import {
   parseAction,
 } from '@product/word-tiles-shared/word-tiles-action';
 import {
+  type TurnAnalysis,
+  wordTilesActor,
+} from '@product/word-tiles-shared/word-tiles-analysis';
+import { analyzeTurn } from '@product/word-tiles-shared/word-tiles-analysis-worker';
+import {
   bonusSquareAt,
   cellName,
 } from '@product/word-tiles-shared/word-tiles-board';
@@ -25,10 +30,7 @@ import {
   loadedLexicon,
   loadLexicon,
 } from '@product/word-tiles-shared/word-tiles-lexicon';
-import {
-  type GeneratedMove,
-  generateMoves,
-} from '@product/word-tiles-shared/word-tiles-moves';
+import type { GeneratedMove } from '@product/word-tiles-shared/word-tiles-moves';
 import {
   evaluatePlacement,
   type PlacementScore,
@@ -38,55 +40,14 @@ import {
   type WordTilesPosition,
 } from '@product/word-tiles-shared/word-tiles-position';
 import { RULESET, sideOf } from '@product/word-tiles-shared/word-tiles-ruleset';
-import { BLANK, TILES } from '@product/word-tiles-shared/word-tiles-tiles';
 import { wordTilesCompanionTip } from './word-tiles-companion';
 import { searchWordTilesHint } from './word-tiles-hints';
-import { rackComparison, reviewRacks } from './word-tiles-rack-review';
+import { reviewRacks } from './word-tiles-rack-review';
 
 function firstSeatShare(position: WordTilesPosition): number {
   const first = position.scores[0] ?? 0;
   const bestOther = Math.max(0, ...position.scores.slice(1));
   return 0.5 + 0.45 * Math.tanh((first - bestOther) / 80);
-}
-
-function idsForPlaced(placed: readonly PlacedLetter[]): number[] {
-  const taken = new Set<number>();
-  const ids: number[] = [];
-  for (const tile of placed) {
-    const symbol = tile.blank ? BLANK : tile.letter;
-    const found = TILES.find(
-      (entry) => entry.symbol === symbol && !taken.has(entry.id)
-    );
-    if (found !== undefined) {
-      taken.add(found.id);
-      ids.push(found.id);
-    }
-  }
-  return ids;
-}
-
-function bestWithSameTiles(
-  before: WordTilesPosition,
-  placed: readonly PlacedLetter[],
-  quick: boolean
-): GeneratedMove | null {
-  const lexicon = loadedLexicon(before.lexicon);
-  if (lexicon === null) return null;
-  const rack = idsForPlaced(placed);
-  if (rack.length === 0) return null;
-  const search = generateMoves({
-    board: before.board,
-    ruleset: before.ruleset,
-    rack,
-    trie: lexicon.trie,
-    budget: quick ? 6_000 : 20_000,
-  });
-  let best: GeneratedMove | null = null;
-  for (const candidate of search.moves) {
-    if (candidate.tiles.length !== rack.length) continue;
-    if (best === null || candidate.score > best.score) best = candidate;
-  }
-  return best;
 }
 
 function describeBetter(
@@ -182,12 +143,12 @@ function placementVerdict(args: {
   readonly placed: readonly PlacedLetter[];
   readonly label: string;
   readonly ply: number;
-  readonly quick: boolean;
+  readonly best: GeneratedMove | null;
 }): MoveVerdict | null {
-  const { before, after, placed, label, ply, quick } = args;
+  const { before, after, placed, label, ply, best } = args;
   const evaluated = evaluatePlacement(before.board, placed, before.ruleset);
   if (!evaluated.ok) return null;
-  const best = bestWithSameTiles(before, placed, quick);
+
   const loss = Math.max(0, (best?.score ?? 0) - evaluated.score.total);
   const twRisk = openTripleWordRisk(before.board, after.board, before.ruleset);
   const grade = classifyPlacement(evaluated.score, placed.length, loss, twRisk);
@@ -259,7 +220,7 @@ function nonPlacementVerdict(args: {
 }
 
 function privateSummary(
-  analysis: NonNullable<ReturnType<typeof rackComparison>>,
+  analysis: NonNullable<TurnAnalysis['comparison']>,
   points: number,
   loss: number
 ) {
@@ -280,15 +241,14 @@ function privateSummary(
 function comparePrivateTurn(
   verdict: MoveVerdict,
   before: WordTilesPosition,
-  rack: string,
+  analysis: NonNullable<TurnAnalysis['comparison']>,
   placed: readonly PlacedLetter[]
 ): MoveVerdict {
   const scored = placed.length
     ? evaluatePlacement(before.board, placed, before.ruleset)
     : null;
   const points = scored?.ok ? scored.score.total : 0;
-  const analysis = rackComparison(before, rack, placed, points);
-  if (!analysis) return verdict;
+
   const { best } = analysis;
   const loss = Math.max(0, best.score - points);
   const message = privateSummary(analysis, points, loss);
@@ -309,18 +269,17 @@ function comparePrivateTurn(
 function verdictForMove(
   move: RecordedMove,
   ply: number,
-  quick: boolean,
-  rack: string | undefined
+  { best, comparison }: TurnAnalysis
 ): MoveVerdict | null {
-  const verdict = publicVerdict(move, ply, quick);
-  if (!verdict || !rack) return verdict;
+  const verdict = publicVerdict(move, ply, best);
+  if (!verdict || !comparison) return verdict;
   const before = decodePosition(move.before);
   const parsed = parseAction(move.action ?? '');
   if (!before || !parsed || parsed.kind === 'exchange') return verdict;
   return comparePrivateTurn(
     verdict,
     before,
-    rack,
+    comparison,
     parsed.kind === 'place' ? parsed.placed : []
   );
 }
@@ -344,7 +303,7 @@ function decisionVerdict(decision: string, base: MoveVerdict): MoveVerdict {
 function publicVerdict(
   move: RecordedMove,
   ply: number,
-  quick: boolean
+  best: GeneratedMove | null
 ): MoveVerdict | null {
   const before = decodePosition(move.before);
   const after = decodePosition(move.after);
@@ -386,7 +345,7 @@ function publicVerdict(
     placed: parsed.placed,
     label: move.label,
     ply,
-    quick,
+    best,
   });
 }
 
@@ -409,14 +368,58 @@ export const wordTilesCompanion: GameCompanion = {
     const { moves, from = 0, quick = false } = request;
     const racks = reviewRacks(request);
     let ply = from;
+    const actor = wordTilesActor();
+    let ready: TurnAnalysis | undefined;
+    let pending = false;
+    let failure: Error | undefined;
     return {
       total: moves.length,
-      think: () => true,
+      think: () => {
+        if (failure) throw failure;
+        const move = moves[ply];
+        if (!actor.remote || !move || ready) return true;
+        if (!pending) {
+          pending = true;
+          void actor
+            .ask({
+              kind: 'review',
+              position: move.before,
+              action: move.action ?? '',
+              quick,
+              rack: racks.get(ply + 1) ?? null,
+            })
+            .then(
+              (result) => {
+                if (result.kind === 'review') ready = result.analysis;
+                else failure = new Error('Unexpected Word Tiles review');
+              },
+              (error: unknown) => {
+                failure =
+                  error instanceof Error ? error : new Error(String(error));
+              }
+            );
+        }
+        return false;
+      },
       next: () => {
         const move = moves[ply];
-        if (!move) return null;
-        ply++;
-        return verdictForMove(move, ply, quick, racks.get(ply));
+        if (!move || (actor.remote && !ready)) return null;
+        const before = decodePosition(move.before);
+        if (!before) return null;
+        const analysis =
+          ready ??
+          analyzeTurn(
+            before,
+            {
+              action: move.action ?? '',
+              quick,
+              rack: racks.get(ply + 1) ?? null,
+            },
+            loadedLexicon(before.lexicon)
+          );
+        ready = undefined;
+        pending = false;
+        return verdictForMove(move, ++ply, analysis);
       },
     };
   },

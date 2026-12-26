@@ -152,18 +152,19 @@ function friendsListItems(
   friends: readonly Friend[],
   playing: ((friend: Friend) => boolean) | undefined
 ): FriendsListItem[] {
-  const now = playing === undefined ? [] : friends.filter(playing);
   const out: FriendsListItem[] = [];
-  if (now.length === 0 || playing === undefined) {
+  if (playing === undefined) {
     pushGroup(out, null, friends);
     return out;
   }
+  const now: Friend[] = [];
+  const others: Friend[] = [];
+  for (const friend of friends) {
+    if (playing(friend)) now.push(friend);
+    else others.push(friend);
+  }
   pushGroup(out, 'playing', now);
-  pushGroup(
-    out,
-    'others',
-    friends.filter((friend) => !playing(friend))
-  );
+  pushGroup(out, now.length === 0 ? null : 'others', others);
   return out;
 }
 

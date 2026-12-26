@@ -42,6 +42,7 @@
     "@platform/sync-engine-server": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/sync-engine-snapshots-client": "workspace:*",
+    "@platform/sync-engine-wire-client": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
     "fast-check": "catalog:",

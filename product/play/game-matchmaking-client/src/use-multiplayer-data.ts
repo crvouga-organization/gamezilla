@@ -50,16 +50,27 @@ const GAME_COLUMNS = idents(
   MULTIPLAYER_GAME_COLUMNS.map((column) => `g.${column}`)
 );
 
-export function useMultiplayerScopeQueries(
-  myId: Accessor<string>,
-  spaceId: Accessor<string | null | undefined>
-) {
+function useMatchHost(spaceId: Accessor<string | null | undefined>) {
   const spaces = createQuery(
     () =>
       sql<{
         host_member_id: string;
       }>`SELECT host_member_id FROM spaces WHERE id = ${spaceId() ?? ''} AND deleted_at IS NULL AND (stopped_at IS NULL AND ended_at IS NULL)`
   );
+  return spaces;
+}
+
+export function useMultiplayerScopeQueries(
+  myId: Accessor<string>,
+  spaceId: Accessor<string | null | undefined>
+) {
+  return { spaces: useMatchHost(spaceId), ...useMatchRows(myId, spaceId) };
+}
+
+function useMatchRows(
+  myId: Accessor<string>,
+  spaceId: Accessor<string | null | undefined>
+) {
   const games = createQuery(
     () => sql<MultiplayerGame>`SELECT ${GAME_COLUMNS} FROM chess_multiplayer_games AS g
     JOIN chess_multiplayer_players AS p ON p.game_id = g.id
@@ -79,10 +90,15 @@ export function useMultiplayerScopeQueries(
     () => sql<MultiplayerRatingRow>`SELECT speed, rating, games, casual_games FROM chess_multiplayer_ratings
     WHERE owner_id = ${myId()} AND deleted_at IS NULL`
   );
-  return { spaces, games, searches, ratings };
+  return { games, searches, ratings };
 }
 
 export function useMultiplayerSpaceWarming() {
+  useMatchRows(useMyId(), useSpaceRoomSessionId());
+  useMatchedGameToday();
+}
+
+export function useMultiplayerHost() {
   const myId = useMyId();
   const spaceId = useSpaceRoomSessionId();
   const sync = useSyncEngineInstance();
@@ -90,8 +106,7 @@ export function useMultiplayerSpaceWarming() {
     () => spaceId() ?? '',
     PERMISSION.gameMultiplayerWatch
   );
-  const scope = useMultiplayerScopeQueries(myId, spaceId);
-  useMatchedGameToday();
+  const spaces = useMatchHost(spaceId);
   createEffect(
     () => (canWatch() ? spaceId() : null),
     (id) => {
@@ -102,7 +117,8 @@ export function useMultiplayerSpaceWarming() {
       return () => held.unsubscribe();
     }
   );
-  return () => scope.spaces.rows()[0]?.host_member_id === myId();
+  return () =>
+    !spaces.isLoading() && spaces.rows()[0]?.host_member_id === myId();
 }
 
 function useSpaceSubscription(

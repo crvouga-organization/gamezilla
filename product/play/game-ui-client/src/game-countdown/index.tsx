@@ -1,4 +1,4 @@
-import { createTimedValue } from '@platform/clock-client/solid';
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -47,7 +47,7 @@ export function GameCountdown(props: {
   onSecond?: (secondsLeft: number) => void;
   dataSet?: ComponentDataSet;
 }): JSX.Element {
-  const seconds = createTimedValue(
+  const seconds = createDisplayTimedValue(
     (now) =>
       Math.max(
         0,

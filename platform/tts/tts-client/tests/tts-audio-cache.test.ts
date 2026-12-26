@@ -1,4 +1,5 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   TTS_AUDIO_INDEX_KEY,
@@ -144,4 +145,39 @@ test('the cache rejects a recording truncated since the previous run', async () 
   expect(await reopened.contains('cue')).toBe(false);
   expect(await reopened.contains('cue')).toBe(false);
   await reopened.settled();
+});
+
+test('recovering audio without an index persists one complete index', async () => {
+  const store = new ObjectStoreImplInMemory();
+  for (let i = 0; i < 100; i++) await store.put(String(i), bytes(1), 'x');
+  const writes = spyOn(store, 'put');
+  const cache = new TtsAudioCache(store);
+  await cache.contains('missing');
+  await cache.settled();
+  expect(writes).toHaveBeenCalledTimes(1);
+  expect(cache.keys()).toHaveLength(100);
+  const reopened = new TtsAudioCache(store);
+  await reopened.contains('missing');
+  await reopened.settled();
+  expect(reopened.keys()).toEqual(cache.keys());
+  expect(writes).toHaveBeenCalledTimes(1);
+});
+
+test('a burst of reads commits one final LRU order', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const { clock, timers } = createHarnessClock();
+  const cache = new TtsAudioCache(store, undefined, timers);
+  await cache.contains('missing');
+  clock.advance(0);
+  await cache.settled();
+  for (let i = 0; i < 100; i++) await cache.write(String(i), bytes(5), 'x');
+  await cache.settled();
+  const writes = spyOn(store, 'put');
+  for (let i = 99; i >= 0; i--) await cache.contains(String(i));
+  await cache.settled();
+  expect(writes).toHaveBeenCalledTimes(1);
+  const next = new TtsAudioCache(store);
+  await next.contains('missing');
+  await next.settled();
+  expect(next.keys()).toEqual(cache.keys());
 });

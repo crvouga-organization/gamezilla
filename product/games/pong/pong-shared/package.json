@@ -13,17 +13,18 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*",
+    "@product/game-simulation-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@platform/clock-shared": "workspace:*",
     "@platform/message-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
-    "@product/game-simulation-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

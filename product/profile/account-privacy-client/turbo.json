@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/async-client#src",
         "@platform/clock-client#src",
         "@platform/intl-format-client#src",

@@ -18,7 +18,7 @@ export class HttpOtlpExporter<T, R> {
       readonly serializer: ISerializer<T, R>;
       readonly rejected: (response: R) => number;
     },
-    private readonly http: HttpClient,
+    private readonly http: OtlpTransport<T>,
     private readonly timers: Timers
   ) {}
 
@@ -82,14 +82,19 @@ export class HttpOtlpExporter<T, R> {
   }
 
   private async request(payload: T, signal: AbortSignal): Promise<void> {
-    const body = this.config.serializer.serializeRequest(payload);
-    if (body === undefined) throw new Error('OTLP serialization failed');
-    const response = await this.http.fetch(this.config.url, {
-      method: 'POST',
-      headers: { ...this.config.headers, 'content-type': 'application/json' },
-      body: body.slice().buffer,
-      signal,
-    });
+    const response = await postOtlp(
+      { http: this.http, payload, serializer: this.config.serializer, signal },
+      (body) =>
+        this.http.fetch(this.config.url, {
+          method: 'POST',
+          headers: {
+            ...this.config.headers,
+            'content-type': 'application/json',
+          },
+          body,
+          signal,
+        })
+    );
     if (!response.ok || signal.aborted) {
       await response.body?.cancel();
       throw new Error(`OTLP export rejected (${response.status})`);
@@ -109,4 +114,36 @@ export class HttpOtlpExporter<T, R> {
     if (!Number.isSafeInteger(rejected) || rejected !== 0)
       throw new Error('OTLP records rejected');
   }
+}
+
+export type PrepareOtlp<T> = (
+  payload: T,
+  signal: AbortSignal
+) => Promise<ArrayBuffer | null> | null;
+
+export type OtlpTransport<T> = HttpClient & {
+  readonly prepare?: PrepareOtlp<T>;
+};
+
+export async function postOtlp<T>(
+  args: {
+    readonly http: OtlpTransport<T>;
+    readonly signal: AbortSignal;
+    readonly payload: T;
+    readonly serializer: ISerializer<T, unknown>;
+  },
+  send: (body: ArrayBuffer) => Promise<Response>
+): Promise<Response> {
+  const pending = args.http.prepare?.(args.payload, args.signal);
+  const prepared = pending ? await pending : null;
+  args.signal.throwIfAborted();
+  if (prepared) return send(prepared);
+  const bytes = args.serializer.serializeRequest(args.payload);
+  if (bytes === undefined) throw new Error('OTLP serialization failed');
+  const body =
+    bytes.buffer instanceof ArrayBuffer &&
+    bytes.buffer.byteLength === bytes.byteLength
+      ? bytes.buffer
+      : bytes.slice().buffer;
+  return send(body);
 }

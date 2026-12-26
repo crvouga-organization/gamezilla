@@ -18,12 +18,27 @@ import {
 import precision from '../game-screen/game-screen.module.css';
 import { GameStageOverlayFrame } from '../game-stage-overlay/index';
 import styles from '../game-ui.module.css';
-import { GameBoardPreviewContext } from './board-presentation';
 import componentStyles from './game-board-stage.module.css';
 import { createStageRoomFit } from './room-fit';
 import { createCompositeFit, createViewportSquareFit } from './viewport-fit';
 
-export { GameBoardPreviewContext } from './board-presentation';
+export const GameBoardPreviewContext = createContext<Accessor<boolean>>(
+  () => false
+);
+
+export function useGameBoardPreview(): Accessor<boolean> {
+  return useContext(GameBoardPreviewContext);
+}
+
+export function createBoardArrival(
+  present: Accessor<boolean>
+): Accessor<boolean> {
+  const phase = createMemo<'empty' | 'present' | 'arrived'>((previous) => {
+    if (!present()) return 'empty';
+    return previous === 'empty' ? 'arrived' : (previous ?? 'present');
+  });
+  return () => phase() === 'arrived';
+}
 
 export type BoardRefusalProps = {
   /** Why the last press changed nothing, in words. */
@@ -356,6 +371,7 @@ function BoardRegion(props: {
   children: JSX.Element;
 }): JSX.Element {
   const refusals = createBoardRefusals();
+  const preview = createMemo(() => props.preview());
   const press = createPress();
   const refused = (): boolean =>
     props.feedback.present() || refusals.shown() !== null;
@@ -377,7 +393,7 @@ function BoardRegion(props: {
         ]}
         data-game-board-content
       >
-        <GameBoardPreviewContext value={props.preview}>
+        <GameBoardPreviewContext value={preview}>
           <BoardRefusalDesk value={refusals.desk}>
             {props.children}
           </BoardRefusalDesk>

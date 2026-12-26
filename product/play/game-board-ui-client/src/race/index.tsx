@@ -132,32 +132,41 @@ function SteeringKeys(props: {
 }
 
 function Scores(props: { race: TrailRaceProps }) {
+  const standings = createMemo(() => props.race.state, {
+    equals: (a, b) =>
+      a.riders === b.riders &&
+      a.scores === b.scores &&
+      a.round === b.round &&
+      a.phase === b.phase &&
+      a.targetScore === b.targetScore &&
+      a.overtime === b.overtime,
+  });
   return (
     <Supplement purpose="description">
-      <For keyed={false} each={props.race.state.riders}>
+      <For keyed={false} each={standings().riders}>
         {(rider, index) => (
           <Phrase
             purpose="value"
             testId={`${props.race.testId}-score-${rider().seat}`}
             dataSet={{
-              score: String(props.race.state.scores[index] ?? 0),
+              score: String(standings().scores[index] ?? 0),
               alive: String(rider().alive),
             }}
-          >{t`${props.race.names[rider().seat].name} ${props.race.state.scores[index] ?? 0}`}</Phrase>
+          >{t`${props.race.names[rider().seat].name} ${standings().scores[index] ?? 0}`}</Phrase>
         )}
       </For>
       <Phrase
         purpose="metadata"
         testId={`${props.race.testId}-round`}
         dataSet={{
-          round: String(props.race.state.round),
-          phase: props.race.state.phase,
-          target: String(props.race.state.targetScore),
+          round: String(standings().round),
+          phase: standings().phase,
+          target: String(standings().targetScore),
         }}
       >
-        {props.race.state.overtime
-          ? t`Round ${props.race.state.round} · lead by two`
-          : t`Round ${props.race.state.round} · first to ${props.race.state.targetScore}`}
+        {standings().overtime
+          ? t`Round ${standings().round} · lead by two`
+          : t`Round ${standings().round} · first to ${standings().targetScore}`}
       </Phrase>
     </Supplement>
   );
@@ -246,6 +255,19 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
   );
 }
 
+function raceField(props: TrailRaceProps) {
+  const width = createMemo(() => props.state.width);
+  const height = createMemo(() => props.state.height);
+  const round = createMemo(() => props.state.round);
+  const canSteerHere = createMemo(() => props.controls.some(props.canSteer));
+  const riders = createMemo(() => raceRiders(props));
+  const collisions = createMemo(() => props.state, {
+    equals: (a, b) => a.crashes === b.crashes && a.seats === b.seats,
+  });
+  const crashes = createMemo(() => trailCrashes(collisions()));
+  return { width, height, round, canSteerHere, riders, crashes };
+}
+
 function RaceTrack(
   props: TrailRaceProps & { reviewLink: JSX.Element }
 ): JSX.Element {
@@ -254,7 +276,8 @@ function RaceTrack(
   const descriptionId = createUniqueId();
   const mode = useLayoutMode();
   const plan = createMemo(() => racePlan(mode(), props.preferences.riderSize));
-  const canSteerHere = () => props.controls.some(props.canSteer);
+  const { width, height, round, canSteerHere, riders, crashes } =
+    raceField(props);
   const controlled = createMemo(() =>
     props.controls.map((side) => ({ side, name: props.names[side].name }))
   );
@@ -268,10 +291,10 @@ function RaceTrack(
         status={statusId}
       />
       <TrailArena
-        round={props.state.round}
+        round={round()}
         touchRegions={touchRegionLabels(controlled(), steerable)}
-        width={props.state.width}
-        height={props.state.height}
+        width={width()}
+        height={height()}
         cells={props.state.trails}
         barriers={props.barriers}
         gates={props.gates}
@@ -281,8 +304,8 @@ function RaceTrack(
         storm={props.storm}
         arcade={props.arcade}
         fadingCells={props.fadingCells}
-        riders={raceRiders(props)}
-        crashes={trailCrashes(props.state)}
+        riders={riders()}
+        crashes={crashes()}
         overlay={raceOverlay(props)}
         dimmed={props.activity === 'away'}
         enabled={canSteerHere()}

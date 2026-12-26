@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createRecordingSqlClient } from '@platform/db-schema-shared/fake-sql-client';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
 import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
@@ -6,7 +7,10 @@ import type {
   TopicMap,
   TopicMapCtx,
 } from '@platform/sync-engine-shared/topic-map';
-import { topicsFromWriteCapture } from '@platform/sync-engine-shared/topic-map';
+import {
+  topicsFromHeldRows,
+  topicsFromWriteCapture,
+} from '@platform/sync-engine-shared/topic-map';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import fc from 'fast-check';
 
@@ -18,6 +22,72 @@ const CTX: TopicMapCtx = {
 };
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
+
+test('companion restrictions never introduce an audience or query when none is eligible', async () => {
+  let calls = 0;
+  const extra = { folders: [{ id: 'shared' }] };
+  const args = {
+    db: createRecordingSqlClient(),
+    ctx: CTX,
+    restrictCompanionsToPrimaryTopics: true,
+    topicMap: {
+      notes: {
+        topics: destinations,
+        rowImage: {
+          companionRows: () => {
+            calls++;
+            return new Map([
+              ['user:alice', extra],
+              ['user:bob', extra],
+            ]);
+          },
+        },
+      },
+    },
+  };
+  const hidden = await partitionFanoutRowsByTopic({
+    ...args,
+    rows: { notes: [{ id: 'hidden', topics: [] }] },
+  });
+  expect(hidden.size).toBe(0);
+  expect(calls).toBe(0);
+  const notes = [{ id: 'visible', topics: ['user:alice'] }];
+  const visible = await partitionFanoutRowsByTopic({
+    ...args,
+    rows: { notes },
+  });
+  expect(calls).toBe(1);
+  expect([...visible]).toEqual([['user:alice', { notes, ...extra }]]);
+});
+
+test('batch subscriptions use all live rows once and retain the held view', () => {
+  const notes = [{ id: 'n1' }, { id: 'n2' }];
+  const held = { folders: [{ id: 'f' }] };
+  let calls = 0;
+  const topics = topicsFromHeldRows({
+    topicMap: {
+      notes: {
+        topics: () => [],
+        subscribeTopics: () => {
+          throw new Error('Unexpected per-row lookup');
+        },
+        subscribeTopicsForRows(rows, ctx, snapshot) {
+          calls++;
+          expect(rows).toBe(notes);
+          expect(ctx).toBe(CTX);
+          expect(snapshot).toBe(held);
+          return ['room:second', 'room:first', 'room:second'];
+        },
+      },
+    },
+    liveRowsByTable: { notes },
+    held,
+    ctx: CTX,
+    entryTopics: ['room:first'],
+  });
+  expect(calls).toBe(1);
+  expect(topics).toEqual(['room:first', 'room:second']);
+});
 
 function destinations(row: QueryRow): readonly string[] {
   const topics = row['topics'];

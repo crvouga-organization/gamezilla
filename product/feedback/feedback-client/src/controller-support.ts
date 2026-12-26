@@ -17,6 +17,7 @@ import type {
   ScreenshotFile,
 } from '@product/feedback-shared/types';
 import type { BugReportNotice } from './copy';
+import { readMediaBatch } from './media-bytes';
 import type { ConnectionPort } from './ports';
 import type { SendBugReport, SendOutcome } from './sender';
 import type { BugReportStorage, Draft, KeptBugReport } from './storage';
@@ -246,16 +247,12 @@ async function buildDraftPayload(
   detailsDeadlineMs: number
 ): Promise<KeptBugReport> {
   const { storage, clock, timers, providers, debug } = options;
-  const pictures = [];
-  for (const screenshot of draft.screenshots) {
-    const picture = await storage.readPicture(screenshot);
-    if (picture) pictures.push(picture);
-  }
-  const attachments = [];
-  for (const attachment of draft.attachments) {
-    const file = await storage.readAttachment(attachment);
-    if (file) attachments.push(file);
-  }
+  const pictures = await readMediaBatch(draft.screenshots, (screenshot) =>
+    storage.readPicture(screenshot)
+  );
+  const attachments = await readMediaBatch(draft.attachments, (attachment) =>
+    storage.readAttachment(attachment)
+  );
   const annotations =
     draft.annotations && draft.annotations.length > 0
       ? draft.annotations

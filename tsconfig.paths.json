@@ -9,6 +9,7 @@
       "@apps/review-console/*": ["./apps/review-console/src/*"],
       "@apps/stack/*": ["./apps/stack/src/*"],
       "@platform/a11y-shared/*": ["./platform/ui/a11y-shared/src/*"],
+      "@platform/actor-shared/*": ["./platform/std/actor-shared/src/*"],
       "@platform/alloy-server/*": [
         "./platform/spec-languages/alloy-server/src/*"
       ],
@@ -210,6 +211,9 @@
       ],
       "@platform/observability-shared/*": [
         "./platform/observability/observability-shared/src/*"
+      ],
+      "@platform/observability-transport-client/*": [
+        "./platform/observability/observability-transport-client/src/*"
       ],
       "@platform/openslo-server/*": [
         "./platform/spec-languages/openslo-server/src/*"
@@ -429,6 +433,9 @@
       "@platform/sync-engine-snapshots-client/*": [
         "./platform/sync-engine/sync-engine-snapshots-client/src/*"
       ],
+      "@platform/sync-engine-wire-client/*": [
+        "./platform/sync-engine/sync-engine-wire-client/src/*"
+      ],
       "@platform/test-console-shared/*": [
         "./platform/testing/test-console-shared/src/*"
       ],
@@ -485,6 +492,9 @@
       ],
       "@product/account-privacy-shared/*": [
         "./product/profile/account-privacy-shared/src/*"
+      ],
+      "@product/app-actors-client/*": [
+        "./product/app-shell/app-actors-client/src/*"
       ],
       "@product/app-config-client/*": [
         "./product/app-shell/app-config-client/src/*"
@@ -648,6 +658,9 @@
       "@product/friends-harness/*": ["./product/friends/friends-harness/src/*"],
       "@product/friends-server/*": ["./product/friends/friends-server/src/*"],
       "@product/friends-shared/*": ["./product/friends/friends-shared/src/*"],
+      "@product/game-analysis-shared/*": [
+        "./product/play/game-analysis-shared/src/*"
+      ],
       "@product/game-assistant-shared/*": [
         "./product/play/game-assistant-shared/src/*"
       ],
@@ -693,6 +706,9 @@
       ],
       "@product/game-puzzle-shared/*": [
         "./product/play/game-puzzle-shared/src/*"
+      ],
+      "@product/game-replay-client/*": [
+        "./product/game-catalog/game-replay-client/src/*"
       ],
       "@product/game-scenarios-harness/*": [
         "./product/game-catalog/game-scenarios-harness/src/*"
@@ -772,8 +788,14 @@
       "@product/light-cycles-shared/*": [
         "./product/games/light-cycles/light-cycles-shared/src/*"
       ],
+      "@product/light-cycles-simulation-shared/*": [
+        "./product/games/light-cycles/light-cycles-simulation-shared/src/*"
+      ],
       "@product/live-game-scenarios-harness/*": [
         "./product/play/live-game-scenarios-harness/src/*"
+      ],
+      "@product/local-profiles-client/*": [
+        "./product/search/local-profiles-client/src/*"
       ],
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"

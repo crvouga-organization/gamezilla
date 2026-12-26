@@ -55,7 +55,11 @@ import { useCompanionReview } from './use-companion-review';
 import { type GameHistoryRecord, useGameRecords } from './use-game-records';
 import { useHistoryNames } from './use-history-names';
 import { historyPlayer, useHistoryRows } from './use-history-rows';
-import { countOutcomes } from './use-history-search';
+import {
+  countOutcomes,
+  historySearchNeedsNames,
+  useHistoryEffectiveQuery,
+} from './use-history-search';
 import { useReplayMoves } from './use-replay-moves';
 import { WeeklyRoute } from './weekly-route';
 import type { WeeklyView } from './weekly-standings-view';
@@ -353,10 +357,13 @@ function useHistoryList(
 ) {
   const choices = useGameChoicesName();
   const { controls, rows, explore, back } = useArchiveSelection(model);
+  const effective = useHistoryEffectiveQuery(() => controls.query);
   const names = useHistoryNames(
     () =>
-      Boolean(controls.query.trim()) ||
-      controls.performance?.dimension === 'player',
+      historySearchNeedsNames(
+        effective(),
+        controls.performance?.dimension === 'player'
+      ),
     rows
   );
   const show = () => (
@@ -381,7 +388,9 @@ function useHistoryList(
             : undefined
         }
         controls={controls}
+        effectiveQuery={effective}
         names={names()}
+        namePages={names.groups()}
         people={PEOPLE}
         onSelect={(id, ply) => {
           const record = model.records().find((row) => row.id === id);

@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { createTimedValue } from '@platform/clock-client/solid';
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
@@ -187,7 +187,7 @@ function Opponents(props: {
   );
 }
 function useWeeklyResults(props: Props) {
-  const now = createTimedValue(weekStart, (week) => week + WEEK);
+  const now = createDisplayTimedValue(weekStart, (week) => week + WEEK);
   const week = createMemo(() => props.view.week ?? now());
   const filter = createMemo(() =>
     props.view.gameOnly ? props.gameId : undefined

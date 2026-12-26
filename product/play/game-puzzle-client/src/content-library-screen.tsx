@@ -1,22 +1,10 @@
 import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import { useMyId } from '@product/auth-client/use-current-user';
-import {
-  type AttemptLibrary,
-  projectAttemptPosition,
-} from '@product/game-puzzle-shared/attempt-library';
-import {
-  type ContentLibrary,
-  discoverContent,
-  workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
-import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
-import type {
-  ContentKind,
-  ContentRevision,
-} from '@product/game-puzzle-shared/content-types';
+import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import {
   indexedPackProgress,
-  indexPacks,
+  indexPackAttempts,
+  indexPackCompletions,
   type PackIndex,
 } from '@product/game-puzzle-shared/pack-progress';
 import {
@@ -31,10 +19,7 @@ import {
   useContentPlace,
 } from '@product/puzzle-draft-client/game-context';
 import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
-import {
-  byContentId,
-  type ContentPages,
-} from '@product/puzzle-draft-client/use-content-pages';
+import type { ContentPages } from '@product/puzzle-draft-client/use-content-pages';
 import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import { useQuickStart } from '@product/quick-play-client/quick-start-context';
 import type { JSX } from '@solidjs/web';
@@ -47,176 +32,26 @@ import {
 } from 'solid-js';
 import { useAttemptBookmarks } from './attempt-bookmarks';
 import { LibraryPlayerProvider } from './content-daily-challenge';
-import { packSegments, recentPackPuzzle, shippedPacks } from './content-packs';
+import {
+  editionCard,
+  ownedDrafts,
+  progressOf,
+  publishedEditions,
+  savedAttempts,
+} from './content-library-rows';
+import {
+  recentPackPuzzle,
+  shippedPackItems,
+  shippedPacks,
+} from './content-packs';
 import type { RoomPuzzlePack } from './puzzle-content-client';
 import {
-  type ContentLibraryAttempt,
-  type ContentLibraryDraft,
   type ContentLibraryEdition,
   PuzzlePacksHomeScreenView,
 } from './puzzle-packs-home-screen-view';
 import { useContentCreate } from './use-content-create';
 import { useContentPlay } from './use-content-play';
 import { useLibraryDaily } from './use-library-daily';
-
-function previewOf(
-  content: ContentLibrary,
-  kind: ContentKind,
-  definition: string
-): string | undefined {
-  if (kind === 'puzzle') return definition || undefined;
-  const items = decodePackDefinition(definition)?.items ?? [];
-  for (const item of items) {
-    const revision = content.revisions.find(
-      (entry) => entry.id === item.revisionId
-    );
-    if (revision !== undefined) return revision.definition || undefined;
-    const draft = workingContentDraft(content, item.puzzleId);
-    if (draft !== null) return draft.definition || undefined;
-  }
-  return undefined;
-}
-
-function progressOf(
-  index: PackIndex,
-  edition: Pick<ContentRevision, 'id' | 'kind'>,
-  sequence?: { resume: ContentRevision | undefined }
-) {
-  if (edition.kind !== 'pack') return undefined;
-  const progress = indexedPackProgress(index, edition.id);
-  return progress === null
-    ? undefined
-    : {
-        completed: progress.completedCount,
-        total: progress.total,
-        segments:
-          sequence &&
-          packSegments({
-            ...progress,
-            next: sequence.resume
-              ? { revisionId: sequence.resume.id }
-              : progress.next,
-          }),
-      };
-}
-
-function withPreview(
-  source: { content: ContentLibrary; index: PackIndex },
-  edition: ContentRevision,
-  text: ContentText,
-  resume?: ContentRevision
-) {
-  const { content, index } = source;
-  return {
-    ...edition,
-    title: text.title(edition),
-    description: text.description(edition),
-    preview: previewOf(content, edition.kind, edition.definition),
-    progress: progressOf(index, edition, { resume }),
-    resume: resume && {
-      revisionId: resume.id,
-      title: text.title(resume),
-      preview: resume.definition,
-    },
-  };
-}
-
-function packOf(
-  args: { index: PackIndex; text: ContentText },
-  packRevisionId: string | null
-) {
-  if (packRevisionId === null) return undefined;
-  const pack = args.index.revisions.get(packRevisionId);
-  if (!pack) return undefined;
-  const progress = progressOf(args.index, pack);
-  return progress && { title: args.text.title(pack), ...progress };
-}
-
-function savedAttempts(args: {
-  game: PuzzleContent;
-  content: ContentLibrary;
-  play: AttemptLibrary;
-  index: PackIndex;
-  limit: number;
-  mode: 'ordinary' | 'playtest';
-  text: ContentText;
-}): readonly ContentLibraryAttempt[] {
-  const { positions, revisions, completed } = args.index;
-  return args.play.attempts
-    .slice(0, args.limit)
-    .filter((attempt) => attempt.mode === args.mode)
-    .map((attempt) => {
-      const source =
-        args.mode === 'ordinary'
-          ? revisions.get(attempt.source_id)
-          : args.content.drafts.find((entry) => entry.id === attempt.source_id);
-      const position = positions.get(attempt.current_position_id);
-      const current =
-        args.mode === 'ordinary' &&
-        position?.attempt_id === attempt.id &&
-        source &&
-        attempt.rules_version === args.game.rulesVersion
-          ? projectAttemptPosition({
-              position,
-              definition: source.definition,
-              game: args.game,
-            })
-          : null;
-      return {
-        id: attempt.id,
-        title: args.text.title(source),
-        preview: source?.definition,
-        difficulty: source?.difficulty,
-        pack: packOf(args, attempt.pack_revision_id),
-        completed:
-          args.mode === 'ordinary' &&
-          (current?.complete ??
-            completed.get(attempt.source_id)?.attempt_id === attempt.id),
-      };
-    });
-}
-
-function ownedDrafts(
-  content: ContentLibrary,
-  ownerId: string,
-  limit: number,
-  text: ContentText
-): readonly ContentLibraryDraft[] {
-  return content.documents
-    .filter((doc) => doc.owner_id === ownerId)
-    .toSorted(byContentId)
-    .slice(0, limit)
-    .filter((doc) => doc.deleted_at === null)
-    .map((doc) => {
-      const draft = workingContentDraft(content, doc.id);
-      return {
-        id: doc.id,
-        kind: doc.kind,
-        title: text.title(draft ?? undefined),
-        status: doc.status,
-        preview: previewOf(content, doc.kind, draft?.definition ?? ''),
-      };
-    });
-}
-
-function publishedEditions(
-  content: ContentLibrary,
-  index: PackIndex,
-  page: {
-    readonly gameId: string;
-    readonly documents: ContentLibrary['documents'];
-    readonly text: ContentText;
-  }
-) {
-  const documents = page.documents;
-  const editions = discoverContent({ ...content, documents }, page.gameId);
-  const rank = new Map(
-    documents.map((doc, index) => [doc.published_revision_id, index])
-  );
-  return editions
-    .toSorted((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
-    .map((edition) => withPreview({ content, index }, edition, page.text));
-}
 
 function useLibraryDenials() {
   const decision = useDecision(PERMISSION.puzzlesReadOwnContent);
@@ -245,6 +80,150 @@ type LibraryListSource = Pick<
   };
 };
 
+function usePackIndex(
+  data: LibraryListSource,
+  player: Accessor<{ owner: string; gameId: string; rulesVersion: number }>
+) {
+  const revisions = createMemo(() => data.content().revisions);
+  const attempts = createMemo(() => data.play().attempts);
+  const completions = createMemo(() => data.play().completions);
+  const positions = createMemo(() => data.play().positions);
+  const editions = createMemo(
+    () => new Map(revisions().map((row) => [row.id, row]))
+  );
+  const heads = createMemo(
+    () => new Map(positions().map((row) => [row.id, row]))
+  );
+  const credit = createMemo(() =>
+    indexPackCompletions(completions(), player().owner)
+  );
+  const recent = createMemo(() => indexPackAttempts(attempts(), player()));
+  return createMemo(() => ({
+    revisions: editions(),
+    positions: heads(),
+    completed: credit(),
+    ...recent(),
+  }));
+}
+
+function packDependencies(packs: readonly ContentRevision[]) {
+  const containing = new Map<string, Set<string>>();
+  for (const { pack, item } of shippedPackItems(packs)) {
+    if (item.revisionId === null) continue;
+    const ids = containing.get(item.revisionId) ?? new Set<string>();
+    ids.add(pack.id);
+    containing.set(item.revisionId, ids);
+  }
+  return containing;
+}
+
+function changedCards(
+  containing: ReturnType<typeof packDependencies>,
+  prev: PackIndex,
+  next: PackIndex
+) {
+  const dirty = new Set<string>();
+  function changed(id: string) {
+    for (const pack of containing.get(id) ?? []) dirty.add(pack);
+  }
+  for (const key of ['completed', 'latestBySource'] as const) {
+    if (prev[key] === next[key]) continue;
+    for (const id of prev[key].keys()) if (!next[key].has(id)) changed(id);
+    for (const id of next[key].keys()) if (!prev[key].has(id)) changed(id);
+  }
+  changedActive(prev.activeByPack, next.activeByPack, dirty);
+  return dirty;
+}
+
+function changedActive(
+  prev: PackIndex['activeByPack'],
+  next: PackIndex['activeByPack'],
+  dirty: Set<string>
+) {
+  if (prev === next) return;
+  for (const [id, row] of prev)
+    if (next.get(id)?.source_id !== row.source_id) dirty.add(id);
+  for (const id of next.keys()) if (!prev.has(id)) dirty.add(id);
+}
+
+type Resume = { packId: string; puzzle: ContentRevision; title: string };
+function projectCards(
+  cards: ReturnType<typeof editionCard>[],
+  containing: ReturnType<typeof packDependencies>
+) {
+  let prior:
+    | {
+        index: PackIndex;
+        resume: Resume | undefined;
+        rows: ContentLibraryEdition[];
+      }
+    | undefined;
+  return (index: PackIndex, resume?: Resume) => {
+    const previous = prior;
+    const dirty = previous && changedCards(containing, previous.index, index);
+    if (previous?.resume !== resume) {
+      if (previous?.resume) dirty?.add(previous.resume.packId);
+      if (resume) dirty?.add(resume.packId);
+    }
+    if (previous && dirty?.size === 0) return previous.rows;
+    const rows = cards.map((card, i) => {
+      const old = previous?.rows[i];
+      if (old && !dirty?.has(card.id)) return old;
+      const saved = resume?.packId === card.id ? resume : undefined;
+      return {
+        ...card,
+        get preview() {
+          return card.preview();
+        },
+        progress: progressOf(index, card, { resume: saved?.puzzle }),
+        resume: saved && {
+          revisionId: saved.puzzle.id,
+          title: saved.title,
+          preview: saved.puzzle.definition,
+        },
+      };
+    });
+    prior = { index, resume, rows };
+    return rows;
+  };
+}
+
+function useEditionCards(
+  data: LibraryListSource,
+  index: Accessor<PackIndex>,
+  input: {
+    editions: Accessor<readonly ContentRevision[]>;
+    text: ContentText;
+    game?: PuzzleContent;
+  }
+) {
+  const listed = createMemo(input.editions);
+  const revisions = createMemo(() => index().revisions);
+  const project = createMemo(() => {
+    const editions = listed();
+    const cards = editions.map((row) =>
+      editionCard(data.content(), revisions(), row, input.text)
+    );
+    return projectCards(
+      cards,
+      packDependencies(editions.filter((edition) => edition.kind === 'pack'))
+    );
+  });
+  const selection = createMemo(
+    () => input.game && recentPackPuzzle(listed(), index(), input.game)
+  );
+  const recent = createMemo(() => selection()?.puzzle);
+  const pack = createMemo(() => selection()?.packId);
+  const resume = createMemo(() => {
+    const puzzle = recent();
+    const packId = pack();
+    return puzzle && packId
+      ? { puzzle, packId, title: input.text.title(puzzle) }
+      : undefined;
+  });
+  return createMemo(() => project()(index(), resume()));
+}
+
 export function useLibraryLists(
   data: LibraryListSource,
   input: {
@@ -255,12 +234,13 @@ export function useLibraryLists(
   }
 ) {
   const { gameId, myId, text } = input;
-  const packIndex = createMemo(() =>
-    indexPacks(data.content(), data.play(), {
+  const packIndex = usePackIndex(
+    data,
+    createMemo(() => ({
       gameId,
       owner: myId(),
       rulesVersion: input.game.rulesVersion,
-    })
+    }))
   );
   const attemptList = (mode: 'ordinary' | 'playtest') =>
     createMemo(() =>
@@ -274,26 +254,22 @@ export function useLibraryLists(
         text,
       })
     );
-  const bundled = createMemo(() => {
-    const content = data.content();
-    const index = packIndex();
-    const packs = shippedPacks(content, gameId);
-    const recent = recentPackPuzzle(packs, index, input.game);
-    return packs.map((pack) => {
-      const puzzle = recent?.packId === pack.id ? recent.puzzle : undefined;
-      return withPreview({ content, index }, pack, text, puzzle);
-    });
+  const bundled = useEditionCards(data, () => packIndex(), {
+    editions: () => shippedPacks(data.content(), gameId),
+    text,
+    game: input.game,
   });
   const drafts = createMemo(() =>
     ownedDrafts(data.content(), myId(), data.pages.owned.limit(), text)
   );
-  const published = createMemo(() =>
-    publishedEditions(data.content(), packIndex(), {
-      gameId,
-      documents: data.pages.published.documents(),
-      text,
-    })
-  );
+  const published = useEditionCards(data, () => packIndex(), {
+    editions: () =>
+      publishedEditions(data.content(), {
+        gameId,
+        documents: data.pages.published.documents(),
+      }),
+    text,
+  });
   const attempts = attemptList('ordinary');
   const playtests = attemptList('playtest');
   return { bundled, drafts, attempts, playtests, published, packIndex };

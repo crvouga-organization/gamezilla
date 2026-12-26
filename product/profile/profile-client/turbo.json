@@ -70,9 +70,11 @@
     },
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/async-client#src",
         "@platform/cache-shared#src",
+        "@platform/clock-client#src",
         "@platform/intl-format-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/secure-storage-client#src",

@@ -1,4 +1,4 @@
-import { DEFAULT_LEXICON_KEY, SHORT_LEXICON } from './word-tiles-lexicon';
+import { DEFAULT_LEXICON_KEY, SHORT_LEXICON } from './word-tiles-dictionary';
 
 const MODES = ['single', 'double', 'five'];
 export function challengeMode(settings: string): string {

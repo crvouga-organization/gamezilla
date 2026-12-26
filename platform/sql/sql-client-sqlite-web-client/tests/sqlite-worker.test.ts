@@ -1,81 +1,25 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createNoopLogger } from '@platform/logger-shared/logger';
-import { runSqlStatements } from '@platform/sql-client-shared/statements';
-import { createWebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import {
-  createMemorySqliteWorkerBackend,
-  MEMORY_VFS_NAME,
-} from '@platform/sql-client-sqlite-web-shared/memory-backend';
-import type { Sqlite3Static } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
-import type { SqliteWorkerRequest } from '@platform/sql-client-sqlite-web-shared/protocol';
+  runSqlStatements,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
+import { MEMORY_VFS_NAME } from '@platform/sql-client-sqlite-web-shared/memory-backend';
 import {
   createSqliteWorkerRpc,
   createSqliteWorkerSqlClient,
 } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-client';
 import type { SqliteWorkerBackend } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
-import {
-  attachSqliteWorkerHost,
-  createSqliteWorkerHost,
-} from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
 import type { SqliteWorkerHandle } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
 import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
 import sql from '@platform/sql-shared/sql';
-import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
-
-const sqlite3Ready: Promise<Sqlite3Static> = sqlite3InitModule();
-
-async function memoryBackend(): Promise<SqliteWorkerBackend> {
-  return createMemorySqliteWorkerBackend(await sqlite3Ready);
-}
-
-function createFakeWorker(
-  backend: SqliteWorkerBackend,
-  onTerminate?: () => void,
-  trace?: { requests: SqliteWorkerRequest[]; legacy: boolean }
-): SqliteWorkerHandle {
-  const channel = new MessageChannel();
-  const host = createSqliteWorkerHost(backend);
-  const detach = attachSqliteWorkerHost(channel.port2, {
-    handle: async (request) => {
-      trace?.requests.push(request);
-      const response = await host.handle(request);
-      if (trace?.legacy && request.op === 'open' && response.ok)
-        return {
-          ...response,
-          result: { persistent: false, vfs: MEMORY_VFS_NAME },
-        };
-      return response;
-    },
-    dispose: () => host.dispose(),
-  });
-  const callerPort = channel.port1;
-  callerPort.start();
-  channel.port2.start();
-  let onerror: ((event: ErrorEvent) => void) | null = null;
-  return {
-    postMessage: (message) => callerPort.postMessage(message),
-    get onmessage() {
-      return callerPort.onmessage;
-    },
-    set onmessage(handler) {
-      callerPort.onmessage = handler;
-    },
-    get onerror() {
-      return onerror;
-    },
-    set onerror(handler) {
-      onerror = handler;
-    },
-    terminate: () => {
-      detach();
-      void host.dispose();
-      callerPort.close();
-      channel.port2.close();
-      onTerminate?.();
-    },
-  };
-}
+import {
+  createFakeWorker,
+  insertRow,
+  memoryBackend,
+  openBatchFixture,
+} from './sqlite-worker.fixture';
 
 async function rejectionOf(promise: Promise<unknown>): Promise<Error> {
   try {
@@ -90,36 +34,6 @@ const allHandles: SqliteWorkerHandle[] = [];
 afterAll(() => {
   for (const handle of allHandles) handle.terminate();
 });
-
-async function openBatchFixture(legacy = false) {
-  const requests: SqliteWorkerRequest[] = [];
-  const backend = await memoryBackend();
-  const logger = createNoopLogger();
-  const { timers } = createHarnessClock();
-  const client = createWebSqlClient('batch', {
-    timers,
-    logger,
-    wipeChannel: 'batch-wipe',
-    forceLeaderElection: true,
-    createOwner: ({ dbName }) =>
-      createSqliteWorkerSqlOwner({
-        dbName,
-        timers,
-        logger,
-        spawnWorker: () =>
-          createFakeWorker(backend, undefined, { requests, legacy }),
-      }),
-  });
-  await client.run(
-    sql`CREATE TABLE batch_rows (id INTEGER PRIMARY KEY, label TEXT)`
-  );
-  requests.length = 0;
-  return { client, requests, [Symbol.asyncDispose]: () => client.disconnect() };
-}
-
-function insertRow(id: number) {
-  return sql`INSERT INTO batch_rows (id, label) VALUES (${id}, ${"it's ? bound " + id})`;
-}
 
 test('a fresh schema sized transaction uses six bounded worker requests for 178 statements', async () => {
   await using db = await openBatchFixture();
@@ -524,5 +438,31 @@ describe('createSqliteWorkerSqlOwner worker errors', () => {
     expect(failed.message).toContain('SQLite worker failed to load');
     expect(failed.message).toContain("Unexpected token '<'");
     expect(owner.getOpenInfo()).toBeNull();
+  });
+});
+
+test('owner runs a program in one worker call, rolls back failures and negotiates older workers', async () => {
+  await using db = await openBatchFixture(false, async (tx, program) => {
+    await tx.run(insertRow(1));
+    const rows = await tx.query(sql<{ id: number }>`SELECT id FROM batch_rows`);
+    if (program.input === 'fail') throw new Error('program error');
+    return { rows };
+  });
+  const execute = (input: string) =>
+    db.client.transaction(async (tx) => {
+      const run = transactionPrograms.get(tx);
+      if (!run) throw new Error('missing program');
+      return run({ module: 'program-test.js', input });
+    });
+  await expect(execute('fail')).rejects.toThrow('program error');
+  expect(await execute('success')).toEqual({ rows: [{ id: 1 }] });
+  expect(
+    db.requests.map((request) =>
+      request.op === 'run' ? request.args.sql : request.op
+    )
+  ).toEqual(['BEGIN', 'program', 'ROLLBACK', 'BEGIN', 'program', 'COMMIT']);
+  await using old = await openBatchFixture(true, async () => ({}));
+  await old.client.transaction(async (tx) => {
+    expect(transactionPrograms.has(tx)).toBe(false);
   });
 });

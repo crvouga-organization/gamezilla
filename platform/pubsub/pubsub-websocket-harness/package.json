@@ -11,6 +11,7 @@
     "@platform/assert-shared": "workspace:*"
   },
   "devDependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/logger-shared": "workspace:*",
     "@platform/pubsub-contract-harness": "workspace:*",

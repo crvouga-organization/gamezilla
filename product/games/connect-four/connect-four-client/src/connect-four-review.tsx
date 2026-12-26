@@ -5,8 +5,10 @@ import {
   isRegretted,
   type MoveGrade,
   type MoveVerdict,
+  type ReviewRequest,
 } from '@platform/turn-game-shared/game-companion';
 import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
 import {
   type ConnectFour,
   decodeConnectFour,
@@ -15,32 +17,23 @@ import {
   winningDrops,
 } from '@product/connect-four-shared/connect-four';
 import {
-  type DropEvaluation,
-  evaluateDrops,
-} from '@product/connect-four-shared/connect-four-bot';
+  type Analysis,
+  analyzeConnectFour,
+  type Choice,
+  choicesFor,
+  connectFourSearch,
+} from '@product/connect-four-shared/connect-four-analysis';
 import { isDefaultConfig } from '@product/connect-four-shared/connect-four-config';
-import {
-  type EndgameChoice,
-  exactEndgame,
-} from '@product/connect-four-shared/connect-four-endgame';
+import type { EndgameChoice } from '@product/connect-four-shared/connect-four-endgame';
 import {
   type ConnectFourStep,
   formatRulesAction,
 } from '@product/connect-four-shared/connect-four-steps';
-import { evaluateVariantSteps } from '@product/connect-four-shared/connect-four-variant-bot';
 import { winningSteps } from '@product/connect-four-shared/connect-four-variants';
 import { connectFourCompanionTip } from './connect-four-companion';
 import { connectFourHint } from './connect-four-hints';
 
-type Choice = DropEvaluation & ConnectFourStep;
 type ReviewedChoice = Choice | EndgameChoice;
-function choicesFor(game: ConnectFour, quick: boolean): Choice[] {
-  if (!isDefaultConfig(game.config)) return evaluateVariantSteps(game);
-  return evaluateDrops(game, quick ? 3 : 5).map((drop) => ({
-    ...drop,
-    kind: 'drop',
-  }));
-}
 function choiceLabel(choice: ConnectFourStep) {
   const column = choice.column + 1;
   return choice.kind === 'pop' ? t`Pop column ${column}` : t`Column ${column}`;
@@ -58,7 +51,7 @@ function advantage(drop: ReviewedChoice): number {
 }
 
 export function columnRatings(game: ConnectFour) {
-  return choicesFor(game, false)
+  return choicesFor(game, 5)
     .sort((a, b) => a.column - b.column)
     .map((choice) => ({
       label: choiceLabel(choice),
@@ -169,7 +162,7 @@ function explain(game: ConnectFour, drop: ReviewedChoice): string {
 
 function explainThreats(
   game: ConnectFour,
-  drop: DropEvaluation,
+  drop: Choice,
   next: ConnectFour
 ): string {
   const [first, second] = winningDrops(next, game.turn);
@@ -227,10 +220,9 @@ function verdictFor(
   game: ConnectFour,
   action: string,
   ply: number,
-  mode: 'quick' | 'standard' | 'finished'
+  analysis: Analysis
 ): MoveVerdict | null {
-  const exact = mode === 'finished' ? exactEndgame(game) : null;
-  const choices = exact ?? choicesFor(game, mode === 'quick');
+  const { choices } = analysis;
   const best = choices[0];
   const played = choices.find(
     (drop) => formatRulesAction(game.config, drop) === action
@@ -241,7 +233,9 @@ function verdictFor(
   const grade = classify(choices, best, played, loss);
   const regret = isRegretted(grade);
 
-  const message = exact ? exactChoices(exact) : explain(game, played);
+  const message = analysis.exact
+    ? exactChoices(analysis.choices)
+    : explain(game, played);
   const alternative = best.column + 1;
   return {
     ply,
@@ -291,17 +285,23 @@ function feedback(
   };
 }
 
-const review: GameCompanion['review'] = ({
-  moves,
-  from = 0,
-  quick = false,
-}) => {
+function reviewMode({ moves, quick }: ReviewRequest) {
   const last = moves.at(-1);
-  const mode = quick
+  return quick
     ? 'quick'
     : last && decodeConnectFour(last.after).result !== 0
       ? 'finished'
       : 'standard';
+}
+
+function describe(move: RecordedMove, ply: number, analysis: Analysis) {
+  const action = move.action ?? String(Number(move.label) - 1);
+  return verdictFor(decodeConnectFour(move.before), action, ply, analysis);
+}
+
+const review: GameCompanion['review'] = (request) => {
+  const { moves, from = 0 } = request;
+  const mode = reviewMode(request);
   let ply = from;
   return {
     total: moves.length,
@@ -310,8 +310,7 @@ const review: GameCompanion['review'] = ({
       const move = moves[ply];
       if (!move) return null;
       ply++;
-      const action = move.action ?? String(Number(move.label) - 1);
-      return verdictFor(decodeConnectFour(move.before), action, ply, mode);
+      return describe(move, ply, analyzeConnectFour(move.before, mode));
     },
   };
 };
@@ -335,17 +334,26 @@ function generalTip(): CompanionRemark {
   });
 }
 
+function suggest(position: string, analysis: Analysis) {
+  const game = decodeConnectFour(position);
+  if (analysis.exact) return null;
+  const best = analysis.choices[0];
+  if (!best) return null;
+  return connectFourHint(game, best, {
+    label: choiceLabel(best),
+    reason: explain(game, best),
+  });
+}
+
 export const connectFourCompanion: GameCompanion = {
+  tasks: connectFourSearch.tasks({
+    mode: reviewMode,
+    verdict: describe,
+    hint: suggest,
+  }),
   review,
-  suggest: (position) => {
-    const game = decodeConnectFour(position);
-    const best = choicesFor(game, false)[0];
-    if (!best) return null;
-    return connectFourHint(game, best, {
-      label: choiceLabel(best),
-      reason: explain(game, best),
-    });
-  },
+  suggest: (position) =>
+    suggest(position, analyzeConnectFour(position, 'hint')),
   greet: generalTip,
   watch: (position) => {
     const game = decodeConnectFour(position);

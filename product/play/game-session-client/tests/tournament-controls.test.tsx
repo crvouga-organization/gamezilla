@@ -174,6 +174,7 @@ function tournamentActions(
 function renderTournament(options: MountOptions) {
   const time = createHarnessClock();
   const sent: TournamentRequest[] = [];
+  const opened: (string | undefined)[] = [];
   const room = tournamentRoom(options);
   const rules = createTurnGames([
     { rules: raceRules, capabilities: { 'vs-human': {} } },
@@ -183,7 +184,7 @@ function renderTournament(options: MountOptions) {
     const spaceGames = createMemo(() => ({ current: null, history: [] }));
     return (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <TaskContext>
+        <TaskContext collection={{ width: 390, height: 720 }}>
           <ModerationProvider rules={shippedModerationRules()}>
             <SyncEngineProvider value={syncEngine}>
               <TurnGamesProvider
@@ -201,7 +202,7 @@ function renderTournament(options: MountOptions) {
                           spaceGames,
                           spaceRecord: () => undefined,
                         },
-                        choose: () => undefined,
+                        choose: (view) => opened.push(view?.tournament),
                         select: () => undefined,
                         onPlayFriends: () => undefined,
                       }}
@@ -216,8 +217,29 @@ function renderTournament(options: MountOptions) {
       </ClockProvider>
     );
   });
-  return { ...result, sent };
+  return { ...result, sent, opened };
 }
+
+test('past tournaments keep absolute numbers and open the chosen cup within a phone window', () => {
+  const { opened } = renderTournament({
+    entries: Array.from({ length: 200 }, (_, index) => ({
+      id: `cup-${String(index)}`,
+      game: 'race',
+      seats: 2,
+      players: ['alice', 'bob'],
+      createdAt: 1,
+      first: 0,
+      limit: 1,
+    })),
+  });
+  const cups = screen.getAllByTestId('tournament-archive');
+  expect(cups.length).toBeLessThan(20);
+  const second = cups[1];
+  if (!second) throw new Error('Missing second tournament');
+  expect(second.textContent).toContain('#199');
+  fireEvent.click(second);
+  expect(opened).toEqual(['cup-1']);
+});
 
 test('creation keeps its primary action and combines format and scoring in help', () => {
   renderTournament({ host: true });

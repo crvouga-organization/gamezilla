@@ -113,7 +113,11 @@ export class HistoryStore {
   private async persist(): Promise<void> {
     if (this.kv === null) return;
     try {
-      await this.kv.put(this.storageKey, IDS_CODEC.encode([...this.ids]));
+      await this.kv.put(
+        this.storageKey,
+        IDS_CODEC.encode([...this.ids]),
+        'coalesce'
+      );
     } catch (error: unknown) {
       this.onPersistError(error);
     }

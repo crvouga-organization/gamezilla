@@ -172,6 +172,8 @@ jobs:
           }
 
           async function size() {
+            // Broad changes can leave hundreds of edited packages outside the shared type check.
+            if (count >= 500) return 16;
             if (count > 100) return 12;
             const files = JSON.parse(await prefetched('pr-files', 'pulls/' + NUMBER + '/files?per_page=100'));
             if (files.length !== count) return 12;

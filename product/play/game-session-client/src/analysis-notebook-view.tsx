@@ -1,5 +1,5 @@
 import { plural } from '@lingui/core/macro';
-import { createTimedValue } from '@platform/clock-client/solid';
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -253,7 +253,7 @@ function SavedLines(props: {
   restore: Props['restore'];
 }) {
   const [mode, change] = createSignal<'closed' | 'all' | 'due'>('closed');
-  const reviews = createTimedValue(
+  const reviews = createDisplayTimedValue(
     (now) => dueLines(props.book.entries(), now),
     ({ next }, now) =>
       Number.isFinite(next) ? Math.min(next, now + 86_400_000) : null

@@ -9,6 +9,7 @@ import {
 import {
   decodeLightCyclesPosition,
   lightCyclesPositionCodec,
+  lightCyclesStart,
 } from '@product/light-cycles-shared/light-cycles-position';
 import {
   decodeTrailRuns,
@@ -207,4 +208,77 @@ test('decodeLightCyclesPosition caches two adjacent frames for cue and board rea
   expect(decodeTrailRuns('', 0)).toBe('');
   expect(decodeTrailRuns('0.', 1)).toBeNull();
   expect(decodeTrailRuns('2', 2)).toBeNull();
+});
+
+test('successive spectator and simulation frames share the board until its payload changes', () => {
+  const quad = lightCyclesPositionCodec(4);
+  const base: LightCyclesState = {
+    ...lightCyclesStart(4, 3, { trailLimit: 24 }),
+    phase: 'running',
+    phaseTick: 6,
+  };
+  for (const read of [decodeLightCyclesPosition, quad.decode]) {
+    const first = present(read(quad.encode(base)), 'first frame');
+    const moving = { ...base, phaseTick: 7, glide: 0.375 };
+    const next = present(read(quad.encode(moving)), 'gliding frame');
+    expect(next).toEqual(moving);
+    expect(next.riders).toBe(first.riders);
+    expect(next.tails).toBe(first.tails);
+    const corrected = {
+      ...moving,
+      riders: base.riders.map((rider, i) =>
+        i === 0 ? { ...rider, turns: ['up' as const] } : rider
+      ),
+    };
+    expect(read(quad.encode(corrected))).toEqual(corrected);
+    expect(read(quad.encode(base))).toEqual(base);
+  }
+});
+
+test('recurring boards still validate ticks, storm boundaries, tails and glide', () => {
+  const start = lightCyclesStart(4, 3, { trailLimit: 24 });
+  const quad = lightCyclesPositionCodec(4);
+  const encoded = quad.encode(start);
+  const storm = quad.encode({
+    ...start,
+    arena: 'storm',
+    phase: 'running',
+    phaseTick: 59,
+  });
+  for (const read of [decodeLightCyclesPosition, quad.decode]) {
+    expect(read(encoded)).toEqual(start);
+    for (const tick of ['01', '90', '-1', '9007199254740992'])
+      expect(read(withField(encoded, 7, tick))).toBeNull();
+    expect(read(storm)).not.toBeNull();
+    expect(read(withField(storm, 7, '60'))).toBeNull();
+    expect(read(withField(storm, 15, '0/1/2/3'))).toBeNull();
+    for (const suffix of [';', ';01', ';1001', ';1;2'])
+      expect(read(storm + suffix)).toBeNull();
+    expect(read(storm + ';1000')?.glide).toBe(1);
+    expect(read(storm)?.glide).toBeUndefined();
+  }
+});
+
+test('a reused board accepts exactly the same phase ticks as a fresh decoder', () => {
+  const rules = lightCyclesConfig({ maxRounds: 2 });
+  const play = playLightCycles(
+    rules,
+    LIGHT_CYCLES_SEATS[2],
+    Array.from({ length: 600 }, () => [])
+  );
+  const warm = lightCyclesCodec(rules);
+  for (const phase of ['countdown', 'running', 'round-over', 'completed']) {
+    const state = present(
+      play.find((one) => one.phase === phase),
+      phase
+    );
+    const encoded = warm.encode(state);
+    expect(warm.decode(encoded)).toEqual(state);
+    for (const tick of [0, 1, rules.roundOverTicks, rules.countdownTicks, -1]) {
+      const changed = withField(encoded, 7, String(tick));
+      expect(warm.decode(changed)).toEqual(
+        lightCyclesCodec(rules).decode(changed)
+      );
+    }
+  }
 });

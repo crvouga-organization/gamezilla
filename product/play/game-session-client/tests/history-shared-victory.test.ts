@@ -1,8 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
-import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
+import sql, { bulk } from '@platform/sql-shared/sql';
 import * as sync from '@platform/sync-engine-client/sync-engine-context';
-import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   createTurnGames,
   type GameSide,
@@ -15,9 +14,9 @@ import {
 import { useGameRecords } from '@product/game-session-client/use-game-records';
 import * as room from '@product/spaces-client/use-space-room-selector';
 import * as turn from '@product/turn-game-client/turn-games-context';
-import { createRoot, flush } from 'solid-js';
+import { createRoot } from 'solid-js';
+import { readingFrom } from './history-sql';
 import { raceGame } from './reference-race-game';
-import { pendingSyncEngine } from './synced-clock-fixture';
 
 const NEWEST_FIRST: readonly {
   readonly outcome: string;
@@ -55,32 +54,6 @@ async function playedGames() {
   return db;
 }
 
-function readingFrom(db: SyncEngine['db']) {
-  const reads: Promise<void>[] = [];
-  const watch = <T extends Record<string, unknown>>(query: Sql<T>) => {
-    let rows: readonly T[] | null = null;
-    return {
-      getSnapshot: () => rows ?? [],
-      getHydrated: () => rows !== null,
-      subscribe: (changed: () => void) => {
-        reads.push(
-          db.query(query).then((read) => {
-            rows = read;
-            changed();
-          })
-        );
-        return () => undefined;
-      },
-    };
-  };
-  const engine: SyncEngine = { ...pendingSyncEngine(), watch };
-  const settled = async () => {
-    await Promise.all(reads);
-    flush();
-  };
-  return { engine, settled };
-}
-
 test('the history of matched games names everybody who shared a victory and calls it won for them alone', async () => {
   const db = await playedGames();
   const { engine, settled } = readingFrom(db);
@@ -108,6 +81,20 @@ test('the history of matched games names everybody who shared a victory and call
       expect(records.map((record) => recordOutcome(record, person))).toEqual(
         seen
       );
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET winners = 'black,blue' WHERE id = 'white,red'`
+    );
+    await db.run(sql`INSERT INTO chess_multiplayer_hands (id, game_id, owner_id, hand)
+      VALUES ('one', 'red', 'alice', 'private')`);
+    await settled();
+    const changed = history.records();
+    expect(changed[0]).toBe(records[0]);
+    expect(changed[1]?.winners).toEqual(['black', 'blue']);
+    expect(changed[1]?.moves).toBe(records[1]?.moves);
+    expect(changed[2]?.hand).toBe('private');
+    expect(changed[3]).toBe(records[3]);
+    await settled();
+    expect(history.records()).toBe(changed);
   } finally {
     dispose();
     for (const spy of spies) spy.mockRestore();

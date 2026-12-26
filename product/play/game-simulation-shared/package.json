@@ -15,6 +15,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/message-shared": "workspace:*",
@@ -38,7 +39,9 @@
     "simulation-driver",
     "simulation-bots",
     "simulation-replica",
-    "simulation-messages"
+    "simulation-messages",
+    "simulation-actor"
   ],
+  "gameNames": true,
   "language": "typescript"
 }

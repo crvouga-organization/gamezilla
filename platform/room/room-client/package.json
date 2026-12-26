@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     "./keys": "./src/keys.ts",
+    "./room-actor": "./src/room-actor.ts",
     "./room-client": "./src/room-client.ts",
     "./room-client-persist": "./src/room-client-persist.ts",
     "./room-clients-context": "./src/room-clients-context.tsx",
@@ -17,6 +18,7 @@
     "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/attribute-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",

@@ -4,7 +4,7 @@ import type {
   ReadableLogRecord,
 } from '@opentelemetry/sdk-logs';
 import type { Timers } from '@platform/clock-shared/types';
-import type { HttpClient } from '@platform/http-client-shared/types';
+import { type OtlpTransport, postOtlp } from './http-otlp-exporter';
 import { acknowledgementBytes } from './otlp-acknowledgement';
 
 export class AcknowledgedLogExporter implements LogRecordExporter {
@@ -13,7 +13,7 @@ export class AcknowledgedLogExporter implements LogRecordExporter {
   constructor(
     private readonly endpoint: string,
     private readonly headers: Readonly<Record<string, string>>,
-    private readonly http: HttpClient,
+    private readonly http: OtlpTransport<ReadableLogRecord[]>,
     private readonly timers: Timers
   ) {}
 
@@ -59,14 +59,21 @@ export class AcknowledgedLogExporter implements LogRecordExporter {
     records: ReadableLogRecord[],
     signal: AbortSignal
   ): Promise<void> {
-    const body = JsonLogsSerializer.serializeRequest(records);
-    if (body === undefined) throw new Error('OTLP serialization failed');
-    const response = await this.http.fetch(this.endpoint, {
-      method: 'POST',
-      headers: { ...this.headers, 'content-type': 'application/json' },
-      body: body.slice().buffer,
-      signal,
-    });
+    const response = await postOtlp(
+      {
+        http: this.http,
+        payload: records,
+        serializer: JsonLogsSerializer,
+        signal,
+      },
+      (body) =>
+        this.http.fetch(this.endpoint, {
+          method: 'POST',
+          headers: { ...this.headers, 'content-type': 'application/json' },
+          body,
+          signal,
+        })
+    );
     if (!response.ok) {
       await response.body?.cancel();
       throw new Error('OTLP export rejected');

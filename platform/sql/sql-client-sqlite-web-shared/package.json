@@ -18,10 +18,12 @@
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
+    "@platform/equal-shared": "workspace:*",
     "@platform/logger-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-client-sqlite-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
     "@sqlite.org/sqlite-wasm": "catalog:"
   },
   "devDependencies": {

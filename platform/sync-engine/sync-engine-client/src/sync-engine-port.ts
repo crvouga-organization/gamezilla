@@ -17,7 +17,6 @@ import type {
   QueryRegistry,
   QueryValue,
 } from '@platform/sync-engine-shared/queries-types';
-import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import type { EngineBlobs } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import type {
   OperationSelection,
@@ -25,6 +24,7 @@ import type {
 } from '@platform/sync-engine-snapshots-client/operation-observer';
 import type { QueryWatch } from '@platform/sync-engine-snapshots-client/query-state';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SyncEnginePushOptions } from './attach-configured-push';
 import type { MutationCancellation } from './cancel-unaccepted-mutation';
@@ -41,7 +41,6 @@ import type {
 import type { MutationUploadRow } from './mutation-upload-queue';
 import type { ScheduleNotify } from './sql-watch';
 import type {
-  QueryRequest,
   QuerySubscription,
   QuerySubscriptionSpec,
 } from './subscription-runtime';
@@ -64,6 +63,10 @@ export type WatchSubscription<T> = {
   readonly subscribe: (listener: () => void) => () => void;
 };
 
+export type SqlWatchSubscription<T> = WatchSubscription<readonly T[]> & {
+  readonly getRowPages?: () => readonly (readonly T[])[];
+};
+
 export type ClearLocalDataReason =
   | 'cache'
   | 'signed-out'
@@ -74,7 +77,7 @@ export type SyncEngine = {
   readonly db: SqlClient;
   watch<T extends Record<string, unknown>>(
     query: Sql<T>
-  ): WatchSubscription<readonly T[]>;
+  ): SqlWatchSubscription<T>;
   openQuery<D extends ObservableQuery>(
     def: D,
     params: QueryParams<D>
@@ -135,9 +138,7 @@ export type CreateLocalSyncEngineOptions = {
   readonly getMutationEnv: () => MutationEnv;
   readonly getClientId: () => string;
   readonly sessionQueries: readonly QuerySubscriptionSpec[];
-  readonly postQueries: (
-    requests: readonly QueryRequest[]
-  ) => Promise<readonly QueryResponse[]>;
+  readonly postQueries: PostQueries;
   readonly postMutations: (
     mutations: readonly MutationUploadRow[]
   ) => Promise<unknown>;

@@ -7,6 +7,8 @@ export interface StoredObject {
 export interface ObjectStore {
   get(key: string): Promise<StoredObject | null>;
 
+  size?(key: string): Promise<number | null>;
+
   put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
 
   head(key: string): Promise<boolean>;
@@ -17,7 +19,7 @@ export interface ObjectStore {
 
   getUri(key: string): Promise<string | null>;
 
-  listKeys(prefix?: string): Promise<readonly string[]>;
+  listKeys(prefix?: string, signal?: AbortSignal): Promise<readonly string[]>;
 
   withPrefix(prefix: string): ObjectStore;
 }

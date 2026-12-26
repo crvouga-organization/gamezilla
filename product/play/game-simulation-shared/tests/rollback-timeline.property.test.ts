@@ -240,3 +240,64 @@ test('the final representable simulation tick can be advanced and committed once
   expect(timeline.advanceTo(tick)).toBe(tick);
   expect(timeline.confirmed()).toBe(2);
 });
+
+test('an empty prediction still presents the confirmed state after a correction', () => {
+  const timeline = new RollbackTimeline({ tick: 4, state: 7 }, step, OPTIONS);
+  timeline.restorePrediction([8, 9], []);
+  timeline.rebase({ tick: 5, state: 20 });
+  timeline.restorePrediction([], []);
+  expect(timeline.confirmedTick()).toBe(5);
+  expect(timeline.presentTick()).toBe(5);
+  expect(timeline.previous()).toBe(20);
+  expect(timeline.present()).toBe(20);
+  expect(timeline.heldAt(6)).toBeNull();
+});
+
+test('prepared prediction cannot overwrite newer local input', () => {
+  const timeline = new RollbackTimeline({ tick: 0, state: 0 }, step, OPTIONS);
+  timeline.restorePrediction([10], []);
+  expect(timeline.present()).toBe(10);
+  const input = { playerId: 'left', sequence: 1, tick: 1, value: 2 };
+  timeline.insert(input);
+  const expected = timeline.present();
+  timeline.restorePrediction([11], []);
+  expect(timeline.present()).toBe(expected);
+  timeline.restorePrediction([12], [{ ...input, value: 3 }]);
+  expect(timeline.present()).toBe(expected);
+  timeline.restorePrediction([13], [input]);
+  expect(timeline.present()).toBe(13);
+});
+
+test('restored predictions and rebases defer the base read until a local rollback needs it', () => {
+  let reads = 0;
+  const base = (tick: number) => ({
+    tick,
+    get state() {
+      reads++;
+      return tick;
+    },
+  });
+  const timeline = new RollbackTimeline<number, number>(
+    base(0),
+    (previous, inputs) => previous + 1 + (inputs[0]?.value ?? 0),
+    OPTIONS
+  );
+  timeline.rebase(base(3));
+  timeline.restorePrediction([4, 5, 6], []);
+  expect(timeline.present()).toBe(6);
+  expect(timeline.previous()).toBe(5);
+  expect(
+    timeline.insert({ playerId: 'left', sequence: 1, tick: 4, value: 10 })
+  ).toBe('inserted');
+  timeline.trimPrediction(4);
+  expect(timeline.presentTick()).toBe(4);
+  expect(reads).toBe(0);
+  expect(timeline.present()).toBe(14);
+  expect(reads).toBe(1);
+  expect(timeline.advanceTo(6)).toBe(6);
+  expect(timeline.confirm(5)).toBe(true);
+  expect(timeline.confirmed()).toBe(15);
+  expect(timeline.previous()).toBe(15);
+  expect(timeline.present()).toBe(16);
+  expect(reads).toBe(1);
+});

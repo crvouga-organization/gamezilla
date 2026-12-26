@@ -83,6 +83,7 @@ export function createMetric(contract: MetricContract) {
   );
   if (combinations < 1 || combinations > SERIES_BUDGET)
     throw new Error('Metric dimensions exceed the series budget');
+  const dimensionCount = Object.keys(contract.dimensions).length;
   const meter = metrics.getMeter('@pkgs/observability');
   const instrument =
     contract.type === 'counter'
@@ -97,7 +98,7 @@ export function createMetric(contract: MetricContract) {
     if (
       !Number.isFinite(value) ||
       value < 0 ||
-      !validDimensions(contract, attributes)
+      !validDimensions(contract, dimensionCount, attributes)
     )
       return false;
     const stamped =
@@ -119,15 +120,21 @@ export function createMetric(contract: MetricContract) {
 
 function validDimensions(
   contract: MetricContract,
+  dimensionCount: number,
   attributes: Readonly<Record<string, string>>
 ): boolean {
-  return (
-    Object.keys(attributes).length ===
-      Object.keys(contract.dimensions).length &&
-    Object.entries(attributes).every(
-      ([key, value]) => contract.dimensions[key]?.includes(value) === true
+  const keys = Object.keys(attributes);
+  if (keys.length !== dimensionCount) return false;
+  for (const key of keys) {
+    const value = attributes[key];
+    if (
+      value === undefined ||
+      !Object.hasOwn(contract.dimensions, key) ||
+      !contract.dimensions[key]?.includes(value)
     )
-  );
+      return false;
+  }
+  return true;
 }
 
 export const SYNC_PERFORMANCE_TARGETS = [

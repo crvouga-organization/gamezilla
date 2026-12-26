@@ -1,8 +1,11 @@
 import { expect, test } from 'bun:test';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { createRoot, flush } from 'solid-js';
 import {
   boardRoomFit,
   boardRoomLimit,
   createBoardRoomFitter,
+  createStageRoomFit,
 } from '../src/game-board-stage/room-fit';
 import { compositeScale } from '../src/game-board-stage/viewport-fit';
 
@@ -64,6 +67,33 @@ test('a board that redraws in the same room is not laid out again', () => {
   expect(tries).toBeGreaterThan(measured);
 });
 
+test('a square board with fixed guidance converges after a sample and a verification', () => {
+  const probes: number[] = [];
+  const room = {
+    width: 480,
+    height: 360,
+    chrome: 0,
+    boardWidth: 480,
+    boardHeight: 600,
+    allowWrappedChrome: true,
+  };
+  const fit = boardRoomFit({
+    ...room,
+    heightAt: (width) => {
+      probes.push(width);
+      return width + 120;
+    },
+  });
+  expect(fit).toBe(240);
+  expect(probes).toEqual([288, 240]);
+
+  const wrapped = boardRoomFit({
+    ...room,
+    heightAt: (width) => width + (width < 250 ? 144 : 120),
+  });
+  expect(wrapped).toBe(216);
+});
+
 // regression: full-disc-board-fit-gives-up
 test('a board a pixel narrower at the same height still narrows to fit', () => {
   const room = {
@@ -106,4 +136,119 @@ test('a composite board fits its rack and hand without enlarging a smaller board
   expect(compositeScale(382, 372, 460, 320)).toBeCloseTo(381 / 460);
   expect(compositeScale(382, 372, 330, 350)).toBe(1);
   expect(compositeScale(0, 0, 382, 515)).toBe(1);
+});
+
+test('proportional fixed room fit ignores zoomed bounding rect height when computing board ratio', () => {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  cell.style.setProperty('--game-stage-room', '1');
+  box.append(surface);
+  stage.append(box);
+  cell.append(stage);
+  fixed.append(cell);
+  document.body.append(fixed);
+  let boardSize = 423;
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
+    if (prop === '--game-board-room') {
+      const parsed = Number.parseFloat(value ?? '');
+      if (Number.isFinite(parsed)) boardSize = parsed;
+    }
+    origSetProperty(prop, value, priority);
+  };
+  Object.defineProperties(box, {
+    clientWidth: { value: 780 },
+    clientHeight: { value: 403 },
+  });
+  Object.defineProperties(surface, {
+    offsetWidth: { get: () => boardSize },
+    offsetHeight: { get: () => boardSize },
+    scrollHeight: { get: () => boardSize },
+  });
+  surface.style.zoom = '0.75';
+  surface.getBoundingClientRect = () =>
+    new DOMRect(0, 0, boardSize * 0.75, boardSize * 0.75);
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface
+    ),
+    dispose: stop,
+  }));
+  try {
+    const WindowEvent = eventConstructor(window);
+    flush();
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(limit()).toBe(403);
+  } finally {
+    dispose();
+    fixed.remove();
+  }
+});
+
+test('fixed-cell room fit skips redundant style probes across resizes once narrowing fails to shrink board height', () => {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  cell.style.setProperty('--game-stage-room', '1');
+  box.append(surface);
+  stage.append(box);
+  cell.append(stage);
+  fixed.append(cell);
+  document.body.append(fixed);
+  let width = 760;
+  let probes = 0;
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
+    if (prop === '--game-board-room') probes += 1;
+    origSetProperty(prop, value, priority);
+  };
+  Object.defineProperties(box, {
+    clientWidth: { get: () => width },
+    clientHeight: { value: 400 },
+  });
+  Object.defineProperties(surface, {
+    offsetWidth: { get: () => width },
+    offsetHeight: { value: 520 },
+    scrollHeight: { value: 520 },
+  });
+  surface.getBoundingClientRect = () => new DOMRect(0, 0, width, 520);
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface
+    ),
+    dispose: stop,
+  }));
+  try {
+    const WindowEvent = eventConstructor(window);
+    flush();
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(limit()).toBeUndefined();
+    const afterFirstProbe = probes;
+    expect(afterFirstProbe).toBeGreaterThan(0);
+
+    width = 680;
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    width = 600;
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(limit()).toBeUndefined();
+    expect(probes).toBe(afterFirstProbe);
+  } finally {
+    dispose();
+    fixed.remove();
+  }
 });

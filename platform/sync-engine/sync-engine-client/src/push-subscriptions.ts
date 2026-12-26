@@ -11,6 +11,7 @@ import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import { subscribeTables } from '@platform/sync-engine-shared/topic-map';
 import type { PushMessage, QueryRow } from '@platform/sync-engine-shared/v2';
+import type { HeldTopicProgram } from './held-topic-program';
 import type { MergeApplierDeps } from './merge';
 import { movedPast } from './scope-progress';
 import type { SubscriptionRuntime } from './subscription-runtime';
@@ -35,6 +36,7 @@ export type AttachPushOptions = {
   ) => () => void;
   readonly onPubSubChanged?: (pubsub: PubSub) => void;
   readonly topicMap?: TopicMap;
+  readonly heldTopicProgram?: HeldTopicProgram | undefined;
   readonly defaultEntryChannel?: (
     params: unknown,
     ctx: QueryChannelsCtx
@@ -65,13 +67,9 @@ export type PushSubscriptions = {
   readonly pendingTopicPushSeqs: Map<Topic, string>;
   readonly latestPushes: Map<Topic, LatestPush>;
   readonly pendingPeerShows: Map<Topic, Array<(shown: boolean) => void>>;
-  readonly scopeRowTopics: Map<string, readonly Topic[]>;
+  coveredScopes: ReadonlySet<string>;
   readonly subscribeTables: ReadonlySet<string>;
   readonly disposers: Array<() => void>;
-  lastTopicKey: string;
-  membershipRemakePending: boolean;
-  remakeFlushInFlight: boolean;
-  remakeFlushQueued: boolean;
 };
 
 export function createPushSubscriptions(
@@ -91,16 +89,12 @@ export function createPushSubscriptions(
     pendingTopicPushSeqs: new Map(),
     latestPushes: new Map(),
     pendingPeerShows: new Map(),
-    scopeRowTopics: new Map(),
+    coveredScopes: new Set(),
     subscribeTables:
       options.topicMap !== undefined
         ? subscribeTables(options.topicMap)
         : new Set(),
     disposers: [],
-    lastTopicKey: '',
-    membershipRemakePending: false,
-    remakeFlushInFlight: false,
-    remakeFlushQueued: false,
   };
 }
 

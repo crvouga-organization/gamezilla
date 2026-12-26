@@ -69,24 +69,30 @@ test('leaving a friend table cancels it, and Play Bots opens on its own entry wi
   expect(table.current?.mode).toBe('vs-human');
   await s.apply(goBackInGame, 'alice');
   await s.apply(openChoice('vs-human'));
-  const returned = await s.read(async (world) => {
-    const ui = await actorUi(world, 'alice');
-    return {
-      friendEntry: await ui.get('play-friend-mode').isVisible(),
-      friendTable: await ui.get('game-session-mode').isVisible(),
-    };
-  });
+  const returned = await s.until(
+    async (world) => {
+      const ui = await actorUi(world, 'alice');
+      return {
+        friendEntry: await ui.get('play-friend-mode').isVisible(),
+        friendTable: await ui.get('game-session-mode').isVisible(),
+      };
+    },
+    { pred: (seen) => seen.friendEntry || seen.friendTable }
+  );
   expect(returned).toEqual({ friendEntry: true, friendTable: false });
   await s.apply(goBackInGame, 'alice');
   await s.apply(openChoice('vs-bot'));
-  const shown = await s.read(async (world) => {
-    const ui = await actorUi(world, 'alice');
-    return {
-      botEntry: await ui.get('play-bots-mode').isVisible(),
-      friendTable: await ui.get('game-session-mode').isVisible(),
-      friendEntry: await ui.get('play-friend-mode').isVisible(),
-    };
-  });
+  const shown = await s.until(
+    async (world) => {
+      const ui = await actorUi(world, 'alice');
+      return {
+        botEntry: await ui.get('play-bots-mode').isVisible(),
+        friendTable: await ui.get('game-session-mode').isVisible(),
+        friendEntry: await ui.get('play-friend-mode').isVisible(),
+      };
+    },
+    { pred: (seen) => seen.botEntry || seen.friendEntry || seen.friendTable }
+  );
   expect(shown).toEqual({
     botEntry: true,
     friendTable: false,

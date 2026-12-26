@@ -1,0 +1,15 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/actor-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/sql-shared#src",
+        "@product/moderation-shared#src",
+        "@product/user-search-shared#src"
+      ]
+    }
+  }
+}

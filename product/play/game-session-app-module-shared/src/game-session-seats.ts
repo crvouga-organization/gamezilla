@@ -1,10 +1,8 @@
-import { defineTable } from '@platform/db-schema-shared/define-table';
 import sql, { join } from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
-import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import type {
   GameSession,
   GameSessions,
@@ -12,19 +10,7 @@ import type {
 import { gameSessionUnderWay } from '@product/game-session-shared/game-session-state';
 import * as z from 'zod';
 
-const gameSessionSeats = defineTable({
-  domain: GAME_PLATFORM_NAMESPACE,
-  name: 'chess_game_session_seats',
-  columns: {
-    owner_id: 'text',
-    space_id: 'text',
-    game_session_id: 'text',
-    under_way: 'boolean',
-  },
-  uniqueIndexes: [['owner_id', 'space_id']],
-});
-
-export const GAME_SESSION_SEATS_TABLES = [gameSessionSeats] as const;
+export { GAME_SESSION_SEATS_TABLES } from './tables';
 
 export const GAME_SESSION_SEATS_TOPIC_MAP = {
   chess_game_session_seats: {

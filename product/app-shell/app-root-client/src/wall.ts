@@ -1,6 +1,8 @@
 // @io-wall-ok clock timers dynamic
 
 import { assert } from '@platform/assert-shared/singleton';
+import type { VisibilityPort } from '@platform/clock-client/solid';
+import { frameCadence } from '@platform/clock-shared/frame-cadence';
 import type { Timers } from '@platform/clock-shared/types';
 import { wallClock } from '@platform/clock-shared/wall';
 import { createLogger, type Logger } from '@platform/logger-shared/logger';
@@ -16,8 +18,6 @@ import {
 } from '@product/app-root-shared/types';
 import { onCLS, onINP, onLCP } from 'web-vitals/attribution';
 
-const FRAME_BUDGET_MS = 1000 / 60;
-const SLOW_FRAME_MS = FRAME_BUDGET_MS;
 const FROZEN_FRAME_MS = 700;
 const EMIT_INTERVAL_MS = 1000;
 
@@ -29,8 +29,9 @@ type FrameBucket = {
   frames: number;
   slowFrames: number;
   frozenFrames: number;
-  lastTs: number;
-  bucketStarted: number;
+  elapsedMs: number;
+  lastTs: number | null;
+  missed: (gap: number) => number;
 };
 
 type FrameScheduler = {
@@ -66,42 +67,65 @@ function readHeapMb(): number | null {
   return Math.round((used / (1024 * 1024)) * 10) / 10;
 }
 
+function createFrameBucket(): FrameBucket {
+  return {
+    frames: 0,
+    slowFrames: 0,
+    frozenFrames: 0,
+    elapsedMs: 0,
+    lastTs: null,
+    missed: frameCadence(),
+  };
+}
+
 function resetBucket(bucket: FrameBucket): void {
   bucket.frames = 0;
   bucket.slowFrames = 0;
   bucket.frozenFrames = 0;
-  bucket.lastTs = 0;
-  bucket.bucketStarted = 0;
+  bucket.elapsedMs = 0;
+  bucket.lastTs = null;
+  bucket.missed = frameCadence();
 }
 
 function countFrame(bucket: FrameBucket, ts: number): void {
-  if (bucket.lastTs > 0) {
-    const delta = ts - bucket.lastTs;
-    bucket.frames += 1;
-    if (delta > SLOW_FRAME_MS) bucket.slowFrames += 1;
-    if (delta > FROZEN_FRAME_MS) bucket.frozenFrames += 1;
+  if (!Number.isFinite(ts)) return;
+  if (bucket.lastTs === null) {
+    bucket.lastTs = ts;
+    return;
+  }
+  const delta = ts - bucket.lastTs;
+  if (delta <= 0) return;
+  bucket.frames += 1;
+  bucket.elapsedMs += delta;
+  if (delta > FROZEN_FRAME_MS) {
+    bucket.slowFrames += 1;
+    bucket.frozenFrames += 1;
+  } else if (bucket.missed(delta) > 0) {
+    bucket.slowFrames += 1;
   }
   bucket.lastTs = ts;
-  if (bucket.bucketStarted === 0) bucket.bucketStarted = ts;
 }
 
 function flushBucket(bucket: FrameBucket, snap: MutableSnapshot): void {
-  const elapsed = bucket.lastTs - bucket.bucketStarted;
-  if (elapsed <= 0) {
-    snap.fps = 0;
-  } else {
-    const secs = elapsed / 1000;
+  if (bucket.frames > 0 && bucket.elapsedMs > 0) {
+    const secs = bucket.elapsedMs / 1000;
     assert.positive(secs, 'perf bucket elapsed seconds must be positive');
+    assert.positive(
+      bucket.frames,
+      'perf bucket frame sample count must be positive'
+    );
     snap.fps = Math.round(bucket.frames / secs);
-    const total = Math.max(bucket.frames, 1);
-    assert.positive(total, 'perf bucket frame sample count must be positive');
-    snap.slowFramePct = Math.round((bucket.slowFrames / total) * 1000) / 10;
-    snap.frozenFramePct = Math.round((bucket.frozenFrames / total) * 1000) / 10;
+    snap.slowFramePct =
+      Math.round((bucket.slowFrames / bucket.frames) * 1000) / 10;
+    snap.frozenFramePct =
+      Math.round((bucket.frozenFrames / bucket.frames) * 1000) / 10;
+  } else {
+    snap.fps = 0;
   }
   bucket.frames = 0;
   bucket.slowFrames = 0;
   bucket.frozenFrames = 0;
-  bucket.bucketStarted = bucket.lastTs;
+  bucket.elapsedMs = 0;
   snap.heapMb = readHeapMb();
 }
 
@@ -162,23 +186,19 @@ class WallPerfSampler implements PerfSampler {
   private readonly listeners = new Set<PerfListener>();
   private readonly frameCallback: (ts: number) => void;
   private readonly snap: MutableSnapshot = { ...EMPTY_PERF_SNAPSHOT };
-  private readonly bucket: FrameBucket = {
-    frames: 0,
-    slowFrames: 0,
-    frozenFrames: 0,
-    lastTs: 0,
-    bucketStarted: 0,
-  };
+  private readonly bucket: FrameBucket = createFrameBucket();
   private running = false;
   private rafId = 0;
   private emitTimer: unknown = null;
   private longTaskObs: PerformanceObserver | null = null;
+  private stopVisibility: (() => void) | null = null;
   private vitalsAttached = false;
 
   constructor(
     private readonly timers: Timers,
     private readonly frames: FrameScheduler,
-    private readonly logger: Logger
+    private readonly logger: Logger,
+    private readonly visibility: VisibilityPort | null = null
   ) {
     assert.defined(timers, 'WallPerfSampler requires timers');
     assert.defined(frames, 'WallPerfSampler requires frame scheduler');
@@ -190,6 +210,10 @@ class WallPerfSampler implements PerfSampler {
     if (this.running) return;
     this.running = true;
     resetBucket(this.bucket);
+    this.stopVisibility =
+      this.visibility?.subscribe(() => {
+        this.bucket.lastTs = null;
+      }) ?? null;
     if (!this.vitalsAttached) {
       attachWebVitals(this.snap, this.logger);
       this.vitalsAttached = true;
@@ -201,6 +225,8 @@ class WallPerfSampler implements PerfSampler {
 
   readonly stop = (): void => {
     this.running = false;
+    this.stopVisibility?.();
+    this.stopVisibility = null;
     if (this.rafId !== 0) {
       this.frames.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
@@ -225,7 +251,11 @@ class WallPerfSampler implements PerfSampler {
 
   private readonly onFrame = (ts: number): void => {
     if (!this.running) return;
-    countFrame(this.bucket, ts);
+    if (this.visibility?.isVisible() === false) {
+      this.bucket.lastTs = null;
+    } else {
+      countFrame(this.bucket, ts);
+    }
     this.rafId = this.frames.requestAnimationFrame(this.frameCallback);
   };
 
@@ -239,11 +269,13 @@ class WallPerfSampler implements PerfSampler {
 
 export function createWallPerfSampler(args: {
   readonly timers: Timers;
+  readonly frames?: FrameScheduler;
+  readonly visibility?: VisibilityPort | undefined;
 }): PerfSampler {
-  const frames = readFrameScheduler();
+  const frames = args.frames ?? readFrameScheduler();
   if (frames === null) return createNoopPerfSampler();
   const logger = createLogger({ name: 'perf', now: wallClock.now });
-  return new WallPerfSampler(args.timers, frames, logger);
+  return new WallPerfSampler(args.timers, frames, logger, args.visibility);
 }
 
 export function installBrowserPerformanceTelemetry(

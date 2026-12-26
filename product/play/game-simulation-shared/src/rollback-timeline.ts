@@ -86,7 +86,7 @@ export class RollbackTimeline<S, I> {
   }
 
   presentTick(): number {
-    return this.base.tick + (this.states.length - 1);
+    return this.base.tick + this.states.length;
   }
 
   confirmed(): S {
@@ -125,7 +125,7 @@ export class RollbackTimeline<S, I> {
       'rollback base tick must be a nonnegative integer'
     );
     this.base = base;
-    this.states = [base.state];
+    this.states.length = 0;
     this.byTick.clear();
     this.placed.clear();
     this.acknowledged.clear();
@@ -135,8 +135,8 @@ export class RollbackTimeline<S, I> {
   }
 
   rebase(base: RollbackBase<S>): void {
-    const kept: SimulationInput<I>[] = [];
-    for (const inputs of this.byTick.values()) kept.push(...inputs);
+    if (this.byTick.size === 0) return this.reset(base);
+    const kept = this.pending();
     this.reset(base);
     for (const input of kept) this.insert(input);
   }
@@ -168,6 +168,51 @@ export class RollbackTimeline<S, I> {
     if (input.tick > this.base.tick + this.options.maxRollbackTicks)
       return 'beyond-window';
     return null;
+  }
+
+  advancePrediction(at: number, request?: (target: number) => void): boolean {
+    assert.number(at, 'prediction time must be finite');
+    const limit = this.confirmedTick() + this.options.maxRollbackTicks;
+    const through = Math.min(Math.ceil(at), limit);
+    if (request) {
+      this.trimPrediction(through);
+      const work = this.workTo(through);
+      const present = this.presentTick();
+      if (work > 2 || (through + 1 >= present && present < limit))
+        request(Math.min(limit, through + 3));
+      if (work > 2) return false;
+    }
+    this.advanceTo(through);
+    return true;
+  }
+
+  trimPrediction(tick: number): void {
+    assert.ok(tick >= this.base.tick, 'cannot trim confirmed state');
+    if (this.dirtyFrom <= this.presentTick() && tick < this.presentTick())
+      this.states.length = tick - this.base.tick;
+  }
+
+  workTo(tick: number): number {
+    const present = this.presentTick();
+    return Math.max(present, tick) - Math.min(present, this.dirtyFrom - 1);
+  }
+
+  restorePrediction(
+    states: readonly S[],
+    pending: readonly SimulationInput<I>[]
+  ): void {
+    assert.ok(
+      states.length <= this.options.maxRollbackTicks,
+      'prediction exceeds rollback window'
+    );
+    if (pending.length !== this.placed.size) return;
+    if (
+      pending.length &&
+      JSON.stringify(this.pending()) !== JSON.stringify(pending)
+    )
+      return;
+    this.states = states.slice();
+    this.dirtyFrom = Number.POSITIVE_INFINITY;
   }
 
   advanceTo(tick: number): number {
@@ -240,17 +285,14 @@ export class RollbackTimeline<S, I> {
   }
 
   private resolve(): void {
-    assert.ok(
-      this.states.length >= 1,
-      'rollback timeline must hold at least the confirmed base state'
-    );
+    assert.defined(this.base, 'rollback timeline must hold a confirmed base');
     const present = this.presentTick();
     if (this.dirtyFrom > present) {
       this.dirtyFrom = Number.POSITIVE_INFINITY;
       return;
     }
     for (let tick = this.dirtyFrom; tick <= present; tick++)
-      this.states[tick - this.base.tick] = this.simulate(
+      this.states[tick - this.base.tick - 1] = this.simulate(
         tick,
         this.stateAt(tick - 1)
       );
@@ -258,7 +300,10 @@ export class RollbackTimeline<S, I> {
   }
 
   private stateAt(tick: number): S {
-    const state = this.states[tick - this.base.tick];
+    const state =
+      tick === this.base.tick
+        ? this.base.state
+        : this.states[tick - this.base.tick - 1];
     if (state === undefined)
       throw new Error(`rollback state for tick ${tick} is not held`);
     return state;

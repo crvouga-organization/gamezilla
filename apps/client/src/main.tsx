@@ -1,7 +1,9 @@
 // @io-wall-ok clock network
 
+import { browserSyncFetch } from '@platform/browser-client/sync-post';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import { installBrowserActors } from '@product/app-actors-client/actor-host';
 import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
 import {
   createClient,
@@ -30,16 +32,29 @@ import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();
-const http = {
+const direct = {
   fetch: (input: RequestInfo | URL, init?: RequestInit) =>
     globalThis.fetch(input, init),
 };
+const sync = platform ? undefined : browserSyncFetch(direct.fetch);
+if (import.meta.hot && sync) import.meta.hot.dispose(sync.dispose);
+const http = sync ?? direct;
 const clientEnv = wallClientEnv({
   http,
   ...(platform && { platform }),
   room: wallSpaceRoomTransport(http.fetch),
   offline,
 });
+
+const actors = installBrowserActors(
+  wallTimers,
+  monotonicClock,
+  clientEnv.frame
+);
+export const inspectClientActors = actors.inspect;
+export const inspectActorDelivery = actors.inspectDelivery;
+sync?.warm();
+if (import.meta.hot) import.meta.hot.dispose(actors.dispose);
 
 const root = document.getElementById('root');
 if (root === null) {

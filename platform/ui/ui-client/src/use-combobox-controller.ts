@@ -25,12 +25,19 @@ import {
 import { selectedPickerValues } from './picker-parts';
 import { useUiCue } from './theme-context/index';
 
+export type ComboboxResults<T extends ComboboxValue> =
+  | readonly ComboboxOption<T>[]
+  | {
+      readonly length: number;
+      at(index: number): ComboboxOption<T> | undefined;
+    };
+
 export type ComboboxController<T extends ComboboxValue> = {
   multiple: Accessor<boolean>;
   open: Accessor<boolean>;
   query: Accessor<string>;
   setQuery: (query: string) => void;
-  filtered: Accessor<ComboboxOption<T>[]>;
+  filtered: Accessor<ComboboxResults<T>>;
   highlightedIndex: Accessor<number>;
   setHighlightedIndex: (index: number) => void;
   multiValues: Accessor<readonly T[]>;
@@ -159,7 +166,7 @@ function createMultiValueActions<T extends ComboboxValue>(
 function createKeyHandler<T extends ComboboxValue>(args: {
   open: Accessor<boolean>;
   query: Accessor<string>;
-  filtered: Accessor<ComboboxOption<T>[]>;
+  filtered: Accessor<ComboboxResults<T>>;
   highlightedIndex: Accessor<number>;
   setHighlightedIndex: (updater: (prev: number) => number) => void;
   selection: ReturnType<typeof createSelection<T>>;
@@ -174,7 +181,7 @@ function createKeyHandler<T extends ComboboxValue>(args: {
       highlightedIndex: args.highlightedIndex(),
       setHighlightedIndex: args.setHighlightedIndex,
       onActivate: () => {
-        const option = args.filtered()[args.highlightedIndex()];
+        const option = args.filtered().at(args.highlightedIndex());
         if (option !== undefined) args.handlePick(option.value);
       },
       onBackspaceEmpty: () => {
@@ -207,14 +214,15 @@ function createPickHandler<T extends ComboboxValue>(args: {
 }
 
 export function useComboboxController<T extends ComboboxValue>(
-  props: ComboboxProps<T>
+  props: ComboboxProps<T> & { readonly results?: ComboboxResults<T> }
 ): ComboboxController<T> {
   const cue = useUiCue();
   const { open, setOpen } = createOpenState(props);
   const { query, setQuery, resetInternal } = createQueryState(props);
   const filtered = createMemo(() =>
     open()
-      ? filterComboboxOptions(props.options, query(), props.filterOption)
+      ? (props.results ??
+        filterComboboxOptions(props.options, query(), props.filterOption))
       : []
   );
   const { highlightedIndex, setHighlightedIndex } = createHighlight(

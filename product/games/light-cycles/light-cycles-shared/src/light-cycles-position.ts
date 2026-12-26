@@ -1,5 +1,5 @@
 import type { SimulationCodec } from '@platform/turn-game-shared/simulation';
-import { lightCyclesCodec } from './light-cycles-codec';
+import { GLIDE_STEPS, lightCyclesCodec } from './light-cycles-codec';
 import {
   LIGHT_CYCLES_SEATS,
   type LightCyclesRiderCount,
@@ -140,52 +140,82 @@ export function lightCyclesStart(
   };
 }
 
-function decodeUncachedLightCyclesPosition(
-  position: string
-): LightCyclesState | null {
-  const split = position.indexOf(':');
-  if (split < 1) return null;
-  const encoded = position.slice(split + 1);
-  const [, width, height, target, rounds] = encoded.split(';', 5).map(Number);
-  if (
-    width === undefined ||
-    height === undefined ||
-    target === undefined ||
-    rounds === undefined
-  ) {
-    return null;
-  }
-  try {
-    const config = lightCyclesConfig({
-      width,
-      height,
-      targetScore: target,
-      maxRounds: rounds,
-    });
-    return lightCyclesCodec(config).decode(encoded);
-  } catch {
-    return null;
-  }
-}
-
-function createLightCyclesPositionDecoder(): (
-  position: string
-) => LightCyclesState | null {
-  let latestPosition: string | undefined;
-  let latestState: LightCyclesState | null = null;
-  let previousPosition: string | undefined;
-  let previousState: LightCyclesState | null = null;
-  return (position: string) => {
-    if (position === latestPosition) return latestState;
-    if (position === previousPosition) return previousState;
-    const decoded = decodeUncachedLightCyclesPosition(position);
-    if (decoded === null) return null;
-    previousPosition = latestPosition;
-    previousState = latestState;
-    latestPosition = position;
-    latestState = decoded;
-    return decoded;
+function createBoardReader() {
+  let latest:
+    | { key: string; codec: SimulationCodec<LightCyclesState> }
+    | undefined;
+  return (position: string): LightCyclesState | null => {
+    const split = position.indexOf(':');
+    if (split < 1) return null;
+    const encoded = position.slice(split + 1);
+    const [, width, height, targetScore, maxRounds] = encoded
+      .split(';', 5)
+      .map(Number);
+    if (
+      width === undefined ||
+      height === undefined ||
+      targetScore === undefined ||
+      maxRounds === undefined
+    )
+      return null;
+    const key = codecKey(width, height, targetScore) + ':' + maxRounds;
+    try {
+      if (latest?.key !== key) {
+        const config = lightCyclesConfig({
+          width,
+          height,
+          targetScore,
+          maxRounds,
+        });
+        latest = { key, codec: lightCyclesCodec(config) };
+      }
+      return latest.codec.decode(encoded);
+    } catch {
+      return null;
+    }
   };
 }
 
-export const decodeLightCyclesPosition = createLightCyclesPositionDecoder();
+export function lightCyclesSimulationCodec(
+  mode: LightCyclesMode
+): SimulationCodec<LightCyclesState> {
+  const codec = lightCyclesPositionCodec(mode);
+  return {
+    decode: codec.decode,
+    encode(state) {
+      const position = codec.encode(state);
+      const glide = state.glide;
+      positions.remember(
+        position,
+        glide === undefined
+          ? state
+          : { ...state, glide: Math.round(glide * GLIDE_STEPS) / GLIDE_STEPS }
+      );
+      return position;
+    },
+  };
+}
+
+function createLightCyclesPositionDecoder() {
+  let latest: { position: string; state: LightCyclesState } | undefined;
+  let previous: typeof latest;
+  const readBoard = createBoardReader();
+
+  function remember(position: string, state: LightCyclesState) {
+    if (position !== latest?.position) previous = latest;
+    latest = { position, state };
+  }
+
+  function decode(position: string): LightCyclesState | null {
+    if (position === latest?.position) return latest.state;
+    if (position === previous?.position) return previous.state;
+    const decoded = readBoard(position);
+    if (decoded !== null) remember(position, decoded);
+    return decoded;
+  }
+
+  return { remember, decode };
+}
+
+const positions = createLightCyclesPositionDecoder();
+export const decodeLightCyclesPosition = positions.decode;

@@ -34,7 +34,7 @@ import {
 } from '@product/game-simulation-shared/simulation-replica-origin';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
-import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
+import { spaceDeviceControlFor } from '@product/spaces-shared/space-device-control';
 import { forwardLocalSimulation } from './local-simulation-forwarding';
 import { connectSimulationPresentation } from './simulation-presentation-session';
 
@@ -93,11 +93,7 @@ function startLocalSimulation(
       if (ownsControl()) options.failed(error);
     },
     ownsControl,
-    controlToken: present(
-      SpaceDeviceControlAttr.controls.from(room.state.read())[options.owner]
-        ?.token,
-      'local controller token'
-    ),
+    controlToken: present(controlToken(options), 'local controller token'),
     ...(options.latestSnapshot === undefined
       ? {}
       : { latestSnapshot: options.latestSnapshot }),
@@ -145,11 +141,17 @@ function refreshOnceSettled(
   else local.flush().then(refresh, failed);
 }
 
-function devicePorts({ frames, visibility, seated }: RoomSimulationOptions) {
+function devicePorts({
+  frames,
+  visibility,
+  seated,
+  timers,
+}: RoomSimulationOptions) {
   return {
     ...(frames === undefined ? {} : { frames }),
     ...(visibility === undefined ? {} : { visibility }),
     ...(seated === undefined ? {} : { seated }),
+    timers,
   };
 }
 
@@ -159,8 +161,9 @@ function connectSimulationDevice(
   subscribeGeneration: (listener: () => void) => () => void
 ) {
   const { room, game, rules, clock } = options;
+  const gameId = rules.forPosition(game.fen).id;
   const definition = present(
-    rules.simulation(rules.forPosition(game.fen).id),
+    rules.simulation(gameId),
     'rules.simulation(rules.forPosition(game.fen).id)'
   );
   const local = startLocalSimulation(options, rules, ownsControl);
@@ -169,6 +172,7 @@ function connectSimulationDevice(
   const mode = local === null ? 'room' : 'local';
   const connection = connectSimulationPresentation({
     simulation: definition,
+    gameId,
     clock,
     ...devicePorts(options),
     framed: simulationFrameMeasures(mode),
@@ -212,9 +216,7 @@ function connectSimulationDevice(
 }
 
 function controlToken({ room, owner, clientId }: RoomSimulationOptions) {
-  const control = SpaceDeviceControlAttr.controls.from(room.state.read())[
-    owner
-  ];
+  const control = spaceDeviceControlFor(room.state.read(), owner);
   return control?.clientId === clientId ? control.token : undefined;
 }
 

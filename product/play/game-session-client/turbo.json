@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/async-client#src",
         "@platform/clock-client#src",
@@ -43,7 +44,8 @@
         "@product/space-ui-client#src",
         "@product/spaces-client#src",
         "@product/spaces-shared#src",
-        "@product/turn-game-client#src"
+        "@product/turn-game-client#src",
+        "@product/ui-records-client#src"
       ]
     }
   }

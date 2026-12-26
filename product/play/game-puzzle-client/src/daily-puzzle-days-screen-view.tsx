@@ -15,8 +15,9 @@ import {
   DAILY_PUZZLES_PATH,
   dailyPuzzlePath,
 } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import { RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 
 export type DailyDayEntry = {
   readonly number: number;
@@ -49,7 +50,7 @@ function DayRows(
   return (
     <>
       <Collection
-        scope="topic"
+        scope="directory"
         title={<Trans>Days</Trans>}
         help={
           <Details
@@ -65,23 +66,23 @@ function DayRows(
           </Details>
         }
       >
-        <For each={props.days}>
+        <RecordList items={props.days} identify={(day) => String(day.number)}>
           {(day) => (
             <Entry
               behavior="visit"
-              topic={TOPIC[day.state]}
+              topic={TOPIC[day().state]}
               title={
                 <Trans>
-                  No. {day.number} · {day.date}
+                  No. {day().number} · {day().date}
                 </Trans>
               }
-              description={day.result}
-              href={dailyPuzzlePath(props.gameId, day.number)}
+              description={day().result}
+              href={dailyPuzzlePath(props.gameId, day().number)}
               navigate={props.navigate}
-              dataSet={{ testid: `daily-puzzle-day-${day.number}` }}
+              dataSet={{ testid: `daily-puzzle-day-${day().number}` }}
             />
           )}
-        </For>
+        </RecordList>
       </Collection>
       <Show when={props.onMore} keyed>
         {(more) => (

@@ -1,11 +1,12 @@
 import type { PathGridBoardProps } from '../path-grid-pointer';
 import {
   activeBounds,
+  type Background,
+  type BackgroundPainter,
   type CanvasPalette,
   type DirtyRect,
   drawActivePath,
-  drawGhosts,
-  drawSavedPath,
+  drawBackground,
   readCanvasPalette,
 } from './canvas-draw';
 import type { LiveStroke, LiveStrokeFrame } from './live-stroke';
@@ -13,6 +14,7 @@ import type { LiveStroke, LiveStrokeFrame } from './live-stroke';
 const MAX_DPR = 3;
 
 type CanvasState = {
+  readonly background: ReturnType<typeof createBackground>;
   mode: 'idle' | 'active' | 'all';
   rafId: number;
   pending: LiveStrokeFrame | null;
@@ -81,8 +83,9 @@ function canUseCanvas(board: PathGridBoardProps, root: HTMLElement): boolean {
   );
 }
 
-function createCanvasState(): CanvasState {
+function createCanvasState(port: LiveStroke): CanvasState {
   return {
+    background: createBackground(port.openBackgroundPainter),
     mode: 'idle',
     rafId: 0,
     pending: null,
@@ -120,6 +123,7 @@ function sizeCanvas(
     source.grid.rows === state.lastRows
   )
     return false;
+  state.background.clear();
   state.lastWidth = pxW;
   state.lastHeight = pxH;
   state.lastCols = source.grid.columns;
@@ -149,22 +153,15 @@ function renderAll(
   if (!pal) return;
   ctx.clearRect(0, 0, grid.columns * 100, grid.rows * 100);
   state.lastDirty = null;
-  drawGhosts(ctx, frame, pal);
-  for (const path of frame.paths) {
-    if (path.pairId === frame.pairId) continue;
-    const style = frame.styles.get(path.pairId);
-    if (!style) continue;
-    drawSavedPath(
-      ctx,
-      {
-        cells: path.cells,
-        color: pal.tones.get(style.tone) ?? pal.text,
-        stitch: style.stitch,
-        connected: frame.connected.has(path.pairId),
-      },
-      pal
-    );
-  }
+  const bitmap = state.background.take(frame);
+  if (bitmap) {
+    try {
+      ctx.drawImage(bitmap, 0, 0, grid.columns * 100, grid.rows * 100);
+    } catch {
+      state.background.dispose();
+      drawBackground(ctx, frame, pal);
+    }
+  } else drawBackground(ctx, frame, pal);
   const activeStyle = frame.styles.get(frame.pairId);
   if (activeStyle) {
     drawActivePath(
@@ -257,6 +254,7 @@ function resetCanvas(
     state.rafId = 0;
   }
   state.pending = null;
+  state.background.clear();
   state.palette = null;
   state.buttons = null;
   state.lastDirty = null;
@@ -303,7 +301,7 @@ export function attachCanvasStroke(
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => undefined;
   const context = ctx;
-  const state = createCanvasState();
+  const state = createCanvasState(port);
 
   function flushFrame() {
     state.rafId = 0;
@@ -335,6 +333,8 @@ export function attachCanvasStroke(
     }
     const view = root.ownerDocument.defaultView;
     if (view?.requestAnimationFrame) {
+      if (state.palette && (state.mode === 'all' || frame.severed.length > 0))
+        state.background.prepare(frame, state.palette, state);
       if (!state.rafId) state.rafId = view.requestAnimationFrame(flushFrame);
     } else flushFrame();
     return true;
@@ -345,7 +345,119 @@ export function attachCanvasStroke(
   port.clearFrame = clearFrame;
   return () => {
     clearFrame();
+    state.background.dispose();
     if (port.paintFrame === paintFrame) delete port.paintFrame;
     if (port.clearFrame === clearFrame) delete port.clearFrame;
   };
+}
+
+type Size = {
+  lastWidth: number;
+  lastHeight: number;
+  lastCols: number;
+  lastRows: number;
+};
+function samePaths(
+  before: LiveStrokeFrame['paths'],
+  after: LiveStrokeFrame['paths'],
+  skip?: string
+) {
+  if (before === after) return true;
+  if (before.length !== after.length) return false;
+  return before.every((path, i) => {
+    const next = after[i];
+    if (!next || next.pairId !== path.pairId) return false;
+    return path.pairId === skip || next.cells === path.cells;
+  });
+}
+
+function sameLayer(a: LiveStrokeFrame, b: LiveStrokeFrame) {
+  if (a === b) return true;
+  if (
+    a.pairId !== b.pairId ||
+    a.styles !== b.styles ||
+    a.showSevered !== b.showSevered
+  )
+    return false;
+  if (!samePaths(a.paths, b.paths, a.pairId)) return false;
+  if (a.showSevered && !samePaths(a.severed, b.severed)) return false;
+  if (a.connected === b.connected) return true;
+  return b.paths.every(
+    ({ pairId }) =>
+      pairId === b.pairId || a.connected.has(pairId) === b.connected.has(pairId)
+  );
+}
+
+function matchesSize(layer: Background, palette: CanvasPalette, size: Size) {
+  return (
+    layer.width === size.lastWidth &&
+    layer.height === size.lastHeight &&
+    layer.columns === size.lastCols &&
+    layer.rows === size.lastRows &&
+    layer.palette === palette
+  );
+}
+
+function eligible(frame: LiveStrokeFrame, size: Size) {
+  return (
+    frame.paths.length >= 15 &&
+    size.lastWidth <= 4096 &&
+    size.lastHeight <= 4096
+  );
+}
+
+export function createBackground(
+  start: (() => BackgroundPainter | null) | undefined
+) {
+  let actor: BackgroundPainter | null | undefined;
+  let target: Background | undefined;
+  let misses = 0;
+  let ready: ImageBitmap | undefined;
+  function clear() {
+    target = undefined;
+    ready?.close();
+    ready = undefined;
+  }
+  function dispose() {
+    clear();
+    actor?.stop();
+    actor = null;
+  }
+  function prepare(frame: LiveStrokeFrame, palette: CanvasPalette, size: Size) {
+    if (
+      target &&
+      matchesSize(target, palette, size) &&
+      sameLayer(target.frame, frame)
+    )
+      return;
+    clear();
+    if (!eligible(frame, size)) return;
+    if (actor === undefined) actor = start?.() ?? null;
+    if (!actor || actor.pending()) return;
+    const request = {
+      width: size.lastWidth,
+      height: size.lastHeight,
+      columns: size.lastCols,
+      rows: size.lastRows,
+      palette,
+      frame: { ...frame, active: [] },
+    };
+    target = request;
+    void actor.ask(request).then((bitmap) => {
+      if (target === request) ready = bitmap;
+      else {
+        bitmap.close();
+        if (++misses >= 4) dispose();
+      }
+    }, dispose);
+  }
+  function take(frame: LiveStrokeFrame) {
+    if (target && sameLayer(target.frame, frame)) {
+      if (ready) misses = 0;
+      return ready;
+    }
+    clear();
+    return undefined;
+  }
+  return { prepare, take, clear, dispose };
 }

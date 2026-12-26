@@ -99,15 +99,39 @@ export function playPractice(
       };
 }
 
+function practiceBot(games: TurnGames, practice: WaitingPractice) {
+  return present(
+    games.capability(games.forPosition(practice.position).id, 'vs-bot')?.bots,
+    'the computer player of a practice game'
+  );
+}
+
+export function searchPractice(
+  games: TurnGames,
+  practice: WaitingPractice,
+  random: () => number,
+  done: (action: string | null) => void
+) {
+  const bots = practiceBot(games, practice);
+  return (
+    bots.search?.(
+      {
+        position: practice.position,
+        strength: bots.difficulties[0] ?? 'easy',
+        hand: practiceHand(games, practice, practice.turn),
+        random,
+      },
+      done
+    ) ?? null
+  );
+}
+
 export function answerPractice(
   games: TurnGames,
   practice: WaitingPractice,
   random: () => number
 ): WaitingPractice {
-  const bots = present(
-    games.capability(games.forPosition(practice.position).id, 'vs-bot')?.bots,
-    'the computer player of a practice game'
-  );
+  const bots = practiceBot(games, practice);
   const action = present(
     bots.choose?.(
       practice.position,

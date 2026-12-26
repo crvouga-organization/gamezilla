@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
@@ -11,7 +11,6 @@ import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
-import { useGameSessionReview } from '@product/game-session-client/use-game-session-review';
 import {
   sessionEnding,
   sessionEndingEvent,
@@ -31,7 +30,8 @@ import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context'
 import { useGameCues } from '@product/turn-game-client/use-game-cues';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, flush } from 'solid-js';
+import { createEffect, createSignal, flush } from 'solid-js';
+import { fixtureRules, mountReview, turns } from './review-fixture';
 
 const started: GameSession = {
   ...newGameSession({ id: 'g1', creator: 'alice', position: 'fixture:0' }),
@@ -139,20 +139,6 @@ test('the last move of the game is the action that reached its position', () => 
   expect(moment.position).toBe('fixture:1');
 });
 
-const fixtureRules: GameRules = {
-  id: 'fixture',
-  recognizes: (position) => position.startsWith('fixture:'),
-  initial: () => 'fixture:0',
-  play: () => null,
-  replay: (actions, ply) =>
-    'fixture:' + (actions.slice(0, ply).join('') || '0'),
-  legal: () => [],
-  canWin: () => true,
-  moves: () => [],
-};
-
-const turns = createTurnGames([{ rules: fixtureRules, capabilities: {} }]);
-
 function presentationWith(cues: GameCues): GamePresentation<JSX.Element> {
   return {
     id: 'fixture',
@@ -175,42 +161,6 @@ function presentationWith(cues: GameCues): GamePresentation<JSX.Element> {
       createBoard: boardOnly(() => null),
       turnStatus: () => null,
       result: () => ({ scoreLabel: null, standings: [] }),
-    },
-  };
-}
-
-function mountReview(actions: string) {
-  const played = (moves: string): GameSession => ({
-    ...started,
-    fen: 'fixture:' + (moves || '0'),
-    moves: [...moves].map((uci) => ({ uci, san: uci.toUpperCase() })),
-  });
-  const [current, setCurrent] = createSignal(played(actions));
-  const mounted: ReturnType<typeof useGameSessionReview>[] = [];
-  function Review(): JSX.Element {
-    const games = createMemo(() => ({
-      current: current(),
-      history: [],
-      elsewhere: null,
-    }));
-    mounted.push(useGameSessionReview({ current, games }));
-    return null;
-  }
-  render(() => (
-    <TurnGamesProvider
-      rules={turns}
-      presentations={[presentationWith(() => [])]}
-    >
-      <Review />
-    </TurnGamesProvider>
-  ));
-  const review = mounted[0];
-  if (!review) throw new Error('Review did not mount');
-  return {
-    review,
-    update: (moves: string) => {
-      setCurrent(played(moves));
-      flush();
     },
   };
 }
@@ -459,4 +409,27 @@ test('useGameCues resolves rules.forPosition once per gameId across live frame u
   flush();
   expect(lookups).toEqual(['fixture:1', 'fixture:1']);
   expect(heard).toHaveLength(8);
+});
+
+test('equivalent session snapshots reuse review replay and public move history', () => {
+  const replay = mock(fixtureRules.replay);
+  const moves = mock(fixtureRules.moves);
+  const tracked: GameRules = { ...fixtureRules, replay, moves };
+  const rules = createTurnGames([{ rules: tracked, capabilities: {} }]);
+  const { review, update } = mountReview('abc', rules);
+  expect(review.fen()).toBe('fixture:abc');
+  const log = review.playedMoves();
+  replay.mockClear();
+  moves.mockClear();
+  for (let i = 0; i < 10; i++) {
+    update('abc');
+    review.fen();
+    review.playedMoves();
+  }
+  expect([replay.mock.calls.length, moves.mock.calls.length]).toEqual([0, 0]);
+  expect(review.playedMoves()).toBe(log);
+  update('abd');
+  expect(review.fen()).toBe('fixture:abd');
+  expect(review.playedMoves()).not.toBe(log);
+  expect(moves).toHaveBeenCalledTimes(1);
 });

@@ -3,6 +3,8 @@ import { becomes, hears, journalAfterReturn } from './contract';
 
 const HTML = 'https://html.spec.whatwg.org/multipage/browsing-the-web.html';
 const LIFECYCLE = 'https://wicg.github.io/page-lifecycle/';
+const RESTORED = 'shown,shown,leave may return,hidden,visible,restored';
+const RELOADED = 'shown,shown,leave,hidden,shown';
 const CUT_OFF =
   'Firefox stops the script of a page that is reloaded or closed. A listener that is running then may not finish.';
 const NO_FREEZE = {
@@ -101,15 +103,21 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
       });
       return journal.join(',');
     },
-    expected: 'shown,shown,leave may return,hidden,visible,restored',
+    expected: RESTORED,
     differs: {
       chromium: {
         expected:
           'shown,shown,leave may return,hidden,freeze,resume,visible,restored',
         because: 'Chromium freezes a page that it keeps.',
       },
+      firefox: {
+        expected: RESTORED,
+        or: RELOADED,
+        because:
+          'Firefox can decline to cache a page. Both pagehide and pageshow then report persisted as false.',
+      },
       webkit: {
-        expected: 'shown,shown,leave,hidden,shown',
+        expected: RELOADED,
         because:
           'The WebKit that Playwright builds for Linux does not keep pages. Safari does.',
       },

@@ -8,7 +8,11 @@ import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
 } from './game-history-screen-view';
-import { HistoryTimeTrends, rankedTurns } from './history-time-trends';
+import {
+  HistoryTimeTrends,
+  hasRecordedTurns,
+  rankedTurns,
+} from './history-time-trends';
 import { clockText, replayTime } from './replay-time';
 import type { GameHistoryRecord } from './use-game-records';
 
@@ -27,14 +31,16 @@ export function longestOwnTurn(
   return best;
 }
 
-export function HistoryTurns(props: {
+type HistoryTurnsProps = {
   rows: readonly GameHistoryRow[];
   onSelect: GameHistoryScreenViewProps['onSelect'];
-}) {
+};
+
+export function HistoryTurns(props: HistoryTurnsProps) {
   const [open, setOpen] = createSignal(false);
-  const turns = createMemo(() => rankedTurns(props.rows));
+  const turns = createMemo(() => (open() ? rankedTurns(props.rows) : []));
   return (
-    <Show when={turns().length}>
+    <Show when={open() ? turns().length > 0 : hasRecordedTurns(props.rows)}>
       <Action
         label={
           open() ? (
@@ -79,7 +85,11 @@ export function HistoryTurns(props: {
               />
             )}
           </For>
-          <HistoryTimeTrends rows={props.rows} onSelect={props.onSelect} />
+          <HistoryTimeTrends
+            rows={props.rows}
+            ranked={turns()}
+            onSelect={props.onSelect}
+          />
         </Section>
       </Show>
     </Show>

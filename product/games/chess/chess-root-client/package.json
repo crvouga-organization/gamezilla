@@ -16,12 +16,14 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@product/chess-board-client": "workspace:*",
     "@product/chess-companion-shared": "workspace:*",
     "@product/chess-game-shared": "workspace:*",
+    "@product/chess-match-shared": "workspace:*",
     "@product/chess-puzzle-client": "workspace:*",
     "@product/chess-study-client": "workspace:*",
     "@product/game-menu-client": "workspace:*",
@@ -31,8 +33,6 @@
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
-    "@platform/sounds-client": "workspace:*",
-    "@platform/sounds-shared": "workspace:*",
     "@product/game-session-client": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",

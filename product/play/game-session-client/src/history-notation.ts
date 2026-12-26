@@ -1,3 +1,10 @@
+import {
+  findInLine,
+  type IndexedLine,
+  indexLine,
+  type LineIndex,
+} from './history-index';
+
 function sanMove(label: string) {
   const lower = label.toLowerCase();
   if (/^0-0(?:-0)?[+#]?$/.test(label)) return label.replaceAll('0', 'o');
@@ -76,29 +83,19 @@ function numberedPly(
 export function historyNotation(
   labels: readonly string[],
   numbered = false,
-  parse = numberedLine
+  parse = numberedLine,
+  prepared?: LineIndex
 ) {
-  const ends = new Map<number, number>();
-  const starts: number[] = [];
-  let text = '';
-  for (const [index, label] of labels.entries()) {
-    if (index > 0) text += ' ';
-    starts.push(text.length);
-    text += label.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
-    ends.set(text.length, index + 1);
-  }
+  let line: IndexedLine | undefined;
   return (term: string): number | undefined => {
     if (!term) return undefined;
     if (numbered && term.includes('.')) return numberedPly(labels, parse(term));
-    for (const start of starts) {
-      const ply = ends.get(start + term.length);
-      if (ply !== undefined && text.startsWith(term, start)) return ply;
-    }
-    return undefined;
+    line ??= prepared?.get(labels) ?? indexLine(labels);
+    return findInLine(line, term);
   };
 }
 
-export function historyMoveIndex() {
+export function historyMoveIndex(prepared?: LineIndex) {
   let previous: string | undefined;
   let line: ReturnType<typeof numberedLine>;
   function parse(term: string) {
@@ -116,7 +113,7 @@ export function historyMoveIndex() {
     const indexes = numbered ? withNumbers : plain;
     const known = indexes.get(moves);
     if (known) return known;
-    const find = historyNotation(moves, numbered, parse);
+    const find = historyNotation(moves, numbered, parse, prepared);
     indexes.set(moves, find);
     return find;
   };

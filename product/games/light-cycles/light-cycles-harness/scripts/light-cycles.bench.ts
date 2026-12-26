@@ -88,14 +88,26 @@ function botMovementTicks() {
   };
 }
 
-function uncachedCodecRoundTrip() {
+function codecRoundTrip(stride: number) {
   const codec = LIGHT_CYCLES_QUAD_CODEC;
-  const state = present(
-    codec.decode(simulation.codec.encode(botArena().current())),
-    'profile state'
-  );
+  const engine = botArena();
+  const states = Array.from({ length: 32 }, () => {
+    const state = present(
+      codec.decode(simulation.codec.encode(engine.current())),
+      'profile state'
+    );
+    engine.advanceTicks(stride);
+    return state;
+  });
+  if (
+    stride === LIGHT_CYCLES_CONFIG.movementTicks &&
+    new Set(states.map((state) => state.trails)).size !== states.length
+  )
+    throw new Error('Expected a distinct trail grid for every movement');
+  let index = 0;
   return () => {
-    const encoded = codec.encode(state);
+    const encoded = codec.encode(present(states[index], 'profile state'));
+    index = (index + 1) % states.length;
     if (codec.decode(encoded) === null)
       throw new Error('Profile arena did not round-trip');
   };
@@ -192,9 +204,10 @@ const report = {
     ),
     measure(
       'uncached Quad arena encode + decode',
-      uncachedCodecRoundTrip(),
+      codecRoundTrip(LIGHT_CYCLES_CONFIG.movementTicks),
       16
     ),
+    measure('consecutive Quad ticks encode + decode', codecRoundTrip(1), 16),
   ],
   rooms,
 };

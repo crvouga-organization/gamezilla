@@ -22,3 +22,16 @@ new Bun.Glob('other.steps.ts').scanSync('/other-directory');
 `)
   ).toEqual([]);
 });
+
+test('only the constructor and directory need exact source text', () => {
+  expect(stepRegistrationGlobs("import './chess.steps';")).toEqual([]);
+  expect(stepRegistrationGlobs("new Bun.Glob('*.ts').scanSync(root)")).toEqual(
+    []
+  );
+  expect(stepRegistrationGlobs('glob.scanSync(import.meta.dir)')).toEqual([]);
+  expect(
+    stepRegistrationGlobs(
+      "new Bun.Glob('*.steps.ts').sc\\u0061nSync(import.meta.dir)"
+    )
+  ).toEqual(['*.steps.ts']);
+});

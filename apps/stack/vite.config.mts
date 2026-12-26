@@ -11,6 +11,7 @@ import {
 } from '@platform/fs-server/workspaces';
 import {
   hashedSqliteWorker,
+  sqliteTransactionProgram,
   sqliteWebAssets,
 } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
@@ -146,6 +147,14 @@ function devPlugins(): PluginOption[] {
       opening: '/src/main.tsx',
       openingGroups,
     }),
+    sqliteTransactionProgram({
+      repoRoot,
+      sqlWorkersDir: resolve(publicDir, 'sql-workers'),
+      entry: resolve(
+        repoRoot,
+        'product/app-shell/app-shell-client/src/sqlite-program.ts'
+      ),
+    }),
     sqliteWebAssets({
       repoRoot,
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),
@@ -215,6 +224,7 @@ export default defineConfig(({ mode }) => ({
   },
   worker: {
     format: 'es',
+    plugins: () => [workspaceExportsResolver({ repoRoot })],
   },
   optimizeDeps: {
     entries: [

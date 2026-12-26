@@ -36,13 +36,11 @@ export function useFriendsListPresenceCues(input: {
   readonly isLoading: Accessor<boolean>;
 }): void {
   const { status } = useSyncEngine();
+  const friendIds = createMemo(() =>
+    input.friends().map((friend) => friend.userId)
+  );
   const presence = createMemo(() =>
-    input.isLoading()
-      ? undefined
-      : friendPresence(
-          input.friends().map((friend) => friend.userId),
-          new Set(input.live().keys())
-        )
+    input.isLoading() ? undefined : friendPresence(friendIds(), input.live())
   );
   useFriendPresenceCues({
     connected: () => status().connection === 'connected' && status().hasSynced,

@@ -2,7 +2,10 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { RelayFloor } from '@product/sokoban-board-client/warehouse';
+import {
+  RelayFloor,
+  ReplayControls,
+} from '@product/sokoban-board-client/warehouse';
 import {
   type RelayAction,
   type RelayRun,
@@ -10,7 +13,6 @@ import {
 } from '@product/sokoban-shared/relay-room';
 import { powered, readDepot } from '@product/sokoban-shared/relay-rules';
 import { createMemo, createSignal, Show } from 'solid-js';
-import { ReplayControls } from './relay-replay';
 
 type Options = {
   run: RelayRun;

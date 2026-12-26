@@ -1,7 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type {
+  ProgramResult,
   RunResult,
   SqlClient,
+  TransactionProgram,
 } from '@platform/sql-client-shared/interface';
 import { runSqlStatements } from '@platform/sql-client-shared/statements';
 import type {
@@ -13,6 +15,7 @@ import type {
   SqliteWorkerResponse,
 } from './protocol';
 import { isSqliteWorkerRequest } from './protocol';
+import { type LoadWatchProgram, QueryProjections } from './query-projection';
 import type { SqlWire } from './rpc';
 import { serializeError } from './rpc';
 import { sqlBatchFromWire, sqlFromWire } from './sql-wire';
@@ -26,6 +29,10 @@ export type SqliteWorkerOpenedDatabase = SqliteWorkerOpenResult & {
   readonly db: SqliteWorkerDatabase;
 };
 
+type RunProgram = (
+  tx: SqlClient,
+  program: TransactionProgram
+) => Promise<ProgramResult | null>;
 export type SqliteWorkerBackend = {
   open: (dbName: string) => Promise<SqliteWorkerOpenedDatabase>;
   wipe: (dbName: string) => Promise<void>;
@@ -43,12 +50,17 @@ function unknownOpError(request: { readonly op?: unknown }): Error {
 }
 
 class SqliteWorkerHostImpl implements SqliteWorkerHost {
+  private readonly projections = new QueryProjections();
   private opened: SqliteWorkerOpenedDatabase | null = null;
   private inTx = false;
   private failedBegin: unknown = null;
   private statementFailed = false;
 
-  constructor(private readonly backend: SqliteWorkerBackend) {}
+  constructor(
+    private readonly backend: SqliteWorkerBackend,
+    private readonly runProgram?: RunProgram,
+    private readonly loadWatch?: LoadWatchProgram
+  ) {}
 
   private requireDb(): SqliteWorkerDatabase {
     if (this.opened === null) {
@@ -175,10 +187,12 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       persistent: opened.persistent,
       vfs: opened.vfs,
       supportsRunBatch: true,
+      ...(this.runProgram && { supportsProgram: true }),
     };
   }
 
   private async closeDb(): Promise<void> {
+    this.projections.clear();
     this.resetTxState();
     const opened = this.opened;
     if (opened === null) return;
@@ -193,6 +207,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
 
   private async importOp(bytes: Uint8Array): Promise<null> {
     this.resetTxState();
+    this.projections.clear();
     await this.requireDb().importDatabaseBytes(bytes);
     return null;
   }
@@ -227,6 +242,30 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     }
   }
 
+  private async program(
+    program: TransactionProgram
+  ): Promise<ProgramResult | null> {
+    this.assertBeginHealthy();
+    if (!this.inTx || this.statementFailed)
+      throw new Error('SQLite program requires an active transaction');
+    if (!this.runProgram) return null;
+    try {
+      return await this.runProgram(this.requireDb(), program);
+    } catch (error) {
+      this.failOpenStatement(error);
+    }
+  }
+
+  private projectQuery(request: SqliteWorkerRequest<'query'>) {
+    if ('projection' in request.args)
+      return this.projections.run(
+        request.args,
+        (wire) => this.queryOp(wire),
+        this.loadWatch
+      );
+    return this.queryOp(request.args);
+  }
+
   private async dispatch(
     request: SqliteWorkerRequest
   ): Promise<SqliteWorkerResult> {
@@ -234,9 +273,11 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       case 'open':
         return this.open(request.args.dbName);
       case 'query':
-        return this.queryOp(request.args);
+        return this.projectQuery(request);
       case 'run':
         return this.runOp(request.args);
+      case 'program':
+        return this.program(request.args);
       case 'runBatch':
         return this.batchOp(request.args.statements);
       case 'exportBytes':
@@ -267,9 +308,11 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
 }
 
 export function createSqliteWorkerHost(
-  backend: SqliteWorkerBackend
+  backend: SqliteWorkerBackend,
+  runProgram?: RunProgram,
+  loadWatch?: LoadWatchProgram
 ): SqliteWorkerHost {
-  return new SqliteWorkerHostImpl(backend);
+  return new SqliteWorkerHostImpl(backend, runProgram, loadWatch);
 }
 
 export function attachSqliteWorkerHost(

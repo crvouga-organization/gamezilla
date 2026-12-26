@@ -25,7 +25,7 @@ export const CONTENT_PRELOAD_OPTIONS: ContentSubscriptionsOptions = {
 type PacingState = {
   readonly active: Map<string, SubscribeQueriesHandle>;
   readonly settled: Set<string>;
-  latestSpecs: readonly SyncEngineQuerySubscriptionSpec[];
+  wantedCount: number;
   live: boolean;
   refillQueued: boolean;
 };
@@ -80,23 +80,16 @@ function countInFlightPaced(
   return count;
 }
 
-function hasRemainingWanted(
-  specs: readonly SyncEngineQuerySubscriptionSpec[],
-  active: ReadonlyMap<string, SubscribeQueriesHandle>
-): boolean {
-  return specs.some((spec) => !active.has(specKey(spec)));
-}
-
 function reconcileSubscriptions(args: {
   readonly engine: SyncEngine;
   readonly state: PacingState;
-  readonly specs: readonly SyncEngineQuerySubscriptionSpec[];
+  readonly wanted: ReadonlyMap<string, SyncEngineQuerySubscriptionSpec>;
   readonly options: ContentSubscriptionsOptions | undefined;
   readonly onRefill: () => void;
   readonly onSettled: () => void;
 }): void {
-  const { engine, state, specs, options, onRefill, onSettled } = args;
-  const wanted = wantedMap(specs);
+  const { engine, state, wanted, options, onRefill, onSettled } = args;
+  state.wantedCount = wanted.size;
   pruneInactive(state, wanted);
   const maxPending = options?.maxPending;
   let inFlight =
@@ -117,7 +110,7 @@ function reconcileSubscriptions(args: {
         state.settled.add(key);
         onSettled();
       }
-      if (ok && hasRemainingWanted(state.latestSpecs, state.active)) {
+      if (ok && state.active.size < state.wantedCount) {
         onRefill();
       }
     });
@@ -139,7 +132,7 @@ function createPacingState(): PacingState {
   return {
     active: new Map(),
     settled: new Set(),
-    latestSpecs: [],
+    wantedCount: 0,
     live: true,
     refillQueued: false,
   };
@@ -150,9 +143,8 @@ export function useContentSubscriptions(
   options?: ContentSubscriptionsOptions
 ): Accessor<boolean> {
   const engine = useSyncEngineInstance();
-  const requests = createMemo(readRequests, {
-    equals: (left, right) => JSON.stringify(left) === JSON.stringify(right),
-  });
+  const specs = createMemo(readRequests);
+  const requests = createMemo(() => wantedMap(specs()));
   const state = createPacingState();
   const [settledTick, setSettledTick] = createSignal(0);
   const [refillTick, setRefillTick] = createSignal(0);
@@ -167,13 +159,12 @@ export function useContentSubscriptions(
   });
 
   createEffect(
-    () => ({ specs: requests(), tick: refillTick() }),
-    ({ specs }) => {
-      state.latestSpecs = specs;
+    () => ({ wanted: requests(), tick: refillTick() }),
+    ({ wanted }) => {
       reconcileSubscriptions({
         engine,
         state,
-        specs,
+        wanted,
         options,
         onRefill,
         onSettled,
@@ -183,9 +174,10 @@ export function useContentSubscriptions(
 
   return createMemo(() => {
     settledTick();
-    const specs = requests();
-    if (specs.length === 0) return true;
-    return specs.every((spec) => state.settled.has(specKey(spec)));
+    for (const key of requests().keys()) {
+      if (!state.settled.has(key)) return false;
+    }
+    return true;
   });
 }
 

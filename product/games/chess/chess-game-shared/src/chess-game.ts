@@ -1,11 +1,13 @@
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { chessNoticeText } from '@product/chess-match-shared/chess-notice-text';
+import { chessReply } from '@product/chess-match-shared/chess-reply';
 import {
   chessBots,
   chessGameRecord,
   chessRules,
 } from '@product/chess-match-shared/chess-rules';
 import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
+import { scheduledReplies } from '@product/game-analysis-shared/scheduled-bots';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { chessAutomation } from './chess-automation';
 
@@ -23,14 +25,20 @@ export const chessGameShared = defineGame({
   unprefixedNamespace: true,
   capabilities: {
     'vs-human': { localPlayers: true },
-    'vs-bot': { bots: chessBots },
+    'vs-bot': { bots: scheduledReplies(chessBots, chessReply) },
     matchmaking: {
       clockChoices: true as const,
       customIncrement: true as const,
       namespace: '',
       notice: chessNoticeText,
     },
-    history: { record: chessGameRecord },
+    history: {
+      record: chessGameRecord,
+      positionKey(position: string) {
+        const fields = position.split(' ');
+        return fields.length === 6 ? fields.slice(0, 4).join(' ') : undefined;
+      },
+    },
     puzzles: chessPuzzles,
   },
   turnAutomation: chessAutomation,

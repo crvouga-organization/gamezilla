@@ -326,3 +326,37 @@ export function outdateEarlierAnswers(
     ),
   ];
 }
+
+export async function touchScopeMeta(
+  tx: SqlClient,
+  input: {
+    readonly scopeHash: string;
+    readonly checkpoint: string;
+    readonly hash: string;
+  },
+  now: () => Date
+): Promise<void> {
+  const nowIso = now().toISOString();
+  await tx.run(sql`
+    INSERT INTO sync_engine_scope_meta (
+      id, scope_hash, last_active_at, last_checkpoint, last_hash,
+      created_at, updated_at, deleted_at
+    )
+    VALUES (
+      ${input.scopeHash},
+      ${input.scopeHash},
+      ${nowIso},
+      ${input.checkpoint},
+      ${input.hash},
+      ${nowIso},
+      ${nowIso},
+      ${null}
+    )
+    ON CONFLICT (id) DO UPDATE SET
+      last_checkpoint = excluded.last_checkpoint,
+      last_hash = excluded.last_hash,
+      last_active_at = excluded.last_active_at,
+      updated_at = excluded.updated_at,
+      deleted_at = NULL
+  `);
+}

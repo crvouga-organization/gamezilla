@@ -1,4 +1,4 @@
-import type { Clock } from '@platform/clock-shared/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import {
   type FrameScheduler,
@@ -6,6 +6,7 @@ import {
   observeLivePosition,
   type PresentationVisibility,
 } from '@product/game-sensory-client/live-position';
+import { SimulationDispatch } from '@product/game-simulation-shared/simulation-dispatch';
 import { RequestSimulationSnapshot } from '@product/game-simulation-shared/simulation-messages';
 import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import type { SimulationOrigin } from '@product/game-simulation-shared/simulation-replica-origin';
@@ -16,11 +17,13 @@ export type SimulationPresentation = LivePosition;
 type Synced = { generation: string | undefined; ready: boolean };
 
 type PresentationOptions = {
+  readonly gameId?: string;
   readonly simulation: RegisteredSimulation;
   readonly clock: Clock;
+  readonly timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
   readonly frames?: FrameScheduler;
   readonly visibility?: PresentationVisibility;
-  readonly framed?: (intervalMs: number) => void;
+  readonly framed?: (intervalMs: number, workMs: number) => void;
   readonly generation: () => string | undefined;
   readonly origin?: () => SimulationOrigin;
   readonly onDevice?: boolean;
@@ -40,37 +43,57 @@ type PresentationOptions = {
 function startPresentationLoop(
   options: PresentationOptions,
   replica: SimulationReplica,
-  refresh: () => void
-): () => void {
-  let position: string | null = null;
-  let encoded: unknown = null;
+  refresh: () => void,
+  dispatch: SimulationDispatch
+) {
+  let previous: SimulationPresentation | undefined;
+  dispatch.setVisible(options.visibility?.isVisible() ?? true);
   return observeLivePosition({
     frames: options.frames,
     ...(options.visibility !== undefined && { visibility: options.visibility }),
-    ...(options.framed !== undefined && { framed: options.framed }),
+    ...(options.timers !== undefined && { timers: options.timers }),
+    ...(options.framed !== undefined && {
+      framed: options.framed,
+      now: options.frames?.monotonicNow ?? (() => options.clock.now()),
+    }),
     playing: (shown) =>
       !shown.paused &&
       !shown.stale &&
       !options.watching() &&
       (options.seated?.() ?? true),
+    continuous: (shown) => !shown.paused && !shown.stale,
+    wakeAfterMs: () =>
+      Math.min(
+        dispatch.healthCheckInMs(),
+        previous?.stale ? Infinity : Math.max(0, replica.freshForMs() + 1)
+      ),
     refresh,
-    release: () => replica.release(),
-    changed: options.changed,
+    release: () => {
+      dispatch.setVisible(false);
+      replica.release();
+    },
+    changed: (next) => {
+      if (previous === next) return;
+      previous = next;
+      options.changed(next);
+    },
     sample: () => {
+      dispatch.setVisible(true);
+      dispatch.checkHealth();
       const stale = !options.isReady() || replica.isStale();
-      if (!stale) {
-        replica.pump();
-        const state = replica.sample();
-        if (state !== null && state !== encoded) {
-          encoded = state;
-          position = options.simulation.codec.encode(state);
-        }
-      }
-      return {
-        position,
-        paused: stale || replica.isPaused(),
-        stale,
-      };
+      if (!stale) replica.pump();
+      const position = stale
+        ? (previous?.position ?? null)
+        : dispatch.samplePosition();
+      const paused = stale || replica.isPaused();
+      if (
+        previous &&
+        previous.stale === stale &&
+        previous.paused === paused &&
+        previous.position === position
+      )
+        return previous;
+      return { position, paused, stale };
     },
   });
 }
@@ -85,23 +108,22 @@ export function samePresentation(
 }
 
 export function connectSimulationPresentation(options: PresentationOptions) {
+  let wakeLoop: () => void = () => {};
+  const wake = () => wakeLoop();
   const replica = new SimulationReplica({
+    wake,
     simulation: options.simulation,
     clock: options.clock,
-    send: options.send,
+    send: (message): string | null => dispatch.send(message),
     measure: options.measure,
     ...(options.origin === undefined ? {} : { origin: options.origin }),
     ...(options.onDevice === undefined ? {} : { onDevice: options.onDevice }),
     watching: options.watching,
   });
+  const dispatch = new SimulationDispatch({ ...options, wake }, replica);
   const unsubscribe = options.subscribeSignal((message) => {
-    const generation = options.generation();
-    if (
-      options.isReady() &&
-      generation !== undefined &&
-      replica.receive(message, generation)
-    )
-      options.accepted?.(message);
+    dispatch.receive(message);
+    wakeLoop();
   });
   const synced: Synced = {
     generation: options.generation(),
@@ -109,25 +131,34 @@ export function connectSimulationPresentation(options: PresentationOptions) {
   };
   const refresh = () => {
     const generation = options.generation();
-    if (generation === undefined || !options.isReady()) return;
+    if (generation === undefined || !options.isReady()) {
+      wakeLoop();
+      return;
+    }
     synced.generation = generation;
     synced.ready = true;
+    dispatch.reset();
     replica.resynchronize();
     options.send(RequestSimulationSnapshot({ version: 1 }));
+    dispatch.warm();
+    wakeLoop();
   };
   const unsubscribeRoom = subscribeSimulationRoom(
     options,
-    { replica, synced },
-    refresh
+    { replica, synced, dispatch },
+    refresh,
+    wake
   );
-  const stopFrames = startPresentationLoop(options, replica, refresh);
+  const frames = startPresentationLoop(options, replica, refresh, dispatch);
+  wakeLoop = frames.wake;
   return {
     replica,
     refresh,
     dispose: () => {
-      stopFrames();
+      frames();
       unsubscribe();
       unsubscribeRoom();
+      dispatch.reset();
       replica.reset();
     },
   };
@@ -135,10 +166,15 @@ export function connectSimulationPresentation(options: PresentationOptions) {
 
 function subscribeSimulationRoom(
   options: PresentationOptions,
-  view: { readonly replica: SimulationReplica; readonly synced: Synced },
-  refresh: () => void
+  view: {
+    readonly replica: SimulationReplica;
+    readonly synced: Synced;
+    readonly dispatch: SimulationDispatch;
+  },
+  refresh: () => void,
+  wake: () => void
 ): () => void {
-  const { replica, synced } = view;
+  const { replica, synced, dispatch } = view;
   return options.subscribeRoom(() => {
     const generation = options.generation();
     const ready = options.isReady();
@@ -146,7 +182,10 @@ function subscribeSimulationRoom(
       synced.generation !== generation || synced.ready !== ready;
     synced.generation = generation;
     synced.ready = ready;
-    if (!ready || generation === undefined) replica.reset();
-    else if (invalidated || replica.isStale()) refresh();
+    if (!ready || generation === undefined) {
+      dispatch.reset();
+      replica.reset();
+    } else if (invalidated || replica.isStale()) refresh();
+    wake();
   });
 }

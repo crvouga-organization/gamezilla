@@ -8,7 +8,10 @@ import type {
   MoveVerdict,
 } from '@platform/turn-game-shared/game-companion';
 import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
-import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type {
+  GameSide,
+  RecordedMove,
+} from '@platform/turn-game-shared/game-rules';
 import {
   type HintStep,
   hintArea,
@@ -18,6 +21,10 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type { Water } from '@product/battleship-board-client/waters';
 import {
+  analyzeBattle,
+  battleshipSearch,
+} from '@product/battleship-shared/battleship-analysis.actor';
+import {
   boardFor,
   type CellCoordinates,
   cellCoordinates,
@@ -25,10 +32,7 @@ import {
   ORTHOGONAL,
   offsetCell,
 } from '@product/battleship-shared/battleship-board';
-import {
-  densestSalvo,
-  shotDensity,
-} from '@product/battleship-shared/battleship-bot-density';
+import { shotDensity } from '@product/battleship-shared/battleship-bot-density';
 import {
   type ShotIntel,
   shotIntel,
@@ -40,10 +44,7 @@ import {
   readBattleshipPosition,
 } from '@product/battleship-shared/battleship-position';
 import { shotStats } from '@product/battleship-shared/battleship-review';
-import {
-  salvoProposal,
-  salvoShotCount,
-} from '@product/battleship-shared/battleship-salvo';
+import { salvoProposal } from '@product/battleship-shared/battleship-salvo';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { shipName } from './battleship-copy';
 
@@ -219,8 +220,10 @@ function guidance(tip: GameCompanionTip | null): CompanionRemark {
   };
 }
 
-function coverage(intel: ShotIntel, targets: readonly string[]) {
-  const density = shotDensity(intel);
+function coverage(
+  density: ReadonlyMap<string, number>,
+  targets: readonly string[]
+) {
   const ranked = [...density.entries()].sort((a, b) => b[1] - a[1]);
   const possible = ranked
     .slice(0, targets.length)
@@ -233,10 +236,14 @@ function coverage(intel: ShotIntel, targets: readonly string[]) {
 
 export function assessTargets(
   battle: BattleshipPosition,
-  targets: readonly string[]
+  targets: readonly string[],
+  density?: ReadonlyMap<string, number>
 ) {
   const intel = shotIntel(battle);
-  const { accuracy, alternative } = coverage(intel, targets);
+  const { accuracy, alternative } = coverage(
+    density ?? shotDensity(intel),
+    targets
+  );
   const tracking = intel.unresolved.length > 0;
   const at = alternative ? cellLabel(alternative) : '';
   if (accuracy < 60 && alternative) {
@@ -257,15 +264,17 @@ export function assessTargets(
 }
 
 function reviewTurn(
-  before: BattleshipPosition,
-  after: BattleshipPosition,
+  move: RecordedMove,
   ply: number,
-  label: string
+  density?: ReadonlyMap<string, number>
 ): MoveVerdict | null {
+  const before = readBattleshipPosition(move.before);
+  const after = readBattleshipPosition(move.after);
+  if (!before || !after) return null;
   const round = parseRound(after.actions.at(-1) ?? '');
   if (!round) return null;
   const targets = round.shots.map((shot) => shot.cell);
-  const review = assessTargets(before, targets);
+  const review = assessTargets(before, targets, density);
   const blue = shotStats(after.shots.white).hits;
   const red = shotStats(after.shots.black).hits;
   const totalCells = 2 * boardFor(before.mode).total;
@@ -278,7 +287,7 @@ function reviewTurn(
   const grade = review.grade;
   return {
     ply,
-    label,
+    label: move.label,
     side: before.turn,
     grade,
     accuracy: review.accuracy,
@@ -310,9 +319,7 @@ const review: GameCompanion['review'] = ({ moves, from = 0 }) => {
     next: () => {
       const move = moves[i++];
       if (!move) return null;
-      const before = readBattleshipPosition(move.before);
-      const after = readBattleshipPosition(move.after);
-      return before && after ? reviewTurn(before, after, i, move.label) : null;
+      return reviewTurn(move, i);
     },
   };
 };
@@ -402,17 +409,25 @@ function battleshipHint(
   };
 }
 
+function suggest(position: string, analysis: ReturnType<typeof analyzeBattle>) {
+  if (analysis.kind !== 'shots' || !analysis.cells.length) return null;
+  const battle = readBattleshipPosition(position);
+  return battle
+    ? battleshipHint(battle.mode, shotIntel(battle), analysis.cells)
+    : null;
+}
+
 export const battleshipCompanion: GameCompanion = {
+  tasks: battleshipSearch.tasks({
+    verdict(move, ply, analysis) {
+      return analysis.kind === 'density'
+        ? reviewTurn(move, ply, new Map(analysis.scores))
+        : null;
+    },
+    hint: suggest,
+  }),
   review,
-  suggest(position) {
-    const battle = readBattleshipPosition(position);
-    if (!battle || battle.winner) return null;
-    const intel = shotIntel(battle);
-    const count = salvoShotCount(battle, intel.legal.length);
-    const cells = densestSalvo(intel, count, () => 0);
-    if (!cells.length) return null;
-    return battleshipHint(battle.mode, intel, cells);
-  },
+  suggest: (position) => suggest(position, analyzeBattle(position, 'hint')),
   greet: () => guidance(null),
   watch(position) {
     const battle = readBattleshipPosition(position);

@@ -1,83 +1,79 @@
-import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { knownProfilesSql } from '@product/local-profiles-client/local-profiles';
+import type { SearchHitRow } from '@product/local-profiles-client/profile-order';
 import { useModeration } from '@product/moderation-client/moderation-context';
-import { displayUsername } from '@product/moderation-shared/display';
-import type { AppModeration } from '@product/moderation-shared/policy';
-import {
-  storedText,
-  type UserWritten,
-} from '@product/moderation-shared/user-written';
-import { scoreUserSearchMatch } from '@product/user-search-shared/user-search-match';
 import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import { type Accessor, createMemo } from 'solid-js';
+import { useRankedProfiles } from './use-ranked-profiles';
 
-type KnownProfileRow = {
-  readonly id: string;
-  readonly username: UserWritten<'username'>;
-  readonly avatar_config: string | null;
-};
-
-function toResult(row: KnownProfileRow): UserSearchResult {
+export function useKnownUserProfiles(query: Accessor<string>) {
+  const myId = useMyId();
+  const moderation = useModeration();
+  const trimmed = createMemo(() => query().trim());
+  const known = createQuery(() => knownProfilesSql(myId(), trimmed()));
+  const ranked = useRankedProfiles(() => known.rows(), trimmed, moderation);
   return {
-    userId: row.id,
-    username: row.username,
-    avatarConfig: row.avatar_config,
+    matches: ranked.matches,
+    profiles: ranked.profiles,
+    isLoading: () => known.isLoading() || ranked.isLoading(),
   };
 }
 
-function rankKnownProfiles(
-  rows: readonly KnownProfileRow[],
-  rawQuery: string,
-  policy: AppModeration
-): readonly UserSearchResult[] {
-  const visible = rows.filter(
-    (row) => !displayUsername(policy, row.username, row.id).masked
-  );
-  if (rawQuery.length === 0) return visible.map(toResult);
-  const scored: {
-    readonly score: number;
-    readonly name: string;
-    readonly hit: UserSearchResult;
-  }[] = [];
-  for (const row of visible) {
-    const name = storedText(row.username);
-    const score = scoreUserSearchMatch(rawQuery, {
-      userId: row.id,
-      username: name,
-    });
-    if (score === null) continue;
-    scored.push({ score, name: name.toLowerCase(), hit: toResult(row) });
-  }
-  scored.sort(
-    (a, b) =>
-      b.score - a.score ||
-      a.name.localeCompare(b.name, 'en') ||
-      a.hit.userId.localeCompare(b.hit.userId, 'en')
-  );
-  return scored.map((entry) => entry.hit);
+export function createProfileChoices(
+  matches: ReturnType<typeof useRankedProfiles>['matches'],
+  listedIds: Accessor<ReadonlySet<string>>,
+  remote: Accessor<readonly UserSearchResult[]>
+) {
+  const local = createMemo(() => {
+    const listed = listedIds();
+    const ranked = matches();
+    const ids = new Set<string>();
+    const rows: SearchHitRow[] = [];
+    if (ranked) {
+      for (let index = 0; index < ranked.length; index++) {
+        const row = ranked.at(index);
+        if (!row || listed.has(row.id) || ids.has(row.id)) continue;
+        ids.add(row.id);
+        rows.push(row);
+      }
+    }
+    return { ids, rows };
+  });
+  return createMemo(() => {
+    const { ids, rows } = local();
+    const listed = listedIds();
+    const updates = new Map<string, UserSearchResult>();
+    const extra: string[] = [];
+    for (const person of remote()) {
+      const id = person.userId;
+      if (listed.has(id)) continue;
+      if (!ids.has(id) && !updates.has(id)) extra.push(id);
+      updates.set(id, person);
+    }
+    return profileChoices(rows, updates, extra);
+  });
 }
 
-export function useKnownUserProfiles(query: Accessor<string>): {
-  readonly profiles: Accessor<readonly UserSearchResult[]>;
-  readonly isLoading: Accessor<boolean>;
-} {
-  const myId = useMyId();
-  const moderation = useModeration();
-  const known = createQuery(
-    () => sql<KnownProfileRow>`
-    SELECT p.id, p.username, p.avatar_config FROM profile AS p
-    WHERE p.id <> ${myId()} AND p.deleted_at IS NULL
-      AND p.username_norm <> ''
-      AND NOT EXISTS (
-        SELECT 1 FROM friends_blocks AS b
-        WHERE b.deleted_at IS NULL AND b.blocker_id = p.id AND b.blocked_id = ${myId()}
-      )
-    ORDER BY p.username_norm ASC
-  `
-  );
-  const profiles = createMemo(() =>
-    rankKnownProfiles(known.rows(), query().trim(), moderation())
-  );
-  return { profiles, isLoading: known.isLoading };
+function profileChoices(
+  rows: readonly SearchHitRow[],
+  updates: ReadonlyMap<string, UserSearchResult>,
+  extra: readonly string[]
+) {
+  return {
+    length: rows.length + extra.length,
+    at(index: number): UserSearchResult | undefined {
+      const row = rows[index];
+      if (row)
+        return (
+          updates.get(row.id) ?? {
+            userId: row.id,
+            username: row.username,
+            avatarConfig: row.avatar_config,
+          }
+        );
+      const id = extra[index - rows.length];
+      return id === undefined ? undefined : updates.get(id);
+    },
+  };
 }

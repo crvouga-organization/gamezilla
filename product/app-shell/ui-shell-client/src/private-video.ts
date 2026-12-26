@@ -2,6 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import { attachmentType } from '@product/feedback-shared/bug-report';
 import type {
   CompressedVideo,
+  EvidenceMediaPort,
   VideoCompressionInput,
   VideoCompressionOptions,
   VideoCompressionPort,
@@ -222,6 +223,7 @@ async function encodeLoadedVideo(args: {
   readonly fileName: string;
   readonly format: VideoMimeFormat;
   readonly options: VideoCompressionOptions;
+  readonly media: EvidenceMediaPort | undefined;
 }): Promise<CompressedVideo | null> {
   const { document, view, video, fileName, format, options } = args;
   const plan = planVideoCompression({
@@ -246,7 +248,9 @@ async function encodeLoadedVideo(args: {
       signal: options.signal,
     });
     if (!encoded || options.signal?.aborted) return null;
-    const buffer = await encoded.arrayBuffer();
+    const remote = await args.media?.read(encoded, options.signal);
+    if (options.signal?.aborted) return null;
+    const buffer = remote?.buffer ?? (await encoded.arrayBuffer());
     assert.nonNegativeInteger(
       buffer.byteLength,
       'encoded video buffer length must be non-negative'
@@ -267,7 +271,8 @@ async function encodeLoadedVideo(args: {
 async function compress(
   document: Document,
   file: VideoCompressionInput,
-  options: VideoCompressionOptions
+  options: VideoCompressionOptions,
+  media?: EvidenceMediaPort
 ): Promise<CompressedVideo | null> {
   const view = document.defaultView;
   if (!view || options.signal?.aborted) return null;
@@ -290,6 +295,7 @@ async function compress(
       view,
       video,
       fileName: file.name,
+      media,
       format,
       options,
     });
@@ -300,10 +306,11 @@ async function compress(
 }
 
 export function browserVideoCompressionPort(
-  document: Document
+  document: Document,
+  media?: EvidenceMediaPort
 ): VideoCompressionPort {
   return {
     compress: (file, options) =>
-      compress(document, file, options).catch(() => null),
+      compress(document, file, options, media).catch(() => null),
   };
 }

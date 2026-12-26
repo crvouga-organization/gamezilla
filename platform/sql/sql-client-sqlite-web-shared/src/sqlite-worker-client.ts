@@ -1,8 +1,11 @@
 import type {
   PreparedStatement,
+  ProjectedQuery,
+  ProjectionResult,
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
+import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
 import { createTransactionChain } from '@platform/sql-client-sqlite-shared/transaction-chain';
 import type { Sql, Value } from '@platform/sql-shared/sql';
@@ -110,15 +113,22 @@ async function requestRows<T extends Record<string, unknown>>(
   rpc: SqliteWorkerRpc,
   wire: SqlWire
 ): Promise<T[]> {
-  return parseRowList<T>(await rpc.request('query', wire));
+  const rows = await rpc.request('query', wire);
+  if (!Array.isArray(rows)) throw new Error('Expected SQLite rows');
+  return parseRowList<T>(rows);
 }
 
 type WorkerClientOptions = {
   readonly rpc: SqliteWorkerRpc;
   readonly onDisconnect: () => Promise<void>;
+  readonly supportsProgram?: boolean;
   readonly supportsRunBatch?: boolean;
 };
 
+export const workerProjections = new WeakMap<
+  SqlClient,
+  (query: ProjectedQuery) => Promise<ProjectionResult>
+>();
 function workerConnection(args: WorkerClientOptions): SqliteWorkerSqlClient {
   const { rpc } = args;
   const client: SqliteWorkerSqlClient = {
@@ -159,6 +169,10 @@ function workerConnection(args: WorkerClientOptions): SqliteWorkerSqlClient {
       await rpc.request('importBytes', { bytes });
     },
   };
+  if (args.supportsProgram)
+    transactionPrograms.set(client, (program) =>
+      rpc.request('program', program)
+    );
   if (args.supportsRunBatch) {
     client.runBatch = async (statements) => {
       await rpc.request('runBatch', {
@@ -166,6 +180,7 @@ function workerConnection(args: WorkerClientOptions): SqliteWorkerSqlClient {
       });
     };
   }
+  workerProjections.set(client, (query) => rpc.request('query', query));
   return client;
 }
 
@@ -175,7 +190,7 @@ export function createSqliteWorkerSqlClient(
   const client = workerConnection(args);
   const enqueue = createTransactionChain();
   const { runBatch } = client;
-  return {
+  const serialized: SqliteWorkerSqlClient = {
     ...createSerializedSqliteClient(client, enqueue),
     directClient: client,
     ...(runBatch && {
@@ -186,4 +201,8 @@ export function createSqliteWorkerSqlClient(
     importDatabaseBytesAsync: (bytes) =>
       enqueue(() => client.importDatabaseBytesAsync(bytes)),
   };
+  workerProjections.set(serialized, (query) =>
+    enqueue(() => args.rpc.request('query', query))
+  );
+  return serialized;
 }

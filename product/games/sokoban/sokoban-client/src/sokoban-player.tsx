@@ -11,6 +11,7 @@ import {
   usePuzzleLibraryNavigation,
 } from '@product/game-puzzle-client/puzzle-content-client';
 import {
+  ReplayControls,
   WarehousePreview,
   WarehouseRun,
 } from '@product/sokoban-board-client/warehouse';
@@ -33,7 +34,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import { createSokobanSteering } from './create-sokoban-steering';
-import { ReplayControls } from './relay-replay';
 import type { Replay } from './sokoban-board-view';
 import {
   SokobanDeadlockAlert,

@@ -1,6 +1,9 @@
 import ts from 'typescript';
 import { walkSyntax } from './determinism-sql';
 
+const GLOB_CONSTRUCTOR = 'Bun.Glob';
+const SCAN_DIRECTORY = 'import.meta.dir';
+
 function bunGlobScan(
   node: ts.Node,
   file: ts.SourceFile
@@ -16,10 +19,10 @@ function bunGlobScan(
   const scansMetaDir =
     scan.name.text === 'scanSync' &&
     node.arguments.length === 1 &&
-    node.arguments[0]?.getText(file) === 'import.meta.dir';
+    node.arguments[0]?.getText(file) === SCAN_DIRECTORY;
   return scansMetaDir &&
     ts.isNewExpression(constructor) &&
-    constructor.expression.getText(file) === 'Bun.Glob'
+    constructor.expression.getText(file) === GLOB_CONSTRUCTOR
     ? constructor
     : undefined;
 }
@@ -33,6 +36,8 @@ function scannedGlob(node: ts.Node, file: ts.SourceFile): string | undefined {
 }
 
 export function stepRegistrationGlobs(source: string): readonly string[] {
+  if (!source.includes(GLOB_CONSTRUCTOR) || !source.includes(SCAN_DIRECTORY))
+    return [];
   const file = ts.createSourceFile(
     'entry.ts',
     source,

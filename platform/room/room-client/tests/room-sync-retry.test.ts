@@ -1,109 +1,34 @@
 import { expect, test } from 'bun:test';
+import { installActorHost } from '@platform/actor-shared/actor';
+import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { asKeyword } from '@platform/keyword-shared/keyword';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
 import { RoomClient } from '@platform/room-client/room-client';
 import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
-import type {
-  ClientTransport,
-  ClientTransportHandlers,
-} from '@platform/room-shared/transport';
-import {
-  assertRoomModuleName,
-  ROOM_ERROR_TYPE,
-  type RoomCommandPayload,
-  type RoomEvent,
-  type RoomModule,
-  type RoomState,
-} from '@platform/room-shared/types';
+import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
+import { roomActorEntry } from '../src/room-actor';
+import {
+  countingModule,
+  countKey,
+  createTransportDouble,
+  stubModule,
+  TICK_EVENT,
+} from './room-sync-fixture';
 
 const SYNC_RETRY_MS = 5_000;
-const TICK_EVENT = { type: asKeyword('test/tick'), payload: null };
 
-function stubModule(): RoomModule<
-  RoomState,
-  RoomCommandPayload,
-  RoomEvent,
-  string
-> {
-  return {
-    name: assertRoomModuleName('space'),
-    initial: () => ({}),
-    decide: () => ({ ok: true, events: [] }),
-    reduce: (state) => state,
-    hash: () => 'stub',
-    effects: { recover: () => [], handlers: [] },
-    connections: {},
-  };
-}
-
-function createTransportDouble() {
-  const readers = new Set<(frame: unknown) => void>();
-  const handlers = new Set<ClientTransportHandlers>();
-  const sent: unknown[] = [];
-  let connected = false;
-  let reconnects = 0;
-
-  const open = (): void => {
-    connected = true;
-    for (const h of handlers) h.onOpen?.();
-  };
-
-  const close = (): void => {
-    connected = false;
-    for (const h of handlers) h.onClose?.();
-  };
-
-  const transport: ClientTransport = {
-    get isConnected() {
-      return connected;
-    },
-    connect: () => {
-      open();
-    },
-    sendJson: (payload) => {
-      sent.push(payload);
-    },
-    subscribe: (reader) => {
-      readers.add(reader);
-      return () => readers.delete(reader);
-    },
-    onHandlers: (h) => {
-      handlers.add(h);
-      return () => handlers.delete(h);
-    },
-    reconnect: () => {
-      reconnects += 1;
-      close();
-      open();
-    },
-    destroy: () => {
-      connected = false;
-      readers.clear();
-      handlers.clear();
-    },
-  };
-
-  return {
-    transport,
-    sent,
-    reconnects: () => reconnects,
-    deliver: (frame: unknown) => {
-      for (const read of readers) read(frame);
-    },
-  };
-}
-
-async function openTestRoom() {
+async function openTestRoom(stateActor?: string) {
   const time = createHarnessClock();
   const double = createTransportDouble();
   const { committed, queue } = keyValueRoomClientKeywords('space-1');
   let nextId = 0;
   const room = await RoomClient.open({
     topic: 'space:space-1',
-    module: stubModule(),
+    module: stateActor ? countingModule() : stubModule(),
+    ...(stateActor ? { stateActor } : {}),
     storage: new KeyValueClientRoomStorage(
       new KvImplInMemory(),
       committed,
@@ -199,4 +124,227 @@ test('resets sync retries across partial welcome progress and clears timers on c
     rig.room.close();
   }
   expect(rig.clock.pendingOneShotCount()).toBe(0);
+});
+
+const welcomeFrame = {
+  v: WIRE_VERSION,
+  kind: ROOM_WIRE_KIND.welcome,
+  fromSeq: 0,
+  lastSeq: 1,
+  entries: [{ seq: 1, event: TICK_EVENT }],
+};
+
+test('a gap inside a welcome requests a fresh history before publishing any entries', async () => {
+  const { room, deliver, sent } = await openTestRoom();
+  try {
+    deliver({
+      ...welcomeFrame,
+      lastSeq: 3,
+      entries: [...welcomeFrame.entries, { seq: 3, event: TICK_EVENT }],
+    });
+    expect(room.history.read()).toHaveLength(0);
+    expect(room.status.read().isSynced).toBe(false);
+    expect(sent).toHaveLength(2);
+    expect(sent.at(-1)).toMatchObject({ kind: 'sync', fromSeq: 0 });
+    deliver(welcomeFrame);
+    expect(room.status.read().isSynced).toBe(true);
+    expect(room.history.read()).toHaveLength(1);
+  } finally {
+    room.close();
+  }
+});
+
+function installRoomWorker(stall = false) {
+  const workerEntry = roomActorEntry('test-room', countingModule());
+  return installActorHost((name) => {
+    expect(name).toBe('test-room');
+    const [caller, worker] = localPorts();
+    if (!stall) workerEntry(worker);
+    return caller;
+  });
+}
+
+test('room actor orders signals after committed state, reconciles a raced command and resumes from the rejoin cursor', async () => {
+  const uninstall = installRoomWorker();
+  const rig = await openTestRoom('test-room');
+  const { room, deliver } = rig;
+  try {
+    const observed: unknown[] = [];
+    room.live.watch(() => observed.push(room.confirmed.read()[countKey]));
+    deliver(welcomeFrame);
+    const receipt = room.command(TICK_EVENT);
+    expect(room.status.read().isSynced).toBe(false);
+    await room.whenReady();
+    if (receipt.id === null) throw new Error('expected queued command');
+    expect(room.diagnostics.pendingIds()).toEqual([receipt.id]);
+    expect(room.state.read()[countKey]).toBe(2);
+    expect(room.confirmed.read()[countKey]).toBe(1);
+    expect(rig.sent.at(-1)).toMatchObject({ kind: 'command', id: receipt.id });
+    deliver({
+      v: 1,
+      kind: 'committed',
+      entries: [{ seq: 2, event: TICK_EVENT }],
+      commandId: receipt.id,
+    });
+    deliver({ v: 1, kind: 'signal', payload: TICK_EVENT });
+    expect(await receipt.wait()).toMatchObject({
+      kind: 'committed',
+      throughSeq: 2,
+    });
+    expect(observed).toEqual([2]);
+    expect(room.diagnostics.pendingIds()).toEqual([]);
+    expect(room.history.read()).toHaveLength(2);
+    expect(room.state.read()[countKey]).toBe(2);
+    deliver({
+      v: 1,
+      kind: 'committed',
+      entries: [{ seq: 3, event: TICK_EVENT }],
+    });
+    room.reconnect();
+    expect(rig.sent.at(-1)).toMatchObject({ kind: 'sync', fromSeq: 2 });
+    deliver({
+      ...welcomeFrame,
+      fromSeq: 2,
+      lastSeq: 3,
+      entries: [{ seq: 3, event: TICK_EVENT }],
+    });
+    await room.whenReady();
+    expect(room.confirmed.read()[countKey]).toBe(3);
+    expect(room.history.read()).toHaveLength(3);
+  } finally {
+    room.close();
+    uninstall();
+  }
+});
+
+test('a stalled room worker drains queued frames locally once and retries an interior sequence gap', async () => {
+  const uninstall = installRoomWorker(true);
+  const rig = await openTestRoom('test-room');
+  const { room, deliver } = rig;
+  try {
+    deliver(welcomeFrame);
+    deliver({
+      v: 1,
+      kind: 'committed',
+      entries: [{ seq: 2, event: TICK_EVENT }],
+    });
+    rig.clock.advance(1000);
+    expect(room.history.read()).toHaveLength(2);
+    deliver({
+      v: 1,
+      kind: 'committed',
+      entries: [
+        { seq: 3, event: TICK_EVENT },
+        { seq: 5, event: TICK_EVENT },
+      ],
+    });
+    expect(room.history.read()).toHaveLength(2);
+    expect(room.status.read().isSynced).toBe(false);
+    expect(rig.sent.at(-1)).toMatchObject({ kind: 'sync', fromSeq: 2 });
+    rig.clock.advance(SYNC_RETRY_MS);
+    expect(rig.sent.slice(-2)).toEqual(
+      Array(2).fill({ v: 1, kind: 'sync', fromSeq: 2 })
+    );
+  } finally {
+    room.close();
+    uninstall();
+  }
+});
+
+test('an overlapping ack and a rejection settle only their commands before cache invalidation', async () => {
+  const uninstall = installRoomWorker();
+  const { room, deliver, sent } = await openTestRoom('test-room');
+  try {
+    deliver(welcomeFrame);
+    await room.whenReady();
+    const first = room.command(TICK_EVENT);
+    const second = room.command(TICK_EVENT);
+    const last = room.command(TICK_EVENT);
+    deliver({
+      v: 1,
+      kind: 'committed',
+      commandId: first.id,
+      entries: [...welcomeFrame.entries, { seq: 2, event: TICK_EVENT }],
+    });
+    deliver({
+      v: 1,
+      kind: 'rejected',
+      commandId: second.id,
+      error: { type: ROOM_ERROR_TYPE.conflict, reason: 'stale' },
+    });
+    expect(await first.wait()).toMatchObject({
+      kind: 'committed',
+      throughSeq: 2,
+    });
+    expect(await second.wait()).toMatchObject({
+      kind: 'refused',
+      source: 'server',
+    });
+    expect(room.history.read().map((entry) => entry.seq)).toEqual([1, 2]);
+    expect(room.confirmed.read()[countKey]).toBe(2);
+    expect(room.state.read()[countKey]).toBe(3);
+    deliver({
+      v: 1,
+      kind: 'committed',
+      entries: [{ seq: 3, event: RoomCacheInvalidated({}) }],
+    });
+    expect(await last.wait()).toEqual({
+      kind: 'unknown',
+      reason: 'invalidated',
+    });
+    expect(room.history.read()).toEqual([]);
+    expect(room.diagnostics.pendingIds()).toEqual([]);
+    expect(sent.at(-1)).toMatchObject({ kind: 'sync', fromSeq: 0 });
+  } finally {
+    room.close();
+    uninstall();
+  }
+});
+
+test('room worker overflow drains in order across ticks, preserving arrivals and releasing recovery on close', async () => {
+  const uninstall = installRoomWorker(true);
+  const rig = await openTestRoom('test-room');
+  const { room, deliver, clock } = rig;
+  function commit(seq: number) {
+    deliver({ v: 1, kind: 'committed', entries: [{ seq, event: TICK_EVENT }] });
+  }
+  try {
+    deliver(welcomeFrame);
+    for (let seq = 2; seq <= 257; seq++) commit(seq);
+    expect(room.history.read()).toHaveLength(16);
+    commit(258);
+    expect(room.history.read()).toHaveLength(16);
+    clock.advance(1);
+    expect(room.history.read()).toHaveLength(32);
+    for (let tick = 0; tick < 16; tick++) clock.advance(1);
+    expect(room.history.read()).toHaveLength(258);
+    expect(room.confirmed.read()[countKey]).toBe(258);
+    commit(259);
+    expect(room.history.read()).toHaveLength(259);
+  } finally {
+    room.close();
+    uninstall();
+  }
+});
+
+test('closing during a stalled room recovery cancels the remaining buffered frames', async () => {
+  const uninstall = installRoomWorker(true);
+  const { room, deliver, clock } = await openTestRoom('test-room');
+  try {
+    deliver(welcomeFrame);
+    for (let seq = 2; seq <= 96; seq++)
+      deliver({
+        v: 1,
+        kind: 'committed',
+        entries: [{ seq, event: TICK_EVENT }],
+      });
+    clock.advance(1000);
+    expect(room.history.read()).toHaveLength(16);
+    room.close();
+    clock.advance(1000);
+    expect(room.history.read()).toHaveLength(16);
+  } finally {
+    room.close();
+    uninstall();
+  }
 });

@@ -29,10 +29,15 @@ import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
 import { seedLastSyncedAt } from './last-synced';
-import { emptyLocalCache, migrateLocalSchema } from './local-schema-migrate';
+import {
+  emptyLocalCache,
+  initializeLocalSchema,
+  mergeDeps,
+} from './local-database';
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { createLocalSyncStatusStore } from './local-sync-status';
 import { reapplyPendingAfterWipe } from './merge';
+import { stopMergePreparation } from './merge-preparation';
 import {
   MutationUploadQueue,
   retainsLocalRowsOnRejection,
@@ -98,16 +103,6 @@ type LocalEngineStateRef = { current: LocalEngineState | null };
 function readState(ref: LocalEngineStateRef): LocalEngineState {
   assert.defined(ref.current, 'Local sync engine not initialized');
   return ref.current;
-}
-
-function mergeDeps(state: Pick<LocalEngineState, 'options' | 'bus'>) {
-  return {
-    db: state.options.db,
-    registry: state.options.mutationRegistry,
-    env: state.options.getMutationEnv(),
-    bus: state.bus,
-    clientId: state.options.getClientId(),
-  };
 }
 
 function handleError(state: LocalEngineState, error: unknown): void {
@@ -360,6 +355,7 @@ async function stopSyncWork(state: LocalEngineState): Promise<void> {
   await state.runtime.stopAndDrain();
   await state.uploadQueue.stop();
   await state.blobs.stop();
+  stopMergePreparation(state.options.db);
 }
 
 async function disconnectState(state: LocalEngineState): Promise<void> {
@@ -391,7 +387,9 @@ async function clearState(
   await disconnectState(state);
   if (reason === 'replaced' && generation !== state.disconnectGeneration)
     return;
-  if (reason !== 'replaced' && !(await emptyLocalCache(state, reason))) return;
+  const cleared =
+    reason === 'replaced' ? 'replaced' : await emptyLocalCache(state, reason);
+  if (cleared === 'closed') return;
   state.runtime.reset();
   state.watches.clearWarm();
   state.bus.emit([
@@ -399,10 +397,11 @@ async function clearState(
     'sync_engine_scope_meta',
     'sync_engine_write_rejections',
   ]);
-  await reapplyPendingAfterWipe(
-    mergeDeps(state),
-    reason === 'replaced' ? 'all' : 'marked'
-  );
+  if (cleared !== 'replayed')
+    await reapplyPendingAfterWipe(
+      mergeDeps(state),
+      cleared === 'replaced' ? 'all' : 'marked'
+    );
   if (reconnect && generation === state.disconnectGeneration)
     await connectState(state);
 }
@@ -504,11 +503,11 @@ export async function createLocalSyncEngine(
   options: CreateLocalSyncEngineOptions
 ): Promise<SyncEngine> {
   const merged = withFrameworkOptions(options);
+  const bus = createTableChangeBus();
   const [needsReplay] = await Promise.all([
-    migrateLocalSchema(merged.db, merged.localSchema, merged),
+    initializeLocalSchema(merged, bus),
     LOCAL_WRITE_CAPTURE.load().catch(() => undefined),
   ]);
-  const bus = createTableChangeBus();
   if (needsReplay)
     await reapplyPendingAfterWipe(
       mergeDeps({ options: merged, bus }),

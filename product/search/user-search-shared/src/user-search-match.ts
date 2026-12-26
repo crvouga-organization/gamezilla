@@ -1,4 +1,3 @@
-const ALNUM_ORDER = '0123456789abcdefghijklmnopqrstuvwxyz';
 const MIN_TYPO_LENGTH = 4;
 const TWO_EDIT_LENGTH = 7;
 const MIN_ID_PREFIX_LENGTH = 6;
@@ -24,10 +23,6 @@ export function userSearchHighlightQuery(raw: string): string {
   return raw.trim().replace(/^@+/, '').trim();
 }
 
-export function escapeLikePattern(raw: string): string {
-  return raw.replace(/[!%_]/g, '!$&');
-}
-
 export function collapseSearchSeparators(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -47,7 +42,10 @@ export function canCollapseQuery(token: string): boolean {
 }
 
 export function tokenizeSearchQuery(raw: string): readonly string[] {
-  const normalized = normalizeSearchQuery(raw);
+  return tokenizeNormalized(normalizeSearchQuery(raw));
+}
+
+function tokenizeNormalized(normalized: string): readonly string[] {
   if (normalized.length === 0) return [];
   const rawTokens = normalized
     .split(/[\s,;/]+/)
@@ -56,26 +54,7 @@ export function tokenizeSearchQuery(raw: string): readonly string[] {
   return rawTokens;
 }
 
-function nextAlnumUpperBound(prefix: string): string | null {
-  for (let i = prefix.length - 1; i >= 0; i -= 1) {
-    const idx = ALNUM_ORDER.indexOf(prefix.charAt(i));
-    if (idx >= 0 && idx < ALNUM_ORDER.length - 1) {
-      return `${prefix.slice(0, i)}${ALNUM_ORDER.charAt(idx + 1)}`;
-    }
-  }
-  return null;
-}
-
-export function usernamePrefixBounds(
-  query: string
-): { readonly lower: string; readonly upper: string | null } | null {
-  const match = /^[0-9a-z]+/.exec(normalizeSearchQuery(query));
-  if (match === null) return null;
-  const lower = match[0];
-  return { lower, upper: nextAlnumUpperBound(lower) };
-}
-
-function maxEditDistanceForLength(length: number): number {
+export function maxEditDistanceForLength(length: number): number {
   if (length >= TWO_EDIT_LENGTH) return 2;
   if (length >= MIN_TYPO_LENGTH) return 1;
   return 0;
@@ -347,10 +326,24 @@ export function scoreUserSearchMatch(
   candidate: SearchableUserFields
 ): number | null {
   const normalized = normalizeSearchQuery(query);
+  return scoreTokens(normalized, tokenizeNormalized(normalized), candidate);
+}
+
+export function prepareUserSearch(query: string) {
+  const normalized = normalizeSearchQuery(query);
+  const tokens = tokenizeNormalized(normalized);
+  return (candidate: SearchableUserFields) =>
+    scoreTokens(normalized, tokens, candidate);
+}
+
+function scoreTokens(
+  normalized: string,
+  tokens: readonly string[],
+  candidate: SearchableUserFields
+): number | null {
   if (normalized.length === 0) return null;
   const wholeScore = scoreSingleToken(normalized, candidate);
-  const tokens = tokenizeSearchQuery(query);
-  if (tokens.length === 0 || tokens.length <= 1) return wholeScore;
+  if (tokens.length === 0 || tokens.length === 1) return wholeScore;
   let sum = 0;
   for (const token of tokens) {
     const tokenScore = scoreSingleToken(token, candidate);

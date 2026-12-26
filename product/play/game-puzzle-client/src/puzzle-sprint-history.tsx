@@ -1,7 +1,7 @@
 // @io-wall-ok locale
 
 import { assert } from '@platform/assert-shared/singleton';
-import { createTimedValue } from '@platform/clock-client/solid';
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
@@ -33,7 +33,7 @@ function recentBests(runs: readonly SprintRun[], now: number) {
 
 function RecentBests(props: { mode: SprintMode; runs: readonly SprintRun[] }) {
   const { i18n } = useLingui();
-  const scores = createTimedValue(
+  const scores = createDisplayTimedValue(
     (now) => recentBests(props.runs, now),
     ({ next }) => next
   );

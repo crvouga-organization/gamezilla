@@ -1,10 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
@@ -18,9 +15,10 @@ import {
   useEventTime,
 } from '@platform/ui-semantic-client/semantic-status';
 import { Career } from '@product/game-ui-client/game-result/completion';
+import { RecordList } from '@product/ui-records-client/listing';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
+import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import {
   ArchiveControls,
   NoSavedGames,
@@ -38,9 +36,10 @@ import {
 } from './history-explorer';
 import { type GameType, useGameType } from './history-game-type';
 import { Performance, type PerformanceView } from './history-performance';
+import type { PositionIndex } from './history-position-scan';
 import { type RatingSample, ratingText, validDelta } from './history-ratings';
 import { HistorySearch, SearchTipsAction } from './history-search-field';
-import { useHistorySearch } from './use-history-search';
+import { type HistoryQuery, useHistorySearch } from './use-history-search';
 
 export type GameHistoryPlayer = {
   readonly person: string;
@@ -73,7 +72,7 @@ export type GameHistoryRow = {
   readonly variant?: string | undefined;
   readonly side?: string | undefined;
   readonly notation?: readonly string[];
-  readonly positionKey?: ((ply: number) => string | undefined) | undefined;
+  readonly positionKey?: PositionIndex | undefined;
   readonly matchingPly?: number;
   readonly endedAt: string | null;
 };
@@ -85,7 +84,9 @@ export type HistoryData = {
   readonly practice?: JSX.Element;
   readonly bookmarks?: SavedGames | undefined;
   readonly onLoadMore?: (() => void) | undefined;
+  readonly effectiveQuery?: HistoryQuery;
   readonly names?: ReadonlyMap<string, string>;
+  readonly namePages?: readonly ReadonlyMap<string, string>[] | undefined;
   /** Set when the person may not see this space's games. */
   readonly denial?: DenialView | undefined;
   /** Still reading the finished games. */
@@ -346,20 +347,19 @@ function HistoryRecords(props: {
   return (
     <Switch
       fallback={
-        <Collection
-          scope="sequence"
-          dataSet={{ testid: 'game-history-records' }}
+        <RecordList
+          testId="game-history-records"
+          items={props.shown}
+          identify={(record) => record.id}
         >
-          <For each={props.shown}>
-            {(record) => (
-              <RecordRow
-                record={record}
-                people={props.history.people}
-                onSelect={props.history.onSelect}
-              />
-            )}
-          </For>
-        </Collection>
+          {(record) => (
+            <RecordRow
+              record={record()}
+              people={props.history.people}
+              onSelect={props.history.onSelect}
+            />
+          )}
+        </RecordList>
       }
     >
       <Match
@@ -471,11 +471,19 @@ function ExplorerAction(props: {
   );
 }
 
+function SearchProgress() {
+  return (
+    <Narrative purpose="metadata" update="event">
+      <Trans>Searching loaded games…</Trans>
+    </Narrative>
+  );
+}
+
 function HistoryBrowser(props: {
   history: GameHistoryScreenViewProps;
 }): JSX.Element {
   const type = useGameType(props.history);
-  const { term, matches, totals } = useHistorySearch(
+  const { term, matches, totals, ready } = useHistorySearch(
     props.history,
     () => props.history.controls.query,
     type
@@ -489,41 +497,43 @@ function HistoryBrowser(props: {
   return (
     <>
       <HistorySearch history={props.history} tips={tips()} />
-      <Performance
-        history={props.history}
-        rows={matches()}
-        records={records}
-        help={
-          <SearchTipsAction
-            history={props.history}
-            shown={tips()}
-            toggle={() => setTips((shown) => !shown)}
-          />
-        }
-        explore={
-          <ExplorerAction
-            controls={props.history.controls}
-            matches={matches()}
-          />
-        }
-        filters={
-          <>
-            {type.control()}
-            <OlderGames
-              loading={props.history.loading}
-              onLoadMore={props.history.onLoadMore}
-            />
-          </>
-        }
-      >
-        <HistoryGames
+      <Show when={ready()} fallback={<SearchProgress />}>
+        <Performance
           history={props.history}
-          matches={matches()}
-          totals={totals()}
-          searching={searching()}
+          rows={matches()}
           records={records}
-        />
-      </Performance>
+          help={
+            <SearchTipsAction
+              history={props.history}
+              shown={tips()}
+              toggle={() => setTips((shown) => !shown)}
+            />
+          }
+          explore={
+            <ExplorerAction
+              controls={props.history.controls}
+              matches={matches()}
+            />
+          }
+          filters={
+            <>
+              {type.control()}
+              <OlderGames
+                loading={props.history.loading}
+                onLoadMore={props.history.onLoadMore}
+              />
+            </>
+          }
+        >
+          <HistoryGames
+            history={props.history}
+            matches={matches()}
+            totals={totals()}
+            searching={searching()}
+            records={records}
+          />
+        </Performance>
+      </Show>
     </>
   );
 }
