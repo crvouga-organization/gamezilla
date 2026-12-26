@@ -3,7 +3,6 @@ import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo } from 'solid-js';
 import styles from './game-lobby/game-lobby.module.css';
 import { CurrentGame, gameMotif } from './game-tile/index';
@@ -250,7 +249,7 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 
 import { GameCommand } from './game-command/index';
-import { GameModeCard, GameOpponentCard } from './game-lobby/index';
+import { GameModeCard } from './game-lobby/index';
 import { GameActions } from './game-section/index';
 
 type Op = () => void;
@@ -260,7 +259,6 @@ type Decision =
       side: string;
       answer: (answer: 'accept' | 'decline') => Promise<void>;
     }
-  | { task: 'cancel'; against: 'bots' | 'friends'; request: Op }
   | {
       task: 'commit';
       scope?: 'match' | 'session' | undefined;
@@ -287,20 +285,6 @@ function decisions(req: Decision): JSX.Element {
             run={() => req.answer('decline')}
           />
         </>
-      );
-    case 'cancel':
-      return (
-        <Action
-          purpose="request-removal"
-          label={<Trans>Cancel game</Trans>}
-          run={() => req.request()}
-          dataSet={{
-            testid:
-              req.against === 'bots'
-                ? 'play-bots-cancel'
-                : 'game-session-cancel',
-          }}
-        />
       );
     case 'commit': {
       const prefix =
@@ -518,64 +502,6 @@ export function PlayConditions(
           : { testid: key() + (rated() ? '-conditions' : '-mode') }
       }
     />
-  );
-}
-
-type BotDifficulty = 'easy' | 'medium' | 'hard';
-type Strength = {
-  side: string;
-  levels: readonly BotDifficulty[];
-  selected: BotDifficulty | null | undefined;
-  choose: (level: BotDifficulty) => void;
-};
-function OpponentStrength(props: { strength: Strength }) {
-  const id = () => `play-bots-${props.strength.side}-difficulty`;
-  return (
-    <Show when={props.strength.levels.length > 1}>
-      <Choice
-        purpose="preference"
-        accessibleName={t`Difficulty`}
-        dataSet={{ testid: id() }}
-        options={props.strength.levels.map((key) => ({
-          key,
-          label:
-            key === 'easy' ? t`Easy` : key === 'medium' ? t`Medium` : t`Hard`,
-          testid: `${id()}-${key}`,
-        }))}
-        value={props.strength.selected ?? ''}
-        change={(value) => {
-          const difficulty = props.strength.levels.find(
-            (each) => each === value
-          );
-          if (
-            difficulty !== undefined &&
-            difficulty !== props.strength.selected
-          )
-            props.strength.choose(difficulty);
-        }}
-      />
-    </Show>
-  );
-}
-/** Identify the practice opponent and the available difficulty choices. */
-export function PracticeOpponent(props: {
-  identity: JSX.Element;
-  name: JSX.Element;
-  seat: JSX.Element;
-  message: string | undefined;
-  id: string;
-  strength: Strength;
-}): JSX.Element {
-  return (
-    <GameOpponentCard
-      avatar={props.identity}
-      name={props.name}
-      caption={props.seat}
-      line={props.message}
-      dataSet={{ testid: props.id }}
-    >
-      <OpponentStrength strength={props.strength} />
-    </GameOpponentCard>
   );
 }
 

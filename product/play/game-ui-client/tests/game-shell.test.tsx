@@ -5,7 +5,6 @@ import { Details } from '@platform/ui-semantic-client/semantic-content';
 import {
   GameLobbyScreen,
   GameModeCard,
-  GameOpponentCard,
 } from '@product/game-ui-client/game-lobby';
 import {
   GamePlayerChip,
@@ -55,11 +54,6 @@ test('wide lobby settings appear in the same scrolling column', () => {
   flush();
   expect(body?.contains(screen.getByText('Clock'))).toBe(true);
   expect(screen.queryByRole('complementary')).toBeNull();
-});
-
-test('empty opponent speech leaves a single identity in the setup row', () => {
-  render(() => <GameOpponentCard avatar="A" name="Alex" line="" />);
-  expect(screen.getAllByText('Alex')).toHaveLength(1);
 });
 
 test('a setup disclosure names its editor only while it is mounted', () => {

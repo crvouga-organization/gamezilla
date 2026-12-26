@@ -64,6 +64,7 @@ test('bot strength and time are editable together before starting a game', async
   await using s = await openPlayBots('chess');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('game-session-create').expect.hidden();
+  await s.apply(tap, 'play-bots-black-difficulty');
   await s.apply(tap, 'play-bots-black-difficulty-hard');
   await s.apply(tap, 'game-session-options');
   await s.apply(tap, 'game-session-time');

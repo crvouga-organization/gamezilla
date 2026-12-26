@@ -13,7 +13,6 @@ const meta = {
     ready: false,
     summary: true,
     onReady: fn(),
-    onLeave: fn(),
   },
   argTypes: {
     players: { control: { type: 'number', min: 1, max: 7 } },
@@ -50,16 +49,3 @@ export const LongRoster: Story = { args: { players: 7 } };
 
 /** No line about the game: the card closes up. */
 export const NoSummary: Story = { args: { summary: false } };
-
-/** Against a bot: the opponent speaks, and its strength is chosen on its card. */
-export const Opponent: Story = {
-  args: { players: 1, opponent: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('radio', { name: /Hard/ }));
-    await expect(canvas.getByText('Bot (hard)')).toBeVisible();
-    await expect(
-      canvas.getByText("I don't give much away. Bring your best game.")
-    ).toBeVisible();
-  },
-};

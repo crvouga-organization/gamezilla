@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { FramePhase } from '@product/game-session-client/game-frame-view-types';
+import { useSetupReturn } from '@product/game-session-client/setup-return';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createRoot, createSignal, flush } from 'solid-js';
 import {
   HOST_CHOICES,
   hostSetup,
@@ -11,6 +12,27 @@ import {
 } from './frame-fixture';
 
 afterEach(cleanup);
+
+function mountBack(
+  phase: () => FramePhase,
+  choose: () => Promise<void>,
+  menu: () => void
+) {
+  const exit = createRoot((stop) => ({
+    [Symbol.dispose]: stop,
+    ...useSetupReturn({
+      phase,
+      id: () => 'room',
+      snapshot: () => hostSetup(),
+      choose,
+      menu,
+    }),
+  }));
+  mountFrame(() =>
+    setupProps({ phase: exit.held() ? 'configuring' : phase() })
+  );
+  return exit;
+}
 
 const click = (id: string) =>
   fireEvent.click(screen.getByTestId('game-session-' + id));
@@ -32,26 +54,25 @@ test.each(['cancelled', 'none'] as const)(
     const response = new Promise<void>((resolve) => {
       finish = resolve;
     });
-    mountFrame(() =>
-      setupProps({
-        phase: phase(),
-        onChoose: async () => {
-          setPhase(next);
-          await response;
-        },
-        onBack: () => {
-          returned++;
-        },
-      })
+    using exit = mountBack(
+      phase,
+      async () => {
+        setPhase(next);
+        await response;
+      },
+      () => {
+        returned++;
+      }
     );
     const roster = screen.getByTestId('game-session-setup-seats');
     const mounts = observePlayMounts();
-    click('cancel');
-    click('cancel-confirm');
+    const pending = exit.cancel('room');
+    await exit.cancel('room');
     flush();
     expectSetup(roster);
     expect(returned).toBe(0);
     finish();
+    await pending;
     await waitFor(() => expect(returned).toBe(1));
     expectSetup(roster);
     expect(mounts()).toEqual([]);
@@ -61,34 +82,40 @@ test.each(['cancelled', 'none'] as const)(
 test('failed setup cancellation keeps the same lobby available for retry', async () => {
   let attempts = 0;
   let returned = 0;
-  mountFrame(() =>
-    setupProps({
-      onChoose: async () => {
-        if (++attempts === 1) throw new Error('Connection lost');
-      },
-      onBack: () => {
-        returned++;
-      },
-    })
+  using exit = mountBack(
+    () => 'configuring',
+    async () => {
+      if (++attempts === 1) throw new Error('Connection lost');
+    },
+    () => {
+      returned++;
+    }
   );
   const roster = screen.getByTestId('game-session-setup-seats');
-  click('cancel');
-  click('cancel-confirm');
-  await screen.findByText(/Check your connection and try again/);
+  await expect(exit.cancel('room')).rejects.toThrow('Connection lost');
   expectSetup(roster);
   expect(returned).toBe(0);
-  click('cancel-confirm');
+  await exit.cancel('room');
   await waitFor(() => expect(returned).toBe(1));
   expect(attempts).toBe(2);
 });
 
-test('a game starting invalidates the old setup cancellation', () => {
+test('a game starting invalidates the old setup cancellation', async () => {
   const [phase, setPhase] = createSignal<FramePhase>('configuring');
-  mountFrame(() => setupProps({ phase: phase() }));
-  click('cancel');
-  setPhase('active');
+  let returned = false;
+  using exit = mountBack(
+    phase,
+    async () => {
+      setPhase('active');
+    },
+    () => {
+      returned = true;
+    }
+  );
+  await exit.cancel('room');
   flush();
-  expect(screen.queryByTestId('game-session-cancel-confirm')).toBeNull();
+  expect(returned).toBe(false);
+  expect(screen.queryByTestId('game-session-setup-seats')).toBeNull();
 });
 
 test('draft and joined table share the same roster until play starts', () => {
@@ -196,7 +223,7 @@ test.each([390, 1440] as const)(
     );
     const roster = screen.getByTestId('game-session-setup-seats');
     const mounts = observePlayMounts();
-    if (width === 390) click('cancel');
+    expect(screen.queryByTestId('game-session-cancel')).toBeNull();
     setPhase('cancelled');
     flush();
     expect(mounts()).toEqual([]);

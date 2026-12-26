@@ -165,16 +165,13 @@ function useSessionPlace(props: ScreenProps) {
   const confirm = owner ?? createFrameConfirm();
   const exit = owner
     ? null
-    : useSetupReturn(
-        {
-          phase: () => props.session.phase,
-          id: () => props.session.gameKey,
-          snapshot: () => props.session.setup,
-          choose: (input) => props.session.onChoose(input),
-          menu: () => props.session.onBack(),
-        },
-        confirm
-      );
+    : useSetupReturn({
+        phase: () => props.session.phase,
+        id: () => props.session.gameKey,
+        snapshot: () => props.session.setup,
+        choose: (input) => props.session.onChoose(input),
+        menu: () => props.session.onBack(),
+      });
   const device = useSpaceSessionStatus();
   createEffect(
     () => device?.readOnly,
@@ -192,7 +189,7 @@ function useSessionPlace(props: ScreenProps) {
     get setup() {
       return exit?.held()?.value ?? props.session.setup;
     },
-    onConfirm: exit?.confirm.ask ?? confirm.ask,
+    onConfirm: confirm.ask,
   });
   return { session, confirm, exit };
 }
@@ -221,15 +218,12 @@ export function SessionScreenView(props: ScreenProps): JSX.Element {
         )}
       </Show>
       <Show when={exit}>
-        {(local) => (
-          <FrameConfirmDialog
-            botTakeback={props.mode === 'vs-bot'}
-            confirm={confirm}
-            onChoose={local().choose}
-            beforeGame={session.phase === 'configuring'}
-            drawnByResigning={props.session.sides.length > 2}
-          />
-        )}
+        <FrameConfirmDialog
+          botTakeback={props.mode === 'vs-bot'}
+          confirm={confirm}
+          onChoose={props.session.onChoose}
+          drawnByResigning={props.session.sides.length > 2}
+        />
       </Show>
     </>
   );

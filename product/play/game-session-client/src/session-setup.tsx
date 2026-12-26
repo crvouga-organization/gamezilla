@@ -30,7 +30,7 @@ import {
   FriendTerms,
   useFriendSettings,
 } from './play-setup-entry';
-import { SetupExit, SetupTerms } from './session-setup-terms';
+import { SetupTerms } from './session-setup-terms';
 
 function useSessionSetup(props: { session: FramePlaceProps }) {
   const gameName = useSetupGameName();
@@ -237,11 +237,6 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
             {(live) => <SetupTerms session={live()} />}
           </Show>
         ) : undefined
-      }
-      exit={
-        <Show when={table() ?? state.friends()}>
-          {(shown) => <SetupExit session={shown()} />}
-        </Show>
       }
     >
       <PlayConditions

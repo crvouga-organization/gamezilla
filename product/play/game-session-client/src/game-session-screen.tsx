@@ -50,7 +50,7 @@ import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
 import { framePlays, SessionDenial } from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
-import { useSetupReturn } from './setup-return';
+import { canCancelSetup, useSetupReturn } from './setup-return';
 import { useBotDraft } from './use-bot-draft';
 import { useBotSettingsMemory } from './use-bot-settings-memory';
 import { useFirstGameLesson } from './use-first-game';
@@ -265,26 +265,24 @@ function useFramePlaySetup(model: GameSessionScreenModel) {
 
 function useFrameExit(props: FrameProps) {
   const source = props.model;
-  const exit = useSetupReturn(
-    {
-      phase: () => source.current()?.status ?? 'none',
-      id: () => source.current()?.id,
-      snapshot: source.current,
-      started: () => source.current()?.startedAt != null,
-      choose: source.choose,
-      menu(id, origin) {
-        if (origin === 'remote') props.onBackFromBoard(false);
-        else source.back();
-        if (id !== undefined) source.dismiss(id);
-      },
+  const exit = useSetupReturn({
+    phase: () => source.current()?.status ?? 'none',
+    id: () => source.current()?.id,
+    snapshot: source.current,
+    started: () => source.current()?.startedAt != null,
+    choose: source.choose,
+    menu(id, origin) {
+      if (origin === 'remote') props.onBackFromBoard(false);
+      else source.back();
+      if (id !== undefined) source.dismiss(id);
     },
-    useBoardConfirm(source)
-  );
-  const setupBack = () => {
+  });
+  const setupBack = (expired: boolean) => {
     const game = source.current();
     if (!game) return source.back();
     if (game.status !== 'configuring') return;
-    if (!source.canCancel()) return source.back();
+    if (!canCancelSetup(source.canCancel(), expired, source.canCreate()))
+      return props.onBackFromBoard(true);
     void exit.cancel(game.id).catch(() => undefined);
   };
   const model = {
@@ -304,14 +302,11 @@ function useFrameState(props: FrameProps) {
   const board = useFrameBoard(model, review, heard.arrival, () =>
     review.live() ? live.pointed() : reviewed.pointed(review.boardPly())
   );
-  const refusal = useRefusalText();
-  const status = useStageStatus(model, board);
   const memory = useBotSettingsMemory(model.myId, props.gameId);
   const draft = useBotDraft(model, props.mode, memory.remember);
   const setup = useFrameSetup(draft.model);
   const table = useFrameTable(model, board);
   const play = useFramePlay(model, board, review.live);
-  const playSetup = useFramePlaySetup(model);
   const result = useFrameResult(model);
   const record = useFrameRecord(model, review);
   const boardState = useFrameBoardState(model, review, board);
@@ -329,13 +324,13 @@ function useFrameState(props: FrameProps) {
     draft,
     reviewed,
     board,
-    refusal,
-    status,
+    refusal: useRefusalText(),
+    status: useStageStatus(model, board),
     setup,
     opponents: useFrameOpponents(model),
     table,
     play,
-    playSetup,
+    playSetup: useFramePlaySetup(model),
     result,
     next: useFrameNext(model),
     record,
@@ -343,9 +338,10 @@ function useFrameState(props: FrameProps) {
     shown,
     other,
     Screen,
-    leave: useFrameNavigation(merge(props, { model }), play, exit.setupBack),
-    confirm: exit.confirm,
-    confirmChoice: exit.choose,
+    leave: useFrameNavigation(merge(props, { model }), play, () =>
+      exit.setupBack(setup()?.start.reason?.kind === 'arena-expired')
+    ),
+    confirm: useBoardConfirm(model),
     connection: useShownConnection(model),
     chrome: useSpaceScreenChrome(),
     opening: useQuickBotStart(model, props.mode, memory).opening,
@@ -458,8 +454,7 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
       <FrameConfirmDialog
         botTakeback={frame.model.current()?.mode === 'vs-bot'}
         confirm={frame.confirm}
-        onChoose={frame.confirmChoice}
-        beforeGame={frame.model.current()?.status === 'configuring'}
+        onChoose={frame.model.choose}
         drawnByResigning={frame.model.sides().length > 2}
         resignMessage={frame.leave.resignMessage()}
         localTurn={localTurn()}

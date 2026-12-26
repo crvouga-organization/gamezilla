@@ -186,43 +186,49 @@ function soloBotSetupPart1(): void {
 }
 
 function soloBotSetupPart2(): void {
-  test("chooses the bot's strength on its card, with the clock on the same screen", () => {
-    const chosen: GameSessionInput[] = [];
-    mountBots(() =>
-      soloSetup({
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
-        setup: hostSetup({
-          start: UNREADY,
-          options: {
-            players: null,
-            groups: [],
-            position: 'fixture',
-            editable: true,
-            clock: { minutes: 5, increment: 3 },
-          },
-        }),
-      })
-    );
-    const card = screen.getByTestId('play-bots-black-choices');
-    expect(card.dataset['component']).toBe('GameOpponentCard');
-    expect(card.textContent).not.toContain('I play a steady game.');
-    expect(screen.getByTestId('play-bots-black-person').textContent).toBe(
-      'Bot (medium)'
-    );
-    const strength = screen.getByTestId('play-bots-black-difficulty');
-    expect(strength.textContent).toContain('Medium');
-
-    fireEvent.click(screen.getByTestId('play-bots-black-difficulty-hard'));
-    expect(chosen).toEqual([
-      { operation: 'difficulty', side: 'black', difficulty: 'hard' },
-    ]);
-    expect(filled()).toEqual(['game-session-start']);
-    fireEvent.click(screen.getByTestId('game-session-options'));
-    expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
-    expect(shown('play-bots-opponent-help')).toBe(false);
-  });
+  test.each([390, 1440] as const)(
+    'chooses difficulty without a bot card at %i',
+    (width) => {
+      const chosen: GameSessionInput[] = [];
+      mountFrame(
+        () =>
+          soloSetup({
+            onChoose: async (input) => {
+              chosen.push(input);
+            },
+            setup: hostSetup({
+              start: UNREADY,
+              options: {
+                players: null,
+                groups: [],
+                position: 'fixture',
+                editable: true,
+                clock: { minutes: 5, increment: 3 },
+              },
+            }),
+          }),
+        width,
+        'vs-bot'
+      );
+      expect(shown('play-bots-black-person')).toBe(false);
+      expect(shown('play-bots-cancel')).toBe(false);
+      expect(
+        document.querySelector('[data-component="GameOpponentCard"]')
+      ).toBeNull();
+      expect(screen.getByLabelText('Difficulty')).toBeVisible();
+      const strength = screen.getByTestId('play-bots-black-difficulty');
+      expect(strength).toHaveAttribute('data-value', 'medium');
+      fireEvent.click(strength);
+      fireEvent.click(screen.getByTestId('play-bots-black-difficulty-hard'));
+      expect(chosen).toEqual([
+        { operation: 'difficulty', side: 'black', difficulty: 'hard' },
+      ]);
+      expect(filled()).toEqual(['game-session-start']);
+      fireEvent.click(screen.getByTestId('game-session-options'));
+      expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
+      expect(shown('play-bots-opponent-help')).toBe(false);
+    }
+  );
 }
 
 function soloBotSetupPart3(): void {

@@ -34,6 +34,7 @@ import {
 import type { FrameSetupSeat } from './game-frame-view-types';
 import { StoryOtherGame } from './game-session-other-game.example';
 import {
+  BotDifficultyExample,
   FriendsNavigationExample,
   GameSessionStartExample,
 } from './game-session-start.example';
@@ -314,17 +315,11 @@ export const OpenSeat: Story = {
   },
 };
 
-/** Cancelling asks first, over the lobby, with nothing chosen yet. */
-export const ConfirmCancel: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await canvas.findByTestId('game-session-cancel'));
-    await canvas.findByText(/^Nobody has played yet/);
-    await expect(args.onChoose).not.toHaveBeenCalled();
-  },
+/** Choose difficulty and start from one column. */
+export const BotDifficulty: Story = {
+  render: (args) => <BotDifficultyExample session={args} />,
 };
 
-/** Play Bots: the host and a bot are seated, the bot's strength is chosen on its card, and Start is the one command. */
 export const BotTable: Story = {
   args: BOT_CONFIGURING,
   render: (args) => <FrameStory session={args} mode="vs-bot" />,
@@ -508,7 +503,7 @@ export const FriendsAndBots: Story = {
   },
 };
 
-/** A simulated friend joins ready. Start play or cancel and reopen setup from the menu. */
+/** A simulated friend joins ready. Start play from the same setup. */
 export const FriendsNavigation: Story = {
   render: (args) => <FriendsNavigationExample session={args} />,
   play: async ({ canvas }) => {

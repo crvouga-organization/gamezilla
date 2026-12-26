@@ -19,7 +19,6 @@ function renderLobby(width: number) {
       <GameLobbyScreen
         screenId="vs-human"
         aside={<p data-testid="terms">Untimed</p>}
-        exit={<p data-testid="exit">Cancel game</p>}
         dock={
           <GameLobbyDock>
             <Button title="Start game" variant="solid" size="lg" />
@@ -48,13 +47,12 @@ function parts(container: HTMLElement) {
 }
 
 test.each([390, 1440])(
-  'at %ipx settings and exit close the scrolling body above the dock',
+  'at %ipx settings close the scrolling body above the dock',
   (width) => {
     const { container } = renderLobby(width);
     const { side, scroller, dock } = parts(container);
     expect(side).toBeNull();
     expect(scroller.contains(screen.getByTestId('terms'))).toBe(true);
-    expect(scroller.contains(screen.getByTestId('exit'))).toBe(true);
     expect(scroller.contains(dock)).toBe(false);
   }
 );
@@ -94,7 +92,6 @@ test('preparation keeps the dock in place as settings appear and disappear', () 
             <Button title="Create" />
           </PreparationStep>
         }
-        exit={<Button title="Cancel" />}
       >
         Players
       </Preparation>
@@ -113,7 +110,5 @@ test('preparation keeps the dock in place as settings appear and disappear', () 
   flush();
   expect(parts(container).side).toBeNull();
   expect(parts(container).dock.contains(create)).toBe(true);
-  expect(parts(container).scroller.contains(screen.getByText('Cancel'))).toBe(
-    true
-  );
+  expect(screen.queryByText('Cancel')).toBeNull();
 });

@@ -64,16 +64,15 @@ async function resignBotGame(s: World) {
   });
 }
 
-test('Play Bots runs main, Setup and Play in one line, Back retracing it', async () => {
+test('Back from bot setup or a finished solo game goes to the menu', async () => {
   await using s = await openMode('vs-bot');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   expect(await screenBecomes(s, 'setup')).toBe('setup');
+  await ui.get('play-bots-cancel').expect.hidden();
+  await leaveAndReturn(s, 'vs-bot');
   await resignBotGame(s);
   expect(await screenBecomes(s, 'play')).toBe('play');
   await ui.get('game-session-result-headline').expect.visible();
-  await s.apply(goBackInGame, 'alice');
-  expect(await screenBecomes(s, 'setup')).toBe('setup');
-  await ui.get('game-session-start').expect.visible();
   await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);
@@ -82,8 +81,7 @@ test('a bot game that ended is gone when Play Bots is opened again', async () =>
   await using s = await openMode('vs-bot');
   await resignBotGame(s);
   await s.apply(goBackInGame, 'alice');
-  await screenBecomes(s, 'setup');
-  await leaveAndReturn(s, 'vs-bot');
+  await s.apply(openGameChoice, 'alice', 'vs-bot');
   expect(await screenBecomes(s, 'setup')).toBe('setup');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('game-session-start').expect.visible();
@@ -111,11 +109,9 @@ test('Find opponents runs main, Setup and Play in one line, Back stopping the se
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('multiplayer-waiting').expect.visible();
   await s.apply(goBackInGame, 'alice');
-  await ui.get('multiplayer-find').expect.visible();
   expect(
     await s.until(waitingSearchCount, { pred: (waiting) => waiting === 0 })
   ).toBe(0);
-  await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);
 
@@ -152,7 +148,8 @@ test('friends keeps one setup until play, and cancellation returns directly to t
   });
   expect(table.current?.ready).toEqual(['white']);
   await ui.get('game-session-setup-seats').expect.visible();
-  await s.apply(operateGameSession, 'alice', { operation: 'cancel' });
+  await ui.get('game-session-cancel').expect.hidden();
+  await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.gameChoices).expect.visible();
   await ui.get('game-session-cancel-done').expect.hidden();
   await s.apply(openGameChoice, 'alice', 'vs-human');

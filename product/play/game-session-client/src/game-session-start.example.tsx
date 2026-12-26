@@ -6,8 +6,11 @@ import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { FrameStory } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {
+  BOT_CHOICES,
+  BOT_SEAT,
   FRAME_CONFIGURING,
   HOST_CHOICES,
+  HOST_CLOCK_ONLY,
   HOST_SEAT,
   OPEN_SEAT,
 } from './game-frame-setup-story.example';
@@ -83,14 +86,46 @@ const draft: Partial<GameSessionScreenViewProps> = {
   ]),
 };
 
-type Page = 'menu' | 'draft' | 'table' | 'cancelled' | 'play';
+type Page = 'menu' | 'draft' | 'table' | 'play';
 
 function navigationStage(page: Page) {
   if (page === 'draft') return draft;
   if (page === 'play') return FRAME_PLAYING;
-  if (page === 'cancelled')
-    return { ...FRAME_CONFIGURING, phase: 'cancelled' as const };
   return FRAME_CONFIGURING;
+}
+
+export function BotDifficultyExample(props: {
+  session: GameSessionScreenViewProps;
+}): JSX.Element {
+  const [difficulty, setDifficulty] = createSignal(BOT_CHOICES.difficulty);
+  const [started, setStarted] = createSignal(false);
+  return (
+    <FrameStory
+      session={props.session}
+      mode="vs-bot"
+      stage={started() ? FRAME_PLAYING : draft}
+      changes={{
+        get setup() {
+          return setup(
+            [
+              HOST_SEAT,
+              {
+                ...BOT_SEAT,
+                choices: { ...BOT_CHOICES, difficulty: difficulty() },
+              },
+            ],
+            { options: HOST_CLOCK_ONLY }
+          );
+        },
+        onChoose: async (input) => {
+          if (input.operation === 'difficulty') setDifficulty(input.difficulty);
+        },
+        onStartBots: async () => {
+          setStarted(true);
+        },
+      }}
+    />
+  );
 }
 
 export function FriendsNavigationExample(props: {
@@ -129,7 +164,6 @@ export function FriendsNavigationExample(props: {
           },
           onChoose: async (choice) => {
             if (choice.operation === 'start') setPage('play');
-            if (choice.operation === 'cancel') setPage('cancelled');
           },
           record: record([]),
           get board() {

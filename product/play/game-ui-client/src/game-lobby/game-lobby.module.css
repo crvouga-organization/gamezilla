@@ -83,44 +83,6 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-.opponent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
-  min-width: 0;
-  padding: var(--ui-space-3);
-  border: var(--ui-space-hairline) solid transparent;
-  border-radius: var(--ui-radius-card);
-  background: var(--ui-color-surface);
-  background-image: var(--ui-finish-surface);
-  box-shadow: var(--ui-elev-card);
-}
-.opponentHead {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-3);
-  min-width: 0;
-}
-.opponentFace {
-  display: flex;
-  flex: none;
-}
-.opponentWords {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-  min-width: 0;
-}
-.opponentWords[data-inline="true"] {
-  flex: none;
-  flex-flow: row wrap;
-  align-items: center;
-  column-gap: var(--ui-space-3);
-}
-.opponentCaption {
-  color: var(--ui-color-text-secondary);
-}
 .dock {
   display: flex;
   flex: none;

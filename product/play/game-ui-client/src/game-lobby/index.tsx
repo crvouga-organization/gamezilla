@@ -6,7 +6,7 @@ import {
 import { useScreenFocus } from '@platform/ui-client/screen-focus';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { ScrollView } from '@platform/ui-client/scroll-view';
-import { SpeechBubble } from '@platform/ui-client/speech-bubble';
+
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -100,69 +100,6 @@ export function GameModeCard(props: GameModeCardProps): JSX.Element {
   );
 }
 
-export type GameOpponentCardProps = {
-  /** The opponent's picture, an `Avatar` at 64px. */
-  avatar: JSX.Element;
-  /** Who it is (`Bot (medium)`). */
-  name: JSX.Element;
-  /** Under the name: the side it plays. */
-  caption?: JSX.Element | undefined;
-  /** What the opponent says, in a bubble beside its picture. */
-  line?: string | undefined;
-  /** How it plays, chosen right on the card (a `GameChoiceGrid`). */
-  children?: JSX.Element | undefined;
-  dataSet?: ComponentDataSet | undefined;
-};
-
-/**
- * `GameOpponentCard` -- who the person is about to play, in a lobby: the
- * opponent's picture with what it says beside it, its name, and the choice
- * of how it plays under them. The opponent is chosen on the card itself,
- * with no screen of its own to open.
- *
- * @example
- * ```tsx
- * <GameOpponentCard
- *   avatar={<Avatar kind="bot" size={64} />}
- *   name="Bot (medium)"
- *   caption="Plays Black"
- *   line="I play a steady game."
- * >
- *   <GameChoiceGrid label="Strength" … />
- * </GameOpponentCard>
- * ```
- */
-export function GameOpponentCard(props: GameOpponentCardProps): JSX.Element {
-  const caption = createScreenSlot(() => props.caption);
-  const choices = createScreenSlot(() => props.children);
-  const speech = () => props.line?.trim();
-  const identity = (): JSX.Element => (
-    <div class={styles['opponentWords']} data-inline={String(!!speech())}>
-      <div class="text textLabel min-w-0 break-words">{props.name}</div>
-      <Show when={caption.present()}>
-        <div class={`text textCaption ${styles['opponentCaption']}`}>
-          {caption.content()}
-        </div>
-      </Show>
-    </div>
-  );
-  return (
-    <section
-      class={styles['opponent']}
-      {...dataAttrs({ component: 'GameOpponentCard', ...props.dataSet })}
-    >
-      <div class={styles['opponentHead']}>
-        <div class={styles['opponentFace']}>{props.avatar}</div>
-        <Show when={speech()} fallback={identity()}>
-          {(line) => <SpeechBubble text={line()} numberOfLines={1} />}
-        </Show>
-      </div>
-      <Show when={speech()}>{identity()}</Show>
-      <Show when={choices.present()}>{choices.content()}</Show>
-    </section>
-  );
-}
-
 export type GameLobbyDockProps = {
   /** Where the lobby stands, in one line (`Ready to start.`). */
   status?: JSX.Element | undefined;
@@ -214,8 +151,6 @@ export type GameLobbyScreenProps = {
   dock?: JSX.Element | undefined;
   /** Optional settings or invitations below the roster. */
   aside?: JSX.Element | undefined;
-  /** Cancellation closes the scrolling body, separate from the dock. */
-  exit?: JSX.Element | undefined;
   /** `full` for a lobby with a board to set up. Defaults to `menu`. */
   measure?: 'menu' | 'full' | undefined;
   /** Override pull-to-refresh, or pass `false` to disable. Disabled on `full` board lobbies. */
@@ -279,7 +214,6 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
       >
         {props.children}
         {props.aside}
-        {props.exit}
       </ScrollView>
       <Show when={dock.present()}>
         <footer class={styles['dock']} data-inset={String(mode() !== 'wide')}>
@@ -300,8 +234,6 @@ export function Preparation(
     next?: JSX.Element;
     /** What `next` acts on: the game's settings, or who to invite. */
     aside?: JSX.Element | undefined;
-    /** The way out (cancel), before and apart from `next`. */
-    exit?: JSX.Element | undefined;
     children: JSX.Element;
   }
 ): JSX.Element {
@@ -321,7 +253,6 @@ export function Preparation(
       }
       dock={props.next}
       aside={props.aside}
-      exit={props.exit}
     >
       <Show when={props.activity === 'puzzle'}>
         <GameModeCard

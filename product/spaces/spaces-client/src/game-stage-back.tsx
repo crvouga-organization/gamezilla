@@ -28,7 +28,11 @@ import { useHoldGameScreen } from './use-game-screen';
 import { useModeVisit } from './use-mode-visit';
 
 type Return = (id: string) => void;
-type Destinations = { done: Return; menu: () => void };
+type Destinations = {
+  done: Return;
+  menu: () => void;
+  afterSearch?: () => void;
+};
 type Pending = Destinations & { state: PlayState };
 
 function runAfterPaint(
@@ -122,6 +126,7 @@ function useNavigationState(board: Accessor<PlayBoard>) {
     returning = true;
     try {
       if (step.id !== null) routes.done(step.id);
+      else routes.afterSearch?.();
     } finally {
       returning = false;
     }
@@ -237,7 +242,9 @@ function usePlayTransitions(source: Accessor<PlayBoard>) {
   return {
     playing: () => nav.state().hasTag('play'),
     back: (done: Return, menu: () => void) => {
-      void send({ type: 'back' }, { done, menu })?.catch(() => undefined);
+      void send({ type: 'back' }, { done, menu, afterSearch: menu })?.catch(
+        () => undefined
+      );
     },
     stop: async (done: Return, menu: () => void) => {
       await send({ type: 'stop' }, { done, menu });

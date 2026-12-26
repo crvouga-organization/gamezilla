@@ -6,8 +6,15 @@ import {
   onCleanup,
   untrack,
 } from 'solid-js';
-import type { FrameConfirm } from './game-frame-shell';
 import type { FramePhase } from './game-frame-view-types';
+
+export function canCancelSetup(
+  canCancel: boolean,
+  expired: boolean,
+  host: boolean
+) {
+  return canCancel || (expired && host);
+}
 
 type SetupReturn<T> = {
   phase: () => FramePhase;
@@ -20,7 +27,7 @@ type SetupReturn<T> = {
 
 type SetupSnapshot<T> = { id: string | undefined; value: T };
 
-function useCancelledSetup<T>(source: SetupReturn<T>, dialog: FrameConfirm) {
+function useCancelledSetup<T>(source: SetupReturn<T>) {
   const [pending, setPending] = createSignal<SetupSnapshot<T> | null>(null);
   const setup = createMemo<SetupSnapshot<T> | null>((previous) => {
     const id = source.id();
@@ -40,18 +47,14 @@ function useCancelledSetup<T>(source: SetupReturn<T>, dialog: FrameConfirm) {
     () => (pending() ? null : held()),
     (remote) => {
       if (!remote) return;
-      dialog.close();
       untrack(() => source.menu(remote.id, 'remote'));
     }
   );
   return { held, setPending };
 }
 
-export function useSetupReturn<T>(
-  source: SetupReturn<T>,
-  dialog: FrameConfirm
-) {
-  const { held, setPending } = useCancelledSetup(source, dialog);
+export function useSetupReturn<T>(source: SetupReturn<T>) {
+  const { held, setPending } = useCancelledSetup(source);
   let sending = false;
   let disposed = false;
   onCleanup(() => {
@@ -72,7 +75,6 @@ export function useSetupReturn<T>(
         await source.choose({ operation: 'cancel' });
       }
       if (disposed || !matches(id)) return;
-      dialog.close();
       source.menu(id, 'local');
     } catch (error) {
       if (!disposed && !held()) setPending(null);
@@ -84,39 +86,5 @@ export function useSetupReturn<T>(
   return {
     held,
     cancel,
-    ...useSetupConfirmation(source, dialog, matches, cancel),
   };
-}
-
-function useSetupConfirmation<T>(
-  source: SetupReturn<T>,
-  dialog: FrameConfirm,
-  matches: (id: string | undefined) => boolean,
-  cancel: (id: string | undefined) => Promise<void>
-) {
-  let target: { id: string | undefined } | null = null;
-  const confirm: FrameConfirm = {
-    ...dialog,
-    ask(operation) {
-      target =
-        operation === 'cancel' && source.phase() === 'configuring'
-          ? { id: source.id() }
-          : null;
-      dialog.ask(operation);
-    },
-  };
-  createEffect(
-    () =>
-      dialog.asked()?.operation === 'cancel' &&
-      target !== null &&
-      !matches(target.id),
-    (stale) => {
-      if (stale) dialog.close();
-    }
-  );
-  const choose = (input: GameSessionInput) =>
-    input.operation === 'cancel' && target
-      ? cancel(target.id)
-      : source.choose(input);
-  return { confirm, choose };
 }

@@ -29,7 +29,7 @@ function follows(earlier: Element, later: Element): boolean {
 }
 
 test.each([390, 1440])(
-  'at %ipx players, settings and cancel share one column above Start',
+  'at %ipx players and settings share one column above Start',
   (width) => {
     mountFrame(
       () => setupProps({ setup: hostSetup({ options: CLOCK }) }),
@@ -37,15 +37,13 @@ test.each([390, 1440])(
     );
     const seats = screen.getByTestId('game-session-setup-seats');
     const settings = screen.getByTestId('game-session-options');
-    const cancel = screen.getByTestId('game-session-cancel');
+    expect(screen.queryByTestId('game-session-cancel')).toBeNull();
     const start = screen.getByTestId('game-session-start');
     const body = seats.closest('[data-component="ScrollView"]');
     expect(body?.contains(settings)).toBe(true);
-    expect(body?.contains(cancel)).toBe(true);
+
     expect(follows(seats, settings)).toBe(true);
-    expect(follows(settings, cancel)).toBe(true);
-    expect(follows(cancel, start)).toBe(true);
-    expect(cancel.dataset['variant']).toBeUndefined();
+    expect(follows(settings, start)).toBe(true);
     expect(start.closest('[data-component="GameLobbyDock"]')).not.toBeNull();
     expect(
       document.querySelector('[data-component="GameLobbyScreen"] > aside')
