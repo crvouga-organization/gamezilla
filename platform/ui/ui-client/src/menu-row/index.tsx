@@ -396,13 +396,13 @@ function MenuRowSplit(
 ): JSX.Element {
   return (
     <div
-      class={`${styles['split']} box flex-row items-stretch ${rowClass(props.selected === true)}`}
+      class={`${styles['split']} box flex-row flex-wrap items-stretch ${rowClass(props.selected === true)}`}
       {...dataAttrs({ component: 'MenuRow', ...props.dataSet })}
     >
-      <div class={`${styles['action']} box flex-1 min-w-0`}>
+      <div class={`${styles['action']} box flex-1 min-w-44`}>
         <MenuRowPressable {...props} part="action" />
       </div>
-      <div class="panelRule box flex-row items-center shrink-0 pr-2">
+      <div class="panelRule box flex-row flex-wrap items-center shrink-0 pr-2">
         {props.accessory}
       </div>
     </div>
