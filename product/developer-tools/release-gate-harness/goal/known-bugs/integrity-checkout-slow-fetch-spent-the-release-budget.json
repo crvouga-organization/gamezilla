@@ -1,0 +1,4 @@
+{
+  "summary": "Release 52020112826 built the upload, then Check release integrity spent 196 s in git fetch while the previous successful release finished that checkout in 6 s. The 1000 bytes/s abort never fired. Only 3 s of the 290 s budget remained, so Generate companion audio and Publish release data were refused at admission. Integrity now fetches the full tree under a 20 s wall clock and retries once.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/rollback-checkout.test.ts"
+}
