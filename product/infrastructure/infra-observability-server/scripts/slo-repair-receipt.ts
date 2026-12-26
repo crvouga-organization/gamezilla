@@ -1,16 +1,5 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process environment
-//
-// Produces the signed `slo-repair-v1` receipt that Health's
-// slo-failure-issues.ts requires before closing an SLO issue. For every
-// open SLO issue that is no longer failing, this script independently
-// re-runs the repair PR's regression test on the pre-repair commit (must
-// fail) and on the repair commit (must pass), then binds the outcome to
-// successful verification/deployment runs on the repair commit. The
-// signing key is a GitHub environment secret (SLO_REPAIR_SIGNING_KEY,
-// base64 DER PKCS#8 Ed25519); the matching public key is the repo variable
-// SLO_REPAIR_PUBLIC_KEY. Without a key this is a no-op and closure stays
-// held, as before.
 
 import { spawnSync } from 'node:child_process';
 import { createHash, createPrivateKey, sign } from 'node:crypto';
@@ -24,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { wallClock } from '@platform/clock-shared/wall';
+import type { WorkItemsDocument } from '../src/alert-work-items';
 import { isWorkItemsDocument } from '../src/alert-work-items-render';
 import { sloIssueId } from '../src/slo-failure-issues';
 
@@ -39,6 +29,22 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function str(
+  record: Readonly<Record<string, unknown>>,
+  key: string
+): string | null {
+  const value = record[key];
+  return typeof value === 'string' ? value : null;
+}
+
+function num(
+  record: Readonly<Record<string, unknown>>,
+  key: string
+): number | null {
+  const value = record[key];
+  return typeof value === 'number' ? value : null;
+}
+
 function ghJson(args: readonly string[]): unknown {
   const run = spawnSync('gh', [...args], {
     encoding: 'utf8',
@@ -46,7 +52,8 @@ function ghJson(args: readonly string[]): unknown {
   });
   if (run.status !== 0 || run.error)
     throw new Error(`gh ${args.join(' ')} failed`);
-  return JSON.parse(run.stdout) as unknown;
+  const parsed: unknown = JSON.parse(run.stdout);
+  return parsed;
 }
 
 function git(args: readonly string[], cwd = REPO_ROOT): string | null {
@@ -63,12 +70,27 @@ function isoNow(): string {
   return new Date(wallClock.now()).toISOString();
 }
 
+function argValue(flag: string, fallback: string): string {
+  const at = process.argv.indexOf(flag);
+  return at === -1 ? fallback : (process.argv[at + 1] ?? fallback);
+}
+
 type OpenIssue = {
   readonly number: number;
   readonly body: string;
   readonly openedAt: string;
   readonly updatedAt: string;
 };
+
+function openIssueOf(entry: unknown): OpenIssue | null {
+  if (!isRecord(entry)) return null;
+  const number = num(entry, 'number');
+  const body = str(entry, 'body');
+  const openedAt = str(entry, 'created_at');
+  const updatedAt = str(entry, 'updated_at');
+  if (number === null || body === null || !openedAt || !updatedAt) return null;
+  return { number, body, openedAt, updatedAt };
+}
 
 function listOpenIssues(repository: string): readonly OpenIssue[] {
   const parsed = ghJson([
@@ -77,21 +99,33 @@ function listOpenIssues(repository: string): readonly OpenIssue[] {
   ]);
   if (!Array.isArray(parsed)) return [];
   return parsed.flatMap((entry) => {
-    if (
-      !isRecord(entry) ||
-      typeof entry['number'] !== 'number' ||
-      typeof entry['body'] !== 'string'
-    )
-      return [];
-    const openedAt =
-      typeof entry['created_at'] === 'string' ? entry['created_at'] : '';
-    const updatedAt =
-      typeof entry['updated_at'] === 'string' ? entry['updated_at'] : '';
-    if (!openedAt || !updatedAt) return [];
-    return [
-      { number: entry['number'], body: entry['body'], openedAt, updatedAt },
-    ];
+    const issue = openIssueOf(entry);
+    return issue === null ? [] : [issue];
   });
+}
+
+function crossRefPr(event: unknown): { number: number; body: string } | null {
+  if (!isRecord(event) || event['event'] !== 'cross-referenced') return null;
+  const source = event['source'];
+  if (!isRecord(source) || !isRecord(source['issue'])) return null;
+  const pr = source['issue'];
+  if (!isRecord(pr['pull_request'])) return null;
+  const number = num(pr, 'number');
+  const body = str(pr, 'body');
+  if (number === null || body === null) return null;
+  return { number, body };
+}
+
+function mergedPrDetail(
+  repository: string,
+  number: number
+): { number: number; mergeCommitSha: string; mergedAt: string } | null {
+  const detail = ghJson(['api', `repos/${repository}/pulls/${number}`]);
+  if (!isRecord(detail)) return null;
+  const mergeCommitSha = str(detail, 'merge_commit_sha');
+  const mergedAt = str(detail, 'merged_at');
+  if (!mergeCommitSha || !mergedAt) return null;
+  return { number, mergeCommitSha, mergedAt };
 }
 
 function mergedRepairPr(
@@ -105,30 +139,12 @@ function mergedRepairPr(
   ]);
   if (!Array.isArray(timeline)) return null;
   for (const event of timeline) {
-    if (!isRecord(event) || event['event'] !== 'cross-referenced') continue;
-    const source = isRecord(event['source']) ? event['source'] : null;
-    const pr = source && isRecord(source['issue']) ? source['issue'] : null;
-    if (
-      !pr ||
-      !isRecord(pr['pull_request']) ||
-      typeof pr['body'] !== 'string' ||
-      typeof pr['number'] !== 'number'
-    )
+    const pr = crossRefPr(event);
+    if (pr === null) continue;
+    if (!new RegExp(`(?:Refs|Fixes) #${issue.number}\\b`).test(pr.body))
       continue;
-    if (!new RegExp(`(?:Refs|Fixes) #${issue.number}\\b`).test(pr['body']))
-      continue;
-    const detail = ghJson(['api', `repos/${repository}/pulls/${pr['number']}`]);
-    if (
-      !isRecord(detail) ||
-      detail['merged_at'] === null ||
-      typeof detail['merge_commit_sha'] !== 'string'
-    )
-      continue;
-    return {
-      number: pr['number'],
-      mergeCommitSha: detail['merge_commit_sha'],
-      mergedAt: detail['merged_at'] as string,
-    };
+    const merged = mergedPrDetail(repository, pr.number);
+    if (merged !== null) return merged;
   }
   return null;
 }
@@ -140,12 +156,9 @@ function firstTestFile(repository: string, prNumber: number): string | null {
   ]);
   if (!Array.isArray(files)) return null;
   for (const file of files) {
-    if (
-      isRecord(file) &&
-      typeof file['filename'] === 'string' &&
-      /\.test\.tsx?$/.test(file['filename'])
-    )
-      return file['filename'];
+    if (!isRecord(file)) continue;
+    const filename = str(file, 'filename');
+    if (filename !== null && /\.test\.tsx?$/.test(filename)) return filename;
   }
   return null;
 }
@@ -170,28 +183,41 @@ function runRegression(
   return { ok: run.status === 0 && !run.error, at: before };
 }
 
+type SuccessfulRun = {
+  readonly id: number;
+  readonly createdAt: string;
+};
+
+function successfulRun(
+  run: unknown,
+  currentRunId: string,
+  measuredAt: string
+): SuccessfulRun | null {
+  if (!isRecord(run) || run['conclusion'] !== 'success') return null;
+  const id = num(run, 'id');
+  const createdAt = str(run, 'created_at');
+  if (id === null || !createdAt || String(id) === currentRunId) return null;
+  return createdAt <= measuredAt ? { id, createdAt } : null;
+}
+
 function successfulRunsOn(
   repository: string,
   sha: string,
   currentRunId: string,
   measuredAt: string
-) {
+): readonly SuccessfulRun[] {
   const parsed = ghJson([
     'api',
     `repos/${repository}/actions/runs?head_sha=${sha}&per_page=20`,
   ]);
   if (!isRecord(parsed) || !Array.isArray(parsed['workflow_runs'])) return [];
   return parsed['workflow_runs']
-    .filter(
-      (run): run is Readonly<Record<string, unknown>> =>
-        isRecord(run) &&
-        run['conclusion'] === 'success' &&
-        typeof run['created_at'] === 'string' &&
-        String(run['id']) !== currentRunId &&
-        (run['created_at'] as string) <= measuredAt
-    )
+    .flatMap((run) => {
+      const ok = successfulRun(run, currentRunId, measuredAt);
+      return ok === null ? [] : [ok];
+    })
     .sort((a, b) =>
-      String(a['created_at']).localeCompare(String(b['created_at']))
+      a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0
     );
 }
 
@@ -216,7 +242,7 @@ function runRedGreen(
     mkdirSync(dirname(redPath), { recursive: true });
     writeFileSync(redPath, testSource);
     const red = runRegression(redDir, path);
-    if (red.ok) return null; // test passes pre-repair: no red evidence
+    if (red.ok) return null;
     const green = runRegression(greenDir, path);
     if (!green.ok || !(red.at < green.at)) return null;
     return { red, green };
@@ -227,32 +253,63 @@ function runRedGreen(
   }
 }
 
-function verifyRepair(input: {
-  repository: string;
-  issue: OpenIssue;
-  pr: { number: number; mergeCommitSha: string; mergedAt: string };
-  measuredAt: string;
-  currentRunId: string;
-}) {
-  const { repository, issue, pr, measuredAt, currentRunId } = input;
-  const repairSha = pr.mergeCommitSha;
+type RepairEvidence = {
+  readonly parent: string;
+  readonly repairSha: string;
+  readonly path: string;
+  readonly name: string;
+  readonly digest: string;
+  readonly since: string;
+  readonly verification: SuccessfulRun;
+  readonly deployment: SuccessfulRun;
+};
+
+function repairBase(
+  repairSha: string
+): { parent: string; repairSha: string } | null {
   if (!/^[0-9a-f]{40}$/.test(repairSha)) return null;
   if (git(['merge-base', '--is-ancestor', repairSha, 'HEAD']) === null)
     return null;
   const parent = git(['rev-parse', '--verify', `${repairSha}^1`])?.trim();
   if (!parent || !/^[0-9a-f]{40}$/.test(parent)) return null;
-  const path = firstTestFile(repository, pr.number);
+  return { parent, repairSha };
+}
+
+function repairTest(
+  repository: string,
+  prNumber: number,
+  repairSha: string
+): { path: string; name: string; digest: string } | null {
+  const path = firstTestFile(repository, prNumber);
   if (!path) return null;
   const name = testNameAt(repairSha, path);
   if (!name) return null;
   const testSource = git(['show', `${repairSha}:${path}`]);
   if (!testSource) return null;
-  const digest = createHash('sha256').update(testSource).digest('hex');
+  return {
+    path,
+    name,
+    digest: createHash('sha256').update(testSource).digest('hex'),
+  };
+}
+
+function repairEvidence(input: {
+  repository: string;
+  issue: OpenIssue;
+  pr: { number: number; mergeCommitSha: string; mergedAt: string };
+  measuredAt: string;
+  currentRunId: string;
+}): RepairEvidence | null {
+  const { repository, issue, pr, measuredAt, currentRunId } = input;
+  const base = repairBase(pr.mergeCommitSha);
+  if (!base) return null;
+  const test = repairTest(repository, pr.number, base.repairSha);
+  if (!test) return null;
   const since = issue.body.match(/<!-- slo-failure-since:(\S+) -->/)?.[1];
   if (!since) return null;
   const runs = successfulRunsOn(
     repository,
-    repairSha,
+    base.repairSha,
     currentRunId,
     measuredAt
   );
@@ -260,44 +317,114 @@ function verifyRepair(input: {
   const verification = runs[0];
   const deployment = runs[runs.length - 1];
   if (!verification || !deployment) return null;
-  const evidence = runRedGreen(parent, repairSha, path, testSource);
-  if (!evidence) return null;
   return {
-    issue: issue.number,
-    id: sloIssueId(issue.body) as string,
+    parent: base.parent,
+    repairSha: base.repairSha,
+    path: test.path,
+    name: test.name,
+    digest: test.digest,
     since,
-    openedAt: issue.openedAt,
-    updatedAt: issue.updatedAt,
-    failedSha: parent,
-    repairSha,
+    verification,
+    deployment,
+  };
+}
+
+function verifyRepair(input: {
+  repository: string;
+  issue: OpenIssue;
+  pr: { number: number; mergeCommitSha: string; mergedAt: string };
+  measuredAt: string;
+  currentRunId: string;
+}) {
+  const evidence = repairEvidence(input);
+  if (!evidence) return null;
+  const id = sloIssueId(input.issue.body);
+  if (!id) return null;
+  const testSource = git(['show', `${evidence.repairSha}:${evidence.path}`]);
+  if (!testSource) return null;
+  const redGreen = runRedGreen(
+    evidence.parent,
+    evidence.repairSha,
+    evidence.path,
+    testSource
+  );
+  if (!redGreen) return null;
+  return {
+    issue: input.issue.number,
+    id,
+    since: evidence.since,
+    openedAt: input.issue.openedAt,
+    updatedAt: input.issue.updatedAt,
+    failedSha: evidence.parent,
+    repairSha: evidence.repairSha,
     red: {
-      path,
-      digest,
-      name,
-      sha: parent,
+      path: evidence.path,
+      digest: evidence.digest,
+      name: evidence.name,
+      sha: evidence.parent,
       result: 'assertion-failure',
-      at: evidence.red.at,
+      at: redGreen.red.at,
     },
     green: {
-      path,
-      digest,
-      name,
-      sha: repairSha,
+      path: evidence.path,
+      digest: evidence.digest,
+      name: evidence.name,
+      sha: evidence.repairSha,
       result: 'success',
-      at: evidence.green.at,
+      at: redGreen.green.at,
     },
     verification: {
-      sha: repairSha,
+      sha: evidence.repairSha,
       result: 'success',
-      at: String(verification['created_at']),
-      run: String(verification['id']),
+      at: evidence.verification.createdAt,
+      run: String(evidence.verification.id),
     },
     deployment: {
-      sha: repairSha,
+      sha: evidence.repairSha,
       result: 'success',
-      at: String(deployment['created_at']),
+      at: evidence.deployment.createdAt,
     },
   };
+}
+
+function readWorkItems(dir: string): {
+  bytes: Buffer;
+  document: WorkItemsDocument;
+} {
+  const workItemsPath = resolve(dir, 'work-items.json');
+  if (!existsSync(workItemsPath))
+    throw new Error(
+      'No work items were written, so no repair receipt can be signed'
+    );
+  const bytes = readFileSync(workItemsPath);
+  const parsed: unknown = JSON.parse(bytes.toString('utf8'));
+  if (!isWorkItemsDocument(parsed))
+    throw new Error('work-items.json is not a valid document');
+  return { bytes, document: parsed };
+}
+
+function collectRepairs(input: {
+  repository: string;
+  runId: string;
+  measuredAt: string;
+  failingIds: ReadonlySet<string>;
+}): readonly unknown[] {
+  const repairs: unknown[] = [];
+  for (const issue of listOpenIssues(input.repository).slice(0, MAX_REPAIRS)) {
+    const id = sloIssueId(issue.body);
+    if (id === null || input.failingIds.has(id)) continue;
+    const pr = mergedRepairPr(input.repository, issue);
+    if (pr === null) continue;
+    const repair = verifyRepair({
+      repository: input.repository,
+      issue,
+      pr,
+      measuredAt: input.measuredAt,
+      currentRunId: input.runId,
+    });
+    if (repair) repairs.push(repair);
+  }
+  return repairs;
 }
 
 function main(env: NodeJS.ProcessEnv): void {
@@ -315,50 +442,18 @@ function main(env: NodeJS.ProcessEnv): void {
     throw new Error(
       'GITHUB_REPOSITORY/GITHUB_RUN_ID/GITHUB_RUN_ATTEMPT are required'
     );
-  const at = process.argv.indexOf('--dir');
-  const dir = resolve(
-    REPO_ROOT,
-    at === -1
-      ? '.cache/health-alerts'
-      : (process.argv[at + 1] ?? '.cache/health-alerts')
-  );
-  const outAt = process.argv.indexOf('--out');
+  const dir = resolve(REPO_ROOT, argValue('--dir', '.cache/health-alerts'));
   const out = resolve(
     REPO_ROOT,
-    outAt === -1
-      ? '.cache/health-alerts/receipt.json'
-      : (process.argv[outAt + 1] ?? '.cache/health-alerts/receipt.json')
+    argValue('--out', '.cache/health-alerts/receipt.json')
   );
-  const workItemsPath = resolve(dir, 'work-items.json');
-  if (!existsSync(workItemsPath))
-    throw new Error(
-      'No work items were written, so no repair receipt can be signed'
-    );
-  const bytes = readFileSync(workItemsPath);
-  const document = JSON.parse(bytes.toString('utf8')) as unknown;
-  if (!isWorkItemsDocument(document))
-    throw new Error('work-items.json is not a valid document');
-  const failingIds = new Set(document.items.map((item) => item.id));
-  const recovered = listOpenIssues(repository)
-    .filter((issue) => {
-      const id = sloIssueId(issue.body);
-      return id !== null && !failingIds.has(id);
-    })
-    .slice(0, MAX_REPAIRS);
-
-  const repairs: unknown[] = [];
-  for (const issue of recovered) {
-    const pr = mergedRepairPr(repository, issue);
-    if (!pr) continue;
-    const repair = verifyRepair({
-      repository,
-      issue,
-      pr,
-      measuredAt: document.generatedAt,
-      currentRunId: runId,
-    });
-    if (repair) repairs.push(repair);
-  }
+  const { bytes, document } = readWorkItems(dir);
+  const repairs = collectRepairs({
+    repository,
+    runId,
+    measuredAt: document.generatedAt,
+    failingIds: new Set(document.items.map((item) => item.id)),
+  });
   if (repairs.length === 0) {
     printLine(
       'slo repair receipt: no recovered issue has verified red/green evidence; no receipt written'
@@ -371,7 +466,7 @@ function main(env: NodeJS.ProcessEnv): void {
     repository,
     runId,
     runAttempt,
-    document,
+    measuredAt: document.generatedAt,
     bytes,
     out,
     repairs,
@@ -384,7 +479,7 @@ function signAndWrite(input: {
   repository: string;
   runId: string;
   runAttempt: string;
-  document: { generatedAt: string };
+  measuredAt: string;
   bytes: Buffer;
   out: string;
   repairs: readonly unknown[];
@@ -395,7 +490,7 @@ function signAndWrite(input: {
     repository,
     runId,
     runAttempt,
-    document,
+    measuredAt,
     bytes,
     out,
     repairs,
@@ -404,7 +499,7 @@ function signAndWrite(input: {
     purpose: 'slo-repair-v1',
     repository,
     healthRun: `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository}/actions/runs/${runId}/attempts/${runAttempt}`,
-    measuredAt: document.generatedAt,
+    measuredAt,
     workItemsDigest: createHash('sha256').update(bytes).digest('hex'),
     repairs,
   });

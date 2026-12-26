@@ -277,7 +277,6 @@ jobs:
 
       - name: Sign verified SLO repair receipts
         if: ${{ !cancelled() }}
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           SLO_REPAIR_SIGNING_KEY: ${{ secrets.SLO_REPAIR_SIGNING_KEY }}
