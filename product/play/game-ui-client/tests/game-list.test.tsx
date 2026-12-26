@@ -7,8 +7,8 @@ import {
   GameListEmpty,
   GameListPage,
   GameListRow,
-  GameListVisit,
 } from '@product/game-ui-client/game-result/completion';
+import { GameListVisit } from '@product/game-ui-client/return-to-game';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 

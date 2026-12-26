@@ -1,5 +1,4 @@
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { ScreenKeyContext } from '@platform/ui-client/scroll';
 import { ListEntry, OrderedList } from '@platform/ui-client/semantic-list';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Entry } from '@platform/ui-semantic-client/semantic-collection';
@@ -10,21 +9,12 @@ import {
 import {
   Related,
   Section,
-  type Topic,
-  Topics,
 } from '@platform/ui-semantic-client/semantic-section';
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
-import {
-  createMemo,
-  createSignal,
-  createUniqueId,
-  For,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import {
   GameResultDialog,
   type GameResultDialogState,
@@ -386,19 +376,6 @@ export function WinRanking(props: {
   );
 }
 
-/** Mount once above list/detail switches. Fresh visits and other games start at the top. */
-export function GameListVisit(props: {
-  gameId: string;
-  children: JSX.Element;
-}): JSX.Element {
-  const visit = createUniqueId();
-  return (
-    <ScreenKeyContext value={() => JSON.stringify([visit, props.gameId])}>
-      {props.children}
-    </ScreenKeyContext>
-  );
-}
-
 /** The host owns Back. Keep the selection above this page when opening another screen. */
 export function GameListPage(props: {
   kind: 'history' | 'standings' | 'tournaments';
@@ -465,17 +442,6 @@ export function GameListRow(props: {
       )}
     </Show>
   );
-}
-
-export function GameListFilter<K extends string>(props: {
-  label: string;
-  testId: string;
-  topics: readonly Topic<K>[];
-  current: K;
-  choose: (value: K) => void;
-  children: (value: K) => JSX.Element;
-}): JSX.Element {
-  return <Topics<K> purpose="sections" {...props} />;
 }
 
 /** Only replace the list on an initial read. Keep existing rows during pagination. */

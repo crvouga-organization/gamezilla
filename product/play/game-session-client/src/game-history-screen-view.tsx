@@ -12,10 +12,10 @@ import {
 import {
   Career,
   GameListEmpty,
-  GameListFilter,
   GameListPage,
   GameListRow,
 } from '@product/game-ui-client/game-result/completion';
+import { GameListFilter } from '@product/game-ui-client/return-to-game';
 import { RecordList } from '@product/ui-records-client/listing';
 
 import type { JSX } from '@solidjs/web';

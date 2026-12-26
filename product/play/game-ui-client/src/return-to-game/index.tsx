@@ -2,13 +2,18 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
 import { Button } from '@platform/ui-client/button';
 import { PlayIcon } from '@platform/ui-client/icons';
+import { ScreenKeyContext } from '@platform/ui-client/scroll';
 import { P } from '@platform/ui-client/text';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import {
+  type Topic,
+  Topics,
+} from '@platform/ui-semantic-client/semantic-section';
 import { Alerts } from '@platform/ui-semantic-client/semantic-state';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createUniqueId, Show } from 'solid-js';
 
 export type GameReturnScope = 'application' | 'space' | 'matchmaking';
 type Rival = {
@@ -151,4 +156,28 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
       {command()}
     </div>
   );
+}
+
+/** Mount once above list/detail switches. Fresh visits and other games start at the top. */
+export function GameListVisit(props: {
+  gameId: string;
+  children: JSX.Element;
+}): JSX.Element {
+  const visit = createUniqueId();
+  return (
+    <ScreenKeyContext value={() => JSON.stringify([visit, props.gameId])}>
+      {props.children}
+    </ScreenKeyContext>
+  );
+}
+
+export function GameListFilter<K extends string>(props: {
+  label: string;
+  testId: string;
+  topics: readonly Topic<K>[];
+  current: K;
+  choose: (value: K) => void;
+  children: (value: K) => JSX.Element;
+}): JSX.Element {
+  return <Topics<K> purpose="sections" {...props} />;
 }
