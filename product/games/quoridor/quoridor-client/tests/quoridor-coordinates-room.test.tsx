@@ -10,10 +10,15 @@ const board = join(
 
 test('the coordinates layout never reserves the hidden command bar, however tall the phone', async () => {
   const css = await Bun.file(board).text();
-  const rule = css.split(
+  const rules = css.split(
     '@container game-column (width < 880px) and (height >= 440px) {'
-  )[1];
-  expect(rule?.split('\n}')[0]).toMatch(
+  );
+  expect(
+    rules
+      .slice(1)
+      .map((rule) => rule.split('\n}')[0])
+      .join('\n')
+  ).toMatch(
     /\[data-quoridor-coordinates\][\s\S]*padding-block-end: env\(safe-area-inset-bottom, 0px\)/
   );
   expect(css).not.toContain('440px <= height <= 640px');
@@ -21,8 +26,11 @@ test('the coordinates layout never reserves the hidden command bar, however tall
 
 test('the wall coordinate row grows with wrapped labels instead of overlapping Cancel', async () => {
   const css = await Bun.file(board).text();
-  const block = css.split('[data-quoridor-mode]:has(> [data-board-input])')[1];
-  expect(block).toContain('@container quoridor-room (width < 23.5rem)');
+  const block = css
+    .split('[data-quoridor-mode]:has(> [data-board-input])')[1]
+    ?.split('\n  }')[0];
+  expect(block).toContain('var(--controls-room, var(--row-room))');
+  expect(block).not.toContain('--quoridor-gap:');
   expect(block).toContain(
     'grid-template-rows: auto minmax(var(--ui-control-size-md), auto)'
   );

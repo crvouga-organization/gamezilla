@@ -202,3 +202,46 @@ test('resizing refits the drawing and establishes a new stable position', async 
   await expect(page.getByRole('timer')).toHaveCount(2);
   await expectStable(page, desktop);
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [360, 740],
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1280, 800],
+] as const) {
+  test(`Quoridor drawing stays fixed across keyboard coordinates at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const observer = await observeBoard(
+      page,
+      'screens-games-quoridor-hill--opening',
+      '[data-testid="game-session-board"]'
+    );
+    const picker = page.getByTestId('game-session-board-precise-target');
+    await page.getByRole('button', { name: 'Coordinates' }).press('Enter');
+    await expect(picker).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByTestId('game-session-board-mode-move')
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
+    const wall = page.getByRole('button', { name: 'Horizontal wall' });
+    await expect(wall).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(wall).toHaveAttribute('aria-pressed', 'true');
+    await paint(page);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(picker).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(picker).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Coordinates' })
+    ).toBeFocused();
+    await expectStable(page, observer);
+  });
+}
