@@ -51,6 +51,10 @@ function isProductionUntracedHealth(
   }
 }
 
+async function warmReadinessModules(): Promise<void> {
+  await Promise.all([import('./root-health-boot'), import('./readiness-db')]);
+}
+
 async function runPlacedRound(
   env: ApiWorkerEnv,
   ctx: ExecutionContext
@@ -61,6 +65,7 @@ async function runPlacedRound(
     env,
     ctx
   );
+  await warmReadinessModules();
   return new Response(null, { status: PLACED_ROUND_STATUS });
 }
 
@@ -132,6 +137,7 @@ export default {
   ): Promise<void> {
     if (env.SELF !== undefined) return runRoundInPlacedFetch(env.SELF);
     const product = await import('./product-server');
-    return product.default.scheduled(controller, env, ctx);
+    await product.default.scheduled(controller, env, ctx);
+    await warmReadinessModules();
   },
 } satisfies ExportedHandler<ApiWorkerEnv>;

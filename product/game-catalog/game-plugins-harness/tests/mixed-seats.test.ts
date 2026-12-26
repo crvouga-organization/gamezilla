@@ -51,7 +51,11 @@ test.each(['vs-human', 'vs-bot'] as const)(
       await bob.get('game-session-black-accept').tap();
       await bob.get('game-session-ready').tap();
       await s.read(bringToFront, 'alice');
-      await s.apply(tap, 'game-session-ready');
+      expect(
+        await (await s.read(actorUi, 'alice'))
+          .get('game-session-ready')
+          .isVisible()
+      ).toBe(false);
     }
     await s.apply(tap, 'game-session-start');
     const seen = await s.until((world) => gameSessionView(world, 'alice'), {
