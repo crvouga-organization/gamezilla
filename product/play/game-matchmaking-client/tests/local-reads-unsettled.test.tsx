@@ -126,3 +126,27 @@ test('only the submitting player sees an accepted setup while the private row is
   flush();
   expect(read.own()).toBeNull();
 });
+
+test('a missing private row settles and a later deal updates the live seat', () => {
+  let rows: { hand: string }[] = [];
+  const local = slowLocalEngine(() => rows);
+  let read: ReturnType<typeof useMultiplayerHand> | undefined;
+  const Probe = () => {
+    read = useMultiplayerHand(
+      () => ({ ...MATCH, red_id: 'carol' }),
+      () => 'carol'
+    );
+    return null;
+  };
+  renderWithI18n(() => (
+    <local.Provider>
+      <Probe />
+    </local.Provider>
+  ));
+  local.answer();
+  expect(read?.isLoading()).toBe(false);
+  expect(read?.hand()).toBeNull();
+  rows = [{ hand: 'tiles' }];
+  local.answer();
+  expect(read?.hand()).toBe('tiles');
+});

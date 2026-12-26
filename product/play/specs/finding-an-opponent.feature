@@ -15,6 +15,8 @@ Feature: Finding an opponent in every game
   • Starting or stopping — On failure, show the latest known state and allow retry. A late reply cannot dismiss a newer search or game.
   • Any state — Leaving a space or losing access removes shared content. Check access again on return.
 
+  Signed-in monitoring accounts can only fill seats with other signed-in monitors for the same game and choice. A monitor wait ends after two minutes or if it predates isolation. Guests, ordinary accounts and automated opponents keep their usual pool and wait duration.
+
   The host sees the game, rating range, elapsed time and a notice about automated players. Only known automated players have a Bot badge. A name alone says nothing about who is online. People watching either host see who is searching, without a seat or Stop.
 
   Rule: Guests and accounts alike seek an opponent and play their matched game, given a connection

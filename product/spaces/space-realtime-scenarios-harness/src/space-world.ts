@@ -187,12 +187,30 @@ export async function applyMembershipChange(
 export async function deliverMembership(
   world: Pick<SpaceWorld, 'kit' | 'membership'>
 ): Promise<void> {
-  const owed = world.membership.waiting().length;
-  for (let count = 0; count < owed; count += 1) {
-    if (world.kit.isServerCrashed()) return;
-    const change = world.membership.deliverNext();
-    if (change !== null) await applyMembershipChange(world, change);
-  }
+  await world.membership.deliverWaiting(async (change) => {
+    if (world.kit.isServerCrashed()) return false;
+    const server = world.kit.server;
+    await applyMembershipChange(world, change);
+    return !world.kit.isServerCrashed() && world.kit.server === server;
+  });
+}
+
+function scheduleMembershipRedelivery(
+  session: Session,
+  world: SpaceWorld
+): void {
+  const { clock, timers } = session.ports;
+  let active: { dispose(): void } | null = null;
+  const retry = timers.setInterval(() => {
+    active = session.scheduler.schedule(
+      () => deliverMembership(world),
+      clock.now()
+    );
+  }, REDELIVERY_MS);
+  session.onDispose(() => {
+    timers.clearInterval(retry);
+    active?.dispose();
+  });
 }
 
 function cutOff(room: RoomHarness | null, person: string): void {
@@ -265,7 +283,7 @@ export async function openSpaceWorld(
   args: SpaceArgs,
   partsFor: (clock: Clock) => SpaceParts = productionSpaceParts
 ): Promise<SpaceWorld> {
-  const { clock, timers } = session.ports;
+  const { clock } = session.ports;
   const books: SpaceBooks = {
     membership: createSpaceMembership(),
     traffic: createSpaceTraffic(),
@@ -288,10 +306,7 @@ export async function openSpaceWorld(
     }),
   };
   await seatEverybody(world, args);
-  const retry = timers.setInterval(() => {
-    void deliverMembership(world);
-  }, REDELIVERY_MS);
-  session.onDispose(() => timers.clearInterval(retry));
+  scheduleMembershipRedelivery(session, world);
   return world;
 }
 

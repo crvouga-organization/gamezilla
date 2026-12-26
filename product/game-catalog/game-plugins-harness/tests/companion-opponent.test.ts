@@ -36,6 +36,7 @@ async function openPracticeReplay(s: Harness, id: string) {
 
 async function undoWhileThinking(s: Harness, ui: Ui, first: string) {
   const path = ui.get('companion-analysis-path');
+  await path.expect.visible();
   const root = present(await path.text(), 'empty variation');
   await ui.get('companion-opponent-start').tap();
   await checkDifficulty(ui);

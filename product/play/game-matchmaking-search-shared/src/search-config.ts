@@ -3,6 +3,7 @@ import type { FormulaWire } from '@platform/matchmaking-shared/formula-wire';
 import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
 import { partitionSignatureFor } from '@platform/matchmaking-sql-shared/matching';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { MONITOR_POOL_PREFIX } from './monitor-pool';
 
 export { searchIdFor as opponentSearchId } from '@platform/matchmaking-shared/identity';
 
@@ -10,18 +11,23 @@ export const OPPONENT_POOL_KEY = 'matchmaking/pool';
 export const OPPONENT_RATING_KEY = 'player/rating';
 export const OPPONENT_TIME_CONTROL_KEY = 'chess/time-control';
 
-export function opponentPool(timeControl: string, rules: TurnGames): string {
+export function opponentPool(
+  timeControl: string,
+  rules: TurnGames,
+  monitor = false
+): string {
   const parts = timeControl.split('/');
-  return `${rules.forControl(timeControl).id}.${parts.slice(1).join('/') || timeControl}`;
+  return `${monitor ? MONITOR_POOL_PREFIX : ''}${rules.forControl(timeControl).id}.${parts.slice(1).join('/') || timeControl}`;
 }
 
 export function opponentPoolSignature(
   timeControl: string,
-  rules: TurnGames
+  rules: TurnGames,
+  monitor = false
 ): string {
   return partitionSignatureFor(
     asKeywordRecord(
-      { [OPPONENT_POOL_KEY]: opponentPool(timeControl, rules) },
+      { [OPPONENT_POOL_KEY]: opponentPool(timeControl, rules, monitor) },
       'opponent pool'
     ),
     [OPPONENT_POOL_KEY]

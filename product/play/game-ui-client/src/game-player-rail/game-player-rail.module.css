@@ -32,6 +32,25 @@
 }
 .chipName * {
   white-space: nowrap;
+  line-height: inherit;
+}
+.chipName [data-component="Badge"] {
+  vertical-align: middle;
+}
+.playerRail[data-seats-3plus="true"] [data-profile-id] .chipName {
+  width: 100%;
+  & > span {
+    min-height: var(--ui-space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-1);
+    & > span:first-child {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 .chipNameLine {
   position: relative;
@@ -307,11 +326,12 @@
   }
 }
 @container game-column (width < 550px) and (height < 720px) {
+  .playerRail[data-seats-3plus="true"] [data-profile-id] .chipFrame,
   [data-game-board-stage]:has([data-component="TrailArena"])
     .playerRail[data-seats-3plus="true"]
     .chipFrame {
     & .chipNameLine {
-      min-height: var(--ui-leading-sm);
+      min-height: var(--ui-space-6);
     }
     & .chipFacts {
       min-height: var(--ui-space-xl);

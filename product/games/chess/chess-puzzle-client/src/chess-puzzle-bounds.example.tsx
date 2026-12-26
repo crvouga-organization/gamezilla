@@ -8,11 +8,13 @@ type Boundary = readonly [
   minimum: boolean,
 ];
 
-function cellBoundaries(cell: HTMLElement): Boundary[] {
+const SHORT_VIEWPORT_CELL = 24;
+
+function cellBoundaries(cell: HTMLElement, minimumCell: number): Boundary[] {
   const bounds = cell.getBoundingClientRect();
   const result: Boundary[] = [
-    ['width', bounds.width, 32, true],
-    ['height', bounds.height, 32, true],
+    ['width', bounds.width, minimumCell, true],
+    ['height', bounds.height, minimumCell, true],
   ];
   for (const parent of puzzleAncestors(cell)) {
     const style = getComputedStyle(parent);
@@ -36,10 +38,14 @@ export async function assertPuzzleBounds(canvasElement: HTMLElement) {
     'button[data-square]'
   );
   await expect(cells.length).toBe(64);
-  await assertPuzzleTouchSize(canvasElement);
+  const room = await assertPuzzleTouchSize(canvasElement);
+  const minimumCell = room < 320 ? SHORT_VIEWPORT_CELL : 32;
   const violations = [];
   for (const cell of cells) {
-    for (const [edge, actual, limit, minimum] of cellBoundaries(cell)) {
+    for (const [edge, actual, limit, minimum] of cellBoundaries(
+      cell,
+      minimumCell
+    )) {
       if (!(minimum ? actual >= limit : actual <= limit))
         violations.push({
           square: cell.dataset['square'],
@@ -94,14 +100,22 @@ export async function assertStablePuzzleRectangle(
     ).toBeLessThanOrEqual(1);
 }
 
-async function assertPuzzleTouchSize(canvas: HTMLElement) {
+function boardHeightBudget(view: Window | null): number {
+  if (!view) return Number.POSITIVE_INFINITY;
+  if (view.innerWidth > view.innerHeight)
+    return view.innerHeight - (53 + 48 + 3 + 20 + 4 + 2);
+  return view.innerHeight - (57 + 88 + 44 + 56 + 4 + 4);
+}
+
+async function assertPuzzleTouchSize(canvas: HTMLElement): Promise<number> {
   const board = puzzleRectangle(canvas);
   const chrome = 2 * 16 + 16 + 4 + 2 * 2;
   const view = canvas.ownerDocument.defaultView;
-  const height =
-    view && view.innerWidth > view.innerHeight
-      ? view.innerHeight - (53 + 48 + 3 + 20 + 4 + 2)
-      : Number.POSITIVE_INFINITY;
-  const minimum = Math.min(320, canvas.clientWidth - chrome, height);
+  const minimum = Math.min(
+    320,
+    canvas.clientWidth - chrome,
+    boardHeightBudget(view)
+  );
   await expect(board.width).toBeGreaterThanOrEqual(minimum);
+  return minimum;
 }

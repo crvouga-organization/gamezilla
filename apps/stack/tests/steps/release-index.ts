@@ -5,6 +5,7 @@ import './battleship.steps';
 import './release-sokoban-recovery';
 import './bug-reports.steps';
 import './connect-four.steps';
+import './matchmaking-health.steps';
 import './quoridor.steps';
 import { present } from '@platform/assert-shared/present';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';

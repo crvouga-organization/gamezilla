@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { WordPlay } from '@product/game-board-ui-client/letters';
 import { WordTileWorkspace } from '@product/game-board-ui-client/word-tile-workbench';
 import { cleanup, render } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -106,4 +107,38 @@ test('scrollable WordTileWorkspace mounts its board before paint without waiting
     </ClockProvider>
   ));
   expect(view.getByTestId('scrollable-board-slot')).toBeTruthy();
+});
+
+test('remote game end opens a separate review layout without moving the live rack', () => {
+  const [finished, setFinished] = createSignal(false);
+  const view = render(() => (
+    <WordPlay
+      task="match"
+      testId="match-board"
+      points
+      bonuses
+      cells={[
+        {
+          id: 'a1',
+          letter: '',
+          points: null,
+          square: null,
+          state: 'empty',
+          label: 'a1',
+          enabled: false,
+        },
+      ]}
+      turn={null}
+      scoring={null}
+      finished={finished()}
+    />
+  ));
+  const workspace = () =>
+    view.container.querySelector('[data-word-tile-workspace]');
+  const playing = workspace();
+  expect(playing?.getAttribute('data-finished')).toBe('false');
+  setFinished(true);
+  flush();
+  expect(workspace()?.getAttribute('data-finished')).toBe('true');
+  expect(workspace()).not.toBe(playing);
 });

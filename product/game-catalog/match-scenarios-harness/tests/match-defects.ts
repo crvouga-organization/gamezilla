@@ -360,22 +360,44 @@ export const RECORD_DEFECTS = defectsIn('pairs', [
   ],
 ]);
 
-export const SEARCH_DEFECTS = defectsIn('pairs', [
-  [
-    'a matched game that begins a second early',
-    'beginnings',
-    beginsASecondEarly,
-  ],
-  ['a pairing that makes two games', 'oneGame', pairsTwice],
-  ['a search that counts a minute too much', 'range', waitsAMinuteTooLong],
-  [
-    'a pairing that forgets who had the first side',
-    'sides',
-    forgetsWhoBeganBefore,
-  ],
-  ['a withdrawal that is forgotten', 'searchEnds', forgetsWhatWasWithdrawn],
-  ['a search that nobody looks at', 'paired', withoutDeliveries(...FORMING)],
-]);
+export const SEARCH_DEFECTS = [
+  ...defectsIn('pairs', [
+    [
+      'a matched game that begins a second early',
+      'beginnings',
+      beginsASecondEarly,
+    ],
+    ['a pairing that makes two games', 'oneGame', pairsTwice],
+    ['a search that counts a minute too much', 'range', waitsAMinuteTooLong],
+    [
+      'a pairing that forgets who had the first side',
+      'sides',
+      forgetsWhoBeganBefore,
+    ],
+    ['a withdrawal that is forgotten', 'searchEnds', forgetsWhatWasWithdrawn],
+    ['a search that nobody looks at', 'paired', withoutDeliveries(...FORMING)],
+  ]),
+  ...defectsIn('search', [
+    [
+      'one seat receives another match',
+      'assignment',
+      afterDeliveries(FORMING, ({ tx }) =>
+        tx.run(sql`
+          UPDATE chess_opponent_searches SET match_id = ${'wrong-match'}
+           WHERE standing = ${'matched'} AND owner_id = ${'ann'}`)
+      ),
+    ],
+    [
+      'a match answers a different search',
+      'assignment',
+      afterDeliveries(FORMING, ({ tx }) =>
+        tx.run(sql`
+          UPDATE chess_opponent_searches SET search_id = ${'wrong-search'}
+           WHERE standing = ${'matched'} AND owner_id = ${'ann'}`)
+      ),
+    ],
+  ]),
+];
 
 export const LATER_DEFECTS = defectsIn('pairs', [
   ['a rematch that one person starts alone', 'rematches', startsARematchAlone],

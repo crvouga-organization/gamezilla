@@ -41,14 +41,16 @@ function RelayDetails(props: { run: Relay }) {
               ? t`Up next · ${next()}`
               : t`Last rack · Make every point count`}
           </Narrative>
-          <Narrative purpose="metadata">
-            {props.run.moves
-              .map(
-                (m) =>
-                  `${m.score.words.map((w) => w.word).join(' + ')} +${m.score.total}`
-              )
-              .join(' · ') || t`Play once per rack. Words stay on the board.`}
-          </Narrative>
+          <Show when={props.run.moves.length > 0}>
+            <Narrative purpose="metadata">
+              {props.run.moves
+                .map(
+                  (m) =>
+                    `${m.score.words.map((w) => w.word).join(' + ')} +${m.score.total}`
+                )
+                .join(' · ')}
+            </Narrative>
+          </Show>
         </Section>
       }
     >

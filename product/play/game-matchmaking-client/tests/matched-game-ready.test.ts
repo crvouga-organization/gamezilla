@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   createExperienceRecorder,
   installExperience,
+  type Timers,
 } from '@platform/observability-shared/experience-metrics';
 import {
   createMatchedGameReady,
@@ -17,13 +18,15 @@ function listening() {
 
 function recordingOutcomes(
   now: () => number,
-  body: (outcomes: string[]) => void
+  body: (outcomes: string[]) => void,
+  timers?: Timers
 ): void {
   const outcomes: string[] = [];
   const release = installExperience(
     createExperienceRecorder({
       os: 'android',
       now,
+      ...(timers === undefined ? {} : { timers }),
       metric: (_value, dimensions) => {
         outcomes.push(dimensions['app.outcome'] ?? '');
         return true;
@@ -149,4 +152,47 @@ test("someone else's search is never heard", () => {
   observe({ ...seen, seeking: false, waiting: true });
   observe({ ...seen, seeking: false, gameId: 'theirs', playable: true });
   expect(heard).toEqual([]);
+});
+
+test('a match assignment starts the deadline even if its board arrives late', () => {
+  let now = 0;
+  recordingOutcomes(
+    () => now,
+    (outcomes) => {
+      const observe = createMatchedGameReady(silent);
+      observe({ ...seen, waiting: true, gameId: 'previous' });
+      now = 90_000;
+      const assigned = { ...seen, matched: true, matchId: 'new' };
+      observe({ ...assigned, gameId: 'previous', playable: true });
+      observe({ ...assigned, gameId: 'other', playable: true });
+      expect(outcomes).toEqual([]);
+      now += 3_000;
+      observe({ ...assigned, gameId: 'new', playable: true });
+      expect(outcomes).toEqual(['bad']);
+    }
+  );
+});
+
+test('a missing board times out once even if a late sync delivers it', () => {
+  const deadlines: (() => void)[] = [];
+  recordingOutcomes(
+    () => 0,
+    (outcomes) => {
+      const observe = createMatchedGameReady(silent);
+      observe({ ...seen, waiting: true });
+      expect(deadlines).toHaveLength(0);
+      const assigned = { ...seen, matched: true, matchId: 'assigned' };
+      observe(assigned);
+      observe(assigned);
+      expect(deadlines).toHaveLength(1);
+      for (const expire of deadlines) expire();
+      expect(outcomes).toEqual(['bad']);
+      observe({ ...assigned, gameId: 'assigned', playable: true });
+      expect(outcomes).toEqual(['bad']);
+    },
+    {
+      setTimeout: (expire) => deadlines.push(expire),
+      clearTimeout: () => undefined,
+    }
+  );
 });

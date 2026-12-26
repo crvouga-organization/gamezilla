@@ -13,7 +13,10 @@ import {
   untrack,
 } from 'solid-js';
 import type { FloatingMenuPlacement } from '../floating-menu-position';
-import { floatingMenuBounds } from '../floating-menu-position';
+import {
+  floatingMenuBounds,
+  naturalPanelHeight,
+} from '../floating-menu-position';
 import { observeElementResize } from '../observe-element-resize';
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
@@ -163,7 +166,7 @@ function PopoverPanel(props: PopoverPanelProps): JSX.Element {
     if (panel === undefined) return undefined;
     const element = panel;
     const measure = (): void => {
-      setHeight(element.offsetHeight);
+      setHeight(naturalPanelHeight(element));
     };
     measure();
     props.ref(element);

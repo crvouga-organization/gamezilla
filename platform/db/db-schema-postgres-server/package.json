@@ -21,6 +21,7 @@
     "@platform/sql-shared": "workspace:*"
   },
   "devDependencies": {
+    "@platform/async-shared": "workspace:*",
     "@platform/db-schema-postgres-shared": "workspace:*",
     "@platform/db-schema-shared": "workspace:*",
     "@platform/db-schema-sqlite-shared": "workspace:*",

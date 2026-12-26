@@ -11,7 +11,7 @@ import { MultiplayerStatus } from '@product/game-matchmaking-client/multiplayer-
 import { ReturnOffer } from '@product/game-matchmaking-client/return-to-game-offer';
 import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, screen, within } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 import {
   frameFixture,
@@ -101,6 +101,42 @@ describe('live clock tenths precision', () => {
     expect(liveClockStepMs(4850)).toBe(50);
     expect(liveClockStepMs(15_300)).toBe(300);
   });
+});
+
+test('a third seat keeps its profile and rating slots through the result', () => {
+  const [finished, setFinished] = createSignal(false);
+  const view = renderMatchFrame(frameFixture(), () => (
+    <MultiplayerSeat
+      game={{
+        ...MATCH,
+        red_id: 'carol',
+        red_rating: '1520',
+        red_rating_diff: -8,
+        outcome: finished() ? 'white' : 'ongoing',
+      }}
+      position={MATCH.fen}
+      side="red"
+      own={false}
+      near={false}
+      viewer={VIEWER}
+    />
+  ));
+  const chip = view.getByTestId('multiplayer-seat-red');
+  expect(chip.dataset['profileId']).toBe('carol');
+  const rating = view.getByTestId('multiplayer-seat-red-rating');
+  const name = rating.parentElement?.querySelector(
+    '[data-component="NameText"]'
+  );
+  expect(name).toBeTruthy();
+  expect(view.queryByTestId('multiplayer-seat-red-rating-diff')).toBeNull();
+  setFinished(true);
+  flush();
+  expect(view.getByTestId('multiplayer-seat-red-rating')).toBe(rating);
+  expect(rating.parentElement?.lastElementChild).toBe(rating);
+  expect(chip.querySelector('[data-component="NameText"]')).toBe(name ?? null);
+  expect(view.getByTestId('multiplayer-seat-red-rating-diff').textContent).toBe(
+    '-8'
+  );
 });
 
 describe('player seats ratings and post-game deltas', () => {

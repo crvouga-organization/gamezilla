@@ -54,7 +54,7 @@ import {
   useMatchedCues,
   useRatingChangeCue,
 } from './use-matched-cues';
-import { useMatchedGameReady } from './use-matched-game-ready';
+import { useBoardReadiness } from './use-matched-game-ready';
 import { useMatchedGamesLeft } from './use-matched-games-left';
 import { useMultiplayerControls } from './use-multiplayer-controls';
 import { useMultiplayerData } from './use-multiplayer-data';
@@ -381,7 +381,10 @@ function useMatchContent(props: ScreenProps) {
     if (!game) return false;
     return (
       (rules.turnsForPosition(game.fen)?.hands !== undefined &&
-        screen.hand.isLoading()) ||
+        (screen.hand.isLoading() ||
+          (game.outcome === 'ongoing' &&
+            multiplayerSideOf(game, data.myId()) !== null &&
+            screen.hand.hand() === null))) ||
       (rules.forPosition(game.fen).setup !== undefined &&
         screen.setup.isLoading())
     );
@@ -446,6 +449,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
   const { data, controls } = props;
   const content = useMatchContent(props);
   const { sync, screen } = content;
+  useBoardReadiness(data, content.boardPending);
   const devicePending = useDevicePending(screen.stage);
   return (
     <>
@@ -508,17 +512,6 @@ export default function MultiplayerScreen(props: {
   const data = useMultiplayerData(() => props.gameId, optimistic);
   const controls = useMultiplayerControls(data, optimistic);
   const view = useOwnBoard(data.game);
-  useMatchedGameReady(() => {
-    const gameId = data.stored()?.id ?? null;
-    return {
-      seeking: data.seeksForSpace(),
-      waiting: data.search()?.standing === 'waiting',
-      matched: data.search()?.standing === 'matched',
-      settled: !data.scopeLoading() && !data.loading(),
-      gameId,
-      playable: gameId !== null && data.game()?.id === gameId,
-    };
-  });
   return (
     <MultiplayerContent
       title={props.title}

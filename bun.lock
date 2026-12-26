@@ -641,6 +641,7 @@
         "@platform/sql-shared": "workspace:*",
       },
       "devDependencies": {
+        "@platform/async-shared": "workspace:*",
         "@platform/db-schema-postgres-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
@@ -8761,6 +8762,8 @@
         "@platform/keyword-shared": "workspace:*",
         "@platform/matchmaking-shared": "workspace:*",
         "@platform/matchmaking-sql-shared": "workspace:*",
+        "@platform/sql-client-shared": "workspace:*",
+        "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
       },

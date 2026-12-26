@@ -1,6 +1,6 @@
 import { storedContextId } from '@platform/conformance-server/stored-contexts';
 import type { SyntheticCheck } from './synthetic-checks';
-import { SYNTHETIC_CHECKS } from './synthetic-checks';
+import { MATCHMAKING_CHECKS, SYNTHETIC_CHECKS } from './synthetic-checks';
 
 type ContextCoverage =
   | { readonly kind: 'watched'; readonly checks: readonly SyntheticCheck[] }
@@ -22,6 +22,7 @@ const GAME_JOURNEYS: readonly SyntheticCheck[] = [
   'journeys.hearts-first-trick',
   'journeys.hearts-start',
   'journeys.light-cycles-start',
+  ...MATCHMAKING_CHECKS,
   'journeys.multiplayer-game',
   'journeys.numberlink-packs',
   'journeys.pong-game',
@@ -53,7 +54,7 @@ const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
   friends: watched('friends.friends-health'),
   play: watched(...GAME_JOURNEYS),
   journeys: watched(...GAME_JOURNEYS, 'journeys.join-and-offline'),
-  matchmaking: watched('journeys.multiplayer-game'),
+  matchmaking: watched('journeys.multiplayer-game', ...MATCHMAKING_CHECKS),
   observatory: watched('observatory.observatory-health'),
   profile: watched('profile.finding-a-person', 'profile.profile-health'),
   puzzles: watched(
