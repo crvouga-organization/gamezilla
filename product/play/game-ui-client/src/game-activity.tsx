@@ -401,11 +401,6 @@ type Session = Round & {
   history?: JSX.Element;
   seats?: number | undefined;
 };
-function sessionMark(session: Session) {
-  const mark = taskMark(session);
-  if ((session.seats ?? 0) < 3) return mark;
-  return { ...mark, 'seats-3plus': 'true' };
-}
 function taskMark(round: Round) {
   if (round.task === 'match') return { 'can-flip': String(round.canFlip) };
   if (round.task === 'search') return { 'match-search': 'true' };
@@ -465,7 +460,8 @@ export function PlaySession(props: Session): JSX.Element {
     <GameBoardTemplate
       activity={sessionActivity(props)}
       deferBoard={props.task === 'preparation' || props.task === 'play'}
-      dataSet={sessionMark(props)}
+      seatCount={props.seats}
+      dataSet={taskMark(props)}
       status={props.status}
       statusSpokenOnly={props.task === 'review' && props.turnExplained}
       notices={props.notices}

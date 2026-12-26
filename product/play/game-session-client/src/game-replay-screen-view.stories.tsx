@@ -150,9 +150,9 @@ export const NoMoves: Story = {
 export const JumpToMove: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByTestId('game-history-review-move-3')
-    );
+    const move = await canvas.findByTestId('game-history-review-move-3');
+    await expect(move).toBeVisible();
+    await userEvent.click(move);
     await expect(args.onSeek).toHaveBeenCalledWith(3);
   },
 };

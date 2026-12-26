@@ -12,17 +12,21 @@ import {
 type BoardSlots = {
   information: JSX.Element;
   deferBoard: boolean;
+  seatCount: number | undefined;
 };
 
 const Slots = createContext<BoardSlots>({
   information: undefined,
   deferBoard: false,
+  seatCount: undefined,
 });
 
 export type GameBoardTemplateProps = Omit<FixedGameSessionProps, 'children'> & {
   /** Keep one GameBoardSurface mounted while the surrounding slots change. */
   children: JSX.Element;
-  /** Delay expensive game input until the command bar is ready. */
+  /** Reserve the compact player rail before a deferred board mounts. */
+  seatCount?: number | undefined;
+  /** Playfield waits for the command bar before mounting expensive game input. */
   deferBoard?: boolean | undefined;
 };
 
@@ -32,11 +36,21 @@ export type GameBoardTemplateProps = Omit<FixedGameSessionProps, 'children'> & {
  */
 export function GameBoardTemplate(props: GameBoardTemplateProps): JSX.Element {
   return (
-    <FixedGameSession {...props}>
+    <FixedGameSession
+      {...props}
+      dataSet={
+        (props.seatCount ?? 0) >= 3
+          ? { ...props.dataSet, 'seats-3plus': 'true' }
+          : props.dataSet
+      }
+    >
       {(information) => (
         <Slots
           value={{
             information,
+            get seatCount() {
+              return props.seatCount;
+            },
             get deferBoard() {
               return props.deferBoard === true;
             },
@@ -58,5 +72,11 @@ export function GameBoardSurface(
   props: Omit<GameBoardStageProps, 'information' | 'preview' | 'previewLabel'>
 ): JSX.Element {
   const slots = useContext(Slots);
-  return <GameBoardStage {...props} information={slots.information} />;
+  return (
+    <GameBoardStage
+      {...props}
+      seatCount={props.seatCount ?? slots.seatCount}
+      information={slots.information}
+    />
+  );
 }

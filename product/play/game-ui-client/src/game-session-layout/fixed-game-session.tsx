@@ -239,6 +239,7 @@ function StageControls(props: StageControlsProps): JSX.Element {
       data-game-slot="controls"
       data-component="GameControls"
       data-bar=""
+      data-controls-covered={props.source.controlsCovered ? '' : undefined}
       inert={props.covered ? true : undefined}
       aria-hidden={props.covered ? 'true' : undefined}
     >
