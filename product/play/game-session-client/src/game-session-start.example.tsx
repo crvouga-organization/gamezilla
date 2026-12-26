@@ -145,7 +145,6 @@ export function FriendsNavigationExample(props: {
           screenId="game-home"
           gameId={games.connectFour}
           title="Connect Four"
-          subtitle="Drop discs and line up four"
           choices={[
             {
               key: 'vs-human',

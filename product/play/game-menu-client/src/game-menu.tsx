@@ -1,7 +1,6 @@
 import { useShownChoice } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { gameSides } from '@platform/turn-game-shared/game-rules';
 import {
   useLocalSearchParams,
   useNavigationState,
@@ -73,13 +72,6 @@ function menuBackLabel(
   if (screen === 'home') return games;
   if (screen === 'lesson') return syllabus;
   return gameTitle;
-}
-
-function seats(game: GameClient): number | undefined {
-  const registration = game.shared.registration;
-  return registration === undefined
-    ? undefined
-    : gameSides(registration.rules).length;
 }
 
 function openMenuPlace(
@@ -183,7 +175,6 @@ function GameChoices(props: {
         gameId={props.game.shared.id}
         active={props.active}
         subtitle={<Subtitle />}
-        players={seats(props.game)}
         Study={props.game.presentation?.Study}
         lesson={props.game.lesson}
         cues={props.game.puzzlePacks?.cues ?? props.game.presentation?.cues}

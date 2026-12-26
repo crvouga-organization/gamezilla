@@ -12,7 +12,6 @@ const meta = {
     screenId: 'game-home',
     title: 'Connect Four',
     gameId: 'connect-four',
-    subtitle: 'Drop discs and line up four',
     choices: [
       {
         key: 'multiplayer',
@@ -36,6 +35,13 @@ const meta = {
         caption: 'Review your games, wins and draws',
         destination: 'history',
         dataSet: { testid: 'choice-history' },
+        onClick: fn(),
+      },
+      {
+        key: 'settings',
+        title: 'Settings',
+        destination: 'settings',
+        dataSet: { testid: 'choice-settings' },
         onClick: fn(),
       },
     ],
