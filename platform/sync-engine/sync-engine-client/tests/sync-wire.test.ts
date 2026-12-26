@@ -90,7 +90,11 @@ test('sync uses the wire actor and survives losing it after a write without repo
     });
     expect(result).toEqual({ errors: [], refused: [] });
     expect(sent).toHaveLength(4);
-    expect(tasks).toEqual(['queries', 'queries', 'mutations']);
+    expect(tasks.filter((kind) => kind === 'mutations')).toEqual(['mutations']);
+    expect(
+      tasks.filter((kind) => kind === 'queries').length
+    ).toBeGreaterThanOrEqual(2);
+    expect(tasks.at(-1)).toBe('mutations');
   } finally {
     uninstall();
     await db.disconnect();

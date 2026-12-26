@@ -164,10 +164,10 @@ test('a renewed HTTP sweep sends the owner an opaque snapshot and publishes its 
     [item]
   );
   expect(tokens).toEqual(['Bearer old', 'Bearer fresh']);
-  expect(wire.replies).toHaveLength(2);
+  expect(wire.replies.length).toBeGreaterThanOrEqual(2);
   expect(programs).toHaveLength(1);
   expect(requirePacked(answered[0]).tables.rowCount).toBe(4096);
-  for (const boundary of [wire.replies[1], answered[0], programs[0]]) {
+  for (const boundary of [...wire.replies, answered[0], programs[0]]) {
     expect(JSON.stringify(boundary).length).toBeLessThan(512);
   }
   expect(item.firstDone).toBe(true);

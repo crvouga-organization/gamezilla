@@ -22,6 +22,7 @@ import {
   syncLimitError,
   throwForServerError,
   warmSyncWire,
+  warmSyncWireReady,
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
@@ -447,7 +448,8 @@ function primeRoute(
     .then(
       () => undefined,
       () => undefined
-    );
+    )
+    .then(() => warmSyncWireReady());
 }
 
 export function createSyncHttpClient(

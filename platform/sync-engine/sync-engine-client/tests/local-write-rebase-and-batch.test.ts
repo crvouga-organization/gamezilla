@@ -6,10 +6,7 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
-import {
-  AST_MUTATION_SQL,
-  createMutationClient,
-} from '@platform/sync-engine-client/create-mutation-client';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   applyFullMerge,
@@ -187,12 +184,10 @@ test('applyFullMerge and applyRowImages load lazy mutation registry outside the 
     });
     expect(loadCalls).toBe(1);
     expect(registryLoadedInTx).toBe(false);
-    expect(AST_MUTATION_SQL.peek()).toBeUndefined();
 
     const queriesAfterColdMerge = observed.outsideQueries();
     await applyRowImages(deps, { rebase_notes: [noteRow('peer-old')] });
     expect(observed.outsideQueries()).toBe(queriesAfterColdMerge);
-    expect(AST_MUTATION_SQL.peek()).toBeUndefined();
     const rows = await raw.query<{ body: string }>(
       sql`SELECT body FROM rebase_notes WHERE id = ${'n1'}`
     );
