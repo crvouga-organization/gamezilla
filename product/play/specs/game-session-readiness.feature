@@ -2,6 +2,14 @@
 Feature: Become ready and start a game session
   When the participants have set up a game session, its creator wants to start it only after they agree, so nobody begins with a missing participant or a set-up they did not see.
 
+  Navigation follows Menu ↔ Setup ↔ Play. A mode has one setup screen.
+  Friends can choose settings, invite people, fill seats and become ready there.
+  Opening setup alone creates no session. Creating or joining a table keeps the
+  same setup visible until play begins. Back is the only pre-start exit. It clears
+  pending setup when authorized and returns directly to the menu, even if a cancelled update arrives first.
+  Failure leaves setup available for retry. Reopening starts in setup without
+  showing the cancelled game. Leaving live play still requires its safeguards.
+
   Rule: Every person in the game session is ready for its current set-up
 
     Scenario: The second person makes a complete game startable

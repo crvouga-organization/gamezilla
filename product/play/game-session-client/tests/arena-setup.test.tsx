@@ -15,7 +15,7 @@ import {
 } from '@product/game-session-shared/game-session-state';
 import { TournamentsAttr } from '@product/game-session-shared/space-tournament';
 import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { FrameScenario, hostSetup, setupProps } from './frame-fixture';
 import { SyncedClock } from './synced-clock-fixture';
@@ -112,7 +112,7 @@ test('only a matching Arena setup loses Start at the deadline and leaves cancell
   flush();
   expect(screen.queryByTestId('game-session-cancel')).toBeNull();
   expect(screen.getByTestId('game-session-startable').textContent).toContain(
-    'host can cancel'
+    'host can go back'
   );
   setHost(true);
   for (const other of [game, { ...game, tournamentPairing: 'other' }]) {
@@ -122,6 +122,5 @@ test('only a matching Arena setup loses Start at the deadline and leaves cancell
   }
   change(paired);
   flush();
-  fireEvent.click(screen.getByTestId('game-session-cancel'));
-  expect(screen.getByTestId('game-session-cancel-confirm')).toBeEnabled();
+  expect(screen.queryByTestId('game-session-cancel')).toBeNull();
 });

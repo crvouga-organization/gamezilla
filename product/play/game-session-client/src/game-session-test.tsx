@@ -68,7 +68,7 @@ function testReadout(props: TestProps, receipt: TestReceipt): string {
   const latest = model.visible().current;
   return JSON.stringify({
     ...model.games(),
-    cancelledId: latest?.status === 'cancelled' ? latest.id : null,
+    cancelled: latest?.status === 'cancelled' ? latest : null,
     error: model.error() || review.error(),
     myId: model.myId(),
     members: model.members(),
