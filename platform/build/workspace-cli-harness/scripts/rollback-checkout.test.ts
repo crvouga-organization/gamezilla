@@ -1,4 +1,6 @@
+// @io-wall-ok network clock
 import { expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
@@ -59,6 +61,58 @@ test.each(['rollback', 'promote', 'recover'])(
     }
   }
 );
+
+// regression: integrity-checkout-stall-spent-the-release-budget
+test('release checkout aborts a silent git fetch stall so the retry can finish inside the budget', () => {
+  const deploy = requireRecord(
+    Bun.YAML.parse(
+      readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8')
+    ),
+    'deploy workflow'
+  );
+  const env = requireRecord(deploy['env'], 'deploy workflow env');
+  expect(env['GIT_HTTP_LOW_SPEED_LIMIT']).toBe('1000');
+  expect(env['GIT_HTTP_LOW_SPEED_TIME']).toBe('20');
+
+  const cache = join(ROOT, '.cache');
+  mkdirSync(cache, { recursive: true });
+  const fixture = mkdtempSync(join(cache, 'release-checkout-stall-'));
+  const server = Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    fetch() {
+      return new Promise(() => {});
+    },
+  });
+  try {
+    expect(spawnSync('git', ['init', '-q'], { cwd: fixture }).status).toBe(0);
+    const started = Date.now();
+    const stalled = spawnSync(
+      'git',
+      [
+        'fetch',
+        '--depth=1',
+        `http://127.0.0.1:${String(server.port)}/repo`,
+        'HEAD',
+      ],
+      {
+        cwd: fixture,
+        env: {
+          ...process.env,
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000',
+          GIT_HTTP_LOW_SPEED_TIME: '2',
+        },
+        timeout: 8_000,
+      }
+    );
+    expect(stalled.status).not.toBe(0);
+    expect(Date.now() - started).toBeLessThan(6_000);
+    expect(stalled.stderr.toString()).toMatch(/too slow/i);
+  } finally {
+    server.stop(true);
+    removeTree(fixture, { whenLocked: 'leave' });
+  }
+});
 
 test('release data skips bulky documentation while integrity scans the full tree', () => {
   const deploy = requireRecord(
