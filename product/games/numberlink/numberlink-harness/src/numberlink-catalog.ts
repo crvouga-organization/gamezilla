@@ -241,7 +241,8 @@ async function openDaily(s: ContentHarness, view: View, label: string) {
   await click(s, view, 'game-choice-puzzle-library');
   await waitForContent(
     s,
-    async () => view.queryByTestId('puzzle-pack-daily-play')?.textContent === label
+    async () =>
+      view.queryByTestId('puzzle-pack-daily-play')?.textContent === label
   );
   await click(s, view, 'puzzle-pack-daily-play');
   await waitForContent(

@@ -17,7 +17,9 @@ export function createPuzzlePacksCatalog(
   for (const game of games) {
     if (game.puzzlePacks === undefined) continue;
     if (content.has(game.id))
-      throw new Error(`Duplicate puzzle content game: ${game.id}`);
+      throw new Error(
+        `Duplicate Puzzle Packs registration for game ${game.id}`
+      );
     assertPuzzlePacksRegistration(game.id, game.puzzlePacks);
     content.set(game.id, game.puzzlePacks);
   }
