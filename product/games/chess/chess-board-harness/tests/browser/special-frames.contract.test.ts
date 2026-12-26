@@ -7,17 +7,20 @@ import type {
   Point,
   SpecialFrame,
 } from './special-frame-fixtures';
-import { SPECIAL_FRAMES, specialFrameRead } from './special-frame-fixtures';
+import {
+  SPECIAL_FRAMES,
+  specialFrameLowEndMoveScript,
+  specialFrameRead,
+  specialFrameResetScript,
+  specialFrameStartScript,
+} from './special-frame-fixtures';
 
 const browser = useBrowserExample();
 
-async function act(script: string) {
-  await browser.view.evaluate(
-    `(() => { ${script}; return window.boardExample.paint(); })()`
-  );
-}
 async function raster() {
-  await act('document.querySelector("[data-testid=browser-board]").focus()');
+  await browser.view.evaluate(
+    '(() => { document.querySelector("[data-testid=browser-board]").focus(); return window.boardExample.paint(); })()'
+  );
   return new Bun.Image(await browser.view.screenshot())
     .png({ compressionLevel: 0 })
     .buffer();
@@ -105,9 +108,16 @@ for (const fixture of SPECIAL_FRAMES)
         : [`${piece.color}${piece.type}@${square}`];
     }).sort();
     for (const size of [196, 639.5])
-      for (const orientation of ['white', 'black']) {
-        await act(
-          `window.boardExample.reset({fen:${JSON.stringify(fixture.fen)},size:${size},orientation:"${orientation}",showCoordinates:false}); window.boardExample.move('${fixture.from}','${fixture.to}'); ${fixture.promotion === undefined ? '' : `document.querySelector('[data-testid="browser-board-promotion-q"]').click(); window.boardExample.freeze(0)`}; document.querySelector('[data-testid="browser-board"]').focus()`
+      for (const orientation of ['white', 'black'] as const) {
+        await browser.view.evaluate(
+          specialFrameStartScript({
+            fen: fixture.fen,
+            size,
+            orientation,
+            from: fixture.from,
+            to: fixture.to,
+            promotion: fixture.promotion,
+          })
         );
         let previous: SpecialFrame | undefined;
         for (const time of [0, 50, 100, 150]) {
@@ -123,12 +133,18 @@ for (const fixture of SPECIAL_FRAMES)
           checkFrame(frame, time, previous, move);
           previous = frame;
         }
-        await act(
-          'window.boardExample.advance(150); document.getAnimations().forEach((animation) => animation.finish())'
+        await browser.view.evaluate(
+          '(() => { window.boardExample.advance(150); document.getAnimations().forEach((animation) => animation.finish()); return window.boardExample.paint(); })()'
         );
         const completed = await raster();
-        await act(
-          `window.boardExample.reset({fen:${JSON.stringify(chess.fen())},size:${size},orientation:"${orientation}",showCoordinates:false,animations:false})`
+        await browser.view.evaluate(
+          specialFrameResetScript({
+            fen: chess.fen(),
+            size,
+            orientation,
+            showCoordinates: false,
+            animations: false,
+          })
         );
         expect((await raster()).equals(completed)).toBe(true);
       }
@@ -138,8 +154,14 @@ test('a two-core profile keeps the captured pawn opaque until the slide complete
   // regression: browser-frame-contract-host-capabilities
   const fixture = SPECIAL_FRAMES.find((frame) => frame.name === 'en passant');
   if (fixture === undefined) throw new Error('Missing en passant fixture');
-  await act(
-    `window.boardExample.reset({fen:${JSON.stringify(fixture.fen)},size:196}); window.boardExample.lowEndDevice(true); window.boardExample.move('e5','f6'); window.boardExample.freeze(150)`
+  await browser.view.evaluate(
+    specialFrameLowEndMoveScript({
+      fen: fixture.fen,
+      size: 196,
+      from: 'e5',
+      to: 'f6',
+      freezeMs: 150,
+    })
   );
   const frame = await browser.view.evaluate<SpecialFrame>(
     specialFrameRead([{ from: 'e5', to: 'f6' }])
@@ -151,7 +173,9 @@ test('a two-core profile keeps the captured pawn opaque until the slide complete
     throw new Error('Missing capture frame');
   expect(ghost.opacity).toBe(1);
   aligned(moving.piece, moving.destination);
-  await act('window.boardExample.advance(150)');
+  await browser.view.evaluate(
+    '(() => { window.boardExample.advance(150); return window.boardExample.paint(); })()'
+  );
   expect(
     (await browser.view.evaluate<SpecialFrame>(specialFrameRead([]))).ghosts
   ).toHaveLength(0);
