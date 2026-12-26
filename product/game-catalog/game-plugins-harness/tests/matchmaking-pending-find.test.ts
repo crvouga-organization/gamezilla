@@ -53,8 +53,10 @@ async function prepare(s: OpenHarness, pool: Pool) {
   }
   await s.apply(openFindingAnOpponent, actor, gameId);
   const ui = await s.read(actorUi, actor);
-  if (!pool.clock.endsWith('/play'))
+  if (!pool.clock.endsWith('/play')) {
+    await ui.get('multiplayer-clock-select').tap();
     await ui.get('multiplayer-time-control-5-0').tap();
+  }
   await ui.get('multiplayer-find').wait('enabled');
   expect(await s.read(waitingSearchCount)).toBe(pool.people.length - 1);
   return ui;
@@ -108,8 +110,10 @@ test.each(queues)(
     expect((await s.read(storedMultiplayerSnapshot)).games).toHaveLength(0);
     expect(await s.read(waitingSearchCount)).toBe(pool.people.length - 1);
 
-    if (!pool.clock.endsWith('/play'))
+    if (!pool.clock.endsWith('/play')) {
+      await ui.get('multiplayer-clock-select').tap();
       await ui.get('multiplayer-time-control-5-0').tap();
+    }
     await find.tap();
     const board = ui.get('multiplayer-game');
     await board.expect.visible();

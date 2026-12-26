@@ -182,11 +182,10 @@ test('storybook integration: a focused Minimize button keeps the choosing headin
 
 type ActionName = string | RegExp;
 
-function spaceActions(width: number, end: string): readonly ActionName[] {
+function spaceActions(end: string): readonly ActionName[] {
   return [
-    ...(width >= 1024 ? ['Space settings'] : []),
+    'Space settings',
     /^People(?:, \d+)? in this space/,
-    'Space activity',
     'Minimize space',
     end,
   ];
@@ -214,7 +213,7 @@ async function expectSpaceActions(
   end: string
 ): Promise<void> {
   await open(page, `screens-space-home--${story}`, width);
-  const names = spaceActions(width, end);
+  const names = spaceActions(end);
   const bar = page.locator('[data-space-row="actions"]');
   const buttons = bar.locator('[data-space-row="tools"] button');
   await expect(buttons).toHaveCount(names.length);
@@ -222,17 +221,16 @@ async function expectSpaceActions(
   if (!back) throw new Error('Missing Back button');
   const backMiddle = back.y + back.height / 2;
   let previousRight = back.x + back.width;
-  if (width < 1024) {
-    const place = bar.locator('[data-space-row="place"] button');
-    await expect(place).toHaveAccessibleName(/space settings$/);
-    const box = await expectTarget(width, place, backMiddle);
-    expect(box.x).toBeGreaterThanOrEqual(previousRight);
-    previousRight = box.x + box.width;
-  }
+  const icon = bar.getByRole('button').first().locator('svg').first();
+  const iconSize = await icon.boundingBox();
+  expect(iconSize).toBeTruthy();
   for (const [index, name] of names.entries()) {
     const button = buttons.nth(index);
     await expect(button).toHaveAccessibleName(name);
     const box = await expectTarget(width, button, backMiddle);
+    const glyph = await button.locator('svg').first().boundingBox();
+    expect(glyph?.width).toBe(iconSize?.width);
+    expect(glyph?.height).toBe(iconSize?.height);
     expect(box.x).toBeGreaterThanOrEqual(previousRight);
     previousRight = box.x + box.width;
   }

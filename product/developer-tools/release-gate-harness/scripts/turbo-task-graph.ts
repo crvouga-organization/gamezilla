@@ -6,6 +6,7 @@ import { parseChecked } from '@platform/workspace-cli-harness/checked-shape';
 import {
   MAX_CONTRACT_PARTS,
   MAX_SPEC_PARTS,
+  UNIT_PART_TASKS,
 } from '@platform/workspace-cli-harness/test-parts';
 import { RELEASE_JOURNEY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-run';
 import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
@@ -83,10 +84,7 @@ export const VERIFY_LEAVES = [
     (_, index) => `test:contract:${String(index)}`
   ),
   ...SPEC_PART_TASKS,
-  'test:unit:1',
-  'test:unit:2',
-  'test:unit:3',
-  'test:unit:4',
+  ...UNIT_PART_TASKS,
   '@apps/stack#verify:worker-retirement',
   ...RELEASE_JOURNEY_TASKS,
   '@apps/stack#verify:bundle-budget',

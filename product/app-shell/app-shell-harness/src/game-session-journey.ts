@@ -17,7 +17,7 @@ async function openConnectedGameSession(ui: Driver): Promise<void> {
 
 export async function prepareGameSession(ui: Driver): Promise<void> {
   await openConnectedGameSession(ui);
-  await expectVisible(ui, 'game-session-start');
+  await expectStartable(ui);
 }
 
 export async function startGameSession(ui: Driver): Promise<void> {
@@ -209,7 +209,7 @@ export async function becomeReady(ui: Driver): Promise<void> {
 }
 
 export async function expectStartable(ui: Driver): Promise<void> {
-  await ui.get('game-session-startable').expect.text('Ready to start.', {
+  await ui.get('game-session-start').wait('enabled', {
     timeoutMs: JOURNEY_WAIT_MS,
   });
 }

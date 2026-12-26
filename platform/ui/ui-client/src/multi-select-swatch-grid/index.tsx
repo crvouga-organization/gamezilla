@@ -8,6 +8,7 @@ import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Checkbox } from '@ui-sdk/solid/checkbox';
 import { Toggle } from '@ui-sdk/solid/toggle';
 import { createSignal, For, Show } from 'solid-js';
+import { FieldName } from '../field-label/index';
 import { TextInput } from '../text-input/index';
 import { useUiCue } from '../theme-context/index';
 
@@ -218,7 +219,7 @@ export function MultiSelectSwatchGrid(
       class="box gap-2 py-2"
       {...dataAttrs({ component: 'MultiSelectSwatchGrid', ...props.dataSet })}
     >
-      <label class="text textLabel">{props.label}</label>
+      <FieldName>{props.label}</FieldName>
       <div class="box flex-row flex-wrap gap-2 items-center" role="group">
         <Show when={props.defaultPalette}>
           {(palette) => (

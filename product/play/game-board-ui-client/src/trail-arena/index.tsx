@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import { dataAttrs } from '@platform/ui-shared/component-id';
+import { CycleHull } from '@product/game-ui-client/game-tile/puzzle-art';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import {
@@ -15,6 +16,7 @@ import {
   FOLLOW_ZOOM,
   followAxis,
   glideTrailCells,
+  headingRotation,
   type TrailShape,
   trailShapes,
   withoutGlidingHeads,
@@ -33,6 +35,8 @@ import styles from './trail-arena.module.css';
 import {
   TRAIL_RIDER_INDICES,
   type TrailArenaProps,
+  type TrailCourse,
+  type TrailHeading,
   type TrailRider,
   type TrailRiderIndex,
 } from './types';
@@ -302,7 +306,7 @@ type FocusProps = {
 type FieldProps = FocusProps & { board: TrailArenaProps; arenaId: string };
 function ArenaDeck(props: {
   arenaId: string;
-  board: TrailArenaProps;
+  board: Pick<TrailArenaProps, 'width' | 'height'>;
   ground: number;
 }) {
   return (
@@ -563,5 +567,38 @@ function SpokenTurns(props: { board: TrailArenaProps }) {
         )}
       </For>
     </VisuallyHidden>
+  );
+}
+
+/** Render a non-interactive race layout with its starting riders. */
+export function TrailPreview(props: {
+  course: TrailCourse;
+  starts: readonly { x: number; y: number; heading: TrailHeading }[];
+}) {
+  const id = createUniqueId();
+  return (
+    <svg
+      width="100%"
+      aria-hidden="true"
+      viewBox={`0 0 ${props.course.width} ${props.course.height}`}
+    >
+      <ArenaPatterns arenaId={id} indices={[]} />
+      <ArenaDeck board={props.course} arenaId={id} ground={0} />
+      <CourseMarkers board={props.course} arenaId={id} />
+      <StormOverlay board={props.course} arenaId={id} />
+      <For each={TRAIL_RIDER_INDICES}>
+        {(index) => (
+          <Show when={props.starts[index]}>
+            {(start) => (
+              <g
+                transform={`translate(${start().x + 0.5} ${start().y + 0.5}) rotate(${headingRotation(start().heading)})`}
+              >
+                <CycleHull index={index} />
+              </g>
+            )}
+          </Show>
+        )}
+      </For>
+    </svg>
   );
 }

@@ -16,6 +16,7 @@ export { MenuSectionLayoutProvider };
 export type MenuSectionProps = {
   /** Section label above the rows, in sentence case. */
   title?: JSX.Element | undefined;
+  help?: JSX.Element;
   /** Explanatory note under the rows. */
   footer?: JSX.Element | undefined;
   /**
@@ -85,15 +86,28 @@ type ScreenSlot = ReturnType<typeof createScreenSlot>;
 
 function MenuSectionLabel(props: {
   readonly title: ScreenSlot;
+  readonly help: ScreenSlot;
   readonly description: ScreenSlot;
   readonly class: string;
 }): JSX.Element {
   return (
     <>
       <Show when={props.title.present()}>
-        <OutlineHeading class={`text textSectionLabel ${props.class}`}>
-          {props.title.content()}
-        </OutlineHeading>
+        <Show
+          when={props.help.present()}
+          fallback={
+            <OutlineHeading class={`text textSectionLabel ${props.class}`}>
+              {props.title.content()}
+            </OutlineHeading>
+          }
+        >
+          <div class="box flex-row items-center gap-1">
+            <OutlineHeading class="text textSectionLabel min-w-0 shrink">
+              {props.title.content()}
+            </OutlineHeading>
+            {props.help.content()}
+          </div>
+        </Show>
       </Show>
       <Show when={props.description.present()}>
         <p class={`text textCaption ${styles['sectionNote']}`}>
@@ -106,6 +120,7 @@ function MenuSectionLabel(props: {
 
 export function MenuSection(props: MenuSectionProps): JSX.Element {
   const layout = useMenuSectionLayout();
+  const help = createScreenSlot(() => props.help);
   const title = createScreenSlot(() => props.title);
   const description = createScreenSlot(() => props.description);
   const rows = (): JSX.Element => (
@@ -130,6 +145,7 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
             <div class="box gap-1">
               <MenuSectionLabel
                 title={title}
+                help={help}
                 description={description}
                 class="line-clamp-1"
               />
@@ -148,7 +164,12 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
         })}
       >
         <div class={styles['sectionAsideLabel']}>
-          <MenuSectionLabel title={title} description={description} class="" />
+          <MenuSectionLabel
+            title={title}
+            help={help}
+            description={description}
+            class=""
+          />
         </div>
         <div class="box gap-2 min-w-0">{rows()}</div>
       </section>

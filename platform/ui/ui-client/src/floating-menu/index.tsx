@@ -19,7 +19,6 @@ import type {
   FloatingMenuContentRow,
   FloatingMenuItemRow,
 } from '../floating-menu-content';
-import { estimateFloatingMenuHeight } from '../floating-menu-estimate-height';
 import {
   FloatingMenuDivider,
   FloatingMenuHeader,
@@ -29,7 +28,10 @@ import type {
   FloatingMenuInsets,
   FloatingMenuPlacement,
 } from '../floating-menu-position';
-import { floatingMenuBounds } from '../floating-menu-position';
+import {
+  estimateFloatingMenuHeight,
+  floatingMenuBounds,
+} from '../floating-menu-position';
 import { moveFocus } from '../move-focus';
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';

@@ -112,7 +112,7 @@ function mount(Child: () => JSX.Element) {
     presentation(race.id, [target, scoring]),
   ];
   renderWithI18n(() => (
-    <TaskContext scope="content">
+    <TaskContext>
       <TurnGamesProvider rules={rules} presentations={presentations}>
         <Child />
       </TurnGamesProvider>
@@ -139,32 +139,42 @@ function click(id: string) {
 test('any competitive rules and a locked default are distinct and changing games discards edits', () => {
   const { choice, change } = picker();
   expect(choice.selection()).toBeUndefined();
+  click('tournament-variant-choice');
   click('tournament-rules-fixed');
   expect(choice.selection()).toEqual([]);
+  click('game-session-option-score');
   click('game-session-option-score-bonus');
   click('game-session-option-target-increase');
+  click('tournament-variant-choice');
+  click('tournament-rules-fixed');
   expect(choice.selection()).toEqual(['bonus', '4']);
+  click('tournament-variant-choice');
   click('tournament-rules-any');
   expect(choice.selection()).toBeUndefined();
+  click('tournament-variant-choice');
   click('tournament-rules-fixed');
+  click('game-session-option-score');
   click('game-session-option-score-bonus');
   change('plain');
   flush();
-  expect(screen.queryByTestId('tournament-rules-fixed')).toBeNull();
+  expect(screen.queryByTestId('tournament-variant-choice')).toBeNull();
   expect(choice.selection()).toBeUndefined();
   change('race');
   flush();
   expect(choice.selection()).toBeUndefined();
-  expect(screen.queryByTestId('game-session-option-score-bonus')).toBeNull();
+  expect(screen.queryByTestId('game-session-option-score')).toBeNull();
 });
 
 test('cooperative scoring and incompatible combinations block creation until corrected', async () => {
   const { choice } = picker();
+  click('tournament-variant-choice');
   click('tournament-rules-fixed');
+  click('game-session-option-score');
   click('game-session-option-score-shared');
   expect(choice.selection()).toBeNull();
   expect(screen.getByTestId('tournament-rules-error')).toBeInTheDocument();
   await Promise.resolve();
+  click('game-session-option-score');
   click('game-session-option-score-regular');
   expect(choice.selection()).toEqual([]);
   await choice.apply('1');
@@ -180,7 +190,9 @@ test('cooperative scoring and incompatible combinations block creation until cor
 
 test('more than 32 stepper changes keep a short command list with the final choices', async () => {
   const { choice } = picker();
+  click('tournament-variant-choice');
   click('tournament-rules-fixed');
+  click('game-session-option-score');
   click('game-session-option-score-bonus');
   for (let i = 4; i <= 63; i++) {
     await choice.apply(String(i));
@@ -213,7 +225,7 @@ test('a locked tournament displays applied settings without controls and fails c
   expect(
     screen.queryByTestId('game-session-option-target-increase')
   ).toBeNull();
-  expect(screen.queryByTestId('game-session-option-score-regular')).toBeNull();
+  expect(screen.queryByTestId('game-session-option-score')).toBeNull();
   setOptions(['broken']);
   flush();
   expect(

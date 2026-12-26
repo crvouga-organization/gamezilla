@@ -204,6 +204,7 @@ export type ActionProps = ActionSource & {
   task?: ActionTask | undefined;
   cue?: UiCueChoice | undefined;
   name?: string | undefined;
+  describedBy?: string | undefined;
   selected?: boolean | undefined;
   expanded?: boolean | undefined;
   controls?: string | undefined;
@@ -243,6 +244,7 @@ export function Action(props: ActionProps): JSX.Element {
       loading={source()?.loading ?? props.pending}
       loadingLabel={source()?.loadingLabel ?? props.pendingLabel}
       aria-label={props.name}
+      aria-describedby={props.describedBy}
       aria-pressed={props.selected}
       aria-expanded={props.expanded}
       aria-controls={props.controls}
@@ -259,6 +261,7 @@ export function Action(props: ActionProps): JSX.Element {
 }
 
 const operations = {
+  'invite-to-play': UserPlusIcon,
   'randomize-seed': ShuffleIcon,
   'copy-seed': CopyIcon,
   'undo-wall': UndoIcon,

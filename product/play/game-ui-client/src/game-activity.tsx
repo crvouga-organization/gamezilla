@@ -11,17 +11,11 @@ export { useResultReveal } from './game-session-layout/game-result-dialog';
 
 type Topic =
   | {
-      topic:
-        | 'standings'
-        | 'rules'
-        | 'private-setup'
-        | 'match-moves'
-        | 'session-moves';
+      topic: 'standings' | 'private-setup' | 'match-moves' | 'session-moves';
     }
   | { topic: 'progress'; subject: JSX.Element };
 const chapters = {
   standings: { testid: 'profile-match-leaderboard' },
-  rules: { testid: 'game-session-setup-options' },
   'private-setup': undefined,
   'session-moves': {
     component: 'GameSessionReview',
@@ -33,7 +27,6 @@ const chapters = {
 function chapterName(request: Topic): JSX.Element {
   if (request.topic === 'progress') return request.subject;
   return {
-    rules: <Trans>Options</Trans>,
     standings: <Trans>Match leaderboard</Trans>,
     'match-moves': <Trans>Moves</Trans>,
     'session-moves': <Trans>Moves</Trans>,
@@ -521,5 +514,5 @@ export function PlaySession(props: Session): JSX.Element {
   );
 }
 export { SessionTerms } from './game-facts/index';
-export { RoomPuzzleStage } from './room-puzzle';
+export { PuzzleRunIntro, RoomPuzzleStage } from './room-puzzle';
 export { Audience } from './spectator-indicator/index';

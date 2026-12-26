@@ -47,10 +47,12 @@ export async function openGameSetupInSpace(
   await expectVisible(ui, Handles.gameChoices);
   await tap(ui, Handles.gameChoice(destination));
   if (gameId === family) return;
-  const mode = ui.get(Handles.gameMode(gameId));
-  await mode.tap({ timeoutMs: JOURNEY_WAIT_MS });
+  const mode = ui.get(Handles.gameModes);
+  if (!(await ui.get(Handles.gameMode(gameId)).isVisible()))
+    await tap(ui, Handles.gameModes);
+  await tap(ui, Handles.gameMode(gameId));
   for (let read = 0; read < MODE_READS; read += 1) {
-    if ((await mode.attribute('aria-checked')) === 'true') return;
+    if ((await mode.attribute('data-value')) === gameId) return;
     await mode.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
   }
   throw new Error(`${gameId} is not set up after choosing it`);

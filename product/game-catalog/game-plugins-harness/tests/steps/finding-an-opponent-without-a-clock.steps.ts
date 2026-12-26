@@ -72,7 +72,7 @@ async function withoutClock(w: HarnessWorld, actor: string) {
 
 Then('{actor} is not asked to choose a clock', async (w, actor: string) => {
   expect(await withoutClock(w, actor)).toMatchObject({
-    clockChoices: [],
+    clockChoiceShown: false,
     whiteClock: null,
     blackClock: null,
     clockDetail: null,
@@ -85,7 +85,7 @@ Then(
   async (w, actor: string, seconds: number) => {
     expect(await withoutClock(w, actor)).toMatchObject({
       waitingSeconds: String(seconds),
-      clockChoices: [],
+      clockChoiceShown: false,
       clockDetail: null,
     });
   }
@@ -120,7 +120,7 @@ Then(
       )
     );
     expect(view).toMatchObject({
-      clockChoices: [],
+      clockChoiceShown: false,
       whiteClock: null,
       blackClock: null,
       clockDetail: null,

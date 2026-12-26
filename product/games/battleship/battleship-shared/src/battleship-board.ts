@@ -110,6 +110,20 @@ export const PRESETS = {
   russian: '10.4332221111',
   armada: '12.543322211',
 } as const;
+const fleetMarks = {
+  [PRESETS.quick]: 'M6 9h14v4H6zM12 17h9v4h-9z',
+  [PRESETS.classic]: 'M6 6h4v15H6zM14 9h12v4H14zM15 17h8v4h-8z',
+  [PRESETS.russian]:
+    'M6 6h9v4H6zM19 6h6v4h-6zM7 14h4v7H7zM15 14h4v4h-4zM23 14h4v7h-4z',
+  [PRESETS.armada]: 'M5 6h22v4H5zM5 14h14v4H5zM23 14h4v7h-4z',
+  custom: 'M7 21l1-6L19 4l5 5-11 11zM21 3l2-2 5 5-2 2z',
+};
+export function fleetArt(value: keyof typeof fleetMarks) {
+  return {
+    lines: 'M5 25q3-3 6 0t6 0t6 0t5 0',
+    accent: fleetMarks[value],
+  };
+}
 const profiles = new Map<string, BoardSpec>();
 export type BoardSpec = {
   readonly key: string;

@@ -77,7 +77,7 @@ test.each([
   }
 );
 
-test('opening a table reserves the same status space as the ready command', () => {
+test('only live readiness reserves space for a status update', () => {
   const { container } = render(() => (
     <>
       <PreparationStep task="opening">Open table</PreparationStep>
@@ -92,5 +92,5 @@ test('opening a table reserves the same status space as the ready command', () =
     Array.from(docks, (dock) =>
       dock.querySelector('[data-lines]')?.getAttribute('data-lines')
     )
-  ).toEqual(['2', '2', undefined]);
+  ).toEqual([undefined, '2', undefined]);
 });

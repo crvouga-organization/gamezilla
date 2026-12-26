@@ -1,3 +1,4 @@
+import { UNIT_PART_TASKS } from './test-parts';
 import { workspace } from './workspace-tools';
 
 const STAGES = new Set(['pr', 'release', 'nightly']);
@@ -19,10 +20,7 @@ export const PR_TASKS: readonly string[] = [
   'tc',
   'lint',
   'test',
-  'test:unit:1',
-  'test:unit:2',
-  'test:unit:3',
-  'test:unit:4',
+  ...UNIT_PART_TASKS,
   ...workspace.verification.prPackages,
   '@platform/workspace-cli-harness#verify:secrets',
   '@platform/workspace-cli-harness#verify:actionlint',

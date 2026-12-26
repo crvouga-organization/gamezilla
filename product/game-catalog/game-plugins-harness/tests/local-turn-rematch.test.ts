@@ -17,6 +17,7 @@ async function openSharedChess(
   await s.apply(openGameSessions, 'alice', 'chess');
   const ui = await s.read(actorUi, 'alice');
   await ui.get('friend-device-local').tap();
+  await ui.get('friend-time').tap();
   await ui.get('friend-time-3+2').tap();
   await ui.get('game-session-create').tap();
   await ui.get('game-session-board').expect.visible();

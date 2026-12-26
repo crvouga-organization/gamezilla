@@ -93,7 +93,9 @@ type OptionEncoding = {
   readonly encoded: string;
 };
 
-function optionEncodings(option: GameOptionGroup): readonly OptionEncoding[] {
+function optionEncodings(
+  option: GameOptionGroup<unknown>
+): readonly OptionEncoding[] {
   if (option.kind === 'choice')
     return option.options.map(({ value }) => ({
       value,
@@ -105,7 +107,7 @@ function optionEncodings(option: GameOptionGroup): readonly OptionEncoding[] {
   }));
 }
 
-function assertOptionShape(id: string, option: GameOptionGroup): void {
+function assertOptionShape(id: string, option: GameOptionGroup<unknown>): void {
   const where = `${id}: frame option ${option.id}`;
   if (option.kind === 'count') {
     if (
@@ -124,7 +126,7 @@ function assertOptionShape(id: string, option: GameOptionGroup): void {
 
 function assertOptionRoundTrip(
   id: string,
-  option: GameOptionGroup,
+  option: GameOptionGroup<unknown>,
   rules: GamePositionRules
 ): void {
   const where = `${id}: frame option ${option.id}`;
@@ -147,7 +149,7 @@ function assertOptionRoundTrip(
 
 function assertOptions(
   id: string,
-  options: readonly GameOptionGroup[],
+  options: readonly GameOptionGroup<unknown>[],
   rules: GamePositionRules
 ): void {
   const ids = options.map((option) => option.id);

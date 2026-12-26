@@ -7,7 +7,11 @@ import { readGameSessionSeconds } from '@product/game-session-harness/game-sessi
 import { joinGameSessions } from '@product/game-session-harness/game-session-lineup';
 import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
-import { startSpace } from '@product/spaces-harness/space-actions';
+import {
+  closeSpaceMembers,
+  openSpaceMembers,
+  startSpace,
+} from '@product/spaces-harness/space-actions';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { bringToFront } from '@product/test-world-harness/observations';
@@ -32,7 +36,10 @@ async function expectBlocked(s: OpenHarness, field: 'minutes' | 'increment') {
       ? 'Enter a whole number from 1 to 180.'
       : 'Enter a whole number from 0 to 60.'
   );
+  await ui.get('play-friend-challenge').expect.hidden();
   for (const id of ['game-session-create', 'play-friend-challenge']) {
+    if (id === 'play-friend-challenge')
+      await s.apply(openSpaceMembers, 'alice');
     const control = ui.get(id);
     await control.expect.visible();
     expect(
@@ -42,6 +49,7 @@ async function expectBlocked(s: OpenHarness, field: 'minutes' | 'increment') {
       )
     ).toBe(false);
   }
+  await s.apply(closeSpaceMembers, 'alice');
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
   expect((await s.read(gameSessionView, 'bob')).current).toBeNull();
   const bob = await s.read(actorUi, 'bob');
@@ -81,6 +89,7 @@ test('Chess rejects invalid custom clocks before creating a table or inviting an
   await s.read(bringToFront, 'alice');
   const alice = await s.read(actorUi, 'alice');
   const custom = alice.get('friend-time-custom');
+  await alice.get('friend-time').tap();
   await custom.expect.text('Custom');
   await custom.tap();
   await setClock(s, '0', '4');
@@ -88,6 +97,7 @@ test('Chess rejects invalid custom clocks before creating a table or inviting an
   await setClock(s, '7', '61');
   await expectBlocked(s, 'increment');
   await setClock(s, '7', '4');
+  await s.apply(openSpaceMembers, 'alice');
   await alice.get('play-friend-challenge').tap();
   await alice
     .get('game-session-options')
@@ -132,12 +142,15 @@ test.each(
     await s.apply(openGameSessions, 'alice', gameId);
     const alice = await s.read(actorUi, 'alice');
     const create = alice.get('game-session-create');
+    await alice.get('friend-time').tap();
     await alice.get('friend-time-custom').tap();
     await setClock(s, '0', '4');
+    await alice.get('friend-time').tap();
     await alice.get('friend-time-5+0').tap();
     await alice.get('friend-custom-minutes').expect.hidden();
     await alice.get('friend-custom-increment').expect.hidden();
     await create.wait('enabled');
+    await alice.get('friend-time').tap();
     await alice.get('friend-time-custom').tap();
     await setClock(s, '7', '4');
     await create.tap();
@@ -153,9 +166,7 @@ test.each(
     expect(table?.minutes).toBe(7);
     expect(table?.increment).toBe(4);
     await options.tap();
-    await alice
-      .get('game-session-timed')
-      .expect.text('7 minutes a side, plus 4 seconds a move', { exact: false });
+    await alice.get('game-session-time').expect.text('Timed', { exact: false });
   },
   120_000
 );

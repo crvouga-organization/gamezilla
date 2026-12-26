@@ -2,8 +2,31 @@ import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { GameSessionChoice } from './game-session-choice';
 import { configureGameSession } from './game-session-configuration';
 import { soloGameSession } from './game-session-local';
-import { gameSessionBots } from './game-session-position';
-import type { GameSession } from './game-session-state';
+import {
+  DEFAULT_BOT_DIFFICULTY,
+  type GameSession,
+  type GameSessionSide,
+} from './game-session-state';
+
+export function seatBotLevels(
+  game: GameSession,
+  side: GameSessionSide,
+  rules: TurnGames
+) {
+  if (game.tournamentSeats || game.tournamentId || !game.sides.includes(side))
+    return undefined;
+  if (
+    game[side].kind !== 'bot' &&
+    !(
+      game.mode === 'vs-human' &&
+      game[side].kind === 'open' &&
+      game.sides.filter((each) => game[each].kind !== 'bot').length > 2
+    )
+  )
+    return undefined;
+  return rules.capability(rules.forPosition(game.fen).id, 'vs-bot')?.bots
+    .difficulties;
+}
 
 const PERSON_ONLY_OPERATIONS: readonly string[] = [
   'claim',
@@ -22,7 +45,11 @@ function modeRefusal(
   game: GameSession,
   choice: GameSessionChoice
 ): string | undefined {
-  if (game.mode === 'vs-human' && choice.operation === 'difficulty')
+  if (
+    game.mode === 'vs-human' &&
+    game.sides.length === 2 &&
+    choice.operation === 'difficulty'
+  )
     return 'choose Play Bots to play against a bot';
   if (
     game.mode === 'vs-bot' &&
@@ -30,6 +57,20 @@ function modeRefusal(
   )
     return 'choose Play Friend to play with another person';
   return undefined;
+}
+
+function offersDifficulty(
+  game: GameSession,
+  choice: Extract<GameSessionChoice, { operation: 'difficulty' }>,
+  rules: TurnGames
+): boolean {
+  const levels = seatBotLevels(game, choice.side, rules);
+  if (levels?.length === 0)
+    return (
+      game[choice.side].kind === 'open' &&
+      choice.difficulty === DEFAULT_BOT_DIFFICULTY
+    );
+  return levels?.includes(choice.difficulty) ?? false;
 }
 
 function optionRefusal(
@@ -40,7 +81,7 @@ function optionRefusal(
 ): string | undefined {
   if (
     choice.operation === 'difficulty' &&
-    !gameSessionBots(game, rules).difficulties.includes(choice.difficulty)
+    !offersDifficulty(game, choice, rules)
   )
     return 'difficulty not offered';
   if (

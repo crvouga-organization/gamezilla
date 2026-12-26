@@ -280,7 +280,7 @@ Proof: [source](../../product/app-shell/app-shell-server/src/shipped-match-contr
 
 present · 4/5
 
-Online choices are 1+0, 2+1, 3+0, 3+2, 5+0, 5+3, 10+0, 10+5, 15+10, 30+0, 30+20 and 1, 3 or 7 days a move. Private games can be untimed or 1 to 180 minutes with up to 60 seconds added. Chess search also accepts a custom increment of 0 to 30 seconds.
+The online clock selector groups presets by speed. Choices are 1+0, 2+1, 3+0, 3+2, 5+0, 5+3, 10+0, 10+5, 15+10, 30+0, 30+20 and 1, 3 or 7 days a move. Private games can be untimed or 1 to 180 minutes with up to 60 seconds added. Opening More time controls lets players set a custom increment of 0 to 30 seconds for live chess searches.
 
 **Why.** Covers bullet to daily and untimed; missing are sub-minute games and different clocks for each side.
 
@@ -826,13 +826,13 @@ Proof: [source](../../product/play/game-session-client/src/game-history.tsx), [s
 
 present · 4/5
 
-Friend and bot games offer separate devices or one device, side choice, and a clock of Untimed, 3+2, 5+0, 10+0 or a custom 1 to 180 minutes with 0 to 60 seconds added. Each game adds its own rules, for example Connect Four Pop Out on three boards. Matchmaking offers 11 live clocks and 1, 3 or 7 days for games with a clock.
+Setup selectors show the current mode or player count where a game offers alternatives. Matchmaking also has a casual or rated selector. Friend and bot games offer separate devices or one device, side choice, and a clock of Untimed, 3+2, 5+0, 10+0 or a custom 1 to 180 minutes with 0 to 60 seconds added. Each game adds its own rules, for example Connect Four Pop Out on three boards. Matchmaking offers 11 live clocks and 1, 3 or 7 days for games with a clock.
 
 **Why.** The depth of rule and clock choices across ten games beats most multi-game sites, although chess offers no variants at all.
 
 **Limits.** Friend games cannot use the 1, 3 or 7 day clocks.
 
-Proof: [source](../../product/play/game-session-client/src/play-setup-entry.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [source](../../product/play/game-session-client/src/clock-time-fields.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [test](../../product/play/game-session-client/tests/friend-clock.test.tsx), [spec](../../product/play/specs/finding-an-opponent-clock-choices.feature)
+Proof: [source](../../product/play/game-matchmaking-client/src/matchmaking-home-view.tsx), [source](../../product/spaces/spaces-client/src/game-setup-mode.tsx), [source](../../product/play/game-session-client/src/play-setup-entry.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [source](../../product/play/game-session-client/src/clock-time-fields.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [test](../../product/play/game-session-client/tests/friend-clock.test.tsx), [spec](../../product/play/specs/finding-an-opponent-clock-choices.feature)
 
 #### ours.game-setup-options.battleship
 
@@ -1970,13 +1970,13 @@ Proof: [source](../../product/spaces/spaces-client/src/recommended-spaces-sectio
 
 present · 4/5
 
-Solvers have a Glicko-2 puzzle rating between 400 and 3000. The next puzzle comes from within 100 to 200 points of it, wider when the rating is uncertain. Players can shift difficulty by up to 400 points in steps of 50, fix a rating, choose themes and filter by seen or failed.
+Solvers have a Glicko-2 puzzle rating between 400 and 3000. The next puzzle comes from within 100 to 200 points of it, wider when the rating is uncertain. Puzzle setup selectors let players shift difficulty by up to 400 points in steps of 50, fix a rating, choose themes and filter by seen or failed.
 
 **Why.** Proper rating maths with more control than most rivals give; the small catalogue limits how well it can match strong or narrow requests.
 
 **Limits.** Failed attempts can count as half solved, which blurs the measured strength. A new guest lost 169 points on the first revealed puzzle, without a warning that help costs rating.
 
-Proof: [source](../../product/play/game-puzzle-shared/src/rating.ts), [source](../../product/play/game-puzzle-shared/src/next-puzzle-selection.ts), [source](../../product/play/game-puzzle-shared/src/feed-config.ts), [test](../../product/play/game-puzzle-shared/tests/next-puzzle-selection.test.ts), [spec](../../product/games/chess/specs/puzzle-feed.feature), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-target-view.tsx), [source](../../product/play/game-puzzle-shared/src/rating.ts), [source](../../product/play/game-puzzle-shared/src/next-puzzle-selection.ts), [source](../../product/play/game-puzzle-shared/src/feed-config.ts), [test](../../product/play/game-puzzle-shared/tests/next-puzzle-selection.test.ts), [spec](../../product/games/chess/specs/puzzle-feed.feature), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended)
 
 #### ours.puzzle-adaptive-difficulty.numberlink
 
@@ -2230,13 +2230,13 @@ Proof: [source](../../product/play/game-puzzle-client/src/content-attempt-screen
 
 present · 3/5
 
-Find rated match in the menu of a game opens a clock choice and then searches among people who chose exactly the same game, rules and clock. There are 11 live clocks and 3 daily ones, 5+0 first. The person must be in a space of their own to search.
+Players can search with the displayed clock or open the selector to change it. The selector groups 11 live clocks and 3 daily clocks by speed. Search pairs people who chose the same game, rules and clock. The person must be in a space of their own to search.
 
 **Why.** Pairing itself is direct, but the space requirement and a separate queue for each clock spread a young player base very thinly.
 
 **Limits.** No choice such as any clock from 3 to 10 minutes exists.
 
-Proof: [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [test](../../product/play/game-matchmaking-client/tests/matchmaking-instant-ux.test.tsx), [spec](../../product/play/specs/finding-an-opponent.feature), [spec](../../product/play/specs/matched-game-watchers.feature), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice)
+Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [test](../../product/play/game-matchmaking-client/tests/matchmaking-instant-ux.test.tsx), [spec](../../product/play/specs/finding-an-opponent.feature), [spec](../../product/play/specs/matched-game-watchers.feature), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice)
 
 #### ours.rack-tools.word-tiles
 
@@ -2608,13 +2608,13 @@ Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-liv
 
 partial · 3/5
 
-Matchmaking shows common clocks as one-press choices, starts at 5+0 and remembers the last clock per game on this device. A space home shows up to four quick actions, at most two of them recent games. Friend setup has three clock presets, but a person cannot save a named setup of their own.
+Matchmaking starts at 5+0 and remembers the last clock per game on this device. Players can keep the displayed clock or open the selector for presets grouped by speed. More time controls reveals additional presets and, for live chess, a custom increment. A space home shows up to four quick actions, including up to two recent games. Friend and bot setup offer three timed presets, Untimed and a custom clock. Players cannot save a named setup.
 
 **Why.** Common clocks and the remembered choice work as expected; custom rule sets have to be rebuilt or found through a recent game.
 
 **Limits.** The remembered clock does not follow the account to another device.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
+Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
 
 #### ours.setup-presets.battleship
 

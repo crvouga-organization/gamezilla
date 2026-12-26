@@ -30,6 +30,7 @@ export type SpaceMemberRosterProps = {
   loading?: boolean | undefined;
   /** Hide offline access entries and action bar while spectating or paused. */
   presenceOnly?: boolean | undefined;
+  readonly onInvited?: (() => void) | undefined;
   /** Action bar shown below the people list (Add person and Share). */
   actions?: JSX.Element;
   /** Starts removing a guest; offered only to someone who may. */
@@ -114,6 +115,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
 
   return (
     <SpaceMemberRosterView
+      onInvited={props.presenceOnly ? undefined : props.onInvited}
       loading={props.loading}
       actions={props.presenceOnly === true ? undefined : props.actions}
       onRemove={canManage() ? props.onRemove : undefined}

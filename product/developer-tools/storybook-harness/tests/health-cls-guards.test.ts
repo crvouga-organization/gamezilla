@@ -15,7 +15,7 @@ test('semantic placeholder CSS only matches skeleton width values, never Avatar 
   expect(css).toContain('[data-placeholder="long"]');
 });
 
-test('compact SpaceBar reserves inline room for the session sync indicator so SpaceNameSettings does not shift', () => {
+test('compact SpaceBar reserves inline room for the session sync indicator so toolbar actions do not shift', () => {
   const css = readPkgCss(
     '../../../spaces/space-ui-client/src/space-shell/space-shell.module.css'
   );
@@ -47,7 +47,7 @@ test('compact SpaceBar keeps StatusIconSlot reserved at 390px and only collapses
 });
 
 // regression: phone-header-cuts-space-name
-test('on a phone the space name uses the connection mark’s place and gives way to it without moving', () => {
+test('the phone bar preserves the connection mark without a competing title', () => {
   const css = readPkgCss(
     '../../../spaces/space-ui-client/src/space-shell/space-shell.module.css'
   );
@@ -57,9 +57,8 @@ test('on a phone the space name uses the connection mark’s place and gives way
   expect(phoneBlock).toMatch(
     /^@container[^{]*\{\s*\.shell\[data-layout="compact"\]\s+\.statusPlace\s*\{[^}]*inline-size:\s*0;/
   );
-  expect(phoneBlock).toMatch(
-    /^[^@]*@container[^@]*\.spaceBarContext:has\(\.statusPlace \[role="status"\]\)\s+\.placeName\s*\{\s*visibility:\s*hidden;/
-  );
+  expect(css).not.toContain('.placeName');
+  expect(css).toMatch(/\.spaceBarWhere\s*\{[^}]*clip-path:\s*inset\(50%\)/);
 });
 
 test('seat GameClockValue keeps one box across active and inactive turns', () => {

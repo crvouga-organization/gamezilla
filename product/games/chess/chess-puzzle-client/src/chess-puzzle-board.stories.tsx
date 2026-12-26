@@ -369,8 +369,16 @@ export const OpeningDrills: Story = {
     await userEvent.clear(field);
     await userEvent.type(field, 'fork');
     await userEvent.click(await canvas.findByText('Fork'));
-    await expect(await canvas.findByText('2 chosen')).toBeInTheDocument();
     await userEvent.clear(field);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Themes' })
+    );
+    const summary = await canvas.findByText('2 chosen');
+    await expect(summary).toBeVisible();
+    await userEvent.click(summary);
+    await expect(
+      await canvas.findByPlaceholderText('Search themes…')
+    ).toBeVisible();
   },
 };
 

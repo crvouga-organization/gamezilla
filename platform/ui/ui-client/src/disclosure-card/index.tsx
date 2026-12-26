@@ -20,6 +20,9 @@ export type DisclosureCardProps = {
   defaultOpen?: boolean | undefined;
   /** Rendered as the toggle's `data-testid`. */
   toggleTestId?: string | undefined;
+  closeTestId?: string | undefined;
+  inline?: boolean;
+
   children: JSX.Element;
   dataSet?: ComponentDataSet | undefined;
 };
@@ -47,18 +50,25 @@ export function DisclosureCard(props: DisclosureCardProps): JSX.Element {
         setOpen(next);
       }}
       render={(attrs) => <section {...attrs} />}
-      class={`${styles['card']} cardPaint`}
+      class={`${styles['card']} ${props.inline ? styles['inline'] : 'cardPaint'}`}
+      data-settings={props.inline ? 'inline' : undefined}
       {...dataAttrs({ component: 'DisclosureCard', ...props.dataSet })}
     >
       <CollapsibleTrigger
         type="button"
         class={styles['trigger']}
-        data-testid={props.toggleTestId}
+        data-testid={
+          open() && props.closeTestId ? props.closeTestId : props.toggleTestId
+        }
       >
         <span class={styles['heading']}>
-          <span class="text textHeading">{props.title}</span>
+          <span class={props.inline ? 'text textLabel' : 'text textHeading'}>
+            {props.title}
+          </span>
           <Show when={!open() && props.summary !== undefined}>
-            <span class="text textCaption text-text-secondary truncate">
+            <span
+              class={`text textCaption text-text-secondary ${props.inline ? styles['summary'] : 'truncate'}`}
+            >
               {props.summary}
             </span>
           </Show>

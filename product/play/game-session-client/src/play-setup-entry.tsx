@@ -1,41 +1,31 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import { BotSeatChoice } from './bot-seat-choice';
 import { ClockChoice, createClockChoice } from './clock-choice';
-import { FriendInvitees } from './friend-invitees';
 import {
   FrameAgreedSections,
   FramePrimaryOption,
   primaryRuleOption,
 } from './game-frame-agreed-view';
-import { createFrameChoices } from './game-frame-choice';
-import type { FrameInvitee } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
-import { PlayFriendPersonRow } from './play-friend-person-row';
 import type { FriendSettings } from './use-game-session-choices';
 
 export function EntryDock(props: {
   readonly session: Pick<FramePlaceProps, 'onChallenge'>;
   readonly settings: FriendSettings | null;
+  readonly local: boolean;
 }): JSX.Element {
   return (
     <PreparationStep task="opening">
       <GameCommand
         intent="open-table"
         label={
-          props.settings?.local ? (
-            <Trans>Start game</Trans>
-          ) : (
-            <Trans>Open table for anyone here</Trans>
-          )
+          props.local ? <Trans>Start game</Trans> : <Trans>Create game</Trans>
         }
         disabled={!props.settings}
         run={() =>
@@ -46,64 +36,6 @@ export function EntryDock(props: {
         dataSet={{ testid: 'game-session-create' }}
       />
     </PreparationStep>
-  );
-}
-
-function Opponents(
-  props: {
-    readonly session: Pick<
-      FramePlaceProps,
-      'people' | 'onChallenge' | 'onShare'
-    >;
-    readonly settings: FriendSettings | null;
-  } & { readonly listed: readonly FrameInvitee[] }
-): JSX.Element {
-  const choices = createFrameChoices(() => undefined);
-  return (
-    <Collection
-      scope="topic"
-      title={
-        <Show
-          when={props.listed.length > 0}
-          fallback={<Trans>People in this space</Trans>}
-        >
-          <Trans>Invite someone here to play</Trans>
-        </Show>
-      }
-      dataSet={{ testid: 'play-friend-opponents' }}
-    >
-      <Show
-        when={props.listed.length > 0}
-        fallback={
-          <Entry
-            behavior="open"
-            whenAvailable={props.session.onShare}
-            title={<Trans>Invite a friend</Trans>}
-            description={<Trans>Nobody else is here yet.</Trans>}
-            dataSet={{ testid: 'play-friend-nobody' }}
-          />
-        }
-      >
-        <FriendInvitees listed={props.listed} testId="play-friend-search">
-          {(invitee) => (
-            <PlayFriendPersonRow
-              choices={choices}
-              id="play-friend-challenge"
-              invitee={
-                props.settings ? invitee() : { ...invitee(), disabled: true }
-              }
-              people={props.session.people}
-              name={t`Invite ${invitee().plainName} to play`}
-              operation={() =>
-                props.settings
-                  ? props.session.onChallenge(invitee().person, props.settings)
-                  : Promise.resolve()
-              }
-            />
-          )}
-        </FriendInvitees>
-      </Show>
-    </Collection>
   );
 }
 
@@ -167,13 +99,17 @@ export function FriendTerms(props: FriendChoices): JSX.Element {
   return (
     <>
       <Show when={props.session.canCreate && props.session.entry?.local}>
-        <Choice
-          purpose="mode"
-          label={<Trans>Play on</Trans>}
+        <SetupChoice
+          dataSet={{ testid: 'friend-device' }}
+          label={t`Play on`}
           value={where()}
           change={setWhere}
           options={[
-            { key: 'space', label: t`Separate devices` },
+            {
+              key: 'space',
+              label: t`Separate devices`,
+              testid: 'friend-device-space',
+            },
             {
               key: 'local',
               label: t`One device`,
@@ -186,27 +122,19 @@ export function FriendTerms(props: FriendChoices): JSX.Element {
         <ClockChoice choices={props.choices.clock} />
       </Show>
       <FriendEntryRules session={props.session} />
+      <For keyed={false} each={props.session.setup?.seats}>
+        {(seat) => (
+          <Show when={seat().choices?.bots && !seat().reserved}>
+            <BotSeatChoice
+              seat={seat()}
+              friends
+              choose={(input) => {
+                void props.session.onChoose(input).catch(() => undefined);
+              }}
+            />
+          </Show>
+        )}
+      </For>
     </>
-  );
-}
-
-/** Who is here to play: each one press from a game with them. */
-export function FriendOpponents(props: FriendChoices): JSX.Element {
-  return (
-    <Show
-      when={
-        props.session.canCreate && !props.choices.local()
-          ? props.session.opponents
-          : null
-      }
-    >
-      {(people) => (
-        <Opponents
-          settings={props.choices.settings()}
-          session={props.session}
-          listed={people()}
-        />
-      )}
-    </Show>
   );
 }

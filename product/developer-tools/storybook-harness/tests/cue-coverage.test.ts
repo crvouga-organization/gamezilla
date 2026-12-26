@@ -94,6 +94,8 @@ const GESTURE_EVENTS: ReadonlySet<string> = new Set([
 const SILENT: Readonly<Record<string, string>> = {
   'platform/ui/ui-client/src/combobox-list/index.tsx':
     'an option press is cued by the Combobox controller (picker-select) that owns the pick',
+  'platform/ui/ui-client/src/select-trigger/index.tsx':
+    'the grouped picker opens a ResponsiveSurface, which cues its own opening',
   'platform/ui/ui-client/src/select-options/index.tsx':
     'an option press is cued by Select (picker-select) that owns the pick',
   'platform/ui/ui-client/src/command-palette-row/index.tsx':
@@ -102,6 +104,8 @@ const SILENT: Readonly<Record<string, string>> = {
     'an item press is cued by FloatingMenu (pick) where the row is run',
   'platform/ui/ui-client/src/overflow-menu-button/index.tsx':
     'the trigger only opens the FloatingMenu, which plays menu-open as it appears',
+  'platform/ui/ui-client/src/popover/anchored.tsx':
+    'the help scrim dismisses ModalRoot, which plays modal-close as it leaves',
   'platform/ui/ui-client/src/popover/index.tsx':
     'opening is cued by the presence it mounts with (menu-open); dismissing is silent',
   'product/play/game-board-ui-client/src/word-tile-workbench/word-tile-moves.tsx':

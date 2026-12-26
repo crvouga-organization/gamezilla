@@ -15,10 +15,7 @@ import type { ComponentProps } from 'solid-js';
 import { createSignal, onCleanup } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import {
-  encodeSpaceActionKey,
-  SPACE_HOME_INVITE_TEST_ID,
-} from './space-home-actions';
+import { encodeSpaceActionKey } from './space-home-actions';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { SpaceOfferProvider } from './space-offer-context';
 import {
@@ -222,25 +219,22 @@ export const OpenSettings: Story = {
   },
 };
 
-/**
- * The host alone in their space: "Pick a game", every game fitted to one
- * person, and a line under the title that says nobody else is here yet and
- * offers to invite people.
- */
+/** The host can invite people from the top bar. */
 export const HostAlone: Story = {
   globals: HOST,
   render: (args, context) => home(args, context, { people: HOST_ONLY }),
 };
 
-/** Alone, the host reaches the space link in one press from the first screen. */
+/** Alone, the host opens People in one press from the first screen. */
 export const InviteWhenAlone: Story = {
   globals: HOST,
   render: (args, context) => home(args, context, { people: HOST_ONLY }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText('Just you so far.')).toBeVisible();
-    await userEvent.click(await canvas.findByTestId(SPACE_HOME_INVITE_TEST_ID));
-    await expect(STORY_SPACE_CHROME.onShare).toHaveBeenCalled();
+    await userEvent.click(
+      await canvas.findByTestId(Handles.spaceMembersButton)
+    );
+    await expect(STORY_SPACE_CHROME.onMembers).toHaveBeenCalled();
   },
 };
 
@@ -269,7 +263,7 @@ export const GuestHostOffline: Story = {
   render: (args, context) => home(args, context, { people: [] }),
 };
 
-/** Something just happened in the space: the activity button tells it in a few words. */
+/** Screen readers announce a new arrival without another toolbar button. */
 export const WithActivity: Story = {
   render: (args, context) =>
     home(args, context, {
@@ -317,18 +311,18 @@ export const FirstGuestVisits: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const invite = () => canvas.findByTestId(SPACE_HOME_INVITE_TEST_ID);
+    const invite = () => canvas.findByTestId(Handles.spaceMembersButton);
     await expect(await invite()).toBeVisible();
     const top = async () =>
       (await canvas.findByText('Play now')).getBoundingClientRect().top;
     const before = await top();
     advanceStoryTime(canvasElement, 600);
-    await expect(await canvas.findByText(JORDAN.name)).toBeVisible();
-    const roster = canvas.getByRole('region', { name: 'In this space' });
-    const members = within(roster).getByRole('button');
-    await expect(members.getBoundingClientRect().width).toBe(
-      roster.getBoundingClientRect().width
-    );
+    await expect(
+      await canvas.findByRole('button', { name: 'People, 2 in this space' })
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('region', { name: 'In this space' })
+    ).toBeNull();
     await expect(await top()).toBe(before);
     advanceStoryTime(canvasElement, 600);
     await expect(await invite()).toBeVisible();

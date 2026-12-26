@@ -11,6 +11,10 @@ import {
   Entry,
   PreferenceToggle,
 } from '@platform/ui-semantic-client/semantic-collection';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
@@ -156,6 +160,29 @@ function SavedGames(
     </Show>
   );
 }
+function ConnectionHelp(): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Details
+      purpose="help"
+      title={t`Without a connection`}
+      toggleTestId="settings-connection-help"
+    >
+      <Narrative purpose="body">
+        <Trans>
+          Your spaces, solo games and preferences keep working on this device.
+          Changes sync when you reconnect.
+        </Trans>
+      </Narrative>
+      <Narrative purpose="body">
+        <Trans>
+          Signing in, finding people and playing with others need a connection.
+        </Trans>
+      </Narrative>
+    </Details>
+  );
+}
+
 function ConnectionSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
@@ -173,6 +200,7 @@ function ConnectionSection(props: {
       scope="topic"
       title={t`Connection`}
       summary={t`Online play and sync`}
+      help={<ConnectionHelp />}
     >
       <Entry
         behavior="visit"

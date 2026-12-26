@@ -7,6 +7,7 @@ import type { JSX } from '@solidjs/web';
 import { fileInput } from '@ui-sdk/core/file-input';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { createUniqueId, Show } from 'solid-js';
+import { FieldName } from '../field-label/index';
 import { FileIcon } from '../icons';
 import { useUiCue } from '../theme-context/index';
 import styles from './file-picker.module.css';
@@ -61,8 +62,8 @@ export function FilePicker(props: FilePickerProps): JSX.Element {
       {...dataAttrs({ component: 'FilePicker', ...props.dataSet })}
     >
       <FileParts.Input accept={props.accept} />
-      <label id={labelId} for={triggerId} class="text textLabel">
-        {props.label}
+      <label id={labelId} for={triggerId}>
+        <FieldName>{props.label}</FieldName>
       </label>
       <FileParts.Trigger
         id={triggerId}

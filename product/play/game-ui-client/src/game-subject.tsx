@@ -1,6 +1,10 @@
+import { t } from '@lingui/core/macro';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo } from 'solid-js';
-import { type GameChoice, GameChoiceGrid } from './game-choice-grid';
-import { GameSetupDetails } from './game-lobby/index';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
 export {
@@ -354,6 +358,7 @@ type Conditions =
       play: 'ranked';
       timed: boolean;
       phase: 'choice' | 'searching';
+      choosingStakes?: boolean;
       /** A casual match leaves ratings alone; rated unless it says otherwise. */
       stakes?: 'casual' | 'rated' | undefined;
     }
@@ -377,7 +382,7 @@ function timeTerms(terms: Conditions): JSX.Element {
         <Phrase purpose="citation" testId="multiplayer-find-clock">
           <Trans>Untimed</Trans>
         </Phrase>
-        {'\u00a0· '}
+        {terms.choosingStakes ? null : '\u00a0· '}
       </>
     );
   }
@@ -412,10 +417,24 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
       }
     >
       <Show
-        when={props.terms.play === 'friends'}
-        fallback={<Trans>Play against bots</Trans>}
+        when={
+          props.terms.phase === 'setup' && props.terms.clock !== 'configurable'
+        }
+        fallback={
+          <Show
+            when={props.terms.play === 'friends'}
+            fallback={<Trans>Play against bots</Trans>}
+          >
+            <Trans>Play with friends</Trans>
+          </Show>
+        }
       >
-        <Trans>Play with friends</Trans>
+        <Show
+          when={props.terms.play === 'friends'}
+          fallback={<Trans>Bots</Trans>}
+        >
+          <Trans>Friends</Trans>
+        </Show>
       </Show>
       {'\u00a0· '}
       <Phrase purpose="citation" testId={`${key()}-unrated`}>
@@ -430,14 +449,32 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
  * or a `Casual match`, never `Ranked match · Rated`.
  */
 export function PlayConditions(
-  props: Conditions & { name: JSX.Element; goal?: JSX.Element }
+  props: Conditions & {
+    name: JSX.Element;
+    goal?: JSX.Element;
+    help?: JSX.Element;
+  }
 ): JSX.Element {
+  const choosing = () => props.play === 'ranked' && props.choosingStakes;
   const rated = () => props.play === 'ranked';
   const key = () => modeKey(props);
   return (
     <GameModeCard
       title={props.name}
-      summary={props.goal}
+      summary={props.phase === 'searching' ? props.goal : undefined}
+      help={
+        props.help ?? (
+          <Show when={props.phase !== 'searching' && props.goal}>
+            <Details
+              purpose="help"
+              title={t`How to play`}
+              toggleTestId={key() + '-guide'}
+            >
+              <Narrative purpose="body">{props.goal}</Narrative>
+            </Details>
+          </Show>
+        )
+      }
       eyebrow={
         <Show
           when={rated()}
@@ -448,8 +485,13 @@ export function PlayConditions(
             </>
           }
         >
+          <Show when={choosing() && props.play === 'ranked' && props.timed}>
+            <Trans>Find a match</Trans>
+          </Show>
           {timeTerms(props)}
-          <Stakes terms={props} />
+          <Show when={!choosing()}>
+            <Stakes terms={props} />
+          </Show>
         </Show>
       }
       dataSet={
@@ -468,43 +510,21 @@ type Strength = {
   selected: BotDifficulty | null | undefined;
   choose: (level: BotDifficulty) => void;
 };
-function strengthChoice(side: string, level: BotDifficulty): GameChoice {
-  const dataSet = { testid: `play-bots-${side}-difficulty-${level}` };
-  switch (level) {
-    case 'easy':
-      return {
-        value: level,
-        title: <Trans>Easy</Trans>,
-        detail: <Trans>Forgiving</Trans>,
-        dataSet,
-      };
-    case 'medium':
-      return {
-        value: level,
-        title: <Trans>Medium</Trans>,
-        detail: <Trans>Balanced</Trans>,
-        dataSet,
-      };
-    case 'hard':
-      return {
-        value: level,
-        title: <Trans>Hard</Trans>,
-        detail: <Trans>Relentless</Trans>,
-        dataSet,
-      };
-  }
-}
-
 function OpponentStrength(props: { strength: Strength }) {
+  const id = () => `play-bots-${props.strength.side}-difficulty`;
   return (
     <Show when={props.strength.levels.length > 1}>
-      <GameChoiceGrid
-        label={<Trans>Strength</Trans>}
-        choices={props.strength.levels.map((each) =>
-          strengthChoice(props.strength.side, each)
-        )}
+      <SetupChoice
+        label={t`Strength`}
+        dataSet={{ testid: id() }}
+        options={props.strength.levels.map((key) => ({
+          key,
+          label:
+            key === 'easy' ? t`Easy` : key === 'medium' ? t`Medium` : t`Hard`,
+          testid: `${id()}-${key}`,
+        }))}
         value={props.strength.selected ?? ''}
-        onChange={(value) => {
+        change={(value) => {
           const difficulty = props.strength.levels.find(
             (each) => each === value
           );
@@ -543,10 +563,12 @@ export function MatchSettings(props: {
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <GameSetupDetails
-      testId="game-session-options"
-      title={<Trans>Game settings</Trans>}
-      value={
+    <Details
+      purpose="alternatives"
+      toggleTestId="game-session-options"
+      closeTestId="game-session-options-close"
+      title={t`Game settings`}
+      summary={
         <>
           <Show when={props.clock}>
             {(clock) => (
@@ -562,6 +584,6 @@ export function MatchSettings(props: {
       }
     >
       {props.children}
-    </GameSetupDetails>
+    </Details>
   );
 }

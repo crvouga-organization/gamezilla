@@ -14,7 +14,12 @@ export function timeControlText(id: string | null | undefined): string {
 
 export function timeControlChoiceText(id: string): string {
   const days = daysPerMoveOf(id);
-  if (days === 0) return id.split('/').at(-1) ?? '';
+  if (days === 0) {
+    const [minutes, seconds] = (id.split('/').at(-1) ?? '').split('+');
+    return seconds && seconds !== '0'
+      ? t`${minutes} + ${seconds}`
+      : timeControlWords(id);
+  }
   return days === 1 ? t`1 day` : t`${days} days`;
 }
 

@@ -167,6 +167,7 @@ function revealBothHints(d: Device): Transition[] {
 function openMateInTwo(d: Device): Transition {
   return via('Opens chess puzzles', 'App: Puzzles', async () => {
     await d.w.s.apply(openPuzzleFeedSettings, d.id);
+    await d.hit('puzzle-more-settings');
     await d.hit('puzzle-theme-settings');
     await d.hit(H.chessPuzzleFeedThemeOption('mateIn2'));
     await d.hit('puzzle-theme-settings-close');

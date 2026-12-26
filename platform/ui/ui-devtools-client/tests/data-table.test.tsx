@@ -178,6 +178,8 @@ describe('DataTable selection and clicks', () => {
       name: 'Select row',
     });
     expect(rowCheckboxes).toHaveLength(3);
+    expect(screen.getByText('All').closest('th')).not.toBeNull();
+    for (const box of rowCheckboxes) expect(box.textContent).toBe('');
     fireEvent.click(nth(rowCheckboxes, 1));
     expect(onSelectedKeysChange).toHaveBeenLastCalledWith(['r1']);
     expect(onRowClick).not.toHaveBeenCalled();

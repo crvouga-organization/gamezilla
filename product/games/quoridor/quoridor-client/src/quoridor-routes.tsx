@@ -81,7 +81,8 @@ function RouteToggle(props: {
         <Action
           scope="item"
           purpose="alternative"
-          label={t`Compare routes`}
+          label={t`Routes`}
+          name={t`Compare routes`}
           dataSet={{ testid: 'compare-routes' }}
           run={() => props.routes.setPlayer(0)}
         />
