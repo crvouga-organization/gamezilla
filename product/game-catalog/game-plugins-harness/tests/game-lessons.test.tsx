@@ -13,7 +13,7 @@ import { present } from './present-value';
 
 // regression: quoridor-how-to-play-only-text
 test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
-  '%s offers guided lessons and skill checks, replays cleanly, and returns to its syllabus',
+  '%s offers guided lessons and skill checks, replays cleanly, and returns to game choices',
   async (id, game) => {
     const definition = GAME_DEFINITIONS.find((entry) => entry.id === id);
     await definition?.turnGame?.rules.prepare?.();
@@ -24,26 +24,30 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
       lesson.every((step) => (step.explanation?.().trim().length ?? 0) > 0)
     ).toBe(true);
     expect(new Set(lesson.map((step) => step.id)).size).toBe(lesson.length);
-    const ui = mountMenu(game);
+    const ui = mountMenu(game, { progress: memoryProgress().progress });
     try {
       await ui.launch();
       await ui.get('game-choice-how-to-play').tap();
-      await ui.get('practice-lesson-1').tap();
+      await ui.get('practice-continue').tap();
       const actions = practiceControls[id];
       expect(actions?.length).toBe(lesson.length);
       // regression: lesson-read-before-deferred-board-loads
       await ui.get('practice-prompt').wait('visible');
       const first = await ui.get('practice-prompt').text();
       expect(first).toBeTruthy();
-      for (const action of present(actions, 'actions')) {
+      for (const [index, action] of present(actions, 'actions').entries()) {
         await ui.get('practice-next').wait('hidden');
         await ui.get('practice-details').tap();
         expect(await ui.get('practice-explanation').isVisible()).toBe(true);
         await ui.get('practice-details-close').tap();
         await action(ui);
-        await ui.get('practice-complete-dialog').wait('visible');
+        await ui.get('practice-next').wait('visible');
+        if (index === lesson.length - 1)
+          await ui.get('practice-complete-dialog').expect.visible();
+        else await ui.get('practice-complete-dialog').expect.hidden();
         await ui.get('practice-next').tap();
       }
+      await ui.get('game-choice-how-to-play').tap();
       expect(await ui.get('practice-lesson-1').attribute('data-state')).toBe(
         'done'
       );
@@ -218,7 +222,7 @@ test('connect-four retries a refuted drop, confirms a forced win and restores ch
     await ui.get('practice-board-column-7').tap();
     expect(store.saved.size).toBe(0);
     await ui.get('practice-board-column-7').tap();
-    await ui.get('practice-complete-dialog').wait('visible');
+    await ui.get('practice-next').wait('visible');
     expect(cues).toContain('puzzle-solved');
     expect([...store.saved]).toEqual(['edge-finish']);
     expect(store.progress.reviewStatus?.('edge-finish')).toBe('assisted');
@@ -257,7 +261,7 @@ test('game lessons play board sounds and game cues on moves and completion', asy
     await connectFourUi.get('practice-lesson-1').tap();
     await connectFourUi.get('practice-prompt').wait('visible');
     await connectFourUi.get('practice-board-column-4').tap();
-    await connectFourUi.get('practice-complete-dialog').wait('visible');
+    await connectFourUi.get('practice-next').wait('visible');
     expect(cues).toContain('drop');
     expect(cues).toContain('land');
     expect(cues).toContain('puzzle-solved');
@@ -283,7 +287,7 @@ test('game lessons play board sounds and game cues on moves and completion', asy
     const playsBefore = chessAudio.playedSources().length;
     await chessUi.get('practice-board-square-e2').key('enter');
     await chessUi.get('practice-board-square-e4').key('enter');
-    await chessUi.get('practice-complete-dialog').wait('visible');
+    await chessUi.get('practice-next').wait('visible');
     const playsAfter = chessAudio.playedSources().length;
     expect(playsAfter).toBeGreaterThan(playsBefore);
     expect(chessCues).toContain('puzzle-solved');
@@ -328,7 +332,7 @@ test('Quoridor Hill compares all four routes and lets South rewind a complete ro
   }
 });
 
-test('finishing the last lesson first revisits the missing lesson before returning to the syllabus', async () => {
+test('finishing the last lesson first revisits the missing lesson before returning to game choices', async () => {
   const game = present(
     GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'chess'),
     'chess'
@@ -347,9 +351,9 @@ test('finishing the last lesson first revisits the missing lesson before returni
     await ui.get('practice-next').tap();
     await ui.get('practice-board-square-g1').key('enter');
     await ui.get('practice-board-square-f3').key('enter');
-    await ui.get('practice-next').expect.text('View syllabus');
+    await ui.get('practice-next').expect.text('Done');
     await ui.get('practice-next').tap();
-    await ui.get('practice-course-complete').wait('visible');
+    await ui.get('game-choice-how-to-play').expect.visible();
     expect(store.saved.size).toBe(lesson.length);
   } finally {
     await ui.close();
@@ -375,7 +379,7 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
       await row.tap();
       await ui.get('practice-hint').tap();
       await solve(ui);
-      await ui.get('practice-complete-dialog').wait('visible');
+      await ui.get('practice-next').wait('visible');
       await ui.get('practice-retry').expect.text('Retry without hints');
       await ui.get('practice-syllabus').tap();
       await row.expect.text('Review again', { exact: false });
@@ -383,7 +387,7 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
       await ui.get('practice-review').tap();
       await ui.get('practice-hint').expect.visible();
       await solve(ui);
-      await ui.get('practice-complete-dialog').wait('visible');
+      await ui.get('practice-next').wait('visible');
       await ui.get('practice-syllabus').tap();
       await row.expect.text('Solved unaided', { exact: false });
       expect(store.progress.reviewStatus?.(check.id)).toBe('clean');
@@ -445,7 +449,7 @@ test('connect-four lets players solve every extra defense without finishing the 
     await ui.get('series-close').tap();
     expect(store.saved.size).toBe(0);
     await ui.get('practice-board-column-4').tap();
-    await ui.get('practice-complete-dialog').wait('visible');
+    await ui.get('practice-next').wait('visible');
     expect([...store.saved]).toEqual(['connect-five-gap']);
   } finally {
     await ui.close();
@@ -479,7 +483,7 @@ test('hearts Spot practice explains a lower discard and guides the second decisi
     await ui.get('practice-board-card-3H').tap();
     await prompt.expect.text('8♥', { exact: false });
     await ui.get('practice-board-card-8H').tap();
-    await ui.get('practice-complete-dialog').wait('visible');
+    await ui.get('practice-next').wait('visible');
     expect(store.progress.reviewStatus?.('spot-hearts')).toBe('assisted');
   } finally {
     await ui.close();

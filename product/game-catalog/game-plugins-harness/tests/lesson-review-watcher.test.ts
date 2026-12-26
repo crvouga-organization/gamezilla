@@ -41,6 +41,7 @@ test('a classroom watcher follows an assisted skill check without inheriting the
   const host = await s.read(actorUi, 'alice');
   const watcher = await s.read(actorUi, 'bob');
   await host.get('game-choice-how-to-play').tap();
+  await host.get('practice-find').tap();
   await host.get('practice-search').input('edge');
   await host.get('practice-lesson-1').expect.hidden();
   await s.read(bringToFront, 'bob');
@@ -56,9 +57,9 @@ test('a classroom watcher follows an assisted skill check without inheriting the
   await host.get('practice-hint').tap();
   for (const column of [4, 7, 7])
     await host.get('practice-board-column-' + column).tap();
-  await host.get('practice-complete-dialog').expect.visible();
+  await host.get('practice-next').expect.visible();
   await s.read(bringToFront, 'bob');
-  await watcher.get('practice-complete-dialog').expect.visible();
+  await watcher.get('practice-waiting').expect.visible();
   await watcher.get('practice-next').expect.hidden();
   await s.read(bringToFront, 'alice');
   await host.get('practice-syllabus').tap();

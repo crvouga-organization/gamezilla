@@ -283,6 +283,7 @@ function useLessonFilters(props: { lesson: GameLesson; room: Classroom }) {
 
 function LessonList(props: { lesson: GameLesson; room: Classroom }) {
   const { t } = useLingui();
+  const [finding, setFinding] = createSignal(false);
   const [query, setQuery] = createSignal('');
   const { options, current, setFilter } = useLessonFilters(props);
   const reset = () => {
@@ -300,23 +301,35 @@ function LessonList(props: { lesson: GameLesson; room: Classroom }) {
   return (
     <>
       <Show when={!props.room.watching()}>
-        <Field
-          meaning="search"
-          name="lesson-search"
-          accessibleName={t`Search lessons and skill checks`}
-          placeholder={t`Search by title`}
-          value={query()}
-          onEdit={setQuery}
-          dataSet={{ testid: 'practice-search', sensitive: 'true' }}
+        <Action
+          scope="item"
+          purpose="support"
+          label={finding() ? t`Close search` : t`Find a lesson`}
+          run={() => {
+            if (finding()) reset();
+            setFinding(!finding());
+          }}
+          dataSet={{ testid: 'practice-find' }}
         />
-        <Show when={options().length > 1}>
-          <Choice<LessonFilter>
-            purpose="classification"
-            accessibleName={t`Show lessons by progress`}
-            options={options()}
-            value={current()}
-            change={setFilter}
+        <Show when={finding()}>
+          <Field
+            meaning="search"
+            name="lesson-search"
+            accessibleName={t`Search lessons and skill checks`}
+            placeholder={t`Search by title`}
+            value={query()}
+            onEdit={setQuery}
+            dataSet={{ testid: 'practice-search', sensitive: 'true' }}
           />
+          <Show when={options().length > 1}>
+            <Choice<LessonFilter>
+              purpose="classification"
+              accessibleName={t`Show lessons by progress`}
+              options={options()}
+              value={current()}
+              change={setFilter}
+            />
+          </Show>
         </Show>
         <SkillCheckReview
           lesson={props.lesson.filter((step) => matches().has(step.id))}

@@ -22,7 +22,7 @@ test('continue wraps to missed lessons after the last unfinished section', () =>
   expect(nextIncompleteStep(course, progress('b', 'd'), 2)?.id).toBe('a');
 });
 
-test('finishing the course returns to the syllabus even before saving', () => {
+test('the last unfinished lesson has no successor even before saving', () => {
   expect(
     nextIncompleteStep(course, progress('a', 'c', 'd'), 1)
   ).toBeUndefined();

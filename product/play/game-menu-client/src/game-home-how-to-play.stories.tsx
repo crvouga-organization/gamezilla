@@ -209,6 +209,7 @@ export const SyllabusNoMatches: Story = {
     syllabus((game) => savedProgress(game, 2))(args, context),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('practice-find'));
     const search = await canvas.findByRole('searchbox');
     await userEvent.type(search, 'zzz');
     const nothing = await canvas.findByText(
@@ -355,19 +356,20 @@ export const PositionLost: Story = {
     }))(args, context),
 };
 
-/** The lesson's goal reached: Lesson complete!, with Next lesson, Syllabus and Restart. */
+/** The board stays visible with the next lesson ready. */
 export const LessonComplete: Story = {
   render: (args, context) =>
     classroom((lesson) => finishedOn(lesson, 0, {}))(args, context),
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await expect(
-      await body.findByTestId('practice-complete-dialog')
-    ).toHaveTextContent('Lesson complete!');
+    await expect(await body.findByTestId('practice-next')).toHaveTextContent(
+      'Next lesson'
+    );
+    await expect(body.queryByTestId('practice-complete-dialog')).toBeNull();
   },
 };
 
-/** The last lesson finished with every other one done: Course complete! and View syllabus. */
+/** The last lesson finished with every other one done: Course complete! and Done. */
 export const CourseComplete: Story = {
   render: (args, context) =>
     classroom((lesson) => finishedOn(lesson, -1, { completed: () => true }))(

@@ -1,6 +1,5 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import {
@@ -25,7 +24,7 @@ export function PracticeNext(props: {
     <Action
       purpose="primary"
       scope="step"
-      label={props.courseComplete ? t`View syllabus` : t`Next lesson`}
+      label={props.courseComplete ? t`Done` : t`Next lesson`}
       task="continue-lesson"
       run={props.onNext}
       dataSet={{ testid: 'practice-next' }}
@@ -47,7 +46,7 @@ export function PracticeSecondaryActions(props: {
         <Action
           scope="choice"
           purpose="alternative"
-          label={t`Syllabus`}
+          label={t`All lessons`}
           task="list"
           dataSet={{ testid: 'practice-syllabus' }}
           run={props.onLeave}
@@ -57,7 +56,8 @@ export function PracticeSecondaryActions(props: {
         scope="choice"
         purpose="alternative"
         label={
-          props.retryLabel ?? (props.complete ? t`Restart` : t`Restart lesson`)
+          props.retryLabel ??
+          (props.complete ? t`Try again` : t`Restart lesson`)
         }
         task="restart"
         dataSet={{ testid: 'practice-retry' }}
@@ -89,38 +89,6 @@ function LessonCompleteAlerts(props: {
   );
 }
 
-function LessonCompleteActions(props: {
-  readonly open: boolean;
-  readonly watching: boolean;
-  readonly courseComplete: boolean;
-  readonly retryLabel?: string | undefined;
-  readonly onRetry: () => void;
-  readonly onLeave: () => void;
-}): JSX.Element {
-  return (
-    <Show when={props.open}>
-      <Show
-        when={!props.watching}
-        fallback={
-          <Narrative purpose="metadata">
-            <Trans>Waiting for the host to choose the next lesson.</Trans>
-          </Narrative>
-        }
-      >
-        <Section purpose="heading">
-          <PracticeSecondaryActions
-            complete
-            courseComplete={props.courseComplete}
-            retryLabel={props.retryLabel}
-            onRetry={props.onRetry}
-            onLeave={props.onLeave}
-          />
-        </Section>
-      </Show>
-    </Show>
-  );
-}
-
 type LessonCompleteProps = {
   readonly state: LessonResult;
   readonly prompt: CompanionPrompt | undefined;
@@ -129,7 +97,6 @@ type LessonCompleteProps = {
   readonly index: number;
   readonly total: number;
   readonly courseComplete: boolean;
-  readonly watching: boolean;
   readonly saveFailed: boolean;
   readonly onRetrySave: () => void;
   readonly onNext: () => void;
@@ -161,12 +128,12 @@ export function LessonCompleteDialog(props: LessonCompleteProps): JSX.Element {
       }
       alerts={
         <LessonCompleteAlerts
-          visible={props.state.open() && !props.watching && props.saveFailed}
+          visible={props.state.open() && props.saveFailed}
           onRetrySave={props.onRetrySave}
         />
       }
       next={
-        <Show when={props.state.open() && !props.watching}>
+        <Show when={props.state.open()}>
           <PracticeNext
             courseComplete={props.courseComplete}
             onNext={props.onNext}
@@ -174,14 +141,17 @@ export function LessonCompleteDialog(props: LessonCompleteProps): JSX.Element {
         </Show>
       }
       alternatives={
-        <LessonCompleteActions
-          open={props.state.open()}
-          watching={props.watching}
-          courseComplete={props.courseComplete}
-          retryLabel={props.retryLabel}
-          onRetry={props.onRetry}
-          onLeave={props.onLeave}
-        />
+        <Show when={props.state.open()}>
+          <Section purpose="heading">
+            <PracticeSecondaryActions
+              complete
+              courseComplete={props.courseComplete}
+              retryLabel={props.retryLabel}
+              onRetry={props.onRetry}
+              onLeave={props.onLeave}
+            />
+          </Section>
+        </Show>
       }
     />
   );

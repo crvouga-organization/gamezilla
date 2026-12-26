@@ -207,7 +207,10 @@ test('the companion follows the learner, stays with the visible result and never
     expect(host.requests.at(-1)).toEqual({ concept: 'lessonHint' });
     host.getByTestId('mock-move-good').click();
     host.advance(600);
-    expect(host.getByRole('dialog').textContent).toContain('lessonHint');
+    expect(host.queryByRole('dialog')).toBeNull();
+    expect(host.getByTestId('practice-prompt').textContent).toContain(
+      'lessonHint'
+    );
     host.finish();
     host.advance(600);
     expect(host.requests.at(-1)).toEqual({
@@ -216,14 +219,14 @@ test('the companion follows the learner, stays with the visible result and never
       usedHint: true,
       courseComplete: false,
     });
-    expect(host.getByRole('dialog').textContent).toContain('lessonCompleted');
-    host.getByTestId('game-result-close').click();
-    host.advance(600);
+    expect(host.queryByTestId('game-show-result')).toBeNull();
     expect(host.getByTestId('practice-prompt').textContent).toContain(
       'lessonCompleted'
     );
     host.finish();
-    host.getByTestId('game-show-result').click();
+    expect(host.getByTestId('practice-next').textContent).toContain(
+      'Next lesson'
+    );
     host.advance(1000);
     guest.advance(1000);
     expect(host.requests).toHaveLength(4);
