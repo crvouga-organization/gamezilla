@@ -25,7 +25,12 @@ export async function playEach<T>(
     replayLanes(plays).map((lane) =>
       withScratchFolder((folder) =>
         playReplays(
-          lane.map(({ key, replay, fidelity }) => ({ key, replay, fidelity })),
+          lane.map(({ key, replay, fidelity, invariant }) => ({
+            key,
+            replay,
+            fidelity,
+            ...(invariant === undefined ? {} : { invariant }),
+          })),
           folder
         )
       )

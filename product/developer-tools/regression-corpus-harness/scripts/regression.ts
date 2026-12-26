@@ -151,7 +151,13 @@ async function promote(values: Values): Promise<number> {
     throw new Error(USAGE);
   const { title, ...finding } = await promotable(values);
   const [played] = await playEach([
-    { key: id, replay: finding.replay, fidelity: null, subject: finding },
+    {
+      key: id,
+      replay: finding.replay,
+      fidelity: null,
+      invariant: finding.invariant,
+      subject: finding,
+    },
   ]);
   if (played === undefined) throw new Error('the recording was not played');
   const regression = promotedCase(
