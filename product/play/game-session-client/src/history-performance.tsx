@@ -1,9 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
-  Section,
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
+import {
   type Topic,
   Topics,
 } from '@platform/ui-semantic-client/semantic-section';
@@ -221,7 +222,9 @@ function Breakdown(props: BreakdownProps): JSX.Element {
     >
       {(dimension) => (
         <>
-          <BreakdownDescription dimension={dimension} />
+          <Details purpose="help" title={t`Compare your results`}>
+            <BreakdownDescription dimension={dimension} />
+          </Details>
           <Show when={dimension === 'balance' && !props.view.label}>
             <HistoryTurns rows={props.rows} onSelect={props.history.onSelect} />
           </Show>
@@ -233,12 +236,6 @@ function Breakdown(props: BreakdownProps): JSX.Element {
           >
             {(label) => (
               <>
-                <Action
-                  purpose="support"
-                  scope="item"
-                  label={t`All groups`}
-                  run={() => change({ dimension })}
-                />
                 <Narrative purpose="metadata" update="event">
                   {title(label())} · {groups().games.get(label())?.length ?? 0}
                 </Narrative>
@@ -265,50 +262,18 @@ export function Performance(props: {
   history: GameHistoryScreenViewProps;
   rows: readonly GameHistoryRow[];
   records: (rows: readonly GameHistoryRow[]) => JSX.Element;
-  help: JSX.Element;
-  explore: JSX.Element;
-  filters: JSX.Element;
   children: JSX.Element;
 }): JSX.Element {
-  const view = () => props.history.controls.performance;
   return (
-    <>
-      <Section purpose="quickActions">
-        {props.help}
-        <Show
-          when={
-            view() ||
-            props.rows.some(
-              (r) =>
-                r.outcome && r.outcome !== 'cancelled' && r.outcome !== 'team'
-            )
-          }
-        >
-          <Action
-            purpose="support"
-            scope="item"
-            dataSet={{ testid: 'history-compare' }}
-            label={view() ? t`Close breakdown` : t`Compare results`}
-            run={() =>
-              props.history.controls.onPerformance(
-                view() ? null : { dimension: 'side' }
-              )
-            }
-          />
-        </Show>
-        <Show when={!view()}>{props.explore}</Show>
-      </Section>
-      {props.filters}
-      <Show when={view()} fallback={props.children}>
-        {(current) => (
-          <Breakdown
-            history={props.history}
-            view={current()}
-            rows={props.rows}
-            records={props.records}
-          />
-        )}
-      </Show>
-    </>
+    <Show when={props.history.controls.performance} fallback={props.children}>
+      {(current) => (
+        <Breakdown
+          history={props.history}
+          view={current()}
+          rows={props.rows}
+          records={props.records}
+        />
+      )}
+    </Show>
   );
 }

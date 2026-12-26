@@ -304,7 +304,7 @@ function ExplorerNavigation(props: {
               ? line().length === 1
                 ? t`All starting positions`
                 : t`Exact move order`
-              : t`Back one step`
+              : t`Previous move`
           }
           run={back}
         />

@@ -25,6 +25,7 @@ forEveryTurnGame(
       });
       await s.apply(openGameHistory, 'alice');
       const ui = await s.read(actorUi, 'alice');
+      await ui.get('history-menu').tap();
       await ui.get('game-history-weekly').tap();
       const leader = ui.get('weekly-player');
       await leader.expect.text('3 points', { exact: false });

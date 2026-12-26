@@ -27,8 +27,15 @@ test('page boundaries follow adjacent records through every short sequence', () 
       }
     }
   }
-  for (const purpose of ['inbox', 'friends', 'activity', 'search'] as const)
+  for (const purpose of [
+    'inbox',
+    'friends',
+    'activity',
+    'search',
+    'records',
+  ] as const)
     expect(recordEstimate(purpose)).toBeGreaterThan(0);
+  expect(recordEstimate('records')).toBe(68);
 });
 
 test('attempts leave room for recent progress and publications emphasize identification', () => {

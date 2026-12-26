@@ -30,8 +30,9 @@ export function useGameType(history: GameHistoryScreenViewProps) {
     const key = history.controls.gameType;
     return key === 'all' || byType[key](row);
   }
+  const available = () => options().length > 1;
   const control = () => (
-    <Show when={options().length > 1}>
+    <Show when={available()}>
       <Choice<GameType>
         purpose="classification"
         accessibleName={t`Filter by game type`}
@@ -44,6 +45,7 @@ export function useGameType(history: GameHistoryScreenViewProps) {
   );
   return {
     control,
+    available,
     accepts,
     active: () => history.controls.gameType !== 'all',
   };

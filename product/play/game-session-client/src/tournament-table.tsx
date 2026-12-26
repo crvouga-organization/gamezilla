@@ -8,6 +8,7 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { gameSessionWinners } from '@product/game-session-shared/game-session-outcome';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
+import { GameListRow } from '@product/game-ui-client/game-result/completion';
 import { UserUsername } from '@product/profile-client/user-username';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { tournamentResults } from './weekly-standings';
@@ -39,6 +40,7 @@ function Result(props: { game: GameSession }) {
 type Scores = ReturnType<typeof tournamentResults>;
 type Player = Scores['players'][number];
 type TableProps = {
+  filter?: { mine: boolean; change: (mine: boolean) => void };
   scores: Scores;
   arena?: boolean;
   expired?: boolean;
@@ -132,14 +134,16 @@ function Overview(props: {
   );
 }
 
-export function TournamentTable(props: TableProps) {
+function useFixtures(props: TableProps) {
   const [filter, setFilter] = createSignal<string>();
   const entrant = createMemo(() =>
     props.scores.players.find((p) => p.person === props.me)
   );
   const canFilter = () => props.scores.fixtures.length > 1 && !!entrant();
   const mine = () =>
-    canFilter() && filter() === props.me ? entrant() : undefined;
+    canFilter() && (props.filter?.mine ?? filter() === props.me)
+      ? entrant()
+      : undefined;
   const fixtures = createMemo(() => {
     const player = mine();
     const pending: Scores['fixtures'] = [];
@@ -153,6 +157,11 @@ export function TournamentTable(props: TableProps) {
     }
     return { completed, pending, games };
   });
+  return { fixtures, mine, canFilter, setFilter };
+}
+
+export function TournamentTable(props: TableProps) {
+  const { fixtures, mine, canFilter, setFilter } = useFixtures(props);
   return (
     <>
       <Progress table={props} completed={fixtures().completed} />
@@ -162,7 +171,11 @@ export function TournamentTable(props: TableProps) {
           purpose="mode"
           accessibleName={t`Tournament games`}
           value={mine() ? 'mine' : 'all'}
-          change={(key) => setFilter(key === 'mine' ? props.me : undefined)}
+          change={(key) =>
+            props.filter
+              ? props.filter.change(key === 'mine')
+              : setFilter(key === 'mine' ? props.me : undefined)
+          }
           options={[
             { key: 'all', label: t`All games`, testid: 'tournament-all-games' },
             { key: 'mine', label: t`My games`, testid: 'tournament-my-games' },
@@ -210,16 +223,14 @@ function Completed(props: {
       <Collection scope="topic" title={t`Review results`}>
         <For each={props.games}>
           {(game) => (
-            <Entry
-              behavior="open"
+            <GameListRow
               title={
                 <Names players={game.sides.map((side) => game[side].person)} />
               }
               description={<Result game={game} />}
-              valueKind="details"
               value={<GamePoints result={personal()?.get(game)} />}
-              dataSet={{ testid: 'tournament-fixture' }}
-              run={() => props.open(game)}
+              testId="tournament-fixture"
+              open={() => props.open(game)}
             />
           )}
         </For>
@@ -320,8 +331,7 @@ function Rankings(page: { table: TableProps }) {
     <Collection scope="sequence">
       <For each={props.scores.players}>
         {(player) => (
-          <Entry
-            behavior="read"
+          <GameListRow
             title={
               <>
                 #{player.rank} · <Names players={[player.person]} />
@@ -352,7 +362,7 @@ function Rankings(page: { table: TableProps }) {
             value={
               <Plural value={player.points} one="# point" other="# points" />
             }
-            dataSet={{ testid: 'tournament-standing' }}
+            testId="tournament-standing"
           />
         )}
       </For>

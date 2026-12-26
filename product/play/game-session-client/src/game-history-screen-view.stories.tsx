@@ -98,7 +98,7 @@ const meta = {
   },
   args: {
     loading: false,
-    statistics: { wins: 4, losses: 2, draws: 1 },
+    statistics: { wins: 1, losses: 1, draws: 1 },
     records: RECORDS,
     onSelect: fn(),
   },
@@ -247,8 +247,9 @@ export const FilteredLost: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: 'Lost' }));
-    await expect(canvas.queryAllByText('Won')).toHaveLength(1);
+    await userEvent.click(await canvas.findByRole('radio', { name: /^Lost/ }));
+    await expect(canvas.getByRole('radio', { name: /^Lost/ })).toBeChecked();
+    await expect(canvas.queryAllByText('Won')).toHaveLength(0);
   },
 };
 
@@ -260,7 +261,7 @@ export const FilteredEmpty: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: 'Draws' }));
+    await userEvent.click(await canvas.findByRole('radio', { name: /^Draws/ }));
     await expect(
       await canvas.findByTestId('game-history-filter-empty')
     ).toBeVisible();
@@ -290,7 +291,7 @@ const saved = (over: Partial<SavedGames> = {}): SavedGames => ({
   ...over,
 });
 
-/** The whole archive of a space: standings, tournaments, saved games and older games to load. */
+/** Load older games at the end of a long archive. */
 export const Archive: Story = {
   args: {
     records: MANY_RECORDS,
@@ -302,8 +303,12 @@ export const Archive: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('game-history-load-more'));
-    await expect(args.onLoadMore).toHaveBeenCalled();
+    const more = await canvas.findByTestId('game-history-load-more');
+    more.scrollIntoView({ block: 'center', inline: 'nearest' });
+    await expect(more).toBeVisible();
+    await expect(more).toBeEnabled();
+    await userEvent.click(more);
+    await expect(args.onLoadMore).toHaveBeenCalledOnce();
   },
 };
 
@@ -328,5 +333,16 @@ export const ByMode: Story = {
     await expect(
       await canvas.findByText('No finished games yet')
     ).toBeVisible();
+  },
+};
+
+/** Secondary destinations have their own menu without filters or records. */
+export const HistoryMenu: Story = {
+  args: { ...Archive.args },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('history-menu'));
+    await expect(await canvas.findByText('Weekly standings')).toBeVisible();
+    await expect(canvas.queryByTestId('game-history-records')).toBeNull();
   },
 };
