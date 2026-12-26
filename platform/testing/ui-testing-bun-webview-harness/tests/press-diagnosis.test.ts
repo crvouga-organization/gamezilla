@@ -130,6 +130,52 @@ test('a control buried under a stacked screen names both screens', async () => {
   }
 });
 
+test('diagnosis names the visible back when a hidden retained copy is first', async () => {
+  document.body.innerHTML =
+    '<div hidden inert aria-hidden="true" style="display:none">' +
+    '<section data-screen="more"><button data-testid="nav-back">Settings back</button></section>' +
+    '</div>' +
+    '<section data-screen="account"><button data-testid="nav-back">Account back</button></section>';
+  const buttons = document.querySelectorAll('button');
+  const hidden = present(buttons.item(0), 'hidden back');
+  const visible = present(buttons.item(1), 'visible back');
+  hidden.scrollIntoView = () => {};
+  visible.scrollIntoView = () => {};
+  hidden.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0);
+  visible.getBoundingClientRect = () => new DOMRect(8, 4, 44, 44);
+  const previousFrame = globalThis.requestAnimationFrame;
+  const previousHit = document.elementFromPoint;
+  document.elementFromPoint = () => document.body;
+  globalThis.requestAnimationFrame = (callback) => {
+    queueMicrotask(() => callback(0));
+    return 1;
+  };
+  const view = webViewStub({
+    evaluate: async (script: string) => runInThisContext(script),
+    click: async () => {
+      throw new Error('timeout waiting for \'[data-testid="nav-back"]\'');
+    },
+  });
+  try {
+    const message = await new BunWebviewDriver({
+      view,
+      timers: createHarnessClock().timers,
+    })
+      .get('nav-back')
+      .tap()
+      .then(
+        () => 'tapped',
+        (error: unknown) => String(error)
+      );
+    expect(message).toContain('still at 8,4,44,44');
+    expect(message).toContain('on screen account');
+    expect(message).not.toContain('on screen more');
+  } finally {
+    globalThis.requestAnimationFrame = previousFrame;
+    document.elementFromPoint = previousHit;
+  }
+});
+
 test('a control under a modal names the modal by its components', async () => {
   document.body.innerHTML =
     '<section data-screen="account"><button data-testid="nav-back">Back</button></section>' +
