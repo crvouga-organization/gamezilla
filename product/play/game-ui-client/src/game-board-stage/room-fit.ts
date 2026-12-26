@@ -78,9 +78,16 @@ function createRoomProbe(
 }
 
 function roomFitMutationAffectsStage(
+  stage: HTMLElement,
   surface: HTMLElement,
   record: MutationRecord
 ): boolean {
+  if (
+    record.target === stage &&
+    record.type === 'attributes' &&
+    record.attributeName === 'style'
+  )
+    return false;
   if (record.type === 'childList') return true;
   if (
     record.type === 'attributes' &&
@@ -136,7 +143,7 @@ export function createStageRoomFit(
       const observer = createFitObserver(view, read.measure, {
         passes: 1,
         mutationsFilter: (record) => {
-          const affects = roomFitMutationAffectsStage(surface, record);
+          const affects = roomFitMutationAffectsStage(stage, surface, record);
           if (affects) read.invalidate();
           return affects;
         },

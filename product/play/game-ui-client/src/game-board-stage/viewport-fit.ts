@@ -173,7 +173,7 @@ function fitContents(
       const before = scaler.scale();
       if (scaler.read(reset) === undefined) {
         scaler.read(false);
-        return false;
+        return scaler.scale() === 1;
       }
       return scaler.scale() === before;
     },

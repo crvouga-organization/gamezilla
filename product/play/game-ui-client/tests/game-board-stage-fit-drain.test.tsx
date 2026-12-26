@@ -320,3 +320,40 @@ test('composite fit bounds FrameBatch.drain to at most one zoom adjustment per f
     composite.cleanup();
   }
 });
+
+test('deferred room-fit style updates on stage do not re-trigger fit observer in a loop', async () => {
+  const view = document.defaultView;
+  if (!view) throw new Error('Missing test window');
+  const board = mountWrappingBoard();
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createStageRoomFit(
+      () => board.stage,
+      () => board.box,
+      () => board.surface,
+      {
+        onLimit: (fit) => {
+          if (fit === undefined)
+            board.stage.style.removeProperty('--game-board-room');
+          else board.stage.style.setProperty('--game-board-room', `${fit}px`);
+        },
+      }
+    ),
+    dispose: stop,
+  }));
+  try {
+    flush();
+    await Promise.resolve();
+    board.stage.append(document.createElement('div'));
+    await Promise.resolve();
+    await settlePaintTurns(view);
+    const settled = limit();
+    expect(settled).toBeDefined();
+    expect(wrappingHeight(settled ?? 390)).toBeLessThanOrEqual(344);
+    const probesAtSettle = board.probes();
+    await settlePaintTurns(view);
+    expect(board.probes()).toBe(probesAtSettle);
+  } finally {
+    dispose();
+    board.fixed.remove();
+  }
+});
