@@ -117,6 +117,7 @@ class DefinedGameClient implements GameClientDefinition {
   declare readonly SessionEffects?: () => JSX.Element;
 
   constructor(game: GameClient) {
+    (globalThis.__menuGames ??= new Map()).set(game.shared.id,game);
     const id = game.shared.id;
     assert.nonEmptyString(id, 'game client id must be non-empty');
     this.id = id;

@@ -333,3 +333,18 @@ export const ClassicQuoridor: Story = {
     ],
   },
 };
+
+import {gameChoices} from './game-menu-choices';
+import {createSignal, Show, flush} from 'solid-js';
+export const Atlas: Story = {
+  render: (args,context) => {
+    const list = Array.from(globalThis.__menuGames.values());
+    globalThis.menuList = list.map(g=>({id:g.shared.id,name:g.mode?.game??g.title,mode:g.mode?.name}));
+    const [current,choose] = createSignal(list[0]);
+    globalThis.chooseMenu=i=>{choose(list[i]);flush()};
+    return <Show when={current()} keyed>{g=>{
+      const rows=gameChoices(g,k=>g.shared.registration?.capabilities[k]!==undefined).map(c=>({screen:c.screen,title:c.title()}));
+      return <GameHomeScreenView gameId={g.shared.id} title={g.mode?.game??g.title} subtitle={g.caption} Study={g.presentation?.Study} lesson={g.lesson} choices={rows} onChoose={args.onChoose} onOpen={args.onOpen} place={{screen:'home'}}/>
+    }}</Show>
+  }
+};
