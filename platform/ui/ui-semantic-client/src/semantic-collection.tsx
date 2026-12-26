@@ -69,6 +69,7 @@ type CollectionProps = Common & { children: JSX.Element } & (
         scope: 'sequence';
         title?: never;
         summary?: never;
+        help?: never;
         note?: never;
         requirement?: never;
       }
@@ -77,6 +78,8 @@ type CollectionProps = Common & { children: JSX.Element } & (
         title?: JSX.Element;
         /** What to know before the rows, under the title at every width. */
         summary?: JSX.Element;
+        /** Optional Details trigger beside the heading. */
+        help?: JSX.Element;
       } & (
         | {
             /** A remark about the rows, read after them. */
@@ -96,6 +99,7 @@ export function Collection(props: CollectionProps): JSX.Element {
         <MenuSection
           title={props.title}
           description={props.summary}
+          help={props.help}
           footer={props.requirement ?? props.note}
           footerInside={'requirement' in props}
           ownPanel={props.scope === 'directory'}
@@ -245,7 +249,8 @@ function valueLines(kind: EntryProps['valueKind']): 2 | 4 | undefined {
   return kind === 'details' || kind === 'timestamp' ? 2 : undefined;
 }
 
-function titleLines(props: EntryProps): 2 | undefined {
+function titleLines(props: EntryProps): 1 | 2 | undefined {
+  if (props.subject === 'seat') return 1;
   return props.benefit || props.control !== undefined ? 2 : undefined;
 }
 

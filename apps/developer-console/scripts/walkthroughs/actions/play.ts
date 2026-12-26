@@ -80,7 +80,7 @@ export async function table(
     'Only Alice may start',
     async () => {
       await d.together('AB', (p) => session.becomeReady(p.ui));
-      await a.see('game-session-startable', 'Ready to start');
+      await session.expectStartable(a.ui);
       await b.absent('game-session-start');
     }
   );

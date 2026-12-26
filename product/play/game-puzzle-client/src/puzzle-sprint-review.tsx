@@ -1,9 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Heading,
-  Narrative,
-} from '@platform/ui-semantic-client/semantic-content';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Preparation } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
@@ -83,6 +81,7 @@ export function SprintSetup(props: {
   mode: SprintMode;
   result: SprintResult | null;
   report: JSX.Element;
+  help: JSX.Element;
   children: JSX.Element;
 }): JSX.Element {
   const { t } = useLingui();
@@ -95,40 +94,39 @@ export function SprintSetup(props: {
         props.mode === 'timed' ? 'puzzle-sprint-setup' : 'puzzle-survival-setup'
       }
     >
-      <Section purpose="directory">
-        <Heading purpose="section">
-          {props.mode === 'timed' ? (
-            <Trans>Puzzle sprint</Trans>
-          ) : (
-            <Trans>Puzzle survival</Trans>
-          )}
-        </Heading>
-        <Show
-          when={reviewing() && misses()}
-          fallback={
-            <>
-              {props.report}
-              <Show when={misses()?.length}>
-                <Action
-                  scope="item"
-                  purpose="alternative"
-                  label={
-                    misses()?.length === 1
-                      ? t`Review missed puzzle`
-                      : t`Review missed puzzles`
-                  }
-                  run={() => review(true)}
-                />
-              </Show>
-              {props.children}
-            </>
-          }
-        >
-          {(items) => (
-            <SprintReview misses={items()} close={() => review(false)} />
-          )}
-        </Show>
-      </Section>
+      <Collection
+        scope="directory"
+        title={props.mode === 'timed' ? t`Puzzle sprint` : t`Puzzle survival`}
+        help={props.help}
+      >
+        <Section purpose="directory">
+          <Show
+            when={reviewing() && misses()}
+            fallback={
+              <>
+                {props.report}
+                <Show when={misses()?.length}>
+                  <Action
+                    scope="item"
+                    purpose="alternative"
+                    label={
+                      misses()?.length === 1
+                        ? t`Review missed puzzle`
+                        : t`Review missed puzzles`
+                    }
+                    run={() => review(true)}
+                  />
+                </Show>
+                {props.children}
+              </>
+            }
+          >
+            {(items) => (
+              <SprintReview misses={items()} close={() => review(false)} />
+            )}
+          </Show>
+        </Section>
+      </Collection>
     </Preparation>
   );
 }

@@ -18,6 +18,7 @@ import { pressToFirstHint, readPuzzleIdeaShown } from './puzzle-first-hint';
 import {
   leavePuzzleBoard,
   requestPuzzleStart,
+  showMorePuzzleSettings,
   showPuzzleSetup,
   startPuzzles,
 } from './puzzle-places';
@@ -498,6 +499,8 @@ export const advancePuzzlesAfterASecond = scenarioAction({
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
     await showPuzzleSetup(s, actorId);
+    await showMorePuzzleSettings(s, actorId);
+    await ui.get('puzzle-advance').tap({ timeoutMs: WAIT_MS });
     await ui
       .get(Handles.chessPuzzleFeedAutoAdvanceSegment('after1s'))
       .tap({ timeoutMs: WAIT_MS });

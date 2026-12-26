@@ -20,10 +20,12 @@ import {
 
 async function startArena(s: OpenHarness) {
   const { alice, link } = await hostTournament(s, 'chess');
+  await alice.get('tournament-format').tap();
   await alice.get('tournament-format-arena').tap();
-  expect(
-    await alice.get('tournament-duration-15').attribute('aria-checked')
-  ).toBe('true');
+  expect(await alice.get('tournament-duration').attribute('data-value')).toBe(
+    '15'
+  );
+  await alice.get('tournament-duration').tap();
   await alice.get('tournament-duration-5').tap();
   await alice.get('tournament-create').tap();
   await alice.get('tournament-registration').expect.visible();

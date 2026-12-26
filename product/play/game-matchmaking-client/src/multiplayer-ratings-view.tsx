@@ -10,16 +10,12 @@ import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import {
   MultiplayerRatingFigure,
+  MultiplayerRatingGameCount,
   MultiplayerRatingGames,
   MultiplayerRatingPoolName,
   type MultiplayerRatingView,
 } from './multiplayer-ratings';
-/**
- * The person's own rating for a game with no clock to choose, inline on
- * the setup: the game's one rating, the number over how many rated games
- * stand behind it. A game with clock choices says each speed's rating
- * beside that speed instead.
- */
+/** Ratings and game counts in setup or clock help. */
 export function MultiplayerRatingsView(props: {
   readonly ratings: readonly MultiplayerRatingView[];
   readonly modeName?: string | undefined;
@@ -40,7 +36,13 @@ export function MultiplayerRatingsView(props: {
             identity={<Pace subject="rating" pool={rating.pool} />}
             subject="creation"
             title={<MultiplayerRatingPoolName pool={rating.pool} />}
-            description={<MultiplayerRatingGames rating={rating} />}
+            description={
+              rating.pool === 'game' ? (
+                <MultiplayerRatingGames rating={rating} />
+              ) : (
+                <MultiplayerRatingGameCount rating={rating} />
+              )
+            }
             value={
               <Phrase
                 purpose="statistic"

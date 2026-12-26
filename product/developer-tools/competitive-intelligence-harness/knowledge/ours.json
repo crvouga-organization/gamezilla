@@ -830,7 +830,7 @@
       "feature": "clock-options",
       "game": "chess",
       "status": "present",
-      "statement": "Online choices are 1+0, 2+1, 3+0, 3+2, 5+0, 5+3, 10+0, 10+5, 15+10, 30+0, 30+20 and 1, 3 or 7 days a move. Private games can be untimed or 1 to 180 minutes with up to 60 seconds added. Chess search also accepts a custom increment of 0 to 30 seconds.",
+      "statement": "The online clock selector groups presets by speed. Choices are 1+0, 2+1, 3+0, 3+2, 5+0, 5+3, 10+0, 10+5, 15+10, 30+0, 30+20 and 1, 3 or 7 days a move. Private games can be untimed or 1 to 180 minutes with up to 60 seconds added. Opening More time controls lets players set a custom increment of 0 to 30 seconds for live chess searches.",
       "quality": {
         "rating": 4,
         "reason": "Covers bullet to daily and untimed; missing are sub-minute games and different clocks for each side."
@@ -2439,12 +2439,20 @@
       "feature": "game-setup-options",
       "game": null,
       "status": "present",
-      "statement": "Friend and bot games offer separate devices or one device, side choice, and a clock of Untimed, 3+2, 5+0, 10+0 or a custom 1 to 180 minutes with 0 to 60 seconds added. Each game adds its own rules, for example Connect Four Pop Out on three boards. Matchmaking offers 11 live clocks and 1, 3 or 7 days for games with a clock.",
+      "statement": "Setup selectors show the current mode or player count where a game offers alternatives. Matchmaking also has a casual or rated selector. Friend and bot games offer separate devices or one device, side choice, and a clock of Untimed, 3+2, 5+0, 10+0 or a custom 1 to 180 minutes with 0 to 60 seconds added. Each game adds its own rules, for example Connect Four Pop Out on three boards. Matchmaking offers 11 live clocks and 1, 3 or 7 days for games with a clock.",
       "quality": {
         "rating": 4,
         "reason": "The depth of rule and clock choices across ten games beats most multi-game sites, although chess offers no variants at all."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-matchmaking-client/src/matchmaking-home-view.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/spaces/spaces-client/src/game-setup-mode.tsx"
+        },
         {
           "kind": "source",
           "path": "product/play/game-session-client/src/play-setup-entry.tsx"
@@ -6020,12 +6028,16 @@
       "feature": "puzzle-adaptive-difficulty",
       "game": "chess",
       "status": "present",
-      "statement": "Solvers have a Glicko-2 puzzle rating between 400 and 3000. The next puzzle comes from within 100 to 200 points of it, wider when the rating is uncertain. Players can shift difficulty by up to 400 points in steps of 50, fix a rating, choose themes and filter by seen or failed.",
+      "statement": "Solvers have a Glicko-2 puzzle rating between 400 and 3000. The next puzzle comes from within 100 to 200 points of it, wider when the rating is uncertain. Puzzle setup selectors let players shift difficulty by up to 400 points in steps of 50, fix a rating, choose themes and filter by seen or failed.",
       "quality": {
         "rating": 4,
         "reason": "Proper rating maths with more control than most rivals give; the small catalogue limits how well it can match strong or narrow requests."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-puzzle-client/src/puzzle-feed-target-view.tsx"
+        },
         {
           "kind": "source",
           "path": "product/play/game-puzzle-shared/src/rating.ts"
@@ -6790,12 +6802,16 @@
       "feature": "quick-pairing",
       "game": null,
       "status": "present",
-      "statement": "Find rated match in the menu of a game opens a clock choice and then searches among people who chose exactly the same game, rules and clock. There are 11 live clocks and 3 daily ones, 5+0 first. The person must be in a space of their own to search.",
+      "statement": "Players can search with the displayed clock or open the selector to change it. The selector groups 11 live clocks and 3 daily clocks by speed. Search pairs people who chose the same game, rules and clock. The person must be in a space of their own to search.",
       "quality": {
         "rating": 3,
         "reason": "Pairing itself is direct, but the space requirement and a separate queue for each clock spread a young player base very thinly."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx"
+        },
         {
           "kind": "source",
           "path": "product/play/game-matchmaking-search-shared/src/search-config.ts"
@@ -8023,12 +8039,16 @@
       "feature": "setup-presets",
       "game": null,
       "status": "partial",
-      "statement": "Matchmaking shows common clocks as one-press choices, starts at 5+0 and remembers the last clock per game on this device. A space home shows up to four quick actions, at most two of them recent games. Friend setup has three clock presets, but a person cannot save a named setup of their own.",
+      "statement": "Matchmaking starts at 5+0 and remembers the last clock per game on this device. Players can keep the displayed clock or open the selector for presets grouped by speed. More time controls reveals additional presets and, for live chess, a custom increment. A space home shows up to four quick actions, including up to two recent games. Friend and bot setup offer three timed presets, Untimed and a custom clock. Players cannot save a named setup.",
       "quality": {
         "rating": 3,
         "reason": "Common clocks and the remembered choice work as expected; custom rule sets have to be rebuilt or found through a recent game."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx"
+        },
         {
           "kind": "source",
           "path": "product/play/game-matchmaking-client/src/use-preferred-clock.ts"

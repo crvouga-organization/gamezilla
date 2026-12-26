@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
 import {
   GameLobbyScreen,
   GameModeCard,
   GameOpponentCard,
-  GameSetupDetails,
 } from '@product/game-ui-client/game-lobby';
 import {
   GamePlayerChip,
@@ -68,9 +68,9 @@ test('empty opponent speech leaves a single identity in the setup row', () => {
 test('a setup disclosure names its editor only while it is mounted', () => {
   render(() => (
     <ThemeProvider>
-      <GameSetupDetails title="Options" testId="options">
+      <Details purpose="alternatives" title="Options" toggleTestId="options">
         Editor
-      </GameSetupDetails>
+      </Details>
     </ThemeProvider>
   ));
   const toggle = screen.getByRole('button');

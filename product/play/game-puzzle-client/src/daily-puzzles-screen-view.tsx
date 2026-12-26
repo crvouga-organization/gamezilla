@@ -3,6 +3,10 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   DAILY_PUZZLES_PATH,
@@ -67,14 +71,26 @@ function RunFigures(
 type GameRows = Pick<DailyPuzzlesScreenViewProps, 'games' | 'navigate'>;
 
 function TodayRows(props: GameRows): JSX.Element {
+  const { t } = useLingui();
   return (
     <Collection
       scope="topic"
       title={<Trans>Today</Trans>}
-      note={
-        <Trans>
-          Everyone gets the same puzzle. The next ones arrive at 00:00 UTC.
-        </Trans>
+      help={
+        <Details
+          purpose="help"
+          title={t`How daily puzzles work`}
+          toggleTestId="daily-puzzles-help"
+        >
+          <Narrative purpose="body">
+            <Trans>
+              Everyone gets the same puzzle. The next ones arrive at 00:00 UTC.
+            </Trans>
+          </Narrative>
+          <Narrative purpose="body">
+            <Trans>Play any day you like. Only today adds to a run.</Trans>
+          </Narrative>
+        </Details>
       }
     >
       <For each={props.games}>
@@ -102,11 +118,7 @@ function TodayRows(props: GameRows): JSX.Element {
 
 function EarlierDayRows(props: GameRows): JSX.Element {
   return (
-    <Collection
-      scope="topic"
-      title={<Trans>Earlier days</Trans>}
-      note={<Trans>Play any day you like. Only today adds to a run.</Trans>}
-    >
+    <Collection scope="topic" title={<Trans>Earlier days</Trans>}>
       <For each={props.games}>
         {(game) => (
           <Entry

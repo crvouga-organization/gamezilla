@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { observeBotGameJourney } from '@product/app-shell-harness/bot-game-journey';
+import { expectStartable } from '@product/app-shell-harness/game-session-journey';
 import { readPublicGameSession } from '@product/app-shell-harness/game-session-party-turn';
 import {
   openGameSetupInSpace,
@@ -264,7 +265,7 @@ async function setupCourt(d: Director, bot: boolean) {
         'game-session-black-local',
         'game-session-ready'
       );
-      await a.see('game-session-startable', 'Ready to start');
+      await expectStartable(a.ui);
     }
   );
   return a;

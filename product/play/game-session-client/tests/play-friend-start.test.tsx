@@ -47,13 +47,17 @@ test('an unseated host sees the remaining blocker and can start once both player
   expect(screen.getByTestId('game-session-startable').textContent).toBe(
     'Waiting for 1 person to be ready.'
   );
-  expect(screen.getByTestId('game-session-start')).toBeDisabled();
+  const start = screen.getByRole('button', { name: 'Start game' });
+  expect(start).toBeDisabled();
+  const reason = screen.getByTestId('game-session-startable');
+  expect(reason.id).not.toBe('');
+  expect(start.getAttribute('aria-describedby')).toBe(reason.id);
+  const slot = reason.parentElement;
   readyLastPlayer();
   expect(screen.queryByTestId('game-session-host-starts')).toBeNull();
-  expect(screen.getByTestId('game-session-startable').textContent).toBe(
-    'Ready to start.'
-  );
-  const start = screen.getByTestId('game-session-start');
+  expect(screen.queryByTestId('game-session-startable')).toBeNull();
+  expect(slot?.isConnected).toBe(true);
+  expect(start.hasAttribute('aria-describedby')).toBe(false);
   expect(start).toBeEnabled();
   fireEvent.click(start);
   expect(sent).toEqual([{ operation: 'start' }]);

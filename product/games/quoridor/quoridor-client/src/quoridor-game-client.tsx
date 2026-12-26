@@ -109,7 +109,7 @@ function presentation(mode: QuoridorMode): GameClientPresentation {
 export const quoridorGameClient = defineGameClient({
   shared: quoridorGameShared,
   title: 'Classic Quoridor',
-  mode: { game: 'Quoridor', name: 'Classic' },
+  mode: { game: 'Quoridor', name: 'Classic', emblem: 'duel' },
   caption: 'Two players. Reach the opposite home row.',
   subtitle: () => (
     <Trans>Race your pawn across the board. Shape the path with walls.</Trans>
@@ -122,7 +122,7 @@ export const quoridorGameClient = defineGameClient({
 export const quoridorFourGameClient = defineGameClient({
   shared: quoridorFourGameShared,
   title: 'Four-Player Quoridor',
-  mode: { game: 'Quoridor', name: 'Four-Player' },
+  mode: { game: 'Quoridor', name: 'Four-Player', emblem: 'four-way' },
   caption: 'Four players. Reach the opposite home edge.',
   subtitle: () => (
     <Trans>Four pawns race to their opposite edges with five walls each.</Trans>
@@ -135,7 +135,7 @@ export const quoridorFourGameClient = defineGameClient({
 export const quoridorHillGameClient = defineGameClient({
   shared: quoridorHillGameShared,
   title: 'Quoridor: King of the Hill',
-  mode: { game: 'Quoridor', name: 'King of the Hill' },
+  mode: { game: 'Quoridor', name: 'King of the Hill', emblem: 'hill' },
   caption: 'Four players. First to the center hill (e5) wins.',
   subtitle: () => (
     <Trans>Move your pawn to the center hill (e5) first to win.</Trans>

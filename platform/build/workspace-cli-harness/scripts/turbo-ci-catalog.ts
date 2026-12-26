@@ -1,4 +1,8 @@
-import { MAX_CONTRACT_PARTS, MAX_SPEC_PARTS } from './test-parts';
+import {
+  MAX_CONTRACT_PARTS,
+  MAX_SPEC_PARTS,
+  UNIT_PART_TASKS,
+} from './test-parts';
 import { workspace } from './workspace-tools';
 
 export const RELEASE_JOURNEY_TASKS = workspace.verification.releaseJourneys;
@@ -27,10 +31,7 @@ export const MAIN_VERIFY_TASKS = [
     { length: MAX_SPEC_PARTS },
     (_, index) => `test:spec:${String(index)}`
   ),
-  'test:unit:1',
-  'test:unit:2',
-  'test:unit:3',
-  'test:unit:4',
+  ...UNIT_PART_TASKS,
   ...workspace.verification.beforeJourneys,
   ...RELEASE_JOURNEY_TASKS,
   ...workspace.verification.packages,

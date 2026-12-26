@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { GameFrameOptions } from '@product/game-session-client/game-frame-options';
 import {
   frameStartLine,
@@ -93,16 +94,14 @@ test('a start reason names the first blocker and its count', () => {
     '1 closed seat needs a player or a bot.'
   );
   expect(line(seated(['person', 'invitation', 'bot'], ['white']))).toBe(
-    'Waiting for 1 invitation to be answered.'
+    'Waiting for the invited player to accept.'
   );
   expect(line(seated(['person', 'person', 'bot'], []))).toBe(
     'Waiting for 2 people to be ready.'
   );
   const shared = seated(['person', 'local', 'local'], ['white']);
   expect(line(shared)).toBe('The host needs a seat to play on one device.');
-  expect(line({ ...shared, creator: shared.white.person })).toBe(
-    'Ready to start.'
-  );
+  expect(line({ ...shared, creator: shared.white.person })).toBeNull();
 });
 
 function everySeating(
@@ -182,12 +181,14 @@ function renderOptions(editable: boolean) {
       };
     });
   renderWithI18n(() => (
-    <GameFrameOptions
-      options={[TARGET, SIZE]}
-      position={position()}
-      editable={editable}
-      apply={apply}
-    />
+    <TaskContext>
+      <GameFrameOptions
+        options={[TARGET, SIZE]}
+        position={position()}
+        editable={editable}
+        apply={apply}
+      />
+    </TaskContext>
   ));
   return { applied, settle: () => settle() };
 }
@@ -196,9 +197,8 @@ test('the host steps a count option, which applies the choice it encodes', async
   const options = renderOptions(true);
   const value = screen.getByTestId('game-session-option-target-score-value');
   expect(value.getAttribute('aria-valuenow')).toBe('3');
-  expect(
-    screen.getByTestId('game-session-option-target-score-range').textContent
-  ).toBe('Choose from 1 to 9.');
+  expect(value.getAttribute('aria-valuemin')).toBe('1');
+  expect(value.getAttribute('aria-valuemax')).toBe('9');
   fireEvent.click(
     screen.getByTestId('game-session-option-target-score-increase')
   );
@@ -218,8 +218,9 @@ test('the host steps a count option, which applies the choice it encodes', async
   expect(value.getAttribute('aria-valuenow')).toBe('5');
 });
 
-test('the host picks a choice option as a chip', () => {
+test('the host picks a choice option from a select', () => {
   const options = renderOptions(true);
+  fireEvent.click(screen.getByTestId('game-session-option-size'));
   fireEvent.click(screen.getByTestId('game-session-option-size-l'));
   expect(options.applied).toEqual(['size=l']);
 });
@@ -229,8 +230,56 @@ test('someone who may not set the game up reads every option, with no control', 
   expect(screen.queryByTestId('game-session-option-target-score-value')).toBe(
     null
   );
-  expect(screen.queryByTestId('game-session-option-size-l')).toBe(null);
+  expect(screen.queryByTestId('game-session-option-size')).toBe(null);
   expect(screen.getByText('Round wins to win')).toBeTruthy();
   expect(screen.getByText('3')).toBeTruthy();
   expect(screen.getByText('Small')).toBeTruthy();
 });
+
+for (const complete of [true, false]) {
+  test(`setup only shows a gallery for a complete preview set (${complete})`, () => {
+    const chosen: string[] = [];
+    const [position] = createSignal('track');
+    const preview = (track: string) => [track];
+    renderWithI18n(() => (
+      <TaskContext>
+        <GameFrameOptions
+          options={[
+            {
+              kind: 'choice',
+              id: 'arena',
+              label: () => 'Arena',
+              default: 'a',
+              options: [
+                { value: 'a', label: () => 'Open', preview },
+                {
+                  value: 'b',
+                  label: () => 'Maze',
+                  ...(complete ? { preview } : {}),
+                },
+              ],
+              read: () => 'a',
+              encode: (value) => 'course-' + value,
+            },
+          ]}
+          position={position()}
+          editable
+          apply={async (value) => {
+            chosen.push(value);
+          }}
+        />
+      </TaskContext>
+    ));
+    const trigger = screen.getByTestId('game-session-option-arena');
+    expect(trigger.textContent?.includes('track')).toBe(complete);
+    if (complete) {
+      fireEvent.click(trigger);
+      expect(screen.getAllByText('track')).toHaveLength(3);
+    } else {
+      expect(screen.getAllByRole('radio')).toHaveLength(2);
+    }
+    fireEvent.click(screen.getByTestId('game-session-option-arena-b'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(chosen).toEqual(['course-b']);
+  });
+}

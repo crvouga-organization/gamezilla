@@ -21,6 +21,7 @@ const cell = { size: 'xs', glyph: 'xs', tooltip: 'hover' } as const;
 const notebook = { ...cell, glyph: 'sm' } as const;
 const commands = {
   destination: { size: 'lg', glyph: 'lg', tooltip: 'default' },
+  'invite-to-play': { size: 'md', glyph: 'md', tooltip: 'default' },
   history: { size: 'md', glyph: 'md' },
   'randomize-seed': field,
   'copy-seed': field,

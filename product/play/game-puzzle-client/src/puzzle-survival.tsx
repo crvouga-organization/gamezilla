@@ -10,8 +10,9 @@ export function SurvivalRules(): JSX.Element {
   return (
     <Narrative purpose="guidance">
       <Trans>
-        Solve full lines from your past rated puzzles. Take as long as you like.
-        The first wrong move ends your streak. Your rating stays the same.
+        Play puzzles you’ve seen before, with no time limit. Finish every move
+        in a puzzle to add one to your streak. The first wrong move ends your
+        streak. Your rating stays the same.
       </Trans>
     </Narrative>
   );

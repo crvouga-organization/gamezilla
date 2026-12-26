@@ -67,3 +67,13 @@ export function arenaGates(arena: {
     length,
   };
 }
+
+export const CIRCUIT_NAMES = ['vault', 'islands', 'switchbacks'] as const;
+export const TOUR_NAMES = [
+  'islands',
+  'labyrinth',
+  'portals',
+  'speedway',
+  'storm',
+  'vault',
+] as const;

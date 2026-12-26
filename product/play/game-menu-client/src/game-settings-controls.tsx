@@ -69,6 +69,7 @@ function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
           </Show>
           <Choice
             purpose="preference"
+            labelledByHeading
             accessibleName={props.preference.title()}
             options={segments()}
             value={String(value())}

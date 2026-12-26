@@ -62,6 +62,8 @@ async function runSpaceSheetsScenarios(ctx: MeasureContext): Promise<void> {
     act: () => clickTestId(page, 'space-members-close'),
     waitReady: () => waitHidden(anyByTestId(page, 'space-members-close')),
   });
+  await clickTestId(page, 'space-members-button');
+  await waitVisible(byTestId(page, 'space-activity-button'));
   await measureInteraction(ctx, {
     id: 'sheet:space-activity-open',
     category: 'sheet',

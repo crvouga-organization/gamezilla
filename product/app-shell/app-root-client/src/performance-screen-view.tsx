@@ -4,7 +4,11 @@ import {
   Entry,
   PreferenceToggle,
 } from '@platform/ui-semantic-client/semantic-collection';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import type { PerfSnapshot } from '@product/app-root-shared/types';
 
@@ -25,11 +29,19 @@ function LiveMetrics(props: { readonly snap: PerfSnapshot }): JSX.Element {
     <Collection
       scope="topic"
       title={<Trans>Live metrics</Trans>}
-      note={
-        <Trans>
-          About 60 frames per second looks smooth. A response under 200 ms feels
-          instant.
-        </Trans>
+      help={
+        <Details
+          purpose="help"
+          title={t`Live metrics`}
+          toggleTestId="performance-metrics-help"
+        >
+          <Narrative purpose="body">
+            <Trans>
+              About 60 frames per second looks smooth. A response under 200 ms
+              feels instant.
+            </Trans>
+          </Narrative>
+        </Details>
       }
       dataSet={{ testid: 'perf-live-metrics' }}
     >
@@ -99,10 +111,18 @@ export function PerformanceSettingsScreenView(
       <Collection
         scope="topic"
         title={<Trans>Monitor</Trans>}
-        note={
-          <Trans>
-            Shows frame rate and responsiveness at the top of the screen.
-          </Trans>
+        help={
+          <Details
+            purpose="help"
+            title={t`Performance monitor`}
+            toggleTestId="performance-monitor-help"
+          >
+            <Narrative purpose="body">
+              <Trans>
+                Shows frame rate and responsiveness at the top of the screen.
+              </Trans>
+            </Narrative>
+          </Details>
         }
       >
         <PreferenceToggle

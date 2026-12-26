@@ -235,8 +235,10 @@ describe('State blocks: loading and empty', () => {
     const motion = await readSibling(
       '../../../../platform/ui/ui-client/src/motion.css'
     );
-    renderUi(() => <LoadingState />);
-    const content = screen.getByRole('status').closest('.loadingContent');
+    const { container } = renderUi(() => <LoadingState />);
+    const content = within(container)
+      .getByRole('status')
+      .closest('.loadingContent');
     expect(content).not.toBeNull();
     expect(content?.closest('.loadingReveal')).toBeNull();
     expect(motion).toMatch(
@@ -512,7 +514,7 @@ describe('banner sheets over the app', () => {
   test.each(['paper', 'warning', 'info'] as const)(
     'the %s sheet is opaque, so the screen beneath never reads through',
     (tone) => {
-      renderUi(() => (
+      const { container } = renderUi(() => (
         <DismissibleBannerPortalProvider>
           <DismissibleBanner
             visible
@@ -526,7 +528,7 @@ describe('banner sheets over the app', () => {
         </DismissibleBannerPortalProvider>
       ));
       for (const sheet of [
-        screen.getByRole('status'),
+        within(container).getByRole('status'),
         screen.getByTestId('edge-sheet'),
       ]) {
         const wash = mustParent(sheet).querySelector('.safeTop');

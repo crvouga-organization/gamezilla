@@ -1,3 +1,4 @@
+export { CourtPreview } from '../paddle-court/index';
 export { ArcadeEffects } from '../paddle-court/pong-effects';
 
 import { t } from '@lingui/core/macro';

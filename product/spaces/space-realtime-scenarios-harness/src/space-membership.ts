@@ -18,19 +18,33 @@ export type SpaceMembership = {
   readonly stop: () => void;
   readonly waiting: () => readonly MembershipChange[];
   readonly delivered: () => readonly MembershipChange[];
-  readonly deliverNext: () => MembershipChange | null;
+  readonly deliverWaiting: (
+    apply: (change: MembershipChange) => Promise<boolean>
+  ) => Promise<void>;
 };
 
 export function createSpaceMembership(): SpaceMembership {
   const joined = new Set<string>();
   const changes: MembershipChange[] = [];
-  const state = { stopped: false, delivered: 0 };
+  const state = {
+    stopped: false,
+    delivered: 0,
+    queue: Promise.resolve(),
+  };
   const record = (change: Omit<MembershipChange, 'id'>): void => {
     changes.push({ ...change, id: `change-${String(changes.length + 1)}` });
   };
   const join = (person: string): void => {
     joined.add(person);
     record({ person, change: 'joined' });
+  };
+  const drain = async (
+    apply: (change: MembershipChange) => Promise<boolean>
+  ): Promise<void> => {
+    for (const next of changes.slice(state.delivered)) {
+      if (!(await apply(next))) break;
+      state.delivered += 1;
+    }
   };
   join(HOST);
   return {
@@ -55,10 +69,9 @@ export function createSpaceMembership(): SpaceMembership {
     },
     waiting: () => changes.slice(state.delivered),
     delivered: () => changes.slice(0, state.delivered),
-    deliverNext: () => {
-      const next = changes[state.delivered];
-      if (next === undefined) return null;
-      state.delivered += 1;
+    deliverWaiting: (apply) => {
+      const next = state.queue.then(() => drain(apply));
+      state.queue = next.catch(() => undefined);
       return next;
     },
   };

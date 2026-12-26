@@ -146,7 +146,7 @@ export function ResponseField(props: ResponseProps): JSX.Element {
   );
   return (
     <FormField
-      label={props.label ?? <span class="sr-only">{props.accessibleName}</span>}
+      label={props.label ?? props.accessibleName}
       help={props.help}
       error={props.error}
     >

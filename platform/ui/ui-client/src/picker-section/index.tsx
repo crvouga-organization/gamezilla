@@ -2,6 +2,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { FieldName } from '../field-label/index';
 
 export type PickerSectionProps = {
   label: JSX.Element;
@@ -23,7 +24,7 @@ export function PickerSection(props: PickerSectionProps): JSX.Element {
       class="box gap-2 py-1"
       {...dataAttrs({ component: 'PickerSection', ...props.dataSet })}
     >
-      <label class="text textLabel">{props.label}</label>
+      <FieldName>{props.label}</FieldName>
       <Show
         when={props.description !== undefined && props.description !== null}
       >

@@ -922,6 +922,60 @@
       ]
     },
     {
+      "id": "chess-com.owner.choose-time-3",
+      "title": "Choose Time with 3 + 2 selected",
+      "description": "Choose Time shows three presets each for Bullet, Blitz, Rapid and Daily. A green outline marks 3 + 2 in the Blitz row. More Time Controls is collapsed below the twelve tiles.",
+      "url": "",
+      "capturedAt": "2026-12-25",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-com-d3aba3401e357003.webp",
+        "sha256": "d3aba3401e357003a516b4dc51d59619e59ce48fd613ba023eb44e930d237f57",
+        "dhash": "b392b296b2600461"
+      },
+      "limitations": [
+        "The exact address was not recorded. The date is when the file was last changed."
+      ]
+    },
+    {
+      "id": "chess-com.owner.choose-time-4",
+      "title": "More Time Controls with custom clock fields",
+      "description": "The expanded sheet keeps 3 + 2 outlined and adds 30 sec and 20 sec + 1 to Bullet, 5 + 3 to Blitz, 20, 30 and 60 minutes to Rapid, and 2, 5 and 14 days per move to Daily. A Custom row below the 21 presets has empty min, sec and inc fields and an arrow button.",
+      "url": "",
+      "capturedAt": "2026-12-25",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-com-653c19771bcbd1d6.webp",
+        "sha256": "653c19771bcbd1d68d2354cac80762f73e0c016b41784af812783200d39c47bb",
+        "dhash": "b392b282969696ab"
+      },
+      "limitations": [
+        "The exact address was not recorded. The date is when the file was last changed."
+      ]
+    },
+    {
       "id": "chess-com.owner.game-history-1",
       "title": "Full game history of another member",
       "description": "A dense list opened from a friend’s profile, with twelve games on one screen. Each row has an icon for speed, the opponent’s picture, name and rating, a result mark that uses minus, plus or equals as well as red, green or grey, and a green star button for review. The header offers search. Rows show no date, opening, number of moves or side played.",
@@ -1692,6 +1746,33 @@
       },
       "limitations": [
         "The exact address was not recorded. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "chess-com.owner.main-menu-4",
+      "title": "Play menu with 3 + 2 selected",
+      "description": "The Play menu shows a lightning bolt, 3 + 2 and a down chevron in a selector directly above Start Game. Below it are options for tournaments, friends, bots and guided play, followed by More.",
+      "url": "",
+      "capturedAt": "2026-12-25",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-home",
+      "game": "chess",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-com-7a1b0dae3322096c.webp",
+        "sha256": "7a1b0dae3322096c2a43b3dfb74277714b81b7c4f08c5fc872d24bcc1d13630a",
+        "dhash": "33f0a8e8a0b00d71"
+      },
+      "limitations": [
+        "The exact address was not recorded. The date is when the file was last changed."
       ]
     },
     {
@@ -3203,7 +3284,7 @@
       "game": "chess",
       "kind": "fact",
       "availability": "available",
-      "statement": "Twelve presets are shown at once: 1 min, 1+1, 2+1; 3 min, 3+2, 5 min; 10 min, 10+5, 15+10; and 1, 3 or 7 days per move, with more behind a toggle. Bot games default to No Timer and offer a slightly different set that includes 5+5 and 30 min.",
+      "statement": "Twelve presets are shown at once: 1 min, 1+1, 2+1; 3 min, 3+2, 5 min; 10 min, 10+5, 15+10; and 1, 3 or 7 days per move, grouped by speed. More Time Controls expands the grid to 21 presets, including 30 seconds and 20 seconds plus one, and reveals custom minutes, seconds and increment fields. Bot games default to No Timer and offer a slightly different set that includes 5+5 and 30 min.",
       "quality": {
         "rating": 5,
         "reason": "Four named rows of three equal tiles make a technical choice scannable in seconds, with rare options folded away and no slider to tune."
@@ -3212,11 +3293,13 @@
       "evidence": [
         "chess-com.owner.choose-time-1",
         "chess-com.owner.choose-time-2",
-        "chess-com.owner.game-session-bot-options-1"
+        "chess-com.owner.game-session-bot-options-1",
+        "chess-com.owner.choose-time-3",
+        "chess-com.owner.choose-time-4"
       ],
-      "observedAt": "2026-12-10",
+      "observedAt": "2026-12-25",
       "limitations": [
-        "The options behind More Time Controls were not captured."
+        "The captures do not show which custom values are accepted."
       ],
       "history": []
     },
@@ -3494,9 +3577,11 @@
         "chess-com.owner.main-menu-2",
         "chess-com.owner.game-session-setup-1",
         "chess-com.owner.game-session-bot-options-1",
-        "chess-com.owner.play-guide-1"
+        "chess-com.owner.play-guide-1",
+        "chess-com.owner.main-menu-4",
+        "chess-com.owner.choose-time-4"
       ],
-      "observedAt": "2026-12-10",
+      "observedAt": "2026-12-25",
       "limitations": [],
       "history": []
     },
@@ -4168,9 +4253,10 @@
         "chess-com.owner.main-menu-3",
         "chess-com.owner.matchmaking-searching-2",
         "chess-com.owner.matchmaking-vs-2",
-        "chess-com.owner.matchmaking-playing-2"
+        "chess-com.owner.matchmaking-playing-2",
+        "chess-com.owner.main-menu-4"
       ],
-      "observedAt": "2026-12-10",
+      "observedAt": "2026-12-25",
       "limitations": [
         "Three sessions were captured, all on popular short time controls."
       ],
@@ -4330,11 +4416,14 @@
         "chess-com.owner.main-menu-1",
         "chess-com.owner.choose-time-1",
         "chess-com.owner.matchmaking-endgame-modal-1",
-        "chess-com.owner.matchmaking-endgame-modal-2"
+        "chess-com.owner.matchmaking-endgame-modal-2",
+        "chess-com.owner.main-menu-4",
+        "chess-com.owner.choose-time-3",
+        "chess-com.owner.choose-time-4"
       ],
-      "observedAt": "2026-12-10",
+      "observedAt": "2026-12-25",
       "limitations": [
-        "The selector read 1 min on every captured visit. Whether it remembers the last choice or keeps a default is not proven."
+        "The menu shows 1 min and 3 + 2 on different visits. The captures do not establish whether a choice persists across sessions."
       ],
       "history": []
     },

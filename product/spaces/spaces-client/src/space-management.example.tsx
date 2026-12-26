@@ -130,6 +130,7 @@ export function PeopleExample(
       presenceOnly={props.presenceOnly}
       people={
         <SpaceMemberRosterView
+          onInvited={props.presenceOnly ? undefined : props.onClose}
           participants={props.participants}
           members={props.members}
           onRemove={

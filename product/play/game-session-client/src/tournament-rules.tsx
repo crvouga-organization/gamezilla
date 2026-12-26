@@ -5,9 +5,10 @@ import {
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { Tournament } from '@product/game-session-shared/space-tournament';
 import { Show } from 'solid-js';
+import { clockLabel } from './clock-choice';
 import { TournamentVariant } from './tournament-options';
 
 function ClockLabel(props: { timed: boolean; entry?: Tournament | undefined }) {
@@ -22,7 +23,7 @@ function ClockLabel(props: { timed: boolean; entry?: Tournament | undefined }) {
           {(clock) =>
             clock.minutes === 0
               ? t`Untimed only`
-              : t`Fixed clock · ${clock.minutes}+${clock.increment}`
+              : t`Fixed clock · ${clockLabel(clock.minutes, clock.increment)}`
           }
         </Show>
       </Narrative>
@@ -39,29 +40,46 @@ export function FormatChoice(props: {
   change: (value: string) => void;
 }) {
   return (
-    <Choice
-      purpose="mode"
-      label={<Trans>Format</Trans>}
+    <SetupChoice
+      dataSet={{ testid: 'tournament-format' }}
+      label={t`Format`}
       value={props.format}
       change={props.change}
       options={[
         {
           key: 'round-robin',
+          art: {
+            lines:
+              'M6 15a10 10 0 0 1 17-6M26 17a10 10 0 0 1-17 6M23 5v5h-5M9 27v-5h5',
+            accent: 'M13 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+          },
           label: t`Round robin`,
           testid: 'tournament-format-round-robin',
         },
-        { key: 'arena', label: t`Arena`, testid: 'tournament-format-arena' },
-        { key: 'swiss', label: t`Swiss`, testid: 'tournament-format-swiss' },
+        {
+          key: 'arena',
+          art: {
+            lines: 'M6 25L24 7M8 7l18 18M5 19l8 8M27 19l-8 8',
+            accent: 'M4 4l8 2-6 6zM28 4l-2 8-6-6z',
+          },
+          label: t`Arena`,
+          testid: 'tournament-format-arena',
+        },
+        {
+          key: 'swiss',
+          art: {
+            lines: 'M6 7h6l8 9h6M6 25h6l8-9M6 16h5',
+            accent: 'M21 4h6v6h-6zM21 22h6v6h-6z',
+          },
+          label: t`Swiss`,
+          testid: 'tournament-format-swiss',
+        },
       ]}
     />
   );
 }
 
-export function FormatRules(props: {
-  arena: boolean;
-  swiss: boolean;
-  seats: number;
-}) {
+function FormatRules(props: { arena: boolean; swiss: boolean; seats: number }) {
   return (
     <Narrative purpose="metadata">
       {props.arena
@@ -74,38 +92,48 @@ export function FormatRules(props: {
 }
 
 export function TournamentSummary(props: {
-  arena: boolean;
-  swiss: boolean;
-  seats: number;
   entry: Tournament;
   timed: boolean;
 }) {
   return (
-    <Section purpose="introduction">
+    <Section purpose="description">
       <ClockLabel timed={props.timed} entry={props.entry} />
       <Show when={props.entry.options}>
         <TournamentVariant entry={props.entry} />
       </Show>
-      <FormatRules
-        seats={props.seats}
-        arena={props.arena}
-        swiss={props.swiss}
-      />
     </Section>
   );
 }
 
-export function TournamentRules(props: { arena: boolean; seats: number }) {
+export function TournamentRules(props: {
+  arena: boolean;
+  swiss: boolean;
+  seats: number;
+}) {
   return (
     <Details
-      purpose="alternatives"
+      purpose="help"
       title={t`Scoring and rules`}
       toggleTestId="tournament-rules"
     >
       <Section purpose="description">
         <Narrative purpose="metadata">
+          <Trans>Only people in this space can join.</Trans>
+        </Narrative>
+        <FormatRules
+          arena={props.arena}
+          swiss={props.swiss}
+          seats={props.seats}
+        />
+        <Narrative purpose="metadata">
           <Trans>
             Win 3 · Shared win 2 · Draw 1 · Loss 0. Equal scores share a rank.
+          </Trans>
+        </Narrative>
+        <Narrative purpose="metadata">
+          <Trans>
+            If you set an earliest start, players can join immediately. The host
+            starts play after the wait.
           </Trans>
         </Narrative>
         <EligibleGames arena={props.arena} />

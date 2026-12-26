@@ -375,6 +375,12 @@
       "invariant": "spaces.quiet-space-stays-quiet",
       "replays": "f0300e32a7120868",
       "minimumSteps": 1
+    },
+    "space-membership-redelivery-mid-flight": {
+      "target": "services/space-rooms",
+      "invariant": "spaces.one-membership-per-person",
+      "replays": "c301b791b1b13feb",
+      "minimumSteps": 14
     }
   }
 }

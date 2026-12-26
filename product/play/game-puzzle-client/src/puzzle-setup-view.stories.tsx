@@ -1,3 +1,5 @@
+import { GameSubject } from '@product/game-ui-client/game-subject';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { STORY_FEED, STORY_FEED_CONFIG } from './puzzle-screen-story.example';
@@ -7,9 +9,16 @@ const meta = {
   id: 'screens-puzzles-setup',
   title: 'Screens/Space/Puzzles/Setup',
   component: PuzzleSetupView,
+  decorators: [
+    (Story) => (
+      <GameSubject gameId={games.chess}>
+        <Story />
+      </GameSubject>
+    ),
+  ],
   tags: ['autodocs'],
   parameters: {
-    appViewport: true,
+    appRouter: true,
     controls: { exclude: ['feed', 'notices', 'probe'] },
   },
   args: {

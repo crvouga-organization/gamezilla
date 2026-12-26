@@ -1,8 +1,4 @@
 import { multiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
-import {
-  TIME_CONTROLS,
-  timeControlKey,
-} from '@product/game-matchmaking-shared/time-control';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { bringToFront } from '@product/test-world-harness/observations';
@@ -39,16 +35,9 @@ export async function opponentSearchPresentation(
     (await ui.get(id).isVisible()) ? ui.get(id).text() : null;
   const attribute = async (id: string, name: string) =>
     (await ui.get(id).isVisible()) ? ui.get(id).attribute(name) : null;
-  const clockChoices = [];
-  for (const clock of TIME_CONTROLS)
-    if (
-      await ui
-        .get(`multiplayer-time-control-${timeControlKey(clock.id)}`)
-        .isVisible()
-    )
-      clockChoices.push(clock.id);
+  const clockChoiceShown = await ui.get('multiplayer-clock-select').isVisible();
   return {
-    clockChoices,
+    clockChoiceShown,
     whiteClock: await text('multiplayer-white-clock'),
     blackClock: await text('multiplayer-black-clock'),
     clockDetail: await text('multiplayer-time-control'),

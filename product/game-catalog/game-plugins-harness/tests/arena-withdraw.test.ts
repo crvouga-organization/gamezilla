@@ -14,6 +14,7 @@ import {
 
 async function register(s: OpenHarness) {
   const { alice, link } = await hostTournament(s, 'chess');
+  await alice.get('tournament-format').tap();
   await alice.get('tournament-format-arena').tap();
   await alice.get('tournament-create').tap();
   await alice.get('tournament-registration').expect.visible();
