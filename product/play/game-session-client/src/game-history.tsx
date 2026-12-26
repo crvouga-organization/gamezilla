@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import { useClipboard } from '@platform/device-client/solid';
+import { Restriction } from '@platform/ui-semantic-client/semantic-state';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -323,13 +324,13 @@ function RecordStudy(props: {
   );
 }
 type HistoryProps = {
+  archiveId?: string;
   puzzleStats?: (() => JSX.Element) | undefined;
   tournaments?: boolean;
   onPlayFriends?: (() => void) | undefined;
   modeControl?: (() => JSX.Element) | undefined;
   gameId: string;
   onBack: () => void;
-  backLabel?: string | undefined;
 };
 
 function useArchiveSelection(model: ReturnType<typeof useGameRecords>) {
@@ -363,21 +364,6 @@ function useHistoryList(
 ) {
   const choices = useGameChoicesName();
   const { controls, rows, explore, back } = useArchiveSelection(model);
-  const space = useSpaceRoomSessionId();
-  const owner = useMyId();
-  const archiveId = createMemo(() =>
-    JSON.stringify([
-      'history',
-      owner(),
-      space(),
-      props.gameId,
-      model.bookmarks.active(),
-      controls.performance,
-      controls.line,
-      controls.gameType,
-      controls.filter,
-    ])
-  );
   const effective = useHistoryEffectiveQuery(() => controls.query);
   const names = useHistoryNames(
     () =>
@@ -391,11 +377,11 @@ function useHistoryList(
     <>
       <DefineBackButton
         onPress={back() ?? props.onBack}
-        label={back() ? t`Game history` : (props.backLabel ?? choices())}
+        label={back() ? t`Game history` : choices()}
       />
       <DefineSpaceTitle title={t`History and stats`} />
       <GameHistoryScreenView
-        archiveId={archiveId()}
+        archiveId={props.archiveId}
         modeControl={props.modeControl}
         puzzleStats={props.puzzleStats}
         practice={<HistoryPractice records={model.records()} />}
@@ -511,33 +497,24 @@ export function GameHistory(props: HistoryProps): JSX.Element {
       testId="game-history-denial"
       denied={(denial) => (
         <>
-          <DefineBackButton
-            onPress={props.onBack}
-            label={props.backLabel ?? choices()}
-          />
-          <GameHistoryScreenView
-            puzzleStats={props.puzzleStats}
-            denial={denial}
-            loading={false}
-            statistics={{ wins: 0, losses: 0, draws: 0 }}
-            records={[]}
-            onSelect={() => undefined}
-          />
+          <DefineBackButton onPress={props.onBack} label={choices()} />
+          {props.puzzleStats?.()}
+          <Restriction denial={denial} />
         </>
       )}
     >
       <Show when={scope()} keyed>
-        {(_scope) => (
+        {(archiveId) => (
           <Show
             when={props.tournaments}
             fallback={
               <AllowedGameHistory
+                archiveId={archiveId}
                 puzzleStats={props.puzzleStats}
                 onPlayFriends={props.onPlayFriends}
                 gameId={mode.gameId()}
                 modeControl={mode.control}
                 onBack={props.onBack}
-                backLabel={props.backLabel}
               />
             }
           >

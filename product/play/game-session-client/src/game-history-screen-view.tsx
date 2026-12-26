@@ -14,16 +14,19 @@ import {
   Status,
   useEventTime,
 } from '@platform/ui-semantic-client/semantic-status';
-import { Career } from '@product/game-ui-client/game-result/completion';
 import { RecordList } from '@product/ui-records-client/listing';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import {
   ArchiveControls,
+  ArchiveSummary,
+  archiveScrollKey,
+  NoGamesWithResult,
+  NoHistory,
   NoSavedGames,
+  OlderGames,
   type SavedGames,
-  SavedGamesControl,
 } from './archive-controls';
 import { HistoryPlayers, OutcomeBadge, PlayerNames } from './history-players';
 
@@ -302,52 +305,6 @@ function ResultFilter(props: {
   );
 }
 
-function NoHistory(props: {
-  readonly onPlay: GameHistoryScreenViewProps['onPlay'];
-  readonly pending: boolean;
-}): JSX.Element {
-  return (
-    <Empty
-      read={{ pending: props.pending }}
-      scope="section"
-      subject="history"
-      title={<Trans>No finished games yet</Trans>}
-      body={
-        <Trans>
-          Every game you finish here is kept, with each move to replay.
-        </Trans>
-      }
-      action={
-        props.onPlay === undefined
-          ? undefined
-          : {
-              label: <Trans>Play a game</Trans>,
-              onClick: props.onPlay,
-            }
-      }
-      dataSet={{ testid: 'game-history-empty' }}
-    />
-  );
-}
-
-function NoGamesWithResult(props: {
-  readonly onShowAll: () => void;
-}): JSX.Element {
-  return (
-    <Empty
-      scope="section"
-      subject="history"
-      title={<Trans>No games with this result</Trans>}
-      body={<Trans>Your other finished games are still here.</Trans>}
-      action={{
-        label: <Trans>Show all games</Trans>,
-        onClick: props.onShowAll,
-      }}
-      dataSet={{ testid: 'game-history-filter-empty' }}
-    />
-  );
-}
-
 function HistoryRecords(props: {
   readonly history: GameHistoryScreenViewProps;
   readonly shown: readonly GameHistoryRow[];
@@ -403,25 +360,6 @@ function HistoryRecords(props: {
   );
 }
 
-function OlderGames(
-  props: Pick<GameHistoryScreenViewProps, 'loading' | 'onLoadMore'>
-): JSX.Element {
-  return (
-    <Show when={props.onLoadMore}>
-      <Narrative purpose="metadata">
-        <Trans>Search and totals cover loaded games only.</Trans>
-      </Narrative>
-      <Action
-        scope="item"
-        purpose="support"
-        label={props.loading ? t`Loading older games…` : t`Load older games`}
-        disabled={props.loading}
-        run={() => props.onLoadMore?.()}
-      />
-    </Show>
-  );
-}
-
 /**
  * A game's History and stats, presentational: wins, losses and draws, then
  * the finished game sessions of the space and the person's matched games,
@@ -443,7 +381,7 @@ export function GameHistoryScreenView(
         <Activity
           purpose="records"
           route="game-history"
-          recordId={props.archiveId}
+          recordId={archiveScrollKey(props)}
           title={<Trans>History and stats</Trans>}
           description={
             props.bookmarks?.active() ? (
@@ -493,61 +431,58 @@ function SearchProgress() {
   );
 }
 
-function HistoryBrowser(props: {
-  history: GameHistoryScreenViewProps;
-}): JSX.Element {
-  const type = useGameType(props.history);
+function showRecordsFirst(history: GameHistoryScreenViewProps) {
+  return (
+    history.records.length > 0 &&
+    history.records.length < FILTER_FROM &&
+    history.controls.filter === 'all' &&
+    !history.controls.performance &&
+    !history.controls.line
+  );
+}
+
+function useHistoryBrowser(history: GameHistoryScreenViewProps) {
+  const type = useGameType(history);
   const { term, matches, totals, ready } = useHistorySearch(
-    props.history,
-    () => props.history.controls.query,
+    history,
+    () => history.controls.query,
     type
   );
   const searching = () =>
-    type.active() || Boolean(term()) || !!props.history.bookmarks?.active();
+    type.active() || Boolean(term()) || !!history.bookmarks?.active();
   const records = (rows: readonly GameHistoryRow[]) => (
-    <HistoryRecords history={props.history} shown={rows} searching />
+    <HistoryRecords history={history} shown={rows} searching={searching()} />
   );
   const [tips, setTips] = createSignal(false);
-  const shortList = () =>
-    props.history.records.length > 0 &&
-    props.history.records.length < FILTER_FROM &&
-    props.history.controls.filter === 'all' &&
-    !props.history.controls.performance &&
-    !props.history.controls.line;
+  const shortList = () => showRecordsFirst(history);
+  return {
+    type,
+    matches,
+    totals,
+    ready,
+    searching,
+    records,
+    tips,
+    setTips,
+    shortList,
+  };
+}
+
+function HistoryBrowser(props: {
+  history: GameHistoryScreenViewProps;
+}): JSX.Element {
+  const model = useHistoryBrowser(props.history);
+  const { type, matches, totals, ready, searching, records } = model;
   return (
     <>
-      <Show
-        when={
-          ready() &&
-          !props.history.controls.line &&
-          !props.history.controls.performance
-        }
-      >
-        <Career
-          filtered={searching()}
-          results={totals()}
-          available={!props.history.loading || props.history.records.length > 0}
-        />
-      </Show>
-      <Section purpose="quickActions">
-        {props.history.puzzleStats?.()}
-        <Show
-          when={
-            props.history.bookmarks?.active() ||
-            props.history.records.length > 0
-          }
-        >
-          <SavedGamesControl bookmarks={props.history.bookmarks} />
-        </Show>
-      </Section>
-      <Show when={ready() && shortList()}>
-        <HistoryRecords
-          history={props.history}
-          shown={matches()}
-          searching={searching()}
-        />
-      </Show>
-      <HistorySearch history={props.history} tips={tips()} />
+      <ArchiveSummary
+        history={props.history}
+        ready={ready()}
+        searching={searching()}
+        totals={totals()}
+      />
+      <Show when={ready() && model.shortList()}>{records(matches())}</Show>
+      <HistorySearch history={props.history} tips={model.tips()} />
       <Show when={ready()} fallback={<SearchProgress />}>
         <Performance
           history={props.history}
@@ -556,8 +491,8 @@ function HistoryBrowser(props: {
           help={
             <SearchTipsAction
               history={props.history}
-              shown={tips()}
-              toggle={() => setTips((shown) => !shown)}
+              shown={model.tips()}
+              toggle={() => model.setTips((shown) => !shown)}
             />
           }
           explore={
@@ -568,7 +503,7 @@ function HistoryBrowser(props: {
           }
           filters={type.control()}
         >
-          <Show when={!shortList()}>
+          <Show when={!model.shortList()}>
             <HistoryGames
               history={props.history}
               matches={matches()}

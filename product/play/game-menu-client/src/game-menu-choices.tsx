@@ -227,7 +227,6 @@ function historyScreens(
       puzzleStats={puzzleStats}
     />
   );
-  // Existing spaces can still have the old game-only route selected.
   return [
     { screen: SHARED_GAME_SCREEN.historyHome, Screen },
     ...(puzzleStats
