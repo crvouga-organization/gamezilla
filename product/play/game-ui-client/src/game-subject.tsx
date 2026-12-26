@@ -400,8 +400,25 @@ function timeTerms(terms: Conditions): JSX.Element {
 const isCasual = (terms: Conditions): boolean =>
   terms.play === 'ranked' && terms.stakes === 'casual';
 
+function UnratedStakes(props: {
+  readonly keyName: string;
+  readonly lead: JSX.Element;
+}): JSX.Element {
+  return (
+    <>
+      {props.lead}
+      {'\u00a0· '}
+      <Phrase purpose="citation" testId={`${props.keyName}-unrated`}>
+        <Trans>Unrated</Trans>
+      </Phrase>
+    </>
+  );
+}
+
 function Stakes(props: { readonly terms: Conditions }): JSX.Element {
   const key = () => modeKey(props.terms);
+  const compact = () =>
+    props.terms.phase === 'setup' && props.terms.clock !== 'configurable';
   return (
     <Show
       when={props.terms.play !== 'ranked'}
@@ -417,29 +434,33 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
       }
     >
       <Show
-        when={
-          props.terms.phase === 'setup' && props.terms.clock !== 'configurable'
-        }
+        when={compact()}
         fallback={
-          <Show
-            when={props.terms.play === 'friends'}
-            fallback={<Trans>Play against bots</Trans>}
-          >
-            <Trans>Play with friends</Trans>
-          </Show>
+          <UnratedStakes
+            keyName={key()}
+            lead={
+              <Show
+                when={props.terms.play === 'friends'}
+                fallback={<Trans>Play against bots</Trans>}
+              >
+                <Trans>Play with friends</Trans>
+              </Show>
+            }
+          />
         }
       >
-        <Show
-          when={props.terms.play === 'friends'}
-          fallback={<Trans>Bots</Trans>}
-        >
-          <Trans>Friends</Trans>
-        </Show>
+        <UnratedStakes
+          keyName={key()}
+          lead={
+            <Show
+              when={props.terms.play === 'friends'}
+              fallback={<Trans>Bots</Trans>}
+            >
+              <Trans>Friends</Trans>
+            </Show>
+          }
+        />
       </Show>
-      {'\u00a0· '}
-      <Phrase purpose="citation" testId={`${key()}-unrated`}>
-        <Trans>Unrated</Trans>
-      </Phrase>
     </Show>
   );
 }
