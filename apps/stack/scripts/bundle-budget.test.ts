@@ -368,6 +368,7 @@ test('the live application must reference the actor host and emit the sync and g
     ...[
       'sync-post',
       'sync-wire',
+      'sync-decode',
       'space-room',
       'match-room',
       'pong-simulation',
