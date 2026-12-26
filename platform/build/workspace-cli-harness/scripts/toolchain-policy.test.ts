@@ -190,3 +190,82 @@ test('the root pins one toolchain', () => {
     })
   ).toHaveLength(1);
 });
+
+test('spawning detection scans whitespace and brackets in linear time', () => {
+  const tabs = '\t'.repeat(200_000);
+  expect(
+    forbiddenSpawnViolations([
+      { path: 'scripts/tabs-none.ts', text: `spawn(${tabs}x)` },
+      { path: 'scripts/tabs-bracket.ts', text: `spawn(${tabs}[${tabs}x)` },
+      { path: 'scripts/respawn.ts', text: "respawn('npx')" },
+      { path: 'scripts/prefix.ts', text: "spawn('npx-tool')" },
+      { path: 'scripts/nested.ts', text: "spawn([['npx']])" },
+    ])
+  ).toEqual([]);
+
+  expect(
+    forbiddenSpawnViolations([
+      {
+        path: 'scripts/bun-spawn.ts',
+        text: `Bun.spawnSync(${tabs}[${tabs}"pnpm", "i"])`,
+      },
+      {
+        path: 'scripts/second-call.ts',
+        text: `spawn(${tabs}execFile(\`yarn\`))`,
+      },
+      {
+        path: 'scripts/after-bun.ts',
+        text: "spawn('bun', ['test']); execFileSync(['corepack'])",
+      },
+    ])
+  ).toEqual([
+    'scripts/bun-spawn.ts spawns `pnpm`; spawn `bunx` or `bun` (Bun is the package manager and runtime)',
+    'scripts/second-call.ts spawns `yarn`; spawn `bunx` or `bun` (Bun is the package manager and runtime)',
+    'scripts/after-bun.ts spawns `corepack`; spawn `bunx` or `bun` (Bun is the package manager and runtime)',
+  ]);
+});
+
+test('version parsing handles long digit runs and partial prefixes in linear time', () => {
+  const zeros = '0'.repeat(200_000);
+  const withNodeEngine = (nodeEngine: string) =>
+    rootToolchainViolations({
+      ...ROOT,
+      manifest: {
+        ...ROOT.manifest,
+        engines: { node: nodeEngine },
+      },
+    });
+
+  expect(withNodeEngine(zeros)).toEqual([]);
+  expect(withNodeEngine(`${zeros}.1`)).toEqual([]);
+  expect(withNodeEngine(`>=${zeros}26.12.0`)).toEqual([]);
+  expect(withNodeEngine(`>=${zeros}27.0.0`)).toHaveLength(1);
+  expect(withNodeEngine('1.2a27.0.0')).toHaveLength(1);
+  expect(withNodeEngine('1.2.a27.0.0')).toHaveLength(1);
+  expect(withNodeEngine('1.2..27.0.0')).toHaveLength(1);
+
+  expect(
+    rootToolchainViolations({
+      ...ROOT,
+      manifest: {
+        ...ROOT.manifest,
+        catalog: {
+          ...CATALOG,
+          '@typescript/native': `npm:typescript@${zeros}`,
+        },
+      },
+    })
+  ).toHaveLength(1);
+  expect(
+    rootToolchainViolations({
+      ...ROOT,
+      manifest: {
+        ...ROOT.manifest,
+        catalog: {
+          ...CATALOG,
+          '@typescript/native': `npm:typescript@${zeros}.1.2`,
+        },
+      },
+    })
+  ).toHaveLength(1);
+});
