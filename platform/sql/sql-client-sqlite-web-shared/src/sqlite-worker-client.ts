@@ -5,7 +5,10 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  transactionProgramPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
 import { createTransactionChain } from '@platform/sql-client-sqlite-shared/transaction-chain';
 import type { Sql, Value } from '@platform/sql-shared/sql';
@@ -169,10 +172,14 @@ function workerConnection(args: WorkerClientOptions): SqliteWorkerSqlClient {
       await rpc.request('importBytes', { bytes });
     },
   };
-  if (args.supportsProgram)
+  if (args.supportsProgram) {
     transactionPrograms.set(client, (program) =>
       rpc.request('program', program)
     );
+    transactionProgramPreparers.set(client, async (program) => {
+      await rpc.request('prepareProgram', program);
+    });
+  }
   if (args.supportsRunBatch) {
     client.runBatch = async (statements) => {
       await rpc.request('runBatch', {
@@ -204,5 +211,8 @@ export function createSqliteWorkerSqlClient(
   workerProjections.set(serialized, (query) =>
     enqueue(() => args.rpc.request('query', query))
   );
+  const prepareProgram = transactionProgramPreparers.get(client);
+  if (prepareProgram !== undefined)
+    transactionProgramPreparers.set(serialized, prepareProgram);
   return serialized;
 }
