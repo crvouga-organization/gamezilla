@@ -157,6 +157,30 @@ function onlyWitnessedTheEnd(args: {
   );
 }
 
+function recordedGame(decision: CommandDecision): MultiplayerGame {
+  return decision.recorded ?? decision.game;
+}
+
+function announcedGame(decision: CommandDecision): MultiplayerGame | undefined {
+  if (decision.recorded === undefined || decision.game.outcome !== 'ongoing')
+    return undefined;
+  return decision.game;
+}
+
+function unchangedSave(
+  stored: MultiplayerGame,
+  decision: CommandDecision,
+  command: GameCommandInput,
+  rules: TurnGames
+): boolean {
+  const recorded = recordedGame(decision);
+  return (
+    recorded === stored &&
+    decision.game === stored &&
+    (stored.outcome !== 'ongoing' || alreadySettled(command, stored, rules))
+  );
+}
+
 async function persistGameCommand(args: {
   readonly ctx: MutationCtx;
   readonly command: GameCommandInput;
@@ -167,16 +191,12 @@ async function persistGameCommand(args: {
   readonly rules: TurnGames;
 }): Promise<void> {
   const { ctx, command, repository, stored, decision, nowMs, rules } = args;
-  const { game: decided, decidedInRoom } = decision;
-  const ended = stored.outcome === 'ongoing' && decided.outcome !== 'ongoing';
-  const turnTime =
-    command.kind === 'move' && rules.turnsForPosition(stored.fen)
-      ? encodeTurnTime(stored, decided)
-      : undefined;
+  const recorded = recordedGame(decision);
+  const ended = stored.outcome === 'ongoing' && recorded.outcome !== 'ongoing';
   const witnessed = onlyWitnessedTheEnd({
     command,
     stored,
-    decision,
+    decision: { ...decision, game: recorded },
     nowMs,
     rules,
   });
@@ -189,26 +209,29 @@ async function persistGameCommand(args: {
           command.gameId,
           command.kind
         );
-  if (
-    decided === stored &&
-    (stored.outcome !== 'ongoing' || alreadySettled(command, stored, rules))
-  ) {
+  if (unchangedSave(stored, decision, command, rules)) {
     await remembered();
     return;
   }
+  const announce = announcedGame(decision);
+  const turnTime =
+    command.kind === 'move' && rules.turnsForPosition(stored.fen)
+      ? encodeTurnTime(stored, recorded)
+      : undefined;
   const writes = Promise.all([
-    repository.save(stored, decided, nowMs, {
+    repository.save(stored, recorded, nowMs, {
       server: true,
-      decidedInRoom,
+      decidedInRoom: decision.decidedInRoom,
       publish: ctx.env,
       turnTime,
+      ...(announce === undefined ? {} : { announce }),
     }),
     remembered(),
     ...(ended
       ? [prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored))]
       : []),
   ]);
-  await (!ended && decided.outcome === 'ongoing'
+  await (!ended && recorded.outcome === 'ongoing'
     ? finishWriteWave(ctx.tx, writes)
     : writes);
 }

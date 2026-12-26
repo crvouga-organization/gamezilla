@@ -65,6 +65,7 @@ export type GameDecision = (
 export type CommandDecision = {
   readonly game: MultiplayerGame;
   readonly decidedInRoom: boolean;
+  readonly recorded?: MultiplayerGame;
 };
 
 type DeviceControlResult =
@@ -441,7 +442,7 @@ async function followRoomWithinRevision(
     shown.revision !== stored.revision
   )
     return decision;
-  return { ...decision, game: multiplayerGameFromRoom(shown) };
+  return { ...decision, recorded: multiplayerGameFromRoom(shown) };
 }
 
 async function resolveAuthoritativeRoom(input: {
