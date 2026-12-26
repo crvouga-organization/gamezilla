@@ -1,16 +1,14 @@
-import { GameListRow, GameListPage } from '@product/game-ui-client/game-list';
 import { t } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type {
   GameSession,
   GameSessions,
 } from '@product/game-session-shared/game-session-state';
+import { GameListPage, GameListRow } from '@product/game-ui-client/game-list';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { standings, WEEK, weeklyResults, weekStart } from './weekly-standings';
@@ -104,8 +102,8 @@ function Ranking(props: {
             value={
               <Plural value={player.points} one="# point" other="# points" />
             }
-            dataSet={{ testid: 'weekly-player' }}
-            run={() =>
+            testId="weekly-player"
+            open={() =>
               props.context.choose({
                 ...props.context.view,
                 person: player.person,
@@ -208,7 +206,14 @@ function useWeeklyResults(props: Props) {
 export function WeeklyStandings(props: Props) {
   const { now, week, weeks, players } = useWeeklyResults(props);
   return (
-    <GameListPage kind="standings" scope={JSON.stringify([props.gameId, week(), !!props.view.gameOnly, props.view.person])}
+    <GameListPage
+      kind="standings"
+      scope={JSON.stringify([
+        props.gameId,
+        week(),
+        !!props.view.gameOnly,
+        props.view.person,
+      ])}
       title={<Trans>Weekly standings</Trans>}
       description={
         <Trans>
@@ -277,8 +282,8 @@ function ScoredGame(props: {
       value={
         <Plural value={props.result.points} one="# point" other="# points" />
       }
-      dataSet={{ testid: 'weekly-result' }}
-      run={() => props.context.open(props.result.game)}
+      testId="weekly-result"
+      open={() => props.context.open(props.result.game)}
     />
   );
 }

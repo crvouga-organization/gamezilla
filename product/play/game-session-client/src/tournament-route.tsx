@@ -1,11 +1,8 @@
-import { GameListRow } from '@product/game-ui-client/game-list';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { shortRoster } from '@product/game-session-shared/arena-membership';
@@ -15,6 +12,7 @@ import {
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
+import { GameListRow } from '@product/game-ui-client/game-list';
 import {
   TournamentRoster,
   TournamentSetup,
@@ -428,7 +426,7 @@ function History(props: { model: Model; route: StandingsProps }) {
               }
               description={<Names players={entry().players} />}
               value={new Date(entry().createdAt).toISOString().slice(0, 10)}
-              testId='tournament-archive'
+              testId="tournament-archive"
               open={() => props.route.choose({ tournament: entry().id })}
             />
           )}

@@ -1,17 +1,20 @@
-import { GameListRow, GameListPage, GameListFilter, GameListEmpty } from '@product/game-ui-client/game-list';
 import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
-import {
-  Restriction,
-} from '@platform/ui-semantic-client/semantic-state';
+import { Restriction } from '@platform/ui-semantic-client/semantic-state';
 import {
   Status,
   useEventTime,
 } from '@platform/ui-semantic-client/semantic-status';
+import {
+  GameListEmpty,
+  GameListFilter,
+  GameListPage,
+  GameListRow,
+} from '@product/game-ui-client/game-list';
 import { Career } from '@product/game-ui-client/game-result/completion';
 import { RecordList } from '@product/ui-records-client/listing';
 
@@ -236,7 +239,7 @@ function RecordRow(props: {
       description={
         <RecordCaption record={props.record} people={props.people} />
       }
-      control={
+      badge={
         <Show
           when={props.record.outcome}
           fallback={
@@ -253,8 +256,8 @@ function RecordRow(props: {
           {(outcome) => <OutcomeBadge outcome={outcome()} />}
         </Show>
       }
-      dataSet={{ testid: 'game-history-record' }}
-      run={() =>
+      testId="game-history-record"
+      open={() =>
         props.record.matchingPly === undefined
           ? props.onSelect(props.record.id)
           : props.onSelect(props.record.id, props.record.matchingPly)
@@ -311,7 +314,7 @@ function NoHistory(props: {
               onClick: props.onPlay,
             }
       }
-      testId='game-history-empty'
+      testId="game-history-empty"
     />
   );
 }
@@ -327,7 +330,7 @@ function NoGamesWithResult(props: {
         label: <Trans>Show all games</Trans>,
         onClick: props.onShowAll,
       }}
-      testId='game-history-filter-empty'
+      testId="game-history-filter-empty"
     />
   );
 }
@@ -419,7 +422,9 @@ export function GameHistoryScreenView(
       {denied(props) ? (
         <Restriction denial={props.denial} />
       ) : (
-        <GameListPage kind="history" scope={props.gameId ?? ""}
+        <GameListPage
+          kind="history"
+          scope={props.gameId ?? ''}
           title={<Trans>History and stats</Trans>}
           description={
             props.bookmarks?.active() ? (
