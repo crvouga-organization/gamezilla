@@ -90,19 +90,25 @@ export function ArenaTime(props: {
 
 type ArenaActions = Pick<Actions, 'send' | 'disabled'>;
 
-export function ArenaWithdrawal(props: {
+type WithdrawalProps = {
   entry: Tournament;
   me: string;
   actions: ArenaActions;
-}) {
+};
+
+function useWithdrawalEligibility(props: WithdrawalProps) {
   const reserved = useSpaceRoomSelector((state) =>
     assignedToArena(GameSessionsAttr.from(state).current, props.entry, props.me)
   );
-  const [confirm, ask] = createSignal<string>();
-  const eligible = () =>
+  return () =>
     props.entry.players.includes(props.me) &&
     !props.entry.withdrawals?.some((w) => w.person === props.me) &&
     !reserved();
+}
+
+export function ArenaWithdrawal(props: WithdrawalProps) {
+  const eligible = useWithdrawalEligibility(props);
+  const [confirm, ask] = createSignal<string>();
   const paused = () => arenaPaused(props.entry, props.me);
   const withdraw = () => {
     ask(undefined);

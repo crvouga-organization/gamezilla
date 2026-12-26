@@ -133,7 +133,7 @@ function Overview(props: {
   );
 }
 
-export function TournamentTable(props: TableProps) {
+function useTableFixtures(props: TableProps) {
   const [filter, setFilter] = createSignal<string>();
   const entrant = createMemo(() =>
     props.scores.players.find((p) => p.person === props.me)
@@ -158,6 +158,12 @@ export function TournamentTable(props: TableProps) {
     props.pair && !props.live && !props.expired && !props.closed
       ? fixtures().pending[0]
       : undefined;
+  return { setFilter, canFilter, mine, fixtures, next };
+}
+
+export function TournamentTable(props: TableProps) {
+  const { setFilter, canFilter, mine, fixtures, next } =
+    useTableFixtures(props);
   return (
     <>
       <Progress table={props} completed={fixtures().completed} />
