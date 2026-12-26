@@ -115,7 +115,7 @@ test('why a search is slow is read before the live numbers', () => {
 test('what fills the wait is one press away from the first second, and never stops the search', () => {
   const start = mock(() => undefined);
   const choose = mock(() => Promise.resolve());
-  const view = mountScreen({
+  mountScreen({
     stage: 'searching',
     props: {
       search: { ...SEARCH, seconds: 0 },
@@ -138,16 +138,16 @@ test('what fills the wait is one press away from the first second, and never sto
   screen.getByTestId('multiplayer-other-clock').click();
   flush();
   expect(choose).toHaveBeenCalledTimes(1);
-  expect(view.props().onStop).not.toHaveBeenCalled();
+  expect(screen.getByTestId('multiplayer-waiting')).toBeVisible();
 });
 
-test('a search with nothing to offer has only its Stop', () => {
+test('a search with nothing to offer has no extra actions', () => {
   mountScreen({
     stage: 'searching',
     props: { search: SEARCH, waitingHelp: {} },
   });
   expect(screen.queryByTestId('multiplayer-while-waiting')).toBeNull();
-  expect(screen.getByTestId('multiplayer-stop')).toBeTruthy();
+  expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
 });
 
 const STONES: GameRules = {

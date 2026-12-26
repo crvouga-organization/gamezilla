@@ -69,7 +69,7 @@ test('a private Chess tournament scores only the first game after Start and reop
 
   await alice.get('tournament-fixture').expect.hidden();
   const pairing = alice.get('tournament-pairing');
-  await pairing.expect.text('Invite players and set up game', { exact: false });
+  await pairing.expect.text('Invite players', { exact: false });
   await pairing.tap();
   await s.read(bringToFront, 'bob');
   await bob.get('game-session-black-invitation').expect.visible();

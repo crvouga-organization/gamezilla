@@ -1,4 +1,5 @@
 import sql from '@platform/sql-shared/sql';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorUi,
   pollUntil,
@@ -23,8 +24,8 @@ export const stopScenarioSearches = scenarioAction({
 async function stopShownSearches(s: ProductHarness): Promise<void> {
   for (const actor of scenarioSearchActors(s)) {
     const ui = await actorUi(s, actor);
-    if (!(await ui.get('multiplayer-stop').isVisible())) continue;
-    await ui.get('multiplayer-stop').tap();
+    if (!(await ui.get('multiplayer-waiting').isVisible())) continue;
+    await ui.get(Handles.navBack).tap();
     await pollUntil(
       s,
       async () => {

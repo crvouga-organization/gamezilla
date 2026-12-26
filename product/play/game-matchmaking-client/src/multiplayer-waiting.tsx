@@ -7,7 +7,6 @@ import {
 import type { OpponentSearchRange } from '@product/game-matchmaking-search-shared/search-config';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import type { MatchmakingStatsResult } from '@product/game-matchmaking-shared/profile-match-queries';
-import { GameCommand } from '@product/game-ui-client/game-command';
 import type { GameSearchStatItem } from '@product/game-ui-client/game-subject';
 import { MatchSeeker } from '@product/game-ui-client/participants';
 
@@ -93,23 +92,6 @@ function WaitingDescription(props: {
         </Trans>
       </Narrative>
     </Show>
-  );
-}
-
-/** The search's one command: stopping it, named so it is never read as stopping the space. */
-export function MultiplayerStopSearch(props: {
-  readonly disabled: boolean;
-  readonly onStop: () => Promise<void>;
-}): JSX.Element {
-  return (
-    <GameCommand
-      intent="stop-search"
-      disabled={props.disabled}
-      loadingLabel={<Trans>Stopping search…</Trans>}
-      label={<Trans>Stop searching</Trans>}
-      run={() => props.onStop()}
-      dataSet={{ testid: 'multiplayer-stop' }}
-    />
   );
 }
 
@@ -327,16 +309,6 @@ export function searchStatItems(
       value: <TypicalWaitValue seconds={stats?.typicalWaitSeconds} />,
       testId: 'multiplayer-stats-typical-wait',
     },
-    {
-      label: <Trans>Searching now</Trans>,
-      value: stats === null ? <Trans>—</Trans> : String(stats.searchingInGame),
-      testId: 'multiplayer-stats-searching',
-    },
-    {
-      label: <Trans>Active games</Trans>,
-      value: stats === null ? <Trans>—</Trans> : String(stats.activeGames),
-      testId: 'multiplayer-stats-active-games',
-    },
   ];
 }
 
@@ -361,14 +333,14 @@ export function MultiplayerSearchOutlook(props: {
         when={props.search.players > 2}
         fallback={
           <Trans>
-            The game starts here as soon as an opponent is found. The search
-            waits until you stop it.
+            The game starts here as soon as an opponent is found. Back stops the
+            search.
           </Trans>
         }
       >
         <Trans>
-          The game starts here as soon as the players are found. The search
-          waits until you stop it.
+          The game starts here as soon as the players are found. Back stops the
+          search.
         </Trans>
       </Show>
     </WaitingLine>

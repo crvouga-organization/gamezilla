@@ -389,8 +389,8 @@ matches.push({
       'Cancel Alice’s search',
       'Basil can still be matched',
       async () => {
-        await a.hit('multiplayer-stop');
-        await a.see('multiplayer-find');
+        await a.hit(H.navBack);
+        await a.see(H.gameChoices);
         await b.see('multiplayer-waiting');
       }
     );
@@ -405,7 +405,7 @@ matches.push({
         if (!id) throw Error('No shared game ID');
         await c.attribute(gameBoard, 'data-game-id', id);
         await a.absent(gameBoard);
-        await a.see('multiplayer-find');
+        await a.see(H.gameChoices);
       }
     );
   },

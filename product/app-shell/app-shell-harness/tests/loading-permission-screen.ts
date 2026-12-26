@@ -126,7 +126,7 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
     scroll: loadingUnused,
     wait: async (waitState, options) => {
       if (waitState === 'enabled') {
-        expect(['multiplayer-find', 'multiplayer-stop']).toContain(id);
+        expect(['multiplayer-find', Handles.navBack]).toContain(id);
         return;
       }
       expect(waitState).toBe('visible');
@@ -182,13 +182,13 @@ export async function matchedDuringStop(ongoing: boolean, matched: boolean) {
     return {
       ...node,
       isVisible: async () =>
-        id === 'multiplayer-stop'
+        id === 'multiplayer-waiting'
           ? searching
           : id === 'multiplayer-game'
             ? matched
             : node.isVisible(),
       tap: async (options) => {
-        if (id === 'multiplayer-stop') {
+        if (id === Handles.navBack) {
           searching = false;
           throw new Error('the search control disappeared');
         }

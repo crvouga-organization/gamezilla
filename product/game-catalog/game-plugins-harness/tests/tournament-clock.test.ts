@@ -20,6 +20,7 @@ const clock = { minutes: 3, increment: 2 };
 
 async function registerAndPair(s: OpenHarness) {
   const alice = await openTournament(s, 'alice');
+  await alice.get('tournament-settings').tap();
   await alice.get('tournament-time').tap();
   await alice.get('tournament-time-3+2').tap();
   await alice.get('tournament-create').tap();

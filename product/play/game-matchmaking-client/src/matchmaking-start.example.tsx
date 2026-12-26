@@ -98,7 +98,7 @@ export function playerSearch(gameId: string, gameName: string) {
   };
 }
 
-export function SearchAndStopExample(props: {
+export function SearchExample(props: {
   match: MatchmakingScreenViewProps;
 }): JSX.Element {
   const [stakes, setStakes] = createSignal<PlayStakes | null>(null);
@@ -126,10 +126,6 @@ export function SearchAndStopExample(props: {
           stakes: stakes() ?? props.match.find.stakes,
           seconds: 3,
         });
-      },
-      async onStop() {
-        await props.match.onStop();
-        setSearch(null);
       },
     })
   );

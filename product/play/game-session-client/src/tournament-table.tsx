@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
@@ -157,14 +158,36 @@ function useFixtures(props: TableProps) {
     }
     return { completed, pending, games };
   });
-  return { fixtures, mine, canFilter, setFilter };
+  const next = () =>
+    props.pair && !props.live && !props.expired && !props.closed
+      ? fixtures().pending[0]
+      : undefined;
+  return { setFilter, canFilter, mine, fixtures, next };
 }
 
 export function TournamentTable(props: TableProps) {
-  const { fixtures, mine, canFilter, setFilter } = useFixtures(props);
+  const { setFilter, canFilter, mine, fixtures, next } = useFixtures(props);
   return (
     <>
       <Progress table={props} completed={fixtures().completed} />
+      <Show when={next()} keyed>
+        {(fixture) => (
+          <Action
+            purpose="primary"
+            scope="step"
+            task="play"
+            label={
+              <>
+                <Trans>Invite players</Trans> ·{' '}
+                <Names players={fixture.people} />{' '}
+                <Show when={mine()}> · {seatLabel(props, fixture.people)}</Show>
+              </>
+            }
+            dataSet={{ testid: 'tournament-pairing' }}
+            run={() => props.pair?.(fixture.people)}
+          />
+        )}
+      </Show>
       <Rankings table={props} />
       <Show when={canFilter()}>
         <Choice
@@ -193,7 +216,7 @@ export function TournamentTable(props: TableProps) {
       </Show>
       <Upcoming
         table={props}
-        remaining={fixtures().pending}
+        remaining={next() ? fixtures().pending.slice(1) : fixtures().pending}
         personal={!!mine()}
       />
       <Completed games={fixtures().games} player={mine()} open={props.open} />
@@ -269,17 +292,19 @@ function RoundProgress(props: { scores: Scores }) {
   );
 }
 
+function seatLabel(table: TableProps, people: string[]) {
+  const n = people.indexOf(table.me) + 1;
+  return table.scores.round ? t`Seat ${n}` : t`Listed seat ${n}`;
+}
+
 function Upcoming(page: {
   table: TableProps;
   remaining: Scores['fixtures'];
   personal: boolean;
 }) {
   const props = page.table;
-  const seat = (people: string[]) => {
-    const n = people.indexOf(props.me) + 1;
-    if (!page.personal) return undefined;
-    return props.scores.round ? t`Seat ${n}` : t`Listed seat ${n}`;
-  };
+  const seat = (people: string[]) =>
+    page.personal ? seatLabel(props, people) : undefined;
   return (
     <Show
       when={

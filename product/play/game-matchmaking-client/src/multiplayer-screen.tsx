@@ -476,7 +476,6 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         onReview={content.review()}
         gamesLeft={screen.gamesLeft()}
         search={screen.search()}
-        onStop={content.navigation.stop}
         you={searchYou(data.myId)}
         searchBoard={content.searchExtras.board()}
         searchStats={content.searchExtras.stats()}

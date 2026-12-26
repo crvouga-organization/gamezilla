@@ -372,6 +372,7 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
   return (
     <MultiplayerStagePlace
       stage={props.stage}
+      boardPending={props.boardPending}
       clock={props.clock}
       target={props.target}
       stakes={props.stakes}

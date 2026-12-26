@@ -1,4 +1,5 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
+import { Handles } from '@product/test-ids-shared/handles';
 import { attemptSucceeds } from './journey-attempt';
 import { JOURNEY_WAIT_MS, stopActiveSpace, tap } from './journey-gestures';
 
@@ -22,21 +23,22 @@ async function leavingCommand(ui: Driver): Promise<string | null> {
 }
 
 async function stopSearch(ui: Driver): Promise<void> {
-  if (await ui.get('multiplayer-stop').isVisible()) {
+  if (await ui.get('multiplayer-waiting').isVisible()) {
     try {
       await ui
-        .get('multiplayer-stop')
+        .get(Handles.navBack)
         .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-      await tap(ui, 'multiplayer-stop');
+      if (await ui.get('multiplayer-waiting').isVisible())
+        await tap(ui, Handles.navBack);
     } catch (error) {
       if (
-        (await ui.get('multiplayer-stop').isVisible()) ||
+        (await ui.get('multiplayer-waiting').isVisible()) ||
         !(await ui.get('multiplayer-game').isVisible())
       )
         throw error;
     }
     await ui
-      .get('multiplayer-stop')
+      .get('multiplayer-waiting')
       .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
   }
 }

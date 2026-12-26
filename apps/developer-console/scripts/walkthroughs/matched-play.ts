@@ -28,7 +28,7 @@ async function chooseClock(p: Player, clock: string) {
 }
 async function stillSearching(p: Player) {
   await p.see('multiplayer-waiting');
-  await p.see('multiplayer-stop');
+  await p.see(H.navBack);
   await p.absent('multiplayer-game');
 }
 async function emptyQueue(d: Director, a: Player) {

@@ -9,6 +9,7 @@ import {
 } from '@product/game-matchmaking-harness/opponent-seeking';
 import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { actorHtml } from '@product/test-world-harness/observations';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
@@ -139,6 +140,6 @@ test('a four-seat search states its required group size before and while waiting
     pressControlWithKeyboard,
     'alice',
     GAME.shared.id,
-    'multiplayer-stop'
+    Handles.navBack
   );
 }, 180_000);
