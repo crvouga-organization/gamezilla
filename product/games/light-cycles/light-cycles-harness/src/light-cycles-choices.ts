@@ -127,9 +127,11 @@ export const chooseBot = scenarioAction({
         strength
       )
     ) {
-      const trigger = (await actorUi(s, actor)).get(strength);
+      const ui = await actorUi(s, actor);
+      const trigger = ui.get(strength);
       if ((await trigger.attribute('data-value')) !== level) {
-        await trigger.tap();
+        if (!(await ui.get(`${strength}-${level}`).isVisible()))
+          await trigger.tap();
         await tapSettled(s, actor, `${strength}-${level}`);
       }
     } else

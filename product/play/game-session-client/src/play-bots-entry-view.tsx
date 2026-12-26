@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
-import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 
@@ -44,13 +44,9 @@ function BotEntryOptions(props: {
   readonly session: FramePlaceProps;
   readonly setup: NonNullable<FramePlaceProps['setup']>;
 }): JSX.Element {
-  const promoted = () => primaryRuleOption(props.setup.options);
+  const arena = () => primaryRuleOption(props.setup.options)?.id === 'arena';
   return (
     <>
-      <FramePrimaryOption
-        options={props.setup.options}
-        onChoose={props.session.onChoose}
-      />
       <BotTable
         session={merge(props.session, {
           get setup() {
@@ -58,9 +54,15 @@ function BotEntryOptions(props: {
           },
         })}
       />
+      <Show when={arena()}>
+        <FramePrimaryOption
+          options={props.setup.options}
+          onChoose={props.session.onChoose}
+        />
+      </Show>
       <FrameAgreedSections
         options={props.setup.options}
-        excludeOptionId={promoted()?.id}
+        excludeOptionId={arena() ? 'arena' : undefined}
         onChoose={props.session.onChoose}
       />
     </>
@@ -72,11 +74,12 @@ export function useBotSettings(props: { readonly session: FramePlaceProps }) {
   const levels = () => props.session.entry?.levels ?? [];
   const selected = () => (levels().includes(level()) ? level() : levels()[0]);
   const fallback = () => (
-    <Show when={selected()}>
+    <Show when={levels().length > 1 && selected()}>
       {(value) => (
-        <SetupChoice
-          dataSet={{ testid: 'play-bots-difficulty' }}
-          label={t`Difficulty`}
+        <Choice
+          purpose="preference"
+          dataSet={{ testid: 'play-bots-difficulty', value: value() }}
+          accessibleName={t`Difficulty`}
           value={value()}
           change={setLevel}
           options={levels().map((key) => ({

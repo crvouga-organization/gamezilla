@@ -45,7 +45,7 @@ test.each(['vs-human', 'vs-bot'] as const)(
       'data-value',
       'hard'
     );
-    fireEvent.click(screen.getByTestId(id));
+    if (mode === 'vs-human') fireEvent.click(screen.getByTestId(id));
     fireEvent.click(
       screen.getByTestId(id + (mode === 'vs-human' ? '-open' : '-medium'))
     );

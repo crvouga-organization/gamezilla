@@ -182,7 +182,7 @@ function useFrameNavigation(
   play: ReturnType<typeof useFramePlay>
 ) {
   const model = props.model;
-  return useLeavePlay(
+  const leave = useLeavePlay(
     model,
     () => play().canResign || play().heldResign,
     props.onBackFromBoard,
@@ -196,6 +196,24 @@ function useFrameNavigation(
       close: model.putAway,
     }
   );
+  return {
+    ...leave,
+    back: () => {
+      const game = model.current();
+      // Only an already finished solo game skips setup. Leaving a live
+      // board still uses the normal confirmation and returns to setup.
+      if (
+        props.mode === 'vs-bot' &&
+        game?.mode === 'vs-bot' &&
+        model.aftermath.rematch()?.total === 1
+      ) {
+        model.putAway(game.id);
+        props.onBackFromBoard(false);
+        return;
+      }
+      leave.back();
+    },
+  };
 }
 
 function useBoardConfirm(model: GameSessionScreenModel) {
