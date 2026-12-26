@@ -56,6 +56,7 @@ export const declineFriendRequest = scenarioAction({
       actorUsername(s, fromUsername)
     );
     await ui.get(decline).tap({ timeoutMs: WAIT_MS });
+    await ui.get(decline).expect.hidden({ timeoutMs: HIDDEN_MS });
     await ui.get(card).expect.hidden({ timeoutMs: HIDDEN_MS });
   },
 });
