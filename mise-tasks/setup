@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Prepare the checkout and install its pinned dependencies"
-set -euo pipefail
-cd "$MISE_PROJECT_ROOT"
-exec ./platform/build/workspace-cli-harness/workspace/setup.sh "$@"

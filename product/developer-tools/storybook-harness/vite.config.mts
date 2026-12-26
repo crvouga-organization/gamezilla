@@ -9,10 +9,7 @@ export default defineConfig({
     linguiMacro({
       descriptorFields: 'all',
       linguiConfig: getConfig({
-        configPath: resolve(
-          import.meta.dirname,
-          '../../../lingui.solid.config.ts'
-        ),
+        configPath: resolve(import.meta.dirname, '../../../lingui.config.ts'),
       }),
     }),
     solid(),

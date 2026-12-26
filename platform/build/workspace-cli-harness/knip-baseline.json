@@ -514,7 +514,6 @@
   "platform/build/workspace-cli-harness/scripts/workflow-shape.ts exports stepOf",
   "product/games/word-tiles/word-tiles-shared/scripts/build-lexicon.ts files",
   "product/games/word-tiles/word-tiles-shared/src/word-tiles-lexicon-codec.ts exports canonicalWords",
-  "lingui.solid.config.ts files",
   "platform/spec-languages/alloy-server/src/bun-test.ts exports STRUCTURE_TEST_TIMEOUT_MS",
   "platform/spec-languages/alloy-server/src/bun-test.ts exports runStructureSpec",
   "platform/spec-languages/alloy-server/src/bun-test.ts types RunStructureOptions",
