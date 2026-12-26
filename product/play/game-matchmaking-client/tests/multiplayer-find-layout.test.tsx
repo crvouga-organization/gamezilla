@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mountScreen } from './matchmaking-screen-fixture';
@@ -278,7 +278,6 @@ test('the chosen clock is said per player in plain words, and follows the pace a
   };
   expect(budget()).toBe('5 min each. No time added per move.');
   screen.getByTestId('multiplayer-clock-select').click();
-  screen.getByTestId('multiplayer-more-clocks').click();
   screen.getByTestId('multiplayer-time-control-5-3').click();
   expect(budget()).toBe(
     '5 min each, plus 3 sec per move. About 14 min in total.'
@@ -385,7 +384,6 @@ test('time control, preset, and increment inputs render directly without card pa
     },
   });
   screen.getByTestId('multiplayer-clock-select').click();
-  screen.getByTestId('multiplayer-more-clocks').click();
   const selected = screen.getByTestId('multiplayer-time-control-5-0');
   const unselected = screen.getByTestId('multiplayer-time-control-3-2');
   expect(screen.queryByTestId('multiplayer-preset-salvo')).toBeNull();
@@ -496,4 +494,25 @@ test('the choice moves nothing beside it on the card that says what is played', 
   expect(
     clock.compareDocumentPosition(stakes) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
+});
+
+test.each(WIDTHS)('an unfinished game offers only a direct return at %i px', (width) => {
+  const onReturn = mock(() => undefined);
+  const view = mountScreen({
+    stage: 'idle',
+    width,
+    props: {
+      returnTo: { kind: 'custom', spaceId: 'table', href: '/spaces/table' },
+      onReturn,
+      onReview: () => undefined,
+    },
+  });
+  expect(screen.queryByTestId('multiplayer-find')).toBeNull();
+  expect(screen.queryByTestId('multiplayer-find-conditions')).toBeNull();
+  expect(screen.queryByTestId('multiplayer-review-last')).toBeNull();
+  screen.getByTestId('return-to-game-go').click();
+  expect(onReturn).toHaveBeenCalledTimes(1);
+  view.set({ returnTo: undefined });
+  expect(screen.getByTestId('multiplayer-find')).toBeEnabled();
+  expect(screen.getByTestId('multiplayer-review-last')).toBeTruthy();
 });

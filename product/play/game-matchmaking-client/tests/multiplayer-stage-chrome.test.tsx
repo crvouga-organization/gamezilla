@@ -20,19 +20,27 @@ test('the offline status switches from play to matchmaking when the game ends', 
   expect(status()).toContain('Matchmaking resumes');
 });
 
-test('the board and controls appear together after private game data loads', () => {
-  const view = mountScreen({
-    stage: 'playing',
-    props: { game: GAME, boardPending: true },
-  });
-  const controls = () =>
-    view.container.querySelector('[data-component="GameControls"]');
-  expect(screen.queryByTestId('slot-board')).toBeNull();
-  expect(controls()).toBeNull();
-  view.set({ boardPending: false });
-  expect(screen.getByTestId('slot-board')).toBeTruthy();
-  expect(controls()).toBeTruthy();
-});
+test.each(WIDTHS)(
+  'pairing keeps the game frame while private data loads at %i px',
+  (width) => {
+    const view = mountScreen({ stage: 'searching', width });
+    expect(screen.getByTestId('multiplayer-stop')).toBeEnabled();
+    view.set({ game: GAME, boardPending: true });
+    view.setStage('playing');
+    const frame = screen.getByTestId('multiplayer-screen');
+    expect(frame).toHaveAttribute('data-stage', 'playing');
+    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-find')).toBeNull();
+    expect(screen.queryByTestId('slot-board')).toBeNull();
+    const controls = () =>
+      view.container.querySelector('[data-component="GameControls"]');
+    expect(controls()).toBeNull();
+    view.set({ boardPending: false });
+    expect(screen.getByTestId('multiplayer-screen')).toBe(frame);
+    expect(screen.getByTestId('slot-board')).toBeTruthy();
+    expect(controls()).toBeTruthy();
+  }
+);
 
 test.each(WIDTHS)(
   'a live board has no shortcut to game choices at %i px',

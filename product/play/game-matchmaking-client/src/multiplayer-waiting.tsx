@@ -361,14 +361,14 @@ export function MultiplayerSearchOutlook(props: {
         when={props.search.players > 2}
         fallback={
           <Trans>
-            The game starts here as soon as an opponent is found. The search
-            waits until you stop it.
+            The game starts here as soon as an opponent is found. Back stops the
+            search.
           </Trans>
         }
       >
         <Trans>
-          The game starts here as soon as the players are found. The search
-          waits until you stop it.
+          The game starts here as soon as the players are found. Back stops the
+          search.
         </Trans>
       </Show>
     </WaitingLine>
