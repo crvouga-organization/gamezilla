@@ -98,6 +98,7 @@ What a fidelity cannot do is part of the target (`gaps`): commands it cannot per
 | `exploratory-testing.yml` | Every 2 hours | plan → explore on 4 runners → compare with a real stack once a day → merge → file findings |
 | `regression-testing.yml` | Push to `main` (cancels superseded pushes), every 2 hours | Replays every case and every open finding on `main`, then marks findings fixed or returned |
 | `monitors.yml` (`exploratory-health`) | Every 2 hours | Checks the limits below from outside and restarts a stopped chain |
+| `monitors.yml` (`ci-reconcile`) | Every Monitors run | Starts Exploratory Testing again when GitHub missed the schedule and none has started for 3 hours |
 
 - **Seeds**: every generation draws a campaign seed; a shard and a lane derive their own from it, so no two do the same work. `seed` in a manual run repeats a generation.
 - **Effort** goes where it pays: to targets that changed, that found something new lately or that waited longest. Strategies are random, scheduled (few preemptions first), fault-heavy, corpus mutation and boundary values.
@@ -153,7 +154,7 @@ The health workflow fails, and a red run becomes an issue for the factory, when 
 
 | Sign | Limit |
 |---|---|
-| Last successful exploration, regression run, comparison with real browsers | 3 hours, 6 hours, 48 hours |
+| Last successful exploration, regression run, comparison with real browsers | 5 hours, 6 hours, 48 hours |
 | Failed runs, lost lanes, lost runners | 2 of 6 runs, 20 %, 1 in 5 generations |
 | Speed | 30 % of the median of the last generations |
 | Every target and invariant exercised | Within 24 hours |
