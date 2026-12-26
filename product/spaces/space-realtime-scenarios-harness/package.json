@@ -9,7 +9,7 @@
   "scripts": {
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts tests/exploratory.test.ts",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/space-membership.test.ts tests/regression.test.ts tests/exploratory.test.ts",
     "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/space-defects.test.ts",
     "test:contract:1": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/device-defects.test.ts",
     "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/exploratory.test.ts",

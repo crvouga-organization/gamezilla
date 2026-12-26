@@ -1,0 +1,167 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "space-membership-redelivery-mid-flight",
+  "summary": "Scheduled membership redelivery after a server restart waits for each change to commit before clearing waiting and advancing virtual time.",
+  "invariant": "spaces.one-membership-per-person",
+  "issue": 3775,
+  "failedAt": "d934c7fe0359300689dc65419e5409f98ecfb6cd",
+  "minimumSteps": 14,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "e289238c3269b6fd",
+    "scenario": {
+      "target": "services/space-rooms",
+      "fidelity": "in-process",
+      "seed": 851134338,
+      "input": {
+        "aheadMs": {
+          "alice-laptop": 0,
+          "alice-phone": 0,
+          "alice-tablet": 0,
+          "bob-phone": 0,
+          "bob-tablet": 0,
+          "carol-phone": 0
+        },
+        "devices": 3,
+        "guests": ["carol"],
+        "sessionMs": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "joinSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "armCrashAt",
+          "args": [
+            {
+              "clientId": "bob-phone",
+              "event": "afterNextCommandAck"
+            }
+          ]
+        },
+        {
+          "action": "continueGame",
+          "args": [
+            {
+              "choice": {
+                "game": "counting-race",
+                "mode": "vs-human",
+                "operation": "create"
+              },
+              "device": "alice-phone"
+            }
+          ]
+        },
+        {
+          "action": "serverKill",
+          "args": []
+        },
+        {
+          "action": "elapse",
+          "args": [70]
+        },
+        {
+          "action": "leaveSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "crash",
+          "args": ["carol-phone"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "leaveSpace",
+                "args": ["bob"]
+              },
+              {
+                "action": "leaveSpace",
+                "args": ["bob"]
+              },
+              {
+                "action": "removePerson",
+                "args": ["bob"]
+              },
+              {
+                "action": "removePerson",
+                "args": ["bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "crash",
+          "args": ["alice-phone"]
+        },
+        {
+          "action": "removePerson",
+          "args": ["bob"]
+        },
+        {
+          "action": "serverRestart",
+          "args": []
+        },
+        {
+          "action": "elapse",
+          "args": [14011]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": [
+            {
+              "link": "room:server>room:client:bob-phone",
+              "nth": 5,
+              "deliveries": [159]
+            },
+            {
+              "link": "room:client:bob-phone>room:server",
+              "nth": 2,
+              "deliveries": [76]
+            },
+            {
+              "link": "room:server>room:client:bob-phone",
+              "nth": 8,
+              "deliveries": [171]
+            },
+            {
+              "link": "room:client:alice-phone>room:server",
+              "nth": 2,
+              "deliveries": [137]
+            },
+            {
+              "link": "room:server>room:client:bob-phone",
+              "nth": 10,
+              "deliveries": [192]
+            },
+            {
+              "link": "room:server>room:client:carol-phone",
+              "nth": 12,
+              "deliveries": [184]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
