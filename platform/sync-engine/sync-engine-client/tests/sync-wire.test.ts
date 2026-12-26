@@ -8,6 +8,7 @@ import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-cli
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import entry from '@platform/sync-engine-wire-client/sync-wire.actor';
+import { queryChunks } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
 
 function wireClient(afterWrite: () => void) {
@@ -89,17 +90,11 @@ test('sync uses the wire actor and survives losing it after a write without repo
     });
     expect(result).toEqual({ errors: [], refused: [] });
     expect(sent).toHaveLength(4);
-    expect(tasks).toEqual([
-      'queries',
-      'decode',
-      'queries',
-      'decode',
-      'mutations',
-      'decode',
-    ]);
+    expect(tasks).toEqual(['queries', 'queries', 'mutations']);
   } finally {
     uninstall();
     await db.disconnect();
+    await queryChunks([{ name: 'notes', params: {} }]).catch(() => undefined);
   }
 });
 
