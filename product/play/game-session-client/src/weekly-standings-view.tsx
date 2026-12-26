@@ -238,13 +238,13 @@ export function WeeklyStandings(props: Props) {
         props.view.person,
       ])}
       title={<Trans>Weekly standings</Trans>}
-      description={
+    >
+      <Narrative purpose="metadata">
         <Trans>
           Play friends in this space. Only the first qualifying result per game
           with the same players counts each week. Ratings stay unchanged.
         </Trans>
-      }
-    >
+      </Narrative>
       <Section purpose="quickActions">
         <Action
           purpose="support"
