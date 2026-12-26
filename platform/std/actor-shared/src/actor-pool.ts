@@ -44,6 +44,10 @@ class Pool<T extends object> {
   private constrained = false;
   private trimTimer: unknown;
   private trim() {
+    assert.ok(
+      this.idle.size <= this.live.size && this.live.size <= this.options.limit,
+      'idle and live actor counts must fit the pool before trimming'
+    );
     const delay = this.options.pressureIdleMs;
     if (!this.constrained || !this.idle.size || this.disposed) {
       this.options.timers.clearTimeout(this.trimTimer);

@@ -96,6 +96,11 @@ export class RoomInbox {
     this.recover(RECOVERY_BATCH);
   }
   private finishRecovery() {
+    assert.equals(
+      this.frames.size,
+      0,
+      'room recovery must drain or clear all buffered frames before stopping'
+    );
     if (this.recovery !== null)
       this.options.timers.clearInterval(this.recovery);
     this.recovery = null;
