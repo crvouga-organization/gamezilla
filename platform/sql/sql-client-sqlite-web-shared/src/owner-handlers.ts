@@ -4,7 +4,10 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  transactionProgramPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import type { Value } from '@platform/sql-shared/sql';
 import { isOpRequest } from './broker-message-guards';
 import type { OwnerLane, RunExclusive } from './owner-queue';
@@ -147,17 +150,18 @@ function lookupStmt(
   return stmt;
 }
 
-function isForegroundBeginTx(payload: unknown): boolean {
-  return hasField(payload, 'priority') && payload.priority === 'foreground';
+function beginTxLane(payload: unknown): OwnerLane {
+  if (!hasField(payload, 'priority')) return 'transaction';
+  if (payload.priority === 'foreground') return 'foreground-transaction';
+  if (payload.priority === 'read') return 'read';
+  return 'transaction';
 }
 
 async function handleBeginTx(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
-  const lane: OwnerLane = isForegroundBeginTx(request.payload)
-    ? 'foreground-transaction'
-    : 'transaction';
+  const lane: OwnerLane = beginTxLane(request.payload);
   const result = await new Promise<BeginTxResult>(
     (resolveBegin, rejectBegin) => {
       void deps
@@ -361,6 +365,7 @@ async function dispatchNonStatementRequest(
     case 'txQuery':
     case 'txRun':
     case 'txProgram':
+    case 'prepareProgram':
     case 'txRunBatch':
     case 'commitTx':
     case 'rollbackTx':
@@ -406,6 +411,8 @@ async function dispatchTxRequest(
       return handleTxRun(deps, request);
     case 'txProgram':
       return handleTxProgram(deps, request);
+    case 'prepareProgram':
+      return handlePrepareProgram(deps, request);
     case 'txRunBatch':
       return handleTxRunBatch(deps, request);
     case 'commitTx':
@@ -415,6 +422,18 @@ async function dispatchTxRequest(
     default:
       throw new Error(`Unsupported op ${request.op}`);
   }
+}
+
+async function handlePrepareProgram(
+  deps: OwnerHandlerDeps,
+  request: RpcRequest
+): Promise<RpcResponse> {
+  if (!isOpRequest(request, 'prepareProgram'))
+    throw new Error('Malformed prepareProgram payload');
+  const db = await deps.ensureOpen();
+  const prepare = transactionProgramPreparers.get(db);
+  if (prepare !== undefined) await prepare(request.payload.program);
+  return { id: request.id, ok: true, result: null };
 }
 
 async function dispatchDatabaseRequest(

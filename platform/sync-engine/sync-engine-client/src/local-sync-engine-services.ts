@@ -13,6 +13,7 @@ import {
   resolveMutationRegistry,
 } from './framework-options';
 import type { LocalSyncStatusStore } from './local-sync-status';
+import { warmMergeProgramReplay } from './merge-preparation';
 import type { MutationUploadQueue } from './mutation-upload-queue';
 import {
   invalidateOptimisticPeerCache,
@@ -133,7 +134,10 @@ export async function tablesAtRisk(
 type PushArgs = Parameters<typeof attachPushIfConfigured>;
 
 export type UploadingState = PushArgs[0] & {
-  readonly options: Pick<ResolvedLocalSyncEngineOptions, 'uploadsHandedOver'>;
+  readonly options: Pick<
+    ResolvedLocalSyncEngineOptions,
+    'uploadsHandedOver' | 'db' | 'getMutationEnv'
+  >;
   readonly uploads: { enabled: boolean };
   readonly uploadQueue: Pick<MutationUploadQueue, 'start' | 'wake'>;
   readonly blobs: Pick<EngineBlobRuntime, 'start' | 'wake'>;
@@ -147,10 +151,11 @@ export function startUploads(state: UploadingState): void {
 }
 
 export function wakeUploads(
-  state: Pick<UploadingState, 'uploadQueue' | 'blobs'>
+  state: Pick<UploadingState, 'uploadQueue' | 'blobs' | 'options'>
 ): void {
   state.uploadQueue.wake();
   state.blobs.wake();
+  warmMergeProgramReplay(state.options.db, state.options.getMutationEnv());
 }
 
 export async function attachLiveUpdates(
