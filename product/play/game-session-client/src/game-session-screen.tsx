@@ -200,8 +200,6 @@ function useFrameNavigation(
     ...leave,
     back: () => {
       const game = model.current();
-      // Only an already finished solo game skips setup. Leaving a live
-      // board still uses the normal confirmation and returns to setup.
       if (
         props.mode === 'vs-bot' &&
         game?.mode === 'vs-bot' &&
