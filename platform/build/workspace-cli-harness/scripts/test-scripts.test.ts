@@ -330,6 +330,46 @@ test('a pull request runs every exploratory and regression suite', () => {
   ).toEqual([]);
 });
 
+test('pull-request suite matching enforces token boundaries in linear time', () => {
+  const night = (file: string) =>
+    testScriptViolations({
+      scripts: { 'test:contract:0': `bun test ${file}` },
+      files: [file],
+    }).join();
+
+  const matching = [
+    'tests/exploratory.test.ts',
+    'tests/exploratory-1.test.ts',
+    'tests/sync-exploratory.test.ts',
+    'tests/sync-exploratory-1.test.ts',
+    'tests/--exploratory.test.ts',
+    'tests/exploratory--.test.ts',
+    'tests/a-exploratory-b-exploratory-c.test.ts',
+    'tests/regression.test.ts',
+    `tests/exploratory-${'--exploratory-'.repeat(5000)}.test.ts`,
+    `tests/x${'-exploratoryx'.repeat(5000)}-exploratory.test.ts`,
+  ];
+  for (const file of matching) {
+    expect(night(file)).toContain(`${file} explores or guards the product`);
+  }
+
+  const nonMatching = [
+    'tests/-exploratory.test.ts',
+    'tests/exploratory-.test.ts',
+    'tests/myexploratory.test.ts',
+    'tests/exploratory2.test.ts',
+    'tests/nested/exploratory.test.ts',
+    'tests/exploratory.spec.ts',
+    'src/exploratory.test.ts',
+    `tests/exploratory-${'--exploratory-'.repeat(5000)}.spec.ts`,
+    `tests/exploratory-${'--exploratory-'.repeat(5000)}!.test.ts`,
+    `tests/x${'-exploratoryx'.repeat(5000)}.test.ts`,
+  ];
+  for (const file of nonMatching) {
+    expect(night(file)).toBe('');
+  }
+});
+
 test('a five-shard suite passes while mismatched shard totals fail', () => {
   const scripts = {
     test: 'bun test --shard=1/5 tests',
