@@ -482,7 +482,7 @@ function watchWholeBoard(
     if (pair) setPairFit({ pair, value: nextPairFit(fit, layout.arrangement) });
     return fit;
   };
-  const observer = createFitObserver(view, read);
+  const observer = createFitObserver(view, read, { passes: 1 });
   observer?.observe(whole);
   const cancelSettle = settleBeforePaint(view, read, { passes: 1 });
   const onResize = (event: Event): void => {

@@ -81,17 +81,14 @@
   flex-direction: column;
   justify-content: center;
   min-height: calc(
-    var(--ui-text-title-leading) +
-    var(--ui-text-caption-leading)
+    var(--ui-text-title-leading, 1.5rem) +
+    var(--ui-text-caption-leading, 1.25rem)
   );
   overflow-wrap: anywhere;
 }
-.statusSlot:empty {
-  display: none;
-}
 .statusSlot {
-  min-height: var(--ui-text-caption-leading);
-  height: var(--ui-text-caption-leading);
+  min-height: var(--ui-text-caption-leading, 1.25rem);
+  height: var(--ui-text-caption-leading, 1.25rem);
   overflow: hidden;
 }
 .status {

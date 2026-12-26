@@ -52,6 +52,17 @@ export function warmSyncWire(): void {
   ensure(decodeSlot);
 }
 
+export async function warmSyncWireReady(): Promise<void> {
+  await Promise.all([
+    ask(planSlot, { kind: 'queries', rows: [] }).catch(() => undefined),
+    ask(decodeSlot, {
+      kind: 'decode',
+      bytes: new Blob([]),
+      queryCount: 0,
+    }).catch(() => undefined),
+  ]);
+}
+
 async function ask<I extends Task, O extends Result>(
   slot: Slot<I, O>,
   task: I,
@@ -87,7 +98,7 @@ export async function queryChunks(
 ) {
   if (rows.length === 0) return [];
   assert.ok(rows.length <= MAX_QUERY_BATCH * 256, 'query sweep batch cap');
-  ensure(decodeSlot);
+  await warmSyncWireReady();
   if (reuse && bodies.has(rows)) return [rows];
   const result = await run({ kind: 'queries', rows });
   if (result.kind !== 'queries') throw new Error('Invalid query plan');

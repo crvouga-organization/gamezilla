@@ -148,6 +148,25 @@ test('a first answer that was asked for before a push undoes nothing', async () 
   await device.db.disconnect();
 });
 
+test('a push that arrives after a newer push for an unloaded scope undoes nothing', async () => {
+  const device = await openDevice();
+  const push = (pushSeq: string, checkpoint: string, body: string) =>
+    applyRowImages(device.deps, noteSaying(body), {
+      topic: 'user:alice',
+      pushSeq,
+      checkpoint,
+      holdsAllUpTo: checkpoint,
+      scopes: [{ scope: 'notes-scope', queryName: 'firstNotes' }],
+      rowScopes: new Set(['notes-scope']),
+    });
+
+  expect(await push('2', '20', 'newer')).toBe('applied');
+  expect(await device.shown()).toBe('newer');
+  expect(await push('1', '10', 'older')).toBe('stale');
+  expect(await device.shown()).toBe('newer');
+  await device.db.disconnect();
+});
+
 test('a first answer that was asked for before a write was confirmed undoes nothing', async () => {
   const device = await openDevice();
   const asked = await device.held();
@@ -178,18 +197,17 @@ test('a device that keeps changing still gets its first answer, and asks once mo
   const again: string[] = [];
   const ctx = { askAgain: (scope: string) => again.push(scope) };
   const held: Held = { checkpoint: null, changedUnloaded: 'write-1' };
-  for (const _ of [1, 2, 3]) {
+  for (const _ of [1, 2, 3, 4]) {
     const heldWhenAsked = heldForAnswer(entry, held);
     expect(heldWhenAsked).toEqual(held);
     expect(mustAskAgain(ctx, entry, 'stale', { heldWhenAsked })).toBe(true);
   }
-  expect(again).toHaveLength(3);
+  expect(again).toHaveLength(4);
 
   const heldWhenAsked = heldForAnswer(entry, held);
-  expect(heldWhenAsked).toBeUndefined();
+  expect(heldWhenAsked).toEqual(held);
   expect(mustAskAgain(ctx, entry, 'applied', { heldWhenAsked })).toBe(false);
-  expect(again).toHaveLength(4);
-  expect(heldForAnswer(entry, held)).toEqual(held);
+  expect(again).toHaveLength(5);
 });
 
 test('an answer that was asked for before a push undoes nothing when two servers gave out the same checkpoint', async () => {

@@ -42,6 +42,7 @@ export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE };
 export async function prefetchMutationCapture(): Promise<void> {
   await Promise.all([
     LOCAL_WRITE_CAPTURE.load(),
+    AST_MUTATION_SQL.load(),
     import('./apply-queued-mutation'),
   ]);
 }

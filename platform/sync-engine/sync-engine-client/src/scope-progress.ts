@@ -136,6 +136,25 @@ function behindScopeHashes(
   return [...new Set(behind)];
 }
 
+function unloadedPushOvertaken(held: Held | undefined, push: RowPush): boolean {
+  const mark = held?.changedUnloaded;
+  if (mark === undefined || mark === null) return false;
+  const prefix = `${push.topic}#`;
+  if (!mark.startsWith(prefix)) return false;
+  const seenSeq = mark.slice(prefix.length);
+  if (!/^\d+$/.test(seenSeq)) return false;
+  return compareCheckpoint(seenSeq, push.pushSeq) >= 0;
+}
+
+function unloadedPushOvertakenFor(
+  push: RowPush,
+  held: ReadonlyMap<string, Held>
+): boolean {
+  return push.scopes.some((query) =>
+    unloadedPushOvertaken(held.get(query.scope), push)
+  );
+}
+
 export async function readPushTarget(
   tx: SqlClient,
   push: RowPush
@@ -175,6 +194,7 @@ export async function readPushTarget(
     overtaken:
       (position !== undefined &&
         compareCheckpoint(push.pushSeq, position) <= 0) ||
+      unloadedPushOvertakenFor(push, held) ||
       push.scopes.some(
         (query) =>
           isBehind(query) ||

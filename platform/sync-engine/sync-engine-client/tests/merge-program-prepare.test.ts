@@ -234,6 +234,7 @@ async function openPreparedMergeFixture() {
 
 test('merge programs prepare packed snapshots and replay context outside the transaction and cache table metadata across merges', async () => {
   const fixture = await openPreparedMergeFixture();
+  const astBefore = AST_MUTATION_SQL.peek();
   try {
     expect(
       (
@@ -279,7 +280,7 @@ test('merge programs prepare packed snapshots and replay context outside the tra
     expect(fixture.replayLoads()).toBe(1);
     expect(fixture.replayLoadedInTx()).toBe(false);
     expect(fixture.observed.pragmaQueries()).toBe(pragmasAfterFirstMerge);
-    expect(AST_MUTATION_SQL.peek()).toBeUndefined();
+    expect(AST_MUTATION_SQL.peek()).toBe(astBefore);
     expect(
       await fixture.raw.query<{ body: string }>(
         sql`SELECT body FROM prepare_notes WHERE id = ${'n1'}`

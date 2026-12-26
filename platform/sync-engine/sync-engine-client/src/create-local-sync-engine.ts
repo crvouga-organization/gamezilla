@@ -27,7 +27,7 @@ import '@platform/sync-engine-shared/tiger-invariants';
 import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
-import { LOCAL_WRITE_CAPTURE } from './framework-options';
+import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './framework-options';
 import { seedLastSyncedAt } from './last-synced';
 import {
   emptyLocalCache,
@@ -507,6 +507,7 @@ export async function createLocalSyncEngine(
   const [needsReplay] = await Promise.all([
     initializeLocalSchema(merged, bus),
     LOCAL_WRITE_CAPTURE.load().catch(() => undefined),
+    AST_MUTATION_SQL.load().catch(() => undefined),
   ]);
   if (needsReplay)
     await reapplyPendingAfterWipe(

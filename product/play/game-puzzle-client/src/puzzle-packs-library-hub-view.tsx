@@ -356,41 +356,44 @@ function NothingPublished(props: { view: View }): JSX.Element {
 
 function PublishedPacks(props: { view: View }): JSX.Element {
   const { t } = useLingui();
-  const nothingToShow = () =>
+  const known = createMemo<boolean>(
+    (was) => was === true || !props.view.syncing
+  );
+  const settledEmpty = () =>
+    known() &&
     props.view.bundledPacks.length === 0 &&
     props.view.published.length === 0 &&
     !props.view.more.published &&
     !props.view.syncing;
   return (
-    <Show
-      when={!nothingToShow()}
-      fallback={<NothingPublished view={props.view} />}
-    >
-      <Section
-        purpose="workflow"
-        dataSet={{ testid: 'content-library-browse' }}
+    <Section purpose="workflow" dataSet={{ testid: 'content-library-browse' }}>
+      <Show
+        when={props.view.published.length > 0}
+        fallback={
+          <Show when={settledEmpty()}>
+            <NothingPublished view={props.view} />
+          </Show>
+        }
       >
-        <Show when={props.view.published.length > 0}>
-          <EditionSection
-            title={<Trans>From other players</Trans>}
-            view={props.view}
-            editions={props.view.published}
-            source="published"
-          />
-        </Show>
-        <Continuation
-          testId="content-more-published"
-          reserveTestId="content-published-end"
-          page={{
-            hasMore: () => props.view.more.published,
-            more: () => props.view.onMorePublished(),
-          }}
-          loadedCount={props.view.published.length}
-          syncing={props.view.syncing}
-          label={t`Loading more puzzles and packs`}
+        <EditionSection
+          title={<Trans>From other players</Trans>}
+          view={props.view}
+          editions={props.view.published}
+          source="published"
         />
-      </Section>
-    </Show>
+      </Show>
+      <Continuation
+        testId="content-more-published"
+        reserveTestId="content-published-end"
+        page={{
+          hasMore: () => props.view.more.published,
+          more: () => props.view.onMorePublished(),
+        }}
+        loadedCount={props.view.published.length}
+        syncing={props.view.syncing}
+        label={t`Loading more puzzles and packs`}
+      />
+    </Section>
   );
 }
 

@@ -307,6 +307,33 @@ test('published packs keep the list-end slot after the last page arrives', () =>
   ).not.toBeNull();
 });
 
+test('the browse section stays mounted when the first sync settles empty', () => {
+  const [syncing, setSyncing] = createSignal(false);
+  renderLibrary(
+    mergeProps(VIEW, {
+      published: [],
+      bundledPacks: [],
+      more: { owned: false, attempts: false, published: false },
+      get syncing() {
+        return syncing();
+      },
+    })
+  );
+  const browse = screen.getByTestId('content-library-browse');
+  expect(screen.getByText('No published puzzles yet')).toBeTruthy();
+  setSyncing(true);
+  flush();
+  expect(screen.getByTestId('content-library-browse')).toBe(browse);
+  expect(screen.queryByText('No published puzzles yet')).toBeNull();
+  setSyncing(false);
+  flush();
+  expect(screen.getByTestId('content-library-browse')).toBe(browse);
+  expect(screen.getByText('No published puzzles yet')).toBeTruthy();
+  expect(
+    browse.querySelector('[data-testid="content-published-end"]')
+  ).not.toBeNull();
+});
+
 // regression: health-empty-published-list-end-collapses
 test('an empty published list keeps the list-end slot after syncing finishes', () => {
   const [syncing, setSyncing] = createSignal(false);
