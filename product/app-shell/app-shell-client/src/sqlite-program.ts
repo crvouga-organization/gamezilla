@@ -4,7 +4,14 @@ import {
   ATTEMPT_SUMMARY,
   summarizePosition,
 } from '@product/game-puzzle-client/attempt-summary';
-import { run as runMerge } from './sqlite-merge-program';
+import {
+  prepare as prepareMerge,
+  run as runMerge,
+} from './sqlite-merge-program';
+
+export function prepare(input: Parameters<typeof prepareMerge>[0]) {
+  return prepareMerge(input);
+}
 
 export async function run(
   tx: Parameters<typeof runMerge>[0],

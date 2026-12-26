@@ -4,7 +4,10 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  programPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import type { Value } from '@platform/sql-shared/sql';
 import { isOpRequest } from './broker-message-guards';
 import type { OwnerLane, RunExclusive } from './owner-queue';
@@ -361,6 +364,7 @@ async function dispatchNonStatementRequest(
     case 'txQuery':
     case 'txRun':
     case 'txProgram':
+    case 'prepareProgram':
     case 'txRunBatch':
     case 'commitTx':
     case 'rollbackTx':
@@ -406,6 +410,8 @@ async function dispatchTxRequest(
       return handleTxRun(deps, request);
     case 'txProgram':
       return handleTxProgram(deps, request);
+    case 'prepareProgram':
+      return handlePrepareProgram(deps, request);
     case 'txRunBatch':
       return handleTxRunBatch(deps, request);
     case 'commitTx':
@@ -469,6 +475,18 @@ async function finishTx(
     deps.setTxGate(null);
   }
   if (emit) deps.emitChanged(txId, requestOrigin(request) ?? tx.origin);
+  return { id: request.id, ok: true, result: null };
+}
+
+async function handlePrepareProgram(
+  deps: OwnerHandlerDeps,
+  request: RpcRequest
+): Promise<RpcResponse> {
+  if (!isOpRequest(request, 'prepareProgram'))
+    throw new Error('Malformed prepareProgram payload');
+  const db = await deps.ensureOpen();
+  const prepare = programPreparers.get(deps.createBypassClient(db));
+  if (prepare !== undefined) await prepare(request.payload.program);
   return { id: request.id, ok: true, result: null };
 }
 

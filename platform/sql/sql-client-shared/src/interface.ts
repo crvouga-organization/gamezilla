@@ -186,3 +186,4 @@ export type ProgramResult = Readonly<Record<string, unknown>>;
 export type ProgramRunner = (
   program: TransactionProgram
 ) => Promise<ProgramResult | null>;
+export type ProgramPreparer = (program: TransactionProgram) => Promise<void>;

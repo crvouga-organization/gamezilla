@@ -33,6 +33,7 @@ import {
   storeLocalRefusal,
   writeQueuedMutation,
 } from './apply-queued-mutation';
+import { noteLocalMutationQueued } from './merge-preparation';
 import { bindTxToDb } from './merge-upsert';
 import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
@@ -319,6 +320,7 @@ async function queueParsedMutation<A>(
       ...origin,
     });
     if (!queued.reobserved) {
+      noteLocalMutationQueued(options.db);
       options.onQueued?.({
         mutation,
         args: value,

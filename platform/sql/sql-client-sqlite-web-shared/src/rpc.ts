@@ -46,6 +46,7 @@ export type RpcOp =
   | 'txQuery'
   | 'txRun'
   | 'txProgram'
+  | 'prepareProgram'
   | 'txRunBatch'
   | 'commitTx'
   | 'rollbackTx'
@@ -80,6 +81,7 @@ type OpPayloadMap = {
   txQuery: { readonly txId: string; readonly sql: SqlWire };
   txRun: { readonly txId: string; readonly sql: SqlWire };
   txProgram: { readonly txId: string; readonly program: TransactionProgram };
+  prepareProgram: { readonly program: TransactionProgram };
   txRunBatch: {
     readonly txId: string;
     readonly statements: readonly SqlWire[];
@@ -113,6 +115,7 @@ type OpResultMap = {
   txQuery: readonly Record<string, unknown>[];
   txRun: RunResult;
   txProgram: ProgramResult | null;
+  prepareProgram: null;
   txRunBatch: null;
   commitTx: null;
   rollbackTx: null;

@@ -1,7 +1,10 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  programPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import type { QueryChannelsCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   subscribeTables,
@@ -114,12 +117,13 @@ function checkedTopics(
   return next;
 }
 
-function tryHeldTopicProgram(
+async function tryHeldTopicProgram(
   db: SqlClient,
   module: string,
   input: HeldTopicInput,
   previous: TableTopics
 ): Promise<TableTopics | null | undefined> {
+  await programPreparers.get(db)?.({ module, input });
   return db.transaction(async (tx) => {
     const run = transactionPrograms.get(tx);
     if (!run) return undefined;

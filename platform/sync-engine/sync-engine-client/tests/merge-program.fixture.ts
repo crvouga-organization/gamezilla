@@ -1,5 +1,8 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  programPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import type { MergeProgramInput } from '@platform/sync-engine-client/merge-preparation';
 
 function isMergeInput(value: unknown): value is MergeProgramInput {
@@ -18,9 +21,10 @@ export function programDb(
   execute: (
     tx: SqlClient,
     input: MergeProgramInput
-  ) => Promise<Record<string, unknown> | null>
+  ) => Promise<Record<string, unknown> | null>,
+  prepare?: (input: MergeProgramInput) => Promise<void>
 ): SqlClient {
-  return {
+  const client: SqlClient = {
     connect: () => raw.connect(),
     disconnect: () => raw.disconnect(),
     prepare: (q) => raw.prepare(q),
@@ -36,4 +40,11 @@ export function programDb(
         return fn(tx);
       }),
   };
+  if (prepare !== undefined) {
+    programPreparers.set(client, async (program) => {
+      if (!isMergeInput(program.input)) throw new Error('Missing merge input');
+      await prepare(structuredClone(program.input));
+    });
+  }
+  return client;
 }

@@ -4,6 +4,7 @@ import type {
   WatchProgram,
 } from '@platform/sql-client-shared/interface';
 import { queryProjector } from '@platform/sql-client-shared/interface';
+import { programPreparers } from '@platform/sql-client-shared/statements';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import { errorChainMessageMatches } from '@platform/sync-engine-shared/error-cause-chain';
 import { WatchRows } from './sql-watch-rows';
@@ -170,6 +171,16 @@ async function readProjected<T extends Record<string, unknown>>(
   const base = watch.version;
   const version = projector.version();
   const program = watchProgram(query);
+  if (program !== undefined && base === null) {
+    const prepare = programPreparers.get(db);
+    if (prepare !== undefined) {
+      await prepare({
+        module: program.module,
+        input: { kind: 'watch-program' },
+      });
+      if (watch.closed) return;
+    }
+  }
   const result = await projector.read({
     sql: query.sql,
     values: query.values,

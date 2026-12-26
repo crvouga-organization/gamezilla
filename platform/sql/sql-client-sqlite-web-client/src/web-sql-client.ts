@@ -1,10 +1,12 @@
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  programPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 // @io-wall-ok random
 
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { webTabChannels } from '@platform/browser-client/web-tab-channels';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
-import type { TabChannel } from '@platform/browser-shared/tab-channels';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
 import {
@@ -129,29 +131,16 @@ type PrepareWipeMessage = {
   readonly requestId: string;
 };
 
-function onPrepareWipeMessage(
-  client: WebSqlClient,
-  wipeChannel: TabChannel,
-  data: PrepareWipeMessage
-): void {
-  void client.disconnect().finally(() => {
-    wipeChannel.post({
-      type: 'wipe-ready',
-      requestId: data.requestId,
-    });
-  });
-}
-
 function attachWipeChannelLifecycle(
   client: WebSqlClient,
   channelName: string
 ): void {
   const wipeChannel = webTabChannels()?.open(channelName);
   wipeChannel?.listen((data: PrepareWipeMessage | null) => {
-    if (data === null || typeof data !== 'object') return;
-    if (data.type === 'prepare-wipe') {
-      onPrepareWipeMessage(client, wipeChannel, data);
-    }
+    if (data?.type !== 'prepare-wipe') return;
+    void client.disconnect().finally(() => {
+      wipeChannel.post({ type: 'wipe-ready', requestId: data.requestId });
+    });
   });
 }
 
@@ -208,32 +197,29 @@ function isObjectValue(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function isRowList<T extends Record<string, unknown>>(
-  value: unknown
-): value is T[] {
-  return Array.isArray(value) && value.every(isObjectValue);
+function isRowList<T extends Record<string, unknown>>(v: unknown): v is T[] {
+  return Array.isArray(v) && v.every(isObjectValue);
 }
 
 function parseRows<T extends Record<string, unknown>>(
   value: unknown,
   op: string
 ): T[] {
-  if (!isRowList<T>(value)) {
+  if (!isRowList<T>(value))
     throw new Error(`${op} returned a value that is not a row list`);
-  }
   return value;
 }
 
 function isRunResult(value: unknown): value is RunResult {
-  if (!isObjectValue(value)) return false;
-  const { changes, lastInsertRowid } = value;
-  return typeof changes === 'number' && typeof lastInsertRowid === 'number';
+  return (
+    isObjectValue(value) &&
+    typeof value['changes'] === 'number' &&
+    typeof value['lastInsertRowid'] === 'number'
+  );
 }
 
 function parseRunResult(value: unknown, op: string): RunResult {
-  if (!isRunResult(value)) {
-    throw new Error(`${op} returned no run result`);
-  }
+  if (!isRunResult(value)) throw new Error(`${op} returned no run result`);
   return value;
 }
 
@@ -241,16 +227,14 @@ function recordOf(value: unknown): Record<string, unknown> {
   return isObjectValue(value) ? value : {};
 }
 
-function parseStmtId(value: unknown): string {
-  const { stmtId } = recordOf(value);
-  if (typeof stmtId === 'string') return stmtId;
-  throw new Error('prepare returned no statement id');
-}
-
-function parseTxId(value: unknown): string {
-  const { txId } = recordOf(value);
-  if (typeof txId === 'string') return txId;
-  throw new Error('beginTx returned no transaction id');
+function parseStringField(
+  value: unknown,
+  key: 'stmtId' | 'txId',
+  errorMessage: string
+): string {
+  const field = recordOf(value)[key];
+  if (typeof field === 'string') return field;
+  throw new Error(errorMessage);
 }
 
 function parseBytes(value: unknown): Uint8Array {
@@ -268,8 +252,10 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
   const { transport, ensureConnected, query, cache, key } = args;
   const ready = (async () => {
     await ensureConnected();
-    const stmtId = parseStmtId(
-      await transport.request('prepare', serializeSql(query))
+    const stmtId = parseStringField(
+      await transport.request('prepare', serializeSql(query)),
+      'stmtId',
+      'prepare returned no statement id'
     );
     const entry = cache.get(key);
     if (entry !== undefined) {
@@ -396,7 +382,11 @@ async function runTransaction<T>(args: {
       'beginTx',
       mode === 'foreground-local-write' ? { priority: 'foreground' } : {}
     );
-    const txId = parseTxId(begin);
+    const txId = parseStringField(
+      begin,
+      'txId',
+      'beginTx returned no transaction id'
+    );
     const tx = openWebTx(transport, prepare, txId, begin);
     const scheduledCommit = armPipelinedCommit(transport, tx, txId);
     try {
@@ -459,11 +449,19 @@ function attachWebProjections(
 ): void {
   attachQueryProjector(client, {
     version: () => crypto.randomUUID(),
-    read: (query) =>
-      query.projection.kind === 'forget'
-        ? transport.request('query', query)
-        : gate.use(() => transport.request('query', query)),
+    read: (q) =>
+      q.projection.kind === 'forget'
+        ? transport.request('query', q)
+        : gate.use(() => transport.request('query', q)),
   });
+  programPreparers.set(client, (program) =>
+    gate
+      .use(() => transport.request('prepareProgram', { program }))
+      .then(
+        () => undefined,
+        () => undefined
+      )
+  );
 }
 
 export function createWebSqlClient(

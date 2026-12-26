@@ -2,7 +2,11 @@ import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { getLocalSchemaTargetVersion } from '@platform/sync-engine-client/local-schema-version';
 import { appHeldTopicProgram } from '@product/app-env-client/create-client-pubsub';
-import { run, watchProjection } from '@product/app-shell-client/sqlite-program';
+import {
+  prepare,
+  run,
+  watchProjection,
+} from '@product/app-shell-client/sqlite-program';
 import {
   APP,
   SQLITE_HELD_TOPICS,
@@ -153,4 +157,9 @@ test('the SQLite watch program returns a validated cursor and keeps stored histo
   });
   expect(row.history.length).toBeGreaterThan(4096);
   expect(watchProjection('unknown')).toBeUndefined();
+});
+
+test('the shipped SQLite program prepares held-topic and watch inputs before opening a transaction', async () => {
+  await expect(prepare(input)).resolves.toBeUndefined();
+  await expect(prepare({ kind: 'watch-program' })).resolves.toBeUndefined();
 });

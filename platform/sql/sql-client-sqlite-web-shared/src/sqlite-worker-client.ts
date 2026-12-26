@@ -5,7 +5,10 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  programPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
 import { createTransactionChain } from '@platform/sql-client-sqlite-shared/transaction-chain';
 import type { Sql, Value } from '@platform/sql-shared/sql';
@@ -169,10 +172,14 @@ function workerConnection(args: WorkerClientOptions): SqliteWorkerSqlClient {
       await rpc.request('importBytes', { bytes });
     },
   };
-  if (args.supportsProgram)
+  if (args.supportsProgram) {
     transactionPrograms.set(client, (program) =>
       rpc.request('program', program)
     );
+    programPreparers.set(client, (program) =>
+      rpc.request('prepareProgram', program).then(() => undefined)
+    );
+  }
   if (args.supportsRunBatch) {
     client.runBatch = async (statements) => {
       await rpc.request('runBatch', {
@@ -204,5 +211,10 @@ export function createSqliteWorkerSqlClient(
   workerProjections.set(serialized, (query) =>
     enqueue(() => args.rpc.request('query', query))
   );
+  if (args.supportsProgram) {
+    programPreparers.set(serialized, (program) =>
+      args.rpc.request('prepareProgram', program).then(() => undefined)
+    );
+  }
   return serialized;
 }
