@@ -7,11 +7,15 @@ import {
   pickGame,
 } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
+import { joinGameSessions } from '@product/game-session-harness/game-session-lineup';
 import { gameSessionScreen } from '@product/game-session-harness/game-session-places';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { bringToFront } from '@product/test-world-harness/observations';
 import { openConformanceHarness } from './conformance-world';
 
 const tap = scenarioAction({
@@ -157,4 +161,29 @@ test('friends keeps one setup until play, and cancellation returns directly to t
   await s.apply(tap, 'friend-device-local');
   await s.apply(tap, 'game-session-create');
   expect(await screenBecomes(s, 'play')).toBe('play');
+}, 120_000);
+
+test('the other player returns straight to the menu when the host cancels setup', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(signInWithGoogle, 'alice');
+  await s.apply(startSpace, 'alice');
+  await s.apply(pickGame, 'alice', 'chess');
+  await s.apply(openGameChoice, 'alice', 'vs-human');
+  await s.apply(joinGameSessions, 'chess', 'alice', 'bob');
+  await s.read(bringToFront, 'alice');
+  await s.apply(tap, 'game-session-create');
+  await s.read(bringToFront, 'bob');
+  const bob = await s.read(actorUi, 'bob');
+  await bob.get('game-session-setup-seats').expect.visible();
+  await s.read(bringToFront, 'alice');
+  await s.apply(attemptGameSession, 'alice', { operation: 'cancel' });
+  await s.read(bringToFront, 'bob');
+  await bob.get(Handles.gameChoices).expect.visible();
+  await bob.get('game-session-result-headline').expect.hidden();
+  await s.read(bringToFront, 'alice');
+  const alice = await s.read(actorUi, 'alice');
+  await alice.get(Handles.gameChoices).expect.visible();
+  await s.apply(openGameChoice, 'alice', 'vs-human');
+  await s.read(bringToFront, 'bob');
+  await bob.get('play-friend-mode').expect.visible();
 }, 120_000);

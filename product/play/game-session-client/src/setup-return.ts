@@ -1,5 +1,11 @@
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
-import { createEffect, createSignal, onCleanup } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  untrack,
+} from 'solid-js';
 import type { FrameConfirm } from './game-frame-shell';
 import type { FramePhase } from './game-frame-view-types';
 
@@ -7,18 +13,45 @@ type SetupReturn<T> = {
   phase: () => FramePhase;
   id: () => string | undefined;
   snapshot: () => T;
+  started?: () => boolean;
   choose: (input: GameSessionInput) => Promise<void>;
-  menu: (id: string | undefined) => void;
+  menu: (id: string | undefined, origin: 'local' | 'remote') => void;
 };
+
+type SetupSnapshot<T> = { id: string | undefined; value: T };
+
+function useCancelledSetup<T>(source: SetupReturn<T>, dialog: FrameConfirm) {
+  const [pending, setPending] = createSignal<SetupSnapshot<T> | null>(null);
+  const setup = createMemo<SetupSnapshot<T> | null>((previous) => {
+    const id = source.id();
+    if (source.phase() === 'configuring')
+      return { id, value: source.snapshot() };
+    if (source.phase() !== 'cancelled' || source.started?.()) return null;
+    return previous && previous.id === id ? previous : null;
+  });
+  const held = () => {
+    const snapshot = setup();
+    const request = pending();
+    if (source.phase() === 'none') return request;
+    if (source.phase() !== 'cancelled' || source.started?.()) return null;
+    return request && request.id === source.id() ? request : snapshot;
+  };
+  createEffect(
+    () => (pending() ? null : held()),
+    (remote) => {
+      if (!remote) return;
+      dialog.close();
+      untrack(() => source.menu(remote.id, 'remote'));
+    }
+  );
+  return { held, setPending };
+}
 
 export function useSetupReturn<T>(
   source: SetupReturn<T>,
   dialog: FrameConfirm
 ) {
-  const [pending, setPending] = createSignal<{
-    id: string | undefined;
-    value: T;
-  } | null>(null);
+  const { held, setPending } = useCancelledSetup(source, dialog);
   let sending = false;
   let disposed = false;
   onCleanup(() => {
@@ -26,14 +59,6 @@ export function useSetupReturn<T>(
   });
   const same = (id: string | undefined) =>
     source.id() === id && source.phase() === 'configuring';
-  const held = () => {
-    const request = pending();
-    if (!request) return null;
-    if (source.phase() === 'none') return request;
-    return source.id() === request.id && source.phase() === 'cancelled'
-      ? request
-      : null;
-  };
   const matches = (id: string | undefined) => {
     const request = held();
     return same(id) || (request !== null && request.id === id);
@@ -48,7 +73,7 @@ export function useSetupReturn<T>(
       }
       if (disposed || !matches(id)) return;
       dialog.close();
-      source.menu(id);
+      source.menu(id, 'local');
     } catch (error) {
       if (!disposed && !held()) setPending(null);
       throw error;

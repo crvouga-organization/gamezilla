@@ -81,9 +81,9 @@ Then(
     expect(original.status).toBe('configuring');
     await w.s.apply(switchSpaceGame, actor, gameOf(w).shared.id);
     const seen = await w.s.until((s) => gameSessionView(s, actor), {
-      pred: (shown) => shown.cancelledId === original.id,
+      pred: (shown) => shown.cancelled?.id === original.id,
     });
-    expect(seen.cancelledId).toBe(original.id);
+    expect(seen.cancelled?.id).toBe(original.id);
     expect(seen.current).toBeNull();
   }
 );

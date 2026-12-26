@@ -22,6 +22,7 @@ import {
   createEffect,
   createMemo,
   dynamicComponent,
+  merge,
   Show,
   untrack,
 } from 'solid-js';
@@ -181,9 +182,9 @@ function useFrameCompanion(
 function useFrameNavigation(
   props: FrameProps,
   play: ReturnType<typeof useFramePlay>,
-  model: GameSessionScreenModel,
   setupBack: () => void
 ) {
+  const model = props.model;
   return useLeavePlay(
     model,
     () => play().canResign || play().heldResign,
@@ -237,15 +238,18 @@ function useFramePlaySetup(model: GameSessionScreenModel) {
   });
 }
 
-function useFrameExit(source: GameSessionScreenModel) {
+function useFrameExit(props: FrameProps) {
+  const source = props.model;
   const exit = useSetupReturn(
     {
       phase: () => source.current()?.status ?? 'none',
       id: () => source.current()?.id,
       snapshot: source.current,
+      started: () => source.current()?.startedAt != null,
       choose: source.choose,
-      menu(id) {
-        source.back();
+      menu(id, origin) {
+        if (origin === 'remote') props.onBackFromBoard(false);
+        else source.back();
         if (id !== undefined) source.dismiss(id);
       },
     },
@@ -266,7 +270,7 @@ function useFrameExit(source: GameSessionScreenModel) {
 }
 
 function useFrameState(props: FrameProps) {
-  const exit = useFrameExit(props.model);
+  const exit = useFrameExit(props);
   const model = exit.model;
   const review = useGameSessionReview(model);
   const heard = useHeardTable(model);
@@ -291,7 +295,6 @@ function useFrameState(props: FrameProps) {
   const Screen = dynamicComponent(
     () => views[model.current()?.mode ?? props.mode]
   );
-  const leave = useFrameNavigation(props, play, model, exit.setupBack);
   return {
     model,
     review,
@@ -315,7 +318,7 @@ function useFrameState(props: FrameProps) {
     shown,
     other,
     Screen,
-    leave,
+    leave: useFrameNavigation(merge(props, { model }), play, exit.setupBack),
     confirm: exit.confirm,
     confirmChoice: exit.choose,
     connection: useShownConnection(model),

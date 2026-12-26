@@ -45,6 +45,7 @@ test.each(['cancelled', 'none'] as const)(
       })
     );
     const roster = screen.getByTestId('game-session-setup-seats');
+    const mounts = observePlayMounts();
     click('cancel');
     click('cancel-confirm');
     flush();
@@ -53,6 +54,7 @@ test.each(['cancelled', 'none'] as const)(
     finish();
     await waitFor(() => expect(returned).toBe(1));
     expectSetup(roster);
+    expect(mounts()).toEqual([]);
   }
 );
 
@@ -147,4 +149,110 @@ test('an invitation from an open draft seat uses the selected time and side', ()
       settings: { minutes: 3, increment: 2, local: false, inviteSide: 'black' },
     },
   ]);
+});
+
+function observePlayMounts() {
+  const mounts: string[] = [];
+  const selector =
+    '[data-component="GameBoardStage"], [data-testid="story-board"], [data-testid="game-session-result-headline"], [data-testid="game-session-outcome"], [data-testid="game-session-cancel-done"]';
+  const record = (records: MutationRecord[]) => {
+    for (const change of records)
+      for (const node of change.addedNodes) {
+        if (
+          node instanceof Element &&
+          (node.matches(selector) || node.querySelector(selector))
+        )
+          mounts.push(node.outerHTML.slice(0, 150));
+      }
+  };
+  const observer = new MutationObserver(record);
+  observer.observe(document.body, { childList: true, subtree: true });
+  return () => {
+    record(observer.takeRecords());
+    observer.disconnect();
+    return mounts;
+  };
+}
+
+test.each([390, 1440] as const)(
+  'remote setup cancellation at %i returns once without mounting play or results',
+  (width) => {
+    const [phase, setPhase] = createSignal<FramePhase>('configuring');
+    let returns = 0;
+    let sent = 0;
+    mountFrame(
+      () =>
+        setupProps({
+          phase: phase(),
+          gameKey: 'room',
+          onBack: () => {
+            returns++;
+          },
+          onChoose: async () => {
+            sent++;
+          },
+        }),
+      width
+    );
+    const roster = screen.getByTestId('game-session-setup-seats');
+    const mounts = observePlayMounts();
+    if (width === 390) click('cancel');
+    setPhase('cancelled');
+    flush();
+    expect(mounts()).toEqual([]);
+    expectSetup(roster);
+    expect(screen.queryByTestId('game-session-cancel-confirm')).toBeNull();
+    expect(returns).toBe(1);
+    expect(sent).toBe(0);
+  }
+);
+
+test('cancellation during live play still mounts the result', () => {
+  const [phase, setPhase] = createSignal<FramePhase>('configuring');
+  let returns = 0;
+  mountFrame(() =>
+    setupProps({
+      phase: phase(),
+      gameKey: 'room',
+      onBack: () => {
+        returns++;
+      },
+    })
+  );
+  const mounts = observePlayMounts();
+  setPhase('active');
+  flush();
+  setPhase('cancelled');
+  flush();
+  expect(mounts().length).toBeGreaterThan(0);
+  expect(
+    screen.getByTestId('game-session-result-headline')
+  ).toBeInTheDocument();
+  expect(returns).toBe(0);
+});
+
+test('live cancellation still asks for confirmation and acknowledgement', async () => {
+  const [phase, setPhase] = createSignal<FramePhase>('active');
+  let sent = 0;
+  mountFrame(
+    () =>
+      setupProps({
+        phase: phase(),
+        viewerSide: null,
+        onChoose: async () => {
+          sent++;
+          setPhase('cancelled');
+        },
+      }),
+    1440
+  );
+  click('cancel');
+  expect(sent).toBe(0);
+  click('cancel-confirm');
+  await screen.findByTestId('game-session-cancel-done');
+  expect(sent).toBe(1);
+  click('cancel-done');
+  expect(
+    screen.getByTestId('game-session-result-headline')
+  ).toBeInTheDocument();
 });
