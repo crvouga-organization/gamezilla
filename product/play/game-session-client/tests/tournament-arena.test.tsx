@@ -22,6 +22,7 @@ import type {
   Tournament,
   TournamentRequest,
 } from '@product/game-session-shared/space-tournament';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
@@ -187,7 +188,9 @@ function controls() {
   renderWithI18n(() => (
     <TaskContext scope="content">
       <RoomClientsProvider rooms={rooms(current())}>
+        <SpacesNavProvider>
         <ArenaWithdrawal entry={entry()} me={me()} actions={actions} />
+        </SpacesNavProvider>
       </RoomClientsProvider>
     </TaskContext>
   ));

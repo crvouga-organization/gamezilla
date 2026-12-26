@@ -27,6 +27,7 @@ import type { Actions } from '@product/game-session-client/use-tournament-action
 import {
   type GameSession,
   GameSessionsAttr,
+  newGameSession,
 } from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
@@ -35,7 +36,7 @@ import {
 } from '@product/game-session-shared/space-tournament';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
-import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
+import { SpacesNavProvider, useSpacesNavBack } from '@product/spaces-client/spaces-nav-context';
 import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -128,6 +129,8 @@ const racePresentation: GamePresentation<JSX.Element> = {
 
 type MountOptions = {
   entries?: Tournament[];
+  archive?: string;
+  width?: number;
   host?: boolean;
   me?: string;
   fixture?: string | undefined;
@@ -175,6 +178,13 @@ function renderTournament(options: MountOptions) {
   const time = createHarnessClock();
   const sent: TournamentRequest[] = [];
   const opened: (string | undefined)[] = [];
+  let gamesOpened = 0;
+  let back = () => {};
+  function CaptureBack() {
+    const handler = useSpacesNavBack();
+    back = () => handler()?.();
+    return null;
+  }
   const room = tournamentRoom(options);
   const rules = createTurnGames([
     { rules: raceRules, capabilities: { 'vs-human': {} } },
@@ -184,7 +194,7 @@ function renderTournament(options: MountOptions) {
     const spaceGames = createMemo(() => ({ current: null, history: [] }));
     return (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <TaskContext collection={{ width: 390, height: 720 }}>
+        <TaskContext collection={{ width: options.width ?? 390, height: 720 }}>
           <ModerationProvider rules={shippedModerationRules()}>
             <SyncEngineProvider value={syncEngine}>
               <TurnGamesProvider
@@ -193,10 +203,11 @@ function renderTournament(options: MountOptions) {
               >
                 <RoomClientsProvider rooms={new Map([[SPACE_ROOM_NAME, room]])}>
                   <SpacesNavProvider>
+                    <CaptureBack />
                     <TournamentView
                       route={{
                         gameId: 'race',
-                        view: { tournament: '' },
+                        view: { tournament: options.archive ?? '' },
                         myId: options.me ?? 'alice',
                         model: {
                           spaceGames,
@@ -204,7 +215,7 @@ function renderTournament(options: MountOptions) {
                         },
                         choose: (view) => opened.push(view?.tournament),
                         select: () => undefined,
-                        onPlayFriends: () => undefined,
+                        onPlayFriends: () => gamesOpened++,
                       }}
                       actions={actions}
                     />
@@ -217,7 +228,7 @@ function renderTournament(options: MountOptions) {
       </ClockProvider>
     );
   });
-  return { ...result, sent, opened };
+  return { ...result, sent, opened, back: () => back(), gamesOpened: () => gamesOpened };
 }
 
 test('past tournaments keep absolute numbers and open the chosen cup within a phone window', () => {
@@ -442,6 +453,7 @@ test('arena pairing and withdrawal controls render as outlined and danger-outlin
   const { container } = renderWithI18n(() => (
     <TaskContext scope="content">
       <RoomClientsProvider rooms={new Map([[SPACE_ROOM_NAME, room]])}>
+        <SpacesNavProvider>
         <ArenaWithdrawal
           entry={arena}
           me="alice"
@@ -450,6 +462,7 @@ test('arena pairing and withdrawal controls render as outlined and danger-outlin
             send: async () => undefined,
           }}
         />
+        </SpacesNavProvider>
       </RoomClientsProvider>
     </TaskContext>
   ));
@@ -477,4 +490,81 @@ test('arena pairing and withdrawal controls render as outlined and danger-outlin
       '[data-component="Button"][data-variant="ghost"]'
     )
   ).toHaveLength(0);
+});
+
+
+const waitingCup: Tournament = {
+  id: 'cup', game: 'race', seats: 2, players: ['alice'], createdAt: 1, first: null, limit: null,
+};
+
+test('Back dismisses cancellation before leaving registration', () => {
+  const { back, opened, sent } = renderTournament({ entries: [waitingCup] });
+  expect(screen.getByText('Waiting for one more player.')).toBeVisible();
+  fireEvent.click(screen.getByTestId('tournament-close'));
+  flush();
+  back();
+  flush();
+  expect(screen.queryByTestId('tournament-confirm')).toBeNull();
+  expect(opened).toEqual([]);
+  expect(sent).toEqual([]);
+  back();
+  expect(opened).toEqual([undefined]);
+});
+
+test('a missing archive returns to tournaments without offering creation', () => {
+  const { back, opened } = renderTournament({ archive: 'old' });
+  expect(screen.queryByTestId('tournament-create')).toBeNull();
+  back();
+  expect(opened).toEqual(['']);
+});
+
+test.each([390, 1280])('reopen the assigned game setup at width %i', (width) => {
+  const {gamesOpened} = renderTournament({
+    width,
+    entries: [{...waitingCup, first: 0, players: ['alice','bob']}],
+    current: {...newGameSession({id:'game',creator:'alice', position:'race'}), tournamentId: 'cup'},
+  });
+  fireEvent.click(screen.getByRole('button', {name:'Open game setup'}));
+  expect(gamesOpened()).toBe(1);
+});
+
+test('a different game setup does not appear in this tournament', () => {
+  renderTournament({
+    entries: [{...waitingCup, first: 0, players: ['alice','bob']}],
+    current: {...newGameSession({id:'game',creator:'alice', position:'race'}), tournamentId: 'other'},
+  });
+  expect(screen.queryByTestId('tournament-watch')).toBeNull();
+});
+
+test('Back keeps the entrant in the Arena when withdrawal is unconfirmed', () => {
+  const { back, opened, sent } = renderTournament({
+    entries: [{
+      ...waitingCup, format: 'arena', durationMinutes: 15, endsAt: 900_000,
+      players: ['alice', 'bob'], first: 0,
+    }],
+    host: false,
+  });
+  fireEvent.click(screen.getByTestId('tournament-arena-withdraw'));
+  flush();
+  expect(screen.getByTestId('tournament-arena-confirm')).toBeVisible();
+  back();
+  flush();
+  expect(screen.getByTestId('tournament-arena-withdraw')).toBeVisible();
+  expect(opened).toEqual([]);
+  expect(sent).toEqual([]);
+});
+
+test('a host short of players can join before starting', () => {
+  const { sent } = renderTournament({ entries: [waitingCup], me: 'bob' });
+  expect(screen.getByTestId('tournament-start')).toBeDisabled();
+  const join = screen.getByTestId('tournament-join');
+  expect(join).toHaveAttribute('data-face', 'primary');
+  fireEvent.click(join);
+  expect(sent).toEqual([{operation: 'join', id: 'cup'}]);
+});
+
+test('registered guests know the host starts the game', () => {
+  renderTournament({ entries: [{...waitingCup, players: ['alice', 'bob']}], host: false });
+  expect(screen.getByText(/Waiting for the host to start/)).toBeVisible();
+  expect(screen.queryByTestId('tournament-start')).toBeNull();
 });

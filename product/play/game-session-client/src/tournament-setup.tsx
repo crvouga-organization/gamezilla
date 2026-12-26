@@ -72,21 +72,19 @@ function TournamentSetupForm(props: {
       <Show when={model.arena()}>
         <ArenaDuration minutes={draft.minutes()} change={draft.setMinutes} />
       </Show>
-      <Show when={model.timed()}>
-        <Section purpose="description">
-          <ClockChoice choices={draft.choice} />
-        </Section>
-      </Show>
       <Details
         purpose="alternatives"
         title={
-          draft.start.delay() === null || draft.rules.selection() === null
-            ? t`Check game rules and start time`
-            : t`Game rules and start time`
+          draft.invalid()
+            ? t`Check tournament settings`
+            : model.timed() ? t`Clock, game rules and start time` : t`Game rules and start time`
         }
         toggleTestId="tournament-settings"
       >
         <Section purpose="form">
+          <Show when={model.timed()}>
+            <ClockChoice choices={draft.choice} />
+          </Show>
           <TournamentOptions choice={draft.rules} />
           <StartDelay choice={draft.start} />
         </Section>

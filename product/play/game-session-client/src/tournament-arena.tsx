@@ -13,6 +13,7 @@ import {
 } from '@product/game-session-shared/arena-membership';
 import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import type { Tournament } from '@product/game-session-shared/space-tournament';
+import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { createSignal, Show } from 'solid-js';
 import { createServerTimedValue } from './server-time';
@@ -121,6 +122,7 @@ export function ArenaWithdrawal(props: {
             />
           }
         >
+          <DefineBackButton label={t`Tournaments`} onPress={() => ask(undefined)} />
           <Narrative purpose="metadata" update="event">
             <Trans>
               Keep your points and stay in the space as a spectator. You can’t
