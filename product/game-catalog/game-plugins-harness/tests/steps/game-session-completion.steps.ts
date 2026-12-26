@@ -45,12 +45,12 @@ When('{actor} cancels the game session', async (w, actor: string) =>
 );
 
 Then('the game session is cancelled with no result', async (w) => {
-  const game = await current(w);
+  const game = await current(w, true);
   expect(game.status).toBe('cancelled');
   expect(game.outcome).toBe('cancelled');
 });
 Then('neither side has an invitation', async (w) => {
-  const game = await current(w);
+  const game = await current(w, true);
   expect(game.white.kind).not.toBe('invitation');
   expect(game.black.kind).not.toBe('invitation');
 });

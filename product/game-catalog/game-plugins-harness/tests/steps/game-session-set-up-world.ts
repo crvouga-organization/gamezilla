@@ -45,6 +45,7 @@ export async function chosen(
   input: GameSessionInput
 ): Promise<void> {
   await w.s.apply(configureGameSessionChoice, actor, input);
+  if (input.operation === 'cancel') await backToGameSessions(w, actor);
 }
 
 export async function inSpace(w: HarnessWorld, person: string): Promise<void> {
@@ -59,9 +60,13 @@ export async function identityOf(
   return seen?.myId || (await w.s.read(readGameSessionIdentity, person));
 }
 
-export async function current(w: HarnessWorld): Promise<GameSession> {
+export async function current(
+  w: HarnessWorld,
+  includeCancelled = false
+): Promise<GameSession> {
   await backToGameSessions(w, hostOf(w));
-  const game = (await view(w, hostOf(w))).current;
+  const seen = await view(w, hostOf(w));
+  const game = seen.current ?? (includeCancelled ? seen.cancelled : null);
   if (game === null) throw new Error('The host sees no game session');
   return game;
 }

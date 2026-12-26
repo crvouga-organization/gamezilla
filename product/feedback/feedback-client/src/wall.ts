@@ -16,46 +16,81 @@ type EarlyBuffers = {
   readonly requests: Event[];
 };
 
+type BootMount = { readonly dispose: () => void };
+
+function afterUsableTurn(run: () => void): () => void {
+  const handle = setTimeout(run, 0);
+  return () => clearTimeout(handle);
+}
+
+function mountWallBoot(
+  options: BrowserBugReportsOptions & { readonly http: HttpClient },
+  host: HTMLElement,
+  buffers: EarlyBuffers,
+  state: { disposed: boolean; mounted: BootMount | null }
+): void {
+  void import('./wall-boot').then(({ mountBrowserBugReports }) => {
+    if (state.disposed) return;
+    state.mounted = mountBrowserBugReports(options, host, {
+      errors: buffers.errors.splice(0),
+      rejections: buffers.rejections.splice(0),
+      applicationErrors: buffers.applicationErrors.splice(0),
+      requests: buffers.requests.splice(0),
+    });
+  });
+}
+
 function createBootTrigger(
   options: BrowserBugReportsOptions & { readonly http: HttpClient },
   host: HTMLElement,
   buffers: EarlyBuffers,
   early: AbortController
-): { readonly loadNow: () => void; readonly dispose: () => void } {
+): {
+  readonly loadNow: () => void;
+  readonly loadAfterPaint: () => void;
+  readonly dispose: () => void;
+} {
+  const state: { disposed: boolean; mounted: BootMount | null } = {
+    disposed: false,
+    mounted: null,
+  };
   let started = false;
-  let disposed = false;
-  let mounted: { readonly dispose: () => void } | null = null;
-  let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+  let fallbackTimer: ReturnType<typeof setTimeout> | null = setTimeout(
+    () => loadNow(),
+    FALLBACK_BOOT_MS
+  );
+  let cancelPaint: (() => void) | null = null;
   const clearFallback = (): void => {
-    if (fallbackTimer !== null) {
-      clearTimeout(fallbackTimer);
-      fallbackTimer = null;
-    }
+    if (fallbackTimer === null) return;
+    clearTimeout(fallbackTimer);
+    fallbackTimer = null;
+  };
+  const clearPaint = (): void => {
+    cancelPaint?.();
+    cancelPaint = null;
   };
   const loadNow = (): void => {
-    if (started || disposed) return;
+    if (started || state.disposed) return;
     started = true;
     early.abort();
     clearFallback();
-    void import('./wall-boot').then(({ mountBrowserBugReports }) => {
-      if (disposed) return;
-      mounted = mountBrowserBugReports(options, host, {
-        errors: buffers.errors.splice(0),
-        rejections: buffers.rejections.splice(0),
-        applicationErrors: buffers.applicationErrors.splice(0),
-        requests: buffers.requests.splice(0),
-      });
-    });
+    clearPaint();
+    mountWallBoot(options, host, buffers, state);
   };
-  fallbackTimer = setTimeout(loadNow, FALLBACK_BOOT_MS);
+  const loadAfterPaint = (): void => {
+    if (started || state.disposed || cancelPaint !== null) return;
+    cancelPaint = afterUsableTurn(loadNow);
+  };
   return {
     loadNow,
+    loadAfterPaint,
     dispose: () => {
-      disposed = true;
+      state.disposed = true;
       early.abort();
       clearFallback();
-      mounted?.dispose();
-      mounted = null;
+      clearPaint();
+      state.mounted?.dispose();
+      state.mounted = null;
       host.remove();
     },
   };
@@ -75,26 +110,22 @@ function listenForEarlyRequestEvents(
   doc.addEventListener(BUG_REPORT_PICK_EVENT, queueRequest, { signal });
 }
 
-function attachEarlyListeners(args: {
-  readonly win: EventTarget;
-  readonly doc: EventTarget;
-  readonly applicationErrorEvent?: string;
-  readonly buffers: EarlyBuffers;
-  readonly signal: AbortSignal;
-  readonly loadNow: () => void;
-}): void {
-  const { win, doc, applicationErrorEvent, buffers, signal, loadNow } = args;
+function listenForEarlyErrors(
+  win: EventTarget,
+  buffers: EarlyBuffers,
+  signal: AbortSignal,
+  loadNow: () => void
+): void {
   win.addEventListener(
     'error',
     (event: Event) => {
       if (event instanceof ErrorEvent) {
-        const error: unknown = event.error;
         buffers.errors.push({
           message: event.message,
           filename: event.filename,
           lineno: event.lineno,
           colno: event.colno,
-          error,
+          error: event.error,
         });
       }
       loadNow();
@@ -111,19 +142,51 @@ function attachEarlyListeners(args: {
     },
     { signal }
   );
+}
+
+function listenForApplicationErrors(args: {
+  readonly doc: EventTarget;
+  readonly eventName: string;
+  readonly buffers: EarlyBuffers;
+  readonly signal: AbortSignal;
+  readonly loadNow: () => void;
+}): void {
+  args.doc.addEventListener(
+    args.eventName,
+    (event: Event) => {
+      const detail: unknown =
+        event instanceof CustomEvent ? event.detail : undefined;
+      args.buffers.applicationErrors.push(detail);
+      args.loadNow();
+    },
+    { signal: args.signal }
+  );
+}
+
+function attachEarlyListeners(args: {
+  readonly win: EventTarget;
+  readonly doc: EventTarget;
+  readonly applicationErrorEvent?: string;
+  readonly buffers: EarlyBuffers;
+  readonly signal: AbortSignal;
+  readonly loadNow: () => void;
+  readonly loadAfterPaint: () => void;
+}): void {
+  const { win, doc, buffers, signal, loadNow, loadAfterPaint } = args;
+  listenForEarlyErrors(win, buffers, signal, loadNow);
   win.addEventListener('contextmenu', loadNow, { once: true, signal });
-  doc.addEventListener(FEEDBACK_READY_EVENT, loadNow, { once: true, signal });
-  if (applicationErrorEvent !== undefined) {
-    doc.addEventListener(
-      applicationErrorEvent,
-      (event: Event) => {
-        const detail: unknown =
-          event instanceof CustomEvent ? event.detail : undefined;
-        buffers.applicationErrors.push(detail);
-        loadNow();
-      },
-      { signal }
-    );
+  doc.addEventListener(FEEDBACK_READY_EVENT, loadAfterPaint, {
+    once: true,
+    signal,
+  });
+  if (args.applicationErrorEvent !== undefined) {
+    listenForApplicationErrors({
+      doc,
+      eventName: args.applicationErrorEvent,
+      buffers,
+      signal,
+      loadNow,
+    });
   }
   listenForEarlyRequestEvents(doc, buffers, signal, loadNow);
 }
@@ -152,6 +215,7 @@ export function bootBrowserBugReports(
     buffers,
     signal: early.signal,
     loadNow: trigger.loadNow,
+    loadAfterPaint: trigger.loadAfterPaint,
   });
 
   const failed = (error: unknown): void => {

@@ -46,7 +46,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Searching: the game board in its loading state on the left and the play-screen sidebar on the right with seats, live stats, and Stop. */
+/** Search status, board preview and Stop share a single column. */
 export const Searching: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -8,7 +8,6 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { PracticeOpponent } from '@product/game-ui-client/game-subject';
 import { Side } from '@product/game-ui-client/participants';
 
 import type { JSX } from '@solidjs/web';
@@ -42,53 +41,6 @@ function SeatName(props: {
         people={props.people}
       />
     </Phrase>
-  );
-}
-
-function BotOpponent(
-  props: { readonly session: Props } & {
-    readonly seat: FrameSetupSeat;
-  }
-): JSX.Element {
-  const side = () => props.seat.side;
-  const offered = () => props.seat.choices;
-  const levels = () => offered()?.difficulties ?? [];
-  return (
-    <PracticeOpponent
-      identity={
-        <FrameHolderAvatar
-          holder={props.seat.holder}
-          plainName={props.seat.plainName}
-          purpose="opponent"
-          setup
-          people={props.session.people}
-        />
-      }
-      name={<SeatName seat={props.seat} people={props.session.people} />}
-      seat={<SeatFacts seat={props.seat} />}
-      message={undefined}
-      id={
-        offered() === null
-          ? `play-bots-${side()}`
-          : `play-bots-${side()}-choices`
-      }
-      strength={{
-        get side() {
-          return side();
-        },
-        get levels() {
-          return levels();
-        },
-        get selected() {
-          return offered()?.difficulty;
-        },
-        choose: (difficulty) => {
-          void props.session
-            .onChoose({ operation: 'difficulty', side: side(), difficulty })
-            .catch(() => undefined);
-        },
-      }}
-    />
   );
 }
 
@@ -126,13 +78,15 @@ export function BotTable(props: { readonly session: Props }): JSX.Element {
       <For keyed={false} each={bots()}>
         {(seat) => (
           <Show
-            when={
-              bots().length > 1 &&
-              (seat().choices?.difficulties.length ?? 0) > 1
+            when={(seat().choices?.difficulties.length ?? 0) > 1}
+            fallback={
+              <Show when={!seat().choices}>
+                <SeatName seat={seat()} people={props.session.people} />
+              </Show>
             }
-            fallback={<BotOpponent session={props.session} seat={seat()} />}
           >
             <BotSeatChoice
+              single={bots().length === 1}
               seat={seat()}
               friends={false}
               choose={(input) => {

@@ -33,7 +33,11 @@ import {
 } from './game-frame-story.example';
 import type { FrameSetupSeat } from './game-frame-view-types';
 import { StoryOtherGame } from './game-session-other-game.example';
-import { GameSessionStartExample } from './game-session-start.example';
+import {
+  BotDifficultyExample,
+  FriendsNavigationExample,
+  GameSessionStartExample,
+} from './game-session-start.example';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
 const meta = {
@@ -59,7 +63,7 @@ export const StartAndPlay: Story = {
   render: (args) => <GameSessionStartExample session={args} />,
 };
 
-/** The game's options and the clock are agreed behind their own rows, each showing what is chosen. */
+/** The host can adjust the clock and rules directly. */
 export const HostWithOptions: Story = { args: FRAME_WITH_OPTIONS };
 
 /** An open seat while the host gets ready. */
@@ -216,12 +220,12 @@ export const AllSeatsTaken: Story = {
   },
 };
 
-/** A timed game while set up: the host reads the time once, under Game settings. */
+/** A timed game while set up: the host reads the time once, in the clock fields. */
 export const TimedSetup: Story = {
   args: FRAME_TIMED,
   play: async ({ canvas }) => {
     await expect(canvas.queryByTestId('game-session-white-clock')).toBeNull();
-    await expect(canvas.getByTestId('game-session-options')).toBeVisible();
+    await expect(canvas.getByTestId('game-session-minutes')).toBeVisible();
   },
 };
 
@@ -311,17 +315,11 @@ export const OpenSeat: Story = {
   },
 };
 
-/** Cancelling asks first, over the lobby, with nothing chosen yet. */
-export const ConfirmCancel: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await canvas.findByTestId('game-session-cancel'));
-    await canvas.findByText(/^Nobody has played yet/);
-    await expect(args.onChoose).not.toHaveBeenCalled();
-  },
+/** Choose difficulty and start from one column. */
+export const BotDifficulty: Story = {
+  render: (args) => <BotDifficultyExample session={args} />,
 };
 
-/** Play Bots: the host and a bot are seated, the bot's strength is chosen on its card, and Start is the one command. */
 export const BotTable: Story = {
   args: BOT_CONFIGURING,
   render: (args) => <FrameStory session={args} mode="vs-bot" />,
@@ -502,5 +500,13 @@ export const FriendsAndBots: Story = {
         'game-session-red-holder'
       )
     ).toHaveAttribute('data-value', 'easy');
+  },
+};
+
+/** A simulated friend joins ready. Start play from the same setup. */
+export const FriendsNavigation: Story = {
+  render: (args) => <FriendsNavigationExample session={args} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByTestId('choice-friends')).toBeVisible();
   },
 };
