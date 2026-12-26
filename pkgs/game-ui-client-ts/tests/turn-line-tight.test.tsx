@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { GameTurnPill, markTight } from '../src/game-turn-pill';
@@ -45,13 +46,14 @@ test('the short phone band sets a tight line smaller on a third line instead of 
   expect(rule).toContain('font-size: var(--ui-font-size-xs)');
 });
 
+class SilentResizeObserver implements ResizeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
 test('a tight thinking line is marked before first paint and kept mounted across unrelated note updates', async () => {
   const originalResizeObserver = globalThis.ResizeObserver;
-  class SilentResizeObserver implements ResizeObserver {
-    observe(): void {}
-    unobserve(): void {}
-    disconnect(): void {}
-  }
   globalThis.ResizeObserver = SilentResizeObserver;
   try {
     const [note, setNote] = createSignal('1');
@@ -96,6 +98,53 @@ test('a tight thinking line is marked before first paint and kept mounted across
       view.container.querySelector('[data-component="GameTurnThinking"]')
     ).toBe(thinking);
   } finally {
+    globalThis.ResizeObserver = originalResizeObserver;
+  }
+});
+
+test('GameTurnPill defers data-tight writes until flush so sibling settleBeforePaint readers read before DOM mutation', async () => {
+  const originalResizeObserver = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = SilentResizeObserver;
+  let stopSibling: (() => void) | undefined;
+  try {
+    const view = render(() => (
+      <GameTurnPill
+        emphasis="thinking"
+        wording="RainbowChameleon163 to move."
+        title={<span>RainbowChameleon163 to move.</span>}
+      />
+    ));
+    const titleLine = view.container.querySelector<HTMLElement>(
+      '[data-turn-pill-line="title"]'
+    );
+    if (!titleLine) throw new Error('Missing turn pill line');
+    Object.defineProperty(titleLine, 'clientWidth', {
+      configurable: true,
+      value: 175,
+    });
+    Object.defineProperty(titleLine, 'clientHeight', {
+      configurable: true,
+      value: 32,
+    });
+    Object.defineProperty(titleLine, 'scrollHeight', {
+      configurable: true,
+      value: 55,
+    });
+    let tightDuringSiblingRead: boolean | undefined;
+    stopSibling = settleBeforePaint(
+      window,
+      () => {
+        tightDuringSiblingRead = titleLine.hasAttribute('data-tight');
+        return 100;
+      },
+      { passes: 1 }
+    );
+
+    await Promise.resolve();
+    expect(tightDuringSiblingRead).toBe(false);
+    expect(titleLine.hasAttribute('data-tight')).toBe(true);
+  } finally {
+    stopSibling?.();
     globalThis.ResizeObserver = originalResizeObserver;
   }
 });

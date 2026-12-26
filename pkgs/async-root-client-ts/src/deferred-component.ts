@@ -3,6 +3,11 @@ import {
   isDeferredDownloadError,
   registerDeferred,
 } from '@pkgs/async-root-shared-ts/deferred';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 
 export { deferredModule, isDeferredDownloadError };
 
@@ -13,6 +18,7 @@ import {
   createContext,
   createSignal,
   lazy,
+  onCleanup,
   Show,
   useContext,
 } from 'solid-js';
@@ -93,12 +99,40 @@ function createModuleCache(
   };
 }
 
-function renderNonBlocking(
-  cache: ModuleCache,
-  props: Record<string, unknown>,
-  fallback: () => JSX.Element,
-  optional: boolean
-): JSX.Element {
+type YieldAfterPaint = <T>(value: T) => Promise<T>;
+
+function createPaintYield(): YieldAfterPaint | undefined {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  if (!frame?.synchronizedWithPaint || timers === undefined) return undefined;
+  let disposed = false;
+  const stops = new Set<() => void>();
+  onCleanup(() => {
+    disposed = true;
+    for (const stop of stops) stop();
+    stops.clear();
+  });
+  return <T>(value: T): Promise<T> =>
+    new Promise<T>((resolve) => {
+      if (disposed) return;
+      const stop = afterPaint(frame, timers, () => {
+        stops.delete(stop);
+        if (!disposed) resolve(value);
+      });
+      stops.add(stop);
+    });
+}
+
+type NonBlockingRender = {
+  readonly cache: ModuleCache;
+  readonly props: Record<string, unknown>;
+  readonly fallback: () => JSX.Element;
+  readonly optional: boolean;
+  readonly yieldAfterPaint: YieldAfterPaint | undefined;
+};
+
+function renderNonBlocking(args: NonBlockingRender): JSX.Element {
+  const { cache, props, fallback, optional, yieldAfterPaint } = args;
   const initial = cache.getResolved();
   const [state, setState] = createSignal<LoadState>(
     initial !== undefined
@@ -106,17 +140,25 @@ function renderNonBlocking(
       : { kind: 'loading' }
   );
   if (initial === undefined) {
-    void cache.ensureLoaded().then(
-      () => {
+    void cache
+      .ensureLoaded()
+      .then(() => {
         const component = cache.getResolved();
-        if (component !== undefined) {
-          setState({ kind: 'ready', component });
+        if (component === undefined) return undefined;
+        return yieldAfterPaint === undefined
+          ? component
+          : yieldAfterPaint(component);
+      })
+      .then(
+        (component) => {
+          if (component !== undefined) {
+            setState({ kind: 'ready', component });
+          }
+        },
+        (error: unknown) => {
+          setState({ kind: 'error', error });
         }
-      },
-      (error: unknown) => {
-        setState({ kind: 'error', error });
-      }
-    );
+      );
   }
   return Show<AnyComponent, (component: AnyComponent) => JSX.Element>({
     keyed: true,
@@ -171,16 +213,25 @@ export function deferredComponent(
     if (resolved !== undefined) {
       return createComponent(resolved, props);
     }
+    const yieldAfterPaint = createPaintYield();
     const fallback = options?.fallback ?? useContext(DeferredFallback);
     if (fallback === null) {
-      return createComponent(cache.lazyComponent, props);
+      if (yieldAfterPaint === undefined) {
+        return createComponent(cache.lazyComponent, props);
+      }
+      const deferred = lazy(
+        () => cache.ensureLoaded().then((mod) => yieldAfterPaint(mod)),
+        { export: exportName }
+      );
+      return createComponent(deferred, props);
     }
-    return renderNonBlocking(
+    return renderNonBlocking({
       cache,
       props,
       fallback,
-      options?.optional === true
-    );
+      optional: options?.optional === true,
+      yieldAfterPaint,
+    });
   };
   return Object.assign(render, {
     preload: cache.ensureLoaded,

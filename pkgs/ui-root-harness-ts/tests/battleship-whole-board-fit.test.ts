@@ -348,3 +348,35 @@ test('paired single-panel BattleshipWholeBoard keeps the shared pair fit across 
     fixture.cell.remove();
   }
 });
+
+test('createWholeBoardFit invokes onMeasured on first settle pass even when the panel is hidden', async () => {
+  const fixture = singlePanelPairedStage();
+  let ownMeasured = 0;
+  let targetMeasured = 0;
+  const owned = createRoot((dispose) => ({
+    dispose,
+    own: createWholeBoardFit(
+      () => fixture.ownWhole,
+      () => {
+        ownMeasured += 1;
+      }
+    ),
+    target: createWholeBoardFit(
+      () => fixture.targetWhole,
+      () => {
+        targetMeasured += 1;
+      }
+    ),
+  }));
+  try {
+    flush();
+    expect(ownMeasured).toBe(0);
+    expect(targetMeasured).toBe(0);
+    await Promise.resolve();
+    expect(ownMeasured).toBeGreaterThan(0);
+    expect(targetMeasured).toBeGreaterThan(0);
+  } finally {
+    owned.dispose();
+    fixture.cell.remove();
+  }
+});

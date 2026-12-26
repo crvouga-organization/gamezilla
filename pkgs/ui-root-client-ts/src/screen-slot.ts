@@ -1,4 +1,5 @@
 import {
+  afterPaint,
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
@@ -44,34 +45,47 @@ export function useStageReady(priority: 'immediate' | 'after-controls') {
   return ready;
 }
 
-const DRAWING_SPACING_MS = 40;
+type QueueEntry = {
+  readonly start: () => void;
+  cancelled: boolean;
+};
 
 type Queue = (start: () => void) => () => void;
 
 const queues = new WeakMap<FramePort, Queue>();
 
 function createQueue(frame: FramePort, timers: Timers): Queue {
-  let waiting = 0;
-  return (start) => {
-    const delay = waiting * DRAWING_SPACING_MS;
-    let left = false;
-    const leave = (): void => {
-      if (left) return;
-      left = true;
-      waiting -= 1;
-    };
-    waiting += 1;
-    let stop = (): void => frame.cancel(request);
-    const request = frame.request(() => {
-      const handle = timers.setTimeout(() => {
-        leave();
-        start();
-      }, delay);
-      stop = () => timers.clearTimeout(handle);
+  const pending: QueueEntry[] = [];
+  let stopActive: (() => void) | undefined;
+
+  const dropCancelledHead = (): void => {
+    while (pending.length > 0 && pending[0]?.cancelled) pending.shift();
+  };
+
+  const schedule = (): void => {
+    if (stopActive !== undefined) return;
+    dropCancelledHead();
+    if (pending.length === 0) return;
+    stopActive = afterPaint(frame, timers, () => {
+      stopActive = undefined;
+      dropCancelledHead();
+      const next = pending.shift();
+      next?.start();
+      schedule();
     });
+  };
+
+  return (start) => {
+    const entry: QueueEntry = { start, cancelled: false };
+    pending.push(entry);
+    schedule();
     return () => {
-      stop();
-      leave();
+      entry.cancelled = true;
+      if (pending.every((item) => item.cancelled)) {
+        pending.length = 0;
+        stopActive?.();
+        stopActive = undefined;
+      }
     };
   };
 }

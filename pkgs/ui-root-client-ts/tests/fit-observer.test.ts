@@ -200,3 +200,59 @@ test('settleBeforePaint stops once remaining readers match their prior pass inst
     stopMulti();
   }
 });
+
+test('settleBeforePaint skips re-running settled siblings in rAF when an unsettled reader stays undefined', async () => {
+  const { view, runFrames } = manualFrames();
+  let settledReads = 0;
+  let undefinedReads = 0;
+  const stopSettled = settleBeforePaint(
+    view,
+    () => {
+      settledReads += 1;
+      return 374;
+    },
+    { passes: 1 }
+  );
+  const stopUndefined = settleBeforePaint(view, () => {
+    undefinedReads += 1;
+    return undefined;
+  });
+  try {
+    await Promise.resolve();
+    expect(settledReads).toBe(1);
+    const beforeFrame = undefinedReads;
+
+    runFrames();
+    expect(undefinedReads).toBe(beforeFrame + 1);
+    expect(settledReads).toBe(1);
+  } finally {
+    stopSettled();
+    stopUndefined();
+  }
+});
+
+test('settleBeforePaint re-settles all readers in rAF when an initially undefined reader resolves before paint', async () => {
+  const { view, runFrames } = manualFrames();
+  let settledReads = 0;
+  let deferredValue: number | undefined;
+  const stopSettled = settleBeforePaint(
+    view,
+    () => {
+      settledReads += 1;
+      return 374;
+    },
+    { passes: 1 }
+  );
+  const stopDeferred = settleBeforePaint(view, () => deferredValue);
+  try {
+    await Promise.resolve();
+    expect(settledReads).toBe(1);
+
+    deferredValue = 425;
+    runFrames();
+    expect(settledReads).toBe(2);
+  } finally {
+    stopSettled();
+    stopDeferred();
+  }
+});

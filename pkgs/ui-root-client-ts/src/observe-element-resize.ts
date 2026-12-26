@@ -202,7 +202,25 @@ function startSettling(view: FrameScheduler): Settling {
   settling.set(view, started);
   started.frame = view.requestAnimationFrame(() => {
     settling.delete(view);
-    if (unsettledReaders(started).size > 0) settle(started.readers);
+    if (started.results === undefined) {
+      started.queued = false;
+      if (started.readers.size > 0) settle(started.readers);
+      return;
+    }
+    const pending = unsettledReaders(started);
+    if (pending.size === 0) return;
+    const probe = readAll(new Set(pending.keys()));
+    let resolvedAny = false;
+    for (const value of probe.values()) {
+      if (value !== undefined) {
+        resolvedAny = true;
+        break;
+      }
+    }
+    if (!resolvedAny) return;
+    const initial: FitResults = new Map(started.results);
+    for (const [read, value] of probe) initial.set(read, value);
+    settle(started.readers, initial);
   });
   return started;
 }
@@ -329,10 +347,13 @@ function settleAtNextPaint(
   });
 }
 
-export function scheduleFitSettle(view: FrameScheduler): void {
+export function scheduleFitSettle(
+  view: FrameScheduler,
+  options?: { readonly full?: boolean }
+): void {
   const current = fitting.get(view);
   if (current === undefined || current.readers.size === 0) return;
-  settleAtNextPaint(view, current, false);
+  settleAtNextPaint(view, current, options?.full === true);
 }
 
 function leaveFitting(

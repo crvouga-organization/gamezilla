@@ -1,4 +1,5 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
@@ -250,10 +251,19 @@ function playingSurface(region: HTMLElement): HTMLElement | undefined {
   return Array.from(surfaces).find((surface) => surface.offsetHeight > 0);
 }
 
-function placeOverSurface(line: HTMLElement, pressed: number | null): void {
+type SurfacePlacement = {
+  readonly element: HTMLElement;
+  readonly edge: 'top' | 'bottom';
+  readonly insetPx: number;
+};
+
+function measureSurfacePlacement(
+  line: HTMLElement,
+  pressed: number | null
+): SurfacePlacement | undefined {
   const region = line.parentElement;
   const surface = region === null ? undefined : playingSurface(region);
-  if (region === null || surface === undefined) return;
+  if (region === null || surface === undefined) return undefined;
   const frame = region.getBoundingClientRect();
   const board = surface.getBoundingClientRect();
   const low =
@@ -261,11 +271,20 @@ function placeOverSurface(line: HTMLElement, pressed: number | null): void {
     pressed > board.top + board.height / 2 &&
     pressed <= board.bottom;
   const inset = low ? board.top - frame.top : frame.bottom - board.bottom;
-  line.dataset['edge'] = low ? 'top' : 'bottom';
-  line.style.setProperty(
-    '--feedback-inset',
-    `${Math.max(0, Math.round(inset))}px`
-  );
+  return {
+    element: line,
+    edge: low ? 'top' : 'bottom',
+    insetPx: Math.max(0, Math.round(inset)),
+  };
+}
+
+function applySurfacePlacement(next: SurfacePlacement): void {
+  if (!next.element.isConnected) return;
+  if (next.element.dataset['edge'] !== next.edge)
+    next.element.dataset['edge'] = next.edge;
+  const value = `${next.insetPx}px`;
+  if (next.element.style.getPropertyValue('--feedback-inset') !== value)
+    next.element.style.setProperty('--feedback-inset', value);
 }
 
 function FeedbackLine(props: {
@@ -274,10 +293,30 @@ function FeedbackLine(props: {
   children: JSX.Element;
 }): JSX.Element {
   const [line, setLine] = createSignal<HTMLDivElement>();
+  const [placement, setPlacement] = createSignal<SurfacePlacement | null>(
+    null,
+    { equals: false }
+  );
+  createEffect(placement, (next) => {
+    if (next !== null) applySurfacePlacement(next);
+  });
   createEffect(
     () => [line(), props.refusal, props.pressed()] as const,
     ([element, , pressed]) => {
-      if (element !== undefined) placeOverSurface(element, pressed);
+      if (element === undefined) return undefined;
+      const view = element.ownerDocument.defaultView;
+      const read = (): number | undefined => {
+        const next = measureSurfacePlacement(element, pressed);
+        if (next === undefined) return undefined;
+        setPlacement(next);
+        return next.insetPx;
+      };
+      if (view === null) {
+        const next = measureSurfacePlacement(element, pressed);
+        if (next !== undefined) applySurfacePlacement(next);
+        return undefined;
+      }
+      return settleBeforePaint(view, read, { passes: 1 });
     }
   );
   return (
