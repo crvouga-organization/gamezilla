@@ -9,7 +9,7 @@ const BOARD: SpaceActionGame = {
   title: 'Board Tactics',
   players: 2,
   actions: [
-    { kind: 'puzzles', screen: 'puzzle', featured: true },
+    { kind: 'puzzle-feed', screen: 'puzzle', featured: true },
     { kind: 'matchmaking', screen: 'matchmaking', featured: true },
     { kind: 'vs-bot', screen: 'vs-bot' },
     { kind: 'vs-human', screen: 'vs-human' },

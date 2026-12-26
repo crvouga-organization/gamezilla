@@ -97,6 +97,7 @@ function compare(width: number, records: GameHistoryRow[]) {
       </TaskContext>
     </ClockProvider>
   ));
+  click('history-menu');
   click('history-compare');
   expect(screen.queryByTestId('history-longest-turns')).toBeNull();
   click('history-time-left');

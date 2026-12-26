@@ -14,7 +14,11 @@ import { TournamentRoute } from './tournament-route';
 import type { GameHistoryRecord, useGameRecords } from './use-game-records';
 import { useStandingsReplay } from './use-standings-replay';
 import { competitiveGame } from './weekly-standings';
-import { WeeklyStandings, type WeeklyView } from './weekly-standings-view';
+import {
+  WeeklyStandings,
+  type WeeklyView,
+  weeklyParent,
+} from './weekly-standings-view';
 
 export type StandingsProps = {
   onPlayFriends?: (() => void) | undefined;
@@ -48,13 +52,7 @@ function WeeklyPage(page: { route: StandingsProps }) {
       <DefineSpaceTitle title={t`Weekly standings`} />
       <DefineBackButton
         label={props.view.person ? t`Weekly standings` : t`Game history`}
-        onPress={() =>
-          props.choose(
-            props.view.person
-              ? { week: props.view.week, gameOnly: !!props.view.gameOnly }
-              : null
-          )
-        }
+        onPress={() => props.choose(weeklyParent(props.view))}
       />
       <WeeklyStandings
         gameId={props.gameId}

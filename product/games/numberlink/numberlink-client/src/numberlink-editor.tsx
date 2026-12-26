@@ -8,7 +8,7 @@ import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
 import { useCreateId, useRandom } from '@platform/uuid-client/solid';
 import { ComposePosition } from '@product/game-board-ui-client/composition';
 import { PathPuzzle } from '@product/game-board-ui-client/paths';
-import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import type {
   EndpointPair,
   NumberlinkDefinition,

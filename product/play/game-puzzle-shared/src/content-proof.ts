@@ -1,18 +1,18 @@
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import type { AttemptLibrary } from './attempt-library';
 import { projectAttemptPosition } from './attempt-library';
 import { replayContentEvidence } from './content-evidence';
-import type { ContentLibrary } from './content-library';
 import type { ContentDraft } from './content-types';
+import type { PuzzlePacksLibrary } from './puzzle-packs-library';
 
 export type ContentProof =
   | { readonly kind: 'playtest'; readonly attemptId: string }
   | { readonly kind: 'kept' };
 
 export function contentDraftProof(args: {
-  readonly content: ContentLibrary;
+  readonly content: PuzzlePacksLibrary;
   readonly play: AttemptLibrary;
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
   readonly draft: Pick<
     ContentDraft,
     'document_id' | 'definition' | 'validation_solution'

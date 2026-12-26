@@ -9,7 +9,7 @@ import { defineConfig } from 'vite';
 
 const repoRoot = findWorkspaceRoot(import.meta.dirname);
 const linguiConfig = getConfig({
-  configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
+  configPath: resolve(repoRoot, 'lingui.config.ts'),
 });
 
 export default defineConfig({

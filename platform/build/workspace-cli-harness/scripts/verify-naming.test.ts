@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   convertPath,
   convertSegment,
+  findMarkdownLocationViolations,
   findNamingViolations,
   toKebab,
   toScreaming,
@@ -72,6 +73,51 @@ describe('naming rules', () => {
     ['apps/a-swift/src/my.xcodeproj.d/a.ts', false],
   ])('%s → ok=%p', (path, ok) => {
     expect(findNamingViolations([path]).length === 0).toBe(ok);
+  });
+});
+
+describe('markdown location', () => {
+  test.each([
+    ['docs/GOAL.md', true],
+    ['docs/audits/bdd/summary.md', true],
+    ['platform/db/x/docs/NOTES.md', true],
+    ['product/games/pong/pong-shared/specs/notes.md', true],
+    ['README.md', true],
+    ['platform/db/x/README.md', true],
+    ['LICENSE.md', true],
+    ['AGENTS.md', true],
+    ['CONTRIBUTING.md', true],
+    ['SECURITY.md', true],
+    ['THIRD_PARTY_NOTICES.md', true],
+    ['CHANGELOG.md', true],
+    ['.agents/skills/workspace-change/SKILL.md', true],
+    ['.github/pull_request_template.md', true],
+    ['.github/ISSUE_TEMPLATE/bug.md', true],
+    ['.github/PULL_REQUEST_TEMPLATE/main.md', true],
+    ['.github/notes.md', false],
+    ['NOTES.md', false],
+    ['GUIDE.mdx', false],
+    ['GUIDE.MD', false],
+    ['GUIDE.markdown', false],
+    ['docs/GUIDE.mdx', true],
+    ['platform/db/x/NOTES.md', false],
+    ['apps/client/src/GUIDE.md', false],
+    ['product/games/pong/PLAN.md', false],
+    ['.agents/skills/workspace-change/extra.md', false],
+  ])('%s → allowed=%p', (path, allowed) => {
+    expect(findMarkdownLocationViolations([path]).length === 0).toBe(allowed);
+  });
+
+  test('suggests the nearest docs/ tree for a stray file', () => {
+    expect(findMarkdownLocationViolations(['platform/db/x/NOTES.md'])).toEqual([
+      {
+        path: 'platform/db/x/NOTES.md',
+        suggested: 'platform/db/x/docs/NOTES.md',
+      },
+    ]);
+    expect(findMarkdownLocationViolations(['NOTES.md'])).toEqual([
+      { path: 'NOTES.md', suggested: 'docs/NOTES.md' },
+    ]);
   });
 });
 

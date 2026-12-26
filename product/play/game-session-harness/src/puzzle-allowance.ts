@@ -25,7 +25,7 @@ import { turnHarnessGameOf } from './harness-game-of';
 import { openPuzzleLink, puzzleLinkTo } from './puzzle-link';
 import { knownPuzzlesOf, theKnownPuzzle } from './puzzle-moves';
 import { readPuzzleOnBoard, readPuzzleProbe } from './puzzle-probe';
-import { openGamePuzzles } from './puzzle-screen';
+import { openPuzzleFeed } from './puzzle-screen';
 
 const PUZZLE_START_QUOTA = ACTION.puzzleRatedSolve;
 
@@ -71,7 +71,7 @@ export const startUnnamedPuzzle = scenarioAction({
   act: async (s, actorId: string, gameId: string) => {
     const puzzleId = unnamedKnownPuzzleId(turnHarnessGameOf(s, gameId));
     if (puzzleId === null) {
-      await Promise.resolve(openGamePuzzles.act(s, actorId, gameId));
+      await Promise.resolve(openPuzzleFeed.act(s, actorId, gameId));
       return;
     }
     await Promise.resolve(

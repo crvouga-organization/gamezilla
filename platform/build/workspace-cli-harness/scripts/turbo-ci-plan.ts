@@ -147,6 +147,10 @@ function lintRunnerSet(
   return undefined;
 }
 
+function heavyTypeCheck(task: DryRunTask, cost: number): boolean {
+  return task.taskId.endsWith('#tc') && cost >= 100;
+}
+
 function assignedRunnerSet(
   task: DryRunTask,
   cost: number,
@@ -155,6 +159,7 @@ function assignedRunnerSet(
 ): Set<number> | undefined {
   if (task.taskId.endsWith('#lint'))
     return lintRunnerSet(cost, runnerCount, sets);
+  if (runnerCount >= 4 && heavyTypeCheck(task, cost)) return sets.longTests;
   if (largeTypeCheck(task.taskId)) return sets.typeChecks;
   if (/-client(?:-ts)?#tc$/.test(task.taskId)) return sets.clientChecks;
   if (
@@ -205,6 +210,7 @@ export function partitionPrTasks(
     usesWebBuild(task) ? buildCost : estimatedTaskCost(task.taskId, costs);
   const early = (task: DryRunTask) =>
     uiOrHarness(task.taskId) ||
+    heavyTypeCheck(task, priority(task)) ||
     (task.taskId.endsWith('#lint') && priority(task) >= 20);
   const ordered = tasks
     .filter((task) => !usesWebBuild(task) || task === web[0])

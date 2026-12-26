@@ -343,7 +343,7 @@ test('feedback uses its own credential and data publication requires a verdict',
 
 test('hardening ledger covers every requirement with local evidence and explicit limits', () => {
   const ledger: unknown = JSON.parse(
-    readFileSync(join(ROOT, 'factory-hardening.json'), 'utf8')
+    readFileSync(join(import.meta.dirname, '../factory-hardening.json'), 'utf8')
   );
   const rows = listItems(fieldOf(ledger, 'requirements'), 'requirements');
   expect(rows.map((row) => fieldOf(row, 'id'))).toEqual(

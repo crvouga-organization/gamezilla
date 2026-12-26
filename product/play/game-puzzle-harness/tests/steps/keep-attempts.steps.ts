@@ -24,7 +24,7 @@ import { reopenContentDevice } from '@product/game-puzzle-harness/offline-action
 import {
   rememberedEditionKept,
   rememberedPositionRestored,
-} from '@product/game-puzzle-harness/pack-progress-observations';
+} from '@product/game-puzzle-harness/puzzle-pack-progress-observations';
 import { resumeEarlierContentAttempt } from '@product/game-puzzle-harness/retained-content-actions';
 import { Given, Then, When } from './world';
 

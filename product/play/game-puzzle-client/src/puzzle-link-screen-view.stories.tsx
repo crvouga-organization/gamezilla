@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PuzzleLinkScreenView } from './puzzle-link-screen-view';
 
 const meta = {
-  id: 'screens-puzzles-link',
-  title: 'Screens/Space/Puzzles/Link',
+  id: 'screens-puzzle-feed-link',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Link',
   component: PuzzleLinkScreenView,
   tags: ['autodocs'],
   parameters: { appRouter: true, controls: { exclude: ['denial'] } },

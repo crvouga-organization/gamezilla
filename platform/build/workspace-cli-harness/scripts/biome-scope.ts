@@ -1,3 +1,6 @@
+// @io-wall-ok filesystem process
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { ownerDirectory } from './workspace-model';
 export type WorkspacePackage = {
   readonly dir: string;
@@ -185,6 +188,23 @@ export function scopedBiomeConfig(
     },
     ...(plugins !== undefined ? { plugins } : {}),
   };
+}
+
+export function writeBiomeScope(
+  root: string,
+  scope: string,
+  config: BiomeConfig
+): string {
+  const cache = join(root, '.cache');
+  mkdirSync(cache, { recursive: true });
+  const file = join(cache, `biome-scope.${scope}.${process.pid}.json`);
+  const plugins = config.plugins?.map((plugin) => {
+    if (typeof plugin === 'string') return resolve(root, plugin);
+    if (!isRecord(plugin) || typeof plugin['path'] !== 'string') return plugin;
+    return { ...plugin, path: resolve(root, plugin['path']) };
+  });
+  writeFileSync(file, JSON.stringify({ ...config, plugins }));
+  return file;
 }
 
 export function workspaceDeps(manifest: {

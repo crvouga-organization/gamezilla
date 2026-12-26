@@ -291,7 +291,7 @@ async function firstSolve(d: Director) {
       await b.see(lobbyCard(a));
       await startChessPuzzle(a.ui);
       await expectPuzzlePlayable(a.ui);
-      await a.see(H.chessPuzzleBoard);
+      await a.see(H.puzzleFeedBoard);
     }
   );
   const id = await a.loc(companion).getAttribute('data-puzzle');
@@ -316,7 +316,7 @@ async function nextOnSecondDevice(d: Director) {
     async () => {
       await b.hit(lobbyCard(a));
       await b.see('space-use-this-device');
-      await b.see(H.chessPuzzleBoard);
+      await b.see(H.puzzleFeedBoard);
     }
   );
   await d.step(
@@ -328,7 +328,7 @@ async function nextOnSecondDevice(d: Director) {
       await a.see('space-use-this-device');
       await b.absent('space-use-this-device');
       await b.attribute(companion, 'data-puzzle', id);
-      await b.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
+      await b.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
     }
   );
   await d.step(
@@ -343,7 +343,7 @@ async function nextOnSecondDevice(d: Director) {
         if (!next || next === id) throw Error('No new puzzle after ' + id);
         return id + ' → ' + next;
       });
-      await b.see(H.chessPuzzleActionHint);
+      await b.see(H.puzzleFeedActionHint);
     }
   );
 }

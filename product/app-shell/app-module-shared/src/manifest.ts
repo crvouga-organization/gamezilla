@@ -2,8 +2,8 @@ import type { TableDef } from '@platform/db-schema-shared/define-table';
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryContract } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import type { RegisteredGame } from '@platform/turn-game-shared/game-rules';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import type {
   AccountPrivacyContribution,
   AccountPrivacyGuard,
@@ -36,9 +36,9 @@ export type SubManifest<
   readonly readsForeign?: readonly string[];
   readonly queries: readonly QueryContract[];
   readonly turnGames?: readonly RegisteredGame[];
-  readonly puzzleContents?: readonly {
+  readonly puzzlePacksCatalog?: readonly {
     readonly id: string;
-    readonly puzzleContent: PuzzleContent;
+    readonly puzzlePacks: PuzzlePacks;
   }[];
   readonly sessionQueries?: readonly string[];
   readonly mutations: LoadMutations;

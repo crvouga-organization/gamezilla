@@ -31,14 +31,14 @@ export function definedWith(
 ): TurnHarnessGame {
   const shared = defineGame({ ...COUNTING_RACE_TURN_GAME, ...turnGame });
   const offersPuzzles = shared.turnGame.capabilities.puzzles !== undefined;
-  const { puzzles, ...withoutPuzzles } = COUNTING_RACE_CLIENT;
+  const { puzzleFeed, ...withoutPuzzles } = COUNTING_RACE_CLIENT;
   const { puzzles: known, ...rulesFixtures } = COUNTING_RACE_FIXTURES;
   return {
     label: COUNTING_RACE_GAME.label,
     shared,
     client: defineGameClient({
       ...withoutPuzzles,
-      ...(offersPuzzles ? { puzzles } : {}),
+      ...(offersPuzzles ? { puzzleFeed } : {}),
       shared,
       ...client,
     }),

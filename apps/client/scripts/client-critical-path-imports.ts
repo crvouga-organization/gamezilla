@@ -7,7 +7,7 @@ import { slashPath } from '@platform/os-shared/slash-path';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 const ENTRY_REL = 'apps/client/src/main.tsx';
-const TSCONFIG_REL = 'tsconfig.paths.json';
+const TSCONFIG_REL = 'tsconfig.json';
 
 const STATIC_FROM =
   /(?:^|[;\n])\s*(?:export|import)\s+(?!type\b)(?:[\s\S]*?\s+from\s+|[\s]*)['"]([^'"]+)['"]/g;

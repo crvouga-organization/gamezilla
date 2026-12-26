@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import {
   moveOnToNextPuzzle,
-  openGamePuzzles,
+  openPuzzleFeed,
   skipGamePuzzle,
 } from '@product/game-session-harness/puzzle-screen';
 import { openInbox } from '@product/notifications-harness/notifications-actions';
@@ -205,7 +205,7 @@ const openPuzzles = defineCommand<[Device, number]>({
       effects: [],
       gesture: async () => {
         await perform(controlHere, s, device);
-        await perform(openGamePuzzles, s, device, id);
+        await perform(openPuzzleFeed, s, device, id);
       },
       done: () => {
         table.space.table.puzzles = device;

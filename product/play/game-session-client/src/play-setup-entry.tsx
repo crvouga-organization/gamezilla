@@ -15,7 +15,7 @@ import {
 import type { FramePlaceProps } from './game-session-screen-view';
 import type { FriendSettings } from './use-game-session-choices';
 
-export function EntryDock(props: {
+export function FriendDraftAction(props: {
   readonly session: Pick<FramePlaceProps, 'onChallenge'>;
   readonly settings: FriendSettings | null;
   readonly local: boolean;
@@ -25,7 +25,7 @@ export function EntryDock(props: {
       <GameCommand
         intent="open-table"
         label={
-          props.local ? <Trans>Start game</Trans> : <Trans>Create game</Trans>
+          props.local ? <Trans>Start game</Trans> : <Trans>I'm ready</Trans>
         }
         disabled={!props.settings}
         run={() =>

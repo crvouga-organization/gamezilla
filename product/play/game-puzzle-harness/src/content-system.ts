@@ -13,9 +13,9 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import type {
   BundledPuzzlePack,
-  PuzzleContent,
-} from '@platform/turn-game-shared/puzzle-content';
-import type { PuzzleContentClient } from '@product/game-puzzle-client/puzzle-content-client';
+  PuzzlePacks,
+} from '@platform/turn-game-shared/game-puzzle-packs';
+import type { PuzzlePacksClient } from '@product/game-puzzle-client/puzzle-packs-client';
 import type { ContentBody } from '@product/game-puzzle-shared/content-types';
 import { SeedBuiltInPacks } from '@product/puzzle-catalogue-server/seed-built-in-packs';
 import { ATTEMPT_ACTIONS } from './attempt-actions';
@@ -49,17 +49,17 @@ import { saveMetadataThroughScreen } from './metadata-screen-actions';
 import { NAMED_PACK_ACTIONS } from './named-pack-actions';
 import { OFFLINE_ACTIONS } from './offline-actions';
 import { OFFLINE_FIXTURES } from './offline-fixtures';
-import { PACK_ACTIONS } from './pack-actions';
-import { PACK_PLAY_ACTIONS } from './pack-play-actions';
-import {
-  previewDuringPackReorder,
-  reorderWhileAddingPuzzle,
-} from './pack-workspace-actions';
 import { PUBLICATION_RECOVERY_ACTIONS } from './publication-recovery-actions';
 import {
   publishThroughScreen,
   validateThroughScreen,
 } from './publication-screen-actions';
+import { PACK_ACTIONS } from './puzzle-pack-actions';
+import { PACK_PLAY_ACTIONS } from './puzzle-pack-play-actions';
+import {
+  previewDuringPackReorder,
+  reorderWhileAddingPuzzle,
+} from './puzzle-pack-workspace-actions';
 import { RETAINED_CONTENT_ACTIONS } from './retained-content-actions';
 import { startPublishedThroughScreen } from './start-screen-actions';
 
@@ -76,11 +76,11 @@ export type PlaySelection = {
 export type ContentHarnessGame = {
   readonly id: string;
   readonly title: string;
-  readonly client: PuzzleContentClient;
-  readonly content: (rules: ExampleRules) => PuzzleContent;
-  readonly app: (content: PuzzleContent) => SyncApp;
+  readonly client: PuzzlePacksClient;
+  readonly content: (rules: ExampleRules) => PuzzlePacks;
+  readonly app: (content: PuzzlePacks) => SyncApp;
 
-  readonly packs?: (content: PuzzleContent) => readonly BundledPuzzlePack[];
+  readonly packs?: (content: PuzzlePacks) => readonly BundledPuzzlePack[];
 };
 
 const COUNTING_GAME: ContentHarnessGame = {
@@ -95,7 +95,7 @@ export type ContentHarness = SyncHarness & {
   readonly game: ContentHarnessGame;
   readonly screens: Set<() => void>;
   readonly rules: ExampleRules;
-  readonly content: PuzzleContent;
+  readonly content: PuzzlePacks;
   readonly documents: Map<string, string>;
   readonly editors: Map<string, ContentEditor>;
   readonly builders: Map<string, BuilderSession>;
@@ -226,7 +226,7 @@ export const CONTENT_TARGET = systemTarget(CONTENT);
 
 function contentSyncApp(
   game: ContentHarnessGame,
-  content: PuzzleContent,
+  content: PuzzlePacks,
   initialContent: boolean
 ): SyncApp {
   const contentExampleApp = game.app(content);
@@ -243,11 +243,11 @@ function contentSyncApp(
   };
 }
 
-async function seedContentPacks(
+async function seedPuzzlePacks(
   session: Parameters<typeof createSyncHarness>[0],
   sync: SyncHarness,
   game: ContentHarnessGame,
-  content: PuzzleContent
+  content: PuzzlePacks
 ): Promise<void> {
   if (game.packs === undefined) return;
   await new SeedBuiltInPacks(sync.server.db, {
@@ -282,7 +282,7 @@ async function createContentWorld(
     liveResendOnReconnect: false,
     bufferOutboundLive: false,
   });
-  await seedContentPacks(session, sync, game, content);
+  await seedPuzzlePacks(session, sync, game, content);
   for (const id of ['alice:phone', 'alice:tablet', 'bob:phone', 'bob:tablet'])
     await sync.addClient({
       id,

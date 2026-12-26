@@ -1,6 +1,6 @@
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/game-puzzle-packs';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
 import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
@@ -47,10 +47,7 @@ function plainGuide(puzzles: readonly Puzzle[]): PuzzleGuide {
   return { stray: (_puzzle, _state, pick) => chosen(actions, pick) };
 }
 
-async function enrolled(
-  id: string,
-  content: PuzzleContent
-): Promise<PuzzleGame> {
+async function enrolled(id: string, content: PuzzlePacks): Promise<PuzzleGame> {
   const packs =
     GAME_PUZZLE_PACKS.find(({ gameId }) => gameId === id)?.packs ??
     content.starterPacks ??
@@ -72,7 +69,7 @@ async function enrolled(
 
 export const PUZZLE_GAMES: readonly PuzzleGame[] = await Promise.all(
   GAME_DEFINITIONS.flatMap((game) =>
-    'puzzleContent' in game ? [enrolled(game.id, game.puzzleContent)] : []
+    'puzzlePacks' in game ? [enrolled(game.id, game.puzzlePacks)] : []
   )
 );
 

@@ -228,6 +228,7 @@ export function FrameScenario(input: {
       ruleReminder={state().ruleReminder}
       otherGame={state().otherGame}
       denial={state().denial}
+      gameKey={state().gameKey}
       phase={state().phase}
       viewerSide={state().viewerSide}
       watchers={state().watchers}

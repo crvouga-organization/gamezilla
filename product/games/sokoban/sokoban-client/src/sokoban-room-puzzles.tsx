@@ -2,7 +2,7 @@ import { plural } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
-import type { RoomPuzzlePack } from '@product/game-puzzle-client/puzzle-content-client';
+import type { RoomPuzzlePack } from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   ChangeRelay,
   relayRows,

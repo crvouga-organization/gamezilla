@@ -19,4 +19,5 @@ filters=()
 for pkg in "$@"; do
   filters+=("--filter=$pkg")
 done
-exec bun x --no-install turbo run tc lint test "${filters[@]}"
+exec bun platform/build/workspace-cli-harness/scripts/local-verify-command.ts \
+  bun x --no-install turbo run tc lint test "${filters[@]}"

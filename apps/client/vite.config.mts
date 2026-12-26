@@ -59,7 +59,7 @@ const openingGroups = clientOpeningGroups(isPlatform, (id) => {
 });
 
 const linguiConfig = getConfig({
-  configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
+  configPath: resolve(repoRoot, 'lingui.config.ts'),
 });
 
 const DEV_PORT = 8081;

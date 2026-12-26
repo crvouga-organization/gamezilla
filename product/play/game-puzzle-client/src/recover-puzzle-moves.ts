@@ -1,4 +1,4 @@
-import type { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   playOutcome,
   sliceCurrentPlay,

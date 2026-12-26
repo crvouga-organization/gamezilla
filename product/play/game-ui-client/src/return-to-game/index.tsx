@@ -1,14 +1,22 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
 import { Button } from '@platform/ui-client/button';
-import { PlayIcon } from '@platform/ui-client/icons';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import { IconButton } from '@platform/ui-client/icon-button';
+import {
+  EllipsisIcon,
+  PlayIcon,
+  SlidersHorizontalIcon,
+} from '@platform/ui-client/icons';
+import { ScreenKeyContext } from '@platform/ui-client/scroll';
 import { P } from '@platform/ui-client/text';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import type { Topic } from '@platform/ui-semantic-client/semantic-section';
 import { Alerts } from '@platform/ui-semantic-client/semantic-state';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createUniqueId, Show } from 'solid-js';
 
 export type GameReturnScope = 'application' | 'space' | 'matchmaking';
 type Rival = {
@@ -150,5 +158,97 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
       </div>
       {command()}
     </div>
+  );
+}
+
+/** Mount once above list/detail switches. Fresh visits and other games start at the top. */
+export function GameListVisit(props: {
+  gameId: string;
+  children: JSX.Element;
+}): JSX.Element {
+  const visit = createUniqueId();
+  return (
+    <ScreenKeyContext value={() => JSON.stringify([visit, props.gameId])}>
+      {props.children}
+    </ScreenKeyContext>
+  );
+}
+
+/** Opens the separate list of destinations. The label names the icon and its tooltip. */
+export function GameListMenu(props: {
+  label: string;
+  open: () => void;
+  testId: string;
+}): JSX.Element {
+  return (
+    <IconButton
+      label={props.label}
+      onClick={props.open}
+      dataSet={{ testid: props.testId }}
+    >
+      <EllipsisIcon size="md" />
+    </IconButton>
+  );
+}
+
+/** Keep optional filtering next to the search field, above lists of any length. */
+export function GameListSearch(props: {
+  children: JSX.Element;
+  available: boolean;
+  expanded: boolean;
+  active: boolean;
+  label: string;
+  toggle: () => void;
+  testId: string;
+}): JSX.Element {
+  return (
+    <div class="box flex-row items-end gap-ui-sm">
+      <div class="box grow shrink min-w-0">{props.children}</div>
+      <Show when={props.available}>
+        <div class="box self-end shrink-0">
+          <IconButton
+            label={props.label}
+            size="lg"
+            aria-expanded={props.expanded}
+            onClick={props.toggle}
+            background={props.active || props.expanded ? 'surface' : undefined}
+            dataSet={{ testid: props.testId }}
+          >
+            <SlidersHorizontalIcon size="md" />
+          </IconButton>
+        </div>
+      </Show>
+    </div>
+  );
+}
+
+/** Controlled single-choice filter chips. The parent retains the choice across navigation. */
+export function GameListFilter<K extends string>(props: {
+  label: string;
+  testId: string;
+  topics: readonly Topic<K>[];
+  additional?: JSX.Element;
+  current: K;
+  choose: (value: K) => void;
+  children: (value: K) => JSX.Element;
+}): JSX.Element {
+  return (
+    <>
+      <div class="box flex-row flex-wrap items-center gap-ui-sm pb-ui-sm">
+        <ChipGroup<K>
+          aria-label={props.label}
+          dataSet={{ testid: props.testId }}
+          options={props.topics.map(({ value, label, badge, testId }) => ({
+            key: value,
+            label: badge === undefined ? label : label + ' ' + String(badge),
+            testid: testId,
+          }))}
+          selected={props.current}
+          onSelect={props.choose}
+        />
+        {props.additional}
+      </div>
+      {props.children(props.current)}
+    </>
   );
 }

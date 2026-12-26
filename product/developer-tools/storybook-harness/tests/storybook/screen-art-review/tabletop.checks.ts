@@ -21,9 +21,9 @@ const screens = [
   'screens-game-sessions-stage--against-bot',
   'screens-game-sessions-result--you-win',
   'screens-game-sessions-result--you-placed-second',
-  'screens-puzzles-result--solved',
-  'screens-puzzles-result--failed',
-  'screens-puzzles-stats--populated',
+  'screens-puzzle-feed-result--solved',
+  'screens-puzzle-feed-result--failed',
+  'screens-puzzle-feed-stats--populated',
   'screens-matchmaking-home--ratings',
   'screens-profile-tab--ready',
   'screens-friends-list--populated',
@@ -273,7 +273,7 @@ test('tabletop-review complete puzzle directions and save feedback fit at 390px 
 test('tabletop-review the solved puzzle shows a complete line under its trophy at 390px', async ({
   page,
 }) => {
-  await verifyStoryScenario(page, 'screens-puzzles-result--solved', {
+  await verifyStoryScenario(page, 'screens-puzzle-feed-result--solved', {
     width: 390,
     height: 844,
     globals: {},

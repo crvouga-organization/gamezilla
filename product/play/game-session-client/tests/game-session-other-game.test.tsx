@@ -121,7 +121,7 @@ test('the opened game’s own game session leaves the bar and the screen as they
   expect(view.why()).toBeNull();
 });
 
-test('the reason has a place on the lobby of either kind of game, with the Cancel game it speaks of', () => {
+test('the reason has a place on the lobby of either kind of game, without a second exit', () => {
   const why = () => ({
     otherGame: <Observation testId="why" subject="result" />,
   });
@@ -132,7 +132,7 @@ test('the reason has a place on the lobby of either kind of game, with the Cance
       screen.queryByTestId(
         mode === 'vs-bot' ? 'play-bots-cancel' : 'game-session-cancel'
       )
-    ).not.toBeNull();
+    ).toBeNull();
     cleanup();
   }
 });

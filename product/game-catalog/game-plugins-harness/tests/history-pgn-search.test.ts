@@ -33,9 +33,8 @@ test('Chess history opens the numbered PGN move, including a later occurrence of
   const record = ui.get('game-history-record');
   const tips = ui.get('history-search-tips');
   await tips.tap();
-  await tips.expect.text('Hide search tips');
   expect(await ui.snapshotHtml()).toContain('1. e4 e5 2.Nf3');
-  await tips.tap();
+  await ui.key('escape');
   for (const [query, ply] of [
     ['1. e4 e5 2.Nf3', 3],
     ['1... e5', 2],

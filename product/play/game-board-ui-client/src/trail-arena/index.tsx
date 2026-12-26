@@ -240,7 +240,7 @@ function riderCamera(props: TrailArenaProps) {
   const rider = createMemo(() => {
     if (props.round === undefined) return;
     const selected = choice();
-    if (selected && selected.scope === local())
+    if (selected?.scope === local())
       return props.riders.find((r) => r.index === selected.target);
     if (props.camera === 'arena') return undefined;
     const own = props.riders.find((r) => String(r.index) === local());

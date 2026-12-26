@@ -224,7 +224,7 @@ export const GAMES: readonly SpaceHomeGame[] = [
     players: 2,
     bots: true,
     actions: [
-      { kind: 'puzzles', screen: 'puzzle', featured: true },
+      { kind: 'puzzle-feed', screen: 'puzzle', featured: true },
       { kind: 'matchmaking', screen: 'matchmaking', featured: true },
       { kind: 'vs-bot', screen: 'vs-bot' },
     ],

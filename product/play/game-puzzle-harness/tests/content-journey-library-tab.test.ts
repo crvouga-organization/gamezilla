@@ -60,7 +60,7 @@ test('opens Build puzzles from the game choices before the draft listed there', 
   expect(device.screen()).toBe('board');
 });
 
-test('from Play puzzles, the journey goes Back to the choices before opening Build', async () => {
+test('from Puzzle Packs, the journey goes Back to the choices before opening Build', async () => {
   const device = journeyScreensDriver({
     start: 'packs',
     screens: SCREENS,

@@ -8,7 +8,7 @@ import {
   derivePuzzleStats,
 } from '@product/game-puzzle-shared/stats';
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleAllInteractions } from './puzzle-play-queries';
+import { usePuzzleAllInteractions } from './puzzle-feed-play-queries';
 import { usePuzzleProfileRatings } from './use-puzzle-profile-ratings';
 import { usePuzzleRatingEvents } from './use-puzzle-rating-events';
 

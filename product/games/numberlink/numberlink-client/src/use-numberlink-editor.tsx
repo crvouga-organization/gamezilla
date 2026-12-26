@@ -1,7 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
-import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import { decodeNumberlinkDraft } from '@product/numberlink-shared/numberlink-definition';
 import {
   canGenerate,
