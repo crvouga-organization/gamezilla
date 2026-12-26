@@ -112,7 +112,6 @@ function prefetchInStages(
   return stageTabImports(
     [
       warmTabs,
-      DeferredSettings.preload,
       () => pool.mutationRegistry(),
       () =>
         CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
@@ -177,6 +176,7 @@ function PrefetchAfterOpening(props: {
     const start = (): void => {
       props.onOpened();
       if (isTabRoutePath(subs.routes, pathname())) void warmTabs();
+      void DeferredSettings.preload();
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
     };
