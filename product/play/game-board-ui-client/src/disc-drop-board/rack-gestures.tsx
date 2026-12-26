@@ -131,8 +131,9 @@ function previewAim(session: AimSession) {
   );
   return (event: PointerEvent) => {
     last = event;
-    if (!view?.requestAnimationFrame) return paint();
-    handle ??= view.requestAnimationFrame(paint);
+    if (view?.requestAnimationFrame)
+      handle ??= view.requestAnimationFrame(paint);
+    else paint();
   };
 }
 
