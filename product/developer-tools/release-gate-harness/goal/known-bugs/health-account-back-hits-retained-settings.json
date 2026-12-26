@@ -1,0 +1,4 @@
+{
+  "summary": "Health journeys open Account from the signed-in menu and tap nav-back. Settings stays mounted in a hidden keep-alive pane and also exposes nav-back, so the selector matched twice. When Account Back was briefly covered, the press hunt missed it and the native click fell back to the first match: the hidden Settings button at 0,0. Production Health then failed matchmaking, Pong rematch and Sokoban continuity with nav-back not actionable. The driver now presses the visible copy and names that control in the timeout diagnosis.",
+  "regressionTest": "platform/testing/ui-testing-bun-webview-harness/tests/nav-back-hidden-dup.test.ts"
+}

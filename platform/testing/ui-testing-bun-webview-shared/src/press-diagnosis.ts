@@ -1,13 +1,10 @@
 import type { Timers } from '@platform/clock-shared/types';
+import { visiblePredicateSource } from './visibility-script';
 
 const FRAMES = 6;
 
-export function pressDiagnosisScript(
-  selector: string,
-  pressId?: number
-): string {
-  return `(async function(){
-    function one(node) {
+function diagnosisHelpers(): string {
+  return `function one(node) {
       var style = getComputedStyle(node);
       // The design-system component it is (test hooks keep \`data-component\`):
       // anonymous layout boxes alone cannot tell a sheet from a banner.
@@ -32,8 +29,23 @@ export function pressDiagnosisScript(
     function screenOf(host) {
       return host === null ? '' : ' on screen ' + String(host.getAttribute('data-screen')).slice(0, 48);
     }
+    ${visiblePredicateSource(false)}
+    function firstVisible(matches) {
+      for (var m = 0; m < matches.length; m++) {
+        if (visible(matches.item(m))) return matches.item(m);
+      }
+      return matches.item(0);
+    }`;
+}
+
+export function pressDiagnosisScript(
+  selector: string,
+  pressId?: number
+): string {
+  return `(async function(){
+    ${diagnosisHelpers()}
     var matches = document.querySelectorAll(${JSON.stringify(selector)});
-    var el = matches.item(0);
+    var el = firstVisible(matches);
     var tracking = window.__uiTestingPressVisibility;
     if (tracking && tracking.id === ${JSON.stringify(pressId ?? null)}) tracking.stop();
     if (el === null) return 'the element is gone';
