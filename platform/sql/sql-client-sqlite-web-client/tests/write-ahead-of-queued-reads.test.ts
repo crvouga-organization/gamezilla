@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type { Timers } from '@platform/clock-shared/types';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { transactionProgramPreparers } from '@platform/sql-client-shared/statements';
 import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import { createMemorySqlOwner } from '@platform/sql-client-sqlite-web-shared/memory-sql-owner';
 import type {
@@ -11,6 +12,7 @@ import type {
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import type { Sql } from '@platform/sql-shared/sql';
+import { insertRow, openBatchFixture } from './sqlite-worker.fixture';
 
 const parkedTimers: Timers = {
   setTimeout: () => 0,
@@ -291,5 +293,81 @@ describe('a foreground local-write while sync bookkeeping inserts and prepared s
       'prep-push',
     ]);
     await db.close();
+  });
+
+  test('overtakes queued read-only-snapshot transactions and staged-blob bookkeeping writes', async () => {
+    const db = await openRuntime();
+    await db.send('run', {
+      sql: 'CREATE TABLE sync_engine_staged_blobs (id TEXT, status TEXT)',
+      values: [],
+    });
+    db.log.length = 0;
+
+    const readSnapshot = async (name: string) => {
+      const begun = await db.send('beginTx', { priority: 'read' });
+      if (!begun.ok) return;
+      const { result } = begun;
+      if (
+        typeof result !== 'object' ||
+        result === null ||
+        !('txId' in result) ||
+        typeof result.txId !== 'string'
+      )
+        throw new Error('beginTx returned no transaction id');
+      await db.send('txQuery', {
+        txId: result.txId,
+        sql: { sql: `SELECT '${name}' AS name`, values: [] },
+      });
+      await db.send('commitTx', { txId: result.txId });
+    };
+
+    await Promise.all([
+      readSnapshot('held-topics'),
+      db.send('run', {
+        sql: "UPDATE sync_engine_staged_blobs SET status = 'staged-blob'",
+        values: [],
+      }),
+      db.write('fg-move', 'foreground'),
+    ]);
+
+    expect(statementsOf(db.log)).toEqual([
+      'fg-move',
+      'held-topics',
+      'staged-blob',
+    ]);
+    await db.close();
+  });
+
+  test('foreground local-write finishes while out-of-band prepareProgram is loading in the worker', async () => {
+    const prepareStarted = Promise.withResolvers<void>();
+    const releasePrepare = Promise.withResolvers<void>();
+    const order: string[] = [];
+    await using fixture = await openBatchFixture(
+      false,
+      async () => ({ outcome: 'applied' }),
+      async () => {
+        prepareStarted.resolve();
+        await releasePrepare.promise;
+        order.push('prepare-done');
+      }
+    );
+    const prepare = transactionProgramPreparers.get(fixture.client);
+    if (prepare === undefined)
+      throw new Error('prepareProgram handler missing on web SQL client');
+
+    const pendingPrepare = prepare({
+      module: 'program-test.js',
+      input: { kind: 'prepare', target: 'replay', gamesLoaded: false },
+    });
+    await prepareStarted.promise;
+
+    await fixture.client.transaction(async (tx) => {
+      await tx.run(insertRow(1));
+    }, 'foreground-local-write');
+    order.push('fg-write-done');
+
+    releasePrepare.resolve();
+    await pendingPrepare;
+    expect(order).toEqual(['fg-write-done', 'prepare-done']);
   });
 });

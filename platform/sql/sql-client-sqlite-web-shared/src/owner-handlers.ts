@@ -4,7 +4,10 @@ import type {
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  transactionProgramPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import type { Value } from '@platform/sql-shared/sql';
 import { isOpRequest } from './broker-message-guards';
 import type { OwnerLane, RunExclusive } from './owner-queue';
@@ -147,17 +150,18 @@ function lookupStmt(
   return stmt;
 }
 
-function isForegroundBeginTx(payload: unknown): boolean {
-  return hasField(payload, 'priority') && payload.priority === 'foreground';
+function beginTxLane(payload: unknown): OwnerLane {
+  if (!hasField(payload, 'priority')) return 'transaction';
+  if (payload.priority === 'foreground') return 'foreground-transaction';
+  if (payload.priority === 'read') return 'read';
+  return 'transaction';
 }
 
 async function handleBeginTx(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
-  const lane: OwnerLane = isForegroundBeginTx(request.payload)
-    ? 'foreground-transaction'
-    : 'transaction';
+  const lane: OwnerLane = beginTxLane(request.payload);
   const result = await new Promise<BeginTxResult>(
     (resolveBegin, rejectBegin) => {
       void deps
@@ -426,6 +430,14 @@ async function dispatchDatabaseRequest(
     case 'resetDatabase':
       await deps.resetDatabase(requestOrigin(request));
       return { id: request.id, ok: true, result: null };
+    case 'prepareProgram': {
+      if (!isOpRequest(request, 'prepareProgram'))
+        throw new Error('Malformed prepareProgram payload');
+      const db = await deps.ensureOpen();
+      const prepare = transactionProgramPreparers.get(db);
+      if (prepare !== undefined) await prepare(request.payload.program);
+      return { id: request.id, ok: true, result: null };
+    }
     case 'exportBytes': {
       const bytes = await deps.runExclusive(() => deps.exportBytes());
       return { id: request.id, ok: true, result: bytes };

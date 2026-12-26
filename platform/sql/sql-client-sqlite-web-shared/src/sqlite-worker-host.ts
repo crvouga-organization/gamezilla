@@ -33,6 +33,7 @@ type RunProgram = (
   tx: SqlClient,
   program: TransactionProgram
 ) => Promise<ProgramResult | null>;
+type PrepareProgram = (program: TransactionProgram) => Promise<void>;
 export type SqliteWorkerBackend = {
   open: (dbName: string) => Promise<SqliteWorkerOpenedDatabase>;
   wipe: (dbName: string) => Promise<void>;
@@ -59,7 +60,8 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   constructor(
     private readonly backend: SqliteWorkerBackend,
     private readonly runProgram?: RunProgram,
-    private readonly loadWatch?: LoadWatchProgram
+    private readonly loadWatch?: LoadWatchProgram,
+    private readonly prepareProgram?: PrepareProgram
   ) {}
 
   private requireDb(): SqliteWorkerDatabase {
@@ -278,6 +280,9 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
         return this.runOp(request.args);
       case 'program':
         return this.program(request.args);
+      case 'prepareProgram':
+        await this.prepareProgram?.(request.args);
+        return null;
       case 'runBatch':
         return this.batchOp(request.args.statements);
       case 'exportBytes':
@@ -310,9 +315,15 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
 export function createSqliteWorkerHost(
   backend: SqliteWorkerBackend,
   runProgram?: RunProgram,
-  loadWatch?: LoadWatchProgram
+  loadWatch?: LoadWatchProgram,
+  prepareProgram?: PrepareProgram
 ): SqliteWorkerHost {
-  return new SqliteWorkerHostImpl(backend, runProgram, loadWatch);
+  return new SqliteWorkerHostImpl(
+    backend,
+    runProgram,
+    loadWatch,
+    prepareProgram
+  );
 }
 
 export function attachSqliteWorkerHost(
@@ -323,6 +334,12 @@ export function attachSqliteWorkerHost(
   port.onmessage = (event) => {
     const data = event.data;
     if (!isSqliteWorkerRequest(data)) return;
+    if (data.op === 'prepareProgram') {
+      void host.handle(data).then((response) => {
+        port.postMessage(response);
+      });
+      return;
+    }
     tail = tail.then(
       async () => {
         port.postMessage(await host.handle(data));

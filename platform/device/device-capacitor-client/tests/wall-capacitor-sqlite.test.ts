@@ -369,3 +369,45 @@ test('runs foreground-local-write transactions ahead of queued background transa
   expect(rows.map((row) => row.id)).toEqual(['fg-1', 'fg-2', 'bg-merge']);
   await client.disconnect();
 });
+
+test('runs foreground-local-write ahead of queued read-only-snapshot transactions and staged-blob writes', async () => {
+  const base = createFakeNativePlugin();
+  const seen: string[] = [];
+  const plugin: NativeSqlitePlugin = {
+    ...base,
+    async execute(options) {
+      if (options.sql !== 'BEGIN' && options.sql !== 'COMMIT') {
+        seen.push(options.sql);
+      }
+      return base.execute(options);
+    },
+    async query(options) {
+      seen.push(options.sql);
+      return base.query(options);
+    },
+  };
+  const client = createNativeSqliteClient('fg-snapshot-lane-test', plugin);
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  await client.run(
+    sql`CREATE TABLE sync_engine_staged_blobs (id TEXT, status TEXT)`
+  );
+  seen.length = 0;
+
+  await Promise.all([
+    client.transaction(async (tx) => {
+      await tx.query(sql`SELECT id FROM moves`);
+    }, 'read-only-snapshot'),
+    client.run(sql`UPDATE sync_engine_staged_blobs SET status = ${'staged'}`),
+    client.transaction(async (tx) => {
+      await tx.run(sql`INSERT INTO moves VALUES (${'fg-move'})`);
+    }, 'foreground-local-write'),
+  ]);
+
+  expect(seen).toEqual([
+    'INSERT INTO moves VALUES (?)',
+    'SELECT id FROM moves',
+    'UPDATE sync_engine_staged_blobs SET status = ?',
+  ]);
+  await client.disconnect();
+});

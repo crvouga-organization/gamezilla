@@ -29,13 +29,31 @@ function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
 
 type SqliteProgram = {
   run: (tx: SqlClient, input: unknown) => Promise<ProgramResult>;
+  prepare?: (input: unknown) => Promise<void>;
   watchProjection?: (name: string) => Awaited<ReturnType<LoadWatchProgram>>;
 };
+
+const loadedPrograms = new Map<string, Promise<SqliteProgram>>();
 
 function loadProgram(
   program: Pick<TransactionProgram, 'module'>
 ): Promise<SqliteProgram> {
-  return import(sqliteProgramUrl(program.module));
+  const existing = loadedPrograms.get(program.module);
+  if (existing !== undefined) return existing;
+  const pending: Promise<SqliteProgram> = import(
+    sqliteProgramUrl(program.module)
+  ).catch((error: unknown) => {
+    if (loadedPrograms.get(program.module) === pending)
+      loadedPrograms.delete(program.module);
+    throw error;
+  });
+  loadedPrograms.set(program.module, pending);
+  return pending;
+}
+
+async function prepareProgram(program: TransactionProgram): Promise<void> {
+  const loaded = await loadProgram(program).catch(() => null);
+  await loaded?.prepare?.(program.input);
 }
 
 async function runProgram(
@@ -66,5 +84,10 @@ if (typeof globalThis.addEventListener === 'function') {
 attachInitializingSqliteWorkerHost(workerScope, async () => {
   Reflect.set(globalThis, 'sqlite3ApiConfig', SQLITE_WORKER_API_CONFIG);
   const sqlite3 = await sqlite3InitModule();
-  return createSqliteWorkerHost(pickBackend(sqlite3), runProgram, loadWatch);
+  return createSqliteWorkerHost(
+    pickBackend(sqlite3),
+    runProgram,
+    loadWatch,
+    prepareProgram
+  );
 });

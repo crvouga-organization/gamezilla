@@ -1,4 +1,7 @@
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  transactionProgramPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 // @io-wall-ok random
 
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
@@ -392,10 +395,13 @@ async function runTransaction<T>(args: {
 }): Promise<T> {
   const { gate, transport, prepare, fn, logger, mode } = args;
   return gate.use(async () => {
-    const begin = await transport.request(
-      'beginTx',
-      mode === 'foreground-local-write' ? { priority: 'foreground' } : {}
-    );
+    const beginPayload =
+      mode === 'foreground-local-write'
+        ? { priority: 'foreground' as const }
+        : mode === 'read-only-snapshot'
+          ? { priority: 'read' as const }
+          : {};
+    const begin = await transport.request('beginTx', beginPayload);
     const txId = parseTxId(begin);
     const tx = openWebTx(transport, prepare, txId, begin);
     const scheduledCommit = armPipelinedCommit(transport, tx, txId);
@@ -523,6 +529,9 @@ export function createWebSqlClient(
       }),
   };
   attachWebProjections(client, transport, gate);
+  transactionProgramPreparers.set(client, async (program) => {
+    await gate.use(() => transport.request('prepareProgram', { program }));
+  });
   attachLifecycle(client, transport, options, gate);
   return client;
 }

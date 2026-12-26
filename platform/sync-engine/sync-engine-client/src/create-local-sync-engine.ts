@@ -37,7 +37,10 @@ import {
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { createLocalSyncStatusStore } from './local-sync-status';
 import { reapplyPendingAfterWipe } from './merge';
-import { stopMergePreparation } from './merge-preparation';
+import {
+  stopMergePreparation,
+  warmMergeProgramReplay,
+} from './merge-preparation';
 import {
   MutationUploadQueue,
   retainsLocalRowsOnRejection,
@@ -175,7 +178,10 @@ function createUploadQueue(
     waitUntilAvailable: options.waitUntilAvailable,
   });
   bus.subscribe((tables) => {
-    if (tables.has('sync_engine_mutations')) queue.wake();
+    if (tables.has('sync_engine_mutations')) {
+      queue.wake();
+      warmMergeProgramReplay(options.db, options.getMutationEnv());
+    }
   });
   return queue;
 }

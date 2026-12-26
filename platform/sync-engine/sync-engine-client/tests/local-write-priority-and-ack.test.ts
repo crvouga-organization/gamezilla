@@ -2,11 +2,15 @@ import { expect, test } from 'bun:test';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
-import type {
-  SqlClient,
-  SqlTransactionMode,
+import {
+  attachPipelinedCommit,
+  type SqlClient,
+  type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
-import { attachPipelinedCommit } from '@platform/sql-client-shared/interface';
+import {
+  transactionProgramPreparers,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import {
@@ -19,6 +23,7 @@ import {
   applyResultSnapshot,
   applyRowImages,
 } from '@platform/sync-engine-client/merge';
+import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import { bindTxToDb } from '@platform/sync-engine-client/merge-upsert';
 import { MutationUploadQueue } from '@platform/sync-engine-client/mutation-upload-queue';
 import { isOptimisticPeerCacheKnownEmpty } from '@platform/sync-engine-client/optimistic-peer-rows';
@@ -505,6 +510,155 @@ test('applyResultSnapshot collapses reads, upsert, eviction, and commit to at mo
     `);
     expect(remainingSnapshots).toEqual([{ scope_hash: 'scope-result-2' }]);
   } finally {
+    await raw.disconnect();
+  }
+});
+
+test('foreground mutation is not blocked when an automatic mutation is queued behind background SQLite work', async () => {
+  const { raw, env, createId } = await openFixture();
+  await prefetchMutationCapture();
+  const order: string[] = [];
+  const bgBlocked = Promise.withResolvers<void>();
+  let automaticWaiting: (() => void) | null = null;
+  let automaticEnteredQueue = false;
+  const prioritizedDb: SqlClient = {
+    connect: () => raw.connect(),
+    disconnect: () => raw.disconnect(),
+    query: (q) => raw.query(q),
+    run: (q) => raw.run(q),
+    prepare: (q) => raw.prepare(q),
+    transaction: async (fn, mode) => {
+      if (mode !== 'foreground-local-write') {
+        automaticEnteredQueue = true;
+        automaticWaiting?.();
+        await bgBlocked.promise;
+      }
+      return raw.transaction(fn, mode);
+    },
+  };
+  try {
+    const autoMut = noteMutation('auto', order, { startedByApp: true });
+    const userMut = noteMutation('user', order);
+    const client = createMutationClient({
+      db: prioritizedDb,
+      env,
+      ids: { clientId: 'device-1' },
+      connectivity: { isOnline: () => true },
+      createId,
+    });
+
+    const autoQueued = new Promise<void>((resolve) => {
+      automaticWaiting = resolve;
+    });
+    const autoPending = client.mutate(autoMut, { id: 'a1', body: 'bg' });
+    await autoQueued;
+    expect(automaticEnteredQueue).toBe(true);
+
+    const fgResult = await client.mutate(userMut, { id: 'u1', body: 'tap' });
+    expect(fgResult.ok).toBe(true);
+    expect(order).toEqual(['user:u1']);
+
+    bgBlocked.resolve();
+    expect((await autoPending).ok).toBe(true);
+    expect(order).toEqual(['user:u1', 'auto:a1']);
+    await client.drain();
+  } finally {
+    bgBlocked.resolve();
+    await raw.disconnect();
+  }
+});
+
+test('merge program prepares replay modules outside the SQLite transaction so foreground writes do not stall', async () => {
+  const { raw, env, createId } = await openFixture();
+  await prefetchMutationCapture();
+  const replayPrepareStarted = Promise.withResolvers<void>();
+  const releaseReplayPrepare = Promise.withResolvers<void>();
+  const events: string[] = [];
+  let inTransaction = false;
+  const preparedTargets: string[] = [];
+  const db: SqlClient = {
+    connect: () => raw.connect(),
+    disconnect: () => raw.disconnect(),
+    query: (q) => raw.query(q),
+    run: (q) => raw.run(q),
+    prepare: (q) => raw.prepare(q),
+    transaction: async (fn, mode) => {
+      if (mode === 'foreground-local-write') {
+        const result = await raw.transaction(fn, mode);
+        events.push('fg-write');
+        return result;
+      }
+      inTransaction = true;
+      try {
+        return await raw.transaction(async (tx) => {
+          transactionPrograms.set(tx, async () => {
+            events.push('merge-program-tx');
+            return {
+              outcome: 'applied',
+              rebased: false,
+              changed: [],
+              peerEmpty: false,
+            };
+          });
+          return fn(tx);
+        }, mode);
+      } finally {
+        inTransaction = false;
+      }
+    },
+  };
+  transactionProgramPreparers.set(db, async ({ input }) => {
+    expect(inTransaction).toBe(false);
+    const target =
+      typeof input === 'object' && input !== null && 'target' in input
+        ? String(input.target)
+        : 'unknown';
+    preparedTargets.push(target);
+    if (target === 'replay') {
+      replayPrepareStarted.resolve();
+      await releaseReplayPrepare.promise;
+    }
+  });
+  registerMergeProgram(env, 'program-test.js', false);
+
+  try {
+    const client = createMutationClient({
+      db,
+      env,
+      ids: { clientId: 'device-1' },
+      connectivity: { isOnline: () => true },
+      createId,
+    });
+    expect(
+      (await client.mutate(noteMutation('seed', []), { id: 'n1', body: 'a' }))
+        .ok
+    ).toBe(true);
+    events.length = 0;
+
+    const mergePending = applyRowImages(
+      {
+        db,
+        registry: {},
+        env,
+        bus: createTableChangeBus(),
+        clientId: 'device-1',
+      },
+      { budget_notes: [{ id: 'n2', body: 'server', deleted_at: null }] }
+    );
+    await replayPrepareStarted.promise;
+
+    expect(
+      (await client.mutate(noteMutation('move', []), { id: 'n3', body: 'tap' }))
+        .ok
+    ).toBe(true);
+    expect(events).toEqual(['fg-write']);
+
+    releaseReplayPrepare.resolve();
+    expect(await mergePending).toBe('applied');
+    expect(preparedTargets).toEqual(['base', 'replay']);
+    expect(events).toEqual(['fg-write', 'merge-program-tx']);
+  } finally {
+    releaseReplayPrepare.resolve();
     await raw.disconnect();
   }
 });
