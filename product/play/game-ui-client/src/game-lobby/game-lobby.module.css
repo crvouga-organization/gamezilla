@@ -129,6 +129,10 @@
   padding-block: var(--ui-space-3)
     calc(var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
 }
+.screen > .dock {
+  max-block-size: 60%;
+  overflow-y: auto;
+}
 .dock[data-inset="true"] {
   padding-inline: var(--ui-space-4);
 }
@@ -239,4 +243,13 @@
 
 .eyebrow:empty {
   display: none;
+}
+
+@media (max-height: 30rem) {
+  .dockStatus:empty {
+    display: none;
+  }
+  .dockActions[data-reserve-start] {
+    min-block-size: var(--ui-control-size-lg);
+  }
 }

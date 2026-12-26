@@ -1,3 +1,4 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
@@ -214,9 +215,10 @@ export type GameLobbyScreenProps = {
   /**
    * `two` gives a wide host a second column beside the lobby: `aside`, the
    * dock under it, then `exit`. A phone keeps one column either way, with
-   * `aside` and `exit` closing the scrolling body. Defaults to `one`.
+   * `aside` and `exit` closing the scrolling body. `auto` splits only
+   * when the aside has content. Defaults to `one`.
    */
-  columns?: 'one' | 'two' | undefined;
+  columns?: 'one' | 'two' | 'auto' | undefined;
   /** What the command acts on (the game's settings, who to invite), beside the body when wide. */
   aside?: JSX.Element | undefined;
   /** The way out of the lobby (cancel), kept after and apart from the dock. */
@@ -259,10 +261,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
     aside: createScreenSlot(() => props.aside),
     exit: createScreenSlot(() => props.exit),
   };
-  const split = (): boolean =>
-    props.columns === 'two' &&
-    mode() === 'wide' &&
-    (slots.aside.present() || slots.dock.present() || slots.exit.present());
+  const split = () => mode() === 'wide' && splitLobby(props.columns, slots);
   let root: HTMLDivElement | undefined;
   useScreenFocus(
     () => root,
@@ -311,6 +310,17 @@ type LobbySlots = Record<
   ReturnType<typeof createScreenSlot>
 >;
 
+function splitLobby(
+  columns: GameLobbyScreenProps['columns'],
+  slots: LobbySlots
+): boolean {
+  if (columns === 'auto') return slots.aside.present();
+  return (
+    columns === 'two' &&
+    (slots.aside.present() || slots.dock.present() || slots.exit.present())
+  );
+}
+
 function LobbyFoot(props: {
   slots: LobbySlots;
   split: boolean;
@@ -339,5 +349,82 @@ function LobbyFoot(props: {
         </Show>
       </aside>
     </Show>
+  );
+}
+
+type PreparationRequest =
+  | { activity: 'puzzle'; help?: JSX.Element }
+  | { activity: 'table'; id: string }
+  | { activity: 'matchmaking'; stage: string };
+/** Group the requirements for starting play with the next available action. */
+export function Preparation(
+  props: PreparationRequest & {
+    next?: JSX.Element;
+    /** Wide hosts split for visible settings. Override for a fixed arrangement. */
+    arrangement?: 'column' | 'beside' | undefined;
+    /** What `next` acts on: the game's settings, or who to invite. */
+    aside?: JSX.Element | undefined;
+    /** The way out (cancel), after and apart from `next`. */
+    exit?: JSX.Element | undefined;
+    children: JSX.Element;
+  }
+): JSX.Element {
+  return (
+    <GameLobbyScreen
+      screenId={
+        props.activity === 'puzzle'
+          ? 'puzzle-setup'
+          : props.activity === 'table'
+            ? props.id
+            : `matchmaking-${props.stage}`
+      }
+      dataSet={
+        props.activity === 'matchmaking'
+          ? { testid: 'multiplayer-screen', stage: props.stage }
+          : undefined
+      }
+      dock={props.next}
+      columns={
+        props.arrangement === 'beside'
+          ? 'two'
+          : props.arrangement === 'column'
+            ? 'one'
+            : 'auto'
+      }
+      aside={props.aside}
+      exit={props.exit}
+    >
+      <Show when={props.activity === 'puzzle'}>
+        <GameModeCard
+          title={<Trans>Puzzles</Trans>}
+          help={props.activity === 'puzzle' ? props.help : undefined}
+          eyebrow={<Trans>Rated practice</Trans>}
+        />
+      </Show>
+      {props.children}
+    </GameLobbyScreen>
+  );
+}
+type Step =
+  | {
+      task: 'start';
+      reserveStart?: boolean | undefined;
+      progress: JSX.Element;
+    }
+  | { task: 'search'; progress: JSX.Element }
+  | { task: 'opening' | 'return' | 'stop-search' | 'practice' };
+/** Put progress above the current command and the quiet alternative below it. */
+export function PreparationStep(
+  props: Step & { children: JSX.Element; secondary?: JSX.Element }
+): JSX.Element {
+  return (
+    <GameLobbyDock
+      statusLines={props.task === 'start' ? 2 : undefined}
+      status={'progress' in props ? props.progress : undefined}
+      reserveStart={props.task === 'start' && props.reserveStart}
+    >
+      {props.children}
+      {props.secondary}
+    </GameLobbyDock>
   );
 }

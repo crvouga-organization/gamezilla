@@ -190,20 +190,24 @@ export function FrameStartView(
         props.start.readiness !== null &&
         props.alone !== true
       }
+      secondary={
+        <Show
+          when={
+            !(props.alone === true && props.start.readiness?.ready === true)
+          }
+        >
+          <FrameReadinessButton
+            reasonId={reasonId}
+            start={props.start}
+            onChoose={props.onChoose}
+            onReady={props.onReady}
+            onStart={props.onStart}
+          />
+        </Show>
+      }
     >
       {props.seat}
       <StartButton session={props} reasonId={reasonId} />
-      <Show
-        when={!(props.alone === true && props.start.readiness?.ready === true)}
-      >
-        <FrameReadinessButton
-          reasonId={reasonId}
-          start={props.start}
-          onChoose={props.onChoose}
-          onReady={props.onReady}
-          onStart={props.onStart}
-        />
-      </Show>
     </PreparationStep>
   );
 }

@@ -332,7 +332,6 @@ export function FrameLobbyPage(
       activity="table"
       id={props.screenId}
       next={props.dock}
-      arrangement={props.aside === undefined ? 'column' : 'beside'}
       aside={props.aside}
       exit={props.exit}
     >

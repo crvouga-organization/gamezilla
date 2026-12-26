@@ -1,3 +1,4 @@
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { GameSubject } from '@product/game-ui-client/game-subject';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
@@ -95,4 +96,41 @@ export function playerSearch(gameId: string, gameName: string) {
       </GameSetupModeContext>
     );
   };
+}
+
+export function SearchAndStopExample(props: {
+  match: MatchmakingScreenViewProps;
+}): JSX.Element {
+  const [stakes, setStakes] = createSignal<PlayStakes | null>(null);
+  const [search, setSearch] =
+    createSignal<MatchmakingScreenViewProps['search']>(null);
+  return renderStory()(
+    merge(() => props.match, {
+      get stage(): MatchmakingScreenViewProps['stage'] {
+        return search() ? 'searching' : 'idle';
+      },
+      get search() {
+        return search();
+      },
+      onChooseStakes(next: PlayStakes) {
+        props.match.onChooseStakes(next);
+        setStakes(next);
+      },
+      async onFind(control: string | undefined) {
+        await props.match.onFind(control);
+        setSearch({
+          players: props.match.find.players,
+          gameName: 'Connect Four',
+          gameId: games.connectFour,
+          timeControl: control ?? null,
+          stakes: stakes() ?? props.match.find.stakes,
+          seconds: 3,
+        });
+      },
+      async onStop() {
+        await props.match.onStop();
+        setSearch(null);
+      },
+    })
+  );
 }
