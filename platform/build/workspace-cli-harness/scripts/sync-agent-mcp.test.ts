@@ -79,6 +79,23 @@ describe('renderCodexToml', () => {
     );
     expect(renderCodexToml(separated)).toBe(separated);
   });
+
+  test('trims trailing newlines and handles long repeated newline runs in linear time', () => {
+    const repeatedNewlines = '\n'.repeat(200_000);
+    const base = renderCodexToml(undefined);
+    expect(renderCodexToml('')).toBe(base);
+    expect(renderCodexToml(repeatedNewlines)).toBe(base);
+    expect(renderCodexToml('   \n\n')).toBe(`   ${base}`);
+
+    const withModel = renderCodexToml('model = "x"\n');
+    expect(renderCodexToml('model = "x"')).toBe(withModel);
+    expect(renderCodexToml(`model = "x"${repeatedNewlines}`)).toBe(withModel);
+
+    const leadingNewlines = `${repeatedNewlines}model = "x"`;
+    const rendered = renderCodexToml(leadingNewlines);
+    expect(rendered).toBe(`${leadingNewlines}\n\n${base}`);
+    expect(renderCodexToml(rendered)).toBe(rendered);
+  });
 });
 
 test('checked-in agent MCP files match the generator', () => {
