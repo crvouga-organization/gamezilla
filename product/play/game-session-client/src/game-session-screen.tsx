@@ -61,6 +61,7 @@ import {
 import { useFrameReview } from './use-frame-review';
 import { useFrameOpponents, useFrameTable } from './use-frame-seats';
 import { useFrameSetup } from './use-frame-setup';
+import { useFriendLobbyExit } from './use-friend-lobby-exit';
 import { useGameSessionReview } from './use-game-session-review';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 import { useGameSessionScreen } from './use-game-session-screen';
@@ -182,12 +183,14 @@ function useFrameNavigation(
   play: ReturnType<typeof useFramePlay>
 ) {
   const model = props.model;
-  return useLeavePlay(
+  const friends = useFriendLobbyExit(model, useBoardConfirm(model));
+  const leave = useLeavePlay(
     model,
     () => play().canResign || play().heldResign,
     props.onBackFromBoard,
     {
       setupBack: () => {
+        if (friends.back()) return;
         void model.leaveSetup();
         model.back();
       },
@@ -196,6 +199,7 @@ function useFrameNavigation(
       close: model.putAway,
     }
   );
+  return { leave, friends };
 }
 
 function useBoardConfirm(model: GameSessionScreenModel) {
@@ -265,7 +269,7 @@ function useFrameState(props: FrameProps) {
   const Screen = dynamicComponent(
     () => views[model.current()?.mode ?? props.mode]
   );
-  const leave = useFrameNavigation(props, play);
+  const navigation = useFrameNavigation(props, play);
   const connection = useShownConnection(model);
   return {
     model,
@@ -290,8 +294,7 @@ function useFrameState(props: FrameProps) {
     shown,
     other,
     Screen,
-    leave,
-    confirm: useBoardConfirm(model),
+    ...navigation,
     connection,
     chrome: useSpaceScreenChrome(),
     opening: useQuickBotStart(model, props.mode, memory).opening,
@@ -337,7 +340,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       otherGame={frame.other.notice()}
       phase={framePhase(frame)}
       onLearn={frame.firstGameLesson()}
-      confirm={frame.confirm}
+      confirm={frame.friends.confirm}
       viewerSide={model.mySide()}
       watchers={frame.heard.watchers()}
       connection={frame.connection()}
@@ -395,7 +398,11 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
       ? presentation(game.fen).sideLabel(game.turn)
       : undefined;
   };
-  const screen = () => <FrameScreenView frame={frame} title={props.title} />;
+  const screen = () => (
+    <Show when={!frame.friends.leaving()}>
+      <FrameScreenView frame={frame} title={props.title} />
+    </Show>
+  );
   return (
     <>
       {frame.other.title()}
@@ -403,8 +410,8 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
       <HintMarks cells={frame.review.live() ? frame.live.marks() : []} />
       <FrameConfirmDialog
         botTakeback={frame.model.current()?.mode === 'vs-bot'}
-        confirm={frame.confirm}
-        onChoose={frame.model.choose}
+        confirm={frame.friends.confirm}
+        onChoose={frame.friends.choose}
         beforeGame={frame.model.current()?.status === 'configuring'}
         drawnByResigning={frame.model.sides().length > 2}
         resignMessage={frame.leave.resignMessage()}

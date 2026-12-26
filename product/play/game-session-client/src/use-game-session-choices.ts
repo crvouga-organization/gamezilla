@@ -294,9 +294,9 @@ function useFriendChallenge(ports: ChallengePorts) {
       configuring,
     });
     if (!game) return;
-    if (person === undefined && !settings?.local) {
+    if (!settings?.local) {
       rememberTable(game.id);
-      return;
+      if (person === undefined) return;
     }
     const side = game.sides.find((each) => game[each].kind === 'open');
     if (side === undefined) return;

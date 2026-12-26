@@ -2,11 +2,15 @@ import { expect } from 'bun:test';
 import { inMatchedGame } from '@product/game-matchmaking-harness/matched-game-world';
 import { openGameSessions } from '@product/game-session-harness/game-navigation';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { readStoredGameSessions } from '@product/game-session-harness/game-session-stored';
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
 import { leaveSpace } from '@product/spaces-harness/space-actions';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { Given, Then, When } from '@product/test-world-harness/define';
-import { remember } from '@product/test-world-harness/spec-world';
+import {
+  type HarnessWorld,
+  remember,
+} from '@product/test-world-harness/spec-world';
 import {
   choose,
   chosen,
@@ -14,7 +18,14 @@ import {
   inSpace,
   toldOf,
 } from './game-session-set-up-world';
-import { gameOf, hostOf, setupGameSession, turnGameOf } from './game-world';
+import {
+  before,
+  gameOf,
+  hostOf,
+  setupGameSession,
+  spaceLinkOf,
+  turnGameOf,
+} from './game-world';
 import { onlyWatches } from './matched-game-watchers.steps';
 import { boardTakesNoMove, playsPuzzles } from './puzzle-world';
 
@@ -44,13 +55,27 @@ When('{actor} cancels the game session', async (w, actor: string) =>
   choose(w, actor, { operation: 'cancel' })
 );
 
+async function cancelledSession(w: HarnessWorld) {
+  const previous = before(w).current;
+  if (previous?.status !== 'configuring' || previous.mode !== 'vs-human')
+    return current(w);
+  const space = (await spaceLinkOf(w)).split('/space/')[1] ?? '';
+  const games = await w.s.until((s) => readStoredGameSessions(s, space), {
+    pred: (state) => state.current?.status === 'cancelled',
+  });
+  const game = games.current;
+  if (!game || game.id !== previous.id)
+    throw new Error('Expected the original table to be cancelled');
+  return game;
+}
+
 Then('the game session is cancelled with no result', async (w) => {
-  const game = await current(w);
+  const game = await cancelledSession(w);
   expect(game.status).toBe('cancelled');
   expect(game.outcome).toBe('cancelled');
 });
 Then('neither side has an invitation', async (w) => {
-  const game = await current(w);
+  const game = await cancelledSession(w);
   expect(game.white.kind).not.toBe('invitation');
   expect(game.black.kind).not.toBe('invitation');
 });
