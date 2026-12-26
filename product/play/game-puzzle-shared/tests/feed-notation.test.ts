@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   DEFAULT_PUZZLE_FEED_CONFIG,
   readPuzzleFeedConfig,
-} from '@product/game-puzzle-shared/feed-config';
+} from '@product/game-puzzle-shared/puzzle-feed-config';
 
 describe('notation in the stored feed choices', () => {
   test("defaults to the game's own default", () => {

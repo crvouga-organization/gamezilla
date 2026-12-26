@@ -10,7 +10,7 @@ import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 import { attemptView } from './puzzle-fixture-views';
-import { StageProviders } from './puzzle-stage-providers';
+import { StageProviders } from './puzzle-practice/puzzle-feed/puzzle-feed-stage-providers';
 
 afterEach(cleanup);
 
@@ -291,19 +291,19 @@ test('a daily puzzle says its number and run, and shares once the day has a resu
   const shared: string[] = [];
   mount({
     complete: true,
-    daily: { line: 'Daily puzzle No. 22', onShare: undefined },
+    daily: { line: 'Daily Puzzle No. 22', onShare: undefined },
   });
   expect(screen.getByTestId('puzzle-solved-share')).toBeDisabled();
   cleanup();
   mount({
     complete: true,
     daily: {
-      line: 'Daily puzzle No. 22 · 5 days in a row',
+      line: 'Daily Puzzle No. 22 · 5 days in a row',
       onShare: () => shared.push('result'),
     },
   });
   expect(screen.getByTestId('puzzle-solved-daily').textContent).toBe(
-    'Daily puzzle No. 22 · 5 days in a row'
+    'Daily Puzzle No. 22 · 5 days in a row'
   );
   fireEvent.click(screen.getByTestId('puzzle-solved-share'));
   expect(shared).toEqual(['result']);

@@ -1,15 +1,15 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import type { PuzzleFeedHistoryFilter } from '@product/game-puzzle-shared/feed-config';
+import type { PuzzleFeedHistoryFilter } from '@product/game-puzzle-shared/puzzle-feed-config';
 import type {
   PuzzleCandidateRow,
   PuzzleExhaustedCandidateRow,
-} from '@product/game-puzzle-shared/next-puzzle-selection';
+} from '@product/game-puzzle-shared/puzzle-feed-selection';
 import {
   buildExhaustedPuzzleCandidatesSql,
   buildPuzzleCandidatesSql,
-} from '@product/game-puzzle-shared/next-puzzle-selection';
+} from '@product/game-puzzle-shared/puzzle-feed-selection';
 import type { Accessor } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 
 export type PuzzleCandidatesQueryArgs = {
   readonly rating: Accessor<number>;

@@ -9,7 +9,7 @@ import {
   ROOM_WIRE_KIND,
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import { multiplayerDeviceControl } from '@product/game-matchmaking-harness/multiplayer-device-control';
 import { reopenSpaceLink } from '@product/spaces-harness/space-actions';
 import { controlHere } from '@product/spaces-harness/space-device-control-ui';

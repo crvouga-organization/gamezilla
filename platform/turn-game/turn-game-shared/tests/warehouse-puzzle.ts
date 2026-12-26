@@ -1,8 +1,8 @@
 import type {
   PuzzleChange,
-  PuzzleContent,
+  PuzzlePacks,
   PuzzleValidation,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 
 function position(
   state: string
@@ -52,7 +52,7 @@ function apply(
   return { accepted: true, state: `${person},${box}` };
 }
 
-export const warehousePuzzleContent: PuzzleContent = {
+export const warehousePuzzlePacks: PuzzlePacks = {
   rulesVersion: 1,
   history: 'snapshots',
   rules: {

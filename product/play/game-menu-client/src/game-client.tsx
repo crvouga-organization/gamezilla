@@ -3,8 +3,8 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { assertGameCues } from '@platform/turn-game-shared/game-cue';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import { gameFamily, gameSides } from '@platform/turn-game-shared/game-rules';
-import type { GamePuzzlesClient } from '@product/game-puzzle-client/puzzle-client';
-import type { PuzzleContentClient } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzleFeedClient } from '@product/game-puzzle-client/puzzle-feed-client';
+import type { PuzzlePacksClient } from '@product/game-puzzle-client/puzzle-packs-client';
 import type {
   AnyGameRegistration,
   GameRegistration,
@@ -34,18 +34,18 @@ const PuzzleSessionEffects = deferredComponent(
 
 export type GameClientPresentation = Omit<GamePresentation<JSX.Element>, 'id'>;
 
-type GameClientPuzzles<C> = 'puzzles' extends keyof C
+type GameClientPuzzleFeed<C> = 'puzzles' extends keyof C
   ? undefined extends C['puzzles' & keyof C]
-    ? { readonly puzzles?: GamePuzzlesClient }
-    : { readonly puzzles: GamePuzzlesClient }
-  : { readonly puzzles?: never };
+    ? { readonly puzzleFeed?: PuzzleFeedClient }
+    : { readonly puzzleFeed: PuzzleFeedClient }
+  : { readonly puzzleFeed?: never };
 
-type GameClientContent<G extends AnyGameRegistration> =
-  NonNullable<G['puzzleContent']> extends never
-    ? { readonly puzzleContent?: never }
-    : undefined extends G['puzzleContent']
-      ? { readonly puzzleContent?: PuzzleContentClient }
-      : { readonly puzzleContent: PuzzleContentClient };
+type GameClientPuzzlePacks<G extends AnyGameRegistration> =
+  NonNullable<G['puzzlePacks']> extends never
+    ? { readonly puzzlePacks?: never }
+    : undefined extends G['puzzlePacks']
+      ? { readonly puzzlePacks?: PuzzlePacksClient }
+      : { readonly puzzlePacks: PuzzlePacksClient };
 
 export type GameClient<G extends AnyGameRegistration = AnyGameRegistration> =
   G extends AnyGameRegistration
@@ -54,9 +54,9 @@ export type GameClient<G extends AnyGameRegistration = AnyGameRegistration> =
         >
           ? {
               readonly presentation: GameClientPresentation;
-            } & GameClientPuzzles<C>
-          : { readonly presentation?: never; readonly puzzles?: never }) &
-        GameClientContent<G>
+            } & GameClientPuzzleFeed<C>
+          : { readonly presentation?: never; readonly puzzleFeed?: never }) &
+        GameClientPuzzlePacks<G>
     : never;
 
 type GameClientParts = {
@@ -109,11 +109,11 @@ class DefinedGameClient implements GameClientDefinition {
   declare readonly family?: string;
   declare readonly mode?: GameClientMode;
   declare readonly presentation?: GamePresentation<JSX.Element>;
-  declare readonly puzzleContent?: PuzzleContentClient;
+  declare readonly puzzlePacks?: PuzzlePacksClient;
   readonly lesson: GameLesson | undefined;
   readonly preloadMenu: () => Promise<unknown>;
   readonly MainMenu: GameClientDefinition['MainMenu'];
-  declare readonly puzzles?: GamePuzzlesClient;
+  declare readonly puzzleFeed?: PuzzleFeedClient;
   declare readonly SessionEffects?: () => JSX.Element;
 
   constructor(game: GameClient) {
@@ -133,8 +133,7 @@ class DefinedGameClient implements GameClientDefinition {
     if (game.mode !== undefined) this.mode = game.mode;
     if (game.presentation !== undefined)
       this.presentation = { ...game.presentation, id };
-    if (game.puzzleContent !== undefined)
-      this.puzzleContent = game.puzzleContent;
+    if (game.puzzlePacks !== undefined) this.puzzlePacks = game.puzzlePacks;
     const warmBoardAssets = createWarmer(game.loadBoardAssets);
     const warmMatchScreen = createWarmer(
       offersMatches(game) ? () => MultiplayerScreen.preload() : undefined
@@ -150,11 +149,11 @@ class DefinedGameClient implements GameClientDefinition {
       void warmBoardAssets?.();
       return <GameMenu game={game} onBackToGames={props.onBackToGames} />;
     };
-    const puzzles = game.puzzles;
-    if (puzzles !== undefined) {
-      this.puzzles = puzzles;
+    const puzzleFeed = game.puzzleFeed;
+    if (puzzleFeed !== undefined) {
+      this.puzzleFeed = puzzleFeed;
       this.SessionEffects = () => (
-        <PuzzleSessionEffects gameId={id} puzzles={puzzles} />
+        <PuzzleSessionEffects gameId={id} puzzleFeed={puzzleFeed} />
       );
     }
   }
@@ -167,7 +166,7 @@ class DefinedGameClient implements GameClientDefinition {
 export type GameClientRegistration<
   G extends AnyGameRegistration = AnyGameRegistration,
 > = DefinedGameClient &
-  GameClientContent<G> &
+  GameClientPuzzlePacks<G> &
   (G extends GameRegistration
     ? { readonly presentation: GamePresentation<JSX.Element> }
     : unknown);
@@ -180,17 +179,20 @@ function assertPuzzlesPart(game: GameClient): void {
 function assertPuzzleOffer(game: GameClient): void {
   const id = game.shared.id;
   const offered = game.shared.registration?.capabilities.puzzles !== undefined;
-  if (offered && game.puzzles === undefined)
+  if (offered && game.puzzleFeed === undefined)
     throw new Error(
-      `${id}: the game offers puzzles (capabilities.puzzles) but its client has no puzzles part — give defineGameClient puzzles: { Board, … }`
+      `${id}: the game offers puzzles (capabilities.puzzles) but its client has no puzzleFeed part — give defineGameClient puzzleFeed: { Board, … }`
     );
-  if (!offered && game.puzzles !== undefined)
+  if (!offered && game.puzzleFeed !== undefined)
     throw new Error(
-      `${id}: the client has a puzzles part but the game offers no puzzles — add capabilities.puzzles to its defineGame, or leave the part out`
+      `${id}: the client has a puzzleFeed part but the game offers no puzzles — add capabilities.puzzles to its defineGame, or leave the part out`
     );
-  if (game.puzzles !== undefined && typeof game.puzzles.Board !== 'function')
+  if (
+    game.puzzleFeed !== undefined &&
+    typeof game.puzzleFeed.Board !== 'function'
+  )
     throw new Error(
-      `${id}: puzzles.Board is missing — the platform's puzzle screens show the game's own board`
+      `${id}: puzzleFeed.Board is missing — the platform's puzzle screens show the game's own board`
     );
 }
 
@@ -198,14 +200,14 @@ function assertPuzzleCatalogue(game: GameClient): void {
   const id = game.shared.id;
   const source =
     game.shared.registration?.capabilities.puzzles?.source !== undefined;
-  const copy = game.puzzles?.catalogue !== undefined;
+  const copy = game.puzzleFeed?.catalogue !== undefined;
   if (source && !copy)
     throw new Error(
-      `${id}: the game loads its catalogue from a file (puzzles.source) but its client has no puzzles.catalogue — name the file for the loader`
+      `${id}: the game loads its catalogue from a file (puzzles.source) but its client has no puzzleFeed.catalogue — name the file for the loader`
     );
   if (!source && copy)
     throw new Error(
-      `${id}: the client has puzzles.catalogue but the game loads no catalogue file — add puzzles.source to its defineGame, or leave the copy out`
+      `${id}: the client has puzzleFeed.catalogue but the game loads no catalogue file — add puzzles.source to its defineGame, or leave the copy out`
     );
 }
 
@@ -227,12 +229,12 @@ function assertFrames(game: GameClient): void {
   const rules = game.shared.registration?.rules;
   if (rules !== undefined && game.presentation !== undefined)
     assertFrame(game.shared.id, rules, game.presentation.frame);
-  if (game.puzzleContent !== undefined)
-    assertContentFrame(game.shared.id, game.puzzleContent);
+  if (game.puzzlePacks !== undefined)
+    assertContentFrame(game.shared.id, game.puzzlePacks);
 }
 
 function assertCues(game: GameClient): void {
-  for (const part of [game.presentation, game.puzzleContent])
+  for (const part of [game.presentation, game.puzzlePacks])
     if (part !== undefined) assertGameCues(game.shared.id, part.cues);
 }
 
@@ -273,17 +275,17 @@ function assertNoOwnScreens(game: GameClient): void {
 }
 
 function assertContentPart(game: GameClient): void {
-  const content = game.puzzleContent;
-  if (game.shared.puzzleContent === undefined && content !== undefined)
+  const content = game.puzzlePacks;
+  if (game.shared.puzzlePacks === undefined && content !== undefined)
     throw new Error(
       `${game.shared.id}: the client offers puzzle rendering but the game offers no puzzle content`
     );
   if (
-    game.shared.puzzleContent !== undefined &&
+    game.shared.puzzlePacks !== undefined &&
     typeof content?.Player !== 'function'
   )
     throw new Error(
-      `${game.shared.id}: puzzleContent.Player is required for its puzzle rules`
+      `${game.shared.id}: puzzlePacks.Player is required for its puzzle rules`
     );
   if (
     content?.authoring !== undefined &&
@@ -295,7 +297,7 @@ function assertContentPart(game: GameClient): void {
     );
   if (content?.Preview !== undefined && typeof content.Preview !== 'function')
     throw new Error(
-      `${game.shared.id}: puzzleContent.Preview must be a component`
+      `${game.shared.id}: puzzlePacks.Preview must be a component`
     );
 }
 

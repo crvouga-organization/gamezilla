@@ -6,7 +6,7 @@ import {
   resumeAttemptThroughScreen,
   toldRulesChanged,
 } from '@product/game-puzzle-harness/edition-rules-actions';
-import { rememberedPositionRestored } from '@product/game-puzzle-harness/pack-progress-observations';
+import { rememberedPositionRestored } from '@product/game-puzzle-harness/puzzle-pack-progress-observations';
 import { Given, Then, When } from './world';
 
 Given(

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { contentEditionAvailable } from '@product/game-puzzle-client/content-availability';
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { markWritten } from '@product/moderation-shared/user-written';
 
 test('a selected pack edition stays startable after a later edition becomes current', () => {
   // regression: puzzle-old-pack-disabled-after-republish
-  const library: ContentLibrary = {
+  const library: PuzzlePacksLibrary = {
     documents: [
       {
         id: 'river-pack',

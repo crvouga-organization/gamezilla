@@ -7,7 +7,7 @@ import {
   WordPlay,
   WordProspect,
 } from '@product/game-board-ui-client/letters';
-import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { formatAction } from '@product/word-tiles-shared/word-tiles-action';
 import {
@@ -449,7 +449,7 @@ export function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
   );
 }
 
-export type WordTilesPuzzlePlayerViewProps = PuzzlePlayerProps & {
+export type WordTilesPuzzlePlayerViewProps = PuzzlePackPlayerProps & {
   /** The word list the puzzle pins: loading, ready, or unavailable. */
   readonly lexicon: LexiconState;
   readonly onRetryLexicon: () => void;

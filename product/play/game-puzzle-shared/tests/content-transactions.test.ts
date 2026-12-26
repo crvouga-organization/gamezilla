@@ -16,9 +16,9 @@ import {
 
 // regression: puzzle-content-create-id-reuse
 test('a reused creation identity cannot discard a different initial draft', async () => {
-  await withContentFixture(async ({ db, env, puzzleContents }) => {
+  await withContentFixture(async ({ db, env, puzzlePacksCatalog }) => {
     await db.transaction((tx) =>
-      create(puzzleContents).run(
+      create(puzzlePacksCatalog).run(
         { tx, env },
         {
           documentId: 'river',
@@ -31,7 +31,7 @@ test('a reused creation identity cannot discard a different initial draft', asyn
     );
     await expect(
       db.transaction((tx) =>
-        create(puzzleContents).run(
+        create(puzzlePacksCatalog).run(
           { tx, env },
           {
             documentId: 'river',
@@ -48,9 +48,9 @@ test('a reused creation identity cannot discard a different initial draft', asyn
 
 // regression: puzzle-content-draft-boolean-decode
 test('stale draft writes retain both bodies and do not replace the selected head', async () => {
-  await withContentFixture(async ({ db, env, puzzleContents }) => {
+  await withContentFixture(async ({ db, env, puzzlePacksCatalog }) => {
     await db.transaction((tx) =>
-      create(puzzleContents).run(
+      create(puzzlePacksCatalog).run(
         { tx, env },
         {
           documentId: 'river',
@@ -97,9 +97,13 @@ test('stale draft writes retain both bodies and do not replace the selected head
   });
 });
 
-async function createRiverFirst({ db, env, puzzleContents }: ContentFixture) {
+async function createRiverFirst({
+  db,
+  env,
+  puzzlePacksCatalog,
+}: ContentFixture) {
   await db.transaction((tx) =>
-    create(puzzleContents).run(
+    create(puzzlePacksCatalog).run(
       { tx, env },
       {
         documentId: 'river',
@@ -111,14 +115,18 @@ async function createRiverFirst({ db, env, puzzleContents }: ContentFixture) {
     )
   );
   await db.transaction((tx) =>
-    publish(puzzleContents).run(
+    publish(puzzlePacksCatalog).run(
       { tx, env },
       { documentId: 'river', draftId: 'first' }
     )
   );
 }
 
-async function saveAndPublishNext({ db, env, puzzleContents }: ContentFixture) {
+async function saveAndPublishNext({
+  db,
+  env,
+  puzzlePacksCatalog,
+}: ContentFixture) {
   await db.transaction((tx) =>
     save.run(
       { tx, env },
@@ -131,16 +139,16 @@ async function saveAndPublishNext({ db, env, puzzleContents }: ContentFixture) {
     )
   );
   await db.transaction((tx) =>
-    publish(puzzleContents).run(
+    publish(puzzlePacksCatalog).run(
       { tx, env },
       { documentId: 'river', draftId: 'next' }
     )
   );
 }
 
-async function republishFirst({ db, env, puzzleContents }: ContentFixture) {
+async function republishFirst({ db, env, puzzlePacksCatalog }: ContentFixture) {
   await db.transaction((tx) =>
-    publish(puzzleContents).run(
+    publish(puzzlePacksCatalog).run(
       { tx, env },
       { documentId: 'river', draftId: 'first' }
     )

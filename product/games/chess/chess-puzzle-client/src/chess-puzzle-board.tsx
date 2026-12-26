@@ -2,7 +2,7 @@ import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
 import { ChessPosition } from '@product/chess-board-client/position';
 import { chessPuzzleLastMove } from '@product/chess-puzzle-shared/last-move';
 import { formatUci } from '@product/chess-rules-shared/uci';
-import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-client';
+import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-feed-client';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';

@@ -10,8 +10,8 @@ import { analyzeSokobanDeadlock } from '@product/sokoban-mechanics-shared/sokoba
 import { solveSokobanByPushes } from '@product/sokoban-shared/sokoban-push-solver';
 import {
   checkSokobanBoardSolvability,
-  sokobanPuzzleContent,
-} from '@product/sokoban-shared/sokoban-puzzle-content';
+  sokobanPuzzlePacks,
+} from '@product/sokoban-shared/sokoban-puzzle-packs';
 import {
   solveSokoban,
   solveSokobanOptimalMoves,
@@ -59,7 +59,7 @@ export const SHIPPED_SOLVERS: SokobanSolvers = {
   deadlock: analyzeSokobanDeadlock,
   check: checkSokobanBoardSolvability,
   hint: (definition, state) =>
-    sokobanPuzzleContent.hint?.(definition, state) ?? null,
+    sokobanPuzzlePacks.hint?.(definition, state) ?? null,
 };
 
 function cellOf(at: number, width: number) {

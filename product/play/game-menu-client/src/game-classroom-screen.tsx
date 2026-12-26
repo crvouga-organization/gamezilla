@@ -270,7 +270,7 @@ function LessonPlace(props: {
         summary={<Subtitle />}
         gameId={props.game.shared.id}
         lesson={props.lesson}
-        cues={props.game.puzzleContent?.cues ?? props.game.presentation?.cues}
+        cues={props.game.puzzlePacks?.cues ?? props.game.presentation?.cues}
         onCue={cuePort.play}
         progress={props.progress}
         activeId={props.place.step}

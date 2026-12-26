@@ -8,7 +8,7 @@ import type {
 } from '@product/game-puzzle-shared/rating-event';
 import { ratingEventFromSql } from '@product/game-puzzle-shared/rating-event';
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 
 const RATING_EVENT_LIMIT = 5000;
 

@@ -1,12 +1,12 @@
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
-  type DailyGameToday,
+  type DailyPuzzleGameToday,
   DailyPuzzlesEntryView,
   DailyPuzzlesScreenView,
 } from './daily-puzzles-screen-view';
 
-const waiting = (id: string, title: string): DailyGameToday => ({
+const waiting = (id: string, title: string): DailyPuzzleGameToday => ({
   id,
   title,
   number: 22,
@@ -16,8 +16,8 @@ const waiting = (id: string, title: string): DailyGameToday => ({
 });
 
 const meta = {
-  id: 'screens-puzzles-daily',
-  title: 'Screens/Puzzles/Daily puzzles',
+  id: 'screens-daily-puzzles',
+  title: 'Screens/Puzzle Practice/Daily Puzzles/Today',
   component: DailyPuzzlesScreenView,
   tags: ['autodocs'],
   parameters: {

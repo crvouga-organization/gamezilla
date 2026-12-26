@@ -16,7 +16,7 @@ Given(
   async (w) => {
     await w.journey.openLink('/chess/puzzle/01Xbe');
     await w.journey.act('openMateInTwo', async (ui) => {
-      await ui.get(Handles.chessPuzzleBoardFrame).wait('visible', {
+      await ui.get(Handles.puzzleFeedBoardFrame).wait('visible', {
         timeoutMs: JOURNEY_WAIT_MS,
         visibleOr: ['space-use-this-device'],
       });
@@ -29,10 +29,10 @@ Given(
 function playMove(from: Square, to: Square) {
   return (w: JourneyWorld) =>
     w.journey.act(`play-${from}-${to}`, async (ui) => {
-      await expectVisible(ui, 'chess-puzzle-your-move');
+      await expectVisible(ui, 'puzzle-feed-your-move');
       for (const square of [from, to]) {
         const cell = ui.get(
-          chessBoardSquareTestId(Handles.chessPuzzleBoard, square)
+          chessBoardSquareTestId(Handles.puzzleFeedBoard, square)
         );
         await cell.wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
         await cell.key('enter');
@@ -47,30 +47,30 @@ When(
   'they open the line after the reply and choose an earlier move',
   async (w) => {
     await w.journey.act('reviewEarlierMove', async (ui) => {
-      await expectVisible(ui, Handles.chessPuzzleMovePly(2));
-      await tap(ui, Handles.chessPuzzleMovePly(0));
+      await expectVisible(ui, Handles.puzzleFeedMovePly(2));
+      await tap(ui, Handles.puzzleFeedMovePly(0));
     });
   }
 );
 
 When('they close the line and return to the latest move', async (w) => {
   await w.journey.act('returnToLatestMove', async (ui) => {
-    await tap(ui, 'chess-puzzle-return-live');
+    await tap(ui, 'puzzle-feed-return-live');
     await ui
-      .get('chess-puzzle-return-live')
+      .get('puzzle-feed-return-live')
       .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
   });
 });
 
 Then('the chess puzzle result shows Solved', async (w) => {
   await w.journey.act('observeSolvedResult', async (ui) => {
-    await expectVisible(ui, Handles.chessPuzzleSummary);
-    await ui.get(Handles.chessPuzzleStatusLabel).expect.text('Solved', {
+    await expectVisible(ui, Handles.puzzleFeedSummary);
+    await ui.get(Handles.puzzleFeedStatusLabel).expect.text('Solved', {
       exact: true,
       timeoutMs: JOURNEY_WAIT_MS,
     });
     const outcome = await ui
-      .get(Handles.chessPuzzleSummary)
+      .get(Handles.puzzleFeedSummary)
       .attribute('data-outcome');
     check(
       outcome === 'solved',

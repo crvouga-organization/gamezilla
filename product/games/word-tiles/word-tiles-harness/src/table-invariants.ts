@@ -5,7 +5,7 @@ import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
   puzzleProgress,
   readPuzzle,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { BLANK, tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
 import { challengeSolved, type WordTilesTable } from './word-tiles-table';
@@ -43,7 +43,7 @@ function checkChallenge(s: WordTilesTable): void {
   const progress = puzzleProgress(s.challenge.state);
   if (
     !puzzle.valid ||
-    !wordTilesPuzzleContent.rules.validateState(
+    !wordTilesPuzzlePacks.rules.validateState(
       s.challenge.definition,
       s.challenge.state
     ).valid ||

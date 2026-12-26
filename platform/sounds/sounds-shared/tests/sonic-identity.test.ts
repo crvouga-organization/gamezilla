@@ -23,11 +23,37 @@ type LockedFamily = {
   readonly slots: readonly LockedSlot[];
 };
 
+function isLockedSlot(value: unknown): value is LockedSlot {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'slot' in value &&
+    typeof value.slot === 'number' &&
+    'license' in value &&
+    typeof value.license === 'string' &&
+    hasLockedMeasurements(value)
+  );
+}
+
+function hasLockedMeasurements(value: object): boolean {
+  return (
+    'durationMs' in value &&
+    typeof value.durationMs === 'number' &&
+    'peakDecibels' in value &&
+    typeof value.peakDecibels === 'number' &&
+    'loudnessDecibels' in value &&
+    typeof value.loudnessDecibels === 'number'
+  );
+}
+
 function parseLockedFamily(value: unknown): LockedFamily | null {
   if (typeof value !== 'object' || value === null) return null;
   if (!('preset' in value) || !('slots' in value)) return null;
   if (typeof value.preset !== 'string' || !Array.isArray(value.slots)) {
     return null;
+  }
+  if (!value.slots.every(isLockedSlot)) {
+    throw new Error(`Invalid sound slot for preset ${value.preset}`);
   }
   const preset = Object.keys(SOUND_PRESETS).find(
     (key): key is keyof typeof SOUND_PRESETS => key === value.preset

@@ -13,7 +13,7 @@ import { useSpaceRoomDispatch } from '@product/spaces-client/use-space-room-sele
 import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, untrack } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { usePracticeQueue } from './puzzle-practice-schedule';
 import { PUZZLE_SCREEN } from './puzzle-screens';
 import {

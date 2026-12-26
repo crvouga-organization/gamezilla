@@ -10,16 +10,17 @@ import {
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   DAILY_PUZZLES_PATH,
-  dailyPuzzleDaysPath,
+  dailyPuzzleArchivePath,
   dailyPuzzlePath,
 } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import type { DailyStreak } from '@product/game-puzzle-daily-shared/daily-results';
+import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { dailyStreakText } from './daily-result-text';
 
-export type DailyGameToday = {
+export type DailyPuzzleGameToday = {
   readonly id: string;
   readonly title: string;
   readonly number: number;
@@ -29,7 +30,7 @@ export type DailyGameToday = {
 };
 
 export type DailyPuzzlesScreenViewProps = {
-  readonly games: readonly DailyGameToday[];
+  readonly games: readonly DailyPuzzleGameToday[];
   readonly streak: DailyStreak;
   /** False while the results kept on this device are being read. */
   readonly ready: boolean;
@@ -116,18 +117,18 @@ function TodayRows(props: GameRows): JSX.Element {
   );
 }
 
-function EarlierDayRows(props: GameRows): JSX.Element {
+function DailyPuzzleArchiveRows(props: GameRows): JSX.Element {
   return (
-    <Collection scope="topic" title={<Trans>Earlier days</Trans>}>
+    <Collection scope="topic" title={<Trans>Daily Puzzle Archive</Trans>}>
       <For each={props.games}>
         {(game) => (
           <Entry
             behavior="visit"
             topic="gameHistory"
             title={game.title}
-            href={dailyPuzzleDaysPath(game.id)}
+            href={dailyPuzzleArchivePath(game.id)}
             navigate={props.navigate}
-            dataSet={{ testid: `daily-puzzle-days-${game.id}` }}
+            dataSet={{ testid: `daily-puzzle-archive-${game.id}` }}
           />
         )}
       </For>
@@ -142,16 +143,17 @@ function EarlierDayRows(props: GameRows): JSX.Element {
 export function DailyPuzzlesScreenView(
   props: DailyPuzzlesScreenViewProps
 ): JSX.Element {
+  const modeLabel = usePuzzleModeLabel();
   return (
     <Page
       purpose="settings"
       route="daily-puzzles"
-      trail={[{ name: <Trans>Daily puzzles</Trans> }]}
+      trail={[{ name: modeLabel('daily-puzzles') }]}
       dataSet={{ testid: 'daily-puzzles-screen' }}
     >
       <RunFigures streak={props.streak} ready={props.ready} />
       <TodayRows games={props.games} navigate={props.navigate} />
-      <EarlierDayRows games={props.games} navigate={props.navigate} />
+      <DailyPuzzleArchiveRows games={props.games} navigate={props.navigate} />
     </Page>
   );
 }
@@ -161,11 +163,12 @@ export function DailyPuzzlesEntryView(props: {
   readonly streak: DailyStreak;
   readonly navigate: (href: string) => void;
 }): JSX.Element {
+  const modeLabel = usePuzzleModeLabel();
   return (
     <Entry
       behavior="visit"
       topic={props.streak.today ? 'solved' : 'gameChoices'}
-      title={<Trans>Daily puzzles</Trans>}
+      title={modeLabel('daily-puzzles')}
       description={dailyStreakText(props.streak)}
       valueKind="progress"
       href={DAILY_PUZZLES_PATH}

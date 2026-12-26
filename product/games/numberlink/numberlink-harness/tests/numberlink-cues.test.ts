@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { numberlinkGameClient } from '@product/numberlink-client/numberlink-game-client';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
 
 const NUMBERLINK_TABLE_CUES: readonly string[] = ['pair-connected', 'path-cut'];
@@ -9,10 +9,10 @@ function cuesOfWitness(
   definition: string,
   witness: readonly string[]
 ): readonly (readonly string[])[] {
-  const cues = numberlinkGameClient.puzzleContent?.cues;
+  const cues = numberlinkGameClient.puzzlePacks?.cues;
   if (typeof cues !== 'function')
     throw new Error('Numberlink declares its cues as a function');
-  const { rules } = numberlinkPuzzleContent;
+  const { rules } = numberlinkPuzzlePacks;
   const initial = rules.initial(definition);
   if (!initial.accepted) throw new Error('A shipped puzzle must be readable');
   let state = initial.state;
@@ -55,5 +55,5 @@ test('Numberlink preloads its board assets and co-locates NumberlinkReview with 
   );
   expect(typeof playerModule.NumberlinkPlayer).toBe('function');
   expect(typeof playerModule.NumberlinkReview).toBe('function');
-  expect(numberlinkGameClient.puzzleContent?.Support).toBeDefined();
+  expect(numberlinkGameClient.puzzlePacks?.Support).toBeDefined();
 });

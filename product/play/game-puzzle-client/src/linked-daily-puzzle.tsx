@@ -9,10 +9,10 @@ import {
   LINKED_DAILY_PARAM,
 } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
-import { dailyPackPuzzle, dailyTriesFrom } from './content-daily-puzzle';
+import { dailyTriesFrom, puzzlePackDailyPick } from './puzzle-pack-daily';
 import { useContentPlay } from './use-content-play';
 import { useDailyRules } from './use-daily-rules';
 
@@ -29,7 +29,7 @@ export function LinkedDailyPuzzle(props: {
   readonly day: number | null;
 }): JSX.Element {
   const game = useContentGame();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const player = useContentPlay();
   const pathname = usePathname();
   const router = useRouter();
@@ -38,7 +38,7 @@ export function LinkedDailyPuzzle(props: {
     const day = props.day;
     if (day === null || data.isLoading() || rules.status() !== 'ready')
       return null;
-    return dailyPackPuzzle(data.content(), game.id, game.content, day);
+    return puzzlePackDailyPick(data.content(), game.id, game.content, day);
   });
   createEffect(pick, (linked) => {
     if (linked === null) return;

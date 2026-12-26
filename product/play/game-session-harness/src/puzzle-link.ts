@@ -50,7 +50,7 @@ export const sharePuzzleLink = scenarioAction({
     const clipboard = clipboardOf(s, actorId);
     const before = (await clipboard.clipboardWrites()).length;
     const ui = await actorUi(s, actorId);
-    const share = await reachPuzzleCommand(ui, Handles.chessPuzzleShareLink);
+    const share = await reachPuzzleCommand(ui, Handles.puzzleFeedShareLink);
     await share.tap({ timeoutMs: WAIT_MS });
     await pollUntil(
       s,
@@ -81,7 +81,7 @@ export async function isPuzzleLinkUnavailableVisible(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  return ui.get(Handles.chessPuzzleLinkUnavailable).isVisible();
+  return ui.get(Handles.puzzleFeedLinkUnavailable).isVisible();
 }
 
 export const PUZZLE_LINK_ACTIONS = [sharePuzzleLink, openPuzzleLink];

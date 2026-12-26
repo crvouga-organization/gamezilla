@@ -1,7 +1,7 @@
 import type { HintStage } from '@product/game-puzzle-shared/hint-stage';
 import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
 import { type Accessor, createMemo } from 'solid-js';
-import type { PuzzleBoardMarks } from './puzzle-client';
+import type { PuzzleBoardMarks } from './puzzle-feed-client';
 
 export function usePuzzleBoardMarks(args: {
   status: Accessor<PuzzlePlayStatus | 'loading'>;

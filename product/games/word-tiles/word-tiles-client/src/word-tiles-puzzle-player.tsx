@@ -4,10 +4,10 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { WordPosition } from '@product/game-board-ui-client/letters';
 import {
-  type PuzzlePlayerProps,
+  type PuzzlePackPlayerProps,
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
-} from '@product/game-puzzle-client/puzzle-content-client';
+} from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   readPuzzle,
   type WordTilesPuzzle,
@@ -18,14 +18,16 @@ import { createMemo, Show } from 'solid-js';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { newCandidate } from './word-tiles-candidate';
 import { boardCells } from './word-tiles-cells';
-import { DailyPractice } from './word-tiles-daily';
+import { DailyPuzzlesLink } from './word-tiles-daily-puzzles-link';
 import {
   framePosition,
   WordTilesPuzzlePlayerView,
 } from './word-tiles-puzzle-player-view';
 
 /** Word challenge: the shared player keeps the attempt; this board makes each move. */
-export function WordTilesPuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
+export function WordTilesPuzzlePlayer(
+  props: PuzzlePackPlayerProps
+): JSX.Element {
   const openLibrary = usePuzzleLibraryNavigation();
   const puzzle = createMemo(() => readPuzzle(props.definition));
   const lexicon = useWordTilesLexicon(() => {
@@ -34,7 +36,7 @@ export function WordTilesPuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
   });
   const disabled = () => props.disabled || props.readOnly === true;
   return (
-    <DailyPractice
+    <DailyPuzzlesLink
       disabled={disabled() || props.context?.kind === 'playtest'}
       library={openLibrary}
     >
@@ -49,7 +51,7 @@ export function WordTilesPuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
         lexicon={lexicon.state()}
         onRetryLexicon={lexicon.retry}
       />
-    </DailyPractice>
+    </DailyPuzzlesLink>
   );
 }
 

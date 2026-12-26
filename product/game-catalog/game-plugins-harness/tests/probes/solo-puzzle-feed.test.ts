@@ -15,7 +15,7 @@ import {
 import { isPuzzleSetupShown } from '@product/game-session-harness/puzzle-places';
 import { writeKnownPuzzlePool } from '@product/game-session-harness/puzzle-pool';
 import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
-import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { openPuzzleFeed } from '@product/game-session-harness/puzzle-screen';
 import { isEmptyFeedShown } from '@product/game-session-harness/puzzle-screen-observations';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -38,7 +38,7 @@ test('the shared themed-pool precondition completes an already served solo puzzl
   await s.apply(returnToTabs, 'alice');
   await s.apply(writeKnownPuzzlePool, id, [{ id: puzzle }]);
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', id);
+  await s.apply(openPuzzleFeed, 'alice', id);
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBe(puzzle);
   const world: HarnessWorld = {
     s,
@@ -69,7 +69,7 @@ test('the shared themed-pool precondition completes an already served solo puzzl
   expect(await s.read(readFeedHistoryLabel, 'alice')).toBe('Any');
 }, 120_000);
 
-test('Solve puzzles opens setup and Back returns from play to setup without confirmation', async () => {
+test('Puzzle Feed opens setup and Back returns from play to setup without confirmation', async () => {
   await using s = await openConformanceHarness();
   const id = SOLO_COUNT_GAME.shared.id;
   const puzzle = 'solo-count/two-twos';
@@ -82,23 +82,23 @@ test('Solve puzzles opens setup and Back returns from play to setup without conf
   expect(await s.read(isPuzzleSetupShown, 'alice')).toBe(true);
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await ui.get(Handles.chessPuzzleStart).tap();
+  await ui.get(Handles.puzzleFeedStart).tap();
   await s.until(
     async (world) => (await readPuzzleOnBoard(world, 'alice')) === puzzle,
     { maxMs: 10_000 }
   );
   await s.apply(goBackInGame, 'alice');
   await ui.get('game-back-confirm').expect.hidden();
-  await ui.get(Handles.chessPuzzleSetup).expect.visible();
+  await ui.get(Handles.puzzleFeedSetup).expect.visible();
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
-  await ui.get(Handles.chessPuzzleStart).tap();
+  await ui.get(Handles.puzzleFeedStart).tap();
   await s.until(
     async (world) => (await readPuzzleOnBoard(world, 'alice')) === puzzle,
     { maxMs: 10_000 }
   );
   await s.apply(goBackInGame, 'alice');
   await ui.get('game-back-confirm').expect.hidden();
-  await ui.get(Handles.chessPuzzleSetup).expect.visible();
+  await ui.get(Handles.puzzleFeedSetup).expect.visible();
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
   await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.gameChoices).expect.visible();

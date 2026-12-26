@@ -10,9 +10,14 @@ function actionEntries(
 ): readonly { readonly kind: GameQuickActionKind; readonly screen: string }[] {
   const capabilities = game.shared.registration?.capabilities;
   return [
-    ...(game.puzzles === undefined
+    ...(game.puzzleFeed === undefined
       ? []
-      : [{ kind: 'puzzles' as const, screen: SHARED_GAME_SCREEN.puzzlesHome }]),
+      : [
+          {
+            kind: 'puzzle-feed' as const,
+            screen: SHARED_GAME_SCREEN.puzzleFeedHome,
+          },
+        ]),
     ...(capabilities?.matchmaking === undefined
       ? []
       : [
@@ -21,7 +26,7 @@ function actionEntries(
             screen: SHARED_GAME_SCREEN.matchmakingHome,
           },
         ]),
-    ...(game.puzzleContent === undefined
+    ...(game.puzzlePacks === undefined
       ? []
       : [
           {

@@ -1,4 +1,4 @@
-import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { readPuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import { currentSavedContentDraft } from './content-observations';
@@ -53,7 +53,9 @@ export async function contentEditionTitles(
 ): Promise<readonly string[]> {
   const editor = s.editors.get('alice:phone');
   if (editor === undefined) return [];
-  const library = await readContentLibrary(contentClient(s, 'alice:phone').db);
+  const library = await readPuzzlePacksLibrary(
+    contentClient(s, 'alice:phone').db
+  );
   return library.revisions
     .filter((edition) => edition.document_id === editor.documentId)
     .sort((a, b) => a.edition - b.edition)
