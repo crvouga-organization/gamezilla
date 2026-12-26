@@ -496,23 +496,26 @@ test('the choice moves nothing beside it on the card that says what is played', 
   ).toBeTruthy();
 });
 
-test.each(WIDTHS)('an unfinished game offers only a direct return at %i px', (width) => {
-  const onReturn = mock(() => undefined);
-  const view = mountScreen({
-    stage: 'idle',
-    width,
-    props: {
-      returnTo: { kind: 'custom', spaceId: 'table', href: '/spaces/table' },
-      onReturn,
-      onReview: () => undefined,
-    },
-  });
-  expect(screen.queryByTestId('multiplayer-find')).toBeNull();
-  expect(screen.queryByTestId('multiplayer-find-conditions')).toBeNull();
-  expect(screen.queryByTestId('multiplayer-review-last')).toBeNull();
-  screen.getByTestId('return-to-game-go').click();
-  expect(onReturn).toHaveBeenCalledTimes(1);
-  view.set({ returnTo: undefined });
-  expect(screen.getByTestId('multiplayer-find')).toBeEnabled();
-  expect(screen.getByTestId('multiplayer-review-last')).toBeTruthy();
-});
+test.each(WIDTHS)(
+  'an unfinished game offers only a direct return at %i px',
+  (width) => {
+    const onReturn = mock(() => undefined);
+    const view = mountScreen({
+      stage: 'idle',
+      width,
+      props: {
+        returnTo: { kind: 'custom', spaceId: 'table', href: '/spaces/table' },
+        onReturn,
+        onReview: () => undefined,
+      },
+    });
+    expect(screen.queryByTestId('multiplayer-find')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-find-conditions')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-review-last')).toBeNull();
+    screen.getByTestId('return-to-game-go').click();
+    expect(onReturn).toHaveBeenCalledTimes(1);
+    view.set({ returnTo: undefined });
+    expect(screen.getByTestId('multiplayer-find')).toBeEnabled();
+    expect(screen.getByTestId('multiplayer-review-last')).toBeTruthy();
+  }
+);

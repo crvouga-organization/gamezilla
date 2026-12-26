@@ -306,20 +306,20 @@ function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
         {(goal) => <Narrative purpose="metadata">{goal()}</Narrative>}
       </Show>
       <StakesLine find={find()} />
-        <Show
-          when={find().timed}
-          fallback={
-            <MultiplayerRatingsView
-              ratings={props.match.ratings}
-              modeName={find().modeName}
-            />
-          }
-        >
-          <ClockBudget
-            players={find().players}
-            timeControl={find().timeControl}
+      <Show
+        when={find().timed}
+        fallback={
+          <MultiplayerRatingsView
+            ratings={props.match.ratings}
+            modeName={find().modeName}
           />
-        </Show>
+        }
+      >
+        <ClockBudget
+          players={find().players}
+          timeControl={find().timeControl}
+        />
+      </Show>
       <Show when={find().fresh === true}>
         <Narrative purpose="metadata" testId="multiplayer-unavailable">
           <Phrase purpose="citation" update="event">
@@ -351,9 +351,9 @@ function MatchSettings(props: FindProps): JSX.Element {
         name={gameName ?? props.title}
         help={<MatchGuide match={props} />}
       />
-        <GameSetupMode activity="matchmaking" />
-        <ClockChoice match={props} />
-        <StakesChoice match={props} />
+      <GameSetupMode activity="matchmaking" />
+      <ClockChoice match={props} />
+      <StakesChoice match={props} />
       <Show when={props.gamesLeft}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>

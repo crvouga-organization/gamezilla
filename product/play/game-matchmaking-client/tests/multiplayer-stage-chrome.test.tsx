@@ -136,6 +136,16 @@ test('a search uses the play screen layout with loading board and Stop in GameCo
     expect(controls?.contains(screen.getByTestId('multiplayer-stop'))).toBe(
       true
     );
+    expect(screen.getByTestId('multiplayer-stop')).toHaveAttribute(
+      'data-variant',
+      'solid'
+    );
+    expect(screen.getByTestId('multiplayer-search-stats').children).toHaveLength(
+      2
+    );
+    expect(screen.getByTestId('multiplayer-waiting-outlook')).toHaveTextContent(
+      'Back stops the search.'
+    );
     cleanup();
   }
 });
@@ -171,12 +181,6 @@ test('a search sidebar shows seats, status timer, header facts, and live matchma
   expect(
     screen.getByTestId('multiplayer-stats-typical-wait').textContent
   ).toContain('~15s');
-  expect(
-    screen.getByTestId('multiplayer-stats-searching').textContent
-  ).toContain('3');
-  expect(
-    screen.getByTestId('multiplayer-stats-active-games').textContent
-  ).toContain('7');
 });
 
 test('a search without a preview board still renders a loading board stage and handles empty wait stats', () => {

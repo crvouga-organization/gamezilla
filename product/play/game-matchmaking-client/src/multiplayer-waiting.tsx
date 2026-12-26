@@ -327,16 +327,6 @@ export function searchStatItems(
       value: <TypicalWaitValue seconds={stats?.typicalWaitSeconds} />,
       testId: 'multiplayer-stats-typical-wait',
     },
-    {
-      label: <Trans>Searching now</Trans>,
-      value: stats === null ? <Trans>—</Trans> : String(stats.searchingInGame),
-      testId: 'multiplayer-stats-searching',
-    },
-    {
-      label: <Trans>Active games</Trans>,
-      value: stats === null ? <Trans>—</Trans> : String(stats.activeGames),
-      testId: 'multiplayer-stats-active-games',
-    },
   ];
 }
 
