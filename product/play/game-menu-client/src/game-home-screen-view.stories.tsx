@@ -281,8 +281,7 @@ export const OpenHistory: Story = {
 };
 
 /** The how to play row opens the lesson. */
-export const OpenHowToPlay: Story = {
-  parameters: { test: { restoreMocks: false } },
+export const LessonMenu: Story = {
   render: (args, context) => {
     const [, updateArgs] = useArgs();
     return (
@@ -305,6 +304,11 @@ export const OpenHowToPlay: Story = {
       />
     );
   },
+};
+
+export const OpenHowToPlay: Story = {
+  ...LessonMenu,
+  parameters: { test: { restoreMocks: false } },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('game-choice-how-to-play'));

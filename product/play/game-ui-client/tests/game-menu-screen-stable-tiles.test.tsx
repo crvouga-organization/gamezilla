@@ -17,6 +17,7 @@ test('GameMenuScreen keeps existing choice buttons connected when choices refres
   const [lessonStatus, setLessonStatus] = createSignal<string | undefined>(
     undefined
   );
+  const [opening, setOpening] = createSignal<string | undefined>(undefined);
   let clicks = 0;
 
   const choices = (): readonly GameMenuChoice[] => [
@@ -47,24 +48,33 @@ test('GameMenuScreen keeps existing choice buttons connected when choices refres
         title="Chess"
         gameId="chess"
         choices={choices()}
+        opening={opening()}
       />
     </ThemeProvider>
   ));
 
-  const before = container.querySelector(
+  const before = container.querySelector<HTMLButtonElement>(
     '[data-testid="game-choice-multiplayer"]'
   );
   if (before === null) throw new Error('Missing multiplayer choice button');
 
+  before.focus();
+  setOpening('multiplayer');
   setStatus(undefined);
   setLessonStatus('1 of 13 lessons complete');
   flush();
 
-  const after = container.querySelector(
+  const after = container.querySelector<HTMLButtonElement>(
     '[data-testid="game-choice-multiplayer"]'
   );
   expect(after).toBe(before);
   expect(before.isConnected).toBe(true);
+  expect(document.activeElement).toBe(before);
+  expect(before.getAttribute('aria-busy')).toBe('true');
+  setOpening(undefined);
+  flush();
+  expect(before.hasAttribute('aria-busy')).toBe(false);
+  expect(document.activeElement).toBe(before);
 
   fireEvent.click(before);
   expect(clicks).toBe(1);
