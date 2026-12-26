@@ -37,6 +37,21 @@ describe('parseCssRules', () => {
       line: 4,
     });
   });
+
+  test('leaves an unclosed comment in place and still reads later rules', () => {
+    const [rule] = parseCssRules('/* unclosed\n.x {\n  color: red;\n}');
+    expect(rule?.selector).toBe('/* unclosed .x');
+    expect(rule?.declarations[0]).toEqual({
+      property: 'color',
+      value: 'red',
+      line: 3,
+    });
+  });
+
+  test('strips a long run of unclosed comment openers in linear time', () => {
+    const source = `/*${'a/*'.repeat(200_000)}`;
+    expect(parseCssRules(source)).toEqual([]);
+  });
 });
 
 describe('surface pairing', () => {
@@ -185,6 +200,14 @@ describe('drawn paint', () => {
         "const v = ready ? 'outline' : 'solid';"
       )
     ).toEqual([]);
+  });
+
+  test('reads a scripted key after many tabs in linear time', () => {
+    const tabs = '\t'.repeat(200_000);
+    expect(
+      scriptedPaintViolations('src/a.tsx', `"box-shadow":${tabs}'#000'`)
+    ).toHaveLength(1);
+    expect(scriptedPaintViolations('src/a.tsx', `"-":${tabs}x\r`)).toEqual([]);
   });
 });
 
