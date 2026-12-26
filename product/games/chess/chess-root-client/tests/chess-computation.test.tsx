@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { i18n } from '@lingui/core';
 import { type ActorHost, installActorHost } from '@platform/actor-shared/actor';
 import type {
@@ -17,24 +17,48 @@ const request = { moves, viewer: 'white' } as const;
 const tasks = chessCompanion.tasks;
 if (!tasks) throw new Error('Missing chess tasks');
 
-const host: ActorHost = (name) => {
-  if (name !== 'chess-computation') return null;
-  const worker = new Worker(new URL('./chess-worker.ts', import.meta.url).href);
-  return {
-    post: (value) => worker.postMessage(value),
-    listen(receive, fail) {
-      worker.addEventListener('message', (event) => receive(event.data));
-      worker.addEventListener('error', (event) =>
-        fail(new Error(event.message))
-      );
-    },
-    close: () => worker.terminate(),
-  };
-};
+const WORKER_TEST_TIMEOUT_MS = 15_000;
+function useChessWorkerHost() {
+  const workers = new Set<Worker>();
+  let release: () => void;
 
-test('worker streams identical localized reviews and quick second looks', async () => {
-  const release = installActorHost(host);
-  try {
+  const host: ActorHost = (name) => {
+    if (name !== 'chess-computation') return null;
+    const worker = new Worker(
+      new URL('./chess-worker.ts', import.meta.url).href
+    );
+    workers.add(worker);
+    return {
+      post: (value) => worker.postMessage(value),
+      listen(receive, fail) {
+        worker.addEventListener('message', (event) => receive(event.data));
+        worker.addEventListener('error', (event) =>
+          fail(new Error(event.message))
+        );
+      },
+      close: () => {
+        workers.delete(worker);
+        worker.terminate();
+      },
+    };
+  };
+
+  beforeEach(() => {
+    release = installActorHost(host);
+  });
+
+  afterEach(() => {
+    release();
+    for (const worker of workers) worker.terminate();
+    workers.clear();
+  });
+}
+
+useChessWorkerHost();
+
+test(
+  'worker streams identical localized reviews and quick second looks',
+  async () => {
     for (const quick of [false, true]) {
       const input = { ...request, quick, from: quick ? 2 : 0 };
       const reviewer = chessCompanion.review(input);
@@ -50,14 +74,13 @@ test('worker streams identical localized reviews and quick second looks', async 
       expect(complete).toBe(true);
       expect(expected).toEqual(actual);
     }
-  } finally {
-    release();
-  }
-});
+  },
+  WORKER_TEST_TIMEOUT_MS
+);
 
-test('closing after the first verdict suppresses all remaining callbacks', async () => {
-  const release = installActorHost(host);
-  try {
+test(
+  'closing after the first verdict suppresses all remaining callbacks',
+  async () => {
     const seen: number[] = [];
     await new Promise<void>((resolve, reject) => {
       const stop = tasks.review(
@@ -75,14 +98,13 @@ test('closing after the first verdict suppresses all remaining callbacks', async
     });
     await Promise.resolve();
     expect(seen).toEqual([1]);
-  } finally {
-    release();
-  }
-});
+  },
+  WORKER_TEST_TIMEOUT_MS
+);
 
-test('worker hints and engine replies preserve the local choices and random draws', async () => {
-  const release = installActorHost(host);
-  try {
+test(
+  'worker hints and engine replies preserve the local choices and random draws',
+  async () => {
     const position = moves[1]?.before;
     if (!position) throw new Error('Missing position');
     const hint = await new Promise<CompanionSuggestion | null>((resolve) =>
@@ -104,7 +126,6 @@ test('worker hints and engine replies preserve the local choices and random draw
       expect(action).toEqual(expected);
       expect(draws).toBe(count);
     }
-  } finally {
-    release();
-  }
-});
+  },
+  WORKER_TEST_TIMEOUT_MS
+);

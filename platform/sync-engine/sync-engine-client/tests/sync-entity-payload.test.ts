@@ -20,8 +20,12 @@ import {
   type SyncQueryResponse,
   unpackTables,
 } from '@platform/sync-engine-wire-client/query-wire-response';
+import decodeEntry from '@platform/sync-engine-wire-client/sync-decode.actor';
 import entry from '@platform/sync-engine-wire-client/sync-wire.actor';
-import { queryChunks } from '@platform/sync-engine-wire-client/sync-wire-client';
+import {
+  decodeSync,
+  queryChunks,
+} from '@platform/sync-engine-wire-client/sync-wire-client';
 import { mergeDepsDouble, unexpectedCall } from './engine-doubles';
 import { programDb } from './merge-program.fixture';
 
@@ -42,10 +46,18 @@ function snapshot(count: number) {
 
 function wireHost() {
   const replies: unknown[] = [];
-  const [client, server] = localPorts();
+  const servers: ReturnType<typeof localPorts>[1][] = [];
   const uninstall = installActorHost((name) => {
-    if (name !== 'sync-wire') return null;
-    entry({
+    const start =
+      name === 'sync-wire'
+        ? entry
+        : name === 'sync-decode'
+          ? decodeEntry
+          : undefined;
+    if (!start) return null;
+    const [client, server] = localPorts();
+    servers.push(server);
+    start({
       ...server,
       post(raw) {
         const frame = envelope(raw);
@@ -59,8 +71,9 @@ function wireHost() {
     replies,
     async [Symbol.asyncDispose]() {
       uninstall();
-      server.close();
+      for (const server of servers) server.close();
       await queryChunks([spec]);
+      await decodeSync(Response.json({ responses: [] }), 0);
     },
   };
 }
