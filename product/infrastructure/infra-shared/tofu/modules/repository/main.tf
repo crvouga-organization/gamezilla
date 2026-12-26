@@ -126,7 +126,7 @@ resource "github_repository_ruleset" "main" {
     }
 
     required_status_checks {
-      strict_required_status_checks_policy = true
+      strict_required_status_checks_policy = false
       dynamic "required_check" {
         for_each = var.factory_attestor_app_id != null ? [var.factory_attestor_app_id] : []
         content {

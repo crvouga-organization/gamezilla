@@ -43,7 +43,7 @@ strict_main(after) if {
 	pr.required_review_thread_resolution == true
 
 	checks := rules.required_status_checks[0]
-	checks.strict_required_status_checks_policy == true
+	checks.strict_required_status_checks_policy == false
 	every name in required_actions_checks {
 		matches := [check | some check in checks.required_check; check.context == name]
 		count(matches) == 1
@@ -74,7 +74,7 @@ valid_main(after) if {
 	independent_verdict(after)
 }
 
-deny contains "main must require app-bound factory/merge, current-trunk verification and factory scope from GitHub Actions, independent last-push approval, linear history, resolved conversations and no bypass actors" if {
+deny contains "main must require app-bound factory/merge, PR head verification without requiring a branch update and factory scope from GitHub Actions, independent last-push approval, linear history, resolved conversations and no bypass actors" if {
 	some resource in input.resource_changes
 	resource.address == "module.repository.github_repository_ruleset.main"
 	not valid_main(resource.change.after)
