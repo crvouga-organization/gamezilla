@@ -234,6 +234,7 @@ export function GameHomeScreenView(
                     props.place.screen === 'lesson' ? props.place.id : undefined
                   }
                   onOpen={(id) => props.onOpen({ screen: 'lesson', id })}
+                  onDone={() => props.onOpen({ screen: 'home' })}
                   onSyllabus={() => props.onOpen({ screen: 'how-to-play' })}
                 />
               )}

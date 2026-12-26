@@ -238,6 +238,7 @@ export function GameClassroomScreen(props: {
         lesson={props.lesson}
         cues={props.cues}
         onCue={cuePort.play}
+        onDone={props.onBack}
         room={room}
       />
     </>
@@ -276,6 +277,7 @@ function LessonPlace(props: {
         activeId={props.place.step}
         onOpen={(step) => props.onPlace({ step })}
         onSyllabus={syllabus}
+        onDone={() => props.onPlace(null)}
       />
     </>
   );

@@ -33,6 +33,7 @@ import {
   LessonCompleteDialog,
   PracticeNext,
   PracticeSecondaryActions,
+  useRetryLabel,
 } from './lesson-complete-dialog';
 import { useLessonCues } from './lesson-cues';
 import { LessonExplanation } from './lesson-explanation';
@@ -50,6 +51,7 @@ type PracticeProps = {
   cues?: GameCues | undefined;
   onCue?: ((cue: GameCue) => void) | undefined;
   room: Classroom;
+  onDone?: (() => void) | undefined;
   attempt: LessonAttempt;
 };
 
@@ -66,7 +68,13 @@ function usePractice(props: PracticeProps) {
   );
   const courseComplete = () =>
     complete() && !props.room.watching() && next() === undefined;
-  const onNext = () => props.room.choose(next()?.id ?? null);
+  const onNext = () => {
+    if (!complete() || props.room.watching()) return;
+    const step = next();
+    if (step) props.room.choose(step.id);
+    else if (props.onDone) props.onDone();
+    else props.room.choose(null);
+  };
   const reveal = () => !props.step.challenge || props.attempt.hint;
   const authorized = () =>
     !props.room.watching() && !complete() && played() !== null;
@@ -104,7 +112,7 @@ function usePractice(props: PracticeProps) {
 
 function LessonControls(
   props: {
-    readonly lesson: Pick<PracticeProps, 'room' | 'step'>;
+    readonly lesson: Pick<PracticeProps, 'room' | 'step' | 'attempt'>;
   } & {
     courseComplete: boolean;
     reveal: boolean;
@@ -114,8 +122,14 @@ function LessonControls(
   }
 ): JSX.Element {
   const { t } = useLingui();
+  const retryLabel = useRetryLabel(() => props.lesson);
   return (
     <>
+      <Show when={props.complete && props.lesson.room.watching()}>
+        <Narrative purpose="metadata" dataSet={{ testid: 'practice-waiting' }}>
+          <Trans>Waiting for the host to choose the next lesson.</Trans>
+        </Narrative>
+      </Show>
       <Show when={props.resultAvailable}>
         <ReviewAchievement result={props.dialog} />
       </Show>
@@ -145,6 +159,7 @@ function LessonControls(
           />
         </Show>
         <PracticeSecondaryActions
+          retryLabel={props.complete ? retryLabel() : undefined}
           complete={props.complete}
           courseComplete={props.courseComplete}
           onRetry={() => props.lesson.room.choose(props.lesson.step.id)}
@@ -326,13 +341,7 @@ function PracticeCompletionModal(
     readonly dialog: LessonResult;
   }
 ): JSX.Element {
-  const { t } = useLingui();
-  const retryLabel = () => {
-    if (!props.lesson.step.challenge) return undefined;
-    if (props.lesson.attempt.hint) return t`Retry without hints`;
-    if (props.lesson.attempt.retries > 0) return t`Retry without mistakes`;
-    return undefined;
-  };
+  const retryLabel = useRetryLabel(() => props.lesson);
   return (
     <Show when={props.visible}>
       <LessonCompleteDialog
@@ -344,7 +353,6 @@ function PracticeCompletionModal(
         index={props.lesson.index}
         total={props.lesson.total}
         courseComplete={props.courseComplete}
-        watching={props.lesson.room.watching()}
         saveFailed={
           props.lesson.room.saveFailed?.(props.lesson.step.id) === true
         }
@@ -409,7 +417,13 @@ function PracticeBody(props: {
 
 function Practice(props: PracticeProps): JSX.Element {
   const state = usePractice(props);
-  const { state: dialog, available } = useLessonResult(state.complete);
+  const { state: dialog, available } = useLessonResult(
+    () =>
+      state.courseComplete() ||
+      (state.complete() &&
+        !props.room.watching() &&
+        props.room.saveFailed?.(props.step.id) === true)
+  );
   const prompt = usePracticeAudio(props, state);
   return (
     <GameActivity
@@ -455,6 +469,7 @@ export function ClassroomView(props: {
   cues?: GameCues | undefined;
   onCue?: ((cue: GameCue) => void) | undefined;
   room: Classroom;
+  onDone?: (() => void) | undefined;
 }): JSX.Element {
   const index = () =>
     props.lesson.findIndex((step) => step.id === props.room.board()?.lesson);
@@ -491,6 +506,7 @@ export function ClassroomView(props: {
                 index={i}
                 total={props.lesson.length}
                 room={props.room}
+                onDone={props.onDone}
                 attempt={board()}
                 speaker={props.speaker}
                 cues={props.cues}
@@ -516,6 +532,7 @@ export function GameHowToPlayView(props: {
   progress?: ClassroomProgress | undefined;
   onOpen: (id: string) => void;
   onSyllabus: () => void;
+  onDone: () => void;
 }): JSX.Element {
   const room = localClassroom(props);
   return (
@@ -526,6 +543,7 @@ export function GameHowToPlayView(props: {
       speaker={props.speaker}
       cues={props.cues}
       onCue={props.onCue}
+      onDone={props.onDone}
       room={room}
     />
   );
