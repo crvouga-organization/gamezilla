@@ -55,7 +55,7 @@ async function replayAndReturn(
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(final);
   }
   await alice.get(Handles.navBack).tap();
-  await alice.get('history-compare').expect.text('Close breakdown');
+  await alice.get('history-menu').expect.hidden();
   await alice.get('performance-group').expect.hidden();
   await record.expect.visible();
 }
@@ -139,10 +139,6 @@ async function reviewByPlayer(s: OpenHarness, final: string) {
   const bob = present(await s.read(signedInAccountOf, 'bob'), 'Bob’s account');
   const name = await s.read(actorUsername, 'bob');
   const alice = await s.read(actorUi, 'alice');
-  const compare = alice.get('history-compare');
-  await compare.tap();
-  await compare.expect.text('Compare results');
-  await compare.tap();
   const players = alice.get('history-players');
   await players.expect.text('Players');
   await players.tap();
@@ -166,8 +162,8 @@ test('Blitz history remembers 2× speed and stays paused across Ratings, Time le
   await s.read(bringToFront, 'alice');
   await s.apply(openGameHistory, 'alice');
   const alice = await s.read(actorUi, 'alice');
-  const compare = alice.get('history-compare');
-  await compare.tap();
+  await alice.get('history-menu').tap();
+  await alice.get('history-compare').tap();
   const ratings = alice.get('history-ratings');
   await ratings.expect.text('Ratings');
   await ratings.tap();
@@ -181,9 +177,6 @@ test('Blitz history remembers 2× speed and stays paused across Ratings, Time le
   await replayAndReturn(s, final, 'ratings');
   await start.expect.text('1500?', { exact: false });
 
-  await compare.tap();
-  await compare.expect.text('Compare results');
-  await compare.tap();
   const time = alice.get('history-time-left');
   await time.expect.text('Time left');
   await time.tap();
@@ -213,6 +206,7 @@ test('Form filters the signed-in player’s latest games by local date and oppon
   await s.read(bringToFront, 'alice');
   await s.apply(openGameHistory, 'alice');
   const alice = await s.read(actorUi, 'alice');
+  await alice.get('history-menu').tap();
   await alice.get('history-compare').tap();
   const form = alice.get('history-form');
   await form.expect.text('Form');

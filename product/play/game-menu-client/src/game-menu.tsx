@@ -1,7 +1,6 @@
 import { useShownChoice } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { gameSides } from '@platform/turn-game-shared/game-rules';
 import {
   useLocalSearchParams,
   useNavigationState,
@@ -10,8 +9,9 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { LINKED_MULTIPLAYER_PARAM } from '@product/game-matchmaking-shared/multiplayer-link';
-import type { GamePuzzlesClient } from '@product/game-puzzle-client/puzzle-client';
+import type { PuzzleFeedClient } from '@product/game-puzzle-client/puzzle-feed-client';
 import { PuzzleFrame } from '@product/game-puzzle-client/puzzle-frame';
+import { dailyPuzzleGameOf } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import { GameSessionSeatsNote } from '@product/game-session-client/game-session-seats-note';
 import {
@@ -72,13 +72,6 @@ function menuBackLabel(
   if (screen === 'home') return games;
   if (screen === 'lesson') return syllabus;
   return gameTitle;
-}
-
-function seats(game: GameClient): number | undefined {
-  const registration = game.shared.registration;
-  return registration === undefined
-    ? undefined
-    : gameSides(registration.rules).length;
 }
 
 function openMenuPlace(
@@ -182,10 +175,9 @@ function GameChoices(props: {
         gameId={props.game.shared.id}
         active={props.active}
         subtitle={<Subtitle />}
-        players={seats(props.game)}
         Study={props.game.presentation?.Study}
         lesson={props.game.lesson}
-        cues={props.game.puzzleContent?.cues ?? props.game.presentation?.cues}
+        cues={props.game.puzzlePacks?.cues ?? props.game.presentation?.cues}
         progress={model.progress}
         choices={model.choices()}
         onChoose={props.onChoose}
@@ -240,13 +232,12 @@ function useOpenLinkedMultiplayer(
   );
 }
 
-function useOpenLinkedDaily(
+function useOpenLinkedPuzzlePackDaily(
   game: () => GameClient,
   navigation: GameScreen
 ): void {
   const offered = () =>
-    game().puzzles === undefined &&
-    game().shared.puzzleContent?.daily !== undefined;
+    dailyPuzzleGameOf(game().shared)?.source === 'puzzle-packs';
   const params = useLocalSearchParams<{
     game?: string | undefined;
     daily?: string | undefined;
@@ -282,9 +273,9 @@ function GameFrame(props: {
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <Show when={props.game.puzzles} keyed fallback={props.children}>
-      {(puzzles: GamePuzzlesClient) => (
-        <PuzzleFrame gameId={props.game.shared.id} puzzles={puzzles}>
+    <Show when={props.game.puzzleFeed} keyed fallback={props.children}>
+      {(puzzleFeed: PuzzleFeedClient) => (
+        <PuzzleFrame gameId={props.game.shared.id} puzzleFeed={puzzleFeed}>
           {props.children}
         </PuzzleFrame>
       )}
@@ -349,7 +340,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     startsOnceShown,
     navigation,
   });
-  useOpenLinkedDaily(() => props.menu.game, navigation);
+  useOpenLinkedPuzzlePackDaily(() => props.menu.game, navigation);
   const { opening, openAfterShowing } = useShownChoice();
   const onChoose = (screen: string) =>
     openAfterShowing(screen, () => navigation.show(screen));

@@ -1,7 +1,7 @@
 import sql from '@platform/sql-shared/sql';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import * as z from 'zod';
 import { recordAttemptCompletion } from './attempt-completion';
 import { readAttemptPosition, readContentAttempt } from './attempt-store';
@@ -26,7 +26,7 @@ export type AttemptSource = {
 };
 
 export function requireAttemptRules(
-  game: PuzzleContent,
+  game: PuzzlePacks,
   rulesVersion: number
 ): void {
   if (rulesVersion !== game.rulesVersion)
@@ -138,7 +138,7 @@ export async function createContentAttempt(
       : options.existing;
   if (existing !== null)
     return reopenContentAttempt(ctx, args, existing, source);
-  const game = contentGame(ctx.puzzleContents, source.gameId);
+  const game = contentGame(ctx.puzzlePacksCatalog, source.gameId);
   requireAttemptRules(game, source.rulesVersion);
   await game.prepare?.();
   const initial = game.rules.initial(source.definition);

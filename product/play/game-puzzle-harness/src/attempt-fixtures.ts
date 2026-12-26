@@ -2,8 +2,8 @@ import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { changeAttemptFor, startAttemptFor } from './attempt-actions';
 import { currentAttemptView } from './attempt-observations';
 import type { ContentHarness } from './content-system';
-import { arrangePackFor, arrangePublishedPuzzle } from './pack-fixtures';
-import { openPackFor, startPackPuzzleFor } from './pack-play-actions';
+import { arrangePackFor, arrangePublishedPuzzle } from './puzzle-pack-fixtures';
+import { openPackFor, startPackPuzzleFor } from './puzzle-pack-play-actions';
 
 export async function completeExampleAttempt(
   s: ContentHarness,

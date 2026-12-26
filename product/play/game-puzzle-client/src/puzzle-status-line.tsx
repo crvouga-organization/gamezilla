@@ -7,12 +7,12 @@ import {
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleClockLabel } from './puzzle-clock-label';
-import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
+import type { PuzzleFeedStageScreenViewProps } from './puzzle-feed-play-screen-model';
 import { RatingDelta } from './puzzle-rating-delta';
 import { PuzzleStatusHeader } from './puzzle-status-header';
 
 function StatusLineTrailing(props: {
-  readonly attempt: PuzzleStageScreenViewProps;
+  readonly attempt: PuzzleFeedStageScreenViewProps;
 }): JSX.Element {
   const change = (): number | null =>
     typeof props.attempt.ratingChange === 'number' &&
@@ -28,14 +28,14 @@ function StatusLineTrailing(props: {
         <Status
           meaning="neutral"
           label={<RatingDelta delta={change() ?? 0} />}
-          dataSet={{ testid: 'chess-puzzle-feed-rating-change' }}
+          dataSet={{ testid: 'puzzle-feed-rating-change' }}
         />
       </Show>
       <Show when={props.attempt.ratingChange === 'unrated'}>
         <Status
           meaning="neutral"
           label={<Trans>Unrated</Trans>}
-          dataSet={{ testid: 'chess-puzzle-feed-unrated-label' }}
+          dataSet={{ testid: 'puzzle-feed-unrated-label' }}
         />
       </Show>
       <PuzzleClockLabel elapsedMs={props.attempt.elapsedMs} />
@@ -43,7 +43,9 @@ function StatusLineTrailing(props: {
   );
 }
 
-export function puzzleShowsResult(props: PuzzleStageScreenViewProps): boolean {
+export function puzzleShowsResult(
+  props: PuzzleFeedStageScreenViewProps
+): boolean {
   return (
     !props.spectator &&
     (props.status === 'solved' ||
@@ -53,7 +55,7 @@ export function puzzleShowsResult(props: PuzzleStageScreenViewProps): boolean {
 }
 
 export function finishedAfterFailing(
-  props: PuzzleStageScreenViewProps
+  props: PuzzleFeedStageScreenViewProps
 ): boolean {
   return (
     props.status === 'solved' && props.result.completion?.outcome === 'failed'
@@ -61,7 +63,7 @@ export function finishedAfterFailing(
 }
 
 function statusMood(
-  kind: PuzzleStageScreenViewProps['statusKind'],
+  kind: PuzzleFeedStageScreenViewProps['statusKind'],
   correct: boolean | undefined
 ): CompanionMood {
   if (kind === 'solved' || correct === true) return 'pleased';
@@ -75,7 +77,7 @@ function statusMood(
  * failed, in the room the bubble already keeps, so the board never moves.
  */
 export function PuzzleStatusLine(props: {
-  readonly attempt: PuzzleStageScreenViewProps;
+  readonly attempt: PuzzleFeedStageScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
   const message = (): string =>

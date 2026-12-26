@@ -36,7 +36,7 @@ export async function isPuzzleScreenShown(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  return ui.get(Handles.chessPuzzlePlayScreen).isVisible();
+  return ui.get(Handles.puzzleFeedPlayScreen).isVisible();
 }
 
 export async function isPuzzleOfflineNoticeShown(
@@ -44,9 +44,9 @@ export async function isPuzzleOfflineNoticeShown(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const frame = ui.get(Handles.chessPuzzleBoardFrame);
+  const frame = ui.get(Handles.puzzleFeedBoardFrame);
   if (await frame.isVisible()) await frame.layout();
-  return ui.get(Handles.chessPuzzleOffline).isVisible();
+  return ui.get(Handles.puzzleFeedOffline).isVisible();
 }
 
 export async function isEmptyFeedShown(
@@ -54,9 +54,9 @@ export async function isEmptyFeedShown(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const frame = ui.get(Handles.chessPuzzleBoardFrame);
+  const frame = ui.get(Handles.puzzleFeedBoardFrame);
   if (await frame.isVisible()) await frame.layout();
-  return ui.get(Handles.chessPuzzleEmptyPool).isVisible();
+  return ui.get(Handles.puzzleFeedEmptyPool).isVisible();
 }
 
 export async function isEmptyFeedForNoFailedAttempts(
@@ -65,7 +65,7 @@ export async function isEmptyFeedForNoFailedAttempts(
 ): Promise<boolean> {
   if (!(await isEmptyFeedShown(s, actorId))) return false;
   const ui = await actorUi(s, actorId);
-  return ui.get(Handles.chessPuzzleEmptyPoolNoFailed).isVisible();
+  return ui.get(Handles.puzzleFeedEmptyPoolNoFailed).isVisible();
 }
 
 export async function isPuzzleLimitShown(
@@ -73,9 +73,9 @@ export async function isPuzzleLimitShown(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const frame = ui.get(Handles.chessPuzzleBoardFrame);
+  const frame = ui.get(Handles.puzzleFeedBoardFrame);
   if (await frame.isVisible()) await frame.layout();
-  return ui.get(Handles.chessPuzzleLimit).isVisible();
+  return ui.get(Handles.puzzleFeedLimit).isVisible();
 }
 
 export async function isPuzzleLimitSignInOffered(
@@ -84,21 +84,21 @@ export async function isPuzzleLimitSignInOffered(
 ): Promise<boolean> {
   if (!(await isPuzzleLimitShown(s, actorId))) return false;
   const ui = await actorUi(s, actorId);
-  const action = ui.get(`${Handles.chessPuzzleLimit}-action`);
+  const action = ui.get(`${Handles.puzzleFeedLimit}-action`);
   if (!(await action.isVisible())) return false;
   return (await action.text())?.trim() === 'Sign in';
 }
 
 export async function readPuzzleControls(s: ProductHarness, actorId: string) {
   return {
-    retryOffered: await visible(s, actorId, [Handles.chessPuzzleActionRetry]),
+    retryOffered: await visible(s, actorId, [Handles.puzzleFeedActionRetry]),
     moveOnOffered:
-      (await visible(s, actorId, [Handles.chessPuzzleActionNext])) ||
-      (await visible(s, actorId, [Handles.chessPuzzleSummaryNext])),
+      (await visible(s, actorId, [Handles.puzzleFeedActionNext])) ||
+      (await visible(s, actorId, [Handles.puzzleFeedSummaryNext])),
     resultMoveOnOffered: await visible(s, actorId, [
-      Handles.chessPuzzleSummaryNext,
+      Handles.puzzleFeedSummaryNext,
     ]),
-    resultShown: await visible(s, actorId, [Handles.chessPuzzleSummary]),
+    resultShown: await visible(s, actorId, [Handles.puzzleFeedSummary]),
     feedSettingsOpen: await isPuzzleSetupShown(s, actorId),
   };
 }
@@ -109,7 +109,7 @@ export async function readPuzzlePrompt(
 ): Promise<string | null> {
   try {
     const ui = await actorUi(s, actorId);
-    return stripProbe(await ui.get(Handles.chessPuzzleStatusLabel).text());
+    return stripProbe(await ui.get(Handles.puzzleFeedStatusLabel).text());
   } catch {
     return null;
   }
@@ -126,11 +126,11 @@ export async function readPuzzleHighlightedMove(
   actorId: string
 ): Promise<{ readonly index: number; readonly text: string } | null> {
   const ui = await actorUi(s, actorId);
-  const probe = ui.get(Handles.chessPuzzleMovePlySelected);
+  const probe = ui.get(Handles.puzzleFeedMovePlySelected);
   try {
     const index = Number.parseInt(stripProbe(await probe.text()), 10);
     if (!Number.isFinite(index)) return null;
-    const chip = ui.get(Handles.chessPuzzleMovePly(index));
+    const chip = ui.get(Handles.puzzleFeedMovePly(index));
     if (!(await chip.isVisible())) return null;
     return { index, text: moveChipText(await chip.text()) };
   } catch (error) {
@@ -147,8 +147,8 @@ export async function readShownRatingChange(
 ): Promise<ShownRatingChange | null> {
   const ui = await actorUi(s, actorId);
   for (const handle of [
-    Handles.chessPuzzleSummaryDelta,
-    Handles.chessPuzzleFeedRatingChange,
+    Handles.puzzleFeedSummaryDelta,
+    Handles.puzzleFeedRatingChange,
   ]) {
     const node = ui.get(handle);
     if (!(await node.isVisible())) continue;
@@ -159,7 +159,7 @@ export async function readShownRatingChange(
     if (match[2] === '0') return 'unchanged';
     return match[1] === '+' ? 'raised' : 'lowered';
   }
-  const unrated = ui.get(Handles.chessPuzzleFeedUnratedLabel);
+  const unrated = ui.get(Handles.puzzleFeedUnratedLabel);
   return (await unrated.isVisible()) ? 'unrated' : null;
 }
 
@@ -168,7 +168,7 @@ export async function isPuzzleUnratedShown(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  return ui.get(Handles.chessPuzzleFeedUnratedLabel).isVisible();
+  return ui.get(Handles.puzzleFeedUnratedLabel).isVisible();
 }
 
 export async function isPuzzleOwnRatingShown(
@@ -176,7 +176,7 @@ export async function isPuzzleOwnRatingShown(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const node = ui.get(Handles.chessPuzzleBoardElo);
+  const node = ui.get(Handles.puzzleFeedBoardElo);
   return (await node.isVisible()) && /\d/.test(stripProbe(await node.text()));
 }
 
@@ -185,7 +185,7 @@ export async function isPuzzleThemesShown(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const node = ui.get(Handles.chessPuzzleFeedPuzzleThemes);
+  const node = ui.get(Handles.puzzleFeedPuzzleThemes);
   return (await node.isVisible()) && stripProbe(await node.text()).length > 0;
 }
 
@@ -208,7 +208,7 @@ export async function readPuzzleStartsLeft(
   actorId: string
 ): Promise<number | null> {
   const ui = await actorUi(s, actorId);
-  const node = ui.get('chess-puzzle-remaining-today');
+  const node = ui.get('puzzle-feed-remaining-today');
   if (!(await node.isVisible())) return null;
   const text = await node.text().catch((error: unknown) => {
     if (error instanceof ElementNotFoundError) return null;

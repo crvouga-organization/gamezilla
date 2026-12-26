@@ -1,9 +1,9 @@
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { relayRoom } from './relay-room';
-import { sokobanPuzzleContent } from './sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from './sokoban-puzzle-packs';
 
 export const sokobanGameShared = defineGame({
   id: 'sokoban',
   own: relayRoom,
-  puzzleContent: sokobanPuzzleContent,
+  puzzlePacks: sokobanPuzzlePacks,
 });

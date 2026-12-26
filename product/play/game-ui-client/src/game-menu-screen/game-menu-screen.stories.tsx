@@ -12,7 +12,6 @@ const meta = {
     screenId: 'game-home',
     title: 'Connect Four',
     gameId: 'connect-four',
-    subtitle: 'Drop discs and line up four',
     choices: [
       {
         key: 'multiplayer',
@@ -38,13 +37,20 @@ const meta = {
         dataSet: { testid: 'choice-history' },
         onClick: fn(),
       },
+      {
+        key: 'settings',
+        title: 'Settings',
+        destination: 'settings',
+        dataSet: { testid: 'choice-settings' },
+        onClick: fn(),
+      },
     ],
   },
 } satisfies Meta<typeof GameMenuScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The game identity above equally styled destination rows. */
+/** The game identity above play choices and supporting activities. */
 export const Default: Story = {};
 
 /** Choosing the first row opens what it names. */

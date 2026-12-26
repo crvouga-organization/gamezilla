@@ -33,7 +33,7 @@ export const NoGame: Story = {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByTestId('game-session-create')
-    ).toHaveTextContent('Create game');
+    ).toHaveTextContent("I'm ready");
     await expect(canvas.queryByTestId('play-friend-challenge')).toBeNull();
   },
 };

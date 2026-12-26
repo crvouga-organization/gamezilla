@@ -1,3 +1,5 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { PuzzleMode } from '@platform/turn-game-shared/puzzle-modes';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { PlayNavigation } from './game-stage-back';
@@ -25,4 +27,22 @@ export function ModeScreens(props: ModeScreensProps): JSX.Element {
       </Show>
     </>
   );
+}
+
+export function usePuzzleModeLabel(): (mode: PuzzleMode) => string {
+  const { t } = useLingui();
+  return (mode) => {
+    switch (mode) {
+      case 'puzzle-packs':
+        return t`Puzzle Packs`;
+      case 'puzzle-feed':
+        return t`Puzzle Feed`;
+      case 'daily-puzzles':
+        return t`Daily Puzzles`;
+      case 'sprint':
+        return t`Puzzle Sprint`;
+      case 'survival':
+        return t`Puzzle Survival`;
+    }
+  };
 }

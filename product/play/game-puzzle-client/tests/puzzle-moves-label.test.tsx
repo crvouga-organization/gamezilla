@@ -7,7 +7,10 @@ import { PuzzleMoveHistory } from '@product/game-puzzle-client/puzzle-move-histo
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { mountPlay, VIEW } from './puzzle-play-view-fixture';
+import {
+  mountPlay,
+  VIEW,
+} from './puzzle-practice/puzzle-feed/puzzle-feed-play-view-fixture';
 
 afterEach(cleanup);
 
@@ -24,9 +27,9 @@ test('revealing a solution keeps a single selectable move list on a phone', () =
     },
     320
   );
-  fireEvent.click(screen.getByTestId('chess-puzzle-move-ply-0'));
+  fireEvent.click(screen.getByTestId('puzzle-feed-move-ply-0'));
   expect(sought).toEqual([1]);
-  expect(screen.getAllByTestId('chess-puzzle-move-history')).toHaveLength(1);
+  expect(screen.getAllByTestId('puzzle-feed-move-history')).toHaveLength(1);
 });
 
 const PLIES = [
@@ -59,22 +62,22 @@ test('the move list is named on its own row, over moves that wrap rather than cl
       </TaskContext>
     </ClockProvider>
   ));
-  const label = screen.getByTestId('chess-puzzle-moves-label');
+  const label = screen.getByTestId('puzzle-feed-moves-label');
   expect(label.className).toContain('whitespace-nowrap');
-  const column = screen.getByTestId('chess-puzzle-moves');
+  const column = screen.getByTestId('puzzle-feed-moves');
   expect(column.getAttribute('data-component')).toBe('StackVertical');
   expect(label.parentElement?.parentElement).toBe(column);
   expect(column.firstElementChild?.contains(label)).toBe(true);
-  const strip = screen.getByTestId('chess-puzzle-move-history');
+  const strip = screen.getByTestId('puzzle-feed-move-history');
   expect(strip.contains(label)).toBe(false);
   expect(strip.getAttribute('data-overflow')).toBe('wrap');
   expect(strip.querySelector('[data-component="ScrollView"]')).toBeNull();
-  expect(strip.contains(screen.getByTestId('chess-puzzle-move-nav-back'))).toBe(
+  expect(strip.contains(screen.getByTestId('puzzle-feed-move-nav-back'))).toBe(
     false
   );
   expect(
     label.parentElement?.contains(
-      screen.getByTestId('chess-puzzle-move-nav-back')
+      screen.getByTestId('puzzle-feed-move-nav-back')
     )
   ).toBe(true);
 });
@@ -102,7 +105,7 @@ test("the puzzle's steps are quiet at the latest move and plated while reviewing
       </ClockProvider>
     ));
     const shown = !screen
-      .getByTestId('chess-puzzle-move-nav-back')
+      .getByTestId('puzzle-feed-move-nav-back')
       .innerHTML.includes('background-color: transparent');
     cleanup();
     return shown;
@@ -141,12 +144,12 @@ function mountLine(awaiting: boolean): void {
 // regression: puzzle-move-list-lone-chip
 test("while the solver is to move, a 'Your move' slot follows the last move", () => {
   mountLine(true);
-  const strip = screen.getByTestId('chess-puzzle-move-history');
-  const slot = screen.getByTestId('chess-puzzle-move-slot');
+  const strip = screen.getByTestId('puzzle-feed-move-history');
+  const slot = screen.getByTestId('puzzle-feed-move-slot');
   expect(strip.contains(slot)).toBe(true);
   expect(slot.textContent).toBe('Your move');
   expect(slot.getAttribute('data-component')).toBe('MoveStripSlot');
-  const ply = screen.getByTestId('chess-puzzle-move-ply-1');
+  const ply = screen.getByTestId('puzzle-feed-move-ply-1');
   expect(
     (ply.compareDocumentPosition(slot) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
   ).toBe(true);
@@ -154,7 +157,7 @@ test("while the solver is to move, a 'Your move' slot follows the last move", ()
 
 test('reviewing or finished, no slot follows the moves', () => {
   mountLine(false);
-  expect(screen.queryByTestId('chess-puzzle-move-slot')).toBeNull();
+  expect(screen.queryByTestId('puzzle-feed-move-slot')).toBeNull();
 });
 
 test('seeking a long puzzle line keeps the selected chip and its absolute move number', () => {
@@ -188,24 +191,24 @@ test('seeking a long puzzle line keeps the selected chip and its absolute move n
       </TaskContext>
     </ClockProvider>
   ));
-  const button = screen.getByTestId('chess-puzzle-move-ply-149');
+  const button = screen.getByTestId('puzzle-feed-move-ply-149');
   button.focus();
   expect(
-    screen.getByTestId('chess-puzzle-move-history').querySelectorAll('button')
+    screen.getByTestId('puzzle-feed-move-history').querySelectorAll('button')
       .length
   ).toBeLessThanOrEqual(40);
-  fireEvent.click(screen.getByTestId('chess-puzzle-move-ply-150'));
+  fireEvent.click(screen.getByTestId('puzzle-feed-move-ply-150'));
   flush();
   expect(selected()).toBe(151);
   expect(document.activeElement).toBe(button);
   seek(300);
   flush();
-  expect(screen.getByTestId('chess-puzzle-move-ply-299')).toHaveTextContent(
+  expect(screen.getByTestId('puzzle-feed-move-ply-299')).toHaveTextContent(
     'Move 299'
   );
   seek(0);
   flush();
-  expect(screen.getByTestId('chess-puzzle-move-ply-0')).toHaveTextContent(
+  expect(screen.getByTestId('puzzle-feed-move-ply-0')).toHaveTextContent(
     'Move 0'
   );
 });

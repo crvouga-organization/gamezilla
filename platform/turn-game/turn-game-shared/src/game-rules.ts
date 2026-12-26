@@ -1,6 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import type { BotSearch } from './game-companion';
-import type { PuzzlesCapability } from './game-puzzles';
+import type { PuzzleFeedCapability } from './game-puzzle-feed';
 import type { GameRecordMetadata } from './game-record';
 import type { RegisteredSimulation } from './game-simulation';
 import type { MatchPreset } from './match-preset';
@@ -252,7 +252,7 @@ export type HistoryCapability = {
 export type TurnGameCapabilities = {
   readonly 'vs-human'?: HumanPlayCapability;
   readonly 'vs-bot'?: { readonly bots: GameBotChoices };
-  readonly puzzles?: PuzzlesCapability;
+  readonly puzzles?: PuzzleFeedCapability;
 } & (
   | {
       readonly matchmaking: MatchmakingCapability;

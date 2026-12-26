@@ -11,8 +11,8 @@ import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import {
-  CHESS_PUZZLE_INTERACTION_LIMIT,
-  chessPuzzleInteractions,
+  PUZZLE_FEED_INTERACTION_LIMIT,
+  puzzleFeedInteractionsQuery,
 } from '@product/game-puzzle-shared/interactions-query';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import { uniqueTables } from '@product/permissions-shared/world';
@@ -37,7 +37,7 @@ function env(): MutationEnv {
 
 async function seedCutoff(db: SqlClient): Promise<void> {
   const dated = Array.from(
-    { length: CHESS_PUZZLE_INTERACTION_LIMIT },
+    { length: PUZZLE_FEED_INTERACTION_LIMIT },
     (_, index) => [`dated-${String(index).padStart(4, '0')}`, OWNER, SEEN_AT]
   );
   await db.run(sql`
@@ -71,27 +71,29 @@ test('Postgres and SQLite cap history by sequence, then time for zero or missing
     await seedCutoff(sqlite);
     await seedCutoff(postgres);
 
-    const localRows = await chessPuzzleInteractions.run(
+    const localRows = await puzzleFeedInteractionsQuery.run(
       { db: { query: rowsOf(sqlite) }, env: env() },
       {}
     );
     const localPrefix = applyHardLimit(
       localRows,
-      CHESS_PUZZLE_INTERACTION_LIMIT
+      PUZZLE_FEED_INTERACTION_LIMIT
     );
     const localIds = (localPrefix['chess_puzzle_interactions'] ?? []).map(
       (row) => String(row['id'])
     );
-    expect(localIds).toHaveLength(CHESS_PUZZLE_INTERACTION_LIMIT);
+    expect(localIds).toHaveLength(PUZZLE_FEED_INTERACTION_LIMIT);
     const result = await runQuery(
       {
         db: postgres,
-        registry: { [chessPuzzleInteractions.name]: chessPuzzleInteractions },
+        registry: {
+          [puzzleFeedInteractionsQuery.name]: puzzleFeedInteractionsQuery,
+        },
         auth: env(),
         nextCheckpoint: () => '1',
       },
       {
-        name: chessPuzzleInteractions.name,
+        name: puzzleFeedInteractionsQuery.name,
         params: {},
       }
     );

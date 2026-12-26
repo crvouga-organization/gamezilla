@@ -5,12 +5,11 @@ import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { bulk, join } from '@platform/sql-shared/sql';
 import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
-import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   BUNDLED_PUBLISHED_EPOCH_MS,
   builtInEditions,
 } from '@product/game-puzzle-shared/bundled-content';
-import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
 import { BUILT_IN_PACK_LIMIT } from '@product/game-puzzle-shared/content-queries';
 import {
   puzzleBuiltInContentTopic,
@@ -20,6 +19,7 @@ import type {
   ContentDocument,
   ContentRevision,
 } from '@product/game-puzzle-shared/content-types';
+import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
 
 export type BuiltInPackSet = {
   readonly gameId: string;

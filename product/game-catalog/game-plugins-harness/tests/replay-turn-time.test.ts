@@ -131,6 +131,7 @@ async function checkPersonalLongest(
   expect(own.spentMs).toBeLessThan(longestTurn(timings, 'black').spentMs);
   await ui.get('game-session-commands').tap();
   await ui.get('game-history-review-back-to-list').tap();
+  await ui.get('history-menu').tap();
   await ui.get('history-compare').tap();
   await ui.get('history-time-left').tap();
   await ui.get('history-longest-turns').tap();

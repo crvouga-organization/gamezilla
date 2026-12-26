@@ -10,7 +10,7 @@ import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { useCreateId } from '@platform/uuid-client/solid';
 import { createPuzzleFromPackMutation } from '@product/game-puzzle-shared/create-pack-puzzle-mutation';
 import { editPuzzlePackMutation } from '@product/game-puzzle-shared/edit-pack-mutation';
-import type { PackEdit } from '@product/game-puzzle-shared/pack-edit';
+import type { PackEdit } from '@product/game-puzzle-shared/puzzle-pack-edit';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
 import { createSignal } from 'solid-js';
@@ -105,7 +105,7 @@ function usePackCreate(props: PackEditProps, setCreated: (id: string) => void) {
   });
 }
 
-export function useContentPackEdit(props: PackEditProps) {
+export function usePuzzlePackEdit(props: PackEditProps) {
   const { t } = useLingui();
   const report = useOutcome();
   const [created, setCreated] = createSignal<string | null>(null);

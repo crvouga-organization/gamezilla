@@ -1,0 +1,125 @@
+import { t } from '@lingui/core/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  type Tournament,
+  tournamentRevision,
+  tournamentSize,
+} from '@product/game-session-shared/space-tournament';
+import { TournamentRoster } from '@product/game-ui-client/game-menu-screen';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
+import { UserUsername } from '@product/profile-client/user-username';
+import { createMemo, Show } from 'solid-js';
+import { usePersonName } from './game-session-status';
+import { Schedule, useStartReady } from './tournament-schedule';
+import type { Actions } from './use-tournament-actions';
+
+function EntrantAvatar(props: { id: string }) {
+  const name = usePersonName(() => props.id);
+  return (
+    <UserProfileAvatar profileId={props.id} name={name()} purpose="roster" />
+  );
+}
+
+function RegistrationList(props: {
+  entry: Tournament;
+  limit: number;
+  me: string;
+}) {
+  return (
+    <TournamentRoster
+      players={props.entry.players}
+      limit={props.limit}
+      me={props.me}
+      avatar={(id) => <EntrantAvatar id={id} />}
+      name={(id) => (
+        <UserUsername profileId={id} purpose="player" withAt={false} />
+      )}
+    />
+  );
+}
+
+type RegistrationProps = {
+  entry: Tournament;
+  me: string;
+  actions: Actions;
+};
+
+function useRegistration(props: RegistrationProps) {
+  const joined = createMemo(() => props.entry.players.includes(props.me));
+  const size = createMemo(() =>
+    tournamentSize(props.entry.seats, props.entry.format)
+  );
+  const ready = useStartReady(() => props.entry.startsAt);
+  const missing = () => size().min - props.entry.players.length;
+  const full = () => props.entry.players.length >= size().max;
+  const canStart = () => ready() && missing() <= 0;
+  const waiting = () => {
+    if (!joined() && full()) return t`Registration is full.`;
+    if (!joined() && !props.actions.host()) return;
+    if (missing() > 0)
+      return missing() === 1
+        ? t`Waiting for one more player.`
+        : t`Waiting for ${missing()} more players.`;
+    if (joined() && !props.actions.host() && !props.entry.startsAt)
+      return t`You’re in. Waiting for the host to start.`;
+    return undefined;
+  };
+  const joinFirst = () =>
+    !joined() && !full() && (!props.actions.host() || missing() > 0);
+  const startDisabled = () =>
+    !canStart() || props.actions.disabled() || props.actions.playing();
+  return { joined, size, ready, full, joinFirst, startDisabled, waiting };
+}
+
+export function Registration(props: RegistrationProps) {
+  const { joined, size, ready, full, joinFirst, startDisabled, waiting } =
+    useRegistration(props);
+  return (
+    <Section purpose="workflow">
+      <Schedule startsAt={props.entry.startsAt} ready={ready()} />
+      <Show when={waiting()}>
+        <Narrative purpose="metadata" update="event">
+          {waiting()}
+        </Narrative>
+      </Show>
+      <Section purpose="decisions" scope="task">
+        <Show when={props.actions.host()}>
+          <Action
+            purpose={joinFirst() ? 'alternative' : 'primary'}
+            scope="choice"
+            task="play"
+            label={t`Start tournament`}
+            dataSet={{ testid: 'tournament-start' }}
+            disabled={startDisabled()}
+            run={() =>
+              void props.actions.send({
+                operation: 'start',
+                id: props.entry.id,
+                expected: tournamentRevision(props.entry),
+              })
+            }
+          />
+        </Show>
+        <Action
+          purpose={joinFirst() ? 'primary' : 'alternative'}
+          scope="choice"
+          task={joined() ? 'leave' : undefined}
+          label={joined() ? t`Leave tournament` : t`Join tournament`}
+          dataSet={{
+            testid: joined() ? 'tournament-leave' : 'tournament-join',
+          }}
+          disabled={props.actions.disabled() || (!joined() && full())}
+          run={() =>
+            void props.actions.send({
+              operation: joined() ? 'leave' : 'join',
+              id: props.entry.id,
+            })
+          }
+        />
+      </Section>
+      <RegistrationList entry={props.entry} limit={size().max} me={props.me} />
+    </Section>
+  );
+}

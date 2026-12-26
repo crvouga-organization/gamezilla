@@ -4,7 +4,7 @@ import {
 } from '@platform/message-shared/message';
 import sql from '@platform/sql-shared/sql';
 import { MAX_BLOB_BYTES } from '@platform/sync-engine-results-shared/blob-wire';
-import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import * as z from 'zod';

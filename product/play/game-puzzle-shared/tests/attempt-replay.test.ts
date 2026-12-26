@@ -15,7 +15,7 @@ test('replaying a pending position restores its head after an earlier snapshot p
   await withContentFixture(async (f) => {
     await createContentFixture(f, { id: 'river', title: 'River' });
     await f.db.transaction((tx) =>
-      startPuzzlePlaytestMutation(f.puzzleContents).run(
+      startPuzzlePlaytestMutation(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           documentId: 'river',
@@ -25,7 +25,7 @@ test('replaying a pending position restores its head after an earlier snapshot p
         }
       )
     );
-    const change = changePuzzleAttemptMutation(f.puzzleContents);
+    const change = changePuzzleAttemptMutation(f.puzzlePacksCatalog);
     const move = {
       attemptId: 'attempt',
       parentId: 'start',
@@ -75,7 +75,7 @@ async function recordAttemptChangeWrites(
   f: Parameters<Parameters<typeof withContentFixture>[0]>[0],
   args: Parameters<ReturnType<typeof changePuzzleAttemptMutation>['run']>[1]
 ): Promise<readonly string[]> {
-  const change = changePuzzleAttemptMutation(f.puzzleContents);
+  const change = changePuzzleAttemptMutation(f.puzzlePacksCatalog);
   const writeSql: string[] = [];
   await f.db.transaction((tx) => {
     const recording = {
@@ -94,7 +94,7 @@ test('changePuzzleAttempt writes position and attempt without a conflicting foll
   await withContentFixture(async (f) => {
     await createContentFixture(f, { id: 'harbor', title: 'Harbor' });
     await f.db.transaction((tx) =>
-      startPuzzlePlaytestMutation(f.puzzleContents).run(
+      startPuzzlePlaytestMutation(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           documentId: 'harbor',
@@ -153,7 +153,7 @@ test('choosePuzzleContinuation refuses when the server head update matches zero 
   await withContentFixture(async (f) => {
     await createContentFixture(f, { id: 'cove', title: 'Cove' });
     await f.db.transaction((tx) =>
-      startPuzzlePlaytestMutation(f.puzzleContents).run(
+      startPuzzlePlaytestMutation(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           documentId: 'cove',

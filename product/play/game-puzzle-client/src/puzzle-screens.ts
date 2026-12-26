@@ -1,5 +1,5 @@
 export const PUZZLE_SCREEN = {
-  puzzle: 'puzzle',
+  puzzleFeed: 'puzzle',
   stats: 'stats',
   review: 'stats-review',
 } as const;

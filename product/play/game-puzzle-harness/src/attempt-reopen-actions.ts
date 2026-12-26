@@ -3,7 +3,7 @@ import {
   chooseAttemptOpening,
   readAttemptLibrary,
 } from '@product/game-puzzle-shared/attempt-library';
-import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { readPuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { startAttemptFor } from './attempt-actions';
 import { contentClient } from './content-actions';
@@ -16,7 +16,7 @@ async function startPuzzleAgainFor(
   title: string
 ): Promise<void> {
   const db = contentClient(s, clientId).db;
-  const content = await readContentLibrary(db);
+  const content = await readPuzzlePacksLibrary(db);
   const play = await readAttemptLibrary(db);
   const revision = content.revisions.find(
     (edition) =>

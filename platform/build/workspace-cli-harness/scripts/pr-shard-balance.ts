@@ -38,7 +38,7 @@ function compareTaskId(a: NamedTask, b: NamedTask): number {
 }
 
 function sharedTypeCheckCost(packages: number): number {
-  return Math.min(20 * packages, 60 + Math.ceil(packages / 8));
+  return Math.min(20 * packages, 2 * (60 + Math.ceil(packages / 4)));
 }
 
 export function keepTogether<T extends NamedTask>(

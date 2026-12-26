@@ -15,8 +15,7 @@ workspace_install_fingerprint() {
   local manifests packages
   packages="$(workspace_package_dirs)" || return 1
   manifests="$(
-    shopt -s nullglob
-    set -- package.json patches/*.patch
+    set -- package.json
     while IFS= read -r dir; do
       [ -z "$dir" ] || set -- "$@" "$dir/package.json"
     done <<< "$packages"

@@ -455,21 +455,25 @@
   }
 }
 
-@container arena-room (height < 490px) {
+@container arena-room (width < 48rem) or (height < 490px) {
   [data-game-board-content]
-    > [data-component="StackVertical"]:has([data-paired-panels] .whole):has(
-      [data-battleship-rounds]
-    ) {
+    > [data-component="StackVertical"]:has([data-paired-panels] .whole) {
     max-block-size: 100cqb;
     overflow-y: auto;
+    &
+      [data-switch-placement="below"]
+      > div:has([data-component="SegmentedControl"]) {
+      position: static;
+    }
+    & .whole {
+      min-inline-size: min(100%, var(--whole-board-min));
+    }
   }
 }
 
 @container arena-room (height < 430px) {
   [data-game-board-content]
     > [data-component="StackVertical"]:has([data-paired-panels] .whole) {
-    max-block-size: 100cqb;
-    overflow-y: auto;
     --fleet-line: 18px;
     --fleet-control: 26px;
     --fleet-gutter: var(--ui-space-3);

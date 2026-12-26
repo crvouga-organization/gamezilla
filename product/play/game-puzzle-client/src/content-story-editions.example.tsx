@@ -1,11 +1,11 @@
 import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 import type {
   ContentDocument,
   ContentDraft,
   ContentKind,
   ContentRevision,
 } from '@product/game-puzzle-shared/content-types';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import {
   markWritten,
   storedText,
@@ -129,11 +129,11 @@ export const packDefinition = (
 
 export function countingLibrary(
   more: readonly ReturnType<typeof published>[] = [],
-  own: Pick<ContentLibrary, 'documents' | 'drafts'> = {
+  own: Pick<PuzzlePacksLibrary, 'documents' | 'drafts'> = {
     documents: [],
     drafts: [],
   }
-): ContentLibrary {
+): PuzzlePacksLibrary {
   return {
     documents: [
       ...own.documents,

@@ -19,7 +19,7 @@ export function RecordList<T>(props: {
     <InlineVirtualList
       items={ids()}
       keyExtractor={(id) => id}
-      estimateSize={recordEstimate('activity')}
+      estimateSize={recordEstimate('records')}
       dataSet={
         props.testId === undefined ? undefined : { testid: props.testId }
       }

@@ -14,6 +14,7 @@ import {
 import {
   MatchmakingStartExample,
   playerSearch,
+  SearchAndStopExample,
 } from './matchmaking-start.example';
 import { MatchProviders } from './multiplayer-match.example';
 
@@ -550,5 +551,19 @@ export const NothingRatedYet: Story = {
     ).toHaveTextContent(
       'Your rating is an estimate until you’ve played 12 rated games.'
     );
+  },
+};
+
+/** Stop a pending search and return to the same setup. */
+export const SearchAndStop: Story = {
+  args: TIMED,
+  render: (args) => <SearchAndStopExample match={args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('multiplayer-find'));
+    await userEvent.click(await canvas.findByTestId('multiplayer-stop'));
+    await expect(
+      await canvas.findByTestId('multiplayer-clock-select')
+    ).toHaveAttribute('data-value', '5+0');
   },
 };

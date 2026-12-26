@@ -1,8 +1,8 @@
-import {
-  readContentLibrary,
-  workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
 import { contentBody } from '@product/game-puzzle-shared/content-types';
+import {
+  readPuzzlePacksLibrary,
+  workingContentDraft,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 
@@ -12,7 +12,7 @@ export async function selectContentDocument(
   documentId: string
 ): Promise<void> {
   if (s.editors.get(clientId)?.documentId === documentId) return;
-  const library = await readContentLibrary(contentClient(s, clientId).db);
+  const library = await readPuzzlePacksLibrary(contentClient(s, clientId).db);
   const draft = workingContentDraft(library, documentId);
   if (draft === null)
     throw new Error('This content draft is not available on the device');

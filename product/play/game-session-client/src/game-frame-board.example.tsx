@@ -3,8 +3,17 @@ import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge } from 'solid-js';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
+import { FRAME_NO_PLAY } from './game-frame-empty';
 import { recordReviewing } from './game-frame-moves-view';
-import { record, WON_LINE, WON_MOVES } from './game-frame-story.example';
+import {
+  AVERY,
+  BOT,
+  playSeat,
+  record,
+  status,
+  WON_LINE,
+  WON_MOVES,
+} from './game-frame-story.example';
 import type { FrameTable } from './game-frame-view-types';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
 import { SessionScreenView } from './session-screen-view';
@@ -157,4 +166,52 @@ export function onReview(all: readonly number[]) {
       />
     );
   };
+}
+
+export function playAgainStory(args: GameSessionScreenViewProps): JSX.Element {
+  const [started, setStarted] = createSignal(false);
+  return (
+    <FrameStory
+      session={args}
+      mode="vs-bot"
+      changes={{
+        get phase() {
+          return started() ? 'active' : 'completed';
+        },
+        get result() {
+          return started() ? null : args.result;
+        },
+        get play() {
+          return started()
+            ? { ...FRAME_NO_PLAY, canResign: true }
+            : FRAME_NO_PLAY;
+        },
+        get status() {
+          return started() ? status() : args.status;
+        },
+        get record() {
+          return started() ? record([]) : args.record;
+        },
+        get table(): FrameTable {
+          return {
+            shape: 'strip',
+            near: playSeat(AVERY, { deciding: started() }),
+            others: [playSeat(BOT)],
+          };
+        },
+        onChoose: async (input) => {
+          await args.onChoose(input);
+          if (input.operation === 'rematch') setStarted(true);
+        },
+        get board() {
+          return (
+            <ConnectFourStoryBoard
+              interactive={started()}
+              moves={started() ? [] : WON_MOVES}
+            />
+          );
+        },
+      }}
+    />
+  );
 }

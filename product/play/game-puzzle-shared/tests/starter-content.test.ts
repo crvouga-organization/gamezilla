@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { puzzleContentPublished } from '@product/game-puzzle-shared/content-queries';
 import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
 import {
@@ -15,12 +15,12 @@ import { rowQuery } from './query-rows';
 
 function shipping(witness: readonly string[]): {
   id: string;
-  puzzleContent: PuzzleContent;
+  puzzlePacks: PuzzlePacks;
 } {
   const base = pileContent();
   return {
     id: 'pile',
-    puzzleContent: {
+    puzzlePacks: {
       ...base,
       validatePublication: (definition, solution) =>
         solution !== undefined &&
