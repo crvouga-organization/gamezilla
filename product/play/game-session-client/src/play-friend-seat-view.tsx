@@ -3,6 +3,7 @@ import { Trans } from '@platform/lingui-solid-client/macro';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import {
   Collection,
+  Entry,
   EntryOperation,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -93,49 +94,68 @@ function OwnSeatRows(props: SeatProps): JSX.Element {
   );
 }
 
-function InviteeRows(props: {
-  readonly session: Pick<
-    SeatProps & { readonly offered: FrameSeatChoices },
-    'seat' | 'offered' | 'choices' | 'people' | 'onChoose'
-  >;
-}): JSX.Element {
+function InviteeRows(props: { readonly session: HolderProps }): JSX.Element {
   const side = () => props.session.seat.side;
   return (
-    <FriendInvitees
-      listed={props.session.offered.invitees ?? []}
-      testId={`game-session-${side()}-search`}
-    >
-      {(invitee) => (
-        <PlayFriendPersonRow
-          choices={props.session.choices}
-          id={
-            invitee().disabled
-              ? `game-session-${side()}-seated`
-              : `game-session-${side()}-invitable`
-          }
-          invitee={invitee()}
-          people={props.session.people}
-          caption={
-            invitee().disabled ? (
-              <Trans>Already seated</Trans>
-            ) : (
-              <Trans>Invite to play {props.session.seat.sideLabel}</Trans>
-            )
-          }
-          operation={() =>
-            props.session.onChoose({
-              operation: 'invite',
-              side: side(),
-              person: invitee().person,
-            })
-          }
-        />
-      )}
-    </FriendInvitees>
+    <>
+      <Show when={props.session.onShare}>
+        {(share) => (
+          <Entry
+            behavior="open"
+            title={<Trans>Share link</Trans>}
+            whenAvailable={
+              props.session.choices.pending() === null ? share() : undefined
+            }
+            dataSet={{ testid: `game-session-${side()}-share` }}
+          />
+        )}
+      </Show>
+      <Show
+        when={
+          !props.session.onShare ||
+          props.session.offered.invitees?.some((person) => !person.disabled)
+        }
+      >
+        <FriendInvitees
+          listed={props.session.offered.invitees ?? []}
+          testId={`game-session-${side()}-search`}
+        >
+          {(invitee) => (
+            <PlayFriendPersonRow
+              choices={props.session.choices}
+              id={
+                invitee().disabled
+                  ? `game-session-${side()}-seated`
+                  : `game-session-${side()}-invitable`
+              }
+              invitee={invitee()}
+              people={props.session.people}
+              caption={
+                invitee().disabled ? (
+                  <Trans>Already seated</Trans>
+                ) : (
+                  <Trans>Invite to play {props.session.seat.sideLabel}</Trans>
+                )
+              }
+              operation={() =>
+                props.session.onChoose({
+                  operation: 'invite',
+                  side: side(),
+                  person: invitee().person,
+                })
+              }
+            />
+          )}
+        </FriendInvitees>
+      </Show>
+    </>
   );
 }
 
-type HolderProps = SeatProps & { readonly offered: FrameSeatChoices };
+type HolderProps = SeatProps & {
+  readonly offered: FrameSeatChoices;
+  readonly onShare?: (() => void) | undefined;
+};
 function holderValue(props: HolderProps) {
   const kind = props.seat.holder.kind;
   if (kind === 'person' && props.seat.own) return 'take';
@@ -198,7 +218,7 @@ function HolderRows(props: HolderProps): JSX.Element {
           change={(operation) => chooseHolder(props, operation)}
         />
       </Show>
-      <Show when={props.offered.invitees?.length}>
+      <Show when={props.onShare || props.offered.invitees?.length}>
         <Collection
           scope="topic"
           title={props.seat.reserved ? title() : <Trans>Invite a player</Trans>}
@@ -215,6 +235,7 @@ export function FrameSeatSection(
   props: { readonly session: Props } & {
     readonly seat: FrameSetupSeat;
     readonly onClose: () => void;
+    readonly onShare?: (() => void) | undefined;
   }
 ): JSX.Element {
   const choices = createFrameChoices(props.onClose);
@@ -253,6 +274,14 @@ export function FrameSeatSection(
               onChoose={props.session.onChoose}
               choices={choices}
               offered={offered()}
+              onShare={
+                props.onShare
+                  ? () => {
+                      props.onClose();
+                      props.onShare?.();
+                    }
+                  : undefined
+              }
             />
           )}
         </Show>
