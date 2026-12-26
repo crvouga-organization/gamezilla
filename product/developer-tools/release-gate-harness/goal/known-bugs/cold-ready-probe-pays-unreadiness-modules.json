@@ -1,0 +1,4 @@
+{
+  "summary": "Outside api-ready probes still missed the half-second the-app-opens-quickly promise after earlier cold-start repairs. The minute cron kept a placed isolate alive for product-server, but left the readiness graph unloaded, so the next GET /api/health/ready still parsed root-health-boot and the 74 KB Postgres client before SELECT 1. Three of 74 counted probes in the 7d window answered in 0.508–0.555 s. The placed cron now loads those readiness modules after the outbox round without opening Postgres or waking the live-update hub.",
+  "regressionTest": "apps/api/tests/worker-cron-bootstrap.test.ts"
+}
