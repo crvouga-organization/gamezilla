@@ -28,12 +28,44 @@ const runtime: {
   decoder?: ActorRef<DecodeTask, DecodeResult>;
 } = {};
 
+function isLiveActor<I, O>(
+  actor: ActorRef<I, O> | undefined
+): actor is ActorRef<I, O> {
+  if (actor === undefined) return false;
+  try {
+    actor.subscribe(() => undefined)();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function ensurePlanActor(): ActorRef<PlanTask, Result> | null {
+  if (isLiveActor(runtime.worker)) return runtime.worker;
+  delete runtime.worker;
+  const actor = openRemoteActor(syncWire);
+  if (actor !== null) runtime.worker = actor;
+  return actor;
+}
+
+function ensureDecodeActor(): ActorRef<DecodeTask, DecodeResult> | null {
+  if (isLiveActor(runtime.decoder)) return runtime.decoder;
+  delete runtime.decoder;
+  const actor = openRemoteActor(syncDecode);
+  if (actor !== null) runtime.decoder = actor;
+  return actor;
+}
+
+export function warmSyncWire(): void {
+  ensurePlanActor();
+  ensureDecodeActor();
+}
+
 async function runPlan(task: PlanTask, signal?: AbortSignal): Promise<Result> {
   signal?.throwIfAborted();
-  const actor = runtime.worker ?? openRemoteActor(syncWire);
+  const actor = ensurePlanActor();
   if (!actor) return processWire(task);
   try {
-    runtime.worker = actor;
     return await actor.ask(task, signal ? { signal } : undefined);
   } catch {
     signal?.throwIfAborted();
@@ -56,10 +88,9 @@ async function runDecode(
   signal?: AbortSignal
 ): Promise<DecodeResult> {
   signal?.throwIfAborted();
-  const actor = runtime.decoder ?? openRemoteActor(syncDecode);
+  const actor = ensureDecodeActor();
   if (!actor) return decodeLocal(task);
   try {
-    runtime.decoder = actor;
     return await actor.ask(task, signal ? { signal } : undefined);
   } catch {
     signal?.throwIfAborted();
@@ -85,6 +116,7 @@ export async function queryChunks(
 ) {
   if (rows.length === 0) return [];
   assert.ok(rows.length <= MAX_QUERY_BATCH * 256, 'query sweep batch cap');
+  ensureDecodeActor();
   if (reuse && bodies.has(rows)) return [rows];
   const result = await run({ kind: 'queries', rows });
   if (result.kind !== 'queries') throw new Error('Invalid query plan');
@@ -110,6 +142,7 @@ export async function prepareUpload(
   rows: readonly MutationRequestItem[],
   signal: AbortSignal | null
 ) {
+  ensureDecodeActor();
   const result = await raceUntilAborted(
     run({ kind: 'mutations', rows, fit: true }, signal ?? undefined),
     signal
@@ -124,6 +157,7 @@ export async function prepareUpload(
 }
 
 export async function encodedUpload(rows: readonly MutationRequestItem[]) {
+  ensureDecodeActor();
   const prepared = bodies.get(rows);
   if (prepared !== undefined) return prepared;
   const result = await run({ kind: 'mutations', rows, fit: false });

@@ -26,6 +26,7 @@ type WireResult =
 
 const PACK_QUERY_BYTES = 16 * 1024;
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 const emptyBytes = encoder.encode('{"queries":[]}').length;
 
 function queryBodies(rows: readonly QueryRequestItem[]): Chunk[] {
@@ -71,7 +72,7 @@ export async function processWire(
   }
   try {
     const value: unknown = JSON.parse(
-      new TextDecoder().decode(await task.bytes.arrayBuffer())
+      decoder.decode(await task.bytes.arrayBuffer())
     );
     if (task.queryCount !== undefined) {
       const responses = validateWireQueryBatch(
