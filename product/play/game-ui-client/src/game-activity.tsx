@@ -220,12 +220,12 @@ import {
 } from '@platform/ui-client/screen-slot';
 import { untrack } from 'solid-js';
 import { playfieldPlan } from './game-board-stage/index';
-import { StageDetails } from './game-session-layout/fixed-game-session';
 import {
   GameBoardSurface,
   GameBoardTemplate,
+  StageDetails,
   useDeferredBoard,
-} from './game-session-layout/game-board-template';
+} from './game-session-layout/fixed-game-session';
 
 type PlayfieldKind =
   | 'square-grid'
