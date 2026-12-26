@@ -6,6 +6,7 @@ import {
   pickUpPuzzlePieceAt,
   readPuzzleBoardFen,
 } from './chess-puzzle-solve-ui';
+import { stripHtmlTags } from './puzzle-assistant-html';
 import { checkedSquare } from './uci-squares';
 
 const ASSISTANT = 'puzzle-assistant';
@@ -24,7 +25,7 @@ export async function readPuzzleAssistant(s: ProductHarness, actor: string) {
   const attr = (name: string) =>
     tag.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? '';
   return {
-    text: words.replace(/<[^>]*>/g, ''),
+    text: stripHtmlTags(words),
     kind: attr('data-observation'),
     purpose: attr('data-purpose'),
     puzzleId: attr('data-puzzle'),
