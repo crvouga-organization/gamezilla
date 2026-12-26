@@ -302,7 +302,7 @@ export const Archive: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Load older games'));
+    await userEvent.click(await canvas.findByTestId('game-history-load-more'));
     await expect(args.onLoadMore).toHaveBeenCalled();
   },
 };
