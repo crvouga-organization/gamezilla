@@ -362,16 +362,3 @@ export function SetupSeatDetails(props: {
     </div>
   );
 }
-
-export function SearchGuide(props: { children: JSX.Element }): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Details
-      purpose="help"
-      toggleTestId="multiplayer-guide"
-      title={t`How it works`}
-    >
-      {props.children}
-    </Details>
-  );
-}

@@ -1,4 +1,4 @@
-export const EXPLORATION_OVERDUE_AFTER_MS = 3 * 3_600_000;
+const EXPLORATION_OVERDUE_AFTER_MS = 3 * 3_600_000;
 
 type CatchUp = {
   readonly gh: (args: readonly string[]) => string;

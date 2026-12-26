@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly failed the offline host add-person scenario because a paused read-only space session hid Add person, and the picker then hid a known local person until the remote search debounce finished. The host can still add a known person without a connection.",
+  "regressionTest": "product/spaces/specs/space-add-person.feature"
+}

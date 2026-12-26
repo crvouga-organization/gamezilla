@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly tournament registration showed Fixed clock · 3 + 2, but the harness still looked for the unspaced 3+2 label.",
+  "regressionTest": "product/game-catalog/game-plugins-harness/tests/tournament-clock.test.ts"
+}

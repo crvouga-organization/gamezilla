@@ -1,0 +1,4 @@
+{
+  "summary": "A finished Battleship game hid the replay steps behind Replay moves, then inserted them under the boards and shrank the fitted ocean. The result dialog also covered those steps, so the review story clicked through with synthetic input and counted every later text change as a layout shift. The finished review now keeps those steps in place from the start, each review line occupies the full action row, and the replay story closes the result before stepping through shots.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/stories.checks.ts"
+}

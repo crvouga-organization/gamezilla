@@ -19,6 +19,9 @@ const pinnedExamples = new Set([
   'screens-puzzles-import--open-source dark-1440',
   'product-bug-report-surface--pinned-and-marked-up dark',
   'screens-games-light-cycles-stage--round-over dark-1440',
+  'screens-games-battleship-review--replay-moves dark',
+  'screens-games-pong-stage--arcade-recap dark',
+  'primitives-screenmirror--phone dark',
 ]);
 for (const story of Object.values(index.entries).filter(
   (e) => e.type === 'story'
@@ -121,4 +124,23 @@ test('storybook integration: screens-puzzles-result--unrated dark', async ({
   page,
 }) => {
   await verifyBoardRegression(page, 'screens-puzzles-result--unrated', 390);
+});
+
+// regression: nightly-battleship-replay-resizes-board
+test('screens-games-battleship-review--replay-moves dark', async ({ page }) => {
+  await verifyPinned(
+    page,
+    'screens-games-battleship-review--replay-moves',
+    390
+  );
+});
+
+// regression: nightly-pong-activity-text-shift
+test('screens-games-pong-stage--arcade-recap dark', async ({ page }) => {
+  await verifyPinned(page, 'screens-games-pong-stage--arcade-recap', 390);
+});
+
+// regression: nightly-screenmirror-srcdoc-init-script
+test('primitives-screenmirror--phone dark', async ({ page }) => {
+  await verifyPinned(page, 'primitives-screenmirror--phone', 390);
 });

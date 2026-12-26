@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly Storybook still looked for SVG text nodes on the Word Tiles game tile after the letters became decorative paths. The artwork check now requires those paths and committed squares, and no text nodes.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles-materials/integration.checks.ts"
+}

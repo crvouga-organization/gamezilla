@@ -126,7 +126,7 @@ export function GameActions(props: {
   return (
     <Show when={content.present() || props.reserve}>
       <div
-        class={`${styles['actions']} ${props.sizing === 'fill' ? componentStyles['fill'] : ''}`}
+        class={`${styles['actions']} ${componentStyles['commands']} ${props.sizing === 'fill' ? componentStyles['fill'] : ''}`}
         data-reserve={props.reserve ? '' : undefined}
         data-sizing={props.sizing ?? 'content'}
         {...dataAttrs({ component: 'GameActions' })}

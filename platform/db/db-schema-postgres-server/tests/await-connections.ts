@@ -2,8 +2,8 @@ import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
 
 const REFUSED = /not accepting connections|the database system is starting up/;
 
-export const CONNECTION_ATTEMPTS = 150;
-export const CONNECTION_INTERVAL_MS = 100;
+const CONNECTION_ATTEMPTS = 150;
+const CONNECTION_INTERVAL_MS = 100;
 
 function refusedWhileRecovering(error: unknown): boolean {
   return error instanceof Error && REFUSED.test(error.message);

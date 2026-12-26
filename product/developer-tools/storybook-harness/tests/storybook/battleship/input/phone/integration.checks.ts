@@ -57,11 +57,6 @@ function defineShortPhoneReplayCheck() {
       page.getByRole('button', { name, exact: true });
     const initial = await grid.boundingBox();
     if (!initial) throw new Error('Missing target grid');
-    await button('Replay moves').tap();
-    await expect(button('Close replay')).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
     for (const name of [
       'First shot',
       'Previous shot',
@@ -78,10 +73,6 @@ function defineShortPhoneReplayCheck() {
     await button('Next shot').tap();
     await button('Analyze shot').tap();
     await expect(button('Hide analysis')).toBeVisible();
-    await button('Close replay').focus();
-    await page.keyboard.press('Enter');
-    await expect(button('Replay moves')).toBeFocused();
-    await expect(button('Next shot')).toHaveCount(0);
     await expect
       .poll(async () => {
         const after = await grid.boundingBox();

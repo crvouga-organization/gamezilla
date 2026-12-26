@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly coverage expected a dragged disc drop to hit-test on both pointermove and pointerup. Move aiming is deferred to animation frames and cancelled on release, so the release hit test is the one that must still run while aiming, before the board changes.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/disc-drop-release-hit-test.test.tsx"
+}

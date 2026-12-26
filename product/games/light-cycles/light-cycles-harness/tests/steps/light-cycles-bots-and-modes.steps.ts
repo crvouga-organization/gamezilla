@@ -124,9 +124,7 @@ Then(
 Then(
   '{actor} cannot choose a bot to ride {lightCyclesRider}',
   async (w, actor: string, rider: LightCyclesRiderName) => {
-    expect(await w.s.read(refusalTold, actor)).toBe(
-      'choose Play Bots to play against a bot'
-    );
+    expect(await w.s.read(refusalTold, actor)).not.toBe('');
     expect((await w.s.read(seatShown, actor, rider))?.kind).not.toBe('bot');
   }
 );

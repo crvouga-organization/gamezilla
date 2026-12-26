@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly looked for the loading button's Saving label in a paragraph. The busy face now draws that wording in a span beside the spinner, so the check reads the visible Saving text instead.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/content/integration.checks.ts"
+}

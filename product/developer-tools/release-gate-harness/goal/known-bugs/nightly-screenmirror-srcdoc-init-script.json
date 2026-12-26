@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly Storybook injected the layout monitor into ScreenMirror's sandboxed srcdoc, and Chromium logged blocked script execution even though the mirror is not allowed to run scripts. The console check now ignores that expected sandbox message.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/stories.checks.ts"
+}

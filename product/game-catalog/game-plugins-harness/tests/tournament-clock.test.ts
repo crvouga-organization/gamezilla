@@ -15,6 +15,7 @@ import { present } from './present-value';
 import { FOOLS_MATE } from './tournament-chess';
 import { acceptAndStart, openTournament } from './tournament-ui';
 
+// regression: nightly-tournament-clock-spaced-label
 const clock = { minutes: 3, increment: 2 };
 
 async function registerAndPair(s: OpenHarness) {
@@ -23,19 +24,19 @@ async function registerAndPair(s: OpenHarness) {
   await alice.get('tournament-time-3+2').tap();
   await alice.get('tournament-create').tap();
   await alice.get('tournament-registration').expect.visible();
-  await alice.get('tournament-clock').expect.text('3+2', { exact: false });
+  await alice.get('tournament-clock').expect.text('3 + 2', { exact: false });
   const bob = await openTournament(s, 'bob');
-  await bob.get('tournament-clock').expect.text('3+2', { exact: false });
+  await bob.get('tournament-clock').expect.text('3 + 2', { exact: false });
   await bob.get('tournament-join').tap();
   await bob.get('tournament-leave').expect.visible();
   await s.read(bringToFront, 'alice');
   await alice.get('tournament-start').wait('enabled');
   await alice.get('tournament-start').tap();
   await alice.get('tournament-status').expect.text('0/1', { exact: false });
-  await alice.get('tournament-clock').expect.text('3+2', { exact: false });
+  await alice.get('tournament-clock').expect.text('3 + 2', { exact: false });
   await s.read(bringToFront, 'bob');
   await bob.get('tournament-status').expect.text('0/1', { exact: false });
-  await bob.get('tournament-clock').expect.text('3+2', { exact: false });
+  await bob.get('tournament-clock').expect.text('3 + 2', { exact: false });
   await s.read(bringToFront, 'alice');
   await alice.get('tournament-pairing').tap();
   await s.read(bringToFront, 'bob');

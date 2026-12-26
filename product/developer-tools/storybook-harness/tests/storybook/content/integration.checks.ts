@@ -126,9 +126,7 @@ for (const sample of [
     await open(page, sample.story, 390);
     const owner = page.locator(sample.owner);
     await expect(owner).toHaveCount(1);
-    const label = owner
-      .locator('p:not([aria-hidden="true"] p)')
-      .filter({ hasText: sample.label });
+    const label = owner.getByText(sample.label, { exact: true });
     await expect(label).toBeVisible();
     expect(await textBounds(label)).toEqual([]);
     const box = await owner.boundingBox();
@@ -137,6 +135,18 @@ for (const sample of [
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   });
+
+// regression: nightly-loading-feedback-label-not-paragraph
+test('storybook integration: loading feedback keeps the Saving label visible', async ({
+  page,
+}) => {
+  await open(page, 'components-inputs-button--loading', 390);
+  const owner = page.locator('button.btn');
+  await expect(owner).toHaveCount(1);
+  const label = owner.getByText('Saving…', { exact: true });
+  await expect(label).toBeVisible();
+  expect(await textBounds(label)).toEqual([]);
+});
 
 // regression: friend-long-name-escapes-profile
 for (const width of [390, 768, 1440])

@@ -104,8 +104,7 @@ function SpacePeopleActions(props: {
  */
 export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
-  const presenceOnly = () =>
-    session?.following || (props.page.area === 'people' && session?.paused);
+  const presenceOnly = () => session?.following === true;
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
@@ -132,19 +131,17 @@ export function SpaceManagement(props: Props): JSX.Element {
             loading={
               presenceOnly() || session?.readOnly === true ? false : isLoading()
             }
-            presenceOnly={presenceOnly() || session?.readOnly === true}
+            presenceOnly={presenceOnly()}
             onRemove={
               session?.readOnly ? undefined : (person) => setRemoving(person)
             }
             actions={
-              session?.readOnly ? undefined : (
-                <SpacePeopleActions
-                  spaceId={props.spaceId}
-                  spaceName={props.spaceName}
-                  listedIds={listedIds()}
-                  hostId={host()?.profileId ?? null}
-                />
-              )
+              <SpacePeopleActions
+                spaceId={props.spaceId}
+                spaceName={props.spaceName}
+                listedIds={listedIds()}
+                hostId={host()?.profileId ?? null}
+              />
             }
           />
         }
