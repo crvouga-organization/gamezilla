@@ -29,6 +29,31 @@ function lineOf(code: string, offset: number): number {
   return line;
 }
 
+function blankCssComments(source: string): string {
+  const parts: string[] = [];
+  let cursor = 0;
+  for (let step = 0; step < source.length; step += 1) {
+    if (cursor >= source.length) break;
+    const open = source.indexOf('/*', cursor);
+    if (open === -1) {
+      parts.push(source.slice(cursor));
+      cursor = source.length;
+      break;
+    }
+    const close = source.indexOf('*/', open + 2);
+    if (close === -1) {
+      parts.push(source.slice(cursor));
+      cursor = source.length;
+      break;
+    }
+    parts.push(source.slice(cursor, open));
+    parts.push(source.slice(open, close + 2).replace(/[^\n]/g, ' '));
+    cursor = close + 2;
+  }
+  if (cursor < source.length) parts.push(source.slice(cursor));
+  return parts.join('');
+}
+
 function declarationOf(text: string, line: number): CssDeclaration | undefined {
   const colon = text.indexOf(':');
   if (colon < 0) return undefined;
@@ -42,9 +67,7 @@ function declarationOf(text: string, line: number): CssDeclaration | undefined {
 }
 
 export function parseCssRules(source: string): readonly CssRule[] {
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
-    comment.replace(/[^\n]/g, ' ')
-  );
+  const code = blankCssComments(source);
   const rules: CssRule[] = [];
   const stack: OpenBlock[] = [];
   let pendingFrom = 0;
@@ -164,8 +187,19 @@ export function materialViolations(
   return out;
 }
 
-const SCRIPTED_KEY =
-  /(?:^\s*|[{,]\s*)(?:['"]([a-z-]+)['"]|(boxShadow|textShadow|backdropFilter|backgroundImage|borderRadius|fontSize|fontWeight|fontFamily))\s*:\s*(.*)$/;
+const SCRIPTED_CAMEL_KEYS = [
+  'boxShadow',
+  'textShadow',
+  'backdropFilter',
+  'backgroundImage',
+  'borderRadius',
+  'fontSize',
+  'fontWeight',
+  'fontFamily',
+] as const;
+const WHITESPACE = /\s/;
+const LINE_TERMINATOR = /[\n\r\u2028\u2029]/;
+const QUOTED_KEY_CHAR = /[a-z-]/;
 const PAINT_KEYS = new Set([
   'box-shadow',
   'text-shadow',
@@ -200,6 +234,74 @@ function leaksRawValue(key: string, value: string): boolean {
     : GEOMETRY_KEYS.has(key) && STATIC_LITERAL.test(value);
 }
 
+function skipWhitespace(text: string, from: number): number {
+  for (let index = from; index < text.length; index += 1) {
+    if (!WHITESPACE.test(text[index] ?? '')) return index;
+  }
+  return text.length;
+}
+
+function readQuotedKey(
+  line: string,
+  from: number
+): { readonly key: string; readonly next: number } | undefined {
+  const quote = line[from];
+  if (quote !== "'" && quote !== '"') return undefined;
+  let index = from + 1;
+  for (let step = 0; step < line.length; step += 1) {
+    if (index >= line.length || !QUOTED_KEY_CHAR.test(line[index] ?? '')) break;
+    index += 1;
+  }
+  if (index === from + 1) return undefined;
+  const close = line[index];
+  if (close !== "'" && close !== '"') return undefined;
+  return { key: line.slice(from + 1, index), next: index + 1 };
+}
+
+function readCamelKey(
+  line: string,
+  from: number
+): { readonly key: string; readonly next: number } | undefined {
+  for (const key of SCRIPTED_CAMEL_KEYS) {
+    if (line.startsWith(key, from)) return { key, next: from + key.length };
+  }
+  return undefined;
+}
+
+function lineRemainder(line: string, from: number): string | undefined {
+  const rest = line.slice(from);
+  const body = rest.endsWith('\n') ? rest.slice(0, -1) : rest;
+  if (LINE_TERMINATOR.test(body)) return undefined;
+  return body;
+}
+
+function scriptedKeyAt(
+  line: string,
+  from: number
+): { readonly key: string; readonly value: string } | undefined {
+  const parsed = readQuotedKey(line, from) ?? readCamelKey(line, from);
+  if (parsed === undefined) return undefined;
+  const colon = skipWhitespace(line, parsed.next);
+  if (line[colon] !== ':') return undefined;
+  const value = lineRemainder(line, skipWhitespace(line, colon + 1));
+  if (value === undefined) return undefined;
+  return { key: parsed.key, value };
+}
+
+function matchScriptedKey(
+  line: string
+): { readonly key: string; readonly value: string } | undefined {
+  const atStart = scriptedKeyAt(line, skipWhitespace(line, 0));
+  if (atStart !== undefined) return atStart;
+  for (let index = 0; index < line.length; index += 1) {
+    const ch = line[index];
+    if (ch !== '{' && ch !== ',') continue;
+    const found = scriptedKeyAt(line, skipWhitespace(line, index + 1));
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
 export function scriptedPaintViolations(
   path: string,
   source: string
@@ -208,10 +310,10 @@ export function scriptedPaintViolations(
   const out: string[] = [];
   const lines = source.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const match = SCRIPTED_KEY.exec(lines[i] ?? '');
-    const key = match?.[1] ?? match?.[2];
-    if (match === null || key === undefined) continue;
-    const value = (match[3] ?? '').trim();
+    const match = matchScriptedKey(lines[i] ?? '');
+    if (match === undefined) continue;
+    const key = match.key;
+    const value = match.value.trim();
     if (!leaksRawValue(key, value)) continue;
     out.push(
       `${path}:${i + 1}: scripted "${key}" — surface paint and geometry are the design system's: set a custom property the stylesheet reads, or add a component variant`

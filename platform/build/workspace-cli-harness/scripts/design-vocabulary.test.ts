@@ -301,3 +301,69 @@ describe('designVocabularyViolations: theme and container invariants', () => {
     ).toEqual([]);
   });
 });
+
+function violationHeads(
+  text: string,
+  path = 'src/screen.tsx'
+): readonly string[] {
+  return hits(text, path).map((line) => line.split(' — ')[0] ?? line);
+}
+
+describe('designVocabularyViolations: linear-time scanning', () => {
+  test('handles unclosed string literals with repeated escaped quotes in linear time', () => {
+    const singleUnclosed = `const a = '${"\\'".repeat(50_000)}`;
+    const doubleUnclosed = `const b = "${'\\"'.repeat(50_000)}`;
+    const templateUnclosed = `const c = \`${'\\`'.repeat(50_000)}`;
+
+    expect(hits(singleUnclosed, 'src/a.ts')).toEqual([]);
+    expect(hits(doubleUnclosed, 'src/a.ts')).toEqual([]);
+    expect(hits(templateUnclosed, 'src/a.ts')).toEqual([]);
+    expect(violationHeads(`${singleUnclosed} "text-xs"`, 'src/a.ts')).toEqual([
+      'src/a.ts:1: ad-hoc type "text-xs"',
+    ]);
+    expect(violationHeads(`${doubleUnclosed} 'text-xs'`, 'src/a.ts')).toEqual([
+      'src/a.ts:1: ad-hoc type "text-xs"',
+    ]);
+    expect(violationHeads(`${templateUnclosed} "text-xs"`, 'src/a.ts')).toEqual(
+      ['src/a.ts:1: ad-hoc type "text-xs"']
+    );
+    expect(violationHeads(`const ok = 'it\\'s text-xs';`, 'src/a.ts')).toEqual([
+      'src/a.ts:1: ad-hoc type "text-xs"',
+    ]);
+  });
+
+  test('checks product markup paths with repeated /src/ segments in linear time', () => {
+    const prefix = `src/${'/src/'.repeat(50_000)}`;
+    const markup = 'export const A = () => <div />;';
+
+    expect(hits(markup, `${prefix}screen.ts`)).toEqual([]);
+    expect(violationHeads(markup, `${prefix}screen.tsx`)).toEqual([
+      `${prefix}screen.tsx:1: raw element <div>`,
+    ]);
+    expect(hits(markup, 'mysrc/screen.tsx')).toEqual([]);
+  });
+
+  test('strips CSS block comments in linear time even when unclosed', () => {
+    const unclosed = `/*${'a/*'.repeat(50_000)}`;
+    const tokensCss = (text: string) =>
+      designVocabularyViolations(
+        [{ path: 'src/tokens.css', text }],
+        'design-system'
+      );
+
+    expect(tokensCss(unclosed)).toEqual([]);
+    expect(
+      tokensCss(
+        `/* [data-testid]\n[data-testid] */\n[data-testid="x"] { color: red; }\n${unclosed}`
+      )
+    ).toEqual([
+      'src/tokens.css:3: test identifiers cannot select presentation',
+    ]);
+    expect(
+      violationHeads('/*/*/ .a { color: #fff; }', 'src/a.module.css')
+    ).toEqual(['src/a.module.css:1: raw color "#fff"']);
+    expect(violationHeads('/*/#fff', 'src/a.module.css')).toEqual([
+      'src/a.module.css:1: raw color "#fff"',
+    ]);
+  });
+});
