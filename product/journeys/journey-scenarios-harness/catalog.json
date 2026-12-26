@@ -693,6 +693,12 @@
       "replays": "f2d41f67b43edacc",
       "minimumSteps": 5
     },
+    "host-stepped-out-counted-as-viewing": {
+      "target": "journeys/spaces",
+      "invariant": "spaces.viewers-agree-on-who-is-there",
+      "replays": "339ed906429233ea",
+      "minimumSteps": 12
+    },
     "open-space-is-called-missing-on-a-slow-phone": {
       "target": "journeys/spaces",
       "invariant": "app.offered-actions-finish",

@@ -58,6 +58,7 @@ export async function replayCorpus(
       key: regression.id,
       replay: regression.replay,
       fidelity,
+      invariant: regression.invariant,
       subject: regression,
     }))
   );

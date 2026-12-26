@@ -38,6 +38,7 @@ export function counterexamplePlays(
         key: `issue-${String(finding.issue.number)}-${String(attempt + 1)}`,
         replay: finding.record.replay,
         fidelity,
+        invariant: finding.record.invariant,
         subject: finding,
       }))
     );

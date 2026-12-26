@@ -114,3 +114,29 @@ test('unavailable observations survive a round trip through the player', async (
     readReplayed(JSON.parse(JSON.stringify([result])))[0]?.outcome?.unsupported
   ).toEqual(unsupported);
 });
+
+test('an unrelated observation gap does not make a passing replay of another invariant unsupported', async () => {
+  const unsupported = { 'other.unseen': 'cannot be observed here' };
+  const target = {
+    ...LOADED_DICE,
+    play: async (...args: Parameters<typeof LOADED_DICE.play>) => ({
+      ...(await LOADED_DICE.play(...args)),
+      unsupported,
+    }),
+  };
+  const unrelated = await replayed(
+    { ...rolled(4), invariant: 'dice.in-range' },
+    [target],
+    UNLIMITED
+  );
+  expect(unrelated.verdict).toBe('passes');
+  expect(unrelated.outcome?.unsupported).toEqual(unsupported);
+
+  const same = await replayed(
+    { ...rolled(4), invariant: 'other.unseen' },
+    [target],
+    UNLIMITED
+  );
+  expect(same.verdict).toBe('unsupported');
+  expect(same.detail).toBe('other.unseen: cannot be observed here');
+});
