@@ -12,7 +12,7 @@ import {
   stakesOf,
 } from '@product/game-matchmaking-shared/match-choice';
 import { GameCommand } from '@product/game-ui-client/game-command';
-import { PreparationStep } from '@product/game-ui-client/game-lobby';
+import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
 import {
   GameSetupMode,
