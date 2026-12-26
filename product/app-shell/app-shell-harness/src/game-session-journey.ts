@@ -94,7 +94,7 @@ export async function resignGameSession(ui: Driver): Promise<void> {
     await tap(ui, 'game-session-commands');
   await tap(ui, 'game-session-resign');
   await tap(ui, 'game-session-resign-confirm');
-  await tap(ui, 'game-session-resign-done');
+  await expectVisible(ui, 'game-result-close');
 }
 
 export async function expectBlackWinsByResignation(ui: Driver): Promise<void> {

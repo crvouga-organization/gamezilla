@@ -182,7 +182,7 @@ function useFrameNavigation(
   play: ReturnType<typeof useFramePlay>
 ) {
   const model = props.model;
-  return useLeavePlay(
+  const leave = useLeavePlay(
     model,
     () => play().canResign || play().heldResign,
     props.onBackFromBoard,
@@ -196,10 +196,35 @@ function useFrameNavigation(
       close: model.putAway,
     }
   );
+  return {
+    ...leave,
+    back: () => {
+      const game = model.current();
+      if (
+        props.mode === 'vs-bot' &&
+        game?.mode === 'vs-bot' &&
+        model.aftermath.rematch()?.total === 1
+      ) {
+        model.putAway(game.id);
+        props.onBackFromBoard(false);
+        return;
+      }
+      leave.back();
+    },
+  };
 }
 
 function useBoardConfirm(model: GameSessionScreenModel) {
   const confirm = createFrameConfirm();
+  createEffect(
+    () =>
+      model.current()?.mode === 'vs-bot' &&
+      model.aftermath.rematch()?.total === 1,
+    (finishedSolo) => {
+      if (finishedSolo && untrack(confirm.asked)?.operation === 'resign')
+        confirm.close();
+    }
+  );
   createEffect(
     () => {
       const game = model.current();

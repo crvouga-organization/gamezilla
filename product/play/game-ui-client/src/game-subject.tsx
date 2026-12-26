@@ -3,7 +3,7 @@ import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
-import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo } from 'solid-js';
 import styles from './game-lobby/game-lobby.module.css';
 import { CurrentGame, gameMotif } from './game-tile/index';
@@ -387,6 +387,7 @@ function timeTerms(terms: Conditions): JSX.Element {
       </>
     );
   }
+  if (terms.play === 'bots' && terms.phase === 'entry') return null;
   const clock =
     terms.phase === 'setup' && terms.clock !== 'configurable'
       ? terms.clock
@@ -531,8 +532,9 @@ function OpponentStrength(props: { strength: Strength }) {
   const id = () => `play-bots-${props.strength.side}-difficulty`;
   return (
     <Show when={props.strength.levels.length > 1}>
-      <SetupChoice
-        label={t`Strength`}
+      <Choice
+        purpose="preference"
+        accessibleName={t`Difficulty`}
         dataSet={{ testid: id() }}
         options={props.strength.levels.map((key) => ({
           key,
@@ -545,7 +547,11 @@ function OpponentStrength(props: { strength: Strength }) {
           const difficulty = props.strength.levels.find(
             (each) => each === value
           );
-          if (difficulty !== undefined) props.strength.choose(difficulty);
+          if (
+            difficulty !== undefined &&
+            difficulty !== props.strength.selected
+          )
+            props.strength.choose(difficulty);
         }}
       />
     </Show>
