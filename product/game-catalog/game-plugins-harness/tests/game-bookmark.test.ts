@@ -93,6 +93,7 @@ async function checkBookmarks(s: OpenHarness, final: string) {
 
   await s.read(bringToFront, 'alice');
   await openReplayMenu();
+  await back.expect.text('Saved games');
   await bookmark.expect.text('Remove from saved');
   await bookmark.tap();
   await bookmark.expect.text('Save game');
