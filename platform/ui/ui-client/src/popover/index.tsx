@@ -13,10 +13,7 @@ import {
   untrack,
 } from 'solid-js';
 import type { FloatingMenuPlacement } from '../floating-menu-position';
-import {
-  floatingMenuBounds,
-  naturalPanelHeight,
-} from '../floating-menu-position';
+import { naturalPanelHeight } from '../floating-menu-position';
 import { observeElementResize } from '../observe-element-resize';
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
@@ -28,6 +25,15 @@ import {
 } from '../surface-stack/index';
 import { useThemeLayout } from '../theme-context/index';
 
+import {
+  type CloseReason,
+  PopoverAnchor,
+  popoverGeometry,
+  popoverStyle,
+  popoverTrigger,
+  popoverViewport,
+  WIDTH,
+} from './anchored';
 export type PopoverTriggerProps = {
   readonly onPress: () => void;
   readonly 'aria-haspopup': 'dialog';
@@ -56,16 +62,6 @@ export type PopoverProps = {
   /** Rendered as `data-testid` on the panel. */
   testId?: string | undefined;
 };
-
-const WIDTH: Readonly<Record<PopoverSize, number>> = {
-  sm: 240,
-  md: 320,
-  lg: 400,
-};
-
-const NO_INSETS = { top: 0, bottom: 0 };
-
-type CloseReason = 'escape' | 'trigger' | 'outside';
 
 function contains(root: Element | undefined, target: EventTarget | null) {
   return root !== undefined && target instanceof Node && root.contains(target);
@@ -96,52 +92,6 @@ function usePopoverLifecycle(args: {
       unsubscribe();
     };
   });
-}
-
-function popoverViewport(
-  host: { readonly width: number; readonly height: number },
-  layoutSize: { readonly width: number; readonly height: number }
-): { readonly width: number; readonly height: number } {
-  return {
-    width: host.width > 0 ? host.width : layoutSize.width,
-    height: host.height > 0 ? host.height : layoutSize.height,
-  };
-}
-
-function popoverGeometry(args: {
-  anchor: LayoutRect;
-  placement: FloatingMenuPlacement;
-  requestedWidth: number;
-  menuHeight: number;
-  viewport: { readonly width: number; readonly height: number };
-}): {
-  readonly top: number;
-  readonly left: number;
-  readonly width: number;
-  readonly maxHeight: number;
-} {
-  return floatingMenuBounds({
-    anchor: args.anchor,
-    menuHeight: args.menuHeight,
-    menuWidth: args.requestedWidth,
-    insets: NO_INSETS,
-    placement: args.placement,
-    viewport: args.viewport,
-  });
-}
-
-function popoverStyle(geometry: {
-  readonly top: number;
-  readonly left: number;
-  readonly width: number;
-  readonly maxHeight: number;
-}): JSX.CSSProperties {
-  return {
-    top: `${geometry.top}px`,
-    left: `${geometry.left}px`,
-    width: `${geometry.width}px`,
-    'max-height': `${geometry.maxHeight}px`,
-  };
 }
 
 type PopoverPanelProps = {
@@ -212,24 +162,6 @@ function PopoverPanel(props: PopoverPanelProps): JSX.Element {
       </OnColorReset>
     </div>
   );
-}
-
-function popoverTrigger(args: {
-  id: string;
-  open: () => boolean;
-  close: (reason: CloseReason) => void;
-  setOpen: (next: boolean) => void;
-}): PopoverTriggerProps {
-  return {
-    onPress: () => (args.open() ? args.close('trigger') : args.setOpen(true)),
-    'aria-haspopup': 'dialog',
-    get 'aria-expanded'() {
-      return args.open();
-    },
-    get 'aria-controls'() {
-      return args.open() ? args.id : undefined;
-    },
-  };
 }
 
 function PopoverPanelSlot(props: {
@@ -304,35 +236,6 @@ function createPopoverOpenState(props: PopoverProps) {
     props.onOpenChange?.(next);
   };
   return { open, setOpen };
-}
-
-function PopoverTriggerView(props: {
-  trigger: (trigger: PopoverTriggerProps) => JSX.Element;
-  triggerProps: PopoverTriggerProps;
-}): JSX.Element {
-  return <>{props.trigger(props.triggerProps)}</>;
-}
-
-function PopoverAnchor(props: {
-  anchorWidth: PopoverProps['anchorWidth'];
-  setAnchor: (el: HTMLElement) => void;
-  trigger: (trigger: PopoverTriggerProps) => JSX.Element;
-  triggerProps: PopoverTriggerProps;
-}): JSX.Element {
-  return (
-    <span
-      ref={props.setAnchor}
-      class={
-        props.anchorWidth === 'fill' ? 'box w-full' : 'inline-flex self-start'
-      }
-      data-component={componentId('PopoverAnchor')}
-    >
-      <PopoverTriggerView
-        trigger={props.trigger}
-        triggerProps={props.triggerProps}
-      />
-    </span>
-  );
 }
 
 /** Opens a labelled panel next to the control that triggered it. */

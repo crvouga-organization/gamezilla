@@ -5,7 +5,7 @@ import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';
 
 export type GameFrameOptionsProps = {
-  readonly options: readonly GameOptionGroup[];
+  readonly options: readonly GameOptionGroup<JSX.Element>[];
   readonly position: string;
   readonly editable: boolean;
   /** Applies a configuration choice; rejects when it is refused. */
@@ -24,6 +24,7 @@ export function GameFrameOptions(props: GameFrameOptionsProps): JSX.Element {
                 id={choice().id}
                 label={choice().label()}
                 value={choice().read(props.position)}
+                gamePosition={props.position}
                 options={choice().options}
                 save={
                   props.editable

@@ -1,5 +1,6 @@
 import { type JSX, Portal } from '@solidjs/web';
 import { createEffect, createSignal } from 'solid-js';
+import { observeElementResize } from '../observe-element-resize';
 import {
   useContainedPortalHost,
   useOverlayPortalHostFrame,
@@ -8,35 +9,72 @@ import { useThemeLayout } from '../theme-context/index';
 import type { TooltipPlacement } from '../tooltip/index';
 import styles from '../tooltip/tooltip.module.css';
 
+const gap = 10;
+
+function placeAbove(
+  rect: DOMRect,
+  size: DOMRect,
+  boundsHeight: number,
+  placement: TooltipPlacement
+) {
+  const roomAbove = rect.top - 8;
+  const roomBelow = boundsHeight - rect.bottom - 8;
+  return placement.startsWith('top')
+    ? roomAbove >= size.height + gap || roomAbove > roomBelow
+    : roomBelow < size.height + gap && roomAbove > roomBelow;
+}
+
+function relativeRect(rect: DOMRect, frame: { x: number; y: number }) {
+  return new DOMRect(
+    rect.left - frame.x,
+    rect.top - frame.y,
+    rect.width,
+    rect.height
+  );
+}
+
 function computeTooltipPosition(args: {
   readonly rect: DOMRect;
   readonly size: DOMRect;
   readonly placement: TooltipPlacement;
   readonly boundsWidth: number;
   readonly boundsHeight: number;
-}): JSX.CSSProperties {
+}) {
   const { rect, size, placement, boundsWidth, boundsHeight } = args;
-  const above = placement.startsWith('top');
+  const above = placeAbove(rect, size, boundsHeight, placement);
+  let side = above ? 'top' : 'bottom';
   let left = rect.left + (rect.width - size.width) / 2;
   if (placement.endsWith('-start')) left = rect.left;
   if (placement.endsWith('-end')) left = rect.right - size.width;
-  let top = above ? rect.top - size.height - 6 : rect.bottom + 6;
-  if (placement === 'left') {
-    left = rect.left - size.width - 8;
+  let top = above ? rect.top - size.height - gap : rect.bottom + gap;
+  if (
+    placement === 'left' &&
+    Math.max(rect.left, boundsWidth - rect.right) >= size.width + gap + 8
+  ) {
+    side = rect.left >= size.width + gap + 8 ? 'left' : 'right';
+    left = side === 'left' ? rect.left - size.width - gap : rect.right + gap;
     top = rect.top + (rect.height - size.height) / 2;
   }
   const x = Math.max(8, Math.min(left, boundsWidth - size.width - 8));
   const y = Math.max(8, Math.min(top, boundsHeight - size.height - 8));
-  return { translate: `${x}px ${y}px` };
+  return {
+    side,
+    style: {
+      translate: `${x}px ${y}px`,
+      '--tip-x': `${rect.left + rect.width / 2 - x}px`,
+      '--tip-y': `${rect.top + rect.height / 2 - y}px`,
+    },
+  };
 }
 
 function scheduleTooltipPosition(args: {
   readonly view: Window | null;
   readonly scrollTarget: ParentNode | undefined;
   readonly immediate: boolean;
+  readonly bubble: HTMLElement | undefined;
   readonly update: () => void;
 }): () => void {
-  const { view, scrollTarget, immediate, update } = args;
+  const { view, scrollTarget, immediate, update, bubble } = args;
   let pendingFrame: number | null = null;
   const schedule = () => {
     if (view === null || typeof view.requestAnimationFrame !== 'function') {
@@ -51,8 +89,10 @@ function scheduleTooltipPosition(args: {
   };
   if (immediate) update();
   else schedule();
+  const stop = bubble ? observeElementResize(bubble, schedule) : undefined;
   scrollTarget?.addEventListener('scroll', schedule, true);
   return () => {
+    stop?.();
     if (pendingFrame !== null && view !== null)
       view.cancelAnimationFrame(pendingFrame);
     scrollTarget?.removeEventListener('scroll', schedule, true);
@@ -64,11 +104,12 @@ function useFloatingTooltipPosition(args: {
   readonly anchor: () => HTMLElement | undefined;
   readonly placement: () => TooltipPlacement;
   readonly bubble: () => HTMLDivElement | undefined;
-}): () => JSX.CSSProperties {
+}) {
   const containedPortalHost = useContainedPortalHost();
   const hostFrame = useOverlayPortalHostFrame();
   const { layout } = useThemeLayout();
-  const [position, setPosition] = createSignal<JSX.CSSProperties>({});
+  const [position, setPosition] =
+    createSignal<ReturnType<typeof computeTooltipPosition>>();
   let positioned = false;
   const shown = () =>
     args.visible()
@@ -96,6 +137,7 @@ function useFloatingTooltipPosition(args: {
       view: anchor?.ownerDocument.defaultView ?? null,
       scrollTarget: contained?.parentElement ?? anchor?.ownerDocument,
       immediate: !positioned,
+      bubble: args.bubble(),
       update: () => {
         const rect = anchor?.getBoundingClientRect();
         const el = args.bubble();
@@ -103,7 +145,7 @@ function useFloatingTooltipPosition(args: {
         positioned = true;
         setPosition(
           computeTooltipPosition({
-            rect,
+            rect: contained ? relativeRect(rect, frame) : rect,
             size: el.getBoundingClientRect(),
             placement,
             boundsWidth,
@@ -141,7 +183,8 @@ export function FloatingTooltip(props: {
           'box fixed left-0 top-0 pointer-events-none w-max max-w-full',
           { [styles['floating-layer'] ?? '']: true },
         ]}
-        style={position()}
+        data-side={position()?.side}
+        style={position()?.style}
         data-component="FloatingTooltip"
       >
         {props.children}

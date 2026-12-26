@@ -14,6 +14,7 @@ test('a loading permission surface does not count as a completed search', async 
   await startMultiplayerSearch('5+0')(ui);
   expect(taps).toEqual([
     Handles.navBack,
+    'multiplayer-clock-select',
     'multiplayer-time-control-5-0',
     'multiplayer-find',
   ]);
@@ -69,6 +70,7 @@ test('a monitor left in an unfinished game retires it before finding a new oppon
     'multiplayer-confirm',
     'multiplayer-dismiss',
     Handles.navBack,
+    'multiplayer-clock-select',
     'multiplayer-time-control-5-0',
     'multiplayer-find',
   ]);
@@ -80,6 +82,7 @@ test('a pre-existing search waits for its accepted waiting row before the next p
   await establishMultiplayerSearch('5+0')(ui);
   expect(taps).toEqual([
     Handles.navBack,
+    'multiplayer-clock-select',
     'multiplayer-time-control-5-0',
     'multiplayer-find',
     'waiting-row-shown',
@@ -90,11 +93,12 @@ test('a pre-existing search waits for its accepted waiting row before the next p
 test('a previous 2+1 choice is changed to the requested 5+0 before finding an opponent', async () => {
   const { ui, taps } = loadingScreen();
   await startMultiplayerSearch('5+0')(ui);
-  expect(
-    await ui.get('multiplayer-time-control-5-0').attribute('aria-pressed')
-  ).toBe('true');
+  expect(await ui.get('multiplayer-clock-select').attribute('data-value')).toBe(
+    '5+0'
+  );
   expect(taps).toEqual([
     Handles.navBack,
+    'multiplayer-clock-select',
     'multiplayer-time-control-5-0',
     'multiplayer-find',
   ]);

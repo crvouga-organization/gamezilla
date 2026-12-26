@@ -59,15 +59,22 @@ function chrome(status: SpaceDetailStatus): SpaceScreenChromeValue {
 
 function renderFrame(
   status: SpaceDetailStatus | (() => SpaceDetailStatus),
-  screen: () => JSX.Element
+  screen: () => JSX.Element,
+  people: () => SpaceScreenChromeValue['people'] = () => chrome('ready').people,
+  time = createHarnessClock()
 ) {
-  const time = createHarnessClock();
   return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext scope="content" viewport={{ width: 390, height: 800 }}>
         <SpaceScreenChromeValueProvider
           value={{
             ...chrome('ready'),
+            get presentPeople() {
+              return people().map((person) => ({
+                ...person,
+                active: person.status !== 'away',
+              }));
+            },
             get status() {
               return typeof status === 'string' ? status : status();
             },
@@ -233,4 +240,33 @@ test('the same spinner and space bar stay visible until a game with its own shel
   await waitFor(() => expect(view.queryByTestId('chess-board')).not.toBeNull());
   expect(view.queryByTestId(Handles.spaceLoading)).toBeNull();
   expect(view.container.querySelector('[data-space-row="stage"]')).toBeNull();
+});
+
+test('People announces actual arrivals and departures once without stealing focus', () => {
+  const time = createHarnessClock();
+  const me = chrome('ready').people;
+  const jordan = { id: 'j', kind: 'person' as const, name: 'Jordan' };
+  const [people, setPeople] = createSignal([...me, jordan]);
+  const view = renderFrame('ready', () => null, people, time);
+  const shown = () =>
+    [...document.querySelectorAll('[role="tooltip"]:not([aria-hidden])')].map(
+      (el) => el.textContent
+    );
+  flush();
+  expect(shown()).toEqual([]);
+  setPeople([...me, { ...jordan, name: 'Jo', status: 'away' }]);
+  flush();
+  expect(shown()).toEqual([]);
+  const focus = document.activeElement;
+  setPeople([...me]);
+  flush();
+  expect(shown()).toEqual(['Jo left']);
+  setPeople([...me, jordan]);
+  flush();
+  expect(shown()).toEqual(['Jordan joined']);
+  expect(document.activeElement).toBe(focus);
+  time.clock.advance(4000);
+  flush();
+  expect(shown()).toEqual([]);
+  view.unmount();
 });

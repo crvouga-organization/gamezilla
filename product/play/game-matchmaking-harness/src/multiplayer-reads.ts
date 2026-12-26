@@ -198,14 +198,52 @@ export async function multiplayerText(
     : null;
 }
 
+const SETUP_HELP = new Set([
+  'multiplayer-stakes-note',
+  'multiplayer-clock-budget',
+  'multiplayer-find-space',
+  'multiplayer-find-players',
+  'multiplayer-guide-points',
+  'multiplayer-unavailable',
+]);
+
 export async function shownMultiplayerText(
   s: ProductHarness,
   actor: string,
   target: string
 ): Promise<string | null> {
+  const rating =
+    target.startsWith('multiplayer-rating-') &&
+    target !== 'multiplayer-rating-change';
+  const needsHelp = rating || SETUP_HELP.has(target);
   await bringToFront(s, actor);
-  return onMultiplayerPlace(s, actor, multiplayerPlaceHolding(target), () =>
-    multiplayerText(s, actor, target)
+  return onMultiplayerPlace(
+    s,
+    actor,
+    multiplayerPlaceHolding(target),
+    async () => {
+      const ui = await actorUi(s, actor);
+      if (!needsHelp || (await ui.get(target).isVisible()))
+        return multiplayerText(s, actor, target);
+      const clock = ui.get('multiplayer-clock-select');
+      const clockHelp = ui.get('multiplayer-clock-guide');
+      const timed =
+        rating && ((await clockHelp.isVisible()) || (await clock.isVisible()));
+      const openPicker = timed && !(await clockHelp.isVisible());
+      if (openPicker) await clock.tap();
+      try {
+        const help = timed ? clockHelp : ui.get('multiplayer-guide');
+        if (!(await help.isVisible())) return null;
+        await help.tap();
+        try {
+          return await multiplayerText(s, actor, target);
+        } finally {
+          await ui.key('escape');
+        }
+      } finally {
+        if (openPicker) await ui.key('escape');
+      }
+    }
   );
 }
 

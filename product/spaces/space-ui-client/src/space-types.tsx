@@ -111,22 +111,6 @@ export type SpaceGame = {
   play?: SpaceGamePlay | undefined;
 };
 
-export function activityTone(event: SpaceUpdate['event']) {
-  switch (event) {
-    case 'arrived':
-    case 'back':
-      return 'arrival';
-    case 'left':
-    case 'removed':
-    case 'away':
-      return 'departure';
-    case 'stopped':
-      return 'ending';
-    default:
-      return 'game';
-  }
-}
-
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 
 export function spaceDataSet(

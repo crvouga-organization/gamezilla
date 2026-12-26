@@ -78,6 +78,7 @@ export function pagePlan(purpose: PagePurpose) {
 }
 
 export type EntrySubject =
+  | 'seat'
   | 'account'
   | 'creation'
   | 'availability'
@@ -88,6 +89,7 @@ export type EntrySubject =
   | 'current'
   | 'general';
 const subjects = {
+  seat: 'neutral',
   account: 'brand',
   creation: 'brand',
   availability: 'success',
@@ -282,6 +284,7 @@ const relationships = {
   settings: { columns: { base: 1, lg: 2 }, align: 'start', gap: 'lg' },
   attributes: { columns: 1, align: 'start', gap: 'md' },
   address: { columns: 2, gap: 'sm' },
+  presets: { columns: 3, gap: 'sm' },
   author: { columns: { base: 1, md: 2 }, align: 'start', gap: 'lg' },
   spaces: { columns: 2, gap: 'md' },
 } as const satisfies Record<string, GridProps>;

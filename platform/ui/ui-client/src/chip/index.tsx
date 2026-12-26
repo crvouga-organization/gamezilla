@@ -16,7 +16,9 @@ export function ChipFace(props: {
   return (
     <>
       <Show when={props.startIcon !== undefined}>
-        <div class="box h-4 items-center justify-center">{props.startIcon}</div>
+        <div class="box shrink-0 items-center justify-center">
+          {props.startIcon}
+        </div>
       </Show>
       <span class="text textLabel controlLabel text-center">{props.label}</span>
     </>
@@ -82,5 +84,36 @@ export function Chip(props: ChipProps): JSX.Element {
     >
       <ChipFace label={props.label} startIcon={props.startIcon} />
     </Toggle>
+  );
+}
+
+export type ChoiceArtwork = {
+  readonly solid?: boolean;
+  readonly lines: string;
+  readonly accent: string;
+};
+
+/** Decorative artwork shared by choice rows and compact chips. */
+export function ChoiceMark(props: { art: ChoiceArtwork; compact: boolean }) {
+  const size = () => (props.compact ? 26 : 40);
+  return (
+    <svg
+      aria-hidden="true"
+      data-choice-art=""
+      width={size()}
+      height={size()}
+      viewBox="0 0 32 32"
+      class="shrink-0"
+    >
+      <path
+        d={props.art.lines}
+        stroke="var(--ui-color-text)"
+        fill={props.art.solid ? 'var(--ui-color-text)' : 'none'}
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        stroke-width={props.art.solid ? 0 : 2.8}
+      />
+      <path d={props.art.accent} fill="var(--ui-color-warning)" />
+    </svg>
   );
 }

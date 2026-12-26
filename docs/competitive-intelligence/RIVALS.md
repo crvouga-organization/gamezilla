@@ -10,7 +10,7 @@ Most used first. Audience is US App Store ratings, Android downloads and the Tra
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | chess, connect-four, battleship, quoridor, hearts |  |  | 6,531 | 5 | 4 | 5 | 4 | 69 | 4 | 39 | allowed |
 | [CardGames.io](rivals/CARDGAMES_IO.md) | hearts, chess, battleship | 52,294 |  | 1,358 | 5 | 4 | 5 | 2 | 104 | 12 | 63 | allowed |
-| [Chess.com](rivals/CHESS_COM.md) | chess | 1,002,254 |  | 718 | 5 | 5 | 5 | 5 | 86 | 16 | 125 | manual-only |
+| [Chess.com](rivals/CHESS_COM.md) | chess | 1,002,254 |  | 718 | 5 | 5 | 5 | 5 | 86 | 16 | 128 | manual-only |
 | [Flow Free](rivals/FLOW_FREE.md) | numberlink | 411,592 | 100,000,000 |  | 5 | 5 | 5 | 3 | 35 | 4 | 20 | allowed |
 | [Lichess](rivals/LICHESS.md) | chess | 983 |  | 1,115 | 5 | 5 | 5 | 4 | 86 | 12 | 125 | manual-only |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | word-tiles | 252,430 | 1,000,000 | 169 | 5 | 4 | 5 | 4 | 80 | 3 | 17 | manual-only |

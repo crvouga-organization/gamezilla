@@ -51,8 +51,7 @@ function SpaceStoppedActions(props: {
 /**
  * A space the host stopped: what it was and who hosted it, centred on the
  * page, with the way back to Spaces. When this device kept any of its
- * activity, See activity sits beside the way back, since the top bar's
- * icon alone does not say what it opens.
+ * activity, See activity sits beside the way back.
  */
 export function SpaceStoppedScreenView(
   props: SpaceStoppedScreenViewProps
@@ -70,12 +69,10 @@ export function SpaceStoppedScreenView(
       <ClosedSpace
         name={props.title}
         leave={() => props.onBackToSpaces()}
-        onActivity={() => setActivityOpen(true)}
         references={{
           back: Handles.spaceBackToSpaces,
           name: Handles.spaceName,
           stopped: Handles.spaceStopped,
-          activity: Handles.spaceActivityButton,
         }}
       >
         <Recovery

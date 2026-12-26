@@ -59,7 +59,7 @@ function menu(options: {
   return renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext
-        scope="content"
+        scope="task"
         viewport={{ width: options.width, height: 900 }}
       >
         <GameHomeScreenView
@@ -87,13 +87,15 @@ function menu(options: {
 
 // regression: game-menu-tagline-repeats-rules
 test.each([390, 1440])(
-  'at %ipx the menu shows its subtitle once, and how to play is a direct row',
+  'at %ipx the menu keeps its subtitle in help, and how to play is a direct row',
   (width) => {
     const view = menu({
       width,
       lesson: LESSON,
       place: { screen: 'home' },
     });
+    expect(view.queryByText(TAGLINE)).toBeNull();
+    view.getByTestId('game-menu-help').click();
     expect(view.getAllByText(TAGLINE)).toHaveLength(1);
     expect(view.queryByText(PROMPT)).toBeNull();
 
@@ -340,6 +342,7 @@ test('a game that says nothing about how to play offers no such row', () => {
   });
 
   expect(view.queryByTestId('game-choice-how-to-play')).toBeNull();
+  view.getByTestId('game-menu-help').click();
   expect(view.getAllByText(TAGLINE)).toHaveLength(1);
   view.unmount();
 });

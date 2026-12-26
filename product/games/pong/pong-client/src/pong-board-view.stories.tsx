@@ -8,6 +8,7 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import { GamePreferencesDevice } from '@product/game-menu-client/game-preferences-device';
 import {
+  ArenaSetup,
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   type GameTableStory,
@@ -26,7 +27,7 @@ import { createSignal } from 'solid-js';
 import { expect, fireEvent, fn, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PongBoardView } from './pong-board-view';
-import { pongBoardOf } from './pong-frame';
+import { pongBoardOf, pongFrame } from './pong-frame';
 import { pongGameClient } from './pong-game-client';
 import { PongJourney } from './pong-journey.example';
 import { PongLiveRally } from './pong-live-rally.example';
@@ -480,3 +481,22 @@ async function courtFeedbackGeometry({
     await expect(rect.bottom).toBeLessThanOrEqual(bounds.bottom);
   }
 }
+
+/** Pick a court before starting a match. */
+export const CourtPicker: Story = {
+  render: () => {
+    const [state, setState] = createSignal(
+      initialPongState(pongConfig(), () => 0)
+    );
+    return (
+      <ArenaSetup
+        gameId="pong"
+        title="Pong"
+        goal="Get the ball past your opponent."
+        options={pongFrame.options}
+        position={pongPositionCodec.encode(state())}
+        choose={(choice) => setState(configurePong(state(), choice) ?? state())}
+      />
+    );
+  },
+};

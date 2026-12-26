@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Radio, RadioGroup } from '@ui-sdk/solid/radio';
 import { createUniqueId, For, Show } from 'solid-js';
 import { CHIP_CLASS, Chip, ChipFace } from '../chip/index';
+import { FieldName } from '../field-label/index';
 import { useFormField } from '../form-field/index';
 import { useUiCue } from '../theme-context/index';
 
@@ -19,6 +20,7 @@ type ChipGroupCommonProps<K extends string> = {
   options: readonly ChipGroupOption<K>[];
   /** Section label above the chips; also names the group. */
   label?: JSX.Element | undefined;
+  help?: JSX.Element | undefined;
   /** Names the group when there is no visible `label`. */
   'aria-label'?: string | undefined;
   /** Disable every option. */
@@ -30,6 +32,8 @@ type ChipGroupCommonProps<K extends string> = {
 type ChipGroupSingleProps<K extends string = string> =
   ChipGroupCommonProps<K> & {
     selection?: 'single' | undefined;
+    /** Fit each label and icon first, then share the remaining row space. */
+    inline?: boolean | undefined;
     selected: K;
     onSelect: (key: K) => void;
   };
@@ -73,7 +77,7 @@ function SingleChips<K extends string>(props: {
   const cue = useUiCue();
   return (
     <RadioGroup
-      class="box flex-row flex-wrap gap-2"
+      class={['box flex-row gap-2', { 'flex-wrap': !props.group.inline }]}
       aria-label={props.group['aria-label']}
       aria-labelledby={props.labelledBy}
       value={props.group.selected}
@@ -96,7 +100,13 @@ function SingleChips<K extends string>(props: {
           <Radio
             value={option.key}
             disabled={option.disabled === true}
-            class={CHIP_CLASS}
+            class={[
+              CHIP_CLASS,
+              {
+                'flex-auto min-w-0 self-stretch min-h-11 px-3':
+                  props.group.inline,
+              },
+            ]}
             {...dataAttrs({ component: 'Chip', ...optionDataSet(option) })}
             render={(part, state) => (
               <button
@@ -182,7 +192,7 @@ export function ChipGroup<K extends string = string>(
   };
   return (
     <div
-      class="box gap-2 py-1"
+      class="box gap-1"
       {...dataAttrs({
         component: 'ChipGroup',
         selection: props.selection ?? 'single',
@@ -190,9 +200,9 @@ export function ChipGroup<K extends string = string>(
       })}
     >
       <Show when={props.label !== undefined}>
-        <span class="text textSectionLabel" id={labelId}>
+        <FieldName id={labelId} help={props.help}>
           {props.label}
-        </span>
+        </FieldName>
       </Show>
       <Show when={isMultiple(props) ? props : undefined}>
         {(group) => (

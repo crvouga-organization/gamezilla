@@ -1,4 +1,3 @@
-import { ChevronRightIcon } from '@platform/ui-client/icons';
 import {
   type ScreenRefreshHandler,
   useScreenRefresh,
@@ -7,15 +6,12 @@ import { useScreenFocus } from '@platform/ui-client/screen-focus';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { SpeechBubble } from '@platform/ui-client/speech-bubble';
-import { StackVertical } from '@platform/ui-client/stack';
-import { useUiCue } from '@platform/ui-client/theme-context';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createSignal, createUniqueId, For, Show } from 'solid-js';
-import { GameTile, useGameMotif } from '../game-tile/index';
+import { For, Show } from 'solid-js';
+import { GameTile, gameMotif, useGameMotif } from '../game-tile/index';
 import styles from './game-lobby.module.css';
 
 type GameModeFact = {
@@ -26,12 +22,14 @@ type GameModeFact = {
 };
 
 export type GameModeCardProps = {
-  /** The mode, above the game's name (`Game session`, `Rated match`). */
+  gameId?: string | undefined;
+  /** The mode or player count under the game name. */
   eyebrow: JSX.Element;
   /** The game's name: the screen's `h1`. */
   title: JSX.Element;
   /** One or two plain sentences on what is played and how it is won. */
   summary?: JSX.Element | undefined;
+  help?: JSX.Element;
   /** What is agreed, at a glance: up to three tiles in one row. */
   facts?: readonly GameModeFact[] | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -39,11 +37,10 @@ export type GameModeCardProps = {
 
 /**
  * `GameModeCard` -- what is about to be played, at the head of a lobby or a
- * search: the mode over the game's name, a line on the game, and what is
+ * search: the mode under the game's name, a line on the game, and what is
  * agreed (players, clock, rated or not) as a row of tiles. The game's
  * picture (`GameSubject`) stands beside its name, so the lobby opens
- * with the same face as the game's menu. It only reads; nothing on it is
- * pressed.
+ * with the same face as the game's menu. Optional rules are available from the help button.
  *
  * @example
  * ```tsx
@@ -63,20 +60,20 @@ export function GameModeCard(props: GameModeCardProps): JSX.Element {
       class={styles['mode']}
       {...dataAttrs({ component: 'GameModeCard', ...props.dataSet })}
     >
-      <div class={styles['modeHead']}>
-        <Show when={motif()}>
-          {(picture) => (
-            <span class={styles['modeArt']}>
-              <GameTile motif={picture()} size="cover" />
-            </span>
-          )}
-        </Show>
+      <div class={styles['modeHead']} data-layout="hero">
+        <span class={styles['modeArt']}>
+          <GameTile
+            motif={props.gameId ? gameMotif(props.gameId) : motif()}
+            size="cover"
+          />
+        </span>
         <div class={styles['modeWords']}>
-          <p class={`text textCaption ${styles['eyebrow']}`}>{props.eyebrow}</p>
-          <h1 class="text textTitle min-w-0 max-w-full break-words">
-            {props.title}
-          </h1>
+          <h1 class="text textTitle min-w-0 break-words">{props.title}</h1>
+          <div class={`text textCaption ${styles['eyebrow']}`}>
+            {props.eyebrow}
+          </div>
         </div>
+        <div class={styles['modeHelp']}>{props.help}</div>
       </div>
       <Show when={summary.present()}>
         <p class={`text textBody ${styles['summary']}`}>{summary.content()}</p>
@@ -342,41 +339,5 @@ function LobbyFoot(props: {
         </Show>
       </aside>
     </Show>
-  );
-}
-
-/** Keep the current choice in the lobby. Mount its editor only when requested. */
-export function GameSetupDetails(props: {
-  title: JSX.Element;
-  value?: JSX.Element;
-  testId: string;
-  children: JSX.Element;
-}): JSX.Element {
-  const cue = useUiCue();
-  const [open, setOpen] = createSignal(false);
-  const id = createUniqueId();
-  return (
-    <>
-      <SdkButton
-        type="button"
-        class={`${styles['details']} clickable clickableTint text textLabel`}
-        aria-controls={open() ? id : undefined}
-        aria-expanded={open() ? 'true' : 'false'}
-        data-testid={open() ? `${props.testId}-close` : props.testId}
-        onClick={() => {
-          cue('choose');
-          setOpen((value) => !value);
-        }}
-      >
-        {props.title}
-        <span class={styles['detailsValue']}>{props.value}</span>
-        <ChevronRightIcon size="md" />
-      </SdkButton>
-      <Show when={open()}>
-        <StackVertical id={id} gap="md">
-          {props.children}
-        </StackVertical>
-      </Show>
-    </>
   );
 }

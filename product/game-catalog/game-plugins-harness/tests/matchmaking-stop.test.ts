@@ -29,6 +29,7 @@ async function selectClock(s: OpenHarness) {
   await s.apply(givenGameSpace, actor);
   await s.apply(openFindingAnOpponent, actor, 'chess');
   const ui = await s.read(actorUi, actor);
+  await ui.get('multiplayer-clock-select').tap();
   await ui.get('multiplayer-time-control-5-0').tap();
   await ui.get('multiplayer-find').wait('enabled');
   return ui;
@@ -96,6 +97,7 @@ test.each([
     const first = await waitForSearch(s, '5+0', 'ended');
     expect(await s.read(waitingSearchCount)).toBe(0);
     const ui = await s.read(actorUi, actor);
+    await ui.get('multiplayer-clock-select').tap();
     await ui.get('multiplayer-time-control-5-0').tap();
     await ui.get('multiplayer-find').wait('enabled');
     await ui.get('multiplayer-find').tap();
@@ -134,6 +136,7 @@ test('Stop after a clock change ends the new search when its Find reply is delay
   const ui = await startSearch(s);
   await waitForSearch(s, '5+0', 'waiting');
   await ui.get('multiplayer-stop').tap();
+  await ui.get('multiplayer-clock-select').tap();
   await ui.get('multiplayer-time-control-3-0').tap();
   await waitForSearch(s, '5+0', 'ended');
   const net = await s.read((world) => world.harness.net);

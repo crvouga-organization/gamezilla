@@ -7,6 +7,8 @@ import { useModalTitleId } from '../modal-title-id/index';
 export type ResponsiveSurfaceHeaderProps = {
   /** When omitted, the row is close-only (X top-right) when closable. */
   title?: JSX.Element | undefined;
+  /** Interactive help beside the title, excluded from the dialog name. */
+  help?: JSX.Element | undefined;
   onClose: () => void;
   /** When `false`, omit the close control. Default `true`. */
   closable?: boolean | undefined;
@@ -44,12 +46,15 @@ export function ResponsiveSurfaceHeader(
         data-component="ResponsiveSurfaceHeader"
       >
         <Show when={hasTitle()}>
-          <h2
-            class="text textHeading break-words flex-1 min-w-0 text-text"
-            id={titleId}
-          >
-            {props.title}
-          </h2>
+          <div class="flex flex-row items-center gap-ui-xs flex-1 min-w-0">
+            <h2
+              class="text textHeading break-words shrink min-w-0 text-text"
+              id={titleId}
+            >
+              {props.title}
+            </h2>
+            {props.help}
+          </div>
         </Show>
         <Show when={closable()}>
           <CloseIconButton

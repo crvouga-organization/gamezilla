@@ -1,9 +1,10 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { GameInformation } from '@product/game-ui-client/game-activity';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { MatchSettings } from '@product/game-ui-client/game-subject';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
@@ -25,7 +26,7 @@ function shortLabel(text: string): string {
 }
 
 function optionValueLabel(
-  option: GameOptionGroup,
+  option: GameOptionGroup<JSX.Element>,
   position: string
 ): { readonly text: string; readonly changed: boolean } {
   if (option.kind === 'count') {
@@ -44,7 +45,7 @@ function optionValueLabel(
 }
 
 function rulesSummary(
-  groups: readonly GameOptionGroup[],
+  groups: readonly GameOptionGroup<JSX.Element>[],
   position: string
 ): string | undefined {
   if (groups.length === 0) return undefined;
@@ -56,7 +57,7 @@ function rulesSummary(
 
 export function primaryRuleOption(
   options: FrameOptions | null
-): GameOptionGroup | null {
+): GameOptionGroup<JSX.Element> | null {
   if (options === null) return null;
   return (
     options.groups.find(
@@ -93,27 +94,25 @@ export function FramePrimaryOption(props: {
 }
 
 function FrameOptionsSection(props: {
-  readonly groups: readonly GameOptionGroup[];
+  readonly groups: readonly GameOptionGroup<JSX.Element>[];
   readonly position: string;
   readonly editable: boolean;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <GameInformation topic="rules">
-      <Section purpose="form">
-        <Show when={!props.editable}>
-          <Narrative purpose="metadata">
-            <Trans>The host chooses these.</Trans>
-          </Narrative>
-        </Show>
-        <GameFrameOptions
-          options={props.groups}
-          position={props.position}
-          editable={props.editable}
-          apply={(choice) => props.onChoose({ operation: 'rules', choice })}
-        />
-      </Section>
-    </GameInformation>
+    <Section purpose="form" testId="game-session-setup-options">
+      <Show when={!props.editable}>
+        <Narrative purpose="metadata">
+          <Trans>The host chooses these.</Trans>
+        </Narrative>
+      </Show>
+      <GameFrameOptions
+        options={props.groups}
+        position={props.position}
+        editable={props.editable}
+        apply={(choice) => props.onChoose({ operation: 'rules', choice })}
+      />
+    </Section>
   );
 }
 
@@ -126,42 +125,34 @@ function ClockModeSection(props: {
   readonly increment: string;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
+  const selected = () => (props.clock.minutes === 0 ? 'untimed' : 'timed');
   return (
-    <Collection scope="topic" title={<Trans>Clock</Trans>}>
-      <FrameChoiceRow
-        choices={props.choices}
-        id="game-session-untimed"
-        title={<Trans>Play untimed</Trans>}
-        caption={<Trans>No clock for either side</Trans>}
-        selected={props.clock.minutes === 0}
-        operation={() => props.onChoose({ operation: 'untimed' })}
-      />
-      <FrameChoiceRow
-        choices={props.choices}
-        id="game-session-timed"
-        disabled={!validClock(props.minutes, props.increment)}
-        title={<Trans>Timed</Trans>}
-        caption={
-          <Show
-            when={validClock(props.minutes, props.increment)}
-            fallback={<Trans>Check the clock settings below.</Trans>}
-          >
-            <Trans>
-              {props.minutes} minutes a side, plus {props.increment} seconds a
-              move
-            </Trans>
-          </Show>
-        }
-        selected={props.clock.minutes > 0}
-        operation={() =>
-          props.onChoose({
-            operation: 'clock',
-            minutes: Number(props.minutes),
-            increment: Number(props.increment),
-          })
-        }
-      />
-    </Collection>
+    <SetupChoice
+      label={t`Time control`}
+      dataSet={{ testid: 'game-session-time' }}
+      value={selected()}
+      disabled={
+        props.choices.pending() !== null ||
+        (props.clock.minutes === 0 &&
+          !validClock(props.minutes, props.increment))
+      }
+      options={[
+        { key: 'untimed', label: t`Untimed`, testid: 'game-session-untimed' },
+        { key: 'timed', label: t`Timed`, testid: 'game-session-timed' },
+      ]}
+      change={(mode) => {
+        if (mode === selected()) return;
+        props.choices.choose(mode, () =>
+          mode === 'untimed'
+            ? props.onChoose({ operation: 'untimed' })
+            : props.onChoose({
+                operation: 'clock',
+                minutes: Number(props.minutes),
+                increment: Number(props.increment),
+              })
+        );
+      }}
+    />
   );
 }
 
@@ -170,7 +161,7 @@ function SidesSection(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <Collection scope="topic" title={<Trans>Sides</Trans>}>
+    <Collection scope="directory" title={<Trans>Sides</Trans>}>
       <FrameChoiceRow
         choices={props.choices}
         id="game-session-swap"
@@ -236,7 +227,7 @@ export function FrameAgreedSections(props: {
   readonly excludeOptionId?: string | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
-  const groups = (): readonly GameOptionGroup[] => {
+  const groups = (): readonly GameOptionGroup<JSX.Element>[] => {
     const all = props.options?.groups ?? [];
     return props.excludeOptionId === undefined
       ? all

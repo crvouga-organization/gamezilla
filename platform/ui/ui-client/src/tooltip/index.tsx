@@ -1,3 +1,4 @@
+import { useOptionalTimers } from '@platform/clock-client/solid';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
@@ -29,6 +30,8 @@ export type TooltipPlacement =
   | 'bottom-end';
 
 export type TooltipProps = {
+  /** Show a short update without moving focus, even on touch screens. */
+  callout?: { readonly text: string } | undefined;
   label: JSX.Element;
   children: JSX.Element;
   /** Static placement. Defaults to centered `bottom`. */
@@ -220,6 +223,7 @@ function bubbleClassMap(args: {
 }): Record<string, boolean> {
   const inline = args.floating !== true;
   return {
+    [styles['point'] ?? '']: true,
     [styles['bubble'] ?? '']: inline,
     [styles['floating'] ?? '']: !inline,
     ...inlinePlacementClasses(args.placement, inline),
@@ -227,32 +231,39 @@ function bubbleClassMap(args: {
   };
 }
 
-function realignBubble(
-  bubble: HTMLDivElement | undefined,
-  currentShift: number,
-  setShift: (value: number) => void
-): void {
-  const view = bubble?.ownerDocument.defaultView;
-  if (bubble === undefined || view == null) return;
+function inlinePosition(
+  bubble: HTMLDivElement,
+  anchor: HTMLElement | undefined,
+  currentShift: number
+) {
   const rect = bubble.getBoundingClientRect();
-  if (rect.width === 0) return;
-  const placed = {
+  const view = bubble.ownerDocument.defaultView;
+  const centered = {
     left: rect.left - currentShift,
     right: rect.right - currentShift,
   };
-  setShift(tooltipEdgeShift(placed, view.innerWidth));
+  const shift =
+    view && rect.width ? tooltipEdgeShift(centered, view.innerWidth) : 0;
+  const target = anchor?.getBoundingClientRect();
+  const tip = target
+    ? target.left + target.width / 2 - centered.left - shift
+    : undefined;
+  return { shift, tip };
 }
 
-function TooltipBubble(props: {
+type BubbleProps = {
   anchor: () => HTMLElement | undefined;
   controller: TooltipController;
   placement: () => TooltipPlacement;
   label: JSX.Element;
   dataSet: ComponentDataSet | undefined;
   floating: boolean | undefined;
-}) {
+};
+
+function TooltipBubble(props: BubbleProps) {
   let bubble: HTMLDivElement | undefined;
   const [shift, setShift] = createSignal(0);
+  const [tip, setTip] = createSignal<number>();
   createEffect(
     () =>
       props.controller.visible()
@@ -260,7 +271,11 @@ function TooltipBubble(props: {
         : null,
     (active) => {
       if (!active || !bubble) return undefined;
-      if (!active.floating) realignBubble(bubble, untrack(shift), setShift);
+      if (!active.floating) {
+        const pos = inlinePosition(bubble, props.anchor(), untrack(shift));
+        setShift(pos.shift);
+        setTip(pos.tip);
+      }
       const owner = bubble.ownerDocument;
       const dismiss = (event: KeyboardEvent) =>
         dismissOnEscape(event, active.controller, props.anchor());
@@ -276,9 +291,13 @@ function TooltipBubble(props: {
   return (
     <div
       ref={bubble}
-      style={{ translate: shift() === 0 ? undefined : `${shift()}px 0` }}
+      data-side={props.floating ? undefined : tooltipSide(props.placement())}
+      style={{
+        '--tip-x': tip() === undefined ? undefined : `${tip()}px`,
+        translate: shift() === 0 ? undefined : `${shift()}px 0`,
+      }}
       class={[
-        'box bg-surface-overlay border border-border shadow-float rounded-sm px-2 py-1 w-max max-w-60',
+        'box bg-surface-overlay border border-border shadow-float rounded-md w-max max-w-60',
         bubbleClassMap({
           floating: props.floating,
           placement: props.placement(),
@@ -309,16 +328,19 @@ function TooltipBubble(props: {
  * Controls inside read {@link useTooltipTrigger} for `show` / `hide` / `id`.
  *
  * The bubble floats above content like a menu: the `surface-overlay` fill,
- * one hairline, a 4px radius and `shadow-float`, with a `textCaption`
+ * a pointer, rounded corners and `shadow-float`, with a `textCaption`
  * label in full text color, at most 240px wide and two lines. It fades in
  * over 150ms; reduced motion shows it at once.
  */
 export function Tooltip(props: TooltipProps): JSX.Element {
   const id = `ui-tooltip-${createUniqueId()}`;
   const [visible, setVisible] = createSignal(false);
+  const [message, setMessage] = createSignal<string>();
+  const timers = useOptionalTimers();
 
   const dismiss = (): void => {
     setVisible(false);
+    setMessage(undefined);
   };
   const hide = (): void => {
     dismiss();
@@ -328,6 +350,22 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     claimActiveTooltip(dismiss);
     setVisible(true);
   };
+  createEffect(
+    () => props.callout,
+    (update) => {
+      if (!update) {
+        if (untrack(message)) hide();
+        return undefined;
+      }
+      show();
+      setMessage(update.text);
+      if (!timers) return undefined;
+      const timeout = timers.setTimeout(() => {
+        if (untrack(message)) hide();
+      }, 3600);
+      return () => timers.clearTimeout(timeout);
+    }
+  );
   onCleanup(() => releaseActiveTooltip(dismiss));
 
   const controller: TooltipController = { show, hide, id, visible };
@@ -339,7 +377,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
         controller={controller}
         enableFocus={props.enableFocus}
         placement={placement}
-        label={props.label}
+        label={message() ?? props.label}
         dataSet={props.dataSet}
         floating={props.floating}
       >

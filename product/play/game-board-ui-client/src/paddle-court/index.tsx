@@ -9,7 +9,7 @@ import {
   CourtPaddle,
 } from '@product/game-ui-client/game-tile/court-art';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { createUniqueId, For, Show } from 'solid-js';
 import {
   type CourtControls,
   type CourtSide,
@@ -381,5 +381,56 @@ export function PaddleCourt(props: PaddleCourtProps): JSX.Element {
         <HalfControls {...props} />
       </div>
     </div>
+  );
+}
+
+/** Draw the playable court and starting obstacles without input handlers. */
+export function CourtPreview(props: {
+  rules: {
+    width: number;
+    height: number;
+    paddleInset: number;
+    paddleWidth: number;
+    paddleHeight: number;
+    ballRadius: number;
+  };
+  obstacles: CourtObstacles;
+}) {
+  const id = createUniqueId();
+
+  return (
+    <svg
+      width="100%"
+      aria-hidden="true"
+      viewBox={`0 0 ${props.rules.width} ${props.rules.height}`}
+    >
+      <CourtLines />
+      <CourtObstaclesLayer
+        obstacles={props.obstacles}
+        height={props.rules.height}
+        testId={id}
+      />
+      <CourtPaddle
+        color="player1"
+        side="first"
+        x={props.rules.paddleInset}
+        y={props.rules.height / 2}
+        width={props.rules.paddleWidth * PADDLE_DRAWN_SCALE}
+        height={props.rules.paddleHeight}
+      />
+      <CourtPaddle
+        color="player2"
+        side="second"
+        x={props.rules.width - props.rules.paddleInset}
+        y={props.rules.height / 2}
+        width={props.rules.paddleWidth * PADDLE_DRAWN_SCALE}
+        height={props.rules.paddleHeight}
+      />
+      <CourtBall
+        x={props.rules.width / 2}
+        y={props.rules.height / 2}
+        radius={props.rules.ballRadius}
+      />
+    </svg>
   );
 }

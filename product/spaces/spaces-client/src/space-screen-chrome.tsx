@@ -31,6 +31,7 @@ import {
 import { spaceBackName } from './space-back-name';
 import { SpaceHostOfflineNotice } from './space-connection-notice';
 import { SpaceDeviceControlProvider } from './space-device-control-bar';
+import { SpaceGameInvites } from './space-management-context';
 import type { SpacePerson } from './space-person-view';
 import {
   useSpaceParticipants,
@@ -378,24 +379,26 @@ export function SpaceScreenChromeProvider(
   const value = spaceChromeValue(sources, props);
   return (
     <SpaceScreenChromeContext value={value}>
-      <SpaceLiveNoticeContext value={true}>
-        <SpaceDeviceControlProvider
-          runsRoom={value.runsRoom}
-          hostName={value.hostName}
-          hostOffline={value.hostOffline}
-          checking={props.status === 'loading' || props.checkingHost === true}
-        >
-          {props.children}
-          <SpaceScreenOverlays
-            spaceId={sources.spaceId()}
-            spaceName={sources.title()}
-            canManage={sources.canManage()}
-            canRename={sources.canRename()}
-            overlays={sources.overlays}
-            feed={sources.feed}
-          />
-        </SpaceDeviceControlProvider>
-      </SpaceLiveNoticeContext>
+      <SpaceGameInvites>
+        <SpaceLiveNoticeContext value={true}>
+          <SpaceDeviceControlProvider
+            runsRoom={value.runsRoom}
+            hostName={value.hostName}
+            hostOffline={value.hostOffline}
+            checking={props.status === 'loading' || props.checkingHost === true}
+          >
+            {props.children}
+            <SpaceScreenOverlays
+              spaceId={sources.spaceId()}
+              spaceName={sources.title()}
+              canManage={sources.canManage()}
+              canRename={sources.canRename()}
+              overlays={sources.overlays}
+              feed={sources.feed}
+            />
+          </SpaceDeviceControlProvider>
+        </SpaceLiveNoticeContext>
+      </SpaceGameInvites>
     </SpaceScreenChromeContext>
   );
 }
@@ -410,7 +413,7 @@ export function SpaceScreenChromeValueProvider(props: {
 }): JSX.Element {
   return (
     <SpaceScreenChromeContext value={props.value}>
-      {props.children}
+      <SpaceGameInvites>{props.children}</SpaceGameInvites>
     </SpaceScreenChromeContext>
   );
 }

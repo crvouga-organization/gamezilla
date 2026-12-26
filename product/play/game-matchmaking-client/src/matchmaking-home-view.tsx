@@ -5,7 +5,7 @@ import {
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { Allowance } from '@platform/ui-semantic-client/semantic-state';
 import {
   type PlayStakes,
@@ -27,7 +27,11 @@ import {
 } from './multiplayer-place-frame';
 import type { MultiplayerRatingView } from './multiplayer-ratings';
 import { MultiplayerRatingsView } from './multiplayer-ratings-view';
-import { MultiplayerTimeControlView } from './multiplayer-time-control-view';
+import {
+  ClockBudget,
+  type GamePreset,
+  MultiplayerTimeControlView,
+} from './multiplayer-time-control-view';
 import { ReturnOffer } from './return-to-game-offer';
 import type { UnfinishedGame } from './use-unfinished-game';
 
@@ -36,7 +40,7 @@ export type MultiplayerFindChoice = {
   readonly players: number;
   readonly timed: boolean;
   readonly customIncrement?: boolean | undefined;
-  readonly presets?: readonly { id: string; name: string }[] | undefined;
+  readonly presets?: readonly GamePreset[] | undefined;
   readonly timeControl: string;
   readonly fresh?: boolean | undefined;
   readonly stakes?: PlayStakes | undefined;
@@ -121,16 +125,10 @@ function PlayersNeeded(props: {
   return (
     <Show
       when={props.find.timed}
-      fallback={
-        <Trans>
-          A game needs {count()} players including you. Find {count() - 1} other
-          players.
-        </Trans>
-      }
+      fallback={<Trans>We’ll find {count() - 1} more players.</Trans>}
     >
       <Trans>
-        A game needs {count()} players including you. Find {count() - 1} other
-        players at the same clock choice.
+        We’ll find {count() - 1} more players who chose the same time.
       </Trans>
     </Show>
   );
@@ -147,20 +145,10 @@ function MatchNotes(props: {
         </Phrase>{' '}
       </Show>
       <Phrase purpose="citation" testId="multiplayer-find-space">
-        <Show
-          when={props.match.find.players > 2}
-          fallback={
-            <Trans>
-              The game opens in this space, where everyone can watch. Your
-              opponent plays from their own space.
-            </Trans>
-          }
-        >
-          <Trans>
-            The game opens in this space, where everyone can watch. Other
-            players join from their own spaces.
-          </Trans>
-        </Show>
+        <Trans>
+          Everyone in this space can watch. Other players join from their own
+          spaces.
+        </Trans>
       </Phrase>
     </Narrative>
   );
@@ -244,9 +232,8 @@ function StakesLine(props: {
 
 function StakesChoice(props: { readonly match: FindProps }): JSX.Element {
   return (
-    <Choice<PlayStakes>
-      purpose="preference"
-      accessibleName={t`Casual or rated`}
+    <SetupChoice<PlayStakes>
+      label={t`Rating`}
       options={[
         {
           key: 'casual',
@@ -277,15 +264,6 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
   );
 }
 
-function StakesSetting(props: { readonly match: FindProps }): JSX.Element {
-  return (
-    <>
-      <StakesChoice match={props.match} />
-      <StakesLine find={props.match.find} />
-    </>
-  );
-}
-
 function PreviousMatch(props: {
   readonly onReview: FindProps['onReview'];
 }): JSX.Element {
@@ -304,34 +282,11 @@ function PreviousMatch(props: {
   );
 }
 
-function ModeRatingsLine(props: {
-  readonly modeName: string | undefined;
-}): JSX.Element {
-  return (
-    <Show when={props.modeName}>
-      {(mode) => (
-        <Narrative purpose="metadata">
-          <Trans>Your ratings · {mode()}</Trans>
-        </Narrative>
-      )}
-    </Show>
-  );
-}
-
 function ClockChoice(props: { readonly match: FindProps }): JSX.Element {
   return (
-    <Show
-      when={props.match.find.timed}
-      fallback={
-        <MultiplayerRatingsView
-          ratings={props.match.ratings}
-          modeName={props.match.find.modeName}
-        />
-      }
-    >
-      <ModeRatingsLine modeName={props.match.find.modeName} />
+    <Show when={props.match.find.timed}>
       <MultiplayerTimeControlView
-        players={props.match.find.players}
+        modeName={props.match.find.modeName}
         customIncrement={props.match.find.customIncrement}
         presets={props.match.find.presets}
         timeControl={props.match.find.timeControl}
@@ -342,23 +297,42 @@ function ClockChoice(props: { readonly match: FindProps }): JSX.Element {
   );
 }
 
-function MatchDetails(props: { readonly match: FindProps }): JSX.Element {
+function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
+  const find = () => props.match.find;
   return (
-    <>
+    <MultiplayerGuideView>
+      <Show when={props.match.goal}>
+        {(goal) => <Narrative purpose="metadata">{goal()}</Narrative>}
+      </Show>
+      <Show when={props.match.returnTo === undefined}>
+        <StakesLine find={find()} />
+        <Show
+          when={find().timed}
+          fallback={
+            <MultiplayerRatingsView
+              ratings={props.match.ratings}
+              modeName={find().modeName}
+            />
+          }
+        >
+          <ClockBudget
+            players={find().players}
+            timeControl={find().timeControl}
+          />
+        </Show>
+      </Show>
+      <Show when={find().fresh === true}>
+        <Narrative purpose="metadata" testId="multiplayer-unavailable">
+          <Phrase purpose="citation" update="event">
+            <Trans>Find an opponent to play your first match.</Trans>
+          </Phrase>
+        </Narrative>
+      </Show>
       <MatchNotes match={props.match} />
-      <PreviousMatch onReview={props.match.onReview} />
-      <MultiplayerGuideView />
-    </>
+    </MultiplayerGuideView>
   );
 }
 
-/**
- * The setup of finding an opponent: what will be played, then the clock
- * inline with the person's rating at each speed (or the game's one rating
- * when there is no clock to choose), then where the game opens and how a
- * search works, and the search's one command in a dock (or, while the
- * person has an unfinished game, the way back).
- */
 export function MatchmakingHomeView(props: FindProps): JSX.Element {
   const gameName = useSetupGameName();
   return (
@@ -385,27 +359,21 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       <PlayConditions
         play="ranked"
         phase="choice"
+        choosingStakes={props.returnTo === undefined}
         stakes={stakesOf(props.find)}
         timed={props.find.timed}
         name={gameName ?? props.title}
-        goal={gameName ? undefined : props.goal}
+        help={<MatchGuide match={props} />}
       />
       <Show when={props.returnTo === undefined}>
         <GameSetupMode activity="matchmaking" />
-        <StakesSetting match={props} />
-      </Show>
-      <ClockChoice match={props} />
-      <Show when={props.find.fresh === true}>
-        <Narrative purpose="metadata" testId="multiplayer-unavailable">
-          <Phrase purpose="citation" update="event">
-            <Trans>No match here yet. Your first search starts one.</Trans>
-          </Phrase>
-        </Narrative>
+        <StakesChoice match={props} />
+        <ClockChoice match={props} />
       </Show>
       <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
-      <MatchDetails match={props} />
+      <PreviousMatch onReview={props.onReview} />
     </MultiplayerLobbyPlace>
   );
 }

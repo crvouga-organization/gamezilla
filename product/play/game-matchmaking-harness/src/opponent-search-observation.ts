@@ -20,7 +20,7 @@ function playNumberOf(ids: ReadonlyMap<string, number>, view: Presentation) {
 
 function clockChoiceShownOf(view: Presentation): boolean {
   return (
-    view.clockChoices.length > 0 ||
+    view.clockChoiceShown ||
     view.whiteClock !== null ||
     view.blackClock !== null ||
     view.clockDetail !== null

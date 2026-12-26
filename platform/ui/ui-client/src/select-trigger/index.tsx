@@ -9,6 +9,7 @@ import type {
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, omit, Show } from 'solid-js';
 import { iconPixels } from '../create-icon/index';
+import { FieldLabelRow, FieldName } from '../field-label/index';
 import { ChevronDownIcon } from '../icons';
 import { SelectParts } from '../picker-parts';
 
@@ -31,19 +32,63 @@ export type SelectTriggerProps<T extends SelectValue> = {
  * compact (`sm`) trigger is 32px tall but keeps a 44px hit area. Renders a
  * real `<button>` with `aria-haspopup="listbox"` / `aria-expanded`.
  */
-export function SelectLabel(props: { label: JSX.Element }): JSX.Element {
+export function SelectLabel(props: {
+  label: JSX.Element;
+  help?: JSX.Element;
+}): JSX.Element {
   return (
-    <SelectParts.Label class="text textLabel mb-1">
-      {props.label}
-    </SelectParts.Label>
+    <FieldLabelRow help={props.help}>
+      <SelectParts.Label class="mb-1">
+        <FieldName>{props.label}</FieldName>
+      </SelectParts.Label>
+    </FieldLabelRow>
   );
 }
 
-function triggerClass(compact: boolean): string {
+function triggerClass(size: SelectSize): string {
+  const compact = size === 'sm';
   return [
     'input inputTrigger hitTarget',
+    size === 'lg' ? 'inputTriggerLarge' : '',
     compact ? 'min-h-8 gap-2 px-3 py-1' : 'min-h-11 gap-2 px-4 py-2',
   ].join(' ');
+}
+
+/** A select field whose choices are grouped controls in a dialog. */
+export function SelectDialogTrigger(props: {
+  title: string;
+  help?: JSX.Element | undefined;
+  label: JSX.Element;
+  open: boolean;
+  onOpen: () => void;
+  dataSet: ComponentDataSet;
+}): JSX.Element {
+  const titleId = createUniqueId();
+  const valueId = createUniqueId();
+  return (
+    <div class="box gap-1 min-w-0">
+      <FieldName id={titleId} help={props.help}>
+        {props.title}
+      </FieldName>
+      <button
+        type="button"
+        class={triggerClass('lg')}
+        {...dataAttrs({ component: 'SelectTrigger', ...props.dataSet })}
+        aria-labelledby={`${titleId} ${valueId}`}
+        aria-haspopup="dialog"
+        aria-expanded={props.open ? 'true' : 'false'}
+        onClick={() => props.onOpen()}
+      >
+        <span
+          id={valueId}
+          class="text controlLabel flex-1 min-w-0 shrink textBody text-text"
+        >
+          {props.label}
+        </span>
+        <ChevronDownIcon size={iconPixels(20)} />
+      </button>
+    </div>
+  );
 }
 
 export function SelectTrigger<T extends SelectValue>(
@@ -71,7 +116,7 @@ export function SelectTrigger<T extends SelectValue>(
           />
         );
       }}
-      class={triggerClass(compact())}
+      class={triggerClass(props.size)}
       {...dataAttrs({ component: 'SelectTrigger', ...props.dataSet })}
       type="button"
       disabled={props.disabled}
@@ -97,7 +142,9 @@ export function SelectTrigger<T extends SelectValue>(
           },
         ]}
       >
-        {props.selected?.label ?? props.placeholder}
+        {props.selected?.triggerLabel ??
+          props.selected?.label ??
+          props.placeholder}
       </p>
       <ChevronDownIcon size={iconPixels(compact() ? 16 : 20)} />
     </SelectParts.Trigger>

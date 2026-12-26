@@ -1,6 +1,9 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Subset } from '@platform/ui-semantic-client/semantic-selection';
@@ -99,12 +102,18 @@ export function PuzzleFeedThemesView(props: {
     <PuzzleThemes selected={chosen().length}>
       <Section purpose="topics">
         <Show when={themes().choices.some((key) => key.startsWith('tag:'))}>
-          <Narrative purpose="metadata">
-            <Trans>
-              Search for an opening or a theme. Choose both to practise that
-              theme in those openings.
-            </Trans>
-          </Narrative>
+          <Details
+            purpose="help"
+            title={t`Combining openings and themes`}
+            toggleTestId="puzzle-theme-help"
+          >
+            <Narrative purpose="metadata">
+              <Trans>
+                Search for an opening or a theme. Choose both to practise that
+                theme in those openings.
+              </Trans>
+            </Narrative>
+          </Details>
         </Show>
         <Field
           meaning="search"

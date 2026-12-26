@@ -553,7 +553,7 @@ test('a loaded game menu gains and loses related modes without reopening', async
   expect(screen.getByRole('radio', { name: 'Duo' })).toBeTruthy();
   mounted.setGames([game]);
   flush();
-  expect(screen.queryByRole('radiogroup')).toBeNull();
+  expect(screen.queryByTestId(Handles.gameModes)).toBeNull();
   expect(mounts).toBe(1);
   expect(mounted.outerErrors).toEqual([]);
 });

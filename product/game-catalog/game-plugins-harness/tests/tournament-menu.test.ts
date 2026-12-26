@@ -24,13 +24,15 @@ test.each(['chess', 'word-tiles', 'light-cycles'])(
     const tournaments = ui.get(Handles.gameChoice('tournaments'));
     await tournaments.tap();
     const create = ui.get('tournament-create');
+    const format = ui.get('tournament-format');
     const roundRobin = ui.get('tournament-format-round-robin');
     const swiss = ui.get('tournament-format-swiss');
     await create.wait('enabled');
-    expect(await roundRobin.attribute('aria-checked')).toBe('true');
+    await format.tap();
+    expect(await roundRobin.attribute('aria-selected')).toBe('true');
     await swiss.tap();
-    expect(await swiss.attribute('aria-checked')).toBe('true');
-    expect(await roundRobin.attribute('aria-checked')).toBe('false');
+    expect(await format.attribute('data-value')).toBe('swiss');
+    await roundRobin.expect.hidden();
     await create.wait('enabled');
 
     await s.apply(goBackInGame, 'alice');

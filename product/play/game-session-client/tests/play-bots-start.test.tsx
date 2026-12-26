@@ -153,6 +153,14 @@ describe('Play Bots before any game', () => {
   playBotsStartPart3();
 });
 
+test('offline Start states the timing on the button alone', () => {
+  mountBots(() => soloSetup({ connection: 'needed' }));
+  expect(screen.queryByTestId('game-session-startable')).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'Start when back online' })
+  ).toBeEnabled();
+});
+
 function soloBotSetupPart1(): void {
   test('starts in one press, with no readiness to give first', () => {
     let starts = 0;
@@ -169,9 +177,8 @@ function soloBotSetupPart1(): void {
     );
     expect(filled()).toEqual(['game-session-start']);
     expect(shown('game-session-ready')).toBe(false);
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Ready to start.'
-    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Start game' })).toBeEnabled();
     fireEvent.click(screen.getByTestId('game-session-start'));
     expect(starts).toBe(1);
     expect(chosen).toEqual([]);
@@ -200,12 +207,13 @@ function soloBotSetupPart2(): void {
     );
     const card = screen.getByTestId('play-bots-black-choices');
     expect(card.dataset['component']).toBe('GameOpponentCard');
-    expect(card.textContent).toContain('I play a steady game.');
+    expect(card.textContent).not.toContain('I play a steady game.');
     expect(screen.getByTestId('play-bots-black-person').textContent).toBe(
       'Bot (medium)'
     );
-    const medium = screen.getByTestId('play-bots-black-difficulty-medium');
-    expect(medium instanceof HTMLInputElement && medium.checked).toBe(true);
+    const strength = screen.getByTestId('play-bots-black-difficulty');
+    expect(strength.textContent).toContain('Medium');
+    fireEvent.click(strength);
     fireEvent.click(screen.getByTestId('play-bots-black-difficulty-hard'));
     expect(chosen).toEqual([
       { operation: 'difficulty', side: 'black', difficulty: 'hard' },
@@ -213,6 +221,8 @@ function soloBotSetupPart2(): void {
     expect(filled()).toEqual(['game-session-start']);
     fireEvent.click(screen.getByTestId('game-session-options'));
     expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
+    fireEvent.click(screen.getByTestId('play-bots-opponent-help'));
+    expect(screen.getByText(/I play a steady game/)).toBeVisible();
   });
 }
 
@@ -290,9 +300,7 @@ describe('a set-up that includes another person', () => {
     mountFrame(() => soloSetup());
     expect(filled()).toEqual(['game-session-ready']);
     expect(shown('game-session-start')).toBe(false);
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Everyone else is in. Get ready to start.'
-    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
   });
 });
 
@@ -360,10 +368,8 @@ describe('pre-setup game options', () => {
     expect(toggle.textContent).toContain('Round wins to win: 3 · Classic');
     fireEvent.click(toggle);
     expect(shown('game-session-players')).toBe(false);
-    expect(shown('game-session-option-speed-hyper')).toBe(true);
-    expect(
-      screen.getAllByTestId('game-session-option-arena-open')
-    ).toHaveLength(1);
+    expect(shown('game-session-option-speed')).toBe(true);
+    expect(screen.getAllByTestId('game-session-option-arena')).toHaveLength(1);
   });
 
   test('friend pre-setup surfaces Arena inline and exposes secondary rules before opening a table', () => {
@@ -381,7 +387,7 @@ describe('pre-setup game options', () => {
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
     fireEvent.click(screen.getByTestId('game-session-options'));
-    expect(shown('game-session-option-speed-hyper')).toBe(true);
+    expect(shown('game-session-option-speed')).toBe(true);
     expect(shown('game-session-players')).toBe(false);
   });
 });

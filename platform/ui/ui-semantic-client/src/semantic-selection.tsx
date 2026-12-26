@@ -1,30 +1,34 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { Checkbox } from '@platform/ui-client/checkbox';
-import { Chip } from '@platform/ui-client/chip';
+import { Chip, type ChoiceArtwork, ChoiceMark } from '@platform/ui-client/chip';
 import { ChipGroup } from '@platform/ui-client/chip-group';
+import { FieldName } from '@platform/ui-client/field-label';
 import { CheckIcon } from '@platform/ui-client/icons';
 import { Pressable } from '@platform/ui-client/pressable';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { SegmentedControl } from '@platform/ui-client/segmented-control';
-import { Select } from '@platform/ui-client/select';
+import { Select, SelectDialogTrigger } from '@platform/ui-client/select';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import {
   ProgressionList,
   type ProgressionListItem,
 } from '@platform/ui-client/step-track';
 import { P } from '@platform/ui-client/text';
+import { useThemeLayout } from '@platform/ui-client/theme-context';
 import type {
   SelectOption,
   SelectRenderOption,
   SelectValue,
 } from '@platform/ui-shared/select-types';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import {
   type ChoicePurpose,
   compareTogether,
   type Named,
   type SelectionPurpose,
   selectionPolicy,
+  surfacePolicy,
   type Value,
 } from './interaction-policy';
 import type { Tracking } from './structure-policy';
@@ -115,13 +119,17 @@ function ManagedOption(props: {
 }
 
 export function Membership(
-  props: Named & Value<boolean> & { partial?: boolean | undefined }
+  props: Named &
+    Value<boolean> & { partial?: boolean | undefined; labelledByHeading?: true }
 ): JSX.Element {
   return (
     <Checkbox
       checked={props.value}
       onToggle={props.change}
-      label={props.label}
+      label={
+        props.label ??
+        (props.labelledByHeading ? undefined : props.accessibleName)
+      }
       aria-label={props.accessibleName}
       disabled={props.disabled}
       dataSet={props.dataSet}
@@ -130,20 +138,138 @@ export function Membership(
   );
 }
 
-export type Alternative<K extends string> = {
+export type { ChoiceArtwork } from '@platform/ui-client/chip';
+
+function useChoiceArtwork(
+  options: () => readonly { art?: ChoiceArtwork | undefined }[]
+) {
+  const complete = createMemo(() =>
+    options().every(({ art }) => art?.lines && art.accent)
+  );
+  return (art: ChoiceArtwork | undefined, compact: boolean) =>
+    complete() && art ? <ChoiceMark art={art} compact={compact} /> : undefined;
+}
+export type Alternative<K extends string, Label = string> = {
   key: K;
-  label: string;
+  label: Label;
+  art?: ChoiceArtwork | undefined;
   testid?: string | undefined;
 };
 
-type Alternatives<K extends string> = Named & {
-  options: readonly Alternative<K>[];
+type Alternatives<K extends string, Label = string> = Named & {
+  help?: JSX.Element | undefined;
+  options: readonly Alternative<K, Label>[];
 };
+
+type GroupedChoice = {
+  purpose?: 'gallery';
+  help?: JSX.Element | undefined;
+  surfaceHelp?: JSX.Element | undefined;
+  title: string;
+  value: string;
+  label: JSX.Element;
+  dataSet: Tracking;
+  children: (close: () => void) => JSX.Element;
+};
+
+function SetupPicker(props: GroupedChoice): JSX.Element {
+  const { layout } = useThemeLayout();
+  const [open, setOpen] = createSignal(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <SelectDialogTrigger
+        title={props.title}
+        help={props.help}
+        label={props.label}
+        open={open()}
+        onOpen={() => setOpen(true)}
+        dataSet={{ ...props.dataSet, value: props.value }}
+      />
+      <ResponsiveSurface
+        title={props.title}
+        help={props.surfaceHelp}
+        size={props.purpose === 'gallery' ? 'large' : 'medium'}
+        visible={open()}
+        onClose={close}
+        presentation={surfacePolicy.panel(layout(), 'grouped')}
+      >
+        <StackVertical gap="lg" dataSet={{ 'setup-picker': 'grouped' }}>
+          {props.children(close)}
+        </StackVertical>
+      </ResponsiveSurface>
+    </>
+  );
+}
+
+/** Compare two setup choices in one row and open larger sets on demand. */
+export function SetupChoice<K extends string>(
+  props:
+    | (Alternatives<K, JSX.Element> &
+        Value<K> & { placeholder?: LocalizedString })
+    | GroupedChoice
+): JSX.Element {
+  if ('children' in props) return <SetupPicker {...props} />;
+  const { layout } = useThemeLayout();
+  const placement = () => surfacePolicy.choice(layout(), props.options.length);
+  const mark = useChoiceArtwork(() => props.options);
+  const presentation = () => {
+    const surface = placement();
+    return surface === 'inline' ? undefined : surface;
+  };
+  return (
+    <Show
+      when={placement() === 'inline'}
+      fallback={
+        <Select
+          size="lg"
+          help={props.help}
+          label={props.label ?? props.accessibleName}
+          aria-label={props.accessibleName}
+          placeholder={props.placeholder}
+          surfacePresentation={presentation()}
+          surfaceTitle={props.label ?? props.accessibleName}
+          triggerDataSet={{ ...props.dataSet, value: props.value }}
+          options={props.options.map(({ key, label, testid, art }) => ({
+            value: key,
+            get preview() {
+              return mark(art, false);
+            },
+            label,
+            dataSet: testid ? { testid } : undefined,
+          }))}
+          value={props.value}
+          onValueChange={props.change}
+          disabled={props.disabled}
+        />
+      }
+    >
+      <ChipGroup
+        help={props.help}
+        inline
+        options={props.options.map((item) => ({
+          ...item,
+          get icon() {
+            return mark(item.art, true);
+          },
+        }))}
+        selected={props.value}
+        onSelect={props.change}
+        disabled={props.disabled}
+        label={props.label ?? props.accessibleName}
+        aria-label={props.accessibleName}
+        dataSet={{ ...props.dataSet, value: props.value }}
+      />
+    </Show>
+  );
+}
 
 /** One of a small set of named alternatives that can be compared directly. */
 export function Choice<K extends string>(
-  props: Alternatives<K> & Value<K> & { purpose: ChoicePurpose }
+  props: Alternatives<K> &
+    Value<K> & { purpose: ChoicePurpose; labelledByHeading?: true }
 ): JSX.Element {
+  const mark = useChoiceArtwork(() => props.options);
   const together = () =>
     props.accessibleName !== undefined &&
     compareTogether(props.purpose, props.options.length);
@@ -152,24 +278,38 @@ export function Choice<K extends string>(
       when={together()}
       fallback={
         <ChipGroup
-          options={props.options}
+          help={props.help}
+          options={props.options.map((item) => ({
+            ...item,
+            get icon() {
+              return mark(item.art, true);
+            },
+          }))}
           selected={props.value}
           onSelect={props.change}
           disabled={props.disabled}
-          label={props.label}
+          label={
+            props.label ??
+            (props.labelledByHeading ? undefined : props.accessibleName)
+          }
           aria-label={props.accessibleName}
           dataSet={props.dataSet}
         />
       }
     >
-      <SegmentedControl
-        segments={props.options}
-        selected={props.value}
-        onSelect={props.change}
-        disabled={props.disabled}
-        aria-label={props.accessibleName}
-        dataSet={props.dataSet}
-      />
+      <StackVertical gap="xs">
+        <Show when={!props.labelledByHeading}>
+          <FieldName help={props.help}>{props.accessibleName}</FieldName>
+        </Show>
+        <SegmentedControl
+          segments={props.options}
+          selected={props.value}
+          onSelect={props.change}
+          disabled={props.disabled}
+          aria-label={props.accessibleName}
+          dataSet={props.dataSet}
+        />
+      </StackVertical>
     </Show>
   );
 }
@@ -203,12 +343,13 @@ export function Subset<K extends string>(
 ): JSX.Element {
   return (
     <ChipGroup
+      help={props.help}
       selection="multiple"
       options={props.options}
       selected={props.value}
       onSelect={props.change}
       disabled={props.disabled}
-      label={props.label}
+      label={props.label ?? props.accessibleName}
       aria-label={props.accessibleName}
       dataSet={props.dataSet}
     />
@@ -218,7 +359,9 @@ export function Subset<K extends string>(
 type SelectionProps<K extends SelectValue> = Named &
   Value<K> & {
     options: readonly Omit<SelectOption<K>, 'preview'>[];
+    labelledByHeading?: true;
     question?: JSX.Element;
+    help?: JSX.Element;
     placeholder?: LocalizedString;
     lookup?: boolean;
     inputDataSet?: Tracking;
@@ -262,7 +405,11 @@ export function Selection<K extends SelectValue>(
       size={plan().size}
       searchable={plan().searchable}
       surfaceTitle={props.question}
-      label={props.label}
+      help={props.help}
+      label={
+        props.label ??
+        (props.labelledByHeading ? undefined : props.accessibleName)
+      }
       aria-label={props.accessibleName}
       placeholder={props.placeholder}
       disabled={props.disabled}
@@ -409,6 +556,7 @@ export function PreferenceSelection<K extends string>(props: {
           <Section purpose="preferenceAnswer">
             <Selection<K>
               purpose="answer"
+              labelledByHeading
               value={props.value}
               change={props.change}
               options={props.options}

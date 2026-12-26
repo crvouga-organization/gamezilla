@@ -132,7 +132,7 @@ export function DataTableToolbar<K extends string>(props: {
         <Show when={props.filter}>
           {(filter) => (
             <ChipGroup
-              aria-label={filter().label}
+              label={filter().label}
               options={filter().options.map((option) => ({
                 key: option.key,
                 label: option.label,

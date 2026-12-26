@@ -64,8 +64,10 @@ test('bot strength and time are editable together before starting a game', async
   await using s = await openPlayBots('chess');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('game-session-create').expect.hidden();
+  await s.apply(tap, 'play-bots-black-difficulty');
   await s.apply(tap, 'play-bots-black-difficulty-hard');
   await s.apply(tap, 'game-session-options');
+  await s.apply(tap, 'game-session-time');
   await s.apply(tap, 'game-session-timed');
   await s.apply(tap, 'game-session-options-close');
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
@@ -142,9 +144,10 @@ test('Light Cycles configures player count and Arena before setup, including aft
   await using s = await openPlayBots('light-cycles');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get(Handles.gameModes).expect.visible();
-  await ui.get('game-session-option-arena-labyrinth').expect.visible();
-  await s.apply(tap, Handles.gameMode('light-cycles-3'));
+  await ui.get('game-session-option-arena').expect.visible();
+  await s.apply(tap, 'game-session-option-arena');
   await s.apply(tap, 'game-session-option-arena-labyrinth');
+  await s.apply(tap, Handles.gameMode('light-cycles-3'));
   await s.apply(tap, 'game-session-start');
   const first = await underWay(s);
   expect(first.sides).toHaveLength(3);
@@ -153,8 +156,9 @@ test('Light Cycles configures player count and Arena before setup, including aft
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(tap, 'game-session-new');
   await ui.get(Handles.gameModes).expect.visible();
-  await ui.get('game-session-option-arena-speedway').expect.visible();
+  await ui.get('game-session-option-arena').expect.visible();
   await ui.get('play-bots-cancel').expect.hidden();
+  await s.apply(tap, 'game-session-option-arena');
   await s.apply(tap, 'game-session-option-arena-speedway');
   await s.apply(tap, 'game-session-start');
   const second = await underWay(s);
@@ -167,7 +171,8 @@ test('Light Cycles configures player count and Arena before setup, including aft
   await s.apply(openGameChoice, 'alice', 'vs-human');
   await s.apply(tap, Handles.gameMode('light-cycles'));
   await s.apply(tap, 'friend-device-local');
-  await ui.get('game-session-option-arena-labyrinth').expect.visible();
+  await ui.get('game-session-option-arena').expect.visible();
+  await s.apply(tap, 'game-session-option-arena');
   await s.apply(tap, 'game-session-option-arena-labyrinth');
   await s.apply(tap, 'game-session-create');
   const local = await underWay(s);

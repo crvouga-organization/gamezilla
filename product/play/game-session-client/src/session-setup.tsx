@@ -3,10 +3,19 @@ import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
 import {
   GameSetupMode,
+  GameSetupModeContext,
   useSetupGameName,
 } from '@product/spaces-client/game-setup-mode';
+import { useOfferGameInvites } from '@product/spaces-client/space-management-context';
 import type { JSX } from '@solidjs/web';
-import { createMemo, merge, Show } from 'solid-js';
+import {
+  createMemo,
+  merge,
+  onSettled,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';
 import { setupTimeControl } from './game-frame-status-view';
 import type { FramePlaceProps } from './game-session-screen-view';
@@ -16,12 +25,7 @@ import {
   FriendStartDock,
   PlayFriendSetupPlace,
 } from './play-friend-setup-view';
-import {
-  EntryDock,
-  FriendOpponents,
-  FriendTerms,
-  useFriendSettings,
-} from './play-setup-entry';
+import { EntryDock, FriendTerms, useFriendSettings } from './play-setup-entry';
 import { SetupExit, SetupTerms } from './session-setup-terms';
 
 function useSessionSetup(props: { session: FramePlaceProps }) {
@@ -52,7 +56,11 @@ function setupDock(
           <Show
             when={bots()}
             fallback={
-              <EntryDock session={props.session} settings={friend.settings()} />
+              <EntryDock
+                session={props.session}
+                settings={friend.settings()}
+                local={friend.local()}
+              />
             }
           >
             {bot.commands()}
@@ -106,25 +114,63 @@ function setupBody(
   );
 }
 
-function setupAside(
+function useSetupInvites(
   props: { session: FramePlaceProps },
-  { table, friend }: SetupState
+  state: SetupState
 ) {
-  return (
-    <Show
-      when={table()}
-      fallback={<FriendOpponents session={props.session} choices={friend} />}
-    >
-      {(live) => <SetupTerms session={live()} />}
-    </Show>
-  );
+  const { bots, table } = state;
+  useOfferGameInvites(() => {
+    const { session } = props;
+    if (
+      bots() ||
+      table() ||
+      !session.canCreate ||
+      !session.opponents ||
+      state.friend.local()
+    )
+      return null;
+    const settings = state.friend.settings();
+    return {
+      players: session.opponents,
+      disabled: settings === null,
+      invite: (person) =>
+        settings ? session.onChallenge(person, settings) : Promise.resolve(),
+    };
+  });
+}
+
+function PlayerSetup(props: { session: FramePlaceProps }): JSX.Element {
+  const family = useContext(GameSetupModeContext);
+  const arena = () => {
+    const options = props.session.setup?.options;
+    const group = options?.groups.find((option) => option.id === 'arena');
+    if (!options?.editable || group?.kind !== 'choice') return undefined;
+    return { group, value: group.read(options.position) };
+  };
+  const previous = untrack(() => family?.takeArena?.());
+  if (previous)
+    onSettled(() => {
+      const current = untrack(arena);
+      if (
+        current &&
+        previous !== current.value &&
+        current.group.options.some((option) => option.value === previous)
+      ) {
+        void untrack(() =>
+          props.session.onChoose({
+            operation: 'rules',
+            choice: current.group.encode(previous),
+          })
+        );
+      }
+    });
+  return <GameSetupMode activity={props.session.mode} arena={arena()?.value} />;
 }
 
 export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
   const state = useSessionSetup(props);
   const { gameName, bots, table } = state;
-  const beside = (): boolean =>
-    table() !== null || (props.session.canCreate && !bots());
+  useSetupInvites(props, state);
   const lobbyStatus = () => {
     const current = props.session.status;
     return current && table()?.setup.start.reason?.kind === 'arena-expired'
@@ -143,7 +189,13 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       }
       screenId={props.session.mode}
       dock={setupDock(props, state)}
-      aside={beside() ? setupAside(props, state) : undefined}
+      aside={
+        table() ? (
+          <Show when={table()}>
+            {(live) => <SetupTerms session={live()} />}
+          </Show>
+        ) : undefined
+      }
       exit={
         <Show when={table()}>{(live) => <SetupExit session={live()} />}</Show>
       }
@@ -156,7 +208,7 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
         clock={setupTimeControlOrDefault()}
       />
       <Show when={!table()}>
-        <GameSetupMode activity={props.session.mode} />
+        <PlayerSetup session={props.session} />
       </Show>
       {setupBody(props, state)}
       {props.session.otherGame}

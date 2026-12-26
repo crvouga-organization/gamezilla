@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -26,15 +27,52 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No game yet: the people in the space, each one press from a game with them, with settings. */
-export const NoGame: Story = {};
-
-/** Pressing a person opens a table and invites them, in one press. */
-export const ChallengePerson: Story = {
-  play: async ({ args, canvasElement }) => {
+/** Choose settings before creating a game. Invitations live in People. */
+export const NoGame: Story = {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const people = await canvas.findAllByTestId('play-friend-challenge');
-    await expect(people).toHaveLength(2);
+    await expect(
+      await canvas.findByTestId('game-session-create')
+    ).toHaveTextContent('Create game');
+    await expect(canvas.queryByTestId('play-friend-challenge')).toBeNull();
+  },
+};
+
+const peopleStory = {
+  globals: { spaceViewpoint: 'host' },
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Connect Four',
+    },
+  },
+};
+
+async function openPeople(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await expect(canvas.queryByTestId('play-friend-challenge')).toBeNull();
+  await userEvent.click(await canvas.findByTestId('space-members-button'));
+  const members = within(canvasElement.ownerDocument.body);
+  const people = await members.findAllByTestId('play-friend-challenge');
+  await expect(people).toHaveLength(2);
+  return people;
+}
+
+/** The space's People sheet includes a game invitation for each opponent. */
+export const InviteFromPeople: Story = {
+  ...peopleStory,
+  play: async ({ canvasElement }) => {
+    await openPeople(canvasElement);
+  },
+};
+
+/** Invite someone with the current game settings. */
+export const ChallengePerson: Story = {
+  ...peopleStory,
+  play: async ({ args, canvasElement }) => {
+    const people = await openPeople(canvasElement);
     await userEvent.click(present(people[0], 'first challenge row'));
     await expect(args.onChallenge).toHaveBeenCalledTimes(1);
     await expect(args.onChallenge).toHaveBeenCalledWith(PEOPLE.jordan, {
@@ -46,42 +84,18 @@ export const ChallengePerson: Story = {
   },
 };
 
-/** Alone in the space: the host can share a link or play locally. */
-export const NobodyElse: Story = {
-  args: { opponents: [] },
+/** One device starts play immediately. */
+export const OneDevice: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByTestId('play-friend-nobody')).toBeVisible();
-    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
-  },
-};
-
-/** Long usernames end in an ellipsis and never push the invitation mark off the row. */
-export const LongNames: Story = {
-  args: {
-    opponents: [
-      {
-        person: PEOPLE.jordan,
-        plainName: 'jordan_plays_every_single_evening_without_fail',
-        disabled: false,
-      },
-      { person: PEOPLE.morgan, plainName: 'morgan', disabled: false },
-      {
-        person: PEOPLE.robin,
-        plainName: 'robin_the_extraordinarily_patient',
-        disabled: false,
-      },
-    ],
-  },
-};
-
-/** Someone who opens tables but may not invite sees no list: Open table alone. */
-export const MayNotInvite: Story = {
-  args: { opponents: null },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByTestId('play-friend-opponents')).toBeNull();
-    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByTestId(
+        'friend-device-local'
+      )
+    );
+    await expect(canvas.getByTestId('game-session-create')).toHaveTextContent(
+      'Start game'
+    );
   },
 };
 
@@ -133,6 +147,30 @@ export const PlayBot: Story = {
   },
 };
 
+/** Four seats with the other three filled by bots at the selected difficulty. */
+export const HeartsBots: Story = {
+  args: {
+    title: 'Hearts',
+    goal: 'Avoid the hearts and the queen of spades. The lowest score wins.',
+    ruleReminder: 'Follow suit if you can.',
+    sides: ['white', 'black', 'red', 'blue'],
+  },
+  render: (args) => (
+    <FrameStory session={args} mode="vs-bot" gameId={games.hearts} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('play-bots-guide')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    await expect(canvas.getByTestId('play-bots-difficulty')).toHaveTextContent(
+      'Medium'
+    );
+    await expect(canvas.getByTestId('game-session-start')).toBeEnabled();
+  },
+};
+
 /** Starting against bots was refused: the reason stays, and Start game tries again. */
 export const PlayBotRefused: Story = {
   args: { error: 'The host is offline.' },
@@ -155,6 +193,7 @@ export const KingOfTheHill: Story = {
   args: {
     title: 'Quoridor: King of the Hill',
     goal: 'Reach the central hill first. Walls slow the others down.',
+    ruleReminder: 'Leave every player a path to the hill.',
     sides: ['white', 'black', 'red', 'blue'],
   },
   render: (args) => (
@@ -162,8 +201,8 @@ export const KingOfTheHill: Story = {
       value={{
         gameName: 'Quoridor',
         segments: [
-          { key: 'classic', label: 'Classic' },
-          { key: 'hill', label: 'King of the Hill' },
+          { key: 'classic', label: 'Classic', emblem: 'duel' },
+          { key: 'hill', label: 'King of the Hill', emblem: 'hill' },
         ],
         selected: 'hill',
         onSelect: fn(),
@@ -174,9 +213,27 @@ export const KingOfTheHill: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const fonts = ['Mode', 'Play on', 'Time control'].map((name) => {
+      const field = canvas.getByText(name, { selector: '[data-field-name]' });
+      const style = getComputedStyle(field);
+      return [
+        style.fontFamily,
+        style.fontSize,
+        style.fontWeight,
+        style.lineHeight,
+      ];
+    });
+    await expect(fonts[0]).toEqual(fonts[1]);
+    await expect(fonts[1]).toEqual(fonts[2]);
+    const hill = canvas.getByRole('radio', { name: 'King of the Hill' });
+    const classic = canvas.getByRole('radio', { name: 'Classic' });
+    const bounds = hill.getBoundingClientRect();
+    await expect(bounds.top).toBe(classic.getBoundingClientRect().top);
     await expect(
-      canvas.getByRole('radio', { name: 'King of the Hill' })
-    ).toBeChecked();
+      bounds.right -
+        canvas.getByText('King of the Hill').getBoundingClientRect().right
+    ).toBeGreaterThanOrEqual(12);
+    await expect(hill.scrollWidth).toBeLessThanOrEqual(hill.clientWidth);
     await expect(canvas.getByTestId('game-session-create')).toBeVisible();
   },
 };

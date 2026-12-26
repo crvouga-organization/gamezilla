@@ -24,7 +24,7 @@ Games: [Chess](games/CHESS.md), [Connect Four](games/CONNECT_FOUR.md), [Battlesh
 | Rivals studied | 38 |
 | Observations | 2174 |
 | Flows | 148 |
-| Evidence records | 1237 |
+| Evidence records | 1240 |
 | Known unknowns | 95 |
 
 ## Where ours stands

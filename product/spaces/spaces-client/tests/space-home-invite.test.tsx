@@ -5,10 +5,7 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { SpacePerson as SpaceShellPerson } from '@product/space-ui-client/visit';
 import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
-import {
-  SPACE_HOME_INVITE_TEST_ID,
-  SPACE_QUICK_ACTIONS_TEST_ID,
-} from '@product/spaces-client/space-home-actions';
+import { SPACE_QUICK_ACTIONS_TEST_ID } from '@product/spaces-client/space-home-actions';
 import { SpaceHomeScreenView } from '@product/spaces-client/space-home-screen-view';
 import {
   type SpaceScreenChromeValue,
@@ -33,6 +30,7 @@ const AVERY: SpaceShellPerson = {
 const SAM: SpaceShellPerson = { id: 'sam', kind: 'person', name: 'sam' };
 
 type Room = {
+  readonly onMembers?: () => void;
   readonly hosts: boolean;
   readonly people: readonly SpaceShellPerson[];
   readonly offline?: boolean;
@@ -54,7 +52,13 @@ function chrome(room: Room): SpaceScreenChromeValue {
     onBack: noop,
     backLabel: undefined,
     onShare: room.onShare,
-    onMembers: noop,
+    onMembers: room.onMembers ?? noop,
+    inviting:
+      room.hosts &&
+      room.people.length === 1 &&
+      !room.offline &&
+      !room.spectating &&
+      !!room.onShare,
     onActivity: noop,
     activity: null,
     onSettings: noop,
@@ -99,14 +103,14 @@ function mount(room: Room): void {
   ));
 }
 
-test('a host alone in the space is offered to invite people under the title', () => {
-  const onShare = mock();
-  mount({ hosts: true, people: [AVERY], onShare });
-  expect(screen.getByText('Just you so far.')).toBeTruthy();
-  const invite = screen.getByTestId(SPACE_HOME_INVITE_TEST_ID);
-  expect(invite.textContent).toContain('Invite people');
+test('a host alone opens People from the top bar without a second invite', () => {
+  const onMembers = mock();
+  mount({ hosts: true, people: [AVERY], onShare: noop, onMembers });
+  expect(screen.queryByText('Just you so far.')).toBeNull();
+  const invite = screen.getByTestId(Handles.spaceMembersButton);
+  expect(invite.getAttribute('aria-label')).toBe('Invite people');
   fireEvent.click(invite);
-  expect(onShare).toHaveBeenCalledTimes(1);
+  expect(onMembers).toHaveBeenCalledTimes(1);
 });
 
 test('the invitation stays out of the shortcuts, which read the same with and without it', () => {
@@ -117,7 +121,7 @@ test('the invitation stays out of the shortcuts, which read the same with and wi
   expect(withInvite).not.toContain('Invite people');
   cleanup();
   mount({ hosts: true, people: [AVERY], onShare: noop, offline: true });
-  expect(screen.queryByTestId(SPACE_HOME_INVITE_TEST_ID)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Invite people' })).toBeNull();
   expect(screen.getByTestId(SPACE_QUICK_ACTIONS_TEST_ID).textContent).toBe(
     withInvite
   );
@@ -132,7 +136,7 @@ test('nobody is asked to invite once someone else is here, or without a way to s
   ];
   for (const room of rooms) {
     mount(room);
-    expect(screen.queryByTestId(SPACE_HOME_INVITE_TEST_ID)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Invite people' })).toBeNull();
     expect(screen.queryByText('Just you so far.')).toBeNull();
     cleanup();
   }

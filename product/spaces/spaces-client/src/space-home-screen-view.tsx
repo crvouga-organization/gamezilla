@@ -1,5 +1,4 @@
 import { present } from '@platform/assert-shared/present';
-import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   type AvailableGame,
   Gather,
@@ -11,7 +10,6 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {
-  SPACE_HOME_INVITE_TEST_ID,
   SPACE_QUICK_ACTIONS_TEST_ID,
   spaceQuickActions,
   useSpaceActionCopy,
@@ -80,17 +78,7 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   const presentCount = createMemo(() =>
     Math.max(1, chrome.presentCount ?? chrome.people.length)
   );
-  const presentPeople = createMemo(() => chrome.presentPeople ?? []);
   const games = createMemo(() => spaceLauncherGames(props.games));
-  const session = useSpaceSessionStatus();
-  const invite = createMemo(() => {
-    const share = chrome.onShare;
-    const alone =
-      presentCount() === 1 && !props.offline && session?.readOnly !== true;
-    return props.can.chooseGame && alone && share !== undefined
-      ? { onPress: share, testId: SPACE_HOME_INVITE_TEST_ID }
-      : undefined;
-  });
   const quickActions = createMemo(() =>
     props.can.chooseGame
       ? spaceQuickActions(
@@ -104,10 +92,8 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   return {
     chrome,
     presentCount,
-    presentPeople,
     games,
     quickActions,
-    invite,
   };
 }
 
@@ -124,10 +110,8 @@ export function SpaceHomeScreenView(
       offer={<SpaceOffer />}
       permissions={props.can}
       present={model.presentCount()}
-      people={model.presentPeople()}
       games={model.games()}
       quickActions={model.quickActions()}
-      invite={model.invite()}
       prepare={(key) => {
         if (props.offline) return;
         const game = props.games.find((candidate) => candidate.id === key);

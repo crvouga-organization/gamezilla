@@ -30,10 +30,10 @@ import type {
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
 
 export const PEOPLE = {
-  avery: '0b6a1c52-0000-4000-8000-000000000001',
-  jordan: '0b6a1c52-0000-4000-8000-000000000002',
-  morgan: '0b6a1c52-0000-4000-8000-000000000003',
-  robin: '0b6a1c52-0000-4000-8000-000000000004',
+  avery: AVERY_PERSON.id,
+  jordan: JORDAN_PERSON.id,
+  morgan: MORGAN_PERSON.id,
+  robin: ROBIN_PERSON.id,
 } as const;
 
 const SPACE_PEOPLE: ReadonlyMap<string, SpacePerson> = new Map([

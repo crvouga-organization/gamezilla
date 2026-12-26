@@ -1,21 +1,29 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@platform/lingui-solid-client/macro';
-import { ChipGroup } from '@platform/ui-client/chip-group';
+import { FieldName } from '@platform/ui-client/field-label';
+import { CheckIcon } from '@platform/ui-client/icons';
 import { NumberStepper } from '@platform/ui-client/number-stepper';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { useUiCue } from '@platform/ui-client/theme-context';
+import {
+  type ChoiceArtwork,
+  SetupChoice,
+} from '@platform/ui-semantic-client/semantic-selection';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
+  createMemo,
   createSignal,
   createUniqueId,
+  For,
   Match,
   Show,
   Switch,
 } from 'solid-js';
 
 type GameOptionChoice = {
+  preview?: (() => readonly JSX.Element[]) | undefined;
+  art?: ChoiceArtwork | undefined;
   value: string;
   label: JSX.Element;
   testId?: string | undefined;
@@ -68,7 +76,7 @@ function ReadOnlyOption(props: {
 }): JSX.Element {
   return (
     <div class="box flex-row items-center justify-between gap-3 py-1 min-h-11 min-w-0">
-      <span class="text textLabel min-w-0">{props.label}</span>
+      <FieldName>{props.label}</FieldName>
       <span class="text textBody text-text-secondary min-w-0 truncate">
         {props.value}
       </span>
@@ -76,6 +84,82 @@ function ReadOnlyOption(props: {
   );
 }
 
+function PreviewCard(props: {
+  item: GameOptionChoice;
+  selected: boolean;
+  choose: () => void;
+}) {
+  const cue = useUiCue();
+  const images = createMemo(() => props.item.preview?.() ?? []);
+  const group = () => images().length > 1;
+  return (
+    <button
+      type="button"
+      class={[
+        'clickable clickableTint box min-w-0 gap-2 rounded-lg border-2 p-1',
+        props.selected ? 'border-tint bg-tint-subtle' : 'border-transparent',
+        { 'col-span-full': group() },
+      ]}
+      aria-pressed={props.selected ? 'true' : 'false'}
+      data-testid={props.item.testId}
+      onClick={() => {
+        cue('choose');
+        props.choose();
+      }}
+    >
+      <span class={['grid w-full gap-2', { 'grid-cols-3': group() }]}>
+        <For each={images()}>
+          {(image) => (
+            <span class="block rounded-md overflow-hidden">{image}</span>
+          )}
+        </For>
+      </span>
+      <span class="text textBody controlLabel flex items-center justify-center gap-1">
+        {props.item.label}
+        <Show when={props.selected}>
+          <CheckIcon size="sm" tone="tint" />
+        </Show>
+      </span>
+    </button>
+  );
+}
+function PreviewChoice(props: { field: GameOptionChoiceField }) {
+  const current = () =>
+    props.field.options.find((item) => item.value === props.field.value);
+  return (
+    <SetupChoice
+      purpose="gallery"
+      title={props.field.label}
+      value={props.field.value}
+      dataSet={testIdSet(props.field.testId) ?? {}}
+      label={
+        <span class="flex items-center gap-3">
+          <span class="block w-16 shrink-0 overflow-hidden rounded-md">
+            {current()?.preview?.()[0]}
+          </span>
+          {current()?.label}
+        </span>
+      }
+    >
+      {(close) => (
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <For each={props.field.options}>
+            {(item) => (
+              <PreviewCard
+                item={item}
+                selected={props.field.value === item.value}
+                choose={() => {
+                  close();
+                  props.field.onChange(item.value);
+                }}
+              />
+            )}
+          </For>
+        </div>
+      )}
+    </SetupChoice>
+  );
+}
 function ChoiceOption(props: { field: GameOptionChoiceField }): JSX.Element {
   const chosen = () =>
     props.field.options.find((option) => option.value === props.field.value)
@@ -85,17 +169,26 @@ function ChoiceOption(props: { field: GameOptionChoiceField }): JSX.Element {
       when={props.field.readOnly !== true}
       fallback={<ReadOnlyOption label={props.field.label} value={chosen()} />}
     >
-      <ChipGroup
-        label={props.field.label}
-        options={props.field.options.map((option) => ({
-          key: option.value,
-          label: option.label,
-          testid: option.testId,
-        }))}
-        selected={props.field.value}
-        onSelect={(value) => props.field.onChange(value)}
-        dataSet={testIdSet(props.field.testId)}
-      />
+      <Show
+        when={
+          !props.field.options.length ||
+          !props.field.options.every((item) => item.preview)
+        }
+        fallback={<PreviewChoice field={props.field} />}
+      >
+        <SetupChoice
+          label={props.field.label}
+          options={props.field.options.map((option) => ({
+            key: option.value,
+            art: option.art,
+            label: option.label,
+            testid: option.testId,
+          }))}
+          value={props.field.value}
+          change={(value) => props.field.onChange(value)}
+          dataSet={testIdSet(props.field.testId)}
+        />
+      </Show>
     </Show>
   );
 }
@@ -145,8 +238,7 @@ function CountOption(props: { field: GameOptionCountField }): JSX.Element {
 /**
  * `GameOptionField` -- one setting of a game while it is set up.
  *
- * - `kind: 'choice'`: one of a few named values, as a single-select
- *   `ChipGroup` (a radio group).
+ * - `kind: 'choice'`: one of a few named values, in a responsive selector.
  * - `kind: 'count'`: a number in a range, as a `NumberStepper`, with an
  *   optional `message` under it (the range, or why a value is not allowed).
  *
@@ -165,7 +257,7 @@ function CountOption(props: { field: GameOptionCountField }): JSX.Element {
 export function GameOptionField(props: GameOptionFieldProps): JSX.Element {
   return (
     <div
-      class="box min-w-0"
+      class="box min-w-0 py-1"
       data-kind={props.kind}
       data-readonly={props.readOnly === true ? 'true' : undefined}
       {...dataAttrs({ component: 'GameOptionField', ...props.dataSet })}
@@ -222,9 +314,15 @@ function useOptionDraft<T>(
 }
 
 type GameRuleChoice = {
+  gamePosition?: string;
   kind: 'choice';
   value: string;
-  options: readonly { value: string; label: () => string }[];
+  options: readonly {
+    value: string;
+    label: () => string;
+    preview?: (position: string) => readonly JSX.Element[];
+    art?: ChoiceArtwork;
+  }[];
   save: ((value: string) => Promise<void>) | undefined;
 };
 type GameRuleCount = {
@@ -259,6 +357,10 @@ function SelectRule(props: { rule: Named & GameRuleChoice }) {
       onChange={draft.change}
       options={props.rule.options.map((choice) => ({
         value: choice.value,
+        art: choice.art,
+        preview: choice.preview
+          ? () => choice.preview?.(props.rule.gamePosition ?? '') ?? []
+          : undefined,
         label: choice.label(),
         testId: `${id()}-${choice.value}`,
       }))}
@@ -283,15 +385,6 @@ function CountRule(props: { rule: Named & GameRuleCount }) {
       min={min()}
       max={max()}
       onChange={draft.change}
-      message={{
-        text: (
-          <Phrase purpose="citation" testId={`${id()}-range`}>
-            <Trans>
-              Choose from {min()} to {max()}.
-            </Trans>
-          </Phrase>
-        ),
-      }}
     />
   );
 }
