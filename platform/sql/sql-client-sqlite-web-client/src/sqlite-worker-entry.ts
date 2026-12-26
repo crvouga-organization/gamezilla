@@ -33,6 +33,12 @@ type SqliteProgram = {
   watchProjection?: (name: string) => Awaited<ReturnType<LoadWatchProgram>>;
 };
 
+function importProgram(
+  program: Pick<TransactionProgram, 'module'>
+): Promise<SqliteProgram> {
+  return import(sqliteProgramUrl(program.module));
+}
+
 function createProgramLoader() {
   let cached: {
     readonly module: string;
@@ -45,9 +51,7 @@ function createProgramLoader() {
     if (cached !== null && cached.module === program.module) {
       return cached.pending;
     }
-    const pending: Promise<SqliteProgram> = import(
-      sqliteProgramUrl(program.module)
-    ).catch((error: unknown) => {
+    const pending = importProgram(program).catch((error: unknown) => {
       if (cached?.pending === pending) cached = null;
       throw error;
     });
