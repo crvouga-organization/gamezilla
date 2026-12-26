@@ -32,16 +32,11 @@ const actions = readFileSync(
 );
 const imports = readFileSync(join(TOFU, 'stacks/bootstrap/imports.tf'), 'utf8');
 
-function expectCodeScanning() {
+function expectNoRequiredCodeScanning() {
   const main = repository
     .split('resource "github_repository_ruleset" "main"')[1]
     ?.split('resource "')[0];
-  const scanning = main?.match(
-    /required_code_scanning\s*\{\s*required_code_scanning_tool\s*\{([^}]*)\}/
-  )?.[1];
-  expect(scanning).toMatch(/\btool\s*=\s*"CodeQL"/);
-  expect(scanning).toMatch(/\balerts_threshold\s*=\s*"none"/);
-  expect(scanning).toMatch(/\bsecurity_alerts_threshold\s*=\s*"none"/);
+  expect(main).not.toMatch(/required_code_scanning/);
 }
 
 function expectConditionalMainChecks() {
@@ -102,7 +97,7 @@ test('main requires independent approval after the last push and refuses deletio
     { context: 'pr-checks', integration_id: 15368 },
     { context: 'verify:end', integration_id: 15368 },
   ]);
-  expectCodeScanning();
+  expectNoRequiredCodeScanning();
   expectConditionalMainChecks();
   const bypasses = [...repository.matchAll(/bypass_actors\s*\{([^}]*)\}/g)].map(
     (match) => match[1]?.replace(/\s+/g, ' ').trim()
