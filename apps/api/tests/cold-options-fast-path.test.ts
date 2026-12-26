@@ -36,7 +36,8 @@ function stringField(value: unknown, key: string): string {
   return typeof field === 'string' ? field : '';
 }
 
-test('cold OPTIONS preflight answers without loading or warming product-server', async () => {
+// regression: loads-wait-for-cold-api-boot-after-preflight
+test('cold OPTIONS preflight answers before loading product-server and warms it in the background', async () => {
   const result = await runFixture();
   expect(result).toMatchObject({
     deniedStatus: 403,
@@ -44,15 +45,15 @@ test('cold OPTIONS preflight answers without loading or warming product-server',
     allowedStatus: 204,
     allowedOrigin: 'https://www.example.app',
     allowedMaxAge: '86400',
-    backgroundAfterAllowed: 0,
+    backgroundAfterAllowed: 1,
     countsBeforeWaitUntil: {
       productServerLoaded: 0,
       warmProductAppCalls: 0,
       telemetryLoaded: 0,
     },
     countsAfterWaitUntil: {
-      productServerLoaded: 0,
-      warmProductAppCalls: 0,
+      productServerLoaded: 1,
+      warmProductAppCalls: 1,
       telemetryLoaded: 0,
     },
   });

@@ -31,6 +31,11 @@ function isRootHealthRequest(pathname: string, method: string): boolean {
   return false;
 }
 
+async function warmProductServer(env: ApiWorkerEnv): Promise<void> {
+  const product = await import('./product-server');
+  await product.warmProductApp(env);
+}
+
 function isProductionUntracedHealth(
   request: Request,
   pathname: string,
@@ -108,7 +113,14 @@ export default {
       return handleRootBugReport(request, env, ctx);
     }
     if (request.method === 'OPTIONS') {
-      return preflightResponse(request, corsAllowedOriginsForEnv(env, request));
+      const preflight = preflightResponse(
+        request,
+        corsAllowedOriginsForEnv(env, request)
+      );
+      if (preflight.ok) {
+        ctx.waitUntil(warmProductServer(env).catch(() => undefined));
+      }
+      return preflight;
     }
     const product = await import('./product-server');
     return product.default.fetch(request, env, ctx);

@@ -91,12 +91,12 @@ test('cron ticks do not wake the live-update hub', async () => {
 }, 60_000);
 
 // regression: sign-in-request-waits-for-the-whole-app-to-boot
-test('a preflight answers without booting the app', async () => {
+test('a preflight starts the app without holding its own answer', async () => {
   const { result } = await runWorker('--preflight');
   expect(result).toEqual({
     status: 204,
     composedWhenAnswered: 0,
-    composed: 0,
+    composed: 1,
     opened: 0,
   });
 }, 60_000);
