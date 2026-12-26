@@ -89,6 +89,8 @@ test('requires complete, distinct, in-viewport evidence for live reviews', () =>
 test('grounds the shared rubric in purpose, DOM, calibration examples and visual hints', () => {
   const screen = fixtureScore();
   const prompt = buildVlmRubricPrompt({ ...screen, rank: 1 });
+  const instructions = prompt.split('\n').slice(0, -1).join('\n');
+  expect(instructions.length).toBeLessThanOrEqual(1_600);
   for (const text of [
     screen.caption,
     'Play Now',
