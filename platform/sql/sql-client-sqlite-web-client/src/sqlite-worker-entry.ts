@@ -14,7 +14,10 @@ import type { LoadWatchProgram } from '@platform/sql-client-sqlite-web-shared/qu
 import type { SqliteWorkerBackend } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
 import { createSqliteWorkerHost } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
 import { attachInitializingSqliteWorkerHost } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-startup';
-import { SQLITE_WORKER_API_CONFIG } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-url';
+import {
+  SQLITE_WORKER_API_CONFIG,
+  sqliteProgramUrl,
+} from '@platform/sql-client-sqlite-web-shared/sqlite-worker-url';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
@@ -24,28 +27,29 @@ function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
   throw new Error('Durable SQLite requires OPFS sync access handles');
 }
 
-function sqliteProgramUrl(name: string) {
-  if (!/^program-[A-Za-z0-9_-]+\.js$/.test(name))
-    throw new Error('Invalid SQLite program name');
-  return '/sql-workers/programs/' + name;
+type SqliteProgram = {
+  run: (tx: SqlClient, input: unknown) => Promise<ProgramResult>;
+  watchProjection?: (name: string) => Awaited<ReturnType<LoadWatchProgram>>;
+};
+
+function loadProgram(
+  program: Pick<TransactionProgram, 'module'>
+): Promise<SqliteProgram> {
+  return import(sqliteProgramUrl(program.module));
 }
 
 async function runProgram(
   tx: SqlClient,
   program: TransactionProgram
 ): Promise<ProgramResult | null> {
-  const loaded: {
-    run: (tx: SqlClient, input: unknown) => Promise<ProgramResult>;
-  } | null = await import(sqliteProgramUrl(program.module)).catch(() => null);
+  const loaded = await loadProgram(program).catch(() => null);
   if (!loaded) return null;
   return loaded.run(tx, program.input);
 }
 
-const loadWatch: LoadWatchProgram = async ({ module, name }) => {
-  const loaded: {
-    watchProjection?: (name: string) => Awaited<ReturnType<LoadWatchProgram>>;
-  } = await import(sqliteProgramUrl(module));
-  return loaded.watchProjection?.(name);
+const loadWatch: LoadWatchProgram = async (program) => {
+  const loaded = await loadProgram(program);
+  return loaded.watchProjection?.(program.name);
 };
 
 const workerScope: SqliteWorkerPort = globalThis;

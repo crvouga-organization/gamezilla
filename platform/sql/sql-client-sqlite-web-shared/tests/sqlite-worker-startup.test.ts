@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
 import type { SqliteWorkerPort } from '@platform/sql-client-sqlite-web-shared/protocol';
 import { attachInitializingSqliteWorkerHost } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-startup';
-import { SQLITE_WORKER_API_CONFIG } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-url';
+import {
+  SQLITE_WORKER_API_CONFIG,
+  sqliteProgramUrl,
+} from '@platform/sql-client-sqlite-web-shared/sqlite-worker-url';
 
 // regression: sqlite-worker-initialization-rejection-hides-cause
 test('an early open receives the WASM initialization error instead of timing out', async () => {
@@ -40,4 +43,21 @@ test('worker bootstrap config disables unused OPFS proxy VFSes even without URL 
   expect(SQLITE_WORKER_API_CONFIG.disable.vfs.opfs).toBe(true);
   expect(SQLITE_WORKER_API_CONFIG.disable.vfs['opfs-wl']).toBe(true);
   expect('opfs-sahpool' in SQLITE_WORKER_API_CONFIG.disable.vfs).toBe(false);
+});
+
+test('SQLite transaction and watch programs load only generated entry filenames', () => {
+  expect(sqliteProgramUrl('program-aB_9-x.js')).toBe(
+    '/sql-workers/programs/program-aB_9-x.js'
+  );
+  for (const name of [
+    '../program-a.js',
+    'program-../other.js',
+    'program-a%2fb.js',
+    'program-a.js?other',
+    'program-a.js#fragment',
+    'chunk-a.js',
+    'program-.js',
+    '//example.test/program-a.js',
+  ])
+    expect(() => sqliteProgramUrl(name)).toThrow('Invalid SQLite program name');
 });
