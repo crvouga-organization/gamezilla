@@ -65,8 +65,7 @@ function inheritsStrictBase(path: string, parent: unknown): boolean {
   const prefix = depth === 0 ? './' : '../'.repeat(depth);
   return (
     parent === prefix + 'tsconfig.base.json' ||
-    (path !== 'tsconfig.paths.json' &&
-      parent === prefix + 'tsconfig.paths.json')
+    (path !== 'tsconfig.json' && parent === prefix + 'tsconfig.json')
   );
 }
 

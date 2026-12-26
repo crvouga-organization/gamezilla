@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 
@@ -25,6 +24,7 @@ import {
   HistoryActions,
   ListFilters,
   NoSavedGames,
+  OlderGames,
   type SavedGames,
 } from './archive-controls';
 import { HistoryPlayers, OutcomeBadge, PlayerNames } from './history-players';
@@ -77,7 +77,8 @@ export type GameHistoryRow = {
 };
 
 export type HistoryData = {
-  gameId?: string;
+  readonly archiveId?: string | undefined;
+  readonly puzzleStats?: (() => JSX.Element) | undefined;
   modeControl?: (() => JSX.Element) | undefined;
   readonly onTournaments?: () => void;
   readonly onWeekly?: () => void;
@@ -243,12 +244,18 @@ function RecordRow(props: {
   return (
     <GameListRow
       title={
-        <HistoryPlayers
-          players={props.record.players}
-          played={props.record.outcome !== null}
-          team={props.record.team}
-          people={props.people}
-        />
+        <>
+          <Show when={props.record.outcome !== 'cancelled'}>
+            <Trans>Replay</Trans>
+            {SEPARATOR}
+          </Show>
+          <HistoryPlayers
+            players={props.record.players}
+            played={props.record.outcome !== null}
+            team={props.record.team}
+            people={props.people}
+          />
+        </>
       }
       description={
         <RecordCaption record={props.record} people={props.people} />
@@ -403,22 +410,6 @@ function HistoryRecords(props: {
   );
 }
 
-function OlderGames(
-  props: Pick<GameHistoryScreenViewProps, 'loading' | 'onLoadMore'>
-): JSX.Element {
-  return (
-    <Show when={props.onLoadMore}>
-      <Action
-        scope="item"
-        purpose="support"
-        label={props.loading ? t`Loading older games…` : t`Load older games`}
-        disabled={props.loading}
-        run={() => props.onLoadMore?.()}
-      />
-    </Show>
-  );
-}
-
 /** A single history destination. The parent owns filters and the space Back action. */
 export function GameHistoryScreenView(
   props: GameHistoryScreenViewProps | DeniedHistory
@@ -447,10 +438,14 @@ function HistoryPage(props: { history: GameHistoryScreenViewProps }) {
     <GameListPage
       kind="history"
       scope={JSON.stringify([
-        history.gameId,
+        history.archiveId,
+        history.bookmarks?.active(),
+        controls.gameType,
+        controls.filter,
+        controls.oldest(),
         controls.menu.open(),
         controls.performance,
-        !!controls.line,
+        controls.line,
       ])}
       title={title()}
       actions={
@@ -489,15 +484,29 @@ function HistoryBrowser(props: {
   const searching = () =>
     type.active() || Boolean(term()) || !!props.history.bookmarks?.active();
   const records = (rows: readonly GameHistoryRow[]) => (
-    <HistoryRecords history={props.history} shown={rows} searching />
+    <HistoryRecords
+      history={props.history}
+      shown={rows}
+      searching={searching()}
+    />
   );
-  return (
+  const shortList = () =>
+    props.history.records.length > 0 &&
+    props.history.records.length < 6 &&
+    !props.history.controls.performance &&
+    !props.history.controls.line;
+  const tools = () => (
     <>
-      {props.history.modeControl?.()}
       <HistorySearch history={props.history} />
       <ListFilters history={props.history} hasTypes={type.available()}>
         {type.control()}
       </ListFilters>
+    </>
+  );
+  return (
+    <>
+      {props.history.modeControl?.()}
+      <Show when={!shortList()}>{tools()}</Show>
       <Show when={ready()} fallback={<SearchProgress />}>
         <Performance history={props.history} rows={matches()} records={records}>
           <HistoryGames
@@ -508,6 +517,7 @@ function HistoryBrowser(props: {
             records={records}
           />
         </Performance>
+        <Show when={shortList()}>{tools()}</Show>
         <OlderGames
           loading={props.history.loading}
           onLoadMore={props.history.onLoadMore}

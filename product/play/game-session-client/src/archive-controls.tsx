@@ -179,6 +179,7 @@ export function ListFilters(props: {
   return (
     <>
       <Section purpose="quickActions">
+        <Show when={sortable()}>{history.puzzleStats?.()}</Show>
         <Show when={available() || active()}>
           <Action
             purpose="support"
@@ -219,5 +220,23 @@ export function ListFilters(props: {
         </Show>
       </Show>
     </>
+  );
+}
+
+/** Request another page without leaving the archive. */
+export function OlderGames(
+  props: Pick<GameHistoryScreenViewProps, 'loading' | 'onLoadMore'>
+): JSX.Element {
+  return (
+    <Show when={props.onLoadMore}>
+      <Action
+        scope="item"
+        purpose="support"
+        label={props.loading ? t`Loading older games…` : t`Load older games`}
+        disabled={props.loading}
+        run={() => props.onLoadMore?.()}
+        dataSet={{ testid: 'game-history-load-more' }}
+      />
+    </Show>
   );
 }

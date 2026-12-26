@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test tests"
+    "test": "bun test --isolate tests"
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*"

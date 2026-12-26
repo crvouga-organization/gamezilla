@@ -58,7 +58,6 @@ test('a newcomer meets an easy bot, and everyone else their own last settings', 
   expect((await underWay(s)).difficulty.black).toBe('easy');
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(tap, 'game-session-new');
-  await s.apply(tap, 'play-bots-black-difficulty');
   await s.apply(tap, 'play-bots-black-difficulty-hard');
   await s.apply(tap, 'game-session-start');
   await underWay(s);

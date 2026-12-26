@@ -98,7 +98,7 @@ const meta = {
   },
   args: {
     loading: false,
-    statistics: { wins: 4, losses: 2, draws: 1 },
+    statistics: { wins: 1, losses: 1, draws: 1 },
     records: RECORDS,
     onSelect: fn(),
   },
@@ -302,7 +302,7 @@ export const Archive: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Load older games'));
+    await userEvent.click(await canvas.findByTestId('game-history-load-more'));
     await expect(args.onLoadMore).toHaveBeenCalled();
   },
 };

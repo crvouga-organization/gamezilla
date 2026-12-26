@@ -342,7 +342,7 @@ export function GameListPage(props: {
       actions={props.actions}
       dataSet={
         props.kind === 'history'
-          ? { component: 'GameHistoryScreen' }
+          ? { component: 'GameHistoryScreen', testid: 'game-history-home' }
           : undefined
       }
     >

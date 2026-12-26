@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.paths.json",
+  "extends": "../../tsconfig.json",
   "include": [
     "../../platform/std/ts-reset-shared/src/ts-reset.ts",
     "../../platform/ui/ui-client/src/css-modules.d.ts",
