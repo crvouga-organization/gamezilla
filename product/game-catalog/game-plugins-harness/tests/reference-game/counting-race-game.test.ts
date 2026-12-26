@@ -6,6 +6,7 @@ import {
 import {
   goBackInGame,
   offeredGameChoices,
+  showsGameScreen,
 } from '@product/game-session-harness/game-navigation';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
@@ -29,13 +30,12 @@ test('a game registered only through the public contracts is offered, played and
   expect(finished?.outcome).toBe('white wins by finish line');
 
   await s.apply(openGameHistory, 'alice');
+  expect(await s.read(showsGameScreen, 'alice', 'history')).toBe(true);
   const history = await s.read(gameHistoryStatistics, 'alice');
   expect([history.wins, history.losses, history.draws]).toEqual([1, 0, 0]);
 
   await s.apply(goBackInGame, 'alice');
-  expect(await s.read(offeredGameChoices, 'alice')).toEqual(['stats']);
-
-  await s.apply(goBackInGame, 'alice');
+  expect(await s.read(showsGameScreen, 'alice', 'history')).toBe(false);
   expect(await s.read(offeredGameChoices, 'alice')).toEqual([
     'vs-human',
     'vs-bot',
