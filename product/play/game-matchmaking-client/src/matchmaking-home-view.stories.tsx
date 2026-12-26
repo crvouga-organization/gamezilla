@@ -381,7 +381,6 @@ export const ChessIncrement: Story = {
     await userEvent.click(
       await canvas.findByTestId('multiplayer-clock-select')
     );
-    await userEvent.click(await canvas.findByTestId('multiplayer-more-clocks'));
     await userEvent.click(
       await canvas.findByRole('button', {
         name: 'Increase Seconds added per move',

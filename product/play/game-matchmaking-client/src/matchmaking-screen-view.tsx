@@ -4,10 +4,7 @@ import {
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
-import {
-  type DenialView,
-  Loading,
-} from '@platform/ui-semantic-client/semantic-state';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import { Change, Refusal } from '@platform/ui-semantic-client/semantic-surface';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { useResultReveal } from '@product/game-ui-client/game-activity';
@@ -391,6 +388,7 @@ function PrivateSetupPlace(
   return (
     <>
       <MatchmakingPrivateSetupView
+        boardPending={props.match.boardPending || props.match.setup?.pending}
         stage={props.match.stage}
         clock={props.match.game?.timeControl}
         target={props.match.game?.target}
@@ -439,6 +437,7 @@ function PlayPlace(
   return (
     <>
       <MatchmakingStageView
+        boardPending={props.match.boardPending}
         goal={props.match.goal}
         menuOpen={sheet() === 'commands'}
         movesOpen={sheet() === 'moves'}
@@ -486,6 +485,7 @@ function ResultPlace(
   return (
     <>
       <MultiplayerResultView
+        boardPending={props.match.boardPending}
         stage={props.match.stage}
         clock={props.match.game?.timeControl}
         target={props.match.game?.target}
@@ -553,14 +553,6 @@ export function MatchmakingPlayView(props: {
       <Match when={props.match.game}>
         {(game) => (
           <Switch>
-            <Match
-              when={
-                props.match.boardPending ||
-                (props.match.stage === 'setup' && props.match.setup?.pending)
-              }
-            >
-              <Loading scope="page" />
-            </Match>
             <Match when={props.match.stage === 'setup'}>
               <PrivateSetupPlace match={props.match} game={game()} />
             </Match>

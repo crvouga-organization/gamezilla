@@ -36,11 +36,7 @@ import {
 } from './multiplayer-commands';
 import { MULTIPLAYER_SCREEN, openMultiplayerPlace } from './multiplayer-places';
 import { multiplayerView } from './multiplayer-reads';
-import {
-  clockChoiceOf,
-  openClockPicker,
-  requestGameOpponent,
-} from './multiplayer-search-ui';
+import { clockChoiceOf, requestGameOpponent } from './multiplayer-search-ui';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 import { holdOpponentPool } from './opponent-pool-hold';
 import { present } from './present-value';
@@ -400,7 +396,7 @@ async function seekFromFindingAnOpponent(
     return;
   }
   await forgetMultiplayerReply(s, actor);
-  await openClockPicker(ui, timeControl);
+  await ui.get('multiplayer-clock-select').tap();
   await choice.tap();
   if (await isFindOfflineBlocked(ui)) return;
   await ui.get('multiplayer-find').tap();

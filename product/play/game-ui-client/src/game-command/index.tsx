@@ -18,7 +18,7 @@ type Stage = 'lobby' | 'task' | 'step';
 type Plan = { scope: Stage; primary: boolean; task?: ActionTask };
 const commands = {
   'find-rival': { scope: 'step', primary: true },
-  'stop-search': { scope: 'step', primary: false },
+  'stop-search': { scope: 'step', primary: true },
   'offer-draw': { scope: 'task', primary: false, task: 'exchange' },
   'accept-draw': { scope: 'task', primary: true, task: 'accept' },
   'decline-draw': { scope: 'task', primary: false, task: 'cancel' },

@@ -1,12 +1,15 @@
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { GameActivity } from '@product/game-ui-client/game-activity';
 import { Preparation } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import type { MultiplayerStage } from './use-multiplayer-stage';
 
 export type MultiplayerPlaceFrame = {
   readonly stage: MultiplayerStage;
+  readonly boardPending?: boolean | undefined;
   /** The clock the game is played at, as its figures (`5+0`); none when untimed. */
   readonly clock?: string | undefined;
   /** What an untimed game is played to (`First to 11`), where the clock would be. */
@@ -88,7 +91,9 @@ export function MultiplayerStagePlace(
       stakes={props.stakes}
       name={props.title}
     >
-      {props.children}
+      <Show when={!props.boardPending} fallback={<Loading scope="section" />}>
+        {props.children}
+      </Show>
     </GameActivity>
   );
 }

@@ -23,6 +23,7 @@ import { Show } from 'solid-js';
 import { MultiplayerGuideView } from './multiplayer-guide-view';
 import {
   MultiplayerLobbyPlace,
+  MultiplayerMenuPlace,
   type MultiplayerPlaceFrame,
 } from './multiplayer-place-frame';
 import type { MultiplayerRatingView } from './multiplayer-ratings';
@@ -304,22 +305,20 @@ function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
       <Show when={props.match.goal}>
         {(goal) => <Narrative purpose="metadata">{goal()}</Narrative>}
       </Show>
-      <Show when={props.match.returnTo === undefined}>
-        <StakesLine find={find()} />
-        <Show
-          when={find().timed}
-          fallback={
-            <MultiplayerRatingsView
-              ratings={props.match.ratings}
-              modeName={find().modeName}
-            />
-          }
-        >
-          <ClockBudget
-            players={find().players}
-            timeControl={find().timeControl}
+      <StakesLine find={find()} />
+      <Show
+        when={find().timed}
+        fallback={
+          <MultiplayerRatingsView
+            ratings={props.match.ratings}
+            modeName={find().modeName}
           />
-        </Show>
+        }
+      >
+        <ClockBudget
+          players={find().players}
+          timeControl={find().timeControl}
+        />
       </Show>
       <Show when={find().fresh === true}>
         <Narrative purpose="metadata" testId="multiplayer-unavailable">
@@ -333,7 +332,8 @@ function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
   );
 }
 
-export function MatchmakingHomeView(props: FindProps): JSX.Element {
+function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
+  const props = input.match;
   const gameName = useSetupGameName();
   return (
     <MultiplayerLobbyPlace
@@ -341,39 +341,45 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       clock={props.clock}
       target={props.target}
       notices={props.notices}
-      dock={
-        <Show when={props.returnTo} fallback={<FindDock match={props} />}>
-          {(game) => (
-            <PreparationStep task="return">
-              <ReturnOffer
-                game={game()}
-                scope="matchmaking"
-                finishFirst
-                onReturn={() => props.onReturn?.()}
-              />
-            </PreparationStep>
-          )}
-        </Show>
-      }
+      dock={<FindDock match={props} />}
     >
       <PlayConditions
         play="ranked"
         phase="choice"
-        choosingStakes={props.returnTo === undefined}
+        choosingStakes
         stakes={stakesOf(props.find)}
         timed={props.find.timed}
         name={gameName ?? props.title}
         help={<MatchGuide match={props} />}
       />
-      <Show when={props.returnTo === undefined}>
-        <GameSetupMode activity="matchmaking" />
-        <StakesChoice match={props} />
-        <ClockChoice match={props} />
-      </Show>
-      <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
+      <GameSetupMode activity="matchmaking" />
+      <ClockChoice match={props} />
+      <StakesChoice match={props} />
+      <Show when={props.gamesLeft}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
       <PreviousMatch onReview={props.onReview} />
     </MultiplayerLobbyPlace>
+  );
+}
+
+export function MatchmakingHomeView(props: FindProps): JSX.Element {
+  return (
+    <Show when={props.returnTo} fallback={<MatchSettings match={props} />}>
+      {(game) => (
+        <MultiplayerMenuPlace
+          stage={props.stage}
+          title={<Trans>Find a match</Trans>}
+          notices={props.notices}
+        >
+          <ReturnOffer
+            game={game()}
+            scope="matchmaking"
+            finishFirst
+            onReturn={() => props.onReturn?.()}
+          />
+        </MultiplayerMenuPlace>
+      )}
+    </Show>
   );
 }

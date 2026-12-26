@@ -33,6 +33,7 @@ export function MatchmakingPrivateSetupView(
   return (
     <MultiplayerStagePlace
       stage={props.stage}
+      boardPending={props.boardPending}
       clock={props.clock}
       target={props.target}
       stakes={props.stakes}

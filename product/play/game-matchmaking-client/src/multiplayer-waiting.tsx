@@ -327,16 +327,6 @@ export function searchStatItems(
       value: <TypicalWaitValue seconds={stats?.typicalWaitSeconds} />,
       testId: 'multiplayer-stats-typical-wait',
     },
-    {
-      label: <Trans>Searching now</Trans>,
-      value: stats === null ? <Trans>—</Trans> : String(stats.searchingInGame),
-      testId: 'multiplayer-stats-searching',
-    },
-    {
-      label: <Trans>Active games</Trans>,
-      value: stats === null ? <Trans>—</Trans> : String(stats.activeGames),
-      testId: 'multiplayer-stats-active-games',
-    },
   ];
 }
 
@@ -361,14 +351,14 @@ export function MultiplayerSearchOutlook(props: {
         when={props.search.players > 2}
         fallback={
           <Trans>
-            The game starts here as soon as an opponent is found. The search
-            waits until you stop it.
+            The game starts here as soon as an opponent is found. Back stops the
+            search.
           </Trans>
         }
       >
         <Trans>
-          The game starts here as soon as the players are found. The search
-          waits until you stop it.
+          The game starts here as soon as the players are found. Back stops the
+          search.
         </Trans>
       </Show>
     </WaitingLine>
