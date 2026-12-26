@@ -1,13 +1,27 @@
 import {
+  afterPaint as afterClockPaint,
+  type ClockContextValue,
+  type FramePort,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
+import {
   createFitObserver,
   scheduleFitSettle,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import {
-  boardRoomLimit,
+  type BoardRoomStepResult,
+  type BoardRoomStepState,
   createBoardRoomFitter,
   FIT_TRIES,
+  isUnshrinkableOverflow,
+  type ProportionalSample,
+  type ProportionalState,
+  predictProportionalLimit,
+  resetProportional,
+  updateFixedProbeState,
 } from '../board-fit/index';
 
 export {
@@ -71,9 +85,16 @@ function createRoomProbe(
 }
 
 function roomFitMutationAffectsStage(
+  stage: HTMLElement,
   surface: HTMLElement,
   record: MutationRecord
 ): boolean {
+  if (
+    record.target === stage &&
+    record.type === 'attributes' &&
+    record.attributeName === 'style'
+  )
+    return false;
   if (record.type === 'childList') return true;
   if (
     record.type === 'attributes' &&
@@ -102,6 +123,8 @@ export function createStageRoomFit(
     typeof callbacks === 'function' ? callbacks : callbacks?.onNarrowed;
   const onLimit =
     typeof callbacks === 'function' ? undefined : callbacks?.onLimit;
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
   const [limit, setLimit] = createSignal<number>();
   createEffect(
     () => [root(), region(), board()] as const,
@@ -114,7 +137,7 @@ export function createStageRoomFit(
         return undefined;
       }
       const read = createRoomFitRead(
-        { stage, box, surface, view },
+        { stage, box, surface, view, frame, timers },
         (fit, width) => {
           onNarrowed?.(
             fit !== undefined && width !== undefined && fit < width - 1
@@ -125,8 +148,9 @@ export function createStageRoomFit(
       );
       const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
       const observer = createFitObserver(view, read.measure, {
+        passes: 1,
         mutationsFilter: (record) => {
-          const affects = roomFitMutationAffectsStage(surface, record);
+          const affects = roomFitMutationAffectsStage(stage, surface, record);
           if (affects) read.invalidate();
           return affects;
         },
@@ -154,6 +178,8 @@ type RoomFitParts = {
   readonly box: HTMLElement;
   readonly surface: HTMLElement;
   readonly view: Window;
+  readonly frame?: FramePort | undefined;
+  readonly timers?: ClockContextValue['timers'] | undefined;
 };
 
 function drawnBoardWidth(surface: HTMLElement): number {
@@ -189,82 +215,6 @@ function stageChrome(stage: HTMLElement, box: HTMLElement): number {
   return Math.ceil(chrome);
 }
 
-const PROPORTIONAL_TOLERANCE = 0.03;
-
-function ratioMatches(actual: number, expected: number): boolean {
-  return Math.abs(actual - expected) <= PROPORTIONAL_TOLERANCE;
-}
-
-type ProportionalState = {
-  ratio: number | undefined;
-  predicted: { readonly limit: number; readonly height: number } | undefined;
-  refusedHeight: number | undefined;
-};
-
-type ProportionalSample = {
-  readonly width: number;
-  readonly height: number;
-  readonly boardWidth: number;
-  readonly boardHeight: number;
-  readonly smallest: number | undefined;
-};
-
-function predictProportionalLimit(
-  state: ProportionalState,
-  sample: ProportionalSample
-):
-  | { readonly hit: true; readonly limit: number | undefined }
-  | { readonly hit: false } {
-  if (
-    state.ratio === undefined ||
-    sample.boardWidth <= 0 ||
-    sample.boardHeight <= 0
-  )
-    return { hit: false };
-  const overflowed =
-    state.predicted !== undefined &&
-    Math.abs(sample.boardWidth - state.predicted.limit) <= 2 &&
-    sample.boardHeight > state.predicted.height + 2;
-  if (
-    overflowed ||
-    !ratioMatches(sample.boardHeight / sample.boardWidth, state.ratio)
-  ) {
-    state.ratio = undefined;
-    state.predicted = undefined;
-    return { hit: false };
-  }
-  const limit = boardRoomLimit({
-    width: sample.width,
-    height: sample.height,
-    chrome: 0,
-    boardWidth: sample.boardWidth,
-    boardHeight: sample.boardHeight,
-    smallest: sample.smallest,
-  });
-  state.predicted =
-    limit === undefined ? undefined : { limit, height: sample.height };
-  return { hit: true, limit };
-}
-
-function learnProportionalRatio(
-  state: ProportionalState,
-  sample: ProportionalSample,
-  limit: number | undefined,
-  probedHeight: number | undefined
-): void {
-  if (
-    limit === undefined ||
-    limit <= 0 ||
-    sample.boardWidth <= 0 ||
-    probedHeight === undefined ||
-    probedHeight > sample.height + 1 ||
-    !ratioMatches(probedHeight / limit, sample.boardHeight / sample.boardWidth)
-  )
-    return;
-  state.ratio = probedHeight / limit;
-  state.predicted = { limit, height: sample.height };
-}
-
 function readRoomSample(
   parts: RoomFitParts,
   cell: HTMLElement,
@@ -280,43 +230,13 @@ function readRoomSample(
   };
 }
 
-function resetProportional(state: ProportionalState): void {
-  state.ratio = undefined;
-  state.predicted = undefined;
-  state.refusedHeight = undefined;
-}
-
-function isUnshrinkableOverflow(
-  state: ProportionalState,
-  sample: ProportionalSample
-): boolean {
-  if (sample.boardHeight <= sample.height) {
-    state.refusedHeight = undefined;
-    return false;
-  }
-  return (
-    state.refusedHeight !== undefined &&
-    Math.abs(sample.boardHeight - state.refusedHeight) <= 2
-  );
-}
-
-function updateFixedProbeState(
-  state: ProportionalState,
-  sample: ProportionalSample,
-  limit: number | undefined,
-  probedHeight: number | undefined
-): void {
-  if (
-    limit === undefined &&
-    probedHeight !== undefined &&
-    probedHeight >= sample.boardHeight
-  ) {
-    state.refusedHeight = sample.boardHeight;
-    return;
-  }
-  state.refusedHeight = undefined;
-  learnProportionalRatio(state, sample, limit, probedHeight);
-}
+type PendingRoomSearch = {
+  readonly sample: ProportionalSample;
+  readonly fixedCell: boolean;
+  readonly chrome: number;
+  readonly allowWrappedChrome: boolean;
+  readonly step: BoardRoomStepState;
+};
 
 function probeRoomFit(args: {
   readonly parts: RoomFitParts;
@@ -324,27 +244,35 @@ function probeRoomFit(args: {
   readonly proportional: ProportionalState;
   readonly sample: ProportionalSample;
   readonly fixedCell: boolean;
+  readonly chrome: number;
+  readonly allowWrappedChrome: boolean;
   readonly maxTries: number;
-}): { readonly limit: number | undefined; readonly settled: boolean } {
+  readonly resume?: BoardRoomStepState | undefined;
+  readonly commitUnsettled: boolean;
+}): BoardRoomStepResult {
   const { parts, fit, proportional, sample, fixedCell } = args;
   const probe = createRoomProbe(parts.stage, parts.surface, sample.boardHeight);
   const fitted = fit(
     {
       ...sample,
-      allowWrappedChrome: parts.stage.dataset['viewportFit'] === 'square',
-      chrome: fixedCell ? 0 : stageChrome(parts.stage, parts.box),
+      allowWrappedChrome: args.allowWrappedChrome,
+      chrome: args.chrome,
       heightAt: probe.heightAt,
     },
-    args.maxTries
+    args.maxTries,
+    args.resume
   );
-  probe.finish(fitted.limit);
-  if (fixedCell)
+  probe.finish(
+    fitted.settled || args.commitUnsettled ? fitted.limit : undefined
+  );
+  if (fixedCell && fitted.settled) {
     updateFixedProbeState(
       proportional,
       sample,
       fitted.limit,
       probe.lastHeight()
     );
+  }
   return fitted;
 }
 
@@ -352,18 +280,18 @@ type RoomFitContext = {
   readonly parts: RoomFitParts;
   readonly fit: ReturnType<typeof createBoardRoomFitter>;
   readonly proportional: ProportionalState;
-  readonly report: (limit: number | undefined, width?: number) => void;
-  defer: () => void;
 };
 
-function afterPaint(view: Window, run: () => void): () => void {
+function afterBoardPaint(parts: RoomFitParts, run: () => void): () => void {
+  if (parts.frame?.synchronizedWithPaint && parts.timers !== undefined)
+    return afterClockPaint(parts.frame, parts.timers, run);
   let timeout: number | undefined;
-  const frame = view.requestAnimationFrame(() => {
-    timeout = view.setTimeout(run, 0);
+  const frame = parts.view.requestAnimationFrame(() => {
+    timeout = parts.view.setTimeout(run, 0);
   });
   return () => {
-    view.cancelAnimationFrame(frame);
-    if (timeout !== undefined) view.clearTimeout(timeout);
+    parts.view.cancelAnimationFrame(frame);
+    if (timeout !== undefined) parts.view.clearTimeout(timeout);
   };
 }
 
@@ -388,89 +316,213 @@ function readRoomCellState(parts: RoomFitParts): RoomCellState {
     : { kind: 'unmanaged' };
 }
 
+type ManagedRoomOutcome =
+  | {
+      readonly kind: 'settled';
+      readonly value: number | undefined;
+      readonly limit: number | undefined;
+      readonly width?: number | undefined;
+    }
+  | { readonly kind: 'pending'; readonly pending: PendingRoomSearch };
+
+function fastManagedRoom(
+  proportional: ProportionalState,
+  sample: ProportionalSample,
+  fixedCell: boolean
+): Extract<ManagedRoomOutcome, { readonly kind: 'settled' }> | undefined {
+  if (sample.boardWidth <= 0 || sample.boardHeight <= 0)
+    return { kind: 'settled', value: undefined, limit: undefined };
+  if (!fixedCell) return undefined;
+  if (isUnshrinkableOverflow(proportional, sample))
+    return { kind: 'settled', value: 0, limit: undefined };
+  const fast = predictProportionalLimit(proportional, sample);
+  if (!fast.hit) return undefined;
+  return {
+    kind: 'settled',
+    value: fast.limit ?? 0,
+    limit: fast.limit,
+    width: sample.width,
+  };
+}
+
 function measureManagedRoom(
   ctx: RoomFitContext,
   cell: HTMLElement,
   style: CSSStyleDeclaration,
   maxTries: number
-): { readonly limit: number | undefined; readonly settled: boolean } {
-  const { parts, fit, proportional, report } = ctx;
+): ManagedRoomOutcome {
+  const { parts, fit, proportional } = ctx;
   const fixedCell = parts.stage.closest('[data-game-fixed]') !== null;
   const sample = readRoomSample(parts, cell, style, fixedCell);
-  if (sample.boardWidth <= 0 || sample.boardHeight <= 0) {
-    report(undefined);
-    return { limit: undefined, settled: true };
-  }
-  if (fixedCell && isUnshrinkableOverflow(proportional, sample)) {
-    report(undefined);
-    return { limit: 0, settled: true };
-  }
-  if (fixedCell) {
-    const fast = predictProportionalLimit(proportional, sample);
-    if (fast.hit) {
-      report(fast.limit, sample.width);
-      return { limit: fast.limit ?? 0, settled: true };
-    }
-  }
+  const shortcut = fastManagedRoom(proportional, sample, fixedCell);
+  if (shortcut !== undefined) return shortcut;
+  const chrome = fixedCell ? 0 : stageChrome(parts.stage, parts.box);
+  const allowWrappedChrome = parts.stage.dataset['viewportFit'] === 'square';
   const fitted = probeRoomFit({
     parts,
     fit,
     proportional,
     sample,
     fixedCell,
+    chrome,
+    allowWrappedChrome,
     maxTries,
+    commitUnsettled: false,
   });
-  report(fitted.limit, sample.width);
-  return { limit: fitted.limit ?? 0, settled: fitted.settled };
+  if (fitted.settled) {
+    return {
+      kind: 'settled',
+      value: fitted.limit ?? 0,
+      limit: fitted.limit,
+      width: sample.width,
+    };
+  }
+  return {
+    kind: 'pending',
+    pending: {
+      sample,
+      fixedCell,
+      chrome,
+      allowWrappedChrome,
+      step: fitted.state,
+    },
+  };
+}
+
+function roomBoxMatches(
+  parts: RoomFitParts,
+  cell: HTMLElement,
+  pending: PendingRoomSearch
+): boolean {
+  const height = pending.fixedCell ? parts.box.clientHeight : cellHeight(cell);
+  return (
+    parts.box.clientWidth === pending.sample.width &&
+    height === pending.sample.height
+  );
+}
+
+type RoomFitSession = {
+  readonly ctx: RoomFitContext;
+  readonly commit: (
+    limit: number | undefined,
+    width?: number,
+    deferred?: boolean
+  ) => void;
+  readonly lastReported: () => number | undefined;
+  cancelAfterPaint: (() => void) | undefined;
+  pending: PendingRoomSearch | undefined;
+  remainingTries: number;
+  readonly defer: () => void;
+};
+
+function runFreshRoomFit(session: RoomFitSession): number | undefined {
+  const { ctx } = session;
+  const state = readRoomCellState(ctx.parts);
+  if (state.kind !== 'managed') {
+    session.remainingTries = 0;
+    resetProportional(ctx.proportional);
+    session.commit(undefined);
+    return state.kind === 'unmanaged' ? 0 : undefined;
+  }
+  const outcome = measureManagedRoom(
+    ctx,
+    state.cell,
+    state.style,
+    PRE_PAINT_FIT_TRIES
+  );
+  if (outcome.kind === 'settled') {
+    session.remainingTries = 0;
+    session.commit(outcome.limit, outcome.width);
+    return outcome.value;
+  }
+  session.pending = outcome.pending;
+  session.defer();
+  return session.lastReported() ?? 0;
+}
+
+function resumePendingRoomFit(session: RoomFitSession): void {
+  const { ctx } = session;
+  session.cancelAfterPaint = undefined;
+  const active = session.pending;
+  const state = readRoomCellState(ctx.parts);
+  if (state.kind !== 'managed') {
+    session.pending = undefined;
+    session.remainingTries = 0;
+    resetProportional(ctx.proportional);
+    session.commit(undefined, undefined, true);
+    return;
+  }
+  if (active === undefined || !roomBoxMatches(ctx.parts, state.cell, active)) {
+    session.pending = undefined;
+    session.remainingTries = Math.max(0, FIT_TRIES - PRE_PAINT_FIT_TRIES);
+    runFreshRoomFit(session);
+    return;
+  }
+  const tries = Math.min(PRE_PAINT_FIT_TRIES, session.remainingTries);
+  session.remainingTries = Math.max(0, session.remainingTries - tries);
+  const fitted = probeRoomFit({
+    ...ctx,
+    ...active,
+    maxTries: tries,
+    resume: active.step,
+    commitUnsettled: session.remainingTries === 0,
+  });
+  if (!fitted.settled && session.remainingTries > 0) {
+    session.pending = { ...active, step: fitted.state };
+    session.defer();
+    return;
+  }
+  session.pending = undefined;
+  session.remainingTries = 0;
+  session.commit(fitted.limit, active.sample.width, true);
 }
 
 function createRoomFitRead(
   parts: RoomFitParts,
   report: (limit: number | undefined, width?: number) => void
-): {
-  readonly measure: () => number | undefined;
-  readonly invalidate: () => void;
-  readonly dispose: () => void;
-} {
+) {
+  let lastReported: number | undefined;
   const proportional: ProportionalState = {
     ratio: undefined,
     predicted: undefined,
     refusedHeight: undefined,
   };
-  let cancelAfterPaint: (() => void) | undefined;
-  const ctx: RoomFitContext = {
-    parts,
-    fit: createBoardRoomFitter(),
-    proportional,
-    report,
-    defer: () => undefined,
+  const session: RoomFitSession = {
+    ctx: { parts, fit: createBoardRoomFitter(), proportional },
+    commit: (limit, width, deferred = false) => {
+      const changed = limit !== lastReported;
+      lastReported = limit;
+      report(limit, width);
+      if (deferred && changed) scheduleFitSettle(parts.view);
+    },
+    lastReported: () => lastReported,
+    cancelAfterPaint: undefined,
+    pending: undefined,
+    remainingTries: 0,
+    defer: () => {
+      session.cancelAfterPaint?.();
+      session.cancelAfterPaint = afterBoardPaint(parts, () =>
+        resumePendingRoomFit(session)
+      );
+    },
   };
-  const measure = (maxTries: number): number | undefined => {
-    const state = readRoomCellState(parts);
-    if (state.kind !== 'managed') {
-      resetProportional(proportional);
-      report(undefined);
-      return state.kind === 'unmanaged' ? 0 : undefined;
-    }
-    const fitted = measureManagedRoom(ctx, state.cell, state.style, maxTries);
-    if (!fitted.settled) ctx.defer();
-    return fitted.limit;
-  };
-  ctx.defer = () => {
-    cancelAfterPaint?.();
-    cancelAfterPaint = afterPaint(parts.view, () => {
-      cancelAfterPaint = undefined;
-      measure(FIT_TRIES);
-    });
+  const clearDeferred = (): void => {
+    session.cancelAfterPaint?.();
+    session.cancelAfterPaint = undefined;
+    session.pending = undefined;
   };
   return {
     invalidate: () => {
       proportional.refusedHeight = undefined;
     },
-    measure: () => measure(PRE_PAINT_FIT_TRIES),
+    measure: () => {
+      clearDeferred();
+      session.remainingTries = Math.max(0, FIT_TRIES - PRE_PAINT_FIT_TRIES);
+      return runFreshRoomFit(session);
+    },
     dispose: () => {
-      cancelAfterPaint?.();
-      cancelAfterPaint = undefined;
+      session.remainingTries = 0;
+      clearDeferred();
     },
   };
 }
