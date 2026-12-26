@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
   browserFailureLog,
+  browserFailureSummary,
   captureBrowserStorageEvidence,
   readBrowserStorageEvidence,
 } from '@apps/stack/browser-failure-summary';
@@ -141,4 +142,79 @@ test('a bounded CI log tail retains both device screens after transport evidence
   expect(retained).toContain(host);
   expect(retained).toContain(peer);
   expect(log).toContain(transport);
+});
+
+test('browserFailureSummary extracts screen, controls, waiting copy, and visible text without script or style bodies', () => {
+  const html = [
+    '<!doctype html><html><head>',
+    '<meta charset="utf-8">',
+    '<style>body { display: none; }</style>',
+    '<script>window.__secret = "inline-script";</script>',
+    '</head><body>',
+    '<main data-screen="play" data-other="ignored">',
+    '<button data-testid="multiplayer-find" data-phase="idle" data-can-move="true" class="primary">Find match</button>',
+    '<button data-testid="multiplayer-board-a1">a1</button>',
+    '<button data-testid="multiplayer-rating-1500">1500</button>',
+    '<button data-testid="multiplayer-time-control-blitz">Blitz</button>',
+    '<p data-testid="multiplayer-waiting">Searching <span data-testid="multiplayer-waiting-seconds">5s</span><br>for opponent</p>',
+    '<svg><path d="M0 0"/><script/>After svg</svg>',
+    '<!-- hidden comment -->',
+    '<input type="text">',
+    '</main></body></html>',
+  ].join('');
+
+  const summary = JSON.parse(browserFailureSummary(html));
+  expect(summary).toEqual({
+    screen: 'play',
+    controls: [
+      [
+        'data-testid="multiplayer-find"',
+        'data-phase="idle"',
+        'data-can-move="true"',
+      ],
+      ['data-testid="multiplayer-waiting"'],
+      ['data-testid="multiplayer-waiting-seconds"'],
+    ],
+    waiting: 'Searching 5s for opponent',
+    text: 'Find match a1 1500 Blitz Searching 5s for opponent After svg',
+  });
+});
+
+test('browserFailureSummary strips malformed and nested script or style markup without reconstituting tags', () => {
+  const samples = [
+    '<div><scr<script></script>ipt>alert(1)</script>Visible</div>',
+    '<div><<script></script>script>alert(1)</div>',
+    '<div><script>alert(1)</script >Visible</div>',
+    '<div><script>alert(1)</script\t\n>Visible</div>',
+    '<div><STYLE>.secret { color: red; }</STYLE >Visible</div>',
+    '<div>Visible<script>unclosed()',
+  ];
+
+  for (const html of samples) {
+    const summary = JSON.parse(browserFailureSummary(html));
+    expect(summary.text.toLowerCase()).not.toContain('<script');
+    expect(summary.text.toLowerCase()).not.toContain('<style');
+  }
+
+  expect(
+    JSON.parse(
+      browserFailureSummary(
+        '<div><script>alert(1)</script >Visible<style>.x{}</style >Tail</div>'
+      )
+    ).text
+  ).toBe('Visible Tail');
+
+  const waitingWithScript = JSON.parse(
+    browserFailureSummary(
+      '<p data-testid="multiplayer-waiting">Waiting <script>secret()</script><span>now</span></p>'
+    )
+  );
+  expect(waitingWithScript.waiting).toBe('Waiting now');
+  expect(waitingWithScript.text).toBe('Waiting now');
+
+  const longText = JSON.parse(
+    browserFailureSummary(`<div>${'a'.repeat(2500)}END</div>`)
+  ).text;
+  expect(longText.length).toBe(2000);
+  expect(longText.endsWith('END')).toBe(true);
 });
