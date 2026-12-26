@@ -2,24 +2,24 @@ import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
 import { ChessDiagram } from '@product/game-board-ui-client/diagrams';
 import { StudyPosition } from '@product/game-companion-client/review';
 import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
 import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/puzzle-feed-config';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
-import type { PuzzleBoardMarks } from './puzzle-client';
-import { PuzzleFeedThemesView } from './puzzle-feed-themes-view';
-import { PuzzleMoveHistory } from './puzzle-move-history';
+import type { PuzzleBoardMarks } from './puzzle-feed-client';
 import type {
   PuzzleFeedSettingsModel,
+  PuzzleFeedStageScreenViewProps,
   PuzzleLineModel,
   PuzzleResultModel,
-  PuzzleStageScreenViewProps,
-} from './puzzle-play-screen-model';
+} from './puzzle-feed-play-screen-model';
+import { PuzzleFeedStageScreenView } from './puzzle-feed-stage-screen-view';
+import { PuzzleFeedThemesView } from './puzzle-feed-themes-view';
+import { PuzzleMoveHistory } from './puzzle-move-history';
 import { PuzzleReviewScreenView } from './puzzle-review-screen-view';
-import { PuzzleStageScreenView } from './puzzle-stage-screen-view';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
 export const STORY_FEED_CONFIG = DEFAULT_PUZZLE_FEED_CONFIG;
@@ -110,7 +110,7 @@ export function StoryReviewBoard(props: StoryReviewProps): JSX.Element {
         canGoForward: props.selectedSolveIdx < props.plies.length,
         onNavigate: noop,
       }}
-      testId={Handles.chessPuzzleBoardFrame}
+      testId={Handles.puzzleFeedBoardFrame}
       moves={
         <PuzzleMoveHistory
           plies={props.plies}
@@ -265,11 +265,11 @@ export const PUZZLE_PLAY_STORY_CONTROLS_EXCLUDE = [
   'overlay',
 ] as const;
 
-export type PuzzlePlayStoryArgs = PuzzleStageScreenViewProps;
+export type PuzzlePlayStoryArgs = PuzzleFeedStageScreenViewProps;
 
-export { PuzzleStageScreenView, type PuzzleStageScreenViewProps };
+export { PuzzleFeedStageScreenView, type PuzzleFeedStageScreenViewProps };
 
-export const PUZZLE_PLAY_STORY_ARGS: PuzzleStageScreenViewProps = {
+export const PUZZLE_PLAY_STORY_ARGS: PuzzleFeedStageScreenViewProps = {
   supportsMoveBrowsing: true,
   statusKind: 'started',
   solverSide: 'White',
@@ -296,13 +296,13 @@ export const PUZZLE_PLAY_STORY_ARGS: PuzzleStageScreenViewProps = {
 };
 
 function StoryPuzzlePlay(props: {
-  readonly args: PuzzleStageScreenViewProps;
+  readonly args: PuzzleFeedStageScreenViewProps;
   readonly scene: PuzzleScene;
   readonly Board: (props: StoryPuzzleBoardProps) => JSX.Element;
 }): JSX.Element {
   const Board = props.Board;
   return (
-    <PuzzleStageScreenView
+    <PuzzleFeedStageScreenView
       supportsMoveBrowsing={props.args.supportsMoveBrowsing}
       statusKind={props.args.statusKind}
       solverSide={props.args.solverSide}
@@ -338,7 +338,7 @@ function StoryPuzzlePlay(props: {
       board={() => (
         <Board
           position={props.scene.fen}
-          testId="chess-puzzle-board"
+          testId="puzzle-feed-board"
           marks={props.scene.marks}
           lastAction={props.scene.lastAction ?? null}
         />
@@ -348,7 +348,7 @@ function StoryPuzzlePlay(props: {
 }
 
 export function renderPuzzlePlayScene(
-  args: PuzzleStageScreenViewProps,
+  args: PuzzleFeedStageScreenViewProps,
   context: { readonly parameters: Record<string, unknown> },
   Board: (props: StoryPuzzleBoardProps) => JSX.Element
 ): JSX.Element {

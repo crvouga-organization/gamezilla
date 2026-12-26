@@ -1,6 +1,6 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
 import { contentBody } from '@product/game-puzzle-shared/content-types';
+import { readPuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import {
   contentClient,
@@ -32,7 +32,7 @@ export const chooseKeptContentDraft = defineAction({
   name: 'chooseKeptContentDraft',
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const source = currentContentEditor(s, 'alice:phone');
-    const library = await readContentLibrary(
+    const library = await readPuzzlePacksLibrary(
       contentClient(s, 'alice:phone').db
     );
     const chosen = library.drafts.find(

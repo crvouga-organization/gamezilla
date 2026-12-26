@@ -2,8 +2,8 @@ import { expect } from 'bun:test';
 import { contentNotice } from '@product/game-puzzle-harness/content-observations';
 import { withdrawContent } from '@product/game-puzzle-harness/content-publication-actions';
 import { saveNamedPackOrder } from '@product/game-puzzle-harness/named-pack-actions';
-import { publishPackDraft } from '@product/game-puzzle-harness/pack-actions';
-import { packEditionTitles } from '@product/game-puzzle-harness/pack-observations';
+import { publishPackDraft } from '@product/game-puzzle-harness/puzzle-pack-actions';
+import { packEditionTitles } from '@product/game-puzzle-harness/puzzle-pack-observations';
 import {
   publishEarlierPack,
   publishOtherPackDraft,

@@ -1,4 +1,4 @@
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { PuzzleLinePoint } from '@product/test-world-harness/parameter-types';
 import { rulesTrail } from './game-puzzle-trails';
 import type { TurnHarnessGame } from './harness-game';

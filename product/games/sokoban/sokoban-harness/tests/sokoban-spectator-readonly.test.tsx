@@ -4,7 +4,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { SokobanPlayerView } from '@product/sokoban-client/sokoban-player';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -13,7 +13,7 @@ afterEach(cleanup);
 const CORRIDOR = JSON.stringify({ format: 1, rows: ['#@$ .'] });
 
 test('a spectating Sokoban player ignores keyboard moves and never queues or emits actions', () => {
-  const start = sokobanPuzzleContent.rules.initial(CORRIDOR);
+  const start = sokobanPuzzlePacks.rules.initial(CORRIDOR);
   if (!start.accepted) throw new Error('corridor refused');
   const actions: string[] = [];
   const time = createHarnessClock();

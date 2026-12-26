@@ -13,7 +13,7 @@ import {
 
 const meta = {
   id: 'screens-puzzle-packs-builder-board',
-  title: 'Screens/Space/Puzzle packs/Builder board',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Packs/Builder board',
   component: ContentAuthorScreenView,
   render: (args) => renderAuthorStory(args),
   parameters: AUTHOR_STORY_PARAMETERS,

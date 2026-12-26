@@ -35,17 +35,17 @@ export async function start(d: Director) {
     async () => {
       await startChessPuzzle(a.ui);
       await expectPuzzlePlayable(a.ui);
-      await a.see(H.chessPuzzleBoard);
-      await a.see(H.chessPuzzleActionHint);
+      await a.see(H.puzzleFeedBoard);
+      await a.see(H.puzzleFeedActionHint);
     }
   );
   return a;
 }
 export async function finishSolution(a: Player) {
   await solveChessPuzzleByHint(a.ui).catch(async (e) => {
-    if (!(await a.loc(H.chessPuzzleSummary).isVisible())) throw e;
+    if (!(await a.loc(H.puzzleFeedSummary).isVisible())) throw e;
   });
-  await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
+  await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
 }
 export async function solve(d: Director, a: Player) {
   await d.step(
@@ -54,8 +54,8 @@ export async function solve(d: Director, a: Player) {
     'Solving ends interactive play and offers another puzzle',
     async () => {
       await finishSolution(a);
-      await a.see(H.chessPuzzleSummaryNext);
-      await a.absent(H.chessPuzzleActionHint);
+      await a.see(H.puzzleFeedSummaryNext);
+      await a.absent(H.puzzleFeedActionHint);
     }
   );
 }
@@ -66,8 +66,8 @@ async function copyLink(a: Player) {
     .grantPermissions(['clipboard-read', 'clipboard-write'], {
       origin: new URL(a.page.url()).origin,
     });
-  await reach(a, H.chessPuzzleShareLink);
-  await a.hit(H.chessPuzzleShareLink);
+  await reach(a, H.puzzleFeedShareLink);
+  await a.hit(H.puzzleFeedShareLink);
   let path = '';
   await a.verify('Puzzle link copied', async () => {
     await expect
@@ -93,7 +93,7 @@ async function shared(d: Director) {
     'Only Alice has an open puzzle',
     async () => {
       path = await copyLink(a);
-      await b.absent(H.chessPuzzleBoard);
+      await b.absent(H.puzzleFeedBoard);
     }
   );
   await d.step(
@@ -103,9 +103,9 @@ async function shared(d: Director) {
     async () => {
       await b.goto(path);
       await expectPuzzlePlayable(b.ui);
-      await b.see(H.chessPuzzleBoard);
-      await b.absent(H.chessPuzzleLinkUnavailable);
-      await a.see(H.chessPuzzleBoard);
+      await b.see(H.puzzleFeedBoard);
+      await b.absent(H.puzzleFeedLinkUnavailable);
+      await a.see(H.puzzleFeedBoard);
       const id = await a.loc('puzzle-assistant').getAttribute('data-puzzle');
       if (!id) throw Error('Missing shared puzzle identifier');
       await b.attribute('puzzle-assistant', 'data-puzzle', id);
@@ -116,9 +116,9 @@ async function shared(d: Director) {
     'Ask for a hint on the second device',
     'Only Basil sees the highlighted piece on the shared puzzle',
     async () => {
-      await b.hit(H.chessPuzzleActionHint);
+      await b.hit(H.puzzleFeedActionHint);
       await b.attribute('puzzle-assistant', 'data-observation', 'idea');
-      await b.hit(H.chessPuzzleActionHint);
+      await b.hit(H.puzzleFeedActionHint);
       const hinted = 'button[data-square][aria-label*="Hint:"]';
       await b.verify('Hint stays on the recipient’s board', async () => {
         await expect(b.page.locator(hinted)).toHaveCount(1);
@@ -145,13 +145,13 @@ async function resume(d: Director) {
     'The same playable puzzle returns without a result',
     async () => {
       await a.page.reload();
-      await a.see(H.chessPuzzleBoard);
+      await a.see(H.puzzleFeedBoard);
       const after = await copyLink(a);
       await a.verify('Same puzzle', async () => {
         expect(after).toEqual(link);
         return after;
       });
-      await a.absent(H.chessPuzzleSummary);
+      await a.absent(H.puzzleFeedSummary);
     }
   );
   await solve(d, a);
@@ -165,8 +165,8 @@ async function disconnected(d: Director) {
     async () => {
       await a.page.context().setOffline(true);
       await a.see(H.statusConnectionMissing);
-      await a.see(H.chessPuzzleBoard);
-      await a.see(H.chessPuzzleActionHint);
+      await a.see(H.puzzleFeedBoard);
+      await a.see(H.puzzleFeedActionHint);
     }
   );
   await solve(d, a);
@@ -177,10 +177,10 @@ async function disconnected(d: Director) {
     async () => {
       await a.page.context().setOffline(false);
       await a.absent(H.statusConnectionMissing);
-      await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
-      await a.hit(H.chessPuzzleSummaryNext);
+      await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
+      await a.hit(H.puzzleFeedSummaryNext);
       await expectPuzzlePlayable(a.ui);
-      await a.absent(H.chessPuzzleSummary);
+      await a.absent(H.puzzleFeedSummary);
     }
   );
 }
@@ -192,9 +192,9 @@ async function review(d: Director) {
     'Inspect the completed solution',
     'The review board has its recorded move list',
     async () => {
-      await a.see(H.chessPuzzleBoard);
-      await a.see(H.chessPuzzleMovePly(0));
-      await reach(a, H.chessPuzzleMoveNav('start'));
+      await a.see(H.puzzleFeedBoard);
+      await a.see(H.puzzleFeedMovePly(0));
+      await reach(a, H.puzzleFeedMoveNav('start'));
     }
   );
   await d.step(
@@ -202,9 +202,9 @@ async function review(d: Director) {
     'Return to the start of the solution',
     'The forward control is available for stepping through the line',
     async () => {
-      await a.hit(H.chessPuzzleMoveNav('start'));
-      await a.see(H.chessPuzzleMoveNav('forward'));
-      await expect(a.loc(H.chessPuzzleMoveNav('forward'))).toBeEnabled();
+      await a.hit(H.puzzleFeedMoveNav('start'));
+      await a.see(H.puzzleFeedMoveNav('forward'));
+      await expect(a.loc(H.puzzleFeedMoveNav('forward'))).toBeEnabled();
     }
   );
   await d.step(
@@ -212,10 +212,10 @@ async function review(d: Director) {
     'Jump to the final position',
     'The solved result survives review and there is no further move to play',
     async () => {
-      await reach(a, H.chessPuzzleMoveNav('end'));
-      await a.hit(H.chessPuzzleMoveNav('end'));
-      await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
-      await expect(a.loc(H.chessPuzzleMoveNav('forward'))).toBeDisabled();
+      await reach(a, H.puzzleFeedMoveNav('end'));
+      await a.hit(H.puzzleFeedMoveNav('end'));
+      await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
+      await expect(a.loc(H.puzzleFeedMoveNav('forward'))).toBeDisabled();
     }
   );
 }
@@ -228,7 +228,7 @@ export async function setup(d: Director, prepare: typeof open = open) {
     'The solver can inspect how puzzles are selected',
     async () => {
       await a.hit(H.gameMenu('chess'), H.gameChoice('puzzle'));
-      await a.see(H.chessPuzzleSetup);
+      await a.see(H.puzzleFeedSetup);
     }
   );
   return a;
@@ -240,21 +240,21 @@ async function gate(d: Director) {
     'Check access before signing in',
     'The guest sees the feed restriction',
     async () => {
-      await a.see(H.chessPuzzleFeedLocked);
+      await a.see(H.puzzleFeedLocked);
     }
   );
 }
 async function customize(d: Director) {
   const a = await setup(d, accounts);
-  const custom = H.chessPuzzleFeedModeSegment('custom');
+  const custom = H.puzzleFeedModeSegment('custom');
   await d.step(
     ['select', 'Feed', 'A'],
     'Switch from automatic to custom selection',
     'The solver can set a personal difficulty target',
     async () => {
       await a.hit(custom);
-      await a.see(H.chessPuzzleFeedCustomRatingValue);
-      await a.see(H.chessPuzzleFeedCustomRatingIncrease);
+      await a.see(H.puzzleFeedCustomRatingValue);
+      await a.see(H.puzzleFeedCustomRatingIncrease);
     }
   );
   let value = '';
@@ -263,12 +263,12 @@ async function customize(d: Director) {
     'Increase the rating target',
     'The visible target changes and the feed remains available',
     async () => {
-      const rating = a.loc(H.chessPuzzleFeedCustomRatingValue);
+      const rating = a.loc(H.puzzleFeedCustomRatingValue);
       const before = await rating.innerText();
-      await a.hit(H.chessPuzzleFeedCustomRatingIncrease);
+      await a.hit(H.puzzleFeedCustomRatingIncrease);
       await expect(rating).not.toHaveText(before);
       value = await rating.innerText();
-      await a.see(H.chessPuzzleFeedCustomRatingValue, value);
+      await a.see(H.puzzleFeedCustomRatingValue, value);
     }
   );
   await d.step(
@@ -277,7 +277,7 @@ async function customize(d: Director) {
     'The signed-in solver keeps the chosen target',
     async () => {
       await a.page.reload();
-      await a.see(H.chessPuzzleFeedCustomRatingValue, value);
+      await a.see(H.puzzleFeedCustomRatingValue, value);
     }
   );
 }

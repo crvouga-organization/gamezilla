@@ -13,7 +13,7 @@ import { NumberlinkEditor } from '@product/numberlink-client/numberlink-editor';
 import { initialNumberlinkDefinition } from '@product/numberlink-client/numberlink-editor-actions';
 import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
 import { decodeNumberlinkDraft } from '@product/numberlink-shared/numberlink-definition';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { type ComponentProps, createSignal, flush } from 'solid-js';
@@ -89,7 +89,7 @@ function recordPlayerAction(
   actions: string[]
 ) {
   return (action: string) => {
-    const result = numberlinkPuzzleContent.rules.apply(
+    const result = numberlinkPuzzlePacks.rules.apply(
       definition,
       state(),
       action

@@ -6,6 +6,7 @@ import { TaskContext, TaskHistory } from '@platform/ui-semantic-client/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';
+import { libraryView } from './puzzle-fixture-views';
 import {
   OWN,
   PLACES,
@@ -14,8 +15,7 @@ import {
   renderPlace,
   renderWide,
   VIEW,
-} from './content-library-fixtures';
-import { libraryView } from './puzzle-fixture-views';
+} from './puzzle-practice/puzzle-packs/puzzle-packs-library-fixtures';
 
 const observers: {
   callback: (entries: { isIntersecting: boolean }[]) => void;

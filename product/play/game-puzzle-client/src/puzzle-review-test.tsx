@@ -24,9 +24,12 @@ export function PuzzleReviewTest(props: PuzzleReviewTestProps): JSX.Element {
     <>
       <Supplement
         purpose="diagnostic"
-        testId="chess-puzzle-review-test"
+        testId="puzzle-feed-review-test"
       >{`${props.solveIdx()}|${props.lastSolveIdx()}|${props.animated() ? '1' : '0'}|${props.notation()}`}</Supplement>
-      <Supplement purpose="diagnostic" testId="chess-puzzle-review-test-fen">
+      <Supplement
+        purpose="diagnostic"
+        testId="puzzle-feed-review-test-position"
+      >
         {props.displayPosition()}
       </Supplement>
     </>

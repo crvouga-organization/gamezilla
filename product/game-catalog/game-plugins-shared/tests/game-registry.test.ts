@@ -10,7 +10,7 @@ test('the product registers Numberlink and Sokoban with puzzle capabilities and 
   for (const id of ['numberlink', 'sokoban']) {
     const game = GAME_DEFINITIONS.find((entry) => entry.id === id);
     expect(game).toBeDefined();
-    expect(game?.puzzleContent).toBeDefined();
+    expect(game?.puzzlePacks).toBeDefined();
     expect(game?.registration).toBeUndefined();
     expect(game?.turnGame).toBeUndefined();
     expect(isGameRegistration(game)).toBe(false);

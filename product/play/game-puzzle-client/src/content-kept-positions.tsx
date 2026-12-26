@@ -9,7 +9,7 @@ import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import { useCreateId } from '@platform/uuid-client/solid';
 import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { byContentId } from '@product/puzzle-draft-client/use-content-pages';
 import { Continuation, RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
@@ -65,7 +65,7 @@ export function ContentKeptPositions(props: {
   onSelect: (positionId: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const positions = createMemo(() =>
     data
       .play()

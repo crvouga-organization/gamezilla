@@ -49,7 +49,7 @@ function DummyGameScreen(props: {
         testId="dummy-open-puzzles"
         run={() => nav.show('puzzle-library')}
       >
-        Solve puzzles
+        Puzzle Packs
       </SampleAction>
       <SampleAction testId="dummy-back-to-games" run={props.onBackToGames}>
         Back to games
@@ -90,7 +90,7 @@ export const SAMPLE_GAMES: readonly GameClientDefinition[] = [
     players: 2,
     bots: true,
     actions: [
-      { kind: 'puzzles', screen: 'puzzle', featured: true },
+      { kind: 'puzzle-feed', screen: 'puzzle', featured: true },
       { kind: 'matchmaking', screen: 'matchmaking', featured: true },
       { kind: 'vs-bot', screen: 'vs-bot' },
       { kind: 'vs-human', screen: 'vs-human' },

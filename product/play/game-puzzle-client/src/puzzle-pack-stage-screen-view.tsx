@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import type { PuzzleMoveTarget } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleMoveTarget } from '@platform/turn-game-shared/game-puzzle-packs';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
@@ -33,8 +33,8 @@ import {
   useResultReveal,
 } from '@product/game-ui-client/game-activity';
 import { Achievement } from '@product/game-ui-client/game-result/completion';
-import type { ContentAttemptPlace } from '@product/puzzle-draft-client/content-places';
-import type { PuzzleContentFrame } from '@product/puzzle-draft-client/puzzle-content-client';
+import type { PuzzlePackAttemptPlace } from '@product/puzzle-draft-client/content-places';
+import type { PuzzlePacksFrame } from '@product/puzzle-draft-client/puzzle-packs-client';
 import {
   ContentDenied,
   ContentUnavailable,
@@ -43,23 +43,23 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import type { useAttemptBookmarks } from './attempt-bookmarks';
-import { AttemptCompanion } from './content-attempt-companion';
-import { attemptStatusLine } from './content-attempt-figures';
+import { AttemptCompanion } from './puzzle-pack-attempt-companion';
+import { attemptStatusLine } from './puzzle-pack-attempt-figures';
 import {
-  ContentAttemptProgressView,
-  ContentAttemptSaveStatus,
+  PuzzlePackAttemptProgressView,
+  PuzzlePackAttemptSaveStatus,
   useSolvedMessage,
-} from './content-attempt-progress-view';
+} from './puzzle-pack-attempt-progress-view';
 import {
   type AttemptScorecard,
   perfectSolve,
   ScorecardFigures,
-} from './content-attempt-scorecard';
+} from './puzzle-pack-attempt-scorecard';
 import type { AttemptDaily } from './use-attempt-daily';
 
-export type ContentAttemptStatus = 'loading' | 'gone' | 'missing' | 'ready';
+export type PuzzlePackAttemptStatus = 'loading' | 'gone' | 'missing' | 'ready';
 
-export type ContentAttemptSummary = {
+export type PuzzlePackAttemptSummary = {
   readonly id: string;
   readonly sourceId: string;
   readonly packRevisionId: string | null;
@@ -83,14 +83,14 @@ export type AttemptFigure = {
 };
 
 export type PuzzlePackStageScreenViewProps = {
-  readonly status: ContentAttemptStatus;
+  readonly status: PuzzlePackAttemptStatus;
   readonly prompt?: CompanionPrompt | undefined;
   /** Set when the person may not change this attempt. */
   readonly denial?: DenialView | undefined;
   /** The small screen shown: the board, or where the attempt stands. */
-  readonly place: ContentAttemptPlace;
-  readonly onOpen: (place: ContentAttemptPlace) => void;
-  readonly attempt: ContentAttemptSummary;
+  readonly place: PuzzlePackAttemptPlace;
+  readonly onOpen: (place: PuzzlePackAttemptPlace) => void;
+  readonly attempt: PuzzlePackAttemptSummary;
   readonly bookmarks?: ReturnType<typeof useAttemptBookmarks> | undefined;
   /** The pack this attempt is played from; absent for a puzzle on its own. */
   readonly pack?: ContentAttemptPack | null | undefined;
@@ -147,7 +147,7 @@ export type PuzzlePackStageScreenViewProps = {
    * sentence (`2 of 5 pairs joined, 52% filled`); empty when it gives none.
    */
   readonly figures?: readonly AttemptFigure[] | undefined;
-  readonly figuresPlacement?: PuzzleContentFrame['figuresPlacement'];
+  readonly figuresPlacement?: PuzzlePacksFrame['figuresPlacement'];
   /** The attempt's confirmation dialogs, kept whichever place is shown. */
   readonly confirms?: JSX.Element;
   /** True when a space guest is spectating the host's live attempt. */
@@ -237,7 +237,7 @@ function AttemptFacts(props: {
           </Phrase>
         )}
       </Show>
-      <ContentAttemptSaveStatus
+      <PuzzlePackAttemptSaveStatus
         saving={props.attempt.saving}
         changeError={props.attempt.changeError}
         announceOnly
@@ -544,7 +544,7 @@ function AttemptProgress(props: {
       dataSet={attemptDataSet(props.attempt)}
     >
       <AttemptAlerts attempt={props.attempt} />
-      <ContentAttemptProgressView view={props.attempt} />
+      <PuzzlePackAttemptProgressView view={props.attempt} />
     </Activity>
   );
 }

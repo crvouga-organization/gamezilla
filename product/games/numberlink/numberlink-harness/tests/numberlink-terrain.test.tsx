@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
 import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderNumberlink } from './numberlink-client-fixture';
@@ -28,7 +28,7 @@ function play(index: number) {
   const definition = crossroads.puzzles[index]?.definition ?? '';
   const [state, setState] = createSignal('{"paths":[]}');
   const act = (action: string) => {
-    const result = numberlinkPuzzleContent.rules.apply(
+    const result = numberlinkPuzzlePacks.rules.apply(
       definition,
       state(),
       action
@@ -56,7 +56,7 @@ function play(index: number) {
     state,
     key,
     cell,
-    solved: () => numberlinkPuzzleContent.rules.complete(definition, state()),
+    solved: () => numberlinkPuzzlePacks.rules.complete(definition, state()),
   };
 }
 

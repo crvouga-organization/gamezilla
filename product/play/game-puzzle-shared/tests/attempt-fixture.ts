@@ -13,7 +13,7 @@ const FIRST_MOVE = {
 export async function arrangeAttempt(f: ContentFixture): Promise<void> {
   await createContentFixture(f, { id: 'river', title: 'River' });
   await f.db.transaction((tx) =>
-    startPuzzlePlaytestMutation(f.puzzleContents).run(
+    startPuzzlePlaytestMutation(f.puzzlePacksCatalog).run(
       { tx, env: f.env },
       {
         documentId: 'river',
@@ -27,7 +27,7 @@ export async function arrangeAttempt(f: ContentFixture): Promise<void> {
 
 export function replayFirstMove(f: ContentFixture): Promise<void> {
   return f.db.transaction((tx) =>
-    changePuzzleAttemptMutation(f.puzzleContents).run(
+    changePuzzleAttemptMutation(f.puzzlePacksCatalog).run(
       { tx, env: f.env },
       FIRST_MOVE
     )

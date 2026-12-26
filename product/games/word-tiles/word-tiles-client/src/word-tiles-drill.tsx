@@ -11,7 +11,7 @@ import {
   encodePuzzle,
   type WordTilesPuzzle,
   withinInventory,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import type { ScoringPlay } from '@product/word-tiles-shared/word-tiles-review';
 import { changeSetting } from '@product/word-tiles-shared/word-tiles-settings';
@@ -67,7 +67,7 @@ export function WordTilesDrill(props: {
   lexicon: WordTilesDraft['lexicon'];
   close: () => void;
 }) {
-  const rules = wordTilesPuzzleContent.rules;
+  const rules = wordTilesPuzzlePacks.rules;
   const initial = createMemo(() => {
     if (props.lexicon.state().status !== 'ready') return null;
     const start = rules.initial(props.definition);

@@ -6,5 +6,6 @@ import { gamePuzzleSubs } from '@product/game-puzzle-shared/sub';
 export const LOADED_GAME_PLUGINS = {
   games: GAME_DEFINITIONS,
   turnGames: TURN_GAMES,
-  puzzleContents: composeSubs(gamePuzzleSubs(GAME_DEFINITIONS)).puzzleContents,
+  puzzlePacksCatalog: composeSubs(gamePuzzleSubs(GAME_DEFINITIONS))
+    .puzzlePacksCatalog,
 } as const;

@@ -1,10 +1,10 @@
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   PUZZLE_EVIDENCE_ACTION_LIMIT,
-  type PuzzleContent,
   type PuzzleEvidence,
+  type PuzzlePacks,
   replayPuzzleEvidence,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import * as z from 'zod';
 import { attemptHistoryActions } from './attempt-history';
 import type { AttemptHistory, ContentAttempt } from './attempt-types';
@@ -17,7 +17,7 @@ const storedEvidenceSchema = z
   .strict();
 
 export function encodeContentEvidence(
-  game: PuzzleContent,
+  game: PuzzlePacks,
   evidence: PuzzleEvidence
 ): string {
   return JSON.stringify({
@@ -27,7 +27,7 @@ export function encodeContentEvidence(
 }
 
 export function replayContentEvidence(
-  game: PuzzleContent,
+  game: PuzzlePacks,
   definition: string,
   encoded: string | null
 ): PuzzleEvidence | null {
@@ -48,7 +48,7 @@ export function replayContentEvidence(
 }
 
 export function playtestEvidence(args: {
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
   readonly attempt: ContentAttempt;
   readonly documentId: string;
   readonly playedDefinition: string;

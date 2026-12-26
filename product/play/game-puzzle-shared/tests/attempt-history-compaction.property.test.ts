@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   advanceAttemptHistory,
   attemptHistoryActions,
@@ -15,7 +15,7 @@ import {
 } from '@product/game-puzzle-shared/attempt-types';
 import fc from 'fast-check';
 
-const walk: PuzzleContent = {
+const walk: PuzzlePacks = {
   rulesVersion: 1,
   history: 'snapshots',
   rules: {

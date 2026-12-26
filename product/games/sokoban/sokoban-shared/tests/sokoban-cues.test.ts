@@ -4,10 +4,10 @@ import type {
   TableCue,
 } from '@platform/turn-game-shared/game-cue';
 import { sokobanCues } from '@product/sokoban-shared/sokoban-cues';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { rowsText } from './sokoban-fixtures';
 
-const { rules } = sokobanPuzzleContent;
+const { rules } = sokobanPuzzlePacks;
 
 const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];
 

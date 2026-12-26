@@ -226,7 +226,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
 }
 
 type PreparationRequest =
-  | { activity: 'puzzle'; help?: JSX.Element }
+  | { activity: 'puzzle-feed'; title: string; help?: JSX.Element }
   | { activity: 'table'; id: string }
   | { activity: 'matchmaking'; stage: string };
 /** Group the requirements for starting play with the next available action. */
@@ -241,7 +241,7 @@ export function Preparation(
   return (
     <GameLobbyScreen
       screenId={
-        props.activity === 'puzzle'
+        props.activity === 'puzzle-feed'
           ? 'puzzle-setup'
           : props.activity === 'table'
             ? props.id
@@ -255,10 +255,10 @@ export function Preparation(
       dock={props.next}
       aside={props.aside}
     >
-      <Show when={props.activity === 'puzzle'}>
+      <Show when={props.activity === 'puzzle-feed'}>
         <GameModeCard
-          title={<Trans>Puzzles</Trans>}
-          help={props.activity === 'puzzle' ? props.help : undefined}
+          title={props.activity === 'puzzle-feed' ? props.title : undefined}
+          help={props.activity === 'puzzle-feed' ? props.help : undefined}
           eyebrow={<Trans>Rated practice</Trans>}
         />
       </Show>

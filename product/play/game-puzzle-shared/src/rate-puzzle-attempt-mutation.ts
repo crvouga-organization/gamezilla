@@ -12,8 +12,8 @@ import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import { requireChargedInMutation } from '@product/permissions-shared/mutation-permission';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
-import { PUZZLE_POOL_RATING_CEILING } from './feed-config';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
+import { PUZZLE_POOL_RATING_CEILING } from './puzzle-feed-config';
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
 import { ratedStartKeyPrefix } from './rated-start-key';
@@ -78,7 +78,9 @@ type CatalogueLine = {
   readonly solverActions: (line: string) => readonly string[];
 };
 
-export function chessPuzzlePlayerMoves(moves: string): readonly string[] {
+export function puzzleMovesAfterOpponentSetup(
+  moves: string
+): readonly string[] {
   const tokens = lineActions(moves);
   const player: string[] = [];
   for (let index = 1; index < tokens.length; index += 2) {
@@ -170,7 +172,7 @@ function catalogueLine(
   const playerMoves =
     registered?.capabilities.puzzles?.lineMode === 'solver-only'
       ? lineActions(row.moves)
-      : chessPuzzlePlayerMoves(row.moves);
+      : puzzleMovesAfterOpponentSetup(row.moves);
   const found =
     env.turnGames === undefined ? null : puzzleGamesOf(env.turnGames)(row.fen);
   const game = found === 'unoffered' ? null : found;

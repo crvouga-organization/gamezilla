@@ -9,7 +9,7 @@ import { readPuzzleProbe } from '@product/game-session-harness/puzzle-probe';
 import {
   choosePuzzleLineMove,
   leavePuzzleForGameChoices,
-  openGamePuzzles,
+  openPuzzleFeed,
 } from '@product/game-session-harness/puzzle-screen';
 import {
   attemptGoBackToGameChoice,
@@ -28,7 +28,7 @@ test('selecting zero on the shared solo line reaches the supplied position', asy
   const id = SOLO_COUNT_GAME.shared.id;
   await s.apply(writeKnownPuzzlePool, id, [{ id: 'solo-count/two-twos' }]);
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', id);
+  await s.apply(openPuzzleFeed, 'alice', id);
   await s.apply(choosePuzzleLineMove, 'alice', 0);
   expect((await s.read(readPuzzleProbe, 'alice'))?.solveIdx).toBe(0);
   await s.apply(solveKnownPuzzle, 'alice', id);
@@ -43,7 +43,7 @@ test('the shared space view recognizes puzzle-only choices and returns to the ga
   await using s = await openGameHarness(SYSTEM);
   const id = SOLO_COUNT_GAME.shared.id;
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', id);
+  await s.apply(openPuzzleFeed, 'alice', id);
   await s.apply(leavePuzzleForGameChoices, 'alice');
   expect(await s.read(readSpaceView, 'alice', id)).toBe('game');
   await s.apply(attemptGoBackToGameChoice, 'alice', id);

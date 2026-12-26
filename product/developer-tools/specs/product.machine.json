@@ -6810,7 +6810,7 @@
                           "target": "#Puzzles: Piece selected"
                         },
                         "Opens puzzle feed choices": {
-                          "target": "#App: Puzzle feed"
+                          "target": "#App: Puzzle Feed"
                         },
                         "Opens the puzzle’s history": {
                           "target": "#App: Puzzle history"
@@ -7342,7 +7342,7 @@
                       },
                       "on": {
                         "Changes puzzle feed choices": {
-                          "target": "#App: Puzzle feed"
+                          "target": "#App: Puzzle Feed"
                         }
                       }
                     },
@@ -7621,8 +7621,8 @@
                     }
                   }
                 },
-                "App: Puzzle feed": {
-                  "id": "App: Puzzle feed",
+                "App: Puzzle Feed": {
+                  "id": "App: Puzzle Feed",
                   "meta": {
                     "description": "Feed edits preview eligible choices; saving applies them and cancelling keeps the saved feed.",
                     "snapshot": "The host can preview and save permitted puzzle feed choices.",

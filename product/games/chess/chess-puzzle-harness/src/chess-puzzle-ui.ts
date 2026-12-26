@@ -25,7 +25,7 @@ function puzzleBoard(
   actorId: string
 ): Promise<ChessBoardFlows> {
   return actorUi(s, actorId).then(
-    (ui) => new ChessBoardFlows(ui, Handles.chessPuzzleBoard)
+    (ui) => new ChessBoardFlows(ui, Handles.puzzleFeedBoard)
   );
 }
 
@@ -41,8 +41,8 @@ async function boardReadyNow(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const frame = ui.get(Handles.chessPuzzleBoardFrame);
-  const boardNode = ui.get(Handles.chessPuzzleBoard);
+  const frame = ui.get(Handles.puzzleFeedBoardFrame);
+  const boardNode = ui.get(Handles.puzzleFeedBoard);
   if (!(await frame.isVisible())) return false;
   await frame.layout();
   if (!(await boardNode.isVisible())) return false;
@@ -62,7 +62,7 @@ async function waitBoardReady(
   await pollUntil(
     s,
     async () => ((await boardReadyNow(s, actorId)) ? true : null),
-    { maxMs: WAIT_MS, description: 'chess-puzzle-board ready' }
+    { maxMs: WAIT_MS, description: 'puzzle-feed-board ready' }
   );
 }
 

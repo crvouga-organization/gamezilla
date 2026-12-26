@@ -168,7 +168,7 @@ async function effects(d: Director) {
     'Check the solve feedback',
     'A solved attempt triggers Web Audio in the browser',
     async () => {
-      await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
+      await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
       await audio.heard(before);
     }
   );

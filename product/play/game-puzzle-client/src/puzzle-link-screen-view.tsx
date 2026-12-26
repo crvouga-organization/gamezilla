@@ -62,7 +62,7 @@ export function PuzzleLinkScreenView(
       route="puzzle-link"
       onRefresh={() => props.onRetry()}
       trail={[{ name: <Trans>Puzzle</Trans> }]}
-      dataSet={{ testid: Handles.chessPuzzleLinkScreen }}
+      dataSet={{ testid: Handles.puzzleFeedLinkScreen }}
     >
       <Switch
         fallback={
@@ -82,7 +82,7 @@ export function PuzzleLinkScreenView(
               label: <Trans>Try again</Trans>,
               onClick: props.onRetry,
             }}
-            dataSet={{ testid: Handles.chessPuzzleOffline }}
+            dataSet={{ testid: Handles.puzzleFeedOffline }}
           />
         </Match>
         <Match when={props.status === 'upcoming'}>
@@ -104,7 +104,7 @@ export function PuzzleLinkScreenView(
               </Trans>
             }
             onGoHome={props.onGoHome}
-            testId={Handles.chessPuzzleLinkUnavailable}
+            testId={Handles.puzzleFeedLinkUnavailable}
           />
         </Match>
       </Switch>
