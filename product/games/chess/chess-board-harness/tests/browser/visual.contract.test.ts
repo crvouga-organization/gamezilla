@@ -10,13 +10,12 @@ import { frameRead } from './frame-read';
 import { observeFrameWork } from './frame-work';
 import type { BoardGeometry } from './geometry-read';
 import { geometryRead } from './geometry-read';
+import { visualActionScript, visualScriptLiteral } from './visual-script';
 
 const browser = useBrowserExample();
 
 async function act(script: string) {
-  await browser.view.evaluate(
-    `(() => { ${script}; return window.boardExample.paint(); })()`
-  );
+  await browser.view.evaluate(visualActionScript(script));
 }
 async function image() {
   await act('document.querySelector("[data-testid=browser-board]").focus()');
@@ -77,7 +76,7 @@ test('real layout, piece centers and pointer targets agree after embedding and z
     for (const orientation of ['white', 'black']) {
       for (const scale of [0.5, 1, 2]) {
         await act(
-          `window.boardExample.reset({size: undefined, interactive: false, orientation: "${orientation}"}); window.boardExample.parent(${width}, ${scale})`
+          `window.boardExample.reset({size: undefined, interactive: false, orientation: ${visualScriptLiteral(orientation)}}); window.boardExample.parent(${width}, ${scale})`
         );
         const actual = await browser.view.evaluate<BoardGeometry>(geometryRead);
         expect(actual.width).toBeCloseTo(width * scale, 4);
@@ -94,7 +93,7 @@ test('a 319.5px board keeps every piece centered in either orientation at half s
   // regression: chessboard-fractional-grid-drift
   for (const orientation of ['white', 'black']) {
     await act(
-      `window.boardExample.reset({size: undefined, interactive: false, orientation: "${orientation}"}); window.boardExample.parent(319.5, 0.5)`
+      `window.boardExample.reset({size: undefined, interactive: false, orientation: ${visualScriptLiteral(orientation)}}); window.boardExample.parent(319.5, 0.5)`
     );
     const actual = await browser.view.evaluate<BoardGeometry>(geometryRead);
     for (const piece of actual.pieces) {
@@ -106,7 +105,7 @@ test('a 319.5px board keeps every piece centered in either orientation at half s
 
 test('capture frames remain coherent and require no DOM work between arrivals', async () => {
   await act(
-    `window.boardExample.parent(640); window.boardExample.reset({fen: ${JSON.stringify(CAPTURE)}, size: 320, showCoordinates: false}); window.boardExample.move('e4','d5')`
+    `window.boardExample.parent(640); window.boardExample.reset({fen: ${visualScriptLiteral(CAPTURE)}, size: 320, showCoordinates: false}); window.boardExample.move('e4','d5')`
   );
   let previous: Frame | undefined;
   for (const ms of [0, 37.5, 75, 112.5, 150]) {
@@ -139,7 +138,7 @@ test('capture frames remain coherent and require no DOM work between arrivals', 
   await act('window.boardExample.advance(150)');
   const completed = await image();
   await act(
-    `window.boardExample.reset({fen: ${JSON.stringify(CAPTURED)}, size:320, showCoordinates:false, animations:false})`
+    `window.boardExample.reset({fen: ${visualScriptLiteral(CAPTURED)}, size:320, showCoordinates:false, animations:false})`
   );
   expect((await image()).equals(completed)).toBe(true);
 });
@@ -158,23 +157,23 @@ test('the frame work recorder detects a mutation delivered before the paint call
 
 test('interrupted capture raster equals a fresh authoritative position without flashback', async () => {
   await act(
-    `window.boardExample.reset({fen:${JSON.stringify(CAPTURE)}, size:320, showCoordinates:false}); window.boardExample.move('e4','d5'); window.boardExample.freeze(75)`
+    `window.boardExample.reset({fen:${visualScriptLiteral(CAPTURE)}, size:320, showCoordinates:false}); window.boardExample.move('e4','d5'); window.boardExample.freeze(75)`
   );
   await act(
-    `window.boardExample.configure({fen:${JSON.stringify(REPLACEMENT)}})`
+    `window.boardExample.configure({fen:${visualScriptLiteral(REPLACEMENT)}})`
   );
   const interrupted = await image();
   await act('window.boardExample.advance(1000)');
   expect((await image()).equals(interrupted)).toBe(true);
   await act(
-    `window.boardExample.reset({fen:${JSON.stringify(REPLACEMENT)}, size:320, showCoordinates:false, animations:false})`
+    `window.boardExample.reset({fen:${visualScriptLiteral(REPLACEMENT)}, size:320, showCoordinates:false, animations:false})`
   );
   expect((await image()).equals(interrupted)).toBe(true);
 });
 
 test('a resized capture reaches the resized destination', async () => {
   await act(
-    `window.boardExample.reset({fen:${JSON.stringify(CAPTURE)}, size:undefined, showCoordinates:false}); window.boardExample.parent(320); window.boardExample.move('e4','d5'); window.boardExample.freeze(75)`
+    `window.boardExample.reset({fen:${visualScriptLiteral(CAPTURE)}, size:undefined, showCoordinates:false}); window.boardExample.parent(320); window.boardExample.move('e4','d5'); window.boardExample.freeze(75)`
   );
   await act(
     'window.boardExample.parent(639.5); window.boardExample.freeze(150)'
