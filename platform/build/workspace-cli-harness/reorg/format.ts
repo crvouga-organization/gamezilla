@@ -1,6 +1,12 @@
 #!/usr/bin/env bun
 // @io-wall-ok clock environment filesystem process
-import { lstatSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { argumentBatches } from '../scripts/argument-batches';
 import { git, listFiles, repositoryRoot } from './repository';
@@ -80,7 +86,9 @@ async function runBatches(
 export async function formatChanged(root: string): Promise<boolean> {
   const started = performance.now();
   const files = changedFiles(root);
-  const configPath = join(root, `.biome-scope.reorg-${process.pid}.json`);
+  const cache = join(root, '.cache');
+  mkdirSync(cache, { recursive: true });
+  const configPath = join(cache, `biome-scope.reorg-${process.pid}.json`);
   writeFileSync(
     configPath,
     JSON.stringify(

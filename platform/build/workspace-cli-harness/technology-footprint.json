@@ -17,7 +17,7 @@
   },
   "tools": {
     "bun": "the one runtime, package manager and test runner",
-    "node": "runs the Node-shebang command lines of npm packages (oxlint, lingui, vite, wrangler, storybook)",
+    "node": "runs the Node-shebang command lines of npm packages (lingui, vite, wrangler, storybook)",
     "gh": "GitHub API for workflows, merge and feedback",
     "gitleaks": "secret scanning in Verify PR",
     "actionlint": "workflow syntax checks in Verify PR",
@@ -70,7 +70,6 @@
     "@typescript/typescript-*": "native TypeScript compiler",
     "better-sqlite3": "SQLite for tests and the dev stack",
     "typescript": "TypeScript language service for lint and editors",
-    "@oxlint-tsgolint/*": "type-aware lint",
     "storybook": "component catalogue",
     "@rolldown/binding-*": "bundler of Vite",
     "@img/sharp-libvips-*": "image processing",

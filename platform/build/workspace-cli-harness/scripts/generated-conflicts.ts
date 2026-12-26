@@ -23,19 +23,11 @@ export const GENERATED_RULES: readonly GeneratedRule[] = [
     rebuild: ['bun', 'run', 'i18n:compile'],
   },
   {
-    name: 'Biome scope slices',
+    name: 'Generated workspace configs',
     matches: (path) =>
       path === 'platform/build/workspace-cli-harness/biome.shared.json' ||
-      path.endsWith('/biome-scope.json'),
-    settle: 'theirs',
-    rebuild: ['bun', 'run', 'cache:sync'],
-  },
-  {
-    name: 'tsconfig lists',
-    matches: (path) =>
-      /^(?:tsconfig\.paths|(?:libs|pkgs|product|platform)\/tsconfig)\.json$/u.test(
-        path
-      ),
+      path.endsWith('/biome-scope.json') ||
+      /^(?:(?:product|platform)\/)?tsconfig\.json$/u.test(path),
     settle: 'theirs',
     rebuild: ['bun', 'run', 'cache:sync'],
   },
