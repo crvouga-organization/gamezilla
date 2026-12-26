@@ -3,51 +3,25 @@ import { computeShardCount, runWeight } from '../scripts/ci-size';
 
 describe('CI shard sizing', () => {
   test('sizes CI shards within live runner headroom and work floor', () => {
-    expect(
-      computeShardCount({
-        scenarioCount: 400,
-        requestedMax: 16,
-        occupiedRunners: 0,
-      })
-    ).toBe(16);
-    expect(
-      computeShardCount({
-        scenarioCount: 400,
-        requestedMax: 18,
-        occupiedRunners: 6,
-      })
-    ).toBe(12);
-    expect(
-      computeShardCount({
-        scenarioCount: 25,
-        requestedMax: 16,
-        occupiedRunners: 0,
-      })
-    ).toBe(3);
+    const cases = [
+      [{ scenarioCount: 400, requestedMax: 16, occupiedRunners: 0 }, 4],
+      [{ scenarioCount: 2400, requestedMax: 18, occupiedRunners: 6 }, 12],
+      [{ scenarioCount: 50, requestedMax: 6, occupiedRunners: 0 }, 1],
+      [{ scenarioCount: 250, requestedMax: 6, occupiedRunners: 0 }, 3],
+    ] as const;
+    for (const [options, expected] of cases)
+      expect(computeShardCount(options)).toBe(expected);
   });
 
-  test('keeps large sweeps fanned out even under transient PR runner load', () => {
-    expect(
-      computeShardCount({
-        scenarioCount: 3063,
-        requestedMax: 18,
-        occupiedRunners: 20,
-      })
-    ).toBe(12);
-    expect(
-      computeShardCount({
-        scenarioCount: 3063,
-        requestedMax: 8,
-        occupiedRunners: 20,
-      })
-    ).toBe(8);
-    expect(
-      computeShardCount({
-        scenarioCount: 150,
-        requestedMax: 18,
-        occupiedRunners: 17,
-      })
-    ).toBe(1);
+  test('caps PR sweeps to requestedMax while keeping contended large sweeps moving', () => {
+    const cases = [
+      [{ scenarioCount: 4642, requestedMax: 6, occupiedRunners: 0 }, 6],
+      [{ scenarioCount: 3063, requestedMax: 18, occupiedRunners: 20 }, 4],
+      [{ scenarioCount: 3063, requestedMax: 3, occupiedRunners: 20 }, 3],
+      [{ scenarioCount: 150, requestedMax: 18, occupiedRunners: 17 }, 1],
+    ] as const;
+    for (const [options, expected] of cases)
+      expect(computeShardCount(options)).toBe(expected);
   });
 });
 
