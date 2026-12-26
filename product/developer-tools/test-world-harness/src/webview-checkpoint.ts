@@ -43,9 +43,13 @@ export function webviewCheckpoint(
       const path = checkpoint.kv['path'];
       if (path === undefined || !path.startsWith('/') || path.startsWith('//'))
         throw new Error('Device checkpoint lacks a local app path');
-      const dump = JSON.parse(new TextDecoder().decode(checkpoint.sql));
-      const local = JSON.parse(checkpoint.kv['local'] ?? '');
-      const session = JSON.parse(checkpoint.kv['session'] ?? '');
+      const dump: unknown = JSON.parse(
+        new TextDecoder().decode(checkpoint.sql)
+      );
+      const local: unknown = JSON.parse(checkpoint.kv['local'] ?? '');
+      const session: unknown = JSON.parse(checkpoint.kv['session'] ?? '');
+      if (!isStringRecord(local) || !isStringRecord(session))
+        throw new Error('Device storage dump is malformed');
       await view.evaluate(`(() => {
         for (const [storage, entries] of [[localStorage, ${JSON.stringify(local)}], [sessionStorage, ${JSON.stringify(session)}]]) {
           storage.clear();

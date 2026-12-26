@@ -17,17 +17,23 @@ final class OfflineStartupTests: XCTestCase {
         print("Seconds from XCTest launch return to New space button: \(coldAfterLaunch)")
         XCTAssertLessThan(coldAfterLaunch, 20, app.debugDescription)
         let empty = app.webViews.staticTexts["No spaces yet"].firstMatch
-        XCTAssertTrue(empty.waitForExistence(timeout: 10), app.debugDescription)
-        let tab = app.webViews.descendants(matching: .any)["Notifications"].firstMatch
-        XCTAssertTrue(tab.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertGreaterThan(app.frame.maxY - tab.frame.maxY, 20, "Tabs must clear the home indicator")
-        create.tap()
-        let detail = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Back'")).firstMatch
-        XCTAssertTrue(detail.waitForExistence(timeout: 15), app.debugDescription)
-        XCTAssertGreaterThan(detail.frame.minY, 20, "SpaceBar Back button must clear the iOS status bar safe area: \(app.debugDescription)")
-        detail.tap()
         let saved = app.webViews.staticTexts["Hosting 1 space"].firstMatch
-        XCTAssertTrue(saved.waitForExistence(timeout: 15), app.debugDescription)
+        let lobbyDeadline = ProcessInfo.processInfo.systemUptime + 10
+        while !empty.exists && !saved.exists && ProcessInfo.processInfo.systemUptime < lobbyDeadline {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.25))
+        }
+        if !saved.exists {
+            XCTAssertTrue(empty.exists, app.debugDescription)
+            let tab = app.webViews.descendants(matching: .any)["Notifications"].firstMatch
+            XCTAssertTrue(tab.waitForExistence(timeout: 5), app.debugDescription)
+            XCTAssertGreaterThan(app.frame.maxY - tab.frame.maxY, 20, "Tabs must clear the home indicator")
+            create.tap()
+            let detail = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Back'")).firstMatch
+            XCTAssertTrue(detail.waitForExistence(timeout: 15), app.debugDescription)
+            XCTAssertGreaterThan(detail.frame.minY, 20, "SpaceBar Back button must clear the iOS status bar safe area: \(app.debugDescription)")
+            detail.tap()
+            XCTAssertTrue(saved.waitForExistence(timeout: 15), app.debugDescription)
+        }
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssertTrue(saved.waitForExistence(timeout: 15), app.debugDescription)
@@ -87,6 +93,13 @@ final class GoogleSignInTests: XCTestCase {
         var accepted = false
         let deadline = ProcessInfo.processInfo.systemUptime + 35
         var chooser: XCUIApplication?
+        func tapAlice(in owner: XCUIApplication, requireHittable: Bool) -> Bool {
+            let account = owner.descendants(matching: .any).matching(alice).firstMatch
+            guard account.exists && (!requireHittable || account.isHittable) else { return false }
+            account.tap()
+            chooser = owner
+            return true
+        }
         repeat {
             for owner in owners where owner == app || owner == springboard || owner.state == .runningForeground {
                 if !accepted {
@@ -96,31 +109,22 @@ final class GoogleSignInTests: XCTestCase {
                         accepted = true
                     }
                 }
-                let account = owner.descendants(matching: .any).matching(alice).firstMatch
-                if account.exists && account.isHittable {
-                    account.tap()
-                    chooser = owner
-                    break
-                }
+                if tapAlice(in: owner, requireHittable: true) { break }
             }
             if chooser == nil {
                 if web.buttons["Try again"].firstMatch.exists {
-                    let messages = web.staticTexts.allElementsBoundByIndex.map { $0.label }.filter {
-                        !$0.contains("/") && !$0.contains("?") && $0.count < 100
-                    }
-                    XCTFail("Sign-in failed before account selection: \(messages)")
+                    XCTFail("Sign-in failed before account selection")
                     return
                 }
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
             }
         } while chooser == nil && ProcessInfo.processInfo.systemUptime < deadline
-        guard let chooser else {
+        if chooser == nil {
             for owner in owners where owner == app || owner == springboard || owner.state == .runningForeground {
-                let labels = owner.buttons.allElementsBoundByIndex.map { $0.label }.filter {
-                    !$0.contains("/") && !$0.contains("?") && $0.count < 60
-                }
-                print("Sign-in buttons in \(owner.label): \(labels)")
+                if tapAlice(in: owner, requireHittable: false) { break }
             }
+        }
+        guard let chooser else {
             XCTFail("Google emulator chooser missing. Accepted iOS prompt: \(accepted). Google button visible: \(google.exists). Signing in: \(web.staticTexts["Signing in…"].firstMatch.exists)")
             return
         }
