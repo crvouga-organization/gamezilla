@@ -8,7 +8,7 @@ import {
 } from '@product/game-session-shared/game-session-state';
 import type { Tournament } from '@product/game-session-shared/space-tournament';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 import { renderPendingFrame } from './frame-pending-status-fixture';
 
 afterEach(cleanup);
@@ -201,4 +201,36 @@ test('paused entrants stay ranked and a short table waits for their return', () 
   expect(rankings().join(' ')).not.toContain('Pairings paused');
   expect(status()).toContain('In progress');
   expect(rows('pairing')).toHaveLength(1);
+});
+
+test('returning from a result keeps the route’s My games selection', () => {
+  const [mine, change] = createSignal(false);
+  const [review, select] = createSignal<GameSession>();
+  const games = [
+    play('mine', ['alice', 'bob']),
+    play('other', ['cat', 'dan']),
+  ];
+  const table = scores(cup, games);
+  renderPendingFrame(() => (
+    <Show when={!review()}>
+      <TournamentTable
+        me="alice"
+        scores={table}
+        filter={{ mine: mine(), change }}
+        closed={false}
+        pair={undefined}
+        open={select}
+      />
+    </Show>
+  ));
+  click('my-games');
+  click('fixture');
+  expect(review()?.id).toBe('mine');
+  expect(rows('fixture')).toHaveLength(0);
+  select(undefined);
+  flush();
+  expect(rows('fixture')).toHaveLength(1);
+  expect(summary()).toContain('1 played');
+  click('all-games');
+  expect(rows('fixture')).toHaveLength(2);
 });
