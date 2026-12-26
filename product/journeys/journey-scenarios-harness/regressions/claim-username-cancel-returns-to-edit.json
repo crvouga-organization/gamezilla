@@ -1,0 +1,68 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "claim-username-cancel-returns-to-edit",
+  "summary": "Sign-in claims a username, then Cancel leaves the handle screen; Back is tapped only after Edit profile is shown again",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3912,
+  "failedAt": "cb756e86eecdb6bce7c0cdec26cc434dc915b185",
+  "minimumSteps": 7,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "28cc6f5d40d7890e",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "localhost",
+      "seed": 20,
+      "input": {
+        "game": 1,
+        "state": 4
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "cancelGame",
+          "args": ["alice"]
+        },
+        {
+          "action": "startGame",
+          "args": ["alice", "bob", 1]
+        },
+        {
+          "action": "resign",
+          "args": ["bob"]
+        },
+        {
+          "action": "startGame",
+          "args": ["alice", "bob", 0]
+        },
+        {
+          "action": "makeMove",
+          "args": ["alice"]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "signIn",
+                "args": ["carol", "carol"]
+              },
+              {
+                "action": "signIn",
+                "args": ["carol", "carol"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": null
+    }
+  }
+}
