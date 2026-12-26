@@ -1,10 +1,19 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type {
+  ProgramResult,
+  SqlClient,
+} from '@platform/sql-client-shared/interface';
 import type {
   MutationEnv,
   MutationRegistry,
 } from '@platform/sync-engine-shared/mutations-types';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
+import {
+  clearLocalCache,
+  getLocalSchemaTargetVersion,
+  type LocalDomainSchema,
+  migrateLocalSchema,
+} from './local-schema-migrate';
 import {
   applyFullMerge,
   applyRowImages,
@@ -21,7 +30,7 @@ type ReplayContext = {
   readonly services: Pick<MutationEnv, 'turnGames' | 'contentRules'>;
 };
 
-export function transactionView(tx: SqlClient): SqlClient {
+function transactionView(tx: SqlClient): SqlClient {
   const view: SqlClient = {
     connect: async () => {},
     disconnect: async () => {},
@@ -122,4 +131,32 @@ export async function runMergeProgram(
       throw new Error('Unknown merge program');
   }
   return mergeReply(db, changed, outcome, rebased);
+}
+
+export async function runLocalSchemaProgram(
+  tx: SqlClient,
+  input: MergeProgramInput,
+  schema: LocalDomainSchema,
+  replay: (
+    tx: SqlClient,
+    input: MergeProgramInput
+  ) => Promise<ProgramResult | null>
+) {
+  const { work } = input;
+  assert.ok(
+    work.kind === 'schema' &&
+      (work.action === 'migrate' || work.action === 'clear') &&
+      work.targetVersion === getLocalSchemaTargetVersion(),
+    'Invalid local schema program request'
+  );
+  assert.nonEmptyString(input.clientId, 'Local schema requires a client id');
+  const db = transactionView(tx);
+  if (work.action === 'clear') await clearLocalCache(db, schema);
+  const needsReplay =
+    work.action === 'clear' || (await migrateLocalSchema(db, schema));
+  const result = needsReplay
+    ? await replay(tx, { ...input, work: { kind: 'wipe', replay: 'marked' } })
+    : { outcome: 'applied', rebased: false, peerEmpty: false, changed: [] };
+  assert.defined(result, 'Local schema replay must complete before commit');
+  return { ...result, action: work.action, targetVersion: work.targetVersion };
 }

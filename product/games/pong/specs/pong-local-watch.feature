@@ -48,6 +48,16 @@ Feature: Watch Pong played on one device
   Rule: Returning shows the current local court without giving the viewer a paddle
     No counter-example: the viewer can follow the current game again once both connections are available.
 
+    Scenario: A returning viewer sees the current court while both local players keep control
+      Given Alice has local Pong under way against Bob
+      And Carol is in Alice's space with no Pong paddle
+      And Carol is offline
+      And Alice's Pong paddle is at the upper edge
+      When the connection comes back
+      Then Carol sees Pong's left paddle at the upper edge
+      And Alice can guide both paddles in Pong
+      And Carol cannot guide either paddle because neither belongs to her
+
     Scenario Outline: Carol sees Alice's current court after the connection returns
       Given Alice has local Pong under way against a Pong bot
       And Carol is in Alice's space with no Pong paddle

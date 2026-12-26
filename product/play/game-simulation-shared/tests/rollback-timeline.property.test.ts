@@ -241,6 +241,18 @@ test('the final representable simulation tick can be advanced and committed once
   expect(timeline.confirmed()).toBe(2);
 });
 
+test('an empty prediction still presents the confirmed state after a correction', () => {
+  const timeline = new RollbackTimeline({ tick: 4, state: 7 }, step, OPTIONS);
+  timeline.restorePrediction([8, 9], []);
+  timeline.rebase({ tick: 5, state: 20 });
+  timeline.restorePrediction([], []);
+  expect(timeline.confirmedTick()).toBe(5);
+  expect(timeline.presentTick()).toBe(5);
+  expect(timeline.previous()).toBe(20);
+  expect(timeline.present()).toBe(20);
+  expect(timeline.heldAt(6)).toBeNull();
+});
+
 test('prepared prediction cannot overwrite newer local input', () => {
   const timeline = new RollbackTimeline({ tick: 0, state: 0 }, step, OPTIONS);
   timeline.restorePrediction([10], []);

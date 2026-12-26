@@ -168,6 +168,7 @@ type HeadProps = {
   testId: string;
 };
 
+/** Draws a rider at its current cell and offers a follow control when toggle is supplied. */
 export function RiderHead(props: HeadProps): JSX.Element {
   const rider = createMemo(() => props.rider, { equals: sameRiderCell });
   return (

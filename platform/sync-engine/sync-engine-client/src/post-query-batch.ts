@@ -4,8 +4,11 @@ import {
   type PostQueries,
   type SyncQueryResponse,
   validateClientQueryBatch,
-} from './query-wire-response';
-import { encodedQuery, queryChunks } from './sync-wire-client';
+} from '@platform/sync-engine-wire-client/query-wire-response';
+import {
+  encodedQuery,
+  queryChunks,
+} from '@platform/sync-engine-wire-client/sync-wire-client';
 
 const MAX_CONCURRENT_BATCHES = 3;
 

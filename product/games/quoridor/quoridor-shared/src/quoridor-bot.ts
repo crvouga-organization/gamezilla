@@ -174,9 +174,11 @@ function counterplay(
   const cost = wallCost(game);
   let worst = choice.score;
   for (const reply of counterReplies(next, x, y)) {
-    const after = playQuoridor(next, reply);
-    if (after === null) continue;
     const wall = quoridorWall(reply, game.size);
+    const after = wall
+      ? playQuoridor(next, reply)
+      : present(playQuoridor(next, reply), 'legal pawn reply');
+    if (after === null) continue;
     if (after.winner !== null) return -100;
     const margin =
       quoridorDistance(after, next.turn) - routeAfterStep(after, game.turn);

@@ -15,8 +15,10 @@ import {
   type MergeProgramInput,
   registerMergeProgram,
 } from '@platform/sync-engine-client/merge-preparation';
-import { runLocalSchemaProgram } from '@platform/sync-engine-client/run-local-schema-program';
-import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
+import {
+  runLocalSchemaProgram,
+  runMergeProgram,
+} from '@platform/sync-engine-client/run-merge-program';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import { setNote } from '@platform/sync-engine-harness/mutations';
 import { isWireRecord } from '@platform/sync-engine-harness/wire-record';

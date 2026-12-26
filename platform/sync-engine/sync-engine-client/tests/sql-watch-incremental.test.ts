@@ -6,8 +6,8 @@ import {
 } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
+import { withWatchProgram } from '@platform/sync-engine-client/sql-watch';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
-import { withWatchProgram } from '@platform/sync-engine-client/watch-program';
 import { WatchRows } from '../src/sql-watch-rows';
 import { fakeSqlClient } from './fake-sql-client';
 

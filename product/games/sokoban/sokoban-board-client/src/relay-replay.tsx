@@ -46,6 +46,7 @@ function useRelayReplay(props: { rows: string[] }) {
   return { board, path, index, setIndex, message };
 }
 
+/** Shows a read-only solution for the current layout and returns to the editor on close. */
 export function RelayReplay(props: { rows: string[]; close: () => void }) {
   const { t } = useLingui();
   const { board, path, index, setIndex, message } = useRelayReplay(props);
@@ -94,6 +95,7 @@ export function RelayReplay(props: { rows: string[]; close: () => void }) {
   );
 }
 
+/** Seeks within the inclusive move range from zero to end and disables moves that stay put. */
 export function ReplayControls(props: {
   index: number;
   end: number;

@@ -116,7 +116,11 @@ function isRedundantWelcome(msg: Welcome, lastSeq: number): boolean {
 }
 
 function contiguous(entries: readonly LogEntry[], lastSeq: number): boolean {
-  return entries.every((entry, index) => entry.seq === lastSeq + index + 1);
+  for (let i = 0; i < entries.length; i++) {
+    const entry = present(entries[i], 'room log entry');
+    if (entry.seq !== lastSeq + i + 1) return false;
+  }
+  return true;
 }
 
 function welcomeDisposition(

@@ -1,7 +1,7 @@
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
+import { withWatchProgram } from '@platform/sync-engine-client/sql-watch';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { withWatchProgram } from '@platform/sync-engine-client/watch-program';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import type {

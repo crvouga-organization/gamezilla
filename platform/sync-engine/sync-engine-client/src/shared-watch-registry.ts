@@ -4,11 +4,10 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import type { ScheduleNotify } from './sql-watch';
-import { createSqlWatch, queryTableNames } from './sql-watch';
+import { createSqlWatch, queryTableNames, watchKey } from './sql-watch';
 import { WatchRows } from './sql-watch-rows';
 import type { SqlWatchSubscription } from './sync-engine-port';
 import type { TableChangeBus } from './table-change-bus';
-import { watchKey } from './watch-program';
 
 const MAX_WARM_SNAPSHOTS = 64;
 

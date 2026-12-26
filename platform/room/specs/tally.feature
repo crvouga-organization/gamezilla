@@ -38,6 +38,13 @@ Feature: The shared tally
       When Alice's phone comes back online
       Then everyone sees a tally of 1
 
+    Scenario: Reconnecting keeps the earlier tally and both people's later changes
+      Given Bob has added one to the tally 32 times
+      And Alice has added one to the tally while offline
+      When Bob adds one to the tally
+      And Alice's phone comes back online
+      Then everyone sees a tally of 34
+
   Rule: A change waiting on a phone is kept when the app closes unexpectedly
     No counter-example: nothing a person does loses a change waiting on their phone.
 

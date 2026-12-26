@@ -1,11 +1,41 @@
 import type { Timers } from '@platform/clock-shared/types';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type {
+  SqlClient,
+  WatchProgram,
+} from '@platform/sql-client-shared/interface';
 import { queryProjector } from '@platform/sql-client-shared/interface';
-import type { Sql } from '@platform/sql-shared/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import { errorChainMessageMatches } from '@platform/sync-engine-shared/error-cause-chain';
 import { WatchRows } from './sql-watch-rows';
 import type { TableChangeBus } from './table-change-bus';
-import { watchProgram } from './watch-program';
+
+declare const __SQLITE_TRANSACTION_PROGRAM__: string | undefined;
+const moduleName =
+  typeof __SQLITE_TRANSACTION_PROGRAM__ === 'string'
+    ? __SQLITE_TRANSACTION_PROGRAM__
+    : undefined;
+const programs = new WeakMap<Sql<unknown>, WatchProgram>();
+
+export function withWatchProgram<T>(
+  query: Sql<T>,
+  name: string,
+  module = moduleName
+) {
+  if (!module) return query;
+  const projected = sql<T>`${query}`;
+  programs.set(projected, { name, module });
+  return projected;
+}
+
+function watchProgram(query: Sql<unknown>) {
+  return programs.get(query);
+}
+
+export function watchKey(query: Sql<unknown>) {
+  const program = watchProgram(query);
+  const base = query.sql + '\0' + JSON.stringify(query.values);
+  return program ? base + '\0' + JSON.stringify(program) : base;
+}
 
 export type ScheduleNotify = (notify: () => void) => void;
 

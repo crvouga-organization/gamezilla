@@ -29,10 +29,10 @@ import {
   resolveScreenQueryOpening,
   ScreenQueryOpening,
 } from './screen-query-opening';
+import { watchKey } from './sql-watch';
 import { flattenPages } from './sql-watch-rows';
 import { useSyncEngineInstance } from './sync-engine-context';
 import type { SqlWatchSubscription } from './sync-engine-port';
-import { watchKey } from './watch-program';
 
 export type QueryResult<T> = {
   readonly rows: Accessor<readonly T[]>;

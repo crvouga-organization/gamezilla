@@ -41,7 +41,7 @@ export const UNWRAPS_USER_TEXT: Readonly<Record<string, string>> = {
     'fills the input the host edits their own title in',
   'product/spaces/spaces-client/src/space-share-add-people.tsx':
     'matches what is typed, while the row shows the moderated name',
-  'product/search/user-search-client/src/use-known-user-profiles.ts':
+  'product/search/local-profiles-client/src/profile-order.ts':
     'matches what is typed and drops names the rules hide',
 };
 

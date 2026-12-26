@@ -314,6 +314,27 @@ const welcomeFrame = {
   entries: [{ seq: 1, event: TICK_EVENT }],
 };
 const countKey = asKeyword('test/count');
+
+test('a gap inside a welcome requests a fresh history before publishing any entries', async () => {
+  const { room, deliver, sent } = await openTestRoom();
+  try {
+    deliver({
+      ...welcomeFrame,
+      lastSeq: 3,
+      entries: [...welcomeFrame.entries, { seq: 3, event: TICK_EVENT }],
+    });
+    expect(room.history.read()).toHaveLength(0);
+    expect(room.status.read().isSynced).toBe(false);
+    expect(sent).toHaveLength(2);
+    expect(sent.at(-1)).toMatchObject({ kind: 'sync', fromSeq: 0 });
+    deliver(welcomeFrame);
+    expect(room.status.read().isSynced).toBe(true);
+    expect(room.history.read()).toHaveLength(1);
+  } finally {
+    room.close();
+  }
+});
+
 function countingModule(): ReturnType<typeof stubModule> {
   return {
     ...stubModule(),

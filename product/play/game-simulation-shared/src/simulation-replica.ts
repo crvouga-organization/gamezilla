@@ -201,6 +201,10 @@ export class SimulationReplica {
     base: ReplicaBase,
     prepared?: PreparedSimulation
   ): readonly number[] {
+    assert.nonNegativeInteger(
+      snapshot.tick,
+      'snapshot tick must be nonnegative'
+    );
     assert.ok(
       !prepared ||
         (prepared.tick === snapshot.tick &&

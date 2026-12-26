@@ -1,4 +1,4 @@
-import { runLocalSchemaProgram } from '@platform/sync-engine-client/run-local-schema-program';
+import { runLocalSchemaProgram } from '@platform/sync-engine-client/run-merge-program';
 import { localSchema } from '@product/app-shell-shared/local-schema';
 import {
   ATTEMPT_SUMMARY,

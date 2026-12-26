@@ -3,10 +3,10 @@ import { installActorHost } from '@platform/actor-shared/actor';
 import { envelope, localPorts } from '@platform/actor-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { MutationUploadQueue } from '@platform/sync-engine-client/mutation-upload-queue';
+import { postQueryBatch } from '@platform/sync-engine-client/post-query-batch';
 import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
-import { postQueryBatch } from '@platform/sync-engine-wire-client/post-query-batch';
 import entry from '@platform/sync-engine-wire-client/sync-wire.actor';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
 

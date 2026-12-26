@@ -14,7 +14,6 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
-import { postQueriesVia } from '@platform/sync-engine-wire-client/post-query-batch';
 import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
 import {
   createBlobTransport,
@@ -25,6 +24,7 @@ import {
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
+import { postQueriesVia } from './post-query-batch';
 
 export type SyncHttpFetch = (
   input: RequestInfo | URL,
