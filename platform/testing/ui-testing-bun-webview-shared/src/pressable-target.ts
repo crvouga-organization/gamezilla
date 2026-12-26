@@ -1,3 +1,5 @@
+import { visiblePredicateSource } from './visibility-script';
+
 const TRACK_PRESS_TARGET = `function track(target, marked) {
       var state = { id: id, selector: target, stop: stop };
       var frame = requestAnimationFrame(scrollIfNeeded);
@@ -24,6 +26,11 @@ const TRACK_PRESS_TARGET = `function track(target, marked) {
       return target;
     }`;
 
+function markVisible(el: string, id: string): string {
+  return `${el}.setAttribute('data-ui-testing-press-target', String(${id}));
+          return track('[data-ui-testing-press-target="' + ${id} + '"]', ${el});`;
+}
+
 export function pressableTargetScript(
   selector: string,
   pressId: number
@@ -34,15 +41,21 @@ export function pressableTargetScript(
     window.__uiTestingPressVisibility?.stop();
     // The page owns the frame and marker until native input lands or the page leaves.
     ${TRACK_PRESS_TARGET}
+    ${visiblePredicateSource(false)}
     var all = document.querySelectorAll(selector);
+    var shown = [];
     for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      var style = getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') continue;
-      el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-      // The native selector click checks actionability. A unique control
-      // needs no animation frames to distinguish it from a covered copy.
+      if (visible(all[i])) shown.push(all[i]);
+    }
+    if (shown.length === 1) {
+      var only = shown[0];
+      only.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       if (all.length === 1) return track(selector, null);
+      ${markVisible('only', 'id')}
+    }
+    for (var j = 0; j < shown.length; j++) {
+      var el = shown[j];
+      el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       var previous = null;
       for (var frame = 0; frame < 18; frame++) {
         await new Promise(requestAnimationFrame);
@@ -54,8 +67,7 @@ export function pressableTargetScript(
         var y = r.top + r.height / 2;
         var hit = document.elementFromPoint(x, y);
         if (hit !== null && (hit === el || el.contains(hit))) {
-          el.setAttribute('data-ui-testing-press-target', String(id));
-          return track('[data-ui-testing-press-target="' + id + '"]', el);
+          ${markVisible('el', 'id')}
         }
       }
     }

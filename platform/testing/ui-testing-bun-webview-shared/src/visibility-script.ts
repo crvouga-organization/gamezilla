@@ -1,4 +1,4 @@
-function visiblePredicateSource(requireBox: boolean): string {
+export function visiblePredicateSource(requireBox: boolean): string {
   return `function drawn(el) {
       if (!${requireBox}) return true;
       if (getComputedStyle(el).display === 'contents') return true;

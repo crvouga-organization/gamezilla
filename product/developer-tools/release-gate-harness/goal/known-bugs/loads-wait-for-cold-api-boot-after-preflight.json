@@ -1,0 +1,4 @@
+{
+  "summary": "The browser primes loads with an allowed CORS preflight, but the API Worker answered that preflight without starting the app. The following POST /api/query then paid the whole cold boot inside the 150 ms load promise. An allowed preflight now answers first and boots the app in the background.",
+  "regressionTest": "apps/api/tests/cold-options-fast-path.test.ts"
+}

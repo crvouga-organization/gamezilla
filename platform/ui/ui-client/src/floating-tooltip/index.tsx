@@ -1,6 +1,10 @@
 import { type JSX, Portal } from '@solidjs/web';
 import { createEffect, createSignal } from 'solid-js';
-import { observeElementResize } from '../observe-element-resize';
+import {
+  cancelFrameBatch,
+  observeElementResize,
+  scheduleFrameBatch,
+} from '../observe-element-resize';
 import {
   useContainedPortalHost,
   useOverlayPortalHostFrame,
@@ -75,17 +79,19 @@ function scheduleTooltipPosition(args: {
   readonly update: () => void;
 }): () => void {
   const { view, scrollTarget, immediate, update, bubble } = args;
-  let pendingFrame: number | null = null;
+  let scheduled = false;
+  const flush = () => {
+    scheduled = false;
+    update();
+  };
   const schedule = () => {
     if (view === null || typeof view.requestAnimationFrame !== 'function') {
       update();
       return;
     }
-    if (pendingFrame !== null) return;
-    pendingFrame = view.requestAnimationFrame(() => {
-      pendingFrame = null;
-      update();
-    });
+    if (scheduled) return;
+    scheduled = true;
+    scheduleFrameBatch(view, flush, 'read');
   };
   if (immediate) update();
   else schedule();
@@ -93,8 +99,8 @@ function scheduleTooltipPosition(args: {
   scrollTarget?.addEventListener('scroll', schedule, true);
   return () => {
     stop?.();
-    if (pendingFrame !== null && view !== null)
-      view.cancelAnimationFrame(pendingFrame);
+    if (scheduled && view !== null) cancelFrameBatch(view, flush);
+    scheduled = false;
     scrollTarget?.removeEventListener('scroll', schedule, true);
   };
 }

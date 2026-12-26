@@ -24,6 +24,7 @@ import {
   type WatchdogAction,
 } from './ci-watchdog';
 import { isQueuedBehind, isRunnerStall } from './ci-watchdog-stall';
+import { dispatchOverdueExploration } from './exploration-catch-up';
 import { dispatchOverdueHealth } from './health-catch-up';
 import { retryPromotion } from './promotion-retry';
 
@@ -439,6 +440,14 @@ function main(): number {
   let failed = immediate?.failed === true || (result.failed && !sweeping);
   if (!sweeping) {
     reports.push(dispatchOverdueHealth({ gh: ghCommand, repo, nowMs }));
+    reports.push(
+      dispatchOverdueExploration({
+        gh: ghCommand,
+        repo,
+        nowMs,
+        paused: process.env['EXPLORATORY_TESTING'] === 'paused',
+      })
+    );
     if (!failed && mode === 'scheduled')
       failed = recoverPromotion(reports, repo).failed;
   }

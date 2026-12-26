@@ -100,7 +100,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: write # cancel runs beyond ceiling and dispatch overdue Health or Nightly
+      actions: write # cancel runs beyond ceiling and dispatch overdue Health, Exploratory Testing or Nightly
       checks: read # detect factory-paused annotations
       issues: write # reconcile missed failure reports and stale recovered issues
     steps:
@@ -119,6 +119,7 @@ jobs:
             platform/build/workspace-cli-harness/scripts/ci-watchdog.ts
             platform/build/workspace-cli-harness/scripts/ci-watchdog-cli.ts
             platform/build/workspace-cli-harness/scripts/ci-watchdog-stall.ts
+            platform/build/workspace-cli-harness/scripts/exploration-catch-up.ts
             platform/build/workspace-cli-harness/scripts/health-catch-up.ts
             platform/build/workspace-cli-harness/scripts/json-fields.ts
             platform/build/workspace-cli-harness/scripts/json-narrow.ts
@@ -134,6 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RECOVER_PROMOTION: ${{ inputs.recover_promotion }}
+          EXPLORATORY_TESTING: ${{ vars.EXPLORATORY_TESTING }}
         run: bun platform/build/workspace-cli-harness/scripts/ci-watchdog-cli.ts
       - name: Reconcile missed failure reports and dispatch overdue Verify Nightly
         if: ${{ !cancelled() }}

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { literalViolations } from './design-literals';
 import { designVocabularyViolations } from './design-vocabulary';
 
 function board(
@@ -61,6 +62,30 @@ describe('stylesheet literals outside the design system', () => {
         @font-face { font-family: "Google Sans"; font-weight: 500; }
         .a { font-size: max(var(--ui-font-size-base), 1em); margin: 0; }
       `)
+    ).toEqual([]);
+  });
+});
+
+describe('stylesheet literals: linear-time font-face blanking', () => {
+  test('blanks font-face rules in linear time even when unclosed', () => {
+    const pump = `@font-face{{`.repeat(50_000);
+    expect(literalViolations('src/a.css', pump)).toEqual([]);
+    expect(
+      literalViolations(
+        'src/a.css',
+        '@font-face {\n  font-family: "X";\n  font-size: 14px;\n}\n.a { font-size: 16px; }'
+      )
+    ).toEqual([
+      'src/a.css:5: raw type size "font-size: 16px" — use `var(--ui-font-size-*)` / `var(--ui-leading-*)`',
+    ]);
+    expect(
+      literalViolations('src/a.css', '@font-face missing-brace { color: red; }')
+    ).toEqual([]);
+    expect(
+      literalViolations(
+        'src/a.css',
+        '@font-face { font-size: 14px;\n.a { font-weight: 600; }'
+      )
     ).toEqual([]);
   });
 });

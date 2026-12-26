@@ -142,9 +142,19 @@ export const claimActorUsername = scenarioAction({
     await input.input(name);
     await ui.get(Handles.profileUsernameSave).tap({ timeoutMs: WAIT_MS });
     await ui.get(Handles.profileUsernameSaved).expect.text('Saved');
-    await ui.get(Handles.profileUsernameCancel).tap({ timeoutMs: WAIT_MS });
+    await leaveUsernameHandle(ui);
   },
 });
+
+export async function leaveUsernameHandle(ui: Driver): Promise<void> {
+  await ui.get(Handles.profileUsernameCancel).tap({ timeoutMs: WAIT_MS });
+  await ui
+    .get(Handles.profileUsernameCancel)
+    .expect.hidden({ timeoutMs: WAIT_MS });
+  await ui
+    .get(Handles.profileEditUsername)
+    .expect.visible({ timeoutMs: WAIT_MS });
+}
 
 async function leaveAccountStack(
   s: ProductHarness,

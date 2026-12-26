@@ -1,5 +1,6 @@
 import { drainOutboxOnCron } from '@product/app-root-server/outbox-cron';
 import {
+  createBootAfterResponse,
   createBootStore,
   createLazyObjectStore,
   createRequestSqlOpener,
@@ -308,16 +309,16 @@ function ensureApp(env: ApiWorkerEnv): Promise<BootedApp | null> {
   });
 }
 
-async function bootAfterResponse(env: ApiWorkerEnv): Promise<void> {
-  await new Promise<void>((resolve) => {
-    wallTimers.setTimeout(resolve, 0);
-  });
-  try {
-    await ensureApp(env);
-  } catch (error: unknown) {
+const bootAhead = createBootAfterResponse({
+  isPending: () => bootStore.getState().kind === 'pending',
+  boot: ensureApp,
+  warn: (error) => {
     log.warn('api boot ahead of the next request failed', { error });
-  }
-}
+  },
+  timers: wallTimers,
+});
+
+export const warmProductApp = bootAhead.warmProductApp;
 
 async function handleWorkerFetch(
   request: Request,
@@ -337,8 +338,8 @@ async function handleWorkerFetch(
       request,
       corsAllowedOriginsForEnv(env, request)
     );
-    if (preflight.ok && bootStore.getState().kind === 'pending')
-      ctx.waitUntil(bootAfterResponse(env));
+    if (preflight.ok && bootAhead.isPending())
+      ctx.waitUntil(bootAhead.bootAfterResponse(env));
     return preflight;
   }
 
