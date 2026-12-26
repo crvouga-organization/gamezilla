@@ -1,10 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 
 import {
   dependencyClosure,
   directDependencies,
   scopedBiomeConfig,
   workspaceDeps,
+  writeBiomeScope,
 } from './biome-scope';
 
 const packages = new Map([
@@ -150,4 +156,38 @@ describe('include order', () => {
       []
     );
   });
+});
+
+test('cached configs keep plugin paths and ignore rules relative to the checkout', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'biome-scope-'));
+  try {
+    const source =
+      'export const A = () => <div id="a" accessibilityElementsHidden />;';
+    const file = 'screen.tsx';
+    writeFileSync(join(dir, file), source);
+    mkdirSync(join(dir, 'skipped'));
+    writeFileSync(join(dir, 'skipped', file), source);
+    copyFileSync(
+      join(import.meta.dir, '../biome-plugins/no-a11y-elements-hidden.grit'),
+      join(dir, 'rule.grit')
+    );
+    const path = writeBiomeScope(dir, 'fixture', {
+      root: true,
+      files: { includes: ['**', '!!skipped'] },
+      linter: { rules: { recommended: false } },
+      plugins: [{ path: './rule.grit', includes: ['**/*.tsx'] }],
+    });
+    expect(dirname(path)).toBe(join(dir, '.cache'));
+    const result = spawnSync(
+      join(import.meta.dir, '../../../../node_modules/.bin/biome'),
+      ['lint', '--config-path=' + path, file, 'skipped/' + file],
+      { cwd: dir, encoding: 'utf8' }
+    );
+    const output = result.stdout + result.stderr;
+    expect(result.status).toBe(1);
+    expect(output).toContain('Do not use accessibilityElementsHidden');
+    expect(output).not.toContain('skipped/screen.tsx');
+  } finally {
+    removeTree(dir, { whenLocked: 'leave' });
+  }
 });

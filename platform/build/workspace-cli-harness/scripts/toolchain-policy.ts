@@ -3,15 +3,18 @@ export type ToolchainManifest = {
   readonly dependencies?: Readonly<Record<string, string>>;
   readonly devDependencies?: Readonly<Record<string, string>>;
   readonly optionalDependencies?: Readonly<Record<string, string>>;
+  readonly patchedDependencies?: unknown;
   readonly engines?: Readonly<Record<string, string>>;
   readonly packageManager?: string;
   readonly catalog?: Readonly<Record<string, string>>;
 };
 
 export const FORBIDDEN_DEPENDENCIES: Readonly<Record<string, string>> = {
-  prettier: 'Biome formats (`bun fmt`)',
-  eslint: 'oxlint lints; eslint plugins load through oxlint `jsPlugins`',
-  'typescript-eslint': 'oxlint with oxlint-tsgolint is the type-aware linter',
+  prettier: 'Biome formats',
+  oxlint: '`bun lint`',
+  'oxlint-tsgolint': '`bun lint --type-aware`',
+  eslint: '`bun lint` with `jsPlugins`',
+  'typescript-eslint': '`bun lint --type-aware`',
   jest: '`bun test`',
   'ts-jest': '`bun test`',
   'babel-jest': '`bun test`',
@@ -66,7 +69,7 @@ export const FORBIDDEN_DEPENDENCIES: Readonly<Record<string, string>> = {
 };
 
 const FORBIDDEN_DEPENDENCY_PREFIXES: Readonly<Record<string, string>> = {
-  '@typescript-eslint/': 'oxlint with oxlint-tsgolint is the type-aware linter',
+  '@typescript-eslint/': '`bun lint --type-aware`',
   '@jest/': '`bun test`',
   '@vitest/': '`bun test`',
   '@swc/': 'Bun and Oxc transform',
@@ -84,7 +87,7 @@ const FORBIDDEN_FILE_NAMES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\.prettier(rc.*|ignore)$|^prettier\.config\./, 'Biome formats'],
   [
     /^\.eslint(rc.*|ignore)$|^eslint\.config\./,
-    'oxlint lints (`oxlint.config.mts`)',
+    '`bun lint` reads `oxlint.config.mts`',
   ],
   [
     /^jest\.config\.|^vitest\.config\.|^vitest\.workspace\.|^\.mocharc/,
@@ -122,10 +125,6 @@ const FORBIDDEN_COMMANDS: Readonly<Record<string, string>> = {
   python: 'a Bun TypeScript script',
   python3: 'a Bun TypeScript script',
 };
-
-const PYTHON_EXEMPT_PATHS: ReadonlySet<string> = new Set([
-  'mise-tasks/pr-load',
-]);
 
 const COMMAND_POSITION =
   /(?:^\s*(?:-\s+)?(?:run:\s+)?|[;&|(]\s*|\b(?:exec|env|xargs|time)\s+)(npx|npm|pnpm|yarn|corepack|ts-node|tsx|nodemon|python3?)\s+[-./\w@]/;
@@ -197,7 +196,7 @@ export function forbiddenDependencyViolations(
     ...manifest.devDependencies,
     ...manifest.dependencies,
   };
-  return Object.keys(declared).flatMap((name) => {
+  const issues = Object.keys(declared).flatMap((name) => {
     const prefix = Object.keys(FORBIDDEN_DEPENDENCY_PREFIXES).find((p) =>
       name.startsWith(p)
     );
@@ -208,6 +207,11 @@ export function forbiddenDependencyViolations(
         : FORBIDDEN_DEPENDENCY_PREFIXES[prefix]);
     return instead === undefined ? [] : [`depends on ${name}; use ${instead}`];
   });
+  if (manifest.patchedDependencies !== undefined)
+    issues.push(
+      'Remove patchedDependencies and use an unmodified upstream dependency.'
+    );
+  return issues;
 }
 
 export function catalogBypassViolations(
@@ -258,8 +262,6 @@ export function forbiddenCommandViolations(
   for (const [index, line] of text.split('\n').entries()) {
     const command = COMMAND_POSITION.exec(line)?.[1];
     if (command === undefined) continue;
-    if (command.startsWith('python') && PYTHON_EXEMPT_PATHS.has(where))
-      continue;
     violations.push(
       `${where}:${index + 1} runs \`${command}\`; use ${FORBIDDEN_COMMANDS[command]}`
     );

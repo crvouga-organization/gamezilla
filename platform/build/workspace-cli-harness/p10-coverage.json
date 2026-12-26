@@ -193,8 +193,8 @@
       "gaps": [
         {
           "id": "GAP-7-TYPE-AWARE-LINT-SCOPE",
-          "description": "High-safety promise and eval type-aware rules run across all first-party packages, while full strict type-aware oxlint rules run over the Solid scope.",
-          "next": "Extend the oxlint scope package by package as each reaches zero violations."
+          "description": "High-safety promise and eval type-aware rules run across all first-party packages, while full strict type-aware Bun lint rules run over the Solid scope.",
+          "next": "Extend the Bun lint scope package by package as each reaches zero violations."
         },
         {
           "id": "GAP-7-USER-PREDICATES",

@@ -41,6 +41,7 @@ export function options(args: string[]) {
       check: flag,
       'unused-exports': flag,
       'strict-ts': flag,
+      lint: flag,
       oxlint: flag,
       'include-restricted': flag,
       limit: value,

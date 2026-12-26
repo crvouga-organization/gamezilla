@@ -1,10 +1,11 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
 import { spawnSync } from 'node:child_process';
-import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import type { Options, Report } from './agent-output';
+import { bunLintArgs } from './lint-package-runners';
 import { P10_EXCEPTIONS } from './p10-policy';
 import {
   listWorkspacePackages,
@@ -105,34 +106,18 @@ export function runStrictTsForPackage(options: {
   return { filesChanged, counts };
 }
 
-function runOxlintFixForPackage(
+function runLintFixForPackage(
   root: string,
   pkg: string,
   mode: 'check' | 'write'
 ): number {
-  const pkgDir = join(root, pkg);
-  const project = resolvePackageTcProject(pkgDir);
-  const local =
-    project === null || existsSync(join(pkgDir, 'tsconfig.json'))
-      ? null
-      : join(pkgDir, 'jsconfig.json');
-  if (local !== null) {
-    writeFileSync(local, JSON.stringify({ extends: `./${project}` }));
-  }
-  try {
-    const args = [
-      '--deny-warnings',
-      ...(mode === 'write' ? ['--fix'] : []),
-      pkg,
-    ];
-    const result = spawnSync(join(root, 'node_modules/.bin/oxlint'), args, {
-      cwd: root,
-      encoding: 'utf8',
-    });
-    return result.status ?? 1;
-  } finally {
-    if (local !== null) rmSync(local, { force: true });
-  }
+  const project = resolvePackageTcProject(join(root, pkg));
+  const args = bunLintArgs(pkg, project, [pkg], mode === 'write');
+  const result = spawnSync(process.execPath, args, {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  return result.status ?? 1;
 }
 
 function formatChangedWithBiome(root: string): number {
@@ -162,17 +147,16 @@ function formatChangedWithBiome(root: string): number {
 function selectPasses(o: Options): {
   readonly unused: boolean;
   readonly strictTs: boolean;
-  readonly oxlint: boolean;
+  readonly lint: boolean;
 } {
+  const lint = o.lint === true || o.oxlint === true;
   const explicit =
-    o['unused-exports'] === true ||
-    o['strict-ts'] === true ||
-    o.oxlint === true;
-  if (!explicit) return { unused: true, strictTs: true, oxlint: true };
+    o['unused-exports'] === true || o['strict-ts'] === true || lint;
+  if (!explicit) return { unused: true, strictTs: true, lint: true };
   return {
     unused: o['unused-exports'] === true,
     strictTs: o['strict-ts'] === true,
-    oxlint: o.oxlint === true,
+    lint,
   };
 }
 
@@ -194,16 +178,16 @@ function unusedPass(
   return `unused-exports (${mode}): files=${String(summary.filesChanged)} unexported=${String(summary.unexported)} deleted=${String(summary.deleted)} skipped=${String(summary.skipped)}`;
 }
 
-function oxlintPass(
+function lintPass(
   root: string,
   packages: readonly string[],
   mode: 'check' | 'write'
 ): string {
   let failed = 0;
   for (const pkg of packages) {
-    if (runOxlintFixForPackage(root, pkg, mode) !== 0) failed += 1;
+    if (runLintFixForPackage(root, pkg, mode) !== 0) failed += 1;
   }
-  return `oxlint (${mode}): packages=${String(packages.length)} nonzero=${String(failed)}`;
+  return `bun lint (${mode}): packages=${String(packages.length)} nonzero=${String(failed)}`;
 }
 
 function strictTsPass(
@@ -240,7 +224,7 @@ export function fix(o: Options): Report {
     ? unusedPass(root, o, mode, includeRestricted)
     : undefined;
   if (unusedRow !== undefined) rows.push(unusedRow);
-  if (passes.oxlint) rows.push(oxlintPass(root, packages, mode));
+  if (passes.lint) rows.push(lintPass(root, packages, mode));
   if (passes.strictTs) {
     rows.push(strictTsPass(root, packages, mode, includeRestricted));
   }

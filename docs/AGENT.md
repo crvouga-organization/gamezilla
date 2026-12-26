@@ -2,8 +2,9 @@
 
 ## Setup
 
-From the root use the Bun and ast-grep pins in mise.toml, Git and ripgrep on PATH.
-Use `bun install --frozen-lockfile` for a configured workspace. Postinstall generates artifacts. On a fresh checkout without product identity, use the fixture below. Preserve existing identity files.
+Use mise's Bun and ast-grep from the root. Keep Git and ripgrep on PATH.
+For previously patched installs, [refresh dependencies once](ROOT_CLEANUP_PLAN.md).
+Run `bun install --frozen-lockfile` to generate artifacts. For fresh checkouts without product identity use this fixture. Preserve existing identity files.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
@@ -59,7 +60,7 @@ Add a production story per distinct state with behavior checks. `bun run storybo
 
 Use `bun agent check --tests --path product/games/pong/pong-shared/src/pong-variant.ts --depth 1` for inferred same-owner Bun tests or pass a test file. This bypasses custom test scripts. `check --path product/games/pong/pong-shared` runs owner tc, test and lint until failure. Both refresh declared feature variants. Unscoped `check` covers staged, unstaged and untracked changes, whitespace, changed TS formatting and root gates for root edits. After a shared contract edit run `types`. Expand to `check --full` for shared configuration.
 
-Local owner checks, lint, batch types, direct Biome and native tsc share the verification queue across checkouts. Focused tests, editor input and watch mode stay interactive. Run frozen install after tool patch changes.
+Owner checks, fixes, `mise run check`, root lint and batch types queue across checkouts. Direct Biome and tsc run outside it. Preview Bun fixes with `bun agent fix --lint --path <pkg>`. Add `--write` to apply. See the [root tooling guide](ROOT_CLEANUP_PLAN.md).
 
 `bun verify` stops on failure. With `VERIFY_KEEP_GOING=1` it finishes independent tasks and still exits nonzero. On Linux ARM64 set BUN_CHROME_PATH to an absolute path to local Chromium for browser and Storybook checks. Other hosts use the pinned mise renderer.
 

@@ -33,6 +33,7 @@ const GENERATED_DOC =
 export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'AGENTS.md': 2560,
   'docs/AGENT.md': 9216,
+  'docs/ROOT_CLEANUP_PLAN.md': 3072,
   '.agents/skills/workspace-change/SKILL.md': 1536,
   '.agents/skills/workspace-review/SKILL.md': 1536,
   'README.md': 512,
