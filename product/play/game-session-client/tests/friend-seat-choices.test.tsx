@@ -1,7 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { hostSetup, mountFrame, setupProps, setupSeat } from './frame-fixture';
+import {
+  HOST_CHOICES,
+  hostSetup,
+  mountFrame,
+  setupProps,
+  setupSeat,
+} from './frame-fixture';
 
 afterEach(cleanup);
 
@@ -80,3 +86,50 @@ test('an invited seat answered from the dock does not open an empty seat disclos
   expect(shown('game-session-black-choices')).toBe(false);
   expect(screen.getByTestId('game-session-black').tagName).not.toBe('BUTTON');
 });
+
+test.each([390, 1280])(
+  'at %ipx a solo host can share from an open seat before getting ready',
+  (width) => {
+    const actions: string[] = [];
+    mountFrame(
+      () =>
+        setupProps({
+          phase: 'none',
+          canCreate: true,
+          onShare: () => actions.push('share'),
+          onChallenge: async () => {
+            actions.push('challenge');
+          },
+          setup: hostSetup({
+            seats: [
+              setupSeat(
+                'white',
+                { kind: 'person', person: 'avery-id' },
+                'Avery',
+                { own: true, host: true }
+              ),
+              setupSeat('black', { kind: 'open' }, 'Open seat', {
+                choices: {
+                  ...HOST_CHOICES,
+                  invitees: [
+                    { person: 'avery-id', plainName: 'Avery', disabled: true },
+                  ],
+                },
+              }),
+            ],
+          }),
+        }),
+      width
+    );
+    const seat = screen.getByTestId('game-session-black-choices');
+    expect(seat).toHaveTextContent('Invite a friend');
+    fireEvent.click(seat);
+    expect(shown('game-session-black-seated')).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-black-share'));
+    expect(actions).toEqual(['share']);
+    expect(shown('game-session-black-holder')).toBe(false);
+    expect(screen.getByTestId('game-session-create')).toHaveTextContent(
+      "I'm ready"
+    );
+  }
+);
