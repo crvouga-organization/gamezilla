@@ -4,6 +4,7 @@ import { localPorts } from '@platform/actor-shared/actor-protocol';
 import entry from '../src/word-tiles.actor';
 import * as analysis from '../src/word-tiles-analysis';
 import { wordTilesDefinition } from '../src/word-tiles-analysis';
+import { analyzeTurn } from '../src/word-tiles-analysis-worker';
 import { chooseWordTilesProposal } from '../src/word-tiles-bot';
 import {
   benchmarkRack,
@@ -13,6 +14,7 @@ import {
 import {
   DEFAULT_LEXICON_KEY,
   loadLexicon,
+  normalizeWord,
   SHORT_LEXICON,
 } from '../src/word-tiles-lexicon';
 import {
@@ -27,6 +29,61 @@ import * as tries from '../src/word-tiles-trie';
 const opening = newPosition(2, DEFAULT_LEXICON_KEY);
 const position = encodePosition(opening);
 const rack = [11, 0, 80, 76, 17, 70, 53];
+
+test('word normalization enforces the dictionary alphabet and board length', () => {
+  expect(normalizeWord('aB')).toBe('AB');
+  expect(normalizeWord('s'.repeat(15))).toBe('S'.repeat(15));
+  for (const invalid of ['A', 'A'.repeat(16), 'a-b', 'café', 'A B'])
+    expect(normalizeWord(invalid)).toBeNull();
+});
+
+test('malformed requests and reply shapes never pass the analysis contract', async () => {
+  expect(wordTilesDefinition.input(null)).toBe(false);
+  expect(wordTilesDefinition.input({ kind: 'hint', hand: '1' })).toBe(false);
+  expect(wordTilesDefinition.output(null)).toBe(false);
+  expect(wordTilesDefinition.output({ kind: 'unknown' })).toBe(false);
+  const actor = start();
+  try {
+    await expect(
+      actor.ask({ kind: 'hint', position: 'bad', hand: '1' })
+    ).rejects.toThrow('Invalid Word Tiles position');
+    await expect(
+      actor.ask({ kind: 'benchmark', position, hand: 'bad' })
+    ).rejects.toThrow('Invalid Word Tiles rack');
+  } finally {
+    actor.stop();
+  }
+});
+
+test('review excludes unavailable dictionaries and mismatched private racks', async () => {
+  const move = { action: 'play:g8R.h8A.i8T', quick: true, rack: 'ABCDEFG' };
+  expect(analyzeTurn(opening, move, null)).toEqual({
+    best: null,
+    comparison: null,
+  });
+  const lexicon = await loadLexicon(DEFAULT_LEXICON_KEY);
+  expect(analyzeTurn(opening, move, lexicon).comparison).toBeNull();
+  expect(
+    analyzeTurn(opening, { ...move, action: 'pass', rack: 'Z' }, lexicon)
+      .comparison
+  ).toBeNull();
+});
+
+test('bot search yields to the caller when no remote actor or hand is available', () => {
+  const options = {
+    position,
+    strength: 'medium' as const,
+    random: () => 0,
+    hand: rack.join(','),
+  };
+  const unexpected = () => {
+    throw new Error('Unexpected asynchronous proposal');
+  };
+  expect(
+    scheduledWordTilesBots.search({ ...options, hand: null }, unexpected)
+  ).toBeNull();
+  expect(scheduledWordTilesBots.search(options, unexpected)).toBeNull();
+});
 
 function start() {
   return openActor(wordTilesDefinition, {

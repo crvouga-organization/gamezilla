@@ -194,5 +194,5 @@ export function companionSearch<T>(engine: Engine<T>) {
       reply,
     };
   }
-  return { entry: actorEntry(actor), tasks, reply };
+  return { actor, entry: actorEntry(actor), tasks, reply };
 }
