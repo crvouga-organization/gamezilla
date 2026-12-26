@@ -21,8 +21,8 @@ import {
 import styles from '../game-screen/game-screen.module.css';
 import { GameScreen, useReplayHost } from '../game-screen/index';
 import {
-  GameBoardTemplate,
   GameBoardSurface,
+  GameBoardTemplate,
   GameSessionLayout,
 } from '../game-session-layout/index';
 
@@ -99,11 +99,11 @@ export function GameReviewStage(
           </>
         }
       >
-          <GameBoardSurface workspace>
-            <BoardFit testId={props.testId} pointer={props.pointer}>
-              {props.children}
-            </BoardFit>
-          </GameBoardSurface>
+        <GameBoardSurface workspace>
+          <BoardFit testId={props.testId} pointer={props.pointer}>
+            {props.children}
+          </BoardFit>
+        </GameBoardSurface>
       </GameBoardTemplate>
     </Show>
   );
@@ -202,11 +202,11 @@ export function Replay(props: ReplayProps): JSX.Element {
           </Show>
         }
       >
-          <GameBoardSurface
-            players={<ReplayParticipants>{props.players}</ReplayParticipants>}
-          >
-            <SharedControls>{props.board}</SharedControls>
-          </GameBoardSurface>
+        <GameBoardSurface
+          players={<ReplayParticipants>{props.players}</ReplayParticipants>}
+        >
+          <SharedControls>{props.board}</SharedControls>
+        </GameBoardSurface>
       </GameBoardTemplate>
     </GameScreen>
   );

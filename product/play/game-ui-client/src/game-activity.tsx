@@ -220,10 +220,12 @@ import {
 } from '@platform/ui-client/screen-slot';
 import { untrack } from 'solid-js';
 import { playfieldPlan } from './game-board-stage/index';
-import { GameBoardTemplate, GameBoardSurface, useDeferredBoard } from './game-session-layout/game-board-template';
+import { StageDetails } from './game-session-layout/fixed-game-session';
 import {
-  StageDetails,
-} from './game-session-layout/fixed-game-session';
+  GameBoardSurface,
+  GameBoardTemplate,
+  useDeferredBoard,
+} from './game-session-layout/game-board-template';
 
 type PlayfieldKind =
   | 'square-grid'
@@ -327,9 +329,7 @@ export function Playfield(
   );
   const ready = useStageReady(
     untrack(() =>
-      deferBoard || props.source === 'match'
-        ? 'after-controls'
-        : 'immediate'
+      deferBoard || props.source === 'match' ? 'after-controls' : 'immediate'
     )
   );
   const plan = () => playfieldPlan(boardKind(props));

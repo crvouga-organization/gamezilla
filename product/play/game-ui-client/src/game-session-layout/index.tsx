@@ -8,8 +8,12 @@ import { GameLayout } from '../game-screen/index';
 import { GameActions } from '../game-section/index';
 import styles from './game-session-layout.module.css';
 
-export { GameBoardSurface, GameBoardTemplate, type GameBoardTemplateProps } from './game-board-template';
 export { FixedGameSession } from './fixed-game-session';
+export {
+  GameBoardSurface,
+  GameBoardTemplate,
+  type GameBoardTemplateProps,
+} from './game-board-template';
 
 export type GameSessionLayoutProps = {
   /** The title row: a `GameSessionHeader` (watchers, change game). */

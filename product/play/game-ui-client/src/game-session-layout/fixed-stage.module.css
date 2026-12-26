@@ -229,7 +229,7 @@
     }
   }
   @container stage-strip (max-width: 8rem) {
-    .strip > :not(button) {
+    .strip:has(> button) > :not(button) {
       display: none;
     }
   }
@@ -258,6 +258,7 @@
   }
 }
 .commands[inert] {
+  visibility: hidden;
   pointer-events: none;
 }
 

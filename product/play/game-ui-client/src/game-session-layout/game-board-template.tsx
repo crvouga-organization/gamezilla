@@ -1,14 +1,23 @@
 import type { JSX } from '@solidjs/web';
 import { createContext, useContext } from 'solid-js';
-import { GameBoardStage, type GameBoardStageProps } from '../game-board-stage/index';
-import { FixedGameSession, type FixedGameSessionProps } from './fixed-game-session';
+import {
+  GameBoardStage,
+  type GameBoardStageProps,
+} from '../game-board-stage/index';
+import {
+  FixedGameSession,
+  type FixedGameSessionProps,
+} from './fixed-game-session';
 
 type BoardSlots = {
   information: JSX.Element;
   deferBoard: boolean;
 };
 
-const Slots = createContext<BoardSlots>({ information: undefined, deferBoard: false });
+const Slots = createContext<BoardSlots>({
+  information: undefined,
+  deferBoard: false,
+});
 
 export type GameBoardTemplateProps = Omit<FixedGameSessionProps, 'children'> & {
   /** Keep one GameBoardSurface mounted while the surrounding slots change. */
@@ -25,7 +34,14 @@ export function GameBoardTemplate(props: GameBoardTemplateProps): JSX.Element {
   return (
     <FixedGameSession {...props}>
       {(information) => (
-        <Slots value={{information, get deferBoard() { return props.deferBoard === true; }}}>
+        <Slots
+          value={{
+            information,
+            get deferBoard() {
+              return props.deferBoard === true;
+            },
+          }}
+        >
           {props.children}
         </Slots>
       )}
@@ -38,7 +54,9 @@ export function useDeferredBoard(): boolean {
 }
 
 /** Players and board tools share the template grid with status and history. */
-export function GameBoardSurface(props: Omit<GameBoardStageProps, 'information' | 'preview' | 'previewLabel'>): JSX.Element {
+export function GameBoardSurface(
+  props: Omit<GameBoardStageProps, 'information' | 'preview' | 'previewLabel'>
+): JSX.Element {
   const slots = useContext(Slots);
   return <GameBoardStage {...props} information={slots.information} />;
 }
