@@ -14,7 +14,10 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import type { SimulationInput } from '@platform/turn-game-shared/simulation';
-import { SimulationPlayerPlayback } from './simulation-correction';
+import {
+  insertReplicaInput,
+  SimulationPlayerPlayback,
+} from './simulation-correction';
 import {
   SimulationInputRelayed,
   type SimulationSnapshotPayload,
@@ -296,25 +299,19 @@ class SimulationWorker {
       !SubmitSimulationInput.is(message)
     )
       return false;
-    const { playerId, sequence, tick, value } = message.payload;
-    const parsed = this.simulation.parseInput(value);
-    if (
-      this.latest?.epoch !== epoch ||
-      message.payload.epoch !== epoch ||
-      parsed === null ||
-      !this.timeline
-    )
-      return false;
-    const result = this.timeline.insert({
-      playerId,
-      sequence,
-      tick,
-      value: parsed,
-    });
+    if (this.latest?.epoch !== epoch) return false;
+    const result = insertReplicaInput(
+      this.simulation,
+      this.timeline,
+      message.payload,
+      epoch
+    );
+    if (result === null) return false;
     if (SimulationInputRelayed.is(message)) {
       this.player?.relay(message.payload, result);
       return true;
     }
+    const { playerId, sequence, tick } = message.payload;
     this.player?.stamp(playerId, sequence, tick);
     return this.player !== null && this.input !== work.player?.input;
   }

@@ -1,10 +1,14 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Message } from '@platform/message-shared/message';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { SimulationInput } from '@platform/turn-game-shared/simulation';
 import type { RollbackTimeline } from './rollback-timeline';
 import type { PreparedSimulation } from './simulation-actor';
 import type { SimulationCommandOutbox } from './simulation-command-outbox';
-import { SimulationPlayerPlayback } from './simulation-correction';
+import {
+  insertReplicaInput,
+  SimulationPlayerPlayback,
+} from './simulation-correction';
 import {
   heldInputCadence,
   SimulationInputTiming,
@@ -154,21 +158,14 @@ export class SimulationReplica {
     payload: SimulationRelayedInputPayload,
     expectedEpoch: string
   ): boolean {
-    const timeline = this.timeline;
-    if (
-      timeline === null ||
-      payload.epoch !== expectedEpoch ||
-      payload.epoch !== this.latest?.epoch
-    )
-      return false;
-    const value = this.options.simulation.parseInput(payload.value);
-    if (value === null) return false;
-    const result = timeline.insert({
-      playerId: payload.playerId,
-      sequence: payload.sequence,
-      tick: payload.tick,
-      value,
-    });
+    if (this.latest?.epoch !== expectedEpoch) return false;
+    const result = insertReplicaInput(
+      this.options.simulation,
+      this.timeline,
+      payload,
+      expectedEpoch
+    );
+    if (result === null) return false;
     this.playback.relay(payload, result);
     return (
       result === 'inserted' || result === 'moved' || result === 'unchanged'
@@ -303,11 +300,7 @@ export class SimulationReplica {
 
   private submit(
     side: GameSide,
-    input: {
-      readonly sequence: number;
-      readonly tick: number;
-      readonly value: unknown;
-    }
+    input: Omit<SimulationInput<unknown>, 'playerId'>
   ): boolean {
     const snapshot = this.latest;
     if (snapshot === null) return false;

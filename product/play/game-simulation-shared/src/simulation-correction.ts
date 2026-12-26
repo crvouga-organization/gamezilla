@@ -3,6 +3,7 @@ import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simul
 import type { RollbackInsert, RollbackTimeline } from './rollback-timeline';
 import { SimulationAuthorityClock } from './simulation-authority-clock';
 import type {
+  SimulationInputPayload,
   SimulationRelayedInputPayload,
   SimulationSnapshotPayload,
 } from './simulation-messages';
@@ -21,6 +22,19 @@ type Settling = {
 };
 
 type Timeline = RollbackTimeline<unknown, unknown>;
+
+export function insertReplicaInput(
+  simulation: RegisteredSimulation,
+  timeline: Timeline | null,
+  payload: SimulationInputPayload,
+  expectedEpoch: string
+) {
+  if (timeline === null || payload.epoch !== expectedEpoch) return null;
+  const value = simulation.parseInput(payload.value);
+  if (value === null) return null;
+  const { playerId, sequence, tick } = payload;
+  return timeline.insert({ playerId, sequence, tick, value });
+}
 
 export class SimulationPlayerPlayback {
   private readonly clock: SimulationAuthorityClock;

@@ -56,7 +56,7 @@ async function deliver(
         if (!filled || yieldNow()) return false;
       }
       const reply = page.send();
-      if (reply)
+      if (reply !== undefined)
         replies.push(
           reply.catch((error: unknown) => {
             failed =
@@ -178,41 +178,42 @@ function* profileChanges(before: Names, after: Names) {
   }
 }
 
+function namePages(actor: ArchiveActor, before: Names, after: Names) {
+  const entries = profileChanges(before, after);
+  const size = (groups: Names) =>
+    groups.reduce((sum, page) => sum + page.size, 0);
+  const total = size(before) + size(after) + 1;
+  let done = false;
+  function create(): Page {
+    const changes: NameChange[] = [];
+    function fill(yieldNow: () => boolean) {
+      for (let i = 0; i < total; i++) {
+        const entry = entries.next();
+        if (entry.done) {
+          done = true;
+          return true;
+        }
+        if (entry.value) changes.push(entry.value);
+        if (changes.length === ARCHIVE_PAGE) return true;
+        if (i % 32 === 31 && yieldNow()) return false;
+      }
+      return true;
+    }
+    return {
+      fill,
+      send: () =>
+        changes.length ? actor.ask({ kind: 'names', changes }) : undefined,
+    };
+  }
+  return { total, more: () => !done, create };
+}
+
 function nameMirror(actor: ArchiveActor, runner: Runner) {
   let previous: Names = [];
   return async (names: Names) => {
     if (names === previous) return;
-    const entries = profileChanges(previous, names);
-    const size = (groups: Names) =>
-      groups.reduce((sum, page) => sum + page.size, 0);
-    const total = size(previous) + size(names) + 1;
-    let done = false;
-    await deliver(
-      runner,
-      total,
-      () => !done,
-      () => {
-        const changes: NameChange[] = [];
-        function fill(yieldNow: () => boolean) {
-          for (let i = 0; i < total; i++) {
-            const entry = entries.next();
-            if (entry.done) {
-              done = true;
-              return true;
-            }
-            if (entry.value) changes.push(entry.value);
-            if (changes.length === ARCHIVE_PAGE) return true;
-            if (i % 32 === 31 && yieldNow()) return false;
-          }
-          return true;
-        }
-        return {
-          fill,
-          send: () =>
-            changes.length ? actor.ask({ kind: 'names', changes }) : undefined,
-        };
-      }
-    );
+    const pages = namePages(actor, previous, names);
+    await deliver(runner, pages.total, pages.more, pages.create);
     previous = names;
   };
 }
