@@ -188,6 +188,20 @@ function narrowerLimit(
   });
 }
 
+export type BoardRoomStepState = {
+  readonly board: { readonly width: number; readonly height: number };
+  readonly limit: number | undefined;
+  readonly stepped: boolean;
+};
+
+export type BoardRoomStepResult =
+  | { readonly settled: true; readonly limit: number | undefined }
+  | {
+      readonly settled: false;
+      readonly limit: number | undefined;
+      readonly state: BoardRoomStepState;
+    };
+
 export function boardRoomFit(
   room: BoardRoom,
   maxTries = FIT_TRIES
@@ -195,13 +209,24 @@ export function boardRoomFit(
   return boardRoomFitResult(room, maxTries).limit;
 }
 
+function initialRoomStep(
+  room: BoardRoom,
+  resume?: BoardRoomStepState
+): BoardRoomStepState {
+  if (resume !== undefined) return resume;
+  return {
+    board: { width: room.boardWidth, height: room.boardHeight },
+    limit: boardRoomLimit(room),
+    stepped: false,
+  };
+}
+
 function boardRoomFitResult(
   room: BoardRoom,
-  maxTries = FIT_TRIES
-): { readonly limit: number | undefined; readonly settled: boolean } {
-  let board = { width: room.boardWidth, height: room.boardHeight };
-  let limit = boardRoomLimit(room);
-  let stepped = false;
+  maxTries = FIT_TRIES,
+  resume?: BoardRoomStepState
+): BoardRoomStepResult {
+  let { board, limit, stepped } = initialRoomStep(room, resume);
   for (let tries = 0; tries < maxTries; tries++) {
     if (limit === undefined || limit >= board.width)
       return { limit, settled: true };
@@ -218,7 +243,7 @@ function boardRoomFitResult(
     board = { width: limit, height };
     limit = narrowerLimit(room, board, previousGuidance);
   }
-  return { limit, settled: false };
+  return { limit, settled: false, state: { board, limit, stepped } };
 }
 
 type RoomFitCache = {
@@ -228,10 +253,11 @@ type RoomFitCache = {
 
 export function createBoardRoomFitter(): (
   room: BoardRoom,
-  maxTries?: number
-) => { readonly limit: number | undefined; readonly settled: boolean } {
+  maxTries?: number,
+  resume?: BoardRoomStepState
+) => BoardRoomStepResult {
   let cache: RoomFitCache | undefined;
-  return (room, maxTries = FIT_TRIES) => {
+  return (room, maxTries = FIT_TRIES, resume) => {
     const key = [
       room.width,
       room.height,
@@ -241,9 +267,120 @@ export function createBoardRoomFitter(): (
       room.smallest,
       room.allowWrappedChrome === true,
     ].join(' ');
-    if (cache?.key === key) return { limit: cache.fit, settled: true };
-    const result = boardRoomFitResult(room, maxTries);
+    if (resume === undefined && cache?.key === key)
+      return { limit: cache.fit, settled: true };
+    const result = boardRoomFitResult(room, maxTries, resume);
     if (result.settled) cache = { key, fit: result.limit };
     return result;
   };
+}
+
+const PROPORTIONAL_TOLERANCE = 0.03;
+
+function ratioMatches(actual: number, expected: number): boolean {
+  return Math.abs(actual - expected) <= PROPORTIONAL_TOLERANCE;
+}
+
+export type ProportionalState = {
+  ratio: number | undefined;
+  predicted: { readonly limit: number; readonly height: number } | undefined;
+  refusedHeight: number | undefined;
+};
+
+export type ProportionalSample = {
+  readonly width: number;
+  readonly height: number;
+  readonly boardWidth: number;
+  readonly boardHeight: number;
+  readonly smallest: number | undefined;
+};
+
+export function predictProportionalLimit(
+  state: ProportionalState,
+  sample: ProportionalSample
+):
+  | { readonly hit: true; readonly limit: number | undefined }
+  | { readonly hit: false } {
+  if (
+    state.ratio === undefined ||
+    sample.boardWidth <= 0 ||
+    sample.boardHeight <= 0
+  )
+    return { hit: false };
+  const overflowed =
+    state.predicted !== undefined &&
+    Math.abs(sample.boardWidth - state.predicted.limit) <= 2 &&
+    sample.boardHeight > state.predicted.height + 2;
+  if (
+    overflowed ||
+    !ratioMatches(sample.boardHeight / sample.boardWidth, state.ratio)
+  ) {
+    state.ratio = undefined;
+    state.predicted = undefined;
+    return { hit: false };
+  }
+  const limit = boardRoomLimit({
+    width: sample.width,
+    height: sample.height,
+    chrome: 0,
+    boardWidth: sample.boardWidth,
+    boardHeight: sample.boardHeight,
+    smallest: sample.smallest,
+  });
+  state.predicted =
+    limit === undefined ? undefined : { limit, height: sample.height };
+  return { hit: true, limit };
+}
+
+function learnProportionalRatio(
+  state: ProportionalState,
+  sample: ProportionalSample,
+  limit: number | undefined,
+  probedHeight: number | undefined
+): void {
+  if (
+    limit === undefined ||
+    limit <= 0 ||
+    sample.boardWidth <= 0 ||
+    probedHeight === undefined ||
+    probedHeight > sample.height + 1 ||
+    !ratioMatches(probedHeight / limit, sample.boardHeight / sample.boardWidth)
+  )
+    return;
+  state.ratio = probedHeight / limit;
+  state.predicted = { limit, height: sample.height };
+}
+
+export function resetProportional(state: ProportionalState): void {
+  state.ratio = undefined;
+  state.predicted = undefined;
+  state.refusedHeight = undefined;
+}
+
+export function isUnshrinkableOverflow(
+  state: ProportionalState,
+  sample: ProportionalSample
+): boolean {
+  if (sample.boardHeight <= sample.height) {
+    state.refusedHeight = undefined;
+    return false;
+  }
+  return (
+    state.refusedHeight !== undefined &&
+    Math.abs(sample.boardHeight - state.refusedHeight) <= 2
+  );
+}
+
+export function updateFixedProbeState(
+  state: ProportionalState,
+  sample: ProportionalSample,
+  limit: number | undefined,
+  probedHeight: number | undefined
+): void {
+  if (limit === undefined && probedHeight !== undefined) {
+    state.refusedHeight = sample.boardHeight;
+    return;
+  }
+  state.refusedHeight = undefined;
+  learnProportionalRatio(state, sample, limit, probedHeight);
 }

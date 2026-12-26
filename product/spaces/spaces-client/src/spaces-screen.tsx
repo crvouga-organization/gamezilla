@@ -49,7 +49,7 @@ function useOpenNewSpace(): Creation['operation'] {
   const waitForPaint = useWaitForPaint();
   return async () => {
     if (!(await waitForPaint())) return 'declined';
-    preloadSpaceEntry();
+    void preloadSpaceEntry();
     const result = await startSpace();
     if (result.kind === 'limited') return 'declined';
     return () => openSpaceDetail(router, result.spaceId);
@@ -135,7 +135,7 @@ export function SpacesScreen(): JSX.Element {
     useSpacesCardActions();
   const [filter, setFilter] = createSignal<SpacesFilter>('active');
   const openSpace = (spaceId: string): void => {
-    preloadSpaceEntry();
+    void preloadSpaceEntry();
     openSpaceDetail(router, spaceId);
   };
   return (

@@ -284,17 +284,6 @@ function useGameSessionPermissions(
   };
 }
 
-function leavingSetup(leaving: {
-  readonly current: Accessor<GameSession | null>;
-  readonly canCancel: Accessor<boolean>;
-  readonly cancel: () => Promise<void>;
-}) {
-  return async (): Promise<void> => {
-    if (leaving.current()?.status === 'configuring' && leaving.canCancel())
-      await leaving.cancel().catch(() => undefined);
-  };
-}
-
 function puttingAway(
   rematch: SessionAftermath['rematch'],
   choose: (input: { readonly operation: 'declineRematch' }) => Promise<void>,
@@ -485,11 +474,6 @@ export function useGameSessionScreen(
     ...s.permissions,
     underWay: createMemo(() => gameSessionUnderWay(roomGames())),
     back,
-    leaveSetup: leavingSetup({
-      current,
-      canCancel: s.permissions.canCancel,
-      cancel: () => choices.choose({ operation: 'cancel' }),
-    }),
     openHistory: elsewhere.history,
     openStandings: elsewhere.standings,
   };
