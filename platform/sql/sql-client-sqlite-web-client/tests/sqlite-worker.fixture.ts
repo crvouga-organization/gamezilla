@@ -23,14 +23,29 @@ export async function memoryBackend(): Promise<SqliteWorkerBackend> {
   return createMemorySqliteWorkerBackend(await sqlite3Ready);
 }
 
+type FakeWorkerProgramHooks =
+  | Parameters<typeof createSqliteWorkerHost>[1]
+  | {
+      readonly run?: Parameters<typeof createSqliteWorkerHost>[1];
+      readonly prepare?: Parameters<typeof createSqliteWorkerHost>[3];
+    };
+
 export function createFakeWorker(
   backend: SqliteWorkerBackend,
   onTerminate?: () => void,
   trace?: { requests: SqliteWorkerRequest[]; legacy: boolean },
-  program?: Parameters<typeof createSqliteWorkerHost>[1]
+  program?: FakeWorkerProgramHooks
 ): SqliteWorkerHandle {
   const channel = new MessageChannel();
-  const host = createSqliteWorkerHost(backend, program);
+  const runProgram = typeof program === 'function' ? program : program?.run;
+  const prepareProgram =
+    typeof program === 'function' ? undefined : program?.prepare;
+  const host = createSqliteWorkerHost(
+    backend,
+    runProgram,
+    undefined,
+    prepareProgram
+  );
   const detach = attachSqliteWorkerHost(channel.port2, {
     handle: async (request) => {
       trace?.requests.push(request);
@@ -78,7 +93,8 @@ export function createFakeWorker(
 
 export async function openBatchFixture(
   legacy = false,
-  program?: Parameters<typeof createSqliteWorkerHost>[1]
+  program?: Parameters<typeof createSqliteWorkerHost>[1],
+  prepareProgram?: Parameters<typeof createSqliteWorkerHost>[3]
 ) {
   const requests: SqliteWorkerRequest[] = [];
   const backend = await memoryBackend();
@@ -95,7 +111,17 @@ export async function openBatchFixture(
         timers,
         logger,
         spawnWorker: () =>
-          createFakeWorker(backend, undefined, { requests, legacy }, program),
+          createFakeWorker(
+            backend,
+            undefined,
+            { requests, legacy },
+            prepareProgram === undefined
+              ? program
+              : {
+                  ...(program !== undefined ? { run: program } : {}),
+                  prepare: prepareProgram,
+                }
+          ),
       }),
   });
   await client.run(

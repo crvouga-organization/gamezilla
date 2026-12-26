@@ -27,7 +27,7 @@ import '@platform/sync-engine-shared/tiger-invariants';
 import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
-import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
+import { LOCAL_WRITE_CAPTURE } from './framework-options';
 import { seedLastSyncedAt } from './last-synced';
 import {
   emptyLocalCache,
