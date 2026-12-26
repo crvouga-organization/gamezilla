@@ -33,6 +33,13 @@ async function expectFullWidth(page: Page, drawing: Locator) {
   expect(box.width).toBeCloseTo(viewport.width, 0);
 }
 
+async function showLessonHint(page: Page) {
+  const hint = page.getByTestId('practice-hint');
+  if (!(await hint.isVisible()))
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+  await hint.click();
+}
+
 async function dialogueLayout(page: Page) {
   const stage = page.locator('[data-game-fixed]');
   return {
@@ -362,10 +369,7 @@ for (const [width, height] of [
       await verifyPlayArea(page);
       await expectFullWidth(page, drawing);
       const layout = await dialogueLayout(page);
-      const hint = page.getByTestId('practice-hint');
-      if (!(await hint.isVisible()))
-        await page.getByRole('button', { name: 'More', exact: true }).click();
-      await hint.click();
+      await showLessonHint(page);
       expect(await dialogueLayout(page)).toEqual(layout);
       await verifyPlayArea(page);
       expect(await rect(drawing)).toEqual(before);
