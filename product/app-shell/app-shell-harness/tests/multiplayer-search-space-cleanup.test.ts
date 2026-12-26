@@ -103,3 +103,33 @@ test('an Stop space failure with no game result keeps its original error', async
   });
   await expect(stopActiveSpace(ui)).rejects.toBe(failure);
 });
+
+test('stopActiveSpace dismisses a game result that appears while entering the hosted space', async () => {
+  const { ui, taps } = loadingScreen();
+  const get = ui.get.bind(ui);
+  let resultChecks = 0;
+  let dialog = false;
+  ui.get = (id) => ({
+    ...get(id),
+    isVisible: async () => {
+      if (id === 'game-result-close') {
+        resultChecks += 1;
+        if (resultChecks === 1) return false;
+        if (resultChecks === 2) dialog = true;
+        return dialog;
+      }
+      return id === Handles.spaceStop && !dialog && resultChecks >= 2;
+    },
+    tap: async () => {
+      if (id === 'game-result-close') dialog = false;
+      await get(id).tap();
+    },
+  });
+  await stopActiveSpace(ui);
+  expect(taps).toEqual([
+    'game-result-close',
+    Handles.spaceStop,
+    Handles.spaceStopConfirm,
+    Handles.spaceMutationDismiss,
+  ]);
+});

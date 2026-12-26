@@ -113,14 +113,22 @@ async function endIsUp(ui: Driver): Promise<boolean> {
   }
 }
 
-async function enterHostedSpace(ui: Driver): Promise<void> {
+async function hostedSpaceReady(ui: Driver): Promise<boolean> {
   const end = ui.get(Handles.spaceStop);
+  if (await end.isVisible()) return true;
+  if (
+    (await dismissGameResult(ui, JOURNEY_WAIT_MS)) &&
+    (await end.isVisible())
+  ) {
+    return true;
+  }
+  return (await ui.get(Handles.spaceClose).isVisible()) && (await endIsUp(ui));
+}
+
+async function enterHostedSpace(ui: Driver): Promise<void> {
   const join = ui.get(Handles.spaceJoin);
   for (let attempt = 0; attempt < ENTER_POLLS; attempt += 1) {
-    if (await end.isVisible()) return;
-    if (await ui.get(Handles.spaceClose).isVisible()) {
-      if (await endIsUp(ui)) return;
-    }
+    if (await hostedSpaceReady(ui)) return;
     if (!(await join.isVisible())) {
       try {
         await join.expect.visible({ timeoutMs: ENTER_SETTLE_MS });

@@ -202,3 +202,59 @@ test('cleanup waits for an outcome while pending confirmation still shows Cancel
   await retirePreviousMultiplayer(ui);
   expect(taps.at(-1)).toBe('multiplayer-dismiss');
 });
+
+test('cleanup waits for multiplayer-dismiss to hide after retiring a match', async () => {
+  const { ui } = loadingScreen(true);
+  const events: string[] = [];
+  const get = ui.get.bind(ui);
+  ui.get = (id) => {
+    const node = get(id);
+    return {
+      ...node,
+      tap: async (options) => {
+        events.push(`tap:${id}`);
+        await node.tap(options);
+      },
+      expect: {
+        ...node.expect,
+        hidden: async (options) => {
+          events.push(`hidden:${id}`);
+          await node.expect.hidden(options);
+        },
+      },
+    };
+  };
+  await retirePreviousMultiplayer(ui);
+  expect(events.slice(-2)).toEqual([
+    'tap:multiplayer-dismiss',
+    'hidden:multiplayer-dismiss',
+  ]);
+});
+
+test('cleanup stops polling for leave commands as soon as the match finishes', async () => {
+  const { ui } = loadingScreen(true);
+  const get = ui.get.bind(ui);
+  let outcome = 'ongoing';
+  let abortChecks = 0;
+  ui.get = (id) => {
+    const node = get(id);
+    return {
+      ...node,
+      attribute: async () => outcome,
+      isVisible: async () =>
+        id === 'multiplayer-game' || id === 'multiplayer-open-commands',
+      expect: {
+        ...node.expect,
+        visible: async () => {
+          if (id === 'multiplayer-abort') {
+            abortChecks += 1;
+            outcome = 'aborted';
+            throw new Error('multiplayer-abort is not visible');
+          }
+        },
+      },
+    };
+  };
+  await retirePreviousMultiplayer(ui);
+  expect(abortChecks).toBe(1);
+});

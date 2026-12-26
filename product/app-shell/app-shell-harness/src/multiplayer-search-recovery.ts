@@ -4,7 +4,7 @@ import { JOURNEY_WAIT_MS, stopActiveSpace, tap } from './journey-gestures';
 
 const COMMAND_POLLS = 10;
 
-async function leavingCommand(ui: Driver): Promise<string> {
+async function leavingCommand(ui: Driver): Promise<string | null> {
   for (let poll = 0; poll < COMMAND_POLLS; poll += 1) {
     if (await ui.get('multiplayer-resign').isVisible())
       return 'multiplayer-resign';
@@ -16,6 +16,7 @@ async function leavingCommand(ui: Driver): Promise<string> {
       )
     )
       return 'multiplayer-abort';
+    if (await gameFinishedDuringLeave(ui)) return null;
   }
   return 'multiplayer-resign';
 }
@@ -59,6 +60,7 @@ async function beginLeaving(ui: Driver): Promise<string | null> {
     if (await ui.get('multiplayer-open-commands').isVisible())
       await tap(ui, 'multiplayer-open-commands');
     const command = await leavingCommand(ui);
+    if (command === null) return null;
     await tap(ui, command);
     return command;
   } catch (error) {
@@ -101,6 +103,9 @@ async function confirmLeaving(ui: Driver): Promise<boolean> {
   });
   if (!(await ui.get('multiplayer-dismiss').isVisible())) return false;
   await tap(ui, 'multiplayer-dismiss');
+  await ui
+    .get('multiplayer-dismiss')
+    .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
   return true;
 }
 

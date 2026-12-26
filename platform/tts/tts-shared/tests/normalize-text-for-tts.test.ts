@@ -30,4 +30,20 @@ describe('normalizeTextForTts', () => {
       'You got it. Well played.'
     );
   });
+
+  test('trims surrounding whitespace around multiple dashes', () => {
+    expect(normalizeTextForTts('First\t\t—\t\tsecond — — third–fourth')).toBe(
+      'First, second, , third, fourth'
+    );
+  });
+
+  test('handles long repeated tab runs in linear time', () => {
+    const repeatedTabs = '\t'.repeat(200_000);
+    expect(normalizeTextForTts(`start${repeatedTabs}end`)).toBe(
+      `start${repeatedTabs}end`
+    );
+    expect(normalizeTextForTts(`start${repeatedTabs}—${repeatedTabs}end`)).toBe(
+      'start, end'
+    );
+  });
 });
