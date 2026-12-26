@@ -1,5 +1,5 @@
 import { present } from '@platform/assert-shared/present';
-import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { ChevronRightIcon } from '@platform/ui-client/icons';
 import type { MainMenuItem } from '@platform/ui-client/main-menu-item-row';
 import { useConfirmNavigation } from '@platform/ui-client/pending-navigation';
@@ -31,7 +31,7 @@ const destinations = {
   instructions: { subject: 'rules', activity: 'support' },
   play: { subject: 'games', activity: 'play' },
   findPlayers: { subject: 'search', activity: 'play' },
-  buildPuzzle: { subject: 'theme', activity: 'play' },
+  buildPuzzle: { subject: 'theme', activity: 'support' },
 } as const satisfies Record<
   string,
   { subject: StateSubject; activity: 'play' | 'support' }
@@ -52,12 +52,8 @@ export type GameMenuScreenProps = {
   /** The game's name. */
   title: JSX.Element;
   gameId: string;
-  /** One line under the name: what the game is. */
-  subtitle?: JSX.Element | undefined;
-  /** Optional help button beside the game name and player count. */
+  /** Optional help button beside the game name. */
   help?: JSX.Element;
-  /** How many people one game seats, said after the subtitle; left out for a game played alone. */
-  players?: number | undefined;
   /**
    * Destinations in display order. Play spans the menu, while supporting
    * activities share a row when space allows.
@@ -178,18 +174,7 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
         gameId={props.gameId}
         title={props.title}
         help={props.help}
-        eyebrow={
-          <>
-            {props.subtitle}
-            <Show when={(props.players ?? 0) > 1 && props.players}>
-              {(players) => (
-                <span data-fact="players">
-                  <Plural value={players()} one="# player" other="# players" />
-                </span>
-              )}
-            </Show>
-          </>
-        }
+        eyebrow={undefined}
       />
       <GameMenuChoices choices={props.choices} opening={props.opening} />
     </GameLobbyScreen>

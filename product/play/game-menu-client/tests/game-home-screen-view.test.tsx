@@ -52,7 +52,6 @@ function menu(options: {
   onOpen?: (place: GameMenuPlace) => void;
   onChoose?: (screen: string) => void;
   choices?: readonly GameMenuChoiceView[];
-  players?: number;
   finished?: readonly string[];
 }) {
   const { clock, timers } = createHarnessClock();
@@ -67,7 +66,6 @@ function menu(options: {
           gameId="test-game"
           title="Connect Four"
           subtitle={TAGLINE}
-          players={options.players}
           lesson={options.lesson}
           progress={
             options.finished && {
@@ -94,6 +92,8 @@ test.each([390, 1440])(
       lesson: LESSON,
       place: { screen: 'home' },
     });
+    const title = view.getByRole('heading', { level: 1 });
+    expect(title.parentElement?.textContent).toBe('Connect Four');
     expect(view.queryByText(TAGLINE)).toBeNull();
     view.getByTestId('game-menu-help').click();
     expect(view.getAllByText(TAGLINE)).toHaveLength(1);
@@ -231,25 +231,6 @@ test('the how to play row counts finished lessons once there are any', () => {
   );
 });
 
-test('the heading says how many play, and stays quiet for a game played alone', () => {
-  const fact = (players: number | undefined) => {
-    const view = menu({
-      width: 390,
-      lesson: undefined,
-      place: { screen: 'home' },
-      ...(players !== undefined && { players }),
-    });
-    const text = view.container.querySelector('[data-fact="players"]');
-    const said = text?.textContent ?? null;
-    view.unmount();
-    return said;
-  };
-  expect(fact(4)).toBe('4 players');
-  expect(fact(2)).toBe('2 players');
-  expect(fact(1)).toBeNull();
-  expect(fact(undefined)).toBeNull();
-});
-
 test('the other ways to play are full-width rows', () => {
   const view = menu({
     width: 390,
@@ -274,8 +255,8 @@ test.each([390, 1440])(
       place: { screen: 'home' },
       choices: [
         FIND_AN_OPPONENT,
-        ...PLAY_CHOICES,
         { screen: 'settings', title: 'Settings' },
+        ...PLAY_CHOICES,
       ],
     });
     expect(
@@ -288,6 +269,38 @@ test.each([390, 1440])(
       'How to play',
       'Settings',
     ]);
+    view.unmount();
+  }
+);
+
+test.each([390, 1440])(
+  'at %ipx Create puzzles is a compact choice just before Settings',
+  (width) => {
+    const onChoose = mock((_screen: string) => undefined);
+    const view = menu({
+      width,
+      lesson: LESSON,
+      place: { screen: 'home' },
+      choices: [
+        { screen: 'puzzle-library', title: 'Solve puzzles' },
+        { screen: 'puzzle-build', title: 'Create puzzles' },
+        { screen: 'puzzle-history', title: 'History and stats' },
+        { screen: 'settings', title: 'Settings' },
+      ],
+      onChoose,
+    });
+    const items = view.getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Solve puzzles',
+      'History and stats',
+      'How to play',
+      'Create puzzles',
+      'Settings',
+    ]);
+    const create = view.getByTestId('game-choice-puzzle-build');
+    expect(create.closest('li')?.dataset['activity']).toBe('support');
+    create.click();
+    expect(onChoose).toHaveBeenCalledWith('puzzle-build');
     view.unmount();
   }
 );

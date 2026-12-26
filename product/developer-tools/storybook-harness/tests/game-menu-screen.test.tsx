@@ -52,7 +52,6 @@ function menu(width: number, onPlay: () => void) {
         screenId="game-home"
         title="Connect Four"
         gameId="connect-four"
-        subtitle="Drop discs and line up four"
         choices={[
           {
             key: 'game-session',
@@ -94,7 +93,9 @@ test('wide: the game heads its menu and all destinations are peers', () => {
   expect(view.getByRole('heading', { level: 1 }).textContent).toBe(
     'Connect Four'
   );
-  expect(view.getAllByText('Drop discs and line up four')).toHaveLength(1);
+  expect(
+    view.getByRole('heading', { level: 1 }).parentElement?.textContent
+  ).toBe('Connect Four');
   const play = view.getByTestId('choice-play');
   expect(play.getAttribute('data-emphasis')).toBeNull();
   expect(play.getAttribute('data-component')).toBe('GameMenuChoice');
@@ -169,7 +170,9 @@ test('phone: the same choices in equal rows', () => {
   expect(view.getByTestId('choice-play').getAttribute('data-component')).toBe(
     'GameMenuChoice'
   );
-  expect(view.getAllByText('Drop discs and line up four')).toHaveLength(1);
+  expect(
+    view.getByRole('heading', { level: 1 }).parentElement?.textContent
+  ).toBe('Connect Four');
   view.unmount();
 });
 

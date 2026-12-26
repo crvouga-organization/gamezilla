@@ -31,6 +31,9 @@
     border-color var(--ui-duration-fast) var(--ui-easing-standard),
     box-shadow var(--ui-duration-fast) var(--ui-easing-standard);
 }
+.item[data-activity="play"]:has(+ [data-activity="support"]) {
+  margin-block-end: var(--ui-space-2);
+}
 .item[data-activity="support"] {
   flex-basis: 15rem;
 }
