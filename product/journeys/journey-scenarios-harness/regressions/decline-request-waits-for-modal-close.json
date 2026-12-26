@@ -1,0 +1,463 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "decline-request-waits-for-modal-close",
+  "summary": "Declining a friend request on a slow phone waits for the decision modal to close before subsequent taps.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3783,
+  "failedAt": "c6cebf84986fba07c0683dde2c1bab269b1dcb88",
+  "minimumSteps": 81,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "611b5e4358077309",
+    "scenario": {
+      "target": "journeys/people",
+      "fidelity": "in-process",
+      "seed": 4914879,
+      "input": {
+        "game": 0,
+        "state": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "closeApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["carol", "bob"]
+        },
+        {
+          "action": "openApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["bob", "carol"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["bob", "carol"]
+              },
+              {
+                "action": "closeApp",
+                "args": ["bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "signOut",
+          "args": ["carol"]
+        },
+        {
+          "action": "closeApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "searchFor",
+          "args": ["tablet", "carol"]
+        },
+        {
+          "action": "elapse",
+          "args": [11669]
+        },
+        {
+          "action": "openApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["tablet", "carol"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["bob", "carol"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "signOut",
+          "args": ["tablet"]
+        },
+        {
+          "action": "signOut",
+          "args": ["bob"]
+        },
+        {
+          "action": "closeApp",
+          "args": ["tablet"]
+        },
+        {
+          "action": "openApp",
+          "args": ["tablet"]
+        },
+        {
+          "action": "openApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "signIn",
+                "args": ["alice", "alice"]
+              },
+              {
+                "action": "closeApp",
+                "args": ["tablet"]
+              },
+              {
+                "action": "signIn",
+                "args": ["alice", "alice"]
+              },
+              {
+                "action": "signIn",
+                "args": ["alice", "alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["alice", "bob"]
+        },
+        {
+          "action": "elapse",
+          "args": [59759]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["alice"]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["alice"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["alice", "carol"]
+        },
+        {
+          "action": "cancelRequest",
+          "args": ["alice", "carol"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["alice", "carol"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["alice", "carol"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "searchFor",
+          "args": ["alice", "carol"]
+        },
+        {
+          "action": "closeApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "elapse",
+          "args": [39148]
+        },
+        {
+          "action": "searchFor",
+          "args": ["alice", "bob"]
+        },
+        {
+          "action": "cancelRequest",
+          "args": ["alice", "bob"]
+        },
+        {
+          "action": "elapse",
+          "args": [1779]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["alice", "bob"]
+        },
+        {
+          "action": "openApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["bob"]
+        },
+        {
+          "action": "signOut",
+          "args": ["alice"]
+        },
+        {
+          "action": "openApp",
+          "args": ["tablet"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["alice", "alice"]
+        },
+        {
+          "action": "cancelRequest",
+          "args": ["alice", "bob"]
+        },
+        {
+          "action": "elapse",
+          "args": [21908]
+        },
+        {
+          "action": "elapse",
+          "args": [9069]
+        },
+        {
+          "action": "searchFor",
+          "args": ["alice", "bob"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["alice", "bob"]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["alice"]
+        },
+        {
+          "action": "closeApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "closeApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [1575]
+        },
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "declineRequest",
+          "args": ["carol", "alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "openApp",
+                "args": ["alice"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["carol", "alice"]
+              },
+              {
+                "action": "openApp",
+                "args": ["alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["carol", "alice"]
+        },
+        {
+          "action": "openApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["carol"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["carol", "alice"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["carol", "alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "cancelRequest",
+          "args": ["carol", "alice"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["carol", "alice"]
+        },
+        {
+          "action": "answersGetLost",
+          "args": ["alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [1433]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["tablet"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["carol"]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["carol"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["tablet"]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["tablet"]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["carol"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        },
+        {
+          "action": "signOut",
+          "args": ["carol"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["alice"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["tablet"]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["tablet"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "elapse",
+          "args": [2120]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["bob", "carol"]
+              },
+              {
+                "action": "declineRequest",
+                "args": ["bob", "alice"]
+              },
+              {
+                "action": "searchFor",
+                "args": ["bob", "carol"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["bob", "carol"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
