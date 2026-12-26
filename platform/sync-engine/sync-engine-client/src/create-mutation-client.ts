@@ -32,13 +32,13 @@ import {
   storeLocalRefusal,
   writeQueuedMutation,
 } from './apply-queued-mutation';
-import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './local-write-capture';
 import { noteLocalMutationQueued } from './merge-preparation';
 import { bindTxToDb } from './merge-upsert';
 import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
+import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './replay-savepoint';
 
-export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './local-write-capture';
+export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './replay-savepoint';
 
 export async function prefetchMutationCapture(): Promise<void> {
   await Promise.all([

@@ -35,7 +35,6 @@ import {
 } from './local-database';
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { createLocalSyncStatusStore } from './local-sync-status';
-import { LOCAL_WRITE_CAPTURE } from './local-write-capture';
 import { reapplyPendingAfterWipe } from './merge';
 import { stopMergePreparation } from './merge-preparation';
 import {
@@ -52,6 +51,7 @@ import {
   bindRecoveryScopes,
   type createRecoveryObservation,
 } from './recovery-observation';
+import { LOCAL_WRITE_CAPTURE } from './replay-savepoint';
 import { outdateEarlierAnswers } from './scope-progress';
 import type { createSqlWatchRegistry } from './shared-watch-registry';
 import { createSubscribeQueries } from './subscribe-queries';

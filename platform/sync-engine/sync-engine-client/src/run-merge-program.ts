@@ -19,7 +19,6 @@ import {
   type LocalDomainSchema,
   migrateLocalSchema,
 } from './local-schema-migrate';
-import { LOCAL_WRITE_CAPTURE } from './local-write-capture';
 import {
   applyFullMerge,
   applyRowImages,
@@ -35,6 +34,7 @@ import {
   invalidateOptimisticPeerCache,
   isOptimisticPeerCacheKnownEmpty,
 } from './optimistic-peer-rows';
+import { LOCAL_WRITE_CAPTURE } from './replay-savepoint';
 import { applyResultSnapshotTx, SNAPSHOT_TABLES } from './result-merge';
 import { createTableChangeBus } from './table-change-bus';
 
