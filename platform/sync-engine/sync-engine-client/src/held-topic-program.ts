@@ -14,7 +14,7 @@ import {
   readHeldTopics,
   type TableTopics,
 } from './attach-push-held-rows';
-import { prepareSqliteProgram } from './merge-preparation';
+import { prepareSqliteProgram } from './program-prepare';
 import type { PushSubscriptions } from './push-subscriptions';
 import type { ActiveSubscription } from './subscription-runtime';
 
@@ -122,11 +122,10 @@ async function tryHeldTopicProgram(
   input: HeldTopicInput,
   previous: TableTopics
 ): Promise<TableTopics | null | undefined> {
-  const prep = prepareSqliteProgram(db, `held-topics:${module}`, module, {
+  await prepareSqliteProgram(db, module, {
     kind: 'prepare',
     target: 'held-topics',
   });
-  if (prep !== undefined) await prep;
   return db.transaction(async (tx) => {
     const run = transactionPrograms.get(tx);
     if (!run) return undefined;

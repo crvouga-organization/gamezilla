@@ -32,7 +32,14 @@ import {
   invalidateOptimisticPeerCache,
   peerEmptyProbe,
 } from './optimistic-peer-rows';
+import {
+  type ProgramPrepareInput,
+  preparedProgramEntry,
+  prepareSqliteProgram,
+} from './program-prepare';
 import type { RowPush } from './scope-progress';
+
+export type { ProgramPrepareInput };
 
 const BULK_ROWS = 512;
 type Planner = ActorRef<MergeBatch, MergeGroup[]>;
@@ -222,79 +229,14 @@ function checkedResult(reply: ProgramResult, work: RequestedWork) {
   return { changed, rebased, peerEmpty };
 }
 
-export type ProgramPrepareInput =
-  | { readonly kind: 'prepare'; readonly target: 'base' }
-  | { readonly kind: 'prepare'; readonly target: 'held-topics' }
-  | {
-      readonly kind: 'prepare';
-      readonly target: 'replay';
-      readonly gamesLoaded: boolean;
-    };
-
-type ProgramPrepareCache = {
-  readonly done: Set<string>;
-  readonly pending: Map<string, Promise<void>>;
-};
-
-const preparedPrograms = new WeakMap<object, ProgramPrepareCache>();
-
-function prepareCacheFor(db: object): ProgramPrepareCache {
-  let cache = preparedPrograms.get(db);
-  if (cache === undefined) {
-    cache = { done: new Set(), pending: new Map() };
-    preparedPrograms.set(db, cache);
-  }
-  return cache;
-}
-
-export function prepareSqliteProgram(
-  db: object,
-  key: string,
-  module: string,
-  input: ProgramPrepareInput
-): Promise<void> | undefined {
-  const prepare = transactionProgramPreparers.get(db);
-  if (prepare === undefined) return undefined;
-  const cache = prepareCacheFor(db);
-  if (cache.done.has(key)) return undefined;
-  const existing = cache.pending.get(key);
-  if (existing !== undefined) return existing;
-  const pending = prepare({ module, input }).then(
-    () => {
-      if (cache.pending.get(key) === pending) cache.pending.delete(key);
-      cache.done.add(key);
-    },
-    () => {
-      if (cache.pending.get(key) === pending) cache.pending.delete(key);
-    }
-  );
-  cache.pending.set(key, pending);
-  return pending;
-}
-
 export function warmMergeProgramReplay(db: SqlClient, env: MutationEnv): void {
   const registration = registered.get(env);
   if (!registration) return;
-  const key = `replay:${registration.module}:${registration.gamesLoaded ? '1' : '0'}`;
-  void prepareSqliteProgram(db, key, registration.module, {
+  void prepareSqliteProgram(db, registration.module, {
     kind: 'prepare',
     target: 'replay',
     gamesLoaded: registration.gamesLoaded,
   });
-}
-
-async function hasPendingForClient(
-  db: SqlClient,
-  clientId: string
-): Promise<boolean> {
-  const pending = await db.query(sql<{ readonly hit: number }>`
-    SELECT 1 AS hit
-    FROM sync_engine_mutations
-    WHERE client_id = ${clientId}
-      AND deleted_at IS NULL
-    LIMIT 1
-  `);
-  return pending.length > 0;
 }
 
 async function prepareReplayOutsideTx(
@@ -303,24 +245,26 @@ async function prepareReplayOutsideTx(
   registration: { readonly module: string; readonly gamesLoaded: boolean },
   workKind: RequestedWork['kind']
 ): Promise<void> {
-  const replayKey = `replay:${registration.module}:${registration.gamesLoaded ? '1' : '0'}`;
-  const cache = prepareCacheFor(deps.db);
-  if (cache.done.has(replayKey)) return;
-  const inFlight = cache.pending.get(replayKey);
-  if (inFlight !== undefined) {
-    await inFlight;
-    return;
-  }
-  const needsReplay =
-    workKind === 'wipe' ||
-    (deps.clientId !== undefined &&
-      (await hasPendingForClient(deps.db, deps.clientId)));
-  if (!needsReplay) return;
-  await prepareSqliteProgram(deps.db, replayKey, registration.module, {
+  const input: ProgramPrepareInput = {
     kind: 'prepare',
     target: 'replay',
     gamesLoaded: registration.gamesLoaded,
-  });
+  };
+  const entry = preparedProgramEntry(deps.db, registration.module, input);
+  if (entry !== undefined) {
+    if (entry !== true) await entry;
+    return;
+  }
+  if (workKind !== 'wipe') {
+    if (deps.clientId === undefined) return;
+    const rows = await deps.db.query(
+      sql<{
+        readonly hit: number;
+      }>`SELECT 1 AS hit FROM sync_engine_mutations WHERE client_id = ${deps.clientId} AND deleted_at IS NULL LIMIT 1`
+    );
+    if (rows.length === 0) return;
+  }
+  await prepareSqliteProgram(deps.db, registration.module, input);
 }
 
 async function prepareMergeProgramOutsideTx(
@@ -330,12 +274,10 @@ async function prepareMergeProgramOutsideTx(
   work: RequestedWork
 ): Promise<void> {
   if (!transactionProgramPreparers.has(deps.db)) return;
-  await prepareSqliteProgram(
-    deps.db,
-    `base:${registration.module}`,
-    registration.module,
-    { kind: 'prepare', target: 'base' }
-  );
+  await prepareSqliteProgram(deps.db, registration.module, {
+    kind: 'prepare',
+    target: 'base',
+  });
   if (work.kind === 'wipe' || work.kind === 'full' || work.kind === 'images') {
     await prepareReplayOutsideTx(deps, registration, work.kind);
   }

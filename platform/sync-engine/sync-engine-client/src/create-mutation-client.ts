@@ -1,5 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { deferredModule } from '@platform/async-shared/deferred';
 import { serializeTraceContext } from '@platform/observability-shared/correlation';
 import { observeSync, withSpan } from '@platform/observability-shared/span';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
@@ -33,16 +32,15 @@ import {
   storeLocalRefusal,
   writeQueuedMutation,
 } from './apply-queued-mutation';
+import {
+  AST_MUTATION_SQL,
+  LOCAL_WRITE_CAPTURE,
+} from './deferred-mutation-modules';
 import { bindTxToDb } from './merge-upsert';
 import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
 
-export const LOCAL_WRITE_CAPTURE = deferredModule(
-  () => import('@platform/sync-engine-shared/write-capture')
-);
-export const AST_MUTATION_SQL = deferredModule(
-  () => import('@platform/sync-engine-shared/wrap-mutation-db')
-);
+export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE };
 
 export async function prefetchMutationCapture(): Promise<void> {
   await Promise.all([
