@@ -358,6 +358,22 @@ export const PastTournaments: Story = {
   args: { entries: [finished], games: finishedGames },
 };
 
+/** A guest browsing completed events from different weeks and rosters. */
+export const BrowseArchive: Story = {
+  args: {
+    host: false,
+    entries: [finished, ...Array.from({length: 12}, (_, index) => tournament({
+      id: 'past-' + index,
+      first: 0,
+      limit: 0,
+      players: index % 2 ? [JORDAN.id, MORGAN.id, SAM.id] : [AVERY.id, ROBIN.id],
+      format: index % 3 ? undefined : 'swiss',
+      createdAt: finished.createdAt - (index + 1) * 7 * 24 * 60 * MINUTE,
+    }))],
+    games: finishedGames,
+  },
+};
+
 /** The final standings of a past tournament. */
 export const FinalStandings: Story = {
   args: PastTournaments.args ?? {},

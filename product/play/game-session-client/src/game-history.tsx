@@ -1,3 +1,4 @@
+import { GameListVisit } from '@product/game-ui-client/game-list';
 import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import { useClipboard } from '@platform/device-client/solid';
@@ -496,6 +497,7 @@ export function GameHistory(props: HistoryProps): JSX.Element {
     >
       <Show when={scope()} keyed>
         {(_scope) => (
+          <GameListVisit gameId={mode.gameId()}>
           <Show
             when={props.tournaments}
             fallback={
@@ -516,6 +518,7 @@ export function GameHistory(props: HistoryProps): JSX.Element {
               review={RecordReview}
             />
           </Show>
+          </GameListVisit>
         )}
       </Show>
     </DecisionGate>

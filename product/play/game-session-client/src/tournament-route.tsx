@@ -12,7 +12,7 @@ import {
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
-import { GameListRow } from '@product/game-ui-client/game-list';
+import { GameListPage, GameListRow } from '@product/game-ui-client/game-list';
 import {
   TournamentRoster,
   TournamentSetup,
@@ -255,6 +255,12 @@ function useTournament(props: StandingsProps) {
   const seats = createMemo(() => gameSides(rules.byId(game())).length);
   return {
     entry,
+    filter: {
+      get mine() {
+        return !!entry() && props.view.mineFor === entry()?.id;
+      },
+      change: (mine: boolean) => props.choose({...props.view, mineFor: mine ? entry()?.id : undefined}),
+    },
     format,
     setFormat,
     selected,
@@ -288,6 +294,7 @@ function Standings(props: {
           {' '}
           <TournamentTable
             scores={scores()}
+            filter={model.filter}
             arena={model.arena()}
             expired={model.expired()}
             live={props.actions.fixture() === props.entry.id}
@@ -420,11 +427,10 @@ function History(props: { model: Model; route: StandingsProps }) {
               title={
                 <>
                   #{props.model.history().length - index} ·{' '}
-                  {formatName(entry().format)} ·{' '}
                   {props.model.name(entry().game)}
                 </>
               }
-              description={<Names players={entry().players} />}
+              description={<>{formatName(entry().format)} · <Names players={entry().players} /></>}
               value={new Date(entry().createdAt).toISOString().slice(0, 10)}
               testId="tournament-archive"
               open={() => props.route.choose({ tournament: entry().id })}
@@ -500,6 +506,7 @@ export function TournamentView(page: {
           props.choose(props.view.tournament ? { tournament: '' } : null)
         }
       />
+      <Show when={model.scores() && model.entry()} fallback={
       <TournamentSetup
         gameId={model.game()}
         title={model.name(model.game())}
@@ -519,6 +526,24 @@ export function TournamentView(page: {
           />
         }
       >
+        <TournamentContent model={model} route={props} actions={actions} />
+      </TournamentSetup>
+      }>
+        {(entry) => <GameListPage kind="tournaments" scope={entry().id}
+          title={model.name(entry().game)}
+          description={formatName(entry().format)}
+          actions={<TournamentRules swiss={model.selected() === 'swiss'} arena={model.arena()} seats={model.seats()} />}
+        >
+          <TournamentContent model={model} route={props} actions={actions} />
+        </GameListPage>}
+      </Show>
+    </>
+  );
+}
+
+function TournamentContent(page: {model: Model; route: StandingsProps; actions: Actions}) {
+  const {model, route: props, actions} = page;
+  return <>
         <Show when={model.entry()}>
           {(entry) => (
             <TournamentSummary entry={entry()} timed={model.timed()} />
@@ -533,9 +558,7 @@ export function TournamentView(page: {
           modeControl={props.modeControl}
         />
         <History model={model} route={props} />
-      </TournamentSetup>
-    </>
-  );
+  </>;
 }
 
 export function TournamentRoute(page: { route: StandingsProps }) {

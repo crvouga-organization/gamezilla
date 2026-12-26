@@ -34,7 +34,7 @@ const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ],
   [
     '@product/game-ui-client',
-    /^(?:participants|game-command|game-menu-screen|game-activity|game-subject|return-to-game|game-result\/completion)$/,
+    /^(?:participants|game-command|game-list|game-menu-screen|game-activity|game-subject|return-to-game|game-result\/completion)$/,
   ],
   [
     '@product/game-companion-client',

@@ -1,3 +1,4 @@
+import { ScreenKeyContext } from '@platform/ui-client/scroll';
 import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import {
   type Topic,
@@ -6,7 +7,15 @@ import {
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createUniqueId, Show } from 'solid-js';
+
+/** Mount once above list/detail switches. Fresh visits and other games start at the top. */
+export function GameListVisit(props: {gameId: string; children: JSX.Element}): JSX.Element {
+  const visit = createUniqueId();
+  return <ScreenKeyContext value={() => JSON.stringify([visit, props.gameId])}>
+    {props.children}
+  </ScreenKeyContext>;
+}
 
 /** The host owns Back. Keep the selection above this page when opening another screen. */
 export function GameListPage(props: {
@@ -54,6 +63,7 @@ export function GameListRow(props: {
           title={props.title}
           description={props.description}
           value={props.value}
+          valueKind="details"
           control={props.badge}
           dataSet={{ testid: props.testId }}
         />
@@ -65,6 +75,7 @@ export function GameListRow(props: {
           title={props.title}
           description={props.description}
           value={props.value}
+          valueKind="details"
           control={props.badge}
           dataSet={{ testid: props.testId }}
           run={() => open()()}
@@ -90,7 +101,7 @@ export function GameListEmpty(props: {
   title: JSX.Element;
   body: JSX.Element;
   pending?: boolean;
-  failure?: { title: string; retry: () => void; offline?: boolean };
+  failure?: { title: string; retry: () => void; offline?: boolean } | undefined;
   action?: { label: JSX.Element; onClick: () => void } | undefined;
   testId?: string;
 }): JSX.Element {

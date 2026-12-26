@@ -3,7 +3,8 @@ import { createDisplayTimedValue } from '@platform/clock-client/display-refresh'
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Details, Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type {
   GameSession,
   GameSessions,
@@ -16,6 +17,7 @@ import { WeeklySummary } from './weekly-summary';
 
 export type WeeklyView = {
   tournament?: string;
+  mineFor?: string | undefined;
   week?: number | undefined;
   person?: string;
   gameOnly?: boolean;
@@ -222,20 +224,13 @@ export function WeeklyStandings(props: Props) {
         </Trans>
       }
     >
+      <Section purpose="quickActions">
       <Action
         purpose="support"
         scope="item"
         label={t`Back to history`}
         run={() => props.choose(null)}
       />
-      <Narrative purpose="metadata" testId="weekly-rules">
-        <Trans>
-          Win 3 · Shared win 2 · Draw 1 · Loss 0. Weeks start Monday UTC. Select
-          a player to see their games. Only saved games with confirmed human
-          seats qualify. Cooperative games, bot substitutes and multiplayer
-          withdrawals don’t count.
-        </Trans>
-      </Narrative>
       <Action
         purpose="support"
         scope="item"
@@ -249,6 +244,17 @@ export function WeeklyStandings(props: Props) {
           })
         }
       />
+<Details purpose="help" title={t`Scoring and rules`}>
+      <Narrative purpose="metadata" testId="weekly-rules">
+        <Trans>
+          Win 3 · Shared win 2 · Draw 1 · Loss 0. Weeks start Monday UTC. Select
+          a player to see their games. Only saved games with confirmed human
+          seats qualify. Cooperative games, bot substitutes and multiplayer
+          withdrawals don’t count.
+        </Trans>
+      </Narrative>
+      </Details>
+      </Section>
       <WeekControls
         weeks={weeks()}
         current={week()}
