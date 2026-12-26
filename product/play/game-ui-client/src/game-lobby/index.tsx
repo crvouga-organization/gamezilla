@@ -215,7 +215,8 @@ export type GameLobbyScreenProps = {
   /**
    * `two` gives a wide host a second column beside the lobby: `aside`, the
    * dock under it, then `exit`. A phone keeps one column either way, with
-   * `aside` and `exit` closing the scrolling body. `auto` splits only when the aside has content. Defaults to `one`.
+   * `aside` and `exit` closing the scrolling body. `auto` splits only
+   * when the aside has content. Defaults to `one`.
    */
   columns?: 'one' | 'two' | 'auto' | undefined;
   /** What the command acts on (the game's settings, who to invite), beside the body when wide. */
@@ -260,14 +261,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
     aside: createScreenSlot(() => props.aside),
     exit: createScreenSlot(() => props.exit),
   };
-  const split = (): boolean =>
-    mode() === 'wide' &&
-    (props.columns === 'auto'
-      ? slots.aside.present()
-      : props.columns === 'two' &&
-        (slots.aside.present() ||
-          slots.dock.present() ||
-          slots.exit.present()));
+  const split = () => mode() === 'wide' && splitLobby(props.columns, slots);
   let root: HTMLDivElement | undefined;
   useScreenFocus(
     () => root,
@@ -315,6 +309,17 @@ type LobbySlots = Record<
   'dock' | 'aside' | 'exit',
   ReturnType<typeof createScreenSlot>
 >;
+
+function splitLobby(
+  columns: GameLobbyScreenProps['columns'],
+  slots: LobbySlots
+): boolean {
+  if (columns === 'auto') return slots.aside.present();
+  return (
+    columns === 'two' &&
+    (slots.aside.present() || slots.dock.present() || slots.exit.present())
+  );
+}
 
 function LobbyFoot(props: {
   slots: LobbySlots;

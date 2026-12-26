@@ -129,7 +129,6 @@
   padding-block: var(--ui-space-3)
     calc(var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
 }
-/* Leave the body reachable in landscape and with enlarged text. */
 .screen > .dock {
   max-block-size: 60%;
   overflow-y: auto;
@@ -246,7 +245,6 @@
   display: none;
 }
 
-/* On short screens, spend the reserved space on the roster and controls. */
 @media (max-height: 30rem) {
   .dockStatus:empty {
     display: none;
