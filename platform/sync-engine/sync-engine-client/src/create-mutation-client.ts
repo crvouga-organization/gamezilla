@@ -1,5 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { deferredModule } from '@platform/async-shared/deferred';
 import { serializeTraceContext } from '@platform/observability-shared/correlation';
 import { observeSync, withSpan } from '@platform/observability-shared/span';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
@@ -33,16 +32,12 @@ import {
   storeLocalRefusal,
   writeQueuedMutation,
 } from './apply-queued-mutation';
+import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './framework-options';
 import { bindTxToDb } from './merge-upsert';
 import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
 
-export const LOCAL_WRITE_CAPTURE = deferredModule(
-  () => import('@platform/sync-engine-shared/write-capture')
-);
-export const AST_MUTATION_SQL = deferredModule(
-  () => import('@platform/sync-engine-shared/wrap-mutation-db')
-);
+export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE };
 
 export async function prefetchMutationCapture(): Promise<void> {
   await Promise.all([
@@ -370,53 +365,54 @@ function isNotStorageFull(result: MutateResult): boolean {
   );
 }
 
-type QueuedTurn = {
-  readonly run: () => Promise<void>;
-};
-
 function createMutationTurnQueue() {
-  const foreground: QueuedTurn[] = [];
-  const automatic: QueuedTurn[] = [];
-  let activeCount = 0;
-  let tail: Promise<unknown> = Promise.resolve();
-  const runHead = (): Promise<void> | undefined =>
-    (foreground.shift() ?? automatic.shift())?.run();
+  let foregroundTail: Promise<unknown> = Promise.resolve();
+  let automaticTail: Promise<unknown> = Promise.resolve();
+  let foregroundPending = 0;
+  let automaticActive = 0;
+  let foregroundIdle: PromiseWithResolvers<void> | null = null;
+
+  const waitForForegroundIdle = (): Promise<void> => {
+    if (foregroundPending === 0) return Promise.resolve();
+    foregroundIdle ??= Promise.withResolvers<void>();
+    return foregroundIdle.promise;
+  };
+
+  const finishForeground = (): void => {
+    foregroundPending -= 1;
+    if (foregroundPending === 0 && foregroundIdle !== null) {
+      const idle = foregroundIdle;
+      foregroundIdle = null;
+      idle.resolve();
+    }
+  };
+
+  const finishAutomatic = (): void => {
+    automaticActive -= 1;
+  };
 
   return {
     enqueue<T>(
       priority: 'foreground' | 'automatic',
       work: () => Promise<T>
     ): Promise<T> {
-      return new Promise<T>((resolve, reject) => {
-        const isFirst = activeCount === 0;
-        activeCount += 1;
-        const runTurn = (): Promise<void> =>
-          Promise.resolve()
-            .then(work)
-            .then(
-              (value) => {
-                activeCount -= 1;
-                resolve(value);
-              },
-              (error) => {
-                activeCount -= 1;
-                reject(error);
-              }
-            );
-        if (isFirst) {
-          tail = tail.then(runTurn);
-        } else {
-          const lane = priority === 'foreground' ? foreground : automatic;
-          lane.push({ run: runTurn });
-          tail = tail.then(runHead);
-        }
-      });
+      if (priority === 'foreground') {
+        foregroundPending += 1;
+        const run = foregroundTail.then(work, work);
+        foregroundTail = run.then(finishForeground, finishForeground);
+        return run;
+      }
+      const startImmediately = automaticActive === 0 && foregroundPending === 0;
+      automaticActive += 1;
+      const startAutomatic = startImmediately
+        ? work
+        : (): Promise<T> => waitForForegroundIdle().then(work);
+      const run = automaticTail.then(startAutomatic, startAutomatic);
+      automaticTail = run.then(finishAutomatic, finishAutomatic);
+      return run;
     },
     drain(): Promise<void> {
-      return tail.then(
-        () => undefined,
-        () => undefined
-      );
+      return Promise.all([foregroundTail, automaticTail]).then(() => undefined);
     },
   };
 }

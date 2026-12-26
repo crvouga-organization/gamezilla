@@ -1,7 +1,12 @@
 import { assertSqlIdentifier } from '@platform/sql-shared/assert-sql-identifier';
 import { raw, type Sql, unsafe } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
-import type { ProgramRunner, SqlClient, SqlTx } from './interface';
+import type {
+  ProgramPreparer,
+  ProgramRunner,
+  SqlClient,
+  SqlTx,
+} from './interface';
 
 export const SQL_BATCH_LIMIT = 32;
 
@@ -86,3 +91,60 @@ export async function runWithSqlSavepoint(args: {
 }
 
 export const transactionPrograms = new WeakMap<SqlClient, ProgramRunner>();
+export const transactionProgramPreparers = new WeakMap<
+  object,
+  ProgramPreparer
+>();
+
+export type ProgramPrepareInput =
+  | { readonly kind: 'prepare'; readonly target: 'base' }
+  | { readonly kind: 'prepare'; readonly target: 'held-topics' }
+  | {
+      readonly kind: 'prepare';
+      readonly target: 'replay';
+      readonly gamesLoaded: boolean;
+    };
+
+type PreparedEntry = Promise<void> | true;
+const preparedProgramCaches = new WeakMap<object, Map<string, PreparedEntry>>();
+
+function programPrepareKey(module: string, input: ProgramPrepareInput): string {
+  return input.target === 'replay'
+    ? `${module}:r${input.gamesLoaded ? '1' : '0'}`
+    : `${module}:${input.target}`;
+}
+
+export function preparedProgramEntry(
+  db: object,
+  module: string,
+  input: ProgramPrepareInput
+): PreparedEntry | undefined {
+  return preparedProgramCaches.get(db)?.get(programPrepareKey(module, input));
+}
+
+export function prepareSqliteProgram(
+  db: object,
+  module: string,
+  input: ProgramPrepareInput
+): Promise<void> | undefined {
+  const prepare = transactionProgramPreparers.get(db);
+  if (prepare === undefined) return undefined;
+  let cache = preparedProgramCaches.get(db);
+  if (cache === undefined) {
+    cache = new Map();
+    preparedProgramCaches.set(db, cache);
+  }
+  const key = programPrepareKey(module, input);
+  const existing = cache.get(key);
+  if (existing !== undefined) return existing === true ? undefined : existing;
+  const pending = prepare({ module, input }).then(
+    () => {
+      cache.set(key, true);
+    },
+    () => {
+      if (cache.get(key) === pending) cache.delete(key);
+    }
+  );
+  cache.set(key, pending);
+  return pending;
+}
