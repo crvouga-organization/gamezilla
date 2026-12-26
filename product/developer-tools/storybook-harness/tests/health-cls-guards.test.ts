@@ -62,14 +62,11 @@ test('friends and bots lobbies keep the long eyebrow lead and reserve the clock 
   expect(source).not.toContain('<Trans>Friends</Trans>');
   expect(source).not.toContain('<Trans>Bots</Trans>');
   expect(source).toContain('data-clock-slot=""');
-  const css = readPkgCss(
-    '../../../play/game-ui-client/src/game-subject.module.css'
-  );
-  expect(css).toMatch(
-    /\.clockSlot\s*\{[^}]*min-inline-size:\s*18ch;[^}]*white-space:\s*nowrap;/s
-  );
   const lobby = readPkgCss(
     '../../../play/game-ui-client/src/game-lobby/game-lobby.module.css'
+  );
+  expect(lobby).toMatch(
+    /\.clockSlot\s*\{[^}]*min-inline-size:\s*18ch;[^}]*white-space:\s*nowrap;/s
   );
   expect(lobby).toMatch(
     /\.eyebrow\s*\{[^}]*min-block-size:\s*calc\(2 \* var\(--ui-text-caption-leading\)\);/s

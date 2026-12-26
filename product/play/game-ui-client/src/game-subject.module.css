@@ -1,9 +1,0 @@
-.clockSlot {
-  display: inline-block;
-  min-inline-size: 18ch;
-  white-space: nowrap;
-  vertical-align: baseline;
-}
-.clockSlot[data-pending] {
-  visibility: hidden;
-}

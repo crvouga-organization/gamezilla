@@ -5,7 +5,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo } from 'solid-js';
-import styles from './game-subject.module.css';
+import styles from './game-lobby/game-lobby.module.css';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
 export {
