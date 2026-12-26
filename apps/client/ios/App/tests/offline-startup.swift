@@ -91,7 +91,11 @@ final class GoogleSignInTests: XCTestCase {
         let owners = [springboard, app, auth, browser]
         let alice = NSPredicate(format: "label CONTAINS[c] 'Alice Tester' OR label CONTAINS[c] 'alice@gmail.com'")
         var accepted = false
-        let deadline = ProcessInfo.processInfo.systemUptime + 35
+        // The 35 s budget covers a late iOS prompt. After Continue the
+        // emulator chooser still needs its own window: a loaded simulator
+        // has taken ~14 s to expose Alice, which overruns a deadline that
+        // started when Google was tapped.
+        var deadline = ProcessInfo.processInfo.systemUptime + 35
         var chooser: XCUIApplication?
         func tapAlice(in owner: XCUIApplication, requireHittable: Bool) -> Bool {
             let account = owner.descendants(matching: .any).matching(alice).firstMatch
@@ -107,6 +111,10 @@ final class GoogleSignInTests: XCTestCase {
                     if accept.exists && accept.isHittable {
                         accept.tap()
                         accepted = true
+                        deadline = max(
+                            deadline,
+                            ProcessInfo.processInfo.systemUptime + 25
+                        )
                     }
                 }
                 if tapAlice(in: owner, requireHittable: true) { break }
