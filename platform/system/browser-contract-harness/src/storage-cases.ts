@@ -96,6 +96,12 @@ export const STORAGE_CASES: readonly ContractCase[] = [
         ],
         because: 'Chromium keeps the news for the page until it returns.',
       },
+      firefox: {
+        expected: ['visible', 'restored', 'reads 1'],
+        or: ['shown'],
+        because:
+          'Firefox can decline to cache a page. Both pagehide and pageshow then report persisted as false.',
+      },
       webkit: {
         expected: ['shown'],
         because:
