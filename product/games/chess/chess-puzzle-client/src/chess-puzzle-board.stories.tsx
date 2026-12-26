@@ -285,13 +285,17 @@ export const Chess960: Story = {
     const press = async (name: string) =>
       userEvent.click(await canvas.findByRole('button', { name }));
     await userEvent.click(await canvas.findByTestId('study-lines'));
+    const pressTool = async (name: string) => {
+      if (!canvas.queryByRole('button', { name })) await press('More');
+      await press(name);
+    };
     await press('Set up Chess960');
     await press('Start Chess960');
-    await press('Castle kingside');
+    await pressTool('Castle kingside');
     await expect(
       await canvas.findByRole('button', { name: /^g1, White king/ })
     ).toBeVisible();
-    await press('Undo move');
+    await pressTool('Undo move');
     await expect(
       await canvas.findByRole('button', { name: /^f1, White king/ })
     ).toBeVisible();

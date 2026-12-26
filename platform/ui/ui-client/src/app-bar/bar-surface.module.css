@@ -30,6 +30,18 @@
   container: app-bar / inline-size;
 }
 
+.bar[data-component="AppBar"]:has(.livePill) {
+  grid-template-columns: minmax(0, 1fr) auto minmax(min-content, 1fr);
+}
+@container app-bar (max-width: 480px) {
+  .livePill[data-placement="bar"] {
+    justify-content: center;
+  }
+  .livePill[data-placement="bar"] .pillLabel {
+    display: none;
+  }
+}
+
 .appBarBrand {
   display: flex;
   align-items: center;
@@ -220,6 +232,7 @@
   [data-component="CollectionScreen"] [data-component="ScreenBody"] {
     padding-block: var(--ui-space-xs);
     gap: var(--ui-space-xs);
+    --ui-body-edge-b: var(--ui-space-xs);
   }
   [data-component="CollectionScreen"] [data-component="ScreenFooter"] > div {
     padding-block: var(--ui-space-xs);
@@ -240,7 +253,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-sm);
-  min-width: 0;
+  min-width: var(--ui-control-size-md);
   max-width: min(100%, calc(var(--ui-space-3xl) * 5));
   min-height: var(--ui-control-size-md);
   padding-inline: var(--ui-space-sm);

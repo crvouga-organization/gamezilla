@@ -220,6 +220,13 @@
     font-size: var(--ui-font-size-lg);
   }
 }
+@media (orientation: landscape) and (max-height: 30rem) {
+  .status {
+    inset: 50% 4% auto;
+    padding: var(--ui-space-1);
+    font-size: var(--ui-font-size-sm);
+  }
+}
 .court:has(.status:is([data-stage="paused"], [data-stage="reconnecting"]))
   .drawing {
   opacity: 0.45;

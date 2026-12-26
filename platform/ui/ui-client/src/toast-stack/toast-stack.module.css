@@ -105,6 +105,9 @@
   .host[data-placement="top"] {
     top: calc(var(--ui-space-6) + 56px);
     transform: none;
+    @media (max-height: 440px) {
+      width: min(260px, 33vw);
+    }
   }
   .host[data-placement="bottom"]:has([data-bottom-chrome="bar"]),
   .host[data-placement="bottom"]:has(

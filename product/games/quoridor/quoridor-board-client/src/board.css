@@ -263,7 +263,10 @@
     [data-quoridor-mode]:has(> [data-board-input]) {
     --board-height: calc(100cqb - 2 * var(--row-room));
     @container quoridor-room (width < 23.5rem) {
-      --board-height: calc(100cqb - 2 * var(--row-room) - var(--ui-space-5));
+      --board-height: calc(100cqb - 2 * var(--row-room) - var(--ui-space-1));
+      & [data-board-theme="quoridor"][data-fill] {
+        --quoridor-gap: calc(var(--ui-space-1) / 2);
+      }
     }
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(var(--ui-control-size-md), auto) var(

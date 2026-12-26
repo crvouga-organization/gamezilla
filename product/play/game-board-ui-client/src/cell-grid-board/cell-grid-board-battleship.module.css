@@ -13,6 +13,12 @@
 @media (max-width: 639px) {
   .board[data-fill="true"][data-board-theme="battleship"] {
     border-radius: 0;
+    min-width: calc(
+      var(--cell-grid-columns) *
+      24px +
+      var(--bs-rail) +
+      var(--bs-rim)
+    );
   }
 }
 .board[data-fill="false"][data-board-theme="battleship"] {
