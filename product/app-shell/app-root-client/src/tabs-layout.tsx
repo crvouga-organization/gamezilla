@@ -33,6 +33,7 @@ import {
 } from 'solid-js';
 import { useAppSubs } from './app-subs-context';
 import { AppTabBar } from './app-tab-bar';
+import { DeferredSettings } from './more';
 import { OpeningRoute } from './opening-route';
 import {
   assertKeepAliveDeckInvariants,
@@ -41,7 +42,6 @@ import {
   monotonicPerfNow,
   scheduleTabSwitchFrameCheck,
 } from './perf-assertions';
-import { SettingsScreen } from './settings-screen';
 
 const PersistentTabDeckContext = createContext<boolean>(false);
 
@@ -261,7 +261,7 @@ export function PersistentTabDeck(props: {
         retained={retainedPaths()}
         primary={<TabDeckSurface prewarmReady={() => props.prewarmReady()} />}
       >
-        <RetainedMoreHub screen={props.settings ?? SettingsScreen} />
+        <RetainedMoreHub screen={props.settings ?? DeferredSettings} />
         <RetainedProfileEditHub canPrewarm={canPrewarmHubs} />
         <OpeningStep afterReveal>{props.children}</OpeningStep>
       </PrimaryJourney>

@@ -48,6 +48,7 @@ import {
   EMBEDDED_APP_HOST,
 } from './embedded-app-context';
 import { EmbeddedHrefPersistence } from './embedded-href-persistence';
+import { DeferredSettings } from './more';
 import { originAvailabilityFor } from './origin-availability-for-env';
 import { RootErrorBoundary } from './root-error-boundary';
 import { ScreenExperience } from './screen-experience';
@@ -175,6 +176,7 @@ function PrefetchAfterOpening(props: {
     const start = (): void => {
       props.onOpened();
       if (isTabRoutePath(subs.routes, pathname())) void warmTabs();
+      void DeferredSettings.preload();
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
     };
