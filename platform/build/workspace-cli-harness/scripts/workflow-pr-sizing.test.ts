@@ -126,6 +126,11 @@ const PR_SIZING_CASES = [
   ],
   [
     1,
+    { filename: 'product/infrastructure/infra-shared/policy/git-hygiene.rego' },
+    6,
+  ],
+  [
+    1,
     {
       filename:
         'product/infrastructure/infra-shared/tofu/modules/repository/main.tf',

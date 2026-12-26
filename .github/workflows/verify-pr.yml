@@ -252,6 +252,7 @@ jobs:
                 }
                 direct.add(dir);
                 if (path === previous_filename || fileStatus === 'removed' ||
+                    path.startsWith('product/infrastructure/infra-shared/policy/') ||
                     /^(src\/|scripts\/|tofu\/(?!modules\/repository\/)|(?:package|turbo)\.json$)/.test(path.slice(dir.length + 1))) sources.add(dir);
               }
             }
