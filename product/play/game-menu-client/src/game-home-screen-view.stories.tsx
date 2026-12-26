@@ -11,11 +11,14 @@ import {
 } from './game-home-screen-view';
 import { storyGame } from './game-menu-catalog.example';
 
+const SETTINGS = { screen: 'settings', title: 'Settings' };
+
 const CHOICES: readonly GameMenuChoiceView[] = [
   { screen: 'multiplayer', title: 'Find a match' },
   { screen: 'vs-human', title: 'Play with friends' },
   { screen: 'vs-bot', title: 'Play against bots' },
   { screen: 'history', title: 'History and stats' },
+  SETTINGS,
 ];
 
 const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
@@ -28,7 +31,7 @@ const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
     screen: 'history',
     title: 'History and stats',
   },
-  { screen: 'settings', title: 'Settings' },
+  SETTINGS,
 ];
 
 const meta = {
@@ -49,7 +52,6 @@ const meta = {
         title={args.title}
         speaker={args.speaker}
         subtitle={args.subtitle}
-        players={args.players}
         cues={args.cues}
         progress={args.progress}
         choices={args.choices}
@@ -69,7 +71,6 @@ const meta = {
     title: 'Connect Four',
     gameId: games.connectFour,
     subtitle: 'Drop discs and line up four',
-    players: 2,
     choices: CHOICES,
     onChoose: fn(),
     place: { screen: 'home' },
@@ -80,7 +81,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The game's name, player count and ways to play above history and lessons.
+ * The game's name and ways to play above history and lessons.
  */
 export const SharedChoices: Story = {
   parameters: {
@@ -158,7 +159,6 @@ export const LiveStatus: Story = {
       <GameHomeScreenView
         title={args.title}
         subtitle={args.subtitle}
-        players={args.players}
         choices={args.choices}
         onChoose={args.onChoose}
         place={args.place}
@@ -212,7 +212,6 @@ export const ManyPlayers: Story = {
     title: 'Hearts',
     gameId: games.hearts,
     subtitle: 'Avoid hearts and the queen of spades',
-    players: 4,
     choices: [
       {
         screen: 'multiplayer',
@@ -226,6 +225,7 @@ export const ManyPlayers: Story = {
         screen: 'vs-bot',
         title: 'Play against bots',
       },
+      SETTINGS,
     ],
   },
 };
@@ -244,7 +244,6 @@ export const OwnChoicesOnly: Story = {
     title: 'Numberlink',
     gameId: games.numberlink,
     subtitle: 'Connect every pair of numbers',
-    players: 1,
     choices: [
       {
         screen: 'puzzle-library',
@@ -258,6 +257,7 @@ export const OwnChoicesOnly: Story = {
         screen: 'puzzle-history',
         title: 'History and stats',
       },
+      SETTINGS,
     ],
   },
 };

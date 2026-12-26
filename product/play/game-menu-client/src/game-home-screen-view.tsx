@@ -14,11 +14,10 @@ import { GameHubDeck } from '@product/game-ui-client/game-subject';
 import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
 import type { GameLesson } from '@product/how-to-play-client/lesson';
 import { GameHowToPlayView } from '@product/how-to-play-client/tour';
-import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
 import { Handles } from '@product/test-ids-shared/handles';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch, useContext } from 'solid-js';
+import { createMemo, Match, Show, Switch } from 'solid-js';
 import type { GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
@@ -53,10 +52,8 @@ export type GameHomeScreenViewProps = {
   readonly gameId: string;
   readonly active?: boolean | undefined;
   readonly speaker?: CompanionSpeaker | undefined;
-  /** One line under the name: what the game is. */
+  /** Game description for help and lessons. */
   readonly subtitle: JSX.Element;
-  /** How many people one game seats; left out for a game played alone. */
-  readonly players?: number | undefined;
   /** Practice steps offered behind this device's How to play row. */
   readonly lesson?: GameLesson | undefined;
   /** Sound cues for the game's board transitions during lessons. */
@@ -135,24 +132,15 @@ function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
-  const family = useContext(GameSetupModeContext);
-  const playerOptions = createMemo(() => {
-    const counts = new Set(
-      family?.segments.flatMap(({ players }) =>
-        players === undefined ? [] : [players]
-      )
-    );
-    if (counts.size < 2) return undefined;
-    const options = [...counts].sort((a, b) => a - b).join(', ');
-    return t`${options} players`;
-  });
   const lessonStanding = useLessonStanding(() => props.game);
   const choices = createMemo((): GameMenuChoice[] => {
-    const rows = props.game.choices.map((choice) =>
-      menuChoice(choice, () => props.game.onChoose(choice.screen))
-    );
-    const settings =
-      rows.at(-1)?.key === SHARED_GAME_SCREEN.settings ? rows.pop() : undefined;
+    const rows: GameMenuChoice[] = [];
+    let settings: GameMenuChoice | undefined;
+    for (const choice of props.game.choices) {
+      const row = menuChoice(choice, () => props.game.onChoose(choice.screen));
+      if (choice.screen === SHARED_GAME_SCREEN.settings) settings = row;
+      else rows.push(row);
+    }
     rows.push(...ownChoices(props.game, lessonStanding()));
     if (settings) rows.push(settings);
     return rows;
@@ -176,8 +164,6 @@ function GameMenuHub(props: {
           )}
         </Show>
       }
-      subtitle={playerOptions()}
-      players={playerOptions() ? undefined : props.game.players}
       choices={choices()}
       opening={props.game.opening}
     />

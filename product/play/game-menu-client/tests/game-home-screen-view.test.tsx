@@ -52,7 +52,6 @@ function menu(options: {
   onOpen?: (place: GameMenuPlace) => void;
   onChoose?: (screen: string) => void;
   choices?: readonly GameMenuChoiceView[];
-  players?: number;
   finished?: readonly string[];
 }) {
   const { clock, timers } = createHarnessClock();
@@ -67,7 +66,6 @@ function menu(options: {
           gameId="test-game"
           title="Connect Four"
           subtitle={TAGLINE}
-          players={options.players}
           lesson={options.lesson}
           progress={
             options.finished && {
@@ -94,6 +92,8 @@ test.each([390, 1440])(
       lesson: LESSON,
       place: { screen: 'home' },
     });
+    const title = view.getByRole('heading', { level: 1 });
+    expect(title.parentElement?.textContent).toBe('Connect Four');
     expect(view.queryByText(TAGLINE)).toBeNull();
     view.getByTestId('game-menu-help').click();
     expect(view.getAllByText(TAGLINE)).toHaveLength(1);
@@ -231,25 +231,6 @@ test('the how to play row counts finished lessons once there are any', () => {
   );
 });
 
-test('the heading says how many play, and stays quiet for a game played alone', () => {
-  const fact = (players: number | undefined) => {
-    const view = menu({
-      width: 390,
-      lesson: undefined,
-      place: { screen: 'home' },
-      ...(players !== undefined && { players }),
-    });
-    const text = view.container.querySelector('[data-fact="players"]');
-    const said = text?.textContent ?? null;
-    view.unmount();
-    return said;
-  };
-  expect(fact(4)).toBe('4 players');
-  expect(fact(2)).toBe('2 players');
-  expect(fact(1)).toBeNull();
-  expect(fact(undefined)).toBeNull();
-});
-
 test('the other ways to play are full-width rows', () => {
   const view = menu({
     width: 390,
@@ -274,8 +255,8 @@ test.each([390, 1440])(
       place: { screen: 'home' },
       choices: [
         FIND_AN_OPPONENT,
-        ...PLAY_CHOICES,
         { screen: 'settings', title: 'Settings' },
+        ...PLAY_CHOICES,
       ],
     });
     expect(
