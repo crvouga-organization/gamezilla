@@ -24,9 +24,12 @@ import {
 import {
   affectedStories,
   componentTargets,
+  dependency,
   lazyImports,
   moduleId,
+  previewImpactTargets,
   publicBindings,
+  reExports,
   storyReachability,
   testingEntrypoint,
 } from './storybook-graph';
@@ -78,6 +81,7 @@ function referencesClient(text: string): boolean {
     clientNames.some((name) => text.includes(name + '/'))
   );
 }
+const astCache = new Map(parsedSources);
 const references = all
   .filter(
     (f) =>
@@ -86,7 +90,8 @@ const references = all
       referencesClient(readFileSync(f, 'utf8'))
   )
   .flatMap((f) => {
-    const ast = parsedSources.get(f) ?? source(f);
+    const ast = astCache.get(f) ?? source(f);
+    astCache.set(f, ast);
     return [...imports(ast), ...lazyImports(ast)].map((i) => ({
       ...binding(f.slice(root.length + 1), i),
       originalModule: i.module,
@@ -352,13 +357,47 @@ mkdirSync(out, { recursive: true });
 const { values } = parseArgs({
   options: { 'changed-list': { type: 'string' } },
 });
+function buildImpactReached(): Map<string, string[]> {
+  const impactEdges = new Map<string, Set<string>>();
+  const link = (from: string, to: string) => {
+    const names = impactEdges.get(from) ?? new Set<string>();
+    names.add(to);
+    impactEdges.set(from, names);
+  };
+  for (const ref of references) {
+    const from = moduleId(ref.path);
+    link(from, ref.module);
+    link(from, dependency(ref.path, ref.originalModule, targets));
+  }
+  for (const file of all) {
+    if (!astCache.has(file) && !file.includes('/storybook/')) continue;
+    const rel = file.slice(root.length + 1);
+    const ast = astCache.get(file) ?? source(file);
+    const from = moduleId(rel);
+    if (!astCache.has(file)) {
+      for (const item of [...imports(ast), ...lazyImports(ast)]) {
+        link(from, binding(rel, item).module);
+        link(from, dependency(rel, item.module, targets));
+      }
+    }
+    for (const spec of reExports(ast))
+      link(from, dependency(rel, spec, targets));
+    for (const target of previewImpactTargets(rel, ast.text))
+      link(from, target);
+  }
+  return storyReachability(
+    stories.map((f) => f.slice(root.length + 1)),
+    impactEdges
+  );
+}
+
 if (values['changed-list']) {
   const changes = readFileSync(values['changed-list'], 'utf8')
     .split('\0')
     .filter(Boolean);
   writeFileSync(
     resolve(out, 'affected-stories.nul'),
-    affectedStories(changes, reached).join('\0')
+    affectedStories(changes, buildImpactReached()).join('\0')
   );
 }
 writeFileSync(
