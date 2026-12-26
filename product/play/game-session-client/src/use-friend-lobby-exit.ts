@@ -7,10 +7,10 @@ type LobbyModel = Pick<
   'current' | 'attempt' | 'back' | 'canCancel' | 'dismiss' | 'choose'
 >;
 
-export function useFriendLobbyExit(model: LobbyModel, dialog: FrameConfirm) {
+function useLobbyCancellation(model: LobbyModel, dialog: FrameConfirm) {
   const [pending, setPending] = createSignal<string | null>(null);
-  let asked: string | null = null;
   let disposed = false;
+  let sending = false;
   onCleanup(() => {
     disposed = true;
   });
@@ -22,29 +22,10 @@ export function useFriendLobbyExit(model: LobbyModel, dialog: FrameConfirm) {
       ? game
       : null;
   };
-  const confirm: FrameConfirm = {
-    ...dialog,
-    ask(operation) {
-      asked = operation === 'cancel' ? (lobby()?.id ?? null) : null;
-      dialog.ask(operation);
-    },
-  };
-  createEffect(
-    () => [lobby()?.id, pending(), dialog.asked()] as const,
-    ([id, sending, request]) => {
-      if (
-        request?.operation === 'cancel' &&
-        asked !== null &&
-        id !== asked &&
-        sending !== asked
-      )
-        dialog.close();
-    }
-  );
-
   const cancel = async (id: string) => {
     const game = lobby();
-    if (disposed || game?.id !== id || pending() !== null) return;
+    if (disposed || game?.id !== id || sending) return;
+    sending = true;
     setPending(id);
     try {
       await model.attempt({
@@ -64,9 +45,36 @@ export function useFriendLobbyExit(model: LobbyModel, dialog: FrameConfirm) {
       model.dismiss(id);
       model.back();
     } finally {
+      sending = false;
       if (!disposed) setPending(null);
     }
   };
+  return { lobby, pending, cancel };
+}
+
+export function useFriendLobbyExit(model: LobbyModel, dialog: FrameConfirm) {
+  const { lobby, pending, cancel } = useLobbyCancellation(model, dialog);
+  let asked: string | null = null;
+  const confirm: FrameConfirm = {
+    ...dialog,
+    ask(operation) {
+      asked = operation === 'cancel' ? (lobby()?.id ?? null) : null;
+      dialog.ask(operation);
+    },
+  };
+  createEffect(
+    () => [lobby()?.id, pending(), dialog.asked()] as const,
+    ([id, inFlight, request]) => {
+      if (
+        request?.operation === 'cancel' &&
+        asked !== null &&
+        id !== asked &&
+        inFlight !== asked
+      )
+        dialog.close();
+    }
+  );
+
   return {
     confirm,
     choose: (input: Parameters<LobbyModel['choose']>[0]) =>
@@ -76,7 +84,6 @@ export function useFriendLobbyExit(model: LobbyModel, dialog: FrameConfirm) {
     back: () => {
       const game = lobby();
       if (!game || !model.canCancel()) return false;
-      // The command already reports refusal in the lobby.
       void cancel(game.id).catch(() => undefined);
       return true;
     },

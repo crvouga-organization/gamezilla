@@ -13,7 +13,7 @@ import { openConformanceHarness } from './conformance-world';
 test('cancel an unstarted friends table directly to game choices', async () => {
   await using s = await openConformanceHarness();
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'chess');
+  await s.apply(pickGame, 'alice', 'connect-four');
   await s.apply(openGameChoice, 'alice', 'vs-human');
   const ui = await s.read(actorUi, 'alice');
   await ui.get('game-session-create').tap();
