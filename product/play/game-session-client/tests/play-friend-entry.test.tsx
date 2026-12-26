@@ -4,7 +4,8 @@ import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
 import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { frameProps, mountFrame } from './frame-fixture';
+import { createSignal, flush } from 'solid-js';
+import { frameProps, hostSetup, mountFrame } from './frame-fixture';
 import { mountWithPeople } from './friend-people-fixture';
 
 afterEach(cleanup);
@@ -101,4 +102,29 @@ test('someone who cannot open a table is shown nobody to invite', () => {
     })
   );
   expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
+});
+
+test('arriving table replaces the unrated eyebrow node instead of shifting it horizontally', () => {
+  const [live, setLive] = createSignal(false);
+  mountFrame(() =>
+    live()
+      ? frameProps({
+          canCreate: false,
+          phase: 'configuring',
+          setup: hostSetup(),
+        })
+      : entryProps({ canCreate: false })
+  );
+  const before = screen.getByTestId('play-friend-unrated');
+  expect(screen.getByTestId('play-friend-mode').textContent).toContain(
+    'Play with friends'
+  );
+  setLive(true);
+  flush();
+  const after = screen.getByTestId('game-session-unrated');
+  expect(screen.getByTestId('game-session-mode').textContent).toContain(
+    'Friends'
+  );
+  expect(after).not.toBe(before);
+  expect(before.isConnected).toBe(false);
 });
