@@ -132,7 +132,59 @@ function needsReflow(
   );
 }
 
+function createTurnGuard() {
+  let state: 'none' | 'unchanged' | 'changed' = 'none';
+  let queued = false;
+  return {
+    mark(changed: boolean): void {
+      state = state === 'changed' || changed ? 'changed' : 'unchanged';
+      if (queued) return;
+      queued = true;
+      queueMicrotask(() => {
+        state = 'none';
+        queued = false;
+      });
+    },
+    take(): 'none' | 'unchanged' | 'changed' {
+      const current = state;
+      state = 'none';
+      return current;
+    },
+  };
+}
+
 function fitContents(
+  box: HTMLElement,
+  content: HTMLElement,
+  roomLimit?: Accessor<number | undefined>,
+  onChanged?: () => void
+) {
+  const scaler = createCompositeScaler(box, content, roomLimit);
+  const turn = createTurnGuard();
+  return {
+    read(): number | undefined {
+      const before = scaler.scale();
+      const result = scaler.read(false);
+      const changed = result === undefined || scaler.scale() !== before;
+      turn.mark(changed);
+      if (changed) onChanged?.();
+      return result;
+    },
+    step(reset: boolean): boolean {
+      const seen = turn.take();
+      if (!reset && seen !== 'none') return seen === 'unchanged';
+      const before = scaler.scale();
+      if (scaler.read(reset) === undefined) {
+        scaler.read(false);
+        return scaler.scale() === 1;
+      }
+      return scaler.scale() === before;
+    },
+    clear: scaler.clear,
+  };
+}
+
+function createCompositeScaler(
   box: HTMLElement,
   content: HTMLElement,
   roomLimit?: Accessor<number | undefined>
@@ -179,17 +231,7 @@ function fitContents(
       fit(room);
     return scale;
   };
-  return {
-    read,
-    settle(reset: boolean): void {
-      for (let pass = 0; pass < COMPOSITE_SETTLE_PASSES; pass++) {
-        const previous = scale;
-        read(pass === 0 && reset);
-        if (scale === previous) return;
-      }
-    },
-    clear: () => zoom(1),
-  };
+  return { read, scale: () => scale, clear: () => zoom(1) };
 }
 
 const COMPOSITE_FIT_ATTRIBUTES = [
@@ -215,17 +257,34 @@ function observeCompositeChanges(
   view: Window,
   content: HTMLElement,
   observer: ReturnType<typeof createFitObserver>,
-  settle: (reset: boolean) => void
-): () => void {
+  step: (reset: boolean) => boolean
+): { readonly scheduleFollowUp: () => void; readonly stop: () => void } {
   let collapsed = false;
-  const run = (): void => {
-    settle(collapsed);
-    collapsed = false;
+  let remaining = 0;
+  const stepper: { run(): void } = {
+    run: () => {
+      const reset = collapsed;
+      collapsed = false;
+      const settled = step(reset);
+      if (!settled && remaining > 1) {
+        remaining -= 1;
+        scheduleFrameBatch(view, stepper.run, 'write');
+      } else {
+        remaining = 0;
+      }
+    },
   };
-  const schedule = (): void => {
-    scheduleFrameBatch(view, run, 'write');
+  const schedule = (passes = COMPOSITE_SETTLE_PASSES): void => {
+    remaining = Math.max(remaining, passes);
+    scheduleFrameBatch(view, stepper.run, 'write');
   };
-  if (typeof MutationObserver === 'undefined') return () => undefined;
+  const scheduleFollowUp = (): void => schedule(COMPOSITE_SETTLE_PASSES - 1);
+  if (typeof MutationObserver === 'undefined') {
+    return {
+      scheduleFollowUp,
+      stop: () => cancelFrameBatch(view, stepper.run),
+    };
+  }
   const childObserver = new MutationObserver((records) => {
     observeAddedChildren(records, observer);
     schedule();
@@ -244,10 +303,13 @@ function observeCompositeChanges(
     attributeFilter: COMPOSITE_FIT_ATTRIBUTES,
     subtree: true,
   });
-  return () => {
-    childObserver.disconnect();
-    stateObserver.disconnect();
-    cancelFrameBatch(view, run);
+  return {
+    scheduleFollowUp,
+    stop: () => {
+      childObserver.disconnect();
+      stateObserver.disconnect();
+      cancelFrameBatch(view, stepper.run);
+    },
   };
 }
 
@@ -262,17 +324,19 @@ export function createCompositeFit(
       const view = box?.ownerDocument.defaultView;
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
-      const { read, settle, clear } = fitContents(box, content, roomLimit);
+      let scheduleFollowUp = (): void => undefined;
+      const { read, step, clear } = fitContents(box, content, roomLimit, () =>
+        scheduleFollowUp()
+      );
       const stop = settleBeforePaint(view, read, { passes: 1, after: true });
-      const observer = createFitObserver(view, read, { after: true });
+      const observer = createFitObserver(view, read, {
+        passes: 1,
+        after: true,
+      });
       for (const element of [box, content, ...content.children])
         observer?.observe(element, { mutations: false });
-      const stopChanges = observeCompositeChanges(
-        view,
-        content,
-        observer,
-        settle
-      );
+      const changes = observeCompositeChanges(view, content, observer, step);
+      scheduleFollowUp = changes.scheduleFollowUp;
       const onResize = (event: Event): void => {
         if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
         else if (read() === undefined) read();
@@ -280,7 +344,7 @@ export function createCompositeFit(
       view.addEventListener('resize', onResize);
       return () => {
         stop();
-        stopChanges();
+        changes.stop();
         observer?.disconnect();
         view.removeEventListener('resize', onResize);
         clear();
@@ -364,7 +428,7 @@ function bindViewportSquareFit(
   const attach = (): void => {
     if (observer !== undefined || cancelSettle !== undefined) return;
     cancelSettle = settleBeforePaint(view, read, { passes: 1 });
-    observer = createFitObserver(view, read);
+    observer = createFitObserver(view, read, { passes: 1 });
     for (const target of layoutTargets(stage)) {
       observer?.observe(target, { mutations: target === stage });
     }

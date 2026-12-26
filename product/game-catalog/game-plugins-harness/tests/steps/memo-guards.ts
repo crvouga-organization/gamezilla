@@ -70,7 +70,7 @@ export const isStringRecord = recordOf(isString);
 export const isGameSessionProbe: Guard<GameSessionProbe> =
   objectOf<GameSessionProbe>({
     current: nullable(isGameSession),
-    cancelledId: nullable(isString),
+    cancelled: nullable(isGameSession),
     history: arrayOf(isGameSession),
     myId: isString,
     members: arrayOf(isString),

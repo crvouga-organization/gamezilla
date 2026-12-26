@@ -28,13 +28,13 @@ export function frameStartLine(reason: FrameStartReason | null): string | null {
   if (reason === null) return null;
   switch (reason.kind) {
     case 'arena-expired':
-      return t`The Arena has ended. The host can cancel this setup, then archive the tournament.`;
+      return t`The Arena has ended. The host can go back, then archive the tournament.`;
     case 'competitive-variant':
       return t`Choose a competitive scoring mode for this tournament.`;
     case 'missing-host':
       return t`The host needs a seat to play on one device.`;
     case 'reserved-seats':
-      return t`Waiting for the assigned players to retake their seats. The host can cancel this setup and pair again.`;
+      return t`Waiting for the assigned players to retake their seats. The host can go back and pair again.`;
     case 'open-seats':
       return plural(reason.count, {
         one: '# seat is still open.',

@@ -83,7 +83,7 @@ test('People invites the selected person with one press', () => {
   expect(challenged).toEqual(['carol-id']);
   expect(chosen).toEqual([]);
   expect(screen.getByTestId('game-session-create').textContent).toBe(
-    'Create game'
+    "I'm ready"
   );
 });
 
@@ -118,6 +118,7 @@ test('arriving table keeps the friends eyebrow lead and reserved clock slot', ()
   const entryMode = screen.getByTestId('play-friend-mode');
   expect(entryMode.textContent).toContain('Play with friends');
   expect(entryMode.textContent).not.toContain('Untimed');
+  expect(entryMode.textContent?.trim()).not.toMatch(/·$/);
   expect(
     entryMode.querySelector('[data-clock-slot]')?.getAttribute('data-pending')
   ).toBe('');

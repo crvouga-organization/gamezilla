@@ -99,9 +99,8 @@ test('Chess rejects invalid custom clocks before creating a table or inviting an
   await setClock(s, '7', '4');
   await s.apply(openSpaceMembers, 'alice');
   await alice.get('play-friend-challenge').tap();
-  await alice
-    .get('game-session-options')
-    .expect.text('7 min + 4 sec', { exact: false });
+  await alice.get('game-session-minutes').expect.visible();
+  await alice.get('game-session-increment').expect.visible();
   await s.read(bringToFront, 'bob');
   await bob.get('game-session-black-invitation').expect.visible();
   const invited = await s.read(gameSessionView, 'bob');
@@ -154,8 +153,7 @@ test.each(
     await alice.get('friend-time-custom').tap();
     await setClock(s, '7', '4');
     await create.tap();
-    const options = alice.get('game-session-options');
-    await options.expect.text('7 min + 4 sec', { exact: false });
+    await alice.get('game-session-minutes').expect.visible();
     const table = (await s.read(gameSessionView, 'alice')).current;
     expect(games.forPosition(present(table, 'custom clock table').fen).id).toBe(
       gameId
@@ -165,7 +163,7 @@ test.each(
     expect(table?.status).toBe('configuring');
     expect(table?.minutes).toBe(7);
     expect(table?.increment).toBe(4);
-    await options.tap();
+
     await alice.get('game-session-time').expect.text('Timed', { exact: false });
   },
   120_000
