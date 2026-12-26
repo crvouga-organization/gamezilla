@@ -557,15 +557,46 @@ jobs:
       - *factory-admission
       - *pause-guard
       - *check-order
-      - if: steps.order.outputs.superseded != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: &data-checkout
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/docs/competitive-intelligence/images/
-            !/docs/audits/bdd/evidence/
+      - &data-checkout
+        if: steps.order.outputs.superseded != 'true'
+        name: Check out the release tree
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CHECKOUT_TIMEOUT_SECONDS: '20'
+          CHECKOUT_ATTEMPTS: '2'
+        run: |
+          set -euo pipefail
+          remote=${CHECKOUT_REMOTE:-https://github.com/${GITHUB_REPOSITORY}.git}
+          workspace=${GITHUB_WORKSPACE:-$PWD}
+          checkout_once() {
+            find "$workspace" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+            git init -q "$workspace"
+            git -C "$workspace" remote add origin "$remote"
+            if [[ -n "${GITHUB_TOKEN:-}" && "$remote" == https://github.com/* ]]; then
+              auth=$(printf 'AUTHORIZATION: basic %s' "$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)")
+              git -C "$workspace" config --local http.https://github.com/.extraheader "$auth"
+            fi
+            timeout --kill-after=5 "$CHECKOUT_TIMEOUT_SECONDS" \
+              git -C "$workspace" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin "$GITHUB_SHA" || return 1
+            git -C "$workspace" sparse-checkout init --no-cone || return 1
+            git -C "$workspace" sparse-checkout set --no-cone '/*' '!/docs/competitive-intelligence/images/' '!/docs/audits/bdd/evidence/' || return 1
+            timeout --kill-after=5 "$CHECKOUT_TIMEOUT_SECONDS" \
+              git -C "$workspace" checkout --progress -B main FETCH_HEAD || return 1
+            if git -C "$workspace" config --local --get http.https://github.com/.extraheader >/dev/null; then
+              git -C "$workspace" config --local --unset-all http.https://github.com/.extraheader || return 1
+            fi
+            return 0
+          }
+          for attempt in $(seq 1 "$CHECKOUT_ATTEMPTS"); do
+            if checkout_once; then
+              exit 0
+            fi
+            if (( attempt < CHECKOUT_ATTEMPTS )); then
+              echo "Release checkout attempt ${attempt} failed; retrying."
+            fi
+          done
+          echo "::error::Release checkout did not finish inside ${CHECKOUT_TIMEOUT_SECONDS}s."
+          exit 1
       - if: steps.order.outputs.superseded != 'true'
         name: Install runtime tools (mise.toml)
         uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
@@ -715,9 +746,7 @@ jobs:
       - *factory-admission
       - *pause-guard
       - *check-order
-      - if: steps.order.outputs.superseded != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: *data-checkout
+      - *data-checkout
       - if: steps.order.outputs.superseded != 'true'
         name: Install runtime tools (mise.toml)
         uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1

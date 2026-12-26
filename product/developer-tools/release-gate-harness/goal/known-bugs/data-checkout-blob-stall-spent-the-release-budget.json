@@ -1,0 +1,4 @@
+{
+  "summary": "Release 51956635290 published data, then Reconcile workload indexes was refused at admission with 97s of the 290s budget left and 100s required. Publish release data spent 66s in git checkout after a 0.3s blob:none fetch: actions/checkout defers file contents to that checkout, so the earlier silent-fetch abort never ran and a concurrent full checkout finished in 7s. Data and index checkouts now fetch blobs under a 20s wall clock and retry once.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/rollback-checkout.test.ts"
+}
