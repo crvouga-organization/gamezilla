@@ -126,48 +126,63 @@ test('at a bot table shared with another person, readiness can still be taken ba
   );
 });
 
-test('the host keeps a read-only row above settings until a seat reopens', () => {
-  const [open, setOpen] = createSignal(true);
-  let shares = 0;
-  mountFrame(() =>
-    setupProps({
-      onShare: () => {
-        shares += 1;
-      },
-      setup: hostSetup({
-        options: CLOCK,
-        seats: [
-          setupSeat('white', { kind: 'person', person: 'avery' }, 'Avery', {
-            host: true,
-            own: true,
+test.each([390, 1440])(
+  'at %ipx inviting leads until the last open seat fills',
+  (width) => {
+    const [open, setOpen] = createSignal(true);
+    let shares = 0;
+    mountFrame(
+      () =>
+        setupProps({
+          onShare: () => {
+            shares += 1;
+          },
+          setup: hostSetup({
+            options: CLOCK,
+            start: {
+              ...hostSetup().start,
+              reason: open()
+                ? { kind: 'open-seats', count: 1 }
+                : { kind: 'invitations', count: 1 },
+            },
+            seats: [
+              setupSeat('white', { kind: 'person', person: 'avery' }, 'Avery', {
+                host: true,
+                own: true,
+                ready: true,
+              }),
+              open()
+                ? setupSeat('black', { kind: 'open' }, 'Open')
+                : setupSeat(
+                    'black',
+                    { kind: 'invitation', person: 'jordan' },
+                    'Jordan'
+                  ),
+            ],
           }),
-          open()
-            ? setupSeat('black', { kind: 'open' }, 'Open')
-            : setupSeat(
-                'black',
-                { kind: 'invitation', person: 'jordan' },
-                'Jordan'
-              ),
-        ],
-      }),
-    })
-  );
-  const share = () => screen.getByTestId('game-session-share-table');
-  fireEvent.click(share());
-  expect(shares).toBe(1);
-  setOpen(false);
-  flush();
-  const status = screen.getByText('No open seats');
-  expect(follows(status, screen.getByTestId('game-session-setup-clock'))).toBe(
-    true
-  );
-  fireEvent.click(status);
-  expect(shares).toBe(1);
-  setOpen(true);
-  flush();
-  fireEvent.click(share());
-  expect(shares).toBe(2);
-});
+        }),
+      width
+    );
+    const share = () => screen.getByTestId('game-session-share-table');
+    expect(share().closest('[data-component="GameLobbyDock"]')).not.toBeNull();
+    expect(share().dataset['variant']).toBe('solid');
+    expect(screen.queryByTestId('game-session-start')).toBeNull();
+    expect(screen.getByTestId('game-session-ready')).toHaveTextContent(
+      "I'm not ready"
+    );
+    fireEvent.click(share());
+    expect(shares).toBe(1);
+    setOpen(false);
+    flush();
+    expect(screen.queryByTestId('game-session-share-table')).toBeNull();
+    expect(screen.queryByText('No open seats')).toBeNull();
+    expect(screen.getByTestId('game-session-ready')).toBeEnabled();
+    setOpen(true);
+    flush();
+    fireEvent.click(share());
+    expect(shares).toBe(2);
+  }
+);
 
 test('the host reserves Start above the readiness command through a live update', () => {
   const [ready, setReady] = createSignal(false);
@@ -193,4 +208,38 @@ test('the host reserves Start above the readiness command through a live update'
   expect(screen.getByTestId('game-session-ready').textContent).toBe(
     "I'm not ready"
   );
+});
+
+test('an invited player answers the invitation before taking another open seat', () => {
+  mountFrame(() =>
+    setupProps({
+      viewerSide: null,
+      play: FRAME_NO_PLAY,
+      setup: hostSetup({
+        takeSeat: 'red',
+        seats: [
+          setupSeat('white', { kind: 'person', person: 'a' }, 'Avery'),
+          setupSeat('black', { kind: 'invitation', person: 'j' }, 'Jordan', {
+            invitation: {
+              mine: true,
+              inviter: 'a',
+              inviterName: 'Avery',
+              canAnswer: true,
+              canRevoke: false,
+            },
+          }),
+          setupSeat('red', { kind: 'open' }, 'Open', { canSit: true }),
+        ],
+        start: {
+          canStart: false,
+          hostStarts: false,
+          readiness: null,
+          reason: { kind: 'open-seats', count: 1 },
+        },
+      }),
+    })
+  );
+  expect(screen.getByTestId('game-session-black-accept')).toBeEnabled();
+  expect(screen.getByTestId('game-session-black-decline')).toBeEnabled();
+  expect(screen.queryByTestId('game-session-take-seat')).toBeNull();
 });

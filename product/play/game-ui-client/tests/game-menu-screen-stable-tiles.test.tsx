@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
@@ -121,6 +123,27 @@ test('support choices keep their activity and reserved status line when a choice
   expect(howToPlay.getBoundingClientRect().height).toBe(reserved);
 });
 
+test('a title with no status is centred in the reserved title + status height', () => {
+  const css = readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/game-menu-screen/game-menu-screen.module.css'
+    ),
+    'utf8'
+  );
+  const wordsStart = css.indexOf('.words {');
+  const words = css.slice(wordsStart, css.indexOf('}', wordsStart));
+  expect(words).toContain('justify-content: center;');
+  expect(words.replace(/\s+/g, ' ')).toContain(
+    'var(--ui-text-title-leading) + var(--ui-text-caption-leading)'
+  );
+  const emptyStart = css.indexOf('.statusSlot:empty {');
+  expect(emptyStart).toBeGreaterThan(-1);
+  expect(css.slice(emptyStart, css.indexOf('}', emptyStart))).toContain(
+    'display: none;'
+  );
+});
+
 const SUPPORT_TILES = [
   'game-choice-how-to-play',
   'game-choice-study',
@@ -186,8 +209,8 @@ test('support tiles keep their height when a neighbour status line fills in', ()
   ));
 
   const slots = supportSlots(getByTestId);
-  const slotHeights = slots.map(
-    ({ slot }) => slot?.getBoundingClientRect().height ?? -1
+  const tileHeights = slots.map(
+    ({ tile }) => tile.getBoundingClientRect().height
   );
 
   setStatus('1 of 13 lessons complete');
@@ -199,8 +222,8 @@ test('support tiles keep their height when a neighbour status line fills in', ()
     expect(current.tile.querySelector('[class*="statusSlot"]')).toBe(
       current.slot
     );
-    expect(current.slot?.getBoundingClientRect().height ?? -1).toBe(
-      present(slotHeights[index], `status slot height ${id}`)
+    expect(current.tile.getBoundingClientRect().height).toBe(
+      present(tileHeights[index], `support tile height ${id}`)
     );
   }
   expect(getByTestId('game-choice-how-to-play').textContent).toContain(

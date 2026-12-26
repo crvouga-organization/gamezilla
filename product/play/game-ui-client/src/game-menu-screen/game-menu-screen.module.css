@@ -79,7 +79,15 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: calc(
+    var(--ui-text-title-leading) +
+    var(--ui-text-caption-leading)
+  );
   overflow-wrap: anywhere;
+}
+.statusSlot:empty {
+  display: none;
 }
 .statusSlot {
   min-height: var(--ui-text-caption-leading);
