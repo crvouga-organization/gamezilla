@@ -48,7 +48,7 @@ import {
   EMBEDDED_APP_HOST,
 } from './embedded-app-context';
 import { EmbeddedHrefPersistence } from './embedded-href-persistence';
-import { SettingsScreen } from './more';
+import { DeferredSettings } from './more';
 import { originAvailabilityFor } from './origin-availability-for-env';
 import { RootErrorBoundary } from './root-error-boundary';
 import { ScreenExperience } from './screen-experience';
@@ -112,7 +112,7 @@ function prefetchInStages(
   return stageTabImports(
     [
       warmTabs,
-      SettingsScreen.preload,
+      DeferredSettings.preload,
       () => pool.mutationRegistry(),
       () =>
         CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
