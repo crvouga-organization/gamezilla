@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzle-feed';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
-  chessPuzzlePlayerMoves,
+  puzzleMovesAfterOpponentSetup,
   ratePuzzleAttemptMutation,
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
@@ -64,7 +64,7 @@ async function seedPuzzle(
     LIMIT 1
   `);
   if (rated.length > 0) return;
-  const playerMoves = chessPuzzlePlayerMoves(moves);
+  const playerMoves = puzzleMovesAfterOpponentSetup(moves);
   for (let index = 0; index < playerMoves.length; index += 1) {
     const uci = playerMoves[index];
     if (uci === undefined) continue;

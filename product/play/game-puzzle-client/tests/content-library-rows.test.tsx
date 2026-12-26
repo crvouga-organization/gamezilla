@@ -9,14 +9,14 @@ import { CountingTrack } from '@product/game-board-ui-client/diagrams';
 import type { PuzzlePacksHomeScreenViewProps } from '@product/game-puzzle-client/puzzle-packs-home-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
+import { libraryView } from './puzzle-fixture-views';
 import {
   chip,
   PUBLISHED_PUZZLE,
   renderPlace,
   renderWide,
   VIEW,
-} from './content-library-fixtures';
-import { libraryView } from './puzzle-fixture-views';
+} from './puzzle-practice/puzzle-packs/puzzle-packs-library-fixtures';
 
 const observers: {
   callback: (entries: { isIntersecting: boolean }[]) => void;

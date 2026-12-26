@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { numberlinkImportedPacks } from '@product/numberlink-shared/numberlink-catalog';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 
-const { rules, hint } = numberlinkPuzzleContent;
+const { rules, hint } = numberlinkPuzzlePacks;
 const LARGEST = numberlinkImportedPacks.filter((pack) =>
   /1[45]x1[45]$/.test(pack.id)
 );

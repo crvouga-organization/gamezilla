@@ -21,8 +21,8 @@ import {
 } from '@product/spaces-client/use-space-room-selector';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
-import { useReviewPuzzleEntity } from './puzzle-play-queries';
+import { usePuzzleGame } from './puzzle-feed-game-context';
+import { useReviewPuzzleEntity } from './puzzle-feed-play-queries';
 import { PuzzleReviewBoard } from './puzzle-review-board';
 import {
   PuzzleReviewScreenView,
@@ -178,7 +178,7 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
               }
               scope={props.nested ? 'statistics' : 'review'}
               actions={<ReviewActions review={review} />}
-              fen={entity.fen}
+              initialPosition={entity.fen}
               moves={entity.movesStr}
               reviewCursor={props.reviewCursor}
             />
@@ -234,13 +234,13 @@ export function PuzzleReviewScreen(): JSX.Element {
         onPress={backToStats}
         label={
           source === 'saved'
-            ? t`Saved puzzles`
+            ? t`Saved Puzzles`
             : revisit
-              ? t`Puzzles to revisit`
+              ? t`Puzzles to Revisit`
               : t`Puzzle stats`
         }
       />
-      <DefineSpaceTitle title={t`Puzzle review`} />
+      <DefineSpaceTitle title={t`Puzzle Review`} />
       <Show
         when={puzzleId()}
         keyed

@@ -127,7 +127,7 @@ export const regressions = [
   'screens-games-word-tiles-puzzle--ready@600x360-dark-none',
   'screens-inspector-client-sql--query-results@390x480-light-none',
   'screens-matchmaking-stage--command-refused@390x480-light-none',
-  'screens-puzzles-stage--spectating@390x480-light-none',
+  'screens-puzzle-feed-stage--spectating@390x480-light-none',
   'screens-games-battleship-setup--on-the-setup-screen@360x640-dark-none',
   'screens-billing--payment-failed@320x568-dark-iphone',
   'screens-games-word-tiles-board--your-turn@320x568-dark-none',

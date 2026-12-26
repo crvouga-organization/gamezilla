@@ -236,7 +236,7 @@ export function StoryProductShell(props: {
   const admin = untrack(
     () =>
       props.id.startsWith('screens-admin-') ||
-      props.id.startsWith('screens-puzzles-import')
+      props.id.startsWith('screens-puzzle-feed-import')
   );
   const route = storyRoute(props.id, props.route);
   const viewpoint = () => storyViewpointOf(props.spaceViewpoint);

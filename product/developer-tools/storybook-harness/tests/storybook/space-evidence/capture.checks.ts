@@ -48,7 +48,7 @@ for (const [width, height] of [
         const box = group
           ? await page
               .locator(
-                '[data-game-board], [data-testid="chess-puzzle-board-frame"], [data-component="WordTileBoard"]'
+                '[data-game-board], [data-testid="puzzle-feed-board-frame"], [data-component="WordTileBoard"]'
               )
               .first()
               .boundingBox()

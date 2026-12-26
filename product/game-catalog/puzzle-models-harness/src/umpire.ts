@@ -1,6 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 
-import type { BundledPuzzle } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzle } from '@platform/turn-game-shared/game-puzzle-packs';
 export type Puzzle = Pick<BundledPuzzle, 'id' | 'definition' | 'witness'>;
 
 export type PuzzleGuide = {

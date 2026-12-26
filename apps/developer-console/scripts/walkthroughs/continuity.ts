@@ -387,7 +387,7 @@ async function offlineRestart(d: Director) {
       await host(a);
       await startChessPuzzle(a.ui);
       await expectPuzzlePlayable(a.ui);
-      await a.see(H.chessPuzzleBoard);
+      await a.see(H.puzzleFeedBoard);
     }
   );
   const identity = await a.loc('puzzle-assistant').getAttribute('data-puzzle');
@@ -409,7 +409,7 @@ async function offlineRestart(d: Director) {
     async () => {
       await a.page.reload();
       await a.see(H.statusConnectionMissing);
-      await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
+      await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
       await a.attribute('puzzle-assistant', 'data-puzzle', identity);
     }
   );
@@ -419,7 +419,7 @@ async function offlineRestart(d: Director) {
     'The offline attempt counted once',
     async () => {
       await a.hit(H.navBack);
-      const setup = a.loc(H.chessPuzzleSetup);
+      const setup = a.loc(H.puzzleFeedSetup);
       await setup
         .or(a.loc(H.gameChoice('history')))
         .first()

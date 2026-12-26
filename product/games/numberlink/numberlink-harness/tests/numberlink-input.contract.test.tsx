@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {
@@ -86,7 +86,7 @@ test('incoming state invalidates a provisional action and full coverage comes fr
     f.pointer('pointerdown', start);
     f.pointer('pointerup', start + 2);
   }
-  expect(numberlinkPuzzleContent.rules.complete(f.definition, f.state())).toBe(
+  expect(numberlinkPuzzlePacks.rules.complete(f.definition, f.state())).toBe(
     true
   );
   const before = f.actions.length;

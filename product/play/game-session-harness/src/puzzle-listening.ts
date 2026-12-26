@@ -52,11 +52,11 @@ async function showSolutionWithKeyboard(
   s: ProductHarness,
   actorId: string
 ): Promise<void> {
-  if (await visible(s, actorId, Handles.chessPuzzleActionSolution)) {
-    await pressWithKeyboard(s, actorId, Handles.chessPuzzleActionSolution);
+  if (await visible(s, actorId, Handles.puzzleFeedActionSolution)) {
+    await pressWithKeyboard(s, actorId, Handles.puzzleFeedActionSolution);
   } else {
     const press = () =>
-      pressWithKeyboard(s, actorId, Handles.chessPuzzleActionHint);
+      pressWithKeyboard(s, actorId, Handles.puzzleFeedActionHint);
     if ((await readPuzzleHelp(s, actorId)) === 'none')
       await pressToFirstHint(s, actorId, press);
     for (let presses = 0; presses < 2; presses += 1) {
@@ -71,7 +71,7 @@ async function retryWithKeyboard(
   s: ProductHarness,
   actorId: string
 ): Promise<void> {
-  await pressWithKeyboard(s, actorId, Handles.chessPuzzleActionRetry);
+  await pressWithKeyboard(s, actorId, Handles.puzzleFeedActionRetry);
   await waitStatus(s, actorId, 'solving');
 }
 
@@ -79,9 +79,9 @@ async function nextWithKeyboard(
   s: ProductHarness,
   actorId: string
 ): Promise<void> {
-  const next = (await visible(s, actorId, Handles.chessPuzzleSummaryNext))
-    ? Handles.chessPuzzleSummaryNext
-    : Handles.chessPuzzleActionNext;
+  const next = (await visible(s, actorId, Handles.puzzleFeedSummaryNext))
+    ? Handles.puzzleFeedSummaryNext
+    : Handles.puzzleFeedActionNext;
   await pressWithKeyboard(s, actorId, next);
   await waitNextPuzzle(s, actorId);
 }
@@ -91,11 +91,11 @@ export const usePuzzleControlWithKeyboard = scenarioAction({
   act: async (s, actorId: string, control: PuzzleKeyboardControl) => {
     if (control === 'hint') {
       await pressToFirstHint(s, actorId, () =>
-        pressWithKeyboard(s, actorId, Handles.chessPuzzleActionHint)
+        pressWithKeyboard(s, actorId, Handles.puzzleFeedActionHint)
       );
       await waitPuzzleHelp(s, actorId, 'highlight');
     } else if (control === 'skip') {
-      await pressWithKeyboard(s, actorId, Handles.chessPuzzleActionSkip);
+      await pressWithKeyboard(s, actorId, Handles.puzzleFeedActionSkip);
       await waitStatus(s, actorId, 'skipped');
     } else if (control === 'solution') {
       await showSolutionWithKeyboard(s, actorId);

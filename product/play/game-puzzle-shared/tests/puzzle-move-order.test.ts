@@ -11,7 +11,7 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
-  chessPuzzlePlayerMoves,
+  puzzleMovesAfterOpponentSetup,
   ratePuzzleAttemptMutation,
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { uniqueTables } from '@product/permissions-shared/world';
@@ -49,7 +49,7 @@ function withBigintCatalogue(db: SqlClient): SqlClient {
 }
 
 async function seed(db: SqlClient): Promise<void> {
-  const [uci] = chessPuzzlePlayerMoves(LINE);
+  const [uci] = puzzleMovesAfterOpponentSetup(LINE);
   if (uci === undefined) throw new Error('player move missing');
   await db.run(sql`
     INSERT INTO chess_puzzles (

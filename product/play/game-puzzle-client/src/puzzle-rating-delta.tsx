@@ -40,7 +40,7 @@ export function PuzzleRatingDelta(props: PuzzleRatingDeltaProps): JSX.Element {
         </Narrative>
       </Section>
       <Section purpose="stat">
-        <Heading purpose="standing" testId="chess-puzzle-summary-rating">
+        <Heading purpose="standing" testId="puzzle-feed-summary-rating">
           {formatPuzzleRating({
             rating: props.displayRating,
             provisional: props.provisional,
@@ -55,7 +55,7 @@ export function PuzzleRatingDelta(props: PuzzleRatingDeltaProps): JSX.Element {
             counted: props.rated,
             failed: props.failed,
           }}
-          testId="chess-puzzle-summary-delta"
+          testId="puzzle-feed-summary-delta"
         >
           {props.rated ? (
             <RatingDelta delta={props.delta} />

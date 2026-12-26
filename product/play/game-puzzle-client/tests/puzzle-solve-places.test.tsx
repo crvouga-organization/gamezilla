@@ -20,12 +20,12 @@ test('words that gain a mark are a fresh run, not the old one pushed along', asy
       </TaskContext>
     </I18nProvider>
   ));
-  const solving = screen.getByTestId('chess-puzzle-status-label');
+  const solving = screen.getByTestId('puzzle-feed-status-label');
 
   setKind('solved');
   await Promise.resolve();
 
-  const solved = screen.getByTestId('chess-puzzle-status-label');
+  const solved = screen.getByTestId('puzzle-feed-status-label');
   expect(solved.textContent).toBe('Solved');
   expect(solved).not.toBe(solving);
   expect(solving.isConnected).toBe(false);

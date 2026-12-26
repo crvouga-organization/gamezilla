@@ -6,7 +6,7 @@ async function today(d: Director) {
   await open(d);
   const a = d.actor('A');
   await d.step(
-    ['today', 'Daily puzzles', 'A'],
+    ['today', 'Daily Puzzles', 'A'],
     'Open the daily puzzles',
     'Each game shows the number of its puzzle and a new player has no days in a row',
     async () => {
@@ -17,12 +17,12 @@ async function today(d: Director) {
     }
   );
   await d.step(
-    ['earlier', 'Earlier days', 'A'],
+    ['earlier', 'Daily Puzzle Archive', 'A'],
     'Look back at earlier Numberlink days',
     'The newest day is first and every day can still be played',
     async () => {
-      await a.hit('daily-puzzle-days-numberlink');
-      await a.see('daily-puzzle-days-screen', 'Not played yet');
+      await a.hit('daily-puzzle-archive-numberlink');
+      await a.see('daily-puzzle-archive-screen', 'Not played yet');
     }
   );
   await d.step(

@@ -2,9 +2,9 @@ import {
   StoryPackAttempt,
   type StoryPackPuzzle,
   storyFigures,
-} from '@product/game-puzzle-client/content-attempt-story.example';
-import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+} from '@product/game-puzzle-client/puzzle-pack-attempt-story.example';
+import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
@@ -14,7 +14,7 @@ import { numberlinkContentFrame } from './numberlink-content-frame';
 import { NumberlinkPlayer } from './numberlink-player';
 import { NumberlinkReview } from './numberlink-replay';
 
-const { rules } = numberlinkPuzzleContent;
+const { rules } = numberlinkPuzzlePacks;
 type ShippedPuzzle = (typeof numberlinkSeedPacks)[number]['puzzles'][number];
 
 function shipped(packIndex: number, position: number) {
@@ -41,7 +41,7 @@ function played(puzzle: ShippedPuzzle, solved: boolean): string {
 }
 
 const FIGURE_SOURCE = {
-  content: numberlinkPuzzleContent,
+  content: numberlinkPuzzlePacks,
   client: { frame: numberlinkContentFrame },
 };
 
@@ -50,7 +50,7 @@ function figures(definition: string, state: string) {
 }
 
 function CatalogAttempt(
-  props: PuzzlePlayerProps & {
+  props: PuzzlePackPlayerProps & {
     readonly entry: ReturnType<typeof shipped>;
   }
 ): JSX.Element {
@@ -111,7 +111,7 @@ function catalogStory(packIndex: number, position: number, solved = false) {
       disabled: false,
       onAction: fn(),
     },
-    render: (args: PuzzlePlayerProps) => (
+    render: (args: PuzzlePackPlayerProps) => (
       <CatalogAttempt
         definition={args.definition}
         state={args.state}

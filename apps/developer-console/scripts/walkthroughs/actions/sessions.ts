@@ -211,8 +211,8 @@ async function puzzle(d: Director) {
     async () => {
       await startChessPuzzle(a.ui);
       await expectPuzzlePlayable(a.ui);
-      await a.see(H.chessPuzzleBoard);
-      await a.see(H.chessPuzzleActionHint);
+      await a.see(H.puzzleFeedBoard);
+      await a.see(H.puzzleFeedActionHint);
     }
   );
   return a;
@@ -227,9 +227,9 @@ async function spectator(d: Director) {
     async () => {
       await b.goto(spaceLinkFromLocation(a.page.url()));
       await joinFromLink(b.ui);
-      await b.see(H.chessPuzzleBoard);
-      await b.absent(H.chessPuzzleActionSkip);
-      await a.see(H.chessPuzzleActionHint);
+      await b.see(H.puzzleFeedBoard);
+      await b.absent(H.puzzleFeedActionSkip);
+      await a.see(H.puzzleFeedActionHint);
     }
   );
   await d.step(
@@ -238,9 +238,9 @@ async function spectator(d: Director) {
     'The guest sees the result of the host’s attempt',
     async () => {
       await solveChessPuzzleByHint(a.ui).catch(async (error) => {
-        if (!(await a.loc(H.chessPuzzleSummary).isVisible())) throw error;
+        if (!(await a.loc(H.puzzleFeedSummary).isVisible())) throw error;
       });
-      await a.see(H.chessPuzzleSummary);
+      await a.see(H.puzzleFeedSummary);
       await b.verify('Watcher sees a solved puzzle', async () => {
         await expect(
           b.page.getByText('Spectating', { exact: true }).first()
@@ -250,7 +250,7 @@ async function spectator(d: Director) {
         ).toBeVisible({ timeout: 15000 });
         return 'Spectating · Solved';
       });
-      await b.absent(H.chessPuzzleSummaryNext);
+      await b.absent(H.puzzleFeedSummaryNext);
     }
   );
   await d.step(
@@ -270,11 +270,11 @@ async function hints(d: Director) {
     'Ask for a first hint',
     'The board remains playable with a second hint available',
     async () => {
-      await a.hit(H.chessPuzzleActionHint);
+      await a.hit(H.puzzleFeedActionHint);
       await a.attribute('puzzle-assistant', 'data-observation', 'idea');
-      await a.hit(H.chessPuzzleActionHint);
-      await a.see(H.chessPuzzleActionHint);
-      await a.absent(H.chessPuzzleSummary);
+      await a.hit(H.puzzleFeedActionHint);
+      await a.see(H.puzzleFeedActionHint);
+      await a.absent(H.puzzleFeedSummary);
     }
   );
   await d.step(
@@ -282,8 +282,8 @@ async function hints(d: Director) {
     'Request the move',
     'The player can now reveal the solution',
     async () => {
-      await a.hit(H.chessPuzzleActionHint);
-      await a.see(H.chessPuzzleBoard);
+      await a.hit(H.puzzleFeedActionHint);
+      await a.see(H.puzzleFeedBoard);
       await a.verify('Reveal action offered', async () => {
         const reveal = a.page.getByRole('button', {
           name: /Reveal and end attempt/i,
@@ -301,8 +301,8 @@ async function hints(d: Director) {
       await a.page
         .getByRole('button', { name: /Reveal and end attempt/i })
         .click();
-      await a.see(H.chessPuzzleSummary);
-      await a.see(H.chessPuzzleSummaryNext);
+      await a.see(H.puzzleFeedSummary);
+      await a.see(H.puzzleFeedSummaryNext);
     }
   );
 }

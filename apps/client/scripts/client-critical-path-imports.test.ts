@@ -167,7 +167,7 @@ describe('client-critical-path denylist', () => {
     for (const allowed of [
       '@product/sokoban-shared/sokoban-starter-pack',
       '@product/numberlink-shared/numberlink-catalog-puzzle',
-      '@product/sokoban-shared/sokoban-puzzle-content',
+      '@product/sokoban-shared/sokoban-puzzle-packs',
       '@product/game-puzzle-shared/content-queries',
       './catalog/warehouse-notes',
     ])

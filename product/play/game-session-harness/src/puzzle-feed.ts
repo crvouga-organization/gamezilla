@@ -29,14 +29,14 @@ function stripProbe(text: string | null | undefined): string {
 }
 
 function feedThemeLabel(game: TurnHarnessGame, theme: string): string {
-  const themes = game.client.puzzles?.themes;
+  const themes = game.client.puzzleFeed?.themes;
   if (themes === undefined)
     throw new Error(`${game.label} offers no puzzle themes`);
   return themes.label(theme);
 }
 
 export function feedThemesOf(game: TurnHarnessGame): readonly string[] {
-  return game.client.puzzles?.themes?.choices ?? [];
+  return game.client.puzzleFeed?.themes?.choices ?? [];
 }
 
 export const openPuzzleFeedSettings = scenarioAction({
@@ -99,7 +99,7 @@ export const setPuzzleFeedHistory = scenarioAction({
       s,
       actorId,
       'puzzle-history',
-      Handles.chessPuzzleFeedHistorySegment(filter)
+      Handles.puzzleFeedHistorySegment(filter)
     ),
 });
 
@@ -110,7 +110,7 @@ export const setPuzzleFeedMode = scenarioAction({
       s,
       actorId,
       'puzzle-rating',
-      Handles.chessPuzzleFeedModeSegment(mode)
+      Handles.puzzleFeedModeSegment(mode)
     ),
 });
 
@@ -121,7 +121,7 @@ export const setPuzzleFeedAutoAdvance = scenarioAction({
       s,
       actorId,
       'puzzle-advance',
-      Handles.chessPuzzleFeedAutoAdvanceSegment(setting)
+      Handles.puzzleFeedAutoAdvanceSegment(setting)
     ),
 });
 
@@ -131,7 +131,7 @@ async function isThemeChosen(
   theme: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const option = ui.get(Handles.chessPuzzleFeedThemeOption(theme));
+  const option = ui.get(Handles.puzzleFeedThemeOption(theme));
   await option.expect.visible({
     timeoutMs: WAIT_MS,
     description: `the theme ${theme} on offer`,
@@ -150,13 +150,13 @@ async function pickFeedTheme(
   const ui = await actorUi(s, actorId);
   await showMorePuzzleSettings(s, actorId);
   await ui.get('puzzle-theme-settings').tap({ timeoutMs: WAIT_MS });
-  await ui.get(Handles.chessPuzzleFeedThemeSearch).clear();
+  await ui.get(Handles.puzzleFeedThemeSearch).clear();
   await ui
-    .get(Handles.chessPuzzleFeedThemeSearch)
+    .get(Handles.puzzleFeedThemeSearch)
     .input(feedThemeLabel(turnHarnessGameOf(s, pick.gameId), pick.theme));
   if ((await isThemeChosen(s, actorId, pick.theme)) !== pick.chosen)
     await ui
-      .get(Handles.chessPuzzleFeedThemeOption(pick.theme))
+      .get(Handles.puzzleFeedThemeOption(pick.theme))
       .tap({ timeoutMs: WAIT_MS });
   await ui.get('puzzle-theme-settings-close').tap({ timeoutMs: WAIT_MS });
 }
@@ -188,25 +188,25 @@ async function tapTimes(
 export const raisePuzzleFeedOffset = scenarioAction({
   name: 'raisePuzzleFeedOffset',
   act: (s, actorId: string, steps: number) =>
-    tapTimes(s, actorId, Handles.chessPuzzleFeedOffsetIncrease, steps),
+    tapTimes(s, actorId, Handles.puzzleFeedOffsetIncrease, steps),
 });
 
 export const lowerPuzzleFeedOffset = scenarioAction({
   name: 'lowerPuzzleFeedOffset',
   act: (s, actorId: string, steps: number) =>
-    tapTimes(s, actorId, Handles.chessPuzzleFeedOffsetDecrease, steps),
+    tapTimes(s, actorId, Handles.puzzleFeedOffsetDecrease, steps),
 });
 
 export const raisePuzzleFeedCustomTarget = scenarioAction({
   name: 'raisePuzzleFeedCustomTarget',
   act: (s, actorId: string, steps: number) =>
-    tapTimes(s, actorId, Handles.chessPuzzleFeedCustomRatingIncrease, steps),
+    tapTimes(s, actorId, Handles.puzzleFeedCustomRatingIncrease, steps),
 });
 
 export const lowerPuzzleFeedCustomTarget = scenarioAction({
   name: 'lowerPuzzleFeedCustomTarget',
   act: (s, actorId: string, steps: number) =>
-    tapTimes(s, actorId, Handles.chessPuzzleFeedCustomRatingDecrease, steps),
+    tapTimes(s, actorId, Handles.puzzleFeedCustomRatingDecrease, steps),
 });
 
 export const includePlayedPuzzles = scenarioAction({
@@ -219,10 +219,10 @@ export const includePlayedPuzzles = scenarioAction({
 });
 
 const FEED_STEPPER_CONTROLS = {
-  raiseOffset: Handles.chessPuzzleFeedOffsetIncrease,
-  lowerOffset: Handles.chessPuzzleFeedOffsetDecrease,
-  raiseCustomTarget: Handles.chessPuzzleFeedCustomRatingIncrease,
-  lowerCustomTarget: Handles.chessPuzzleFeedCustomRatingDecrease,
+  raiseOffset: Handles.puzzleFeedOffsetIncrease,
+  lowerOffset: Handles.puzzleFeedOffsetDecrease,
+  raiseCustomTarget: Handles.puzzleFeedCustomRatingIncrease,
+  lowerCustomTarget: Handles.puzzleFeedCustomRatingDecrease,
 } as const;
 
 export async function isFeedStepperRefused(
@@ -240,9 +240,7 @@ export async function readFeedOffsetValue(
   actorId: string
 ): Promise<number | null> {
   const ui = await actorUi(s, actorId);
-  const raw = stripProbe(
-    await ui.get(Handles.chessPuzzleFeedOffsetValue).text()
-  );
+  const raw = stripProbe(await ui.get(Handles.puzzleFeedOffsetValue).text());
   const n = Number.parseInt(raw, 10);
   return Number.isFinite(n) ? n : null;
 }
@@ -253,8 +251,8 @@ export async function readFeedModalTargetRating(
 ): Promise<number | null> {
   const ui = await actorUi(s, actorId);
   for (const handle of [
-    Handles.chessPuzzleFeedCustomRatingValue,
-    Handles.chessPuzzleFeedTarget,
+    Handles.puzzleFeedCustomRatingValue,
+    Handles.puzzleFeedTarget,
   ]) {
     const node = ui.get(handle);
     if (!(await node.isVisible())) continue;
@@ -269,7 +267,7 @@ export async function readFeedModalPool(
   actorId: string
 ): Promise<{ matched: number; total: number } | null> {
   const ui = await actorUi(s, actorId);
-  const raw = stripProbe(await ui.get(Handles.chessPuzzleFeedPool).text());
+  const raw = stripProbe(await ui.get(Handles.puzzleFeedPool).text());
   const [matched, total] = raw.match(/\d+/g) ?? [];
   if (matched === undefined || total === undefined) return null;
   return {
@@ -331,7 +329,7 @@ export async function isFeedLimitedToTheme(
   await ui.get('puzzle-theme-settings').tap({ timeoutMs: WAIT_MS });
   const chosen: string[] = [];
   for (const choice of feedThemesOf(turnHarnessGameOf(s, gameId))) {
-    const option = ui.get(Handles.chessPuzzleFeedThemeOption(choice));
+    const option = ui.get(Handles.puzzleFeedThemeOption(choice));
     if (
       (await option.isVisible()) &&
       (await option.attribute('aria-pressed')) === 'true'
@@ -347,9 +345,9 @@ export async function isFeedSignInInviteVisible(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  if (!(await ui.get(Handles.chessPuzzleFeedLocked).isVisible())) return false;
-  if (await ui.get(Handles.chessPuzzleFeedPool).isVisible()) return false;
-  const action = ui.get(`${Handles.chessPuzzleFeedLocked}-action`);
+  if (!(await ui.get(Handles.puzzleFeedLocked).isVisible())) return false;
+  if (await ui.get(Handles.puzzleFeedPool).isVisible()) return false;
+  const action = ui.get(`${Handles.puzzleFeedLocked}-action`);
   if (!(await action.isVisible())) return false;
   return (await action.text())?.trim() === 'Sign in';
 }

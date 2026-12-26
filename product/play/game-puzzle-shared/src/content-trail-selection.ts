@@ -18,7 +18,7 @@ export type ContentTrails = Readonly<
   Record<string, Readonly<Record<string, string | null>>>
 >;
 
-type WatchedContentPack = {
+type WatchedPuzzlePack = {
   readonly title: string;
   readonly position: number;
   readonly total: number;
@@ -39,7 +39,7 @@ export type WatchedContentAttempt = {
   readonly packComplete: boolean;
   readonly playtest: boolean;
   readonly hintsUsed: number;
-  readonly pack: WatchedContentPack | null;
+  readonly pack: WatchedPuzzlePack | null;
 };
 
 const GAME_KEY = /^[a-z][a-z0-9-]{0,63}$/;
@@ -186,7 +186,7 @@ const contentTrailEventReducer = createMessageRouter<
   };
 });
 
-function isWatchedContentPack(value: unknown): value is WatchedContentPack {
+function isWatchedPuzzlePack(value: unknown): value is WatchedPuzzlePack {
   return (
     isPlainRecord(value) &&
     isBoundedString(value['title'], SHORT_TEXT_LIMIT) &&
@@ -223,7 +223,7 @@ function hasAttemptOutcome(record: Record<string, unknown>): boolean {
     typeof record['packComplete'] === 'boolean' &&
     typeof record['playtest'] === 'boolean' &&
     isNonNegativeInt(record['hintsUsed']) &&
-    (pack === null || isWatchedContentPack(pack))
+    (pack === null || isWatchedPuzzlePack(pack))
   );
 }
 
@@ -245,8 +245,8 @@ function readWatchedContentAttempt(
 }
 
 function samePack(
-  a: WatchedContentPack | null,
-  b: WatchedContentPack | null
+  a: WatchedPuzzlePack | null,
+  b: WatchedPuzzlePack | null
 ): boolean {
   if (a === b) return true;
   if (a === null || b === null) return false;

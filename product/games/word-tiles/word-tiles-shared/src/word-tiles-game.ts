@@ -2,7 +2,7 @@ import type { GameNoticeText } from '@platform/turn-game-shared/game-rules';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { wordTilesAutomation } from './word-tiles-automation';
 import { wordTilesDaily } from './word-tiles-daily';
-import { wordTilesPuzzleContent } from './word-tiles-puzzle';
+import { wordTilesPuzzlePacks } from './word-tiles-puzzle';
 import { THREE_RACK_RELAY_PACK } from './word-tiles-relay-starter';
 import {
   prepareWordTiles,
@@ -48,8 +48,8 @@ const NOTICE = {
 
 export const wordTilesGameShared = defineGame({
   ...definition(2),
-  puzzleContent: {
-    ...wordTilesPuzzleContent,
+  puzzlePacks: {
+    ...wordTilesPuzzlePacks,
     prepare: prepareWordTiles,
     daily: wordTilesDaily,
     starter: WORD_TILES_STARTER,

@@ -1,5 +1,5 @@
 import type { GameCue } from '@platform/turn-game-shared/game-cue';
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { soundSourceKey } from '@product/test-world-harness/sound-source';
 import { cuesOfSources } from './game-cues-heard';

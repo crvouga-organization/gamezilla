@@ -45,7 +45,7 @@ test('WordTileWorkspace measures remaining fixed stage height across puzzle wrap
         <div data-game-board="" data-testid="board-region">
           <div data-game-board-content="" data-testid="board-content">
             <div style={{ display: 'contents' }}>
-              <div data-testid="daily-nav">Daily word puzzle</div>
+              <div data-testid="daily-nav">Daily Puzzles</div>
               <div
                 data-testid="puzzle-session"
                 style={{

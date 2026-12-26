@@ -9,11 +9,11 @@ import {
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { chessPuzzleFeedSettings } from '@product/game-puzzle-shared/feed-settings-query';
-import { chessPuzzleProfile } from '@product/game-puzzle-shared/profile-query';
+import { puzzleFeedProfileQuery } from '@product/game-puzzle-shared/profile-query';
+import { puzzleFeedSettingsQuery } from '@product/game-puzzle-shared/puzzle-feed-settings-query';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
-  chessPuzzlePlayerMoves,
+  puzzleMovesAfterOpponentSetup,
   ratePuzzleAttemptMutation,
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import {
@@ -51,7 +51,7 @@ async function seedSolvedProfile(db: SqlClient): Promise<void> {
       ${PUZZLE_RATING}, ${PUZZLE_RD}, ${'p1'}, ${seededAt}, ${seededAt}
     )
   `);
-  const playerMoves = chessPuzzlePlayerMoves(line);
+  const playerMoves = puzzleMovesAfterOpponentSetup(line);
   for (let index = 0; index < playerMoves.length; index += 1) {
     const uci = playerMoves[index];
     if (uci === undefined) continue;
@@ -97,7 +97,7 @@ test('the synced puzzle profile carries rating, deviation and volatility', async
     await solvedProfileArgs()
   );
 
-  const query = chessPuzzleProfile;
+  const query = puzzleFeedProfileQuery;
   expect(PUZZLE_QUERIES).toContain(query);
   expect(query.name).toBe('chessPuzzleProfile');
   const tables = await query.run(
@@ -120,7 +120,7 @@ test('the synced puzzle profile carries rating, deviation and volatility', async
   ]);
 });
 
-test('chessPuzzleProfile and chessPuzzleFeedSettings share one SQL statement when batched together', async () => {
+test('Puzzle Feed profile and settings share one SQL statement when batched together', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, registerTables(PUZZLE_TABLES));
@@ -147,8 +147,8 @@ test('chessPuzzleProfile and chessPuzzleFeedSettings share one SQL statement whe
     new Set(['chessPuzzleProfile', 'chessPuzzleFeedSettings'])
   );
   const [profileRes, settingsRes] = await Promise.all([
-    chessPuzzleProfile.run({ db: scoped, env }, {}),
-    chessPuzzleFeedSettings.run({ db: scoped, env }, {}),
+    puzzleFeedProfileQuery.run({ db: scoped, env }, {}),
+    puzzleFeedSettingsQuery.run({ db: scoped, env }, {}),
   ]);
   expect(statements).toBe(1);
   expect(profileRes['chess_puzzle_profiles']).toEqual([

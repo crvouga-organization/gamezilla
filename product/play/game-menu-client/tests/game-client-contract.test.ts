@@ -13,36 +13,36 @@ import {
   history,
   parts,
   plain,
-  puzzlesPart,
+  puzzleFeedPart,
   rules,
   turnAutomation,
   withPuzzles,
 } from './game-client-contract-fixtures';
 
 test('a puzzle-only client needs its player and no turn-game presentation', () => {
-  const shared = defineGame({ id: 'race-puzzle', puzzleContent: content });
+  const shared = defineGame({ id: 'race-puzzle', puzzlePacks: content });
   const Player = () => null;
   const defined = defineGameClient({
     shared,
     title: 'Race puzzle',
     caption: 'Reach seven',
     subtitle: () => 'Count on.',
-    puzzleContent: { cues: () => [], Player, frame: contentFrame },
+    puzzlePacks: { cues: () => [], Player, frame: contentFrame },
   });
   expect(defined.presentation).toBeUndefined();
-  expect(defined.puzzles).toBeUndefined();
-  expect(defined.puzzleContent?.Player).toBe(Player);
+  expect(defined.puzzleFeed).toBeUndefined();
+  expect(defined.puzzlePacks?.Player).toBe(Player);
   expect(typeof defined.MainMenu).toBe('function');
 });
 
 // regression: puzzle-only-menu-reads-turn-rules
 test("a puzzle-only game's menu offers playing, building and history apart, without reading turn rules", () => {
   const game: GameClient = {
-    shared: defineGame({ id: 'race-puzzle', puzzleContent: content }),
+    shared: defineGame({ id: 'race-puzzle', puzzlePacks: content }),
     title: 'Race puzzle',
     caption: 'Reach seven',
     subtitle: () => 'Count on.',
-    puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
+    puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
   };
   expect(gameChoices(game, () => false).map((choice) => choice.screen)).toEqual(
     [
@@ -68,7 +68,7 @@ test("a game's settings are rows it declares; the menu offers them last", () => 
   const game: GameClient = {
     ...parts,
     shared: withPuzzles,
-    puzzles: puzzlesPart,
+    puzzleFeed: puzzleFeedPart,
     settings,
   };
   expect(() => defineGameClient(game)).not.toThrow();
@@ -78,7 +78,7 @@ test("a game's settings are rows it declares; the menu offers them last", () => 
     SHARED_GAME_SCREEN.vsHuman,
     SHARED_GAME_SCREEN.vsBot,
     SHARED_GAME_SCREEN.tournaments,
-    SHARED_GAME_SCREEN.puzzlesHome,
+    SHARED_GAME_SCREEN.puzzleFeedHome,
     SHARED_GAME_SCREEN.historyHome,
     SHARED_GAME_SCREEN.settings,
   ]);
@@ -131,7 +131,7 @@ test('a game cannot hand the platform a screen, at type checking and when define
 });
 
 test('puzzle rendering agrees with standalone and combined registrations', () => {
-  const standalone = defineGame({ id: 'race-puzzle', puzzleContent: content });
+  const standalone = defineGame({ id: 'race-puzzle', puzzlePacks: content });
   const missingStandalonePlayer = {
     shared: standalone,
     title: 'Race puzzle',
@@ -142,13 +142,13 @@ test('puzzle rendering agrees with standalone and combined registrations', () =>
     GameClient<typeof standalone>
   >();
   expect(() => defineUntypedClient(missingStandalonePlayer)).toThrow(
-    'puzzleContent.Player'
+    'puzzlePacks.Player'
   );
   const combined = defineGame({
     rules,
     capabilities: { history },
     turnAutomation,
-    puzzleContent: content,
+    puzzlePacks: content,
   });
 
   const missingCombinedPlayer = { ...parts, shared: combined };
@@ -156,20 +156,20 @@ test('puzzle rendering agrees with standalone and combined registrations', () =>
     GameClient<typeof combined>
   >();
   expect(() => defineUntypedClient(missingCombinedPlayer)).toThrow(
-    'puzzleContent.Player'
+    'puzzlePacks.Player'
   );
   const Player = () => null;
   expect(
     defineGameClient({
       ...parts,
       shared: combined,
-      puzzleContent: { cues: () => [], Player, frame: contentFrame },
-    }).puzzleContent?.Player
+      puzzlePacks: { cues: () => [], Player, frame: contentFrame },
+    }).puzzlePacks?.Player
   ).toBe(Player);
   const unexpectedPlayer = {
     ...parts,
     shared: plain,
-    puzzleContent: { cues: () => [], Player, frame: contentFrame },
+    puzzlePacks: { cues: () => [], Player, frame: contentFrame },
   };
   expectTypeOf(unexpectedPlayer).not.toExtend<GameClient<typeof plain>>();
   expect(() => defineUntypedClient(unexpectedPlayer)).toThrow(
@@ -219,14 +219,14 @@ test('a presentation without its ending copy is refused at type checking', () =>
 });
 
 test('defineGameClient derives actions from capabilities and rejects unsupported quickActions', () => {
-  const shared = defineGame({ id: 'race-puzzle', puzzleContent: content });
+  const shared = defineGame({ id: 'race-puzzle', puzzlePacks: content });
   const defined = defineGameClient({
     shared,
     title: 'Race puzzle',
     caption: 'Reach seven',
     subtitle: () => 'Count on.',
     quickActions: ['puzzle-packs'],
-    puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
+    puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
   });
   expect(defined.actions).toEqual([
     {
@@ -243,7 +243,7 @@ test('defineGameClient derives actions from capabilities and rejects unsupported
       caption: 'Reach seven',
       subtitle: () => 'Count on.',
       quickActions: ['matchmaking'],
-      puzzleContent: {
+      puzzlePacks: {
         cues: () => [],
         Player: () => null,
         frame: contentFrame,

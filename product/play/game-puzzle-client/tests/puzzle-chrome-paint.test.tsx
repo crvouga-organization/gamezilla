@@ -40,7 +40,7 @@ test('the current move is highlighted by classes, not token names', () => {
       onSeek={() => undefined}
     />
   ));
-  const chip = screen.getByTestId('chess-puzzle-move-ply-0');
+  const chip = screen.getByTestId('puzzle-feed-move-ply-0');
   expect(chip.getAttribute('aria-pressed')).toBe('true');
   // regression: puzzle-move-highlight-reads-as-correct
   expect(chip.querySelector('.bg-success-surface')).toBeNull();
@@ -63,8 +63,8 @@ test('a two-line status prompt grows its row instead of overlapping the companio
       </TaskContext>
     </I18nProvider>
   ));
-  const row = screen.getByTestId('chess-puzzle-status-row');
-  expect(row.contains(screen.getByTestId('chess-puzzle-status-label'))).toBe(
+  const row = screen.getByTestId('puzzle-feed-status-row');
+  expect(row.contains(screen.getByTestId('puzzle-feed-status-label'))).toBe(
     true
   );
   expect(row.getAttribute('style') ?? '').not.toMatch(/(^|;)\s*height:/);
@@ -82,7 +82,7 @@ test('the loading headline starts where the loaded one does', () => {
         </TaskContext>
       </I18nProvider>
     ));
-    const label = screen.getByTestId('chess-puzzle-status-label');
+    const label = screen.getByTestId('puzzle-feed-status-label');
     const before = [...(label.parentElement?.children ?? [])].indexOf(label);
     cleanup();
     return before;

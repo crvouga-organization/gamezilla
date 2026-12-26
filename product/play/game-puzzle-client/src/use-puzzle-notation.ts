@@ -1,5 +1,5 @@
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
 
 export type PuzzleMoveWriting = {

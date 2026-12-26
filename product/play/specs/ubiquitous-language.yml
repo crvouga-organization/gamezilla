@@ -954,6 +954,35 @@ terms:
       ratings and popularity the scenario states.
     forms: [known puzzles, the game's known puzzle]
 
+  - term: puzzle mode
+    definition: >-
+      A way to solve puzzles that a game can offer. Puzzle Practice includes
+      Puzzle Packs, Puzzle Feed and Daily Puzzles. Puzzle Challenges include
+      Puzzle Sprint and Puzzle Survival.
+    forms: [puzzle modes]
+
+  - term: puzzle practice
+    definition: >-
+      Choose a puzzle from an ordered pack, solve the next puzzle in a feed
+      or play the same numbered daily puzzle as everyone else in the game.
+      The Daily Puzzle Archive lists earlier days for practice.
+
+  - term: puzzle challenge
+    definition: >-
+      A scored run of puzzles the solver has played before. Neither mode
+      changes the solver's rating.
+    forms: [puzzle challenges]
+
+  - term: puzzle sprint
+    definition: >-
+      A puzzle challenge lasting up to 60 seconds. Each solve scores a point.
+      A wrong move or skip advances to the next puzzle.
+
+  - term: puzzle survival
+    definition: >-
+      A puzzle challenge with no time limit. Each solve extends the streak.
+      The first wrong move ends the run.
+
   - term: play puzzles
     definition: >-
       Solve puzzles of the game from the puzzle feed on the board in a
