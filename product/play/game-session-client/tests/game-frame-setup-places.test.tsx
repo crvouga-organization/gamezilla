@@ -4,7 +4,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
 import type { FramePhase } from '@product/game-session-client/game-frame-view-types';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import {
   frameProps,
   HOST_CHOICES,
@@ -138,7 +138,7 @@ function theLobbyPart4(): void {
 }
 
 function theLobbyPart5(): void {
-  test('settings expand in place in the lobby', () => {
+  test('settings are visible immediately in the lobby', () => {
     mountFrame(() =>
       setupProps({
         setup: hostSetup({
@@ -163,8 +163,7 @@ function theLobbyPart5(): void {
         }),
       })
     );
-    expect(shown('game-session-setup-options')).toBe(false);
-    fireEvent.click(screen.getByTestId('game-session-options'));
+    expect(shown('game-session-options')).toBe(false);
     expect(shown('game-session-setup-options')).toBe(true);
     const minutes = screen.getByTestId('game-session-minutes');
     expect(
@@ -172,8 +171,6 @@ function theLobbyPart5(): void {
     ).not.toBeNull();
     expect(minutes.closest('[role="dialog"]')).toBeNull();
     expect(shown('game-session-minutes')).toBe(true);
-    fireEvent.click(screen.getByTestId('game-session-options-close'));
-    expect(shown('game-session-setup-options')).toBe(false);
   });
 }
 
@@ -196,7 +193,7 @@ function theLobbyPart6(): void {
         }),
       })
     );
-    fireEvent.click(screen.getByTestId('game-session-options'));
+    expect(shown('game-session-options')).toBe(false);
     const minutes = present(
       screen
         .getByTestId('game-session-minutes')
@@ -450,57 +447,89 @@ describe('the confirmation', () => {
   });
 });
 
-test.each([0, 5])(
-  'an invalid clock edit leaves the existing %i minute clock unchanged and can be corrected',
-  async (base) => {
-    const chosen: unknown[] = [];
+test('an invalid timed clock edit keeps the previous time and can be corrected', async () => {
+  const chosen: unknown[] = [];
+  mountFrame(
+    () =>
+      setupProps({
+        onChoose: async (input) => {
+          chosen.push(input);
+        },
+        setup: hostSetup({
+          options: {
+            players: null,
+            groups: [],
+            position: 'fixture',
+            editable: true,
+            clock: { minutes: 5, increment: 0 },
+          },
+        }),
+      }),
+    390
+  );
+  expect(shown('game-session-options')).toBe(false);
+  const edit = (id: string, value: string) => {
+    const input = present(
+      screen.getByTestId('game-session-' + id).querySelector('input'),
+      id
+    );
+    fireEvent.input(input, { target: { value } });
+    fireEvent.change(input, { target: { value } });
+  };
+  edit('minutes', '181');
+  edit('increment', '61');
+  edit('minutes', '10');
+  await Promise.resolve();
+  expect(chosen).toEqual([]);
+  expect(screen.getByText(/The table keeps its previous clock/)).toBeTruthy();
+  edit('increment', '4');
+  await Promise.resolve();
+  expect(chosen).toEqual([{ operation: 'clock', minutes: 10, increment: 4 }]);
+});
+
+test.each([390, 1440] as const)(
+  'untimed setup at %i shows time control without clock fields',
+  async (width) => {
+    const [minutes, setMinutes] = createSignal(0);
     mountFrame(
       () =>
         setupProps({
-          onChoose: async (input) => {
-            chosen.push(input);
-          },
           setup: hostSetup({
             options: {
               players: null,
               groups: [],
               position: 'fixture',
               editable: true,
-              clock: { minutes: base, increment: 0 },
+              clock: { minutes: minutes(), increment: 0 },
             },
           }),
+          onChoose: async (input) => {
+            if (input.operation === 'clock') setMinutes(input.minutes);
+            if (input.operation === 'untimed') setMinutes(0);
+          },
         }),
-      390
+      width
     );
-    fireEvent.click(screen.getByTestId('game-session-options'));
-    const edit = (id: string, value: string) => {
-      const input = present(
-        screen.getByTestId('game-session-' + id).querySelector('input'),
-        id
-      );
-      fireEvent.input(input, { target: { value } });
-      fireEvent.change(input, { target: { value } });
-    };
-    edit('minutes', '181');
-    edit('increment', '61');
-    edit('minutes', '10');
-    if (base > 0) {
-      fireEvent.click(screen.getByTestId('game-session-time'));
-      fireEvent.click(screen.getByTestId('game-session-timed'));
-    }
+    expect(shown('game-session-minutes')).toBe(false);
+    expect(shown('game-session-increment')).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-time'));
+    fireEvent.click(screen.getByTestId('game-session-timed'));
+    flush();
+    expect(minutes()).toBe(5);
+    expect(shown('game-session-minutes')).toBe(true);
+    expect(shown('game-session-increment')).toBe(true);
     await Promise.resolve();
-    expect(chosen).toEqual([]);
-    expect(screen.getByText(/The table keeps its previous clock/)).toBeTruthy();
-    edit('increment', '4');
-    if (base === 0) {
-      expect(chosen).toEqual([]);
-      expect(
-        screen.getByText('Choose Timed to apply this clock.')
-      ).toBeTruthy();
-      fireEvent.click(screen.getByTestId('game-session-time'));
-      fireEvent.click(screen.getByTestId('game-session-timed'));
-    }
+    const field = present(
+      screen.getByTestId('game-session-minutes').querySelector('input'),
+      'clock field'
+    );
+    fireEvent.input(field, { target: { value: '181' } });
+    fireEvent.click(screen.getByTestId('game-session-untimed'));
     await Promise.resolve();
-    expect(chosen).toEqual([{ operation: 'clock', minutes: 10, increment: 4 }]);
+    flush();
+    expect(shown('game-session-minutes')).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-timed'));
+    flush();
+    expect(minutes()).toBe(5);
   }
 );

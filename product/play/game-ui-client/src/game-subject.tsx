@@ -504,35 +504,3 @@ export function PlayConditions(
     />
   );
 }
-
-/** The agreed settings and the operation that edits them before play begins. */
-export function MatchSettings(props: {
-  clock?: Clock | undefined;
-  summary?: JSX.Element | undefined;
-  children: JSX.Element;
-}): JSX.Element {
-  return (
-    <Details
-      purpose="alternatives"
-      toggleTestId="game-session-options"
-      closeTestId="game-session-options-close"
-      title={t`Game settings`}
-      summary={
-        <>
-          <Show when={props.clock}>
-            {(clock) => (
-              <ClockTerms
-                minutes={clock().minutes}
-                increment={clock().increment}
-              />
-            )}
-          </Show>
-          <Show when={props.summary && props.clock}>{' · '}</Show>
-          <Show when={props.summary}>{props.summary}</Show>
-        </>
-      }
-    >
-      {props.children}
-    </Details>
-  );
-}

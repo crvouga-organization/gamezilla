@@ -401,7 +401,9 @@ export function PlayFriendSetupPlace(props: {
 }): JSX.Element {
   return (
     <>
-      <FriendSeatsSection session={props.session} />
+      <Show when={props.session.setup.seats.length > 0}>
+        <FriendSeatsSection session={props.session} />
+      </Show>
       <For each={props.session.setup.seats}>
         {(seat) => <OwnInvitation session={props.session} seat={seat} />}
       </For>
