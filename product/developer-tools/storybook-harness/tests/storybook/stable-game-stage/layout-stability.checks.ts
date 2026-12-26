@@ -206,6 +206,7 @@ test('resizing refits the drawing and establishes a new stable position', async 
 for (const [width, height] of [
   [320, 568],
   [360, 740],
+  [390, 480],
   [390, 844],
   [844, 390],
   [768, 1024],
@@ -220,9 +221,14 @@ for (const [width, height] of [
       'screens-games-quoridor-hill--opening',
       '[data-testid="game-session-board"]'
     );
+    const corner = page
+      .locator('[data-testid="game-session-board"] [data-cell]')
+      .first();
+    const cell = height === 480 ? await corner.boundingBox() : null;
     const picker = page.getByTestId('game-session-board-precise-target');
     await page.getByRole('button', { name: 'Coordinates' }).press('Enter');
     await expect(picker).toBeInViewport({ ratio: 1 });
+    expect((await picker.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await expect(
       page.getByTestId('game-session-board-mode-move')
     ).toBeFocused();
@@ -235,6 +241,7 @@ for (const [width, height] of [
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(picker).toBeFocused();
+    if (cell) expect(await corner.boundingBox()).toEqual(cell);
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
     await page.keyboard.press('Enter');
@@ -268,4 +275,49 @@ test('storybook integration: phone review keeps the report beside the expandable
   await page.keyboard.press('Escape');
   await expect(report).toBeVisible();
   await expectStable(page, observer);
+});
+
+test('storybook integration: short lesson keeps hinted moves tappable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 480 });
+  const observer = await observeBoard(
+    page,
+    'screens-game-home-how-to-play--skill-check-hint',
+    '[data-quoridor-surface]'
+  );
+  for (const square of ['d6', 'f6']) {
+    const move = page.getByTestId(`practice-board-action-${square}`);
+    await expect(move).toBeInViewport({ ratio: 1 });
+    const box = await move.boundingBox();
+    if (!box) throw new Error('Missing hinted square');
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+    await move.click({ trial: true });
+  }
+  await expectStable(page, observer);
+});
+
+test('storybook integration: short wall preview preserves adjacent touch targets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 480 });
+  await page.goto(
+    '/iframe.html?id=screens-games-quoridor-classic--rotate-wall-preview&viewMode=story'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  await expect(page.locator('[data-preview-wall="v"]')).toBeVisible();
+  const targets = page.locator('[data-testid^="game-session-board-action-"]');
+  await expect(targets.first()).toBeVisible();
+  const smallest = await targets.evaluateAll((cells) =>
+    Math.min(
+      ...cells.map((cell) => {
+        const box = cell.getBoundingClientRect();
+        return Math.min(box.width, box.height);
+      })
+    )
+  );
+  expect(smallest).toBeGreaterThanOrEqual(24);
 });
