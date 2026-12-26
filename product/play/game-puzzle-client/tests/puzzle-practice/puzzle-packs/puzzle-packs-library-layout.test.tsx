@@ -307,6 +307,35 @@ test('published packs keep the list-end slot after the last page arrives', () =>
   ).not.toBeNull();
 });
 
+// regression: health-empty-published-list-end-collapses
+test('an empty published list keeps the list-end slot after syncing finishes', () => {
+  const [syncing, setSyncing] = createSignal(false);
+  renderLibrary(
+    mergeProps(VIEW, {
+      published: [],
+      more: { owned: false, attempts: false, published: false },
+      get syncing() {
+        return syncing();
+      },
+    })
+  );
+  const browse = screen.getByTestId('content-library-browse');
+  const before = browse.getBoundingClientRect().height;
+  expect(
+    browse.querySelector('[data-testid="content-published-end"]')
+  ).not.toBeNull();
+  setSyncing(true);
+  flush();
+  expect(screen.getByTestId('content-more-published')).toBeTruthy();
+  expect(browse.getBoundingClientRect().height).toBe(before);
+  setSyncing(false);
+  flush();
+  expect(
+    browse.querySelector('[data-testid="content-published-end"]')
+  ).not.toBeNull();
+  expect(browse.getBoundingClientRect().height).toBe(before);
+});
+
 // regression: pack-list-empty-art-while-loading-more
 test('the empty art never shows under a list that has rows or is still loading', () => {
   const art = 'No published puzzles yet';
