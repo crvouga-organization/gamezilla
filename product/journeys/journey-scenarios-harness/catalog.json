@@ -663,6 +663,12 @@
       "replays": "d911a0ba8d2dfb13",
       "minimumSteps": 3
     },
+    "decline-request-waits-for-modal-close": {
+      "target": "journeys/people",
+      "invariant": "app.offered-actions-finish",
+      "replays": "60b883cf2225927b",
+      "minimumSteps": 81
+    },
     "declined-ask-from-second-device": {
       "target": "journeys/people",
       "invariant": "friends.both-sides-agree",
