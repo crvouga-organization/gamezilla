@@ -12,7 +12,6 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FramePlayMenu, useBarFacts } from './game-frame-commands-view';
 import { FramePlayLine } from './game-frame-play-line';
-import { showPlayers } from './game-frame-stage';
 import {
   FrameFacts,
   GameSessionBoardLayout,
@@ -172,12 +171,6 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
   );
 }
 
-function unseatedBot(session: Props): string | null {
-  if (showPlayers(session)) return null;
-  const bot = session.table.others.find((seat) => seat.holder.kind === 'bot');
-  return bot?.plainName ?? null;
-}
-
 /**
  * Play Bots' board. The host plays against a bot while space guests watch.
  */
@@ -191,7 +184,6 @@ export function PlayBotsStagePlace(props: {
         <FrameFacts
           status={props.session.status}
           watchers={props.session.watchers}
-          opponent={unseatedBot(props.session)}
         />
       }
       statusLine={<FramePlayLine session={props.session} />}

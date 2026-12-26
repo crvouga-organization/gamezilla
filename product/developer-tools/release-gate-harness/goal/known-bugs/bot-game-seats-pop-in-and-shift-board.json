@@ -1,0 +1,4 @@
+{
+  "summary": "In a game against a bot the player row appeared only once a seat carried a figure, so the first capture in chess pushed the board down mid-game.",
+  "regressionTest": "product/play/game-session-client/tests/bot-seats-hold-place.test.tsx"
+}
