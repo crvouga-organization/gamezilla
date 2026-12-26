@@ -53,7 +53,7 @@ async function jumpByGrade(
 for (const fixture of reports) {
   const { id } = fixture;
   test(id +
-    ' opens the report on a finished game and keeps the selected move when reopening or seeking', async () => {
+    ' opens the replay first and keeps the selected move when opening analysis or seeking', async () => {
     await using s = await openConformanceHarness();
     const game = turnConformanceGameOf({ id }, 'postgame analysis');
     const history = game.fixtures.firstSideVictory;
@@ -70,6 +70,10 @@ for (const fixture of reports) {
     const report = ui.get('companion-review-report');
     const start = ui.get('companion-review-start');
     const reopen = ui.get('companion-review-open');
+    await reopen.expect.visible();
+    await report.expect.hidden();
+    await atPly(history.length);
+    await reopen.tap();
     await report.expect.visible();
     await s.advanceTime(2_000);
     await start.expect.visible();

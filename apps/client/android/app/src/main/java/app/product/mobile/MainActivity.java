@@ -510,18 +510,18 @@ public class MainActivity extends BridgeActivity {
                     for (int i = 0; i < coords.length; i++) points[i] = Integer.parseInt(coords[i]);
                     long started = SystemClock.uptimeMillis();
                     float sx = w / (100f * columns), sy = h / (100f * rows);
+                    Layer pendingPrefix = null;
+                    String pendingPrefixKey = null;
                     if (points.length > 2) {
                         prepareInk(Color.BLACK | Integer.parseInt(fields[2]), Color.BLACK | Integer.parseInt(fields[3]));
                         if (points.length > 4) {
                             String key = data.substring(0, data.lastIndexOf(' '));
                             if (!key.equals(lastPrefix)) {
-                                final Layer pathLayer;
                                 synchronized (stateLock) {
-                                    pathLayer = prefix;
+                                    pendingPrefix = prefix;
                                 }
-                                if (pathLayer == null) return;
-                                pathLayer.paintLayer(canvas -> paintPrefix(canvas, points, sx, sy));
-                                lastPrefix = key;
+                                if (pendingPrefix == null) return;
+                                pendingPrefixKey = key;
                             }
                         }
                     }
@@ -530,6 +530,10 @@ public class MainActivity extends BridgeActivity {
                         if (points.length == 2) hide(t);
                         else position(t, points, sx, sy);
                         submit(t, offset, received, started);
+                    }
+                    if (pendingPrefix != null && pendingPrefixKey != null) {
+                        pendingPrefix.paintLayer(canvas -> paintPrefix(canvas, points, sx, sy));
+                        lastPrefix = pendingPrefixKey;
                     }
                 } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
                     clearStroke();

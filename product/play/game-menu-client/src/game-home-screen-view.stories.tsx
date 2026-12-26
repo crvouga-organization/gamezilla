@@ -41,24 +41,30 @@ const meta = {
     catalogLesson: true,
     controls: { exclude: ['choices', 'subtitle', 'lesson'] },
   },
-  render: (args, context) => (
-    <GameHomeScreenView
-      Study={args.Study}
-      title={args.title}
-      speaker={args.speaker}
-      subtitle={args.subtitle}
-      players={args.players}
-      cues={args.cues}
-      progress={args.progress}
-      choices={args.choices}
-      onChoose={args.onChoose}
-      opening={args.opening}
-      place={args.place}
-      onOpen={args.onOpen}
-      gameId={storyGame(context.loaded, { id: args.gameId }).id}
-      lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
-    />
-  ),
+  render: (args, context) => {
+    const [, updateArgs] = useArgs();
+    return (
+      <GameHomeScreenView
+        Study={args.Study}
+        title={args.title}
+        speaker={args.speaker}
+        subtitle={args.subtitle}
+        players={args.players}
+        cues={args.cues}
+        progress={args.progress}
+        choices={args.choices}
+        opening={args.opening}
+        onChoose={args.onChoose}
+        place={args.place}
+        gameId={storyGame(context.loaded, { id: args.gameId }).id}
+        lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
+        onOpen={(place) => {
+          args.onOpen(place);
+          if (place.screen !== 'study') updateArgs({ place });
+        }}
+      />
+    );
+  },
   args: {
     title: 'Connect Four',
     gameId: games.connectFour,
@@ -74,9 +80,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The game's name, what it is and how many play, over every way in as equal
- * rows in the one order all games share: the ways to play, then looking
- * back and learning.
+ * The game's name, player count and ways to play above history and lessons.
  */
 export const SharedChoices: Story = {
   parameters: {
@@ -113,7 +117,7 @@ function NoStudy(): JSX.Element {
 
 /**
  * The longest menu a game can have: every way to play, puzzles, the looks
- * back, practice, lessons and settings, still one list of equal rows.
+ * back, practice, lessons and settings, all directly accessible.
  */
 export const EveryChoice: Story = {
   args: {
@@ -228,6 +232,14 @@ export const ManyPlayers: Story = {
 
 /** A puzzle-only game: playing, building and its history are separate choices, with a direct route to its lesson. */
 export const OwnChoicesOnly: Story = {
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Numberlink',
+    },
+  },
   args: {
     title: 'Numberlink',
     gameId: games.numberlink,
@@ -285,28 +297,6 @@ export const OpenHistory: Story = {
 /** The how to play row opens the lesson. */
 export const OpenHowToPlay: Story = {
   parameters: { test: { restoreMocks: false } },
-  render: (args, context) => {
-    const [, updateArgs] = useArgs();
-    return (
-      <GameHomeScreenView
-        Study={args.Study}
-        title={args.title}
-        speaker={args.speaker}
-        subtitle={args.subtitle}
-        cues={args.cues}
-        progress={args.progress}
-        choices={args.choices}
-        onChoose={args.onChoose}
-        place={args.place}
-        gameId={storyGame(context.loaded, { id: args.gameId }).id}
-        lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
-        onOpen={(place) => {
-          args.onOpen(place);
-          updateArgs({ place });
-        }}
-      />
-    );
-  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('game-choice-how-to-play'));
