@@ -10,10 +10,27 @@ type FrameRequester = {
 
 const PAINT_FALLBACK_MS = 50;
 
-export function afterNextPaint(
-  timers: Timers,
-  frame: FrameRequester
-): Promise<void> {
+type PaintTurnState = {
+  tail: Promise<void>;
+  queued: number;
+  busy: boolean;
+};
+
+const paintTurns = new WeakMap<Timers, PaintTurnState>();
+
+function paintTurnState(timers: Timers): PaintTurnState {
+  const existing = paintTurns.get(timers);
+  if (existing !== undefined) return existing;
+  const created: PaintTurnState = {
+    tail: Promise.resolve(),
+    queued: 0,
+    busy: false,
+  };
+  paintTurns.set(timers, created);
+  return created;
+}
+
+function waitForPaint(timers: Timers, frame: FrameRequester): Promise<void> {
   return new Promise((resolve) => {
     let done = false;
     let fallback: unknown;
@@ -29,6 +46,34 @@ export function afterNextPaint(
     fallback = timers.setTimeout(() => finish(false), PAINT_FALLBACK_MS);
     frame.request(() => finish(true));
   });
+}
+
+function startPaintTurn(
+  state: PaintTurnState,
+  timers: Timers,
+  frame: FrameRequester
+): Promise<void> {
+  state.busy = true;
+  return waitForPaint(timers, frame).finally(() => {
+    state.queued -= 1;
+    if (state.queued === 0) state.busy = false;
+  });
+}
+
+export function afterNextPaint(
+  timers: Timers,
+  frame: FrameRequester
+): Promise<void> {
+  const state = paintTurnState(timers);
+  state.queued += 1;
+  const next = state.busy
+    ? state.tail.then(() => startPaintTurn(state, timers, frame))
+    : startPaintTurn(state, timers, frame);
+  state.tail = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
 }
 
 export function createSerializedPaintYield(

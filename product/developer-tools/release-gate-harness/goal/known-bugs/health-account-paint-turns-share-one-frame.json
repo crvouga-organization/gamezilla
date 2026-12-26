@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health failed account, sign-out, and game journeys when two afterNextPaint continuations ran in the same frame on /more/account: a deferred screen mount and another paint-gated load such as audio. Each callback was under 100 ms, but together they froze the main thread. afterNextPaint now finishes one waiter per paint so those continuations cannot share a frame.",
+  "regressionTest": "product/app-shell/app-root-client/tests/after-next-paint.test.ts"
+}

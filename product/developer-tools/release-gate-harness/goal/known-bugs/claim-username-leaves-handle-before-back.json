@@ -1,0 +1,4 @@
+{
+  "summary": "After first sign-in the journey claims a username on /profile/handle and taps Cancel. Cancel starts the return to Edit profile, but the claim gesture returned while the handle screen was still mounted. The next Back tap then marked the handle screen's nav-back; that control disappeared when Cancel finished navigating, and localhost sign-in failed even though a visible Back remained on Edit profile. The claim now waits until the handle editor has closed.",
+  "regressionTest": "product/developer-tools/test-world-harness/tests/claim-username-leave.test.ts"
+}

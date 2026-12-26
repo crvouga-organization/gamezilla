@@ -4,36 +4,17 @@ import {
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
+import {
+  boardRoomLimit,
+  createBoardRoomFitter,
+  FIT_TRIES,
+} from '../board-fit/index';
 
-const SMALLEST_BOARD = 200;
-
-const FILLED_WITHIN = 2;
-
-export function boardRoomLimit(room: {
-  width: number;
-  height: number;
-  chrome: number;
-  boardWidth: number;
-  boardHeight: number;
-  smallest?: number | undefined;
-}): number | undefined {
-  if (room.boardWidth <= 0 || room.boardHeight <= 0) return undefined;
-  const tall = room.height - room.chrome;
-  const spare = tall - room.boardHeight;
-  if (spare >= 0 && spare < FILLED_WITHIN) {
-    const leftOver =
-      room.boardHeight <= room.boardWidth ? Math.floor(spare) : 0;
-    return Math.max(
-      room.smallest ?? SMALLEST_BOARD,
-      Math.min(Math.floor(room.width), Math.ceil(room.boardWidth) + leftOver)
-    );
-  }
-  const fitted = Math.floor((tall * room.boardWidth) / room.boardHeight);
-  return Math.max(
-    room.smallest ?? SMALLEST_BOARD,
-    Math.min(Math.floor(room.width), fitted)
-  );
-}
+export {
+  boardRoomFit,
+  boardRoomLimit,
+  createBoardRoomFitter,
+} from '../board-fit/index';
 
 function smallestIn(style: CSSStyleDeclaration): number | undefined {
   const set = Number.parseFloat(
@@ -42,90 +23,7 @@ function smallestIn(style: CSSStyleDeclaration): number | undefined {
   return Number.isFinite(set) && set > 0 ? set : undefined;
 }
 
-const ROUNDING_STEP = 4;
-
-const FIT_TRIES = 8;
-
-function isRoundingStep(
-  board: { readonly width: number; readonly height: number },
-  limit: number,
-  height: number,
-  stepped: boolean
-): boolean {
-  return (
-    !stepped && height === board.height && board.width - limit < ROUNDING_STEP
-  );
-}
-
-type BoardRoom = Parameters<typeof boardRoomLimit>[0] & {
-  heightAt: (width: number) => number;
-  allowWrappedChrome?: boolean;
-};
-
-function narrowerLimit(
-  room: BoardRoom,
-  board: { readonly width: number; readonly height: number },
-  previousGuidance: number
-): number | undefined {
-  const guidance = board.height - board.width;
-  if (room.allowWrappedChrome && guidance > 0 && guidance === previousGuidance)
-    return Math.max(
-      room.smallest ?? SMALLEST_BOARD,
-      Math.floor(room.height - room.chrome - guidance)
-    );
-  return boardRoomLimit({
-    ...room,
-    boardWidth: board.width,
-    boardHeight: board.height,
-  });
-}
-
-export function boardRoomFit(room: BoardRoom): number | undefined {
-  let board = { width: room.boardWidth, height: room.boardHeight };
-  let limit = boardRoomLimit(room);
-  let stepped = false;
-  for (let tries = 0; tries < FIT_TRIES; tries++) {
-    if (limit === undefined || limit >= board.width) return limit;
-    const height = room.heightAt(limit);
-    if (height >= board.height && !room.allowWrappedChrome) {
-      if (!isRoundingStep(board, limit, height, stepped)) return undefined;
-      stepped = true;
-      limit = Math.max(room.smallest ?? SMALLEST_BOARD, limit - ROUNDING_STEP);
-      continue;
-    }
-    if (height + room.chrome <= room.height) return limit;
-    const previousGuidance = board.height - board.width;
-    board = { width: limit, height };
-    limit = narrowerLimit(room, board, previousGuidance);
-  }
-  return limit;
-}
-
-type RoomFitCache = {
-  readonly key: string;
-  readonly fit: number | undefined;
-};
-
-export function createBoardRoomFitter(): (
-  room: Parameters<typeof boardRoomFit>[0]
-) => number | undefined {
-  let cache: RoomFitCache | undefined;
-  return (room) => {
-    const key = [
-      room.width,
-      room.height,
-      room.chrome,
-      room.boardWidth,
-      room.boardHeight,
-      room.smallest,
-      room.allowWrappedChrome === true,
-    ].join(' ');
-    if (cache?.key === key) return cache.fit;
-    const fit = boardRoomFit(room);
-    cache = { key, fit };
-    return fit;
-  };
-}
+const PRE_PAINT_FIT_TRIES = 2;
 
 function cellHeight(element: HTMLElement): number {
   const client = element.clientHeight;
@@ -242,6 +140,7 @@ export function createStageRoomFit(
       view.addEventListener('resize', onResize);
       return () => {
         cancelSettle();
+        read.dispose();
         observer?.disconnect();
         view.removeEventListener('resize', onResize);
       };
@@ -425,19 +324,28 @@ function probeRoomFit(args: {
   readonly proportional: ProportionalState;
   readonly sample: ProportionalSample;
   readonly fixedCell: boolean;
-}): number | undefined {
+  readonly maxTries: number;
+}): { readonly limit: number | undefined; readonly settled: boolean } {
   const { parts, fit, proportional, sample, fixedCell } = args;
   const probe = createRoomProbe(parts.stage, parts.surface, sample.boardHeight);
-  const limit = fit({
-    ...sample,
-    allowWrappedChrome: parts.stage.dataset['viewportFit'] === 'square',
-    chrome: fixedCell ? 0 : stageChrome(parts.stage, parts.box),
-    heightAt: probe.heightAt,
-  });
-  probe.finish(limit);
+  const fitted = fit(
+    {
+      ...sample,
+      allowWrappedChrome: parts.stage.dataset['viewportFit'] === 'square',
+      chrome: fixedCell ? 0 : stageChrome(parts.stage, parts.box),
+      heightAt: probe.heightAt,
+    },
+    args.maxTries
+  );
+  probe.finish(fitted.limit);
   if (fixedCell)
-    updateFixedProbeState(proportional, sample, limit, probe.lastHeight());
-  return limit;
+    updateFixedProbeState(
+      proportional,
+      sample,
+      fitted.limit,
+      probe.lastHeight()
+    );
+  return fitted;
 }
 
 type RoomFitContext = {
@@ -445,7 +353,19 @@ type RoomFitContext = {
   readonly fit: ReturnType<typeof createBoardRoomFitter>;
   readonly proportional: ProportionalState;
   readonly report: (limit: number | undefined, width?: number) => void;
+  defer: () => void;
 };
+
+function afterPaint(view: Window, run: () => void): () => void {
+  let timeout: number | undefined;
+  const frame = view.requestAnimationFrame(() => {
+    timeout = view.setTimeout(run, 0);
+  });
+  return () => {
+    view.cancelAnimationFrame(frame);
+    if (timeout !== undefined) view.clearTimeout(timeout);
+  };
+}
 
 type RoomCellState =
   | { readonly kind: 'detached' }
@@ -471,29 +391,37 @@ function readRoomCellState(parts: RoomFitParts): RoomCellState {
 function measureManagedRoom(
   ctx: RoomFitContext,
   cell: HTMLElement,
-  style: CSSStyleDeclaration
-): number | undefined {
+  style: CSSStyleDeclaration,
+  maxTries: number
+): { readonly limit: number | undefined; readonly settled: boolean } {
   const { parts, fit, proportional, report } = ctx;
   const fixedCell = parts.stage.closest('[data-game-fixed]') !== null;
   const sample = readRoomSample(parts, cell, style, fixedCell);
   if (sample.boardWidth <= 0 || sample.boardHeight <= 0) {
     report(undefined);
-    return undefined;
+    return { limit: undefined, settled: true };
   }
   if (fixedCell && isUnshrinkableOverflow(proportional, sample)) {
     report(undefined);
-    return 0;
+    return { limit: 0, settled: true };
   }
   if (fixedCell) {
     const fast = predictProportionalLimit(proportional, sample);
     if (fast.hit) {
       report(fast.limit, sample.width);
-      return fast.limit ?? 0;
+      return { limit: fast.limit ?? 0, settled: true };
     }
   }
-  const limit = probeRoomFit({ parts, fit, proportional, sample, fixedCell });
-  report(limit, sample.width);
-  return limit ?? 0;
+  const fitted = probeRoomFit({
+    parts,
+    fit,
+    proportional,
+    sample,
+    fixedCell,
+    maxTries,
+  });
+  report(fitted.limit, sample.width);
+  return { limit: fitted.limit ?? 0, settled: fitted.settled };
 }
 
 function createRoomFitRead(
@@ -502,30 +430,47 @@ function createRoomFitRead(
 ): {
   readonly measure: () => number | undefined;
   readonly invalidate: () => void;
+  readonly dispose: () => void;
 } {
   const proportional: ProportionalState = {
     ratio: undefined,
     predicted: undefined,
     refusedHeight: undefined,
   };
+  let cancelAfterPaint: (() => void) | undefined;
   const ctx: RoomFitContext = {
     parts,
     fit: createBoardRoomFitter(),
     proportional,
     report,
+    defer: () => undefined,
+  };
+  const measure = (maxTries: number): number | undefined => {
+    const state = readRoomCellState(parts);
+    if (state.kind !== 'managed') {
+      resetProportional(proportional);
+      report(undefined);
+      return state.kind === 'unmanaged' ? 0 : undefined;
+    }
+    const fitted = measureManagedRoom(ctx, state.cell, state.style, maxTries);
+    if (!fitted.settled) ctx.defer();
+    return fitted.limit;
+  };
+  ctx.defer = () => {
+    cancelAfterPaint?.();
+    cancelAfterPaint = afterPaint(parts.view, () => {
+      cancelAfterPaint = undefined;
+      measure(FIT_TRIES);
+    });
   };
   return {
     invalidate: () => {
       proportional.refusedHeight = undefined;
     },
-    measure: () => {
-      const state = readRoomCellState(parts);
-      if (state.kind !== 'managed') {
-        resetProportional(proportional);
-        report(undefined);
-        return state.kind === 'unmanaged' ? 0 : undefined;
-      }
-      return measureManagedRoom(ctx, state.cell, state.style);
+    measure: () => measure(PRE_PAINT_FIT_TRIES),
+    dispose: () => {
+      cancelAfterPaint?.();
+      cancelAfterPaint = undefined;
     },
   };
 }

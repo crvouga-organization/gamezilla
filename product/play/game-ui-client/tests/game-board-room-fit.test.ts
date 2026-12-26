@@ -61,7 +61,7 @@ test('a board that redraws in the same room is not laid out again', () => {
   const first = fit({ ...room, heightAt });
   const measured = tries;
   expect(measured).toBeGreaterThan(0);
-  expect(fit({ ...room, heightAt })).toBe(first);
+  expect(fit({ ...room, heightAt })).toEqual(first);
   expect(tries).toBe(measured);
   fit({ ...room, height: 340, heightAt });
   expect(tries).toBeGreaterThan(measured);
@@ -250,5 +250,109 @@ test('fixed-cell room fit skips redundant style probes across resizes once narro
   } finally {
     dispose();
     fixed.remove();
+  }
+});
+
+function attachFixedStage(): {
+  readonly stage: HTMLDivElement;
+  readonly box: HTMLDivElement;
+  readonly surface: HTMLDivElement;
+  readonly fixed: HTMLDivElement;
+} {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  cell.style.setProperty('--game-stage-room', '1');
+  box.append(surface);
+  stage.append(box);
+  cell.append(stage);
+  fixed.append(cell);
+  document.body.append(fixed);
+  return { stage, box, surface, fixed };
+}
+
+function mountProportionalProbeBoard(): {
+  readonly stage: HTMLDivElement;
+  readonly box: HTMLDivElement;
+  readonly surface: HTMLDivElement;
+  readonly fixed: HTMLDivElement;
+  readonly probes: () => number;
+  readonly forcedReads: () => number;
+} {
+  const { stage, box, surface, fixed } = attachFixedStage();
+  let boardSize = 480;
+  let dirty = false;
+  let forcedReads = 0;
+  let probes = 0;
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
+    if (prop === '--game-board-room') {
+      const parsed = Number.parseFloat(value ?? '');
+      if (Number.isFinite(parsed)) boardSize = parsed;
+      probes += 1;
+      dirty = true;
+    }
+    origSetProperty(prop, value, priority);
+  };
+  const readLayout = <T>(value: T): T => {
+    if (dirty) {
+      forcedReads += 1;
+      dirty = false;
+    }
+    return value;
+  };
+  Object.defineProperties(box, {
+    clientWidth: { value: 480 },
+    clientHeight: { value: 360 },
+  });
+  Object.defineProperties(surface, {
+    offsetWidth: { get: () => readLayout(boardSize) },
+    offsetHeight: { get: () => readLayout(boardSize) },
+    scrollHeight: { get: () => readLayout(boardSize) },
+  });
+  surface.getBoundingClientRect = () =>
+    new DOMRect(0, 0, readLayout(boardSize), readLayout(boardSize));
+  return {
+    stage,
+    box,
+    surface,
+    fixed,
+    probes: () => probes,
+    forcedReads: () => forcedReads,
+  };
+}
+
+test('a proportional board fit probes layout at most twice and does not re-probe an unchanged room', () => {
+  const board = mountProportionalProbeBoard();
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createStageRoomFit(
+      () => board.stage,
+      () => board.box,
+      () => board.surface
+    ),
+    dispose: stop,
+  }));
+  try {
+    const WindowEvent = eventConstructor(window);
+    flush();
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(limit()).toBe(360);
+    expect(board.forcedReads()).toBeLessThanOrEqual(2);
+    const afterFirst = {
+      probes: board.probes(),
+      forcedReads: board.forcedReads(),
+    };
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(limit()).toBe(360);
+    expect(board.probes()).toBe(afterFirst.probes);
+    expect(board.forcedReads()).toBe(afterFirst.forcedReads);
+  } finally {
+    dispose();
+    board.fixed.remove();
   }
 });
