@@ -9,7 +9,7 @@ import type {
 } from '@product/game-puzzle-shared/content-types';
 import { useContentText } from '@product/moderation-client/use-content-text';
 import { createSignal } from 'solid-js';
-import { useContentLibraryState } from './library-context';
+import { usePuzzlePacksLibraryState } from './puzzle-packs-library-context';
 
 type Choice = { source: ContentDraft; expected: string; draftId: string };
 export function useContentCopyChoice(props: {
@@ -17,7 +17,7 @@ export function useContentCopyChoice(props: {
   onChoose: (draft: ContentDraft) => void;
 }) {
   const { t } = useLingui();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const text = useContentText();
   const mutations = useMutationClient();
   const createId = useCreateId();

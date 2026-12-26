@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
 import { FIVE_BY_FIVE } from '@product/numberlink-client/numberlink-player.example';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { decodeNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import { createSignal } from 'solid-js';
 import {
@@ -20,7 +20,7 @@ function boardPlayer(definition: string, initial = '{"paths":[]}') {
       state={state()}
       disabled={false}
       onAction={(action) => {
-        const applied = numberlinkPuzzleContent.rules.apply(
+        const applied = numberlinkPuzzlePacks.rules.apply(
           definition,
           state(),
           action
@@ -212,9 +212,9 @@ test('completing the last cell on the board auto-finishes into the final termina
         ?.getAttribute('data-connected')
     ).toBe('true');
     f.pointer('pointerup', 7);
-    expect(
-      numberlinkPuzzleContent.rules.complete(f.definition, f.state())
-    ).toBe(true);
+    expect(numberlinkPuzzlePacks.rules.complete(f.definition, f.state())).toBe(
+      true
+    );
   } finally {
     f.view.unmount();
   }

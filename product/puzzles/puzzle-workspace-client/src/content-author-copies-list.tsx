@@ -14,7 +14,7 @@ import type {
   ContentDraft,
 } from '@product/game-puzzle-shared/content-types';
 import { useContentText } from '@product/moderation-client/use-content-text';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { byContentId } from '@product/puzzle-draft-client/use-content-pages';
 import { Continuation } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
@@ -170,7 +170,7 @@ export function ContentAuthorCopiesList(props: {
   onSelect: (draftId: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const text = useContentText();
   const copies = createMemo(() =>
     data

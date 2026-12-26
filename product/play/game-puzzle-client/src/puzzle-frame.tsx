@@ -3,9 +3,9 @@ import { LINKED_PUZZLE_PARAM } from '@product/game-puzzle-shared/puzzle-link';
 import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import type { JSX } from '@solidjs/web';
 import { createEffect, untrack } from 'solid-js';
-import type { GamePuzzlesClient } from './puzzle-client';
+import type { PuzzleFeedClient } from './puzzle-feed-client';
+import { PuzzleGameProvider } from './puzzle-feed-game-context';
 import { PuzzleFeedProvider } from './puzzle-feed-provider';
-import { PuzzleGameProvider } from './puzzle-game-context';
 import { PUZZLE_SCREEN } from './puzzle-screens';
 import { PuzzleStatsReturnContext } from './puzzle-stats-return';
 import { ReconcilePuzzleResult } from './reconcile-puzzle-result';
@@ -19,9 +19,9 @@ function LinkedPuzzle(): JSX.Element {
     () =>
       params()[LINKED_PUZZLE_PARAM] !== undefined &&
       isDriver() &&
-      gameScreen.screen() !== PUZZLE_SCREEN.puzzle,
+      gameScreen.screen() !== PUZZLE_SCREEN.puzzleFeed,
     (elsewhere) => {
-      if (elsewhere) untrack(() => gameScreen.show(PUZZLE_SCREEN.puzzle));
+      if (elsewhere) untrack(() => gameScreen.show(PUZZLE_SCREEN.puzzleFeed));
     }
   );
   return null;
@@ -33,11 +33,11 @@ function LinkedPuzzle(): JSX.Element {
  */
 export function PuzzleFrame(props: {
   readonly gameId: string;
-  readonly puzzles: GamePuzzlesClient;
+  readonly puzzleFeed: PuzzleFeedClient;
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <PuzzleGameProvider gameId={props.gameId} client={props.puzzles}>
+    <PuzzleGameProvider gameId={props.gameId} client={props.puzzleFeed}>
       <PuzzleFeedProvider>
         <PuzzleStatsReturnContext.Provider value={{ place: null }}>
           <LinkedPuzzle />
@@ -54,10 +54,10 @@ export function PuzzleFrame(props: {
  */
 export function PuzzleSessionEffects(props: {
   readonly gameId: string;
-  readonly puzzles: GamePuzzlesClient;
+  readonly puzzleFeed: PuzzleFeedClient;
 }): JSX.Element {
   return (
-    <PuzzleGameProvider gameId={props.gameId} client={props.puzzles}>
+    <PuzzleGameProvider gameId={props.gameId} client={props.puzzleFeed}>
       <ReconcilePuzzleResult />
     </PuzzleGameProvider>
   );

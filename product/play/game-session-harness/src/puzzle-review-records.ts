@@ -31,7 +31,7 @@ export async function readPuzzleReview(
   try {
     const ui = await actorUi(s, actorId);
     const parts = stripProbe(
-      await ui.get(Handles.chessPuzzleReviewTest).text()
+      await ui.get(Handles.puzzleFeedReviewTest).text()
     ).split('|');
     if (parts.length < 4) return null;
     const move = Number.parseInt(parts[0] ?? '', 10);
@@ -50,7 +50,7 @@ export async function readPuzzleReviewPosition(
   try {
     const ui = await actorUi(s, actorId);
     const position = stripProbe(
-      await ui.get(Handles.chessPuzzleReviewTestFen).text()
+      await ui.get(Handles.puzzleFeedReviewTestPosition).text()
     );
     return position.length > 0 ? position : null;
   } catch {
@@ -63,7 +63,7 @@ export async function readPuzzleReviewMoves(
   actorId: string
 ): Promise<readonly string[]> {
   const ui = await actorUi(s, actorId);
-  const texts = await readListedRows(ui, Handles.chessPuzzleMovePly);
+  const texts = await readListedRows(ui, Handles.puzzleFeedMovePly);
   return texts.map((text) => moveChipText(text));
 }
 
@@ -81,8 +81,8 @@ export const openPuzzleReviewFromLog = scenarioAction({
     const ui = await actorUi(s, actorId);
     await Promise.resolve(openPuzzleStatsPlace.act(s, actorId, 'log'));
     await ui.get(Handles.chessGameLogRow(puzzleId)).tap({ timeoutMs: WAIT_MS });
-    const frame = ui.get(Handles.chessPuzzleBoardFrame);
-    const board = ui.get(Handles.chessPuzzleReviewBoard);
+    const frame = ui.get(Handles.puzzleFeedBoardFrame);
+    const board = ui.get(Handles.puzzleFeedReviewBoard);
     await pollUntil(
       s,
       async () => {
@@ -104,7 +104,7 @@ export const useReviewControl = scenarioAction({
     const ui = await actorUi(s, actorId);
     const target = await reachPuzzleCommand(
       ui,
-      Handles.chessPuzzleMoveNav(control)
+      Handles.puzzleFeedMoveNav(control)
     );
     await target.tap({ timeoutMs: WAIT_MS });
     await s.session.waitForIdle();
@@ -115,7 +115,7 @@ export const chooseReviewMove = scenarioAction({
   name: 'chooseReviewMove',
   act: async (s, actorId: string, move: number) => {
     const ui = await actorUi(s, actorId);
-    await ui.get(Handles.chessPuzzleMovePly(move - 1)).tap({
+    await ui.get(Handles.puzzleFeedMovePly(move - 1)).tap({
       timeoutMs: WAIT_MS,
     });
     await s.session.waitForIdle();
@@ -135,7 +135,7 @@ export const flickReview = scenarioAction({
   name: 'flickReview',
   act: async (s, actorId: string, direction: 'back' | 'forward') => {
     const ui = await actorUi(s, actorId);
-    const board = ui.get(Handles.chessPuzzleReviewBoard);
+    const board = ui.get(Handles.puzzleFeedReviewBoard);
     await board.layout();
     const from = direction === 'forward' ? 0.85 : 0.15;
     const to = direction === 'forward' ? 0.15 : 0.85;

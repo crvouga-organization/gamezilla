@@ -16,7 +16,7 @@ import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import type {
   PuzzleFeedSettingsModel,
   PuzzleFeedThemes,
-} from './puzzle-play-screen-model';
+} from './puzzle-feed-play-screen-model';
 
 const NO_THEMES: PuzzleFeedThemes = { choices: [], label: (theme) => theme };
 
@@ -67,7 +67,7 @@ function ThemeOptions(props: {
         options={props.shown().map((theme) => ({
           key: theme,
           label: props.themes().label(theme),
-          testid: Handles.chessPuzzleFeedThemeOption(theme),
+          testid: Handles.puzzleFeedThemeOption(theme),
         }))}
         value={props.chosen()}
         change={(shownChosen) =>
@@ -121,7 +121,7 @@ export function PuzzleFeedThemesView(props: {
           onEdit={setQuery}
           placeholder={t`Search themes…`}
           accessibleName={t`Search themes…`}
-          dataSet={{ testid: Handles.chessPuzzleFeedThemeSearch }}
+          dataSet={{ testid: Handles.puzzleFeedThemeSearch }}
         />
 
         <ThemeOptions

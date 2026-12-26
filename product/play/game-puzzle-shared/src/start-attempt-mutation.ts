@@ -1,6 +1,6 @@
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import {
   consumeQuotaMutation,
   prepareConsume,
@@ -16,7 +16,6 @@ import {
   PERMISSION,
 } from '@product/permissions-shared/permission-catalog';
 import { readContentAttempt } from './attempt-store';
-import { decodePackDefinition } from './content-pack';
 import type { ContentMutationCtx, EditionWithStatus } from './content-store';
 import {
   readEditionWithStatus,
@@ -28,6 +27,7 @@ import {
   createContentAttempt,
   REUSED_ATTEMPT_IDS,
 } from './create-attempt';
+import { decodePackDefinition } from './puzzle-pack';
 
 function requirePackChoice(
   pack: EditionWithStatus | null,
@@ -82,7 +82,7 @@ async function startNewAttemptWithQuota(
 }
 
 export const startPuzzleAttemptMutation = (
-  puzzleContents: PuzzleContentCatalog
+  puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'startPuzzleAttempt',
@@ -100,7 +100,7 @@ export const startPuzzleAttemptMutation = (
       void readContentAttempt(tx, args.attemptId).catch(() => undefined);
     },
     async run(baseCtx, args) {
-      const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
+      const ctx: ContentMutationCtx = { ...baseCtx, puzzlePacksCatalog };
       const consumeArgs = puzzlePlayConsumeArgs(args.attemptId);
       consumeQuotaMutation.readAhead?.(ctx.tx, consumeArgs, ctx.env);
       const [permissions, revision, pack, existingAttempt] = await Promise.all([

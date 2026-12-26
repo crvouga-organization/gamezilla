@@ -6,11 +6,11 @@ import {
   arrangeUnpublishedPack,
   saveNamedPackOrder,
 } from '@product/game-puzzle-harness/named-pack-actions';
-import { publishPackDraft } from '@product/game-puzzle-harness/pack-actions';
+import { publishPackDraft } from '@product/game-puzzle-harness/puzzle-pack-actions';
 import {
   packEditionOrders,
   publishedPackOrder,
-} from '@product/game-puzzle-harness/pack-observations';
+} from '@product/game-puzzle-harness/puzzle-pack-observations';
 import { Given, Then, When } from './world';
 
 Given(

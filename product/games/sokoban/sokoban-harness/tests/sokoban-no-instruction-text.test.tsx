@@ -4,12 +4,12 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { SokobanPlayerView as SokobanPlayer } from '@product/sokoban-client/sokoban-player';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 
 const CORRIDOR = JSON.stringify({ format: 1, rows: ['#@$ .'] });
 
 test('the board carries no instruction paragraph, on a phone or anywhere', () => {
-  const start = sokobanPuzzleContent.rules.initial(CORRIDOR);
+  const start = sokobanPuzzlePacks.rules.initial(CORRIDOR);
   if (!start.accepted) throw new Error('corridor refused');
   const time = createHarnessClock();
   const view = renderWithI18n(() => (

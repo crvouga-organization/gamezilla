@@ -126,13 +126,13 @@ export const previewPuzzleFeedChoice = scenarioAction({
     if (choice === undefined) throw new Error(`no feed choice ${name}`);
     await Promise.resolve(setPuzzleFeedMode.act(s, actor, 'auto'));
     await adjustStepper(s, actor, {
-      prefix: Handles.chessPuzzleFeedOffsetValue.replace(/-value$/, ''),
+      prefix: Handles.puzzleFeedOffsetValue.replace(/-value$/, ''),
       target: choice.offset,
     });
     await Promise.resolve(setPuzzleFeedMode.act(s, actor, choice.mode));
     if (choice.mode === 'custom')
       await adjustStepper(s, actor, {
-        prefix: Handles.chessPuzzleFeedCustomRatingValue.replace(/-value$/, ''),
+        prefix: Handles.puzzleFeedCustomRatingValue.replace(/-value$/, ''),
         target: choice.target,
       });
     await Promise.resolve(setPuzzleFeedHistory.act(s, actor, choice.history));

@@ -6,7 +6,7 @@ import type {
 } from '@product/game-puzzle-shared/opponent-stager';
 import { createPuzzleOpponentStager } from '@product/game-puzzle-shared/opponent-stager';
 import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 
 export type PuzzleOpponentMoveStage = OpponentStagerSnapshot;
 

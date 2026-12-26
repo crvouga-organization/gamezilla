@@ -15,8 +15,8 @@ const pinnedExamples = new Set([
   'product-cardtable--states dark',
   'product-bug-report--describe-and-send dark',
   'screens-matchmaking-result--open-moves dark',
-  'screens-puzzles-result--unrated dark',
-  'screens-puzzles-import--open-source dark-1440',
+  'screens-puzzle-feed-result--unrated dark',
+  'screens-puzzle-feed-import--open-source dark-1440',
   'product-bug-report-surface--pinned-and-marked-up dark',
   'screens-games-light-cycles-stage--round-over dark-1440',
   'screens-games-battleship-review--replay-moves dark',
@@ -79,10 +79,10 @@ test('primitives-sparkline--states dark', async ({ page }) => {
 });
 
 // regression: desktop-puzzle-import-story-loses-screen
-test('screens-puzzles-import--open-source dark-1440', async ({ page }) => {
+test('screens-puzzle-feed-import--open-source dark-1440', async ({ page }) => {
   await verifyBoardRegression(
     page,
-    'screens-puzzles-import--open-source',
+    'screens-puzzle-feed-import--open-source',
     1440
   );
   await expect(page.getByTestId('puzzle-source-saved')).toBeVisible();
@@ -120,10 +120,10 @@ test('storybook integration: product-bug-report--describe-and-send dark', async 
 });
 
 // regression: puzzle-result-details-inaccessible-by-keyboard
-test('storybook integration: screens-puzzles-result--unrated dark', async ({
+test('storybook integration: screens-puzzle-feed-result--unrated dark', async ({
   page,
 }) => {
-  await verifyBoardRegression(page, 'screens-puzzles-result--unrated', 390);
+  await verifyBoardRegression(page, 'screens-puzzle-feed-result--unrated', 390);
 });
 
 // regression: nightly-battleship-replay-resizes-board

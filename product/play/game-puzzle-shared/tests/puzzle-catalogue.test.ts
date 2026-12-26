@@ -15,11 +15,9 @@ import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
-import { PUZZLE_POOL_BAND_ROW_LIMIT } from '@product/game-puzzle-shared/feed-config';
-import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/next-puzzle-selection';
 import {
-  chessPuzzleNearest,
-  chessPuzzlePool,
+  puzzleFeedNearestQuery,
+  puzzleFeedPoolQuery,
 } from '@product/game-puzzle-shared/pool-query';
 import type { CataloguePuzzle } from '@product/game-puzzle-shared/puzzle-catalogue';
 import {
@@ -27,6 +25,8 @@ import {
   insertNewCatalogueRows,
   upsertCatalogueRows,
 } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { PUZZLE_POOL_BAND_ROW_LIMIT } from '@product/game-puzzle-shared/puzzle-feed-config';
+import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-selection';
 import {
   isPuzzleNamespace,
   puzzleNamespaceOf,
@@ -34,7 +34,7 @@ import {
 } from '@product/game-puzzle-shared/puzzle-namespace';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
-  chessPuzzlePlayerMoves,
+  puzzleMovesAfterOpponentSetup,
   ratePuzzleAttemptMutation,
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { PUZZLE_SCORE_PERMILLE } from '@product/game-puzzle-shared/rating';
@@ -188,7 +188,9 @@ async function writeCatalogue(db: SqlClient): Promise<void> {
   ]);
 }
 
-type CatalogueQuery = typeof chessPuzzlePool | typeof chessPuzzleNearest;
+type CatalogueQuery =
+  | typeof puzzleFeedPoolQuery
+  | typeof puzzleFeedNearestQuery;
 
 function catalogueIds(
   tables: Readonly<Record<string, readonly QueryRow[]>>
@@ -200,10 +202,11 @@ async function poolIds(
   db: SqlClient,
   params: Readonly<Record<string, unknown>>
 ): Promise<string[]> {
-  const parsed = await chessPuzzlePool.params?.['~standard'].validate(params);
+  const parsed =
+    await puzzleFeedPoolQuery.params?.['~standard'].validate(params);
   if (parsed === undefined || parsed.issues !== undefined)
     throw new Error(`invalid params: ${JSON.stringify(params)}`);
-  const tables = await chessPuzzlePool.run(
+  const tables = await puzzleFeedPoolQuery.run(
     { db: { query: rowsOf(db) }, env: env() },
     parsed.value
   );
@@ -215,10 +218,10 @@ async function nearestIds(
   params: Readonly<Record<string, unknown>>
 ): Promise<string[]> {
   const parsed =
-    await chessPuzzleNearest.params?.['~standard'].validate(params);
+    await puzzleFeedNearestQuery.params?.['~standard'].validate(params);
   if (parsed === undefined || parsed.issues !== undefined)
     throw new Error(`invalid params: ${JSON.stringify(params)}`);
-  const tables = await chessPuzzleNearest.run(
+  const tables = await puzzleFeedNearestQuery.run(
     { db: { query: rowsOf(db) }, env: env() },
     parsed.value
   );
@@ -254,7 +257,7 @@ describe.each([
       'pile/7',
       'pile/8',
     ]);
-    expect(await refuses(chessPuzzlePool, { namespace: 'p%/' })).toBe(true);
+    expect(await refuses(puzzleFeedPoolQuery, { namespace: 'p%/' })).toBe(true);
   });
 });
 
@@ -285,7 +288,7 @@ test('the capped puzzle pool has the same hash on Postgres and SQLite with missi
     await seedPoolCutoff(postgres);
 
     const params = { ratingMin: 1200, ratingMax: 1599, namespace: '' };
-    const localRows = await chessPuzzlePool.run(
+    const localRows = await puzzleFeedPoolQuery.run(
       { db: { query: rowsOf(sqlite) }, env: env() },
       params
     );
@@ -298,13 +301,13 @@ test('the capped puzzle pool has the same hash on Postgres and SQLite with missi
     const result = await runQuery(
       {
         db: postgres,
-        registry: { [chessPuzzlePool.name]: chessPuzzlePool },
+        registry: { [puzzleFeedPoolQuery.name]: puzzleFeedPoolQuery },
         auth: env(),
         nextCheckpoint: () => '1',
         onTruncated: (clip) => truncations.push(clip.queryName),
       },
       {
-        name: chessPuzzlePool.name,
+        name: puzzleFeedPoolQuery.name,
         params,
         lastHash: hashQueryTables(localPrefix),
       }
@@ -351,7 +354,7 @@ async function seedProgressLine(
   puzzleId: string,
   moves: string
 ): Promise<void> {
-  const playerMoves = chessPuzzlePlayerMoves(moves);
+  const playerMoves = puzzleMovesAfterOpponentSetup(moves);
   for (let index = 0; index < playerMoves.length; index += 1) {
     const uci = playerMoves[index];
     if (uci === undefined) continue;

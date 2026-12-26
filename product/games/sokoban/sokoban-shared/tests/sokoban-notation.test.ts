@@ -9,7 +9,7 @@ import {
   readSokobanNotation,
   writeSokobanNotation,
 } from '@product/sokoban-shared/sokoban-notation';
-import { sokobanPuzzleContent as game } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks as game } from '@product/sokoban-shared/sokoban-puzzle-packs';
 
 const layout = '6#/##3-#/#-.--#/#--$-#/#-@--#/6#';
 const layers = 'bridge=D3;item=key@E3;player2=B3;teleport=C3,F3';

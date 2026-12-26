@@ -7,7 +7,7 @@ import {
   PUZZLE_RATING_DEFAULT_RD,
 } from '@product/game-puzzle-shared/rating';
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 
 type PuzzleProfileRatingsRow = {
   readonly rating: number | null;

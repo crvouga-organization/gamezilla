@@ -4,7 +4,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { SokobanPlayerView as SokobanPlayer } from '@product/sokoban-client/sokoban-player';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -12,7 +12,7 @@ const CORNER = JSON.stringify({
   format: 1,
   rows: ['######', '# $@.#', '#    #', '######'],
 });
-const rules = sokobanPuzzleContent.rules;
+const rules = sokobanPuzzlePacks.rules;
 function initial(definition: string): string {
   const result = rules.initial(definition);
   if (!result.accepted) throw new Error('Invalid fixture');

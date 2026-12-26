@@ -19,13 +19,13 @@ import {
   assertStablePuzzleRectangle,
   checkPuzzleFirstRank,
 } from './chess-puzzle-bounds.example';
+import { chessFeedThemes } from './chess-puzzle-feed-client';
 import {
   ChessPuzzleJourney,
   StoryChessPuzzleBoard,
   withChessPreferences,
   withChessPuzzleBoardContext,
 } from './chess-puzzle-story.example';
-import { chessFeedThemes } from './chess-puzzles-client';
 import { ChessStudy } from './chess-study';
 import { puzzleRectangle } from './puzzle-rectangle.example';
 
@@ -168,7 +168,7 @@ export const SolutionShown: Story = {
     await assertPuzzleBounds(canvasElement);
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByTestId('chess-puzzle-status-label')
+      canvas.getByTestId('puzzle-feed-status-label')
     ).toHaveTextContent('Solution shown');
     await expect(canvas.queryByText('Failed')).toBeNull();
     await expect(
@@ -411,7 +411,7 @@ export const Reviewing: Story = {
           sound={false}
           syncKey={3}
           onAction={() => undefined}
-          testId="chess-puzzle-review-board"
+          testId="puzzle-feed-review-board"
           setup={null}
           hand={null}
           committed={[]}

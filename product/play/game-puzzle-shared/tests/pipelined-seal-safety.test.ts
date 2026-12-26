@@ -17,7 +17,7 @@ import { openSaveWave } from '@platform/sync-engine-server/save-wave';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
 import { ATTEMPT_TOPIC_MAP } from '@product/game-puzzle-shared/attempt-topic-map';
 import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
@@ -47,8 +47,8 @@ const billingSubscriptions = defineTable({
 });
 
 const NOW_MS = Date.parse('2026-12-21T18:23:35.000Z');
-const CATALOG = createPuzzleContentCatalog([
-  { id: 'pile', puzzleContent: pileContent() },
+const CATALOG = createPuzzlePacksCatalog([
+  { id: 'pile', puzzlePacks: pileContent() },
 ]);
 
 const TOPIC_MAP = defineTopicMap({

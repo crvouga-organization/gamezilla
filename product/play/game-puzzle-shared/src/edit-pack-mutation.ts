@@ -5,10 +5,10 @@ import {
   requireAuthorOfDocument,
   scopedMutationDecider,
 } from './content-author-access';
-import { decodePackDefinition } from './content-pack';
 import { requireDraftOf } from './content-store';
 import { contentBody, contentId } from './content-types';
-import { editPackDefinition, packEditSchema } from './pack-edit';
+import { decodePackDefinition } from './puzzle-pack';
+import { editPackDefinition, packEditSchema } from './puzzle-pack-edit';
 import {
   readContentDocumentCached,
   readContentDraftPairCached,

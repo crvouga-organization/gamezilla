@@ -2,7 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import type {
   BundledPuzzle,
   BundledPuzzlePack,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 
 export function lesson(
   [id, title, description, definition, width, paths, difficulty = 'Easy']: [

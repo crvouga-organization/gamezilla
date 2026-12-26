@@ -427,7 +427,7 @@ When(
       )
     );
     const theme = required(
-      turnGameOf(w).client.puzzles?.themes?.choices.find(
+      turnGameOf(w).client.puzzleFeed?.themes?.choices.find(
         (choice) => !pooled.has(choice)
       ),
       'a theme of the game no puzzle has'

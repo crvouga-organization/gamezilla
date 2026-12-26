@@ -19,8 +19,9 @@ const STORY_GAME_TITLES: readonly (readonly [string, string])[] = [
 ];
 
 function storySpaceTitle(family: string): string {
-  if (family.startsWith('screens-puzzles')) return 'Chess';
-  if (family.startsWith('screens-puzzle-packs')) return 'Puzzle packs';
+  if (family.startsWith('screens-puzzle-feed-')) return 'Puzzle Feed';
+  if (family === 'screens-puzzle-challenges') return 'Puzzle Challenges';
+  if (family.startsWith('screens-puzzle-packs')) return 'Puzzle Packs';
   if (family === 'screens-game-home-how-to-play') return 'Quoridor';
   const game = STORY_GAME_TITLES.find(([slug]) =>
     family.startsWith(`screens-games-${slug}`)
@@ -43,6 +44,8 @@ const TAB_ROUTES: Readonly<Record<string, string>> = {
 };
 
 const STACK_ROUTES: Readonly<Record<string, string>> = {
+  'screens-daily-puzzles': '/daily',
+  'screens-daily-puzzle-archive': '/daily/story-game',
   'screens-settings-index': '/more',
   'screens-settings-performance': '/more/performance',
   'screens-settings-about': '/more/about',
@@ -70,7 +73,7 @@ const STACK_ROUTES: Readonly<Record<string, string>> = {
   'screens-inspector-client-sql': '/client/sql',
   'screens-shell-sso-callback': '/sso-callback',
   'screens-matchmaking-link': '/chess/multiplayer',
-  'screens-puzzles-link': '/chess/puzzle/story-puzzle',
+  'screens-puzzle-feed-link': '/chess/puzzle/story-puzzle',
   'screens-space-join': '/space/story-room',
   'screens-space-stopped': '/space/story-room',
   'screens-space-unreachable': '/space/story-room',
@@ -90,9 +93,9 @@ const SPACE_FAMILIES = [
   'screens-game-home',
   'screens-game-sessions-',
   'screens-history-',
-  'screens-puzzles-',
+  'screens-puzzle-feed-',
   'screens-puzzle-packs-',
-  'screens-space-puzzles-',
+  'screens-puzzle-challenges',
 ];
 
 const SELF_FRAMED_SPACE_BODIES = new Set(['screens-space-home']);

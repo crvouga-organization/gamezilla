@@ -1,15 +1,15 @@
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { ContentExperience } from '@product/game-puzzle-client/content-experience';
 import type { ContentSection } from '@product/game-puzzle-client/content-places';
 import type {
-  PuzzleContentClient,
   PuzzleEditorProps,
-  PuzzlePlayerProps,
-} from '@product/game-puzzle-client/puzzle-content-client';
+  PuzzlePackPlayerProps,
+  PuzzlePacksClient,
+} from '@product/game-puzzle-client/puzzle-packs-client';
+import { PuzzlePacksExperience } from '@product/game-puzzle-client/puzzle-packs-experience';
 import {
   SpacesNavProvider,
   useSpacesNavBack,
@@ -18,7 +18,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
-import { examplePuzzleContent } from './example-app-rules';
+import { examplePuzzlePacks } from './example-app-rules';
 
 function CountingEditor(props: PuzzleEditorProps): JSX.Element {
   return (
@@ -33,9 +33,9 @@ function CountingEditor(props: PuzzleEditorProps): JSX.Element {
   );
 }
 
-function CountingPlayer(props: PuzzlePlayerProps): JSX.Element {
+function CountingPlayer(props: PuzzlePackPlayerProps): JSX.Element {
   const canStep = (action: string): boolean =>
-    examplePuzzleContent.rules.apply(props.definition, props.state, action)
+    examplePuzzlePacks.rules.apply(props.definition, props.state, action)
       .accepted;
   return (
     <Section purpose="form">
@@ -60,7 +60,7 @@ function CountingPlayer(props: PuzzlePlayerProps): JSX.Element {
   );
 }
 
-export const countingContentClient: PuzzleContentClient = {
+export const countingContentClient: PuzzlePacksClient = {
   cues: () => [],
   Player: CountingPlayer,
   frame: { stats: { remaining: () => 'Steps left' }, turnStatus: () => null },
@@ -84,7 +84,7 @@ const SECTIONS: readonly {
   screen: string;
   title: string;
 }[] = [
-  { section: 'play', screen: 'puzzle-library', title: 'Play puzzles' },
+  { section: 'play', screen: 'puzzle-library', title: 'Puzzle Packs' },
   { section: 'build', screen: 'puzzle-build', title: 'Build puzzles' },
   { section: 'history', screen: 'puzzle-history', title: 'History and stats' },
 ];
@@ -111,8 +111,8 @@ function ExampleChoices(props: {
 export function ContentExampleClient(props: {
   gameId: string;
   title: string;
-  content: PuzzleContent;
-  client: PuzzleContentClient;
+  content: PuzzlePacks;
+  client: PuzzlePacksClient;
 }): JSX.Element {
   const [section, setSection] = createSignal<ContentSection | null>(null);
   return (
@@ -124,7 +124,7 @@ export function ContentExampleClient(props: {
         fallback={<ExampleChoices onChoose={setSection} />}
       >
         {(open) => (
-          <ContentExperience
+          <PuzzlePacksExperience
             gameId={props.gameId}
             title={props.title}
             content={props.content}

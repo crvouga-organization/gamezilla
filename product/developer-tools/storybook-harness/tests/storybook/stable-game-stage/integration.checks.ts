@@ -307,7 +307,7 @@ test.describe('game menu and puzzle stage evidence', () => {
       'screens-matchmaking-searching--searching',
       '[data-testid="multiplayer-screen"]',
     ],
-    ['screens-puzzles-stage--solving', '[data-component="PuzzleBoard"]'],
+    ['screens-puzzle-feed-stage--solving', '[data-component="PuzzleBoard"]'],
     ['screens-games-sokoban-puzzle--in-progress', '[data-testid]'],
     ['screens-games-numberlink-puzzle--in-progress', '[data-testid]'],
   ] as const) {
@@ -333,15 +333,15 @@ for (const [width, height] of [
     test('the puzzle result keeps the exact solving board', async ({
       page,
     }) => {
-      await open(page, 'screens-puzzles-stage--solving');
+      await open(page, 'screens-puzzle-feed-stage--solving');
       const drawing = page.locator('[data-component="PuzzleBoard"]');
       const box = await rect(drawing);
       const before = await dialogueLayout(page);
       await verifyPlayArea(page);
       for (const story of [
-        'screens-puzzles-stage--companion-thinking',
-        'screens-puzzles-stage--long-companion-line',
-        'screens-puzzles-result--solved',
+        'screens-puzzle-feed-stage--companion-thinking',
+        'screens-puzzle-feed-stage--long-companion-line',
+        'screens-puzzle-feed-result--solved',
       ]) {
         await open(page, story);
         await expectFullWidth(page, drawing);

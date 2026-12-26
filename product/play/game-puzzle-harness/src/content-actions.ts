@@ -3,13 +3,13 @@ import { waitUntil } from '@platform/sync-engine-harness/wait-until';
 import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
-  readContentLibrary,
-  workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
-import {
   type ContentBody,
   contentBody,
 } from '@product/game-puzzle-shared/content-types';
+import {
+  readPuzzlePacksLibrary,
+  workingContentDraft,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import type { ContentEditor, ContentHarness } from './content-system';
 
 export function contentClient(s: ContentHarness, id: string): HarnessClient {
@@ -238,7 +238,7 @@ export const openContentDraft = defineAction({
     const id = s.documents.get(title);
     if (id === undefined) throw new Error(`Unknown content example: ${title}`);
     const draft = workingContentDraft(
-      await readContentLibrary(contentClient(s, clientId).db),
+      await readPuzzlePacksLibrary(contentClient(s, clientId).db),
       id
     );
     if (draft === null) {

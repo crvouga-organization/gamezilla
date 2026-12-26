@@ -4,7 +4,7 @@ import {
   useContentGame,
   useContentPlace,
 } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import {
   type BuilderInput,
   useContentAuthorWorkspace,
@@ -24,7 +24,7 @@ function usePuzzleProof(
   writer: ReturnType<typeof useContentAuthorWorkspace>['writer']
 ) {
   const game = useContentGame();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const definition = () => writer.body().definition;
   return createMemo(() => {
     const draft = data

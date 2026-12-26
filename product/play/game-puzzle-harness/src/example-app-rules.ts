@@ -1,4 +1,4 @@
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 
 const targetOf = (definition: string): number | null =>
   /^target:[1-9]$/.test(definition) ? Number(definition.slice(7)) : null;
@@ -13,7 +13,7 @@ const invalid = [
 
 export const EXAMPLE_DAILY_PUZZLES = ['one', 'two', 'three', 'four', 'five'];
 
-const counting: Omit<PuzzleContent, 'rulesVersion'> = {
+const counting: Omit<PuzzlePacks, 'rulesVersion'> = {
   history: 'snapshots',
   daily: [{ firstNumber: 1, puzzleIds: EXAMPLE_DAILY_PUZZLES }],
   rules: {
@@ -56,7 +56,7 @@ const counting: Omit<PuzzleContent, 'rulesVersion'> = {
 
 export type ExampleRules = { version: number };
 
-export function examplePuzzleContentFor(rules: ExampleRules): PuzzleContent {
+export function examplePuzzleContentFor(rules: ExampleRules): PuzzlePacks {
   return {
     ...counting,
     get rulesVersion() {
@@ -65,4 +65,4 @@ export function examplePuzzleContentFor(rules: ExampleRules): PuzzleContent {
   };
 }
 
-export const examplePuzzleContent = examplePuzzleContentFor({ version: 1 });
+export const examplePuzzlePacks = examplePuzzleContentFor({ version: 1 });

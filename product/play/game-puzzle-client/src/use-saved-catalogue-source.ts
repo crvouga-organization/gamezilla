@@ -1,6 +1,6 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import { catalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
 import { createEffect, createMemo, untrack } from 'solid-js';
 
