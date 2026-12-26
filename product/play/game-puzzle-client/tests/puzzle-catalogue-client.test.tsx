@@ -66,7 +66,7 @@ function copy(id: string): CatalogueLoadCopy {
 
 const client = (id: string): CatalogueGameClient => ({
   id,
-  puzzles: { catalogue: copy(id) },
+  puzzleFeed: { catalogue: copy(id) },
 });
 
 function catalogue(
