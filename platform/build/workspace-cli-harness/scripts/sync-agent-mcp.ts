@@ -131,14 +131,25 @@ function codexBlock(): string {
   ].join('\n');
 }
 
+function trimTrailingNewlines(text: string): string {
+  let end = text.length;
+  for (let i = text.length - 1; i >= 0 && text[i] === '\n'; i -= 1) {
+    end = i;
+  }
+  return end === text.length ? text : text.slice(0, end);
+}
+
 function replaceTomlBlock(existing: string, block: string): string {
   const lines = block.trimEnd().split('\n');
   const beginMarker = lines[0] ?? '';
   const endMarker = lines.at(-1) ?? '';
   const begin = existing.indexOf(beginMarker);
   const end = existing.indexOf(endMarker, begin);
-  if (begin === -1 || end < begin)
-    return `${existing.replace(/\n*$/, existing.trim() ? '\n\n' : '')}${block}`;
+  if (begin === -1 || end < begin) {
+    const prefix = trimTrailingNewlines(existing);
+    const separator = existing.trim() ? '\n\n' : '';
+    return `${prefix}${separator}${block}`;
+  }
   return `${existing.slice(0, begin)}${block}${existing
     .slice(end + endMarker.length)
     .replace(/^\n/, '')}`;

@@ -35,8 +35,38 @@ const BANNED_FLAGS: readonly { readonly flag: string; readonly why: string }[] =
   ];
 
 const TEST_FILE = /\.(test|spec)\.(ts|tsx)$/;
-const PULL_REQUEST_SUITE =
-  /^tests\/(?:(?:[\w-]+-)?exploratory(?:-[\w-]+)?|regression)\.test\.ts$/;
+const SUITE_PREFIX = 'tests/';
+const SUITE_SUFFIX = '.test.ts';
+const SUITE_STEM = /^[\w-]+$/;
+const EXPLORATORY_TOKEN = 'exploratory';
+
+function isExploratoryTokenAt(stem: string, index: number): boolean {
+  const end = index + EXPLORATORY_TOKEN.length;
+  const validPrefix = index === 0 || (index >= 2 && stem[index - 1] === '-');
+  const validSuffix =
+    end === stem.length || (end + 2 <= stem.length && stem[end] === '-');
+  return validPrefix && validSuffix;
+}
+
+function hasExploratoryToken(stem: string): boolean {
+  let from = 0;
+  for (let step = 0; step < stem.length; step += 1) {
+    const index = stem.indexOf(EXPLORATORY_TOKEN, from);
+    if (index === -1) return false;
+    if (isExploratoryTokenAt(stem, index)) return true;
+    from = index + EXPLORATORY_TOKEN.length;
+  }
+  return false;
+}
+
+function isPullRequestSuite(file: string): boolean {
+  if (!file.startsWith(SUITE_PREFIX) || !file.endsWith(SUITE_SUFFIX)) {
+    return false;
+  }
+  const stem = file.slice(SUITE_PREFIX.length, -SUITE_SUFFIX.length);
+  if (stem === 'regression') return true;
+  return SUITE_STEM.test(stem) && hasExploratoryToken(stem);
+}
 
 const NATIVE_RUNNERS = [
   'platform/build/workspace-cli-harness/scripts/swift-task.ts test',
@@ -219,7 +249,7 @@ function suitesMissingFromPullRequests(
     )
   );
   return testFiles
-    .filter((file) => PULL_REQUEST_SUITE.test(file) && !reached.has(file))
+    .filter((file) => isPullRequestSuite(file) && !reached.has(file))
     .map(
       (file) =>
         `${file} explores or guards the product but no pull request runs it — name it in "test"; contract parts only run at night`
