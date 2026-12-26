@@ -64,7 +64,6 @@ test('bot strength and time are editable together before starting a game', async
   await using s = await openPlayBots('chess');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('game-session-create').expect.hidden();
-  await s.apply(tap, 'play-bots-black-difficulty');
   await s.apply(tap, 'play-bots-black-difficulty-hard');
   await s.apply(tap, 'game-session-options');
   await s.apply(tap, 'game-session-time');
@@ -81,7 +80,11 @@ test('a rematch starts in one press and a new game is one press from being playe
   await using s = await openPlayBots('chess');
   await s.apply(tap, 'game-session-start');
   const first = await underWay(s);
-  await s.apply(operateGameSession, 'alice', { operation: 'resign' });
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await s.apply(tap, 'play-bots-resign-now');
+  await s.apply(tap, 'game-session-resign-confirm');
+  await ui.get('game-result-close').expect.visible();
+  await ui.get('game-session-resign-done').expect.hidden();
   await s.apply(tap, 'game-session-rematch');
   const rematch = await underWay(s);
   expect(rematch.id).not.toBe(first.id);
@@ -91,6 +94,9 @@ test('a rematch starts in one press and a new game is one press from being playe
   const next = await underWay(s);
   expect([first.id, rematch.id]).not.toContain(next.id);
   expect(next.black.kind).toBe('bot');
+  await s.apply(operateGameSession, 'alice', { operation: 'resign' });
+  await s.apply(tap, 'game-session-back');
+  await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);
 
 test('looking at Play Bots and going back leaves no set-up for the next game', async () => {
@@ -167,7 +173,7 @@ test('Light Cycles configures player count and Arena before setup, including aft
 
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(goBackInGame, 'alice');
-  await s.apply(goBackInGame, 'alice');
+  await ui.get(Handles.gameChoices).expect.visible();
   await s.apply(openGameChoice, 'alice', 'vs-human');
   await s.apply(tap, Handles.gameMode('light-cycles'));
   await s.apply(tap, 'friend-device-local');

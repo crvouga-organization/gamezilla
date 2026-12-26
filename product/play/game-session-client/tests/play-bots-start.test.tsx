@@ -213,7 +213,7 @@ function soloBotSetupPart2(): void {
     );
     const strength = screen.getByTestId('play-bots-black-difficulty');
     expect(strength.textContent).toContain('Medium');
-    fireEvent.click(strength);
+
     fireEvent.click(screen.getByTestId('play-bots-black-difficulty-hard'));
     expect(chosen).toEqual([
       { operation: 'difficulty', side: 'black', difficulty: 'hard' },
@@ -221,15 +221,14 @@ function soloBotSetupPart2(): void {
     expect(filled()).toEqual(['game-session-start']);
     fireEvent.click(screen.getByTestId('game-session-options'));
     expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
-    fireEvent.click(screen.getByTestId('play-bots-opponent-help'));
-    expect(screen.getByText(/I play a steady game/)).toBeVisible();
+    expect(shown('play-bots-opponent-help')).toBe(false);
   });
 }
 
 function soloBotSetupPart3(): void {
-  test("the player's own seat only reads, under the bot", () => {
+  test('solo setup omits the redundant player row', () => {
     mountBots(() => soloSetup());
-    expect(screen.getByTestId('play-bots-white').tagName).not.toBe('BUTTON');
+    expect(shown('play-bots-white')).toBe(false);
     expect(shown('play-bots-white-difficulty-easy')).toBe(false);
   });
 
@@ -390,4 +389,30 @@ describe('pre-setup game options', () => {
     expect(shown('game-session-option-speed')).toBe(true);
     expect(shown('game-session-players')).toBe(false);
   });
+});
+
+test('a fixed difficulty starts without a selector', () => {
+  const chosen: string[] = [];
+  mountBots(() =>
+    entryProps({
+      entry: { clock: false, levels: ['hard'], local: false },
+      onStartBots: async (level) => {
+        if (level) chosen.push(level);
+      },
+    })
+  );
+  expect(shown('play-bots-difficulty')).toBe(false);
+  fireEvent.click(screen.getByTestId('game-session-start'));
+  expect(chosen).toEqual(['hard']);
+});
+
+test('optional variants stay under Game settings', () => {
+  const options = {
+    ...ARENA_OPTIONS,
+    groups: ARENA_OPTIONS.groups.filter((group) => group.id === 'speed'),
+  };
+  mountBots(() => entryProps({ setup: hostSetup({ options }) }));
+  expect(shown('game-session-option-speed')).toBe(false);
+  fireEvent.click(screen.getByTestId('game-session-options'));
+  expect(shown('game-session-option-speed')).toBe(true);
 });

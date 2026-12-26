@@ -29,6 +29,8 @@ test('each rebuild runs once, however many of its files conflicted', () => {
     'product/play/a-client/biome-scope.json',
     'product/play/b-client/biome-scope.json',
     'platform/build/workspace-cli-harness/biome.shared.json',
+    'tsconfig.json',
+    'product/tsconfig.json',
   ]);
   expect(plan.manual).toEqual([]);
   expect(plan.rebuilds).toEqual([['bun', 'run', 'cache:sync']]);
@@ -39,9 +41,10 @@ test('a hand-written lookalike is not treated as generated', () => {
     'docs/bun.lock.md',
     'product/app-shell/app-root-shared/locales/en/messages.ts.bak',
     'biome.json',
+    'apps/stack/tsconfig.json',
   ]);
   expect(plan.generated).toEqual([]);
-  expect(plan.manual).toHaveLength(3);
+  expect(plan.manual).toHaveLength(4);
 });
 
 test('the hint settles each generated file before rebuilding', () => {

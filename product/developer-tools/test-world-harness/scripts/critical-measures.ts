@@ -197,8 +197,6 @@ export function criticalInputs(names: readonly string[]) {
     'bun.lock',
     'bunfig.toml',
     'tsconfig.json',
-    'tsconfig.paths.json',
-    'patches',
     'tsconfig.base.json',
     'package.json',
     'platform/build/workspace-cli-harness/workspace-tools.json',
