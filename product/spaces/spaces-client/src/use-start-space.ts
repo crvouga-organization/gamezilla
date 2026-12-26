@@ -12,6 +12,8 @@ const START_SPACE_MUTATION = deferredModule(
   () => import('@product/spaces-shared/start-space-mutation')
 );
 
+export const preloadStartSpaceMutation = START_SPACE_MUTATION.load;
+
 export type StartSpaceResult =
   | { readonly kind: 'created'; readonly spaceId: string }
   | { readonly kind: 'limited'; readonly decision: Decision };

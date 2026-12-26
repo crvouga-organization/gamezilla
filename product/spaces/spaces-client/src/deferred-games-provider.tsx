@@ -38,6 +38,8 @@ const GAMES_BOOTSTRAP_RUNTIME = deferredModule(
   () => import('./games-bootstrap-runtime')
 );
 
+export const preloadGamesBootstrapRuntime = GAMES_BOOTSTRAP_RUNTIME.load;
+
 function useLoadedBootstrapRuntime(
   ready: () => boolean,
   retryToken: () => number
