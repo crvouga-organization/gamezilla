@@ -201,7 +201,7 @@ for (const width of [375, 1280])
     search('unknown');
     expect(screen.getByText('No matching games')).toBeTruthy();
     search('resign');
-    fireEvent.click(screen.getByRole('tab', { name: /^Lost/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Lost/ }));
     flush();
     fireEvent.click(screen.getByTestId('game-history-record'));
     expect(opened).toEqual(['1']);
@@ -216,7 +216,10 @@ for (const width of [375, 1280])
     () => {
       const { opened, search, back } = mountHistory(width);
       const click = (label: string) => {
-        fireEvent.click(screen.getByText(label));
+        fireEvent.click(
+          screen.queryByRole('button', { name: label }) ??
+            screen.getByText(label)
+        );
         flush();
       };
       click('History menu');
@@ -245,7 +248,10 @@ for (const width of [320, 1280])
     () => {
       const { opened, search, back } = mountHistory(width);
       const click = (label: string) => {
-        fireEvent.click(screen.getByText(label));
+        fireEvent.click(
+          screen.queryByRole('button', { name: label }) ??
+            screen.getByText(label)
+        );
         flush();
       };
       click('History menu');
@@ -337,7 +343,9 @@ test('move searches reuse their index until a game gets a new move list', () => 
 test('opponent groups and an open band track filtered personal games through search changes', () => {
   const { opened, search, back } = mountHistory(320);
   const click = (label: string) => {
-    fireEvent.click(screen.getByText(label));
+    fireEvent.click(
+      screen.queryByRole('button', { name: label }) ?? screen.getByText(label)
+    );
     flush();
   };
   search('@jordan');
@@ -377,10 +385,13 @@ test('retrying a failed bookmark read leaves the search intact until the player 
   flush();
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
   expect(active()).toBe(false);
-  fireEvent.click(screen.getByText('Saved games'));
+  fireEvent.click(screen.getByRole('button', { name: 'Saved games' }));
   flush();
   expect(active()).toBe(true);
-  expect(screen.getByText('Show all games')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Saved games' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
 });
 
 test('show chess-specific search help and open the last ply of a dated PGN fragment', () => {

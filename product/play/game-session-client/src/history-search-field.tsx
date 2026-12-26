@@ -25,11 +25,7 @@ export function HistorySearch(props: {
         meaning="search"
         name="game-history-search"
         accessibleName={t`Search game history`}
-        placeholder={
-          props.history.records.some((row) => row.clock)
-            ? t`Player, moves, clock or ending`
-            : t`Player, move sequence or ending`
-        }
+        placeholder={t`Player or moves`}
         value={props.history.controls.query}
         onEdit={props.history.controls.onQuery}
         dataSet={{ testid: 'game-history-search', sensitive: 'true' }}

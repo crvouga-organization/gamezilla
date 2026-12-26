@@ -97,7 +97,9 @@ function mount(width: number) {
   return { opened, back: controls.back };
 }
 function click(text: string) {
-  fireEvent.click(screen.getByText(text));
+  fireEvent.click(
+    screen.queryByRole('button', { name: text }) ?? screen.getByText(text)
+  );
   flush();
 }
 for (const width of [320, 1280])

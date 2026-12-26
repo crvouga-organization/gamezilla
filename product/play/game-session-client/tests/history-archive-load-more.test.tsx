@@ -60,15 +60,21 @@ function mount(count: number) {
   return () => loads;
 }
 
-for (const count of [5, 6]) {
+for (const count of [1, 5, 6, 24]) {
   test('archive placement of search tools for ' + count + ' games', () => {
     mount(count);
     const list = screen.getByTestId('game-history-records');
     const search = screen.getByLabelText('Search game history');
-    const position = list.compareDocumentPosition(search);
-    expect(Boolean(position & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(
-      count < 6
-    );
+    const chips = screen.getByRole('radiogroup', {
+      name: 'Show games by result',
+    });
+    expect(
+      search.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      chips.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(screen.queryByRole('tablist')).toBeNull();
   });
 }
 

@@ -77,7 +77,9 @@ function mount(width: number) {
 }
 
 function click(text: string) {
-  fireEvent.click(screen.getByText(text));
+  fireEvent.click(
+    screen.queryByRole('button', { name: text }) ?? screen.getByText(text)
+  );
   flush();
 }
 

@@ -70,7 +70,9 @@ function mountArchive(withTakebacks = false) {
 }
 
 function click(label: string) {
-  fireEvent.click(screen.getByText(label));
+  fireEvent.click(
+    screen.queryByRole('button', { name: label }) ?? screen.getByText(label)
+  );
   flush();
 }
 
@@ -126,7 +128,7 @@ test('older records without takeback data have no label or takeback filter', () 
     expect(row.textContent).not.toContain('Takeback');
 });
 
-test('takebacks combine with result tabs, move search, totals and replay at the matched move', () => {
+test('takebacks combine with result chips, move search, totals and replay at the matched move', () => {
   const { opened } = mountArchive(true);
   const rows = () => screen.getAllByTestId('game-history-record');
   const totals = () => screen.getByTestId('game-history-statistics');
@@ -140,7 +142,7 @@ test('takebacks combine with result tabs, move search, totals and replay at the 
   expect(totals()).toHaveAttribute('data-wins', '1');
   expect(totals()).toHaveAttribute('data-losses', '1');
   expect(totals()).toHaveAttribute('data-draws', '0');
-  fireEvent.click(screen.getByRole('tab', { name: /^Lost/ }));
+  fireEvent.click(screen.getByRole('radio', { name: /^Lost/ }));
   flush();
   expect(screen.getByTestId('game-history-record').textContent).toContain(
     'bot'
@@ -152,7 +154,7 @@ test('takebacks combine with result tabs, move search, totals and replay at the 
   expect(opened).toEqual(['bot@2']);
   click('All games');
   expect(rows()).toHaveLength(3);
-  fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'All' }));
   flush();
   search('');
   expect(rows()).toHaveLength(6);

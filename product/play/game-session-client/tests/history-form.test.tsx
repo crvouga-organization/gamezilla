@@ -115,7 +115,10 @@ for (const width of [320, 1280]) {
         'Form',
         'Longest winning run',
       ]) {
-        fireEvent.click(screen.getByText(label));
+        fireEvent.click(
+          screen.queryByRole('button', { name: label }) ??
+            screen.getByText(label)
+        );
         flush();
       }
       const games = screen.getAllByTestId('game-history-record');

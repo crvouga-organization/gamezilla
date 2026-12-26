@@ -26,6 +26,7 @@ import {
   NoSavedGames,
   OlderGames,
   type SavedGames,
+  SavedGamesControl,
 } from './archive-controls';
 import { HistoryPlayers, OutcomeBadge, PlayerNames } from './history-players';
 
@@ -37,7 +38,6 @@ import { type GameType, useGameType } from './history-game-type';
 import { Performance, type PerformanceView } from './history-performance';
 import type { PositionIndex } from './history-position-scan';
 import { type RatingSample, ratingText, validDelta } from './history-ratings';
-import { HistorySearch } from './history-search-field';
 import { type HistoryQuery, useHistorySearch } from './use-history-search';
 
 export type GameHistoryPlayer = {
@@ -288,6 +288,7 @@ function RecordRow(props: {
 }
 
 function ResultFilter(props: {
+  bookmarks: SavedGames | undefined;
   totals: HistoryData['statistics'];
   readonly teams: boolean;
   readonly filter: HistoryFilter;
@@ -298,6 +299,7 @@ function ResultFilter(props: {
     <GameListFilter<HistoryFilter>
       label={t`Show games by result`}
       testId="game-history-filter"
+      additional={<SavedGamesControl bookmarks={props.bookmarks} />}
       topics={[
         { value: 'all', label: t`All` },
         { value: 'won', label: t`Won`, badge: props.totals.wins },
@@ -490,23 +492,12 @@ function HistoryBrowser(props: {
       searching={searching()}
     />
   );
-  const shortList = () =>
-    props.history.records.length > 0 &&
-    props.history.records.length < 6 &&
-    !props.history.controls.performance &&
-    !props.history.controls.line;
-  const tools = () => (
-    <>
-      <HistorySearch history={props.history} />
-      <ListFilters history={props.history} hasTypes={type.available()}>
-        {type.control()}
-      </ListFilters>
-    </>
-  );
   return (
     <>
       {props.history.modeControl?.()}
-      <Show when={!shortList()}>{tools()}</Show>
+      <ListFilters history={props.history} hasTypes={type.available()}>
+        {type.control()}
+      </ListFilters>
       <Show when={ready()} fallback={<SearchProgress />}>
         <Performance history={props.history} rows={matches()} records={records}>
           <HistoryGames
@@ -517,7 +508,6 @@ function HistoryBrowser(props: {
             records={records}
           />
         </Performance>
-        <Show when={shortList()}>{tools()}</Show>
         <OlderGames
           loading={props.history.loading}
           onLoadMore={props.history.onLoadMore}
@@ -591,11 +581,13 @@ function HistoryResults(props: {
       <Show
         when={
           props.history.records.length > 0 ||
+          props.history.bookmarks?.active() ||
           props.history.controls.filter !== 'all'
         }
         fallback={rows('all')}
       >
         <ResultFilter
+          bookmarks={props.history.bookmarks}
           totals={props.totals}
           teams={props.history.records.some((row) => row.outcome === 'team')}
           filter={props.history.controls.filter}

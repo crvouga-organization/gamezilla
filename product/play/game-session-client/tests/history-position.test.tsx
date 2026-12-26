@@ -96,7 +96,9 @@ function mountRows(
 
 function choose(...labels: string[]) {
   for (const label of labels) {
-    fireEvent.click(screen.getByText(label));
+    fireEvent.click(
+      screen.queryByRole('button', { name: label }) ?? screen.getByText(label)
+    );
     flush();
   }
 }

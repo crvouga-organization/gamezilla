@@ -95,7 +95,7 @@ export const EarlierWeekOfOneGame: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('tab', { name: 'Connect Four' })
+      await canvas.findByRole('radio', { name: 'Connect Four' })
     );
     await userEvent.click(canvas.getByText('Previous active week'));
     await expect(await canvas.findByText('Newer week')).toBeVisible();

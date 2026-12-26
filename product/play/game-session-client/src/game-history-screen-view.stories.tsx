@@ -247,8 +247,9 @@ export const FilteredLost: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: /^Lost/ }));
-    await expect(canvas.queryAllByText('Won')).toHaveLength(1);
+    await userEvent.click(await canvas.findByRole('radio', { name: /^Lost/ }));
+    await expect(canvas.getByRole('radio', { name: /^Lost/ })).toBeChecked();
+    await expect(canvas.queryAllByText('Won')).toHaveLength(0);
   },
 };
 
@@ -260,7 +261,7 @@ export const FilteredEmpty: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: /^Draws/ }));
+    await userEvent.click(await canvas.findByRole('radio', { name: /^Draws/ }));
     await expect(
       await canvas.findByTestId('game-history-filter-empty')
     ).toBeVisible();

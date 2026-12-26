@@ -7,13 +7,20 @@ import {
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  Choice,
+  ChoiceOption,
+} from '@platform/ui-semantic-client/semantic-selection';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import {
+  GameListMenu,
+  GameListSearch,
+} from '@product/game-ui-client/return-to-game';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { GameHistoryScreenViewProps } from './game-history-screen-view';
 import { personalGame } from './history-explorer';
-import { SearchTipsAction } from './history-search-field';
+import { HistorySearch, SearchTipsAction } from './history-search-field';
 
 export type SavedGames = {
   active: () => boolean;
@@ -39,27 +46,36 @@ export function NoSavedGames() {
     />
   );
 }
-function SavedGamesControl(props: { bookmarks: SavedGames | undefined }) {
+/** A saved-only filter that stays available when the last bookmark is removed. */
+export function SavedGamesControl(props: {
+  bookmarks: SavedGames | undefined;
+}) {
   return (
     <Show when={props.bookmarks}>
       {(saved) => (
         <>
-          <Action
-            purpose="support"
-            scope="item"
-            label={
-              saved().loadFailed()
-                ? t`Retry loading saved games`
-                : saved().active()
-                  ? t`Show all games`
-                  : t`Saved games`
+          <Show
+            when={saved().loadFailed()}
+            fallback={
+              <ChoiceOption
+                label={t`Saved`}
+                name={t`Saved games`}
+                selected={saved().active()}
+                disabled={!saved().ready()}
+                run={saved().toggle}
+                dataSet={{ testid: 'game-history-saved' }}
+              />
             }
-            disabled={!saved().ready()}
-            run={() =>
-              saved().loadFailed() ? saved().retry() : saved().toggle()
-            }
-            dataSet={{ testid: 'game-history-saved' }}
-          />
+          >
+            <Action
+              purpose="support"
+              scope="item"
+              label={t`Retry loading saved games`}
+              disabled={!saved().ready()}
+              run={saved().retry}
+              dataSet={{ testid: 'game-history-saved' }}
+            />
+          </Show>
           <Show when={saved().failed()}>
             <Narrative purpose="metadata" update="event">
               <Trans>Could not update saved games on this device.</Trans>
@@ -149,12 +165,10 @@ export function HistoryActions(props: { history: GameHistoryScreenViewProps }) {
             comparable(history))
         }
       >
-        <Action
-          purpose="support"
-          scope="item"
+        <GameListMenu
           label={t`History menu`}
-          dataSet={{ testid: 'history-menu' }}
-          run={() => history.controls.menu.set(true)}
+          testId="history-menu"
+          open={() => history.controls.menu.set(true)}
         />
       </Show>
       <SearchTipsAction history={history} />
@@ -178,32 +192,28 @@ export function ListFilters(props: {
     controls.gameType !== 'all' || (sortable() && controls.oldest());
   return (
     <>
-      <Section purpose="quickActions">
-        <Show when={sortable()}>{history.puzzleStats?.()}</Show>
-        <Show when={available() || active()}>
-          <Action
-            purpose="support"
-            scope="item"
-            label={
-              expanded()
-                ? t`Hide filters`
-                : active()
-                  ? t`Filters applied`
-                  : t`Filters`
-            }
-            dataSet={{ testid: 'history-filters' }}
-            run={() => toggle(!expanded())}
-          />
-        </Show>
-        <Show
-          when={
-            history.bookmarks &&
-            (history.bookmarks.active() || history.records.length)
-          }
-        >
-          <SavedGamesControl bookmarks={history.bookmarks} />
-        </Show>
-      </Section>
+      <GameListSearch
+        available={available() || active()}
+        active={active()}
+        expanded={expanded()}
+        label={
+          expanded()
+            ? t`Hide filters`
+            : active()
+              ? t`Filters applied`
+              : t`Filters`
+        }
+        toggle={() => toggle(!expanded())}
+        testId="history-filters"
+      >
+        <HistorySearch history={history} />
+      </GameListSearch>
+      <Show when={sortable() && history.puzzleStats}>
+        {(stats) => <Section purpose="quickActions">{stats()()}</Section>}
+      </Show>
+      <Show when={!sortable() && history.bookmarks}>
+        <SavedGamesControl bookmarks={history.bookmarks} />
+      </Show>
       <Show when={expanded()}>
         {props.children}
         <Show when={sortable()}>
