@@ -215,7 +215,7 @@ export type GameLobbyScreenProps = {
   /**
    * `two` gives a wide host a second column beside the lobby: `aside`, the
    * dock under it, then `exit`. A phone keeps one column either way, with
-   * `aside` and `exit` closing the scrolling body. Defaults to `one`.
+   * `aside` and `exit` closing the scrolling body. `auto` splits only when the aside has content. Defaults to `one`.
    */
   columns?: 'one' | 'two' | 'auto' | undefined;
   /** What the command acts on (the game's settings, who to invite), beside the body when wide. */
@@ -262,8 +262,12 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
   };
   const split = (): boolean =>
     mode() === 'wide' &&
-    (props.columns === 'auto' ? slots.aside.present() : props.columns === 'two' &&
-    (slots.aside.present() || slots.dock.present() || slots.exit.present()));
+    (props.columns === 'auto'
+      ? slots.aside.present()
+      : props.columns === 'two' &&
+        (slots.aside.present() ||
+          slots.dock.present() ||
+          slots.exit.present()));
   let root: HTMLDivElement | undefined;
   useScreenFocus(
     () => root,
@@ -351,7 +355,7 @@ type PreparationRequest =
 export function Preparation(
   props: PreparationRequest & {
     next?: JSX.Element;
-    /** By default, only visible settings open a second column. `beside`: a wide host reads `aside`, then `next`, then `exit` in a second column. */
+    /** Wide hosts split for visible settings. Override for a fixed arrangement. */
     arrangement?: 'column' | 'beside' | undefined;
     /** What `next` acts on: the game's settings, or who to invite. */
     aside?: JSX.Element | undefined;
@@ -375,7 +379,13 @@ export function Preparation(
           : undefined
       }
       dock={props.next}
-      columns={props.arrangement === 'beside' ? 'two' : props.arrangement === 'column' ? 'one' : 'auto'}
+      columns={
+        props.arrangement === 'beside'
+          ? 'two'
+          : props.arrangement === 'column'
+            ? 'one'
+            : 'auto'
+      }
       aside={props.aside}
       exit={props.exit}
     >
@@ -398,7 +408,7 @@ type Step =
     }
   | { task: 'search'; progress: JSX.Element }
   | { task: 'opening' | 'return' | 'stop-search' | 'practice' };
-/** Explain one requirement in the preparation sequence. */
+/** Put progress above the current command and the quiet alternative below it. */
 export function PreparationStep(
   props: Step & { children: JSX.Element; secondary?: JSX.Element }
 ): JSX.Element {
@@ -413,4 +423,3 @@ export function PreparationStep(
     </GameLobbyDock>
   );
 }
-

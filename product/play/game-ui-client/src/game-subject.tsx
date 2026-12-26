@@ -393,7 +393,7 @@ function timeTerms(terms: Conditions): JSX.Element {
       : null;
   return (
     <>
-      {'\u00a0· '}
+      <Show when={clock}>{'\u00a0· '}</Show>
       <span
         class={styles['clockSlot']}
         data-clock-slot=""

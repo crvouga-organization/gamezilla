@@ -5,9 +5,11 @@ import {
   GameLobbyDock,
   GameLobbyScreen,
   GameModeCard,
+  Preparation,
 } from '@product/game-ui-client/game-lobby';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import { cleanup, render, screen } from '@solidjs/testing-library';
+import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -93,4 +95,43 @@ test('only live readiness reserves space for a status update', () => {
       dock.querySelector('[data-lines]')?.getAttribute('data-lines')
     )
   ).toEqual([undefined, '2', undefined]);
+});
+
+test('preparation splits for visible settings only and preserves the action across changes', () => {
+  const [visible, setVisible] = createSignal(false);
+  const { container } = render(() => (
+    <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
+      <Preparation
+        activity="table"
+        id="vs-human"
+        aside={
+          <Show when={visible()}>
+            <p>Clock</p>
+          </Show>
+        }
+        next={
+          <PreparationStep task="opening" secondary={<Button title="Invite" />}>
+            <Button title="Create" />
+          </PreparationStep>
+        }
+        exit={<Button title="Cancel" />}
+      >
+        Players
+      </Preparation>
+    </ThemeProvider>
+  ));
+  const create = screen.getByText('Create');
+  expect(parts(container).side).toBeNull();
+  setVisible(true);
+  flush();
+  expect(parts(container).side?.contains(screen.getByText('Clock'))).toBe(true);
+  expect(parts(container).dock.textContent).toBe('CreateInvite');
+  expect(parts(container).side?.contains(create)).toBe(true);
+  setVisible(false);
+  flush();
+  expect(parts(container).side).toBeNull();
+  expect(parts(container).dock.contains(create)).toBe(true);
+  expect(parts(container).scroller.contains(screen.getByText('Cancel'))).toBe(
+    true
+  );
 });

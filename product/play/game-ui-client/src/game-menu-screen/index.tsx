@@ -15,10 +15,7 @@ import styles from '@product/game-ui-client/game-menu-screen/game-menu-screen.mo
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
-import {
-  GameLobbyScreen,
-  GameModeCard,
-} from '../game-lobby/index';
+import { GameLobbyScreen, GameModeCard } from '../game-lobby/index';
 
 const destinations = {
   puzzles: 'puzzle',
