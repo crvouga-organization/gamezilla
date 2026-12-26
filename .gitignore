@@ -77,12 +77,6 @@ turbo-host-key.json
 product/infrastructure/infra-shared/tofu/stacks/*/*_override.tf
 **/.terraform/
 
-/.biome-scope.*.json
-/apps/*/jsconfig.json
-/product/*/*/jsconfig.json
-/product/games/*/*/jsconfig.json
-/platform/*/*/jsconfig.json
-
 /.feedback/
 
 /.overnight/

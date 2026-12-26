@@ -3,7 +3,10 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
-import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import type {
+  BotDifficulty,
+  GameSide,
+} from '@platform/turn-game-shared/game-rules';
 import type {
   GameSessionChoice,
   GameSessionInput,
@@ -21,6 +24,7 @@ import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import type { useGameSessionPrivateSetup } from './use-game-session-private-setup';
 
 export type FriendSettings = {
+  inviteSide?: GameSide;
   local: boolean;
   minutes: number;
   increment: number;
@@ -298,8 +302,10 @@ function useFriendChallenge(ports: ChallengePorts) {
       rememberTable(game.id);
       if (person === undefined) return;
     }
-    const side = game.sides.find((each) => game[each].kind === 'open');
-    if (side === undefined) return;
+    const side =
+      settings?.inviteSide ??
+      game.sides.find((each) => game[each].kind === 'open');
+    if (side === undefined || game[side].kind !== 'open') return;
     const configured = () => withFriendClock(configuring(id), settings);
     if (person !== undefined)
       await send({ operation: 'invite', side, person }, game);

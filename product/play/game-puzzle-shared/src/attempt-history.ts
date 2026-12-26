@@ -1,5 +1,5 @@
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   ATTEMPT_HISTORY_KEYFRAME,
   type AttemptCommand,
@@ -17,7 +17,7 @@ export function currentAttemptState(history: AttemptHistory): string {
 }
 
 export function attemptHistoryStates(args: {
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
   readonly definition: string;
   readonly history: AttemptHistory;
   readonly through?: number;
@@ -51,7 +51,7 @@ function snapshotIndexAtOrBefore(
 }
 
 function attemptStateAt(args: {
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
   readonly definition: string;
   readonly history: AttemptHistory;
   readonly index: number;
@@ -89,7 +89,7 @@ function compact(history: AttemptHistory, cursorState: string): AttemptHistory {
 }
 
 function navigate(args: {
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
   readonly definition: string;
   readonly history: AttemptHistory;
   readonly kind: 'undo' | 'redo';
@@ -118,7 +118,7 @@ function navigate(args: {
 }
 
 export function advanceAttemptHistory(args: {
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
   readonly definition: string;
   readonly history: AttemptHistory;
   readonly command: AttemptCommand;

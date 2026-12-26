@@ -1,5 +1,5 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
 import {
   createDraftFor,
   currentContentEditor,
@@ -7,12 +7,12 @@ import {
 } from './content-actions';
 import { selectPackEditor } from './content-selection';
 import type { ContentHarness } from './content-system';
-import { editPackFor } from './pack-actions';
+import { editPackFor } from './puzzle-pack-actions';
 import {
   arrangePackFor,
   arrangePublishedPuzzle,
   createPackFor,
-} from './pack-fixtures';
+} from './puzzle-pack-fixtures';
 
 const titlesOf = (text: string) => (text.length === 0 ? [] : text.split(', '));
 

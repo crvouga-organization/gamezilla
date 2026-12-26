@@ -52,7 +52,6 @@ function menu(options: {
   onOpen?: (place: GameMenuPlace) => void;
   onChoose?: (screen: string) => void;
   choices?: readonly GameMenuChoiceView[];
-  players?: number;
   finished?: readonly string[];
 }) {
   const { clock, timers } = createHarnessClock();
@@ -67,7 +66,6 @@ function menu(options: {
           gameId="test-game"
           title="Connect Four"
           subtitle={TAGLINE}
-          players={options.players}
           lesson={options.lesson}
           progress={
             options.finished && {
@@ -94,6 +92,8 @@ test.each([390, 1440])(
       lesson: LESSON,
       place: { screen: 'home' },
     });
+    const title = view.getByRole('heading', { level: 1 });
+    expect(title.parentElement?.textContent).toBe('Connect Four');
     expect(view.queryByText(TAGLINE)).toBeNull();
     view.getByTestId('game-menu-help').click();
     expect(view.getAllByText(TAGLINE)).toHaveLength(1);
@@ -105,7 +105,7 @@ test.each([390, 1440])(
 );
 
 test.each([390, 1440])(
-  'at %ipx every destination uses the same treatment without priority tags',
+  'at %ipx play leads into history and lessons without hiding either',
   (width) => {
     const view = menu({
       width,
@@ -116,7 +116,9 @@ test.each([390, 1440])(
     const choices = view
       .getAllByRole('listitem')
       .map((item) => item.querySelector('button'));
-    expect(choices).toHaveLength(4);
+    expect(
+      choices.map((button) => button?.closest('li')?.dataset['activity'])
+    ).toEqual(['play', 'play', 'support', 'support']);
     for (const choice of choices) {
       expect(choice?.getAttribute('data-emphasis')).toBeNull();
       expect(choice?.className).toBe(
@@ -130,10 +132,10 @@ test.each([390, 1440])(
 
 // regression: game-menu-retired-emphasis-caller
 // regression: game-menu-puzzle-stats-not-quiet
-test('play and puzzle statistics remain peers in the supplied catalog order', () => {
+test('puzzles lead into statistics in the supplied catalog order', () => {
   const puzzle: GameMenuChoiceView = {
     screen: 'puzzle',
-    title: 'Solve puzzles',
+    title: 'Puzzle Packs',
   };
   const stats: GameMenuChoiceView = {
     screen: 'stats',
@@ -150,7 +152,10 @@ test('play and puzzle statistics remain peers in the supplied catalog order', ()
       .getAllByRole('listitem')
       .map((item) => item.querySelector('button'));
     const statsChoice = view.getByTestId('game-choice-stats');
-    expect(statsChoice.getAttribute('data-emphasis')).toBeNull();
+    expect(statsChoice.closest('li')?.dataset['activity']).toBe('support');
+    expect(
+      view.getByTestId('game-choice-puzzle').closest('li')?.dataset['activity']
+    ).toBe('play');
     for (const button of buttons)
       expect(button?.className).toBe(statsChoice.className);
     const keys = buttons.map(
@@ -226,25 +231,6 @@ test('the how to play row counts finished lessons once there are any', () => {
   );
 });
 
-test('the heading says how many play, and stays quiet for a game played alone', () => {
-  const fact = (players: number | undefined) => {
-    const view = menu({
-      width: 390,
-      lesson: undefined,
-      place: { screen: 'home' },
-      ...(players !== undefined && { players }),
-    });
-    const text = view.container.querySelector('[data-fact="players"]');
-    const said = text?.textContent ?? null;
-    view.unmount();
-    return said;
-  };
-  expect(fact(4)).toBe('4 players');
-  expect(fact(2)).toBe('2 players');
-  expect(fact(1)).toBeNull();
-  expect(fact(undefined)).toBeNull();
-});
-
 test('the other ways to play are full-width rows', () => {
   const view = menu({
     width: 390,
@@ -269,8 +255,8 @@ test.each([390, 1440])(
       place: { screen: 'home' },
       choices: [
         FIND_AN_OPPONENT,
-        ...PLAY_CHOICES,
         { screen: 'settings', title: 'Settings' },
+        ...PLAY_CHOICES,
       ],
     });
     expect(
@@ -283,6 +269,38 @@ test.each([390, 1440])(
       'How to play',
       'Settings',
     ]);
+    view.unmount();
+  }
+);
+
+test.each([390, 1440])(
+  'at %ipx Create puzzles is a compact choice just before Settings',
+  (width) => {
+    const onChoose = mock((_screen: string) => undefined);
+    const view = menu({
+      width,
+      lesson: LESSON,
+      place: { screen: 'home' },
+      choices: [
+        { screen: 'puzzle-library', title: 'Solve puzzles' },
+        { screen: 'puzzle-build', title: 'Create puzzles' },
+        { screen: 'puzzle-history', title: 'History and stats' },
+        { screen: 'settings', title: 'Settings' },
+      ],
+      onChoose,
+    });
+    const items = view.getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Solve puzzles',
+      'History and stats',
+      'How to play',
+      'Create puzzles',
+      'Settings',
+    ]);
+    const create = view.getByTestId('game-choice-puzzle-build');
+    expect(create.closest('li')?.dataset['activity']).toBe('support');
+    create.click();
+    expect(onChoose).toHaveBeenCalledWith('puzzle-build');
     view.unmount();
   }
 );
@@ -371,7 +389,7 @@ test('both puzzle destinations show the puzzle-piece artwork', () => {
     place: { screen: 'home' },
     choices: ['puzzle', 'puzzle-library'].map((screen) => ({
       screen,
-      title: 'Solve puzzles',
+      title: 'Puzzle Packs',
     })),
   });
   for (const screen of ['puzzle', 'puzzle-library']) {

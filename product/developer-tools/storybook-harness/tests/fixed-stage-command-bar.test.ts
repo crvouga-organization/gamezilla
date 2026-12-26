@@ -7,12 +7,15 @@ test('short screens reserve the full command row and safe inset', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../../play/game-ui-client/src/game-session-layout/side-rail.module.css'
+      '../../../play/game-ui-client/src/game-session-layout/game-session-layout.module.css'
     ),
     'utf8'
   );
   expect(css).toMatch(
     /--controls-room: calc\(7rem \+ env\(safe-area-inset-bottom/
   );
-  expect(css).toContain('var(--controls-room)');
+  expect(css).toContain(
+    '--controls-room: calc(4.5rem + env(safe-area-inset-bottom, 0px));'
+  );
+  expect(css).toContain('var(--board-room) var(--controls-room)');
 });

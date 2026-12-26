@@ -64,6 +64,7 @@ async function checkEmpty(ui: Ui, message: string) {
 
 async function closePractice(ui: Ui) {
   await ui.get('history-practice-close').tap();
+  await ui.get(Handles.navBack).tap();
   await ui.get('game-history-record').expect.visible();
 }
 
@@ -71,6 +72,7 @@ async function checkOpponent(s: OpenHarness) {
   await s.read(bringToFront, 'bob');
   await s.apply(openGameHistory, 'bob');
   const bob = await s.read(actorUi, 'bob');
+  await bob.get('history-menu').tap();
   await bob.get('history-practice-open').tap();
   await checkEmpty(bob, 'No exercises due. To schedule a review');
   await closePractice(bob);
@@ -118,6 +120,7 @@ test('Chess History practices the oldest due reply first and refreshes across a 
   await s.advanceTime(5_000);
   await scheduleReply(ui, 'd4', 'd5');
   await checkOpponent(s);
+  await ui.get('history-menu').tap();
   await ui.get('history-practice-open').tap();
   const page = await s.read(actorPage, 'alice');
   const start = ui.get('history-practice-start');

@@ -40,10 +40,19 @@ test('a path board keeps its pins and cables inside its own layer, under any car
 
 // regression: puzzle-actions-below-the-fold
 test('the fixed grid keeps controls below the board in their own reserved row', () => {
-  expect(RAIL).toMatch(
-    /grid-template-rows:\s*max-content max-content max-content minmax\(0, 1fr\)\s+var\(\s*--controls-room\s*\);/
+  const layout = source(
+    '../../../play/game-ui-client/src/game-session-layout/game-session-layout.module.css'
   );
-  expect(RAIL).not.toContain('&[data-puzzle-attempt]');
+  expect(layout.replace(/\s+/g, ' ')).toContain(
+    'grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(var(--status-room), 1fr) var(--board-room) var(--controls-room);'
+  );
+  expect(layout).toContain(
+    '--board-room: max(0px, 100cqb - var(--rail-room) - var(--controls-room));'
+  );
+  expect(layout.replace(/\s+/g, ' ')).toContain(
+    '&:not(:has([data-has-status], [data-has-history])) { --status-room: 0px; [data-screen="game-lesson"] & { grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(0, auto) minmax(var(--board-room), 1fr) var(--controls-room);'
+  );
+  expect(RAIL).toContain('grid-area: 4 / 1;');
   expect(RAIL).toContain('grid-area: 5 / 1;');
   expect(FIXED_STAGE).toContain('grid-template: subgrid / subgrid;');
 });

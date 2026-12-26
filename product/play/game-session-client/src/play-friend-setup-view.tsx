@@ -17,7 +17,6 @@ import {
 } from '@platform/ui-semantic-client/semantic-status';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import {
-  PreparationStep,
   SetupSeatDetails,
   SetupSeatIdentity,
 } from '@product/game-ui-client/game-menu-screen';
@@ -269,17 +268,16 @@ function seatedCount(seats: readonly FrameSetupSeat[]): number {
 
 function FriendTakeSeat(props: {
   readonly session: FriendSetupProps;
+  readonly invited: boolean;
 }): JSX.Element {
   return (
-    <>
-      <InvitationAnswer session={props.session} setup={props.session.setup} />
-      <Show
-        when={
-          props.session.setup.seats.some((seat) => seat.invitation?.mine)
-            ? null
-            : props.session.setup.takeSeat
-        }
-      >
+    <Show
+      when={!props.invited}
+      fallback={
+        <InvitationAnswer session={props.session} setup={props.session.setup} />
+      }
+    >
+      <Show when={props.session.setup.takeSeat}>
         {(side) => (
           <GameCommand
             intent="join-seat"
@@ -291,62 +289,62 @@ function FriendTakeSeat(props: {
           />
         )}
       </Show>
-    </>
+    </Show>
   );
 }
 
 export function FriendStartDock(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
+  const setup = () => props.session.setup;
+  const invited = () => setup().seats.find((seat) => seat.invitation?.mine);
   const invite = () =>
     props.session.play.canCancel &&
-    props.session.setup.start.reason?.kind === 'open-seats' &&
-    props.session.setup.seats.some(
+    setup().start.reason?.kind === 'open-seats' &&
+    setup().seats.some(
       (seat) => !seat.reserved && seat.holder.kind === 'open'
     ) &&
-    !props.session.setup.seats.some((seat) => seat.invitation?.mine)
+    !invited()
       ? props.session.onShare
       : undefined;
   return (
-    <Show
-      when={invite()}
-      fallback={
-        <FrameStartView
-          start={props.session.setup.start}
-          watching={
-            props.session.setup.start.reason?.kind !== 'arena-expired' &&
-            !props.session.setup.start.canStart &&
-            props.session.setup.start.readiness === null &&
-            props.session.setup.takeSeat === null &&
-            !props.session.setup.seats.some(
-              (seat) => seat.invitation?.mine === true
-            )
-          }
-          invitedTo={
-            props.session.setup.seats.find(
-              (seat) => seat.invitation?.mine === true
-            )?.sideLabel
-          }
-          onChoose={props.session.onChoose}
-          onReady={props.session.onReady}
-          onStart={props.session.onStartTable}
-          offline={props.session.connection === 'needed'}
-          seat={<FriendTakeSeat session={props.session} />}
-        />
+    <FrameStartView
+      start={invite() ? { ...setup().start, canStart: false } : setup().start}
+      watching={
+        setup().start.reason?.kind !== 'arena-expired' &&
+        !setup().start.canStart &&
+        setup().start.readiness === null &&
+        setup().takeSeat === null &&
+        !invited()
       }
-    >
-      {(share) => (
-        <PreparationStep task="opening">
-          <Action
-            purpose="primary"
-            scope="lobby"
-            label={<Trans>Invite a friend</Trans>}
-            run={() => share()()}
-            dataSet={{ testid: 'game-session-share-table' }}
-          />
-        </PreparationStep>
-      )}
-    </Show>
+      invitedTo={invited()?.sideLabel}
+      onChoose={props.session.onChoose}
+      onReady={props.session.onReady}
+      onStart={props.session.onStartTable}
+      offline={props.session.connection === 'needed'}
+      seat={
+        <Show
+          when={invite()}
+          fallback={
+            <FriendTakeSeat session={props.session} invited={!!invited()} />
+          }
+        >
+          {(share) => (
+            <Action
+              purpose={
+                setup().start.readiness?.ready === false
+                  ? 'alternative'
+                  : 'primary'
+              }
+              scope="lobby"
+              label={<Trans>Invite a friend</Trans>}
+              run={() => share()()}
+              dataSet={{ testid: 'game-session-share-table' }}
+            />
+          )}
+        </Show>
+      }
+    />
   );
 }
 
@@ -406,7 +404,9 @@ export function PlayFriendSetupPlace(props: {
 }): JSX.Element {
   return (
     <>
-      <FriendSeatsSection session={props.session} />
+      <Show when={props.session.setup.seats.length > 0}>
+        <FriendSeatsSection session={props.session} />
+      </Show>
       <For each={props.session.setup.seats}>
         {(seat) => <OwnInvitation session={props.session} seat={seat} />}
       </For>

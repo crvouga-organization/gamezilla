@@ -5,7 +5,7 @@ import {
 } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import * as z from 'zod';
 import {
   requireAuthorOfDocument,
@@ -41,7 +41,7 @@ function readContentDraftCached(
 }
 
 export const validatePuzzleContentDraftMutation = (
-  puzzleContents: PuzzleContentCatalog
+  puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'validatePuzzleContentDraft',
@@ -58,7 +58,7 @@ export const validatePuzzleContentDraftMutation = (
       void readContentDraftCached(tx, args.draftId);
     },
     async run(baseCtx, args) {
-      const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
+      const ctx: ContentMutationCtx = { ...baseCtx, puzzlePacksCatalog };
       const [rawDoc, rawDraft, decider] = await Promise.all([
         readContentDocumentCached(ctx.tx, args.documentId),
         readContentDraftCached(ctx.tx, args.draftId),
@@ -77,7 +77,7 @@ export const validatePuzzleContentDraftMutation = (
         draft,
         args.playtestAttemptId
       );
-      const game = contentGame(ctx.puzzleContents, doc.game_id);
+      const game = contentGame(ctx.puzzlePacksCatalog, doc.game_id);
       const kept = !validation.valid
         ? null
         : evidence === null

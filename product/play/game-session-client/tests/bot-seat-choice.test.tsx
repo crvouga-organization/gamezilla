@@ -40,6 +40,7 @@ test.each(['vs-human', 'vs-bot'] as const)(
       mode
     );
     const id = 'play-bots-red-difficulty';
+
     expect(screen.getByTestId(id)).toHaveAttribute('data-value', 'easy');
     expect(screen.getByTestId('play-bots-blue-difficulty')).toHaveAttribute(
       'data-value',

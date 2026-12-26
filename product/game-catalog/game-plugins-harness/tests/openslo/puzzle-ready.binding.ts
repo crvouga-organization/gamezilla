@@ -12,7 +12,7 @@ import type { TurnHarnessGame } from '@product/game-session-harness/harness-game
 import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
 import {
   moveOnWithoutWaiting,
-  openGamePuzzles,
+  openPuzzleFeed,
   skipGamePuzzle,
 } from '@product/game-session-harness/puzzle-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
@@ -85,7 +85,7 @@ async function nextPuzzleReadyTimes(
   await using s = await openConformanceHarness();
   await s.apply(signInWithGoogle, SOLVER);
   await s.apply(startSpace, SOLVER);
-  await s.apply(openGamePuzzles, SOLVER, game.shared.id);
+  await s.apply(openPuzzleFeed, SOLVER, game.shared.id);
   const transitions: Awaited<ReturnType<typeof measureTransition>>[] = [];
   try {
     for (let index = 0; index < MOVES_ON; index += 1)

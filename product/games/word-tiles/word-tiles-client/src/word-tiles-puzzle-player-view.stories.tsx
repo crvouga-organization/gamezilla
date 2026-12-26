@@ -6,7 +6,7 @@ import {
   placementOf,
   rackTileIds,
   type WordTilesPuzzle,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { INITIAL_RELAY } from '@product/word-tiles-shared/word-tiles-relay';
 import { RULESET } from '@product/word-tiles-shared/word-tiles-ruleset';
@@ -26,7 +26,7 @@ import {
   STORY_LEXICON,
   STORY_LEXICON_KEY,
 } from './word-tiles-board-view.example';
-import { DailyPractice } from './word-tiles-daily';
+import { DailyPuzzlesLink } from './word-tiles-daily-puzzles-link';
 import { assertClear } from './word-tiles-geometry.example';
 import {
   expectPrecisionDefault,
@@ -350,7 +350,7 @@ function playablePuzzle(packId: string, initial: string): Story {
           lexicon={lexicon.state()}
           onRetryLexicon={lexicon.retry}
           onAction={(action) => {
-            const next = wordTilesPuzzleContent.rules.apply(
+            const next = wordTilesPuzzlePacks.rules.apply(
               definition,
               state(),
               action
@@ -380,7 +380,7 @@ export const TwoLetterPowerPlays = {
 
 export const DailyPuzzle: Story = {
   render: (args) => (
-    <DailyPractice disabled={false} library={args.onReturnToLibrary}>
+    <DailyPuzzlesLink disabled={false} library={args.onReturnToLibrary}>
       <WordTilesPuzzlePlayerView
         disabled={args.disabled}
         pathPreview={args.pathPreview}
@@ -392,6 +392,6 @@ export const DailyPuzzle: Story = {
         onRetryLexicon={args.onRetryLexicon}
         onAction={args.onAction}
       />
-    </DailyPractice>
+    </DailyPuzzlesLink>
   ),
 };

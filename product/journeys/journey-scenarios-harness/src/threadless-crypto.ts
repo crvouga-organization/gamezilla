@@ -112,7 +112,7 @@ function threadless(real: SubtleCrypto, original: Subtle): Steady {
   return {
     importKey: (...args) => {
       const [format, data, algorithm, extractable, usages] = args;
-      const known = readKey(format, data, algorithm);
+      const known = extractable ? null : readKey(format, data, algorithm);
       if (known === null) return Reflect.apply(original.importKey, real, args);
       const isSecret = 'secret' in known;
       const key: CryptoKey = {

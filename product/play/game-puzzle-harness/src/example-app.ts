@@ -2,8 +2,8 @@ import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type { SyncApp } from '@platform/sync-engine-harness/scenario-app';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { createContentMutations } from '@product/game-puzzle-shared/content-mutations';
@@ -17,16 +17,16 @@ import {
   contentSessionQuery,
   exampleContentBootstrapQuery,
 } from './example-app-query';
-import { examplePuzzleContent } from './example-app-rules';
+import { examplePuzzlePacks } from './example-app-rules';
 
-function catalogFor(content: PuzzleContent) {
-  return createPuzzleContentCatalog([
-    { id: 'counting', puzzleContent: content },
-    { id: 'other-counting', puzzleContent: content },
+function catalogFor(content: PuzzlePacks) {
+  return createPuzzlePacksCatalog([
+    { id: 'counting', puzzlePacks: content },
+    { id: 'other-counting', puzzlePacks: content },
   ]);
 }
 
-export const exampleContentCatalog = catalogFor(examplePuzzleContent);
+export const exampleContentCatalog = catalogFor(examplePuzzlePacks);
 const tables = uniqueTables([
   ...CONTENT_TABLES,
   ...BILLING_TABLES,
@@ -36,14 +36,14 @@ const tables = uniqueTables([
 export function createContentApp(
   games: readonly {
     readonly id: string;
-    readonly content: PuzzleContent;
+    readonly content: PuzzlePacks;
     readonly sample: string;
   }[]
 ): SyncApp {
   const first = games[0];
   const sessionQuery = contentSessionQuery(games.map((game) => game.id));
-  const catalog = createPuzzleContentCatalog(
-    games.map((game) => ({ id: game.id, puzzleContent: game.content }))
+  const catalog = createPuzzlePacksCatalog(
+    games.map((game) => ({ id: game.id, puzzlePacks: game.content }))
   );
   return {
     pack: {
@@ -82,11 +82,11 @@ export function createContentApp(
   };
 }
 
-export function createContentExampleApp(content: PuzzleContent): SyncApp {
+export function createContentExampleApp(content: PuzzlePacks): SyncApp {
   return createContentApp([
     { id: 'counting', content, sample: 'target:2' },
     { id: 'other-counting', content, sample: 'target:2' },
   ]);
 }
 
-export const contentExampleApp = createContentExampleApp(examplePuzzleContent);
+export const contentExampleApp = createContentExampleApp(examplePuzzlePacks);

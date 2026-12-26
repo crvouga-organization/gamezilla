@@ -1,11 +1,11 @@
 import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
-export const CHESS_PUZZLE_RATING_EVENT_LIMIT = 5000;
+export const PUZZLE_FEED_RATING_EVENT_LIMIT = 5000;
 
-export const chessPuzzleRatingEvents = defineQuery({
+export const puzzleFeedRatingEventsQuery = defineQuery({
   name: 'chessPuzzleRatingEvents',
-  limit: CHESS_PUZZLE_RATING_EVENT_LIMIT,
+  limit: PUZZLE_FEED_RATING_EVENT_LIMIT,
   async run(ctx) {
     const rows = await ctx.db.query(sql`
       SELECT

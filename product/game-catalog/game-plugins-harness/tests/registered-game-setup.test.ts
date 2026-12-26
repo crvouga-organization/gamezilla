@@ -44,7 +44,7 @@ const setup = {
   'vs-bot': 'game-session-start',
   'vs-human': 'game-session-create',
   matchmaking: 'multiplayer-find',
-  puzzles: Handles.chessPuzzleSetup,
+  'puzzle-feed': Handles.puzzleFeedSetup,
   'puzzle-packs': 'content-play-packs',
   'puzzle-build': 'content-create-puzzle',
 };
@@ -76,3 +76,28 @@ for (const client of GAME_CLIENT_DEFINITIONS) {
     }, 120_000);
   }
 }
+
+const families = new Set(
+  GAME_CLIENT_DEFINITIONS.map((client) => client.family ?? client.id)
+);
+
+test.each([...families])(
+  '%s ends its menu with Settings and returns there on Back',
+  async (game) => {
+    await using s = await openGameHarness(system);
+    await s.apply(signInWithGoogle, 'alice');
+    await s.apply(startSpace, 'alice');
+    await s.apply(pickGame, 'alice', game);
+    const ui = await s.read(actorUi, 'alice');
+    const menu = ui.get(Handles.gameChoices);
+    const settings = ui.get(Handles.gameChoice('settings'));
+    const label = present(await settings.text(), 'settings label');
+    expect((await menu.text())?.trim().endsWith(label)).toBe(true);
+    await s.apply(openGameChoice, 'alice', 'settings');
+    await ui.get('game-settings').expect.visible();
+    await s.apply(goBackInGame, 'alice');
+    await menu.expect.visible();
+    await settings.expect.visible();
+  },
+  120_000
+);

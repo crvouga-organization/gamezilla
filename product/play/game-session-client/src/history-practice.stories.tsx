@@ -41,7 +41,7 @@ async function press(canvasElement: HTMLElement, ...testIds: string[]) {
     await userEvent.click(await pageOf(canvasElement).findByTestId(testId));
 }
 
-const OPEN = 'history-practice-open';
+const OPEN = ['history-menu', 'history-practice-open'] as const;
 const START = 'history-practice-start';
 
 async function recallLine(canvasElement: HTMLElement) {
@@ -56,7 +56,7 @@ async function recallLine(canvasElement: HTMLElement) {
 /** Exercises are due in two games: start with the oldest or choose the next game. */
 export const Due: Story = {
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN);
+    await press(canvasElement, ...OPEN);
     await expect(
       await pageOf(canvasElement).findByText(/2 exercises due/)
     ).toBeVisible();
@@ -66,7 +66,7 @@ export const Due: Story = {
 /** One exercise is recalled and another game's exercise is still due. */
 export const NextExercise: Story = {
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN, START);
+    await press(canvasElement, ...OPEN, START);
     await recallLine(canvasElement);
     await expect(
       await pageOf(canvasElement).findByTestId('history-practice-next')
@@ -78,7 +78,7 @@ export const NextExercise: Story = {
 export const Finished: Story = {
   args: { entries: [[first]] },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN, START);
+    await press(canvasElement, ...OPEN, START);
     await recallLine(canvasElement);
     await expect(
       await pageOf(canvasElement).findByTestId('history-practice-finished')
@@ -90,7 +90,7 @@ export const Finished: Story = {
 export const NothingSaved: Story = {
   args: { entries: [[]] },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN);
+    await press(canvasElement, ...OPEN);
     await expect(
       await pageOf(canvasElement).findByText(/No exercises due/)
     ).toBeVisible();
@@ -101,7 +101,7 @@ export const NothingSaved: Story = {
 export const CaughtUp: Story = {
   args: { entries: [[later]] },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN);
+    await press(canvasElement, ...OPEN);
     await expect(
       await pageOf(canvasElement).findByText(/All caught up/)
     ).toBeVisible();
@@ -112,7 +112,7 @@ export const CaughtUp: Story = {
 export const LoadingList: Story = {
   args: { storage: 'waiting' },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN);
+    await press(canvasElement, ...OPEN);
     await expect(
       await pageOf(canvasElement).findByRole('dialog', {
         name: 'Practice saved lines',
@@ -125,7 +125,7 @@ export const LoadingList: Story = {
 export const LoadingExercise: Story = {
   args: { entries: [[first]], storage: 'waiting-after-list' },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN, START);
+    await press(canvasElement, ...OPEN, START);
     await expect(
       pageOf(canvasElement).queryByTestId(START)
     ).not.toBeInTheDocument();
@@ -136,7 +136,7 @@ export const LoadingExercise: Story = {
 export const Unreadable: Story = {
   args: { storage: 'unreadable' },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN);
+    await press(canvasElement, ...OPEN);
     await expect(
       await pageOf(canvasElement).findByText(
         'Some saved lines couldn’t be read.'
@@ -149,7 +149,7 @@ export const Unreadable: Story = {
 export const ExerciseUnavailable: Story = {
   args: { entries: [[{ ...first, before: 'connect-four:4:standard:33' }]] },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, OPEN, START);
+    await press(canvasElement, ...OPEN, START);
     await expect(
       await pageOf(canvasElement).findByText('Refresh practice list')
     ).toBeVisible();

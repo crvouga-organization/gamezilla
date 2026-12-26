@@ -235,6 +235,28 @@ test('a web report belongs to its free account and the first daily offer only', 
   });
 });
 
+function assertRewardOffer(
+  value: unknown
+): asserts value is { ticket: string; placement: string } {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('ticket' in value) ||
+    typeof value.ticket !== 'string' ||
+    !('placement' in value) ||
+    typeof value.placement !== 'string'
+  ) {
+    throw new Error('Expected a reward ticket and placement');
+  }
+}
+
+async function readRewardOffer(response: Response) {
+  expect(response.status).toBe(200);
+  const offer: unknown = await response.json();
+  assertRewardOffer(offer);
+  return offer;
+}
+
 async function checkMobileOffer({
   app,
   start,
@@ -262,11 +284,9 @@ async function checkMobileOffer({
   await db.run(
     sql`DELETE FROM billing_subscriptions WHERE billing_subscriptions.id='sub'`
   );
-  const res = await start();
-  expect(res.status).toBe(200);
-  const offer = await res.json();
+  const offer = await readRewardOffer(await start());
   expect(offer.placement).toBe(settings.ADSENSE_CLIENT_ID);
-  const mobile = await (await start('android')).json();
+  const mobile = await readRewardOffer(await start('android'));
   expect(mobile).toEqual({ ticket: offer.ticket, placement: unit });
   const web = (body: string) =>
     app.request('/rewards/web', {
@@ -326,9 +346,8 @@ test('web ad configuration falls back to ADS_ENABLED when ADSENSE_H5_ENABLED is 
         }),
       },
       async () => {
-        const res = await startWeb();
-        expect(res.status).toBe(200);
-        expect((await res.json()).placement).toBe(settings.ADSENSE_CLIENT_ID);
+        const offer = await readRewardOffer(await startWeb());
+        expect(offer.placement).toBe(settings.ADSENSE_CLIENT_ID);
       }
     );
 
@@ -383,8 +402,7 @@ test('reward ticket issuance and completion run inside sqlClient.transaction', a
           method: 'POST',
           headers: { Authorization: 'Bearer ' + SESSION_BEARER },
         });
-        expect(startRes.status).toBe(200);
-        const { ticket: issued } = await startRes.json();
+        const { ticket: issued } = await readRewardOffer(startRes);
         expect(txCount).toBe(1);
 
         const webRes = await app.request('/rewards/web', {

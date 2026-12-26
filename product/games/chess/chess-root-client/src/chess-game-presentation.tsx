@@ -26,7 +26,7 @@ import {
   CLASSROOM_LOOK,
   useChessBoardLook,
 } from '@product/chess-puzzle-client/chess-board-preferences';
-import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzles-client';
+import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzle-feed-client';
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCompanion } from './chess-companion';

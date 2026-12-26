@@ -7,7 +7,7 @@ import {
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import { showGameSessions } from './game-navigation';
+import { backInGame, showGameSessions } from './game-navigation';
 import {
   closeGameSessionSheets,
   openGameSessionPlace,
@@ -55,15 +55,11 @@ const SEAT_PLACE_OPERATIONS: readonly string[] = [
   'revoke',
 ];
 
-const CLOCK_PLACE_OPERATIONS: readonly string[] = ['swap', 'clock', 'untimed'];
-
 const GAME_MENU_OPERATIONS: readonly string[] = ['offer', 'resign', 'cancel'];
 
 function placeRow(input: GameSessionInput, probe: GameSessionProbe): string {
   if ('side' in input && SEAT_PLACE_OPERATIONS.includes(input.operation))
     return `game-session-${input.side}-choices`;
-  if (CLOCK_PLACE_OPERATIONS.includes(input.operation))
-    return 'game-session-options';
   if (
     GAME_MENU_OPERATIONS.includes(input.operation) &&
     probe.current?.status === 'active'
@@ -115,7 +111,9 @@ async function revealControl(
     (await ui.get('game-session-new').isVisible())
   ) {
     await ui.get('game-session-new').tap();
-  } else if (row === '') await closeGameSessionSheets(s, actor);
+  } else if (input.operation === 'untimed')
+    await revealChoice(s, actor, 'game-session-time', input);
+  else if (row === '') await closeGameSessionSheets(s, actor);
   else await revealChoice(s, actor, row, input);
   if (
     input.operation === 'clock' &&
@@ -245,18 +243,20 @@ async function tapAndSettle(
 ): Promise<void> {
   const target = gameSessionControl(input);
   const ui = await actorUi(s, actor);
-  await ui.get(target).tap();
-  if (isCancelOrResign(input)) await ui.get(`${target}-confirm`).tap();
-  if (
-    input.operation === 'cancel' &&
-    probe.current?.mode === 'vs-human' &&
-    probe.current.status === 'configuring' &&
-    !probe.current.tournamentPairing
-  ) {
-    await ui.get(Handles.gameChoices).expect.visible();
-    return;
+  const cancellingSetup =
+    input.operation === 'cancel' && probe.current?.status === 'configuring';
+  if (cancellingSetup) await backInGame(s, actor);
+  else {
+    await ui.get(target).tap();
+    if (isCancelOrResign(input)) await ui.get(`${target}-confirm`).tap();
   }
-  const refusal = await waitGameSessionSettled(s, actor, probe.settled);
+  const refusal = await waitGameSessionSettled(
+    s,
+    actor,
+    probe.settled,
+    cancellingSetup ? () => ui.get(Handles.gameChoices).isVisible() : undefined
+  );
+  if (cancellingSetup) return;
   if (input.operation === 'offer' && refusal === '') {
     await ui.get('game-session-resume').expect.hidden();
     return;
@@ -278,6 +278,8 @@ export async function operateGameSessionControls(
     await chooseGameSession(s, actor, input);
     return;
   }
+  if (input.operation === 'cancel' && probe.current?.status === 'configuring')
+    return tapAndSettle(s, actor, input, probe);
   await revealControl(s, actor, input, probe);
   if (!(await controlUsable(s, actor, target))) {
     await closeGameSessionSheets(s, actor);

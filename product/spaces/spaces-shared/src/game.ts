@@ -13,12 +13,12 @@ import type {
 } from '@platform/room-shared/types';
 import type { GameAutomation } from '@platform/turn-game-shared/game-automation';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import type {
   RegisteredGame,
   RegisteredTurnGame,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import type { Random } from '@platform/uuid-shared/create-id';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
@@ -102,7 +102,7 @@ export type GameDefinition = GameOwnRoom & {
   readonly id: string;
   readonly automation?: GameAutomation<never>;
   readonly turnGame?: RegisteredTurnGame;
-  readonly puzzleContent?: PuzzleContent;
+  readonly puzzlePacks?: PuzzlePacks;
   readonly registration?: RegisteredGame;
   readonly createRuntime?: NonNullable<
     RoomModule<RoomState, Message, Message, string>['live']
@@ -161,7 +161,7 @@ export type GameClientMode = {
 };
 
 export type GameQuickActionKind =
-  | 'puzzles'
+  | 'puzzle-feed'
   | 'puzzle-packs'
   | 'matchmaking'
   | 'vs-bot'

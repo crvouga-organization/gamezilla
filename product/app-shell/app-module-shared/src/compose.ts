@@ -25,20 +25,20 @@ import {
   type TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
 import {
+  createPuzzlePacksCatalog,
+  type PuzzlePacksCatalog,
+} from '@platform/turn-game-shared/game-puzzle-packs-catalog';
+import {
   createTurnGames,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
-import {
-  createPuzzleContentCatalog,
-  type PuzzleContentCatalog,
-} from '@platform/turn-game-shared/puzzle-content-catalog';
 import type { AccountPrivacyContribution } from './account-privacy';
 import { flattenSubs } from './flatten';
 import type { ForeignTopicMapEntry, SubManifest } from './manifest';
 
 export type ComposedSubs = {
   readonly turnGames: TurnGames;
-  readonly puzzleContents: PuzzleContentCatalog;
+  readonly puzzlePacksCatalog: PuzzlePacksCatalog;
   readonly subNames: readonly string[];
   readonly tables: readonly TableDef[];
   readonly tableNames: readonly string[];
@@ -227,8 +227,8 @@ export function composeSubs(roots: readonly SubManifest[]): ComposedSubs {
   );
   return {
     turnGames: createTurnGames(subs.flatMap((sub) => sub.turnGames ?? [])),
-    puzzleContents: createPuzzleContentCatalog(
-      subs.flatMap((sub) => sub.puzzleContents ?? [])
+    puzzlePacksCatalog: createPuzzlePacksCatalog(
+      subs.flatMap((sub) => sub.puzzlePacksCatalog ?? [])
     ),
     subNames: subs.map((sub) => sub.name),
     accountPrivacy,

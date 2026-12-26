@@ -8,7 +8,7 @@ import {
 import { readChecked } from './lint-package-inputs';
 
 export const workspace = readChecked(
-  'workspace-tools.json',
+  'platform/build/workspace-cli-harness/workspace-tools.json',
   objectOf({
     requiredFiles: arrayOf(isString),
     knownBugsDir: isString,

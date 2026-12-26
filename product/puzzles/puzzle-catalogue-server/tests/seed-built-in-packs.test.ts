@@ -7,12 +7,8 @@ import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
-import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
-import {
-  discoverContent,
-  readContentLibrary,
-} from '@product/game-puzzle-shared/content-library';
 import {
   BUILT_IN_PACK_LIMIT,
   puzzleContentBuiltInPacks,
@@ -20,6 +16,10 @@ import {
 } from '@product/game-puzzle-shared/content-queries';
 import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
 import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import {
+  discoverContent,
+  readPuzzlePacksLibrary,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { SeedBuiltInPacks } from '@product/puzzle-catalogue-server/seed-built-in-packs';
 
@@ -308,7 +308,7 @@ test('obsolete bundled packs absent from the catalog are withdrawn and republish
       { id: 'bundled:pile:beta', status: 'withdrawn' },
     ]);
     const discoveredAfterRetire = discoverContent(
-      await readContentLibrary(db),
+      await readPuzzlePacksLibrary(db),
       'pile'
     ).map((rev) => rev.document_id);
     expect(discoveredAfterRetire).toContain('bundled:pile:alpha');
@@ -333,7 +333,7 @@ test('obsolete bundled packs absent from the catalog are withdrawn and republish
       { id: 'bundled:pile:beta', status: 'published' },
     ]);
     const discoveredAfterRestore = discoverContent(
-      await readContentLibrary(db),
+      await readPuzzlePacksLibrary(db),
       'pile'
     ).map((rev) => rev.document_id);
     expect(discoveredAfterRestore).toContain('bundled:pile:beta');

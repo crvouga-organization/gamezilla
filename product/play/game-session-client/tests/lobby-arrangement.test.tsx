@@ -20,14 +20,6 @@ const CLOCK = {
   clock: { minutes: 5, increment: 3 },
 };
 
-function side(): HTMLElement {
-  const found = document.querySelector<HTMLElement>(
-    '[data-component="GameLobbyScreen"] > aside'
-  );
-  if (found === null) throw new Error('The lobby has no second column');
-  return found;
-}
-
 function follows(earlier: Element, later: Element): boolean {
   return (
     (earlier.compareDocumentPosition(later) &
@@ -36,34 +28,28 @@ function follows(earlier: Element, later: Element): boolean {
   );
 }
 
-test('on a wide screen the settings, Start and cancelling sit beside the players', () => {
-  mountFrame(() => setupProps({ setup: hostSetup({ options: CLOCK }) }), 1440);
-  const settings = screen.getByTestId('game-session-options');
-  const start = screen.getByTestId('game-session-start');
-  const cancel = screen.getByTestId('game-session-cancel');
-  expect(side().contains(settings)).toBe(true);
-  expect(side().contains(start)).toBe(true);
-  expect(side().contains(cancel)).toBe(true);
-  expect(side().contains(screen.getByTestId('game-session-setup-seats'))).toBe(
-    false
-  );
-  expect(follows(settings, start)).toBe(true);
-  expect(follows(start, cancel)).toBe(true);
-});
+test.each([390, 1440])(
+  'at %ipx players and settings share one column above Start',
+  (width) => {
+    mountFrame(
+      () => setupProps({ setup: hostSetup({ options: CLOCK }) }),
+      width
+    );
+    const seats = screen.getByTestId('game-session-setup-seats');
+    const settings = screen.getByTestId('game-session-setup-clock');
+    expect(screen.queryByTestId('game-session-cancel')).toBeNull();
+    const start = screen.getByTestId('game-session-start');
+    const body = seats.closest('[data-component="ScrollView"]');
+    expect(body?.contains(settings)).toBe(true);
 
-test('on a phone cancelling closes the scrolling body, after the settings and out of the dock', () => {
-  mountFrame(() => setupProps({ setup: hostSetup({ options: CLOCK }) }));
-  const dock = document.querySelector('[data-component="GameLobbyDock"]');
-  const cancel = screen.getByTestId('game-session-cancel');
-  expect(dock?.contains(cancel)).toBe(false);
-  expect(follows(screen.getByTestId('game-session-options'), cancel)).toBe(
-    true
-  );
-  expect(cancel.dataset['variant']).toBeUndefined();
-  expect(
-    document.querySelector('[data-component="GameLobbyScreen"] > aside')
-  ).toBeNull();
-});
+    expect(follows(seats, settings)).toBe(true);
+    expect(follows(settings, start)).toBe(true);
+    expect(start.closest('[data-component="GameLobbyDock"]')).not.toBeNull();
+    expect(
+      document.querySelector('[data-component="GameLobbyScreen"] > aside')
+    ).toBeNull();
+  }
+);
 
 test("the viewer's own seat says You, for the host as for a guest", () => {
   mountFrame(() => setupProps());
@@ -106,7 +92,7 @@ test('setup keeps the roster and targeted invitations in space People', () => {
   expect(screen.queryByTestId('play-friend-opponents')).toBeNull();
   expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
   expect(screen.getByTestId('game-session-create')).toHaveTextContent(
-    'Create game'
+    "I'm ready"
   );
 });
 
@@ -155,7 +141,6 @@ test.each([390, 1440])(
             options: CLOCK,
             start: {
               ...hostSetup().start,
-              readiness: { ready: false, blocked: false },
               reason: open()
                 ? { kind: 'open-seats', count: 1 }
                 : { kind: 'invitations', count: 1 },
@@ -164,6 +149,7 @@ test.each([390, 1440])(
               setupSeat('white', { kind: 'person', person: 'avery' }, 'Avery', {
                 host: true,
                 own: true,
+                ready: true,
               }),
               open()
                 ? setupSeat('black', { kind: 'open' }, 'Open')
@@ -180,7 +166,10 @@ test.each([390, 1440])(
     const share = () => screen.getByTestId('game-session-share-table');
     expect(share().closest('[data-component="GameLobbyDock"]')).not.toBeNull();
     expect(share().dataset['variant']).toBe('solid');
-    expect(screen.queryByTestId('game-session-ready')).toBeNull();
+    expect(screen.queryByTestId('game-session-start')).toBeNull();
+    expect(screen.getByTestId('game-session-ready')).toHaveTextContent(
+      "I'm not ready"
+    );
     fireEvent.click(share());
     expect(shares).toBe(1);
     setOpen(false);
@@ -219,4 +208,38 @@ test('the host reserves Start above the readiness command through a live update'
   expect(screen.getByTestId('game-session-ready').textContent).toBe(
     "I'm not ready"
   );
+});
+
+test('an invited player answers the invitation before taking another open seat', () => {
+  mountFrame(() =>
+    setupProps({
+      viewerSide: null,
+      play: FRAME_NO_PLAY,
+      setup: hostSetup({
+        takeSeat: 'red',
+        seats: [
+          setupSeat('white', { kind: 'person', person: 'a' }, 'Avery'),
+          setupSeat('black', { kind: 'invitation', person: 'j' }, 'Jordan', {
+            invitation: {
+              mine: true,
+              inviter: 'a',
+              inviterName: 'Avery',
+              canAnswer: true,
+              canRevoke: false,
+            },
+          }),
+          setupSeat('red', { kind: 'open' }, 'Open', { canSit: true }),
+        ],
+        start: {
+          canStart: false,
+          hostStarts: false,
+          readiness: null,
+          reason: { kind: 'open-seats', count: 1 },
+        },
+      }),
+    })
+  );
+  expect(screen.getByTestId('game-session-black-accept')).toBeEnabled();
+  expect(screen.getByTestId('game-session-black-decline')).toBeEnabled();
+  expect(screen.queryByTestId('game-session-take-seat')).toBeNull();
 });

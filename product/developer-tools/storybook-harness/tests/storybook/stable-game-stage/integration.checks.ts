@@ -33,6 +33,13 @@ async function expectFullWidth(page: Page, drawing: Locator) {
   expect(box.width).toBeCloseTo(viewport.width, 0);
 }
 
+async function showLessonHint(page: Page) {
+  const hint = page.getByTestId('practice-hint');
+  if (!(await hint.isVisible()))
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+  await hint.click();
+}
+
 async function dialogueLayout(page: Page) {
   const stage = page.locator('[data-game-fixed]');
   return {
@@ -165,7 +172,7 @@ test('stable game stage keeps the reported Quoridor positions on phone and table
   }
 });
 
-test('phone layouts fit the full player list and setup controls above the board', async ({
+test('phone layouts fit all players above the board and bot difficulty above Start', async ({
   page,
 }) => {
   for (const viewport of [
@@ -184,12 +191,12 @@ test('phone layouts fit the full player list and setup controls above the board'
       expect(box.y + box.height).toBeLessThanOrEqual(turn.y + 1);
     }
 
-    await open(page, 'screens-game-sessions-home--play-bot-arranges-first');
-    const difficulty = page.getByRole('radiogroup', { name: 'Difficulty' });
+    await open(page, 'screens-game-sessions-home--play-bot');
+    const difficulty = page.getByTestId('play-bots-difficulty');
     await expect(difficulty).toBeInViewport({ ratio: 1 });
     const options = await rect(difficulty);
-    const board = await rect(page.locator('[data-game-board]'));
-    expect(options.y + options.height).toBeLessThanOrEqual(board.y + 1);
+    const start = await rect(page.getByTestId('game-session-start'));
+    expect(options.y + options.height).toBeLessThanOrEqual(start.y + 1);
     await expect(page.getByTestId('game-session-start')).toBeInViewport({
       ratio: 1,
     });
@@ -300,7 +307,7 @@ test.describe('game menu and puzzle stage evidence', () => {
       'screens-matchmaking-searching--searching',
       '[data-testid="multiplayer-screen"]',
     ],
-    ['screens-puzzles-stage--solving', '[data-component="PuzzleBoard"]'],
+    ['screens-puzzle-feed-stage--solving', '[data-component="PuzzleBoard"]'],
     ['screens-games-sokoban-puzzle--in-progress', '[data-testid]'],
     ['screens-games-numberlink-puzzle--in-progress', '[data-testid]'],
   ] as const) {
@@ -326,15 +333,15 @@ for (const [width, height] of [
     test('the puzzle result keeps the exact solving board', async ({
       page,
     }) => {
-      await open(page, 'screens-puzzles-stage--solving');
+      await open(page, 'screens-puzzle-feed-stage--solving');
       const drawing = page.locator('[data-component="PuzzleBoard"]');
       const box = await rect(drawing);
       const before = await dialogueLayout(page);
       await verifyPlayArea(page);
       for (const story of [
-        'screens-puzzles-stage--companion-thinking',
-        'screens-puzzles-stage--long-companion-line',
-        'screens-puzzles-result--solved',
+        'screens-puzzle-feed-stage--companion-thinking',
+        'screens-puzzle-feed-stage--long-companion-line',
+        'screens-puzzle-feed-result--solved',
       ]) {
         await open(page, story);
         await expectFullWidth(page, drawing);
@@ -362,7 +369,7 @@ for (const [width, height] of [
       await verifyPlayArea(page);
       await expectFullWidth(page, drawing);
       const layout = await dialogueLayout(page);
-      await page.getByTestId('practice-hint').click();
+      await showLessonHint(page);
       expect(await dialogueLayout(page)).toEqual(layout);
       await verifyPlayArea(page);
       expect(await rect(drawing)).toEqual(before);

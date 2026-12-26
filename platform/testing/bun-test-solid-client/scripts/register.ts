@@ -48,7 +48,7 @@ const workspaceRoot = findWorkspaceRoot(import.meta.dirname);
 const CACHE_SALT = [
   readFileSync(configFile, 'utf8'),
   readFileSync(import.meta.filename, 'utf8'),
-  readFileSync(join(workspaceRoot, 'lingui.solid.config.ts'), 'utf8'),
+  readFileSync(join(workspaceRoot, 'lingui.config.ts'), 'utf8'),
   ...TRANSFORM_MANIFESTS.map((path) => readFileSync(path, 'utf8')),
   process.env.NODE_ENV ?? '',
   process.env['VITE_TEST_HOOKS'] ?? '',

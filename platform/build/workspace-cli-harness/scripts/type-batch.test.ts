@@ -300,3 +300,34 @@ describe('runner assignment', () => {
     }
   });
 });
+
+test('a workspace-wide type batch reserves a slow suite slot on a twelve-runner plan', () => {
+  const task = (taskId: string): DryRunTask => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+  });
+  const checks = Array.from({ length: 429 }, (_, i) =>
+    task(`@product/pkg-${String(i)}-shared#tc`)
+  );
+  const suites = Array.from({ length: 12 }, (_, i) =>
+    task(`@product/suite-${String(i)}-harness#test`)
+  );
+  const input = [...checks, ...suites];
+  const costs = Object.fromEntries(suites.map((t) => [t.taskId, 80]));
+  const shards = Array.from({ length: 12 }, (_, i) =>
+    keepTogether(input, checks, costs, (rest, weighted) =>
+      partitionPrTasks(rest, { index: i + 1, total: 12 }, weighted)
+    )
+  );
+  const batch = shards.find((shard) =>
+    shard.some((t) => t.taskId.endsWith('#tc'))
+  );
+  expect(batch).toHaveLength(checks.length);
+  expect(
+    shards
+      .flat()
+      .map((t) => t.taskId)
+      .sort()
+  ).toEqual(input.map((t) => t.taskId).sort());
+});

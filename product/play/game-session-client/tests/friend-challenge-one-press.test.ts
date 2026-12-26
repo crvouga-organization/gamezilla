@@ -489,3 +489,31 @@ test.each([false, true])(
     }
   }
 );
+
+test('a draft invitation keeps the chosen seat and creates one table on double press', async () => {
+  const { choices, dispose, sent, room } = friendChoices({
+    sides: ['white', 'black', 'red', 'blue'],
+  });
+  try {
+    const invite = () =>
+      choices.challenge('bob', {
+        minutes: 3,
+        increment: 2,
+        local: false,
+        inviteSide: 'red',
+      });
+    await Promise.all([invite(), invite()]);
+    expect(sent.map((choice) => choice.operation)).toEqual([
+      'create',
+      'clock',
+      'invite',
+    ]);
+    expect(room.current()?.red).toMatchObject({
+      kind: 'invitation',
+      person: 'bob',
+    });
+    expect(room.current()?.black.kind).toBe('open');
+  } finally {
+    dispose();
+  }
+});

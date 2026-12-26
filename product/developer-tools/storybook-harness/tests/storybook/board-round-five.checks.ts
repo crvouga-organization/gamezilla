@@ -1,4 +1,4 @@
-import { test } from '../../storybook/browser-test';
+import { expect, test } from '../../storybook/browser-test';
 import { visualScenarios } from '../../storybook/scenarios';
 import { readStoryIndex } from './story-index';
 import { verifyStoryScenario } from './verify-story-scenario';
@@ -17,6 +17,45 @@ test('screens-games-chess-puzzle--wrong-move-recovery regression chess-puzzle-bo
   const scenario = visualScenarios(story).find((item) => item.width === 390);
   if (!scenario) throw new Error('Missing phone scenario');
   await verifyStoryScenario(page, story.id, scenario);
+});
+
+// regression: chess-puzzle-board-shifts-on-outcome
+test('screens-games-chess-puzzle--wrong-move-recovery 359 regression chess-puzzle-board-shifts-on-outcome', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 359, height: 640 });
+  await page.goto(
+    '/iframe.html?id=screens-games-chess-puzzle--wrong-move-recovery&viewMode=story&globals=theme:light;safeArea:iphone'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  await expect(page.getByText('Puzzle solved!')).toBeVisible();
+});
+
+test('screens-games-quoridor-review--step-through-missed-moves 320 keeps retry cells at least 24px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(
+    '/iframe.html?id=screens-games-quoridor-review--step-through-missed-moves&viewMode=story&globals=theme:light;safeArea:none'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const cells = page.locator(
+    '[role="dialog"] button[data-testid^="game-session-board-retry-action-"]'
+  );
+  await expect(cells).toHaveCount(81);
+  const boxes = await cells.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const rect = node.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    })
+  );
+  expect(boxes.every((box) => box.width >= 24 && box.height >= 24)).toBe(true);
 });
 
 // regression: chess-puzzle-phone-board-too-small

@@ -71,7 +71,7 @@ async function publishRivers(
   draftId: string
 ): Promise<void> {
   await fixture.db.transaction((tx) =>
-    publishPuzzleContentMutation(fixture.puzzleContents).run(
+    publishPuzzleContentMutation(fixture.puzzlePacksCatalog).run(
       { tx, env: fixture.env },
       { documentId: 'rivers', draftId }
     )

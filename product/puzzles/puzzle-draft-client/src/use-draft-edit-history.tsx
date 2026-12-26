@@ -15,7 +15,7 @@ import {
   recordDraftEdit,
   steppedDraftEdit,
 } from './draft-edit-history';
-import { useContentLibraryState } from './library-context';
+import { usePuzzlePacksLibraryState } from './puzzle-packs-library-context';
 
 type SessionHistories = Signal<ReadonlyMap<string, DraftEditHistory>>;
 
@@ -36,7 +36,7 @@ function sessionHistories(engine: SyncEngine): SessionHistories {
 export function useDraftEditHistory(documentId: Accessor<string>) {
   const { t } = useLingui();
   const [histories, setHistories] = sessionHistories(useSyncEngineInstance());
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const mutations = useMutationClient();
   const createId = useCreateId();
   const update = (

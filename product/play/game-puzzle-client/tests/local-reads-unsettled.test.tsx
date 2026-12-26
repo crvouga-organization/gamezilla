@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
-import { usePuzzleEntity } from '@product/game-puzzle-client/puzzle-play-queries';
-import { useContentPackChoiceReady } from '@product/game-puzzle-client/use-content-pack-choice-ready';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-feed-game-context';
+import { usePuzzleEntity } from '@product/game-puzzle-client/puzzle-feed-play-queries';
+import { usePuzzlePackChoiceReady } from '@product/game-puzzle-client/use-puzzle-pack-choice-ready';
 import { usePuzzleProfileRatings } from '@product/game-puzzle-client/use-puzzle-profile-ratings';
 import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
@@ -91,7 +91,7 @@ test('a pack choice is not ready until the pack edition read answers', () => {
   });
   let ready: (() => boolean) | undefined;
   mountPuzzleHook(local, () => {
-    ready = useContentPackChoiceReady(
+    ready = usePuzzlePackChoiceReady(
       () => 'first-puzzle',
       () => 'published-pack'
     );

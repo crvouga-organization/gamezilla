@@ -48,6 +48,29 @@ const PR_SIZING_CASES = [
     1,
     {
       filename:
+        'platform/build/workspace-cli-harness/scripts/workspace-model.ts',
+    },
+    12,
+  ],
+  [
+    1,
+    {
+      filename: 'platform/build/srp-lint-harness/srp-ratchet.json',
+    },
+    12,
+  ],
+  [
+    1,
+    {
+      filename:
+        'platform/build/workspace-cli-harness/scripts/factory-model-selection.ts',
+    },
+    1,
+  ],
+  [
+    1,
+    {
+      filename:
         'platform/build/workspace-cli-harness/scripts/task-runner-policy.test.ts',
     },
     1,
@@ -92,14 +115,14 @@ const PR_SIZING_CASES = [
     2,
   ],
   [41, { filename: 'product/profile/profile-client/tests/example.test.ts' }, 1],
-  [1, { filename: 'product/profile/profile-client/src/profile.ts' }, 12],
+  [1, { filename: 'product/profile/profile-client/src/profile.ts' }, 10],
   [
     1,
     {
       filename:
         'product/infrastructure/infra-shared/tofu/modules/object-store/main.tf',
     },
-    12,
+    6,
   ],
   [
     1,
@@ -114,8 +137,15 @@ const PR_SIZING_CASES = [
     {
       filename: 'product/play/game-puzzle-client/src/puzzle-interaction-db.ts',
     },
-    12,
+    6,
   ],
+  [1, { filename: 'product/play/how-to-play-client/src/tour.tsx' }, 6],
+  [
+    1,
+    { filename: 'product/spaces/space-ui-client/src/space-shell/index.tsx' },
+    8,
+  ],
+  [1, { filename: 'product/play/game-ui-client/src/game-tile/index.tsx' }, 10],
   [101, { filename: 'README.md' }, 12],
   [499, { filename: 'apps/stack/src/main.tsx' }, 12],
   [500, { filename: 'apps/stack/src/main.tsx' }, 16],
@@ -134,7 +164,7 @@ for (const [count, file, expected, solo] of PR_SIZING_CASES) {
     try {
       writeFileSync(
         join(dir, 'gh'),
-        '#!/bin/sh\ncase "$2" in */contents/bun.lock*) cat "$LOCK" ;; *) echo "$FILES" ;; esac\n',
+        '#!/bin/sh\ncase "$2" in */contents/bun.lock*) cat "$LOCK" ;; */contents/turbo.json*) cat "$TURBO" ;; *) echo "$FILES" ;; esac\n',
         {
           mode: 0o755,
         }
@@ -145,6 +175,7 @@ for (const [count, file, expected, solo] of PR_SIZING_CASES) {
         COUNT: String(count),
         PR_HEAD: 'test-head',
         LOCK: join(import.meta.dirname, '../../../../bun.lock'),
+        TURBO: join(import.meta.dirname, '../../../../turbo.json'),
         FILES: JSON.stringify(Array.from({ length: count }, () => file)),
       };
       expect(spawnSync('bash', ['-c', command], { env }).status).toBe(0);
@@ -252,6 +283,33 @@ test('PR sizing reuses admission metadata without repeating file or lock request
       readFileSync(join(import.meta.dirname, '../../../../bun.lock'))
     );
     const env = { ...sizingEnv(dir), COUNT: '1' };
+    expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(0);
+    expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
+      'shards=[1,2,3,4,5,6,7,8,9,10,11,12]'
+    );
+  } finally {
+    removeTree(dir);
+  }
+});
+
+test('PR sizing fails conservatively when turbo.json is unavailable for workspace-cli-harness scripts', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pr-lint-fallback-'));
+  try {
+    writeFileSync(join(dir, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    writeFileSync(
+      join(dir, 'pr-files'),
+      JSON.stringify([
+        {
+          filename:
+            'platform/build/workspace-cli-harness/scripts/factory-model-selection.ts',
+        },
+      ])
+    );
+    writeFileSync(
+      join(dir, 'pr-lock'),
+      readFileSync(join(import.meta.dirname, '../../../../bun.lock'))
+    );
+    const env = { ...sizingEnv(dir), COUNT: '1', PR_HEAD: 'test-head' };
     expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(0);
     expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
       'shards=[1,2,3,4,5,6,7,8,9,10,11,12]'

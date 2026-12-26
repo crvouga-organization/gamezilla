@@ -279,3 +279,43 @@ test('storybook integration: battleship vs-bot phone board stays wide, unclutter
     await captureBattleEvidence(page, info);
   }
 });
+
+test('storybook integration: radar keeps every selectable cell large enough on a phone', async ({
+  page,
+}) => {
+  await openBattleStory(page, 'screens-games-battleship-board--radar');
+  const cells = page.locator(
+    'button[data-testid^="game-session-board-target-"][data-cell]:enabled'
+  );
+  await expect(cells.first()).toBeVisible();
+  const smallest = await cells.evaluateAll((buttons) =>
+    Math.min(
+      ...buttons.map((button) => {
+        const box = button.getBoundingClientRect();
+        return Math.min(box.width, box.height);
+      })
+    )
+  );
+  expect(smallest).toBeGreaterThanOrEqual(24);
+});
+
+test('storybook integration: replay analysis leaves the fleet switch clear of the board', async ({
+  page,
+}) => {
+  await openBattleStory(page, 'screens-games-battleship-review--replay-moves');
+  const grid = page.getByTestId('game-session-board-target-grid');
+  const own = page.getByTestId('game-session-board-view-own');
+  const target = page.getByTestId('game-session-board-view-target');
+  const board = await grid.boundingBox();
+  if (!board) throw new Error('Missing replay grid');
+  for (const control of [own, target]) {
+    const box = await control.boundingBox();
+    if (!box) throw new Error('Missing fleet switch');
+    expect(box.height).toBeGreaterThanOrEqual(24);
+    expect(box.y).toBeGreaterThanOrEqual(board.y + board.height);
+  }
+  await target.press('ArrowLeft');
+  await expect(grid).toBeHidden();
+  await own.press('ArrowRight');
+  await expect(grid).toBeVisible();
+});
