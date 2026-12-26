@@ -1,0 +1,83 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "light-cycles-absent-riders-observation-tick",
+  "summary": "the virtual scheduler advanced time before a round-boundary checkpoint finished, so the Quad arena stalled while riders were away",
+  "invariant": "absent-riders",
+  "issue": 3930,
+  "failedAt": "b4a492471f971804e2b13f4eaf7e00b05bc03d69",
+  "minimumSteps": 12,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "ccd5d539a5b7b573",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 25,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "dropConnection",
+          "args": ["erin"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["spectator"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["alice", 0, 0]
+        },
+        {
+          "action": "steerRider",
+          "args": ["black", "reversed"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "reversed"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "burst"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["dave", 0, 0]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3517]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

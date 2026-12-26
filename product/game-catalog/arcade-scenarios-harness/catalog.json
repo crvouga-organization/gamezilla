@@ -803,6 +803,12 @@
       "replays": "75a670e9e6d87e4c",
       "minimumSteps": 28
     },
+    "light-cycles-absent-riders-observation-tick": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "199b8442c158a0a4",
+      "minimumSteps": 12
+    },
     "light-cycles-quad-post-result-blue-black": {
       "target": "light-cycles-quad-network",
       "invariant": "absent-riders",
