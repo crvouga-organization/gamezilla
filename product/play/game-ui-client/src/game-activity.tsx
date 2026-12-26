@@ -189,7 +189,7 @@ type Guidance = {
 export function GuidedPlay(props: Guidance): JSX.Element {
   const { t } = useLingui();
   return (
-    <FixedGameSession
+    <GameBoardTemplate
       companion={props.objective}
       primaryAction={props.primaryAction}
       controlsCovered={props.controlsCovered}
@@ -208,12 +208,8 @@ export function GuidedPlay(props: Guidance): JSX.Element {
         </>
       }
     >
-      {(information) => (
-        <GameBoardStage information={information}>
-          {props.children}
-        </GameBoardStage>
-      )}
-    </FixedGameSession>
+      <GameBoardSurface>{props.children}</GameBoardSurface>
+    </GameBoardTemplate>
   );
 }
 
@@ -222,17 +218,15 @@ import {
   createScreenSlot,
   useStageReady,
 } from '@platform/ui-client/screen-slot';
-import { createContext, untrack } from 'solid-js';
-import { GameBoardStage, playfieldPlan } from './game-board-stage/index';
+import { untrack } from 'solid-js';
+import { playfieldPlan } from './game-board-stage/index';
 import {
-  FixedGameSession,
+  GameBoardSurface,
+  GameBoardTemplate,
   StageDetails,
+  useDeferredBoard,
 } from './game-session-layout/fixed-game-session';
 
-const Briefing = createContext<{
-  information: JSX.Element;
-  deferBoard: boolean;
-}>({ information: undefined, deferBoard: false });
 type PlayfieldKind =
   | 'square-grid'
   | 'card-table'
@@ -329,22 +323,19 @@ function participants(arena: Arena): JSX.Element {
 export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
-  const briefing = useContext(Briefing);
+  const deferBoard = useDeferredBoard();
   const preparation = createScreenSlot(() =>
     'preparation' in props ? props.preparation : undefined
   );
   const ready = useStageReady(
     untrack(() =>
-      briefing.deferBoard || props.source === 'match'
-        ? 'after-controls'
-        : 'immediate'
+      deferBoard || props.source === 'match' ? 'after-controls' : 'immediate'
     )
   );
   const plan = () => playfieldPlan(boardKind(props));
   return (
-    <GameBoardStage
+    <GameBoardSurface
       seatCount={'participants' in props ? props.participants : undefined}
-      information={briefing.information}
       viewportFit={plan().fit}
       workspace={plan().workspace}
       dataSet={boardData(props)}
@@ -359,7 +350,7 @@ export function Playfield(
       >
         {preparation.content()}
       </Show>
-    </GameBoardStage>
+    </GameBoardSurface>
   );
 }
 
@@ -410,11 +401,6 @@ type Session = Round & {
   history?: JSX.Element;
   seats?: number | undefined;
 };
-function sessionMark(session: Session) {
-  const mark = taskMark(session);
-  if ((session.seats ?? 0) < 3) return mark;
-  return { ...mark, 'seats-3plus': 'true' };
-}
 function taskMark(round: Round) {
   if (round.task === 'match') return { 'can-flip': String(round.canFlip) };
   if (round.task === 'search') return { 'match-search': 'true' };
@@ -471,9 +457,11 @@ function historyContent(request: Session, label: string): JSX.Element {
 export function PlaySession(props: Session): JSX.Element {
   const { t } = useLingui();
   return (
-    <FixedGameSession
+    <GameBoardTemplate
       activity={sessionActivity(props)}
-      dataSet={sessionMark(props)}
+      deferBoard={props.task === 'preparation' || props.task === 'play'}
+      seatCount={props.seats}
+      dataSet={taskMark(props)}
       status={props.status}
       statusSpokenOnly={props.task === 'review' && props.turnExplained}
       notices={props.notices}
@@ -500,17 +488,8 @@ export function PlaySession(props: Session): JSX.Element {
         if (props.task === 'puzzle') props.onAcknowledge(acknowledged);
       }}
     >
-      {(information) => (
-        <Briefing
-          value={{
-            information,
-            deferBoard: props.task === 'preparation' || props.task === 'play',
-          }}
-        >
-          {props.children}
-        </Briefing>
-      )}
-    </FixedGameSession>
+      {props.children}
+    </GameBoardTemplate>
   );
 }
 export { SessionTerms } from './game-facts/index';

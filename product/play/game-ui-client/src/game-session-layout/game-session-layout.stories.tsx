@@ -2,11 +2,14 @@ import { ScreenExampleFrame } from '@platform/ui-client/fixtures/screen-example-
 import { Surface } from '@platform/ui-client/surface';
 import { P } from '@platform/ui-client/text';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { GameBoardStage } from '../game-board-stage/index';
 import { GameScreen } from '../game-screen/index';
-import { FixedGameSession, StageDetails } from './fixed-game-session';
+import { StageDetails } from './fixed-game-session';
 import Example from './game-session-layout.example';
-import { GameSessionLayout } from './index';
+import {
+  GameBoardSurface,
+  GameBoardTemplate,
+  GameSessionLayout,
+} from './index';
 
 const meta = {
   id: 'templates-matchmaking-game',
@@ -66,7 +69,7 @@ function FixedStage(props: {
   return (
     <ScreenExampleFrame>
       <GameScreen screenId="example-fixed-stage" title="Two crates">
-        <FixedGameSession
+        <GameBoardTemplate
           notices={
             props.notice === true ? (
               <Surface tone="muted" padding="sm" testId="notices-probe">
@@ -97,14 +100,12 @@ function FixedStage(props: {
             </>
           }
         >
-          {(information) => (
-            <GameBoardStage information={information}>
-              <Surface tone="muted" padding="lg" testId="stage-probe">
-                <P>Board</P>
-              </Surface>
-            </GameBoardStage>
-          )}
-        </FixedGameSession>
+          <GameBoardSurface>
+            <Surface tone="muted" padding="lg" testId="stage-probe">
+              <P>Board</P>
+            </Surface>
+          </GameBoardSurface>
+        </GameBoardTemplate>
       </GameScreen>
     </ScreenExampleFrame>
   );
