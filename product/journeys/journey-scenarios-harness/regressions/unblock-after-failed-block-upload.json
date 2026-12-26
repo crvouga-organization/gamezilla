@@ -1,0 +1,286 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "unblock-after-failed-block-upload",
+  "summary": "journeys/people breaks app.offered-actions-finish: what unblockPerson offered could not be finished: Timed out after 10000ms waiting for un…",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3913,
+  "failedAt": "cb756e86eecdb6bce7c0cdec26cc434dc915b185",
+  "minimumSteps": 49,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "09b49003e7bb8cdf",
+    "scenario": {
+      "target": "journeys/people",
+      "fidelity": "in-process",
+      "seed": 1001135992,
+      "input": {
+        "game": 1,
+        "state": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "removeFriend",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "elapse",
+          "args": [55110]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["carol", "bob"]
+        },
+        {
+          "action": "requestsFail",
+          "args": ["carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "declineRequest",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "acceptRequest",
+          "args": ["carol", "bob"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "elapse",
+          "args": [1861]
+        },
+        {
+          "action": "acceptRequest",
+          "args": ["carol", "bob"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "removeFriend",
+                "args": ["bob", "carol"]
+              },
+              {
+                "action": "declineRequest",
+                "args": ["carol", "bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["carol", "alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [47079]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["bob"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["carol"]
+        },
+        {
+          "action": "elapse",
+          "args": [1568]
+        },
+        {
+          "action": "closeApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "openApp",
+                "args": ["bob"]
+              },
+              {
+                "action": "openApp",
+                "args": ["bob"]
+              },
+              {
+                "action": "openApp",
+                "args": ["bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "searchFor",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "unblockPerson",
+                "args": ["bob", "carol"]
+              },
+              {
+                "action": "blockPerson",
+                "args": ["bob", "alice"]
+              },
+              {
+                "action": "lookAtInbox",
+                "args": ["bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "unblockPerson",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "requestsFail",
+          "args": ["carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["bob"]
+        },
+        {
+          "action": "requestsFail",
+          "args": ["bob"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["bob"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "requestsFail",
+          "args": ["bob"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["bob", "carol"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["bob", "carol"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "searchFor",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "elapse",
+          "args": [1145]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["bob"]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["carol"]
+        },
+        {
+          "action": "unblockPerson",
+          "args": ["bob", "carol"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
