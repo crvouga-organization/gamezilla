@@ -1,11 +1,11 @@
 .grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--ui-space-2);
 }
 .item {
   container-type: inline-size;
-  gap: var(--ui-space-2);
+  flex: 1 1 100%;
   display: flex;
   min-width: 0;
 }
@@ -30,6 +30,22 @@
   transition:
     border-color var(--ui-duration-fast) var(--ui-easing-standard),
     box-shadow var(--ui-duration-fast) var(--ui-easing-standard);
+}
+.item[data-activity="support"] {
+  flex-basis: 15rem;
+}
+:where(.item[data-activity="support"]) .tile {
+  min-height: 3rem;
+  gap: var(--ui-space-2);
+  background-image: none;
+  box-shadow: none;
+}
+.item[data-activity="support"] .tile > img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.item[data-activity="support"] .words > :global(.textHeading) {
+  font-size: var(--ui-text-body-strong-size);
 }
 @media (prefers-reduced-motion: reduce) {
   .tile {

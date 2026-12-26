@@ -44,7 +44,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The game identity above equally styled destination rows. */
+/** The game identity above play choices and supporting activities. */
 export const Default: Story = {};
 
 /** Choosing the first row opens what it names. */

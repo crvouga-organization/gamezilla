@@ -105,7 +105,7 @@ test.each([390, 1440])(
 );
 
 test.each([390, 1440])(
-  'at %ipx every destination uses the same treatment without priority tags',
+  'at %ipx play leads into history and lessons without hiding either',
   (width) => {
     const view = menu({
       width,
@@ -116,7 +116,9 @@ test.each([390, 1440])(
     const choices = view
       .getAllByRole('listitem')
       .map((item) => item.querySelector('button'));
-    expect(choices).toHaveLength(4);
+    expect(
+      choices.map((button) => button?.closest('li')?.dataset['activity'])
+    ).toEqual(['play', 'play', 'support', 'support']);
     for (const choice of choices) {
       expect(choice?.getAttribute('data-emphasis')).toBeNull();
       expect(choice?.className).toBe(
@@ -130,7 +132,7 @@ test.each([390, 1440])(
 
 // regression: game-menu-retired-emphasis-caller
 // regression: game-menu-puzzle-stats-not-quiet
-test('play and puzzle statistics remain peers in the supplied catalog order', () => {
+test('puzzles lead into statistics in the supplied catalog order', () => {
   const puzzle: GameMenuChoiceView = {
     screen: 'puzzle',
     title: 'Solve puzzles',
@@ -150,7 +152,10 @@ test('play and puzzle statistics remain peers in the supplied catalog order', ()
       .getAllByRole('listitem')
       .map((item) => item.querySelector('button'));
     const statsChoice = view.getByTestId('game-choice-stats');
-    expect(statsChoice.getAttribute('data-emphasis')).toBeNull();
+    expect(statsChoice.closest('li')?.dataset['activity']).toBe('support');
+    expect(
+      view.getByTestId('game-choice-puzzle').closest('li')?.dataset['activity']
+    ).toBe('play');
     for (const button of buttons)
       expect(button?.className).toBe(statsChoice.className);
     const keys = buttons.map(

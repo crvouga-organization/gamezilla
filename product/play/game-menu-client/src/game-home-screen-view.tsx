@@ -186,7 +186,7 @@ function GameMenuHub(props: {
 
 /**
  * A game's menu in a space, presentational: a hub of the template screens
- * the game offers, with the same treatment for every destination.
+ * the game offers, with play and supporting activities in catalog order.
  * How to play is a small place of its own behind the hub,
  * opened by its row.
  * `GameMenu` decides which choices the game offers, opens the screen each

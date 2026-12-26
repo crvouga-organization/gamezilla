@@ -22,20 +22,23 @@ import {
 } from '../game-lobby/index';
 
 const destinations = {
-  puzzles: 'puzzle',
-  statistics: 'stats',
-  study: 'theme',
-  tournaments: 'tournaments',
-  history: 'history',
-  sharedPlay: 'friends',
-  practiceBot: 'automation',
-  matchmaking: 'matchmaking',
-  settings: 'settings',
-  instructions: 'rules',
-  play: 'games',
-  findPlayers: 'search',
-  buildPuzzle: 'theme',
-} as const satisfies Record<string, StateSubject>;
+  puzzles: ['puzzle', 'play'],
+  statistics: ['stats', 'support'],
+  study: ['theme', 'support'],
+  tournaments: ['tournaments', 'play'],
+  history: ['history', 'support'],
+  sharedPlay: ['friends', 'play'],
+  practiceBot: ['automation', 'play'],
+  matchmaking: ['matchmaking', 'play'],
+  settings: ['settings', 'support'],
+  instructions: ['rules', 'support'],
+  play: ['games', 'play'],
+  findPlayers: ['search', 'play'],
+  buildPuzzle: ['theme', 'play'],
+} as const satisfies Record<
+  string,
+  readonly [StateSubject, 'play' | 'support']
+>;
 
 export type GameMenuChoice = Pick<
   MainMenuItem,
@@ -59,7 +62,8 @@ export type GameMenuScreenProps = {
   /** How many people one game seats, said after the subtitle; left out for a game played alone. */
   players?: number | undefined;
   /**
-   * Destinations in display order, all with equal visual emphasis. A
+   * Destinations in display order. Play spans the menu, while supporting
+   * activities share a row when space allows. A
    * choice's `status` says what is happening behind it right now
    * ("Searching for an opponent…", "2 of 13 lessons complete") under its
    * title; it is left out while nothing is, never a standing description.
@@ -95,7 +99,7 @@ function ChoiceTile(props: {
     >
       <Show when={props.choice()?.destination}>
         {(destination) => (
-          <Subject subject={destinations[destination()]} use="destination" />
+          <Subject subject={destinations[destination()][0]} use="destination" />
         )}
       </Show>
       <span class={styles['words']}>
@@ -152,14 +156,17 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
       />
       <ul class={styles['grid']}>
         <For each={choiceKeys()}>
-          {(key) => (
-            <li class={styles['item']}>
-              <ChoiceTile
-                choice={() => choiceByKey().get(key)}
-                opening={props.opening === key}
-              />
-            </li>
-          )}
+          {(key) => {
+            const choice = () => choiceByKey().get(key);
+            return (
+              <li
+                class={styles['item']}
+                data-activity={destinations[choice()?.destination ?? 'play'][1]}
+              >
+                <ChoiceTile choice={choice} opening={props.opening === key} />
+              </li>
+            );
+          }}
         </For>
       </ul>
     </GameLobbyScreen>

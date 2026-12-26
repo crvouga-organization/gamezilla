@@ -74,9 +74,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The game's name, what it is and how many play, over every way in as equal
- * rows in the one order all games share: the ways to play, then looking
- * back and learning.
+ * The game's name, player count and ways to play above history and lessons.
  */
 export const SharedChoices: Story = {
   parameters: {
@@ -113,7 +111,7 @@ function NoStudy(): JSX.Element {
 
 /**
  * The longest menu a game can have: every way to play, puzzles, the looks
- * back, practice, lessons and settings, still one list of equal rows.
+ * back, practice, lessons and settings, all directly accessible.
  */
 export const EveryChoice: Story = {
   args: {
