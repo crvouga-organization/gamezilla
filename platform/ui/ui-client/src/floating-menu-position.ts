@@ -70,6 +70,17 @@ function placeMenu(opts: ComputeFloatingMenuPositionOptions) {
     : { top: Math.max(ceiling, aboveEdge - menuHeight), left, edge: aboveEdge };
 }
 
+type MeasuredPanel = {
+  readonly offsetHeight: number;
+  readonly clientHeight: number;
+  readonly scrollHeight: number;
+};
+
+export function naturalPanelHeight(panel: MeasuredPanel): number {
+  const borders = Math.max(0, panel.offsetHeight - panel.clientHeight);
+  return Math.max(panel.offsetHeight, panel.scrollHeight + borders);
+}
+
 export function computeFloatingMenuPosition(
   opts: ComputeFloatingMenuPositionOptions
 ): FloatingMenuPosition {

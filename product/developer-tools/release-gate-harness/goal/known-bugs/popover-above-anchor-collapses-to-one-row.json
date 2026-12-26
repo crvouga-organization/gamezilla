@@ -1,0 +1,4 @@
+{
+  "summary": "A popover opened above its anchor, such as the More menu on a phone puzzle bar, measured its own rendered height, and that height was capped by the very space the measurement fed: the space above the anchor shrinks to the panel's height. The first measurement was empty, so the panel stayed one padding tall with its rows clipped out of sight over the board. The panel now measures the height of all its rows.",
+  "regressionTest": "platform/ui/ui-client/tests/popover-above-anchor-height.test.ts"
+}
