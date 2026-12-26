@@ -227,6 +227,7 @@ export async function runForDuration(
   const end = ctx.clock.now() + Math.max(0, durationMs);
   for (let round = 0; round < MAX_LOOP_ROUNDS; round++) {
     await fireDueTasks(ctx);
+    await waitQuiescence();
     if (inFlightPending(ctx)) {
       await settleOrDeadlock(ctx, end);
     }
@@ -278,6 +279,7 @@ async function quiescenceRound(
   }
   state.quiescentRounds = 0;
   state.steps += await fireDueTasks(ctx);
+  await waitQuiescence();
   if (inFlightPending(ctx)) {
     await settleOrDeadlock(ctx);
     return;
@@ -333,6 +335,7 @@ async function predRound(budget: PredBudget): Promise<boolean | undefined> {
   });
   if (!withinBudget) return false;
   budget.steps += await fireDueTasks(ctx);
+  await waitQuiescence();
   if (await pred()) return true;
   if (inFlightPending(ctx)) {
     await settleOrDeadlock(ctx);
