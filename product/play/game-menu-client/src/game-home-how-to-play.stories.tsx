@@ -408,9 +408,7 @@ export const SpectatingLessonComplete: Story = {
     ),
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await expect(
-      await body.findByText('Waiting for the host to choose the next lesson.')
-    ).toBeVisible();
+    await expect(await body.findByText('Waiting for host')).toBeVisible();
   },
 };
 

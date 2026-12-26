@@ -80,6 +80,7 @@ const LESSON: GameLesson = [
 type SharedClassroomOptions = {
   readonly watching: boolean;
   readonly board: () => LessonAttempt | null;
+  readonly onDone?: () => void;
   readonly onChoose?: (id: string | null) => void;
   readonly onChange?: (change: LessonChange) => void;
   readonly completed?: (id: string) => boolean;
@@ -123,6 +124,7 @@ function mountSharedClassroom(options: SharedClassroomOptions) {
             title="Chess"
             lesson={LESSON}
             room={room}
+            onDone={options.onDone}
             cues={options.cues}
             onCue={options.onCue}
           />
@@ -318,7 +320,10 @@ function expectSharedCompletion(session: ReturnType<typeof openSharedLesson>) {
   session.host.getByTestId('mock-move-good').click();
   expect(session.host.getByText('Lesson complete')).toBeTruthy();
   expect(session.host.getByTestId('practice-next')).toBeTruthy();
-  expect(session.guest.getByText('Lesson complete')).toBeTruthy();
+  const waiting = session.guest.getByTestId('practice-waiting');
+  expect(waiting.closest('[data-game-slot="companion"]')).not.toBeNull();
+  expect(waiting.textContent).toContain('Waiting for host');
+  expect(session.guest.getByTestId('practice-details')).toBeEnabled();
   expect(session.guest.getByTestId('practice-prompt').textContent).toContain(
     'Tactic solved!'
   );
@@ -499,6 +504,27 @@ test('lessons show concept explanations, play game cues, and celebrate completio
     view.getByTestId('practice-details-close').click();
     view.getByTestId('game-show-result').click();
     expect(view.getByRole('dialog')).toBeTruthy();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('Done returns the host to the opening screen without selecting the syllabus', () => {
+  const onDone = mock(() => undefined);
+  const onChoose = mock((_id: string | null) => undefined);
+  const attempt = startLesson('skill-check-tactic', 'final-run');
+  const view = mountSharedClassroom({
+    watching: false,
+    board: () => ({ ...attempt, moves: ['good'] }),
+    completed: () => true,
+    onChoose,
+    onDone,
+  });
+  try {
+    view.advance(600);
+    view.getByRole('button', { name: 'Done' }).click();
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onChoose).not.toHaveBeenCalled();
   } finally {
     view.unmount();
   }

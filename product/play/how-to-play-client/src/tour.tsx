@@ -125,11 +125,6 @@ function LessonControls(
   const retryLabel = useRetryLabel(() => props.lesson);
   return (
     <>
-      <Show when={props.complete && props.lesson.room.watching()}>
-        <Narrative purpose="metadata" dataSet={{ testid: 'practice-waiting' }}>
-          <Trans>Waiting for the host to choose the next lesson.</Trans>
-        </Narrative>
-      </Show>
       <Show when={props.resultAvailable}>
         <ReviewAchievement result={props.dialog} />
       </Show>
@@ -218,6 +213,7 @@ function useLessonMessage(props: LessonGuidance) {
 function LessonCompanion(props: LessonGuidance): JSX.Element {
   const { t } = useLingui();
   const message = useLessonMessage(props);
+  const waiting = () => props.complete && props.lesson.room.watching();
   const mood = (): CompanionMood => {
     if (props.courseComplete) return 'delighted';
     if (props.complete) return 'pleased';
@@ -235,12 +231,17 @@ function LessonCompanion(props: LessonGuidance): JSX.Element {
       speaker={props.lesson.speaker}
       mood={mood()}
       subject={
-        <Narrative purpose="instruction">
-          {props.complete
-            ? t`Lesson complete`
-            : props.lesson.room.watching()
-              ? t`Host’s turn`
-              : t`Your turn`}
+        <Narrative
+          purpose="instruction"
+          dataSet={waiting() ? { testid: 'practice-waiting' } : undefined}
+        >
+          {waiting()
+            ? t`Waiting for host`
+            : props.complete
+              ? t`Lesson complete`
+              : props.lesson.room.watching()
+                ? t`Host’s turn`
+                : t`Your turn`}
         </Narrative>
       }
     />
