@@ -171,13 +171,34 @@ function stalledWhileAwayViolations(
     !gameIsOver(world) &&
     riding >= 300 &&
     newest < absence.tickBefore + ticksIn(riding) - 8
-  )
+  ) {
+    const latest = world.tap.latest();
+    console.log(
+      'STALLCHECK',
+      JSON.stringify({
+        seat: absence.seat,
+        now: world.session.ports.clock.now(),
+        leftAtMs: absence.leftAtMs,
+        tickBefore: absence.tickBefore,
+        newest,
+        riding,
+        latestTick: latest?.tick ?? null,
+        latestAt: latest?.atMs ?? null,
+        pubs: world.tap.emissions.length,
+        last: world.tap.emissions.slice(-5).map((e) => ({
+          tick: e.tick,
+          at: e.atMs,
+          rec: e.recipients,
+        })),
+      })
+    );
     return [
       {
         claim: 'the arena stalled while a rider was away',
         detail: `the arena stalled while ${absence.seat} was away (${newest - absence.tickBefore} ticks in ${riding} ms)`,
       },
     ];
+  }
   return [];
 }
 
