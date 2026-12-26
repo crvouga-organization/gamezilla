@@ -410,6 +410,25 @@
   }
 }
 
+[role="dialog"]:has([data-quoridor-mode])
+  [data-component="ScrollViewContent"] {
+  padding-inline: var(--ui-space-1);
+}
+[role="dialog"] [data-component="ScrollViewContent"] > *,
+[role="dialog"] [data-quoridor-mode],
+[role="dialog"] [data-quoridor-surface] {
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+}
+[role="dialog"] [data-board-theme="quoridor"][data-fill="true"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: min(100%, calc(9 * 24px + 8 * var(--ui-space-1)));
+  --quoridor-gap: var(--ui-space-1);
+  padding: 0;
+}
+
 @container quoridor-room (height < 296px) {
   [data-game-fixed="true"]
     [data-game-board-stage]
