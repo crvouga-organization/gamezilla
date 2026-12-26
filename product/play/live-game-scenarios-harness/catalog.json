@@ -340,5 +340,24 @@
       "contract": "Packets can be late, repeated or lost; a socket hides that until a lost packet silences it."
     }
   ],
-  "regressions": {}
+  "regressions": {
+    "live-games-drain-carry-on-after-server-kill": {
+      "target": "services/live-games",
+      "invariant": null,
+      "replays": "49c28ba48ee3b66f",
+      "minimumSteps": 1
+    },
+    "live-games-drain-carry-on-with-paused-player": {
+      "target": "services/live-games",
+      "invariant": null,
+      "replays": "ad671b64b3de2605",
+      "minimumSteps": 2
+    },
+    "live-games-drain-carry-on-with-paused-watcher": {
+      "target": "services/live-games",
+      "invariant": null,
+      "replays": "2e2cd6280c349ac4",
+      "minimumSteps": 2
+    }
+  }
 }
