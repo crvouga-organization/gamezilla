@@ -279,9 +279,9 @@ export function isDocsOnly(paths: readonly string[]): boolean {
     paths.every((path) =>
       [
         'README.md',
-        'CONTRIBUTING.md',
-        'SECURITY.md',
-        'THIRD_PARTY_NOTICES.md',
+        'docs/CONTRIBUTING.md',
+        'docs/SECURITY.md',
+        'docs/THIRD_PARTY_NOTICES.md',
       ].includes(path)
     )
   );

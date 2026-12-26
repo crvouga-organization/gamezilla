@@ -1,10 +1,14 @@
 // @io-wall-ok filesystem process platform
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { capture } from '@platform/os-server/command';
 import { isRecord } from './json-narrow';
 import { writeHostKey } from './package-hosts';
 import { workspace } from './workspace-tools';
+import { writeGenerated } from './write-generated';
+
+export const PLATFORM_KEY_FILE =
+  'platform/build/workspace-cli-harness/turbo-platform-key.json';
 
 const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
@@ -26,8 +30,8 @@ export function writePlatformCacheKey(
             readFileSync(join(root, 'mise.toml'), 'utf8')
           ),
   };
-  writeFileSync(
-    join(root, 'turbo-platform-key.json'),
+  writeGenerated(
+    join(root, PLATFORM_KEY_FILE),
     `${JSON.stringify(key, null, 2)}\n`
   );
   if (mode !== 'pr') {

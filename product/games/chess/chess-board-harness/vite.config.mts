@@ -1,5 +1,4 @@
 import { resolve } from 'node:path';
-import { getConfig } from '@lingui/conf';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import { compileDesignSystem } from '@product/app-shell-vite-server/design-system-plugins';
@@ -14,12 +13,7 @@ export default defineConfig({
   plugins: [
     workspaceExportsResolver({ repoRoot }),
     compileDesignSystem(),
-    linguiMacro({
-      descriptorFields: 'all',
-      linguiConfig: getConfig({
-        configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
-      }),
-    }),
+    linguiMacro(),
     solid(),
   ],
   define: { 'import.meta.env.VITE_TEST_HOOKS': '"1"' },

@@ -177,7 +177,7 @@ jobs:
             if (files.length !== count) return 12;
             // This hint only controls placement. The checkout still classifies
             // the merge-base diff and runs the complete gate on a mismatch.
-            const docs = new Set(['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md']);
+            const docs = new Set(['README.md', 'docs/CONTRIBUTING.md', 'docs/SECURITY.md', 'docs/THIRD_PARTY_NOTICES.md']);
             if (count > 0 && files.every(file => docs.has(file.filename) &&
                 (!file.previous_filename || docs.has(file.previous_filename)))) {
               appendFileSync(GITHUB_OUTPUT, 'solo=true\n');
@@ -287,7 +287,7 @@ jobs:
           [[ -s "$RUNNER_TEMP/changed" ]] || docs=false
           while IFS= read -r -d '' path; do
             case "$path" in
-              README.md|CONTRIBUTING.md|SECURITY.md|THIRD_PARTY_NOTICES.md) ;;
+              README.md|docs/CONTRIBUTING.md|docs/SECURITY.md|docs/THIRD_PARTY_NOTICES.md) ;;
               *) docs=false ;;
             esac
             case "$path" in

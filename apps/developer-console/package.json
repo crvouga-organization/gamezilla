@@ -59,7 +59,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@lingui/conf": "catalog:",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/fs-server": "workspace:*",
     "@platform/sql-client-sqlite-web-server": "workspace:*",

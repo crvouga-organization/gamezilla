@@ -138,11 +138,20 @@ describe('readRangeCommits', () => {
   });
 });
 
-test('the documentation shortcut requires a nonempty, exclusively root documentation diff', () => {
-  expect(isDocsOnly(['README.md', 'SECURITY.md'])).toBe(true);
+test('the documentation shortcut is limited to the public project documents', () => {
+  expect(
+    isDocsOnly([
+      'README.md',
+      'docs/CONTRIBUTING.md',
+      'docs/SECURITY.md',
+      'docs/THIRD_PARTY_NOTICES.md',
+    ])
+  ).toBe(true);
   expect(isDocsOnly([])).toBe(false);
+  expect(isDocsOnly(['docs/AGENT.md'])).toBe(false);
+  expect(isDocsOnly(['SECURITY.md', 'docs/SECURITY.md'])).toBe(false);
   expect(isDocsOnly(['README.md', 'product/play/a/code.ts'])).toBe(false);
-  expect(isDocsOnly(['README.md\nSECURITY.md'])).toBe(false);
+  expect(isDocsOnly(['README.md\ndocs/SECURITY.md'])).toBe(false);
 });
 
 test('preflight checks deleted and rewritten regression tests and new registrations', () => {

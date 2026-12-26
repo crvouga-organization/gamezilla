@@ -1,18 +1,19 @@
+import { resolve } from 'node:path';
 import { defineConfig } from '@lingui/cli';
 import { babelExtractor } from '@lingui/cli/api/extractors/babel';
 import { formatter } from '@lingui/format-po';
 
-import { createFastLinguiExtractor } from './platform/build/workspace-cli-harness/catalog/fast-lingui-extractor';
+import { createFastLinguiExtractor } from '../platform/build/workspace-cli-harness/catalog/fast-lingui-extractor';
 import {
   LINGUI_CATALOG_SOURCES,
   LINGUI_SOLID_MACRO,
-} from './platform/build/workspace-cli-harness/catalog/lingui-scope';
+} from '../platform/build/workspace-cli-harness/catalog/lingui-scope';
 
-export const LINGUI_CATALOG_INCLUDE = LINGUI_CATALOG_SOURCES.map(
+const LINGUI_CATALOG_INCLUDE = LINGUI_CATALOG_SOURCES.map(
   (dir) => `<rootDir>/${dir}`
 );
 
-export const LINGUI_JSX_MACRO_PACKAGES = [LINGUI_SOLID_MACRO] as const;
+const RUNTIME = '@platform/lingui-solid-client/runtime';
 
 const fastBabelExtractor =
   'extract' in babelExtractor
@@ -20,13 +21,19 @@ const fastBabelExtractor =
     : babelExtractor;
 
 export default defineConfig({
+  rootDir: resolve(import.meta.dirname, '..').replaceAll('\\', '/'),
   sourceLocale: 'en',
   locales: ['en'],
   compileNamespace: 'ts',
   format: formatter({ origins: true, lineNumbers: false }),
   extractors: [fastBabelExtractor],
   macro: {
-    jsxPackage: [...LINGUI_JSX_MACRO_PACKAGES],
+    jsxPackage: [LINGUI_SOLID_MACRO],
+    jsxRuntime: 'solid',
+  },
+  runtimeConfigModule: {
+    Trans: [RUNTIME, 'Trans'],
+    useLingui: [RUNTIME, 'useLingui'],
   },
   catalogs: [
     {

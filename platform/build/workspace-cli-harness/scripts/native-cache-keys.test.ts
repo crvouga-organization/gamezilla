@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { jsonArrayField, jsonField, requiredString } from './json-fields';
+import { HOST_KEY_FILE } from './package-hosts';
 import { workspaceGlobs } from './workspace-globs';
 
 const ROOT = join(import.meta.dirname, '../../../..');
@@ -30,7 +31,7 @@ function writeRootFiles(root: string): void {
     mkdirSync(join(root, dirname(glob)), { recursive: true });
   const write = (path: string, text: string) =>
     writeFixtureFile(root, path, text);
-  write('.gitignore', 'node_modules/\n.turbo/\n');
+  write('.gitignore', 'node_modules/\n.turbo/\n.cache/\nturbo-*-key.json\n');
   write(
     'package.json',
     JSON.stringify({
@@ -66,7 +67,7 @@ function writeRootFiles(root: string): void {
   write('turbo.json', readFileSync(join(ROOT, 'turbo.json'), 'utf8'));
   write('mise.toml', readFileSync(join(ROOT, 'mise.toml'), 'utf8'));
   write('tsconfig.base.json', '{}\n');
-  write('turbo-host-key.json', '{"platform":"darwin","arch":"arm64"}\n');
+  write(HOST_KEY_FILE, '{"platform":"darwin","arch":"arm64"}\n');
 }
 
 function copyToolchainScripts(root: string): void {
@@ -240,7 +241,7 @@ test('a native verdict never answers for another host or toolchain', () => {
     ];
     const base = hashes(root);
     writeFileSync(
-      join(root, 'turbo-host-key.json'),
+      join(root, HOST_KEY_FILE),
       '{"platform":"linux","arch":"x64"}\n'
     );
     const host = hashes(root);

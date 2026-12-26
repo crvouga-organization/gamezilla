@@ -12,7 +12,7 @@ import { SECRETS_RANGE_ENV, secretsScanRange } from './secrets-scan-range';
 import { flattenVerifyAggregators, turboChildEnv } from './turbo-ci-run';
 import { captureTurboDryRun } from './turbo-dry-run';
 import type { GlobalCacheInputs } from './turbo-dry-run-projection';
-import { writePlatformCacheKey } from './turbo-platform-key';
+import { PLATFORM_KEY_FILE, writePlatformCacheKey } from './turbo-platform-key';
 import type { RunPlan } from './turbo-preflight';
 import {
   planFromDryRun,
@@ -263,7 +263,7 @@ function writeContext(
     JSON.stringify({
       unitBatches,
       secretsRange: env[SECRETS_RANGE_ENV],
-      platformKey: readFileSync(join(ROOT, 'turbo-platform-key.json'), 'utf8'),
+      platformKey: readFileSync(join(ROOT, PLATFORM_KEY_FILE), 'utf8'),
     })
   );
 }

@@ -27,7 +27,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/product/game-catalog/game-plugins-shared/package.json",
         "$TURBO_ROOT$/product/game-catalog/game-plugins-shared/src/game-plugins.ts"
       ],

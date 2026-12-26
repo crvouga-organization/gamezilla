@@ -14,7 +14,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/docs/competitive-intelligence/**"
       ],
       "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],

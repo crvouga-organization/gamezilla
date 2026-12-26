@@ -65,6 +65,8 @@ describe('lingui catalog scope', () => {
   ]) {
     test(`turbo hashes exactly the catalog sources for ${task}`, () => {
       const inputs = readTurboTasks(REPO_ROOT)[task]?.inputs ?? [];
+      const prefix = task.startsWith('//#') ? '' : '$TURBO_ROOT$/';
+      expect(inputs).toContain(`${prefix}apps/lingui.config.ts`);
       const sources = inputs
         .filter((input) => input.endsWith('/**/*.{ts,tsx}'))
         .map((input) =>
@@ -81,7 +83,7 @@ describe('lingui catalog scope', () => {
     const inputs =
       readTurboTasks(REPO_ROOT)['@product/release-gate-harness#ci:i18n']
         ?.inputs ?? [];
-    for (const config of BABEL_CONFIG_RELS)
+    for (const config of [...BABEL_CONFIG_RELS, 'apps/client/vite.config.mts'])
       expect(inputs).toContain(`$TURBO_ROOT$/${config}`);
   });
 
@@ -111,6 +113,7 @@ test('only a macro in a .ts module of the catalog is never compiled', () => {
 test('the verification extracts into scratch, never the committed catalog', () => {
   // regression: ci-i18n-rewrites-committed-catalog
   const source = scratchConfigSource('/repo');
+  expect(source).toContain("from '../../apps/lingui.config'");
   expect(source).toContain(
     "path: '<rootDir>/.cache/ci-i18n/{locale}/messages'"
   );

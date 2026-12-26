@@ -10,7 +10,7 @@
         "$TURBO_ROOT$/product/journeys/specs/**",
         "$TURBO_ROOT$/product/app-shell/specs/reopen-sokoban-position.feature",
         "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
-        "$TURBO_ROOT$/turbo-platform-key.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json"
       ],
       "env": [
         "JOURNEY_CAPTURE_RUN",
@@ -32,7 +32,7 @@
         "$TURBO_ROOT$/product/journeys/specs/join-and-offline.feature",
         "$TURBO_ROOT$/product/journeys/specs/first-opening.feature",
         "$TURBO_ROOT$/product/journeys/specs/reopening.feature",
-        "$TURBO_ROOT$/turbo-platform-key.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json"
       ],
       "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
       "outputs": [
@@ -49,7 +49,7 @@
         "$TURBO_ROOT$/product/journeys/specs/**",
         "$TURBO_ROOT$/product/app-shell/specs/reopen-sokoban-position.feature",
         "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
-        "$TURBO_ROOT$/turbo-platform-key.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json"
       ],
       "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
       "outputs": [
@@ -66,7 +66,7 @@
         "$TURBO_ROOT$/product/journeys/specs/**",
         "$TURBO_ROOT$/product/app-shell/specs/reopen-sokoban-position.feature",
         "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
-        "$TURBO_ROOT$/turbo-platform-key.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json"
       ],
       "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
       "outputs": [
@@ -83,7 +83,7 @@
         "$TURBO_ROOT$/product/journeys/specs/**",
         "$TURBO_ROOT$/product/app-shell/specs/reopen-sokoban-position.feature",
         "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
-        "$TURBO_ROOT$/turbo-platform-key.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json"
       ],
       "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
       "outputs": [
@@ -96,7 +96,7 @@
       "dependsOn": ["^src", "//#task:i18n:compile"]
     },
     "tc": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/tsconfig.paths.json"]
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/tsconfig.json"]
     },
     "test": {
       "inputs": [
@@ -117,7 +117,7 @@
         "$TURBO_ROOT$/specs/system/**",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
         "$TURBO_ROOT$/platform/pubsub/pubsub-websocket-server/src/**",
-        "$TURBO_ROOT$/turbo-platform-key.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json"
       ]
     },
     "health:release": {
@@ -156,7 +156,7 @@
         "$TURBO_ROOT$/specs/system/**",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
         "$TURBO_ROOT$/platform/pubsub/pubsub-websocket-server/src/**",
-        "$TURBO_ROOT$/turbo-platform-key.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json"
       ]
     },
     "test:unit:2": {
@@ -178,7 +178,7 @@
         "$TURBO_ROOT$/specs/system/**",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
         "$TURBO_ROOT$/platform/pubsub/pubsub-websocket-server/src/**",
-        "$TURBO_ROOT$/turbo-platform-key.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json"
       ]
     },
     "src": {

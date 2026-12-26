@@ -250,7 +250,7 @@ test('all eight visual partitions execute the same browser checks and the MCP se
     ]),
     inputs: expect.arrayContaining([
       '$TURBO_DEFAULT$',
-      '$TURBO_ROOT$/turbo-platform-key.json',
+      '$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json',
     ]),
   });
 });

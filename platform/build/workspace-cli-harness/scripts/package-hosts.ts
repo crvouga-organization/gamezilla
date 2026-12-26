@@ -1,8 +1,8 @@
-// @io-wall-ok filesystem platform
+// @io-wall-ok platform
 
-import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { repositoryWorkspace } from './workspace-model';
+import { writeGenerated } from './write-generated';
 
 export const PLATFORMS = {
   linux: { host: 'linux' },
@@ -104,7 +104,8 @@ export function isHost(value: string): value is Host {
   return Object.values(PLATFORMS).some(({ host }) => host === value);
 }
 
-export const HOST_KEY_FILE = 'turbo-host-key.json';
+export const HOST_KEY_FILE =
+  'platform/build/workspace-cli-harness/turbo-host-key.json';
 
 export function writeHostKey(
   root: string,
@@ -113,7 +114,7 @@ export function writeHostKey(
     arch: process.arch,
   }
 ): void {
-  writeFileSync(
+  writeGenerated(
     join(root, HOST_KEY_FILE),
     `${JSON.stringify({ platform: key.platform, arch: key.arch }, null, 2)}\n`
   );

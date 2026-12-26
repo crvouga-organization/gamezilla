@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { assert } from '@platform/assert-shared/singleton';
 import { WALK_LIMIT } from '@platform/workspace-cli-harness/bounded-walk';
 import { parseChecked } from '@platform/workspace-cli-harness/checked-shape';
 import {
@@ -43,6 +44,14 @@ export const SPEC_PART_TASKS = Array.from(
   { length: MAX_SPEC_PARTS },
   (_, index) => `test:spec:${String(index)}`
 );
+
+export function specPartIds(tasks: Tasks, name: string): string[] {
+  const ids = Object.keys(tasks).filter(
+    (id) => id === name || id.endsWith(`#${name}`)
+  );
+  assert.ok(ids.length > 0, `Missing Turbo definition for ${name}`);
+  return ids;
+}
 
 export const VERIFY_LEAVES = [
   '@platform/workspace-cli-harness#verify:root-lint',
@@ -114,7 +123,9 @@ export function configFor(
 
 export function reachableFromVerify(tasks: Tasks): ReadonlySet<string> {
   const seen = new Set<string>();
-  const queue = [...VERIFY_LEAVES];
+  const queue = VERIFY_LEAVES.flatMap((task) =>
+    task.startsWith('test:spec:') ? specPartIds(tasks, task) : [task]
+  );
   for (let steps = 0; steps < WALK_LIMIT && queue.length > 0; steps++) {
     const task = queue.pop() ?? '';
     const bare = task.startsWith('^') ? task.slice(1) : task;

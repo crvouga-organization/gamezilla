@@ -65,7 +65,7 @@ On 2026-12-22 the rule reached harder puzzles: a wrong move and a hinted solve c
 
 ## Change record for authorized contributors and agents
 
-Use this outline before implementation and update it with the results. Respect the [contribution policy](../CONTRIBUTING.md).
+Use this outline before implementation and update it with the results. Respect the [contribution policy](CONTRIBUTING.md).
 
 |Record|What to include|
 |---|---|

@@ -174,9 +174,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/release-lingui-macro
-          key: release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.solid.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/stack/scripts/cached-lingui-macro.ts') }}-${{ github.sha }}
+          key: release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'apps/lingui.config.ts', 'platform/build/workspace-cli-harness/catalog/lingui-scope.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/stack/scripts/cached-lingui-macro.ts') }}-${{ github.sha }}
           restore-keys: |
-            release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.solid.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/stack/scripts/cached-lingui-macro.ts') }}-
+            release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'apps/lingui.config.ts', 'platform/build/workspace-cli-harness/catalog/lingui-scope.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/stack/scripts/cached-lingui-macro.ts') }}-
       - if: steps.order.outputs.superseded != 'true'
         name: Reserve time for the production operation
         run: |

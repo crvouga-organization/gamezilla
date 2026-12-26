@@ -312,7 +312,8 @@ exit "$STATUS"
       PR_BASE: 'base',
       PR_HEAD: 'head',
       STATUS: '0',
-      CHANGED: 'README.md\\0',
+      CHANGED:
+        'README.md\\0docs/SECURITY.md\\0docs/CONTRIBUTING.md\\0docs/THIRD_PARTY_NOTICES.md\\0',
     };
     expect(runBudget(command, env, dir)).toBe(0);
     expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
@@ -321,7 +322,9 @@ exit "$STATUS"
     expect(runBudget(command, { ...env, STATUS: '1' }, dir)).not.toBe(0);
     for (const [CHANGED, infra] of [
       ['README.md\\0' + 'product/infrastructure/infra-server/main.ts\\0', true],
-      ['README.md\nSECURITY.md\\0', false],
+      ['README.md\ndocs/SECURITY.md\\0', false],
+      ['SECURITY.md\\0docs/SECURITY.md\\0', false],
+      ['docs/AGENT.md\\0', false],
       ['', false],
     ] as const) {
       writeFileSync(env.GITHUB_OUTPUT, '');

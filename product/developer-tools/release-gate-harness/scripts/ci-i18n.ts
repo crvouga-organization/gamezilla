@@ -55,11 +55,19 @@ function runLingui(subcommand: 'extract' | 'compile', args: string[]): void {
 }
 
 export const BABEL_CONFIG_RELS = [
-  'apps/client/vite.config.mts',
+  'product/app-shell/app-shell-vite-server/src/lingui-macro.ts',
   'platform/testing/bun-test-solid-client/src/babel.config.cjs',
 ] as const;
 
 function assertDescriptorFieldsKept(): void {
+  const client = readFileSync(
+    join(REPO_ROOT, 'apps/client/vite.config.mts'),
+    'utf8'
+  );
+  assert.ok(
+    client.includes('linguiMacro()'),
+    'the client must use the shared Lingui macro settings'
+  );
   for (const rel of BABEL_CONFIG_RELS) {
     const text = readFileSync(join(REPO_ROOT, rel), 'utf8');
     if (text.includes("descriptorFields: 'all'")) continue;
@@ -96,7 +104,7 @@ function assertMacrosCompile(): void {
 
 export function scratchConfigSource(repoRoot: string): string {
   return [
-    "import base from '../../lingui.config';",
+    "import base from '../../apps/lingui.config';",
     '',
     'export default {',
     '  ...base,',

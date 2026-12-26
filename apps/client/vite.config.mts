@@ -1,7 +1,6 @@
 // @io-wall-ok environment
 
 import { resolve } from 'node:path';
-import { getConfig } from '@lingui/conf';
 import {
   findWorkspaceRoot,
   readWorkspaces,
@@ -55,10 +54,6 @@ const openingGroups = clientOpeningGroups(isPlatform, (id) => {
   );
 });
 
-const linguiConfig = getConfig({
-  configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
-});
-
 const DEV_PORT = 8081;
 
 const mobileBootEntries = [
@@ -92,10 +87,7 @@ function productPlugins(
       sqlWorkersDir: resolve(clientDir, 'public/sql-workers'),
     }),
     compileDesignSystem(),
-    cachedLinguiMacro(
-      linguiMacro({ descriptorFields: 'all', linguiConfig }),
-      process.env['LINGUI_MACRO_CACHE_DIR']
-    ),
+    cachedLinguiMacro(linguiMacro(), process.env['LINGUI_MACRO_CACHE_DIR']),
     solid(),
   ];
   if (analyze) {

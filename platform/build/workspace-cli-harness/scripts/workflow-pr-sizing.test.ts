@@ -102,7 +102,15 @@ const PR_SIZING_CASES = [
   ],
   [101, { filename: 'README.md' }, 12],
   [1, { filename: 'README.md', previous_filename: 'docs/guide.md' }, 12],
-  [1, { filename: 'SECURITY.md', previous_filename: 'README.md' }, 1, true],
+  [
+    1,
+    { filename: 'docs/SECURITY.md', previous_filename: 'README.md' },
+    1,
+    true,
+  ],
+  [1, { filename: 'docs/THIRD_PARTY_NOTICES.md' }, 1, true],
+  [1, { filename: 'docs/CONTRIBUTING.md' }, 1, true],
+  [1, { filename: 'docs/SECURITY.md', previous_filename: 'SECURITY.md' }, 12],
 ] as const;
 
 for (const [count, file, expected, solo] of PR_SIZING_CASES) {

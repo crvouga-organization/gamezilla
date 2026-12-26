@@ -2,7 +2,6 @@
 
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { getConfig } from '@lingui/conf';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { sqliteWebAssets } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
@@ -19,10 +18,6 @@ import { defineConfig, type PluginOption } from 'vite';
 const harnessDir = import.meta.dirname;
 const repoRoot = findWorkspaceRoot(harnessDir);
 const publicDir = resolve(harnessDir, 'public');
-
-const linguiConfig = getConfig({
-  configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
-});
 
 const DEV_PORT = Number(process.env['VITE_PORT'] ?? 5174);
 
@@ -53,7 +48,7 @@ export default defineConfig(({ mode }) => {
       sqliteWasmDir: resolve(publicDir, 'generated/sqlite-wasm'),
     }),
     compileDesignSystem(),
-    linguiMacro({ descriptorFields: 'all', linguiConfig }),
+    linguiMacro(),
     solid(),
   ];
   return {

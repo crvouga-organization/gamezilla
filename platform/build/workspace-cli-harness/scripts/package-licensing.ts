@@ -25,7 +25,7 @@ export function packageLicenseViolations(
     const name = file.split('/').pop() ?? file;
     if (LICENSE_FILE.test(name))
       violations.push(
-        `${file}: a package's own license file; the repository LICENSE governs it (third-party notices go in THIRD_PARTY_NOTICES.md)`
+        `${file}: a package's own license file; the repository LICENSE governs it (third-party notices go in docs/THIRD_PARTY_NOTICES.md)`
       );
   }
   return violations;

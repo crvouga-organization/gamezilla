@@ -14,7 +14,7 @@
         "$TURBO_DEFAULT$",
         "!biome-scope.json",
         "!**/*.md",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/product/*/specs/**",
         "$TURBO_ROOT$/product/games/*/specs/**",
         "$TURBO_ROOT$/platform/*/specs/**",

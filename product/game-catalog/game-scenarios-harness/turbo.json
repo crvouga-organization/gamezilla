@@ -24,7 +24,7 @@
         "$TURBO_DEFAULT$",
         "!biome-scope.json",
         "!**/*.md",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/product/game-catalog/arcade-scenarios-harness/catalog.json",
         "$TURBO_ROOT$/product/game-catalog/puzzle-scenarios-harness/catalog.json",
         "$TURBO_ROOT$/product/game-catalog/turn-game-scenarios-harness/catalog.json"

@@ -1,5 +1,4 @@
 import { resolve } from 'node:path';
-import { getConfig } from '@lingui/conf';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import { compileDesignSystem } from '@product/app-shell-vite-server/design-system-plugins';
@@ -8,10 +7,6 @@ import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vite';
 
 const repoRoot = findWorkspaceRoot(import.meta.dirname);
-const linguiConfig = getConfig({
-  configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
-});
-
 export default defineConfig({
   root: resolve(
     repoRoot,
@@ -19,7 +14,7 @@ export default defineConfig({
   ),
   plugins: [
     workspaceExportsResolver({ repoRoot }),
-    linguiMacro({ descriptorFields: 'all', linguiConfig }),
+    linguiMacro(),
     compileDesignSystem(),
     solid(),
   ],

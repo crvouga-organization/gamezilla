@@ -14,7 +14,7 @@ import { ciWorkspaceRoot, isWorkspaceDirectory } from './ci-workspace-path';
 import { writeHostKey } from './package-hosts';
 import { SECRETS_RANGE_ENV } from './secrets-scan-range';
 import { turboChildEnv } from './turbo-ci-run';
-import { writePlatformCacheKey } from './turbo-platform-key';
+import { PLATFORM_KEY_FILE, writePlatformCacheKey } from './turbo-platform-key';
 import { configureBatches } from './unit-batch';
 import { SLOW_RUNNER_MULTIPLIER } from './verify-budget';
 import { packShardEvidence } from './verify-evidence-pack';
@@ -37,6 +37,7 @@ import { redactSecrets } from './verify-shard-stream';
 import type { VerifyPlan } from './verify-shards';
 import { validatePlan } from './verify-shards';
 import { prepareStage, stageCachePaths } from './verify-stage-cache';
+import { writeGenerated } from './write-generated';
 
 const ROOT = ciWorkspaceRoot(import.meta.dirname);
 const DIRECTORY = join(ROOT, '.cache/verify-ci');
@@ -363,9 +364,9 @@ export function applyPlanContext(env: NodeJS.ProcessEnv, root: string): void {
       'Platform or Bun version differs from immutable Verify plan'
     );
   if (env['BUN_CHROME_PATH']) {
-    writePlatformCacheKey();
+    writePlatformCacheKey(root);
     if (
-      readFileSync(join(root, 'turbo-platform-key.json'), 'utf8') !==
+      readFileSync(join(root, PLATFORM_KEY_FILE), 'utf8') !==
       context.platformKey
     )
       throw new Error(
@@ -373,5 +374,5 @@ export function applyPlanContext(env: NodeJS.ProcessEnv, root: string): void {
       );
   }
   writeHostKey(root);
-  writeFileSync(join(root, 'turbo-platform-key.json'), context.platformKey);
+  writeGenerated(join(root, PLATFORM_KEY_FILE), context.platformKey);
 }

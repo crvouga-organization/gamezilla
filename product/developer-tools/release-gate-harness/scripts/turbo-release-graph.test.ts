@@ -3,7 +3,12 @@ import { present } from '@platform/assert-shared/present';
 import { parseChecked } from '@platform/workspace-cli-harness/checked-shape';
 import { MAX_CONTRACT_PARTS } from '@platform/workspace-cli-harness/test-parts';
 import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-run';
-import { loadTasks, readText, SPEC_PART_TASKS } from './turbo-task-graph';
+import {
+  loadTasks,
+  readText,
+  SPEC_PART_TASKS,
+  specPartIds,
+} from './turbo-task-graph';
 import { PACKAGE_SCRIPTS, PACKAGE_TURBO } from './turbo-task-shapes';
 
 describe('turbo verify/deploy graph invariants', () => {
@@ -19,7 +24,7 @@ describe('turbo verify/deploy graph invariants', () => {
         { length: MAX_CONTRACT_PARTS },
         (_, index) => `test:contract:${String(index)}`
       ),
-      ...SPEC_PART_TASKS,
+      ...SPEC_PART_TASKS.flatMap((task) => specPartIds(tasks, task)),
       'verify:worker-bundle',
     ]) {
       expect(tasks[task]?.inputs?.[0], task).toBe('$TURBO_DEFAULT$');

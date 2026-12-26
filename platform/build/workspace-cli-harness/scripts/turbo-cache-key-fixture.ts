@@ -43,7 +43,10 @@ export function rootTaskField(
 
 export function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'verify-cache-keys-'));
-  writeFileSync(join(root, '.gitignore'), 'node_modules/\ndist/\n.turbo/\n');
+  writeFileSync(
+    join(root, '.gitignore'),
+    'node_modules/\ndist/\n.turbo/\n.cache/\nturbo-*-key.json\n'
+  );
   writeFileSync(
     join(root, 'package.json'),
     JSON.stringify({

@@ -2,7 +2,7 @@
 
 This product is **source available, not open source**. The repository is public
 so the code can be read; it is not an invitation to contribute, and
-[`LICENSE`](LICENSE) grants no right to use, modify or redistribute it.
+[`LICENSE`](../LICENSE) grants no right to use, modify or redistribute it.
 
 ## Outside contributions are not accepted
 
@@ -25,12 +25,11 @@ Never report a vulnerability in a public issue or pull request. Follow
 
 ## Verification
 
-Use `apps` for entry points, `product` for product code and `platform` for
-product-agnostic code (`platform` never imports `product`). Check manifest
-and tests.
+Entry points live in `apps`. The `platform` layer never imports `product`.
+Check manifests and tests.
 Run `bun install --frozen-lockfile`,
 `mise run check -- @scope/package`, `mise run ci-contracts` for CI edits,
 `mise run verify-pr` with local caching before review and `mise run verify` for release.
 
 PR, queue and UI workflows require separate digest approval. See the
-[factory ledger](factory-hardening.json) and [behavior guide](docs/BDD.md).
+[factory ledger](../product/developer-tools/release-gate-harness/factory-hardening.json) and [behavior guide](BDD.md).

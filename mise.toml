@@ -3,6 +3,9 @@ locked = false
 lockfile = false
 task.run_auto_install = false
 
+[env]
+LINGUI_CONFIG = "{{config_root}}/apps/lingui.config.ts"
+
 [tools]
 bun = "1.5.0"
 node = "26.12.0"

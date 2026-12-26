@@ -47,7 +47,6 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@lingui/conf": "catalog:",
     "@lingui/message-utils": "catalog:",
     "@platform/a11y-shared": "workspace:*",
     "@platform/async-shared": "workspace:*",

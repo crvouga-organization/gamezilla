@@ -35,7 +35,7 @@ function scriptInput(path: string, text: string) {
 }
 
 function competingTool(path: string, text: string) {
-  if (path === 'tools.ts') return false;
+  if (path === 'apps/tools.ts') return false;
   if (/['"][^'"]*\/setup-web(?:\.ts)?['"]/.test(text)) return true;
   return (
     path.includes('/scripts/tools/') &&

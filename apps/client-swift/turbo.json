@@ -24,7 +24,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/turbo-host-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-host-key.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/native-toolchain.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-hosts.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/swift-task.ts",

@@ -63,8 +63,7 @@
         "!**/*.md",
         "$TURBO_ROOT$/apps/stack/src/storybook-*.ts",
         "$TURBO_ROOT$/apps/stack/src/storybook-*.tsx",
-        "$TURBO_ROOT$/lingui.solid.config.ts",
-        "$TURBO_ROOT$/lingui.config.ts",
+        "$TURBO_ROOT$/apps/lingui.config.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/catalog/lingui-scope.ts",
         "$TURBO_ROOT$/apps/client/public/favicon.ico",
         "scripts/storybook-dev.ts",
@@ -151,7 +150,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/.github/actions/visual-renderer/action.yml",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "env": ["STORYBOOK_SHARD", "PWTEST_SHARD_WEIGHTS", "BUN_CHROME_PATH"],
@@ -171,7 +170,7 @@
       "dependsOn": ["storybook:build", "storybook:coverage"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -182,7 +181,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -193,7 +192,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -204,7 +203,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -215,7 +214,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -226,7 +225,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -237,7 +236,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -248,7 +247,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -259,7 +258,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -270,7 +269,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -281,7 +280,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -292,7 +291,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -303,7 +302,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
@@ -314,7 +313,7 @@
       "dependsOn": ["storybook:build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],

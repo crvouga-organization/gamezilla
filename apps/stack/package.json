@@ -122,7 +122,6 @@
   "devDependencies": {
     "@apps/client": "workspace:*",
     "@apps/developer-console": "workspace:*",
-    "@lingui/conf": "catalog:",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/db-schema-postgres-shared": "workspace:*",
     "@platform/db-schema-shared": "workspace:*",

@@ -254,3 +254,46 @@ export function convertPath(path: string): string {
     .map((seg) => convertSegment(seg.name, seg.kind, seg.path))
     .join('/');
 }
+
+const MARKDOWN_ROOT_DOCS: ReadonlySet<string> = new Set([
+  'AGENTS.md',
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  'THIRD_PARTY_NOTICES.md',
+  'CHANGELOG.md',
+]);
+
+export type MarkdownLocationViolation = {
+  readonly path: string;
+  readonly suggested: string;
+};
+
+function isMarkdownLocationAllowed(path: string): boolean {
+  if (!/\.(?:md|mdx|markdown)$/iu.test(path)) return true;
+  if (MARKDOWN_ROOT_DOCS.has(path)) return true;
+  const parts = path.split('/');
+  if (parts.includes('docs') || parts.includes('specs')) return true;
+  const base = parts.at(-1);
+  if (base === 'README.md' || base === 'LICENSE.md') return true;
+  if (path.startsWith('.agents/skills/') && base === 'SKILL.md') return true;
+  return /^\.github\/(?:pull_request_template|issue_template)(?:\/[^/]+)?\.md$/iu.test(
+    path
+  );
+}
+
+export function findMarkdownLocationViolations(
+  paths: Iterable<string>
+): MarkdownLocationViolation[] {
+  const out: MarkdownLocationViolation[] = [];
+  for (const path of paths) {
+    if (isMarkdownLocationAllowed(path)) continue;
+    const slash = path.lastIndexOf('/');
+    const dir = slash === -1 ? '' : path.slice(0, slash);
+    const base = path.slice(slash + 1);
+    out.push({
+      path,
+      suggested: dir === '' ? `docs/${base}` : `${dir}/docs/${base}`,
+    });
+  }
+  return out;
+}

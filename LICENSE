@@ -26,7 +26,7 @@ described below.
    Parts of this repository are third-party works (for example dependencies,
    vendored files, fonts, sounds, images, datasets, model weights and agent
    skills). Each remains under its own license, recorded in
-   THIRD_PARTY_NOTICES.md, in the license or notice file that accompanies it
+   docs/THIRD_PARTY_NOTICES.md, in the license or notice file that accompanies it
    (such as LICENSE, LICENSE.txt, NOTICE.md or LICENSES.md files in the
    relevant directory) or in its package metadata. Nothing in this notice
    limits any right those licenses grant, and where one of them applies to a
@@ -44,7 +44,7 @@ described below.
 
 5. Contributions.
    Outside contributions are not accepted unless the copyright holder has
-   explicitly agreed to them in writing. See CONTRIBUTING.md.
+   explicitly agreed to them in writing. See docs/CONTRIBUTING.md.
 
 6. No warranty.
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR

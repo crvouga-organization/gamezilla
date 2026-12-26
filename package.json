@@ -139,8 +139,8 @@
     "task:git-sync": "bun run platform/build/workspace-cli-harness/scripts/git-sync.ts",
     "task:graphify:install": "bun run platform/build/workspace-cli-harness/scripts/graphify-install.ts",
     "task:health": "bun run product/developer-tools/release-gate-harness/scripts/workflow-remote.ts health",
-    "task:i18n:compile": "lingui extract --clean --overwrite --workers 6 && lingui compile --typescript --strict && bun run platform/build/workspace-cli-harness/scripts/ensure-trailing-newline.ts product/app-shell/app-root-shared/locales/en/messages.ts",
-    "task:i18n:extract": "lingui extract --clean --overwrite",
+    "task:i18n:compile": "lingui extract --config apps/lingui.config.ts --clean --overwrite --workers 6 && lingui compile --config apps/lingui.config.ts --typescript --strict && bun run platform/build/workspace-cli-harness/scripts/ensure-trailing-newline.ts product/app-shell/app-root-shared/locales/en/messages.ts",
+    "task:i18n:extract": "lingui extract --config apps/lingui.config.ts --clean --overwrite",
     "task:inspect": "bun run product/infrastructure/infra-server/scripts/inspect.ts",
     "task:install-system": "bun run platform/build/workspace-cli-harness/scripts/install-system.ts",
     "task:kill": "bun run platform/build/workspace-cli-harness/scripts/kill-dev-stack.ts",
@@ -173,7 +173,7 @@
     "test:pbt:random": "turbo run //#task:test:pbt:random --",
     "tokens:generate": "turbo run //#task:tokens:generate",
     "toolchain:bench": "turbo run //#task:toolchain:bench --",
-    "tools": "bun tools.ts",
+    "tools": "bun apps/tools.ts",
     "verify": "VERIFY_PROFILE=release bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture --isolated -- bun run platform/build/workspace-cli-harness/scripts/verify-local.ts",
     "verify:coverage": "bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- turbo run //#task:verify:coverage --",
     "verify-nightly": "VERIFY_PROFILE=nightly bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture --isolated -- bun run platform/build/workspace-cli-harness/scripts/verify-local.ts",
@@ -215,7 +215,6 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@lingui/cli": "catalog:",
-    "@lingui/conf": "catalog:",
     "@lingui/format-po": "catalog:",
     "@shadcn/lint": "^0.1.5",
     "@total-typescript/ts-reset": "catalog:",
@@ -224,8 +223,6 @@
     "@typescript/native": "catalog:",
     "eslint-plugin-solid": "catalog:",
     "knip": "6.49.0",
-    "oxlint": "catalog:",
-    "oxlint-tsgolint": "catalog:",
     "sort-package-json": "catalog:",
     "syncpack": "catalog:",
     "turbo": "catalog:",
@@ -300,7 +297,7 @@
     "buffer": "^6.0.3",
     "chess.js": "^1.4.0",
     "csv-parse": "^7.0.3",
-    "emulates": "^1.4.2",
+    "emulates": "^1.7.4",
     "eslint-plugin-solid": "^0.20.1",
     "fast-check": "^4.10.2",
     "ffmpeg-static": "5.3.0",
@@ -310,8 +307,6 @@
     "jose": "^6.2.13",
     "modern-screenshot": "^4.7.0",
     "node-sql-parser": "^5.4.0",
-    "oxlint": "^1.89.0",
-    "oxlint-tsgolint": "^7.0.2004",
     "pg": "^8.23.1",
     "picocolors": "^1.1.1",
     "prosemirror-commands": "^1.7.2",
@@ -350,14 +345,132 @@
     "axe-core": "4.12.1",
     "@huggingface/jinja": "^0.5.11"
   },
-  "patchedDependencies": {
-    "@biomejs/biome@2.5.7": "patches/biome@2.5.7.patch",
-    "emulates@1.4.2": "patches/emulates@1.4.2.patch",
-    "storybook@10.6.5": "patches/storybook@10.6.5.patch",
-    "typescript@7.1.2": "patches/typescript@7.1.2.patch",
-    "vitefu@1.1.3": "patches/vitefu@1.1.3.patch"
-  },
   "trustedDependencies": [
     "ffmpeg-static"
-  ]
+  ],
+  "syncpack": {
+    "sortAz": [
+      "dependencies",
+      "devDependencies",
+      "peerDependencies"
+    ]
+  },
+  "knip": {
+    "oxlint": true,
+    "ignoreIssues": {
+      "**/*.stories.{ts,tsx}": [
+        "exports"
+      ],
+      "**/src/targets.ts": [
+        "files",
+        "exports"
+      ],
+      "apps/review-console/types/*.d.ts": [
+        "exports"
+      ],
+      "apps/review-console/vite.config.mts": [
+        "exports"
+      ]
+    },
+    "workspaces": {
+      "apps/developer-console": {
+        "entry": [
+          "tests/walkthroughs/*-smoke.ts"
+        ]
+      },
+      "apps/api": {
+        "entry": [
+          "tests/cold-options-fast-path.fixture.ts",
+          "tests/cold-pubsub-game-plugins.fixture.ts"
+        ]
+      },
+      "apps/stack": {
+        "entry": [
+          "scripts/isolated-browser-stack.ts",
+          "scripts/run-on-stack.ts",
+          "tests/steps/index.ts",
+          "tests/steps/release-index.ts"
+        ]
+      },
+      "apps/review-console": {
+        "vite": false,
+        "entry": [
+          "src/main.tsx",
+          "vite.config.mts",
+          "types/*.d.ts"
+        ]
+      },
+      "product/*/*-harness": {
+        "entry": [
+          "tests/steps/index.ts",
+          "tests/steps/*.steps.ts"
+        ]
+      },
+      "product/games/*/*-harness": {
+        "entry": [
+          "tests/steps/index.ts",
+          "tests/steps/*.steps.ts"
+        ]
+      },
+      "product/friends/friends-harness": {
+        "entry": [
+          "tests/dmn/*.binding.ts",
+          "tests/steps/index.ts",
+          "tests/steps/*.steps.ts"
+        ]
+      },
+      "product/play/game-puzzle-shared": {
+        "entry": [
+          "tests/native-rating-drill.ts"
+        ]
+      },
+      "product/developer-tools/test-world-harness": {
+        "entry": [
+          "scripts/critical-preload.ts",
+          "scripts/factory-coverage-inventory.ts"
+        ]
+      },
+      "product/app-shell/app-shell-server": {
+        "entry": [
+          "tests/native-index-deadline.ts"
+        ]
+      },
+      "product/developer-tools/scenario-player-harness": {
+        "entry": [
+          "scripts/replay-player.ts",
+          "tests/loud-player.ts"
+        ]
+      },
+      "product/developer-tools/release-gate-harness": {
+        "entry": [
+          "scripts/generation-identity.ts"
+        ]
+      },
+      "platform/build/workspace-cli-harness": {
+        "entry": [
+          "reorg/gen-registry.ts",
+          "scripts/semantic-audit.ts",
+          "scripts/verify-consumers.ts"
+        ]
+      },
+      "platform/*/*-harness": {
+        "entry": [
+          "tests/steps/index.ts",
+          "tests/steps/*.steps.ts"
+        ]
+      },
+      "platform/db/db-schema-postgres-server": {
+        "entry": [
+          "tests/native-postgres-drill.ts"
+        ]
+      },
+      "product/developer-tools/storybook-harness": {
+        "playwright": false,
+        "entry": [
+          "storybook/playwright.config.ts",
+          "tests/storybook/**/*.checks.ts"
+        ]
+      }
+    }
+  }
 }

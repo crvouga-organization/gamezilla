@@ -34,8 +34,21 @@ test('writePlatformCacheKey skips spec input generation during PR stage', () => 
       '[tools."http:chrome-for-testing"]\nversion = "154.0.8037.92"\n'
     );
     writePlatformCacheKey(root, 'pr');
+    expect(existsSync(join(root, 'turbo-platform-key.json'))).toBe(false);
+    expect(existsSync(join(root, 'turbo-host-key.json'))).toBe(false);
+    expect(
+      existsSync(
+        join(root, 'platform/build/workspace-cli-harness/turbo-host-key.json')
+      )
+    ).toBe(true);
     const written: unknown = JSON.parse(
-      readFileSync(join(root, 'turbo-platform-key.json'), 'utf8')
+      readFileSync(
+        join(
+          root,
+          'platform/build/workspace-cli-harness/turbo-platform-key.json'
+        ),
+        'utf8'
+      )
     );
     expect(written).toMatchObject({
       chrome: 'Google Chrome for Testing 154.0.8037.92',
@@ -77,7 +90,13 @@ test('Verify planning uses the pinned Chrome key and still generates spec inputs
     );
     writePlatformCacheKey(root, 'verify-plan');
     expect(
-      readFileSync(join(root, 'turbo-platform-key.json'), 'utf8')
+      readFileSync(
+        join(
+          root,
+          'platform/build/workspace-cli-harness/turbo-platform-key.json'
+        ),
+        'utf8'
+      )
     ).toContain('"chrome": "Google Chrome for Testing 154.0.8037.92"');
     expect(
       existsSync(join(root, 'product/play/demo/.cache/spec-inputs/part-0.json'))

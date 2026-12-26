@@ -22,6 +22,7 @@ test('CI and nested jobs keep their admission, dead owners do not', () => {
 });
 
 const root = join(import.meta.dirname, '../../../..');
+const gate = join(import.meta.dirname, 'local-verify-command.ts');
 
 function localEnv(home: string) {
   return {
@@ -35,7 +36,6 @@ function localEnv(home: string) {
 
 test('nested commands share the outer slot and preserve the child verdict', async () => {
   const home = mkdtempSync(join(tmpdir(), 'nested-lease-'));
-  const gate = join(import.meta.dirname, 'local-verify-command.ts');
   const command = [process.execPath, gate];
   try {
     const child = Bun.spawn(
@@ -55,17 +55,19 @@ test('nested commands share the outer slot and preserve the child verdict', asyn
   }
 });
 
-test.each(['tsc', 'biome'])(
-  'direct %s waits for the same lease, then propagates failure',
-  async (tool) => {
-    const args = tool === 'biome' ? ['check'] : [];
-    args.push('--invalid-verification-flag');
+test.each([
+  ['tsc', [join(root, 'node_modules/.bin/tsc')]],
+  ['biome', [join(root, 'node_modules/.bin/biome'), 'check']],
+  ['bun lint', [process.execPath, 'lint', '--no-script']],
+] as const)(
+  'the workspace queues %s and propagates failure',
+  async (_tool, command) => {
     const home = mkdtempSync(join(tmpdir(), 'command-lease-'));
     const lease = openLocalVerifyLease(localVerifyLeasePath(home));
     try {
       expect(lease.tryAcquire()).toBe(true);
       const child = Bun.spawn(
-        [join(root, 'node_modules/.bin', tool), ...args],
+        [process.execPath, gate, ...command, '--invalid-verification-flag'],
         {
           cwd: root,
           env: localEnv(home),

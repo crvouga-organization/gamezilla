@@ -251,7 +251,9 @@ function terminalViolations(scripts: Scripts): string[] {
     .filter(
       ([name, command]) =>
         name !== 'tools' &&
-        /\bbun (?:run )?(?:\.\/)?tools(?:\.ts)?(?:\s|$)/.test(command)
+        /\bbun (?:run )?(?:\.\/)?(?:apps\/)?tools(?:\.ts)?(?:\s|$)/.test(
+          command
+        )
     )
     .map(([name]) => name + ' duplicates the Tools launcher');
   return aliases.concat(

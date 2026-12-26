@@ -25,8 +25,9 @@
         "$TURBO_ROOT$/apps/*/turbo.json",
         "$TURBO_ROOT$/{product/*/*,product/games/*/*}/turbo.json",
         "$TURBO_ROOT$/platform/*/*/turbo.json",
-        "$TURBO_ROOT$/biome.shared.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/biome.shared.json",
         "$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/biome-scope.json",
+        "$TURBO_ROOT$/apps/tools.ts",
         "$TURBO_ROOT$/apps/stack/scripts/**",
         "$TURBO_ROOT$/apps/api/scripts/**",
         "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
@@ -46,7 +47,7 @@
         "$TURBO_ROOT$/apps/client/public/favicon.ico",
         "$TURBO_ROOT$/apps/stack/public/pwa/**",
         "$TURBO_ROOT$/apps/stack/public/favicon.ico",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/apps/*/src/**",
         "$TURBO_ROOT$/apps/*/tests/steps/**",
         "$TURBO_ROOT$/apps/*/tests/quint/**",
@@ -69,7 +70,7 @@
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json",
         "$TURBO_ROOT$/product/brand/product-identity-shared-neutral/fixtures/**",
         "$TURBO_ROOT$/apps/stack/wrangler.toml",
-        "$TURBO_ROOT$/workspace-tools.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/**",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/ci-budgets.json"
       ],
@@ -78,11 +79,17 @@
       "env": []
     },
     "src": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/workspace-tools.json"],
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json"
+      ],
       "dependsOn": []
     },
     "tc": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/workspace-tools.json"]
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json"
+      ]
     },
     "generate:identity": {
       "dependsOn": ["@platform/ui-shared#src"],
@@ -167,8 +174,8 @@
         "$TURBO_ROOT$/product/app-shell/ui-records-client/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/platform/ui/ui-client/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/platform/ui/ui-semantic-client/src/**/*.{ts,tsx}",
-        "$TURBO_ROOT$/lingui.config.ts",
-        "$TURBO_ROOT$/lingui.solid.config.ts",
+        "$TURBO_ROOT$/apps/lingui.config.ts",
+        "$TURBO_ROOT$/product/app-shell/app-shell-vite-server/src/lingui-macro.ts",
         "$TURBO_ROOT$/apps/client/vite.config.mts",
         "$TURBO_ROOT$/platform/testing/bun-test-solid-client/src/babel.config.cjs",
         "$TURBO_ROOT$/product/developer-tools/release-gate-harness/scripts/ci-i18n.ts",

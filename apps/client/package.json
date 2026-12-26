@@ -54,7 +54,6 @@
   },
   "devDependencies": {
     "@capacitor/cli": "9.1.0",
-    "@lingui/conf": "catalog:",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/dev-owner-server": "workspace:*",
     "@platform/fs-server": "workspace:*",

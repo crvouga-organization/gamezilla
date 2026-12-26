@@ -8,10 +8,7 @@ import {
 import type { Plugin } from 'vite';
 
 const linguiConfig = getConfig({
-  configPath: resolve(
-    import.meta.dirname,
-    '../../../../lingui.solid.config.ts'
-  ),
+  configPath: resolve(import.meta.dirname, '../../../../apps/lingui.config.ts'),
 });
 
 type Handler = (
@@ -48,9 +45,7 @@ function transformHook(plugin: Plugin): TransformHook {
 }
 
 function transform(code: string, id: string) {
-  return transformHook(
-    linguiMacro({ descriptorFields: 'all', linguiConfig })
-  ).handler(code, id);
+  return transformHook(linguiMacro()).handler(code, id);
 }
 
 test('compiles a macro in a TSX module and keeps its JSX for Solid', async () => {
@@ -73,6 +68,17 @@ test('leaves a module that imports no macro untouched', async () => {
     '/repo/product/play/x/src/plain.tsx'
   );
   expect(result).toBeNull();
+});
+
+test('resolves catalog files from the repository when the config lives under apps', () => {
+  const root = resolve(import.meta.dirname, '../../../..').replaceAll(
+    '\\',
+    '/'
+  );
+  expect(linguiConfig.rootDir).toBe(root);
+  expect(linguiConfig.catalogs[0]?.path).toBe(
+    `${root}/product/app-shell/app-root-shared/locales/{locale}/messages`
+  );
 });
 
 test('recognises every macro package the Lingui config names', () => {
@@ -139,7 +145,7 @@ test('after a transform, objects that only inherit from Error still capture stac
 });
 
 test('omits sourcemaps in production builds when Vite sourcemaps are disabled', async () => {
-  const plugin = linguiMacro({ descriptorFields: 'all', linguiConfig });
+  const plugin = linguiMacro();
   const resolveHook: unknown = plugin.configResolved;
   if (typeof resolveHook !== 'function')
     throw new Error('linguiMacro exposes no configResolved hook');

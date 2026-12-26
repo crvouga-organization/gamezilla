@@ -39,7 +39,7 @@ import {
   readText,
   type SourceText,
 } from './lint-package-inputs';
-import { biomeOk, oxlintOk, solidTargets } from './lint-package-runners';
+import { biomeOk, bunLintOk, solidTargets } from './lint-package-runners';
 import {
   isMiseFile,
   isPackageManifest,
@@ -124,7 +124,7 @@ function externalTools(
     }),
   ];
   const solid = solidTargets(pkg);
-  if (solid.length > 0) tools.push(oxlintOk(pkg, solid));
+  if (solid.length > 0) tools.push(bunLintOk(pkg, solid));
   if (language === 'swift')
     tools.push(
       swiftFormatOk(

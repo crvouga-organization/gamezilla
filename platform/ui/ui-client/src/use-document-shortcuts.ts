@@ -186,7 +186,11 @@ function cancelEntryTimer(
   timers: ReturnType<typeof useOptionalTimers>,
   entry: KeyEntry | undefined
 ): void {
-  if (entry !== undefined && entry.timer !== null && timers !== undefined) {
+  if (
+    entry?.timer !== undefined &&
+    entry.timer !== null &&
+    timers !== undefined
+  ) {
     timers.clearTimeout(entry.timer);
     entry.timer = null;
   }

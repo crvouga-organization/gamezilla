@@ -99,14 +99,15 @@ test('run prepares a cold checkout and preserves the caller UI on warm launches'
   ]);
 });
 
-test('workspace installs again when a dependency patch changes', () => {
+test('workspace installs again when the root dependency catalog changes', () => {
   const { dir, run } = checkout();
-  mkdirSync(join(dir, 'patches'));
-  const patch = join(dir, 'patches/example.patch');
-  writeFileSync(patch, 'first');
+  const manifest = join(dir, 'package.json');
   expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
   expect(run().calls).toEqual([STOP, DEV]);
-  writeFileSync(patch, 'second');
+  writeFileSync(
+    manifest,
+    '{"name":"root","workspaces":["apps/*"],"catalog":{"example":"1.0.0"}}\n'
+  );
   expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
 });
 

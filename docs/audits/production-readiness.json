@@ -35,7 +35,7 @@
     },
     {
       "owner": "Rights counsel",
-      "evidence": "Check product and individual game names, including Battleship, Connect Four and Quoridor, in proposed territories. Verify redistribution rights, in-product attribution and license delivery for artwork, sounds, fonts, levels, code and ad creative against THIRD_PARTY_NOTICES.md."
+      "evidence": "Check product and individual game names, including Battleship, Connect Four and Quoridor, in proposed territories. Verify redistribution rights, in-product attribution and license delivery for artwork, sounds, fonts, levels, code and ad creative against docs/THIRD_PARTY_NOTICES.md."
     },
     {
       "owner": "Mobile release leads",

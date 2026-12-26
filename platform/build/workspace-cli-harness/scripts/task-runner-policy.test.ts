@@ -124,6 +124,9 @@ describe('root scripts', () => {
   });
 
   test('only Tools launches the browser dashboard', () => {
+    expect(root({ duplicate: 'bun apps/tools.ts' })).toContainEqual(
+      expect.stringContaining('duplicates the Tools launcher')
+    );
     expect(root({ duplicate: 'bun run tools' })).toContainEqual(
       expect.stringContaining('duplicates the Tools launcher')
     );

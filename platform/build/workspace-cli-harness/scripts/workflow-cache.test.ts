@@ -308,8 +308,8 @@ test('build hashes its toolchain, shared compiler configs and output-affecting e
   }
   for (const file of [
     'package.json',
-    'lingui.config.ts',
-    'lingui.solid.config.ts',
+    'apps/lingui.config.ts',
+    'platform/build/workspace-cli-harness/catalog/lingui-scope.ts',
   ]) {
     expect(build.inputs).toContain(`$TURBO_ROOT$/${file}`);
   }

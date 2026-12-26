@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { present } from '@platform/assert-shared/present';
 import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { parseChecked } from '@platform/workspace-cli-harness/checked-shape';
 import { SECRETS_RANGE_ENV } from '@platform/workspace-cli-harness/secrets-scan-range';
+import { resolvePackageTask } from '@platform/workspace-cli-harness/turbo-config';
 import { packageSpecs } from '@product/test-world-harness/spec-sources';
 import { MAX_CONTRACT_PARTS, REPO_ROOT } from './spec-constants';
-import { packageDirs, readManifest } from './spec-manifests';
+import { packageDirs, readManifest, turboTasks } from './spec-manifests';
 import { specPartProblems } from './spec-part-problems';
 import {
   loadRootScripts,
@@ -50,12 +52,15 @@ test('slow spec suites split into independently cached parts that all gate Verif
 });
 
 // regression: ci-chess-board-omits-inherited-spec-inputs
-test('every spec package retains its inherited runner and exact source inputs', () => {
+test('every spec package retains its runner and exact source inputs', () => {
   expect(
     loadTasks()['@product/release-gate-harness#ci:specs']?.inputs
   ).toContain('$TURBO_ROOT$/turbo.json');
   for (const dir of packageDirs()) {
-    const { specParts, specDomains } = readManifest(dir);
+    const { specParts, specDomains, scripts } = readManifest(dir);
+    for (const name of Object.keys(turboTasks(dir)))
+      if (/^test:spec:\d+$/.test(name))
+        expect(scripts?.[name], `${dir}#${name}`).toBeDefined();
     if (specParts === undefined) continue;
     expect(Number.isSafeInteger(specParts)).toBe(true);
     expectSpecParts(dir, specParts, specDomains ?? []);
@@ -100,12 +105,18 @@ function expectSpecParts(
   for (let part = 0; part < count; part++) {
     const task = `test:spec:${String(part)}`;
     expect(VERIFY_LEAVES).toContain(task);
-    expect(tasks[task]?.outputs).toEqual([
+    const local = present(packageTasks[task], `${dir}#${task}`);
+    const shared = tasks[task];
+    if (shared) expect(local.inputs).toContain('$TURBO_EXTENDS$');
+    const effective = resolvePackageTask(shared, local);
+    const input = `.cache/spec-inputs/part-${String(part)}.json`;
+    expect(effective.inputs).toContain(input);
+    expect(effective.inputs).toContain(
+      '$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**'
+    );
+    expect(effective.outputs).toEqual([
       `.cache/harness-report/part-${String(part)}/**`,
     ]);
-    expect(packageTasks[task]?.inputs).toContain('$TURBO_EXTENDS$');
-    const input = `.cache/spec-inputs/part-${String(part)}.json`;
-    expect(tasks[task]?.inputs).toContain(input);
     const files = specPartFiles(dir, input);
     if (files === undefined) missingFingerprint = true;
     else for (const path of files) covered.add(path);

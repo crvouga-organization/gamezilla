@@ -68,9 +68,8 @@ function fixture(root: string) {
     'package.json':
       '{"name":"fixture","workspaces":["apps/*","product/*/*","platform/*/*"]}',
     'bun.lock': '{}',
-    'tsconfig.json': '{}',
     'tsconfig.base.json': '{}',
-    'tsconfig.paths.json':
+    'tsconfig.json':
       '{"compilerOptions":{"module":"esnext","moduleResolution":"bundler","noLib":true,"types":[]}}',
     'a.ts':
       'export interface Shape { area():number }\nexport function size(n:number){return n}',
@@ -226,8 +225,8 @@ test('Knip rejects replacement, relocation and duplicates at unchanged totals', 
 test('knip config skips executing review-harness vite config when HeroUI Pro is absent', () => {
   expect(
     JSON.parse(
-      readFileSync(join(import.meta.dir, '../../../../knip.json'), 'utf8')
-    )
+      readFileSync(join(import.meta.dir, '../../../../package.json'), 'utf8')
+    ).knip
   ).toMatchObject({
     workspaces: {
       'apps/review-console': {
@@ -244,7 +243,7 @@ test('knip config registers standalone drill, preload, fixture and step entries 
     readonly workspaces: Readonly<
       Record<string, { readonly entry?: readonly string[] }>
     >;
-  } = JSON.parse(readFileSync(join(root, 'knip.json'), 'utf8'));
+  } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).knip;
   expect(config.workspaces).toMatchObject({
     'apps/api': {
       entry: [

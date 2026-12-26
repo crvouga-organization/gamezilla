@@ -39,7 +39,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/turbo-platform-key.json",
         "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
         "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
         "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",

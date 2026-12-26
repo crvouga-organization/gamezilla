@@ -12,8 +12,9 @@ import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { asArrayOf, asRecord, asString, requiredField } from './json-checks';
-import { writeHostKey } from './package-hosts';
+import { HOST_KEY_FILE, writeHostKey } from './package-hosts';
 import { readTurboTasks } from './turbo-config';
+import { PLATFORM_KEY_FILE } from './turbo-platform-key';
 import { applyPlanContext } from './verify-shard-run';
 
 const REPO = join(import.meta.dirname, '../../../..');
@@ -86,14 +87,15 @@ test('a non-browser shard restores the host fingerprint used by root lint', () =
         platformKey,
       })
     );
-    writeFileSync(join(root, 'turbo-platform-key.json'), platformKey);
     writeHostKey(root);
+    writeFileSync(join(root, PLATFORM_KEY_FILE), platformKey);
     const planned = rootLintHash(root);
-    rmSync(join(root, 'turbo-host-key.json'));
+    rmSync(join(root, HOST_KEY_FILE));
+    expect(rootLintHash(root)).not.toBe(planned);
     const env: NodeJS.ProcessEnv = {};
     applyPlanContext(env, root);
     expect(rootLintHash(root)).toBe(planned);
-    expect(readFileSync(join(root, 'turbo-host-key.json'), 'utf8')).toContain(
+    expect(readFileSync(join(root, HOST_KEY_FILE), 'utf8')).toContain(
       process.platform
     );
     expect(env['VERIFY_SECRETS_RANGE']).toBe('base..head');
@@ -122,13 +124,13 @@ test('a shard without a browser restores both planned platform fingerprints', ()
       })
     );
     applyPlanContext({}, root);
-    expect(
-      JSON.parse(readFileSync(join(root, 'turbo-host-key.json'), 'utf8'))
-    ).toEqual({
-      platform: process.platform,
-      arch: process.arch,
-    });
-    expect(readFileSync(join(root, 'turbo-platform-key.json'), 'utf8')).toBe(
+    expect(JSON.parse(readFileSync(join(root, HOST_KEY_FILE), 'utf8'))).toEqual(
+      {
+        platform: process.platform,
+        arch: process.arch,
+      }
+    );
+    expect(readFileSync(join(root, PLATFORM_KEY_FILE), 'utf8')).toBe(
       platformKey
     );
   } finally {

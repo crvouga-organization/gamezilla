@@ -1,7 +1,6 @@
 // @io-wall-ok environment
 
 import { resolve } from 'node:path';
-import { getConfig } from '@lingui/conf';
 import {
   findWorkspaceRoot,
   readWorkspaces,
@@ -59,10 +58,6 @@ const publicDir = resolve(
   consoleDir,
   process.env['PRODUCT_PUBLIC_DIR'] ?? 'public'
 );
-
-const linguiConfig = getConfig({
-  configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
-});
 
 const DEV_PORT = Number(process.env['VITE_PORT'] ?? 5173);
 
@@ -156,10 +151,7 @@ function devPlugins(): PluginOption[] {
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),
     }),
     compileDesignSystem(),
-    cachedLinguiMacro(
-      linguiMacro({ descriptorFields: 'all', linguiConfig }),
-      process.env['LINGUI_MACRO_CACHE_DIR']
-    ),
+    cachedLinguiMacro(linguiMacro(), process.env['LINGUI_MACRO_CACHE_DIR']),
     solid(),
     freshLandingHtml({
       repoRoot,

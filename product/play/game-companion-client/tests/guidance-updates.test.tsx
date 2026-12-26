@@ -9,8 +9,8 @@ import { type Commentary, Guidance } from '../src/guidance';
 test('changing live commentary can resolve the next speaking preference safely', () => {
   const [message, change] = createSignal('Open the center');
   const [watching, watch] = createSignal(false);
+  const hushed = createMemo(watching);
   function commentary(): Commentary {
-    const hushed = createMemo(watching);
     return { message: message(), hushed: hushed() };
   }
   const time = createHarnessClock();
@@ -22,7 +22,7 @@ test('changing live commentary can resolve the next speaking preference safely',
     </ClockProvider>
   ));
   for (const next of ['Develop a knight', 'Protect your king', 'Castle']) {
-    watch(!watching());
+    watch((previous) => !previous);
     change(next);
     flush();
     expect(view.container.textContent).toContain(next);

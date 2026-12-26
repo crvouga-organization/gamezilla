@@ -72,7 +72,7 @@ test(
     // regression: multiplayer-row-fanout-repeats-owner-lookups
     expect(lookups.length).toBeLessThanOrEqual(3);
     const formationAt = statements.findIndex((statement) =>
-      /SELECT DISTINCT w\.partition_signature/i.test(statement.text)
+      /GROUP BY partition_signature, group_size/i.test(statement.text)
     );
     expect(formationAt).toBeGreaterThanOrEqual(0);
     const formation = statements.slice(formationAt);

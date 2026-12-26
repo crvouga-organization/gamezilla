@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import {
@@ -19,6 +19,7 @@ import {
   taskNamed,
 } from './turbo-cache-key-fixture';
 import { readTurboTasks } from './turbo-config';
+import { PLATFORM_KEY_FILE } from './turbo-platform-key';
 
 const PLATFORM_KEY = {
   platform: 'darwin',
@@ -83,14 +84,15 @@ test.each([
     mkdirSync(join(root, 'tests'));
     const testPath = join(root, 'tests/window-inference.test.ts');
     writeFileSync(testPath, 'test("window scores", () => {});');
-    const keyPath = join(root, 'turbo-platform-key.json');
+    const keyPath = join(root, PLATFORM_KEY_FILE);
+    mkdirSync(dirname(keyPath), { recursive: true });
     writeFileSync(keyPath, JSON.stringify(PLATFORM_KEY));
     const initial = firstTask(dry(root, ['test']));
     expect(Object.keys(initial.inputs)).toContain('source.ts');
     expect(Object.keys(initial.inputs)).toContain(
       'tests/window-inference.test.ts'
     );
-    expect(Object.keys(initial.inputs)).toContain('turbo-platform-key.json');
+    expect(Object.keys(initial.inputs)).toContain(PLATFORM_KEY_FILE);
     const env = applyVerdictChange(change, {
       source: join(root, 'source.ts'),
       test: testPath,

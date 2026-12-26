@@ -1,8 +1,10 @@
+import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
 import linguiMacroPlugin, {
   type LinguiPluginOpts,
 } from '@lingui/babel-plugin-lingui-macro';
-import type { LinguiConfigNormalized } from '@lingui/conf';
+import { getConfig, type LinguiConfigNormalized } from '@lingui/conf';
+import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import type { Plugin } from 'vite';
 import { allowStackTracesOnAnyObject } from './stack-trace-any-object.ts';
 
@@ -18,7 +20,17 @@ export function linguiMacroPackages(
   return [...config.macro.corePackage, ...config.macro.jsxPackage];
 }
 
-export function linguiMacro(options: LinguiMacroOptions): Plugin {
+export function linguiMacro(
+  options: LinguiMacroOptions = {
+    descriptorFields: 'all',
+    linguiConfig: getConfig({
+      configPath: resolve(
+        findWorkspaceRoot(import.meta.dirname),
+        'apps/lingui.config.ts'
+      ),
+    }),
+  }
+): Plugin {
   const packages = linguiMacroPackages(options.linguiConfig);
   let sourceMaps = true;
   allowStackTracesOnAnyObject();

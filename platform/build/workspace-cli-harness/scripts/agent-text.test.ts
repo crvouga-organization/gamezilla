@@ -10,6 +10,9 @@ import {
 } from './agent-text';
 
 const FORBIDDEN_SAMPLE_PATHS = [
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  'THIRD_PARTY_NOTICES.md',
   'product/play/README.md',
   'platform/std/README.md',
   'product/games/race/track-shared/docs/a.json',
@@ -61,12 +64,13 @@ const FORBIDDEN_SAMPLE_PATHS = [
 const ALLOWED_SAMPLE_PATHS = [
   'AGENTS.md',
   'docs/AGENT.md',
+  'docs/ROOT_CLEANUP_PLAN.md',
   '.agents/skills/workspace-change/SKILL.md',
   '.agents/skills/workspace-review/SKILL.md',
   'README.md',
-  'CONTRIBUTING.md',
-  'SECURITY.md',
-  'THIRD_PARTY_NOTICES.md',
+  'docs/CONTRIBUTING.md',
+  'docs/SECURITY.md',
+  'docs/THIRD_PARTY_NOTICES.md',
   'LICENSE',
   '.codex/config.toml',
   '.serena/project.yml',
@@ -90,7 +94,10 @@ test('unstructured text, docs, skills and instruction files are forbidden by def
     expect(forbiddenPath(path), path).toBe(false);
 });
 
-test('allowed root markdown files obey strict byte budgets', () => {
+test('project documents retain their byte budgets', () => {
+  expect(ALLOWED_MARKDOWN_BYTES['docs/CONTRIBUTING.md']).toBe(1536);
+  expect(ALLOWED_MARKDOWN_BYTES['docs/SECURITY.md']).toBe(2048);
+  expect(ALLOWED_MARKDOWN_BYTES['docs/THIRD_PARTY_NOTICES.md']).toBe(4096);
   expect(ALLOWED_MARKDOWN_BYTES['README.md']).toBe(512);
   expect(
     byteBudgetErrors(

@@ -38,14 +38,10 @@ const moves: Record<string, Move> = {
     await page.getByTestId('practice-board-square-e4').press('Enter');
   },
   battleship: async (page) => {
-    await page.getByTestId('practice-board-target-f10').click();
-    await page
-      .locator('#storybook-root')
-      .evaluate((root) =>
-        root.dispatchEvent(
-          new CustomEvent('advance-story-time', { detail: 900 })
-        )
-      );
+    const destroyer = page.getByTestId('practice-board-cell-a9');
+    await destroyer.click();
+    await expect(page.getByTestId('practice-next')).toHaveCount(0);
+    await destroyer.press('Enter');
   },
   hearts: tap('practice-board-card-2C'),
   pong: (page) => page.getByTestId('practice-board').press('ArrowUp'),

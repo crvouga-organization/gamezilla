@@ -50,7 +50,6 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@lingui/conf": "catalog:",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/fs-server": "workspace:*",
     "@platform/gherkin-server": "workspace:*",

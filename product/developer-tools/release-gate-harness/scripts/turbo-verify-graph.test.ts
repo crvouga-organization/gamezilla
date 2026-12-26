@@ -17,6 +17,7 @@ import {
   readText,
   rootTaskCycles,
   SPEC_PART_TASKS,
+  specPartIds,
   UNCACHED_VERIFY_TASKS,
   VERIFY_LEAVES,
 } from './turbo-task-graph';
@@ -48,12 +49,24 @@ describe('turbo verify/deploy graph invariants', () => {
     ).toBe(false);
   });
 
+  test('spec checks cover shared definitions and every local override', () => {
+    const shared = 'test:spec:0';
+    const local = '@a/b#test:spec:0';
+    const tasks = { [shared]: {}, [local]: {}, '@a/b#test:spec:10': {} };
+    expect(specPartIds(tasks, shared)).toEqual([shared, local]);
+    expect(() => specPartIds(tasks, 'test:spec:1')).toThrow();
+  });
+
   test('each spec part caches only its own report bucket', () => {
     const tasks = loadTasks();
     for (const [index, task] of SPEC_PART_TASKS.entries()) {
-      expect(tasks[task]?.outputs, task).toEqual([
-        `.cache/harness-report/part-${String(index)}/**`,
-      ]);
+      for (const id of specPartIds(tasks, task)) {
+        const definition = present(tasks[id], id);
+        expect(definition.outputs, id).toEqual([
+          `.cache/harness-report/part-${String(index)}/**`,
+        ]);
+        expect(definition.env, id).toContain('QUINT_REPLAY_TRACES');
+      }
     }
   });
 });

@@ -5,9 +5,6 @@
     "test": {
       "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/platform/db/specs/*.qnt"]
     },
-    "test:spec:0": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/platform/db/specs/**"]
-    },
     "src": {
       "dependsOn": ["@platform/assert-shared#src", "@platform/clock-shared#src"]
     },
