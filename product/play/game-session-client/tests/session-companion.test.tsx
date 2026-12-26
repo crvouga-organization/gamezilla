@@ -16,13 +16,13 @@ const companion = {
 };
 const line = () => screen.getByTestId('companion-line').textContent;
 
-test('an unscored bot duel gives the player row back to the board at both widths', () => {
+test('an unscored bot duel keeps the player row so the board never moves when a figure appears, at both widths', () => {
   const bot = playSeat('black', 'Bot', { holder: { kind: 'bot' } });
   const near = playSeat('white', 'avery', { deciding: true });
   const table = { shape: 'strip', near, others: [bot] } as const;
   for (const width of [390, 1440] as const) {
     mountFrame(() => frameProps({ ...game, table }), width, 'vs-bot');
-    expect(document.querySelector('[data-game-players]')).toBeNull();
+    expect(document.querySelector('[data-game-players]')).toBeInTheDocument();
     expect(line()).toContain(game.ruleReminder);
     expect(screen.getByTestId('story-board')).toBeInTheDocument();
     cleanup();

@@ -44,6 +44,7 @@ function useLinkRequests(args: {
   readonly address: Accessor<string>;
   readonly pendingLink: Accessor<string | null>;
   readonly onRequested: () => void;
+  readonly onResent: () => void;
 }): { readonly request: Operation; readonly resend: Operation } {
   const { i18n, t } = useLingui();
   const port = useAuthClientPort();
@@ -74,11 +75,11 @@ function useLinkRequests(args: {
       return {
         idle: t`Send a new link`,
         loading: t`Sending…`,
-        success: t`New link sent`,
         error: t`Couldn't send the link`,
       };
     },
     operation: send,
+    onSuccess: args.onResent,
   });
   return { request, resend };
 }
@@ -88,13 +89,16 @@ export function useEmailSignIn(params: EmailSignInParams) {
   const [step, setStep] = createSignal<EmailSignInStep>('address');
   const [address, setAddress] = createSignal('');
   const [link, setLink] = createSignal('');
+  const [resent, setResent] = createSignal(false);
   const { request, resend } = useLinkRequests({
     address,
     pendingLink: params.pendingLink,
     onRequested: () => setStep('link'),
+    onResent: () => setResent(true),
   });
   const changeAddress = () => {
     setLink('');
+    setResent(false);
     request.reset();
     resend.reset();
     setStep('address');
@@ -121,6 +125,7 @@ export function useEmailSignIn(params: EmailSignInParams) {
     setLink,
     request,
     resend,
+    resent,
     linkPresent: () => link().trim().length > 0,
     changeAddress,
     signIn,
