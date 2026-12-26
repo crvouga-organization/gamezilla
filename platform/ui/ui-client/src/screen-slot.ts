@@ -83,9 +83,13 @@ function createPacedAlarm(timers: Timers, run: () => void) {
 function createQueue(frame: FramePort, timers: Timers): Queue {
   const pending: (() => void)[] = [];
   let frameRequest: number | null = null;
+  let fromPaint = false;
   const pace = createPacedAlarm(timers, () => {
+    const painted = fromPaint;
+    fromPaint = false;
     const next = pending.shift();
     try {
+      if (painted) frame.beforePostPaint?.();
       next?.();
       flush();
     } finally {
@@ -98,7 +102,10 @@ function createQueue(frame: FramePort, timers: Timers): Queue {
     if (frameRequest !== null || pace.active() || pending.length === 0) return;
     frameRequest = frame.request(() => {
       frameRequest = null;
-      if (pending.length > 0) pace.after(0);
+      if (pending.length > 0) {
+        fromPaint = true;
+        pace.after(0);
+      }
     });
   };
   return (start) => {

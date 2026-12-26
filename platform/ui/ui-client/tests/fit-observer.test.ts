@@ -358,3 +358,42 @@ test('settleBeforePaint animation frame only retries unsettled readers without r
     stopUnsettled();
   }
 });
+
+test('createFitObserver with passes: 1 runs a single pass per mutation instead of multi-pass settling, while still retrying undefined', async () => {
+  const { view, runFrames } = manualFrames();
+  const panel = document.createElement('div');
+  document.body.append(panel);
+  let reads = 0;
+  let returnUndefinedOnce = false;
+  const observer = createFitObserver(
+    view,
+    () => {
+      reads += 1;
+      if (returnUndefinedOnce) {
+        returnUndefinedOnce = false;
+        return undefined;
+      }
+      return reads;
+    },
+    { passes: 1 }
+  );
+  observer?.observe(panel);
+  try {
+    runFrames();
+    reads = 0;
+    panel.dataset['step'] = '1';
+    await Promise.resolve();
+    runFrames();
+    expect(reads).toBe(1);
+
+    reads = 0;
+    returnUndefinedOnce = true;
+    panel.dataset['step'] = '2';
+    await Promise.resolve();
+    runFrames();
+    expect(reads).toBe(2);
+  } finally {
+    observer?.disconnect();
+    panel.remove();
+  }
+});

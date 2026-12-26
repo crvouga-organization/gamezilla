@@ -130,7 +130,7 @@ export function settleBeforePaint(
 }
 
 type Fitting = {
-  readonly readers: Set<FitReader>;
+  readonly readers: Map<FitReader, number>;
   readonly deferred: Set<FitReader>;
   readonly mutations: Set<Pick<MutationObserver, 'takeRecords'>>;
   readonly pauses: Set<(results: FitResults) => void>;
@@ -154,7 +154,7 @@ function fittingFor(view: FrameScheduler): Fitting {
   const existing = fitting.get(view);
   if (existing !== undefined) return existing;
   const current: Fitting = {
-    readers: new Set(),
+    readers: new Map(),
     deferred: new Set(),
     mutations: new Set(),
     pauses: new Set(),
@@ -191,7 +191,7 @@ function splitReaders(shared: Fitting): {
 } {
   const primary = new Set<FitReader>();
   const after = new Set<FitReader>();
-  for (const read of shared.readers) {
+  for (const read of shared.readers.keys()) {
     (shared.deferred.has(read) ? after : primary).add(read);
   }
   return { primary, after };
@@ -285,7 +285,9 @@ function settleOnceInTurn(view: FrameScheduler, shared: Fitting): FitResults {
   }
   const settledAll =
     shared.last !== undefined &&
-    [...shared.readers].every((reader) => shared.last?.has(reader) === true);
+    [...shared.readers.keys()].every(
+      (reader) => shared.last?.has(reader) === true
+    );
   const results = settledAll
     ? settleOncePerFrame(view, shared)
     : settleFitting(shared);
@@ -408,13 +410,14 @@ export function createFitObserver(
   options?: {
     readonly mutationsFilter?: (record: MutationRecord) => boolean;
     readonly after?: boolean;
+    readonly passes?: number | undefined;
   }
 ): FitObserver | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
   const targets = new Set<Element>();
   const watchedMutations = new Set<Element>();
   const shared = fittingFor(view);
-  shared.readers.add(read);
+  shared.readers.set(read, options?.passes ?? fitSettle.passes);
   if (options?.after === true) shared.deferred.add(read);
   const resized = createPausedResizeObserver(view, shared, read, targets);
   shared.pauses.add(resized.syncAfterPaint);

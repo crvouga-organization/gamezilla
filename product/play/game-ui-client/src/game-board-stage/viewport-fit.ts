@@ -132,7 +132,56 @@ function needsReflow(
   );
 }
 
+function createTurnGuard() {
+  let state: 'none' | 'unchanged' | 'changed' = 'none';
+  let queued = false;
+  return {
+    mark(changed: boolean): void {
+      state = state === 'changed' || changed ? 'changed' : 'unchanged';
+      if (queued) return;
+      queued = true;
+      queueMicrotask(() => {
+        state = 'none';
+        queued = false;
+      });
+    },
+    take(): 'none' | 'unchanged' | 'changed' {
+      const current = state;
+      state = 'none';
+      return current;
+    },
+  };
+}
+
 function fitContents(
+  box: HTMLElement,
+  content: HTMLElement,
+  roomLimit?: Accessor<number | undefined>
+) {
+  const scaler = createCompositeScaler(box, content, roomLimit);
+  const turn = createTurnGuard();
+  return {
+    read(): number | undefined {
+      const before = scaler.scale();
+      const result = scaler.read(false);
+      turn.mark(result === undefined || scaler.scale() !== before);
+      return result;
+    },
+    step(reset: boolean): boolean {
+      const seen = turn.take();
+      if (!reset && seen !== 'none') return seen === 'unchanged';
+      const before = scaler.scale();
+      if (scaler.read(reset) === undefined) {
+        scaler.read(false);
+        return scaler.scale() === 1;
+      }
+      return scaler.scale() === before;
+    },
+    clear: scaler.clear,
+  };
+}
+
+function createCompositeScaler(
   box: HTMLElement,
   content: HTMLElement,
   roomLimit?: Accessor<number | undefined>
@@ -179,17 +228,7 @@ function fitContents(
       fit(room);
     return scale;
   };
-  return {
-    read,
-    settle(reset: boolean): void {
-      for (let pass = 0; pass < COMPOSITE_SETTLE_PASSES; pass++) {
-        const previous = scale;
-        read(pass === 0 && reset);
-        if (scale === previous) return;
-      }
-    },
-    clear: () => zoom(1),
-  };
+  return { read, scale: () => scale, clear: () => zoom(1) };
 }
 
 const COMPOSITE_FIT_ATTRIBUTES = [
@@ -215,15 +254,26 @@ function observeCompositeChanges(
   view: Window,
   content: HTMLElement,
   observer: ReturnType<typeof createFitObserver>,
-  settle: (reset: boolean) => void
+  step: (reset: boolean) => boolean
 ): () => void {
   let collapsed = false;
-  const run = (): void => {
-    settle(collapsed);
-    collapsed = false;
+  let remaining = 0;
+  const stepper: { run(): void } = {
+    run: () => {
+      const reset = collapsed;
+      collapsed = false;
+      const settled = step(reset);
+      if (!settled && remaining > 1) {
+        remaining -= 1;
+        scheduleFrameBatch(view, stepper.run, 'write');
+      } else {
+        remaining = 0;
+      }
+    },
   };
   const schedule = (): void => {
-    scheduleFrameBatch(view, run, 'write');
+    remaining = COMPOSITE_SETTLE_PASSES;
+    scheduleFrameBatch(view, stepper.run, 'write');
   };
   if (typeof MutationObserver === 'undefined') return () => undefined;
   const childObserver = new MutationObserver((records) => {
@@ -247,7 +297,7 @@ function observeCompositeChanges(
   return () => {
     childObserver.disconnect();
     stateObserver.disconnect();
-    cancelFrameBatch(view, run);
+    cancelFrameBatch(view, stepper.run);
   };
 }
 
@@ -262,16 +312,19 @@ export function createCompositeFit(
       const view = box?.ownerDocument.defaultView;
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
-      const { read, settle, clear } = fitContents(box, content, roomLimit);
+      const { read, step, clear } = fitContents(box, content, roomLimit);
       const stop = settleBeforePaint(view, read, { passes: 1, after: true });
-      const observer = createFitObserver(view, read, { after: true });
+      const observer = createFitObserver(view, read, {
+        passes: 1,
+        after: true,
+      });
       for (const element of [box, content, ...content.children])
         observer?.observe(element, { mutations: false });
       const stopChanges = observeCompositeChanges(
         view,
         content,
         observer,
-        settle
+        step
       );
       const onResize = (event: Event): void => {
         if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
@@ -364,7 +417,7 @@ function bindViewportSquareFit(
   const attach = (): void => {
     if (observer !== undefined || cancelSettle !== undefined) return;
     cancelSettle = settleBeforePaint(view, read, { passes: 1 });
-    observer = createFitObserver(view, read);
+    observer = createFitObserver(view, read, { passes: 1 });
     for (const target of layoutTargets(stage)) {
       observer?.observe(target, { mutations: target === stage });
     }
