@@ -2,8 +2,16 @@
 
 import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { PR_TASKS } from '@platform/workspace-cli-harness/ci-stage';
 import {
   FACTORY_SCOPE_LITERALS,
@@ -142,6 +150,50 @@ function shell(body: string, env: Record<string, string>) {
   if (result.error) throw result.error;
   return result.status;
 }
+
+test('UI proof checks flat single downloads and per-artifact multi-shard downloads', () => {
+  const proof = command('ui-quality', 'ui-quality-report', 'SCENARIOS');
+  const root = mkdtempSync(join(tmpdir(), 'ui-shard-download-'));
+  try {
+    const dir = join(
+      root,
+      'product/developer-tools/ui-quality-harness/.cache/uiclip/shards-in'
+    );
+    mkdirSync(dir, { recursive: true });
+    const fixture = `set -eu
+      GIT_DIR=$(git rev-parse --absolute-git-dir)
+      export GIT_DIR
+      GITHUB_SHA=$(git rev-parse HEAD)
+      cd "$ROOT"`;
+    const verify = (expected: number[]) =>
+      shell(fixture + '\n' + proof, {
+        ROOT: root,
+        UICLIP_SCOPE: 'all',
+        UICLIP_PATTERN: '',
+        GITHUB_RUN_ID: '123',
+        GITHUB_RUN_ATTEMPT: '2',
+        EXPECTED: JSON.stringify(expected),
+        SCENARIOS: '650',
+      });
+    const file = join(dir, 'shard-1.json');
+    writeFileSync(file, '');
+    expect(verify([1])).toBe(1);
+    writeFileSync(file, '{}');
+    expect(verify([1])).toBe(0);
+    const download = (attempt: number, shard: number) => {
+      const folder = join(dir, `ui-quality-shard-123-${attempt}-${shard}`);
+      mkdirSync(folder);
+      writeFileSync(join(folder, `shard-${shard}.json`), '{}');
+    };
+    download(1, 1);
+    download(2, 2);
+    expect(verify([1, 2])).toBe(1);
+    download(2, 1);
+    expect(verify([1, 2])).toBe(0);
+  } finally {
+    removeTree(root);
+  }
+});
 
 function verdict(name: string, patch: Record<string, unknown> = {}) {
   return {
