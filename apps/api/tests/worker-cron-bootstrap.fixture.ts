@@ -7,7 +7,15 @@ import type { ServerEnv } from '@product/app-root-shared/server-env';
 
 type SqlClient = Awaited<ReturnType<ServerEnv['openSqlClient']>>;
 
-const counts = { composed: 0, queried: 0, closed: 0, objectStores: 0 };
+const counts = {
+  composed: 0,
+  queried: 0,
+  closed: 0,
+  objectStores: 0,
+  readinessDbLoaded: 0,
+  readinessDbOpened: 0,
+  rootHealthBootLoaded: 0,
+};
 const handoff = {
   active: false,
   requests: 0,
@@ -49,6 +57,23 @@ await mock.module('@product/app-root-server/object-store', () => ({
     return {};
   },
 }));
+await mock.module('@apps/api/readiness-db', () => {
+  counts.readinessDbLoaded++;
+  return {
+    openReadinessSqlClient: async () => {
+      counts.readinessDbOpened++;
+      throw new Error('cron must not open readiness postgres');
+    },
+  };
+});
+await mock.module('@apps/api/root-health-boot', () => {
+  counts.rootHealthBootLoaded++;
+  return {
+    handleRootHealth: async () => {
+      throw new Error('cron must not answer readiness over HTTP');
+    },
+  };
+});
 await mock.module('@product/app-root-server/create-server', () => ({
   createServer: async (
     _env: unknown,
@@ -194,5 +219,8 @@ process.stdout.write(
     metrics,
     hubPublishes: hubRequests.filter((request) => request === 'hub /publish')
       .length,
+    readinessDbLoaded: counts.readinessDbLoaded,
+    readinessDbOpened: counts.readinessDbOpened,
+    rootHealthBootLoaded: counts.rootHealthBootLoaded,
   })
 );
