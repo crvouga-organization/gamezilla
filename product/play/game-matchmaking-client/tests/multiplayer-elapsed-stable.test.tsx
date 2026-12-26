@@ -20,7 +20,6 @@ test('each tick of the search timer is a fresh run of text, not words edited in 
         <MultiplayerSearchingView
           stage="searching"
           notices={null}
-          onStop={() => Promise.resolve()}
           search={{
             players: 2,
             gameName: 'Chess',

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { requestGameOpponent } from '@product/game-matchmaking-harness/multiplayer-search-ui';
 import { withOpponentSearchCleanup } from '@product/game-matchmaking-harness/opponent-search-cleanup';
+import { Handles } from '@product/test-ids-shared/handles';
 import { fakeOpenHarness } from './fake-open-harness';
 import { partialProductHarness } from './partial-harness-fixture';
 import { searchHub } from './search-hub-fixture';
@@ -10,16 +11,14 @@ test('owned search cancellation reaches the server before its browser is dispose
   let waiting = false;
   let pending = 0;
   const events: string[] = [];
-  const hub = searchHub(
-    (id) => ['multiplayer-waiting', 'multiplayer-stop'].includes(id) && waiting
-  );
+  const hub = searchHub((id) => id === 'multiplayer-waiting' && waiting);
   const ui = {
     get: (id: string) => ({
       ...hub.ui.get(id),
       tap: async () => {
         await hub.ui.get(id).tap();
         if (id === 'multiplayer-find') waiting = true;
-        if (id === 'multiplayer-stop') {
+        if (id === Handles.navBack) {
           waiting = false;
           pending = 1;
           events.push('stop');

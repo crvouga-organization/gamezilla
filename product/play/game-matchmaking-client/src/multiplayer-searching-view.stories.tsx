@@ -1,6 +1,5 @@
-import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
 import {
@@ -46,7 +45,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Search status, board preview and Stop share a single column. */
+/** Search status, board preview and practice share a single column. */
 export const Searching: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -67,9 +66,7 @@ export const Searching: Story = {
     ).toHaveTextContent(
       'Others are looking too, but nobody close to your rating yet.'
     );
-    await expect(
-      canvas.getByRole('button', { name: 'Stop searching' })
-    ).toBeVisible();
+    await expect(canvas.getByTestId('multiplayer-while-waiting')).toBeVisible();
   },
 };
 
@@ -115,12 +112,15 @@ export const StopRefused: Story = {
   args: { error: 'Multiplayer game could not accept that command.' },
 };
 
-/** Stopping the search is its one command. */
+/** Back is the only exit from a pending search. */
 export const Stop: Story = {
-  play: async ({ args, canvasElement }) => {
+  args: { search: { ...meta.args.search, seconds: 1 } },
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('multiplayer-stop'));
-    await expect(args.onStop).toHaveBeenCalled();
+    await expect(
+      await canvas.findByTestId('multiplayer-waiting-outlook')
+    ).toHaveTextContent('Back stops the search.');
+    await expect(canvas.queryByTestId('multiplayer-stop')).toBeNull();
   },
 };
 
@@ -170,7 +170,7 @@ export const WhileYouWait: Story = {
       },
     },
   },
-  play: async ({ args, canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
       await canvas.findByTestId('multiplayer-while-waiting')
@@ -184,7 +184,7 @@ export const WhileYouWait: Story = {
     await expect(
       sheet.getByText('2 players are looking there now.')
     ).toBeVisible();
-    await expect(args.onStop).not.toHaveBeenCalled();
+    await expect(canvas.getByTestId('multiplayer-waiting')).toBeVisible();
   },
 };
 
@@ -197,9 +197,7 @@ export const Practicing: Story = {
     await expect(
       await canvas.findByTestId('multiplayer-waiting-outlook')
     ).toHaveTextContent('Practice game: your turn. Your search goes on.');
-    await expect(
-      canvas.getByRole('button', { name: 'Stop searching' })
-    ).toBeVisible();
+    await expect(canvas.getByTestId('multiplayer-while-waiting')).toBeVisible();
   },
 };
 
@@ -216,17 +214,5 @@ export const LongDailySearch: Story = {
       rating: '1551',
       range: { radius: 400, maxRadius: 400, widest: true },
     },
-  },
-};
-
-/** Stopping is on its way: the command says so and waits. */
-export const Stopping: Story = {
-  args: { onStop: () => new Promise<void>(() => undefined) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const stop = await canvas.findByTestId('multiplayer-stop');
-    await userEvent.click(stop);
-    outlastLoadingDelay(canvasElement);
-    await waitFor(() => expect(stop).toHaveAttribute('aria-busy', 'true'));
   },
 };

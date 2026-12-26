@@ -339,7 +339,6 @@ export function storyArgs(): MatchmakingScreenViewProps {
     onChooseStakes: fn(),
     onFind: resolved(),
     search: null,
-    onStop: resolved(),
     ratings: [{ pool: 'game', rating: 1512, games: 34 }],
     game: null,
     commands: storyCommands(),
@@ -414,7 +413,6 @@ export function StoryPlaces(
       searchStats={props.searchStats}
       waitingHelp={props.waitingHelp}
       waitingCrowd={props.waitingCrowd}
-      onStop={props.onStop}
       you={props.you}
       ratings={props.ratings}
       game={props.game}

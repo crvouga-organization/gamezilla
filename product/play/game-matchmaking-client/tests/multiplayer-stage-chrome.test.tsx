@@ -20,19 +20,27 @@ test('the offline status switches from play to matchmaking when the game ends', 
   expect(status()).toContain('Matchmaking resumes');
 });
 
-test('the board and controls appear together after private game data loads', () => {
-  const view = mountScreen({
-    stage: 'playing',
-    props: { game: GAME, boardPending: true },
-  });
-  const controls = () =>
-    view.container.querySelector('[data-component="GameControls"]');
-  expect(screen.queryByTestId('slot-board')).toBeNull();
-  expect(controls()).toBeNull();
-  view.set({ boardPending: false });
-  expect(screen.getByTestId('slot-board')).toBeTruthy();
-  expect(controls()).toBeTruthy();
-});
+test.each(WIDTHS)(
+  'pairing keeps the game frame while private data loads at %i px',
+  (width) => {
+    const view = mountScreen({ stage: 'searching', width });
+    expect(screen.getByTestId('multiplayer-waiting')).toBeVisible();
+    view.set({ game: GAME, boardPending: true });
+    view.setStage('playing');
+    const frame = screen.getByTestId('multiplayer-screen');
+    expect(frame).toHaveAttribute('data-stage', 'playing');
+    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-find')).toBeNull();
+    expect(screen.queryByTestId('slot-board')).toBeNull();
+    const controls = () =>
+      view.container.querySelector('[data-component="GameControls"]');
+    expect(controls()).toBeNull();
+    view.set({ boardPending: false });
+    expect(screen.getByTestId('multiplayer-screen')).toBe(frame);
+    expect(screen.getByTestId('slot-board')).toBeTruthy();
+    expect(controls()).toBeTruthy();
+  }
+);
 
 test.each(WIDTHS)(
   'a live board has no shortcut to game choices at %i px',
@@ -103,7 +111,7 @@ function mountSearchingSample(width: number) {
   });
 }
 
-test('a search uses the play screen layout with loading board and Stop in GameControls', () => {
+test('a search uses the play screen layout with loading board and only the space Back action for cancellation', () => {
   for (const width of WIDTHS) {
     const { container } = mountSearchingSample(width);
     expect(
@@ -124,9 +132,12 @@ test('a search uses the play screen layout with loading board and Stop in GameCo
     expect(
       container.querySelector('[data-game-slot="search-board-overlay"]')
     ).not.toBeNull();
-    const controls = container.querySelector('[data-component="GameControls"]');
-    expect(controls?.contains(screen.getByTestId('multiplayer-stop'))).toBe(
-      true
+    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(
+      screen.getByTestId('multiplayer-search-stats').children
+    ).toHaveLength(2);
+    expect(screen.getByTestId('multiplayer-waiting-outlook')).toHaveTextContent(
+      'Back stops the search.'
     );
     cleanup();
   }
@@ -163,12 +174,6 @@ test('a search shows seats, status timer, header facts, and live matchmaking sta
   expect(
     screen.getByTestId('multiplayer-stats-typical-wait').textContent
   ).toContain('~15s');
-  expect(
-    screen.getByTestId('multiplayer-stats-searching').textContent
-  ).toContain('3');
-  expect(
-    screen.getByTestId('multiplayer-stats-active-games').textContent
-  ).toContain('7');
 });
 
 test('a search without a preview board still renders a loading board stage and handles empty wait stats', () => {
@@ -235,20 +240,21 @@ test('a long target runs on after the stakes, so no line starts with a dot', () 
   );
 });
 
-test('Find and Stop wait for device control even when the network is online', () => {
+test('Find and search extras wait for device control even when the network is online', () => {
   for (const stage of ['idle', 'searching'] as const) {
     mountScreen({
       stage,
       props: { devicePending: true, online: true, you: YOU },
     });
-    const id = stage === 'idle' ? 'multiplayer-find' : 'multiplayer-stop';
-    expect(screen.getByTestId(id).hasAttribute('disabled')).toBe(true);
+    if (stage === 'idle')
+      expect(screen.getByTestId('multiplayer-find')).toBeDisabled();
+    else expect(screen.queryByTestId('multiplayer-while-waiting')).toBeNull();
     expect(screen.queryByTestId('multiplayer-waiting-offline')).toBeNull();
     cleanup();
   }
 });
 
-test('offline, the search holds still: a still mark, its words, no live stats, and Stop held back', () => {
+test('offline, the search holds still: a still mark, its words, no live stats, and no search actions', () => {
   const { container } = mountScreen({
     stage: 'searching',
     props: {
@@ -268,9 +274,7 @@ test('offline, the search holds still: a still mark, its words, no live stats, a
   ).toBe('Offline');
   expect(screen.getByTestId('multiplayer-waiting-offline')).toBeTruthy();
   expect(screen.queryByTestId('multiplayer-search-stats')).toBeNull();
-  expect(screen.getByTestId('multiplayer-stop').hasAttribute('disabled')).toBe(
-    true
-  );
+  expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
 });
 
 // regression: multiplayer-result-covers-confirmation

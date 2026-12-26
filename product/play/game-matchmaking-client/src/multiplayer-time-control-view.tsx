@@ -35,7 +35,6 @@ import { timeControlChoiceText, timeControlWords } from './time-control-name';
 
 function SpeedSection(props: {
   readonly speed: ClockSpeed;
-  readonly extra?: boolean;
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
@@ -51,13 +50,7 @@ function SpeedSection(props: {
       }
     >
       <Related relationship="presets">
-        <For
-          each={TIME_CONTROLS.filter((c) => c.speed === props.speed).filter(
-            (c, index) =>
-              (index >= 3 && props.timeControl !== c.id) ===
-              (props.extra === true)
-          )}
-        >
+        <For each={TIME_CONTROLS.filter((c) => c.speed === props.speed)}>
           {(control) => (
             <ChoiceOption
               label={timeControlChoiceText(control.id)}
@@ -204,44 +197,6 @@ function hasCustomIncrement(clock: TimeControlProps) {
   );
 }
 
-function MoreClocks(props: {
-  clock: TimeControlProps;
-  choose: (id: string) => void;
-}) {
-  const speeds = () =>
-    MULTIPLAYER_SPEEDS.filter((speed) =>
-      TIME_CONTROLS.filter((c) => c.speed === speed)
-        .slice(3)
-        .some((c) => c.id !== props.clock.timeControl)
-    );
-  return (
-    <Show when={speeds().length || hasCustomIncrement(props.clock)}>
-      <Details
-        purpose="alternatives"
-        title={t`More time controls`}
-        toggleTestId="multiplayer-more-clocks"
-      >
-        <For each={speeds()}>
-          {(speed) => (
-            <SpeedSection
-              extra
-              speed={speed}
-              timeControl={props.clock.timeControl}
-              onChoose={props.choose}
-            />
-          )}
-        </For>
-        <Show when={hasCustomIncrement(props.clock)}>
-          <IncrementChoice
-            timeControl={props.clock.timeControl}
-            onChoose={props.clock.onChoose}
-          />
-        </Show>
-      </Details>
-    </Show>
-  );
-}
-
 function ClockMenu(props: {
   clock: TimeControlProps;
   close: () => void;
@@ -272,7 +227,12 @@ function ClockMenu(props: {
           />
         )}
       </For>
-      <MoreClocks clock={props.clock} choose={choose} />
+      <Show when={hasCustomIncrement(props.clock)}>
+        <IncrementChoice
+          timeControl={props.clock.timeControl}
+          onChoose={props.clock.onChoose}
+        />
+      </Show>
     </>
   );
 }

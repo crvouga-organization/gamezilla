@@ -50,7 +50,7 @@ async function changing(d: Director) {
       await d.together(d.all, async (p) => {
         await p.attribute('multiplayer-game', 'data-game-id', id);
         await p.attribute('multiplayer-game', 'data-outcome', 'ongoing');
-        await p.absent('multiplayer-stop');
+        await p.absent('multiplayer-waiting');
       });
     }
   );
@@ -78,7 +78,7 @@ async function incompatible(
       const initial = await range.innerText();
       await expect(range).not.toHaveText(initial, { timeout: 10000 });
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-stop');
+        await p.see('multiplayer-waiting');
         await p.absent('multiplayer-game');
       });
     }

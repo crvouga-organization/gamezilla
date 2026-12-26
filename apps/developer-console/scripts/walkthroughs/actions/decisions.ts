@@ -128,19 +128,19 @@ export const decisions: Plan[] = [
         'Cancel the shorter search',
         'The five-minute search continues',
         async () => {
-          await b.hit('multiplayer-stop');
-          await b.see('multiplayer-find');
+          await b.hit(H.navBack);
+          await b.see(H.gameChoices);
           await a.see('multiplayer-waiting');
           await a.absent('multiplayer-game');
         }
       );
       await d.step(
         ['cancel', 'Matchmaking', 'A'],
-        'Stop searching',
+        'Go back to stop searching',
         'Both hosts can search again',
         async () => {
-          await a.hit('multiplayer-stop');
-          await d.together('AB', (p) => p.see('multiplayer-find'));
+          await a.hit(H.navBack);
+          await d.together('AB', (p) => p.see(H.gameChoices));
         }
       );
     },

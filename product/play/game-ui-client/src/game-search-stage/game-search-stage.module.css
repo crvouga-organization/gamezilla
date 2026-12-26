@@ -243,7 +243,6 @@
     padding-block: var(--ui-space-1);
   }
   .statsGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--ui-space-1);
   }
   .statsGrid > [data-component="GameStat"] {
@@ -252,12 +251,6 @@
   .badge {
     padding: var(--ui-space-4) var(--ui-space-6);
     gap: var(--ui-space-3);
-  }
-}
-
-@container game-column (width < 460px) and (height >= 440px) {
-  .statsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -301,7 +294,7 @@
 ) {
   [data-game-fixed="true"][data-match-search="true"] [data-game-information] {
     padding-block: var(--ui-space-1);
-    max-height: 36cqb;
+    max-height: 40cqb;
     overflow: auto;
   }
   [data-game-fixed="true"][data-match-search="true"]

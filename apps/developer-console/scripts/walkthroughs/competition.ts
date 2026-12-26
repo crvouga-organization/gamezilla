@@ -248,10 +248,10 @@ async function searches(d: Director) {
     await d.step(
       ['cancel-' + i, 'Guest allowance', 'A'],
       'Stop search ' + i,
-      'A cancellation returns the guest to setup without a game',
+      'A cancellation returns the guest to the menu without a game',
       async () => {
-        await a.hit('multiplayer-stop');
-        await a.see('multiplayer-find');
+        await a.hit(H.navBack);
+        await a.see(H.gameChoices);
         await a.absent('multiplayer-waiting');
         await a.absent('multiplayer-game');
       }
@@ -261,9 +261,10 @@ async function searches(d: Director) {
       'Start another search after ' + i + ' cancellations',
       'The guest can wait again and can still stop',
       async () => {
+        await a.hit(H.gameChoice('multiplayer'));
         await a.hit('multiplayer-find');
         await a.see('multiplayer-waiting');
-        await a.see('multiplayer-stop');
+        await a.see(H.navBack);
         await a.absent('multiplayer-game');
       }
     );

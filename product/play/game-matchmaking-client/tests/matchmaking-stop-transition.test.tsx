@@ -12,7 +12,7 @@ import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { usePlayNavigation } from '@product/spaces-client/game-stage-back';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -40,8 +40,7 @@ const NOOP_COMMANDS: MatchmakingScreenViewProps['commands'] = {
 };
 
 function makeStopTransitionProps(
-  searching: () => boolean,
-  onStop: () => Promise<void>
+  searching: () => boolean
 ): MatchmakingScreenViewProps {
   return {
     title: 'Chess',
@@ -66,7 +65,6 @@ function makeStopTransitionProps(
           }
         : null;
     },
-    onStop,
     ratings: [],
     game: null,
     commands: NOOP_COMMANDS,
@@ -78,7 +76,10 @@ function makeStopTransitionProps(
   };
 }
 
-function StopTransitionHarness(props: { readonly stopPromise: Promise<void> }) {
+function StopTransitionHarness(props: {
+  readonly stopPromise: Promise<void>;
+  readonly register: (back: () => void) => void;
+}) {
   const [searching, setSearching] = createSignal(true);
   const navigation = usePlayNavigation(
     () =>
@@ -94,7 +95,8 @@ function StopTransitionHarness(props: { readonly stopPromise: Promise<void> }) {
         : { phase: 'setup' },
     { menu: () => undefined }
   );
-  const match = makeStopTransitionProps(searching, navigation.stop);
+  props.register(navigation.back);
+  const match = makeStopTransitionProps(searching);
   return (
     <ModeScreens
       navigation={navigation}
@@ -107,20 +109,27 @@ function StopTransitionHarness(props: { readonly stopPromise: Promise<void> }) {
 describe('stopping matchmaking never flashes a blank screen', () => {
   test('optimistic stop shows MatchmakingSetupView immediately while stop is pending and does not remount on completion', async () => {
     const time = createHarnessClock();
+    let back = () => {};
     const stopGate = Promise.withResolvers<void>();
     renderWithI18n(() => (
       <ClockProvider clock={time.clock} timers={time.timers}>
         <TaskContext viewport={{ width: 390, height: 900 }}>
           <SpacesNavProvider>
-            <StopTransitionHarness stopPromise={stopGate.promise} />
+            <StopTransitionHarness
+              register={(run) => {
+                back = run;
+              }}
+              stopPromise={stopGate.promise}
+            />
           </SpacesNavProvider>
         </TaskContext>
       </ClockProvider>
     ));
     flush();
 
-    expect(screen.getByTestId('multiplayer-stop')).toBeTruthy();
-    fireEvent.click(screen.getByTestId('multiplayer-stop'));
+    expect(screen.getByTestId('multiplayer-waiting')).toBeTruthy();
+    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    back();
     flush();
 
     const findWhileStopping = screen.getByTestId('multiplayer-find');
@@ -136,7 +145,7 @@ describe('stopping matchmaking never flashes a blank screen', () => {
 
   test('MatchmakingPlayView falls back to MatchmakingSetupView instead of blank when idle without a game', () => {
     const time = createHarnessClock();
-    const match = makeStopTransitionProps(() => false, noopAsync);
+    const match = makeStopTransitionProps(() => false);
     renderWithI18n(() => (
       <ClockProvider clock={time.clock} timers={time.timers}>
         <TaskContext viewport={{ width: 390, height: 900 }}>
