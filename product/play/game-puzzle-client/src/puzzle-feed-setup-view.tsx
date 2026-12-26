@@ -236,6 +236,7 @@ export function PuzzleFeedSetupView(
   props: PuzzleFeedSetupViewProps
 ): JSX.Element {
   const intent = usePuzzleStart(props);
+  const label = usePuzzleModeLabel();
   return (
     <Section
       purpose="stage"
@@ -245,7 +246,8 @@ export function PuzzleFeedSetupView(
       {props.probe}
       {props.notices}
       <Preparation
-        activity="puzzle"
+        activity="puzzle-feed"
+        title={label('puzzle-feed')}
         help={<PuzzleFeedHelp />}
         next={
           <Show when={props.stage !== 'waiting'}>

@@ -15,6 +15,7 @@ const start = (): HTMLElement => screen.getByTestId('puzzle-feed-start');
 test('ready: Start starts solving, and nothing is on a board until then', () => {
   let started = 0;
   mountSetup({ onStart: () => started++ });
+  expect(screen.getByRole('heading', { name: 'Puzzle Feed' })).toBeVisible();
   expect(shown('puzzle-feed-board-frame')).toBe(false);
   fireEvent.click(start());
   expect(started).toBe(1);
