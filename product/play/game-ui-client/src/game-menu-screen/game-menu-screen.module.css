@@ -78,6 +78,9 @@
   flex-direction: column;
   overflow-wrap: anywhere;
 }
+.statusSlot {
+  min-height: var(--ui-text-caption-leading);
+}
 .status {
   color: var(--ui-color-text-secondary);
 }

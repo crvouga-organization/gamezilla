@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { ChevronRightIcon } from '@platform/ui-client/icons';
 import type { MainMenuItem } from '@platform/ui-client/main-menu-item-row';
@@ -103,13 +104,15 @@ function ChoiceTile(props: {
       </Show>
       <span class={styles['words']}>
         <span class="text textHeading">{props.choice()?.title}</span>
-        <Show when={props.choice()?.status}>
-          {(status) => (
-            <span class={`${styles['status']} text textCaption`}>
-              {status()}
-            </span>
-          )}
-        </Show>
+        <span class={styles['statusSlot']}>
+          <Show when={props.choice()?.status}>
+            {(status) => (
+              <span class={`${styles['status']} text textCaption`}>
+                {status()}
+              </span>
+            )}
+          </Show>
+        </span>
       </span>
       <span class={styles['chevron']} aria-hidden="true">
         <ChevronRightIcon size="md" />
@@ -122,6 +125,15 @@ function ChoiceTile(props: {
 export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
   const choiceByKey = createMemo(
     () => new Map(props.choices.map((choice) => [choice.key, choice]))
+  );
+  const activityByKey = createMemo(
+    () =>
+      new Map(
+        props.choices.map((choice) => [
+          choice.key,
+          destinations[choice.destination].activity,
+        ])
+      )
   );
   const choiceKeys = createMemo(
     () => props.choices.map((choice) => choice.key),
@@ -160,9 +172,10 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
             return (
               <li
                 class={styles['item']}
-                data-activity={
-                  destinations[choice()?.destination ?? 'play'].activity
-                }
+                data-activity={present(
+                  activityByKey().get(key),
+                  `game menu activity for ${key}`
+                )}
               >
                 <ChoiceTile choice={choice} opening={props.opening === key} />
               </li>
