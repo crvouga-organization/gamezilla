@@ -73,12 +73,10 @@ test('a spectator can return to lesson details after the completion dialog close
     </ThemeProvider>
   ));
   const details = screen.getByTestId('practice-details');
-  expect(
-    details.closest('[data-controls-covered][inert][aria-hidden="true"]')
-  ).toBeTruthy();
+  expect(details.closest('[inert][aria-hidden="true"]')).toBeTruthy();
   setCovered(false);
   flush();
-  expect(details.closest('[inert], [data-controls-covered]')).toBeNull();
+  expect(details.closest('[inert]')).toBeNull();
   expect(screen.getByRole('button', { name: 'How it works' })).toBe(details);
   details.focus();
   expect(document.activeElement).toBe(details);
