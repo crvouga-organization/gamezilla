@@ -3,7 +3,7 @@ import { Trans } from '@platform/lingui-solid-client/macro';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
-import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
+import { PreparationStep } from '@product/game-ui-client/game-lobby';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge, Show } from 'solid-js';

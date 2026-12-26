@@ -3,7 +3,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
-import { Preparation } from '@product/game-ui-client/game-menu-screen';
+import { Preparation } from '@product/game-ui-client/game-lobby';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';
@@ -332,7 +332,6 @@ export function FrameLobbyPage(
       activity="table"
       id={props.screenId}
       next={props.dock}
-      arrangement={props.aside === undefined ? 'column' : 'beside'}
       aside={props.aside}
       exit={props.exit}
     >

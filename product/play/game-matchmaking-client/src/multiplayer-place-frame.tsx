@@ -1,7 +1,7 @@
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { GameActivity } from '@product/game-ui-client/game-activity';
-import { Preparation } from '@product/game-ui-client/game-menu-screen';
+import { Preparation } from '@product/game-ui-client/game-lobby';
 import type { JSX } from '@solidjs/web';
 import type { MultiplayerStage } from './use-multiplayer-stage';
 

@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
-import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
+import { PreparationStep } from '@product/game-ui-client/game-lobby';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import { BotSeatChoice } from './bot-seat-choice';
