@@ -29,28 +29,51 @@ function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
 
 type SqliteProgram = {
   run: (tx: SqlClient, input: unknown) => Promise<ProgramResult>;
+  prepare?: (input: unknown) => Promise<void>;
   watchProjection?: (name: string) => Awaited<ReturnType<LoadWatchProgram>>;
 };
 
-function loadProgram(
-  program: Pick<TransactionProgram, 'module'>
-): Promise<SqliteProgram> {
-  return import(sqliteProgramUrl(program.module));
-}
+function createProgramLoader() {
+  let cached: {
+    readonly module: string;
+    readonly pending: Promise<SqliteProgram>;
+  } | null = null;
 
-async function runProgram(
-  tx: SqlClient,
-  program: TransactionProgram
-): Promise<ProgramResult | null> {
-  const loaded = await loadProgram(program).catch(() => null);
-  if (!loaded) return null;
-  return loaded.run(tx, program.input);
-}
+  const loadProgram = (
+    program: Pick<TransactionProgram, 'module'>
+  ): Promise<SqliteProgram> => {
+    if (cached !== null && cached.module === program.module) {
+      return cached.pending;
+    }
+    const pending: Promise<SqliteProgram> = import(
+      sqliteProgramUrl(program.module)
+    ).catch((error: unknown) => {
+      if (cached?.pending === pending) cached = null;
+      throw error;
+    });
+    cached = { module: program.module, pending };
+    return pending;
+  };
 
-const loadWatch: LoadWatchProgram = async (program) => {
-  const loaded = await loadProgram(program);
-  return loaded.watchProjection?.(program.name);
-};
+  return {
+    prepareProgram: async (program: TransactionProgram): Promise<void> => {
+      const loaded = await loadProgram(program).catch(() => null);
+      await loaded?.prepare?.(program.input);
+    },
+    runProgram: async (
+      tx: SqlClient,
+      program: TransactionProgram
+    ): Promise<ProgramResult | null> => {
+      const loaded = await loadProgram(program).catch(() => null);
+      if (!loaded) return null;
+      return loaded.run(tx, program.input);
+    },
+    loadWatch: (async (program) => {
+      const loaded = await loadProgram(program);
+      return loaded.watchProjection?.(program.name);
+    }) satisfies LoadWatchProgram,
+  };
+}
 
 const workerScope: SqliteWorkerPort = globalThis;
 
@@ -66,5 +89,11 @@ if (typeof globalThis.addEventListener === 'function') {
 attachInitializingSqliteWorkerHost(workerScope, async () => {
   Reflect.set(globalThis, 'sqlite3ApiConfig', SQLITE_WORKER_API_CONFIG);
   const sqlite3 = await sqlite3InitModule();
-  return createSqliteWorkerHost(pickBackend(sqlite3), runProgram, loadWatch);
+  const programs = createProgramLoader();
+  return createSqliteWorkerHost(
+    pickBackend(sqlite3),
+    programs.runProgram,
+    programs.loadWatch,
+    programs.prepareProgram
+  );
 });
