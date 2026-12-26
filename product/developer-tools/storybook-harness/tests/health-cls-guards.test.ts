@@ -49,6 +49,33 @@ test('GameLobbyScreen keeps its compact dock pinned and preserves stable scrollb
   expect(css).not.toContain('scrollbar-gutter: auto');
 });
 
+test('friends and bots lobbies keep the long eyebrow lead and reserve the clock slot', () => {
+  const source = readFileSync(
+    join(
+      import.meta.dirname,
+      '../../../play/game-ui-client/src/game-subject.tsx'
+    ),
+    'utf8'
+  );
+  expect(source).toContain('<Trans>Play with friends</Trans>');
+  expect(source).toContain('<Trans>Play against bots</Trans>');
+  expect(source).not.toContain('<Trans>Friends</Trans>');
+  expect(source).not.toContain('<Trans>Bots</Trans>');
+  expect(source).toContain('data-clock-slot=""');
+  const css = readPkgCss(
+    '../../../play/game-ui-client/src/game-subject.module.css'
+  );
+  expect(css).toMatch(
+    /\.clockSlot\s*\{[^}]*min-inline-size:\s*18ch;[^}]*white-space:\s*nowrap;/s
+  );
+  const lobby = readPkgCss(
+    '../../../play/game-ui-client/src/game-lobby/game-lobby.module.css'
+  );
+  expect(lobby).toMatch(
+    /\.eyebrow\s*\{[^}]*min-block-size:\s*calc\(2 \* var\(--ui-text-caption-leading\)\);/s
+  );
+});
+
 test('Quoridor coordinate picker reserves a fixed minimum label track across Move and Wall tools', () => {
   const css = readPkgCss(
     '../../../games/quoridor/quoridor-board-client/src/board.css'

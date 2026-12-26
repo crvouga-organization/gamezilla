@@ -5,6 +5,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo } from 'solid-js';
+import styles from './game-subject.module.css';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
 export {
@@ -386,14 +387,28 @@ function timeTerms(terms: Conditions): JSX.Element {
       </>
     );
   }
-  if (terms.phase === 'entry' || terms.clock === 'configurable') return null;
+  const clock =
+    terms.phase === 'setup' && terms.clock !== 'configurable'
+      ? terms.clock
+      : null;
   return (
     <>
       {'\u00a0· '}
-      <ClockTerms
-        minutes={terms.clock.minutes}
-        increment={terms.clock.increment}
-      />
+      <span
+        class={styles['clockSlot']}
+        data-clock-slot=""
+        data-pending={clock === null ? '' : undefined}
+        aria-hidden={clock === null ? 'true' : undefined}
+      >
+        <Show when={clock}>
+          {(known) => (
+            <ClockTerms
+              minutes={known().minutes}
+              increment={known().increment}
+            />
+          )}
+        </Show>
+      </span>
     </>
   );
 }
@@ -417,8 +432,6 @@ function UnratedStakes(props: {
 
 function Stakes(props: { readonly terms: Conditions }): JSX.Element {
   const key = () => modeKey(props.terms);
-  const compact = () =>
-    props.terms.phase === 'setup' && props.terms.clock !== 'configurable';
   return (
     <Show
       when={props.terms.play !== 'ranked'}
@@ -433,34 +446,17 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
         </Phrase>
       }
     >
-      <Show
-        when={compact()}
-        fallback={
-          <UnratedStakes
-            keyName={key()}
-            lead={
-              <Show
-                when={props.terms.play === 'friends'}
-                fallback={<Trans>Play against bots</Trans>}
-              >
-                <Trans>Play with friends</Trans>
-              </Show>
-            }
-          />
+      <UnratedStakes
+        keyName={key()}
+        lead={
+          <Show
+            when={props.terms.play === 'friends'}
+            fallback={<Trans>Play against bots</Trans>}
+          >
+            <Trans>Play with friends</Trans>
+          </Show>
         }
-      >
-        <UnratedStakes
-          keyName={key()}
-          lead={
-            <Show
-              when={props.terms.play === 'friends'}
-              fallback={<Trans>Bots</Trans>}
-            >
-              <Trans>Friends</Trans>
-            </Show>
-          }
-        />
-      </Show>
+      />
     </Show>
   );
 }
