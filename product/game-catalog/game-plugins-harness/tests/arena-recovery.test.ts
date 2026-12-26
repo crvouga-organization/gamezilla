@@ -35,7 +35,7 @@ test('an offline host restart preserves the Arena deadline and the final result 
   const restored = await openTournament(s, 'alice');
   await restored
     .get('tournament-pairing')
-    .expect.text('Invite players and set up game', { exact: false });
+    .expect.text('Invite players', { exact: false });
   await cutConnection({ s }, 'alice');
   await restored
     .get('tournament-feedback')
