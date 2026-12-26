@@ -422,10 +422,12 @@ function runInTurn(
     deliveries,
     catchesUp,
     followsUp,
+    gapMs,
   }: {
     readonly deliveries: readonly Delivery[];
     readonly catchesUp: boolean;
     readonly followsUp: (typeof FOLLOW_UPS)[number];
+    readonly gapMs: number;
   }
 ): Promise<Ran> {
   const isLast = followsUp === 'after the last one';
@@ -449,7 +451,7 @@ function runInTurn(
         (service) => service.ask(requestFor(world, delivery))
       );
       verdicts.push(verdictsIn(present(value, 'an answer')));
-      await stage.session.advanceTime(BETWEEN_SAVES_MS);
+      await stage.session.advanceTime(gapMs);
     }
     if (isLast) {
       await freeDrainRoundHeldByStoppedRound(stage);
@@ -502,14 +504,16 @@ export async function unlikeEveryOrder(
       .map((deliveries) => ({ deliveries, catchesUp, followsUp }))
   );
   for (const course of courses) {
-    const expected = await runInTurn(world, start, course);
-    const differences = [
-      ...differentAnswers(found.answers, expected.answers),
-      ...differencesBetween(judged(found), judged(expected), tolerated),
-    ];
-    if (differences.length === 0) return [];
-    if (closest === null || differences.length < closest.length)
-      closest = differences;
+    for (const gapMs of [BETWEEN_SAVES_MS, 0]) {
+      const expected = await runInTurn(world, start, { ...course, gapMs });
+      const differences = [
+        ...differentAnswers(found.answers, expected.answers),
+        ...differencesBetween(judged(found), judged(expected), tolerated),
+      ];
+      if (differences.length === 0) return [];
+      if (closest === null || differences.length < closest.length)
+        closest = differences;
+    }
   }
   return closest ?? [];
 }

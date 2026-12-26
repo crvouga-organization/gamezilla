@@ -632,11 +632,23 @@
       "replays": "761a728c76927edb",
       "minimumSteps": 22
     },
+    "deletion-during-move-left-the-daily-clock-running": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "658452a7b7924a7c",
+      "minimumSteps": 2
+    },
     "notification-action-echo": {
       "target": "commands/everybody",
       "invariant": "commands.deleted-person-leaves-nothing",
       "replays": "0b5ec0e90b141fb0",
       "minimumSteps": 1
+    },
+    "overlapping-export-keeps-notification-order": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "59ec9144c03f555b",
+      "minimumSteps": 2
     },
     "refused-commit-retry-never-leaps-the-clock": {
       "target": "commands/everybody",

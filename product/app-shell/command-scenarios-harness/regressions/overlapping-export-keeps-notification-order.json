@@ -1,0 +1,73 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "overlapping-export-keeps-notification-order",
+  "summary": "commands/everybody breaks commands.overlapping-saves-act-in-turn: saves at the same moment had an effect that no order has: profile_account…",
+  "invariant": "commands.overlapping-saves-act-in-turn",
+  "issue": 3851,
+  "failedAt": "62b4a8c315d531f2e0283bd1e312f22eb3cb59eb",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "250db22e635a2f37",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 2147483632,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signsInAgain",
+          "args": ["ada"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "requestPersonalDataExport",
+                "args": ["ada-tablet", {}]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": [
+                  "ben",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "revision": {
+                      "#count revision": 0
+                    },
+                    "spaceId": {
+                      "#known space_id": 0
+                    },
+                    "uci": "g1f3"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

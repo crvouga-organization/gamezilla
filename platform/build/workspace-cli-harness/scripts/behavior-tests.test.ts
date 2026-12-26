@@ -65,6 +65,46 @@ describe('behaviorTestViolations', () => {
   });
 });
 
+describe('behaviorTestViolations paths', () => {
+  test('harness path matching keeps the previous slash and suffix rules', () => {
+    const errors = violations([
+      '/tests/harness/x.test.ts',
+      'tests/harness/.hidden.test.ts',
+      'tests/harness///nested.test.ts',
+      'tests/harness//nested/x.test.ts',
+    ]);
+    expect(errors).toContain('/tests/harness/x.test.ts');
+    expect(errors).toContain('tests/harness/.hidden.test.ts');
+    expect(errors).toContain('tests/harness///nested.test.ts');
+    expect(errors).toContain('tests/harness//nested/x.test.ts');
+    expect(
+      behaviorTestViolations({
+        files: [
+          'tests/harness/.test.ts',
+          'tests/harness//x.test.ts',
+          'pkg/tests/harness//x.test.ts',
+          'atests/harness/x.test.ts',
+        ],
+      })
+    ).toEqual([]);
+  });
+
+  test('harness test path matching stays linear on repeated /tests/harness/a segments', () => {
+    const repeated = '/tests/harness/a'.repeat(100_000);
+    expect(
+      behaviorTestViolations({
+        files: [`tests/harness/${repeated}`],
+      })
+    ).toEqual([]);
+    expect(violations([`tests/harness/${repeated}.test.ts`])).toContain(
+      `tests/harness/${repeated}.test.ts`
+    );
+    expect(
+      violations([`tests/harness/${'nested/'.repeat(100_000)}flow.test.ts`])
+    ).toContain(`tests/harness/${'nested/'.repeat(100_000)}flow.test.ts`);
+  });
+});
+
 describe('behaviorTestViolations scope', () => {
   test('a file named example-*, not a directory, is no fixture app', () => {
     expect(
