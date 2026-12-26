@@ -32,6 +32,7 @@ import type {
 import { PlayBotsStagePlace } from './play-bots-stage-view';
 import { PlayFriendStagePlace } from './play-friend-stage-view';
 import { SessionSetup } from './session-setup';
+import { useSetupReturn } from './setup-return';
 
 export function SessionDenial(props: {
   mode: FramePlaceProps['mode'];
@@ -154,13 +155,23 @@ function SessionPlace(props: {
   );
 }
 
-/** Setup or Play, from the game's phase alone, with shared denial and confirmation controls. */
-export function SessionScreenView(props: {
+type ScreenProps = {
   session: GameSessionScreenViewProps;
   mode: FramePlaceProps['mode'];
-}): JSX.Element {
+};
+
+function useSessionPlace(props: ScreenProps) {
   const owner = untrack(() => props.session.confirm);
   const confirm = owner ?? createFrameConfirm();
+  const exit = owner
+    ? null
+    : useSetupReturn({
+        phase: () => props.session.phase,
+        id: () => props.session.gameKey,
+        snapshot: () => props.session.setup,
+        choose: (input) => props.session.onChoose(input),
+        menu: () => props.session.onBack(),
+      });
   const device = useSpaceSessionStatus();
   createEffect(
     () => device?.readOnly,
@@ -172,8 +183,20 @@ export function SessionScreenView(props: {
     get mode() {
       return props.mode;
     },
+    get phase(): FramePhase {
+      return exit?.held() ? 'configuring' : props.session.phase;
+    },
+    get setup() {
+      return exit?.held()?.value ?? props.session.setup;
+    },
     onConfirm: confirm.ask,
   });
+  return { session, confirm, exit };
+}
+
+/** Setup or Play, from the game's phase alone, with shared denial and confirmation controls. */
+export function SessionScreenView(props: ScreenProps): JSX.Element {
+  const { session, confirm, exit } = useSessionPlace(props);
   return (
     <>
       <Show
@@ -194,12 +217,11 @@ export function SessionScreenView(props: {
           />
         )}
       </Show>
-      <Show when={owner === undefined}>
+      <Show when={exit}>
         <FrameConfirmDialog
           botTakeback={props.mode === 'vs-bot'}
           confirm={confirm}
           onChoose={props.session.onChoose}
-          beforeGame={props.session.phase === 'configuring'}
           drawnByResigning={props.session.sides.length > 2}
         />
       </Show>

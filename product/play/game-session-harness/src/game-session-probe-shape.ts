@@ -17,7 +17,7 @@ const isGameSide: JsonCheck = (value) =>
 
 const probeShape: JsonCheck = shapeOf({
   current: nullable(isGameSession),
-  cancelledId: nullable(isString),
+  cancelled: nullable(isGameSession),
   history: listOf(isGameSession),
   myId: isString,
   members: listOf(isString),

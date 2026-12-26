@@ -59,13 +59,15 @@ export const openGameChoice = scenarioAction({
   },
 });
 
+export async function backInGame(s: ProductHarness, actor: string) {
+  const ui = await actorUi(s, actor);
+  await bringToFront(s, actor);
+  await tapSpaceBarControl(ui, Handles.navBack, SPACE_WAIT_MS);
+}
+
 export const goBackInGame = scenarioAction({
   name: 'goBackInGame',
-  act: async (s, actor: string) => {
-    const ui = await actorUi(s, actor);
-    await bringToFront(s, actor);
-    await tapSpaceBarControl(ui, Handles.navBack, SPACE_WAIT_MS);
-  },
+  act: backInGame,
 });
 
 export const goBackFromBoard = scenarioAction({

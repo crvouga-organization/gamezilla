@@ -6,7 +6,7 @@ import { bringToFront } from '@product/test-world-harness/observations';
 import { isGameSessionProbe } from './game-session-probe-shape';
 
 export type GameSessionProbe = GameSessions & {
-  readonly cancelledId: string | null;
+  readonly cancelled: GameSessions['current'];
   readonly myId: string;
   readonly members: readonly string[];
   readonly mySide: GameSide | null;

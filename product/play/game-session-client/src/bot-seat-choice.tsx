@@ -1,10 +1,7 @@
 import { t } from '@lingui/core/macro';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
-import {
-  Choice,
-  SetupChoice,
-} from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { DEFAULT_BOT_DIFFICULTY } from '@product/game-session-shared/game-session-state';
 import type { JSX } from '@solidjs/web';
@@ -47,14 +44,14 @@ function holderName(seat: FrameSetupSeat) {
 }
 
 function SoloBotChoice(props: {
+  readonly single: boolean;
   readonly seat: FrameSetupSeat;
   readonly choose: (input: GameSessionInput) => void;
 }): JSX.Element {
   const selected = () => selectedSeatValue(props.seat);
   return (
-    <Choice
-      purpose="preference"
-      accessibleName={props.seat.sideLabel}
+    <SetupChoice
+      label={props.single ? t`Difficulty` : props.seat.sideLabel}
       dataSet={{ testid: seatDifficultyId(props.seat) }}
       value={props.seat.choices?.difficulty ?? DEFAULT_BOT_DIFFICULTY}
       options={botSeatOptions(props.seat, false)}
@@ -101,16 +98,28 @@ function FriendsBotChoice(props: {
 export function BotSeatChoice(props: {
   readonly seat: FrameSetupSeat;
   readonly friends: boolean;
+  readonly single?: boolean;
   readonly choose: (input: GameSessionInput) => void;
 }): JSX.Element {
   return (
     <>
-      <Phrase purpose="citation" testId={`play-bots-${props.seat.side}-person`}>
-        {holderName(props.seat)}
-      </Phrase>
+      <Show when={props.friends}>
+        <Phrase
+          purpose="citation"
+          testId={`play-bots-${props.seat.side}-person`}
+        >
+          {holderName(props.seat)}
+        </Phrase>
+      </Show>
       <Show
         when={props.friends}
-        fallback={<SoloBotChoice seat={props.seat} choose={props.choose} />}
+        fallback={
+          <SoloBotChoice
+            single={props.single === true}
+            seat={props.seat}
+            choose={props.choose}
+          />
+        }
       >
         <FriendsBotChoice seat={props.seat} choose={props.choose} />
       </Show>

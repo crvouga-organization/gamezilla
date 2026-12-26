@@ -132,7 +132,7 @@ test('a search uses the play screen layout with loading board and Stop in GameCo
   }
 });
 
-test('a search sidebar shows seats, status timer, header facts, and live matchmaking stats', () => {
+test('a search shows seats, status timer, header facts, and live matchmaking stats', () => {
   const { container } = mountSearchingSample(1440);
   expect(
     container.querySelector('[data-component="GameSearchStatus"] h2')

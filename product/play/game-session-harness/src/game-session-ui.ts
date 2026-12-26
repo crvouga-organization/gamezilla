@@ -6,6 +6,7 @@ import {
   deviceControlExplanation,
   deviceControlStatus,
 } from '@product/spaces-harness/space-device-control-ui';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
@@ -17,12 +18,19 @@ import { harnessGameAt, knownSetupAt } from './harness-game-of';
 import { keepsOwnPrivateSetup } from './own-private-setups';
 import { dealKnownHandsOnStart } from './room-draws';
 
-export async function gameSessionReference(s: ProductHarness, actor: string) {
+export async function gameSessionReference(
+  s: ProductHarness,
+  actor: string,
+  operation?: GameSessionInput['operation']
+) {
   const probe = await readGameSessionProbe(s, actor);
   if (probe === null) throw new Error(`${actor} sees no Game Session screen`);
+  const game =
+    probe.current ??
+    (operation === 'rematch' || operation === 'start' ? probe.cancelled : null);
   return {
-    gameId: probe.current?.id ?? null,
-    revision: probe.current?.revision ?? 0,
+    gameId: game?.id ?? null,
+    revision: game?.revision ?? 0,
   };
 }
 
@@ -57,18 +65,17 @@ export async function sendGameSessionChoice(
   await dealKnownHandsOnStart(s, actor, choice.operation);
   const ui = await actorUi(s, actor);
   await bringToFront(s, actor);
+  const cancellingSetup =
+    choice.operation === 'cancel' &&
+    (await readGameSessionProbe(s, actor))?.current?.status === 'configuring';
   const raw = JSON.stringify(choice);
   await ui.get('game-session-command-input').clear();
   await ui.get('game-session-command-input').input(raw);
   await ui.get('game-session-command-send').key('enter');
-  return waitGameSessionChoice(s, actor, raw);
+  return waitGameSessionChoice(s, actor, raw, cancellingSetup);
 }
 
-export async function waitGameSessionChoice(
-  s: ProductHarness,
-  actor: string,
-  raw: string
-): Promise<string> {
+async function blockedChoiceReason(s: ProductHarness, actor: string) {
   const control = await deviceControlStatus(s, actor);
   if (control === 'following' || control === 'offline') {
     const explanation = await deviceControlExplanation(s, actor);
@@ -76,8 +83,25 @@ export async function waitGameSessionChoice(
       throw new Error(`${actor}'s disabled game controls have no explanation`);
     return explanation;
   }
+  return null;
+}
+
+export async function waitGameSessionChoice(
+  s: ProductHarness,
+  actor: string,
+  raw: string,
+  cancellingSetup = false
+): Promise<string> {
+  const blocked = await blockedChoiceReason(s, actor);
+  if (blocked !== null) return blocked;
   for (let turn = 0; turn < 1_000; turn += 1) {
     const probe = await readGameSessionProbe(s, actor);
+    if (
+      cancellingSetup &&
+      !probe &&
+      (await (await actorUi(s, actor)).get(Handles.gameChoices).isVisible())
+    )
+      return '';
     if (probe?.receipt.request === raw && !probe.receipt.pending)
       return probe.receipt.reason;
     if (probe?.receipt.request === raw && probe.waiting) return '';
@@ -110,7 +134,7 @@ export async function chooseGameSession(
 ): Promise<string> {
   return sendGameSessionChoice(s, actor, {
     ...(await withKnownSetup(s, actor, input)),
-    ...(await gameSessionReference(s, actor)),
+    ...(await gameSessionReference(s, actor, input.operation)),
   });
 }
 
@@ -127,10 +151,12 @@ export async function configureGameSession(
 export async function waitGameSessionSettled(
   s: ProductHarness,
   actor: string,
-  before: number
+  before: number,
+  returnedToMenu?: () => Promise<boolean>
 ): Promise<string> {
   for (let turn = 0; turn < 1_000; turn += 1) {
     const probe = await readGameSessionProbe(s, actor);
+    if (probe === null && (await returnedToMenu?.())) return '';
     if (probe !== null && probe.settled > before) return probe.error;
     if (probe?.waiting === true) return '';
     await s.session.advanceTime(0);

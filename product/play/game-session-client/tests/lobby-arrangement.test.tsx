@@ -20,14 +20,6 @@ const CLOCK = {
   clock: { minutes: 5, increment: 3 },
 };
 
-function side(): HTMLElement {
-  const found = document.querySelector<HTMLElement>(
-    '[data-component="GameLobbyScreen"] > aside'
-  );
-  if (found === null) throw new Error('The lobby has no second column');
-  return found;
-}
-
 function follows(earlier: Element, later: Element): boolean {
   return (
     (earlier.compareDocumentPosition(later) &
@@ -36,34 +28,28 @@ function follows(earlier: Element, later: Element): boolean {
   );
 }
 
-test('on a wide screen the settings, Start and cancelling sit beside the players', () => {
-  mountFrame(() => setupProps({ setup: hostSetup({ options: CLOCK }) }), 1440);
-  const settings = screen.getByTestId('game-session-options');
-  const start = screen.getByTestId('game-session-start');
-  const cancel = screen.getByTestId('game-session-cancel');
-  expect(side().contains(settings)).toBe(true);
-  expect(side().contains(start)).toBe(true);
-  expect(side().contains(cancel)).toBe(true);
-  expect(side().contains(screen.getByTestId('game-session-setup-seats'))).toBe(
-    false
-  );
-  expect(follows(settings, start)).toBe(true);
-  expect(follows(start, cancel)).toBe(true);
-});
+test.each([390, 1440])(
+  'at %ipx players and settings share one column above Start',
+  (width) => {
+    mountFrame(
+      () => setupProps({ setup: hostSetup({ options: CLOCK }) }),
+      width
+    );
+    const seats = screen.getByTestId('game-session-setup-seats');
+    const settings = screen.getByTestId('game-session-setup-clock');
+    expect(screen.queryByTestId('game-session-cancel')).toBeNull();
+    const start = screen.getByTestId('game-session-start');
+    const body = seats.closest('[data-component="ScrollView"]');
+    expect(body?.contains(settings)).toBe(true);
 
-test('on a phone cancelling closes the scrolling body, after the settings and out of the dock', () => {
-  mountFrame(() => setupProps({ setup: hostSetup({ options: CLOCK }) }));
-  const dock = document.querySelector('[data-component="GameLobbyDock"]');
-  const cancel = screen.getByTestId('game-session-cancel');
-  expect(dock?.contains(cancel)).toBe(false);
-  expect(follows(screen.getByTestId('game-session-options'), cancel)).toBe(
-    true
-  );
-  expect(cancel.dataset['variant']).toBeUndefined();
-  expect(
-    document.querySelector('[data-component="GameLobbyScreen"] > aside')
-  ).toBeNull();
-});
+    expect(follows(seats, settings)).toBe(true);
+    expect(follows(settings, start)).toBe(true);
+    expect(start.closest('[data-component="GameLobbyDock"]')).not.toBeNull();
+    expect(
+      document.querySelector('[data-component="GameLobbyScreen"] > aside')
+    ).toBeNull();
+  }
+);
 
 test("the viewer's own seat says You, for the host as for a guest", () => {
   mountFrame(() => setupProps());
@@ -106,7 +92,7 @@ test('setup keeps the roster and targeted invitations in space People', () => {
   expect(screen.queryByTestId('play-friend-opponents')).toBeNull();
   expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
   expect(screen.getByTestId('game-session-create')).toHaveTextContent(
-    'Create game'
+    "I'm ready"
   );
 });
 
@@ -172,7 +158,7 @@ test('the host keeps a read-only row above settings until a seat reopens', () =>
   setOpen(false);
   flush();
   const status = screen.getByText('No open seats');
-  expect(follows(status, screen.getByTestId('game-session-options'))).toBe(
+  expect(follows(status, screen.getByTestId('game-session-setup-clock'))).toBe(
     true
   );
   fireEvent.click(status);
