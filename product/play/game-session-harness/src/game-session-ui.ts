@@ -127,10 +127,12 @@ export async function configureGameSession(
 export async function waitGameSessionSettled(
   s: ProductHarness,
   actor: string,
-  before: number
+  before: number,
+  returnedToMenu?: () => Promise<boolean>
 ): Promise<string> {
   for (let turn = 0; turn < 1_000; turn += 1) {
     const probe = await readGameSessionProbe(s, actor);
+    if (probe === null && (await returnedToMenu?.())) return '';
     if (probe !== null && probe.settled > before) return probe.error;
     if (probe?.waiting === true) return '';
     await s.session.advanceTime(0);

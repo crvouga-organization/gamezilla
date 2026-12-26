@@ -94,7 +94,7 @@ test('setup keeps the roster and targeted invitations in space People', () => {
   expect(screen.queryByTestId('play-friend-opponents')).toBeNull();
   expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
   expect(screen.getByTestId('game-session-create')).toHaveTextContent(
-    'Create game'
+    "I'm ready"
   );
 });
 

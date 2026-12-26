@@ -418,45 +418,36 @@ describe('a seat', () => {
 
 describe('the confirmation', () => {
   // regression: game-finish-unmounts-confirmation
-  test.each(['resign', 'cancel'] as const)(
-    '%s is confirmed over its screen and survives the game finishing under it',
-    async (operation) => {
-      const [phase, setPhase] = createSignal<FramePhase>(
-        operation === 'resign' ? 'active' : 'configuring'
-      );
-      let acknowledge: () => void = () => undefined;
-      const acknowledgment = new Promise<void>((resolve) => {
-        acknowledge = resolve;
-      });
-      const choose = async (): Promise<void> => {
-        setPhase(operation === 'resign' ? 'completed' : 'cancelled');
-        await acknowledgment;
-      };
-      const view = mountFrame(() =>
-        operation === 'resign'
-          ? frameProps({ phase: phase(), onChoose: choose })
-          : setupProps({ phase: phase(), onChoose: choose })
-      );
-      const menu = view.queryByTestId('game-session-commands');
-      if (operation === 'resign' && menu !== null) fireEvent.click(menu);
-      fireEvent.click(view.getByTestId(`game-session-${operation}`));
-      expect(
-        view.getByTestId(`game-session-${operation}-confirm`)
-      ).toBeInTheDocument();
-      fireEvent.click(view.getByTestId(`game-session-${operation}-confirm`));
-      expect(view.queryByTestId(`game-session-${operation}`)).toBeNull();
-      expect(view.queryAllByRole('dialog').length).toBeGreaterThan(0);
-      acknowledge();
-      const done = await view.findByTestId(`game-session-${operation}-done`);
-      expect(view.getByText('Game finished')).toBeInTheDocument();
-      fireEvent.click(done);
-      expect(view.queryByTestId(`game-session-${operation}-done`)).toBeNull();
-      const outcome = view.getByRole('dialog', { name: 'Game over' });
-      expect(
-        outcome.contains(view.getByTestId('game-session-result-headline'))
-      ).toBe(true);
-    }
-  );
+  test('resignation survives the game finishing under its confirmation', async () => {
+    const [phase, setPhase] = createSignal<FramePhase>('active');
+    let acknowledge: () => void = () => undefined;
+    const acknowledgment = new Promise<void>((resolve) => {
+      acknowledge = resolve;
+    });
+    const choose = async (): Promise<void> => {
+      setPhase('completed');
+      await acknowledgment;
+    };
+    const view = mountFrame(() =>
+      frameProps({ phase: phase(), onChoose: choose })
+    );
+    const menu = view.queryByTestId('game-session-commands');
+    if (menu !== null) fireEvent.click(menu);
+    fireEvent.click(view.getByTestId(`game-session-resign`));
+    expect(view.getByTestId(`game-session-resign-confirm`)).toBeInTheDocument();
+    fireEvent.click(view.getByTestId(`game-session-resign-confirm`));
+    expect(view.queryByTestId(`game-session-resign`)).toBeNull();
+    expect(view.queryAllByRole('dialog').length).toBeGreaterThan(0);
+    acknowledge();
+    const done = await view.findByTestId(`game-session-resign-done`);
+    expect(view.getByText('Game finished')).toBeInTheDocument();
+    fireEvent.click(done);
+    expect(view.queryByTestId(`game-session-resign-done`)).toBeNull();
+    const outcome = view.getByRole('dialog', { name: 'Game over' });
+    expect(
+      outcome.contains(view.getByTestId('game-session-result-headline'))
+    ).toBe(true);
+  });
 });
 
 test.each([0, 5])(

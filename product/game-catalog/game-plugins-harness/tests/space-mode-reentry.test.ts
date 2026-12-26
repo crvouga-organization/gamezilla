@@ -129,3 +129,32 @@ test('puzzles always open setup and return there after play', async () => {
   await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);
+
+test('friends keeps one setup until play, and cancellation returns directly to the menu', async () => {
+  await using s = await openMode('vs-human');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await ui.get('game-session-setup-seats').expect.visible();
+  expect(
+    await s.read(
+      async (world) => (await gameSessionView(world, 'alice')).current
+    )
+  ).toBeNull();
+  await leaveAndReturn(s, 'vs-human');
+  await ui.get('game-session-setup-seats').expect.visible();
+  await s.apply(tap, 'game-session-create');
+  const table = await s.until((world) => gameSessionView(world, 'alice'), {
+    pred: (view) =>
+      view.current?.status === 'configuring' && view.current.ready.length === 1,
+  });
+  expect(table.current?.ready).toEqual(['white']);
+  await ui.get('game-session-setup-seats').expect.visible();
+  await s.apply(operateGameSession, 'alice', { operation: 'cancel' });
+  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get('game-session-cancel-done').expect.hidden();
+  await s.apply(openGameChoice, 'alice', 'vs-human');
+  await ui.get('game-session-setup-seats').expect.visible();
+  await ui.get('game-session-create').expect.visible();
+  await s.apply(tap, 'friend-device-local');
+  await s.apply(tap, 'game-session-create');
+  expect(await screenBecomes(s, 'play')).toBe('play');
+}, 120_000);

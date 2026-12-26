@@ -156,6 +156,9 @@ function ConfirmModal(props: {
       }
       operation={() => props.onChoose({ operation: props.asked.operation })}
       submitLabel={<ConfirmTitle operation={props.asked.operation} />}
+      successOutcome={
+        cancelling() && props.beforeGame ? 'notify' : 'acknowledge'
+      }
       successTitle={<Trans>Game finished</Trans>}
       errorTitle={<ConfirmFailure cancelling={cancelling()} />}
       errorBody={
@@ -342,7 +345,11 @@ export function FrameLobbyPage(
           beforeGame={props.phase === 'none' || props.phase === 'configuring'}
         />
         {props.children}
-        <FrameStatusView status={props.status} context="already-reported" />
+        <Show when={props.status}>
+          {(status) => (
+            <FrameStatusView status={status()} context="already-reported" />
+          )}
+        </Show>
       </Section>
     </Preparation>
   );

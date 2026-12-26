@@ -49,6 +49,7 @@ import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
 import { framePlays, SessionDenial } from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
+import { useSetupReturn } from './setup-return';
 import { useBotDraft } from './use-bot-draft';
 import { useBotSettingsMemory } from './use-bot-settings-memory';
 import { useFirstGameLesson } from './use-first-game';
@@ -179,18 +180,16 @@ function useFrameCompanion(
 
 function useFrameNavigation(
   props: FrameProps,
-  play: ReturnType<typeof useFramePlay>
+  play: ReturnType<typeof useFramePlay>,
+  model: GameSessionScreenModel,
+  setupBack: () => void
 ) {
-  const model = props.model;
   return useLeavePlay(
     model,
     () => play().canResign || play().heldResign,
     props.onBackFromBoard,
     {
-      setupBack: () => {
-        void model.leaveSetup();
-        model.back();
-      },
+      setupBack,
       draw: () => model.sides().length > 2,
       canCancel: () => play().canCancel,
       close: model.putAway,
@@ -238,8 +237,37 @@ function useFramePlaySetup(model: GameSessionScreenModel) {
   });
 }
 
+function useFrameExit(source: GameSessionScreenModel) {
+  const exit = useSetupReturn(
+    {
+      phase: () => source.current()?.status ?? 'none',
+      id: () => source.current()?.id,
+      snapshot: source.current,
+      choose: source.choose,
+      menu(id) {
+        source.back();
+        if (id !== undefined) source.dismiss(id);
+      },
+    },
+    useBoardConfirm(source)
+  );
+  const setupBack = () => {
+    const game = source.current();
+    if (!game) return source.back();
+    if (game.status !== 'configuring') return;
+    if (!source.canCancel()) return source.back();
+    void exit.cancel(game.id).catch(() => undefined);
+  };
+  const model = {
+    ...source,
+    current: createMemo(() => exit.held()?.value ?? source.current()),
+  };
+  return { ...exit, model, setupBack };
+}
+
 function useFrameState(props: FrameProps) {
-  const model = props.model;
+  const exit = useFrameExit(props.model);
+  const model = exit.model;
   const review = useGameSessionReview(model);
   const heard = useHeardTable(model);
   const live = useLiveCompanion(model, review.currentMoves);
@@ -252,12 +280,10 @@ function useFrameState(props: FrameProps) {
   const memory = useBotSettingsMemory(model.myId, props.gameId);
   const draft = useBotDraft(model, props.mode, memory.remember);
   const setup = useFrameSetup(draft.model);
-  const opponents = useFrameOpponents(model);
   const table = useFrameTable(model, board);
   const play = useFramePlay(model, board, review.live);
   const playSetup = useFramePlaySetup(model);
   const result = useFrameResult(model);
-  const next = useFrameNext(model);
   const record = useFrameRecord(model, review);
   const boardState = useFrameBoardState(model, review, board);
   const shown = useFramePresentationFacts(model);
@@ -265,8 +291,7 @@ function useFrameState(props: FrameProps) {
   const Screen = dynamicComponent(
     () => views[model.current()?.mode ?? props.mode]
   );
-  const leave = useFrameNavigation(props, play);
-  const connection = useShownConnection(model);
+  const leave = useFrameNavigation(props, play, model, exit.setupBack);
   return {
     model,
     review,
@@ -279,20 +304,21 @@ function useFrameState(props: FrameProps) {
     refusal,
     status,
     setup,
-    opponents,
+    opponents: useFrameOpponents(model),
     table,
     play,
     playSetup,
     result,
-    next,
+    next: useFrameNext(model),
     record,
     boardState,
     shown,
     other,
     Screen,
     leave,
-    confirm: useBoardConfirm(model),
-    connection,
+    confirm: exit.confirm,
+    confirmChoice: exit.choose,
+    connection: useShownConnection(model),
     chrome: useSpaceScreenChrome(),
     opening: useQuickBotStart(model, props.mode, memory).opening,
     firstGameLesson: useFirstGameLesson(model),
@@ -404,7 +430,7 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
       <FrameConfirmDialog
         botTakeback={frame.model.current()?.mode === 'vs-bot'}
         confirm={frame.confirm}
-        onChoose={frame.model.choose}
+        onChoose={frame.confirmChoice}
         beforeGame={frame.model.current()?.status === 'configuring'}
         drawnByResigning={frame.model.sides().length > 2}
         resignMessage={frame.leave.resignMessage()}

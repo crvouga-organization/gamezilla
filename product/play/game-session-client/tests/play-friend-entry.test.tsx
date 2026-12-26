@@ -83,7 +83,7 @@ test('People invites the selected person with one press', () => {
   expect(challenged).toEqual(['carol-id']);
   expect(chosen).toEqual([]);
   expect(screen.getByTestId('game-session-create').textContent).toBe(
-    'Create game'
+    "I'm ready"
   );
 });
 

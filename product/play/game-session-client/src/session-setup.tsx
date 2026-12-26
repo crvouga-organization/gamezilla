@@ -25,7 +25,11 @@ import {
   FriendStartDock,
   PlayFriendSetupPlace,
 } from './play-friend-setup-view';
-import { EntryDock, FriendTerms, useFriendSettings } from './play-setup-entry';
+import {
+  FriendDraftAction,
+  FriendTerms,
+  useFriendSettings,
+} from './play-setup-entry';
 import { SetupExit, SetupTerms } from './session-setup-terms';
 
 function useSessionSetup(props: { session: FramePlaceProps }) {
@@ -39,7 +43,41 @@ function useSessionSetup(props: { session: FramePlaceProps }) {
       ? merge(props.session, { setup })
       : null;
   });
-  return { gameName, bots, bot, friend, table };
+  const friends = createMemo(() => {
+    if (bots()) return null;
+    const live = table();
+    if (live) return live;
+    const { session } = props;
+    const setup = session.setup;
+    if (!session.canCreate || !setup || friend.local()) return null;
+    const settings = friend.settings();
+    return merge(session, {
+      setup: {
+        ...setup,
+        seats: setup.seats.map((seat) => ({
+          ...seat,
+          canLeave: false,
+          canSit: false,
+          choices: seat.choices && {
+            ...seat.choices,
+            localPlayers: false,
+            invitees:
+              settings && seat.holder.kind === 'open'
+                ? seat.choices.invitees
+                : null,
+          },
+        })),
+      },
+      onChoose: (input: Parameters<FramePlaceProps['onChoose']>[0]) =>
+        input.operation === 'invite' && settings
+          ? session.onChallenge(input.person, {
+              ...settings,
+              inviteSide: input.side,
+            })
+          : session.onChoose(input),
+    });
+  });
+  return { gameName, bots, bot, friend, table, friends };
 }
 
 type SetupState = ReturnType<typeof useSessionSetup>;
@@ -56,7 +94,7 @@ function setupDock(
           <Show
             when={bots()}
             fallback={
-              <EntryDock
+              <FriendDraftAction
                 session={props.session}
                 settings={friend.settings()}
                 local={friend.local()}
@@ -79,38 +117,42 @@ function setupDock(
 
 function setupBody(
   props: { session: FramePlaceProps },
-  { table, bots, bot, friend }: SetupState
+  { table, friends, bots, bot, friend }: SetupState
 ) {
   return (
-    <Show
-      when={table()}
-      fallback={
-        <Show
-          when={props.session.canCreate}
-          fallback={
-            <Alert severity="neutral">
-              <Trans>Waiting for the host to start a game.</Trans>
-            </Alert>
-          }
-        >
+    <>
+      <Show when={friends()}>
+        {(players) => <PlayFriendSetupPlace session={players()} />}
+      </Show>
+      <Show
+        when={table()}
+        fallback={
           <Show
-            when={bots()}
-            fallback={<FriendTerms session={props.session} choices={friend} />}
+            when={props.session.canCreate}
+            fallback={
+              <Alert severity="neutral">
+                <Trans>Waiting for the host to start a game.</Trans>
+              </Alert>
+            }
           >
-            {bot.difficulty()}
+            <Show
+              when={bots()}
+              fallback={
+                <FriendTerms session={props.session} choices={friend} />
+              }
+            >
+              {bot.difficulty()}
+            </Show>
           </Show>
-        </Show>
-      }
-    >
-      {(live) => (
-        <Show
-          when={bots()}
-          fallback={<PlayFriendSetupPlace session={live()} />}
-        >
-          <PlayBotsSetupPlace session={live()} />
-        </Show>
-      )}
-    </Show>
+        }
+      >
+        {(live) => (
+          <Show when={bots()}>
+            <PlayBotsSetupPlace session={live()} />
+          </Show>
+        )}
+      </Show>
+    </>
   );
 }
 
@@ -197,7 +239,9 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
         ) : undefined
       }
       exit={
-        <Show when={table()}>{(live) => <SetupExit session={live()} />}</Show>
+        <Show when={table() ?? state.friends()}>
+          {(shown) => <SetupExit session={shown()} />}
+        </Show>
       }
     >
       <PlayConditions

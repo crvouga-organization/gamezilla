@@ -33,7 +33,10 @@ import {
 } from './game-frame-story.example';
 import type { FrameSetupSeat } from './game-frame-view-types';
 import { StoryOtherGame } from './game-session-other-game.example';
-import { GameSessionStartExample } from './game-session-start.example';
+import {
+  FriendsNavigationExample,
+  GameSessionStartExample,
+} from './game-session-start.example';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
 const meta = {
@@ -502,5 +505,13 @@ export const FriendsAndBots: Story = {
         'game-session-red-holder'
       )
     ).toHaveAttribute('data-value', 'easy');
+  },
+};
+
+/** A simulated friend joins ready. Start play or cancel and reopen setup from the menu. */
+export const FriendsNavigation: Story = {
+  render: (args) => <FriendsNavigationExample session={args} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByTestId('choice-friends')).toBeVisible();
   },
 };

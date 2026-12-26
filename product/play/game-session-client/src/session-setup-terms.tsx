@@ -22,7 +22,7 @@ export function SetupTerms(props: { readonly session: Props }): JSX.Element {
 }
 
 function mayCancel(session: Props): boolean {
-  if (session.play.canCancel) return true;
+  if (session.phase === 'none' || session.play.canCancel) return true;
   return (
     session.mode === 'vs-human' &&
     session.canCreate &&
@@ -42,7 +42,11 @@ export function SetupExit(props: { readonly session: Props }): JSX.Element {
           behavior="perform"
           consequence="destructive"
           title={<Trans>Cancel game</Trans>}
-          run={() => props.session.onConfirm('cancel')}
+          run={() =>
+            props.session.phase === 'none'
+              ? props.session.onBack()
+              : props.session.onConfirm('cancel')
+          }
           dataSet={{
             testid:
               props.session.mode === 'vs-bot'
