@@ -37,7 +37,7 @@ import {
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { createLocalSyncStatusStore } from './local-sync-status';
 import { reapplyPendingAfterWipe } from './merge';
-import { stopMergePreparation } from './merge-preparation';
+import { stopMergePreparation } from './result-merge';
 import {
   MutationUploadQueue,
   retainsLocalRowsOnRejection,

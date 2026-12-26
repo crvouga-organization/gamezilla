@@ -20,22 +20,12 @@ import {
   tableCounts,
   unpackTables,
 } from '@platform/sync-engine-wire-client/query-wire-response';
-import {
-  assertMergeRowIds,
-  chunkEntityTables,
-  MERGE_WRITE_CHUNK_ROWS,
-  sliceEntityTables,
-} from './merge-chunk';
-import {
-  mergeGateFor,
-  prepareBulkMerge,
-  tryMergeProgram,
-} from './merge-preparation';
+import { mergeGateFor, tryMergeProgram } from './merge-preparation';
 import type {
   LocalMergeInput,
   MergeApplierDeps,
   MergeFullInput,
-} from './merge-types';
+} from './merge-upsert';
 import {
   assertCompleteNewRowImages,
   bindTxToDb,
@@ -43,7 +33,6 @@ import {
   prefetchTableColumns,
   startMergeTables,
 } from './merge-upsert';
-import { applyFullMergeTx } from './merge-write';
 import { clearOptimisticPeerRows } from './optimistic-peer-rows';
 import {
   consumePreloadedPending,
@@ -53,8 +42,14 @@ import {
   setPreloadedPending,
 } from './replay-savepoint';
 import {
+  applyFullMergeTx,
   applyResultSnapshotTx,
+  assertMergeRowIds,
+  chunkEntityTables,
+  MERGE_WRITE_CHUNK_ROWS,
+  prepareBulkMerge,
   type ResultMergeInput,
+  sliceEntityTables,
   SNAPSHOT_TABLES,
 } from './result-merge';
 import {
@@ -105,7 +100,7 @@ export type {
   LocalMergeInput,
   MergeApplierDeps,
   MergeFullInput,
-} from './merge-types';
+} from './merge-upsert';
 
 export { touchScopeMeta } from './scope-progress';
 

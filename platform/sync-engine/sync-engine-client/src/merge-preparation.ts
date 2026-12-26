@@ -17,28 +17,31 @@ import {
   type EntityTables,
   isPackedTables,
   type MergeTables,
+  tableCounts,
   unpackTables,
 } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { denyScope, ResultMergeInput } from './merge';
+import type { MergeApplierDeps, MergeFullInput } from './merge-upsert';
+import {
+  invalidateTableColumnsCache,
+  resolveDbCacheKey,
+} from './merge-upsert';
 import {
   assertMergeRowIds,
   MERGE_WRITE_CHUNK_ROWS,
-  mergeRowCount,
-} from './merge-chunk';
-import type { MergeApplierDeps, MergeFullInput } from './merge-types';
-import { invalidateTableColumnsCache, resolveDbCacheKey } from './merge-upsert';
+} from './result-merge';
 import {
   invalidateOptimisticPeerCache,
   peerEmptyProbe,
 } from './optimistic-peer-rows';
 import type { RowPush } from './scope-progress';
 
-export {
-  markWorkerTransactionDb,
-  type PreparedTables,
-  prepareBulkMerge,
-  stopMergePreparation,
-} from './merge-bulk-prepare';
+function mergeRowCount(tables: MergeTables): number {
+  return isPackedTables(tables)
+    ? tables.rowCount
+    : tableCounts(tables).rowCount;
+}
+
 export type { ProgramPrepareInput };
 
 const prepareSeqs = new WeakMap<object, number>();
