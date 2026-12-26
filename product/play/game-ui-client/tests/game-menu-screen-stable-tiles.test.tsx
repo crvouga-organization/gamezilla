@@ -72,3 +72,50 @@ test('GameMenuScreen keeps existing choice buttons connected when choices refres
   fireEvent.click(before);
   expect(clicks).toBe(1);
 });
+
+test('support choices keep their activity and reserved status line when a choice is briefly unresolved (regression: game-menu-support-activity-stable)', () => {
+  const [status, setStatus] = createSignal<string | undefined>(undefined);
+  const choices = (): readonly GameMenuChoice[] => [
+    {
+      key: 'how-to-play',
+      title: 'How to play',
+      status: status(),
+      destination: 'instructions',
+      dataSet: { testid: 'game-choice-how-to-play' },
+      onClick: () => undefined,
+    },
+    {
+      key: 'settings',
+      title: 'Settings',
+      destination: 'settings',
+      dataSet: { testid: 'game-choice-settings' },
+      onClick: () => undefined,
+    },
+  ];
+
+  const { getByTestId } = renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <GameMenuScreen
+        screenId="game-home"
+        title="Chess"
+        gameId="chess"
+        choices={choices()}
+      />
+    </ThemeProvider>
+  ));
+
+  const howToPlay = getByTestId('game-choice-how-to-play');
+  const settings = getByTestId('game-choice-settings');
+  expect(howToPlay.closest('li')?.dataset['activity']).toBe('support');
+  expect(settings.closest('li')?.dataset['activity']).toBe('support');
+  expect(howToPlay.querySelector('[class*="statusSlot"]')).not.toBeNull();
+  const reserved = howToPlay.getBoundingClientRect().height;
+
+  setStatus('1 of 13 lessons complete');
+  flush();
+
+  expect(getByTestId('game-choice-how-to-play')).toBe(howToPlay);
+  expect(howToPlay.closest('li')?.dataset['activity']).toBe('support');
+  expect(howToPlay.textContent).toContain('1 of 13 lessons complete');
+  expect(howToPlay.getBoundingClientRect().height).toBe(reserved);
+});
