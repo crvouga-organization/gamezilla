@@ -1,5 +1,6 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
@@ -16,6 +17,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-status';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import {
+  PreparationStep,
   SetupSeatDetails,
   SetupSeatIdentity,
 } from '@product/game-ui-client/game-menu-screen';
@@ -271,7 +273,13 @@ function FriendTakeSeat(props: {
   return (
     <>
       <InvitationAnswer session={props.session} setup={props.session.setup} />
-      <Show when={props.session.setup.takeSeat}>
+      <Show
+        when={
+          props.session.setup.seats.some((seat) => seat.invitation?.mine)
+            ? null
+            : props.session.setup.takeSeat
+        }
+      >
         {(side) => (
           <GameCommand
             intent="join-seat"
@@ -290,56 +298,54 @@ function FriendTakeSeat(props: {
 export function FriendStartDock(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
-  return (
-    <FrameStartView
-      start={props.session.setup.start}
-      watching={
-        props.session.setup.start.reason?.kind !== 'arena-expired' &&
-        !props.session.setup.start.canStart &&
-        props.session.setup.start.readiness === null &&
-        props.session.setup.takeSeat === null &&
-        !props.session.setup.seats.some(
-          (seat) => seat.invitation?.mine === true
-        )
-      }
-      invitedTo={
-        props.session.setup.seats.find((seat) => seat.invitation?.mine === true)
-          ?.sideLabel
-      }
-      onChoose={props.session.onChoose}
-      onReady={props.session.onReady}
-      onStart={props.session.onStartTable}
-      offline={props.session.connection === 'needed'}
-      seat={<FriendTakeSeat session={props.session} />}
-    />
-  );
-}
-
-function ShareTableRow(props: {
-  readonly session: FriendSetupProps;
-}): JSX.Element {
-  const open = () =>
+  const invite = () =>
+    props.session.play.canCancel &&
+    props.session.setup.start.reason?.kind === 'open-seats' &&
     props.session.setup.seats.some(
       (seat) => !seat.reserved && seat.holder.kind === 'open'
-    );
+    ) &&
+    !props.session.setup.seats.some((seat) => seat.invitation?.mine)
+      ? props.session.onShare
+      : undefined;
   return (
     <Show
-      when={
-        props.session.onShare &&
-        props.session.play.canCancel &&
-        props.session.setup.seats.some((seat) => !seat.reserved)
+      when={invite()}
+      fallback={
+        <FrameStartView
+          start={props.session.setup.start}
+          watching={
+            props.session.setup.start.reason?.kind !== 'arena-expired' &&
+            !props.session.setup.start.canStart &&
+            props.session.setup.start.readiness === null &&
+            props.session.setup.takeSeat === null &&
+            !props.session.setup.seats.some(
+              (seat) => seat.invitation?.mine === true
+            )
+          }
+          invitedTo={
+            props.session.setup.seats.find(
+              (seat) => seat.invitation?.mine === true
+            )?.sideLabel
+          }
+          onChoose={props.session.onChoose}
+          onReady={props.session.onReady}
+          onStart={props.session.onStartTable}
+          offline={props.session.connection === 'needed'}
+          seat={<FriendTakeSeat session={props.session} />}
+        />
       }
     >
-      <Entry
-        behavior="open"
-        whenAvailable={open() ? props.session.onShare : undefined}
-        title={
-          <Show when={open()} fallback={<Trans>No open seats</Trans>}>
-            <Trans>Invite a friend</Trans>
-          </Show>
-        }
-        dataSet={{ testid: 'game-session-share-table' }}
-      />
+      {(share) => (
+        <PreparationStep task="opening">
+          <Action
+            purpose="primary"
+            scope="lobby"
+            label={<Trans>Invite a friend</Trans>}
+            run={() => share()()}
+            dataSet={{ testid: 'game-session-share-table' }}
+          />
+        </PreparationStep>
+      )}
     </Show>
   );
 }
@@ -381,7 +387,6 @@ function FriendSeatsSection(props: {
             />
           )}
         </For>
-        <ShareTableRow session={props.session} />
       </Collection>
       <Show when={openSeat()}>
         {(seat) => (

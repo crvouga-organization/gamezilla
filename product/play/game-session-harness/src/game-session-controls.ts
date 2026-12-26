@@ -4,6 +4,7 @@ import {
   gameSessionStartable,
   type PlayMode,
 } from '@product/game-session-shared/game-session-state';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { showGameSessions } from './game-navigation';
@@ -246,6 +247,15 @@ async function tapAndSettle(
   const ui = await actorUi(s, actor);
   await ui.get(target).tap();
   if (isCancelOrResign(input)) await ui.get(`${target}-confirm`).tap();
+  if (
+    input.operation === 'cancel' &&
+    probe.current?.mode === 'vs-human' &&
+    probe.current.status === 'configuring' &&
+    !probe.current.tournamentPairing
+  ) {
+    await ui.get(Handles.gameChoices).expect.visible();
+    return;
+  }
   const refusal = await waitGameSessionSettled(s, actor, probe.settled);
   if (input.operation === 'offer' && refusal === '') {
     await ui.get('game-session-resume').expect.hidden();
