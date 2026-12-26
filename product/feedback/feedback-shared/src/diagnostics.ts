@@ -112,13 +112,9 @@ export async function collectDiagnostics(
           reason: 'Diagnostic budget exceeded',
         };
       remaining -= size;
-      return diagnostic.status === 'unavailable'
-        ? diagnostic
-        : {
-            name: diagnostic.name,
-            status: diagnostic.status,
-            value: JSON.parse(diagnostic.json),
-          };
+      if (diagnostic.status === 'unavailable') return diagnostic;
+      const value: unknown = JSON.parse(diagnostic.json);
+      return { name: diagnostic.name, status: diagnostic.status, value };
     });
   } catch {
     return [
