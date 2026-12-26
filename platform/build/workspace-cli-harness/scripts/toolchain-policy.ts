@@ -130,8 +130,38 @@ const PYTHON_EXEMPT_PATHS: ReadonlySet<string> = new Set([
 const COMMAND_POSITION =
   /(?:^\s*(?:-\s+)?(?:run:\s+)?|[;&|(]\s*|\b(?:exec|env|xargs|time)\s+)(npx|npm|pnpm|yarn|corepack|ts-node|tsx|nodemon|python3?)\s+[-./\w@]/;
 
-const SPAWNED_PACKAGE_MANAGER =
-  /\b(?:spawn|spawnSync|execFile|execFileSync|Bun\.spawn|Bun\.spawnSync)\(\s*\[?\s*['"`](npx|npm|pnpm|yarn|corepack)['"`]/;
+const SPAWN_CALL = /\b(?:spawn|spawnSync|execFile|execFileSync)\(/g;
+const SPAWNED_MANAGERS = ['npx', 'npm', 'pnpm', 'yarn', 'corepack'] as const;
+const QUOTES = new Set(["'", '"', '`']);
+
+function skipWhitespace(text: string, start: number): number {
+  for (let i = start; i < text.length; i += 1) {
+    if ((text[i] ?? '').trim() !== '') return i;
+  }
+  return text.length;
+}
+
+function findSpawnedPackageManager(text: string): string | undefined {
+  let scannedUntil = 0;
+  for (const match of text.matchAll(SPAWN_CALL)) {
+    if (match.index === undefined) continue;
+    const afterOpen = match.index + match[0].length;
+    if (afterOpen < scannedUntil) continue;
+    let index = skipWhitespace(text, afterOpen);
+    if (text[index] === '[') index = skipWhitespace(text, index + 1);
+    if (QUOTES.has(text[index] ?? '')) {
+      const start = index + 1;
+      const command = SPAWNED_MANAGERS.find(
+        (name) =>
+          text.startsWith(name, start) &&
+          QUOTES.has(text[start + name.length] ?? '')
+      );
+      if (command !== undefined) return command;
+    }
+    scannedUntil = index;
+  }
+  return undefined;
+}
 
 const CANONICAL_TYPECHECK =
   /^tsc --noEmit --incremental --tsBuildInfoFile \.cache\/tc\.tsbuildinfo -p (\.\/)?tsconfig(\.tc)?\.json$/;
@@ -243,7 +273,7 @@ export function forbiddenSpawnViolations(
   return sources
     .filter(({ path }) => !path.endsWith('.test.ts'))
     .flatMap(({ path, text }) => {
-      const command = SPAWNED_PACKAGE_MANAGER.exec(text)?.[1];
+      const command = findSpawnedPackageManager(text);
       return command === undefined
         ? []
         : [
@@ -289,11 +319,44 @@ export function packageToolchainViolations(input: {
   ];
 }
 
+function isAsciiDigit(char: string | undefined): boolean {
+  return char !== undefined && char >= '0' && char <= '9';
+}
+
+function readDigitSpan(range: string, start: number): number {
+  for (let i = start; i < range.length; i += 1) {
+    if (!isAsciiDigit(range[i])) return i;
+  }
+  return range.length;
+}
+
 function versionOf(range: string): readonly [number, number, number] | null {
-  const match = /(\d+)\.(\d+)\.(\d+)/.exec(range);
-  return match === null
-    ? null
-    : [Number(match[1]), Number(match[2]), Number(match[3])];
+  let major: readonly [number, number] | null = null;
+  let minor: readonly [number, number] | null = null;
+  let resumeAt = 0;
+  for (let i = 0; i < range.length; i += 1) {
+    if (i < resumeAt) continue;
+    if (!isAsciiDigit(range[i])) {
+      major = null;
+      minor = null;
+      continue;
+    }
+    const end = readDigitSpan(range, i);
+    if (major === null) major = [i, end];
+    else if (minor === null) minor = [i, end];
+    else
+      return [
+        Number(range.slice(major[0], major[1])),
+        Number(range.slice(minor[0], minor[1])),
+        Number(range.slice(i, end)),
+      ];
+    if (range[end] !== '.' || !isAsciiDigit(range[end + 1])) {
+      major = null;
+      minor = null;
+    }
+    resumeAt = end + 1;
+  }
+  return null;
 }
 
 function atMost(

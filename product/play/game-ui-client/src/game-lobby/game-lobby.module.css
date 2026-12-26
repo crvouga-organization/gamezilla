@@ -171,8 +171,7 @@
 .dockActions :global([data-component="MenuSection"]) > * {
   background: var(--ui-color-surface-elevated);
 }
-.screen[data-wide="true"] > :first-child,
-.screen[data-measure="menu"][data-columns="one"]:has(.mode) > :first-child {
+.screen[data-wide="true"] > :first-child {
   flex: 0 1 auto;
 }
 .screen[data-wide="true"] > .dock {
@@ -226,10 +225,6 @@
 }
 .screen[data-measure="menu"]:has([data-place="private-setup"]) {
   max-width: var(--ui-max-width-space);
-}
-
-.screen[data-measure="menu"] :global(.scroll):has(.mode) {
-  scrollbar-gutter: auto;
 }
 
 .eyebrow:empty {

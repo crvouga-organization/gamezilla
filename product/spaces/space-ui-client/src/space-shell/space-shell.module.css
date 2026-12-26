@@ -239,6 +239,13 @@
     & .spaceBarContext {
       gap: var(--tool-gap);
     }
+    & .endActionReserve {
+      inline-size: calc(
+        var(--ui-space-hairline) +
+        var(--tool-gap) +
+        var(--ui-control-size-md)
+      );
+    }
     & .sessionStatus:empty:not([data-has-session]) {
       display: none;
     }
