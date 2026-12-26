@@ -122,7 +122,10 @@ export function ArenaWithdrawal(props: {
             />
           }
         >
-          <DefineBackButton label={t`Tournaments`} onPress={() => ask(undefined)} />
+          <DefineBackButton
+            label={t`Tournaments`}
+            onPress={() => ask(undefined)}
+          />
           <Narrative purpose="metadata" update="event">
             <Trans>
               Keep your points and stay in the space as a spectator. You can’t

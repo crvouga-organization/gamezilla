@@ -77,7 +77,9 @@ function TournamentSetupForm(props: {
         title={
           draft.invalid()
             ? t`Check tournament settings`
-            : model.timed() ? t`Clock, game rules and start time` : t`Game rules and start time`
+            : model.timed()
+              ? t`Clock, game rules and start time`
+              : t`Game rules and start time`
         }
         toggleTestId="tournament-settings"
       >

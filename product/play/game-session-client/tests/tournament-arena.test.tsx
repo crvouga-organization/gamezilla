@@ -189,7 +189,7 @@ function controls() {
     <TaskContext scope="content">
       <RoomClientsProvider rooms={rooms(current())}>
         <SpacesNavProvider>
-        <ArenaWithdrawal entry={entry()} me={me()} actions={actions} />
+          <ArenaWithdrawal entry={entry()} me={me()} actions={actions} />
         </SpacesNavProvider>
       </RoomClientsProvider>
     </TaskContext>
