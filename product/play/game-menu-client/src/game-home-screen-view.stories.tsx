@@ -41,24 +41,30 @@ const meta = {
     catalogLesson: true,
     controls: { exclude: ['choices', 'subtitle', 'lesson'] },
   },
-  render: (args, context) => (
-    <GameHomeScreenView
-      Study={args.Study}
-      title={args.title}
-      speaker={args.speaker}
-      subtitle={args.subtitle}
-      players={args.players}
-      cues={args.cues}
-      progress={args.progress}
-      choices={args.choices}
-      onChoose={args.onChoose}
-      opening={args.opening}
-      place={args.place}
-      onOpen={args.onOpen}
-      gameId={storyGame(context.loaded, { id: args.gameId }).id}
-      lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
-    />
-  ),
+  render: (args, context) => {
+    const [, updateArgs] = useArgs();
+    return (
+      <GameHomeScreenView
+        Study={args.Study}
+        title={args.title}
+        speaker={args.speaker}
+        subtitle={args.subtitle}
+        players={args.players}
+        cues={args.cues}
+        progress={args.progress}
+        choices={args.choices}
+        opening={args.opening}
+        onChoose={args.onChoose}
+        place={args.place}
+        gameId={storyGame(context.loaded, { id: args.gameId }).id}
+        lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
+        onOpen={(place) => {
+          args.onOpen(place);
+          if (place.screen !== 'study') updateArgs({ place });
+        }}
+      />
+    );
+  },
   args: {
     title: 'Connect Four',
     gameId: games.connectFour,
@@ -226,6 +232,14 @@ export const ManyPlayers: Story = {
 
 /** A puzzle-only game: playing, building and its history are separate choices, with a direct route to its lesson. */
 export const OwnChoicesOnly: Story = {
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Numberlink',
+    },
+  },
   args: {
     title: 'Numberlink',
     gameId: games.numberlink,
@@ -281,33 +295,7 @@ export const OpenHistory: Story = {
 };
 
 /** The how to play row opens the lesson. */
-export const LessonMenu: Story = {
-  render: (args, context) => {
-    const [, updateArgs] = useArgs();
-    return (
-      <GameHomeScreenView
-        Study={args.Study}
-        title={args.title}
-        speaker={args.speaker}
-        subtitle={args.subtitle}
-        cues={args.cues}
-        progress={args.progress}
-        choices={args.choices}
-        onChoose={args.onChoose}
-        place={args.place}
-        gameId={storyGame(context.loaded, { id: args.gameId }).id}
-        lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
-        onOpen={(place) => {
-          args.onOpen(place);
-          updateArgs({ place });
-        }}
-      />
-    );
-  },
-};
-
 export const OpenHowToPlay: Story = {
-  ...LessonMenu,
   parameters: { test: { restoreMocks: false } },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

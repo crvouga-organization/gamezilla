@@ -41,7 +41,7 @@ test('GameMenuScreen keeps existing choice buttons connected when choices refres
     },
   ];
 
-  const { container } = renderWithI18n(() => (
+  const { getByTestId } = renderWithI18n(() => (
     <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
       <GameMenuScreen
         screenId="game-home"
@@ -53,21 +53,14 @@ test('GameMenuScreen keeps existing choice buttons connected when choices refres
     </ThemeProvider>
   ));
 
-  const before = container.querySelector<HTMLButtonElement>(
-    '[data-testid="game-choice-multiplayer"]'
-  );
-  if (before === null) throw new Error('Missing multiplayer choice button');
-
+  const before = getByTestId('game-choice-multiplayer');
   before.focus();
   setOpening('multiplayer');
   setStatus(undefined);
   setLessonStatus('1 of 13 lessons complete');
   flush();
 
-  const after = container.querySelector<HTMLButtonElement>(
-    '[data-testid="game-choice-multiplayer"]'
-  );
-  expect(after).toBe(before);
+  expect(getByTestId('game-choice-multiplayer')).toBe(before);
   expect(before.isConnected).toBe(true);
   expect(document.activeElement).toBe(before);
   expect(before.getAttribute('aria-busy')).toBe('true');
