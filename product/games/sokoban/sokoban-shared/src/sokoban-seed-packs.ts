@@ -1,4 +1,4 @@
-import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import { sokobanBoxobanPacks, sokobanWarehousePacks } from './sokoban-catalog';
 import { sokobanStarterPack } from './sokoban-starter-pack';
 

@@ -1,4 +1,4 @@
-import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import { lesson } from './numberlink-crossroads';
 export const signals: BundledPuzzlePack = {
   id: 'numberlink-signals',

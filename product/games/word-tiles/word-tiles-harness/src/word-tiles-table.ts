@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/game-puzzle-packs';
 import { resolveProposal } from '@product/word-tiles-shared/word-tiles-authority';
 import {
   cellName,
@@ -31,7 +31,7 @@ import {
   encodePuzzle,
   puzzleProgress,
   readPuzzle,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import {
   RULESET,
@@ -413,7 +413,7 @@ export const openChallenge = defineAction<WordTilesTable, [string, number]>({
       rack,
       target,
     });
-    const start = wordTilesPuzzleContent.rules.initial(definition);
+    const start = wordTilesPuzzlePacks.rules.initial(definition);
     if (!start.accepted) throw new Error('the challenge cannot start');
     s.challenge = { definition, state: start.state, published: false };
     s.refusal = null;
@@ -442,7 +442,7 @@ function playChallengeTiles(
 ): void {
   const challenge = s.challenge;
   if (challenge === null) throw new Error('no challenge');
-  const change = wordTilesPuzzleContent.rules.apply(
+  const change = wordTilesPuzzlePacks.rules.apply(
     challenge.definition,
     challenge.state,
     challengeAction(s, placements)
@@ -474,12 +474,12 @@ export const publishChallenge = defineAction<
     const challenge = s.challenge;
     if (challenge === null) throw new Error('no challenge');
     const replay = replayPuzzleEvidence(
-      wordTilesPuzzleContent.rules,
+      wordTilesPuzzlePacks.rules,
       challenge.definition,
       [challengeAction(s, placements)]
     );
     const check = replay.valid
-      ? wordTilesPuzzleContent.validatePublication?.(
+      ? wordTilesPuzzlePacks.validatePublication?.(
           challenge.definition,
           replay.evidence
         )
@@ -507,6 +507,6 @@ export function challengeSolved(s: WordTilesTable): boolean {
   const challenge = s.challenge;
   return (
     challenge !== null &&
-    wordTilesPuzzleContent.rules.complete(challenge.definition, challenge.state)
+    wordTilesPuzzlePacks.rules.complete(challenge.definition, challenge.state)
   );
 }

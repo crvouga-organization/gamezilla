@@ -57,7 +57,7 @@ test('puzzle publication and withdrawal push full row images to discovery withou
     await createContentFixture(fixture, { id: 'river', title: 'River' });
 
     const publishPush = await capturePush(fixture, fixture.env, 1_000, (tx) =>
-      publishPuzzleContentMutation(fixture.puzzleContents).run(
+      publishPuzzleContentMutation(fixture.puzzlePacksCatalog).run(
         { tx, env: fixture.env },
         { documentId: 'river', draftId: 'river-first' }
       )
@@ -105,7 +105,7 @@ test('synthetic publication expiry pushes withdrawn row images to discovery and 
       now: () => new Date(1_000),
     };
     await fixture.db.transaction((tx) =>
-      publishPuzzleContentMutation(fixture.puzzleContents).run(
+      publishPuzzleContentMutation(fixture.puzzlePacksCatalog).run(
         { tx, env: synthEnv },
         { documentId: 'river', draftId: 'river-first' }
       )
@@ -164,7 +164,7 @@ test('puzzle attempt changes push row images only to the owner topic', async () 
     await createContentFixture(fixture, { id: 'river', title: 'River' });
     await publishContentFixture(fixture, 'river');
     await fixture.db.transaction((tx) =>
-      startPuzzleAttemptMutation(fixture.puzzleContents).run(
+      startPuzzleAttemptMutation(fixture.puzzlePacksCatalog).run(
         { tx, env: fixture.env },
         {
           attemptId: 'attempt-1',
@@ -175,7 +175,7 @@ test('puzzle attempt changes push row images only to the owner topic', async () 
       )
     );
     const attemptPush = await capturePush(fixture, fixture.env, 2_000, (tx) =>
-      changePuzzleAttemptMutation(fixture.puzzleContents).run(
+      changePuzzleAttemptMutation(fixture.puzzlePacksCatalog).run(
         { tx, env: fixture.env },
         {
           attemptId: 'attempt-1',

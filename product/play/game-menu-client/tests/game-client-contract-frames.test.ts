@@ -22,7 +22,7 @@ import {
   history,
   parts,
   plain,
-  puzzlesPart,
+  puzzleFeedPart,
   rules,
   turnAutomation,
   withPuzzles,
@@ -57,28 +57,30 @@ test('a client defineGameClient did not make is refused at type checking and by 
   );
 });
 
-test('a game offering puzzles supplies its puzzles part, at type checking and when defined', () => {
+test('a game offering puzzles supplies its puzzleFeed part, at type checking and when defined', () => {
   const defined = defineGameClient({
     ...parts,
     shared: withPuzzles,
-    puzzles: puzzlesPart,
+    puzzleFeed: puzzleFeedPart,
   });
-  expect(defined.puzzles).toBe(puzzlesPart);
+  expect(defined.puzzleFeed).toBe(puzzleFeedPart);
 
   const missing = { ...parts, shared: withPuzzles };
   expectTypeOf(missing).not.toExtend<GameClient<typeof withPuzzles>>();
   expect(() => defineUntypedClient(missing)).toThrow(
-    'race: the game offers puzzles (capabilities.puzzles) but its client has no puzzles part — give defineGameClient puzzles: { Board, … }'
+    'race: the game offers puzzles (capabilities.puzzles) but its client has no puzzleFeed part — give defineGameClient puzzleFeed: { Board, … }'
   );
 });
 
-test('a game offering no puzzles has no puzzles part, at type checking and when defined', () => {
-  const extra = { ...parts, shared: plain, puzzles: puzzlesPart };
+test('a game offering no puzzles has no puzzleFeed part, at type checking and when defined', () => {
+  const extra = { ...parts, shared: plain, puzzleFeed: puzzleFeedPart };
   expectTypeOf(extra).not.toExtend<GameClient<typeof plain>>();
   expect(() => defineUntypedClient(extra)).toThrow(
-    'race: the client has a puzzles part but the game offers no puzzles — add capabilities.puzzles to its defineGame, or leave the part out'
+    'race: the client has a puzzleFeed part but the game offers no puzzles — add capabilities.puzzles to its defineGame, or leave the part out'
   );
-  expect(defineGameClient({ ...parts, shared: plain }).puzzles).toBeUndefined();
+  expect(
+    defineGameClient({ ...parts, shared: plain }).puzzleFeed
+  ).toBeUndefined();
 });
 
 test('a presentation or puzzle content without its frame is refused at type checking and when defined', () => {
@@ -94,17 +96,17 @@ test('a presentation or puzzle content without its frame is refused at type chec
   expect(() => defineUntypedClient(missingPresentationFrame)).toThrow(
     'race: its presentation has no frame'
   );
-  const shared = defineGame({ id: 'race-puzzle', puzzleContent: content });
+  const shared = defineGame({ id: 'race-puzzle', puzzlePacks: content });
   const missingContentFrame = {
     shared,
     title: 'Race puzzle',
     caption: '',
     subtitle: () => '',
-    puzzleContent: { cues: () => [], Player: () => null },
+    puzzlePacks: { cues: () => [], Player: () => null },
   } as const;
   expectTypeOf(missingContentFrame).not.toExtend<GameClient<typeof shared>>();
   expect(() => defineUntypedClient(missingContentFrame)).toThrow(
-    'race-puzzle: puzzleContent.frame needs its turnStatus'
+    'race-puzzle: puzzlePacks.frame needs its turnStatus'
   );
 });
 

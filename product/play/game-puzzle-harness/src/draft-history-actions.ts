@@ -1,10 +1,10 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
 import {
-  type ContentLibrary,
-  readContentLibrary,
+  type PuzzlePacksLibrary,
+  readPuzzlePacksLibrary,
   workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
-import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { fireEvent } from '@solidjs/testing-library';
 import { builderField, openBuilderDetails } from './builder-session';
@@ -25,7 +25,7 @@ import {
   waitForEditorAt,
   workingDraftOn,
 } from './draft-editor-screen';
-import { movePackRowUp } from './pack-row-menu';
+import { movePackRowUp } from './puzzle-pack-row-menu';
 
 type Editing = {
   readonly s: ContentHarness;
@@ -78,14 +78,14 @@ async function typeDetails(editing: Editing, valid: boolean): Promise<void> {
 
 const MAX_PACK_MOVES = 256;
 
-function packItemTitle(library: ContentLibrary, puzzleId: string): string {
+function packItemTitle(library: PuzzlePacksLibrary, puzzleId: string): string {
   return storedText(workingContentDraft(library, puzzleId)?.title) ?? '';
 }
 
 async function packOrder(
   editing: Editing
 ): Promise<readonly { readonly id: string; readonly title: string }[]> {
-  const library = await readContentLibrary(
+  const library = await readPuzzlePacksLibrary(
     contentClient(editing.s, editing.clientId).db
   );
   const draft = workingContentDraft(library, editing.documentId);

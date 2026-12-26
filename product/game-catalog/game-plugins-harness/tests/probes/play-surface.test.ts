@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import type { PuzzleMarks } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleMarks } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   COUNTING_RACE_GAME,
   COUNTING_RACE_PUZZLES,

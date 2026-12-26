@@ -2,9 +2,9 @@ import { present } from '@platform/assert-shared/present';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import type {
   PuzzleChange,
-  PuzzleContent,
+  PuzzlePacks,
   PuzzleRules,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import type { AttemptHistory } from '@product/game-puzzle-shared/attempt-types';
 import type { AttemptDesk, PuzzleGame } from '../src/attempt';
 import { attemptTarget } from '../src/attempt-target';
@@ -25,7 +25,7 @@ function desk(change: (correct: AttemptDesk) => Partial<AttemptDesk>): Fault {
 }
 
 function content(
-  change: (correct: PuzzleContent) => Partial<PuzzleContent>
+  change: (correct: PuzzlePacks) => Partial<PuzzlePacks>
 ): Fault {
   return (game) => ({ content: { ...game.content, ...change(game.content) } });
 }

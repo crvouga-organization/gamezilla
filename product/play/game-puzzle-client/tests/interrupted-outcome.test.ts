@@ -8,7 +8,7 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { PuzzleInteractionDb } from '@product/game-puzzle-client/puzzle-interaction-db';
 import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interaction-entities';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
-import { chessPuzzlePlayerMoves } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { puzzleMovesAfterOpponentSetup } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { uniqueTables } from '@product/permissions-shared/world';
 
 type Interrupt = { step: 'before' | 'inside' | 'none' };
@@ -123,7 +123,7 @@ async function recordOpeningMove(
   attempt: ReturnType<typeof solvedAttempt>
 ): Promise<void> {
   await recorder.appendRow({ ...attempt, kind: 'started' });
-  const [playerMove] = chessPuzzlePlayerMoves(LINE);
+  const [playerMove] = puzzleMovesAfterOpponentSetup(LINE);
   if (playerMove === undefined) throw new Error('the line has no player move');
   await recorder.appendRow({
     ...attempt,

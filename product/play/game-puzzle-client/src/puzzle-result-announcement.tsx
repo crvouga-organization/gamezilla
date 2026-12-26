@@ -6,7 +6,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
-import type { PuzzleAttempt } from './puzzle-client';
+import type { PuzzleAttempt } from './puzzle-feed-client';
 
 function ratingWords(delta: number, after: number): string {
   if (delta > 0) return t`Your puzzle rating went up by ${delta}, to ${after}.`;

@@ -281,17 +281,15 @@ for (const [width, height] of [
       width,
       height
     );
-    await expect(
-      page.getByTestId('chess-puzzle-feed-unrated-label')
-    ).toBeVisible();
+    await expect(page.getByTestId('puzzle-feed-unrated-label')).toBeVisible();
     if (width === 320) {
-      await expect(page.getByTestId('chess-puzzle-move-ply-0')).toBeInViewport({
+      await expect(page.getByTestId('puzzle-feed-move-ply-0')).toBeInViewport({
         ratio: 1,
       });
     }
     const heading = page.locator('[data-speech-heading]');
     await expect(heading).toContainText('Wrong move');
-    await expect(heading.getByTestId('chess-puzzle-status-row')).toBeVisible();
+    await expect(heading.getByTestId('puzzle-feed-status-row')).toBeVisible();
     expect(
       await containedItems(
         page.locator('[data-game-slot="companion"]'),
@@ -299,7 +297,7 @@ for (const [width, height] of [
       )
     ).toEqual([]);
     expect(
-      await containedItems(heading, '[data-testid="chess-puzzle-status-row"]')
+      await containedItems(heading, '[data-testid="puzzle-feed-status-row"]')
     ).toEqual([]);
     const controls = page.locator('[data-game-slot="controls"]');
     await expect(

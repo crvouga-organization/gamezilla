@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { RoomState } from '@platform/room-shared/types';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { CONTENT_TRAILS } from '@product/game-puzzle-shared/content-trail-selection';
 import type {
   GameDefinition,
@@ -10,7 +10,7 @@ import type {
 
 export type PuzzleOnlyGame = {
   readonly id: string;
-  readonly puzzleContent: PuzzleContent;
+  readonly puzzlePacks: PuzzlePacks;
   readonly own?: GameOwnRoom;
   readonly rules?: never;
 };
@@ -18,7 +18,7 @@ export type PuzzleOnlyGame = {
 export class DefinedPuzzleGame implements GameDefinition {
   readonly #defined = true;
   readonly id: string;
-  readonly puzzleContent: PuzzleContent;
+  readonly puzzlePacks: PuzzlePacks;
   readonly sharedModules: readonly SharedGameModule[] = [CONTENT_TRAILS];
   readonly commandRouters: GameOwnRoom['commandRouters'];
   readonly eventRouters: GameOwnRoom['eventRouters'];
@@ -34,11 +34,11 @@ export class DefinedPuzzleGame implements GameDefinition {
       'DefinedPuzzleGame requires a non-empty game id'
     );
     assert.defined(
-      game.puzzleContent,
+      game.puzzlePacks,
       'DefinedPuzzleGame requires puzzle content'
     );
     this.id = game.id;
-    this.puzzleContent = game.puzzleContent;
+    this.puzzlePacks = game.puzzlePacks;
     this.commandRouters = game.own?.commandRouters ?? [];
     this.eventRouters = game.own?.eventRouters ?? [];
     if (game.own?.initialState !== undefined)

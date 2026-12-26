@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
-import type { PuzzleContentFrame } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzlePacksFrame } from '@product/game-puzzle-client/puzzle-packs-client';
 
-export const numberlinkContentFrame: PuzzleContentFrame = {
+export const numberlinkContentFrame: PuzzlePacksFrame = {
   stats: {
     connectedPairs: () => t`Pairs`,
     coveredCells: () => t`Cells`,

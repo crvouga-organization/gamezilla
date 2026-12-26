@@ -1,7 +1,7 @@
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import type { PuzzleAttempt } from './puzzle-client';
+import type { PuzzleAttempt } from './puzzle-feed-client';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
 
 function watchProbe(attempt: PuzzleAttempt): string {
@@ -29,20 +29,20 @@ export function PuzzleTestProbes(props: {
   const next = (): string => a.nextAction() ?? '';
   return (
     <>
-      <Supplement purpose="diagnostic" testId="chess-puzzle-board-orientation">
+      <Supplement purpose="diagnostic" testId="puzzle-feed-board-orientation">
         {a.solverSide()}
       </Supplement>
-      <Supplement purpose="diagnostic" testId="chess-puzzle-expected-uci">
+      <Supplement purpose="diagnostic" testId="puzzle-feed-expected-action">
         {a.interactive() ? next() : ''}
       </Supplement>
       <Supplement
         purpose="diagnostic"
-        testId="chess-puzzle-test-debug"
+        testId="puzzle-feed-test-debug"
       >{`${a.status()}|${a.interactive() ? '1' : '0'}|${a.solveIdx()}|${a.line()}|${next()}|${a.hintStage()}|${a.rating()}|${a.themes().join(',')}`}</Supplement>
-      <Supplement purpose="diagnostic" testId="chess-puzzle-test-fen">
+      <Supplement purpose="diagnostic" testId="puzzle-feed-test-position">
         {a.position() ?? ''}
       </Supplement>
-      <Supplement purpose="diagnostic" testId="chess-puzzle-test-spectator">
+      <Supplement purpose="diagnostic" testId="puzzle-feed-test-spectator">
         {watchProbe(a)}
       </Supplement>
     </>

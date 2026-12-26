@@ -1,24 +1,24 @@
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import type { ContentSubject } from '@product/puzzle-draft-client/content-places';
 import type { useContentPages } from '@product/puzzle-draft-client/use-content-pages';
 import { type Accessor, createMemo, onCleanup } from 'solid-js';
 import { dailyPackChoice } from './content-daily-puzzle';
 import { createContentPlanMemo } from './content-subscription-plan';
 import { isTransientConnectionError } from './content-sync-error';
-import type { useContentAttempts } from './use-content-attempts';
-import {
-  useBuiltInPacksReady,
-  type useContentLibrary,
-} from './use-content-library';
 import { useContentPlanSubscriptions } from './use-content-subscriptions';
 import { useUtcToday } from './use-daily-results';
+import type { useContentAttempts } from './use-puzzle-pack-attempts';
+import {
+  useBuiltInPacksReady,
+  type usePuzzlePacksLibrary,
+} from './use-puzzle-packs-library';
 
 type Start = {
   readonly gameId: Accessor<string>;
-  readonly game: Accessor<PuzzleContent>;
+  readonly game: Accessor<PuzzlePacks>;
   readonly linkedDay: Accessor<number | null>;
-  readonly content: ReturnType<typeof useContentLibrary>;
+  readonly content: ReturnType<typeof usePuzzlePacksLibrary>;
   readonly play: ReturnType<typeof useContentAttempts>;
   readonly pages: ReturnType<typeof useContentPages>;
   readonly subject: Accessor<ContentSubject>;

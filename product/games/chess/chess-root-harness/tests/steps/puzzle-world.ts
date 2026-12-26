@@ -13,7 +13,7 @@ import {
   readPuzzleOnBoard,
   readPuzzleProbe,
 } from '@product/game-session-harness/puzzle-probe';
-import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { openPuzzleFeed } from '@product/game-session-harness/puzzle-screen';
 import {
   openPuzzleStatsPlace,
   showGamePuzzleStats,
@@ -137,7 +137,7 @@ export async function enterPuzzles(
     await w.s.apply(backToTabs, actor);
     await w.s.apply(startSpace, actor);
   }
-  await w.s.apply(openGamePuzzles, actor, CHESS_GAME_ID);
+  await w.s.apply(openPuzzleFeed, actor, CHESS_GAME_ID);
   return trackPuzzle(w, actor);
 }
 

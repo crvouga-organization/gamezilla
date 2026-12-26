@@ -1,7 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { parseNumberlinkAction } from '@product/numberlink-shared/numberlink-action';
 import { numberlinkCatalogPacks } from '@product/numberlink-shared/numberlink-catalog';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
@@ -17,7 +17,7 @@ export const videoPuzzles = numberlinkCatalogPacks
   )
   .flatMap((pack) => pack.puzzles);
 export function numberlinkReplay(puzzle: (typeof videoPuzzles)[number]) {
-  const { rules } = numberlinkPuzzleContent;
+  const { rules } = numberlinkPuzzlePacks;
   const board = puzzle.definition;
   let state = rules.initial(board);
   const paths = puzzle.witness.map((move) => {

@@ -7,8 +7,11 @@ import {
 } from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
 import type { PuzzlePacksHomeScreenViewProps } from '@product/game-puzzle-client/puzzle-packs-home-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { renderPlace, VIEW } from './content-library-fixtures';
-import { StageProviders } from './puzzle-stage-providers';
+import { StageProviders } from './puzzle-practice/puzzle-feed/puzzle-feed-stage-providers';
+import {
+  renderPlace,
+  VIEW,
+} from './puzzle-practice/puzzle-packs/puzzle-packs-library-fixtures';
 
 afterEach(cleanup);
 

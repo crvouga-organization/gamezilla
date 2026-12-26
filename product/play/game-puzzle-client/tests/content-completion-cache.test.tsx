@@ -3,7 +3,7 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
-import { useContentAttempts } from '@product/game-puzzle-client/use-content-attempts';
+import { useContentAttempts } from '@product/game-puzzle-client/use-puzzle-pack-attempts';
 import { cleanup, render } from '@solidjs/testing-library';
 import { slowLocalEngine } from './slow-local-engine';
 

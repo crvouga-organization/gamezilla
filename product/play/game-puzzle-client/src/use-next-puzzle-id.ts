@@ -1,8 +1,8 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
-import type { PuzzleFeedHistoryFilter } from '@product/game-puzzle-shared/feed-config';
-import type { PuzzlePickSource } from '@product/game-puzzle-shared/next-puzzle-selection';
+import type { PuzzleFeedHistoryFilter } from '@product/game-puzzle-shared/puzzle-feed-config';
+import type { PuzzlePickSource } from '@product/game-puzzle-shared/puzzle-feed-selection';
 import {
   buildPuzzleBandCountSql,
   buildPuzzleMatchedCountSql,
@@ -12,9 +12,9 @@ import {
   pickNextPuzzle,
   puzzleSelectionHalfWindow,
   resolvePuzzlePickOffset,
-} from '@product/game-puzzle-shared/next-puzzle-selection';
+} from '@product/game-puzzle-shared/puzzle-feed-selection';
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { useEffectivePuzzleRating } from './use-effective-puzzle-rating';
 import {
   useExhaustedPuzzleCandidatesQuery,

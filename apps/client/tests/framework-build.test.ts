@@ -105,7 +105,7 @@ test('the shared game screens compile with the production web toolchain and no g
     '/product/play/game-session-client/src/game-session-screen.tsx',
     '/product/play/game-session-client/src/game-history.tsx',
     '/product/play/game-matchmaking-client/src/multiplayer-screen.tsx',
-    '/product/play/game-puzzle-client/src/puzzle-play-screen.tsx',
+    '/product/play/game-puzzle-client/src/puzzle-feed-play-screen.tsx',
     '/product/play/game-puzzle-client/src/puzzle-review-screen.tsx',
     '/product/play/game-puzzle-client/src/puzzle-stats-screen.tsx',
   ])

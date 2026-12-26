@@ -4,8 +4,8 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
 import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
 import { restartPuzzleAttemptMutation } from '@product/game-puzzle-shared/restart-attempt-mutation';
@@ -24,7 +24,7 @@ const billingSubscriptions = defineTable({
   },
 });
 
-const counterPuzzle: PuzzleContent = {
+const counterPuzzle: PuzzlePacks = {
   rulesVersion: 1,
   rules: {
     validateDefinition: () => ({ valid: true, issues: [] }),
@@ -38,8 +38,8 @@ const counterPuzzle: PuzzleContent = {
   },
 };
 
-const CATALOG = createPuzzleContentCatalog([
-  { id: 'counter', puzzleContent: counterPuzzle },
+const CATALOG = createPuzzlePacksCatalog([
+  { id: 'counter', puzzlePacks: counterPuzzle },
 ]);
 
 const ENV = {

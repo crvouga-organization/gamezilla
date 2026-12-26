@@ -1,9 +1,9 @@
 import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import type {
-  PuzzleContent,
   PuzzleMoveTarget,
-} from '@platform/turn-game-shared/puzzle-content';
+  PuzzlePacks,
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import { recordDailyResult } from '@product/game-puzzle-daily-shared/record-daily-result';
 import type { ContentAttempt } from './attempt-types';
 import { bundledPuzzleId } from './bundled-content';
@@ -12,7 +12,7 @@ import { solveStars } from './puzzle-stars';
 type FinishedAttempt = {
   readonly attempt: ContentAttempt;
   readonly positionId: string;
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
   readonly definition: string;
   readonly state: string;
   readonly hintsUsed: number;
@@ -27,7 +27,7 @@ type SolvedScore = {
 
 function countedMoves(
   moveTarget: PuzzleMoveTarget | null,
-  statistics: ReturnType<NonNullable<PuzzleContent['statistics']>> | undefined
+  statistics: ReturnType<NonNullable<PuzzlePacks['statistics']>> | undefined
 ): number | null {
   const moves = moveTarget?.moves ?? statistics?.['moves'];
   return typeof moves === 'number' && Number.isSafeInteger(moves)

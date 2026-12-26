@@ -2903,7 +2903,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-companion.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx"
         },
         {
           "kind": "source",
@@ -3158,7 +3158,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-companion.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx"
         },
         {
           "kind": "source",
@@ -3271,7 +3271,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-companion.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx"
         },
         {
           "kind": "observed",
@@ -4423,7 +4423,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-controls.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-controls.tsx"
         },
         {
           "kind": "source",
@@ -4509,11 +4509,11 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-controls.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-controls.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-restart.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-restart.tsx"
         },
         {
           "kind": "spec",
@@ -6044,15 +6044,15 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-shared/src/next-puzzle-selection.ts"
+          "path": "product/play/game-puzzle-shared/src/puzzle-feed-selection.ts"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-shared/src/feed-config.ts"
+          "path": "product/play/game-puzzle-shared/src/puzzle-feed-config.ts"
         },
         {
           "kind": "test",
-          "path": "product/play/game-puzzle-shared/tests/next-puzzle-selection.test.ts"
+          "path": "product/play/game-puzzle-shared/tests/puzzle-feed-selection.test.ts"
         },
         {
           "kind": "spec",
@@ -6081,7 +6081,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-pack-practice-view.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-practice-view.tsx"
         },
         {
           "kind": "source",
@@ -6129,7 +6129,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-pack-practice-view.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-practice-view.tsx"
         },
         {
           "kind": "source",
@@ -6160,7 +6160,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/puzzle-play-result-view.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-feed-play-result-view.tsx"
         },
         {
           "kind": "source",
@@ -6208,11 +6208,11 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-progress-view.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-progress-view.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-next.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-next.tsx"
         },
         {
           "kind": "source",
@@ -6224,7 +6224,7 @@
         },
         {
           "kind": "test",
-          "path": "product/play/game-puzzle-client/tests/content-attempt-next.test.tsx"
+          "path": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-pack-attempt-next.test.tsx"
         },
         {
           "kind": "observed",
@@ -6278,7 +6278,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-progress-view.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-progress-view.tsx"
         },
         {
           "kind": "test",
@@ -6462,11 +6462,11 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/games/numberlink/numberlink-shared/src/numberlink-puzzle-content.ts"
+          "path": "product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-hint.ts"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-hint.ts"
         },
         {
           "kind": "test",
@@ -6534,7 +6534,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/games/sokoban/sokoban-shared/src/sokoban-puzzle-content.ts"
+          "path": "product/games/sokoban/sokoban-shared/src/sokoban-puzzle-packs.ts"
         },
         {
           "kind": "source",
@@ -6711,11 +6711,11 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/puzzle-sprint-view.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-challenge-view.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/puzzle-sprint.ts"
+          "path": "product/play/game-puzzle-client/src/puzzle-challenge.ts"
         },
         {
           "kind": "source",
@@ -6723,7 +6723,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/puzzle-sprint-history.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-challenge-history.tsx"
         },
         {
           "kind": "source",
@@ -6731,7 +6731,7 @@
         },
         {
           "kind": "test",
-          "path": "product/play/game-puzzle-client/tests/puzzle-sprint.test.tsx"
+          "path": "product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx"
         },
         {
           "kind": "observed",
@@ -6751,7 +6751,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-screen.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-screen.tsx"
         },
         {
           "kind": "source",
@@ -6787,7 +6787,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-screen.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-screen.tsx"
         },
         {
           "kind": "source",
@@ -8334,11 +8334,11 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-controls.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-controls.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/content-attempt-restart.tsx"
+          "path": "product/play/game-puzzle-client/src/puzzle-pack-attempt-restart.tsx"
         },
         {
           "kind": "spec",
@@ -8392,7 +8392,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/games/sokoban/sokoban-shared/src/sokoban-puzzle-content.ts"
+          "path": "product/games/sokoban/sokoban-shared/src/sokoban-puzzle-packs.ts"
         },
         {
           "kind": "source",
@@ -8486,7 +8486,7 @@
         },
         {
           "kind": "test",
-          "path": "product/play/game-puzzle-client/tests/puzzle-sprint.test.tsx"
+          "path": "product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx"
         }
       ],
       "limitations": [

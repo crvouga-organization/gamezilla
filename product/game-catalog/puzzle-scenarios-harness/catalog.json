@@ -577,7 +577,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and both positions",
-      "basis": "platform/turn-game/turn-game-shared/src/puzzle-content.ts: a record of actions is replayed to prove a solution",
+      "basis": "platform/turn-game/turn-game-shared/src/game-puzzle-packs.ts: a record of actions is replayed to prove a solution",
       "needs": [],
       "trust": "provisional"
     },
@@ -589,7 +589,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the refused action or the last position",
-      "basis": "platform/turn-game/turn-game-shared/src/puzzle-content.ts: a bundled puzzle has a witness that completes it",
+      "basis": "platform/turn-game/turn-game-shared/src/game-puzzle-packs.ts: a bundled puzzle has a witness that completes it",
       "needs": [],
       "trust": "proven"
     },

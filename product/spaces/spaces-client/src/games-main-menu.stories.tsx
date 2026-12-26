@@ -73,7 +73,7 @@ export const HostLeadsTheScreen: Story = {
     const canvas = within(canvasElement);
     const target = await canvas.findByRole(
       'button',
-      { name: 'Solve puzzles' },
+      { name: 'Puzzle Packs' },
       LOADED
     );
     await userEvent.click(target);

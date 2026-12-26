@@ -12,7 +12,7 @@ import {
   readPuzzleOnBoard,
   readPuzzleState,
 } from '@product/game-session-harness/puzzle-probe';
-import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { openPuzzleFeed } from '@product/game-session-harness/puzzle-screen';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import { chess, type Device, device, newSpace } from './journey-app';
 import type { AppWorld, Path, Transition } from './journey-route';
@@ -23,8 +23,8 @@ export function openPuzzles(d: Device): Transition {
     'Opens chess puzzles',
     ['App: Puzzles'],
     async () => {
-      await d.w.s.apply(openGamePuzzles, d.id, 'chess');
-      await d.see(H.chessPuzzlePlayScreen);
+      await d.w.s.apply(openPuzzleFeed, d.id, 'chess');
+      await d.see(H.puzzleFeedPlayScreen);
     },
   ];
 }
@@ -43,7 +43,7 @@ export function solve(d: Device): Transition {
     async () => {
       await solveChessPuzzle(d.ui);
       expect(
-        await d.ui.get(H.chessPuzzleSummary).attribute('data-outcome')
+        await d.ui.get(H.puzzleFeedSummary).attribute('data-outcome')
       ).toBe('solved');
     },
   ];
@@ -64,8 +64,8 @@ export async function firstPuzzle(w: AppWorld): Promise<Path> {
         'Moves to another puzzle within the allowance',
         'Puzzles: Opening puzzles',
         async () => {
-          await d.hit(H.chessPuzzleSummaryNext);
-          await d.hidden(H.chessPuzzleSummary);
+          await d.hit(H.puzzleFeedSummaryNext);
+          await d.hidden(H.puzzleFeedSummary);
         }
       ),
       via('The puzzle becomes ready', 'Puzzles: Solving', async () => {

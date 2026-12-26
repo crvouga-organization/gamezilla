@@ -17,7 +17,7 @@ import {
   definitionOfNotation,
   notationOfDefinition,
 } from '@product/numberlink-shared/numberlink-notation-definition';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { validateNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import type { NumberlinkDefinition } from '@product/numberlink-shared/numberlink-types';
 import fc from 'fast-check';
@@ -239,7 +239,7 @@ const UNSUPPORTED_MECHANICS = [
 
 function expectUnsupportedMechanic(record: string, named: string): void {
   const board = `NL1:A1B/3/B1A;${record}`;
-  expect(numberlinkPuzzleContent.rules.validateDefinition(board)).toEqual({
+  expect(numberlinkPuzzlePacks.rules.validateDefinition(board)).toEqual({
     valid: false,
     issues: [
       {
@@ -248,7 +248,7 @@ function expectUnsupportedMechanic(record: string, named: string): void {
       },
     ],
   });
-  expect(numberlinkPuzzleContent.rules.initial(board)).toMatchObject({
+  expect(numberlinkPuzzlePacks.rules.initial(board)).toMatchObject({
     accepted: false,
   });
   expect(decodeNumberlinkDraft(board).valid).toBe(false);
@@ -309,7 +309,7 @@ test('legacy JSON definitions keep playing and convert to notation by geometry',
     valid: true,
     value: TWO_ROWS,
   });
-  expect(numberlinkPuzzleContent.rules.validateDefinition(legacy)).toEqual({
+  expect(numberlinkPuzzlePacks.rules.validateDefinition(legacy)).toEqual({
     valid: true,
   });
   const notation = notationOfDefinition(TWO_ROWS);

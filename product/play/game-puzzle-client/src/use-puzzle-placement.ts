@@ -30,7 +30,7 @@ import {
   untrack,
 } from 'solid-js';
 import { useNextPuzzleId } from './use-next-puzzle-id';
-import { isFinishedPuzzleStatus } from './use-puzzle-player-handlers';
+import { isFinishedPuzzleStatus } from './use-puzzle-feed-player-handlers';
 import { usePuzzleRatingEvents } from './use-puzzle-rating-events';
 import {
   type SetAsideControls,

@@ -2,20 +2,20 @@ import {
   dailyPuzzleIdOf,
   UTC_DAY_MS,
 } from '@platform/turn-game-shared/daily-puzzles';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   type AttemptLibrary,
   chooseAttemptOpening,
 } from '@product/game-puzzle-shared/attempt-library';
 import { bundledDocumentId } from '@product/game-puzzle-shared/bundled-content';
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import {
   matchesPackItem,
   type ShippedPackItem,
   shippedPackItems,
   shippedPacks,
-} from './content-packs';
+} from './puzzle-packs';
 
 export type DailyPuzzle = {
   readonly day: number;
@@ -24,9 +24,9 @@ export type DailyPuzzle = {
 };
 
 export function dailyPackChoice(
-  content: ContentLibrary,
+  content: PuzzlePacksLibrary,
   gameId: string,
-  game: Pick<PuzzleContent, 'daily'>,
+  game: Pick<PuzzlePacks, 'daily'>,
   day: number
 ): ShippedPackItem | null {
   if (game.daily === undefined) return null;
@@ -40,9 +40,9 @@ export function dailyPackChoice(
 }
 
 export function dailyPackPuzzle(
-  content: ContentLibrary,
+  content: PuzzlePacksLibrary,
   gameId: string,
-  game: PuzzleContent,
+  game: PuzzlePacks,
   day: number
 ): DailyPuzzle | null {
   const choice = dailyPackChoice(content, gameId, game, day);
@@ -62,9 +62,9 @@ export function dailyTriesFrom(day: number): number {
 
 export function dailyPackResumes(
   daily: DailyPuzzle,
-  content: ContentLibrary,
+  content: PuzzlePacksLibrary,
   play: AttemptLibrary,
-  game: PuzzleContent
+  game: PuzzlePacks
 ): boolean {
   return (
     chooseAttemptOpening({

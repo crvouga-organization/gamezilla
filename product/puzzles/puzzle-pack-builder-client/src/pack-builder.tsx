@@ -1,16 +1,16 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
 import {
-  type ContentLibrary,
+  type PuzzlePacksLibrary,
   workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
-import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import {
   type ContentText,
   useContentText,
 } from '@product/moderation-client/use-content-text';
 import { contentPlaceOf } from '@product/puzzle-draft-client/content-places';
 import { useContentPlace } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import {
   type BuilderInput,
   useContentAuthorWorkspace,
@@ -20,13 +20,13 @@ import { useContentAuthorPublication } from '@product/puzzle-publication-client/
 import type { PackGap } from '@product/puzzle-publication-client/content-publication-steps';
 import { BuilderWorkspace } from '@product/puzzle-workspace-client/builder-workspace';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
-import { ContentPackEditor } from './content-pack-editor';
-import { ContentPackRemoval } from './content-pack-items';
-import { ContentPackPreview } from './content-pack-preview';
-import { useContentPackEdit } from './use-content-pack-edit';
+import { PuzzlePackEditor } from './puzzle-pack-editor';
+import { PuzzlePackRemoval } from './puzzle-pack-items';
+import { PuzzlePackPreview } from './puzzle-pack-preview';
+import { usePuzzlePackEdit } from './use-content-pack-edit';
 
 function useAdoption(
-  data: ReturnType<typeof useContentLibraryState>,
+  data: ReturnType<typeof usePuzzlePacksLibraryState>,
   writer: ReturnType<typeof useContentDraftSave>
 ) {
   const [adopting, setAdopting] = createSignal<string | null>(null);
@@ -43,7 +43,7 @@ function useAdoption(
 
 function waitingDrafts(
   definition: string,
-  library: ContentLibrary,
+  library: PuzzlePacksLibrary,
   untitled: string,
   text: ContentText
 ): readonly { id: string; title: string }[] {
@@ -75,7 +75,7 @@ function PackPreview(props: { definition: string }) {
   const preview = (puzzleId: string | null) =>
     nav.open({ screen: 'preview', puzzleId });
   return (
-    <ContentPackPreview
+    <PuzzlePackPreview
       definition={props.definition}
       puzzleId={selected()}
       onSelect={preview}
@@ -90,7 +90,7 @@ function usePackStanding(
   writer: ReturnType<typeof useContentDraftSave>
 ) {
   const { t } = useLingui();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const text = useContentText();
   const nav = useContentPlace();
   const definition = () => writer.body().definition;
@@ -118,9 +118,9 @@ export function PackBuilder(props: BuilderInput) {
     () => props.initial
   );
   const { writer, history } = workspace;
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const { adopting, setAdopting } = useAdoption(data, writer);
-  const tools = useContentPackEdit({
+  const tools = usePuzzlePackEdit({
     get documentId() {
       return props.document.id;
     },
@@ -152,7 +152,7 @@ export function PackBuilder(props: BuilderInput) {
       editingLocked={locked()}
       previewable={packGap() !== 'unreadable'}
       stage={
-        <ContentPackEditor
+        <PuzzlePackEditor
           writer={writer}
           disabled={writer.saving() || locked() || workspace.conflicted()}
           tools={tools}
@@ -163,7 +163,7 @@ export function PackBuilder(props: BuilderInput) {
       }
       preview={<PackPreview definition={definition()} />}
       confirms={
-        <ContentPackRemoval
+        <PuzzlePackRemoval
           puzzleId={removing()}
           tools={tools}
           onClose={() => setRemoving(null)}

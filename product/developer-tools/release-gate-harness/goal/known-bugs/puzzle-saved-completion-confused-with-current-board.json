@@ -1,4 +1,4 @@
 {
   "summary": "The saved completion headline looked like a claim about the current board after postsolve movement. Name the saved record separately while retaining movement and recovery controls.",
-  "regressionTest": "product/play/game-puzzle-client/tests/content-attempt-layout.test.tsx"
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-pack-attempt-layout.test.tsx"
 }

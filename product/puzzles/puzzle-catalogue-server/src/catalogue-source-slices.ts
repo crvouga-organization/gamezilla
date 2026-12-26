@@ -4,7 +4,7 @@ import type {
   BlobReader,
   BlobRef,
 } from '@platform/sync-engine-results-shared/blob-ref';
-import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   CatalogueSourceError,
   MAX_RECORD_BYTES,

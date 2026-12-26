@@ -75,7 +75,7 @@ function NavButton(props: {
       intent="history"
       label={props.slot.label}
       disabled={props.slot.disabled}
-      dataSet={{ testid: `chess-puzzle-move-nav-${props.slot.intent}` }}
+      dataSet={{ testid: `puzzle-feed-move-nav-${props.slot.intent}` }}
       run={() => props.onNavigate(props.slot.intent)}
       reviewing={props.reviewing}
       movement={props.slot.intent}
@@ -125,7 +125,7 @@ function ReviewDecisions(props: { nav: PuzzleMoveNavProps }): JSX.Element {
           task={slot.intent}
           disabled={slot.disabled}
           run={() => props.nav.onNavigate(slot.intent)}
-          dataSet={{ testid: `chess-puzzle-move-nav-${slot.intent}` }}
+          dataSet={{ testid: `puzzle-feed-move-nav-${slot.intent}` }}
         />
       )}
     </For>
@@ -150,10 +150,10 @@ function ReviewedMoves(props: LineProps) {
   );
   const recorded = () => props.length > 0;
   return (
-    <Section purpose="history" testId="chess-puzzle-moves">
+    <Section purpose="history" testId="puzzle-feed-moves">
       <Show when={!separate()}>
         <Section purpose="accessory">
-          <Narrative purpose="navigation" testId="chess-puzzle-moves-label">
+          <Narrative purpose="navigation" testId="puzzle-feed-moves-label">
             <Trans>Moves</Trans>
           </Narrative>
           <Show when={recorded() && props.nav}>
@@ -167,7 +167,7 @@ function ReviewedMoves(props: LineProps) {
         </Section>
       </Show>
       <MoveStrip
-        testId="chess-puzzle-move-history"
+        testId="puzzle-feed-move-history"
         overflow="wrap"
         pointer={recorded() ? swipe() : undefined}
       >
@@ -185,7 +185,7 @@ export function PuzzleLine(props: LineProps): JSX.Element {
       {props.children}
       <Show when={props.awaiting && props.length} keyed>
         {(_ply) => (
-          <MoveStripSlot label={t`Your move`} testId="chess-puzzle-move-slot" />
+          <MoveStripSlot label={t`Your move`} testId="puzzle-feed-move-slot" />
         )}
       </Show>
     </Show>
@@ -195,9 +195,9 @@ export function PuzzleLine(props: LineProps): JSX.Element {
       when={props.activity === 'solve'}
       fallback={<ReviewedMoves {...props}>{moves()}</ReviewedMoves>}
     >
-      <Section purpose="record" testId="chess-puzzle-moves">
+      <Section purpose="record" testId="puzzle-feed-moves">
         <Section purpose="workspace">
-          <MoveStrip testId="chess-puzzle-move-history" overflow="scroll">
+          <MoveStrip testId="puzzle-feed-move-history" overflow="scroll">
             {moves()}
           </MoveStrip>
         </Section>
@@ -276,7 +276,7 @@ export function Attempt(props: AttemptProps): JSX.Element {
       boardSizing={plan().measure}
       title={props.title}
       facts={props.standing}
-      dataSet={{ testid: 'chess-puzzle-play-layout' }}
+      dataSet={{ testid: 'puzzle-play-layout' }}
       header={props.context}
       info={props.status ?? true}
       legend={props.legend}

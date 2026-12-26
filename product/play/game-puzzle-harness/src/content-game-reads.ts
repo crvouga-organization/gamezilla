@@ -5,15 +5,15 @@ import {
 } from '@product/game-puzzle-shared/attempt-library';
 import { decodeAttemptHistory } from '@product/game-puzzle-shared/attempt-types';
 import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
-import {
-  type ContentLibrary,
-  discoverContent,
-  readContentLibrary,
-  workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
-import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
 import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
-import { packProgress } from '@product/game-puzzle-shared/pack-progress';
+import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
+import { packProgress } from '@product/game-puzzle-shared/puzzle-pack-progress';
+import {
+  discoverContent,
+  type PuzzlePacksLibrary,
+  readPuzzlePacksLibrary,
+  workingContentDraft,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
@@ -21,8 +21,8 @@ import type { ContentHarness } from './content-system';
 export async function contentOnDevice(
   s: ContentHarness,
   clientId: string
-): Promise<ContentLibrary> {
-  return readContentLibrary(contentClient(s, clientId).db);
+): Promise<PuzzlePacksLibrary> {
+  return readPuzzlePacksLibrary(contentClient(s, clientId).db);
 }
 
 export function playOnDevice(

@@ -1,4 +1,4 @@
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { createAttemptMutations } from './attempt-mutations';
 import { choosePuzzleContentDraftMutation } from './choose-content-draft-mutation';
 import { createPuzzleContentMutation } from './create-content-mutation';
@@ -9,7 +9,7 @@ import { savePuzzleContentDraftMutation } from './save-content-draft-mutation';
 import { validatePuzzleContentDraftMutation } from './validate-content-mutation';
 import { withdrawPuzzleContentMutation } from './withdraw-content-mutation';
 
-export function createContentMutations(catalog: PuzzleContentCatalog) {
+export function createContentMutations(catalog: PuzzlePacksCatalog) {
   return [
     ...createAttemptMutations(catalog),
     createPuzzleContentMutation(catalog),

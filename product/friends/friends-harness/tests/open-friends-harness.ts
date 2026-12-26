@@ -8,7 +8,7 @@ import {
   puzzleContentPublications,
   puzzleContentRevisions,
 } from '@product/game-puzzle-shared/content-tables';
-import { chessPuzzleRatingEvents } from '@product/game-puzzle-shared/puzzle-tables';
+import { puzzleFeedRatingEventsTable } from '@product/game-puzzle-shared/puzzle-tables';
 import { lessonCompletions } from '@product/game-session-app-module-shared/lesson-completions';
 import { NOTIFICATIONS_HARNESS_SLICE } from '@product/notifications-harness/notifications-harness-slice';
 import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
@@ -40,7 +40,7 @@ export const FRIENDS_SYSTEM = defineProductSystem(
           puzzleContentCompletions,
           puzzleContentPublications,
           puzzleContentRevisions,
-          chessPuzzleRatingEvents,
+          puzzleFeedRatingEventsTable,
         ],
         topicMap: {},
         queries: [],

@@ -15,7 +15,7 @@ export const SHARED_GAME_SCREEN = {
   puzzlePacksHome: 'puzzle-library',
   puzzleBuildHome: 'puzzle-build',
   puzzleHistoryHome: 'puzzle-history',
-  puzzlesHome: PUZZLE_SCREEN.puzzle,
+  puzzleFeedHome: PUZZLE_SCREEN.puzzleFeed,
   puzzleStats: PUZZLE_SCREEN.stats,
   puzzleReview: PUZZLE_SCREEN.review,
   vsHuman: VS_HUMAN_SCREEN,

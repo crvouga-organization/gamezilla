@@ -2,16 +2,16 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type {
   PuzzleEvidence,
   PuzzleValidation,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import { allowedInMutation } from '@product/moderation-shared/mutation-content';
 import { storedText } from '@product/moderation-shared/user-written';
 import { readAttemptPosition, requireAttemptPlayer } from './attempt-store';
 import { decodeAttemptHistory } from './attempt-types';
 import { playtestEvidence, replayContentEvidence } from './content-evidence';
-import { validatePackDefinition } from './content-pack';
 import type { ContentMutationCtx } from './content-store';
 import { contentGame, readContentDraft } from './content-store';
 import type { ContentDocument, ContentDraft } from './content-types';
+import { validatePackDefinition } from './puzzle-pack';
 
 export type ContentDraftCheck = {
   readonly validation: PuzzleValidation;
@@ -24,7 +24,7 @@ async function referencedEvidence(
   draft: ContentDraft,
   playtestAttemptId: string
 ): Promise<PuzzleEvidence> {
-  const game = contentGame(ctx.puzzleContents, doc.game_id);
+  const game = contentGame(ctx.puzzlePacksCatalog, doc.game_id);
   const attempt = await requireAttemptPlayer(ctx, playtestAttemptId);
   const position = await readAttemptPosition(
     ctx.tx,
@@ -84,7 +84,7 @@ export async function validateContentDraft(
   });
   const problem = textProblem(ctx, draft);
   if (problem !== null) return refused(...problem);
-  const game = contentGame(ctx.puzzleContents, doc.game_id);
+  const game = contentGame(ctx.puzzlePacksCatalog, doc.game_id);
   if (doc.kind === 'pack')
     return {
       validation: await validatePackDefinition(ctx.tx, doc, draft.definition),

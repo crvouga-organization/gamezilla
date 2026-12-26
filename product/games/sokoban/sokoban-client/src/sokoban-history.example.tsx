@@ -5,8 +5,8 @@ import {
   StoryPackActions,
   StoryPackAttempt,
   type StoryPackPuzzle,
-} from '@product/game-puzzle-client/content-attempt-story.example';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+} from '@product/game-puzzle-client/puzzle-pack-attempt-story.example';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { sokobanPuzzleFrame } from './sokoban-game-client';
@@ -89,14 +89,14 @@ const TWO_CRATES_PUZZLE = {
 type HistorySource = { readonly definition: string; readonly state: string };
 
 function startingHistory(source: HistorySource): string[] {
-  const start = sokobanPuzzleContent.rules.initial(source.definition);
+  const start = sokobanPuzzlePacks.rules.initial(source.definition);
   return start.accepted && start.state !== source.state
     ? [start.state, source.state]
     : [source.state];
 }
 
 function restartState(definition: string): string {
-  const initial = sokobanPuzzleContent.rules.initial(definition);
+  const initial = sokobanPuzzlePacks.rules.initial(definition);
   if (!initial.accepted) throw new Error('Invalid restart');
   return initial.state;
 }
@@ -134,7 +134,7 @@ function HistoryControls(props: {
     <StoryControls
       disabled={props.disabled}
       readable={
-        sokobanPuzzleContent.rules.validateDefinition(props.definition).valid
+        sokobanPuzzlePacks.rules.validateDefinition(props.definition).valid
       }
       canUndo={props.stack.canUndo()}
       canRedo={props.stack.canRedo()}
@@ -199,7 +199,7 @@ type HistoryProps = {
 };
 
 function createHistoryRun(props: HistoryProps) {
-  const rules = sokobanPuzzleContent.rules;
+  const rules = sokobanPuzzlePacks.rules;
   const stack = createHistoryStack(props);
   const complete = createMemo(() =>
     rules.complete(props.definition, stack.state())
@@ -223,7 +223,7 @@ function createHistoryRun(props: HistoryProps) {
 }
 
 function figures(definition: string, state: string) {
-  const values = sokobanPuzzleContent.statistics?.(definition, state) ?? {};
+  const values = sokobanPuzzlePacks.statistics?.(definition, state) ?? {};
   return Object.entries(sokobanPuzzleFrame.stats).map(([key, label]) => ({
     key,
     label: label(),
@@ -235,7 +235,7 @@ export function SokobanHistory(props: HistoryProps) {
   const run = createHistoryRun(props);
   const moveTarget = createMemo(
     () =>
-      sokobanPuzzleContent.moveTarget?.(props.definition, run.stack.state()) ??
+      sokobanPuzzlePacks.moveTarget?.(props.definition, run.stack.state()) ??
       null
   );
   return (

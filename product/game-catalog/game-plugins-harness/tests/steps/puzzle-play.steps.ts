@@ -25,7 +25,7 @@ import {
   advancePuzzlesAfterASecond,
   askForNextPuzzle,
   askForNextPuzzleTwice,
-  goBackToGamePuzzles,
+  goBackToPuzzleFeed,
   leavePuzzleForGameChoices,
   moveOnToNextPuzzle,
   retryGamePuzzle,
@@ -535,7 +535,7 @@ Given(
 
 When('{actor} goes back to the puzzles', async (w, actor: Actor) => {
   await w.s.apply(focusActor, actor);
-  await w.s.apply(goBackToGamePuzzles, actor);
+  await w.s.apply(goBackToPuzzleFeed, actor);
   if ((await w.s.read(readPuzzleOnBoard, actor)) !== null)
     await trackPuzzle(w, actor);
 });

@@ -15,7 +15,7 @@ import {
 import {
   encodePuzzle,
   INITIAL_WORD_TILES_PUZZLE_STATE,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { boardWith, lexicon } from './word-tiles-fixtures';
 
@@ -87,7 +87,7 @@ const PUZZLE = encodePuzzle({
 });
 
 function puzzleStateAfter(action: string): string {
-  const next = wordTilesPuzzleContent.rules.apply(
+  const next = wordTilesPuzzlePacks.rules.apply(
     PUZZLE,
     INITIAL_WORD_TILES_PUZZLE_STATE,
     action

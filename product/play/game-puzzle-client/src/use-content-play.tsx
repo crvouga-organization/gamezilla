@@ -10,7 +10,7 @@ import {
 } from '@product/permissions-client/use-refusal-words';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { type Accessor, createSignal } from 'solid-js';
 
 type ContentPlayFailure = {
@@ -77,7 +77,7 @@ async function startAttempt(
 export function useContentPlay(): ContentPlay {
   const { t } = useLingui();
   const game = useContentGame();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const mutations = useMutationClient();
   const createId = useCreateId();
   const refusalWords = useRefusalWords();

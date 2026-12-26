@@ -13,7 +13,7 @@ import {
 } from '@product/game-session-harness/puzzle-loader-places';
 import {
   leavePuzzleForGameChoices,
-  openGamePuzzles,
+  openPuzzleFeed,
 } from '@product/game-session-harness/puzzle-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -65,7 +65,7 @@ test('chess offers its settings to an admin without administrative tools', async
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(joinPuzzleTeam, 'alice');
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', CHESS_GAME_ID);
+  await s.apply(openPuzzleFeed, 'alice', CHESS_GAME_ID);
   await s.apply(leavePuzzleForGameChoices, 'alice');
   expect(await s.read(sees, Handles.gameChoices)).toBe(true);
   expect(await s.read(sees, 'game-choice-settings')).toBe(true);

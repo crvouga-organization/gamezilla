@@ -4,14 +4,14 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { PathPuzzle } from '@product/game-board-ui-client/paths';
 import {
-  type PuzzlePlayerProps,
+  type PuzzlePackPlayerProps,
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
-} from '@product/game-puzzle-client/puzzle-content-client';
+} from '@product/game-puzzle-client/puzzle-packs-client';
 import { parseNumberlinkAction } from '@product/numberlink-shared/numberlink-action';
 import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
 import { severedTails } from '@product/numberlink-shared/numberlink-drawing';
-import { readNumberlinkInput } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { readNumberlinkInput } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import {
   applyNumberlinkAction,
   connectedPairs,
@@ -41,7 +41,7 @@ export { NumberlinkReview } from './numberlink-replay';
 function createRemoteDrawing(props: {
   definition: NumberlinkDefinition;
   state: NumberlinkState;
-  pathPreview: PuzzlePlayerProps['pathPreview'];
+  pathPreview: PuzzlePackPlayerProps['pathPreview'];
 }) {
   return createMemo(() => {
     const text = props.pathPreview?.action;
@@ -64,7 +64,7 @@ function encodePreview(action: unknown) {
 }
 
 function shareDrawing(
-  props: Pick<PuzzlePlayerProps, 'pathPreview'>,
+  props: Pick<PuzzlePackPlayerProps, 'pathPreview'>,
   drawing: ReturnType<typeof createNumberlinkDrawing>
 ) {
   let clear: (() => void) | undefined;
@@ -88,7 +88,7 @@ function Drawing(props: {
   state: NumberlinkState;
   disabled: boolean;
   onAction: (action: string) => void;
-  pathPreview: PuzzlePlayerProps['pathPreview'];
+  pathPreview: PuzzlePackPlayerProps['pathPreview'];
 }): JSX.Element {
   const finishAtEnd = finishAtEndPreference.use();
   const showCutPaths = showCutPathsPreference.use();
@@ -157,7 +157,7 @@ function MorePuzzles(): JSX.Element {
 }
 
 function UnopenableNotice(props: {
-  readonly context: PuzzlePlayerProps['context'];
+  readonly context: PuzzlePackPlayerProps['context'];
 }): JSX.Element {
   return (
     <Alert severity="error" dataSet={{ testid: 'numberlink-unreadable' }}>
@@ -185,7 +185,7 @@ function UnopenableNotice(props: {
 }
 
 /** Join matching numbered endpoints while filling the board with paths. */
-export function NumberlinkPlayer(props: PuzzlePlayerProps): JSX.Element {
+export function NumberlinkPlayer(props: PuzzlePackPlayerProps): JSX.Element {
   const device = useSpaceSessionStatus();
   const disabled = createMemo(
     () => props.disabled || props.readOnly === true || !!device?.readOnly

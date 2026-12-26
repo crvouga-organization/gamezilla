@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { walkingRoute } from '@product/sokoban-shared/sokoban-position';
-import type { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-content';
+import type { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import {
   type Cell,
   isStandable,

@@ -12,7 +12,6 @@ import {
 } from '@product/game-puzzle-harness/content-journey-pack';
 import { withdrawJourneyPublications } from '@product/game-puzzle-harness/content-journey-withdraw';
 import { SOKOBAN_JOURNEY_BOARD } from '@product/sokoban-harness/sokoban-journey-board';
-import { openContentLibrary } from './content-library-navigation';
 import {
   hostSpace,
   JOURNEY_WAIT_MS,
@@ -20,11 +19,12 @@ import {
 } from './journey-gestures';
 import { hostDeferringStop } from './journey-space';
 import type { JourneyAccess, JourneyHost } from './journey-types';
+import { openPuzzlePacksLibrary } from './puzzle-packs-library-navigation';
 
 export const openSokobanLibrary = (
-  ui: Parameters<typeof openContentLibrary>[0],
+  ui: Parameters<typeof openPuzzlePacksLibrary>[0],
   section: ContentJourneySection
-) => openContentLibrary(ui, 'sokoban', section);
+) => openPuzzlePacksLibrary(ui, 'sokoban', section);
 
 async function authorSokobanPuzzle(
   host: JourneyHost,

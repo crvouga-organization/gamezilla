@@ -6,7 +6,7 @@ import {
 import { playNextKnownMove } from '@product/game-session-harness/puzzle-moves';
 import { writeKnownPuzzlePool } from '@product/game-session-harness/puzzle-pool';
 import { readPuzzleProbe } from '@product/game-session-harness/puzzle-probe';
-import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { openPuzzleFeed } from '@product/game-session-harness/puzzle-screen';
 import {
   puzzleContinuationSounds,
   readPuzzleSoundsPlayed,
@@ -47,7 +47,7 @@ test('the first solo action from zero advances once and plays its correct-move c
     { id: 'solo-count/two-twos' },
   ]);
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', SOLO_COUNT_GAME.shared.id);
+  await s.apply(openPuzzleFeed, 'alice', SOLO_COUNT_GAME.shared.id);
   expect((await s.read(readPuzzleProbe, 'alice'))?.solveIdx).toBe(0);
   const before = (
     await s.read(readPuzzleSoundsPlayed, 'alice', SOLO_COUNT_GAME.shared.id)

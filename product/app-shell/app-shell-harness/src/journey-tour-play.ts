@@ -81,7 +81,7 @@ function editFeed(d: Device): Transition[] {
     }),
     via('Opens puzzle feed choices', 'App: Puzzle feed', async () => {
       await w.s.apply(openPuzzleFeedSettings, d.id);
-      await d.see(H.chessPuzzleFeedOffsetIncrease);
+      await d.see(H.puzzleFeedOffsetIncrease);
     }),
     via(
       'Edits the feed with permission',
@@ -96,14 +96,14 @@ function editFeed(d: Device): Transition[] {
       'Puzzle Feed: Feed saved',
       async () => {
         await w.s.apply(savePuzzleFeedSettings, d.id);
-        await d.hidden(H.chessPuzzleFeedOffsetIncrease);
+        await d.hidden(H.puzzleFeedOffsetIncrease);
       }
     ),
     via(
       'Returns to puzzles after saving the feed',
       'App: Puzzles',
       async () => {
-        await d.see(H.chessPuzzlePlayScreen);
+        await d.see(H.puzzleFeedPlayScreen);
       }
     ),
     via('The puzzle becomes ready', 'Puzzles: Solving', async () => {
@@ -117,7 +117,7 @@ function practice(d: Device, solved: () => string): Transition[] {
     via('Opens a shared puzzle link', 'App: Puzzle links', async () => {
       await w.journey.openLink('/chess/puzzle/' + solved());
       await takeSpaceControlIfNeeded(d.ui);
-      await d.see(H.chessPuzzleBoardFrame);
+      await d.see(H.puzzleFeedBoardFrame);
     }),
     via(
       'The linked puzzle opens for practice',

@@ -3,8 +3,8 @@ import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library'
 import type { AttemptCommand } from '@product/game-puzzle-shared/attempt-types';
 import {
   discoverContent,
-  readContentLibrary,
-} from '@product/game-puzzle-shared/content-library';
+  readPuzzlePacksLibrary,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import {
   contentClient,
@@ -31,7 +31,7 @@ export async function startAttemptFor(
     readonly revisionId?: string;
   }
 ): Promise<void> {
-  const library = await readContentLibrary(contentClient(s, clientId).db);
+  const library = await readPuzzlePacksLibrary(contentClient(s, clientId).db);
   const revision = discoverContent(library, 'counting').find(
     (edition) =>
       edition.kind === 'puzzle' &&
@@ -126,7 +126,7 @@ export const playtestContentDraft = defineAction({
   name: 'playtestContentDraft',
   act: async (s: ContentHarness, clientId: string) => {
     const editor = currentContentEditor(s, 'alice:phone');
-    const library = await readContentLibrary(contentClient(s, clientId).db);
+    const library = await readPuzzlePacksLibrary(contentClient(s, clientId).db);
     if (!library.drafts.some((draft) => draft.id === editor.parentId)) {
       s.notices.set(clientId, 'private');
       return;

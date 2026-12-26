@@ -12,10 +12,10 @@ import {
 } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import type {
+  PuzzleFeedCapability,
   PuzzleRecord,
   PuzzleRecordVerdict,
-  PuzzlesCapability,
-} from '@platform/turn-game-shared/game-puzzles';
+} from '@platform/turn-game-shared/game-puzzle-feed';
 import type {
   GameRules,
   GameSide,
@@ -29,7 +29,7 @@ import {
 import { Pressable } from '@platform/ui-client/pressable';
 import type { GameClient } from '@product/game-menu-client/game-client';
 import { defineGameClient } from '@product/game-menu-client/game-client';
-import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-client';
+import type { PuzzleBoardProps } from '@product/game-puzzle-client/puzzle-feed-client';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
   assertHarnessGame,
@@ -189,7 +189,7 @@ function validateRacePuzzle(record: PuzzleRecord): PuzzleRecordVerdict {
   return validateRaceLine(record.position, record.line, other(start.mover));
 }
 
-export const COUNTING_RACE_PUZZLES: PuzzlesCapability = {
+export const COUNTING_RACE_PUZZLES: PuzzleFeedCapability = {
   namespace: 'counting-race/',
   content: { validate: validateRacePuzzle },
   marks(position, action) {
@@ -385,7 +385,7 @@ export const COUNTING_RACE_CLIENT: GameClient<typeof COUNTING_RACE_SHARED> = {
     timeoutDrawDescription: () => 'Drawn on time.',
     endingLabel: () => 'finish line',
   },
-  puzzles: {
+  puzzleFeed: {
     Board: PuzzleBoard,
     themes: {
       choices: RACE_THEMES,

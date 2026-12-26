@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
 import type {
   BotDifficulty,
   GameRules,
@@ -196,7 +196,7 @@ test('a game its rules draw without naming a line to it is refused', () => {
   ).toContain('its rules drew at race:6w');
 });
 
-function faultyPuzzles(fault: Partial<PuzzlesCapability>) {
+function faultyPuzzles(fault: Partial<PuzzleFeedCapability>) {
   return definedWith({
     capabilities: {
       ...COUNTING_RACE_TURN_GAME.capabilities,

@@ -138,7 +138,7 @@ export function usePuzzleInteractionRecorder(args: InteractionRecorderArgs): {
   setLastAction: (uci: string) => void;
 } {
   const myId = useMyId();
-  const log = useLogger('chess-puzzle-recorder');
+  const log = useLogger('puzzle-feed-recorder');
   const { appendInteraction } = usePuzzleInteractionWrites({
     puzzleId: args.puzzleId,
     puzzleRating: args.puzzleRating,

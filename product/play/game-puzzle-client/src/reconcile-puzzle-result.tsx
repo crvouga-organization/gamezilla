@@ -1,12 +1,15 @@
 import { useLogger } from '@platform/logger-client/solid';
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
 import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
 import { puzzleNamespaceOf } from '@product/game-puzzle-shared/puzzle-namespace';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
-import { usePuzzleGame } from './puzzle-game-context';
-import { usePuzzleEntity, usePuzzleInteractions } from './puzzle-play-queries';
+import { usePuzzleGame } from './puzzle-feed-game-context';
+import {
+  usePuzzleEntity,
+  usePuzzleInteractions,
+} from './puzzle-feed-play-queries';
 import { missingPuzzleMoves } from './recover-puzzle-moves';
 import { usePuzzleInteractionWrites } from './use-puzzle-interaction-writes';
 import { usePuzzleResultRecorder } from './use-puzzle-result-recorder';
@@ -17,7 +20,7 @@ export function ReconcilePuzzleResult(): null {
   const layout = puzzleLineLayout(game.puzzles);
   const line = useSpaceRoomSelector(PuzzlePlayAttr.line.from);
   const furthest = useSpaceRoomSelector(PuzzlePlayAttr.furthestSolveIdx.from);
-  const log = useLogger('chess-puzzle-result');
+  const log = useLogger('puzzle-feed-result');
   const puzzleId = useSpaceRoomSelector(
     (state) => PuzzlePlayAttr.puzzleId.from(state) ?? ''
   );

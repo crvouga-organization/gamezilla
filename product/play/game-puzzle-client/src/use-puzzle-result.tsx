@@ -3,13 +3,13 @@ import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import { derivePuzzleRatingChange } from '@product/game-puzzle-shared/rating-change';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
-import { usePuzzleInteractions } from './puzzle-play-queries';
+import { usePuzzleInteractions } from './puzzle-feed-play-queries';
 import type {
   PuzzleResultModel,
   PuzzleShownRatingChange,
-} from './puzzle-play-screen-model';
+} from './puzzle-feed-play-screen-model';
+import type { PuzzleFeedPlayerChromeModel } from './use-puzzle-feed-player-state';
 import { usePuzzleFeedback } from './use-puzzle-feedback';
-import type { PuzzlePlayerChromeModel } from './use-puzzle-player-state';
 import { usePuzzleProfileRatings } from './use-puzzle-profile-ratings';
 import { usePuzzleRatingEvents } from './use-puzzle-rating-events';
 import { usePuzzleRatingFeedback } from './use-puzzle-rating-feedback';
@@ -36,7 +36,7 @@ function usePuzzleShownRatingChange(
   };
 }
 
-export function usePuzzleResult(p: PuzzlePlayerChromeModel): {
+export function usePuzzleResult(p: PuzzleFeedPlayerChromeModel): {
   readonly model: Accessor<PuzzleResultModel>;
   readonly ratingChange: Accessor<PuzzleShownRatingChange>;
 } {
@@ -73,7 +73,7 @@ function RatingFeedback(props: {
  * already over.
  */
 export function PuzzleResultFeedback(props: {
-  readonly model: PuzzlePlayerChromeModel;
+  readonly model: PuzzleFeedPlayerChromeModel;
 }): JSX.Element {
   const enabled = createMemo<boolean>((wasSolving) => {
     const status = props.model.status();

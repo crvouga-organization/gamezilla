@@ -2,8 +2,8 @@ import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import {
   discoverContent,
-  readContentLibrary,
-} from '@product/game-puzzle-shared/content-library';
+  readPuzzlePacksLibrary,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import { openContentSection, openLibraryEntry } from './content-screen-places';
@@ -22,7 +22,7 @@ export const startPublishedThroughScreen = defineAction({
       await openContentSection(contentWait(s), view, 'play');
       await waitForContent(s, async () => {
         const edition = discoverContent(
-          await readContentLibrary(db),
+          await readPuzzlePacksLibrary(db),
           'counting'
         ).find((entry) => storedText(entry.title) === title);
         if (edition === undefined) return false;

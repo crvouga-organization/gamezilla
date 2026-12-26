@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 import { expect, test } from 'bun:test';
-import { buildExhaustedPuzzleCandidatesSql } from '@product/game-puzzle-shared/next-puzzle-selection';
+import { buildExhaustedPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-selection';
 import { sqliteBindings } from './query-rows';
 
 test('an exhausted pool keeps play order when all interactions share an instant', () => {

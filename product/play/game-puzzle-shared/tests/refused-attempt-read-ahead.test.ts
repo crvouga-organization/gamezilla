@@ -2,12 +2,12 @@
 import { expect, test } from 'bun:test';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
 import { restartPuzzleAttemptMutation } from '@product/game-puzzle-shared/restart-attempt-mutation';
 import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
 
-const CATALOG = createPuzzleContentCatalog([]);
+const CATALOG = createPuzzlePacksCatalog([]);
 const POSITION = { attemptId: 'attempt', positionId: 'position' };
 
 const READ_AHEAD: readonly [string, (tx: SqlTx) => void][] = [

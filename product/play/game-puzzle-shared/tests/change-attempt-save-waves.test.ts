@@ -4,8 +4,8 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
 import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
 import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
@@ -43,7 +43,7 @@ async function yieldMicrotasks(steps: number): Promise<void> {
   }
 }
 
-const counterPuzzle: PuzzleContent = {
+const counterPuzzle: PuzzlePacks = {
   rulesVersion: 1,
   rules: {
     validateDefinition: () => ({ valid: true, issues: [] }),
@@ -57,8 +57,8 @@ const counterPuzzle: PuzzleContent = {
   },
 };
 
-const CATALOG = createPuzzleContentCatalog([
-  { id: 'counter', puzzleContent: counterPuzzle },
+const CATALOG = createPuzzlePacksCatalog([
+  { id: 'counter', puzzlePacks: counterPuzzle },
 ]);
 
 function waveTrackingTx(db: SqlTx) {

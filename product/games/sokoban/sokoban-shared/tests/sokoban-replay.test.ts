@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import {
-  sokobanPuzzleContent,
+  sokobanPuzzlePacks,
   sokobanReplay,
-} from '@product/sokoban-shared/sokoban-puzzle-content';
+} from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { rowsText } from './sokoban-fixtures';
 
 const lane = rowsText('########', '#@ $  .#', '########');
 const moves = 'rlrrlrrr';
 
 function savedState(definition: string, actions: string) {
-  const { rules } = sokobanPuzzleContent;
+  const { rules } = sokobanPuzzlePacks;
   let result = rules.initial(definition);
   for (const action of actions) {
     if (!result.accepted) throw new Error('Invalid fixture');

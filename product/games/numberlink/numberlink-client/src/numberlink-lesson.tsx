@@ -5,7 +5,7 @@ import {
   puzzleLessonStep,
 } from '@product/how-to-play-client/lesson';
 import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import {
   connectedPairs,
   decodeNumberlinkState,
@@ -145,7 +145,7 @@ const threePairBoard: NumberlinkDefinition = {
 };
 const threePairDefinition = JSON.stringify(threePairBoard);
 
-const rules = numberlinkPuzzleContent.rules;
+const rules = numberlinkPuzzlePacks.rules;
 function tutorial(index: number): string {
   const puzzle = crossroads.puzzles[index];
   if (!puzzle) throw new Error('Missing Crossroads lesson');

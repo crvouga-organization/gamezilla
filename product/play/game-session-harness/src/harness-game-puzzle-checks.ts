@@ -20,11 +20,11 @@ function assertPuzzleClientAgrees(
   offered: boolean,
   fail: (problem: string) => void
 ): void {
-  if (offered !== (game.client.puzzles !== undefined))
+  if (offered !== (game.client.puzzleFeed !== undefined))
     fail(
       offered
-        ? 'the game offers puzzles but its client has no puzzles part — give defineGameClient puzzles: { Board, … }'
-        : 'its client has a puzzles part but the game offers no puzzles — make the client with this definition as its shared'
+        ? 'the game offers puzzles but its client has no puzzleFeed part — give defineGameClient puzzleFeed: { Board, … }'
+        : 'its client has a puzzleFeed part but the game offers no puzzles — make the client with this definition as its shared'
     );
 }
 

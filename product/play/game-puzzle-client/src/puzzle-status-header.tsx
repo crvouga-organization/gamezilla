@@ -92,7 +92,7 @@ function attemptWords(props: PuzzleStatusHeaderProps): JSX.Element {
     <Narrative
       purpose="attempt"
       meaning={attemptMeaning(props)}
-      testId="chess-puzzle-status-label"
+      testId="puzzle-feed-status-label"
     >
       <Show
         when={
@@ -114,7 +114,7 @@ function attemptWords(props: PuzzleStatusHeaderProps): JSX.Element {
           <Phrase
             purpose="instruction"
             meaning={props.correct === true ? 'success' : undefined}
-            testId="chess-puzzle-your-move"
+            testId="puzzle-feed-your-move"
             dataSet={{ correct: String(props.correct === true) }}
           >
             {yourTurnLabel(side(), props.correct === true)}
@@ -139,7 +139,7 @@ export function PuzzleStatusHeader(
   props: PuzzleStatusHeaderProps
 ): JSX.Element {
   return (
-    <Section purpose="scoreboard" testId="chess-puzzle-status-row">
+    <Section purpose="scoreboard" testId="puzzle-feed-status-row">
       <Section purpose="score">
         <Show when={marked(props)} fallback={attemptWords(props)}>
           <Signal event="attempt" attempt={shownKind(props)} />

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
-import { packProgress } from '@product/game-puzzle-shared/pack-progress';
+import { packProgress } from '@product/game-puzzle-shared/puzzle-pack-progress';
 import { markWritten } from '@product/moderation-shared/user-written';
 
 const edition = (

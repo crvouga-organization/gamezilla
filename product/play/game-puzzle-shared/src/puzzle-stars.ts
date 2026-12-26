@@ -1,4 +1,4 @@
-import type { PuzzleMoveTarget } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleMoveTarget } from '@platform/turn-game-shared/game-puzzle-packs';
 
 export type PuzzleStars = 1 | 2 | 3;
 

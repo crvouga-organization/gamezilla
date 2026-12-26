@@ -95,10 +95,10 @@
   "category": "client",
   "gameApi": [
     "catalogue-load-client",
-    "content-attempt-story.example",
     "content-builder-story.example",
-    "puzzle-client",
-    "puzzle-content-client",
+    "puzzle-feed-client",
+    "puzzle-pack-attempt-story.example",
+    "puzzle-packs-client",
     "puzzle-screen-story.example"
   ],
   "language": "typescript"

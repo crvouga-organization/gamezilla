@@ -40,7 +40,7 @@ test('a cached pack starts its pinned puzzle with only the puzzle revision cache
       attemptId: string
     ) =>
       fixture.db.transaction((tx) =>
-        startPuzzleAttemptMutation(fixture.puzzleContents).run(
+        startPuzzleAttemptMutation(fixture.puzzlePacksCatalog).run(
           { tx, env: fixture.env },
           {
             revisionId,

@@ -11,7 +11,7 @@ import {
   PUZZLE_POOL_BAND_ROW_LIMIT,
   PUZZLE_POOL_NEAREST_ROW_LIMIT,
   PUZZLE_POOL_RATING_CEILING,
-} from './feed-config';
+} from './puzzle-feed-config';
 import {
   isPuzzleNamespace,
   puzzleNamespaceCondition,
@@ -22,7 +22,7 @@ const namespaceParam = z
   .refine(isPuzzleNamespace, 'not a puzzle namespace')
   .default('');
 
-export const chessPuzzlePool = defineQuery({
+export const puzzleFeedPoolQuery = defineQuery({
   name: 'chessPuzzlePool',
   params: z
     .object({
@@ -87,7 +87,7 @@ function nearestRank(
   return aid < bid ? -1 : aid > bid ? 1 : 0;
 }
 
-export const chessPuzzleNearest = defineQuery({
+export const puzzleFeedNearestQuery = defineQuery({
   name: 'chessPuzzleNearest',
   params: z.object({
     rating: z.number().int().min(0).max(PUZZLE_POOL_RATING_CEILING).default(0),

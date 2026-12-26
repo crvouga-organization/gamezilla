@@ -49,7 +49,7 @@ const meta = {
             title={game.title}
             subtitle={game.caption}
             lesson={game.lesson}
-            cues={game.puzzleContent?.cues ?? game.presentation?.cues}
+            cues={game.puzzlePacks?.cues ?? game.presentation?.cues}
             choices={[]}
             place={place()}
             onOpen={setPlace}
@@ -261,7 +261,7 @@ function classroom(
       <ClassroomView
         title={game.title}
         lesson={shown.lesson}
-        cues={game.puzzleContent?.cues ?? game.presentation?.cues}
+        cues={game.puzzlePacks?.cues ?? game.presentation?.cues}
         room={shown.room}
       />
     );

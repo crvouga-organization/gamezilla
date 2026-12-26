@@ -11,7 +11,7 @@ import {
   useContentGame,
   useContentPlace,
 } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import { PackBuilder } from '@product/puzzle-pack-builder-client/pack-builder';
 import {
@@ -63,7 +63,7 @@ function AuthorUnavailable(props: {
 }
 
 function useAuthorDenial(
-  data: ReturnType<typeof useContentLibraryState>,
+  data: ReturnType<typeof usePuzzlePacksLibraryState>,
   document: Accessor<ContentDocument | undefined>
 ) {
   const decision = useDecision(PERMISSION.puzzlesEditContent, () => ({
@@ -77,7 +77,7 @@ function useAuthorDenial(
 }
 
 function authorStatus(
-  data: ReturnType<typeof useContentLibraryState>,
+  data: ReturnType<typeof usePuzzlePacksLibraryState>,
   document: ContentDocument | undefined,
   initial: ContentDraft | null
 ): ContentAuthorScreenViewProps['status'] {
@@ -92,7 +92,7 @@ export function ContentAuthorScreen(props: {
   documentId: string;
 }): JSX.Element {
   const game = useContentGame();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const document = createMemo(() =>
     data
       .content()

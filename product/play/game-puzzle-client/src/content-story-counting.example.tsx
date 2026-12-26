@@ -1,13 +1,13 @@
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { CountingTrack } from '@product/game-board-ui-client/diagrams';
 import type {
-  PuzzleContentClient,
   PuzzleEditorProps,
-  PuzzlePlayerProps,
-} from '@product/puzzle-draft-client/puzzle-content-client';
+  PuzzlePackPlayerProps,
+  PuzzlePacksClient,
+} from '@product/puzzle-draft-client/puzzle-packs-client';
 import { StoryCountingPreview } from '@product/puzzle-workspace-client/content-story.example';
 import type { JSX } from '@solidjs/web';
 
@@ -21,7 +21,7 @@ const NO_TARGET = {
   issues: [{ code: 'TARGET_REQUIRED', message: 'Choose a target first.' }],
 } as const;
 
-export const COUNTING_CONTENT: PuzzleContent = {
+export const COUNTING_CONTENT: PuzzlePacks = {
   rulesVersion: 1,
   daily: [
     {
@@ -53,7 +53,7 @@ export const COUNTING_CONTENT: PuzzleContent = {
   }),
 };
 
-function CountingPlayer(props: PuzzlePlayerProps): JSX.Element {
+function CountingPlayer(props: PuzzlePackPlayerProps): JSX.Element {
   const step = (size: number, label: string) => (
     <Action
       purpose="alternative"
@@ -94,7 +94,7 @@ function CountingEditor(props: PuzzleEditorProps): JSX.Element {
   );
 }
 
-export const COUNTING_CLIENT: PuzzleContentClient = {
+export const COUNTING_CLIENT: PuzzlePacksClient = {
   cues: () => [],
   Player: CountingPlayer,
   Preview: StoryCountingPreview,

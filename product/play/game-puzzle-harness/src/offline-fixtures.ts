@@ -4,8 +4,8 @@ import { completeExampleAttempt, rememberAttempt } from './attempt-fixtures';
 import { createDraftFor, saveContentEditor } from './content-actions';
 import type { ContentHarness } from './content-system';
 import { disconnectContentDevice } from './offline-actions';
-import { arrangePackFor, arrangePublishedPuzzle } from './pack-fixtures';
-import { openPackFor, startPackPuzzleFor } from './pack-play-actions';
+import { arrangePackFor, arrangePublishedPuzzle } from './puzzle-pack-fixtures';
+import { openPackFor, startPackPuzzleFor } from './puzzle-pack-play-actions';
 
 export const arrangeOfflineDraft = defineAction({
   pool: false,

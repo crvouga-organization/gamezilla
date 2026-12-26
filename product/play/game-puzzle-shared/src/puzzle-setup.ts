@@ -1,5 +1,5 @@
-import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import type {
   GameRules,
   GameSide,
@@ -8,7 +8,7 @@ import type {
 
 export type PuzzleGame = {
   readonly rules: GameRules;
-  readonly puzzles: PuzzlesCapability;
+  readonly puzzles: PuzzleFeedCapability;
 };
 
 export type PlayedPuzzleAction = {
@@ -35,7 +35,7 @@ export function playPuzzleAction(
   return played === null ? null : { action: canonical, played };
 }
 
-export type PuzzleSetup =
+export type PuzzleLineSetup =
   | {
       readonly kind: 'ready';
       readonly solveIdx: 0 | 1;
@@ -49,7 +49,7 @@ export function setupPuzzle(
   game: PuzzleGame,
   position: string,
   line: readonly string[]
-): PuzzleSetup {
+): PuzzleLineSetup {
   const setup = line[0];
   if (setup === undefined || !game.rules.recognizes(position))
     return { kind: 'invalid' };

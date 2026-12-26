@@ -6,7 +6,7 @@ import type {
   RoomState,
 } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { StartPuzzlePlay } from '@product/game-puzzle-shared/play-messages';
 import {

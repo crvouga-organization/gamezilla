@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
-import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   CatalogueSourceError,
   MAX_RECORD_BYTES,

@@ -25,15 +25,15 @@ export async function startChessPuzzle(ui: Driver): Promise<void> {
   await tap(ui, Handles.gameMenu('chess'));
   await tap(ui, Handles.gameChoice('puzzle'));
   await ui
-    .get(Handles.chessPuzzleStart)
+    .get(Handles.puzzleFeedStart)
     .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-  await tap(ui, Handles.chessPuzzleStart);
-  await expectVisible(ui, Handles.chessPuzzlePlayScreen);
+  await tap(ui, Handles.puzzleFeedStart);
+  await expectVisible(ui, Handles.puzzleFeedPlayScreen);
 }
 
 async function expectBoardLaidOut(ui: Driver): Promise<void> {
-  const frame = ui.get(Handles.chessPuzzleBoardFrame);
-  const board = ui.get(Handles.chessPuzzleBoard);
+  const frame = ui.get(Handles.puzzleFeedBoardFrame);
+  const board = ui.get(Handles.puzzleFeedBoard);
   for (let attempt = 0; attempt < BOARD_MEASURE_LIMIT; attempt += 1) {
     if (await frame.isVisible()) await frame.layout();
     if (
@@ -43,7 +43,7 @@ async function expectBoardLaidOut(ui: Driver): Promise<void> {
     )
       break;
   }
-  await expectVisible(ui, Handles.chessPuzzleBoard);
+  await expectVisible(ui, Handles.puzzleFeedBoard);
   const box = await board.layout();
   check(
     box !== null && box.width > 0 && box.height > 0,
@@ -53,9 +53,9 @@ async function expectBoardLaidOut(ui: Driver): Promise<void> {
 
 export async function expectPuzzlePlayable(ui: Driver): Promise<void> {
   await expectBoardLaidOut(ui);
-  await expectVisible(ui, Handles.chessPuzzleActionHint);
+  await expectVisible(ui, Handles.puzzleFeedActionHint);
   check(
-    !(await ui.get(Handles.chessPuzzleEmptyPool).isVisible()),
+    !(await ui.get(Handles.puzzleFeedEmptyPool).isVisible()),
     'the puzzle pool is empty: no puzzle to play'
   );
 }

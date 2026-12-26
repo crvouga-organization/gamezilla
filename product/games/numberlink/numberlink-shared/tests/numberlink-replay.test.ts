@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
 import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import {
   numberlinkReplay,
   numberlinkReview,
@@ -9,7 +9,7 @@ import { routePacks } from '@product/numberlink-shared/numberlink-routes';
 import { TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 
 const definition = JSON.stringify(TWO_ROWS);
-const { rules } = numberlinkPuzzleContent;
+const { rules } = numberlinkPuzzlePacks;
 
 test('review reuses the validated drawing and rejects changed input', () => {
   const saved = JSON.stringify(TWO_ROWS_SOLUTION);

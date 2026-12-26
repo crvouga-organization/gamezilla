@@ -10,7 +10,7 @@ import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 import { attemptView } from './puzzle-fixture-views';
-import { StageProviders } from './puzzle-stage-providers';
+import { StageProviders } from './puzzle-practice/puzzle-feed/puzzle-feed-stage-providers';
 
 afterEach(cleanup);
 

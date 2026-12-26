@@ -14,16 +14,16 @@ function dummyGame(id: string): GameDefinition {
 
 describe('game plugin contract: puzzle content and composition', () => {
   test('the two registries agree on independent puzzle rendering', () => {
-    const shared = { id: 'a', puzzleContent: {} };
+    const shared = { id: 'a', puzzlePacks: {} };
     const part = { Player: () => null };
     expect(() =>
-      assertMatchingGameIds([shared], [{ id: 'a', puzzleContent: part }])
+      assertMatchingGameIds([shared], [{ id: 'a', puzzlePacks: part }])
     ).not.toThrow();
     expect(() => assertMatchingGameIds([shared], [{ id: 'a' }])).toThrow(
-      'has no puzzleContent part'
+      'has no puzzlePacks part'
     );
     expect(() =>
-      assertMatchingGameIds([{ id: 'a' }], [{ id: 'a', puzzleContent: part }])
+      assertMatchingGameIds([{ id: 'a' }], [{ id: 'a', puzzlePacks: part }])
     ).toThrow('offers no puzzle content');
   });
   test('composition reserves legacy namespaces for its one designated definition', () => {
@@ -71,7 +71,7 @@ describe('game plugin contract: registry ids', () => {
   });
 });
 
-describe('game plugin contract: client registry alignment and puzzles parts', () => {
+describe('game plugin contract: client registry alignment and puzzleFeed parts', () => {
   test('shared and client registries must line up by id, saying which entry to fix', () => {
     expect(() =>
       assertMatchingGameIds(
@@ -99,22 +99,22 @@ describe('game plugin contract: client registry alignment and puzzles parts', ()
     );
   });
 
-  test('a client has a puzzles part exactly when its game offers puzzles, saying which entry to fix', () => {
+  test('a client has a puzzleFeed part exactly when its game offers puzzles, saying which entry to fix', () => {
     const offering = {
       id: 'a',
       registration: { capabilities: { puzzles: { namespace: 'a/' } } },
     };
     const part = { Board: () => null };
     expect(() =>
-      assertMatchingGameIds([offering], [{ id: 'a', puzzles: part }])
+      assertMatchingGameIds([offering], [{ id: 'a', puzzleFeed: part }])
     ).not.toThrow();
     expect(() => assertMatchingGameIds([offering], [{ id: 'a' }])).toThrow(
-      'game registry: "a" offers puzzles but GAME_CLIENT_DEFINITIONS[0] has no puzzles part — give its defineGameClient a puzzles part (its board), made with this definition as its shared'
+      'game registry: "a" offers puzzles but GAME_CLIENT_DEFINITIONS[0] has no puzzleFeed part — give its defineGameClient a puzzleFeed part (its board), made with this definition as its shared'
     );
     expect(() =>
-      assertMatchingGameIds([dummyGame('a')], [{ id: 'a', puzzles: part }])
+      assertMatchingGameIds([dummyGame('a')], [{ id: 'a', puzzleFeed: part }])
     ).toThrow(
-      'game registry: GAME_CLIENT_DEFINITIONS[0] ("a") has a puzzles part but GAME_DEFINITIONS[0] offers no puzzles — register the definition its client was made with'
+      'game registry: GAME_CLIENT_DEFINITIONS[0] ("a") has a puzzleFeed part but GAME_DEFINITIONS[0] offers no puzzles — register the definition its client was made with'
     );
   });
 });

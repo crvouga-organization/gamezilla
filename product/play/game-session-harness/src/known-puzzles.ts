@@ -1,8 +1,8 @@
 import {
+  type PuzzleFeedCapability,
   type PuzzleRecord,
-  type PuzzlesCapability,
   puzzleLineLayout,
-} from '@platform/turn-game-shared/game-puzzles';
+} from '@platform/turn-game-shared/game-puzzle-feed';
 import type {
   GameRules,
   GameSide,
@@ -37,7 +37,7 @@ type Fail = (problem: string) => void;
 
 function solverMovesOf(
   line: readonly string[],
-  puzzles: Pick<PuzzlesCapability, 'lineMode'>
+  puzzles: Pick<PuzzleFeedCapability, 'lineMode'>
 ): readonly string[] {
   const layout = puzzleLineLayout(puzzles);
   return line.filter(

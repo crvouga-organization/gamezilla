@@ -6,8 +6,8 @@ import { StudyPosition } from '@product/game-companion-client/review';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, onCleanup, Show } from 'solid-js';
-import type { PuzzleBoardMarks } from './puzzle-client';
-import { usePuzzleGame } from './puzzle-game-context';
+import type { PuzzleBoardMarks } from './puzzle-feed-client';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { PuzzleMoveHistory } from './puzzle-move-history';
 import { PuzzleReviewTest } from './puzzle-review-test';
 import { usePuzzleMoveWriting } from './use-puzzle-notation';
@@ -32,7 +32,7 @@ function ReviewBoardSurface(props: {
       <Board
         onBrowse={client.supportsMoveBrowsing ? model.onNavigate : undefined}
         mode="review"
-        testId="chess-puzzle-review-board"
+        testId="puzzle-feed-review-board"
         position={model.displayPosition()}
         orientation={model.orientation()}
         interactive={false}
@@ -50,11 +50,14 @@ function ReviewBoardSurface(props: {
   );
 }
 
-type ReviewedPuzzle = { readonly fen: string; readonly moves: string };
+type ReviewedPuzzle = {
+  readonly initialPosition: string;
+  readonly moves: string;
+};
 
 /** A review is of one puzzle: another puzzle is another board. */
 export function PuzzleReviewBoard(props: {
-  fen: string;
+  initialPosition: string;
   moves: string;
   reviewCursor: PuzzleReviewCursor;
   scope: 'statistics' | 'review';
@@ -62,8 +65,14 @@ export function PuzzleReviewBoard(props: {
   actions?: JSX.Element;
 }): JSX.Element {
   const puzzle = createMemo(
-    (): ReviewedPuzzle => ({ fen: props.fen, moves: props.moves }),
-    { equals: (a, b) => a.fen === b.fen && a.moves === b.moves }
+    (): ReviewedPuzzle => ({
+      initialPosition: props.initialPosition,
+      moves: props.moves,
+    }),
+    {
+      equals: (a, b) =>
+        a.initialPosition === b.initialPosition && a.moves === b.moves,
+    }
   );
   return (
     <Show when={puzzle()} keyed>
@@ -154,14 +163,18 @@ function PuzzleReview(props: {
   companionId: string | undefined;
   actions?: JSX.Element;
 }): JSX.Element {
-  const { fen, moves } = props.puzzle;
-  const model = usePuzzleReviewBoard(fen, moves, props.reviewCursor);
+  const { initialPosition, moves } = props.puzzle;
+  const model = usePuzzleReviewBoard(
+    initialPosition,
+    moves,
+    props.reviewCursor
+  );
   const writing = usePuzzleMoveWriting();
   onCleanup(
     registerFeedbackContext({
-      name: 'chess-puzzle-review',
+      name: 'puzzle-feed-review',
       collect: () => ({
-        initialPosition: fen,
+        initialPosition,
         solutionMoves: moves,
         displayPosition: model.displayPosition(),
         solveIndex: model.solveIdx(),
@@ -191,7 +204,7 @@ function PuzzleReview(props: {
       }}
       scope={props.scope}
       actions={props.actions}
-      testId={Handles.chessPuzzleBoardFrame}
+      testId={Handles.puzzleFeedBoardFrame}
       moves={<ReviewFooter model={model} writing={writing} />}
     >
       <ReviewBoardSurface model={model} />

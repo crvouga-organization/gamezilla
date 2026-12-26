@@ -3,7 +3,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import { ContentPackItemRow } from '@product/puzzle-pack-builder-client/content-pack-editor-view';
+import { PuzzlePackItemRow } from '@product/puzzle-pack-builder-client/puzzle-pack-editor-view';
 import type { ContentBuilderStanding } from '@product/puzzle-publication-client/content-builder-standing';
 import type { ContentPublicationControlsViewProps } from '@product/puzzle-publication-client/content-publication-controls-view';
 import type { ContentAuthorScreenViewProps } from '@product/puzzle-workspace-client/content-author-screen-view';
@@ -78,7 +78,7 @@ export function row(
   onOpen: () => void = () => undefined
 ): JSX.Element {
   return (
-    <ContentPackItemRow
+    <PuzzlePackItemRow
       id={id}
       position={first ? 1 : 2}
       title={`Puzzle ${id}`}

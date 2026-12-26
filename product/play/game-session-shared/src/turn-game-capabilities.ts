@@ -1,4 +1,4 @@
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { TurnGameCapabilities } from '@platform/turn-game-shared/game-rules';
 import {
   BOT_DIFFICULTIES,

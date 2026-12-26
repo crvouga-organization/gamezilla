@@ -12,7 +12,7 @@ export function PuzzleClockLabel(props: {
 }): JSX.Element {
   return (
     <Show when={props.elapsedMs !== null}>
-      <Section purpose="attribute" testId="chess-puzzle-clock">
+      <Section purpose="attribute" testId="puzzle-clock">
         <Signal event="elapsed" />
         <Narrative purpose="clock">
           {formatPuzzleClock(props.elapsedMs ?? 0)}

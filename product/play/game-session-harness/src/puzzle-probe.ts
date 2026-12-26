@@ -40,7 +40,7 @@ export async function readPuzzleProbe(
 ): Promise<PuzzleProbe | null> {
   try {
     const ui = await actorUi(s, actorId);
-    const raw = stripProbe(await ui.get(Handles.chessPuzzleTestDebug).text());
+    const raw = stripProbe(await ui.get(Handles.puzzleFeedTestDebug).text());
     return parsePuzzleProbe(raw);
   } catch {
     return null;
@@ -68,7 +68,7 @@ export async function readPuzzleBoardPosition(
   try {
     const ui = await actorUi(s, actorId);
     const position = stripProbe(
-      await ui.get(Handles.chessPuzzleTestFen).text()
+      await ui.get(Handles.puzzleFeedTestPosition).text()
     );
     return position.length > 0 ? position : null;
   } catch {
@@ -83,7 +83,7 @@ export async function readPuzzleBoardFacing(
   try {
     const ui = await actorUi(s, actorId);
     const text = stripProbe(
-      await ui.get(Handles.chessPuzzleBoardOrientation).text()
+      await ui.get(Handles.puzzleFeedBoardOrientation).text()
     );
     return text === 'white' || text === 'black' ? text : null;
   } catch {
@@ -122,7 +122,7 @@ export async function readPuzzleWatch(
   try {
     const ui = await actorUi(s, actorId);
     const raw = stripProbe(
-      await ui.get(Handles.chessPuzzleTestSpectator).text()
+      await ui.get(Handles.puzzleFeedTestSpectator).text()
     );
     const fields: Record<string, string> = {};
     for (const part of raw.split(' ')) {
@@ -152,7 +152,7 @@ export async function readPickField(
     const controls =
       s.actors.get(actorId)?.browser?.documentControls(() => WAIT_MS) ?? ui;
     const raw = stripProbe(
-      await controls.get(Handles.chessPuzzlePickStatus).text()
+      await controls.get(Handles.puzzleFeedPickStatus).text()
     );
     for (const token of raw.split(/\s+/))
       if (token.startsWith(`${key}=`)) return token.slice(key.length + 1);
@@ -192,7 +192,7 @@ export async function isPuzzleSolved(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const result = ui.get(Handles.chessPuzzleSummary);
+  const result = ui.get(Handles.puzzleFeedSummary);
   if (
     (await result.isVisible()) &&
     (await result.attribute('data-outcome')) === 'solved'

@@ -32,7 +32,7 @@ test('the publication transaction rechecks title, game details and ownership bef
     });
     await expect(
       db.transaction((tx) =>
-        publish(fixture.puzzleContents).run(
+        publish(fixture.puzzlePacksCatalog).run(
           { tx, env },
           { documentId: 'river', draftId: 'river-first' }
         )
@@ -47,7 +47,7 @@ test('the publication transaction rechecks title, game details and ownership bef
     const bob = { ...env, actorId: 'bob', deviceId: 'bob-phone' };
     await expect(
       db.transaction((tx) =>
-        publish(fixture.puzzleContents).run(
+        publish(fixture.puzzlePacksCatalog).run(
           { tx, env: bob },
           { documentId: 'valley', draftId: 'valley-first' }
         )
@@ -57,7 +57,7 @@ test('the publication transaction rechecks title, game details and ownership bef
     await createContentFixture(fixture, { id: 'untitled', title: '' });
     await expect(
       db.transaction((tx) =>
-        publish(fixture.puzzleContents).run(
+        publish(fixture.puzzlePacksCatalog).run(
           { tx, env },
           { documentId: 'untitled', draftId: 'untitled-first' }
         )
@@ -99,7 +99,7 @@ test('a pack stores its ordered edition references independently of later puzzle
       )
     );
     await db.transaction((tx) =>
-      publish(fixture.puzzleContents).run(
+      publish(fixture.puzzlePacksCatalog).run(
         { tx, env },
         { documentId: 'river', draftId: 'river-next' }
       )
@@ -129,7 +129,7 @@ test('a valid flag or an incomplete witness cannot authorize invalid publication
     const { db, env } = fixture;
     await createContentFixture(fixture, { id: 'river', title: 'River' });
     await db.transaction((tx) =>
-      validate(fixture.puzzleContents).run(
+      validate(fixture.puzzlePacksCatalog).run(
         { tx, env },
         { documentId: 'river', draftId: 'river-first' }
       )
@@ -147,7 +147,7 @@ test('a valid flag or an incomplete witness cannot authorize invalid publication
     );
     await expect(
       db.transaction((tx) =>
-        publish(fixture.puzzleContents).run(
+        publish(fixture.puzzlePacksCatalog).run(
           { tx, env },
           { documentId: 'river', draftId: 'invalid-draft' }
         )
@@ -155,7 +155,7 @@ test('a valid flag or an incomplete witness cannot authorize invalid publication
     ).rejects.toMatchObject({ code: 'PUZZLE_PUBLICATION_INVALID' });
     await createContentFixture(fixture, { id: 'valley', title: 'Valley' });
     await db.transaction((tx) =>
-      startPuzzlePlaytestMutation(fixture.puzzleContents).run(
+      startPuzzlePlaytestMutation(fixture.puzzlePacksCatalog).run(
         { tx, env },
         {
           documentId: 'valley',
@@ -167,7 +167,7 @@ test('a valid flag or an incomplete witness cannot authorize invalid publication
     );
     await expect(
       db.transaction((tx) =>
-        publish(fixture.puzzleContents).run(
+        publish(fixture.puzzlePacksCatalog).run(
           { tx, env },
           {
             documentId: 'valley',

@@ -4,7 +4,7 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Quantity } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
-import type { PuzzleFeedMode } from '@product/game-puzzle-shared/feed-config';
+import type { PuzzleFeedMode } from '@product/game-puzzle-shared/puzzle-feed-config';
 import {
   clampPuzzleFeedAutoOffset,
   clampPuzzleFeedRating,
@@ -13,13 +13,13 @@ import {
   PUZZLE_FEED_AUTO_OFFSET_STEP,
   PUZZLE_FEED_RATING_MAX,
   PUZZLE_FEED_RATING_MIN,
-} from '@product/game-puzzle-shared/feed-config';
+} from '@product/game-puzzle-shared/puzzle-feed-config';
 import { PUZZLE_RATING_DEFAULT } from '@product/game-puzzle-shared/rating';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
+import type { PuzzleFeedSettingsModel } from './puzzle-feed-play-screen-model';
 
 const CUSTOM_RATING_STEP = 50;
 
@@ -42,12 +42,12 @@ function TargetMode(props: { readonly feed: FeedProps }): JSX.Element {
         {
           key: 'auto',
           label: t`Automatic (${rating()})`,
-          testid: Handles.chessPuzzleFeedModeSegment('auto'),
+          testid: Handles.puzzleFeedModeSegment('auto'),
         },
         {
           key: 'custom',
           label: t`Custom`,
-          testid: Handles.chessPuzzleFeedModeSegment('custom'),
+          testid: Handles.puzzleFeedModeSegment('custom'),
         },
       ]}
     />
@@ -61,7 +61,7 @@ export function FeedTargetSummary(props: {
     <Narrative
       purpose="annotation"
       update="event"
-      testId={Handles.chessPuzzleFeedTarget}
+      testId={Handles.puzzleFeedTarget}
     >
       <Trans>Target rating: {props.rating}</Trans>
     </Narrative>
@@ -85,7 +85,7 @@ function TargetStepper(props: { readonly feed: FeedProps }): JSX.Element {
           min={PUZZLE_FEED_RATING_MIN}
           max={PUZZLE_FEED_RATING_MAX}
           step={CUSTOM_RATING_STEP}
-          testId="chess-puzzle-feed-custom-rating"
+          testId="puzzle-feed-custom-rating"
         />
       }
     >
@@ -102,7 +102,7 @@ function TargetStepper(props: { readonly feed: FeedProps }): JSX.Element {
           min={PUZZLE_FEED_AUTO_OFFSET_MIN}
           max={PUZZLE_FEED_AUTO_OFFSET_MAX}
           step={PUZZLE_FEED_AUTO_OFFSET_STEP}
-          testId="chess-puzzle-feed-offset"
+          testId="puzzle-feed-offset"
         />
         <FeedTargetSummary rating={props.feed.feed.target} />
       </Section>

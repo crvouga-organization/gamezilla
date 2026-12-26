@@ -35,7 +35,9 @@ export type ContentBuilderPlace =
 
 type ContentEditionPlace = { readonly screen: 'edition' };
 
-export type ContentAttemptPlace = { readonly screen: 'attempt' | 'progress' };
+export type PuzzlePackAttemptPlace = {
+  readonly screen: 'attempt' | 'progress';
+};
 
 export type ContentStagePlace = {
   readonly play: ContentPlayPlace;
@@ -43,7 +45,7 @@ export type ContentStagePlace = {
   readonly history: ContentHistoryPlace;
   readonly builder: ContentBuilderPlace;
   readonly edition: ContentEditionPlace;
-  readonly attempt: ContentAttemptPlace;
+  readonly attempt: PuzzlePackAttemptPlace;
 };
 
 export type ContentPlace = ContentStagePlace[ContentStage];

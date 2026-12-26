@@ -2,7 +2,7 @@ import { defineTable } from '@platform/db-schema-shared/define-table';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import { CONTENT_TABLES } from './content-tables';
 
-const chessPuzzles = defineTable({
+const puzzleFeedTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzles',
   columns: {
@@ -24,7 +24,7 @@ const chessPuzzles = defineTable({
   ],
 });
 
-const chessPuzzleProfiles = defineTable({
+const puzzleFeedProfilesTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_profiles',
   columns: {
@@ -36,7 +36,7 @@ const chessPuzzleProfiles = defineTable({
   },
 });
 
-export const chessPuzzleRatingEvents = defineTable({
+export const puzzleFeedRatingEventsTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_rating_events',
   columns: {
@@ -55,7 +55,7 @@ export const chessPuzzleRatingEvents = defineTable({
   indexes: [['owner_id', 'outcome', 'at']],
 });
 
-const chessPuzzleInteractions = defineTable({
+const puzzleFeedInteractionsTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_interactions',
   columns: {
@@ -87,7 +87,7 @@ const chessPuzzleInteractions = defineTable({
   ],
 });
 
-const chessPuzzleFeedSettings = defineTable({
+const puzzleFeedSettingsTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_feed_settings',
   columns: {
@@ -98,13 +98,13 @@ const chessPuzzleFeedSettings = defineTable({
 
 export const PUZZLE_TABLES = [
   ...CONTENT_TABLES,
-  chessPuzzles,
-  chessPuzzleProfiles,
-  chessPuzzleFeedSettings,
-  chessPuzzleRatingEvents,
-  chessPuzzleInteractions,
+  puzzleFeedTable,
+  puzzleFeedProfilesTable,
+  puzzleFeedSettingsTable,
+  puzzleFeedRatingEventsTable,
+  puzzleFeedInteractionsTable,
 ] as const;
 
 export const puzzleStores = {
-  ratingEvents: chessPuzzleRatingEvents.name,
+  ratingEvents: puzzleFeedRatingEventsTable.name,
 } as const;

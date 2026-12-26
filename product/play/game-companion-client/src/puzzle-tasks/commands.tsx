@@ -60,7 +60,7 @@ function HintButton(props: {
       task={revealing() ? 'reveal' : 'hint'}
       disabled={props.slot.disabled}
       run={() => props.onHint()}
-      dataSet={{ testid: 'chess-puzzle-action-hint' }}
+      dataSet={{ testid: 'puzzle-feed-action-hint' }}
     />
   );
 }
@@ -88,7 +88,7 @@ function SolutionButton(props: {
       task="reveal"
       disabled={props.slot.disabled}
       run={() => props.onSolution()}
-      dataSet={{ testid: 'chess-puzzle-action-solution' }}
+      dataSet={{ testid: 'puzzle-feed-action-solution' }}
     />
   );
 }
@@ -124,7 +124,7 @@ function RetryButton(props: {
       task="retry"
       disabled={props.slot.type === 'action' && props.slot.disabled}
       run={() => props.onRetry()}
-      dataSet={{ testid: 'chess-puzzle-action-retry' }}
+      dataSet={{ testid: 'puzzle-feed-action-retry' }}
     />
   );
 }
@@ -144,7 +144,7 @@ function NextButton(props: {
       }
       task="advance"
       run={() => props.onNext()}
-      dataSet={{ testid: 'chess-puzzle-action-next' }}
+      dataSet={{ testid: 'puzzle-feed-action-next' }}
     />
   );
 }
@@ -209,7 +209,7 @@ export function PuzzleSkipButton(props: {
       task="skip"
       disabled={props.disabled}
       run={() => props.onSkip()}
-      dataSet={{ testid: 'chess-puzzle-action-skip' }}
+      dataSet={{ testid: 'puzzle-feed-action-skip' }}
     />
   );
 }

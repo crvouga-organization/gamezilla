@@ -1,8 +1,8 @@
 import {
   discoverContent,
-  readContentLibrary,
+  readPuzzlePacksLibrary,
   workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 
@@ -10,9 +10,9 @@ export async function publicationRecoveryState(s: ContentHarness) {
   const packId = s.selectedPacks.get('alice:phone') ?? '';
   const puzzleId = s.documents.get('River');
   const [phone, tablet, reader] = await Promise.all([
-    readContentLibrary(contentClient(s, 'alice:phone').db),
-    readContentLibrary(contentClient(s, 'alice:tablet').db),
-    readContentLibrary(contentClient(s, 'bob:phone').db),
+    readPuzzlePacksLibrary(contentClient(s, 'alice:phone').db),
+    readPuzzlePacksLibrary(contentClient(s, 'alice:tablet').db),
+    readPuzzlePacksLibrary(contentClient(s, 'bob:phone').db),
   ]);
   const discoverable = discoverContent(reader, 'counting').some(
     (edition) => edition.document_id === packId

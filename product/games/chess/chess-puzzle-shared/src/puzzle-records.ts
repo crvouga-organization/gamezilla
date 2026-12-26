@@ -1,4 +1,4 @@
-import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { PuzzleValidation } from './puzzle-validation';
 import { validatePuzzleFields } from './puzzle-validation';
 

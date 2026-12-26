@@ -2,12 +2,12 @@ import type {
   GameBoardProps,
   GameSimulationControls,
 } from '@platform/turn-game-shared/game-presentation';
+import type { PuzzleRules } from '@platform/turn-game-shared/game-puzzle-packs';
 import type {
   GameRules,
   GameSide,
 } from '@platform/turn-game-shared/game-rules';
-import type { PuzzleRules } from '@platform/turn-game-shared/puzzle-content';
-import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import type { JSX } from '@solidjs/web';
 
 export type PracticeBoardProps = {
@@ -201,7 +201,7 @@ export function turnLessonSequence(
 export function puzzleLessonStep(
   rules: PuzzleRules,
   Player: (
-    props: PuzzlePlayerProps & {
+    props: PuzzlePackPlayerProps & {
       readonly onLeave: () => void;
     }
   ) => JSX.Element,

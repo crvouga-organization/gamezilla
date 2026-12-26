@@ -15,12 +15,12 @@ import {
   arrangePackPuzzle,
   createPackDraft,
   createPuzzleInPack,
-} from '@product/game-puzzle-harness/pack-actions';
+} from '@product/game-puzzle-harness/puzzle-pack-actions';
 import {
   keptPackOrderChoices,
   packDraftDetails,
   workingPackOrder,
-} from '@product/game-puzzle-harness/pack-observations';
+} from '@product/game-puzzle-harness/puzzle-pack-observations';
 import { Given, Then, When } from './world';
 
 Given(

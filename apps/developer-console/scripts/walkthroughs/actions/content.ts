@@ -1,5 +1,4 @@
 import { expect } from '@playwright/test';
-import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
 import {
   type JourneyHost,
   spaceLinkFromLocation,
@@ -8,6 +7,7 @@ import {
   observeEarlierNumberlink,
   reviseNumberlinkJourney,
 } from '@product/app-shell-harness/numberlink-revision-journey';
+import { openPuzzlePacksLibrary } from '@product/app-shell-harness/puzzle-packs-library-navigation';
 import {
   keepSokobanWorkOffline,
   observePublicationWaiting,
@@ -42,7 +42,7 @@ export async function starter(d: Director, game: Game) {
     'Choose the starter pack',
     'A new player can start the first challenge',
     async () => {
-      await openContentLibrary(a.ui, game, 'play');
+      await openPuzzlePacksLibrary(a.ui, game, 'play');
       await a.hit('content-bundled-bundled:' + game + ':' + id);
       await a.see('content-pack-next');
       await a.see('content-pack-progress', '0 of');

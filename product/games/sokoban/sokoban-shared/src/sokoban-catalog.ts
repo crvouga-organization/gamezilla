@@ -1,4 +1,4 @@
-import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import boxoban from './catalog/boxoban.json';
 import warehouses from './catalog/warehouses.json';
 

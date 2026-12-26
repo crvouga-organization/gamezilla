@@ -4,7 +4,7 @@ import {
   dailyDayOf,
   UTC_DAY_MS,
 } from '@platform/turn-game-shared/daily-puzzles';
-import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import { SeedBuiltInPacks } from '@product/puzzle-catalogue-server/seed-built-in-packs';
 import {
   changeAttemptFor,

@@ -44,7 +44,7 @@ const setup = {
   'vs-bot': 'game-session-start',
   'vs-human': 'game-session-create',
   matchmaking: 'multiplayer-find',
-  puzzles: Handles.chessPuzzleSetup,
+  'puzzle-feed': Handles.puzzleFeedSetup,
   'puzzle-packs': 'content-play-packs',
   'puzzle-build': 'content-create-puzzle',
 };

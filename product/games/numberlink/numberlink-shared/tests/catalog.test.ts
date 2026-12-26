@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { assertPuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { assertPuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   numberlinkCatalogSource as catalog,
   numberlinkCatalogPacks,
@@ -13,7 +13,7 @@ import {
   numberlinkAsciiBoard,
   parseNumberlinkNotation,
 } from '@product/numberlink-shared/numberlink-notation';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
 import { numberlinkSymmetryKey } from '@product/numberlink-shared/numberlink-symmetry';
 import { analyzeTsunagiQuality } from '@product/numberlink-shared/tsunagi-import';
@@ -70,9 +70,9 @@ test(
       );
     expect(numberlinkSeedPacks).toBe(numberlinkShippedPacks);
     expect(() =>
-      assertPuzzleContent(
+      assertPuzzlePacks(
         'numberlink',
-        numberlinkPuzzleContent,
+        numberlinkPuzzlePacks,
         numberlinkSeedPacks
       )
     ).not.toThrow();
@@ -85,7 +85,7 @@ test('every board is the canonical notation of a playable puzzle', () => {
     (puzzle) =>
       formatNumberlinkNotation(notationOf(puzzle.definition)) !==
         puzzle.definition ||
-      !numberlinkPuzzleContent.rules.validateDefinition(puzzle.definition).valid
+      !numberlinkPuzzlePacks.rules.validateDefinition(puzzle.definition).valid
   );
   expect(unreadable.map((puzzle) => puzzle.id)).toEqual([]);
 });

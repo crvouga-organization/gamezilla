@@ -514,5 +514,5 @@ export function PlaySession(props: Session): JSX.Element {
   );
 }
 export { SessionTerms } from './game-facts/index';
-export { PuzzleRunIntro, RoomPuzzleStage } from './room-puzzle';
+export { PuzzleChallengeIntro, RoomPuzzleStage } from './room-puzzle';
 export { Audience } from './spectator-indicator/index';

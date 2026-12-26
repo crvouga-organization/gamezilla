@@ -1,14 +1,14 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMyId } from '@product/auth-client/use-current-user';
-import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/feed-config';
-import { resolveEffectivePuzzleRating } from '@product/game-puzzle-shared/feed-config';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/puzzle-feed-config';
+import { resolveEffectivePuzzleRating } from '@product/game-puzzle-shared/puzzle-feed-config';
 import {
   buildPuzzleMatchedCountSql,
   buildPuzzleTotalCountSql,
   PUZZLE_NEXT_MAX_BAND,
-} from '@product/game-puzzle-shared/next-puzzle-selection';
+} from '@product/game-puzzle-shared/puzzle-feed-selection';
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { usePuzzleProfileRatings } from './use-puzzle-profile-ratings';
 
 export type PuzzleFeedPoolStats = {

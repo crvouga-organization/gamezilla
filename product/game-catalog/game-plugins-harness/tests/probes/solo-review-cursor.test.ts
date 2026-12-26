@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
-import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-feed-game-context';
 import {
   type PuzzleReviewBoardModel,
   usePuzzleReviewBoard,
@@ -44,7 +44,7 @@ function flushingModel(
 function openReview(initial: number | null = 2, probe: ReviewCase = SOLO_CASE) {
   const registered = probe.game.shared.turnGame;
   const puzzles = registered.capabilities.puzzles;
-  const client = probe.game.client.puzzles;
+  const client = probe.game.client.puzzleFeed;
   if (puzzles === undefined || client === undefined)
     throw new Error('Missing puzzle probe');
   const rules = createTurnGames([

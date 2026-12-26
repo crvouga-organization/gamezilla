@@ -1,4 +1,4 @@
 {
   "summary": "The reserved daily card kept its place while rules loaded, then grew when the puzzle title and countdown filled an empty details line. Published packs below it moved, and Health pack journeys failed layout stability. The details line now keeps a reserved height before the puzzle is known.",
-  "regressionTest": "product/play/game-puzzle-client/tests/content-library-daily-slot.test.tsx"
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-packs-library-daily-slot.test.tsx"
 }

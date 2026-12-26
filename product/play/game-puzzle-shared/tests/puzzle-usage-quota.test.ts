@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
 import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
@@ -21,8 +21,8 @@ const GUEST_ENV = {
   createId: () => 'unused',
 };
 
-const CATALOG = createPuzzleContentCatalog([
-  { id: 'pile', puzzleContent: pileContent() },
+const CATALOG = createPuzzlePacksCatalog([
+  { id: 'pile', puzzlePacks: pileContent() },
 ]);
 
 async function seedPublishedPuzzle(db: SqlTx): Promise<void> {

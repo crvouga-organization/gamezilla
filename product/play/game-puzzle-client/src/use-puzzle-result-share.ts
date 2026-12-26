@@ -1,7 +1,7 @@
 import type { Accessor } from 'solid-js';
 import { useDailyPuzzleStanding } from './puzzle-daily';
-import { usePuzzleGame } from './puzzle-game-context';
-import type { PuzzleShareModel } from './puzzle-play-screen-model';
+import { usePuzzleGame } from './puzzle-feed-game-context';
+import type { PuzzleShareModel } from './puzzle-feed-play-screen-model';
 import { useDailyShare } from './use-daily-share';
 import { useGameTitle } from './use-game-title';
 import { usePuzzleShare } from './use-puzzle-share';

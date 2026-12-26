@@ -3,7 +3,7 @@ import { labelInName } from '@platform/a11y-shared/name-rules';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { CountingTrack } from '@product/game-board-ui-client/diagrams';
-import { ContentPackEditorView } from '@product/puzzle-pack-builder-client/content-pack-editor-view';
+import { PuzzlePackEditorView } from '@product/puzzle-pack-builder-client/puzzle-pack-editor-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {
@@ -21,7 +21,7 @@ afterEach(cleanup);
 test("a pack's puzzles are listed in order, each with its tools and no play controls", () => {
   mount(() => (
     <TaskSession>
-      <ContentPackEditorView
+      <PuzzlePackEditorView
         readable
         onReturnToLibrary={() => undefined}
         count={2}
@@ -69,7 +69,7 @@ test('a pack row opens on a tap anywhere, its status a chip, the rest in one men
   mount(
     () => (
       <TaskSession>
-        <ContentPackEditorView
+        <PuzzlePackEditorView
           readable
           onReturnToLibrary={() => undefined}
           count={2}
@@ -177,7 +177,7 @@ for (const [size, name] of [
 test('filtering the catalogue keeps the ordered list in place and adds the selected revision', () => {
   const added: string[] = [];
   mount(() => (
-    <ContentPackEditorView
+    <PuzzlePackEditorView
       readable
       onReturnToLibrary={() => undefined}
       count={1}
@@ -212,7 +212,7 @@ test('a pack that does not open leads back to a kept copy, or out when there is 
   let left = 0;
   const unreadable = (onChooseCopy: (() => void) | undefined) =>
     mount(() => (
-      <ContentPackEditorView
+      <PuzzlePackEditorView
         readable={false}
         count={0}
         order={null}
@@ -240,7 +240,7 @@ test('the add action names the entire visible puzzle title and difficulty', () =
   const added: string[] = [];
   const [showBoard, setShowBoard] = createSignal(true);
   mount(() => (
-    <ContentPackEditorView
+    <PuzzlePackEditorView
       readable
       count={0}
       order={null}

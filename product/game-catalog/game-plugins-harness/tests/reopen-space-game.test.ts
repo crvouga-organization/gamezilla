@@ -64,8 +64,8 @@ test('reopening a space whose game changed on another device shows loading until
   await otherUi.get('space-use-this-device').tap();
   await s.apply(pickGame, other, game);
   await s.apply(openGameChoice, other, 'puzzle');
-  await otherUi.get(Handles.chessPuzzleStart).tap();
-  await otherUi.get(Handles.chessPuzzleBoardFrame).expect.visible();
+  await otherUi.get(Handles.puzzleFeedStart).tap();
+  await otherUi.get(Handles.puzzleFeedBoardFrame).expect.visible();
   await s.apply(focusActor, phone);
   using menus = watchForGameMenus(await s.read(actorPage, phone), game);
   const ui = await s.read(actorUi, phone);
@@ -76,7 +76,7 @@ test('reopening a space whose game changed on another device shows loading until
   expect(await s.read(visible, phone, [Handles.spaceLoading])).toBe(true);
   await s.apply(restoreRoomConnection, phone);
   await s.until(
-    (world) => visible(world, phone, [Handles.chessPuzzleBoardFrame]),
+    (world) => visible(world, phone, [Handles.puzzleFeedBoardFrame]),
     {
       pred: (shown) => shown,
       maxMs: 15_000,

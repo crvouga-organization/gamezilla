@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { NumberlinkEditorView } from '@product/numberlink-client/numberlink-editor';
 import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
 import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderNumberlink } from './numberlink-client-fixture';
@@ -12,7 +12,7 @@ const WRAP_BOARD = 'NL1:A1A/3/B1B;wrap=x';
 function playWrap(definition: string) {
   const [state, setState] = createSignal('{"paths":[]}');
   const act = (action: string) => {
-    const result = numberlinkPuzzleContent.rules.apply(
+    const result = numberlinkPuzzlePacks.rules.apply(
       definition,
       state(),
       action

@@ -1,9 +1,9 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import {
-  readContentLibrary,
-  workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
 import { contentBody } from '@product/game-puzzle-shared/content-types';
+import {
+  readPuzzlePacksLibrary,
+  workingContentDraft,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { fireEvent } from '@solidjs/testing-library';
 import { openBuilderDetails } from './builder-session';
@@ -29,11 +29,11 @@ export const createContentThroughScreen = defineAction<
       });
       const db = contentClient(s, clientId).db;
       await waitForContent(s, async () =>
-        (await readContentLibrary(db)).drafts.some(
+        (await readPuzzlePacksLibrary(db)).drafts.some(
           (draft) => storedText(draft.title) === title
         )
       );
-      const library = await readContentLibrary(db);
+      const library = await readPuzzlePacksLibrary(db);
       const doc = library.documents.find(
         (entry) =>
           storedText(workingContentDraft(library, entry.id)?.title) === title

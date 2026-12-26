@@ -1,4 +1,4 @@
 {
   "summary": "Production Health failed Numberlink and Sokoban pack journeys when a published pack card grew after its solved line arrived. The tap then missed the card, and the library measured a layout shift. Pack cards now keep that solved line from the first paint, even before progress is known.",
-  "regressionTest": "product/play/game-puzzle-client/tests/content-library-rows.test.tsx"
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-packs-library-rows.test.tsx"
 }

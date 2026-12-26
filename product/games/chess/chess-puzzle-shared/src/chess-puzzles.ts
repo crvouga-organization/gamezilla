@@ -1,7 +1,7 @@
 import type {
+  PuzzleFeedCapability,
   PuzzleRecord,
-  PuzzlesCapability,
-} from '@platform/turn-game-shared/game-puzzles';
+} from '@platform/turn-game-shared/game-puzzle-feed';
 import { isSquare } from '@product/chess-board-core-shared/geometry';
 import { isSamePosition } from '@product/chess-rules-shared/fen';
 import { applyUci } from '@product/chess-rules-shared/moves';
@@ -44,7 +44,7 @@ function positionKey(record: PuzzleRecord): string {
   return puzzlePositionKey(record.position.trim().split(/\s+/), line);
 }
 
-export const chessPuzzles: PuzzlesCapability = {
+export const chessPuzzles: PuzzleFeedCapability = {
   namespace: '',
   daily: chessDaily,
   content: {

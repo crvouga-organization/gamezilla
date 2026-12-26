@@ -98,7 +98,7 @@ test('editing published content wakes its author, while publication wakes discov
     expect(topics).toEqual(['user:alice']);
     const published = await fixture.db.transaction(async (tx) => {
       const wrapped = wrapMutationDb(tx, fixture.env);
-      await publishPuzzleContentMutation(fixture.puzzleContents).run(
+      await publishPuzzleContentMutation(fixture.puzzlePacksCatalog).run(
         { tx: wrapped.tx, env: fixture.env },
         {
           documentId: 'river',

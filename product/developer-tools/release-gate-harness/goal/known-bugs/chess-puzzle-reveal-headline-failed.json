@@ -1,4 +1,4 @@
 {
   "summary": "Revealing the f3-e5 lesson retained a Failed headline and failure badge.",
-  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-play-screen.test.tsx"
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-feed/puzzle-feed-play-screen.test.tsx"
 }

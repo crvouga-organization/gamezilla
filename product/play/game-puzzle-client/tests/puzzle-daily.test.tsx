@@ -19,7 +19,7 @@ import {
 } from '@product/game-puzzle-daily-shared/daily-results';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { mountSetup } from './puzzle-play-view-fixture';
+import { mountSetup } from './puzzle-practice/puzzle-feed/puzzle-feed-play-view-fixture';
 
 afterEach(cleanup);
 
@@ -100,9 +100,9 @@ test('setup protects pending play and routes resume, retry and replay to the sam
       );
     },
   });
-  const button = () => screen.getByTestId('chess-puzzle-daily');
-  const share = () => screen.getByTestId('chess-puzzle-daily-share');
-  const result = () => screen.getByTestId('chess-puzzle-daily-result');
+  const button = () => screen.getByTestId('puzzle-feed-daily');
+  const share = () => screen.getByTestId('puzzle-feed-daily-share');
+  const result = () => screen.getByTestId('puzzle-feed-daily-result');
   expect(button().hasAttribute('disabled')).toBe(true);
   setPending('a');
   flush();
@@ -146,7 +146,7 @@ test('a missing board cannot spend a start', () => {
       );
     },
   });
-  const button = screen.getByTestId('chess-puzzle-daily');
+  const button = screen.getByTestId('puzzle-feed-daily');
   expect(button.hasAttribute('disabled')).toBe(true);
   fireEvent.click(button);
 });

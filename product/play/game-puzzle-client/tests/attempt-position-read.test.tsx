@@ -4,7 +4,7 @@ import { createInMemorySecureStorage } from '@platform/secure-storage-shared/imp
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import type { Sql } from '@platform/sql-shared/sql';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
-import { useContentAttempts } from '@product/game-puzzle-client/use-content-attempts';
+import { useContentAttempts } from '@product/game-puzzle-client/use-puzzle-pack-attempts';
 import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { slowLocalEngine } from './slow-local-engine';

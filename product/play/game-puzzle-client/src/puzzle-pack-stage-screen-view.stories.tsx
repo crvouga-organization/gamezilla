@@ -3,12 +3,12 @@ import { StoryCountingPlayer } from '@product/puzzle-workspace-client/content-st
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { ContentAttemptRestartConfirm } from './content-attempt-restart';
+import { StoryAttemptControls } from './content-story.example';
+import { PuzzlePackAttemptRestartConfirm } from './puzzle-pack-attempt-restart';
 import {
   ATTEMPT_STORY_ARGS,
   ATTEMPT_STORY_PARAMETERS,
-} from './content-attempt-story.example';
-import { StoryAttemptControls } from './content-story.example';
+} from './puzzle-pack-attempt-story.example';
 import {
   PuzzlePackStageScreenView,
   type PuzzlePackStageScreenViewProps,
@@ -60,7 +60,7 @@ function render(args: PuzzlePackStageScreenViewProps) {
 
 const meta = {
   id: 'screens-puzzle-packs-stage',
-  title: 'Screens/Space/Puzzle packs/Stage',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Packs/Stage',
   component: PuzzlePackStageScreenView,
   tags: ['autodocs'],
   render,
@@ -269,7 +269,7 @@ export const ConfirmRestart: Story = {
     render({
       ...args,
       confirms: (
-        <ContentAttemptRestartConfirm
+        <PuzzlePackAttemptRestartConfirm
           tools={{
             asking: () => true,
             close: fn(),
@@ -287,7 +287,7 @@ export const RestartFailed: Story = {
     render({
       ...args,
       confirms: (
-        <ContentAttemptRestartConfirm
+        <PuzzlePackAttemptRestartConfirm
           tools={{
             asking: () => true,
             close: fn(),

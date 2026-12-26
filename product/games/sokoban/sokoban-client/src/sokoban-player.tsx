@@ -6,10 +6,10 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
-  type PuzzlePlayerProps,
+  type PuzzlePackPlayerProps,
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
-} from '@product/game-puzzle-client/puzzle-content-client';
+} from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   ReplayControls,
   WarehousePreview,
@@ -24,7 +24,7 @@ import {
   decodeSokobanPosition,
   sokobanComplete,
 } from '@product/sokoban-shared/sokoban-position';
-import { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import {
   type SokobanBoard,
   type SokobanPosition,
@@ -165,7 +165,7 @@ function Steering(props: {
 }
 
 /** Push every crate onto a goal, with swipes, taps or the keyboard. */
-export function SokobanPlayer(props: PuzzlePlayerProps): JSX.Element {
+export function SokobanPlayer(props: PuzzlePackPlayerProps): JSX.Element {
   const openLibrary = usePuzzleLibraryNavigation();
   return (
     <SokobanPlayerView
@@ -183,7 +183,7 @@ export function SokobanPlayer(props: PuzzlePlayerProps): JSX.Element {
 }
 
 function UnopenableNotice(props: {
-  readonly context: PuzzlePlayerProps['context'];
+  readonly context: PuzzlePackPlayerProps['context'];
   readonly onReturnToLibrary: () => void;
 }): JSX.Element {
   const { t } = useLingui();
@@ -219,7 +219,7 @@ function UnopenableNotice(props: {
 
 /** Board presentation; navigation is supplied by the production player container. */
 export function SokobanPlayerView(
-  props: PuzzlePlayerProps & {
+  props: PuzzlePackPlayerProps & {
     readonly tour?: boolean;
     readonly onReturnToLibrary: () => void;
   }
@@ -372,7 +372,7 @@ function ReviewButton(props: { replay: Replay }) {
   );
 }
 
-export function SokobanReview(props: PuzzlePlayerProps) {
+export function SokobanReview(props: PuzzlePackPlayerProps) {
   const replay = createMemo(() =>
     props.disabled || props.context?.kind === 'playtest'
       ? null

@@ -5,11 +5,11 @@ import {
 import type { LOADED_GAME_PLUGINS } from './game-plugins-loader';
 
 type TurnGames = ComposedSubs['turnGames'];
-type PuzzleContentCatalog = ComposedSubs['puzzleContents'];
+type PuzzlePacksCatalog = ComposedSubs['puzzlePacksCatalog'];
 
 type LoadedBootGames = Pick<
   typeof LOADED_GAME_PLUGINS,
-  'turnGames' | 'puzzleContents'
+  'turnGames' | 'puzzlePacksCatalog'
 >;
 
 const EMPTY_COMPOSED = composeSubs([]);
@@ -35,7 +35,7 @@ export function loadBootGamePlugins(): Promise<LoadedBootGames> {
     ({ LOADED_GAME_PLUGINS: loaded }) => {
       bootPluginsState.loaded = {
         turnGames: loaded.turnGames,
-        puzzleContents: loaded.puzzleContents,
+        puzzlePacksCatalog: loaded.puzzlePacksCatalog,
       };
       return bootPluginsState.loaded;
     },
@@ -60,6 +60,6 @@ export const BOOT_TURN_GAMES: TurnGames = {
   forControl: (control) => currentTurnGames().forControl(control),
 };
 
-export const BOOT_PUZZLE_CONTENTS: PuzzleContentCatalog = {
-  byId: (id) => bootPluginsState.loaded?.puzzleContents.byId(id),
+export const BOOT_PUZZLE_PACKS_CATALOG: PuzzlePacksCatalog = {
+  byId: (id) => bootPluginsState.loaded?.puzzlePacksCatalog.byId(id),
 };

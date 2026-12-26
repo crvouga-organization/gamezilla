@@ -25,7 +25,7 @@ export function assertGameRegistry(
 
 type RegisteredShared = {
   readonly id: string;
-  readonly puzzleContent?: unknown;
+  readonly puzzlePacks?: unknown;
   readonly registration?: {
     readonly capabilities: { readonly puzzles?: unknown };
   };
@@ -33,8 +33,8 @@ type RegisteredShared = {
 
 type RegisteredClient = {
   readonly id: string;
-  readonly puzzles?: unknown;
-  readonly puzzleContent?: unknown;
+  readonly puzzleFeed?: unknown;
+  readonly puzzlePacks?: unknown;
 };
 
 function assertContentAgreement(
@@ -42,12 +42,12 @@ function assertContentAgreement(
   shown: RegisteredClient,
   index: number
 ): void {
-  const offered = game.puzzleContent !== undefined;
-  if (offered && shown.puzzleContent === undefined)
+  const offered = game.puzzlePacks !== undefined;
+  if (offered && shown.puzzlePacks === undefined)
     throw new Error(
-      `game registry: "${game.id}" offers puzzle content but GAME_CLIENT_DEFINITIONS[${index}] has no puzzleContent part`
+      `game registry: "${game.id}" offers puzzle content but GAME_CLIENT_DEFINITIONS[${index}] has no puzzlePacks part`
     );
-  if (!offered && shown.puzzleContent !== undefined)
+  if (!offered && shown.puzzlePacks !== undefined)
     throw new Error(
       `game registry: GAME_CLIENT_DEFINITIONS[${index}] ("${game.id}") renders puzzle content but its shared game offers no puzzle content`
     );
@@ -81,13 +81,13 @@ function assertPuzzlesAgreement(
   index: number
 ): void {
   const offered = game.registration?.capabilities.puzzles !== undefined;
-  if (offered && shown.puzzles === undefined)
+  if (offered && shown.puzzleFeed === undefined)
     throw new Error(
-      `game registry: "${game.id}" offers puzzles but GAME_CLIENT_DEFINITIONS[${String(index)}] has no puzzles part — give its defineGameClient a puzzles part (its board), made with this definition as its shared`
+      `game registry: "${game.id}" offers puzzles but GAME_CLIENT_DEFINITIONS[${String(index)}] has no puzzleFeed part — give its defineGameClient a puzzleFeed part (its board), made with this definition as its shared`
     );
-  if (!offered && shown.puzzles !== undefined)
+  if (!offered && shown.puzzleFeed !== undefined)
     throw new Error(
-      `game registry: GAME_CLIENT_DEFINITIONS[${String(index)}] ("${game.id}") has a puzzles part but GAME_DEFINITIONS[${String(index)}] offers no puzzles — register the definition its client was made with`
+      `game registry: GAME_CLIENT_DEFINITIONS[${String(index)}] ("${game.id}") has a puzzleFeed part but GAME_DEFINITIONS[${String(index)}] offers no puzzles — register the definition its client was made with`
     );
 }
 

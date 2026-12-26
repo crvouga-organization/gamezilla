@@ -1,10 +1,10 @@
-import type { PuzzleContentClient } from '@product/puzzle-draft-client/puzzle-content-client';
+import type { PuzzlePacksClient } from '@product/puzzle-draft-client/puzzle-packs-client';
 
 export type DraftPlayableClient = {
   readonly authoring?: {
     readonly readable?: ((definition: string) => boolean) | undefined;
   };
-  readonly Preview?: PuzzleContentClient['Preview'];
+  readonly Preview?: PuzzlePacksClient['Preview'];
 };
 
 export function contentDraftPlayable(

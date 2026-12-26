@@ -4,11 +4,11 @@ import { createInMemorySecureStorage } from '@platform/secure-storage-shared/imp
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
-import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-feed-game-context';
 import {
   usePuzzleAllInteractions,
   usePuzzleInteractions,
-} from '@product/game-puzzle-client/puzzle-play-queries';
+} from '@product/game-puzzle-client/puzzle-feed-play-queries';
 import { usePuzzleCompletion } from '@product/game-puzzle-client/use-puzzle-completion';
 import { deriveCurrentStreak } from '@product/game-puzzle-shared/derive';
 import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';

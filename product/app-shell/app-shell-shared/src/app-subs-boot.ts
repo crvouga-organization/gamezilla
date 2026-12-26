@@ -32,17 +32,17 @@ import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
 } from '@product/game-matchmaking-shared/topic-map';
-import { chessPuzzleById } from '@product/game-puzzle-shared/by-id-query';
+import { puzzleFeedByIdQuery } from '@product/game-puzzle-shared/by-id-query';
 import { CONTENT_QUERIES } from '@product/game-puzzle-shared/content-query-registry';
-import { chessPuzzleFeedSettings } from '@product/game-puzzle-shared/feed-settings-query';
-import { chessPuzzleInteractions } from '@product/game-puzzle-shared/interactions-query';
+import { puzzleFeedInteractionsQuery } from '@product/game-puzzle-shared/interactions-query';
 import {
-  chessPuzzleNearest,
-  chessPuzzlePool,
+  puzzleFeedNearestQuery,
+  puzzleFeedPoolQuery,
 } from '@product/game-puzzle-shared/pool-query';
-import { chessPuzzleProfile } from '@product/game-puzzle-shared/profile-query';
+import { puzzleFeedProfileQuery } from '@product/game-puzzle-shared/profile-query';
+import { puzzleFeedSettingsQuery } from '@product/game-puzzle-shared/puzzle-feed-settings-query';
 import { PUZZLE_TOPIC_MAP } from '@product/game-puzzle-shared/puzzle-topic-map';
-import { chessPuzzleRatingEvents } from '@product/game-puzzle-shared/rating-events-query';
+import { puzzleFeedRatingEventsQuery } from '@product/game-puzzle-shared/rating-events-query';
 import {
   GAME_SESSION_SEATS_TOPIC_MAP,
   gameSessionSeatsQuery,
@@ -68,7 +68,10 @@ import {
   SPACES_TOPIC_MAP,
 } from '@product/spaces-shared/topic-map';
 import type { APP as FullApp } from './app-subs';
-import { BOOT_PUZZLE_CONTENTS, BOOT_TURN_GAMES } from './boot-game-plugins';
+import {
+  BOOT_PUZZLE_PACKS_CATALOG,
+  BOOT_TURN_GAMES,
+} from './boot-game-plugins';
 import { BOOT_TABLES } from './boot-tables';
 
 export { loadBootGamePlugins } from './boot-game-plugins';
@@ -192,13 +195,13 @@ const BOOT_SUBS: readonly SubManifest[] = [
     ],
     queries: [
       ...CONTENT_QUERIES,
-      chessPuzzleProfile,
-      chessPuzzleFeedSettings,
-      chessPuzzleInteractions,
-      chessPuzzleRatingEvents,
-      chessPuzzlePool,
-      chessPuzzleNearest,
-      chessPuzzleById,
+      puzzleFeedProfileQuery,
+      puzzleFeedSettingsQuery,
+      puzzleFeedInteractionsQuery,
+      puzzleFeedRatingEventsQuery,
+      puzzleFeedPoolQuery,
+      puzzleFeedNearestQuery,
+      puzzleFeedByIdQuery,
     ],
     mutations: NO_BOOT_MUTATIONS,
   }),
@@ -282,7 +285,7 @@ export const APP: typeof FullApp &
   sqliteTopicMap: SQLITE_HELD_TOPICS.topicMap,
   ...composed,
   turnGames: BOOT_TURN_GAMES,
-  puzzleContents: BOOT_PUZZLE_CONTENTS,
+  puzzlePacksCatalog: BOOT_PUZZLE_PACKS_CATALOG,
   surfacedMutationNames: SURFACED_MUTATION_NAMES,
   mutations: Object.assign(
     () => import('./app-subs-mutations').then((mod) => mod.loadAppMutations()),

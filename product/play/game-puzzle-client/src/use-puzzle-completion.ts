@@ -5,7 +5,7 @@ import type { PuzzleInteractionRow } from '@product/game-puzzle-shared/interacti
 import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
 import { PUZZLE_PLAY_STATUS } from '@product/game-puzzle-shared/play-attr';
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleOutcomes } from './puzzle-play-queries';
+import { usePuzzleOutcomes } from './puzzle-feed-play-queries';
 import { usePuzzleProfileRatings } from './use-puzzle-profile-ratings';
 import { usePuzzleRatingEvents } from './use-puzzle-rating-events';
 

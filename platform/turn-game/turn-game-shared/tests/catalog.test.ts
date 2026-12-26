@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   createTurnGames,
   type GameRules,
@@ -125,7 +125,7 @@ test('a game whose starting position another game claims is refused', () => {
   ).toThrow('recognized by it alone');
 });
 
-const puzzles = (namespace: string): PuzzlesCapability => ({
+const puzzles = (namespace: string): PuzzleFeedCapability => ({
   namespace,
   content: { validate: () => ({ ok: true }) },
   marks: (_position, action) => ({ from: null, to: action }),

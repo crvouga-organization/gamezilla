@@ -6,7 +6,7 @@ import {
 } from '@product/numberlink-shared/numberlink-generate';
 import { formatNumberlinkNotation } from '@product/numberlink-shared/numberlink-notation';
 import { notationOfDefinition } from '@product/numberlink-shared/numberlink-notation-definition';
-import { numberlinkPuzzleContent as content } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks as content } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import {
   routePacks,
   signals,

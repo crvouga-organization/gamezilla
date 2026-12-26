@@ -1,4 +1,4 @@
-import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { GameRules } from '@platform/turn-game-shared/game-rules';
 import type { PuzzleMoveJudgement } from '@product/game-puzzle-shared/puzzle-judge';
 import { judgePuzzleAction } from '@product/game-puzzle-shared/puzzle-judge';

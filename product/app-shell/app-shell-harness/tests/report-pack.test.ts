@@ -2,9 +2,9 @@ import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import { openContentLibrary } from '@product/app-shell-harness/content-library-navigation';
 import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
 import { requirePresent } from '@product/app-shell-harness/present-value';
+import { openPuzzlePacksLibrary } from '@product/app-shell-harness/puzzle-packs-library-navigation';
 import {
   noLocalReports,
   sharedBlockStored,
@@ -41,7 +41,7 @@ async function library(
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
   const ui = await s.read(actorUi, actor);
-  await openContentLibrary(ui, gameId, section);
+  await openPuzzlePacksLibrary(ui, gameId, section);
   return { ui, timeoutMs: JOURNEY_WAIT_MS };
 }
 
@@ -67,10 +67,7 @@ test('a signed-in player cannot report a bundled pack or its puzzles', async () 
   await using s = await openHarness();
   const device = await library(s, 'alice', 'play');
   const game = GAME_DEFINITIONS.find((entry) => entry.id === gameId);
-  const starter = requirePresent(
-    game?.puzzleContent?.starterPacks?.[0],
-    'pack'
-  );
+  const starter = requirePresent(game?.puzzlePacks?.starterPacks?.[0], 'pack');
   await contentTap(
     device,
     'content-bundled-bundled:' + gameId + ':' + starter.id

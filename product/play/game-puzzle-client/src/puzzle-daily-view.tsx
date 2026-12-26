@@ -12,8 +12,8 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { dailyScoreText, dailyStreakText } from './daily-result-text';
 import { type CatalogueDaily, useTodaysPuzzle } from './puzzle-daily';
-import { usePuzzleGame } from './puzzle-game-context';
-import { usePuzzleEntityAndInteractions } from './puzzle-play-queries';
+import { usePuzzleGame } from './puzzle-feed-game-context';
+import { usePuzzleEntityAndInteractions } from './puzzle-feed-play-queries';
 import { useDailyShare } from './use-daily-share';
 import { useGameTitle } from './use-game-title';
 
@@ -40,14 +40,14 @@ function DailyExtras(
         label={t`Share result`}
         disabled={props.daily.standing.score === null}
         run={props.onShare}
-        dataSet={{ testid: 'chess-puzzle-daily-share' }}
+        dataSet={{ testid: 'puzzle-feed-daily-share' }}
       />
       <Action
         scope="item"
         purpose="alternative"
         label={t`Earlier days`}
         run={props.onDays}
-        dataSet={{ testid: 'chess-puzzle-daily-days' }}
+        dataSet={{ testid: 'puzzle-feed-daily-days' }}
       />
     </Section>
   );
@@ -72,23 +72,15 @@ export function DailyAction(props: DailyActionProps): JSX.Element {
         label={label()}
         disabled={blocked() || !props.available}
         run={() => props.onStart(props.daily.id)}
-        dataSet={{ testid: 'chess-puzzle-daily' }}
+        dataSet={{ testid: 'puzzle-feed-daily' }}
       />
-      <Narrative
-        purpose="guidance"
-        testId="chess-puzzle-daily-result"
-        liveValue
-      >
+      <Narrative purpose="guidance" testId="puzzle-feed-daily-result" liveValue>
         <Trans>
           Daily puzzle No. {props.daily.standing.number} ·{' '}
           {dailyScoreText(score())}
         </Trans>
       </Narrative>
-      <Narrative
-        purpose="guidance"
-        testId="chess-puzzle-daily-streak"
-        liveValue
-      >
+      <Narrative purpose="guidance" testId="puzzle-feed-daily-streak" liveValue>
         {blocked() ? (
           <Trans>Finish your current puzzle first.</Trans>
         ) : !props.available ? (

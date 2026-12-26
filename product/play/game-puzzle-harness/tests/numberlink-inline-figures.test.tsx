@@ -3,14 +3,14 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { P } from '@platform/ui-client/text';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
-import type { ContentAttemptPlace } from '@product/game-puzzle-client/content-places';
+import type { PuzzlePackAttemptPlace } from '@product/game-puzzle-client/content-places';
 import { PuzzlePackStageScreenView } from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 function fixture(initial: 'panel' | 'board' | undefined) {
   const [placement, setPlacement] = createSignal(initial);
-  const [place, setPlace] = createSignal<ContentAttemptPlace>({
+  const [place, setPlace] = createSignal<PuzzlePackAttemptPlace>({
     screen: 'attempt',
   });
   const view = renderWithI18n(() => (

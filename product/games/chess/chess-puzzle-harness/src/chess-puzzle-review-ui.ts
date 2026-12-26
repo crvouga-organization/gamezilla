@@ -8,7 +8,7 @@ export async function readRenderedPuzzleReviewBoard(
   actorId: string
 ) {
   const ui = await actorUi(s, actorId);
-  await ui.get(Handles.chessPuzzleBoardFrame).layout();
-  await ui.get(Handles.chessPuzzleReviewBoard).layout();
-  return new ChessBoardFlows(ui, Handles.chessPuzzleReviewBoard).readProbe();
+  await ui.get(Handles.puzzleFeedBoardFrame).layout();
+  await ui.get(Handles.puzzleFeedReviewBoard).layout();
+  return new ChessBoardFlows(ui, Handles.puzzleFeedReviewBoard).readProbe();
 }

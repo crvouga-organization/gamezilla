@@ -1,12 +1,12 @@
 import { beforeAll, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/game-puzzle-packs';
 import { wordTilesPuzzleCues } from '@product/word-tiles-shared/word-tiles-cues';
 import { DEFAULT_LEXICON_KEY } from '@product/word-tiles-shared/word-tiles-lexicon';
 import { finalScoring } from '@product/word-tiles-shared/word-tiles-play';
 import { newPosition } from '@product/word-tiles-shared/word-tiles-position';
 import {
-  wordTilesPuzzleContent as content,
+  wordTilesPuzzlePacks as content,
   decodePuzzle,
   encodePuzzle,
   INITIAL_WORD_TILES_PUZZLE_STATE,

@@ -1,11 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import type { PuzzleStageScreenViewProps } from '@product/game-puzzle-client/puzzle-play-screen-model';
+import type { PuzzleFeedStageScreenViewProps } from '@product/game-puzzle-client/puzzle-feed-play-screen-model';
 import { PuzzleResultAnnouncement } from '@product/game-puzzle-client/puzzle-result-announcement';
 import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { filledCommands, mountPlay, region } from './puzzle-play-view-fixture';
+import {
+  filledCommands,
+  mountPlay,
+  region,
+} from './puzzle-practice/puzzle-feed/puzzle-feed-play-view-fixture';
 
 afterEach(cleanup);
 
@@ -19,7 +23,7 @@ const COMPLETION: PuzzleCompletion = {
   rated: true,
 };
 
-const SOLVED_AFTER_A_WRONG_MOVE: Partial<PuzzleStageScreenViewProps> = {
+const SOLVED_AFTER_A_WRONG_MOVE: Partial<PuzzleFeedStageScreenViewProps> = {
   statusKind: 'solved',
   status: 'solved',
   ratingChange: 0,
@@ -38,7 +42,7 @@ const hidden = (node: Element): boolean =>
 // regression: puzzle-failed-summary-contradicts-itself
 test('result: a line finished after a wrong move says failed, and the companion says why over the board', () => {
   mountPlay(SOLVED_AFTER_A_WRONG_MOVE);
-  expect(screen.getByTestId('chess-puzzle-status-label').textContent).toBe(
+  expect(screen.getByTestId('puzzle-feed-status-label').textContent).toBe(
     'Failed'
   );
   const why = screen.getByText(/this one counts as failed/);
@@ -53,7 +57,7 @@ test('result: a line finished after a wrong move says failed, and the companion 
 // regression: puzzle-failed-summary-contradicts-itself
 test('result: a failed attempt says its rating stood still, and leads with an unrated second try', () => {
   mountPlay(SOLVED_AFTER_A_WRONG_MOVE);
-  const change = screen.getByTestId('chess-puzzle-summary-delta');
+  const change = screen.getByTestId('puzzle-feed-summary-delta');
   expect(change.textContent).toBe('Same rating');
   expect(change.className).not.toContain('text-success');
   expect(region('PuzzleHeader').textContent).not.toContain('Solved');
@@ -79,7 +83,7 @@ test('result: a clean solve that raised the rating keeps the success paint', () 
       },
     },
   });
-  expect(screen.getByTestId('chess-puzzle-summary-delta').className).toContain(
+  expect(screen.getByTestId('puzzle-feed-summary-delta').className).toContain(
     'text-success'
   );
   expect(screen.queryByText(/already counts as failed/)).toBeNull();
@@ -98,7 +102,7 @@ test('a listener hears that a line finished after a wrong move counts as failed'
 });
 
 test('a hinted solve is never described as finding every move', () => {
-  const solved: Partial<PuzzleStageScreenViewProps> = {
+  const solved: Partial<PuzzleFeedStageScreenViewProps> = {
     ...SOLVED_AFTER_A_WRONG_MOVE,
     result: {
       ...present(SOLVED_AFTER_A_WRONG_MOVE.result, 'result'),
@@ -124,7 +128,7 @@ test('a miss that leaves the rating where it was says so at once', () => {
     status: 'wrong',
     ratingChange: 0,
   });
-  expect(
-    screen.getByTestId('chess-puzzle-feed-rating-change').textContent
-  ).toContain('Same rating');
+  expect(screen.getByTestId('puzzle-feed-rating-change').textContent).toContain(
+    'Same rating'
+  );
 });

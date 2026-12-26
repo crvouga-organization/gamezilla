@@ -5,7 +5,7 @@ import {
 } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { requireInMutation } from '@product/permissions-shared/mutation-permission';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
@@ -112,7 +112,7 @@ async function insertCreatedContent(
 }
 
 export const createPuzzleContentMutation = (
-  puzzleContents: PuzzleContentCatalog
+  puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'createPuzzleContent',
@@ -131,12 +131,12 @@ export const createPuzzleContentMutation = (
       void rememberDocument(tx, args.documentId);
     },
     async run(baseCtx, args) {
-      const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
+      const ctx: ContentMutationCtx = { ...baseCtx, puzzlePacksCatalog };
       const [, existing] = await Promise.all([
         requireInMutation(ctx, PERMISSION.puzzlesCreateContent),
         rememberDocument(ctx.tx, args.documentId),
       ]);
-      contentGame(ctx.puzzleContents, args.gameId);
+      contentGame(ctx.puzzlePacksCatalog, args.gameId);
       if (existing !== null) {
         await rejectReusedContentIdentity(ctx, existing, args);
         return;

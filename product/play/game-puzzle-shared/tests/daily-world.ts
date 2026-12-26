@@ -12,9 +12,9 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { UTC_DAY_MS } from '@platform/turn-game-shared/daily-puzzles';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import type { DailyResultRow } from '@product/game-puzzle-daily-shared/daily-results';
@@ -37,7 +37,7 @@ const puzzle = (id: string) => ({
   witness: ['step', 'step'],
 });
 
-export const WALK: PuzzleContent = {
+export const WALK: PuzzlePacks = {
   rulesVersion: 1,
   history: 'snapshots',
   daily: [{ firstNumber: 1, puzzleIds: ['one', 'two', 'three'] }],
@@ -67,8 +67,8 @@ export const WALK: PuzzleContent = {
     optimalMoves: Number(definition),
   }),
 };
-export const CATALOG = createPuzzleContentCatalog([
-  { id: 'walk', puzzleContent: WALK },
+export const CATALOG = createPuzzlePacksCatalog([
+  { id: 'walk', puzzlePacks: WALK },
 ]);
 export const EDITIONS = starterEditions('walk', WALK).revisions;
 export const revisionOf = (id: string) =>

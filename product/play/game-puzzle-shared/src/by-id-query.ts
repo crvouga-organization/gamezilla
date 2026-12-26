@@ -3,7 +3,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { puzzleCatalogueChannels } from '@product/game-puzzle-shared/puzzle-catalogue';
 import * as z from 'zod';
 
-export const chessPuzzleById = defineQuery({
+export const puzzleFeedByIdQuery = defineQuery({
   name: 'chessPuzzleById',
   params: z.object({ id: z.string().min(1) }),
   sampleParams: { id: 'id_x' },

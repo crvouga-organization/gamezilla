@@ -2,7 +2,7 @@ import { present } from '@platform/assert-shared/present';
 import type {
   PuzzleChange,
   PuzzleIssue,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import type { PlacedLetter } from './word-tiles-action';
 import { parseCell } from './word-tiles-board';
 import { loadedLexicon } from './word-tiles-lexicon';

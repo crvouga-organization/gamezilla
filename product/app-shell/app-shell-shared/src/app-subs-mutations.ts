@@ -17,7 +17,10 @@ import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
 import { PROFILE_SUB } from '@product/profile-shared/sub';
 import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
 import { SPACES_SUB } from '@product/spaces-shared/sub';
-import { BOOT_PUZZLE_CONTENTS, loadBootGamePlugins } from './boot-game-plugins';
+import {
+  BOOT_PUZZLE_PACKS_CATALOG,
+  loadBootGamePlugins,
+} from './boot-game-plugins';
 
 const MUTATION_SUBS: readonly SubManifest[] = [
   AUTH_SUB,
@@ -28,7 +31,7 @@ const MUTATION_SUBS: readonly SubManifest[] = [
   FRIENDS_SUB,
   NOTIFICATIONS_SUB,
   createDeferredGamePuzzleSub({
-    catalog: BOOT_PUZZLE_CONTENTS,
+    catalog: BOOT_PUZZLE_PACKS_CATALOG,
     ensureCatalog: () => loadBootGamePlugins().then(() => undefined),
   }),
   PUZZLE_CATALOGUE_SUB,

@@ -1,7 +1,7 @@
 import type {
   PuzzleCatalogueSource,
-  PuzzlesCapability,
-} from '@platform/turn-game-shared/game-puzzles';
+  PuzzleFeedCapability,
+} from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   createTurnGames,
   type GameRules,
@@ -27,7 +27,7 @@ const source: PuzzleCatalogueSource = {
   read: () => null,
 };
 
-const puzzles: PuzzlesCapability = {
+const puzzles: PuzzleFeedCapability = {
   namespace: PUZZLE_NAMESPACE,
   content: { validate: () => ({ ok: true }) },
   marks: (_position, action) => ({ from: null, to: action }),

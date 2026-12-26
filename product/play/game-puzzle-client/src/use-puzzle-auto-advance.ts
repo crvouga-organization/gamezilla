@@ -1,6 +1,6 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { useCompanionBusy } from '@platform/ui-semantic-client/semantic-surface';
-import { puzzleAutoAdvanceDelayMs } from '@product/game-puzzle-shared/feed-config';
+import { puzzleAutoAdvanceDelayMs } from '@product/game-puzzle-shared/puzzle-feed-config';
 import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';

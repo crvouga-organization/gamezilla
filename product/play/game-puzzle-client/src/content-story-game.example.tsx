@@ -8,13 +8,13 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { AuthModalsProvider } from '@product/auth-client/auth-modals-provider';
 import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import type {
@@ -26,8 +26,8 @@ import {
   ContentGameProvider,
   ContentPlaceProvider,
 } from '@product/puzzle-draft-client/game-context';
-import { ContentLibraryProvider } from '@product/puzzle-draft-client/library-context';
-import type { PuzzleContentClient } from '@product/puzzle-draft-client/puzzle-content-client';
+import type { PuzzlePacksClient } from '@product/puzzle-draft-client/puzzle-packs-client';
+import { PuzzlePacksLibraryProvider } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { useContentPages } from '@product/puzzle-draft-client/use-content-pages';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
@@ -46,7 +46,7 @@ import {
 } from './content-story-engine.example';
 
 type StoryLibrary = {
-  readonly content: ContentLibrary;
+  readonly content: PuzzlePacksLibrary;
   readonly play: AttemptLibrary;
 };
 
@@ -57,12 +57,12 @@ export type StoryWrite = (
 ) => Promise<string | undefined> | string | undefined;
 
 export type StoryPuzzleGameProps = {
-  readonly content?: ContentLibrary | undefined;
+  readonly content?: PuzzlePacksLibrary | undefined;
   readonly play?: AttemptLibrary | undefined;
   readonly section?: ContentSection | undefined;
   readonly place?: ContentPlace | undefined;
   readonly subject?: ContentSubject | undefined;
-  readonly client?: PuzzleContentClient | undefined;
+  readonly client?: PuzzlePacksClient | undefined;
   readonly kv?: Kv | undefined;
   readonly write?: StoryWrite | undefined;
   readonly tables?: StoryTables | undefined;
@@ -97,8 +97,8 @@ function storyWrites(
   };
 }
 
-const CATALOG = createPuzzleContentCatalog([
-  { id: COUNTING, puzzleContent: COUNTING_CONTENT },
+const CATALOG = createPuzzlePacksCatalog([
+  { id: COUNTING, puzzlePacks: COUNTING_CONTENT },
 ]);
 
 function PuzzleGameState(
@@ -128,7 +128,7 @@ function PuzzleGameState(
         openPacks: () => props.open?.({ kind: 'library' }),
       }}
     >
-      <ContentLibraryProvider
+      <PuzzlePacksLibraryProvider
         value={{
           content,
           play,
@@ -140,7 +140,7 @@ function PuzzleGameState(
         <ContentPlaceProvider value={{ place, open }}>
           {props.children()}
         </ContentPlaceProvider>
-      </ContentLibraryProvider>
+      </PuzzlePacksLibraryProvider>
     </ContentGameProvider>
   );
 }

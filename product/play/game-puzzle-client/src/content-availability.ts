@@ -1,7 +1,7 @@
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 
 export function contentEditionAvailable(
-  library: ContentLibrary,
+  library: PuzzlePacksLibrary,
   revisionId: string,
   packRevisionId: string | null
 ): boolean {

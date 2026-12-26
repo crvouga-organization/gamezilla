@@ -11,7 +11,7 @@ import {
   TWO_CRATES,
 } from '@product/sokoban-client/sokoban-player.example';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -28,7 +28,7 @@ function render(ui: () => JSX.Element, width = 390) {
 }
 
 function player(width = 390, definition = CORRIDOR) {
-  const rules = sokobanPuzzleContent.rules;
+  const rules = sokobanPuzzlePacks.rules;
   const start = rules.initial(definition);
   if (!start.accepted) throw new Error('corridor refused');
   const [state, setState] = createSignal(start.state);
@@ -323,7 +323,7 @@ test('a maximum board has a close view that follows the worker and maps taps to 
 test('changing from a close maximum board to a small board restores every square', () => {
   const [definition, setDefinition] = createSignal(MAXIMUM_BOARD);
   const state = () => {
-    const initial = sokobanPuzzleContent.rules.initial(definition());
+    const initial = sokobanPuzzlePacks.rules.initial(definition());
     if (!initial.accepted) throw new Error('Fixture board refused');
     return initial.state;
   };
@@ -363,7 +363,7 @@ test('a blocked move is explained on the board', () => {
 
 // regression: sokoban-close-view-hides-crates-silently
 test('the close view says how many crates and open goals are out of view', () => {
-  const start = sokobanPuzzleContent.rules.initial(DENSE_MAXIMUM_BOARD);
+  const start = sokobanPuzzlePacks.rules.initial(DENSE_MAXIMUM_BOARD);
   if (!start.accepted) throw new Error('Fixture board refused');
   const view = render(() => (
     <SokobanPlayer
@@ -383,7 +383,7 @@ test('the close view says how many crates and open goals are out of view', () =>
 
 // regression: sokoban-close-view-caption-announces-every-move
 test('the close view chip is read on demand, not announced on every move', () => {
-  const start = sokobanPuzzleContent.rules.initial(DENSE_MAXIMUM_BOARD);
+  const start = sokobanPuzzlePacks.rules.initial(DENSE_MAXIMUM_BOARD);
   if (!start.accepted) throw new Error('Fixture board refused');
   const view = render(() => (
     <SokobanPlayer

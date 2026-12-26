@@ -5,11 +5,11 @@ import type {
 } from '@platform/turn-game-shared/game-cue';
 import { numberlinkCues } from '@product/numberlink-shared/numberlink-cues';
 import { encodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import type { Cell } from '@product/numberlink-shared/numberlink-types';
 import { rowBoard } from './numberlink-fixtures';
 
-const { rules } = numberlinkPuzzleContent;
+const { rules } = numberlinkPuzzlePacks;
 
 const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];
 

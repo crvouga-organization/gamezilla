@@ -3,12 +3,12 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
-import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/feed-config';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/puzzle-feed-config';
 import {
   DEFAULT_PUZZLE_FEED_CONFIG,
   decodePuzzleFeedConfig,
   encodePuzzleFeedConfig,
-} from '@product/game-puzzle-shared/feed-config';
+} from '@product/game-puzzle-shared/puzzle-feed-config';
 import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
 import { savePuzzleFeedSettingsMutation } from '@product/game-puzzle-shared/save-puzzle-feed-settings-mutation';
 import { useDecision } from '@product/permissions-client/use-can';
@@ -21,7 +21,7 @@ import {
 } from 'solid-js';
 import type { PuzzleFeedConfigSetter } from './puzzle-feed-context';
 import { usePuzzleFeedState } from './puzzle-feed-context';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 
 type FeedSettingsRow = { readonly config: string };
 

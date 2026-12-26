@@ -9,8 +9,8 @@ import {
   predictedWriteRows,
 } from '@platform/sync-engine-shared/predicted-write';
 import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { choosePuzzleContentDraftMutation } from '@product/game-puzzle-shared/choose-content-draft-mutation';
 import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
 import { createPuzzleFromPackMutation } from '@product/game-puzzle-shared/create-pack-puzzle-mutation';
@@ -38,7 +38,7 @@ const billingSubscriptions = defineTable({
   },
 });
 
-const counterPuzzle: PuzzleContent = {
+const counterPuzzle: PuzzlePacks = {
   rulesVersion: 1,
   rules: {
     validateDefinition: () => ({ valid: true, issues: [] }),
@@ -52,8 +52,8 @@ const counterPuzzle: PuzzleContent = {
   },
 };
 
-const CATALOG = createPuzzleContentCatalog([
-  { id: 'counter', puzzleContent: counterPuzzle },
+const CATALOG = createPuzzlePacksCatalog([
+  { id: 'counter', puzzlePacks: counterPuzzle },
 ]);
 
 function isWriteSql(text: string): boolean {

@@ -16,7 +16,7 @@ import {
   definitionOfNotation,
   notationOfDefinition,
 } from '@product/numberlink-shared/numberlink-notation-definition';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { solveNumberlink } from '@product/numberlink-shared/numberlink-solver';
 import { findNumberlinkSolution } from '@product/numberlink-shared/numberlink-solver-fast';
 import {
@@ -172,7 +172,7 @@ test('bridges on wrapped borders preserve straight lanes', () => {
     ],
   };
   expect(validateNumberlinkState(board, invalidTurn).valid).toBe(false);
-  expect(numberlinkPuzzleContent.solver?.solve(notation).status).toBe('solved');
+  expect(numberlinkPuzzlePacks.solver?.solve(notation).status).toBe('solved');
 });
 
 test('symmetry key swaps wrap=x and wrap=y under transposition', () => {

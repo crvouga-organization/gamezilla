@@ -5,11 +5,11 @@ import {
 } from '@product/game-puzzle-harness/attempt-fixtures';
 import { earlierAttemptResumed } from '@product/game-puzzle-harness/attempt-observations';
 import { contentNotice } from '@product/game-puzzle-harness/content-observations';
-import { startPublishedPackPuzzle } from '@product/game-puzzle-harness/pack-play-actions';
+import { startPublishedPackPuzzle } from '@product/game-puzzle-harness/puzzle-pack-play-actions';
 import {
   currentPackProgress,
   rememberedPositionRestored,
-} from '@product/game-puzzle-harness/pack-progress-observations';
+} from '@product/game-puzzle-harness/puzzle-pack-progress-observations';
 import { resumeEarlierContentAttempt } from '@product/game-puzzle-harness/retained-content-actions';
 import { Given, Then, When } from './world';
 

@@ -3,10 +3,10 @@ import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
 import type { SyncEngineQuerySubscriptionSpec } from '@platform/sync-engine-client/sync-engine-port';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
-import { decodePackDefinition } from '@product/game-puzzle-shared/content-pack';
 import { CONTENT_PAGE_SIZE } from '@product/game-puzzle-shared/content-query-scope';
 import type { PackDefinition } from '@product/game-puzzle-shared/content-types';
+import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import type { ContentSubject } from '@product/puzzle-draft-client/content-places';
 import type { ContentPages } from '@product/puzzle-draft-client/use-content-pages';
 
@@ -14,7 +14,7 @@ type Plan = SyncEngineQuerySubscriptionSpec[];
 type Selection = {
   gameId: string;
   subject: ContentSubject;
-  content: ContentLibrary;
+  content: PuzzlePacksLibrary;
   play: AttemptLibrary;
   pages: ContentPages;
   dailyEditionIds?: readonly string[] | undefined;
@@ -283,7 +283,11 @@ export function createContentPlanMemo() {
   const current = remember();
   const upcoming = remember();
   let latest:
-    | { gameId: string; revisions: ContentLibrary['revisions']; requests: Plan }
+    | {
+        gameId: string;
+        revisions: PuzzlePacksLibrary['revisions'];
+        requests: Plan;
+      }
     | undefined;
   function preloadRequests(selection: Selection) {
     const {

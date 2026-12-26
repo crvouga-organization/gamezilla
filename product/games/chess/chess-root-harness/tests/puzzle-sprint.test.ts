@@ -15,7 +15,7 @@ import {
 } from '@product/game-session-harness/puzzle-result-recovery';
 import {
   leavePuzzleForGameChoices,
-  openGamePuzzles,
+  openPuzzleFeed,
 } from '@product/game-session-harness/puzzle-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -43,7 +43,7 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
   await using s = await openHarness();
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
-  await s.apply(openGamePuzzles, actor, CHESS_GAME_ID);
+  await s.apply(openPuzzleFeed, actor, CHESS_GAME_ID);
   expect(await s.read(isPuzzleAttemptRated, actor)).toBe(true);
   const id = await s.read(readPuzzleOnBoard, actor);
   if (!id) throw new Error('No rated puzzle');
@@ -57,11 +57,11 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
   await s.apply(leavePuzzleForGameChoices, actor);
   const ui = await s.read(actorUi, actor);
   await ui.get(Handles.gameChoice('puzzle')).tap();
-  await ui.get(Handles.chessPuzzleSetup).expect.visible();
-  await s.apply(press, 'Puzzle sprint');
+  await ui.get(Handles.puzzleFeedSetup).expect.visible();
+  await s.apply(press, 'Puzzle Sprint');
   await s.apply(press, 'Start 60-second sprint');
-  const board = new ChessBoardFlows(ui, 'puzzle-sprint-board');
-  await ui.get('puzzle-sprint-board').layout();
+  const board = new ChessBoardFlows(ui, 'puzzle-challenge-board');
+  await ui.get('puzzle-challenge-board').layout();
   for (const move of row.moves.split(' ').filter((_, i) => i % 2 === 1)) {
     await s.until(async () => (await board.readProbe()).interactive, {
       maxMs: 3000,

@@ -31,7 +31,7 @@ export type GameMenuChoiceView = {
 };
 
 const destination: Readonly<Record<string, GameMenuChoice['destination']>> = {
-  [SHARED_GAME_SCREEN.puzzlesHome]: 'puzzles',
+  [SHARED_GAME_SCREEN.puzzleFeedHome]: 'puzzles',
   [SHARED_GAME_SCREEN.puzzleStats]: 'statistics',
   [SHARED_GAME_SCREEN.puzzlePacksHome]: 'puzzles',
   [SHARED_GAME_SCREEN.puzzleBuildHome]: 'buildPuzzle',

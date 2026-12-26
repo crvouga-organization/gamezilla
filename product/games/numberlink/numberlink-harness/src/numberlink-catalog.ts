@@ -24,7 +24,7 @@ import { initialNumberlinkDefinition } from '@product/numberlink-client/numberli
 import { numberlinkGameClient } from '@product/numberlink-client/numberlink-game-client';
 import { numberlinkDaily } from '@product/numberlink-shared/numberlink-daily';
 import { decodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-packs';
 import { decodeNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import { fireEvent, within } from '@solidjs/testing-library';
@@ -35,7 +35,7 @@ const BOB = 'bob:phone';
 const PACK = 'First threads';
 
 const SHIPPED_PACKS = numberlinkSeedPacks.slice(0, 1);
-const client = numberlinkGameClient.puzzleContent;
+const client = numberlinkGameClient.puzzlePacks;
 if (client === undefined) throw new Error('Numberlink has no puzzle client');
 
 type View = Awaited<ReturnType<typeof mountContentExample>>;
@@ -55,7 +55,7 @@ async function savedPaths(
   const saved =
     attemptId === null ? null : await attemptOnDevice(s, BOB, attemptId);
   if (saved === null) return 0;
-  const progress = numberlinkPuzzleContent.statistics?.(
+  const progress = numberlinkPuzzlePacks.statistics?.(
     saved.definition,
     saved.state
   );
@@ -402,7 +402,7 @@ const numberlinkCatalog = contentDefinition(
     id: 'numberlink',
     title: 'Numberlink',
     client,
-    content: () => numberlinkPuzzleContent,
+    content: () => numberlinkPuzzlePacks,
     packs: () => SHIPPED_PACKS,
     app: (content) =>
       createContentApp([

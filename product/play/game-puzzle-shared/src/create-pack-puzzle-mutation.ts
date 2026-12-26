@@ -1,7 +1,7 @@
 import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { requireGrantDecision } from '@product/permissions-shared/mutation-permission';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
@@ -9,7 +9,6 @@ import {
   requireAuthorOfDocument,
   scopedMutationDecider,
 } from './content-author-access';
-import { decodePackDefinition } from './content-pack';
 import type { ContentMutationCtx } from './content-store';
 import { contentGame, requireDraftOf } from './content-store';
 import { contentBody, contentBodySchema, contentId } from './content-types';
@@ -17,6 +16,7 @@ import {
   createPuzzleContentMutation,
   REUSED_CONTENT_IDS,
 } from './create-content-mutation';
+import { decodePackDefinition } from './puzzle-pack';
 import {
   readContentDocumentCached,
   readContentDraftPairCached,
@@ -112,7 +112,7 @@ async function runCreatePuzzleFromPack(
   const updatedPackBody = requirePackForNewPuzzle(doc, draft, args.puzzleId);
   const existingPackDraft = packDrafts.get(args.packDraftId) ?? null;
   if (existingPuzzle !== null) {
-    await createPuzzleContentMutation(ctx.puzzleContents).run(ctx, {
+    await createPuzzleContentMutation(ctx.puzzlePacksCatalog).run(ctx, {
       documentId: args.puzzleId,
       draftId: args.puzzleDraftId,
       gameId: doc.game_id,
@@ -133,7 +133,7 @@ async function runCreatePuzzleFromPack(
     PERMISSION.puzzlesCreateContent,
     decider(PERMISSION.puzzlesCreateContent)
   );
-  contentGame(ctx.puzzleContents, doc.game_id);
+  contentGame(ctx.puzzlePacksCatalog, doc.game_id);
   await insertPackPuzzleAndDraft({
     ctx,
     doc,
@@ -148,7 +148,7 @@ async function runCreatePuzzleFromPack(
 }
 
 export const createPuzzleFromPackMutation = (
-  puzzleContents: PuzzleContentCatalog
+  puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'createPuzzleFromPack',
@@ -164,5 +164,5 @@ export const createPuzzleFromPackMutation = (
       .strict(),
     constraintErrors: REUSED_CONTENT_IDS,
     run: (baseCtx, args) =>
-      runCreatePuzzleFromPack({ ...baseCtx, puzzleContents }, args),
+      runCreatePuzzleFromPack({ ...baseCtx, puzzlePacksCatalog }, args),
   });

@@ -6,7 +6,7 @@ import type {
   MutationCtx,
   MutationDb,
 } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type * as z from 'zod';
 import { readContentAttempt } from './attempt-store';
@@ -88,11 +88,11 @@ function readPlaytestAhead(tx: MutationDb, args: PlaytestStartArgs): void {
 }
 
 async function runPlaytestStart(
-  puzzleContents: PuzzleContentCatalog,
+  puzzlePacksCatalog: PuzzlePacksCatalog,
   baseCtx: MutationCtx,
   args: PlaytestStartArgs
 ): Promise<void> {
-  const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
+  const ctx: ContentMutationCtx = { ...baseCtx, puzzlePacksCatalog };
   const [rawDoc, rawDraft, existingAttempt, decider] = await Promise.all([
     rememberRead(
       ctx.tx,
@@ -131,14 +131,15 @@ async function runPlaytestStart(
       definition: draft.definition,
       mode: 'playtest',
       packRevisionId: null,
-      rulesVersion: contentGame(ctx.puzzleContents, doc.game_id).rulesVersion,
+      rulesVersion: contentGame(ctx.puzzlePacksCatalog, doc.game_id)
+        .rulesVersion,
     },
     { existing: existingAttempt }
   );
 }
 
 export const startPuzzlePlaytestMutation = (
-  puzzleContents: PuzzleContentCatalog
+  puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'startPuzzlePlaytest',
@@ -147,5 +148,5 @@ export const startPuzzlePlaytestMutation = (
     args: playtestStartArgs,
     constraintErrors: REUSED_ATTEMPT_IDS,
     readAhead: readPlaytestAhead,
-    run: (baseCtx, args) => runPlaytestStart(puzzleContents, baseCtx, args),
+    run: (baseCtx, args) => runPlaytestStart(puzzlePacksCatalog, baseCtx, args),
   });

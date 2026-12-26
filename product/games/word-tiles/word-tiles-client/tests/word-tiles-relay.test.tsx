@@ -14,7 +14,7 @@ import {
   decodePuzzle,
   encodePuzzle,
   rackTileIds,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { wordTilesSeedPacks } from '@product/word-tiles-shared/word-tiles-seed-packs';
 import { fireEvent, screen } from '@solidjs/testing-library';
@@ -42,11 +42,7 @@ function renderRelay(
   const [state, setState] = createSignal(initial);
   const [status, setStatus] = createSignal(loading);
   const play = (action: string) => {
-    const next = wordTilesPuzzleContent.rules.apply(
-      definition,
-      state(),
-      action
-    );
+    const next = wordTilesPuzzlePacks.rules.apply(definition, state(), action);
     if (!next.accepted) throw new Error(action);
     setState(next.state);
   };
@@ -105,7 +101,7 @@ test('a short finish can rewind twice, restoring the earlier board and rack', as
 test('the opening relay keeps the rack visible while loading and enables scoring when the pinned list arrives', async () => {
   const puzzle = wordTilesSeedPacks[0]?.puzzles[0];
   if (!puzzle) throw new Error('Missing opening relay');
-  const start = wordTilesPuzzleContent.rules.initial(puzzle.definition);
+  const start = wordTilesPuzzlePacks.rules.initial(puzzle.definition);
   if (!start.accepted)
     throw new Error('The opening relay must start before loading');
   const { view, state, setStatus } = renderRelay(
@@ -143,7 +139,7 @@ test('the opening relay keeps the rack visible while loading and enables scoring
 test('the opening rack shows its score and what is next without a rules line crowding the board', async () => {
   const puzzle = wordTilesSeedPacks[0]?.puzzles[0];
   if (!puzzle) throw new Error('Missing opening relay');
-  const start = wordTilesPuzzleContent.rules.initial(puzzle.definition);
+  const start = wordTilesPuzzlePacks.rules.initial(puzzle.definition);
   if (!start.accepted) throw new Error('The opening relay must start');
   const lexicon = await loadLexicon(DEFAULT_LEXICON_KEY);
   const { view } = renderRelay(puzzle.definition, start.state, {

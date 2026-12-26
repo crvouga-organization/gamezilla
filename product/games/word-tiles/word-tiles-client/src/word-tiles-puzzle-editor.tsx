@@ -7,7 +7,7 @@ import { Selection } from '@platform/ui-semantic-client/semantic-selection';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { ComposePosition } from '@product/game-board-ui-client/composition';
 import { WordPosition } from '@product/game-board-ui-client/letters';
-import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   cellName,
   parseCell,

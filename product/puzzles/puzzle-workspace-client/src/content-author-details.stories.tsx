@@ -10,7 +10,7 @@ import { COUNTING_BODY } from './content-story.example';
 
 const meta = {
   id: 'screens-puzzle-packs-builder-details',
-  title: 'Screens/Space/Puzzle packs/Builder details',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Packs/Builder details',
   component: ContentAuthorScreenView,
   render: (args) => renderAuthorStory(args),
   parameters: AUTHOR_STORY_PARAMETERS,

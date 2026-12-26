@@ -10,7 +10,7 @@ import {
   dailyPackResumes,
 } from '@product/game-puzzle-client/content-daily-puzzle';
 import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { present } from './present-value';
 
 const MIDNIGHT = Date.UTC(2026, 11, 20);
@@ -21,8 +21,8 @@ async function shippedDaily(
 ) {
   const definition = GAME_DEFINITIONS.find((entry) => entry.id === gameId);
   await definition?.turnGame?.rules.prepare?.();
-  const game = present(definition?.puzzleContent, gameId);
-  const at = (library: Omit<ContentLibrary, 'drafts'>, now = MIDNIGHT) =>
+  const game = present(definition?.puzzlePacks, gameId);
+  const at = (library: Omit<PuzzlePacksLibrary, 'drafts'>, now = MIDNIGHT) =>
     dailyPackPuzzle({ ...library, drafts: [] }, gameId, game, utcDayOf(now));
   const shipped = builtInEditions(gameId, game, packs);
   return { game, at, shipped, daily: present(at(shipped), 'daily puzzle') };

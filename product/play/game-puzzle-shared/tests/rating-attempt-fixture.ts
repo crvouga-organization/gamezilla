@@ -10,7 +10,7 @@ import type {
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
-  chessPuzzlePlayerMoves,
+  puzzleMovesAfterOpponentSetup,
   ratePuzzleAttemptMutation,
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { PUZZLE_SCORE_PERMILLE } from '@product/game-puzzle-shared/rating';
@@ -43,7 +43,7 @@ export async function seedPlayerMoves(
   db: MutationDb,
   puzzleId: string
 ): Promise<void> {
-  const moves = chessPuzzlePlayerMoves(LINE);
+  const moves = puzzleMovesAfterOpponentSetup(LINE);
   for (let index = 0; index < moves.length; index += 1) {
     const uci = moves[index];
     if (uci === undefined) continue;

@@ -1,10 +1,10 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import type {
   GameRules,
   TurnGameCapabilities,
 } from '@platform/turn-game-shared/game-rules';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import {
   type AnyGameRegistration,
@@ -57,7 +57,7 @@ test('clockless matchmaking requires no turn-clock notice copy', () => {
 
 const unchecked = (capabilities: object) => capabilities;
 
-const content: PuzzleContent = {
+const content: PuzzlePacks = {
   rulesVersion: 1,
   rules: {
     validateDefinition: () => ({ valid: true }),
@@ -69,16 +69,16 @@ const content: PuzzleContent = {
 };
 
 test('one registry accepts standalone puzzles and a turn game offering authored puzzles', () => {
-  const solo = defineGame({ id: 'solo', puzzleContent: content });
+  const solo = defineGame({ id: 'solo', puzzlePacks: content });
   const combined = defineGame({
     ...game({ history }),
-    puzzleContent: content,
+    puzzlePacks: content,
   });
   expect(() => assertGameDefinitions('games', [solo, combined])).not.toThrow();
   expect('turnGame' in solo).toBe(false);
   expect('automation' in solo).toBe(false);
-  expect(solo.puzzleContent).toBe(content);
-  expect(combined.puzzleContent).toBe(content);
+  expect(solo.puzzlePacks).toBe(content);
+  expect(combined.puzzlePacks).toBe(content);
   expect(combined.sharedModules.map((module) => module.id)).toEqual([
     'game-session',
     'puzzle-content-trail',
@@ -92,33 +92,33 @@ test('one registry accepts standalone puzzles and a turn game offering authored 
 });
 
 test('both constructors refuse incomplete advertised puzzle capabilities', () => {
-  const invalid: PuzzleContent = Object.assign({}, content, {
+  const invalid: PuzzlePacks = Object.assign({}, content, {
     rules: { ...content.rules, apply: undefined },
   });
-  expect(() => defineGame({ id: 'solo', puzzleContent: invalid })).toThrow(
+  expect(() => defineGame({ id: 'solo', puzzlePacks: invalid })).toThrow(
     'rules.apply'
   );
   expect(() =>
-    defineGame({ ...game({ history }), puzzleContent: invalid })
+    defineGame({ ...game({ history }), puzzlePacks: invalid })
   ).toThrow('rules.apply');
-  expect(() =>
-    defineGame({ id: 'Not a slug', puzzleContent: content })
-  ).toThrow('lowercase slug');
+  expect(() => defineGame({ id: 'Not a slug', puzzlePacks: content })).toThrow(
+    'lowercase slug'
+  );
 });
 
 test('both constructors refuse a daily puzzle list that could change or repeat a day', () => {
   const daily = [{ firstNumber: 1, puzzleIds: ['a', 'a'] }];
-  const repeating: PuzzleContent = { ...content, daily };
-  const fair: PuzzleContent = {
+  const repeating: PuzzlePacks = { ...content, daily };
+  const fair: PuzzlePacks = {
     ...content,
     daily: [{ firstNumber: 1, puzzleIds: ['a', 'b'] }],
   };
-  expect(() => defineGame({ id: 'solo', puzzleContent: fair })).not.toThrow();
-  expect(() => defineGame({ id: 'solo', puzzleContent: repeating })).toThrow(
+  expect(() => defineGame({ id: 'solo', puzzlePacks: fair })).not.toThrow();
+  expect(() => defineGame({ id: 'solo', puzzlePacks: repeating })).toThrow(
     'names each puzzle once'
   );
   expect(() =>
-    defineGame({ ...game({ history }), puzzleContent: repeating })
+    defineGame({ ...game({ history }), puzzlePacks: repeating })
   ).toThrow('names each puzzle once');
 });
 
@@ -265,7 +265,7 @@ test('a definition defineGame did not make is refused at type checking and by th
   );
 });
 
-const puzzles: PuzzlesCapability = {
+const puzzles: PuzzleFeedCapability = {
   namespace: 'race/',
   content: { validate: () => ({ ok: true }) },
   marks: (_position, action) => ({ from: null, to: action }),

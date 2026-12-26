@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import { createPuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
 import {
@@ -14,7 +14,7 @@ import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-at
 import { withContentFixture } from './content-fixture';
 import { pileContent } from './pile-game';
 
-function createPacedPileContent(): PuzzleContent {
+function createPacedPileContent(): PuzzlePacks {
   const base = pileContent('paced');
   return {
     ...base,
@@ -79,7 +79,7 @@ test('puzzles without a move target keep hint-based and replay-based star rating
 
 async function runPacedAttempt(
   f: Parameters<Parameters<typeof withContentFixture>[0]>[0],
-  catalog: ReturnType<typeof createPuzzleContentCatalog>,
+  catalog: ReturnType<typeof createPuzzlePacksCatalog>,
   attemptId: string,
   actions: readonly string[]
 ) {
@@ -118,8 +118,8 @@ async function runPacedAttempt(
 }
 
 test('completion persistence scores move-targeted solves by move optimality and keeps best stars', async () => {
-  const catalog = createPuzzleContentCatalog([
-    { id: 'paced', puzzleContent: createPacedPileContent() },
+  const catalog = createPuzzlePacksCatalog([
+    { id: 'paced', puzzlePacks: createPacedPileContent() },
   ]);
 
   await withContentFixture(async (f) => {

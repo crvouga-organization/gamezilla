@@ -40,7 +40,7 @@ export const numberlinkGameClient = defineGameClient({
       NumberlinkReview.preload(),
       NumberlinkPreview.preload(),
     ]),
-  puzzleContent: {
+  puzzlePacks: {
     cues: numberlinkCues,
     Player: NumberlinkPlayer,
     Support: NumberlinkReview,
@@ -51,7 +51,7 @@ export const numberlinkGameClient = defineGameClient({
       Editor: NumberlinkEditor,
       initialDefinition: initialNumberlinkDefinition,
       readable: (definition) =>
-        numberlinkGameShared.puzzleContent.rules.validateDefinition(definition)
+        numberlinkGameShared.puzzlePacks.rules.validateDefinition(definition)
           .valid,
     },
   },

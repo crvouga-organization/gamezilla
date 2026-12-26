@@ -110,8 +110,8 @@ const STATS_ROUTE_STEPS: readonly StatsRouteStep[] = [
   tapWhenVisible(() => Handles.gameChoice('history')),
   {
     applies: async ({ ui, s, actorId }) =>
-      (await ui.get(Handles.chessPuzzlePlayScreen).isVisible()) ||
-      (await ui.get(Handles.chessPuzzleSetup).isVisible()) ||
+      (await ui.get(Handles.puzzleFeedPlayScreen).isVisible()) ||
+      (await ui.get(Handles.puzzleFeedSetup).isVisible()) ||
       (await statsPlaceShown(s, actorId)),
     act: tapNavBack,
   },

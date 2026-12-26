@@ -114,25 +114,27 @@ export const competitorScreens: readonly CompetitorScreen[] = [
     screenshot: 'chess-com-ddb7dc5c06e07b0b.webp',
     label: 'Chess.com puzzle in play',
     story: 'screens-puzzles-stage--solving',
-    storyTitle: 'Screens/Space/Puzzles/Stage · Solving',
+    storyTitle: 'Screens/Space/Puzzle Practice/Puzzle Feed/Stage · Solving',
   },
   {
     screenshot: 'chess-com-ad1cea3799b96649.webp',
     label: 'Chess.com puzzle hint',
     story: 'screens-puzzles-stage--ask-for-hint',
-    storyTitle: 'Screens/Space/Puzzles/Stage · Ask for hint',
+    storyTitle:
+      'Screens/Space/Puzzle Practice/Puzzle Feed/Stage · Ask for hint',
   },
   {
     screenshot: 'chess-com-da7a221f4a3fb87d.webp',
     label: 'Chess.com puzzle hint on the board',
     story: 'screens-puzzles-stage--hint',
-    storyTitle: 'Screens/Space/Puzzles/Stage · Hint',
+    storyTitle: 'Screens/Space/Puzzle Practice/Puzzle Feed/Stage · Hint',
   },
   {
     screenshot: 'chess-com-780d96d41eab04a1.webp',
     label: 'Chess.com puzzle solved',
     story: 'screens-puzzles-stage--correct-move',
-    storyTitle: 'Screens/Space/Puzzles/Stage · Correct move',
+    storyTitle:
+      'Screens/Space/Puzzle Practice/Puzzle Feed/Stage · Correct move',
   },
   {
     screenshot: 'chess-com-3235253fd2c825fb.webp',
@@ -144,7 +146,7 @@ export const competitorScreens: readonly CompetitorScreen[] = [
     screenshot: 'flow-free-fbdf3ab04ce23cae.webp',
     label: 'Flow Free pack list',
     story: 'screens-puzzle-packs-home--populated',
-    storyTitle: 'Screens/Space/Puzzle packs/Home · Populated',
+    storyTitle: 'Screens/Space/Puzzle Practice/Puzzle Packs/Home · Populated',
   },
   {
     screenshot: 'flow-free-a3f2d9503bc246bd.webp',

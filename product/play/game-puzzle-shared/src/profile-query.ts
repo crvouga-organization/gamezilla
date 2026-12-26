@@ -114,7 +114,7 @@ export async function readChessPuzzleFeedSettingsRows(
   return standalone();
 }
 
-export const chessPuzzleProfile = defineQuery({
+export const puzzleFeedProfileQuery = defineQuery({
   name: 'chessPuzzleProfile',
   async run(ctx) {
     const rows = await readChessPuzzleProfileRows(ctx, () =>

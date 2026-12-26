@@ -1,4 +1,4 @@
 {
   "summary": "Production Health measured published packs shrinking when the last page arrived and the list-end spinner left. The browse section lost height and pack journeys failed layout stability. The list now keeps that end slot after loading finishes, without leaving a spinner under a finished list.",
-  "regressionTest": "product/play/game-puzzle-client/tests/content-library-layout.test.tsx"
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-packs-library-layout.test.tsx"
 }

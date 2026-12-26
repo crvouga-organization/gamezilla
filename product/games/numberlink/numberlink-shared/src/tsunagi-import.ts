@@ -1,13 +1,13 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
-import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/game-puzzle-packs';
 import { witnessOf } from './numberlink-catalog-puzzle';
 import {
   formatNumberlinkNotation,
   PAIR_LETTERS,
   parseNumberlinkNotation,
 } from './numberlink-notation';
-import { numberlinkPuzzleContent } from './numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from './numberlink-puzzle-packs';
 import { numberlinkSymmetryKey } from './numberlink-symmetry';
 
 export type TsunagiLevel = {
@@ -87,7 +87,7 @@ export function importTsunagiLevel(
 }
 
 export function importedLevelSolves(level: ImportedLevel): boolean {
-  const rules = numberlinkPuzzleContent.rules;
+  const rules = numberlinkPuzzlePacks.rules;
   if (!rules.validateDefinition(level.board).valid) return false;
   const replay = replayPuzzleEvidence(
     rules,

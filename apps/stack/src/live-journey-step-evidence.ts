@@ -61,7 +61,7 @@ export function createJourneyBoardCapture(
   return async (view: JourneyStepView, action: string): Promise<void> => {
     if (captured) return;
     const visible = await view.evaluate(`Array.from(document.querySelectorAll(
-      '[data-game-board], [data-testid="game-session-board"], [data-testid="chess-puzzle-board-frame"]'
+      '[data-game-board], [data-testid="game-session-board"], [data-testid="puzzle-feed-board-frame"]'
     )).some(board => {
       if (board.querySelector('[data-stage="reconnecting"]')) return false;
       const { width, height, top, bottom } = board.getBoundingClientRect();

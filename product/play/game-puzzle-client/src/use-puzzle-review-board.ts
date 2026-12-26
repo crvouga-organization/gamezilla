@@ -1,4 +1,4 @@
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
 import { buildPuzzleMoveHistory } from '@product/game-puzzle-shared/move-history';
@@ -13,7 +13,7 @@ import {
 } from '@product/game-puzzle-shared/puzzle-setup';
 import { lineActions, lineLength } from '@product/game-puzzle-shared/step';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 
 export type PuzzleReviewBoardModel = {
   readonly ready: Accessor<boolean>;
@@ -39,13 +39,15 @@ type ReviewGame = ReturnType<typeof usePuzzleGame>['game'];
 
 function useReviewPosition(args: {
   readonly game: ReviewGame;
-  readonly fen: string;
+  readonly initialPosition: string;
   readonly moves: string;
   readonly cursor: PuzzleReviewCursor;
   readonly firstSolveIdx: number;
 }) {
-  const { game, fen, moves, cursor, firstSolveIdx } = args;
-  const setup = createMemo(() => setupPuzzle(game, fen, lineActions(moves)));
+  const { game, initialPosition, moves, cursor, firstSolveIdx } = args;
+  const setup = createMemo(() =>
+    setupPuzzle(game, initialPosition, lineActions(moves))
+  );
   const tokensLength = createMemo(() => lineLength(moves));
   const solveIdx = createMemo(() => {
     const selected = cursor.solveIdx();
@@ -57,13 +59,18 @@ function useReviewPosition(args: {
   });
   const plies = createMemo(() =>
     buildPuzzleMoveHistory(game, {
-      position: fen,
+      position: initialPosition,
       moves,
       throughIdx: cursor.hideFutureMoves ? solveIdx() : tokensLength(),
     })
   );
   const displayPosition = createMemo(() => {
-    const atIdx = positionAt(game, fen, lineActions(moves), solveIdx());
+    const atIdx = positionAt(
+      game,
+      initialPosition,
+      lineActions(moves),
+      solveIdx()
+    );
     if (atIdx !== null) return atIdx;
     const s = setup();
     return s.kind === 'ready' ? s.displayPosition : '';
@@ -86,7 +93,7 @@ function useReviewPosition(args: {
 }
 
 export function usePuzzleReviewBoard(
-  fen: string,
+  initialPosition: string,
   moves: string,
   cursor: PuzzleReviewCursor
 ): PuzzleReviewBoardModel {
@@ -95,7 +102,7 @@ export function usePuzzleReviewBoard(
   const [progression, setProgression] = createSignal<'step' | 'jump'>('jump');
   const position = useReviewPosition({
     game,
-    fen,
+    initialPosition,
     moves,
     cursor,
     firstSolveIdx,

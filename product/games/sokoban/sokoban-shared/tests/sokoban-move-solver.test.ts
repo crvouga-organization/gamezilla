@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { validateSokobanDefinition } from '@product/sokoban-shared/sokoban-definition';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
 import {
   shippedSokobanParMoves,
@@ -20,11 +20,11 @@ import {
 } from './sokoban-fixtures';
 
 function playMoves(definition: string, moves: string): string {
-  const start = sokobanPuzzleContent.rules.initial(definition);
+  const start = sokobanPuzzlePacks.rules.initial(definition);
   if (!start.accepted) throw new Error('Invalid starting position');
   let state = start.state;
   for (const move of moves) {
-    const next = sokobanPuzzleContent.rules.apply(definition, state, move);
+    const next = sokobanPuzzlePacks.rules.apply(definition, state, move);
     if (!next.accepted) throw new Error(`Move ${move} refused`);
     state = next.state;
   }
@@ -85,10 +85,10 @@ test('moveTarget reports optimal moves vs played moves for Dock 50 and custom bo
   );
   const optimalSolve = playMoves(dock50.definition, dock50.witness.join(''));
   expect(
-    sokobanPuzzleContent.rules.complete(dock50.definition, optimalSolve)
+    sokobanPuzzlePacks.rules.complete(dock50.definition, optimalSolve)
   ).toBe(true);
   expect(
-    sokobanPuzzleContent.moveTarget?.(dock50.definition, optimalSolve)
+    sokobanPuzzlePacks.moveTarget?.(dock50.definition, optimalSolve)
   ).toEqual({
     moves: 16,
     optimalMoves: 16,
@@ -99,10 +99,10 @@ test('moveTarget reports optimal moves vs played moves for Dock 50 and custom bo
     `${'rl'.repeat(10)}${dock50.witness.join('')}`
   );
   expect(
-    sokobanPuzzleContent.rules.complete(dock50.definition, excessiveSolve)
+    sokobanPuzzlePacks.rules.complete(dock50.definition, excessiveSolve)
   ).toBe(true);
   expect(
-    sokobanPuzzleContent.moveTarget?.(dock50.definition, excessiveSolve)
+    sokobanPuzzlePacks.moveTarget?.(dock50.definition, excessiveSolve)
   ).toEqual({
     moves: 36,
     optimalMoves: 16,
@@ -113,7 +113,7 @@ test('moveTarget reports optimal moves vs played moves for Dock 50 and custom bo
     rows: ['#######', '#     #', '# $ . #', '#@$ . #', '#     #', '#######'],
   });
   const customSolved = playMoves(custom, 'rrllurr');
-  expect(sokobanPuzzleContent.moveTarget?.(custom, customSolved)).toEqual({
+  expect(sokobanPuzzlePacks.moveTarget?.(custom, customSolved)).toEqual({
     moves: 7,
     optimalMoves: 7,
   });
@@ -129,9 +129,9 @@ test('unsolvable boards return null for moveTarget and optimal moves', () => {
   expect(
     solveSokobanOptimalMoves(parsed.value, { maxExpansions: 1_000 })
   ).toBeNull();
-  const start = sokobanPuzzleContent.rules.initial(unsolvable);
+  const start = sokobanPuzzlePacks.rules.initial(unsolvable);
   if (!start.accepted) throw new Error('Expected valid initial state');
-  expect(sokobanPuzzleContent.moveTarget?.(unsolvable, start.state)).toBeNull();
+  expect(sokobanPuzzlePacks.moveTarget?.(unsolvable, start.state)).toBeNull();
 });
 
 test('on small boards the move solver finds the fewest moves, or none where there are none', () => {

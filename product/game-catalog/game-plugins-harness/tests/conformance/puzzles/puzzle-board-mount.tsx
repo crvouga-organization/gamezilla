@@ -16,7 +16,7 @@ import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/soli
 import type {
   PuzzleBoardMarks,
   PuzzleBoardProps,
-} from '@product/game-puzzle-client/puzzle-client';
+} from '@product/game-puzzle-client/puzzle-feed-client';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 
 export const PUZZLE_BOARD = 'conformance-puzzle-board';
@@ -36,7 +36,7 @@ export async function puzzleBoardDriver(
   played: string[],
   layout?: ThemeLayout
 ): Promise<SolidDomDriver> {
-  const part = game.client.puzzles;
+  const part = game.client.puzzleFeed;
   if (part === undefined) throw new Error(`${game.label} has no puzzle board`);
   if ('preload' in part.Board && typeof part.Board.preload === 'function')
     await part.Board.preload();

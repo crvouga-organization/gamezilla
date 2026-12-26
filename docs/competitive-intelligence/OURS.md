@@ -978,7 +978,7 @@ A companion character with moods appears in games against the computer and in pu
 
 **Limits.** It is not offered in games between people, casual ones included. The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line.
 
-Proof: [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-session-client/src/session-companion.tsx), [source](../../product/play/game-session-client/src/use-companion-memory.ts), [test](../../product/play/game-session-client/tests/live-companion.test.tsx), [test](../../product/play/game-session-client/tests/session-companion.test.tsx), [source](../../product/play/game-puzzle-client/src/content-attempt-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint), [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint), [ours.light-cycles-computer-desktop.mid-game](OURS.md#ourslight-cycles-computer-desktopmid-game), [ours.sokoban-puzzle-desktop.first-puzzle](OURS.md#ourssokoban-puzzle-desktopfirst-puzzle)
+Proof: [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-session-client/src/session-companion.tsx), [source](../../product/play/game-session-client/src/use-companion-memory.ts), [test](../../product/play/game-session-client/tests/live-companion.test.tsx), [test](../../product/play/game-session-client/tests/session-companion.test.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint), [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint), [ours.light-cycles-computer-desktop.mid-game](OURS.md#ourslight-cycles-computer-desktopmid-game), [ours.sokoban-puzzle-desktop.first-puzzle](OURS.md#ourssokoban-puzzle-desktopfirst-puzzle)
 
 #### ours.in-game-assistant.battleship
 
@@ -1048,7 +1048,7 @@ The companion sits beside every pack puzzle and comments when a path is cut or a
 
 **Limits.** The companion is supplied by the shared pack screen and not by the numberlink client, so a search of that client alone misses it.
 
-Proof: [source](../../product/games/numberlink/numberlink-client/src/numberlink-game-client.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-player.tsx), [source](../../product/play/game-puzzle-client/src/content-attempt-companion.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-space-check.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
+Proof: [source](../../product/games/numberlink/numberlink-client/src/numberlink-game-client.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-player.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-space-check.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
 
 #### ours.in-game-assistant.pong
 
@@ -1082,7 +1082,7 @@ The companion states the goal and reacts to pushes and crates that reach home. T
 
 **Limits.** Only four deadlock types are detected, so a hopeless position can go unmarked.
 
-Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-feedback.tsx), [source](../../product/games/sokoban/sokoban-mechanics-shared/src/sokoban-deadlock.ts), [test](../../product/games/sokoban/sokoban-harness/tests/sokoban-deadlock-ui.test.tsx), [test](../../product/games/sokoban/sokoban-mechanics-shared/tests/deadlock.test.ts), [source](../../product/play/game-puzzle-client/src/content-attempt-companion.tsx), [ours.sokoban-puzzle-desktop.first-puzzle](OURS.md#ourssokoban-puzzle-desktopfirst-puzzle), [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint)
+Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-feedback.tsx), [source](../../product/games/sokoban/sokoban-mechanics-shared/src/sokoban-deadlock.ts), [test](../../product/games/sokoban/sokoban-harness/tests/sokoban-deadlock-ui.test.tsx), [test](../../product/games/sokoban/sokoban-mechanics-shared/tests/deadlock.test.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx), [ours.sokoban-puzzle-desktop.first-puzzle](OURS.md#ourssokoban-puzzle-desktopfirst-puzzle), [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint)
 
 #### ours.in-game-assistant.word-tiles
 
@@ -1452,7 +1452,7 @@ Every stroke can be undone and redone, Escape or a second finger cancels a strok
 
 **Why.** Nothing drawn is ever final.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-attempt-controls.tsx), [source](../../product/play/game-puzzle-shared/src/attempt-history.ts), [source](../../product/play/game-board-ui-client/src/path-grid-pointer.ts), [test](../../product/play/game-puzzle-shared/tests/attempt-history.property.test.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-escape-cue.test.tsx)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-controls.tsx), [source](../../product/play/game-puzzle-shared/src/attempt-history.ts), [source](../../product/play/game-board-ui-client/src/path-grid-pointer.ts), [test](../../product/play/game-puzzle-shared/tests/attempt-history.property.test.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-escape-cue.test.tsx)
 
 #### ours.move-confirmation.pong
 
@@ -1482,7 +1482,7 @@ Every step can be undone and redone, and restart asks for confirmation. A deadlo
 
 **Why.** Full history removes the cost of a slip.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-attempt-controls.tsx), [source](../../product/play/game-puzzle-client/src/content-attempt-restart.tsx), [spec](../../product/games/sokoban/specs/undo-and-redo-moves.feature)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-controls.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-restart.tsx), [spec](../../product/games/sokoban/specs/undo-and-redo-moves.feature)
 
 #### ours.move-confirmation.word-tiles
 
@@ -1976,7 +1976,7 @@ Solvers have a Glicko-2 puzzle rating between 400 and 3000. The next puzzle come
 
 **Limits.** Failed attempts can count as half solved, which blurs the measured strength. A new guest lost 169 points on the first revealed puzzle, without a warning that help costs rating.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-target-view.tsx), [source](../../product/play/game-puzzle-shared/src/rating.ts), [source](../../product/play/game-puzzle-shared/src/next-puzzle-selection.ts), [source](../../product/play/game-puzzle-shared/src/feed-config.ts), [test](../../product/play/game-puzzle-shared/tests/next-puzzle-selection.test.ts), [spec](../../product/games/chess/specs/puzzle-feed.feature), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-target-view.tsx), [source](../../product/play/game-puzzle-shared/src/rating.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-feed-selection.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-feed-config.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-feed-selection.test.ts), [spec](../../product/games/chess/specs/puzzle-feed.feature), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended)
 
 #### ours.puzzle-adaptive-difficulty.numberlink
 
@@ -1986,7 +1986,7 @@ Difficulty is fixed by 39 packs in order; nothing measures the solver's strength
 
 **Limits.** Searched rating, adaptive, skill and recommend in the pack puzzle flow: ratings belong only to the chess puzzle feed.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-pack-practice-view.tsx), [source](../../product/play/game-puzzle-client/src/use-practice-progress.ts), [test](../../product/play/game-puzzle-client/tests/practice-progress.test.tsx), [source](../../product/games/numberlink/numberlink-shared/src/numberlink-seed-packs.ts)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-view.tsx), [source](../../product/play/game-puzzle-client/src/use-practice-progress.ts), [test](../../product/play/game-puzzle-client/tests/practice-progress.test.tsx), [source](../../product/games/numberlink/numberlink-shared/src/numberlink-seed-packs.ts)
 
 #### ours.puzzle-adaptive-difficulty.quoridor
 
@@ -2006,7 +2006,7 @@ Difficulty is fixed by 18 packs in order; nothing measures the solver's strength
 
 **Limits.** Searched rating, adaptive, skill and recommend in the pack puzzle flow: ratings belong only to the chess puzzle feed.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-pack-practice-view.tsx), [source](../../product/play/game-puzzle-client/src/use-practice-progress.ts), [test](../../product/play/game-puzzle-client/tests/practice-progress.test.tsx), [source](../../product/games/sokoban/sokoban-shared/src/sokoban-seed-packs.ts)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-view.tsx), [source](../../product/play/game-puzzle-client/src/use-practice-progress.ts), [test](../../product/play/game-puzzle-client/tests/practice-progress.test.tsx), [source](../../product/games/sokoban/sokoban-shared/src/sokoban-seed-packs.ts)
 
 #### ours.puzzle-completion-feedback.chess
 
@@ -2018,7 +2018,7 @@ The result shows rating before, after and change, stars, streak, puzzle rating a
 
 **Limits.** No solve rate or average time of other players was found. A failed attempt with a wrong move scores half a point by design, so it can gain rating against a harder puzzle, and the companion still uses its solved lines.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-play-result-view.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-summary-card.tsx), [source](../../product/play/game-puzzle-shared/src/completion.ts), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-solved-celebration.test.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-prompt.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-play-result-view.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-summary-card.tsx), [source](../../product/play/game-puzzle-shared/src/completion.ts), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-solved-celebration.test.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-prompt.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended)
 
 #### ours.puzzle-completion-feedback.numberlink
 
@@ -2028,7 +2028,7 @@ Finishing shows stars, pack progress, a drawn-path replay and the next puzzle or
 
 **Why.** Clear and quick to continue, but with no moves target or time there is little reason to replay a solved board.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-attempt-progress-view.tsx), [source](../../product/play/game-puzzle-client/src/content-attempt-next.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [test](../../product/play/game-puzzle-client/tests/content-attempt-next.test.tsx), [ours.numberlink-puzzle-desktop.solved](OURS.md#oursnumberlink-puzzle-desktopsolved)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-progress-view.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-next.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-pack-attempt-next.test.tsx), [ours.numberlink-puzzle-desktop.solved](OURS.md#oursnumberlink-puzzle-desktopsolved)
 
 #### ours.puzzle-completion-feedback.quoridor
 
@@ -2050,7 +2050,7 @@ Finishing shows moves and pushes, stars with "Solve in N moves or fewer for thre
 
 **Limits.** No comparison with other players' best solutions.
 
-Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-feedback.tsx), [source](../../product/games/sokoban/sokoban-client/src/sokoban-player.tsx), [source](../../product/play/game-puzzle-client/src/content-attempt-progress-view.tsx), [test](../../product/games/sokoban/sokoban-shared/tests/walking-route.test.ts), [test](../../product/games/sokoban/sokoban-harness/tests/sokoban-walking-work.test.tsx), [ours.sokoban-puzzle-desktop.solved](OURS.md#ourssokoban-puzzle-desktopsolved)
+Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-feedback.tsx), [source](../../product/games/sokoban/sokoban-client/src/sokoban-player.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-progress-view.tsx), [test](../../product/games/sokoban/sokoban-shared/tests/walking-route.test.ts), [test](../../product/games/sokoban/sokoban-harness/tests/sokoban-walking-work.test.tsx), [ours.sokoban-puzzle-desktop.solved](OURS.md#ourssokoban-puzzle-desktopsolved)
 
 #### ours.puzzle-creation.chess
 
@@ -2116,7 +2116,7 @@ One hint draws a complete correct path for the next unsolved pair and costs a st
 
 **Limits.** Nothing partial, such as only the first squares of a path, is offered.
 
-Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-content.ts), [source](../../product/play/game-puzzle-client/src/content-attempt-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint.test.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-large.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
+Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint.test.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-large.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
 
 #### ours.puzzle-hints.quoridor
 
@@ -2136,7 +2136,7 @@ A hint solves from the current position and plays the next correct step, one mov
 
 **Why.** Working from the player's own position is better than a fixed solution, but a single step rarely explains the idea and large boards may return nothing.
 
-Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-content.ts), [source](../../product/games/sokoban/sokoban-shared/src/sokoban-push-solver.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint-walkthrough.test.ts), [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint)
+Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-packs.ts), [source](../../product/games/sokoban/sokoban-shared/src/sokoban-push-solver.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint-walkthrough.test.ts), [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint)
 
 #### ours.puzzle-library.chess
 
@@ -2194,7 +2194,7 @@ A 60-second sprint and a survival streak run on the puzzle screen, with practice
 
 **Limits.** No race, battle or shared leaderboard found for puzzle runs.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-sprint-view.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-sprint.ts), [source](../../product/play/game-puzzle-client/src/puzzle-survival.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-sprint-history.tsx), [source](../../product/games/chess/chess-puzzle-client/src/study-challenge.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-sprint.test.tsx), [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-challenge-view.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-challenge.ts), [source](../../product/play/game-puzzle-client/src/puzzle-survival.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-challenge-history.tsx), [source](../../product/games/chess/chess-puzzle-client/src/study-challenge.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx), [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu)
 
 #### ours.puzzle-modes.numberlink
 
@@ -2204,7 +2204,7 @@ Packs are untimed and solved one at a time; there is no timed run, streak, race 
 
 **Limits.** Searched sprint, rush, survival, time attack and speedrun in the game libraries, its specifications and the shared pack screens: no matches.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-attempt-screen.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-game-client.tsx)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-screen.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-game-client.tsx)
 
 #### ours.puzzle-modes.quoridor
 
@@ -2224,7 +2224,7 @@ Packs are untimed and solved one at a time; there is no timed run, streak, race 
 
 **Limits.** Searched sprint, rush, survival, time attack and speedrun in the game libraries, its specifications and the shared pack screens: no matches.
 
-Proof: [source](../../product/play/game-puzzle-client/src/content-attempt-screen.tsx), [source](../../product/games/sokoban/sokoban-client/src/sokoban-game-client.tsx)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-screen.tsx), [source](../../product/games/sokoban/sokoban-client/src/sokoban-game-client.tsx)
 
 #### ours.quick-pairing
 
@@ -2704,7 +2704,7 @@ Every step can be undone and redone with no cap found, moves and pushes included
 
 **Limits.** No undo by whole push was found during play; stepping by push exists only in the review.
 
-Proof: [source](../../product/play/game-puzzle-shared/src/attempt-history.ts), [source](../../product/play/game-puzzle-client/src/content-attempt-controls.tsx), [source](../../product/play/game-puzzle-client/src/content-attempt-restart.tsx), [spec](../../product/games/sokoban/specs/undo-and-redo-moves.feature), [test](../../product/play/game-puzzle-shared/tests/attempt-history.property.test.ts)
+Proof: [source](../../product/play/game-puzzle-shared/src/attempt-history.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-controls.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-restart.tsx), [spec](../../product/games/sokoban/specs/undo-and-redo-moves.feature), [test](../../product/play/game-puzzle-shared/tests/attempt-history.property.test.ts)
 
 #### ours.solution-scoring.numberlink
 
@@ -2728,7 +2728,7 @@ Moves and pushes are counted live. Three stars need the best known number of mov
 
 **Limits.** The best number comes from shipped data or a limited solver, so large custom boards may have no target.
 
-Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-content.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-stars.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/sokoban-move-solver.test.ts)
+Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-packs.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-stars.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/sokoban-move-solver.test.ts)
 
 #### ours.sound-and-haptics
 
@@ -2752,7 +2752,7 @@ The product counts puzzles solved in a row, best puzzle streak, survival runs an
 
 **Limits.** Searched for streak, daily, consecutive and day count in puzzle, profile and history source.
 
-Proof: [source](../../product/play/game-puzzle-shared/src/stats.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [source](../../product/play/game-puzzle-client/src/content-daily-challenge.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-survival.tsx), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-sprint.test.tsx)
+Proof: [source](../../product/play/game-puzzle-shared/src/stats.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [source](../../product/play/game-puzzle-client/src/content-daily-challenge.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-survival.tsx), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx)
 
 #### ours.structured-lessons
 

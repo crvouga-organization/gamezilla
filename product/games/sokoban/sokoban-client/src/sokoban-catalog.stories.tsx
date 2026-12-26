@@ -1,4 +1,4 @@
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -9,7 +9,7 @@ const pack = sokobanSeedPacks[1];
 const puzzle = pack?.puzzles[0];
 const next = pack?.puzzles[1];
 if (!pack || !puzzle || !next) throw new Error('Missing Sokoban catalog pack');
-const start = sokobanPuzzleContent.rules.initial(puzzle.definition);
+const start = sokobanPuzzlePacks.rules.initial(puzzle.definition);
 if (!start.accepted) throw new Error('The first catalog puzzle cannot open');
 
 function solved(): string {
@@ -17,7 +17,7 @@ function solved(): string {
   let change = start;
   for (const action of puzzle.witness)
     if (change.accepted)
-      change = sokobanPuzzleContent.rules.apply(
+      change = sokobanPuzzlePacks.rules.apply(
         puzzle.definition,
         change.state,
         action

@@ -1,35 +1,35 @@
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import {
-  createPuzzleContentCatalog,
-  type PuzzleContentCatalog,
-} from '@platform/turn-game-shared/puzzle-content-catalog';
+  createPuzzlePacksCatalog,
+  type PuzzlePacksCatalog,
+} from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import type { SubManifest } from '@product/app-module-shared/manifest';
 import { defineSub } from '@product/app-module-shared/manifest';
 import type { GameDefinition } from '@product/spaces-shared/game';
 import { appendPuzzleInteractionMutation } from './append-puzzle-interaction-mutation';
-import { chessPuzzleById } from './by-id-query';
+import { puzzleFeedByIdQuery } from './by-id-query';
 import { createContentMutations } from './content-mutations';
 import { CONTENT_QUERIES } from './content-query-registry';
-import { chessPuzzleFeedSettings } from './feed-settings-query';
-import { chessPuzzleInteractions } from './interactions-query';
-import { chessPuzzleNearest, chessPuzzlePool } from './pool-query';
-import { chessPuzzleProfile } from './profile-query';
+import { puzzleFeedInteractionsQuery } from './interactions-query';
+import { puzzleFeedNearestQuery, puzzleFeedPoolQuery } from './pool-query';
+import { puzzleFeedProfileQuery } from './profile-query';
 import { PUZZLE_PRIVACY } from './puzzle-account-privacy';
+import { puzzleFeedSettingsQuery } from './puzzle-feed-settings-query';
 import { PUZZLE_TABLES } from './puzzle-tables';
 import { PUZZLE_TOPIC_MAP } from './puzzle-topic-map';
 import { ratePuzzleAttemptMutation } from './rate-puzzle-attempt-mutation';
-import { chessPuzzleRatingEvents } from './rating-events-query';
+import { puzzleFeedRatingEventsQuery } from './rating-events-query';
 import { savePuzzleFeedSettingsMutation } from './save-puzzle-feed-settings-mutation';
 
 export const PUZZLE_QUERIES = [
   ...CONTENT_QUERIES,
-  chessPuzzleProfile,
-  chessPuzzleFeedSettings,
-  chessPuzzleInteractions,
-  chessPuzzleRatingEvents,
-  chessPuzzlePool,
-  chessPuzzleNearest,
-  chessPuzzleById,
+  puzzleFeedProfileQuery,
+  puzzleFeedSettingsQuery,
+  puzzleFeedInteractionsQuery,
+  puzzleFeedRatingEventsQuery,
+  puzzleFeedPoolQuery,
+  puzzleFeedNearestQuery,
+  puzzleFeedByIdQuery,
 ] as const;
 
 const PUZZLE_MUTATIONS = [
@@ -56,23 +56,23 @@ export const GAME_PUZZLE_SUB = defineSub({
 
 export type PuzzleGameOffering = Pick<
   GameDefinition,
-  'id' | 'turnGame' | 'puzzleContent'
+  'id' | 'turnGame' | 'puzzlePacks'
 >;
 
 export function gamePuzzleSubs(
   games: readonly PuzzleGameOffering[]
 ): readonly SubManifest[] {
   if (!offersPuzzles(games)) return [];
-  const puzzleContents = games.flatMap((game) =>
-    game.puzzleContent === undefined
+  const puzzlePacksCatalog = games.flatMap((game) =>
+    game.puzzlePacks === undefined
       ? []
-      : [{ id: game.id, puzzleContent: game.puzzleContent }]
+      : [{ id: game.id, puzzlePacks: game.puzzlePacks }]
   );
-  const catalog = createPuzzleContentCatalog(puzzleContents);
+  const catalog = createPuzzlePacksCatalog(puzzlePacksCatalog);
   return [
     defineSub({
       ...GAME_PUZZLE_SUB,
-      puzzleContents,
+      puzzlePacksCatalog,
       mutations: async () => [
         ...PUZZLE_MUTATIONS,
         ...createContentMutations(catalog),
@@ -95,7 +95,7 @@ function withDeferredCatalog(
 }
 
 export function createDeferredGamePuzzleSub(args: {
-  readonly catalog: PuzzleContentCatalog;
+  readonly catalog: PuzzlePacksCatalog;
   readonly ensureCatalog: () => Promise<void>;
 }): SubManifest {
   return defineSub({
@@ -116,7 +116,7 @@ export function createDeferredGamePuzzleSub(args: {
 export function offersPuzzles(games: readonly PuzzleGameOffering[]): boolean {
   return games.some(
     (game) =>
-      game.puzzleContent !== undefined ||
+      game.puzzlePacks !== undefined ||
       game.turnGame?.capabilities.puzzles !== undefined
   );
 }

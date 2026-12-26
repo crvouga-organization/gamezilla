@@ -40,7 +40,7 @@ function renderAt(
           board={() => (
             <StoryPuzzleBoard
               position={POSITIONS[cursor] ?? STORY_LINE.mate}
-              testId="chess-puzzle-review-board"
+              testId="puzzle-feed-review-board"
             />
           )}
         />
@@ -51,7 +51,7 @@ function renderAt(
 
 const meta = {
   id: 'screens-puzzles-review',
-  title: 'Screens/Space/Puzzles/Review',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Review',
   component: PuzzleReviewScreenView,
   tags: ['autodocs'],
   render: (args, context) => renderAt(args, context),

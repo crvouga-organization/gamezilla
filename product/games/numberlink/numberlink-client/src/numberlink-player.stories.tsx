@@ -2,8 +2,8 @@ import {
   StoryPackAttempt,
   type StoryPackPuzzle,
   storyFigures,
-} from '@product/game-puzzle-client/content-attempt-story.example';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+} from '@product/game-puzzle-client/puzzle-pack-attempt-story.example';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import {
   honeycomb,
   overpasses,
@@ -53,7 +53,7 @@ function hasPaths(state: string): boolean {
 }
 
 const FIGURE_SOURCE = {
-  content: numberlinkPuzzleContent,
+  content: numberlinkPuzzlePacks,
   client: { frame: numberlinkContentFrame },
 };
 
@@ -78,7 +78,7 @@ const meta = {
       puzzle={PUZZLE}
       disabled={args.disabled}
       saving={args.disabled}
-      complete={numberlinkPuzzleContent.rules.complete(
+      complete={numberlinkPuzzlePacks.rules.complete(
         args.definition,
         args.state
       )}
@@ -244,11 +244,11 @@ export const UnreadableOnItsOwn: Story = {
       value={{
         id: 'numberlink',
         title: 'Numberlink',
-        content: numberlinkPuzzleContent,
-        client: numberlinkGameClient.puzzleContent,
+        content: numberlinkPuzzlePacks,
+        client: numberlinkGameClient.puzzlePacks,
         catalog: {
           byId: (id) =>
-            id === 'numberlink' ? numberlinkPuzzleContent : undefined,
+            id === 'numberlink' ? numberlinkPuzzlePacks : undefined,
         },
         section: 'play',
         open: openLibrary,
@@ -297,7 +297,7 @@ function DrawPathsAttempt(props: {
     progress(untrack(() => props.saved) ?? [])
   );
   const onAction = (action: string) => {
-    const next = numberlinkPuzzleContent.rules.apply(
+    const next = numberlinkPuzzlePacks.rules.apply(
       props.args.definition,
       state(),
       action
@@ -308,11 +308,11 @@ function DrawPathsAttempt(props: {
   return (
     <StoryPackAttempt
       puzzle={props.puzzle}
-      moveTarget={numberlinkPuzzleContent.moveTarget?.(
+      moveTarget={numberlinkPuzzlePacks.moveTarget?.(
         props.args.definition,
         state()
       )}
-      complete={numberlinkPuzzleContent.rules.complete(
+      complete={numberlinkPuzzlePacks.rules.complete(
         props.args.definition,
         state()
       )}

@@ -11,7 +11,7 @@ import type { NumberlinkEditorInputs } from './use-numberlink-editor';
 
 function renderInBuilder(args: NumberlinkEditorInputs, live = false) {
   const [definition, setDefinition] = createSignal(() => args.definition);
-  const authoring = numberlinkGameClient.puzzleContent.authoring;
+  const authoring = numberlinkGameClient.puzzlePacks.authoring;
   return (
     <StoryPuzzleBuilder
       title="Numberlink drawing"

@@ -1,6 +1,6 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { chessGameShared } from '@product/chess-game-shared/chess-game';
-import { chessPuzzlesClient } from '@product/chess-puzzle-client/chess-puzzles-client';
+import { chessPuzzleFeedClient } from '@product/chess-puzzle-client/chess-puzzle-feed-client';
 import { defineGameClient } from '@product/game-menu-client/game-client';
 import { chessPresentation, loadChessBoard } from './chess-game-presentation';
 import { chessLesson } from './chess-lesson';
@@ -14,7 +14,7 @@ export const chessGameClient = defineGameClient({
   lesson: chessLesson,
   loadBoardAssets: loadChessBoard,
   presentation: chessPresentation,
-  puzzles: chessPuzzlesClient,
-  quickActions: ['puzzles', 'matchmaking'],
+  puzzleFeed: chessPuzzleFeedClient,
+  quickActions: ['puzzle-feed', 'matchmaking'],
   settings: chessSettings,
 });

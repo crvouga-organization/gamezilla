@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { defineGameClient } from '@product/game-menu-client/game-client';
-import type { PuzzleContentFrame } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzlePacksFrame } from '@product/game-puzzle-client/puzzle-packs-client';
 import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
 import { sokobanCues } from '@product/sokoban-shared/sokoban-cues';
 import { sokobanGameShared } from '@product/sokoban-shared/sokoban-game';
@@ -10,7 +10,7 @@ import { sokobanLesson } from './sokoban-lesson';
 import { preloadRoomPuzzles, useRoomPack } from './sokoban-room-puzzles';
 import { sokobanSettings } from './sokoban-settings';
 
-export const sokobanPuzzleFrame: PuzzleContentFrame = {
+export const sokobanPuzzleFrame: PuzzlePacksFrame = {
   stats: { moves: () => t`Moves`, pushes: () => t`Pushes` },
   turnStatus: () => null,
 };
@@ -48,7 +48,7 @@ export const sokobanGameClient = defineGameClient({
       SokobanPreview.preload(),
       preloadRoomPuzzles(),
     ]),
-  puzzleContent: {
+  puzzlePacks: {
     useRoomPack,
     cues: sokobanCues,
     Player: SokobanPlayer,
@@ -59,7 +59,7 @@ export const sokobanGameClient = defineGameClient({
       Editor: SokobanEditor,
       initialDefinition: initialSokobanDefinition,
       readable: (definition) =>
-        sokobanGameShared.puzzleContent.rules.validateDefinition(definition)
+        sokobanGameShared.puzzlePacks.rules.validateDefinition(definition)
           .valid,
     },
   },

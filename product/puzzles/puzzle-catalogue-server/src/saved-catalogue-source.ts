@@ -1,6 +1,6 @@
 import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
-import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   catalogueSourceFilePrefix,
   catalogueSourcePartKey,

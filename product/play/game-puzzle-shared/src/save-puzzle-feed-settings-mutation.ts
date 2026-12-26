@@ -5,7 +5,10 @@ import { requireInMutation } from '@product/permissions-shared/mutation-permissi
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 
-import { decodePuzzleFeedConfig, encodePuzzleFeedConfig } from './feed-config';
+import {
+  decodePuzzleFeedConfig,
+  encodePuzzleFeedConfig,
+} from './puzzle-feed-config';
 import { isPuzzleNamespace, puzzleOwnerKey } from './puzzle-namespace';
 
 const MAX_CONFIG_LENGTH = 4_000;

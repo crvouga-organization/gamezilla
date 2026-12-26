@@ -9,7 +9,7 @@ import {
   openPuzzleReviewFromLog,
   readPuzzleReview,
 } from '@product/game-session-harness/puzzle-review-records';
-import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { openPuzzleFeed } from '@product/game-session-harness/puzzle-screen';
 import {
   openPuzzleStatsPlace,
   readGameLogTitle,
@@ -37,7 +37,7 @@ test('personal stats and review are inherited without a game-owned settings wrap
   await s.apply(returnToTabs, 'alice');
   await s.apply(writeKnownPuzzlePool, id, [{ id: puzzle }]);
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', id);
+  await s.apply(openPuzzleFeed, 'alice', id);
   await s.apply(solveKnownPuzzle, 'alice', id);
   await s.apply(showGamePuzzleStats, 'alice', id);
   await s.apply(openPuzzleStatsPlace, 'alice', 'log');

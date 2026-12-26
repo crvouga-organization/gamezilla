@@ -14,7 +14,7 @@ import { root } from './environment';
 
 async function move(a: Player, from: string, to: string) {
   for (const cell of [from, to])
-    await a.loc(H.chessPuzzleBoard + '-square-' + cell).press('Enter');
+    await a.loc(H.puzzleFeedBoard + '-square-' + cell).press('Enter');
 }
 async function position(
   d: Director,
@@ -30,13 +30,13 @@ async function position(
     async () => {
       await a.goto('/chess/puzzle/' + id);
       await a.attribute('puzzle-assistant', 'data-puzzle', id);
-      await a.see(H.chessPuzzleAnnouncement, side + ' to move');
+      await a.see(H.puzzleFeedAnnouncement, side + ' to move');
       await expect(
         a.page
           .getByText(side + ' pieces at the bottom.', { exact: false })
           .first()
       ).toBeAttached();
-      await a.see(H.chessPuzzleActionHint);
+      await a.see(H.puzzleFeedActionHint);
     }
   );
 }
@@ -48,15 +48,15 @@ async function mate(d: Director, a: Player) {
     'Checkmate with the other rook is accepted as a solution',
     async () => {
       await move(a, 'a7', 'a8');
-      await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
-      await a.see(H.chessPuzzleMovePly(1), 'Ra8#');
-      await a.see(H.chessPuzzleSummaryNext);
+      await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
+      await a.see(H.puzzleFeedMovePly(1), 'Ra8#');
+      await a.see(H.puzzleFeedSummaryNext);
     }
   );
 }
 async function promote(d: Director, a: Player) {
   await position(d, 'solveBP1', 'the reversed promotion position', 'Black');
-  const option = 'chess-puzzle-board-promotion-';
+  const option = 'puzzle-feed-board-promotion-';
   await d.step(
     ['choice', 'Promotion', 'A'],
     'Advance the black pawn to e1',
@@ -64,7 +64,7 @@ async function promote(d: Director, a: Player) {
     async () => {
       await move(a, 'e2', 'e1');
       for (const piece of ['q', 'r', 'b', 'n']) await a.see(option + piece);
-      await a.absent(H.chessPuzzleSummary);
+      await a.absent(H.puzzleFeedSummary);
     }
   );
   await d.step(
@@ -73,8 +73,8 @@ async function promote(d: Director, a: Player) {
     'The move gives check and solves the puzzle',
     async () => {
       await a.hit(option + 'n');
-      await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
-      await a.see(H.chessPuzzleMovePly(1), 'e1=N+');
+      await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
+      await a.see(H.puzzleFeedMovePly(1), 'e1=N+');
       await a.absent(option + 'q');
     }
   );
@@ -103,8 +103,8 @@ async function rules(d: Director) {
       'The move solves the puzzle',
       async () => {
         await move(a, from, to);
-        await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
-        await a.see(H.chessPuzzleSummaryNext);
+        await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
+        await a.see(H.puzzleFeedSummaryNext);
       }
     );
   }

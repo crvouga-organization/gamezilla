@@ -1,8 +1,8 @@
 import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
 import { GamePreferencesDevice } from '@product/game-menu-client/game-preferences-device';
-import { StoryPackAttempt } from '@product/game-puzzle-client/content-attempt-story.example';
+import { StoryPackAttempt } from '@product/game-puzzle-client/puzzle-pack-attempt-story.example';
 import { encodeSokobanAction } from '@product/sokoban-shared/sokoban-position';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SokobanHistory } from './sokoban-history.example';
@@ -51,7 +51,7 @@ type Story = StoryObj<typeof meta>;
 /** The start: the worker beside two crates, two goals to fill. */
 export const Fresh: Story = {};
 
-const maximumStart = sokobanPuzzleContent.rules.initial(MAXIMUM_BOARD);
+const maximumStart = sokobanPuzzlePacks.rules.initial(MAXIMUM_BOARD);
 if (!maximumStart.accepted) throw new Error('Invalid maximum board fixture');
 
 /** All 400 supported tiles, using the production board and movement rules. */
@@ -59,7 +59,7 @@ export const MaximumBoard: Story = {
   args: { definition: MAXIMUM_BOARD, state: maximumStart.state },
 };
 
-const denseStart = sokobanPuzzleContent.rules.initial(DENSE_MAXIMUM_BOARD);
+const denseStart = sokobanPuzzlePacks.rules.initial(DENSE_MAXIMUM_BOARD);
 if (!denseStart.accepted) throw new Error('Invalid dense board fixture');
 
 /** The size limit, crowded with 36 crates and goals among pillars. */
@@ -382,7 +382,7 @@ const CORNER = JSON.stringify({
   format: 1,
   rows: ['######', '# $@.#', '#    #', '######'],
 });
-const cornerStart = sokobanPuzzleContent.rules.initial(CORNER);
+const cornerStart = sokobanPuzzlePacks.rules.initial(CORNER);
 if (!cornerStart.accepted) throw new Error('Invalid corner fixture');
 
 /** Push into a corner deadlock, recover with one-tap Step back, then solve cleanly. */

@@ -37,9 +37,9 @@ type PuzzleState = {
   hints: number;
   promotion?: boolean;
 };
-const queen = chessBoardPromotionTestId(Handles.chessPuzzleBoard, 'q');
+const queen = chessBoardPromotionTestId(Handles.puzzleFeedBoard, 'q');
 
-const SQUARE_PREFIX = `${Handles.chessPuzzleBoard}-square-`;
+const SQUARE_PREFIX = `${Handles.puzzleFeedBoard}-square-`;
 
 function labelOf(
   line: readonly Move[],
@@ -60,7 +60,7 @@ function takeHint(state: PuzzleState, id: string): void {
     state.ply += 1;
     return;
   }
-  if (id !== Handles.chessPuzzleActionHint) return unused();
+  if (id !== Handles.puzzleFeedActionHint) return unused();
   state.hints += 1;
   state.stage += 1;
   if (state.stage > 2) throw new Error('The answer was played for them');
@@ -83,15 +83,15 @@ function puzzleNode(
   state: PuzzleState,
   id: string
 ): DriverNode {
-  if (id.endsWith('-probe') || id === Handles.chessPuzzleExpectedUci)
+  if (id.endsWith('-probe') || id === Handles.puzzleFeedExpectedAction)
     throw new Error(`${id} is not on a production screen`);
   const square = id.startsWith(SQUARE_PREFIX)
     ? id.slice(SQUARE_PREFIX.length)
     : null;
   const shown = () =>
     (id !== queen || state.promotion === true) &&
-    id !== Handles.chessPuzzleEmptyPool &&
-    (id !== Handles.chessPuzzleSummary || state.ply === line.length);
+    id !== Handles.puzzleFeedEmptyPool &&
+    (id !== Handles.puzzleFeedSummary || state.ply === line.length);
   const check = async () => {
     if (!shown()) throw new Error(`${id} is not shown`);
   };
@@ -171,9 +171,9 @@ test('a puzzle that finishes while scanning squares does not wait on the removed
       const base = puzzleNode(line, state, id);
       const isSolved = () => state.ply === line.length && revealSummary;
       const visible = () => {
-        if (id === Handles.chessPuzzleSummary) return isSolved();
-        if (id === Handles.chessPuzzleActionHint) return !isSolved();
-        return id !== queen && id !== Handles.chessPuzzleEmptyPool;
+        if (id === Handles.puzzleFeedSummary) return isSolved();
+        if (id === Handles.puzzleFeedActionHint) return !isSolved();
+        return id !== queen && id !== Handles.puzzleFeedEmptyPool;
       };
       return {
         ...base,
@@ -185,9 +185,9 @@ test('a puzzle that finishes while scanning squares does not wait on the removed
           return base.attribute(name);
         },
         tap: async () => {
-          if (id === Handles.chessPuzzleActionHint && !visible()) {
+          if (id === Handles.puzzleFeedActionHint && !visible()) {
             throw new Error(
-              'Timed out waiting for chess-puzzle-action-hint after puzzle solved'
+              'Timed out waiting for puzzle-feed-action-hint after puzzle solved'
             );
           }
           return base.tap();
@@ -195,7 +195,7 @@ test('a puzzle that finishes while scanning squares does not wait on the removed
         wait: async (_state, options) => {
           if (visible()) return;
           if (
-            options?.visibleOr?.includes(Handles.chessPuzzleSummary) &&
+            options?.visibleOr?.includes(Handles.puzzleFeedSummary) &&
             isSolved()
           )
             return;

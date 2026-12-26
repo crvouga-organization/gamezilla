@@ -7,7 +7,7 @@ import {
   readPuzzle,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 
-const content = present(wordTilesGameShared.puzzleContent, 'puzzle content');
+const content = present(wordTilesGameShared.puzzlePacks, 'puzzle content');
 const opening = present(content.starterPacks?.[0]?.puzzles[0], 'opening relay');
 const rules = content.rules;
 test('a new device can start Leave a hook before the word list loads but cannot score words yet', () => {

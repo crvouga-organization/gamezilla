@@ -6,7 +6,7 @@ import type {
 import { FRAME_SEAT_LIMIT } from '@platform/turn-game-shared/game-frame';
 import type { GamePositionRules } from '@platform/turn-game-shared/game-rules';
 import { GAME_SIDES, gameSides } from '@platform/turn-game-shared/game-rules';
-import type { PuzzleContentFrame } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzlePacksFrame } from '@product/game-puzzle-client/puzzle-packs-client';
 
 const isSeatCount = (count: unknown): count is number =>
   typeof count === 'number' &&
@@ -179,18 +179,18 @@ export function assertFrame(
 
 export function assertContentFrame(
   id: string,
-  content: { readonly frame?: PuzzleContentFrame }
+  content: { readonly frame?: PuzzlePacksFrame }
 ): void {
   const frame = content.frame;
   if (frame === undefined || typeof frame.turnStatus !== 'function')
     throw new Error(
-      `${id}: puzzleContent.frame needs its turnStatus (null for none) and stats`
+      `${id}: puzzlePacks.frame needs its turnStatus (null for none) and stats`
     );
   for (const [key, label] of Object.entries(frame.stats))
     if (typeof label !== 'function')
-      throw new Error(`${id}: puzzleContent.frame.stats.${key} is not a label`);
+      throw new Error(`${id}: puzzlePacks.frame.stats.${key} is not a label`);
   if (frame.controls !== undefined && typeof frame.controls !== 'function')
-    throw new Error(`${id}: puzzleContent.frame.controls must be a component`);
+    throw new Error(`${id}: puzzlePacks.frame.controls must be a component`);
 }
 
 type ModeClient = {

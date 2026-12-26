@@ -15,14 +15,14 @@ import {
 } from '@product/game-session-harness/puzzle-result-recovery';
 import {
   leavePuzzleForGameChoices,
-  openGamePuzzles,
+  openPuzzleFeed,
 } from '@product/game-session-harness/puzzle-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { actorPage } from '@product/test-world-harness/actor-page';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
-import { openChessPuzzleSetup } from './chess-puzzles/open-chess-puzzle-setup';
+import { openChessPuzzleFeedSetup } from './chess-puzzles/open-chess-puzzle-feed-setup';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 
@@ -53,14 +53,14 @@ async function shown(s: OpenHarness, label: string) {
 }
 
 async function openSurvival(s: OpenHarness) {
-  await openChessPuzzleSetup(s, actor);
-  await s.apply(press, 'Puzzle survival');
+  await openChessPuzzleFeedSetup(s, actor);
+  await s.apply(press, 'Puzzle Survival');
   await shown(s, 'Start survival');
 }
 
 async function play(s: OpenHarness, moves: readonly string[]) {
   const ui = await s.read(actorUi, actor);
-  const board = 'puzzle-sprint-board';
+  const board = 'puzzle-challenge-board';
   await ui.get(board).layout();
   for (const action of moves) {
     await s.advanceTime(1000);
@@ -79,7 +79,7 @@ test('Chess survival keeps its best streak across a restart and leaves the rated
   await s.apply(writeKnownPuzzlePool, 'chess', [{ id }]);
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
-  await s.apply(openGamePuzzles, actor, 'chess');
+  await s.apply(openPuzzleFeed, actor, 'chess');
   expect(await s.read(readPuzzleOnBoard, actor)).toBe(id);
   await s.apply(solveKnownPuzzle, actor, 'chess');
   await s.until((world) => readRecordedPuzzleResult(world, actor, id), {

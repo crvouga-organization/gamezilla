@@ -16,7 +16,7 @@ import {
   createSignal,
   untrack,
 } from 'solid-js';
-import { usePuzzleInteractions } from './puzzle-play-queries';
+import { usePuzzleInteractions } from './puzzle-feed-play-queries';
 
 const PUZZLE_BY_ID_QUERY_NAME = 'chessPuzzleById';
 

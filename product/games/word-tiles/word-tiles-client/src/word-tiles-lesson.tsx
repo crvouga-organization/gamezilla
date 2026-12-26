@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   type GameLesson,
   puzzleLessonStep,
@@ -14,7 +14,7 @@ import { EMPTY_BOARD } from '@product/word-tiles-shared/word-tiles-position';
 import {
   encodePuzzle,
   INITIAL_WORD_TILES_PUZZLE_STATE,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { INITIAL_RELAY } from '@product/word-tiles-shared/word-tiles-relay';
 import { THREE_RACK_RELAY_PACK } from '@product/word-tiles-shared/word-tiles-relay-starter';
@@ -30,7 +30,7 @@ const WordTilesPuzzlePlayerView = deferredComponent(async () => {
   return view;
 }, 'WordTilesPuzzlePlayerView');
 
-function Placement(props: PuzzlePlayerProps & { onLeave: () => void }) {
+function Placement(props: PuzzlePackPlayerProps & { onLeave: () => void }) {
   const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
   return (
     <WordTilesPuzzlePlayerView
@@ -47,7 +47,7 @@ function Placement(props: PuzzlePlayerProps & { onLeave: () => void }) {
   );
 }
 
-const rules = wordTilesPuzzleContent.rules;
+const rules = wordTilesPuzzlePacks.rules;
 
 function boardWith(start: string, word: string): string {
   const cells = EMPTY_BOARD.split('');

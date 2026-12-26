@@ -22,7 +22,7 @@ test('a repeat attempt keeps its rating line shrinkable so the puzzle rating bes
       />
     </TaskContext>
   ));
-  const delta = screen.getByTestId('chess-puzzle-summary-delta');
+  const delta = screen.getByTestId('puzzle-feed-summary-delta');
   expect(delta.textContent).toBe('Unrated · already played');
   expect(delta.className).toContain('truncate');
   expect(delta.parentElement?.className).toContain('shrink');

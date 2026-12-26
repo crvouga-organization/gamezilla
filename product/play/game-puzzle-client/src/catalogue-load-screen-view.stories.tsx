@@ -11,7 +11,7 @@ import {
 
 const meta = {
   id: 'screens-puzzles-import',
-  title: 'Screens/Space/Puzzles/Import',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Import',
   component: CatalogueLoadScreenView,
   tags: ['autodocs'],
   parameters: {

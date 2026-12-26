@@ -1,12 +1,12 @@
 import { present } from '@platform/assert-shared/present';
 import type {
   PuzzleChange,
-  PuzzleContent,
   PuzzleEvidence,
   PuzzleIssue,
+  PuzzlePacks,
   PuzzleSolution,
   PuzzleValidation,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   INITIAL_RELAY,
   playRelay,
@@ -402,7 +402,7 @@ function validatePublication(
   };
 }
 
-export const wordTilesPuzzleContent: PuzzleContent = {
+export const wordTilesPuzzlePacks: PuzzlePacks = {
   rulesVersion: 1,
   history: 'snapshots',
   rules: {

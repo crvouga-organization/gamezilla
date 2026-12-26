@@ -32,12 +32,12 @@
     "game-cue",
     "game-frame",
     "game-presentation",
-    "game-puzzles",
+    "game-puzzle-feed",
+    "game-puzzle-packs",
+    "game-puzzle-packs-catalog",
     "game-rules",
     "game-simulation",
     "hint-area",
-    "puzzle-content",
-    "puzzle-content-catalog",
     "simulation"
   ],
   "language": "typescript"

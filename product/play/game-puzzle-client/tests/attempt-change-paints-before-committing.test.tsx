@@ -5,19 +5,19 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import type { GameCues } from '@platform/turn-game-shared/game-cue';
-import type { PuzzleRules } from '@platform/turn-game-shared/puzzle-content';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzleRules } from '@platform/turn-game-shared/game-puzzle-packs';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { IdProvider } from '@platform/uuid-client/solid';
-import { useContentAttemptChange } from '@product/game-puzzle-client/use-content-attempt-change';
+import { useContentAttemptChange } from '@product/game-puzzle-client/use-puzzle-pack-attempt-change';
 import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import {
   type ContentGame,
   ContentGameProvider,
 } from '@product/puzzle-draft-client/game-context';
 import {
-  ContentLibraryProvider,
-  type ContentLibraryState,
-} from '@product/puzzle-draft-client/library-context';
+  PuzzlePacksLibraryProvider,
+  type PuzzlePacksLibraryState,
+} from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { createSignal, flush } from 'solid-js';
 
 function unused(): never {
@@ -81,7 +81,7 @@ afterEach(() => {
 });
 
 function createFixtureGame(): ContentGame {
-  const catalog: PuzzleContentCatalog = { byId: unused };
+  const catalog: PuzzlePacksCatalog = { byId: unused };
   return {
     id: 'puzzle-game',
     title: 'Puzzle game',
@@ -102,7 +102,7 @@ function createFixtureGame(): ContentGame {
 
 function createFixtureLibrary(
   attempt: () => ContentAttempt
-): ContentLibraryState {
+): PuzzlePacksLibraryState {
   return {
     content: unused,
     play: () => ({
@@ -125,7 +125,7 @@ function createFixtureLibrary(
     }),
     isLoading: () => false,
     isFetching: () => false,
-    get pages(): ContentLibraryState['pages'] {
+    get pages(): PuzzlePacksLibraryState['pages'] {
       return unused();
     },
   };
@@ -178,9 +178,9 @@ function mountWriter(options: { readonly synchronized?: boolean } = {}) {
       <IdProvider createId={() => `pos-${++nextId}`} random={() => 0.5}>
         <MutationClientContext value={mutationClient}>
           <ContentGameProvider value={game}>
-            <ContentLibraryProvider value={library}>
+            <PuzzlePacksLibraryProvider value={library}>
               <Probe />
-            </ContentLibraryProvider>
+            </PuzzlePacksLibraryProvider>
           </ContentGameProvider>
         </MutationClientContext>
       </IdProvider>

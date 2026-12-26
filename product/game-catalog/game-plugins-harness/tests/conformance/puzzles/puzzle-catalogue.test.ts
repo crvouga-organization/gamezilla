@@ -3,18 +3,18 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { Sql } from '@platform/sql-shared/sql';
 import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
-import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzle-feed';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/next-puzzle-selection';
 import {
-  chessPuzzleNearest,
-  chessPuzzlePool,
+  puzzleFeedNearestQuery,
+  puzzleFeedPoolQuery,
 } from '@product/game-puzzle-shared/pool-query';
 import {
   admitCataloguePuzzle,
   insertNewCatalogueRows,
 } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-selection';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
@@ -106,9 +106,9 @@ forEveryTurnGame(import.meta.path, (game) => {
   test('the pool and the nearest read offer its own puzzles alone', async () => {
     const db = await catalogue();
     try {
-      expect(await idsOf(db, chessPuzzlePool, { namespace })).toEqual(own);
+      expect(await idsOf(db, puzzleFeedPoolQuery, { namespace })).toEqual(own);
       const rating = known[0].record.rating;
-      const nearest = await idsOf(db, chessPuzzleNearest, {
+      const nearest = await idsOf(db, puzzleFeedNearestQuery, {
         rating,
         namespace,
       });

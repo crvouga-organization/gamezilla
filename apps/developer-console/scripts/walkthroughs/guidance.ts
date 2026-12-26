@@ -19,9 +19,9 @@ async function hints(d: Director, a: Player) {
     'Read the setup move and current side',
     'The opening move is visible and announced with the side to play',
     async () => {
-      await a.see(H.chessPuzzleMovePly(0));
-      await a.see(H.chessPuzzleAnnouncement, 'Setup move:');
-      await expect(a.loc(H.chessPuzzleAnnouncement)).toContainText(
+      await a.see(H.puzzleFeedMovePly(0));
+      await a.see(H.puzzleFeedAnnouncement, 'Setup move:');
+      await expect(a.loc(H.puzzleFeedAnnouncement)).toContainText(
         /(White|Black) to move/
       );
     }
@@ -43,7 +43,7 @@ async function hints(d: Director, a: Player) {
     'Ask for the line and pick up the indicated piece by keyboard',
     'The board marks the solution destination alongside the legal choices',
     async () => {
-      await a.hit(H.chessPuzzleActionHint);
+      await a.hit(H.puzzleFeedActionHint);
       await a.page
         .locator(square + '[aria-label*="Solution: move"]')
         .press('Enter');
@@ -69,8 +69,8 @@ async function mistake(d: Director) {
     async () => {
       await a.goto('/chess/puzzle/' + teachingPuzzle);
       await a.attribute(assistant, 'data-puzzle', teachingPuzzle);
-      await a.see(H.chessPuzzleBoard);
-      await a.see(H.chessPuzzleActionHint);
+      await a.see(H.puzzleFeedBoard);
+      await a.see(H.puzzleFeedActionHint);
     }
   );
   await hints(d, a);
@@ -88,7 +88,7 @@ async function mistake(d: Director) {
       await a.see(assistant, 'Wrong move');
       await a.attribute(assistant, 'data-purpose', 'wrong');
       await a.attribute(assistant, 'data-observation', 'hanging piece');
-      await a.see(H.chessPuzzleActionRetry);
+      await a.see(H.puzzleFeedActionRetry);
       await mistakeMark(a, destination);
     }
   );
@@ -102,7 +102,7 @@ async function mistake(d: Director) {
       await a.attribute(assistant, 'data-speaking', 'false');
       await a.hit('companion-settings-close');
       await a.see(assistant, 'Wrong move');
-      await a.see(H.chessPuzzleActionRetry);
+      await a.see(H.puzzleFeedActionRetry);
     }
   );
   await restoreError(d, a);
@@ -117,7 +117,7 @@ async function restoreError(d: Director, a: Player) {
       await a.attribute(assistant, 'data-puzzle', teachingPuzzle);
       await a.attribute(assistant, 'data-purpose', 'wrong');
       await a.attribute(assistant, 'data-observation', 'hanging piece');
-      await a.see(H.chessPuzzleActionRetry);
+      await a.see(H.puzzleFeedActionRetry);
     }
   );
   await d.step(
@@ -125,11 +125,11 @@ async function restoreError(d: Director, a: Player) {
     'Retry the position',
     'The previous diagnosis clears and play resumes on the same puzzle',
     async () => {
-      await a.hit(H.chessPuzzleActionRetry);
+      await a.hit(H.puzzleFeedActionRetry);
       await a.attribute(assistant, 'data-puzzle', teachingPuzzle);
       await a.attribute(assistant, 'data-observation', 'ready');
-      await a.absent(H.chessPuzzleActionRetry);
-      await a.see(H.chessPuzzleBoard);
+      await a.absent(H.puzzleFeedActionRetry);
+      await a.see(H.puzzleFeedBoard);
     }
   );
 }
@@ -141,7 +141,7 @@ async function forks(d: Director) {
     'The chess theme list includes Fork',
     async () => {
       await a.hit('puzzle-theme-settings');
-      await a.see(H.chessPuzzleFeedThemeOption('fork'), 'Fork');
+      await a.see(H.puzzleFeedThemeOption('fork'), 'Fork');
     }
   );
   await d.step(
@@ -149,11 +149,11 @@ async function forks(d: Director) {
     'Select only Fork and return to the feed',
     'The filtered feed has matching local puzzles',
     async () => {
-      await a.hit(H.chessPuzzleFeedThemeOption('fork'));
+      await a.hit(H.puzzleFeedThemeOption('fork'));
       await a.page.keyboard.press('Escape');
       await a.see('puzzle-theme-settings', '1 chosen');
       await a.verify('Matching puzzles', async () => {
-        const pool = a.loc(H.chessPuzzleFeedPool);
+        const pool = a.loc(H.puzzleFeedPool);
         await expect(pool).toContainText(/[1-9][0-9,]* matching/, {
           timeout: 30000,
         });
@@ -166,10 +166,10 @@ async function forks(d: Director) {
     'Start the filtered practice session',
     'A playable position and its opening move appear',
     async () => {
-      await a.hit(H.chessPuzzleStart);
-      await a.see(H.chessPuzzleBoard);
-      await a.see(H.chessPuzzleMovePly(0));
-      await a.see(H.chessPuzzleActionHint);
+      await a.hit(H.puzzleFeedStart);
+      await a.see(H.puzzleFeedBoard);
+      await a.see(H.puzzleFeedMovePly(0));
+      await a.see(H.puzzleFeedActionHint);
     }
   );
 }
@@ -221,7 +221,7 @@ async function results(d: Director, a: Player) {
     'The first rated puzzle is recorded once with a provisional rating',
     async () => {
       await a.hit(H.navBack);
-      const setup = a.loc(H.chessPuzzleSetup);
+      const setup = a.loc(H.puzzleFeedSetup);
       await setup
         .or(a.loc(H.gameChoice('history')))
         .first()
@@ -253,8 +253,8 @@ async function allowance(d: Director) {
     'Check today’s allowance',
     'A fresh guest begins with twenty rated puzzles at the initial target',
     async () => {
-      await a.see('chess-puzzle-remaining-today', '20');
-      await a.see(H.chessPuzzleFeedTarget, '1500');
+      await a.see('puzzle-feed-remaining-today', '20');
+      await a.see(H.puzzleFeedTarget, '1500');
     }
   );
   await d.step(
@@ -262,9 +262,9 @@ async function allowance(d: Director) {
     'Start one rated puzzle',
     'Starting a rated attempt consumes one puzzle',
     async () => {
-      await a.hit(H.chessPuzzleStart);
-      await a.see(H.chessPuzzleBoard);
-      await a.see('chess-puzzle-remaining-today', '19');
+      await a.hit(H.puzzleFeedStart);
+      await a.see(H.puzzleFeedBoard);
+      await a.see('puzzle-feed-remaining-today', '19');
     }
   );
   await d.step(
@@ -273,8 +273,8 @@ async function allowance(d: Director) {
     'Reloading the same board does not charge a second puzzle',
     async () => {
       await a.page.reload();
-      await a.see(H.chessPuzzleBoard);
-      await a.see('chess-puzzle-remaining-today', '19');
+      await a.see(H.puzzleFeedBoard);
+      await a.see('puzzle-feed-remaining-today', '19');
     }
   );
 }
@@ -311,7 +311,7 @@ async function carry(d: Director) {
     async () => {
       await a.page.context().setOffline(true);
       await a.see(H.statusConnectionMissing);
-      await a.see(H.chessPuzzleActionHint);
+      await a.see(H.puzzleFeedActionHint);
     }
   );
   await solve(d, a);
@@ -325,7 +325,7 @@ async function carry(d: Director) {
       await a.page.reload();
       await a.see(H.statusConnectionMissing);
       await a.attribute(assistant, 'data-puzzle', id);
-      await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
+      await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
     }
   );
   await d.step(
@@ -335,18 +335,18 @@ async function carry(d: Director) {
     async () => {
       await a.page.context().setOffline(false);
       await a.absent(H.statusConnectionMissing);
-      await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
+      await a.attribute(H.puzzleFeedSummary, 'data-outcome', 'solved');
     }
   );
   await results(d, a);
 }
-const remaining = 'chess-puzzle-remaining-today';
+const remaining = 'puzzle-feed-remaining-today';
 async function skip(a: Player, seen: Set<string>, left: number) {
   await expect(a.loc(remaining)).toHaveText(
     new RegExp('^' + left + ' rated puzzles? remaining today'),
     { timeout: 15000 }
   );
-  await a.see(H.chessPuzzleActionSkip);
+  await a.see(H.puzzleFeedActionSkip);
   const id = await a.loc(assistant).getAttribute('data-puzzle');
   if (!id) throw Error('Missing puzzle identifier');
   const unrated = await unratedAttempt(a);
@@ -355,16 +355,16 @@ async function skip(a: Player, seen: Set<string>, left: number) {
     seen.add(id);
     return id + (unrated ? ' · unrated' : ' · rated');
   });
-  await a.hit(H.chessPuzzleActionSkip);
-  await a.see(H.chessPuzzleSummary, 'skipped');
-  await a.hit(H.chessPuzzleSummaryNext);
+  await a.hit(H.puzzleFeedActionSkip);
+  await a.see(H.puzzleFeedSummary, 'skipped');
+  await a.hit(H.puzzleFeedSummaryNext);
   return id;
 }
 async function nextPuzzle(a: Player, previous: string, left: number) {
   const panel = a.loc(assistant);
   await expect(panel).toHaveAttribute('data-puzzle', /.+/, { timeout: 15000 });
   await expect(panel).not.toHaveAttribute('data-puzzle', previous);
-  await a.see(H.chessPuzzleActionSkip);
+  await a.see(H.puzzleFeedActionSkip);
   let expected = left;
   await expect
     .poll(
@@ -406,9 +406,9 @@ async function quota(d: Director) {
     'The guest sees a sign-in invitation and an option to come back tomorrow',
     async () => {
       await skip(a, seen, 0);
-      await a.see('chess-puzzle-limit', 'come back tomorrow');
-      await a.see('chess-puzzle-limit-action', 'Sign in');
-      await a.absent(H.chessPuzzleBoard);
+      await a.see('puzzle-feed-limit', 'come back tomorrow');
+      await a.see('puzzle-feed-limit-action', 'Sign in');
+      await a.absent(H.puzzleFeedBoard);
     }
   );
   await d.step(
@@ -416,7 +416,7 @@ async function quota(d: Director) {
     'Open the invitation',
     'Sign-in choices appear without a payment screen',
     async () => {
-      await a.hit('chess-puzzle-limit-action');
+      await a.hit('puzzle-feed-limit-action');
       await a.see(H.authMethodGoogle);
       await a.see(H.authMethodApple);
     }
@@ -433,8 +433,8 @@ async function lookBack(d: Director) {
       await a.page
         .locator(square + '[aria-label*="Solution destination"]')
         .press('Enter');
-      await a.see(H.chessPuzzleMovePly(1));
-      await reach(a, H.chessPuzzleMoveNav('start'));
+      await a.see(H.puzzleFeedMovePly(1));
+      await reach(a, H.puzzleFeedMoveNav('start'));
     }
   );
   await d.step(
@@ -442,10 +442,10 @@ async function lookBack(d: Director) {
     'Go back to the setup position',
     'The companion explains why play cannot continue from an earlier move',
     async () => {
-      await a.hit(H.chessPuzzleMoveNav('start'));
+      await a.hit(H.puzzleFeedMoveNav('start'));
       await a.see(assistant, 'Return to the latest move');
-      if (await a.loc(H.chessPuzzleActionHint).isVisible())
-        await expect(a.loc(H.chessPuzzleActionHint)).toBeDisabled();
+      if (await a.loc(H.puzzleFeedActionHint).isVisible())
+        await expect(a.loc(H.puzzleFeedActionHint)).toBeDisabled();
     }
   );
   await d.step(
@@ -453,9 +453,9 @@ async function lookBack(d: Director) {
     'Jump back to the current move',
     'The review warning clears and the most recent position returns',
     async () => {
-      await reach(a, H.chessPuzzleMoveNav('end'));
-      await a.hit(H.chessPuzzleMoveNav('end'));
-      await a.see(H.chessPuzzleBoard);
+      await reach(a, H.puzzleFeedMoveNav('end'));
+      await a.hit(H.puzzleFeedMoveNav('end'));
+      await a.see(H.puzzleFeedBoard);
       await expect(a.loc(assistant)).not.toContainText(
         'Return to the latest move'
       );

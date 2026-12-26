@@ -111,7 +111,7 @@ export function StepCommand(props: {
             props.done();
             props.nav.onNavigate(intent);
           }}
-          dataSet={{ testid: `chess-puzzle-move-nav-${intent}` }}
+          dataSet={{ testid: `puzzle-feed-move-nav-${intent}` }}
         />
       )}
     </Show>
@@ -135,7 +135,7 @@ export function LatestCommand(props: {
         props.done();
         props.nav.onNavigate(PUZZLE_NAV_INTENT.end);
       }}
-      dataSet={{ testid: 'chess-puzzle-return-live' }}
+      dataSet={{ testid: 'puzzle-feed-return-live' }}
     />
   );
 }
@@ -163,7 +163,7 @@ export function ShareCommand(props: {
         props.done();
         props.onShare();
       }}
-      dataSet={{ testid: 'chess-puzzle-share-link' }}
+      dataSet={{ testid: 'puzzle-feed-share-link' }}
     />
   );
 }

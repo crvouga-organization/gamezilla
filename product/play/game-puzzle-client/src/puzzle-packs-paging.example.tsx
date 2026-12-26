@@ -1,14 +1,14 @@
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled } from 'solid-js';
 import {
-  COUNTING_STARTER,
-  LIBRARY_STORY_ARGS,
-} from './content-library-story.example';
-import {
-  type ContentLibraryEdition,
   PuzzlePacksHomeScreenView,
   type PuzzlePacksHomeScreenViewProps,
+  type PuzzlePacksLibraryEdition,
 } from './puzzle-packs-home-screen-view';
+import {
+  COUNTING_STARTER,
+  LIBRARY_STORY_ARGS,
+} from './puzzle-packs-library-story.example';
 
 const PAGE_SIZE = 12;
 const PUBLISHED_PAGES = 3;
@@ -26,7 +26,7 @@ const STARTER_TITLES = [
   'Marathon',
 ] as const;
 
-export const MANY_STARTER_PACKS: readonly ContentLibraryEdition[] = [
+export const MANY_STARTER_PACKS: readonly PuzzlePacksLibraryEdition[] = [
   ...STARTER_TITLES.map((title, index) => ({
     ...COUNTING_STARTER,
     id: `bundled-many-${index}`,
@@ -43,7 +43,7 @@ export const MANY_STARTER_PACKS: readonly ContentLibraryEdition[] = [
   })),
 ];
 
-function publishedPage(page: number): readonly ContentLibraryEdition[] {
+function publishedPage(page: number): readonly PuzzlePacksLibraryEdition[] {
   return Array.from({ length: PAGE_SIZE }, (_, index) => {
     const number = page * PAGE_SIZE + index + 1;
     return {

@@ -118,14 +118,14 @@ test('Find opponents runs main, Setup and Play in one line, Back stopping the se
 test('puzzles always open setup and return there after play', async () => {
   await using s = await openMode('puzzle');
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await ui.get(Handles.chessPuzzleStart).expect.visible();
-  await ui.get(Handles.chessPuzzleBoardFrame).expect.hidden();
-  await s.apply(tap, Handles.chessPuzzleStart);
-  await ui.get(Handles.chessPuzzleBoardFrame).expect.visible();
+  await ui.get(Handles.puzzleFeedStart).expect.visible();
+  await ui.get(Handles.puzzleFeedBoardFrame).expect.hidden();
+  await s.apply(tap, Handles.puzzleFeedStart);
+  await ui.get(Handles.puzzleFeedBoardFrame).expect.visible();
   await s.apply(goBackInGame, 'alice');
   await ui.get('game-back-confirm').expect.hidden();
-  await ui.get(Handles.chessPuzzleStart).expect.visible();
-  await ui.get(Handles.chessPuzzleBoardFrame).expect.hidden();
+  await ui.get(Handles.puzzleFeedStart).expect.visible();
+  await ui.get(Handles.puzzleFeedBoardFrame).expect.hidden();
   await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);

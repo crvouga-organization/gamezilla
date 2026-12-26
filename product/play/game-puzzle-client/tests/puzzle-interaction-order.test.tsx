@@ -3,9 +3,9 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
-import { usePuzzleInteractions } from '@product/game-puzzle-client/puzzle-play-queries';
+import { usePuzzleInteractions } from '@product/game-puzzle-client/puzzle-feed-play-queries';
 import { hasPendingPlay } from '@product/game-puzzle-shared/derive';
-import { CHESS_PUZZLE_INTERACTION_LIMIT } from '@product/game-puzzle-shared/interactions-query';
+import { PUZZLE_FEED_INTERACTION_LIMIT } from '@product/game-puzzle-shared/interactions-query';
 import { cleanup, render } from '@solidjs/testing-library';
 import { slowLocalEngine } from './slow-local-engine';
 
@@ -70,7 +70,7 @@ test('an immediate replay starts a fresh pending attempt after the solve', () =>
 });
 
 test('a long history retains the latest attempt in play order', () => {
-  const limit = CHESS_PUZZLE_INTERACTION_LIMIT;
+  const limit = PUZZLE_FEED_INTERACTION_LIMIT;
   const rows = readAttempt([
     ...Array.from({ length: limit }, (_, i) =>
       interaction(String(i), 'moved', i + 1)

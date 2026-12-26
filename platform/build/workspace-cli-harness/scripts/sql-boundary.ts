@@ -66,7 +66,7 @@ const ENGINE_PREFIXES = [
   'product/billing/billing-harness/tests/billing-convergence-system.ts',
   'product/billing/billing-server/tests/external-account-sql.ts',
   'product/play/game-matchmaking-client/tests/multiplayer-presentation-fixture.tsx',
-  'product/play/game-puzzle-client/tests/content-pack-choice-hydration.test.tsx',
+  'product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-pack-choice-hydration.test.tsx',
   'product/play/game-puzzle-client/tests/slow-local-engine.tsx',
   'product/play/game-puzzle-shared/tests/exhausted-puzzle-activity-order.test.ts',
   'product/play/game-puzzle-shared/tests/puzzle-window-selection.test.ts',
@@ -87,7 +87,7 @@ const ENGINE_PREFIXES = [
   'product/play/game-session-harness/src/private-setup-observation.ts',
   'product/app-shell/app-root-server/tests/scheduled-outbox-round-postgres.test.ts',
   'product/app-shell/app-root-server/tests/outbox-service-targets.test.ts',
-  'product/play/game-puzzle-shared/tests/next-puzzle-selection.test.ts',
+  'product/play/game-puzzle-shared/tests/puzzle-feed-selection.test.ts',
   'product/app-shell/app-shell-server/tests/emulates-reconcile.contract.test.ts',
 ] as const;
 

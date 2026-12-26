@@ -1,4 +1,4 @@
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import { advancePuzzleMove, judgePuzzleAction } from './puzzle-judge';
 import type { PuzzleGame } from './puzzle-setup';
 import { setupPuzzle } from './puzzle-setup';

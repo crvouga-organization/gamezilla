@@ -1,6 +1,6 @@
 import sql from '@platform/sql-shared/sql';
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { currentAttemptState } from './attempt-history';
 import {
   type AttemptHistory,
@@ -9,7 +9,7 @@ import {
   type ContentCompletion,
   decodeAttemptHistory,
 } from './attempt-types';
-import type { ContentLibrary } from './content-library';
+import type { PuzzlePacksLibrary } from './puzzle-packs-library';
 
 export type AttemptLibrary = {
   readonly attempts: readonly ContentAttempt[];
@@ -47,7 +47,7 @@ export function attemptContinuations(
 const projections = new WeakMap<
   AttemptPosition,
   {
-    readonly game: PuzzleContent;
+    readonly game: PuzzlePacks;
     readonly definition: string;
     readonly result: ReturnType<typeof projectAttemptHistory>;
   }
@@ -56,7 +56,7 @@ const projections = new WeakMap<
 export function projectAttemptPosition(args: {
   readonly position: AttemptPosition;
   readonly definition: string;
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
 }) {
   const { position, game, definition } = args;
   const saved = projections.get(position);
@@ -74,7 +74,7 @@ export function projectAttemptPosition(args: {
 export function projectAttemptHistory(args: {
   readonly history: AttemptHistory;
   readonly definition: string;
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
 }) {
   const { history } = args;
   const state = currentAttemptState(history);
@@ -135,9 +135,9 @@ function latestAttempt(
 
 function attemptSolved(
   args: {
-    readonly content: ContentLibrary;
+    readonly content: PuzzlePacksLibrary;
     readonly play: AttemptLibrary;
-    readonly game: PuzzleContent;
+    readonly game: PuzzlePacks;
   },
   attempt: ContentAttempt
 ): boolean {
@@ -158,9 +158,9 @@ function attemptSolved(
 }
 
 export function chooseAttemptOpening(args: {
-  readonly content: ContentLibrary;
+  readonly content: PuzzlePacksLibrary;
   readonly play: AttemptLibrary;
-  readonly game: PuzzleContent;
+  readonly game: PuzzlePacks;
   readonly revisionId: string;
   readonly packRevisionId: string | null;
   readonly startedFrom?: number | undefined;

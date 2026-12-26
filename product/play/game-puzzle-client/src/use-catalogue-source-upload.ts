@@ -3,7 +3,7 @@ import {
   useSyncEngine,
   useSyncEngineInstance,
 } from '@platform/sync-engine-client/sync-engine-context';
-import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
 import { CATALOGUE_SOURCE_CONTENT_TYPE } from '@product/puzzle-import-shared/catalogue-load';
 import { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';

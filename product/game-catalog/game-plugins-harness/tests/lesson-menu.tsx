@@ -60,7 +60,7 @@ function LessonMenu(props: {
                       speaker={props.speaker}
                       progress={props.progress}
                       cues={
-                        props.game.puzzleContent?.cues ??
+                        props.game.puzzlePacks?.cues ??
                         props.game.presentation?.cues
                       }
                       title={props.game.title}

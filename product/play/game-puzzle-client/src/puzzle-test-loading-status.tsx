@@ -1,6 +1,6 @@
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
-import type { PuzzlePickSource } from '@product/game-puzzle-shared/next-puzzle-selection';
 import type { PuzzlePickState } from '@product/game-puzzle-shared/pick-state';
+import type { PuzzlePickSource } from '@product/game-puzzle-shared/puzzle-feed-selection';
 
 import type { JSX } from '@solidjs/web';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
@@ -42,7 +42,7 @@ export function PuzzleTestLoadingStatus(props: {
 }): JSX.Element {
   if (!PUZZLE_TEST_ENABLED) return <></>;
   return (
-    <Supplement purpose="diagnostic" testId="chess-puzzle-pick-status">
+    <Supplement purpose="diagnostic" testId="puzzle-feed-pick-status">
       {pickStatusLabel(props.selection)}
     </Supplement>
   );

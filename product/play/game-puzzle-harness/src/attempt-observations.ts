@@ -5,7 +5,7 @@ import {
   readAttemptLibrary,
 } from '@product/game-puzzle-shared/attempt-library';
 import { decodeAttemptHistory } from '@product/game-puzzle-shared/attempt-types';
-import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { readPuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
@@ -15,7 +15,7 @@ export async function currentAttemptView(s: ContentHarness, clientId: string) {
   const selected = s.playSelections.get(clientId);
   if (selected === undefined) return null;
   const play = await readAttemptLibrary(contentClient(s, clientId).db);
-  const content = await readContentLibrary(contentClient(s, clientId).db);
+  const content = await readPuzzlePacksLibrary(contentClient(s, clientId).db);
   const attempt = play.attempts.find(
     (entry) => entry.id === selected.attemptId
   );
@@ -51,7 +51,7 @@ export async function ordinaryCompletionTitles(
   clientId: string
 ): Promise<readonly string[]> {
   const play = await readAttemptLibrary(contentClient(s, clientId).db);
-  const content = await readContentLibrary(contentClient(s, clientId).db);
+  const content = await readPuzzlePacksLibrary(contentClient(s, clientId).db);
   return play.completions.flatMap((completion) =>
     content.revisions
       .filter((edition) => edition.id === completion.puzzle_revision_id)
@@ -64,7 +64,7 @@ export async function ordinaryAttemptTitles(
   clientId: string
 ): Promise<readonly string[]> {
   const play = await readAttemptLibrary(contentClient(s, clientId).db);
-  const content = await readContentLibrary(contentClient(s, clientId).db);
+  const content = await readPuzzlePacksLibrary(contentClient(s, clientId).db);
   return play.attempts
     .filter((attempt) => attempt.mode === 'ordinary')
     .flatMap((attempt) =>

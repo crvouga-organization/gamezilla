@@ -7,6 +7,10 @@ import type {
   GameAutomation,
   TurnAutomation,
 } from '@platform/turn-game-shared/game-automation';
+import {
+  assertPuzzlePacksRegistration,
+  type PuzzlePacks,
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import type {
   GamePositionRules,
   GameRules,
@@ -19,10 +23,6 @@ import {
   isTurnRules,
 } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
-import {
-  assertPuzzleContentRegistration,
-  type PuzzleContent,
-} from '@platform/turn-game-shared/puzzle-content';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { CONTENT_TRAILS } from '@product/game-puzzle-shared/content-trail-selection';
 import { PUZZLE_SESSIONS } from '@product/game-puzzle-shared/puzzle-sessions';
@@ -70,7 +70,7 @@ type GameParts<C extends TurnGameCapabilities> = Pick<
     ContinuousAutomation<Driver>,
     'parseInput'
   >;
-  readonly puzzleContent?: PuzzleContent;
+  readonly puzzlePacks?: PuzzlePacks;
 };
 
 export type TurnGame<C extends TurnGameCapabilities = TurnGameCapabilities> =
@@ -97,7 +97,7 @@ class DefinedGame<C extends TurnGameCapabilities = TurnGameCapabilities>
   readonly registration: RegisteredGame;
   declare readonly turnGame?: RegisteredTurnGame;
   declare readonly automation?: GameAutomation<Driver>;
-  declare readonly puzzleContent?: PuzzleContent;
+  declare readonly puzzlePacks?: PuzzlePacks;
   readonly sharedModules: readonly SharedGameModule[];
   readonly commandRouters: GameOwnRoom['commandRouters'];
   readonly eventRouters: GameOwnRoom['eventRouters'];
@@ -116,14 +116,13 @@ class DefinedGame<C extends TurnGameCapabilities = TurnGameCapabilities>
     if (isTurnRules(game.rules)) {
       this.turnGame = { ...registration, rules: game.rules };
     }
-    if (game.puzzleContent !== undefined)
-      this.puzzleContent = game.puzzleContent;
+    if (game.puzzlePacks !== undefined) this.puzzlePacks = game.puzzlePacks;
     const automation = automationFor(game);
     if (automation !== undefined) this.automation = automation;
     this.sharedModules = [
       GAME_SESSIONS,
       ...(game.capabilities.puzzles === undefined ? [] : [PUZZLE_SESSIONS]),
-      ...(game.puzzleContent === undefined ? [] : [CONTENT_TRAILS]),
+      ...(game.puzzlePacks === undefined ? [] : [CONTENT_TRAILS]),
     ];
     this.commandRouters = game.own?.commandRouters ?? [];
     this.eventRouters = game.own?.eventRouters ?? [];
@@ -231,16 +230,15 @@ function assertLocalPlay<C extends TurnGameCapabilities>(game: Game<C>): void {
     );
 }
 
-function assertPuzzleParts(id: string, content: PuzzleContent): void {
-  assertPuzzleContentRegistration(id, content);
+function assertPuzzleParts(id: string, content: PuzzlePacks): void {
+  assertPuzzlePacksRegistration(id, content);
   if (content.daily !== undefined) assertDailyPuzzles(id, content.daily);
 }
 
 function assertParts<C extends TurnGameCapabilities>(game: Game<C>): void {
   const id = game.rules.id;
   assertGameId(id);
-  if (game.puzzleContent !== undefined)
-    assertPuzzleParts(id, game.puzzleContent);
+  if (game.puzzlePacks !== undefined) assertPuzzleParts(id, game.puzzlePacks);
   assertTurnGameCapabilities(id, game.capabilities, game.simulation);
   assertLocalPlay(game);
   if (!isTurnRules(game.rules) && game.simulation === undefined)
@@ -255,11 +253,11 @@ function assertParts<C extends TurnGameCapabilities>(game: Game<C>): void {
 
 export function defineGame(game: PuzzleOnlyGame): PuzzleGameDefinition;
 export function defineGame<C extends TurnGameCapabilities>(
-  game: TurnGame<C> & { readonly puzzleContent: PuzzleContent }
-): TurnGameDefinition<C> & { readonly puzzleContent: PuzzleContent };
+  game: TurnGame<C> & { readonly puzzlePacks: PuzzlePacks }
+): TurnGameDefinition<C> & { readonly puzzlePacks: PuzzlePacks };
 export function defineGame<C extends TurnGameCapabilities>(
-  game: TurnGame<C> & { readonly puzzleContent?: never }
-): TurnGameDefinition<C> & { readonly puzzleContent?: never };
+  game: TurnGame<C> & { readonly puzzlePacks?: never }
+): TurnGameDefinition<C> & { readonly puzzlePacks?: never };
 export function defineGame<C extends TurnGameCapabilities>(
   game: TurnGame<C>
 ): TurnGameDefinition<C>;
@@ -274,7 +272,7 @@ export function defineGame<C extends TurnGameCapabilities>(
 ): GameRegistration<C> | PuzzleGameDefinition {
   if (game.rules === undefined) {
     assertGameId(game.id);
-    assertPuzzleParts(game.id, game.puzzleContent);
+    assertPuzzleParts(game.id, game.puzzlePacks);
     return new DefinedPuzzleGame(game);
   }
   assertParts(game);

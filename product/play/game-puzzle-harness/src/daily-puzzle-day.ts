@@ -3,7 +3,7 @@ import {
   utcDayOf,
 } from '@platform/turn-game-shared/daily-puzzles';
 import { bundledDocumentId } from '@product/game-puzzle-shared/bundled-content';
-import { readContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { readPuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 
@@ -27,7 +27,7 @@ export async function dailyRevisionOn(
   game: DailyGame = 'counting'
 ) {
   const documentId = bundledDocumentId(game, dailyPuzzleId(s, day));
-  const library = await readContentLibrary(contentClient(s, clientId).db);
+  const library = await readPuzzlePacksLibrary(contentClient(s, clientId).db);
   const revision = library.revisions.find(
     (entry) => entry.document_id === documentId
   );

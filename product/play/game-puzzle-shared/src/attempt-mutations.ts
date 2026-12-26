@@ -1,11 +1,11 @@
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { changePuzzleAttemptMutation } from './change-attempt-mutation';
 import { choosePuzzleContinuationMutation } from './choose-attempt-position-mutation';
 import { restartPuzzleAttemptMutation } from './restart-attempt-mutation';
 import { startPuzzleAttemptMutation } from './start-attempt-mutation';
 import { startPuzzlePlaytestMutation } from './start-playtest-mutation';
 
-export function createAttemptMutations(catalog: PuzzleContentCatalog) {
+export function createAttemptMutations(catalog: PuzzlePacksCatalog) {
   return [
     startPuzzleAttemptMutation(catalog),
     startPuzzlePlaytestMutation(catalog),

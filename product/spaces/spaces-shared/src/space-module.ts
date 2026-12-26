@@ -243,7 +243,7 @@ function composedRuntime(
   );
   if (live.length > 1)
     throw new Error('one shared execution owns the space room');
-  if (live[0] === undefined && !games.some((game) => game.puzzleContent))
+  if (live[0] === undefined && !games.some((game) => game.puzzlePacks))
     return {};
   return { live: { start: deviceControlledRuntime(live[0]) } };
 }

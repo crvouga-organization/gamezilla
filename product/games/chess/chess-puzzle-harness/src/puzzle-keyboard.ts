@@ -25,7 +25,7 @@ async function press(
 
 function boardSquareUnderKeyboard(page: HTMLElement): string | null {
   const element = keyboardElement(page);
-  if (element?.closest(`[data-testid="${Handles.chessPuzzleBoard}"]`) == null) {
+  if (element?.closest(`[data-testid="${Handles.puzzleFeedBoard}"]`) == null) {
     return null;
   }
   return element.getAttribute('data-square');
@@ -94,7 +94,7 @@ export async function readPuzzleHeard(
 ): Promise<PuzzleHeard> {
   const page = await actorPage(s, actorId);
   const region = page.querySelector(
-    `[data-testid="${Handles.chessPuzzleAnnouncement}"]`
+    `[data-testid="${Handles.puzzleFeedAnnouncement}"]`
   );
   if (
     region === null ||

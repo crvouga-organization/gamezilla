@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { encodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { TWO_ROWS } from './numberlink-fixtures';
 
-const { rules, hint } = numberlinkPuzzleContent;
+const { rules, hint } = numberlinkPuzzlePacks;
 const DEFINITION = encodeNumberlinkDefinition(TWO_ROWS);
 
 function startState(): string {

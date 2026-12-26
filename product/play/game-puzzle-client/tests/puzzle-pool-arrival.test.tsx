@@ -5,10 +5,10 @@ import { createInMemorySecureStorage } from '@platform/secure-storage-shared/imp
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import { PuzzleFeedContext } from '@product/game-puzzle-client/puzzle-feed-context';
-import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-game-context';
+import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-feed-game-context';
 import { useNextPuzzleId } from '@product/game-puzzle-client/use-next-puzzle-id';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/feed-config';
 import { resolvePuzzlePickState } from '@product/game-puzzle-shared/pick-state';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/puzzle-feed-config';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

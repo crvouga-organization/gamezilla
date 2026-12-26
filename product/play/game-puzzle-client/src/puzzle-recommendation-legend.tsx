@@ -32,9 +32,9 @@ export function PuzzleRecommendationLegend(props: {
       withdraw={{
         name: t`Clear my suggestion`,
         run: props.onClearMine,
-        testId: 'chess-puzzle-recommendation-clear',
+        testId: 'puzzle-feed-recommendation-clear',
       }}
-      testId="chess-puzzle-recommendation-legend"
+      testId="puzzle-feed-recommendation-legend"
     />
   );
 }

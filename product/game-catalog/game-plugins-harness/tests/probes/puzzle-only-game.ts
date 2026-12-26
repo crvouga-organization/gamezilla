@@ -29,7 +29,7 @@ export const PUZZLE_ONLY_GAME = assertHarnessGame({
     caption: COUNTING_RACE_CLIENT.caption,
     subtitle: COUNTING_RACE_CLIENT.subtitle,
     presentation: COUNTING_RACE_CLIENT.presentation,
-    puzzles: COUNTING_RACE_CLIENT.puzzles,
+    puzzleFeed: COUNTING_RACE_CLIENT.puzzleFeed,
   }),
   fixtures: COUNTING_RACE_FIXTURES,
   ...(COUNTING_RACE_GAME.puzzleSounds === undefined

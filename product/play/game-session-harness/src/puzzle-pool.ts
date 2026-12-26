@@ -1,6 +1,6 @@
 import sql, { join } from '@platform/sql-shared/sql';
 import { mapSqlPerTable, runSqlChunks } from '@platform/sql-shared/sql-batches';
-import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzle-feed';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   admitCataloguePuzzle,

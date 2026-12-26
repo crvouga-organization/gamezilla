@@ -2,7 +2,7 @@ import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';
 import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import sql from '@platform/sql-shared/sql';
 import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
-import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
 import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
 import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { TableCue } from '@platform/turn-game-shared/game-cue';
 import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
 const SOKOBAN_TABLE_CUES: readonly TableCue[] = ['move', 'push', 'crate-home'];
@@ -10,10 +10,10 @@ function cuesOfWitness(
   definition: string,
   witness: readonly string[]
 ): readonly (readonly TableCue[])[] {
-  const cues = sokobanGameClient.puzzleContent?.cues;
+  const cues = sokobanGameClient.puzzlePacks?.cues;
   if (typeof cues !== 'function')
     throw new Error('Sokoban declares its cues as a function');
-  const { rules } = sokobanPuzzleContent;
+  const { rules } = sokobanPuzzlePacks;
   const initial = rules.initial(definition);
   if (!initial.accepted) throw new Error('A starter puzzle must be readable');
   let state = initial.state;

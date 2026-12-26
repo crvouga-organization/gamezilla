@@ -25,9 +25,9 @@ import {
 } from '@product/game-session-harness/puzzle-probe';
 import { readCataloguePuzzles } from '@product/game-session-harness/puzzle-records';
 import {
-  goBackToGamePuzzles,
-  openGamePuzzles,
-  openGamePuzzlesNoWait,
+  goBackToPuzzleFeed,
+  openPuzzleFeed,
+  openPuzzleFeedNoWait,
 } from '@product/game-session-harness/puzzle-screen';
 import { isPuzzleScreenShown } from '@product/game-session-harness/puzzle-screen-observations';
 import { readPuzzleSoundsPlayed } from '@product/game-session-harness/puzzle-sounds';
@@ -139,7 +139,7 @@ export function lineOf(
 }
 
 export function writtenAs(w: HarnessWorld, label: string): string {
-  const notation = turnGameOf(w).client.puzzles?.notation;
+  const notation = turnGameOf(w).client.puzzleFeed?.notation;
   const first = notation?.choices[0];
   return notation === undefined || first === undefined
     ? label
@@ -159,7 +159,7 @@ export async function enterPuzzles(
   actor: string
 ): Promise<string> {
   await intoSpace(w, actor);
-  await w.s.apply(openGamePuzzles, actor, puzzleGameId(w));
+  await w.s.apply(openPuzzleFeed, actor, puzzleGameId(w));
   return trackPuzzle(w, actor);
 }
 
@@ -177,7 +177,7 @@ export async function openPuzzles(
   actor: string
 ): Promise<void> {
   await intoSpace(w, actor);
-  await w.s.apply(openGamePuzzlesNoWait, actor, puzzleGameId(w));
+  await w.s.apply(openPuzzleFeedNoWait, actor, puzzleGameId(w));
 }
 
 export async function ensureOnPuzzle(
@@ -226,7 +226,7 @@ export async function focusPuzzle(
     await openPuzzles(w, actor);
     return;
   }
-  await w.s.apply(goBackToGamePuzzles, actor);
+  await w.s.apply(goBackToPuzzleFeed, actor);
 }
 
 export async function ratingOf(
@@ -432,7 +432,7 @@ export async function otherDevicePuzzles(
   const device = otherDevice(actor);
   const link = required(await w.s.read(readSpaceLink, actor), 'a space');
   await w.s.apply(reopenSpaceLink, device, link);
-  await w.s.apply(openGamePuzzlesNoWait, device, puzzleGameId(w));
+  await w.s.apply(openPuzzleFeedNoWait, device, puzzleGameId(w));
   return device;
 }
 

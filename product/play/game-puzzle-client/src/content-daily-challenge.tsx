@@ -10,10 +10,10 @@ import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import type { DailyStanding } from '@product/game-puzzle-daily-shared/daily-results';
-import type { PackIndex } from '@product/game-puzzle-shared/pack-progress';
+import type { PackIndex } from '@product/game-puzzle-shared/puzzle-pack-progress';
 import { useContentText } from '@product/moderation-client/use-content-text';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { Publication } from '@product/ui-records-client/library';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -23,12 +23,12 @@ import {
   dailyPackResumes,
   dailyTriesFrom,
 } from './content-daily-puzzle';
-import {
-  ContentPackPracticeRow,
-  type PackPracticeReview,
-  usePackPractice,
-} from './content-pack-practice-view';
 import { dailyScoreText, dailyStreakText } from './daily-result-text';
+import {
+  type PackPracticeReview,
+  PuzzlePackPracticeRow,
+  usePackPractice,
+} from './puzzle-pack-practice-view';
 import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-view';
 import type { ContentPlay } from './use-content-play';
 import { useDailyRules } from './use-daily-rules';
@@ -79,7 +79,7 @@ function ChallengeRows(
         </Show>
         <Show when={props.practice}>
           {(review) => (
-            <ContentPackPracticeRow
+            <PuzzlePackPracticeRow
               review={review()}
               player={props.player}
               renderPreview={props.renderPreview}
@@ -112,13 +112,13 @@ function DailyRulesFailed(props: {
   );
 }
 
-export function ContentPackChallenges(
+export function PuzzlePackChallenges(
   props: Preview & { children?: JSX.Element; packs?: JSX.Element }
 ): JSX.Element {
   const player = LibraryPlayer.useOptional();
   if (!player) return [props.children, props.packs];
   const game = useContentGame();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const { day, minutesLeft } = useDailyCountdown();
   const rules = useDailyRules(() => day() !== null && player.allowed());
   const readyDay = createMemo(() =>
@@ -266,7 +266,7 @@ function DailyActions(props: {
 function DailyCard(props: DailyCardProps): JSX.Element {
   const text = useContentText();
   const game = useContentGame();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const nextPuzzle = useNextPuzzleLabel();
   const state = createMemo((): DailyState => {
     const { day, pick } = props.slot;

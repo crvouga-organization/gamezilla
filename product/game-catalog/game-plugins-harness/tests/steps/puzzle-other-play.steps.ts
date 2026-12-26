@@ -7,7 +7,7 @@ import {
 } from '@product/game-session-harness/puzzle-probe';
 import {
   leavePuzzleForGameChoices,
-  openGamePuzzles,
+  openPuzzleFeed,
 } from '@product/game-session-harness/puzzle-screen';
 import {
   attemptGoBackToGameChoice,
@@ -78,7 +78,7 @@ Given(
 When('{actor} returns to the puzzle in the space', async (w, actor: Actor) => {
   await w.s.apply(focusActor, actor);
   await w.s.apply(leaveToGameChoice, actor, puzzleGameId(w));
-  await w.s.apply(openGamePuzzles, actor, puzzleGameId(w));
+  await w.s.apply(openPuzzleFeed, actor, puzzleGameId(w));
 });
 
 Then('{actor} keeps the same puzzle in the space', async (w, actor: Actor) => {
@@ -93,7 +93,7 @@ Given(
   async (w, actor: Actor, played: number) => {
     const other = anotherGame(w, 'puzzles').shared.id;
     await joinHostsSpace(w, actor, actor);
-    await w.s.apply(openGamePuzzles, actor, other);
+    await w.s.apply(openPuzzleFeed, actor, other);
     await w.s.apply(useUpPuzzleStartsToday, actor, played);
     await w.s.apply(solveKnownPuzzle, actor, other);
     await w.s.apply(leavePuzzleForGameChoices, actor);

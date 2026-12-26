@@ -13,7 +13,7 @@ import { COUNTING_BODY, StoryCountingPack } from './content-story.example';
 
 const meta = {
   id: 'screens-puzzle-packs-builder',
-  title: 'Screens/Space/Puzzle packs/Builder',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Packs/Builder',
   component: ContentAuthorScreenView,
   tags: ['autodocs'],
   render: (args) => renderAuthorStory(args),

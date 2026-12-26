@@ -9,7 +9,7 @@ import {
   type ContentGame,
   useContentGame,
 } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
 
 export type ContentPublicationProps = {
@@ -57,7 +57,7 @@ export function useContentPublication(
 ) {
   const { t } = useLingui();
   const game = useContentGame();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const mutations = useMutationClient();
   const ports: PublicationPorts = {
     props,

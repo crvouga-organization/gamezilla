@@ -16,7 +16,7 @@ import {
 } from './counting-race-game';
 
 const { puzzles: known, ...rulesFixtures } = COUNTING_RACE_FIXTURES;
-const { puzzles: _part, ...clientWithoutPuzzles } = COUNTING_RACE_CLIENT;
+const { puzzleFeed: _part, ...clientWithoutPuzzles } = COUNTING_RACE_CLIENT;
 
 const WITHOUT_PUZZLES = defineGame({
   ...COUNTING_RACE_TURN_GAME,

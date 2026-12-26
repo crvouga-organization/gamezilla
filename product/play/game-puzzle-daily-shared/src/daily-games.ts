@@ -1,5 +1,5 @@
 import type { DailyPuzzles } from '@platform/turn-game-shared/daily-puzzles';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 
 export type DailyGame = {
   readonly id: string;
@@ -9,7 +9,7 @@ export type DailyGame = {
 
 export type OfferedGame = {
   readonly id: string;
-  readonly puzzleContent?: Pick<PuzzleContent, 'daily'>;
+  readonly puzzlePacks?: Pick<PuzzlePacks, 'daily'>;
   readonly turnGame?: {
     readonly capabilities: {
       readonly puzzles?: { readonly daily?: DailyPuzzles } | undefined;
@@ -24,7 +24,7 @@ export function dailyGamesOf(
     const catalogue = game.turnGame?.capabilities.puzzles?.daily;
     if (catalogue !== undefined)
       return [{ id: game.id, daily: catalogue, source: 'catalogue' }];
-    const packs = game.puzzleContent?.daily;
+    const packs = game.puzzlePacks?.daily;
     return packs === undefined
       ? []
       : [{ id: game.id, daily: packs, source: 'packs' }];

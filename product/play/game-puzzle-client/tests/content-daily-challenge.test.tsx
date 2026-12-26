@@ -6,15 +6,15 @@ import {
   FIRST_DAILY_DAY,
   UTC_DAY_MS,
 } from '@platform/turn-game-shared/daily-puzzles';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
-  ContentPackChallenges,
   type LibraryDaily,
   LibraryPlayerProvider,
+  PuzzlePackChallenges,
 } from '@product/game-puzzle-client/content-daily-challenge';
-import { ContentPlayPacksView } from '@product/game-puzzle-client/content-library-hub-view';
+import { ContentPlayPacksView } from '@product/game-puzzle-client/puzzle-packs-library-hub-view';
 import type { ContentPlay } from '@product/game-puzzle-client/use-content-play';
 import {
   type DailyResultRow,
@@ -22,22 +22,22 @@ import {
 } from '@product/game-puzzle-daily-shared/daily-results';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
-import { indexPacks } from '@product/game-puzzle-shared/pack-progress';
+import { indexPacks } from '@product/game-puzzle-shared/puzzle-pack-progress';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { ContentGameProvider } from '@product/puzzle-draft-client/game-context';
-import { ContentLibraryProvider } from '@product/puzzle-draft-client/library-context';
+import { PuzzlePacksLibraryProvider } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { VIEW } from './content-library-fixtures';
 import { dailyVisibility } from './daily-visibility';
-import { packFixture } from './pack-replay-fixture';
+import { packFixture } from './puzzle-practice/puzzle-packs/puzzle-pack-replay-fixture';
+import { VIEW } from './puzzle-practice/puzzle-packs/puzzle-packs-library-fixtures';
 
 afterEach(cleanup);
 
 const day = (days: number) => (FIRST_DAILY_DAY + days) * UTC_DAY_MS;
 
-const game: PuzzleContent = {
+const game: PuzzlePacks = {
   rulesVersion: 1,
   daily: [{ firstNumber: 1, puzzleIds: ['one', 'two'] }],
   rules: {
@@ -146,7 +146,7 @@ function mountDaily(
       <ModerationProvider rules={rules}>
         <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
           <ContentGameProvider value={context}>
-            <ContentLibraryProvider value={data}>
+            <PuzzlePacksLibraryProvider value={data}>
               <LibraryPlayerProvider
                 value={{
                   ...player,
@@ -159,13 +159,13 @@ function mountDaily(
                     }),
                 }}
               >
-                <ContentPackChallenges
+                <PuzzlePackChallenges
                   renderPreview={(definition) => (
                     <Observation testId="preview">{definition}</Observation>
                   )}
                 />
               </LibraryPlayerProvider>
-            </ContentLibraryProvider>
+            </PuzzlePacksLibraryProvider>
           </ContentGameProvider>
         </TaskContext>
       </ModerationProvider>
@@ -458,7 +458,7 @@ function mountPlayPacksWithChallenges() {
       <ModerationProvider rules={shippedModerationRules()}>
         <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
           <ContentGameProvider value={context}>
-            <ContentLibraryProvider value={data}>
+            <PuzzlePacksLibraryProvider value={data}>
               <LibraryPlayerProvider
                 value={{
                   ...playerWith(),
@@ -479,7 +479,7 @@ function mountPlayPacksWithChallenges() {
                   }}
                 />
               </LibraryPlayerProvider>
-            </ContentLibraryProvider>
+            </PuzzlePacksLibraryProvider>
           </ContentGameProvider>
         </TaskContext>
       </ModerationProvider>
@@ -488,7 +488,7 @@ function mountPlayPacksWithChallenges() {
   flush();
 }
 
-test('Play puzzles leads with one Continue card, groups daily and practice into one compact panel, and keeps Packs right below', () => {
+test('Puzzle Packs leads with one Continue card, groups daily and practice into one compact panel, and keeps Packs right below', () => {
   mountPlayPacksWithChallenges();
 
   const resume = screen.getByTestId('content-pack-continue-card');

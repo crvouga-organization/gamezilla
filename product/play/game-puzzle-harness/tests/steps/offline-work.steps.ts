@@ -32,7 +32,7 @@ import {
 import {
   namedPackProgress,
   rememberedPositionRestored,
-} from '@product/game-puzzle-harness/pack-progress-observations';
+} from '@product/game-puzzle-harness/puzzle-pack-progress-observations';
 import { Given, Then, When } from './world';
 
 Given("Alice's phone has no connection", async (w) => {

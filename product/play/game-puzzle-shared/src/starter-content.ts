@@ -4,15 +4,15 @@ import sql, { bulk } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type {
   BundledPuzzle,
-  PuzzleContent,
-} from '@platform/turn-game-shared/puzzle-content';
-import { replayPuzzleEvidence } from '@platform/turn-game-shared/puzzle-content';
+  PuzzlePacks,
+} from '@platform/turn-game-shared/game-puzzle-packs';
+import { replayPuzzleEvidence } from '@platform/turn-game-shared/game-puzzle-packs';
 
 export const STARTER_CONTENT_OWNER = 'starter-content';
 
 type StarterGame = {
   readonly id: string;
-  readonly puzzleContent?: PuzzleContent | undefined;
+  readonly puzzlePacks?: PuzzlePacks | undefined;
 };
 
 function starterDocumentId(gameId: string, id: string): string {
@@ -24,7 +24,7 @@ function starterRevisionId(gameId: string, id: string): string {
 }
 
 export function starterContentProblems(game: StarterGame): readonly string[] {
-  const content = game.puzzleContent;
+  const content = game.puzzlePacks;
   const starter = content?.starter;
   if (content === undefined || starter === undefined) return [];
   return starter.puzzles.flatMap((puzzle) => {
@@ -179,8 +179,7 @@ function packDocument(
     gameId: game.id,
     id: starter.id,
     kind: 'pack',
-    rulesVersion: present(game.puzzleContent, 'game.puzzleContent')
-      .rulesVersion,
+    rulesVersion: present(game.puzzlePacks, 'game.puzzlePacks').rulesVersion,
     body: {
       title: starter.title,
       description: starter.description,
@@ -239,11 +238,11 @@ export async function seedStarterContent(
   const rows: Row[] = [];
   const packItems: PackItemRow[] = [];
   for (const game of games) {
-    const starter = game.puzzleContent?.starter;
+    const starter = game.puzzlePacks?.starter;
     if (starter === undefined) continue;
     const rulesVersion = present(
-      game.puzzleContent,
-      'game.puzzleContent'
+      game.puzzlePacks,
+      'game.puzzlePacks'
     ).rulesVersion;
     for (const puzzle of starter.puzzles) {
       rows.push({

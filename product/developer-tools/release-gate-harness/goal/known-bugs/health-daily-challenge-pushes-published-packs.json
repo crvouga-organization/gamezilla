@@ -1,4 +1,4 @@
 {
   "summary": "In a space, Play hid the published packs while the daily rules loaded, then inserted the daily card above them. Production Health measured that as a layout shift on content-library-browse and failed the Numberlink and Sokoban pack journeys, including taps that missed the published pack after the list moved. The packs now stay mounted and the daily card keeps a reserved place until it can be played.",
-  "regressionTest": "product/play/game-puzzle-client/tests/content-library-daily-slot.test.tsx"
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-packs-library-daily-slot.test.tsx"
 }

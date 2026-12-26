@@ -214,7 +214,7 @@ test('self social batches and full-sync(34..37) stay within 1 Postgres RTT', asy
   expect(metrics.statements.length).toBeLessThanOrEqual(4);
 });
 
-test('billingSummary with mixed puzzleContent batches finishes in 1 Postgres RTT', async () => {
+test('billingSummary with mixed puzzlePacks batches finishes in 1 Postgres RTT', async () => {
   const metrics = createMetrics();
   const server = await bootServer(metrics);
   await postQuery(server, [{ name: 'ownUser', params: {} }], SESSION_TOKEN);

@@ -6,12 +6,12 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { SokobanPlayerView } from '@product/sokoban-client/sokoban-player';
 import { MAXIMUM_BOARD } from '@product/sokoban-client/sokoban-player.example';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { createSignal, flush } from 'solid-js';
 
 // regression: sokoban-move-reparses-unchanged-board
 test('the first left move on the solved maximum board does not parse its terrain again', () => {
-  const rules = sokobanPuzzleContent.rules;
+  const rules = sokobanPuzzlePacks.rules;
   const initial = rules.initial(MAXIMUM_BOARD);
   if (!initial.accepted) throw new Error('Invalid maximum board');
   let value = initial.state;
@@ -66,7 +66,7 @@ test('the first left move on the solved maximum board does not parse its terrain
 
 // regression: sokoban-rules-reparse-maximum-board
 test('walking on the maximum board reuses its validated terrain across rules calls', () => {
-  const rules = sokobanPuzzleContent.rules;
+  const rules = sokobanPuzzlePacks.rules;
   const initial = rules.initial(MAXIMUM_BOARD);
   if (!initial.accepted) throw new Error('Invalid maximum board');
   let state = initial.state;
@@ -84,7 +84,7 @@ test('walking on the maximum board reuses its validated terrain across rules cal
       state = next.state;
       expect(rules.complete(MAXIMUM_BOARD, state)).toBe(false);
     }
-    expect(sokobanPuzzleContent.statistics?.(MAXIMUM_BOARD, state)).toEqual({
+    expect(sokobanPuzzlePacks.statistics?.(MAXIMUM_BOARD, state)).toEqual({
       moves: 8,
       pushes: 6,
     });

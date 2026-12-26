@@ -4,9 +4,9 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import type { SprintResult } from './puzzle-sprint';
+import type { PuzzleChallengeResult } from './puzzle-challenge';
 
-export function SurvivalRules(): JSX.Element {
+export function PuzzleSurvivalRules(): JSX.Element {
   return (
     <Narrative purpose="guidance">
       <Trans>
@@ -18,10 +18,10 @@ export function SurvivalRules(): JSX.Element {
   );
 }
 
-export function SurvivalResults(props: {
-  result: SprintResult;
+export function PuzzleSurvivalResults(props: {
+  result: PuzzleChallengeResult;
   retry: () => void;
-  retryResult: SprintResult | undefined;
+  retryResult: PuzzleChallengeResult | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const result = props.result;

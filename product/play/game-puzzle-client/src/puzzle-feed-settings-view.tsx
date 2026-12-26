@@ -17,12 +17,12 @@ import {
   PuzzleFeedAdvanceView,
   PuzzleFeedHistoryView,
 } from './puzzle-feed-choice-views';
+import type { PuzzleFeedSettingsModel } from './puzzle-feed-play-screen-model';
 import {
   FeedTargetSummary,
   PuzzleFeedTargetView,
 } from './puzzle-feed-target-view';
 import { PuzzleFeedThemesView } from './puzzle-feed-themes-view';
-import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
 
 /**
  * What the feed serves, settings saved as they change, and
@@ -47,7 +47,7 @@ export function PuzzleFeedSettingsView(props: {
       </Match>
       <Match when={props.feed.status === 'ready'}>
         <Section purpose="directory">
-          <Narrative purpose="metadata" testId={Handles.chessPuzzleFeedPool}>
+          <Narrative purpose="metadata" testId={Handles.puzzleFeedPool}>
             <Trans>
               {props.feed.matched} matching · {props.feed.total} local puzzles
             </Trans>

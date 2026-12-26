@@ -1,4 +1,4 @@
-import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   eraseSokobanSquare,
   paintSokobanSquare,

@@ -26,7 +26,7 @@ function boardMounts() {
     await close();
     mounted = await puzzleBoardDriver(game, props, played);
     await mounted.launch();
-    const board = game.client.puzzles?.Board;
+    const board = game.client.puzzleFeed?.Board;
     if (board && 'preload' in board && typeof board.preload === 'function')
       await board.preload();
     return mounted;
@@ -126,7 +126,7 @@ function reviewBoardTakesNoMove(
 function everyNotationHasWords(game: TurnHarnessGame): void {
   const c = puzzleCase(game);
   test('every move of a known line has words in each of its notations', () => {
-    const notation = game.client.puzzles?.notation;
+    const notation = game.client.puzzleFeed?.notation;
     for (const fixture of c.known)
       for (const label of fixture.labels) {
         expect(label.trim()).not.toBe('');

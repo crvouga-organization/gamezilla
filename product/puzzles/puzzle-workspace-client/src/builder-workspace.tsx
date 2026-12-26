@@ -3,7 +3,7 @@ import {
   useContentGame,
   useContentPlace,
 } from '@product/puzzle-draft-client/game-context';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import type {
   BuilderInput,
   ContentAuthorWorkspace,
@@ -84,7 +84,7 @@ export function BuilderWorkspace(props: WorkspaceProps): JSX.Element {
   const { writer } = workspace;
   const game = useContentGame();
   const nav = useContentPlace();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const disabled = () => writer.saving() || props.editingLocked === true;
   const slots = workspaceSlots(props, disabled);
   return (

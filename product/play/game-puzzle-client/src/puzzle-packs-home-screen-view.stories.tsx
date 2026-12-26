@@ -1,5 +1,6 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { PuzzlePacksHomeScreenView } from './puzzle-packs-home-screen-view';
 import {
   COUNT_TO_SEVEN,
   COUNTING_STARTER,
@@ -8,8 +9,7 @@ import {
   LIBRARY_STORY_EMPTY,
   LIBRARY_STORY_PARAMETERS,
   withLibraryConnection,
-} from './content-library-story.example';
-import { PuzzlePacksHomeScreenView } from './puzzle-packs-home-screen-view';
+} from './puzzle-packs-library-story.example';
 import {
   MANY_STARTER_PACKS,
   NextPagePacksExample,
@@ -18,7 +18,7 @@ import {
 
 const meta = {
   id: 'screens-puzzle-packs-home',
-  title: 'Screens/Space/Puzzle packs/Home',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Packs/Home',
   component: PuzzlePacksHomeScreenView,
   tags: ['autodocs'],
   parameters: LIBRARY_STORY_PARAMETERS,
@@ -27,7 +27,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Play puzzles: the game's packs with how far along each is, then what others published. */
+/** Puzzle Packs shows progress through each pack and packs published by others. */
 export const Populated: Story = {};
 
 /** The stored library has not been read yet: one activity indicator. */

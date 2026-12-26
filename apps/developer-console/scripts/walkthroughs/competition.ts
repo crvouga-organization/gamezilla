@@ -206,7 +206,7 @@ async function puzzleRating(d: Director) {
     'Basil has a provisional rating and one solved puzzle',
     async () => {
       await b.hit(H.navBack);
-      const setup = b.loc(H.chessPuzzleSetup);
+      const setup = b.loc(H.puzzleFeedSetup);
       await setup
         .or(b.loc(H.gameChoice('history')))
         .first()

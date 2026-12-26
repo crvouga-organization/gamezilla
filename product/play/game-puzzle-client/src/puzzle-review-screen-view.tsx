@@ -50,7 +50,7 @@ function UnavailableReview(props: {
           ),
           onClick: props.review.onBackToLog,
         }}
-        dataSet={{ testid: 'chess-puzzle-review-unavailable' }}
+        dataSet={{ testid: 'puzzle-feed-review-unavailable' }}
       />
       {props.review.unavailableAction}
     </>
@@ -84,7 +84,7 @@ export function PuzzleReviewScreenView(
             ),
             onClick: props.onBackToLog,
           }}
-          dataSet={{ testid: 'chess-puzzle-review-unselected' }}
+          dataSet={{ testid: 'puzzle-feed-review-unselected' }}
         />
       }
     >

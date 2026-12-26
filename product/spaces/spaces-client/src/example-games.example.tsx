@@ -24,7 +24,7 @@ function ExampleGameMenu(props: {
       title={GAME.title}
       body={GAME.caption}
       action={{
-        label: 'Solve puzzles',
+        label: 'Puzzle Packs',
         onClick: () => navigation.show('puzzle-library'),
       }}
       secondaryAction={{

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { CHESS_PUZZLE_THEMES } from '@product/chess-puzzle-shared/chess-puzzle-themes';
-import { chessPuzzlesClient } from '../src/chess-puzzles-client';
+import { chessPuzzleFeedClient } from '../src/chess-puzzle-feed-client';
 
 test('practice prioritizes specific motifs and keeps the full chess feed filters', () => {
-  const themes = chessPuzzlesClient.themes;
+  const themes = chessPuzzleFeedClient.themes;
   expect(themes?.choices.filter((key) => !key.startsWith('tag:'))).toEqual([
     ...CHESS_PUZZLE_THEMES,
   ]);

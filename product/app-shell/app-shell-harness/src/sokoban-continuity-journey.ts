@@ -14,9 +14,9 @@ import {
   observeSokobanJourneyCounts,
   pushSokobanJourneyRight,
 } from '@product/sokoban-harness/sokoban-journey-board';
-import { openContentSpace } from './content-library-navigation';
 import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
+import { openContentSpace } from './puzzle-packs-library-navigation';
 import {
   beginSokobanAuthoring,
   publishSokobanPack,

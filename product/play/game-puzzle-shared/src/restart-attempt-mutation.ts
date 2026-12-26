@@ -1,6 +1,6 @@
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import {
   readMutationPermissionSnapshot,
   requireInMutationSnapshot,
@@ -21,7 +21,7 @@ import {
 } from './create-attempt';
 
 export const restartPuzzleAttemptMutation = (
-  puzzleContents: PuzzleContentCatalog
+  puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'restartPuzzleAttempt',
@@ -34,7 +34,7 @@ export const restartPuzzleAttemptMutation = (
       void readContentAttempt(tx, args.attemptId).catch(() => undefined);
     },
     async run(baseCtx, args) {
-      const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
+      const ctx: ContentMutationCtx = { ...baseCtx, puzzlePacksCatalog };
       const [earlierRows, permissions, existingAttempt] = await Promise.all([
         readAttemptWithSource(ctx, args.earlierAttemptId),
         readMutationPermissionSnapshot(ctx),

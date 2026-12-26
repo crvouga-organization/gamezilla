@@ -1,6 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { mountPlay, none, VIEW } from './puzzle-play-view-fixture';
+import {
+  mountPlay,
+  none,
+  VIEW,
+} from './puzzle-practice/puzzle-feed/puzzle-feed-play-view-fixture';
 
 afterEach(cleanup);
 
@@ -15,8 +19,6 @@ test('move browsing is in the bar before the first move is played', () => {
     },
   });
   for (const intent of ['start', 'back', 'forward', 'end']) {
-    expect(
-      screen.getByTestId(`chess-puzzle-move-nav-${intent}`)
-    ).toBeDisabled();
+    expect(screen.getByTestId(`puzzle-feed-move-nav-${intent}`)).toBeDisabled();
   }
 });

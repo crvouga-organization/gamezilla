@@ -14,7 +14,7 @@ function allowanceSurface(text: () => Promise<string | null>) {
 // regression: puzzle-reconnect-allowance-disappears
 test('an allowance removed after the visibility probe reads as absent', async () => {
   const surface = allowanceSurface(async () => {
-    throw new ElementNotFoundError('testId("chess-puzzle-remaining-today")');
+    throw new ElementNotFoundError('testId("puzzle-feed-remaining-today")');
   });
   expect(await readPuzzleStartsLeft(surface, 'alice')).toBeNull();
 });

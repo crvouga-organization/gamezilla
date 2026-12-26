@@ -4,6 +4,7 @@ import type {
   GameClientAction,
   GameQuickActionKind,
 } from '@product/spaces-shared/game';
+import { usePuzzleModeLabel } from './mode-screens';
 
 export type SpaceActionGame = {
   readonly id: string;
@@ -46,12 +47,12 @@ function decodeSpaceActionKey(
 
 export function useSpaceActionCopy(): SpaceActionCopy {
   const { t } = useLingui();
+  const modeLabel = usePuzzleModeLabel();
   return (title, kind) => {
     switch (kind) {
-      case 'puzzles':
-        return { title, caption: t`Rated puzzles` };
+      case 'puzzle-feed':
       case 'puzzle-packs':
-        return { title, caption: t`Puzzles` };
+        return { title, caption: modeLabel(kind) };
       case 'matchmaking':
         return { title, caption: t`Find a match` };
       case 'vs-bot':
@@ -157,7 +158,7 @@ function defaultCandidates(
       .map((action) => ({ game, action }))
   );
   const kinds: readonly GameQuickActionKind[] = [
-    'puzzles',
+    'puzzle-feed',
     'matchmaking',
     'puzzle-packs',
     'vs-bot',

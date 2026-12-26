@@ -59,7 +59,7 @@ export function ChessPuzzleAnnouncement(props: {
       .join(' ')
   );
   return (
-    <Supplement purpose="announcement" testId={Handles.chessPuzzleAnnouncement}>
+    <Supplement purpose="announcement" testId={Handles.puzzleFeedAnnouncement}>
       {words()}
     </Supplement>
   );

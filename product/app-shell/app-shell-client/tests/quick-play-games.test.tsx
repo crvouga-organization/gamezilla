@@ -23,7 +23,7 @@ function kindsOf(game: Registered): readonly QuickPlayKind[] {
   const kinds: QuickPlayKind[] = [];
   if (offered?.['vs-bot'] !== undefined) kinds.push('computer');
   if (offered?.matchmaking !== undefined) kinds.push('person');
-  if (offered?.puzzles !== undefined || game.puzzleContent !== undefined)
+  if (offered?.puzzles !== undefined || game.puzzlePacks !== undefined)
     kinds.push('puzzle');
   return kinds;
 }

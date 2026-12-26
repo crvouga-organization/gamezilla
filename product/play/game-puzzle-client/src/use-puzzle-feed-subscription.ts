@@ -2,18 +2,18 @@ import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-
 import type {
   PuzzleFeedConfig,
   PuzzlePoolRange,
-} from '@product/game-puzzle-shared/feed-config';
+} from '@product/game-puzzle-shared/puzzle-feed-config';
 import {
   puzzleNearestRating,
   puzzlePoolRangesForRating,
-} from '@product/game-puzzle-shared/feed-config';
+} from '@product/game-puzzle-shared/puzzle-feed-config';
 import {
   type Accessor,
   createEffect,
   createMemo,
   createSignal,
 } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { useEffectivePuzzleRatingFor } from './use-effective-puzzle-rating';
 
 const POOL_QUERY_NAME = 'chessPuzzlePool';

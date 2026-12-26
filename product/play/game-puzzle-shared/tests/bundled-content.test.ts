@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import {
-  assertPuzzleContent,
+  assertPuzzlePacks,
   type BundledPuzzlePack,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import {
   BUNDLED_OWNER_ID,
@@ -11,8 +11,8 @@ import {
   isBundledContent,
 } from '@product/game-puzzle-shared/bundled-content';
 import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
-import { discoverContent } from '@product/game-puzzle-shared/content-library';
-import { packProgress } from '@product/game-puzzle-shared/pack-progress';
+import { packProgress } from '@product/game-puzzle-shared/puzzle-pack-progress';
+import { discoverContent } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { startPuzzleAttemptMutation as start } from '@product/game-puzzle-shared/start-attempt-mutation';
 import { storedText } from '@product/moderation-shared/user-written';
 import * as z from 'zod';
@@ -114,18 +114,16 @@ test('the pack lists its puzzles by revision, in order', () => {
 });
 
 test('registration refuses a seeded puzzle whose witness does not complete it', () => {
+  expect(() => assertPuzzlePacks('pile', pileContent(), packs())).not.toThrow();
   expect(() =>
-    assertPuzzleContent('pile', pileContent(), packs())
-  ).not.toThrow();
-  expect(() =>
-    assertPuzzleContent('pile', pileContent(), packs('pile:3:white'))
+    assertPuzzlePacks('pile', pileContent(), packs('pile:3:white'))
   ).toThrow('needs a witness that completes it');
 });
 
 test('registration refuses an id used twice across the seeded packs', () => {
   const [one] = packs();
   if (one === undefined) throw new Error('missing pack');
-  expect(() => assertPuzzleContent('pile', pileContent(), [one, one])).toThrow(
+  expect(() => assertPuzzlePacks('pile', pileContent(), [one, one])).toThrow(
     'used twice'
   );
 });
@@ -135,7 +133,7 @@ test('a published puzzle starts, completes and counts toward pack progress', asy
     if (pack === undefined || first === undefined)
       throw new Error('missing editions');
     await f.db.transaction((tx) =>
-      start(f.puzzleContents).run(
+      start(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           attemptId: 'attempt',
@@ -146,7 +144,7 @@ test('a published puzzle starts, completes and counts toward pack progress', asy
       )
     );
     await f.db.transaction((tx) =>
-      changePuzzleAttemptMutation(f.puzzleContents).run(
+      changePuzzleAttemptMutation(f.puzzlePacksCatalog).run(
         { tx, env: f.env },
         {
           attemptId: 'attempt',
@@ -175,7 +173,7 @@ test('a built-in puzzle is not started inside a pack that does not hold it', asy
     if (first === undefined) throw new Error('missing editions');
     await expect(
       f.db.transaction((tx) =>
-        start(f.puzzleContents).run(
+        start(f.puzzlePacksCatalog).run(
           { tx, env: f.env },
           {
             attemptId: 'attempt',
@@ -199,7 +197,7 @@ test('a puzzle the database does not hold cannot be started, as nothing ships in
     ] as const)
       await expect(
         f.db.transaction((tx) =>
-          start(f.puzzleContents).run(
+          start(f.puzzlePacksCatalog).run(
             { tx, env: f.env },
             {
               attemptId,
@@ -258,7 +256,7 @@ test('replaying improves pack stars without duplicating or downgrading completio
       const positionId = attemptId + '-done';
       if (!first || !pack) throw new Error('missing editions');
       await f.db.transaction((tx) =>
-        start(f.puzzleContents).run(
+        start(f.puzzlePacksCatalog).run(
           { tx, env: f.env },
           {
             attemptId,
@@ -269,7 +267,7 @@ test('replaying improves pack stars without duplicating or downgrading completio
         )
       );
       await f.db.transaction((tx) =>
-        changePuzzleAttemptMutation(f.puzzleContents).run(
+        changePuzzleAttemptMutation(f.puzzlePacksCatalog).run(
           { tx, env: f.env },
           {
             attemptId,

@@ -4,7 +4,7 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { PathPuzzle } from '@product/game-board-ui-client/paths';
-import type { PuzzlePlayerProps } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   checkNumberlinkPaths,
   type PathCheck,
@@ -170,7 +170,7 @@ function ReviewButton(props: { review: Review }) {
 }
 
 export function NumberlinkReview(
-  props: Pick<PuzzlePlayerProps, 'definition' | 'state' | 'disabled'>
+  props: Pick<PuzzlePackPlayerProps, 'definition' | 'state' | 'disabled'>
 ) {
   const review = createMemo(() =>
     props.disabled ? null : numberlinkReview(props.definition, props.state)

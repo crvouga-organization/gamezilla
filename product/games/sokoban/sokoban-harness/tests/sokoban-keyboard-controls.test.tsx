@@ -4,7 +4,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { SokobanPlayerView as SokobanPlayer } from '@product/sokoban-client/sokoban-player';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 
@@ -36,7 +36,7 @@ afterEach(() => {
 function mountPlayer(keyboard: boolean) {
   setKeyboardDevice(keyboard);
   const time = createHarnessClock();
-  const rules = sokobanPuzzleContent.rules;
+  const rules = sokobanPuzzlePacks.rules;
   const start = rules.initial(CORRIDOR);
   if (!start.accepted) throw new Error('corridor refused');
   const [state, setState] = createSignal(start.state);

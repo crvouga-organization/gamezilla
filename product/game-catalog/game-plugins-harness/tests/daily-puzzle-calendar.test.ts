@@ -11,7 +11,7 @@ import { present } from './present-value';
 function dailyOf(gameId: string): DailyPuzzles {
   const game = GAME_DEFINITIONS.find((entry) => entry.id === gameId);
   return present(
-    game?.puzzleContent?.daily ?? game?.turnGame?.capabilities.puzzles?.daily,
+    game?.puzzlePacks?.daily ?? game?.turnGame?.capabilities.puzzles?.daily,
     `${gameId} daily puzzles`
   );
 }

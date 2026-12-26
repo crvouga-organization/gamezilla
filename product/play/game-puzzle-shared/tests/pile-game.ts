@@ -1,9 +1,9 @@
-import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import type {
   GameRules,
   GameSide,
 } from '@platform/turn-game-shared/game-rules';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 
 const other = (side: GameSide): GameSide =>
@@ -46,7 +46,7 @@ export function pileRules(id: string): GameRules {
   };
 }
 
-export function pilePuzzles(namespace: string): PuzzlesCapability {
+export function pilePuzzles(namespace: string): PuzzleFeedCapability {
   return {
     namespace,
     content: {
@@ -66,7 +66,7 @@ export const PILE_GAME: PuzzleGame = {
   puzzles: pilePuzzles('pile/'),
 };
 
-export function pileContent(id = 'pile'): PuzzleContent {
+export function pileContent(id = 'pile'): PuzzlePacks {
   const rules = pileRules(id);
   const valid = (value: string): boolean =>
     rules.recognizes(value) && parse(value).stones <= 9;

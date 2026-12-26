@@ -49,7 +49,7 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
   let failPreload = true;
   let attempts = 0;
   const game = defineGameClient({
-    shared: defineGame({ id: 'crate-puzzle-offline', puzzleContent: content }),
+    shared: defineGame({ id: 'crate-puzzle-offline', puzzlePacks: content }),
     title: 'Crate Puzzle',
     caption: 'Push crates onto goals',
     subtitle: () => 'Push every crate onto a goal, one at a time.',
@@ -57,7 +57,7 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
       attempts += 1;
       if (failPreload) throw new Error(CSS_PRELOAD_ERROR);
     },
-    puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
+    puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
   });
 
   const first = await mountMainMenu((props) => (
@@ -107,7 +107,7 @@ test('a slow board download leaves the game menu available', async () => {
   const assets = Promise.withResolvers<void>();
   let attempts = 0;
   const game = defineGameClient({
-    shared: defineGame({ id: 'slow-board', puzzleContent: content }),
+    shared: defineGame({ id: 'slow-board', puzzlePacks: content }),
     title: 'Slow board',
     caption: 'Push crates onto goals',
     subtitle: () => 'Push every crate onto a goal, one at a time.',
@@ -115,7 +115,7 @@ test('a slow board download leaves the game menu available', async () => {
       attempts += 1;
       return assets.promise;
     },
-    puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
+    puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
   });
 
   const prepared = game.preloadMenu();

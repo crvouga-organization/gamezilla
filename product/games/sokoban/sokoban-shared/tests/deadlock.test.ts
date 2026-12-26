@@ -12,7 +12,7 @@ import {
   initialSokobanPosition,
   sokobanComplete,
 } from '../src/sokoban-position';
-import { checkSokobanBoardSolvability } from '../src/sokoban-puzzle-content';
+import { checkSokobanBoardSolvability } from '../src/sokoban-puzzle-packs';
 import { boardFromRows } from '../src/sokoban-rows';
 import { sokobanStarterPack } from '../src/sokoban-starter-pack';
 import type { SokobanBoard } from '../src/sokoban-types';

@@ -8,7 +8,7 @@ import {
 
 const meta = {
   id: 'screens-puzzle-packs-builder-preview',
-  title: 'Screens/Space/Puzzle packs/Builder preview',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Packs/Builder preview',
   component: ContentAuthorScreenView,
   render: (args) => renderAuthorStory(args),
   parameters: AUTHOR_STORY_PARAMETERS,

@@ -12,8 +12,8 @@ import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
-  CHESS_PUZZLE_RATING_EVENT_LIMIT,
-  chessPuzzleRatingEvents,
+  PUZZLE_FEED_RATING_EVENT_LIMIT,
+  puzzleFeedRatingEventsQuery,
 } from '@product/game-puzzle-shared/rating-events-query';
 import { uniqueTables } from '@product/permissions-shared/world';
 import { rowsOf } from './query-rows';
@@ -37,7 +37,7 @@ function env(): MutationEnv {
 
 async function seedCutoff(db: SqlClient): Promise<void> {
   const dated = Array.from(
-    { length: CHESS_PUZZLE_RATING_EVENT_LIMIT },
+    { length: PUZZLE_FEED_RATING_EVENT_LIMIT },
     (_, index) => [`dated-${String(index).padStart(4, '0')}`, OWNER, SEEN_AT]
   );
   await db.run(sql`
@@ -64,27 +64,29 @@ test('the capped rating history keeps the same prefix on Postgres and SQLite whe
     await seedCutoff(sqlite);
     await seedCutoff(postgres);
 
-    const localRows = await chessPuzzleRatingEvents.run(
+    const localRows = await puzzleFeedRatingEventsQuery.run(
       { db: { query: rowsOf(sqlite) }, env: env() },
       {}
     );
     const localPrefix = applyHardLimit(
       localRows,
-      CHESS_PUZZLE_RATING_EVENT_LIMIT
+      PUZZLE_FEED_RATING_EVENT_LIMIT
     );
     const localIds = (localPrefix['chess_puzzle_rating_events'] ?? []).map(
       (row) => String(row['id'])
     );
-    expect(localIds).toHaveLength(CHESS_PUZZLE_RATING_EVENT_LIMIT);
+    expect(localIds).toHaveLength(PUZZLE_FEED_RATING_EVENT_LIMIT);
     const result = await runQuery(
       {
         db: postgres,
-        registry: { [chessPuzzleRatingEvents.name]: chessPuzzleRatingEvents },
+        registry: {
+          [puzzleFeedRatingEventsQuery.name]: puzzleFeedRatingEventsQuery,
+        },
         auth: env(),
         nextCheckpoint: () => '1',
       },
       {
-        name: chessPuzzleRatingEvents.name,
+        name: puzzleFeedRatingEventsQuery.name,
         params: {},
       }
     );

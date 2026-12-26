@@ -1,13 +1,13 @@
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import { BUNDLED_OWNER_ID } from '@product/game-puzzle-shared/bundled-content';
-import { useContentLibraryState } from '@product/puzzle-draft-client/library-context';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { ReportContent } from '@product/spaces-client/report-content';
 import { createMemo, Show } from 'solid-js';
 
 export function ReportEdition(props: { revisionId: string }) {
   const me = useMyId();
-  const data = useContentLibraryState();
+  const data = usePuzzlePacksLibraryState();
   const owner = createMemo(() => {
     const library = data.content();
     const edition = library.revisions.find(

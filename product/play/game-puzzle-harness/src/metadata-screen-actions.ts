@@ -1,9 +1,9 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import {
-  readContentLibrary,
-  workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
 import { contentBody } from '@product/game-puzzle-shared/content-types';
+import {
+  readPuzzlePacksLibrary,
+  workingContentDraft,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { fireEvent } from '@solidjs/testing-library';
 import {
   builderField,
@@ -35,7 +35,7 @@ export const saveMetadataThroughScreen = defineAction({
     try {
       await waitForContent(s, async () => {
         const draft = workingContentDraft(
-          await readContentLibrary(db),
+          await readPuzzlePacksLibrary(db),
           editor.documentId
         );
         return (
@@ -45,7 +45,7 @@ export const saveMetadataThroughScreen = defineAction({
       });
     } catch (cause) {
       throw new Error(
-        `Shared draft autosave did not settle: ${JSON.stringify({ expected: editor.body, library: await readContentLibrary(db), lastResult: s.lastResult.get(clientId), screen: view.container.textContent })}`,
+        `Shared draft autosave did not settle: ${JSON.stringify({ expected: editor.body, library: await readPuzzlePacksLibrary(db), lastResult: s.lastResult.get(clientId), screen: view.container.textContent })}`,
         { cause }
       );
     }

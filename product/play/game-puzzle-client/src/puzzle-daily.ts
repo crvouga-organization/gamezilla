@@ -9,7 +9,7 @@ import {
   dailyStanding,
 } from '@product/game-puzzle-daily-shared/daily-results';
 import { type Accessor, createMemo } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { useDailyResults, useUtcToday } from './use-daily-results';
 
 export type CatalogueDaily = {

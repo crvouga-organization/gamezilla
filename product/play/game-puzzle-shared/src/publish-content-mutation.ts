@@ -8,7 +8,7 @@ import {
   MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { storedText } from '@product/moderation-shared/user-written';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
@@ -16,12 +16,6 @@ import {
   requireAuthorOfDocument,
   scopedMutationDecider,
 } from './content-author-access';
-import {
-  decodePackDefinition,
-  PACK_REFERENCE_CHUNK_SIZE,
-  resolvePackDraft,
-  writePackReferences,
-} from './content-pack';
 import {
   scheduleSyntheticPublicationExpiry,
   syntheticPublicationAt,
@@ -42,6 +36,12 @@ import {
   contentId,
 } from './content-types';
 import { validateContentDraft } from './content-validation';
+import {
+  decodePackDefinition,
+  PACK_REFERENCE_CHUNK_SIZE,
+  resolvePackDraft,
+  writePackReferences,
+} from './puzzle-pack';
 import { readContentDocumentCached } from './save-content-draft-mutation';
 
 function isContentDraft(value: unknown): value is ContentDraft | null {
@@ -250,7 +250,7 @@ function draftAlreadyPublished(
 }
 
 export const publishPuzzleContentMutation = (
-  puzzleContents: PuzzleContentCatalog
+  puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'publishPuzzleContent',
@@ -268,7 +268,7 @@ export const publishPuzzleContentMutation = (
       void readPublishRevisionCached(tx, args.draftId);
     },
     async run(baseCtx, args) {
-      const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
+      const ctx: ContentMutationCtx = { ...baseCtx, puzzlePacksCatalog };
       const [rawDoc, rawDraft, existingRevision, decider] = await Promise.all([
         readContentDocumentCached(ctx.tx, args.documentId),
         readPublishDraftCached(ctx.tx, args.draftId),
@@ -294,7 +294,7 @@ export const publishPuzzleContentMutation = (
           ? await resolvePackDraft(ctx.tx, draft.definition)
           : draft.definition;
       const rulesVersion = contentGame(
-        ctx.puzzleContents,
+        ctx.puzzlePacksCatalog,
         doc.game_id
       ).rulesVersion;
       const edition = doc.publication_count + 1;

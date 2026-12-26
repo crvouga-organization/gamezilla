@@ -1,5 +1,5 @@
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
-import type { PuzzleFeedback } from './puzzle-client';
+import type { PuzzleFeedback } from './puzzle-feed-client';
 
 export function usePuzzleFeedback(): PuzzleFeedback {
   const cues = useGameCuePort();

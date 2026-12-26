@@ -20,7 +20,7 @@ import {
   readPuzzleOnBoard,
 } from '@product/game-session-harness/puzzle-probe';
 import { retireCataloguePuzzle } from '@product/game-session-harness/puzzle-records';
-import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { openPuzzleFeed } from '@product/game-session-harness/puzzle-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openHarness } from './open-chess-harness';
@@ -30,7 +30,7 @@ import { ASSISTANT_PUZZLES } from './steps/assistant-fixtures';
 test('an open puzzle pool receives newly ingested rows and retirement tombstones', async () => {
   await using s = await openHarness();
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', CHESS_GAME_ID);
+  await s.apply(openPuzzleFeed, 'alice', CHESS_GAME_ID);
   const puzzle = NAMED_PUZZLES.twoRookClearance;
   await s.apply(ingestChessPuzzleCsv, puzzle.csv);
   expect(
@@ -72,7 +72,7 @@ test('opening the four-move mate already on the board keeps its attempt playable
   const puzzle = NAMED_PUZZLES.fourMoveMateInTwo;
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
-  await s.apply(openGamePuzzles, actor, CHESS_GAME_ID);
+  await s.apply(openPuzzleFeed, actor, CHESS_GAME_ID);
   await s.apply(openPuzzleLink, actor, puzzleLinkTo(puzzle.id));
   await s.until((world) => readPuzzleOnBoard(world, actor), {
     maxMs: 20_000,

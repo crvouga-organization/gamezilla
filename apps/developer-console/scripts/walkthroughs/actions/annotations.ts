@@ -6,13 +6,13 @@ import { opening } from './matches';
 const hintedPiece = 'button[data-square][aria-label*="Hint:"]';
 
 export async function ideaHint(a: Player) {
-  await a.hit(H.chessPuzzleActionHint);
+  await a.hit(H.puzzleFeedActionHint);
   await a.attribute('puzzle-assistant', 'data-observation', 'idea');
   await expect(a.page.locator(hintedPiece)).toHaveCount(0);
 }
 
 export async function pieceHint(a: Player) {
-  await a.hit(H.chessPuzzleActionHint);
+  await a.hit(H.puzzleFeedActionHint);
   await a.verify('The piece is identified', async () => {
     const hint = a.page.locator(hintedPiece);
     await expect(hint).toHaveCount(1);

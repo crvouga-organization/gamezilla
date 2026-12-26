@@ -4,7 +4,7 @@ import {
   openGameHarness,
 } from '@product/game-session-harness/game-system';
 import { writeKnownPuzzlePool } from '@product/game-session-harness/puzzle-pool';
-import { openGamePuzzles } from '@product/game-session-harness/puzzle-screen';
+import { openPuzzleFeed } from '@product/game-session-harness/puzzle-screen';
 import {
   isPuzzleStatsShown,
   readStatsPuzzleRating,
@@ -36,7 +36,7 @@ test("a watcher in an offline host's space reaches their own puzzle stats", asyn
   await s.apply(returnToTabs, 'alice');
   await s.apply(writeKnownPuzzlePool, id, [{ id: 'solo-count/two-twos' }]);
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', id);
+  await s.apply(openPuzzleFeed, 'alice', id);
   const link = await s.read(readSpaceLink, 'alice');
   if (link === null) throw new Error('alice is not in a space');
   await s.apply(focusActor, 'bob');

@@ -9,7 +9,7 @@ import {
   extendNumberlinkDrawing,
   startNumberlinkDrawing,
 } from '@product/numberlink-shared/numberlink-drawing';
-import { numberlinkPuzzleContent as content } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks as content } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { solveNumberlink } from '@product/numberlink-shared/numberlink-solver';
 import {
   applyNumberlinkAction,

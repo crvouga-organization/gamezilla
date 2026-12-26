@@ -8,7 +8,7 @@ import {
   REDO_DRAFT_EDIT,
   UNDO_DRAFT_EDIT,
 } from './draft-editor-screen';
-import { examplePuzzleContent } from './example-app-rules';
+import { examplePuzzlePacks } from './example-app-rules';
 
 export async function draftEditChoices(
   s: ContentHarness,
@@ -33,6 +33,6 @@ export async function contentDraftHasValidDetails(
   const draft = await currentSavedContentDraft(s, clientId);
   return (
     draft !== null &&
-    examplePuzzleContent.rules.validateDefinition(draft.definition).valid
+    examplePuzzlePacks.rules.validateDefinition(draft.definition).valid
   );
 }

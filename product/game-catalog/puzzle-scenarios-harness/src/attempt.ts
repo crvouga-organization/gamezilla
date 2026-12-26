@@ -2,9 +2,9 @@ import { present } from '@platform/assert-shared/present';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type {
   PuzzleChange,
-  PuzzleContent,
+  PuzzlePacks,
   replayPuzzleEvidence,
-} from '@platform/turn-game-shared/puzzle-content';
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import type { advanceAttemptHistory } from '@product/game-puzzle-shared/attempt-history';
 import {
   attemptHistoryStates,
@@ -32,7 +32,7 @@ export type AttemptDesk = {
 
 export type PuzzleGame = {
   readonly id: string;
-  readonly content: PuzzleContent;
+  readonly content: PuzzlePacks;
   readonly puzzles: readonly Puzzle[];
   readonly guide: PuzzleGuide;
   readonly desk: AttemptDesk;

@@ -5,7 +5,7 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { SokobanEditor } from '@product/sokoban-client/sokoban-editor';
 import { SokobanPlayerView } from '@product/sokoban-client/sokoban-player';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 
@@ -28,7 +28,7 @@ function practice(
     savedMove?: string;
   } = {}
 ) {
-  const rules = sokobanPuzzleContent.rules;
+  const rules = sokobanPuzzlePacks.rules;
   const start = rules.initial(definition);
   if (!start.accepted) throw new Error('Invalid practice board');
   const step = (state: string, action: string) => {

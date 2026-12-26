@@ -96,7 +96,7 @@ export const wordTilesGameClient = defineGameClient({
   lesson: wordTilesLesson,
   settings: wordTilesSettings,
   presentation: presentation(2),
-  puzzleContent: {
+  puzzlePacks: {
     cues: wordTilesPuzzleCues,
     Player: WordTilesPuzzlePlayer,
     Preview: WordTilesPuzzlePreview,

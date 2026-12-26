@@ -1,7 +1,6 @@
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
 import {
   byNewestPublication,
   CONTENT_PAGE_SIZE,
@@ -9,6 +8,7 @@ import {
   type PublishedPageCursor,
 } from '@product/game-puzzle-shared/content-query-scope';
 import type { ContentDocument } from '@product/game-puzzle-shared/content-types';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type { ContentSubject } from './content-places';
 
@@ -117,7 +117,7 @@ function createAttemptPage(play: Accessor<AttemptLibrary>) {
 }
 
 function createSubjectPages(
-  content: Accessor<ContentLibrary>,
+  content: Accessor<PuzzlePacksLibrary>,
   play: Accessor<AttemptLibrary>,
   subject: Accessor<ContentSubject>
 ) {
@@ -148,7 +148,7 @@ function createSubjectPages(
 }
 
 export function useContentPages(
-  content: Accessor<ContentLibrary>,
+  content: Accessor<PuzzlePacksLibrary>,
   play: Accessor<AttemptLibrary>,
   subject: Accessor<ContentSubject>
 ) {

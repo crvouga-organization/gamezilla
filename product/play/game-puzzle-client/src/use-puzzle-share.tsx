@@ -1,7 +1,7 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { puzzleLinkPath } from '@product/game-puzzle-shared/puzzle-link';
 import type { Accessor } from 'solid-js';
-import type { PuzzleShareModel } from './puzzle-play-screen-model';
+import type { PuzzleShareModel } from './puzzle-feed-play-screen-model';
 import { useShareOut } from './use-share-out';
 
 export function usePuzzleShare(

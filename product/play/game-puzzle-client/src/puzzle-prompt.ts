@@ -1,5 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { CompanionPrompt } from '@product/game-companion-client/guidance';
 import {
   easyRatedPuzzle,
@@ -14,10 +14,10 @@ import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
 import { lineActions } from '@product/game-puzzle-shared/step';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { useEffectivePuzzleRating } from './use-effective-puzzle-rating';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
-import type { PuzzlePlayerChromeModel } from './use-puzzle-player-state';
+import type { PuzzleFeedPlayerChromeModel } from './use-puzzle-feed-player-state';
 
 type PuzzleMoment = {
   readonly game: string;
@@ -160,7 +160,7 @@ function shouldClearPrompt(
 }
 
 export function usePuzzlePrompt(
-  player: PuzzlePlayerChromeModel
+  player: PuzzleFeedPlayerChromeModel
 ): Accessor<CompanionPrompt | undefined> {
   const { game, gameId } = usePuzzleGame();
   const { start, solverStep } = puzzleLineLayout(game.puzzles);

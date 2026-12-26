@@ -1,5 +1,5 @@
 import { seedHarnessPacks } from '@product/game-puzzle-harness/seed-harness-packs';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
 export async function seedSokobanJourneyPacks(
@@ -8,7 +8,7 @@ export async function seedSokobanJourneyPacks(
   await seedHarnessPacks(sqlClient, [
     {
       gameId: 'sokoban',
-      rulesVersion: sokobanPuzzleContent.rulesVersion,
+      rulesVersion: sokobanPuzzlePacks.rulesVersion,
       packs: [sokobanStarterPack],
     },
   ]);

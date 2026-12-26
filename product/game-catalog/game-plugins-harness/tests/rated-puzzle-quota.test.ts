@@ -5,7 +5,7 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
-  chessPuzzlePlayerMoves,
+  puzzleMovesAfterOpponentSetup,
   ratePuzzleAttemptMutation,
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { ratedStartKey } from '@product/game-puzzle-shared/rated-start-key';
@@ -99,7 +99,7 @@ async function seedSolvedPuzzle(
     )
     ON CONFLICT (id) DO NOTHING
   `);
-  const moves = chessPuzzlePlayerMoves(SOLVED_LINE);
+  const moves = puzzleMovesAfterOpponentSetup(SOLVED_LINE);
   for (let index = 0; index < moves.length; index += 1) {
     const uci = moves[index];
     if (uci === undefined) continue;
