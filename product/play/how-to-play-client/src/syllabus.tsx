@@ -281,9 +281,7 @@ function useLessonFilters(props: { lesson: GameLesson; room: Classroom }) {
   return { options, current, setFilter };
 }
 
-function LessonList(props: { lesson: GameLesson; room: Classroom }) {
-  const { t } = useLingui();
-  const [finding, setFinding] = createSignal(false);
+function useLessonSearch(props: { lesson: GameLesson; room: Classroom }) {
   const [query, setQuery] = createSignal('');
   const { options, current, setFilter } = useLessonFilters(props);
   const reset = () => {
@@ -298,6 +296,14 @@ function LessonList(props: { lesson: GameLesson; room: Classroom }) {
       current()
     )
   );
+  return { query, setQuery, options, current, setFilter, reset, matches };
+}
+
+function LessonList(props: { lesson: GameLesson; room: Classroom }) {
+  const { t } = useLingui();
+  const [finding, setFinding] = createSignal(false);
+  const { query, setQuery, options, current, setFilter, reset, matches } =
+    useLessonSearch(props);
   return (
     <>
       <Show when={!props.room.watching()}>
@@ -339,18 +345,8 @@ function LessonList(props: { lesson: GameLesson; room: Classroom }) {
       <Show when={matches().size === 0}>
         <NoMatches reset={reset} />
       </Show>
-      <LessonGroup
-        lesson={props.lesson}
-        room={props.room}
-        challenge={false}
-        matches={matches()}
-      />
-      <LessonGroup
-        lesson={props.lesson}
-        room={props.room}
-        challenge={true}
-        matches={matches()}
-      />
+      <LessonGroup {...props} challenge={false} matches={matches()} />
+      <LessonGroup {...props} challenge={true} matches={matches()} />
     </>
   );
 }

@@ -11,9 +11,26 @@ import {
   type LessonResult,
 } from '@product/game-ui-client/game-result/completion';
 
+import type { LessonAttempt } from '@product/spaces-shared/games';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { LessonStep } from './lesson';
+
+export function useRetryLabel(
+  lesson: () => {
+    readonly step: LessonStep;
+    readonly attempt: LessonAttempt;
+  }
+) {
+  const { t } = useLingui();
+  return () => {
+    const { step, attempt } = lesson();
+    if (!step.challenge) return undefined;
+    if (attempt.hint) return t`Retry without hints`;
+    if (attempt.retries > 0) return t`Retry without mistakes`;
+    return undefined;
+  };
+}
 
 export function PracticeNext(props: {
   readonly courseComplete: boolean;

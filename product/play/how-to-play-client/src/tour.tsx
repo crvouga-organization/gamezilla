@@ -33,6 +33,7 @@ import {
   LessonCompleteDialog,
   PracticeNext,
   PracticeSecondaryActions,
+  useRetryLabel,
 } from './lesson-complete-dialog';
 import { useLessonCues } from './lesson-cues';
 import { LessonExplanation } from './lesson-explanation';
@@ -109,17 +110,6 @@ function usePractice(props: PracticeProps) {
   };
 }
 
-function useRetryLabel(lesson: Pick<PracticeProps, 'step' | 'attempt'>) {
-  const { t } = useLingui();
-  const retryLabel = () => {
-    if (!lesson.step.challenge) return undefined;
-    if (lesson.attempt.hint) return t`Retry without hints`;
-    if (lesson.attempt.retries > 0) return t`Retry without mistakes`;
-    return undefined;
-  };
-  return retryLabel;
-}
-
 function LessonControls(
   props: {
     readonly lesson: Pick<PracticeProps, 'room' | 'step' | 'attempt'>;
@@ -132,7 +122,7 @@ function LessonControls(
   }
 ): JSX.Element {
   const { t } = useLingui();
-  const retryLabel = useRetryLabel(props.lesson);
+  const retryLabel = useRetryLabel(() => props.lesson);
   return (
     <>
       <Show when={props.complete && props.lesson.room.watching()}>
@@ -351,7 +341,7 @@ function PracticeCompletionModal(
     readonly dialog: LessonResult;
   }
 ): JSX.Element {
-  const retryLabel = useRetryLabel(props.lesson);
+  const retryLabel = useRetryLabel(() => props.lesson);
   return (
     <Show when={props.visible}>
       <LessonCompleteDialog
