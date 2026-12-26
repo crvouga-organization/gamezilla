@@ -357,7 +357,7 @@
       inline-size: var(--tools-room);
       &
         [data-component="GameActionBar"]:has(
-          > button[aria-pressed]:nth-child(2):last-child
+          > :first-child + button[aria-pressed]:last-child
         ) {
         gap: var(--ui-space-1);
         padding-inline: calc(var(--ui-space-1) / 2);

@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health measured game-menu support tiles changing height when a lesson status line filled in, which also uncovered the Settings tile at the bottom of the phone screen. Invitation and session journeys failed layout stability. Every support tile now keeps a fixed status slot so a neighbour's status cannot change the row.",
+  "regressionTest": "product/play/game-ui-client/tests/game-menu-screen-stable-tiles.test.tsx"
+}
