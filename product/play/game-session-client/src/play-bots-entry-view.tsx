@@ -78,7 +78,7 @@ export function useBotSettings(props: { readonly session: FramePlaceProps }) {
       {(value) => (
         <Choice
           purpose="preference"
-          dataSet={{ testid: 'play-bots-difficulty', value: value() }}
+          dataSet={{ testid: 'play-bots-difficulty' }}
           accessibleName={t`Difficulty`}
           value={value()}
           change={setLevel}

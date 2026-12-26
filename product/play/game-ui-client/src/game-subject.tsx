@@ -535,7 +535,7 @@ function OpponentStrength(props: { strength: Strength }) {
       <Choice
         purpose="preference"
         accessibleName={t`Difficulty`}
-        dataSet={{ testid: id(), value: props.strength.selected ?? '' }}
+        dataSet={{ testid: id() }}
         options={props.strength.levels.map((key) => ({
           key,
           label:

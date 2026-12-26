@@ -55,7 +55,7 @@ export function BotSeatChoice(props: {
           <Choice
             purpose="preference"
             accessibleName={props.seat.sideLabel}
-            dataSet={{ testid: id(), value: selected() }}
+            dataSet={{ testid: id() }}
             value={props.seat.choices?.difficulty ?? DEFAULT_BOT_DIFFICULTY}
             options={botSeatOptions(props.seat, false)}
             change={(difficulty) => {

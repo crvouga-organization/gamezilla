@@ -128,10 +128,12 @@ export const chooseBot = scenarioAction({
       )
     ) {
       const ui = await actorUi(s, actor);
-      const trigger = ui.get(strength);
-      if ((await trigger.attribute('data-value')) !== level) {
-        if (!(await ui.get(`${strength}-${level}`).isVisible()))
-          await trigger.tap();
+      const option = ui.get(`${strength}-${level}`);
+      if (await option.isVisible()) {
+        if ((await option.attribute('aria-checked')) !== 'true')
+          await tapSettled(s, actor, `${strength}-${level}`);
+      } else if ((await ui.get(strength).attribute('data-value')) !== level) {
+        await ui.get(strength).tap();
         await tapSettled(s, actor, `${strength}-${level}`);
       }
     } else
