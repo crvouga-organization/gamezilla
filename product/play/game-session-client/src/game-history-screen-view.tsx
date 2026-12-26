@@ -10,12 +10,12 @@ import {
   useEventTime,
 } from '@platform/ui-semantic-client/semantic-status';
 import {
+  Career,
   GameListEmpty,
   GameListFilter,
   GameListPage,
   GameListRow,
-} from '@product/game-ui-client/game-list';
-import { Career } from '@product/game-ui-client/game-result/completion';
+} from '@product/game-ui-client/game-result/completion';
 import { RecordList } from '@product/ui-records-client/listing';
 
 import type { JSX } from '@solidjs/web';

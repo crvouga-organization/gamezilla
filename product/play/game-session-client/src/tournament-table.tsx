@@ -8,7 +8,7 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { gameSessionWinners } from '@product/game-session-shared/game-session-outcome';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
-import { GameListRow } from '@product/game-ui-client/game-list';
+import { GameListRow } from '@product/game-ui-client/game-result/completion';
 import { UserUsername } from '@product/profile-client/user-username';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { tournamentResults } from './weekly-standings';
@@ -134,7 +134,7 @@ function Overview(props: {
   );
 }
 
-export function TournamentTable(props: TableProps) {
+function useFixtures(props: TableProps) {
   const [filter, setFilter] = createSignal<string>();
   const entrant = createMemo(() =>
     props.scores.players.find((p) => p.person === props.me)
@@ -157,6 +157,11 @@ export function TournamentTable(props: TableProps) {
     }
     return { completed, pending, games };
   });
+  return { fixtures, mine, canFilter, setFilter };
+}
+
+export function TournamentTable(props: TableProps) {
+  const { fixtures, mine, canFilter, setFilter } = useFixtures(props);
   return (
     <>
       <Progress table={props} completed={fixtures().completed} />

@@ -284,9 +284,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
       })}
     >
       <ScrollView
-        scrollScope={
-          props.screenId === 'game-history' ? 'tournament-archive' : undefined
-        }
+        scrollScope={props.screenId === 'game-history' ? 'archive' : undefined}
         grow
         self="stretch"
         width="full"

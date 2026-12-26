@@ -2,19 +2,19 @@ import { afterEach, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { GameLobbyScreen } from '@product/game-ui-client/game-lobby';
 import {
   GameListEmpty,
   GameListPage,
   GameListRow,
   GameListVisit,
-} from '@product/game-ui-client/game-list';
-import { GameLobbyScreen } from '@product/game-ui-client/game-lobby';
+} from '@product/game-ui-client/game-result/completion';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
 
-test('archive and standings remember independent offsets only within the same game visit', () => {
+function mountArchive() {
   const [game, change] = createSignal('one');
   const [active, visit] = createSignal(true);
   const [detail, open] = createSignal(false);
@@ -55,6 +55,11 @@ test('archive and standings remember independent offsets only within the same ga
     element.scrollTop = top;
     fireEvent.scroll(element);
   };
+  return { scroller, remember, open, change, visit };
+}
+
+test('archive and standings remember independent offsets only within the same game visit', () => {
+  const { scroller, remember, open, change, visit } = mountArchive();
   remember(387);
   fireEvent.click(screen.getByTestId('cup'));
   expect(scroller().scrollTop).toBe(0);

@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import { useClipboard } from '@platform/device-client/solid';
 import { useMyId } from '@product/auth-client/use-current-user';
-import { GameListVisit } from '@product/game-ui-client/game-list';
+import { GameListVisit } from '@product/game-ui-client/game-result/completion';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { UserUsername } from '@product/profile-client/user-username';

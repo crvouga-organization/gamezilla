@@ -12,11 +12,14 @@ import {
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
-import { GameListPage, GameListRow } from '@product/game-ui-client/game-list';
 import {
   TournamentRoster,
   TournamentSetup,
 } from '@product/game-ui-client/game-menu-screen';
+import {
+  GameListPage,
+  GameListRow,
+} from '@product/game-ui-client/game-result/completion';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
 import {
@@ -494,6 +497,22 @@ function LiveFixture(page: {
   );
 }
 
+function TournamentBack(page: { route: StandingsProps }) {
+  const props = page.route;
+  return (
+    <DefineBackButton
+      label={
+        props.view.tournament
+          ? t`Tournaments`
+          : (props.backLabel ?? t`Game history`)
+      }
+      onPress={() =>
+        props.choose(props.view.tournament ? { tournament: '' } : null)
+      }
+    />
+  );
+}
+
 /** A tournament page: its rounds, standings and the way to join or play on. */
 export function TournamentView(page: {
   route: StandingsProps;
@@ -502,19 +521,17 @@ export function TournamentView(page: {
   const props = page.route;
   const model = useTournament(props);
   const actions = page.actions;
+  const rules = () => (
+    <TournamentRules
+      swiss={model.selected() === 'swiss'}
+      arena={model.arena()}
+      seats={model.seats()}
+    />
+  );
   return (
     <>
       <DefineSpaceTitle title={t`Tournaments`} />
-      <DefineBackButton
-        label={
-          props.view.tournament
-            ? t`Tournaments`
-            : (props.backLabel ?? t`Game history`)
-        }
-        onPress={() =>
-          props.choose(props.view.tournament ? { tournament: '' } : null)
-        }
-      />
+      <TournamentBack route={props} />
       <Show
         when={model.scores() && model.entry()}
         fallback={
@@ -529,13 +546,7 @@ export function TournamentView(page: {
                   : t`${model.size().min}–${model.size().max} players`}
               </>
             }
-            help={
-              <TournamentRules
-                swiss={model.selected() === 'swiss'}
-                arena={model.arena()}
-                seats={model.seats()}
-              />
-            }
+            help={rules()}
           >
             <TournamentContent model={model} route={props} actions={actions} />
           </TournamentSetup>
@@ -547,13 +558,7 @@ export function TournamentView(page: {
             scope={entry().id}
             title={model.name(entry().game)}
             description={formatName(entry().format)}
-            actions={
-              <TournamentRules
-                swiss={model.selected() === 'swiss'}
-                arena={model.arena()}
-                seats={model.seats()}
-              />
-            }
+            actions={rules()}
           >
             <TournamentContent model={model} route={props} actions={actions} />
           </GameListPage>

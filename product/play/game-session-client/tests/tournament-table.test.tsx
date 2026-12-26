@@ -206,10 +206,7 @@ test('paused entrants stay ranked and a short table waits for their return', () 
 test('returning from a result keeps the route’s My games selection', () => {
   const [mine, change] = createSignal(false);
   const [review, select] = createSignal<GameSession>();
-  const games = [
-    play('mine', ['alice', 'bob']),
-    play('other', ['cat', 'dan']),
-  ];
+  const games = [play('mine', ['alice', 'bob']), play('other', ['cat', 'dan'])];
   const table = scores(cup, games);
   renderPendingFrame(() => (
     <Show when={!review()}>

@@ -12,7 +12,10 @@ import type {
   GameSession,
   GameSessions,
 } from '@product/game-session-shared/game-session-state';
-import { GameListPage, GameListRow } from '@product/game-ui-client/game-list';
+import {
+  GameListPage,
+  GameListRow,
+} from '@product/game-ui-client/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { standings, WEEK, weeklyResults, weekStart } from './weekly-standings';
@@ -207,6 +210,21 @@ function useWeeklyResults(props: Props) {
   return { now, week, weeks, players };
 }
 
+function WeeklyRules() {
+  return (
+    <Details purpose="help" title={t`Scoring and rules`}>
+      <Narrative purpose="metadata" testId="weekly-rules">
+        <Trans>
+          Win 3 · Shared win 2 · Draw 1 · Loss 0. Weeks start Monday UTC. Select
+          a player to see their games. Only saved games with confirmed human
+          seats qualify. Cooperative games, bot substitutes and multiplayer
+          withdrawals don’t count.
+        </Trans>
+      </Narrative>
+    </Details>
+  );
+}
+
 /** The weekly standings: players ranked for a chosen week, with earlier weeks one step back. */
 export function WeeklyStandings(props: Props) {
   const { now, week, weeks, players } = useWeeklyResults(props);
@@ -247,16 +265,7 @@ export function WeeklyStandings(props: Props) {
             })
           }
         />
-        <Details purpose="help" title={t`Scoring and rules`}>
-          <Narrative purpose="metadata" testId="weekly-rules">
-            <Trans>
-              Win 3 · Shared win 2 · Draw 1 · Loss 0. Weeks start Monday UTC.
-              Select a player to see their games. Only saved games with
-              confirmed human seats qualify. Cooperative games, bot substitutes
-              and multiplayer withdrawals don’t count.
-            </Trans>
-          </Narrative>
-        </Details>
+        <WeeklyRules />
       </Section>
       <WeekControls
         weeks={weeks()}
