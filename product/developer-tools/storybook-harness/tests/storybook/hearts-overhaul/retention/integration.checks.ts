@@ -13,12 +13,16 @@ test('storybook integration: Hearts retains PNG and accessibility JSON as artifa
   await auditHearts(page, info);
   const image = await readFile(info.outputPath('retained-hand.png'));
   expect(image.subarray(1, 4).toString()).toBe('PNG');
-  const axe = JSON.parse(
+  const axe: unknown = JSON.parse(
     await readFile(info.outputPath('axe-results.json'), 'utf8')
   );
-  if (typeof axe !== 'object' || axe === null || !('violations' in axe))
+  if (
+    typeof axe !== 'object' ||
+    axe === null ||
+    !('violations' in axe) ||
+    !Array.isArray(axe.violations)
+  )
     throw new Error('Retained accessibility report has no violations list');
-  expect(Array.isArray(axe.violations)).toBe(true);
   expect(
     await readFile(
       info.outputPath('retained-hand-accessibility-tree.txt'),
