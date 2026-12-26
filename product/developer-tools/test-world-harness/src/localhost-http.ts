@@ -23,9 +23,8 @@ type HarnessSocketData =
   | { readonly kind: 'room'; readonly transport: ClientTransport }
   | { readonly kind: 'pubsub'; readonly pubsub: HubSocketData };
 
-function partitionedResponse(err: unknown): Response {
-  const message = err instanceof Error ? err.message : String(err);
-  return new Response(message, {
+function partitionedResponse(): Response {
+  return new Response('Service unavailable', {
     status: 503,
     headers: { 'content-type': 'text/plain; charset=utf-8' },
   });
@@ -146,7 +145,7 @@ export async function listenHarnessHttpServer(
             listener.upgrade(req, { data: { kind: 'room', transport } }),
         });
       } catch (err) {
-        if (isHarnessNetFault(err)) return partitionedResponse(err);
+        if (isHarnessNetFault(err)) return partitionedResponse();
         throw err;
       }
     },
