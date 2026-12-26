@@ -214,3 +214,47 @@ test.each([
     }
   }
 );
+
+test('a write still waiting after repeated 503s is sent within 20s of recovery', async () => {
+  const db = await queueWith(['{}']);
+  const { clock, timers } = createHarnessClock({ startMs: 10_000 });
+  let failing = true;
+  const attempts: number[] = [];
+  const queue = new MutationUploadQueue({
+    db,
+    bus: createTableChangeBus(),
+    clientId: () => 'client-1',
+    postBatch: async (rows) => {
+      attempts.push(clock.now());
+      if (failing) throw new Error('503');
+      return applied(rows);
+    },
+    onError: () => undefined,
+    timers,
+    now: clock.now,
+    random: () => 0,
+  });
+  const settle = async () => {
+    for (let turn = 0; turn < 50; turn += 1) await Promise.resolve();
+  };
+  const pass = async (ms: number) => {
+    for (let waited = 0; waited < ms; waited += 100) {
+      clock.advance(100);
+      await settle();
+    }
+  };
+  try {
+    queue.start();
+    await settle();
+    await pass(120_000);
+    expect(attempts.length).toBeGreaterThan(5);
+    failing = false;
+    const recoveredAt = clock.now();
+    await pass(20_000);
+    expect(await mutationStatus(db, 'm-1')).toBe('confirmed');
+    expect(attempts.at(-1)).toBeGreaterThanOrEqual(recoveredAt);
+  } finally {
+    await queue.stop();
+    await db.disconnect();
+  }
+});

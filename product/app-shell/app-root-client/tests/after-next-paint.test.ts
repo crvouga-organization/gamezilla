@@ -77,6 +77,7 @@ test('afterNextPaint resolves in the task after the next paint and falls back wh
   expect(hidden).toBe(true);
 });
 
+// regression: health-account-paint-turns-share-one-frame
 // regression: nightly-paint-turns-share-one-frame
 test('afterNextPaint finishes concurrent waiters on separate paint frames', async () => {
   const time = createHarnessClock();

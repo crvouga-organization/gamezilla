@@ -48,7 +48,7 @@ const BATCH_LIMIT = Math.min(2, MAX_MUTATIONS_BATCH);
 const IDLE_DELAY_MS = 100;
 const BACKGROUND_IDLE_DELAY_MS = 10_000;
 const ERROR_DELAY_MS = 2_000;
-const MAX_ERROR_DELAY_MS = 60_000;
+const MAX_ERROR_DELAY_MS = 10_000;
 const QUEUE_LOOP_TURNS = Number.MAX_SAFE_INTEGER;
 
 export type MutationUploadRow = MutationRequestItem;
