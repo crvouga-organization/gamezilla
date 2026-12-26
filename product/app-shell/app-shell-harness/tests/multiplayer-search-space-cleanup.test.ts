@@ -14,9 +14,9 @@ test('cleanup stops a waiting search before stopping its space', async () => {
     return {
       ...node,
       isVisible: async () =>
-        id === 'multiplayer-stop' ? waiting : id === Handles.spaceStop,
+        id === 'multiplayer-waiting' ? waiting : id === Handles.spaceStop,
       tap: async (options) => {
-        if (id === 'multiplayer-stop') waiting = false;
+        if (id === Handles.navBack) waiting = false;
         await node.tap(options);
       },
     };
@@ -24,7 +24,7 @@ test('cleanup stops a waiting search before stopping its space', async () => {
   await stopMultiplayerSpace(ui);
   expect(waiting).toBe(false);
   expect(taps).toEqual([
-    'multiplayer-stop',
+    Handles.navBack,
     Handles.spaceStop,
     Handles.spaceStopConfirm,
     Handles.spaceMutationDismiss,

@@ -167,7 +167,6 @@ test('manual setup submits the selected daily clock and switches players through
   flush();
   expect(picker()).toHaveAttribute('data-value', '5+0');
   picker().click();
-  screen.getByTestId('multiplayer-more-clocks').click();
   clock('5-3').click();
   view.account('alice');
   flush();

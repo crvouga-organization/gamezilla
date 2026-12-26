@@ -188,7 +188,7 @@ export async function queue(
       const a = d.actor('A');
       await match.tapFindOpponent(a.ui);
       await a.see('multiplayer-waiting');
-      await a.see('multiplayer-stop');
+      await a.see(H.navBack);
     }
   );
 }
@@ -345,7 +345,7 @@ async function inSpace(d: Director, a: Player, b: Player) {
         'multiplayer-watching-search',
         'Watching the host search for a chess match'
       );
-      await b.absent('multiplayer-stop');
+      await b.absent('multiplayer-waiting');
       await b.see(H.spaceLeave);
       await b.absent(H.spaceStop);
     }

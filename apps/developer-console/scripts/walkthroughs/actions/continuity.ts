@@ -100,10 +100,8 @@ async function queueReturn(d: Director) {
     async () => {
       await a.page.context().setOffline(true);
       await a.see('multiplayer-waiting-offline', 'still find a match offline');
-      await a.verify('Stop is disabled', async () => {
-        await expect(a.loc('multiplayer-stop')).toBeDisabled();
-        return 'Disabled';
-      });
+      await a.hit(H.navBack);
+      await a.see('multiplayer-waiting-offline');
       await b.absent(H.statusConnectionMissing);
     }
   );
@@ -131,7 +129,7 @@ async function queueReturn(d: Director) {
         await p.see('multiplayer-game');
         await p.attribute('multiplayer-game', 'data-game-id', game);
         await p.absent('multiplayer-waiting-offline');
-        await p.absent('multiplayer-stop');
+        await p.absent('multiplayer-waiting');
       });
     }
   );

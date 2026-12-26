@@ -1,4 +1,5 @@
 import { multiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { bringToFront } from '@product/test-world-harness/observations';
@@ -46,9 +47,10 @@ export async function opponentSearchPresentation(
     opponent: await text('multiplayer-opponent'),
     side: await text('multiplayer-colour'),
     stopOffered:
-      (await ui.get('multiplayer-stop').isVisible()) &&
-      (await ui.get('multiplayer-stop').attribute('disabled')) === null &&
-      (await ui.get('multiplayer-stop').attribute('aria-disabled')) !== 'true',
+      (await ui.get('multiplayer-waiting').isVisible()) &&
+      (await ui.get(Handles.navBack).isVisible()) &&
+      (await ui.get(Handles.navBack).attribute('disabled')) === null &&
+      (await ui.get(Handles.navBack).attribute('aria-disabled')) !== 'true',
     seeking: await ui.get('multiplayer-waiting').isVisible(),
     gameId: (await ui.get('multiplayer-game').isVisible())
       ? await ui.get('multiplayer-game').attribute('data-game-id')
