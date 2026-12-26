@@ -41,6 +41,16 @@
 }
 .eyebrow {
   color: var(--ui-color-text-secondary);
+  min-block-size: calc(2 * var(--ui-text-caption-leading));
+}
+.clockSlot {
+  display: inline-block;
+  min-inline-size: 18ch;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.clockSlot[data-pending] {
+  visibility: hidden;
 }
 .summary {
   color: var(--ui-color-text-secondary);
