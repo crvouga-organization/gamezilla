@@ -7,13 +7,13 @@ import { standInSides } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   leaveSeat,
   takeSeatBack,
-} from '@libs/game-matchmaking-shared-ts/match-stand-in';
+} from '@libs/game-matchmaking-shared-ts/game';
 import {
   STAND_IN_PLAY_MS,
   TURN_GRACE_MS,
   turnDueMs,
   turnLeftMs,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerDeadlineMs,
   pauseMultiplayerClock,
@@ -24,7 +24,7 @@ import {
   saveMultiplayerHands,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-hands';
 import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
-import { requireFreeToReturn } from '@libs/game-matchmaking-shared-ts/take-seat-back-mutation';
+import { requireFreeToReturn } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {

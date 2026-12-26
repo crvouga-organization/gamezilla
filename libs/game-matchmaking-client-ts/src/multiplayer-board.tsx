@@ -3,7 +3,7 @@ import type {
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   MULTIPLAYER_SIDES,
   multiplayerOwner,

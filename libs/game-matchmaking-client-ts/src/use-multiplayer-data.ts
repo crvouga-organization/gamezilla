@@ -4,7 +4,7 @@ import {
   isFinished,
   MULTIPLAYER_GAME_COLUMNS,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';

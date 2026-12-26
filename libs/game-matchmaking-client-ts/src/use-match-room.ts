@@ -1,7 +1,7 @@
 import { useConfigService } from '@libs/auth-client-ts/config-service-context';
 import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
 import { useGetFreshAuthToken } from '@libs/auth-client-ts/use-fresh-auth-token';
-import { matchPresence } from '@libs/game-matchmaking-shared-ts/match-presence';
+import { matchPresence } from '@libs/game-matchmaking-shared-ts/game-decisions';
 import {
   MATCH_ROOM_MODULE,
   matchRoomGame,

@@ -206,6 +206,10 @@ const matchTransitions = {
   finished: { leave: null, deadline: null, draw: false },
 } as const satisfies Record<MatchPhase, Transition>;
 
+export const EVERYONE_LEFT = 'everyone else left';
+
+export const STAYED_AWAY = 'opponent stayed away';
+
 export function matchActions(game: MultiplayerGame, started?: boolean) {
   return matchTransitions[matchPhase(game, started)];
 }

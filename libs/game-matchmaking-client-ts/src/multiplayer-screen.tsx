@@ -3,7 +3,7 @@ import {
   isFinished,
   stakesOf,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchTurnLimit } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { matchTurnLimit } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { DenialModal } from '@libs/permissions-client-ts/denial-modal';
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';

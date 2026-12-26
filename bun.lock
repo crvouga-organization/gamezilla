@@ -1935,6 +1935,7 @@
       "name": "@libs/game-matchmaking-search-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/keyword-shared-ts": "workspace:*",
         "@pkgs/matchmaking-root-shared-ts": "workspace:*",
         "@pkgs/matchmaking-sql-shared-ts": "workspace:*",

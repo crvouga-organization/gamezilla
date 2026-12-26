@@ -12,6 +12,7 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/keyword-shared-ts": "workspace:*",
     "@pkgs/matchmaking-root-shared-ts": "workspace:*",
     "@pkgs/matchmaking-sql-shared-ts": "workspace:*",

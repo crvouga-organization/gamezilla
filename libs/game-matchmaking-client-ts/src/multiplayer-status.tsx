@@ -5,7 +5,7 @@ import {
   setupReadySides,
   standInSides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { stayedPeople } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { stayedPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
 import {
   MULTIPLAYER_SIDES,

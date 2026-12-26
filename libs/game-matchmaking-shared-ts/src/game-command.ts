@@ -29,7 +29,7 @@ import {
   isMatchIntentKind,
   type MatchDecision,
 } from './match-intent';
-import { computerPlays, matchTurnLimit } from './match-turn-limit';
+import { computerPlays, matchTurnLimit } from './multiplayer-clock';
 import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,

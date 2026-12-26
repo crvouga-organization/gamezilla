@@ -8,7 +8,7 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { isDoAuthoritativeTurnGame } from './match-intent';
-import { settleMatchedGame } from './match-stand-in';
+import { settleMatchedGame } from './game';
 import { multiplayerDeadlineMs } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
 import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';

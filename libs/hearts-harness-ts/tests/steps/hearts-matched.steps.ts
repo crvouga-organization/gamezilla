@@ -13,7 +13,7 @@ import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplay
 import { givenGameSpace } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { standInSides } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerSideOf,
   multiplayerSides,

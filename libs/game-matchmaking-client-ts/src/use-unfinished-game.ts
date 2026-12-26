@@ -1,6 +1,6 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerLinkRoute } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
 import {
   multiplayerOwner,
