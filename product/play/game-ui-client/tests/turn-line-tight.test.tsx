@@ -110,7 +110,7 @@ test('a status line whose words need more lines than its clamp is marked tight',
   expect(removals).toBe(0);
 });
 
-test('the short phone band sets a tight line smaller on a third line instead of cutting its end', () => {
+test('the phone band uses smaller type and lets long turn messages wrap without a line limit', () => {
   const rule = stage
     .split('}')
     .find((body) =>
@@ -118,7 +118,8 @@ test('the short phone band sets a tight line smaller on a third line instead of 
         '[data-turn-pill-words] > [data-turn-pill-line][data-tight]'
       )
     );
-  expect(rule).toContain('-webkit-line-clamp: 3');
+  expect(stage).not.toContain('-webkit-line-clamp');
+  expect(stage).toContain('overflow-wrap: anywhere');
   expect(rule).toContain('font-size: var(--ui-font-size-xs)');
 });
 

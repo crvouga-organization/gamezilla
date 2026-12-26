@@ -9,7 +9,6 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BoardFit, type BoardFitProps } from '../board-fit/index';
-import { GameBoardStage } from '../game-board-stage/index';
 import { MoveRecord, type RecordedMove } from '../game-command/index';
 import {
   createPlayback,
@@ -22,7 +21,8 @@ import {
 import styles from '../game-screen/game-screen.module.css';
 import { GameScreen, useReplayHost } from '../game-screen/index';
 import {
-  FixedGameSession,
+  GameBoardSurface,
+  GameBoardTemplate,
   GameSessionLayout,
 } from '../game-session-layout/index';
 
@@ -81,7 +81,7 @@ export function GameReviewStage(
         </>
       }
     >
-      <FixedGameSession
+      <GameBoardTemplate
         companion={
           props.companion ?? (
             <SpeakingAvatar
@@ -99,14 +99,12 @@ export function GameReviewStage(
           </>
         }
       >
-        {(information) => (
-          <GameBoardStage workspace information={information}>
-            <BoardFit testId={props.testId} pointer={props.pointer}>
-              {props.children}
-            </BoardFit>
-          </GameBoardStage>
-        )}
-      </FixedGameSession>
+        <GameBoardSurface workspace>
+          <BoardFit testId={props.testId} pointer={props.pointer}>
+            {props.children}
+          </BoardFit>
+        </GameBoardSurface>
+      </GameBoardTemplate>
     </Show>
   );
 }
@@ -167,7 +165,7 @@ export function Replay(props: ReplayProps): JSX.Element {
       subtitle={props.description}
       actions={<SharedControls>{props.actions}</SharedControls>}
     >
-      <FixedGameSession
+      <GameBoardTemplate
         dataSet={{ 'game-replay': 'true' }}
         status={props.progress}
         statusSpokenOnly={props.hasReview}
@@ -204,15 +202,12 @@ export function Replay(props: ReplayProps): JSX.Element {
           </Show>
         }
       >
-        {(information) => (
-          <GameBoardStage
-            information={information}
-            players={<ReplayParticipants>{props.players}</ReplayParticipants>}
-          >
-            <SharedControls>{props.board}</SharedControls>
-          </GameBoardStage>
-        )}
-      </FixedGameSession>
+        <GameBoardSurface
+          players={<ReplayParticipants>{props.players}</ReplayParticipants>}
+        >
+          <SharedControls>{props.board}</SharedControls>
+        </GameBoardSurface>
+      </GameBoardTemplate>
     </GameScreen>
   );
 }
