@@ -175,6 +175,39 @@ export async function carryOut(
     done?.();
     return;
   }
+  try {
+    const ui = await actorUi(s, device);
+    const html = (await ui.snapshotHtml()) ?? '';
+    const ids = [
+      ...html.matchAll(/data-testid="([^"]+)"/g),
+    ].map((match) => match[1]);
+    const screens = [
+      ...html.matchAll(/data-screen="([^"]+)"/g),
+    ].map((match) => match[1]);
+    await Bun.write(
+      `/var/tmp/issue-3912-${device}.json`,
+      JSON.stringify(
+        {
+          doing,
+          problem,
+          screens,
+          ids: [...new Set(ids)],
+          navBack: (html.match(/data-testid="nav-back"/g) ?? []).length,
+          tabProfile: await ui.get(Handles.tabProfile).isVisible(),
+          navBackVisible: await ui.get(Handles.navBack).isVisible(),
+          accountSignIn: await ui.get(Handles.accountSignIn).isVisible(),
+        },
+        null,
+        2
+      )
+    );
+    await Bun.write(`/var/tmp/issue-3912-${device}.html`, html);
+  } catch (dumpError) {
+    await Bun.write(
+      `/var/tmp/issue-3912-${device}-dump-error.txt`,
+      String(dumpError)
+    );
+  }
   if (world.model.devices[device].app === 'open')
     await seeWhereItIs(s, world, device);
   const { command } = world.hands;
