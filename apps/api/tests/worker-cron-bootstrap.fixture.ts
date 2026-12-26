@@ -43,6 +43,7 @@ await mock.module('@product/app-root-server/open-request-db-postgres', () => ({
     return {
       kind: 'postgres',
       sqlClient: db,
+      ping: async () => {},
       pool: {
         end: async () => {
           counts.closed++;

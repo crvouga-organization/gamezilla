@@ -47,6 +47,31 @@ function ensure<I, O>(slot: Slot<I, O>): ActorRef<I, O> | null {
   return actor;
 }
 
+const readyByActor = new WeakMap<object, Promise<void>>();
+const EMPTY_DECODE_PROBE = new Blob(['{"responses":[]}']);
+
+function warmSlot<I extends Task, O extends Result>(
+  slot: Slot<I, O>,
+  probe: I
+): Promise<void> {
+  const actor = ensure(slot);
+  if (!actor) return Promise.resolve();
+  const cached = readyByActor.get(actor);
+  if (cached !== undefined) return cached;
+  const warming = actor.ask(probe).then(
+    () => undefined,
+    () => {
+      readyByActor.delete(actor);
+      if (slot.ref === actor && actor.pending() === 0) {
+        actor.stop();
+        delete slot.ref;
+      }
+    }
+  );
+  readyByActor.set(actor, warming);
+  return warming;
+}
+
 export function warmSyncWire(): void {
   ensure(planSlot);
   ensure(decodeSlot);
@@ -54,12 +79,12 @@ export function warmSyncWire(): void {
 
 export async function warmSyncWireReady(): Promise<void> {
   await Promise.all([
-    ask(planSlot, { kind: 'queries', rows: [] }).catch(() => undefined),
-    ask(decodeSlot, {
+    warmSlot(planSlot, { kind: 'queries', rows: [] }),
+    warmSlot(decodeSlot, {
       kind: 'decode',
-      bytes: new Blob([]),
+      bytes: EMPTY_DECODE_PROBE,
       queryCount: 0,
-    }).catch(() => undefined),
+    }),
   ]);
 }
 
@@ -98,8 +123,15 @@ export async function queryChunks(
 ) {
   if (rows.length === 0) return [];
   assert.ok(rows.length <= MAX_QUERY_BATCH * 256, 'query sweep batch cap');
+  if (reuse && bodies.has(rows)) {
+    await warmSlot(decodeSlot, {
+      kind: 'decode',
+      bytes: EMPTY_DECODE_PROBE,
+      queryCount: 0,
+    });
+    return [rows];
+  }
   await warmSyncWireReady();
-  if (reuse && bodies.has(rows)) return [rows];
   const result = await run({ kind: 'queries', rows });
   if (result.kind !== 'queries') throw new Error('Invalid query plan');
   let offset = 0;
