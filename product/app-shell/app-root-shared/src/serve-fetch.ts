@@ -126,8 +126,7 @@ export function serveFetch(
       return await materializeResponse(response);
     } catch (err) {
       if (isAbortError(err, request.signal)) throw err;
-      const message = err instanceof Error ? err.message : String(err);
-      return new Response(message, { status: 500 });
+      return new Response('Internal server error', { status: 500 });
     }
   };
 }

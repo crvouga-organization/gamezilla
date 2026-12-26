@@ -21,14 +21,39 @@ test('serveFetch materializes JSON bodies so callers can read text()', async () 
   });
 });
 
-test('serveFetch maps handler throws to a 500 Response', async () => {
+test('serveFetch maps handler throws to a generic 500 Response without leaking error details', async () => {
+  const error = new Error('boom: sensitive internal SQL failure');
+  error.stack = 'Error: boom\n    at secretHandler (/srv/internal/db.ts:42:7)';
   const fetch = serveFetch(async () => {
-    throw new Error('boom');
+    throw error;
   });
   const res = await fetch('http://harness.local/x');
   expect(res.status).toBe(500);
   const text = await res.text();
-  expect(text).toBe('boom');
+  expect(text).toBe('Internal server error');
+  expect(text).not.toContain('boom');
+  expect(text).not.toContain('secretHandler');
+  expect(text).not.toContain('/srv/internal/db.ts');
+});
+
+test('serveFetch maps non-Error and synchronous throws to a generic 500 Response', async () => {
+  const fetchNonError = serveFetch(async () => {
+    throw 'raw secret stack trace at /private/path.ts:9';
+  });
+  const nonErrorRes = await fetchNonError('http://harness.local/x');
+  expect(nonErrorRes.status).toBe(500);
+  const nonErrorText = await nonErrorRes.text();
+  expect(nonErrorText).toBe('Internal server error');
+  expect(nonErrorText).not.toContain('/private/path.ts');
+
+  const fetchSyncThrow = serveFetch(() => {
+    throw new Error('sync secret boom');
+  });
+  const syncRes = await fetchSyncThrow('http://harness.local/x');
+  expect(syncRes.status).toBe(500);
+  const syncText = await syncRes.text();
+  expect(syncText).toBe('Internal server error');
+  expect(syncText).not.toContain('sync secret boom');
 });
 
 test('serveFetch recovers JSON from _bodyInit when stream body was wiped', async () => {
