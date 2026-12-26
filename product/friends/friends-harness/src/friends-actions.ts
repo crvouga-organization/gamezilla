@@ -1,3 +1,4 @@
+import sql from '@platform/sql-shared/sql';
 import { searchUsername } from '@product/search-harness/search-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
@@ -7,6 +8,7 @@ import {
 } from '@product/test-world-harness/actor-ui';
 import { expectShellShown } from '@product/test-world-harness/driver-gestures';
 import type { ProductHarness } from '@product/test-world-harness/harness';
+import { actorLocalSql } from '@product/test-world-harness/identity';
 import { actorUsername } from '@product/test-world-harness/run-scope';
 import { USER_SEARCH_DEBOUNCE_MS } from '@product/user-search-shared/user-search-types';
 
@@ -143,15 +145,134 @@ export const unblockFriend = scenarioAction({
     await Promise.resolve(searchUsername.act(s, actorId, username));
     const ui = await actorUi(s, actorId);
     const unblock = Handles.friendUnblock(actorUsername(s, username));
-    await pollUntil(
-      s,
-      async () => ((await ui.get(unblock).isVisible()) ? true : null),
-      {
-        maxMs: WAIT_MS,
-        stepMs: USER_SEARCH_DEBOUNCE_MS,
-        description: `unblock ${username}`,
-      }
-    );
+    try {
+      await pollUntil(
+        s,
+        async () => ((await ui.get(unblock).isVisible()) ? true : null),
+        {
+          maxMs: WAIT_MS,
+          stepMs: USER_SEARCH_DEBOUNCE_MS,
+          description: `unblock ${username}`,
+        }
+      );
+    } catch (error) {
+      const name = actorUsername(s, username);
+      const html = (await ui.snapshotHtml()) ?? '';
+      const local = actorLocalSql(s, actorId);
+      const blocks =
+        local === null
+          ? null
+          : await local.query(
+              sql<{
+                readonly blocker_id: string;
+                readonly blocked_id: string;
+                readonly deleted_at: string | null;
+                readonly created_at: string | null;
+              }>`SELECT blocker_id, blocked_id, deleted_at, created_at FROM friends_blocks`
+            );
+      const profiles =
+        local === null
+          ? null
+          : await local.query(
+              sql<{
+                readonly id: string;
+                readonly username: string;
+              }>`SELECT id, username FROM profile`
+            );
+      const requests =
+        local === null
+          ? null
+          : await local.query(
+              sql<{
+                readonly from_user_id: string;
+                readonly to_user_id: string;
+                readonly status: string;
+                readonly deleted_at: string | null;
+              }>`SELECT from_user_id, to_user_id, status, deleted_at FROM friends_requests`
+            );
+      const server = s.harness.serverSql.sqlClient;
+      const serverBlocks = await server.query(
+        sql<{
+          readonly blocker_id: string;
+          readonly blocked_id: string;
+          readonly deleted_at: string | null;
+          readonly created_at: string | null;
+        }>`SELECT blocker_id, blocked_id, deleted_at, created_at FROM friends_blocks`
+      );
+      const serverRequests = await server.query(
+        sql<{
+          readonly from_user_id: string;
+          readonly to_user_id: string;
+          readonly status: string;
+          readonly deleted_at: string | null;
+        }>`SELECT from_user_id, to_user_id, status, deleted_at FROM friends_requests`
+      );
+      const serverProfiles = await server.query(
+        sql<{
+          readonly id: string;
+          readonly username: string;
+        }>`SELECT id, username FROM profile`
+      );
+      const mutations =
+        local === null
+          ? null
+          : await local.query(
+              sql<{
+                readonly id: string;
+                readonly name: string;
+                readonly deleted_at: string | null;
+              }>`SELECT id, name, deleted_at FROM sync_engine_mutations`
+            );
+      const rejections =
+        local === null
+          ? null
+          : await local.query(
+              sql<{
+                readonly mutation_id: string;
+                readonly code: string;
+                readonly message: string;
+              }>`SELECT mutation_id, code, message FROM sync_engine_write_rejections`
+            );
+      await Bun.write(
+        '/tmp/unblock-debug.json',
+        JSON.stringify(
+          {
+            debug: 'unblock-missing',
+            actorId,
+            username,
+            name,
+            visible: {
+              unblock: await ui.get(unblock).isVisible(),
+              add: await ui.get(Handles.friendAdd(name)).isVisible(),
+              result: await ui.get(Handles.searchUserResult(name)).isVisible(),
+              empty: await ui.get(Handles.searchEmpty).isVisible(),
+              loading: await ui.get(Handles.searchLoading).isVisible(),
+              needsConnection: await ui
+                .get(Handles.searchNeedsConnection)
+                .isVisible(),
+              denied: await ui.get(Handles.searchDenied).isVisible(),
+              friends: await ui
+                .get(Handles.friendStatusFriends(name))
+                .isVisible(),
+              cancel: await ui.get(Handles.friendCancel(name)).isVisible(),
+              confirm: await ui.get(Handles.friendConfirm(name)).isVisible(),
+            },
+            blocks,
+            profiles,
+            requests,
+            serverBlocks,
+            serverRequests,
+            serverProfiles,
+            mutations,
+            rejections,
+            html,
+          },
+          null,
+          2
+        )
+      );
+      throw error;
+    }
     await ui.get(unblock).tap({ timeoutMs: WAIT_MS });
     await ui.get(unblock).expect.hidden({ timeoutMs: HIDDEN_MS });
   },
