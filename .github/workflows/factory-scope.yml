@@ -134,7 +134,7 @@ jobs:
               ['platform/build/workspace-cli-harness/port/solid-scope.json', '2618cd85ee567178c2933de8c5f808e6cbf0e5c74b4ac71c6d154a7f0e2add86'],
               ['platform/build/workspace-cli-harness/scripts/lint-package.ts', 'f93acb97bb3c8089eeed3e84d38bcdaefd71cb25900d22dd5f5948bfda9c2a88'],
               ['platform/build/workspace-cli-harness/scripts/p10-policy.ts', '236bd2315c28d712efda60435a9b319baca7c790e65978f7c7f7878f46a088b3'],
-              ['platform/build/workspace-cli-harness/scripts/p10-config-policy.ts', 'af69e55f9d62e265490a5cfb1a38652c8c3b5df1511efe82deb2fdc1adfbc7aa 18a922eddaa9613d34b3db2db692d38121dde6ed463d7617ac1363c94242d9ed'],
+              ['platform/build/workspace-cli-harness/scripts/p10-config-policy.ts', 'af69e55f9d62e265490a5cfb1a38652c8c3b5df1511efe82deb2fdc1adfbc7aa d87d215cece649a5d59c1ae933db33b60771972c9b15f958c049c2ee19ec13fe'],
               ['platform/build/workspace-cli-harness/scripts/source-comments.ts', 'ea7b80dacf1fe53421bec30150b03386d1094ceab36b462f95d7eb534b850c5e'],
               ['product/developer-tools/release-gate-harness/scripts/coverage-thresholds.ts', '5b81f5092c483a4400de74ea575ad1441abc00098687dc86cca8e70ce0f1dc71'],
               ['product/developer-tools/release-gate-harness/scripts/verify-coverage.ts', '7febe4994fd5b034c501d2f3f67167ba88c48227af28328a06713c6ef0bc2175'],
