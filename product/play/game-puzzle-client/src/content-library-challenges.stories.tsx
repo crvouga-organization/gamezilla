@@ -147,9 +147,19 @@ export const DailySolvedWithPractice: Story = {
   },
 };
 
-/** In a space, the game's rules are still loading: no challenge yet. */
+/** In a space, the game's rules are still loading: the daily card keeps its place and the packs stay. */
 export const RulesLoading: Story = {
   args: { rules: () => new Promise(() => undefined) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('content-daily-challenge')
+    ).toBeVisible();
+    await expect(canvas.getByTestId('content-daily-play')).toBeDisabled();
+    await expect(
+      await canvas.findByTestId('content-library-browse')
+    ).toBeVisible();
+  },
 };
 
 /** The game's rules did not load: the daily puzzle says so and retries. */

@@ -1,11 +1,14 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { defineContext } from '@platform/solid-context-client/define-context';
-import { dailyNumberOf } from '@platform/turn-game-shared/daily-puzzles';
+import {
+  dailyNumberOf,
+  FIRST_DAILY_DAY,
+} from '@platform/turn-game-shared/daily-puzzles';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Alert, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import type { DailyStanding } from '@product/game-puzzle-daily-shared/daily-results';
 import type { PackIndex } from '@product/game-puzzle-shared/pack-progress';
 import { useContentText } from '@product/moderation-client/use-content-text';
@@ -130,6 +133,13 @@ export function ContentPackChallenges(
       pick: dailyPackPuzzle(data.content(), game.id, game.content, today),
     };
   });
+  const reservedDaily = createMemo((): DailySlot | null => {
+    if (!player.allowed() || game.content.daily === undefined) return null;
+    if (rules.status() === 'failed') return null;
+    const today = day();
+    if (today !== null && dailyNumberOf(today) < 1) return null;
+    return daily() ?? { day: today ?? FIRST_DAILY_DAY, pick: null };
+  });
   const practice = usePackPractice({
     player,
     get day() {
@@ -140,23 +150,20 @@ export function ContentPackChallenges(
     },
   });
   return (
-    <Show
-      when={rules.status() !== 'loading'}
-      fallback={<Loading scope="section" />}
-    >
+    <>
       {props.children}
       <Show when={rules.status() === 'failed'}>
         <DailyRulesFailed onRetry={rules.retry} />
       </Show>
       <ChallengeRows
-        daily={daily()}
+        daily={reservedDaily()}
         practice={practice()}
         minutesLeft={minutesLeft()}
         player={player}
         renderPreview={props.renderPreview}
       />
       {props.packs}
-    </Show>
+    </>
   );
 }
 
