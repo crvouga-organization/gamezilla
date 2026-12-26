@@ -156,7 +156,8 @@ function createTurnGuard() {
 function fitContents(
   box: HTMLElement,
   content: HTMLElement,
-  roomLimit?: Accessor<number | undefined>
+  roomLimit?: Accessor<number | undefined>,
+  onChanged?: () => void
 ) {
   const scaler = createCompositeScaler(box, content, roomLimit);
   const turn = createTurnGuard();
@@ -164,7 +165,9 @@ function fitContents(
     read(): number | undefined {
       const before = scaler.scale();
       const result = scaler.read(false);
-      turn.mark(result === undefined || scaler.scale() !== before);
+      const changed = result === undefined || scaler.scale() !== before;
+      turn.mark(changed);
+      if (changed) onChanged?.();
       return result;
     },
     step(reset: boolean): boolean {
@@ -255,7 +258,7 @@ function observeCompositeChanges(
   content: HTMLElement,
   observer: ReturnType<typeof createFitObserver>,
   step: (reset: boolean) => boolean
-): () => void {
+): { readonly scheduleFollowUp: () => void; readonly stop: () => void } {
   let collapsed = false;
   let remaining = 0;
   const stepper: { run(): void } = {
@@ -271,11 +274,17 @@ function observeCompositeChanges(
       }
     },
   };
-  const schedule = (): void => {
-    remaining = COMPOSITE_SETTLE_PASSES;
+  const schedule = (passes = COMPOSITE_SETTLE_PASSES): void => {
+    remaining = Math.max(remaining, passes);
     scheduleFrameBatch(view, stepper.run, 'write');
   };
-  if (typeof MutationObserver === 'undefined') return () => undefined;
+  const scheduleFollowUp = (): void => schedule(COMPOSITE_SETTLE_PASSES - 1);
+  if (typeof MutationObserver === 'undefined') {
+    return {
+      scheduleFollowUp,
+      stop: () => cancelFrameBatch(view, stepper.run),
+    };
+  }
   const childObserver = new MutationObserver((records) => {
     observeAddedChildren(records, observer);
     schedule();
@@ -294,10 +303,13 @@ function observeCompositeChanges(
     attributeFilter: COMPOSITE_FIT_ATTRIBUTES,
     subtree: true,
   });
-  return () => {
-    childObserver.disconnect();
-    stateObserver.disconnect();
-    cancelFrameBatch(view, stepper.run);
+  return {
+    scheduleFollowUp,
+    stop: () => {
+      childObserver.disconnect();
+      stateObserver.disconnect();
+      cancelFrameBatch(view, stepper.run);
+    },
   };
 }
 
@@ -312,7 +324,10 @@ export function createCompositeFit(
       const view = box?.ownerDocument.defaultView;
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
-      const { read, step, clear } = fitContents(box, content, roomLimit);
+      let scheduleFollowUp = (): void => undefined;
+      const { read, step, clear } = fitContents(box, content, roomLimit, () =>
+        scheduleFollowUp()
+      );
       const stop = settleBeforePaint(view, read, { passes: 1, after: true });
       const observer = createFitObserver(view, read, {
         passes: 1,
@@ -320,12 +335,8 @@ export function createCompositeFit(
       });
       for (const element of [box, content, ...content.children])
         observer?.observe(element, { mutations: false });
-      const stopChanges = observeCompositeChanges(
-        view,
-        content,
-        observer,
-        step
-      );
+      const changes = observeCompositeChanges(view, content, observer, step);
+      scheduleFollowUp = changes.scheduleFollowUp;
       const onResize = (event: Event): void => {
         if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
         else if (read() === undefined) read();
@@ -333,7 +344,7 @@ export function createCompositeFit(
       view.addEventListener('resize', onResize);
       return () => {
         stop();
-        stopChanges();
+        changes.stop();
         observer?.disconnect();
         view.removeEventListener('resize', onResize);
         clear();

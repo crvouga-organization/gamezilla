@@ -470,3 +470,48 @@ test('deferred room-fit that wraps after two probes never commits intermediate w
     board.fixed.remove();
   }
 });
+
+test('composite fit schedules follow-up frames after a single-pass observer read when zoom still overflows', async () => {
+  const view = document.defaultView;
+  if (!view) throw new Error('Missing test window');
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const stage = document.createElement('div');
+  stage.setAttribute('data-game-board-stage', '');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  box.append(surface);
+  stage.append(box);
+  fixed.append(stage);
+  document.body.append(fixed);
+  const currentZoom = () => Number(surface.style.zoom || 1);
+  const unzoomedHeight = () => Math.min(390 / currentZoom(), 468) + 204;
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 527 },
+    scrollWidth: { value: 390 },
+    scrollHeight: { get: () => Math.round(unzoomedHeight() * currentZoom()) },
+  });
+  Object.defineProperties(surface, {
+    scrollWidth: { value: 390 },
+    scrollHeight: { get: () => Math.round(unzoomedHeight()) },
+  });
+  const dispose = createRoot((stop) => {
+    createCompositeFit(
+      () => box,
+      () => surface
+    );
+    return stop;
+  });
+  try {
+    flush();
+    await Promise.resolve();
+    expect(box.scrollHeight).toBeGreaterThan(527);
+    await settlePaintTurns(view);
+    expect(box.scrollHeight).toBeLessThanOrEqual(527);
+    expect(currentZoom()).toBeCloseTo(526 / 672, 2);
+  } finally {
+    dispose();
+    fixed.remove();
+  }
+});
