@@ -202,3 +202,18 @@ test('paused entrants stay ranked and a short table waits for their return', () 
   expect(status()).toContain('In progress');
   expect(rows('pairing')).toHaveLength(1);
 });
+
+test('the first available invitation appears once before the standings', () => {
+  const { paired, table } = mount(cup, 'alice');
+  const invitations = rows('pairing');
+  expect(invitations).toHaveLength(table().fixtures.length);
+  const first = present(invitations[0], 'next pairing');
+  expect(first).toHaveAttribute('data-face', 'primary');
+  expect(
+    invitations
+      .slice(1)
+      .some((row) => row.getAttribute('data-face') === 'primary')
+  ).toBe(false);
+  fireEvent.click(first);
+  expect(paired).toEqual([present(table().fixtures[0], 'first game').people]);
+});

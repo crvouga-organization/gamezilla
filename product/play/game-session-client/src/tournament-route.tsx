@@ -9,6 +9,7 @@ import {
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { shortRoster } from '@product/game-session-shared/arena-membership';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   TournamentsAttr,
@@ -77,32 +78,59 @@ function RegistrationList(props: {
   );
 }
 
-function Registration(props: {
+type RegistrationProps = {
   entry: Tournament;
   me: string;
   actions: Actions;
-}) {
+};
+
+function useRegistration(props: RegistrationProps) {
   const joined = createMemo(() => props.entry.players.includes(props.me));
   const size = createMemo(() =>
     tournamentSize(props.entry.seats, props.entry.format)
   );
   const ready = useStartReady(() => props.entry.startsAt);
-  const canStart = () => ready() && props.entry.players.length >= size().min;
+  const missing = () => size().min - props.entry.players.length;
+  const full = () => props.entry.players.length >= size().max;
+  const canStart = () => ready() && missing() <= 0;
+  const waiting = () => {
+    if (!joined() && full()) return t`Registration is full.`;
+    if (!joined() && !props.actions.host()) return;
+    if (missing() > 0)
+      return missing() === 1
+        ? t`Waiting for one more player.`
+        : t`Waiting for ${missing()} more players.`;
+    if (joined() && !props.actions.host() && !props.entry.startsAt)
+      return t`You’re in. Waiting for the host to start.`;
+    return undefined;
+  };
+  const joinFirst = () =>
+    !joined() && !full() && (!props.actions.host() || missing() > 0);
+  const startDisabled = () =>
+    !canStart() || props.actions.disabled() || props.actions.playing();
+  return { joined, size, ready, full, joinFirst, startDisabled, waiting };
+}
+
+function Registration(props: RegistrationProps) {
+  const { joined, size, ready, full, joinFirst, startDisabled, waiting } =
+    useRegistration(props);
   return (
     <Section purpose="workflow">
       <Schedule startsAt={props.entry.startsAt} ready={ready()} />
-      <RegistrationList entry={props.entry} limit={size().max} me={props.me} />
+      <Show when={waiting()}>
+        <Narrative purpose="metadata" update="event">
+          {waiting()}
+        </Narrative>
+      </Show>
       <Section purpose="decisions" scope="task">
         <Show when={props.actions.host()}>
           <Action
-            purpose="primary"
+            purpose={joinFirst() ? 'alternative' : 'primary'}
             scope="choice"
             task="play"
             label={t`Start tournament`}
             dataSet={{ testid: 'tournament-start' }}
-            disabled={
-              !canStart() || props.actions.disabled() || props.actions.playing()
-            }
+            disabled={startDisabled()}
             run={() =>
               void props.actions.send({
                 operation: 'start',
@@ -113,19 +141,14 @@ function Registration(props: {
           />
         </Show>
         <Action
-          purpose={
-            !joined() && !props.actions.host() ? 'primary' : 'alternative'
-          }
+          purpose={joinFirst() ? 'primary' : 'alternative'}
           scope="choice"
           task={joined() ? 'leave' : undefined}
           label={joined() ? t`Leave tournament` : t`Join tournament`}
           dataSet={{
             testid: joined() ? 'tournament-leave' : 'tournament-join',
           }}
-          disabled={
-            props.actions.disabled() ||
-            (!joined() && props.entry.players.length >= size().max)
-          }
+          disabled={props.actions.disabled() || (!joined() && full())}
           run={() =>
             void props.actions.send({
               operation: joined() ? 'leave' : 'join',
@@ -134,6 +157,7 @@ function Registration(props: {
           }
         />
       </Section>
+      <RegistrationList entry={props.entry} limit={size().max} me={props.me} />
     </Section>
   );
 }
@@ -150,6 +174,7 @@ function CloseConfirmation(props: {
 }) {
   return (
     <Section purpose="workflow">
+      <DefineBackButton label={t`Tournaments`} onPress={props.cancel} />
       <Narrative purpose="metadata">
         {props.entry.first === null
           ? t`Cancel registration for everyone?`
@@ -460,11 +485,16 @@ function LiveFixture(page: {
   actions: Actions;
 }) {
   const { route: props, model, actions } = page;
+  const configuring = useSpaceRoomSelector((state) => {
+    const game = GameSessionsAttr.from(state).current;
+    return game?.status === 'configuring' ? game.tournamentId : undefined;
+  });
+  const setup = () => !!configuring() && configuring() === model.entry()?.id;
   return (
     <Show
       when={
-        actions.fixture() &&
-        actions.fixture() === model.entry()?.id &&
+        (setup() ||
+          (!!actions.fixture() && actions.fixture() === model.entry()?.id)) &&
         props.onPlayFriends
       }
     >
@@ -473,12 +503,54 @@ function LiveFixture(page: {
           purpose="primary"
           scope="task"
           task="play"
-          label={t`Open live game`}
+          label={setup() ? t`Open game setup` : t`Open live game`}
           dataSet={{ testid: 'tournament-watch' }}
           run={() => props.onPlayFriends?.()}
         />
       </Section>
     </Show>
+  );
+}
+
+function TournamentContent(page: {
+  route: StandingsProps;
+  actions: Actions;
+  model: Model;
+}) {
+  const { route: props, actions, model } = page;
+  return (
+    <TournamentSetup
+      gameId={model.game()}
+      title={model.name(model.game())}
+      format={
+        <>
+          {formatName(model.selected())} ·{' '}
+          {model.size().min === model.size().max
+            ? t`${model.size().min} players`
+            : t`${model.size().min}–${model.size().max} players`}
+        </>
+      }
+      help={
+        <TournamentRules
+          swiss={model.selected() === 'swiss'}
+          arena={model.arena()}
+          seats={model.seats()}
+        />
+      }
+    >
+      <Show when={model.entry()}>
+        {(entry) => <TournamentSummary entry={entry()} timed={model.timed()} />}
+      </Show>
+      <Feedback actions={actions} />
+      <LiveFixture route={props} model={model} actions={actions} />
+      <Competition
+        model={model}
+        actions={actions}
+        me={props.myId}
+        modeControl={props.modeControl}
+      />
+      <History model={model} route={props} />
+    </TournamentSetup>
   );
 }
 
@@ -503,40 +575,24 @@ export function TournamentView(page: {
           props.choose(props.view.tournament ? { tournament: '' } : null)
         }
       />
-      <TournamentSetup
-        gameId={model.game()}
-        title={model.name(model.game())}
-        format={
-          <>
-            {formatName(model.selected())} ·{' '}
-            {model.size().min === model.size().max
-              ? t`${model.size().min} players`
-              : t`${model.size().min}–${model.size().max} players`}
-          </>
-        }
-        help={
-          <TournamentRules
-            swiss={model.selected() === 'swiss'}
-            arena={model.arena()}
-            seats={model.seats()}
-          />
+      <Show
+        when={!props.view.tournament || model.entry()}
+        fallback={
+          <Section purpose="workflow">
+            <Narrative purpose="metadata">
+              <Trans>This tournament is no longer available.</Trans>
+            </Narrative>
+            <Action
+              purpose="primary"
+              scope="step"
+              label={t`Back to tournaments`}
+              run={() => props.choose({ tournament: '' })}
+            />
+          </Section>
         }
       >
-        <Show when={model.entry()}>
-          {(entry) => (
-            <TournamentSummary entry={entry()} timed={model.timed()} />
-          )}
-        </Show>
-        <Feedback actions={actions} />
-        <LiveFixture route={props} model={model} actions={actions} />
-        <Competition
-          model={model}
-          actions={actions}
-          me={props.myId}
-          modeControl={props.modeControl}
-        />
-        <History model={model} route={props} />
-      </TournamentSetup>
+        <TournamentContent route={props} actions={actions} model={model} />
+      </Show>
     </>
   );
 }
