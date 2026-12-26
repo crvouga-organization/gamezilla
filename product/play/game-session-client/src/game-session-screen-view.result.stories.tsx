@@ -3,7 +3,11 @@ import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { botGameReview } from './companion-analysis-story.example';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
-import { FrameStory, onBoard } from './game-frame-board.example';
+import {
+  FrameStory,
+  onBoard,
+  playAgainStory,
+} from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {
   AVERY,
@@ -525,4 +529,13 @@ export const TournamentGame: Story = {
       within(dialog).queryByTestId('game-session-rematch')
     ).toBeNull();
   },
+};
+
+/** A solo bot rematch keeps the board in place from the final move to a fresh game. */
+export const PlayAgain: Story = {
+  args: {
+    ...BotOpponent.args,
+    next: next({ rematch: { state: 'offer', by: '', agreed: 0, total: 1 } }),
+  },
+  render: playAgainStory,
 };

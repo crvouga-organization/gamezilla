@@ -4,19 +4,24 @@ import { Button } from '@platform/ui-client/button';
 import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import { ScreenIntro } from '@platform/ui-client/screen-intro';
 import { StackVertical } from '@platform/ui-client/stack';
+import { CellGridBoard } from '@product/game-board-ui-client/cell-grid-board';
 import { GameDisclosure } from '@product/game-board-ui-client/game-disclosure';
 import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
 import { GameChoiceGrid } from '@product/game-ui-client/game-choice-grid';
 import { GameClock } from '@product/game-ui-client/game-clock';
-import { GameCommand } from '@product/game-ui-client/game-command';
+import { GameCommand, MoveRecord } from '@product/game-ui-client/game-command';
 import { GameCountdown } from '@product/game-ui-client/game-countdown';
 import {
   GamePlayerChip,
   GamePlayerRail,
 } from '@product/game-ui-client/game-player-rail';
-import { GameLayout } from '@product/game-ui-client/game-screen';
+import { GameLayout, GameScreen } from '@product/game-ui-client/game-screen';
 import { GameSearchStage } from '@product/game-ui-client/game-search-stage';
 import { GameActions, GameSection } from '@product/game-ui-client/game-section';
+import {
+  GameBoardSurface,
+  GameBoardTemplate,
+} from '@product/game-ui-client/game-session-layout';
 import { GameStat } from '@product/game-ui-client/game-stat';
 import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
 import type { JSX } from '@solidjs/web';
@@ -181,6 +186,150 @@ export default function GameArenaExample(
           <SearchingState onStop={() => setSearching(false)} />
         </Show>
       </GameLayout>
+    </ExampleRoot>
+  );
+}
+
+const turns = Array.from({ length: 60 }, (_, index) => ({
+  ply: index + 1,
+  label: String((index % 4) + 1),
+  accessibleName: `Move ${index + 1}`,
+}));
+
+function SquarePosition() {
+  const labels = ['1', '2', '3', '4', '5'];
+  return (
+    <CellGridBoard
+      fill
+      testId="arena-square"
+      label="Square grid"
+      columnLabels={labels}
+      rowLabels={labels}
+      boardTheme="checkered"
+      cells={Array.from({ length: 25 }, (_, index) => ({
+        id: String(index),
+        label: `Square ${index + 1}`,
+        enabled: false,
+        tone: 'open' as const,
+        glyph: index === 2 ? '◆' : index === 22 ? '●' : '',
+      }))}
+    />
+  );
+}
+
+const steps = [
+  'Change turn',
+  'Show error',
+  'Clear status',
+  'Review',
+  'Return to game',
+  'Finish game',
+  'Play again',
+] as const;
+
+function changingStatus(step: number, ply: number) {
+  if (step === 3) return null;
+  if (step === 4) return `Reviewing move ${ply}`;
+  if (step === 6) return 'You won';
+  if (step === 2)
+    return 'Your move could not be saved. Check your connection before trying again. Your clock is paused and your opponent has been notified.';
+  return step === 1 ? 'Atlas to move' : 'Your turn';
+}
+
+export function BoardTransitions(props: { square: boolean }): JSX.Element {
+  const [step, setStep] = createSignal(0);
+  const [ply, setPly] = createSignal(30);
+  const reviewing = () => step() === 4;
+  const finished = () => step() === 6;
+  return (
+    <ExampleRoot bounded>
+      <GameScreen
+        screenId="board-transitions"
+        title={props.square ? 'Square grid' : 'Drop four'}
+        facts="Practice"
+      >
+        <GameBoardTemplate
+          activity="play"
+          seatCount={2}
+          status={changingStatus(step(), ply())}
+          notices={
+            <Show when={step() === 2}>
+              <p role="alert">Connection lost</p>
+            </Show>
+          }
+          history={
+            <Show when={reviewing()}>
+              <MoveRecord
+                source="session"
+                moves={turns}
+                current={ply()}
+                onSelect={setPly}
+              />
+            </Show>
+          }
+          sheet={
+            <Show when={finished()}>
+              <h2>You won</h2>
+            </Show>
+          }
+          actions={
+            <Button
+              title={steps[step()] ?? 'Next'}
+              dataSet={{ testid: 'advance-stage' }}
+              onClick={() => {
+                setStep((value) => (value + 1) % steps.length);
+                if (step() === 0) setPly(30);
+              }}
+            />
+          }
+        >
+          <GameBoardSurface
+            viewportFit={props.square ? 'square' : undefined}
+            players={
+              <GamePlayerRail aria-label="Players">
+                <GamePlayerChip
+                  name="You"
+                  active={step() === 0}
+                  trailing={
+                    <GameClock
+                      label="You"
+                      value={step() === 0 ? '10:00' : '9:59'}
+                    />
+                  }
+                />
+                <GamePlayerChip
+                  name={step() === 1 ? 'Atlas the patient strategist' : 'Atlas'}
+                  active={step() === 1}
+                  trailing={
+                    <Show when={step() > 0}>
+                      <GameClock label="Atlas" low value="0:08" />
+                    </Show>
+                  }
+                />
+              </GamePlayerRail>
+            }
+            tools={
+              <Show when={reviewing()}>
+                <Button
+                  title="Previous move"
+                  onClick={() => setPly((value) => Math.max(0, value - 1))}
+                />
+              </Show>
+            }
+          >
+            <Show
+              when={props.square}
+              fallback={
+                <DiscDropBoardExample
+                  interactive={!reviewing() && !finished()}
+                />
+              }
+            >
+              <SquarePosition />
+            </Show>
+          </GameBoardSurface>
+        </GameBoardTemplate>
+      </GameScreen>
     </ExampleRoot>
   );
 }

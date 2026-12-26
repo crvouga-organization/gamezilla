@@ -1,0 +1,197 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../../storybook/browser-test';
+
+async function observeBoard(page: Page, story: string, selector: string) {
+  await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  await expect(page.locator(selector)).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await paint(page);
+  return startSampling(page, selector);
+}
+
+function startSampling(page: Page, selector: string) {
+  return page.evaluateHandle((target) => {
+    const measure = () => {
+      const box = document.querySelector(target)?.getBoundingClientRect();
+      return box && [box.x, box.y, box.width, box.height];
+    };
+    const start = measure();
+    if (!start || !start[2] || !start[3])
+      throw new Error('Missing initial board');
+    let frames = 0;
+    let missing = 0;
+    const maximum = [0, 0, 0, 0];
+    let id = 0;
+    const sample = () => {
+      const current = measure();
+      frames++;
+      if (!current) missing++;
+      else
+        current.forEach((value, i) => {
+          maximum[i] = Math.max(
+            maximum[i] ?? 0,
+            Math.abs(value - (start[i] ?? 0))
+          );
+        });
+      id = requestAnimationFrame(sample);
+    };
+    sample();
+    return () => {
+      cancelAnimationFrame(id);
+      return { start, frames, missing, maximum };
+    };
+  }, selector);
+}
+
+async function paint(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      })
+  );
+}
+
+async function expectStable(
+  page: Page,
+  observer: Awaited<ReturnType<typeof observeBoard>>
+) {
+  await paint(page);
+  const report = await observer.evaluate((finish) => finish());
+  await test.info().attach('board-bounds', {
+    body: JSON.stringify(report),
+    contentType: 'application/json',
+  });
+  expect(report.frames).toBeGreaterThan(2);
+  expect(report.missing, JSON.stringify(report)).toBe(0);
+  expect(
+    Math.max(...report.maximum),
+    JSON.stringify(report)
+  ).toBeLessThanOrEqual(1);
+  await observer.dispose();
+}
+
+async function cycle(page: Page) {
+  for (const label of [
+    'Change turn',
+    'Show error',
+    'Clear status',
+    'Review',
+    'Return to game',
+    'Finish game',
+  ]) {
+    const next = page.getByTestId('advance-stage');
+    await expect(next).toHaveAccessibleName(label);
+    await next.click();
+    await paint(page);
+    if (label === 'Change turn')
+      await expect(page.getByRole('timer')).toHaveCount(2);
+    if (label === 'Show error') {
+      await expect(page.getByText('Connection lost')).toBeVisible();
+      const status = page.getByRole('region', { name: 'Game status' });
+      await expect(status).toContainText('your opponent has been notified');
+      if (page.viewportSize()?.width === 320) {
+        await status.press('End');
+        await expect
+          .poll(() => status.evaluate((node) => node.scrollTop))
+          .toBeGreaterThan(0);
+      }
+    }
+    if (label === 'Clear status')
+      await expect(page.locator('[data-stage-status]')).toHaveCount(0);
+    if (label === 'Review') {
+      await page.getByRole('button', { name: 'Previous move' }).click();
+      await expect(page.getByText('Reviewing move 29')).toBeVisible();
+    }
+  }
+  await page.getByTestId('game-result-close').click();
+  await page.getByTestId('game-show-result').click();
+  await page.getByRole('dialog').getByTestId('advance-stage').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [768, 1024],
+  [1280, 800],
+] as const) {
+  test.describe(`rendered board at ${width}x${height}`, () => {
+    test.use({ viewport: { width, height } });
+    for (const [shape, board] of [
+      ['square', 'arena-square'],
+      ['rectangular', 'arena-disc-board'],
+    ] as const) {
+      test(`${shape} stays in place through turn, error, review and completion`, async ({
+        page,
+      }) => {
+        const observer = await observeBoard(
+          page,
+          `product-game-arena--${shape}-transitions`,
+          `[data-testid="${board}"]`
+        );
+        await cycle(page);
+        await expectStable(page, observer);
+      });
+    }
+    test('bot result to review, return and play again', async ({ page }) => {
+      const observer = await observeBoard(
+        page,
+        'screens-game-sessions-result--play-again',
+        '[data-testid="game-session-board"]'
+      );
+      await page
+        .getByRole('dialog')
+        .getByTestId('game-session-review-start')
+        .click();
+      await page.getByTestId('game-session-back-to-live').click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Play again' })
+        .click();
+      await expect(
+        page.getByTestId('game-session-board-column-1')
+      ).toBeEnabled();
+      await expectStable(page, observer);
+    });
+    test('live to review and back', async ({ page }) => {
+      const observer = await observeBoard(
+        page,
+        'screens-game-sessions-stage--your-turn',
+        '[data-testid="game-session-board"]'
+      );
+      await page.getByTestId('game-session-review-moves').click();
+      await page.getByTestId('game-session-back-to-live').click();
+      await expect(page.getByTestId('game-session-review-moves')).toBeVisible();
+      await expectStable(page, observer);
+    });
+  });
+}
+
+test('resizing refits the drawing and establishes a new stable position', async ({
+  page,
+}) => {
+  const selector = '[data-testid="arena-square"]';
+  await page.setViewportSize({ width: 390, height: 844 });
+  const phone = await observeBoard(
+    page,
+    'product-game-arena--square-transitions',
+    selector
+  );
+  const drawing = page.locator(selector);
+  const initialWidth = await drawing.evaluate((node) => node.clientWidth);
+  await expectStable(page, phone);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect
+    .poll(() => drawing.evaluate((node) => node.clientWidth))
+    .toBeGreaterThan(initialWidth);
+  await paint(page);
+  const desktop = await startSampling(page, selector);
+  await page.getByTestId('advance-stage').press('Enter');
+  await expect(page.getByRole('timer')).toHaveCount(2);
+  await expectStable(page, desktop);
+});
