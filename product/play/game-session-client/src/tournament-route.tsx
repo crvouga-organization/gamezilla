@@ -1,10 +1,10 @@
+import { GameListRow } from '@product/game-ui-client/game-list';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
-  Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -418,8 +418,7 @@ function History(props: { model: Model; route: StandingsProps }) {
           identify={(entry) => entry.id}
         >
           {(entry, index) => (
-            <Entry
-              behavior="open"
+            <GameListRow
               title={
                 <>
                   #{props.model.history().length - index} ·{' '}
@@ -429,8 +428,8 @@ function History(props: { model: Model; route: StandingsProps }) {
               }
               description={<Names players={entry().players} />}
               value={new Date(entry().createdAt).toISOString().slice(0, 10)}
-              dataSet={{ testid: 'tournament-archive' }}
-              run={() => props.route.choose({ tournament: entry().id })}
+              testId='tournament-archive'
+              open={() => props.route.choose({ tournament: entry().id })}
             />
           )}
         </RecordList>

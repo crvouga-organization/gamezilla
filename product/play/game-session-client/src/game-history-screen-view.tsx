@@ -1,13 +1,11 @@
+import { GameListRow, GameListPage, GameListFilter, GameListEmpty } from '@product/game-ui-client/game-list';
 import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
-import { Activity } from '@platform/ui-semantic-client/semantic-session';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
-  Empty,
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
 import {
@@ -78,6 +76,7 @@ export type GameHistoryRow = {
 };
 
 export type HistoryData = {
+  gameId?: string;
   modeControl?: (() => JSX.Element) | undefined;
   readonly onTournaments?: () => void;
   readonly onWeekly?: () => void;
@@ -225,8 +224,7 @@ function RecordRow(props: {
   readonly onSelect: (id: string, ply?: number) => void;
 }): JSX.Element {
   return (
-    <Entry
-      behavior="open"
+    <GameListRow
       title={
         <HistoryPlayers
           players={props.record.players}
@@ -272,8 +270,7 @@ function ResultFilter(props: {
   readonly children: (filter: HistoryFilter) => JSX.Element;
 }): JSX.Element {
   return (
-    <Topics<HistoryFilter>
-      purpose="sections"
+    <GameListFilter<HistoryFilter>
       label={t`Show games by result`}
       testId="game-history-filter"
       topics={[
@@ -289,7 +286,7 @@ function ResultFilter(props: {
       choose={props.onFilter}
     >
       {props.children}
-    </Topics>
+    </GameListFilter>
   );
 }
 
@@ -298,10 +295,8 @@ function NoHistory(props: {
   readonly pending: boolean;
 }): JSX.Element {
   return (
-    <Empty
-      read={{ pending: props.pending }}
-      scope="section"
-      subject="history"
+    <GameListEmpty
+      pending={props.pending}
       title={<Trans>No finished games yet</Trans>}
       body={
         <Trans>
@@ -316,7 +311,7 @@ function NoHistory(props: {
               onClick: props.onPlay,
             }
       }
-      dataSet={{ testid: 'game-history-empty' }}
+      testId='game-history-empty'
     />
   );
 }
@@ -325,16 +320,14 @@ function NoGamesWithResult(props: {
   readonly onShowAll: () => void;
 }): JSX.Element {
   return (
-    <Empty
-      scope="section"
-      subject="history"
+    <GameListEmpty
       title={<Trans>No games with this result</Trans>}
       body={<Trans>Your other finished games are still here.</Trans>}
       action={{
         label: <Trans>Show all games</Trans>,
         onClick: props.onShowAll,
       }}
-      dataSet={{ testid: 'game-history-filter-empty' }}
+      testId='game-history-filter-empty'
     />
   );
 }
@@ -378,9 +371,7 @@ function HistoryRecords(props: {
         />
       </Match>
       <Match when={props.shown.length === 0 && props.searching}>
-        <Empty
-          scope="section"
-          subject="history"
+        <GameListEmpty
           title={<Trans>No matching games</Trans>}
           body={<Trans>Try another search or adjust your filters.</Trans>}
         />
@@ -428,16 +419,13 @@ export function GameHistoryScreenView(
       {denied(props) ? (
         <Restriction denial={props.denial} />
       ) : (
-        <Activity
-          purpose="records"
-          route="game-history"
+        <GameListPage kind="history" scope={props.gameId ?? ""}
           title={<Trans>History and stats</Trans>}
           description={
             props.bookmarks?.active() ? (
               <Trans>Games bookmarked on this device.</Trans>
             ) : undefined
           }
-          dataSet={{ component: 'GameHistoryScreen' }}
         >
           {props.modeControl?.()}
           <ArchiveControls
@@ -448,7 +436,7 @@ export function GameHistoryScreenView(
           />
           {props.practice}
           <HistoryBrowser history={props} />
-        </Activity>
+        </GameListPage>
       )}
     </>
   );

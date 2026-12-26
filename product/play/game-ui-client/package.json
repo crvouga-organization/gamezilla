@@ -19,6 +19,7 @@
     "./game-clock": "./src/game-clock/index.tsx",
     "./game-command": "./src/game-command/index.tsx",
     "./game-countdown": "./src/game-countdown/index.tsx",
+    "./game-list": "./src/game-list/index.tsx",
     "./game-lobby": "./src/game-lobby/index.tsx",
     "./game-menu-screen": "./src/game-menu-screen/index.tsx",
     "./game-menu-screen/game-menu-screen.module.css": "./src/game-menu-screen/game-menu-screen.module.css",

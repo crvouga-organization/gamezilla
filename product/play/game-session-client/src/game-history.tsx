@@ -374,6 +374,7 @@ function useHistoryList(
       />
       <DefineSpaceTitle title={t`Game history`} />
       <GameHistoryScreenView
+        gameId={props.gameId}
         modeControl={props.modeControl}
         practice={<HistoryPractice records={model.records()} />}
         onWeekly={() => weekly({})}

@@ -1,13 +1,12 @@
+import { GameListRow, GameListPage } from '@product/game-ui-client/game-list';
 import { t } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
-  Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import type {
   GameSession,
   GameSessions,
@@ -85,8 +84,7 @@ function Ranking(props: {
         }
       >
         {(player) => (
-          <Entry
-            behavior="open"
+          <GameListRow
             title={
               <>
                 #{player.rank} · {props.context.name(player.person)}
@@ -210,9 +208,7 @@ function useWeeklyResults(props: Props) {
 export function WeeklyStandings(props: Props) {
   const { now, week, weeks, players } = useWeeklyResults(props);
   return (
-    <Activity
-      purpose="records"
-      route="game-history"
+    <GameListPage kind="standings" scope={JSON.stringify([props.gameId, week(), !!props.view.gameOnly, props.view.person])}
       title={<Trans>Weekly standings</Trans>}
       description={
         <Trans>
@@ -259,7 +255,7 @@ export function WeeklyStandings(props: Props) {
         }
       />
       <Table context={props} players={players()} />
-    </Activity>
+    </GameListPage>
   );
 }
 
@@ -269,8 +265,7 @@ function ScoredGame(props: {
   context: Props;
 }) {
   return (
-    <Entry
-      behavior="open"
+    <GameListRow
       title={props.context.title(props.result.game.fen)}
       description={
         <Opponents
