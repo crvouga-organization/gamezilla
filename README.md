@@ -1,6 +1,24 @@
 # Board review · PR #3950
 
-Storybook fixtures. Scroll for full-width captures or [download the offline gallery](./board-3950.zip) and open the extracted HTML in a browser.
+Storybook fixtures shown individually. [Download the offline gallery](./board-3950.zip) and open the extracted HTML for zoom controls and embedded videos.
+
+## Replay · 390 × 844
+
+![Report alongside commentary](./review-phone.png)
+
+[Open and close the report](./report-motion.mp4)
+
+## Replay · 1280 × 800
+
+![Desktop review](./review-wide.png)
+
+## Battleship · 360 × 640
+
+![Fleet setup and actions](./fleet-phone.png)
+
+## Word Tiles · 390 × 844
+
+![Word board and rack](./tiles-phone.png)
 
 ## Quoridor · Desktop
 
