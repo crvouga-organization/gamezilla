@@ -3,9 +3,9 @@ import {
   type CssDeclarationMatch,
   cssDeclarations,
   hasMaterialMarker,
+  literalViolations,
   shellRegionOverrideIndexes,
-} from './design-css-scan';
-import { literalViolations } from './design-literals';
+} from './design-literals';
 import {
   materialViolations,
   scriptedPaintViolations,
