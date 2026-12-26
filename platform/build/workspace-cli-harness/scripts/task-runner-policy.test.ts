@@ -183,6 +183,52 @@ describe('package scripts', () => {
   });
 });
 
+describe('package scripts run-flag scanning', () => {
+  const pkg = (scripts: Record<string, string>) =>
+    packageScriptViolations({ pkg: 'product/play/example', scripts });
+
+  test('detects nested script calls across run flags and ignores file arguments', () => {
+    expect(
+      pkg({
+        build: 'vite build',
+        test: 'bun test',
+        start: 'bun run --silent build && npm run --env-file .env test',
+      })
+    ).toEqual([
+      expect.stringContaining('`start` runs the script `build`'),
+      expect.stringContaining('`start` runs the script `test`'),
+    ]);
+    expect(
+      pkg({
+        build: 'vite build',
+        start: 'bun run --env-file=.env --silent build extra',
+      })
+    ).toEqual([expect.stringContaining('`start` runs the script `build`')]);
+    expect(
+      pkg({
+        build: 'vite build',
+        start: 'bun run scripts/build.ts build && mybun run build',
+      })
+    ).toEqual([]);
+  });
+
+  test('stays linear on repeated dash and tab flag sequences', () => {
+    const alert144 = `bun run ${'--\t-'.repeat(5000)} !`;
+    const alert144Chained = `bun run ${'--\t-'.repeat(5000)} && bun run build`;
+    const alert145 = `bun run ${' --\t--'.repeat(5000)} !`;
+    const alert145CallingBuild = `bun run ${' --\t--'.repeat(5000)} build`;
+
+    expect(pkg({ build: 'vite build', start: alert144 })).toEqual([]);
+    expect(pkg({ build: 'vite build', start: alert144Chained })).toEqual([
+      expect.stringContaining('`start` runs the script `build`'),
+    ]);
+    expect(pkg({ build: 'vite build', start: alert145 })).toEqual([]);
+    expect(pkg({ build: 'vite build', start: alert145CallingBuild })).toEqual([
+      expect.stringContaining('`start` runs the script `build`'),
+    ]);
+  });
+});
+
 function repositoryPackageScriptViolations(): string[] {
   return repositoryWorkspace(REPO_ROOT).packages.flatMap(({ dir }) =>
     packageScriptViolations({

@@ -1,14 +1,16 @@
 import { expect, test } from 'bun:test';
 import { CAPTURE } from '@product/chess-board-harness/positions';
 import { Chess } from 'chess.js';
+import {
+  accessibilityActionScript,
+  accessibilityScriptLiteral,
+} from './accessibility-script';
 import { useBrowserExample } from './browser-fixture';
 
 const browser = useBrowserExample();
 
 async function act(script: string) {
-  await browser.view.evaluate(
-    `(() => { ${script}; return window.boardExample.paint(); })()`
-  );
+  await browser.view.evaluate(accessibilityActionScript(script));
 }
 async function raster() {
   await act('document.querySelector("[data-testid=browser-board]").focus()');
@@ -21,7 +23,7 @@ test('selected, destination and check marks align with their squares at fourfold
   const checked = '4k3/8/8/8/8/8/4r3/4K3 w - - 0 1';
   for (const orientation of ['white', 'black']) {
     await act(
-      `window.boardExample.reset({size:196,orientation:"${orientation}"}); window.boardExample.parent(196,4); window.boardExample.tap('e2')`
+      `window.boardExample.reset({size:196,orientation:${accessibilityScriptLiteral(orientation)}}); window.boardExample.parent(196,4); window.boardExample.tap('e2')`
     );
     const selection = await browser.view.evaluate<{
       name: string;
@@ -49,7 +51,7 @@ test('selected, destination and check marks align with their squares at fourfold
     expect(selection.error).toBeLessThanOrEqual(4 / 32);
     expect(selection.destinationError).toBeLessThanOrEqual(4 / 32);
     await act(
-      `window.boardExample.reset({fen:"${checked}",size:196,orientation:"${orientation}"})`
+      `window.boardExample.reset({fen:${accessibilityScriptLiteral(checked)},size:196,orientation:${accessibilityScriptLiteral(orientation)}})`
     );
     await expectCheckedSquare();
   }
@@ -58,7 +60,7 @@ test('selected, destination and check marks align with their squares at fourfold
 test('native promotion gives named choices focus and returns focus on cancel or choice', async () => {
   const fen = '1n5k/P7/8/8/8/8/8/6K1 w - - 0 1';
   await act(
-    `window.boardExample.parent(196,1); window.boardExample.reset({fen:"${fen}",size:196}); window.boardExample.move('a7','a8')`
+    `window.boardExample.parent(196,1); window.boardExample.reset({fen:${accessibilityScriptLiteral(fen)},size:196}); window.boardExample.move('a7','a8')`
   );
   const request = await browser.view.evaluate<{
     names: string[];
@@ -92,7 +94,7 @@ test('a real motion-preference change ends native capture work and agrees with a
   expected.move({ from: 'e4', to: 'd5' });
   for (const orientation of ['white', 'black']) {
     await act(
-      `window.boardExample.reset({fen:${JSON.stringify(CAPTURE)},size:319.5,orientation:"${orientation}",showCoordinates:false}); window.boardExample.move('e4','d5'); window.boardExample.freeze(75)`
+      `window.boardExample.reset({fen:${accessibilityScriptLiteral(CAPTURE)},size:319.5,orientation:${accessibilityScriptLiteral(orientation)},showCoordinates:false}); window.boardExample.move('e4','d5'); window.boardExample.freeze(75)`
     );
     expect(
       await browser.view.evaluate<number>('document.getAnimations().length')
@@ -108,7 +110,7 @@ test('a real motion-preference change ends native capture work and agrees with a
     ).toBe(0);
     const completed = await raster();
     await act(
-      `window.boardExample.reset({fen:${JSON.stringify(expected.fen())},size:319.5,orientation:"${orientation}",showCoordinates:false,animations:false})`
+      `window.boardExample.reset({fen:${accessibilityScriptLiteral(expected.fen())},size:319.5,orientation:${accessibilityScriptLiteral(orientation)},showCoordinates:false,animations:false})`
     );
     expect((await raster()).equals(completed)).toBe(true);
   }

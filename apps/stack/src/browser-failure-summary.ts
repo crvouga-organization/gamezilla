@@ -179,30 +179,127 @@ export async function readBrowserStorageEvidence(
   }
 }
 
+const OMITTED_CONTROL = /multiplayer-(?:board-|rating-|time-control-)/;
+const CONTROL_ATTRIBUTES = new Set([
+  'data-testid',
+  'data-game-id',
+  'data-outcome',
+  'data-revision',
+  'data-reason',
+  'data-phase',
+  'data-can-move',
+  'data-board-takes-moves',
+]);
+const SKIPPED_TEXT_ELEMENTS = new Set(['script', 'style']);
+
+function readControlAttributes(
+  element: HTMLRewriterTypes.Element
+): string[] | null {
+  const testId = element.getAttribute('data-testid');
+  if (
+    testId === null ||
+    !testId.startsWith('multiplayer-') ||
+    testId.length === 'multiplayer-'.length ||
+    OMITTED_CONTROL.test(testId)
+  )
+    return null;
+  const attributes: string[] = [];
+  for (const [name, value] of element.attributes) {
+    if (CONTROL_ATTRIBUTES.has(name)) attributes.push(`${name}="${value}"`);
+  }
+  return attributes;
+}
+
+type FailureSummaryCollector = {
+  screen: string | undefined;
+  readonly controls: string[][];
+  waitingParts: string[] | undefined;
+  inWaiting: boolean;
+  readonly textParts: string[];
+  skipDepth: number;
+};
+
+function normalizeSummaryText(parts: readonly string[]): string {
+  return parts.join('').replace(/\s+/g, ' ').trim();
+}
+
+function recordElementMetadata(
+  collector: FailureSummaryCollector,
+  element: HTMLRewriterTypes.Element
+): void {
+  if (collector.screen === undefined) {
+    const value = element.getAttribute('data-screen');
+    if (value !== null && value.length > 0) collector.screen = value;
+  }
+  const control = readControlAttributes(element);
+  if (control !== null) collector.controls.push(control);
+}
+
+function pushSummarySpace(
+  collector: FailureSummaryCollector,
+  includeWaiting: boolean
+): void {
+  if (collector.skipDepth > 0) return;
+  collector.textParts.push(' ');
+  if (includeWaiting) collector.waitingParts?.push(' ');
+}
+
+function handleSummaryElement(
+  collector: FailureSummaryCollector,
+  element: HTMLRewriterTypes.Element
+): void {
+  recordElementMetadata(collector, element);
+  const skipped = SKIPPED_TEXT_ELEMENTS.has(element.tagName);
+  const startsWaiting =
+    collector.waitingParts === undefined &&
+    element.getAttribute('data-testid') === 'multiplayer-waiting';
+  if (startsWaiting) {
+    collector.waitingParts = [];
+    collector.inWaiting = element.canHaveContent;
+  }
+  pushSummarySpace(collector, !startsWaiting && collector.inWaiting);
+  if (!element.canHaveContent) return;
+  if (skipped) collector.skipDepth++;
+  element.onEndTag(() => {
+    if (skipped) collector.skipDepth = Math.max(0, collector.skipDepth - 1);
+    if (startsWaiting) collector.inWaiting = false;
+    pushSummarySpace(collector, !startsWaiting && collector.inWaiting);
+  });
+}
+
 export function browserFailureSummary(html: string): string {
-  const controls =
-    html.match(/<[^>]*data-testid="multiplayer-[^"]+"[^>]*>/g) ?? [];
-  const omit = /multiplayer-(?:board-|rating-|time-control-)/;
-  const state = controls
-    .filter((tag) => !omit.test(tag))
-    .map((tag) =>
-      tag.match(
-        /data-(?:testid|game-id|outcome|revision|reason|phase|can-move|board-takes-moves)="[^"]*"/g
-      )
-    );
-  const waiting = html
-    .match(/data-testid="multiplayer-waiting"[^>]*>([\s\S]*?)<\/p>/)?.[1]
-    ?.replace(/<[^>]*>/g, ' ');
+  const collector: FailureSummaryCollector = {
+    screen: undefined,
+    controls: [],
+    waitingParts: undefined,
+    inWaiting: false,
+    textParts: [],
+    skipDepth: 0,
+  };
+
+  new HTMLRewriter()
+    .on('*', {
+      element(element) {
+        handleSummaryElement(collector, element);
+      },
+    })
+    .onDocument({
+      text(chunk) {
+        if (collector.skipDepth > 0) return;
+        collector.textParts.push(chunk.text);
+        if (collector.inWaiting) collector.waitingParts?.push(chunk.text);
+      },
+    })
+    .transform(html);
+
   return JSON.stringify({
-    screen: html.match(/data-screen="([^"]+)"/)?.[1],
-    controls: state,
-    waiting,
-    text: html
-      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(-2000),
+    screen: collector.screen,
+    controls: collector.controls,
+    waiting:
+      collector.waitingParts === undefined
+        ? undefined
+        : normalizeSummaryText(collector.waitingParts),
+    text: normalizeSummaryText(collector.textParts).slice(-2000),
   });
 }
 
