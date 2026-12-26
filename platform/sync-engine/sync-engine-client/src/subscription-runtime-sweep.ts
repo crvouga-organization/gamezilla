@@ -1,4 +1,12 @@
+import { appendFileSync } from 'node:fs';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+
+function dbg3515(msg: string): void {
+  try {
+    appendFileSync('/var/tmp/opencode/dbg3515.log', msg + '\n');
+  } catch {}
+}
+
 import { canonicalJson } from '@platform/sync-engine-shared/canonical';
 import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
 import type {
@@ -500,6 +508,13 @@ export async function runSubscriptionSweep(
       ),
       buildSweepRequests(ctx, active, verifiedCleanScopes),
     ]);
+    // TEMP-DEBUG-3515
+    dbg3515(
+      'DBG runSubscriptionSweep held ' +
+        JSON.stringify([...held.entries()]) +
+        ' requests ' +
+        JSON.stringify(requests)
+    );
     if (!ctx.isRunning()) return;
     const responses = await postQueryBatch(ctx.postQueries, requests);
     if (!ctx.isRunning()) return;

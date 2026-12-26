@@ -1,4 +1,12 @@
+import { appendFileSync } from 'node:fs';
 import { assert } from '@platform/assert-shared/singleton';
+
+function dbg3515(msg: string): void {
+  try {
+    appendFileSync('/var/tmp/opencode/dbg3515.log', msg + '\n');
+  } catch {}
+}
+
 import { ATTR } from '@platform/observability-shared/attributes';
 import {
   activeSpan,
@@ -210,6 +218,23 @@ async function applyFullMergeTx(args: {
     hasActivePeerMarkers(tx),
     readPendingMutations(tx, deps.clientId),
   ]);
+  // TEMP-DEBUG-3515
+  dbg3515(
+    'DBG applyFullMergeTx ' +
+      JSON.stringify({ device: deps.env.deviceId, clientId: deps.clientId,
+        scope: input.scopeHash,
+        query: input.queryName,
+        checkpoint: input.checkpoint,
+        hash: input.hash,
+        keepHeldRows: input.keepHeldRows,
+        heldWhenAsked: input.heldWhenAsked,
+        held,
+        tables: Object.entries(input.tables).map(([t, r]) => [
+          t,
+          r.map((x) => [x['id'], x['body']]),
+        ]),
+      })
+  );
   if (isOutdated(input, held)) return false;
   const checkpoint = movedPast(input.checkpoint, held.checkpoint);
   if (input.isCurrent?.() === false) return false;
@@ -292,6 +317,8 @@ async function mergeLocal(
     const rebased = await observeSync('rebase', () =>
       rebasePending(tx, deps, changed)
     );
+    // TEMP-DEBUG-3515
+    dbg3515('DBG mergeLocal afterRebase ' + JSON.stringify({ device: deps.env.deviceId, applied: wrote, rebased, changed: [...changed] }));
     if (rebased) input.onRebasedPending?.();
     applied = true;
   });
@@ -396,6 +423,18 @@ export async function applyRowImages(
         ),
         readPendingMutations(tx, deps.clientId),
       ]);
+      // TEMP-DEBUG-3515
+      dbg3515(
+        'DBG applyRowImages ' +
+          JSON.stringify({
+            push,
+            target,
+            filtered: Object.entries(filtered).map(([t, r]) => [
+              t,
+              r.map((x) => [x['id'], x['body']]),
+            ]),
+          })
+      );
       if (target?.overtaken === true) return;
       if (nonEmptyEntries.length) await validateRowImages(tx, nonEmptyEntries);
       setPreloadedPending(tx, pending);
@@ -409,6 +448,8 @@ export async function applyRowImages(
         target,
         changed,
       });
+      // TEMP-DEBUG-3515
+      dbg3515('DBG applyRowImages done ' + JSON.stringify({ device: deps.env.deviceId, applied: true, push, target, changed: [...changed] }));
       applied = true;
     });
     if (changed.size > 0)

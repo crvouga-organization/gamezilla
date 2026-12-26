@@ -1,4 +1,6 @@
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import { appendFileSync } from 'node:fs';
+function dbg3515(msg: string): void { try { appendFileSync('/var/tmp/opencode/dbg3515.log', msg + '\n'); } catch {} }
 import sql, { raw } from '@platform/sql-shared/sql';
 import { isMutationError } from '@platform/sync-engine-shared/failures';
 import type {
@@ -192,6 +194,8 @@ export async function replayPendingMutations(args: {
 }): Promise<void> {
   const { tx, deps, pending, changed, replay = 'all' } = args;
   const runnable = await collectRunnablePending(pending, deps);
+  // TEMP-DEBUG-3515
+  dbg3515('DBG replayPending ' + JSON.stringify({ device: deps.env.deviceId, clientId: deps.clientId, pending: pending.map((row) => [row.id, row.name, row.args]), runnable: runnable.map((r) => [r.mutation.name, JSON.stringify(r.value)]) }));
   if (runnable.length > 0) {
     const { wrapMutationDbWithFallback } = await LOCAL_WRITE_CAPTURE.load();
     const writes: Array<(db: SqlTx) => Promise<void>> = runnable.map(
@@ -205,6 +209,8 @@ export async function replayPendingMutations(args: {
         }
     );
     await replayWithSavepoints(tx, writes);
+    // TEMP-DEBUG-3515
+    dbg3515('DBG replayPending done ' + JSON.stringify({ device: deps.env.deviceId, clientId: deps.clientId }));
   }
   if (replay === 'marked' && pending.length > 0) {
     await tx.run(sql`UPDATE sync_engine_mutations SET cache_replay_required = NULL

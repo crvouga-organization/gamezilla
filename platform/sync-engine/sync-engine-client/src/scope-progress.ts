@@ -1,4 +1,12 @@
+import { appendFileSync } from 'node:fs';
 import { assert } from '@platform/assert-shared/singleton';
+
+function dbg3515(msg: string): void {
+  try {
+    appendFileSync('/var/tmp/opencode/dbg3515.log', msg + '\n');
+  } catch {}
+}
+
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql, { bulk, join } from '@platform/sql-shared/sql';
@@ -96,6 +104,8 @@ export async function readHeldOf(
 
 export function isOutdated(answer: Answer, held: Held): boolean {
   const asked = answer.heldWhenAsked;
+  // TEMP-DEBUG-3515
+  dbg3515('DBG isOutdated ' + JSON.stringify({ answer, held, asked }));
   if (asked !== undefined)
     return (
       held.checkpoint !== asked.checkpoint ||
@@ -290,6 +300,15 @@ export function outdateEarlierAnswers(
   written: ReadonlySet<string> | null,
   change: AcknowledgedChange
 ): readonly Sql<unknown>[] {
+  // TEMP-DEBUG-3515
+  dbg3515(
+    'DBG outdateEarlierAnswers ' +
+      JSON.stringify({
+        written: written ? [...written] : null,
+        change,
+        registryKeys: Object.keys(registry ?? {}),
+      })
+  );
   if (written !== null && written.size === 0) return [];
   const names = Object.entries(registry ?? {})
     .filter(([, query]) => {
@@ -336,6 +355,8 @@ export async function touchScopeMeta(
   },
   now: () => Date
 ): Promise<void> {
+  // TEMP-DEBUG-3515
+  dbg3515('DBG touchScopeMeta ' + JSON.stringify(input));
   const nowIso = now().toISOString();
   await tx.run(sql`
     INSERT INTO sync_engine_scope_meta (

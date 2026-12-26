@@ -1,4 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { appendFileSync } from 'node:fs';
+function dbg3515(msg: string): void { try { appendFileSync('/var/tmp/opencode/dbg3515.log', msg + '\n'); } catch {} }
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { ident, join } from '@platform/sql-shared/sql';
 import { querySqlChunks } from '@platform/sql-shared/sql-batches';
@@ -255,6 +257,8 @@ async function healOrphansForTable(
     softDeletePeerRowsChunked(tx, table, confirmed, nowIso),
     softDeleteOrphanRows(tx, table, orphans, nowIso),
   ]);
+  // TEMP-DEBUG-3515
+  dbg3515('DBG healOrphansForTable ' + JSON.stringify({ table, present: [...present], markers, pendingIds: [...pendingIds], confirmed, orphans }));
   return orphans.length > 0;
 }
 
