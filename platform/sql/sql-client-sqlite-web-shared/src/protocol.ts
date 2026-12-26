@@ -26,6 +26,10 @@ export type SqliteWorkerOps = {
     readonly args: TransactionProgram;
     readonly result: ProgramResult | null;
   };
+  readonly prepareProgram: {
+    readonly args: TransactionProgram;
+    readonly result: null;
+  };
   readonly runBatch: {
     readonly args: { readonly statements: readonly SqlWire[] };
     readonly result: null;
