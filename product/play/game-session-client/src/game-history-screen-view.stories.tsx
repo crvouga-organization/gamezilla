@@ -333,7 +333,7 @@ export const ByMode: Story = {
 
 /** Secondary destinations have their own menu without filters or records. */
 export const HistoryMenu: Story = {
-  args: Archive.args,
+  args: { ...Archive.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('history-menu'));
