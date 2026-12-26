@@ -119,8 +119,9 @@
     "FACTORY_ATTESTOR_APP_ID": "Independent GitHub App. For factory/merge, verify the constituent reviews, heads, bases, queue membership, full UI audit and independently executed checks. For factory/production, verify the exact main SHA and production prerequisites before build. For factory/artifact, verify the signed upload record and SBOM, recovery plan and matching build, then set external_id to sha256:<lowercase record digest>. For late verdicts rerun failed jobs on the same revision while the original evidence is valid.",
     "TF_VAR_factory_attestor_app_id": "Same numeric ID for bootstrap plan, apply and drift",
     "FEEDBACK_GITHUB_TOKEN": "Optional until provisioned: when unset, omitted from Worker secrets (bug reports return 503) and never falls back to GITHUB_ADMIN_TOKEN. Provision a separate Issues-only credential for Worker feedback and retire any previous Worker admin credential.",
-    "SLO_REPAIR_PUBLIC_KEY": "Trusted independent signer public key in base64 Ed25519 SPKI format",
-    "SLO_REPAIR_RECEIPT": "Signed per-run receipt after measurement, bound to incident, repaired commit, red and green test, gates and deployment. Closure stays held until provisioned."
+    "SLO_REPAIR_PUBLIC_KEY": "Repo variable holding the trusted signer public key in base64 Ed25519 SPKI format. Produced by product/infrastructure/infra-observability-server/scripts/slo-repair-receipt.ts in Health.",
+    "SLO_REPAIR_RECEIPT": "Signed per-run receipt produced by slo-repair-receipt.ts after measurement, bound to incident, repaired commit, red and green test, gates and deployment. Closure stays held until SLO_REPAIR_SIGNING_KEY is provisioned as a production environment secret.",
+    "SLO_REPAIR_SIGNING_KEY": "Production environment secret: base64 DER PKCS#8 Ed25519 private key matching SLO_REPAIR_PUBLIC_KEY. Generate once, store only as a GitHub environment secret, never in the repo."
   },
   "measurements": {
     "coverage": {

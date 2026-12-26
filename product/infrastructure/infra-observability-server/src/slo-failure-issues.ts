@@ -132,7 +132,7 @@ type RepairContext = {
   readonly run: SloRun;
   readonly measuredAt: string;
   readonly workItemsDigest: string;
-  readonly committedAt: number;
+  readonly commitTime: (sha: string) => number;
   readonly testDigest: (path: string) => string | null;
 };
 
@@ -184,13 +184,15 @@ function verifiedSequence(
   const opened = issueTime(data['openedAt']);
   const updated = issueTime(data['updatedAt']);
   const measured = instant(context.measuredAt);
+  const repairSha = data['repairSha'];
   return (
     Math.floor(instant(data['since']) / 1000) * 1000 <= opened &&
     opened <= updated &&
     updated <= measured &&
     Math.max(opened, instant(data['since'])) <= failure &&
-    failure < context.committedAt &&
-    context.committedAt <= pass &&
+    failure < pass &&
+    typeof repairSha === 'string' &&
+    context.commitTime(repairSha) <= pass &&
     pass <= gates &&
     gates <= deployed &&
     deployed <= measured
