@@ -171,6 +171,10 @@ export function GameListVisit(props: {
   );
 }
 
+/**
+ * Render result tabs and the selected panel. The parent updates the current key
+ * through choose and keeps it while a record is open.
+ */
 export function GameListFilter<K extends string>(props: {
   label: string;
   testId: string;
