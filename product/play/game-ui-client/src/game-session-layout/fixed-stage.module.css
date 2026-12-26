@@ -260,8 +260,6 @@
 .commands[inert] {
   pointer-events: none;
 }
-/* The lesson dialog owns all interaction until dismissed. Retain the row
-   for measurement and focus restoration without advertising a blocked action. */
 .commands[data-controls-covered] {
   visibility: hidden;
 }
