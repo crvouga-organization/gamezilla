@@ -525,6 +525,7 @@
       --whole-gap: 0px;
       max-inline-size: min(
         100%,
+        var(--whole-board-fit, 100%),
         max(calc(10 * 32px + var(--ui-space-3)), var(--fleet-grid-room))
       );
     }

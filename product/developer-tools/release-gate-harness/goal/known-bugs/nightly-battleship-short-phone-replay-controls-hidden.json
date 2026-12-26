@@ -1,0 +1,4 @@
+{
+  "summary": "On a short phone the finished Battleship board kept its full width because a nested stack scrolled the overflow out of the fit measurement, and the short-arena rule ignored the fitted size. Replay steps then sat below the visible arena. The fit now reads that nested overflow, and the short-arena board honors that size so the steps stay on screen.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/battleship-whole-board-fit.test.ts"
+}

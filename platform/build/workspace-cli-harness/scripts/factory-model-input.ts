@@ -12,7 +12,7 @@ export type ModelSelectionInput = {
   readonly excludeInstanceId?: string;
 };
 
-export type WorkerProviders = {
+type WorkerProviders = {
   readonly environmentId: string;
   readonly providers: readonly ProviderSample[];
 };

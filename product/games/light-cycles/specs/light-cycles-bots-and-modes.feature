@@ -2,7 +2,7 @@
 Feature: Ride against bots or find players for a mode
   When Alice wants a game of Light Cycles, she wants bots or other people to ride against in the mode she picks, so she can play with or without anyone else and with or without a connection.
 
-  Rule: Bots ride only in practice, where every rider but the practising person's is a bot
+  Rule: Practice fills every other rider with a bot. A game session with people can fill a spare open seat with a bot while at least two places stay for people
 
     Scenario: Practice gives every other rider a bot
       When Alice starts Light Cycles Trio practice against a medium bot
@@ -13,13 +13,20 @@ Feature: Ride against bots or find players for a mode
       When Alice steers Nova up
       Then Alice cannot steer Nova because a bot rides it
 
-    Scenario: A bot cannot ride in a game session with people
+    Scenario: A spare seat in a game session with people can take a bot
       Given Alice has created a Light Cycles Trio game session
       When Alice chooses a hard bot to ride Nova
-      Then Alice cannot choose a bot to ride Nova
+      Then Alice sees Nova shown as a hard bot
+
+    Scenario: A bot cannot take the last place kept for a person
+      Given Alice has created a Light Cycles Trio game session
+      When Alice chooses a hard bot to ride Nova
+      And Alice chooses a hard bot to ride Ember
+      Then Alice cannot choose a bot to ride Ember
 
   Rule: In practice the bots' levels are chosen before the game starts, and each bot is shown as a bot with its level
 
+    @regression:nightly-light-cycles-bot-seat-name-missing
     Scenario Outline: A bot of each level rides Nova
       Given Alice is setting up Light Cycles Trio practice
       When Alice chooses a <level> bot to ride Nova

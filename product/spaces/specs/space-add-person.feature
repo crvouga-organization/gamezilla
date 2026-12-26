@@ -52,6 +52,7 @@ Feature: Add a person to a space
     No counter-example: the host's choice is kept locally; lobby access reaches the other person when both connections are available.
 
     @regression:space-offline-known-person-picker-empty
+    @regression:nightly-offline-host-add-person-hidden
     Scenario: An offline host is offered to add a known person
       Given Alice is offline
       When Alice views the space's presence

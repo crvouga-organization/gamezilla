@@ -11,7 +11,7 @@ function box(width: number, height: number): DOMRect {
   return new DOMRect(0, 0, width, height);
 }
 
-function fixedStage() {
+function fixedStage(roomHeight = 534, roomWidth = 1180) {
   const cell = document.createElement('div');
   const stage = document.createElement('div');
   const region = document.createElement('div');
@@ -25,8 +25,8 @@ function fixedStage() {
   stage.append(region);
   region.append(content);
   content.append(whole);
-  Object.defineProperty(region, 'clientHeight', { value: 534 });
-  region.getBoundingClientRect = () => box(1180, 534);
+  Object.defineProperty(region, 'clientHeight', { value: roomHeight });
+  region.getBoundingClientRect = () => box(roomWidth, roomHeight);
   const width = () =>
     Math.min(
       570,
@@ -66,6 +66,40 @@ test('a whole board takes the height its fixed stage holds, so Fire stays in the
     window.dispatchEvent(new (eventConstructor(window))('resize'));
     flush();
     expect(owned.fit()).toBe(fit);
+  } finally {
+    owned.dispose();
+    cell.remove();
+  }
+});
+
+// regression: nightly-battleship-short-phone-replay-controls-hidden
+test('a short arena still shrinks the board when a nested stack hides the overflow', async () => {
+  const { cell, whole } = fixedStage(380, 320);
+  const content = cell.querySelector('[data-game-board-content]');
+  if (!(content instanceof HTMLElement)) throw new Error('Missing fixed stage');
+  const stack = document.createElement('div');
+  stack.setAttribute('data-component', 'StackVertical');
+  content.append(stack);
+  stack.append(whole);
+  whole.dataset['finished'] = 'true';
+  content.getBoundingClientRect = () => box(320, 380);
+  Object.defineProperty(content, 'scrollHeight', {
+    configurable: true,
+    get: () => 380,
+  });
+  Object.defineProperty(stack, 'scrollHeight', {
+    configurable: true,
+    get: () => 784,
+  });
+  whole.getBoundingClientRect = () => box(320, 350);
+  const owned = createRoot((dispose) => ({
+    dispose,
+    fit: createWholeBoardFit(() => whole),
+  }));
+  try {
+    flush();
+    await Promise.resolve();
+    expect(owned.fit()).toBe(160);
   } finally {
     owned.dispose();
     cell.remove();

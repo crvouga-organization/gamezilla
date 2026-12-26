@@ -336,7 +336,15 @@ function boardContentHeight(
       0,
       whole.getBoundingClientRect().bottom - content.getBoundingClientRect().top
     );
-  return Math.max(content.getBoundingClientRect().height, content.scrollHeight);
+  let height = Math.max(
+    content.getBoundingClientRect().height,
+    content.scrollHeight
+  );
+  for (const child of content.children) {
+    if (child instanceof HTMLElement)
+      height = Math.max(height, child.scrollHeight);
+  }
+  return height;
 }
 
 function fitInput(

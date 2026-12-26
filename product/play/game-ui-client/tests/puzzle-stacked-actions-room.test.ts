@@ -9,6 +9,6 @@ const css = readFileSync(
 
 test('two stacked puzzle actions get the taller controls row, a single command bar keeps the short one', () => {
   expect(css).toContain(
-    '&:has([data-game-tools]), &:has([data-component="PuzzleActions"] > * > button + button) { --controls-room: calc(7rem + env(safe-area-inset-bottom, 0px)); }'
+    '&:has([data-game-tools]), &:has([data-component="PuzzleActions"] button + button) { --controls-room: calc(7rem + env(safe-area-inset-bottom, 0px)); }'
   );
 });

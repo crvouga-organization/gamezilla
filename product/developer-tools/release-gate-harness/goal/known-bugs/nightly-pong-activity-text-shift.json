@@ -1,0 +1,4 @@
+{
+  "summary": "Pong arcade stories rewrote the court activity label and rally detail in place, so the end-aligned words moved whenever their length changed. The activity line now keeps two stable columns and swaps each wording as a new text run.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/stories.checks.ts"
+}

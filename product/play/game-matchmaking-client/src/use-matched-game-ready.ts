@@ -90,7 +90,7 @@ export function createMatchedGameReady(
   };
 }
 
-export function useMatchedGameReady(seen: () => MatchedGameSeen): void {
+function useMatchedGameReady(seen: () => MatchedGameSeen): void {
   createEffect(seen, createMatchedGameReady(useGameCuePort()));
 }
 

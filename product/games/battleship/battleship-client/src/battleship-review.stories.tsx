@@ -44,10 +44,11 @@ type Story = StoryObj<typeof meta>;
 export const ReplayMoves: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('game-result-close'));
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Replay moves' })
+      await canvas.findByRole('button', { name: 'First shot' })
     );
-    await userEvent.click(canvas.getByRole('button', { name: 'First shot' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Next sinking' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Analyze shot' }));
     await expect(canvas.getByText(/^Shot \d+ of \d+ · .*sank/)).toBeVisible();

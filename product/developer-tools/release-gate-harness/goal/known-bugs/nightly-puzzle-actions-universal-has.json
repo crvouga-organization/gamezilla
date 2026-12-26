@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly coverage failed the :has() audit because the side-rail puzzle controls used a universal child selector inside :has(). Adjacent puzzle action buttons now match without a universal combinator.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/perf-regression-guards.test.tsx"
+}

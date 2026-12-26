@@ -392,6 +392,6 @@ test('finishing a phone game remounts PairedPanels fresh so wrapping review acti
   expect(panelsAfter).not.toBe(panelsBefore);
   expect(boardAfter).not.toBe(boardBefore);
   expect(view.queryByRole('button', { name: 'Show likely spots' })).toBeNull();
-  expect(view.getByRole('button', { name: 'Replay moves' })).toBeTruthy();
+  expect(view.getByRole('button', { name: 'First shot' })).toBeTruthy();
   expect(view.getByRole('button', { name: 'Review shots' })).toBeTruthy();
 });

@@ -258,10 +258,13 @@
   [data-paired-panels] .board[data-board-theme="battleship"][data-fill="true"] {
     --bs-rail: var(--ui-space-3);
     --bs-rim: 0px;
-    block-size: clamp(
-      calc(10 * var(--fleet-cell) + var(--fleet-gutter)),
-      var(--fleet-grid-room),
-      100cqi
+    block-size: min(
+      var(--whole-board-fit, 100cqi),
+      clamp(
+        calc(10 * var(--fleet-cell) + var(--fleet-gutter)),
+        var(--fleet-grid-room),
+        100cqi
+      )
     );
     grid-template-rows: repeat(var(--cell-grid-columns), minmax(0, 1fr));
     @container arena-room (height < 380px) {

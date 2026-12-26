@@ -21,6 +21,7 @@ function press(
 }
 
 // regression: disc-drop-release-measured-after-board-changed
+// regression: nightly-disc-drop-release-hit-test-count
 test('a released touch finds its column before the board changes', async () => {
   const drops: number[] = [];
   const cells = Array.from({ length: 42 }, () => 0);
@@ -60,7 +61,7 @@ test('a released touch finds its column before the board changes', async () => {
     press(column, 'pointerdown', { clientX: 0, clientY: 0 });
     press(column, 'pointermove', { clientX: 10, clientY: 0 });
     press(column, 'pointerup', { clientX: 10, clientY: 0 });
-    expect(aimingAtHitTest).toEqual(['true', 'true']);
+    expect(aimingAtHitTest).toEqual(['true']);
     expect(frame?.dataset['aiming']).toBeUndefined();
     expect(drops).toEqual([2, 2]);
   } finally {

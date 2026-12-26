@@ -32,6 +32,7 @@ test(
   'one real Find delivers both hosted boards without duplicate owner-space lookups',
   async () => {
     // regression: matchmaking-fanout-repeats-owner-lookups
+    // regression: nightly-fanout-formation-sql
     const statements: Statement[] = [];
     let recording = false;
     await using s = await FANOUT_SYSTEM.run({
@@ -72,7 +73,7 @@ test(
     // regression: multiplayer-row-fanout-repeats-owner-lookups
     expect(lookups.length).toBeLessThanOrEqual(3);
     const formationAt = statements.findIndex((statement) =>
-      /SELECT DISTINCT w\.partition_signature/i.test(statement.text)
+      /WITH waits AS/i.test(statement.text)
     );
     expect(formationAt).toBeGreaterThanOrEqual(0);
     const formation = statements.slice(formationAt);
