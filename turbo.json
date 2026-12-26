@@ -255,6 +255,7 @@
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-materials.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-system-packages.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-vocabulary.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-css-scan.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-composition.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/semantic-boundary.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/semantic-operations.ts",

@@ -1,4 +1,10 @@
 import { compositionViolations } from './design-composition';
+import {
+  type CssDeclarationMatch,
+  cssDeclarations,
+  hasMaterialMarker,
+  shellRegionOverrideIndexes,
+} from './design-css-scan';
 import { literalViolations } from './design-literals';
 import {
   materialViolations,
@@ -321,14 +327,14 @@ const MATERIAL_CHECKS: readonly ((fact: MaterialFact) => string | undefined)[] =
 function materialIssue(
   file: DesignSource,
   code: string,
-  match: RegExpExecArray
+  match: CssDeclarationMatch
 ): string | undefined {
   const fact: MaterialFact = {
     file,
     code,
     offset: match.index,
-    property: match[1]?.toLowerCase() ?? '',
-    value: (match[2] ?? '').trim().replace(/\s+/g, ' '),
+    property: match.property.toLowerCase(),
+    value: match.value.trim().replace(/\s+/g, ' '),
   };
   for (const check of MATERIAL_CHECKS) {
     const issue = check(fact);
@@ -346,25 +352,21 @@ function rawColorViolations(path: string, lines: readonly string[]): string[] {
   );
 }
 
-const MATERIAL_MARKER =
-  /--ui-finish-canvas|gradient\(|box-shadow\s*:|drop-shadow\(|--ui-(elev|finish|drop)-[\w-]+\s*:/i;
-const DECLARATION = /(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)(?=[;}]|$)/g;
+const CSS_ZOOM = /(?:^|[;{])\s*zoom\s*:/gi;
 
 function materialDeclarationViolations(
   file: DesignSource,
   code: string
 ): string[] {
-  return [...code.matchAll(DECLARATION)].flatMap((match) => {
+  return cssDeclarations(code).flatMap((match) => {
     const issue = materialIssue(file, code, match);
     if (issue === undefined) return [];
-    const at = match.index + match[0].indexOf(match[1] ?? '');
-    return [`${file.path}:${code.slice(0, at).split('\n').length}: ${issue}`];
+    return [
+      `${file.path}:${code.slice(0, match.propertyAt).split('\n').length}: ${issue}`,
+    ];
   });
 }
 
-const SHELL_REGION_OVERRIDE =
-  /\[\s*data-region\s*=\s*["'](?:column|header|content)["']\s*\][^{]*\{[^}]*\b(?:max-|min-)?(?:width|inline-size)\s*:/gi;
-const CSS_ZOOM = /(?:^|[;{])\s*zoom\s*:/gi;
 const THEME_OWNER =
   /(?:theme-context|theme-controls|storybook|\.stories\.|\.example\.)/;
 const HARDCODED_DATA_THEME =
@@ -386,8 +388,8 @@ function hardcodedThemeViolations(file: DesignSource): string[] {
 
 function shellConstraintViolations(file: DesignSource, code: string): string[] {
   const out: string[] = [];
-  for (const match of code.matchAll(SHELL_REGION_OVERRIDE)) {
-    const line = code.slice(0, match.index).split('\n').length;
+  for (const index of shellRegionOverrideIndexes(code)) {
+    const line = code.slice(0, index).split('\n').length;
     out.push(
       `${file.path}:${line}: shell region width override — AppFrame locks [data-region="column"] (header and content) to --ui-max-width-wide; never override shell region widths in CSS`
     );
@@ -451,7 +453,7 @@ function stylesheetViolations(
       profile === 'product' ? 'component' : 'design-system'
     )
   );
-  if (!MATERIAL_MARKER.test(code)) return out;
+  if (!hasMaterialMarker(code)) return out;
   out.push(...materialDeclarationViolations(file, code));
   return out;
 }

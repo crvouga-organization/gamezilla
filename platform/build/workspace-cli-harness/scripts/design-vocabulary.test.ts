@@ -367,3 +367,40 @@ describe('designVocabularyViolations: linear-time scanning', () => {
     ]);
   });
 });
+
+describe('designVocabularyViolations: polynomial regex pumps', () => {
+  test('scans material markers after many --ui-drop- repeats in linear time', () => {
+    const pump = `--ui-elev-${'--ui-drop-'.repeat(50_000)}`;
+    expect(hits(pump, 'src/a.module.css')).toEqual([]);
+    expect(
+      violationHeads(
+        `${pump}\n.a { --ui-elev-card: 0 1px 2px; }`,
+        'src/a.module.css'
+      )
+    ).toEqual(['src/a.module.css:2: local material definition']);
+  });
+
+  test('scans CSS declarations after -: and many tabs in linear time', () => {
+    const tabs = '\t'.repeat(50_000);
+    expect(hits(`box-shadow:none;-:${tabs}`, 'src/a.module.css')).toEqual([]);
+    expect(
+      violationHeads(
+        `.a { box-shadow: none; -:${tabs} }\n.b { box-shadow: 0 4px 8px black; }`,
+        'src/a.module.css'
+      )
+    ).toEqual(['src/a.module.css:2: local surface shadow']);
+  });
+
+  test('scans shell region selectors with many repeated [data-region="column"] prefixes in linear time', () => {
+    const repeated = '[data-region="column"]'.repeat(50_000);
+    const nested = '[data-region="column"]{{'.repeat(50_000);
+    expect(hits(repeated, 'src/a.module.css')).toEqual([]);
+    expect(hits(nested, 'src/a.module.css')).toEqual([]);
+    expect(
+      violationHeads(`${repeated} { width: 1px; }`, 'src/a.module.css')
+    ).toEqual(['src/a.module.css:1: shell region width override']);
+    expect(
+      violationHeads(`${nested} width: 1px; }`, 'src/a.module.css')
+    ).toEqual(['src/a.module.css:1: shell region width override']);
+  });
+});
