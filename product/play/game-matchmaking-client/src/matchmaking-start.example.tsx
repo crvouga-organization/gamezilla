@@ -98,7 +98,6 @@ export function playerSearch(gameId: string, gameName: string) {
   };
 }
 
-/** Exercise setup and waiting without creating a live queue entry. */
 export function SearchAndStopExample(props: {
   match: MatchmakingScreenViewProps;
 }): JSX.Element {

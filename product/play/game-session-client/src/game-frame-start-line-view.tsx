@@ -3,7 +3,7 @@ import { Trans } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { GameCommand } from '@product/game-ui-client/game-command';
-import { PreparationStep } from '@product/game-ui-client/game-lobby';
+import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, Show } from 'solid-js';
