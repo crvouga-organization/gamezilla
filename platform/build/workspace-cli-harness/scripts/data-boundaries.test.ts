@@ -89,6 +89,25 @@ describe('a network call is recognized however it is spelled', () => {
   });
 });
 
+describe('Hono RPC client packages are recognized in linear time', () => {
+  test.each([
+    ["import { hc } from '@hono/client';", ['rpc-client']],
+    ["import { hc } from '@hono/zod-client';", ['rpc-client']],
+    ["import { zValidator } from '@hono/zod-validator';", []],
+    ["import { hc } from '@hono/client/rpc';", []],
+  ])('%s', (text, rules) => {
+    expect(rulesOf(text)).toEqual(rules);
+  });
+
+  test('repeated client names stay linear', () => {
+    const repeated = 'client'.repeat(50_000);
+    expect(rulesOf(`import { hc } from '@hono/${repeated}';`)).toEqual([
+      'rpc-client',
+    ]);
+    expect(rulesOf(`import { hc } from '@hono/${repeated}/';`)).toEqual([]);
+  });
+});
+
 describe('the http-client packages count only when they hand out a client', () => {
   test.each([
     "import { useHttpClient } from '@platform/http-context-client/solid';",
