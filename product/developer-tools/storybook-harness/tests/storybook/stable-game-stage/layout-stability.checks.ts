@@ -245,3 +245,27 @@ for (const [width, height] of [
     await expectStable(page, observer);
   });
 }
+
+test('storybook integration: phone review keeps the report beside the expandable message', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const observer = await observeBoard(
+    page,
+    'screens-history-review--reviewed-move',
+    '[data-game-board-content]'
+  );
+  const message = page.getByRole('button', { name: 'Show the whole message' });
+  const report = page.getByTestId('companion-review-open');
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await expect(report).toBeInViewport({ ratio: 1 });
+  const bubble = await message.boundingBox();
+  const action = await report.boundingBox();
+  if (!bubble || !action) throw new Error('Missing review controls');
+  expect(bubble.x + bubble.width).toBeLessThanOrEqual(action.x);
+  await report.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(report).toBeVisible();
+  await expectStable(page, observer);
+});

@@ -82,10 +82,18 @@
   .compactFixed[data-game-fixed][data-game-replay]
     > [data-game-slot="companion"]:has([data-companion-figures]) {
     container-type: inline-size;
-    block-size: auto;
+    block-size: 4rem;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ui-space-1);
     & [data-component="CompanionLine"] {
+      flex: 1 1 0;
+      min-inline-size: 0;
       container: stage-companion / size;
-      block-size: 6.25rem;
+      block-size: 100%;
+    }
+    & [data-component="Button"] {
+      inline-size: auto;
     }
   }
 }
@@ -300,6 +308,11 @@
       }
     }
     --rail-limit: 14.25rem;
+    &:has([data-board-workspace][data-seat-count="2"]):not(
+        :has([data-game-slot="companion"])
+      ) {
+      --rail-limit: 11rem;
+    }
     &:has([data-board-workspace]):not(
         :has([data-game-players], [data-game-slot="companion"])
       ) {
