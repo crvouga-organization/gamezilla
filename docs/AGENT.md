@@ -71,14 +71,14 @@ Defaults: 30 rows, 8,192 UTF-8 bytes, depth 3, 120,000 ms/child (2 h for `--full
 
 ## Integration and measurements
 
-Track off-main-thread work in the [client worker checklist](CLIENT_WORKERS.md).
+[Client worker checklist](CLIENT_WORKERS.md)
 
 Use Storybook MCP only for local UI work on port 6006. `bun run agents:sync` maintains client configs. Without discovery, read AGENTS.md and both workspace skills.
 
-`stats` refreshes .cache/agent-imports.json. Source hashes, extractor code, Bun, TypeScript, root configs and lock data invalidate syntax entries. Corrupt JSON rebuilds automatically. Each run reads sources, paths, manifests and resolution live. `inspect Name` combines signature, references and callers in one TypeScript program.
+`stats` refreshes .cache/agent-imports.json. Source hashes, extractor code, Bun, TypeScript, root configs and lock data invalidate syntax entries. Corrupt JSON rebuilds automatically. Each run reads sources, paths, manifests and resolution live. `inspect Name` returns the signature, references and callers.
 
 ## Optional local measurement
 
 Add `--session task-1` to each command for one task, plus `--retry` on retries. Pick a unique opaque ID. Use `bun agent metrics --session task-1` to review or append `--outcome success` or `--outcome failure` once to close it. Supply provider totals at close if available via `--input-tokens N --cached-tokens N --output-tokens N --cost-micros N` (millionths of USD). Omit unknowns. `bun agent metrics` aggregates local tasks, counting failed spend in cost per success. Ignored .cache/agent-sessions contains numeric records and outcomes only. Command duration and output bytes exclude shell overhead, uninstrumented work and raw streams. Delete local records to reset.
 
-`bench` compares Pong probes against shell commands using markers, exits, bytes and time. It cannot measure billing or task success.
+`bench` compares Pong probes and shell commands by marker, exit, bytes and time. It excludes billing and task success.
