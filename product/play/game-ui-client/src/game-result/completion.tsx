@@ -2,14 +2,8 @@ import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { ListEntry, OrderedList } from '@platform/ui-client/semantic-list';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Entry } from '@platform/ui-semantic-client/semantic-collection';
-import {
-  Narrative,
-  Phrase,
-} from '@platform/ui-semantic-client/semantic-content';
-import {
-  Related,
-  Section,
-} from '@platform/ui-semantic-client/semantic-section';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
@@ -21,7 +15,6 @@ import {
   ShowResultButton,
 } from '../game-session-layout/game-result-dialog';
 import { GameResultCard } from '../game-stage-overlay/index';
-import { GameStat } from '../game-stat/index';
 import styles from './game-result-players.module.css';
 import {
   type GameResultPlayer,
@@ -249,52 +242,6 @@ export function ReviewAchievement(props: { result: LessonResult }) {
     <Show when={!props.result.open()}>
       <ShowResultButton state={props.result} />
     </Show>
-  );
-}
-
-export function Career(props: {
-  filtered?: boolean;
-  available: boolean;
-  results: { wins: number; losses: number; draws: number };
-}): JSX.Element {
-  const value = (count: number): JSX.Element => (
-    <Show when={props.available} fallback="–">
-      {count}
-    </Show>
-  );
-  return (
-    <Section purpose="figures">
-      <Narrative purpose="metadata">
-        <Show when={props.filtered} fallback={<Trans>All games</Trans>}>
-          <Trans>Matching games</Trans>
-        </Show>
-      </Narrative>
-      <Related
-        relationship="totals"
-        dataSet={{
-          wins: String(props.results.wins),
-          losses: String(props.results.losses),
-          draws: String(props.results.draws),
-        }}
-        testId="game-history-statistics"
-      >
-        <GameStat
-          label={<Trans>Wins</Trans>}
-          value={value(props.results.wins)}
-          detail={null}
-        />
-        <GameStat
-          label={<Trans>Losses</Trans>}
-          value={value(props.results.losses)}
-          detail={null}
-        />
-        <GameStat
-          label={<Trans>Draws</Trans>}
-          value={value(props.results.draws)}
-          detail={null}
-        />
-      </Related>
-    </Section>
   );
 }
 

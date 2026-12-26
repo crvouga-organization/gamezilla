@@ -32,8 +32,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
-const press = async (canvasElement: HTMLElement, testId: string) =>
-  userEvent.click(await within(canvasElement).findByTestId(testId));
+const press = async (canvasElement: HTMLElement, testId: string) => {
+  const canvas = within(canvasElement);
+  if (testId === 'history-compare' || testId === 'history-explore')
+    await userEvent.click(await canvas.findByTestId('history-menu'));
+  await userEvent.click(await canvas.findByTestId(testId));
+};
 
 const pressText = async (canvasElement: HTMLElement, text: string) =>
   userEvent.click(await within(canvasElement).findByText(text));
@@ -130,7 +134,7 @@ export const SearchTips: Story = {
   play: async ({ canvasElement }) => {
     await press(canvasElement, 'history-search-tips');
     await expect(
-      await within(canvasElement).findByText('Hide search tips')
+      await within(canvasElement.ownerDocument.body).findByText(/Use @ before/)
     ).toBeVisible();
   },
 };

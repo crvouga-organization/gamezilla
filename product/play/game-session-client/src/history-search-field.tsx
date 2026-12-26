@@ -1,7 +1,9 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -16,7 +18,6 @@ function searchable(history: GameHistoryScreenViewProps): boolean {
 
 export function HistorySearch(props: {
   history: GameHistoryScreenViewProps;
-  tips: boolean;
 }): JSX.Element {
   return (
     <Show when={searchable(props.history)}>
@@ -33,27 +34,27 @@ export function HistorySearch(props: {
         onEdit={props.history.controls.onQuery}
         dataSet={{ testid: 'game-history-search', sensitive: 'true' }}
       />
-      <Show when={props.tips}>
-        <HistorySearchTips records={props.history.records} />
-      </Show>
     </Show>
   );
 }
 
 export function SearchTipsAction(props: {
   history: GameHistoryScreenViewProps;
-  shown: boolean;
-  toggle: () => void;
 }): JSX.Element {
   return (
     <Show when={searchable(props.history)}>
-      <Action
-        scope="item"
-        purpose="support"
-        label={props.shown ? t`Hide search tips` : t`Search tips`}
-        run={props.toggle}
-        dataSet={{ testid: 'history-search-tips' }}
-      />
+      <Details
+        purpose="help"
+        title={t`Search tips`}
+        toggleTestId="history-search-tips"
+      >
+        <HistorySearchTips records={props.history.records} />
+        <Show when={props.history.onLoadMore}>
+          <Narrative purpose="metadata">
+            <Trans>Search and totals cover loaded games only.</Trans>
+          </Narrative>
+        </Show>
+      </Details>
     </Show>
   );
 }

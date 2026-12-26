@@ -49,6 +49,7 @@ async function saveAndMissPop(ui: Ui) {
 async function practiceSavedLine(ui: Ui) {
   await ui.get('companion-analysis-close').tap();
   await ui.get(Handles.navBack).tap();
+  await ui.get('history-menu').tap();
   await ui.get('history-practice-open').tap();
   await ui.get('history-practice-start').tap();
   await popFourthColumn(ui);

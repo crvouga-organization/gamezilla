@@ -342,11 +342,7 @@ function useArchiveSelection(model: ReturnType<typeof useGameRecords>) {
       close();
     });
   }
-  function back() {
-    if (controls.performance) return () => controls.onPerformance(null);
-    if (controls.line) return () => controls.onLine(null);
-    return undefined;
-  }
+  const back = controls.back;
   return { controls, rows, explore, back };
 }
 

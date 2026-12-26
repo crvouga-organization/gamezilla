@@ -247,7 +247,7 @@ export const FilteredLost: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: 'Lost' }));
+    await userEvent.click(await canvas.findByRole('tab', { name: /^Lost/ }));
     await expect(canvas.queryAllByText('Won')).toHaveLength(1);
   },
 };
@@ -260,7 +260,7 @@ export const FilteredEmpty: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: 'Draws' }));
+    await userEvent.click(await canvas.findByRole('tab', { name: /^Draws/ }));
     await expect(
       await canvas.findByTestId('game-history-filter-empty')
     ).toBeVisible();
@@ -328,5 +328,16 @@ export const ByMode: Story = {
     await expect(
       await canvas.findByText('No finished games yet')
     ).toBeVisible();
+  },
+};
+
+/** Secondary destinations have their own menu without filters or records. */
+export const HistoryMenu: Story = {
+  args: Archive.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('history-menu'));
+    await expect(await canvas.findByText('Weekly standings')).toBeVisible();
+    await expect(canvas.queryByTestId('game-history-records')).toBeNull();
   },
 };

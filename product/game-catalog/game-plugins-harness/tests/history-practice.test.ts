@@ -99,6 +99,7 @@ test('Chess History advances to the other side of the same line only after a cle
   });
   const ui = await history(s);
   await scheduleBothSeats(s, ui);
+  await ui.get('history-menu').tap();
   await ui.get('history-practice-open').tap();
   await ui.get('history-practice-start').tap();
   const prompt = ui.get('companion-rehearse-prompt');
@@ -127,6 +128,7 @@ test('Chess History advances to the other side of the same line only after a cle
   await ui.get('history-practice-return').tap();
   await ui.get('history-practice-empty').expect.visible();
   await ui.get('history-practice-close').tap();
+  await ui.get(Handles.navBack).tap();
   await ui.get('game-history-record').expect.visible();
 }, 120_000);
 
@@ -145,6 +147,7 @@ for (const [id, first, second] of [
     });
     const ui = await history(s);
     await scheduleBothSeats(s, ui);
+    await ui.get('history-menu').tap();
     await ui.get('history-practice-open').tap();
     const start = ui.get('history-practice-start');
     await start.expect.visible();
@@ -158,6 +161,7 @@ for (const [id, first, second] of [
     await ui.get('history-practice-close').tap();
     await ui.get('history-practice-empty').expect.hidden();
     await ui.get('history-practice-open').expect.visible();
+    await ui.get(Handles.navBack).tap();
     await ui.get('game-history-record').expect.visible();
   }, 120_000);
 }
@@ -169,6 +173,7 @@ test('history omits practice for a completed Battleship game', async () => {
     history: game.fixtures.firstSideVictory,
   });
   const ui = await history(s);
+  await ui.get('history-menu').tap();
   await ui.get('history-practice-open').expect.hidden();
 }, 120_000);
 
@@ -182,6 +187,7 @@ for (const [description, operation, moves, ending] of [
     await s.apply(configureGameSessionChoice, 'alice', { operation });
     const ui = await history(s);
     await ui.get('game-history-record').expect.text(ending, { exact: false });
+    await ui.get('history-menu').tap();
     await ui.get('history-practice-open').expect.hidden();
   }, 120_000);
 }

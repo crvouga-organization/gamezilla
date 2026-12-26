@@ -106,7 +106,7 @@ for (const width of [320, 1280])
       width,
     () => {
       const opened = mount(width);
-      choose('Explore moves', 'White', 'Nf3', 'd5', 'g3');
+      choose('History menu', 'Explore moves', 'White', 'Nf3', 'd5', 'g3');
       expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
       choose('Include other move orders');
       expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
@@ -114,7 +114,7 @@ for (const width of [320, 1280])
       choose('c5');
       fireEvent.click(screen.getByTestId('game-history-record'));
       expect(opened).toEqual(['other order@4']);
-      choose('Back one step', 'Exact move order');
+      choose('Previous move', 'Exact move order');
       expect(screen.queryByText('c5')).toBeNull();
       fireEvent.click(screen.getByTestId('game-history-record'));
       expect(opened).toEqual(['other order@4', 'original@3']);
@@ -154,7 +154,7 @@ test('position comparisons survive search changes and exclude unreadable boards 
     });
     flush();
   };
-  choose('Explore moves', 'White', 'Nf3', 'd5', 'g3');
+  choose('History menu', 'Explore moves', 'White', 'Nf3', 'd5', 'g3');
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(2);
   choose('Include other move orders');
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
@@ -192,6 +192,7 @@ for (const width of [320, 1280])
         { ...repeated([1], ['a', 'wrong'], 'wrong'), side: 'Black' },
       ]);
       choose(
+        'History menu',
         'Explore moves',
         'White',
         'Nf3',
@@ -209,10 +210,10 @@ for (const width of [320, 1280])
       choose('f');
       fireEvent.click(screen.getByTestId('game-history-record'));
       expect(opened).toEqual(['repeat@7']);
-      choose('Back one step', 'Back one step', 'j', 'k');
+      choose('Previous move', 'Previous move', 'j', 'k');
       fireEvent.click(screen.getByTestId('game-history-record'));
       expect(opened).toEqual(['repeat@7', 'repeat@11']);
-      choose('Back one step', 'Back one step', 'Only move 3');
+      choose('Previous move', 'Previous move', 'Only move 3');
       expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
       expect(screen.queryByText('j')).toBeNull();
     }
@@ -233,6 +234,7 @@ test('large position searches yield, cancel on changing scope and never link a s
   };
   const opened = mount(375, [late], time);
   choose(
+    'History menu',
     'Explore moves',
     'White',
     'Nf3',
@@ -306,7 +308,7 @@ test('the opening uses the first board, never the next move or an unreadable sta
   openMatch();
   choose('e4');
   openMatch();
-  choose('Back one step', 'Find at any move');
+  choose('Previous move', 'Find at any move');
   const matches = screen.getAllByTestId('game-history-record');
   expect(matches).toHaveLength(2);
   const opening = matches.find((match) => match.textContent?.includes('Start'));
@@ -316,9 +318,9 @@ test('the opening uses the first board, never the next move or an unreadable sta
   expect(screen.queryByText('g3')).toBeNull();
   choose('d5');
   openMatch();
-  choose('Back one step', 'Nf3');
+  choose('Previous move', 'Nf3');
   openMatch();
-  choose('Back one step', 'Starting positions only');
+  choose('Previous move', 'Starting positions only');
   openMatch();
   expect(opened).toEqual([
     'origin@0',
@@ -374,7 +376,7 @@ test('replacing records during an opening scan cancels old reads and replays onl
   openMatch();
   choose('new reply');
   openMatch();
-  choose('Back one step');
+  choose('Previous move');
   archive.refresh([
     indexed('same', 'other', Array<string>(256).fill('unrelated')),
   ]);

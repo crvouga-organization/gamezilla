@@ -7,7 +7,6 @@ import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type {
   GameSession,
   GameSessions,
@@ -16,6 +15,7 @@ import {
   GameListPage,
   GameListRow,
 } from '@product/game-ui-client/game-result/completion';
+import { GameListFilter } from '@product/game-ui-client/return-to-game';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { standings, WEEK, weeklyResults, weekStart } from './weekly-standings';
@@ -28,6 +28,9 @@ export type WeeklyView = {
   person?: string;
   gameOnly?: boolean;
 };
+export function weeklyParent(view: WeeklyView) {
+  return view.person ? { week: view.week, gameOnly: !!view.gameOnly } : null;
+}
 type Props = {
   sessions: GameSessions;
   view: WeeklyView;
@@ -124,52 +127,27 @@ function Ranking(props: {
   );
 }
 
-function Table(props: {
+function PlayerGames(props: {
   context: Props;
-  players: ReturnType<typeof standings>;
+  player: ReturnType<typeof standings>[number];
 }) {
-  const selected = () =>
-    props.players.find((p) => p.person === props.context.view.person);
   return (
-    <Show
-      when={selected()}
-      fallback={<Ranking context={props.context} players={props.players} />}
-    >
-      {(player) => (
-        <>
-          <Action
-            purpose="support"
-            scope="item"
-            label={t`All players`}
-            run={() =>
-              props.context.choose({
-                week: props.context.view.week,
-                gameOnly: !!props.context.view.gameOnly,
-              })
-            }
-          />
-          <WeeklySummary player={player()} />
-          <Collection
-            scope="topic"
-            title={props.context.name(player().person)}
-            summary={<Trans>Select a game to review the result.</Trans>}
-          >
-            <For each={player().results}>
-              {(result) => (
-                <ScoredGame
-                  result={result}
-                  person={player().person}
-                  context={props.context}
-                />
-              )}
-            </For>
-          </Collection>
-        </>
-      )}
-    </Show>
+    <>
+      <WeeklySummary player={props.player} />
+      <Collection scope="topic" title={props.context.name(props.player.person)}>
+        <For each={props.player.results}>
+          {(result) => (
+            <ScoredGame
+              result={result}
+              person={props.player.person}
+              context={props.context}
+            />
+          )}
+        </For>
+      </Collection>
+    </>
   );
 }
-
 function Opponents(props: {
   game: GameSession;
   person: string;
@@ -212,7 +190,17 @@ function useWeeklyResults(props: Props) {
 
 function WeeklyRules() {
   return (
-    <Details purpose="help" title={t`Scoring and rules`}>
+    <Details
+      purpose="help"
+      title={t`Scoring and rules`}
+      toggleTestId="weekly-help"
+    >
+      <Narrative purpose="metadata">
+        <Trans>
+          Play friends in this space. Only the first qualifying result per game
+          with the same players counts each week. Ratings stay unchanged.
+        </Trans>
+      </Narrative>
       <Narrative purpose="metadata" testId="weekly-rules">
         <Trans>
           Win 3 · Shared win 2 · Draw 1 · Loss 0. Weeks start Monday UTC. Select
@@ -228,6 +216,9 @@ function WeeklyRules() {
 /** The weekly standings: players ranked for a chosen week, with earlier weeks one step back. */
 export function WeeklyStandings(props: Props) {
   const { now, week, weeks, players } = useWeeklyResults(props);
+  const selected = createMemo(() =>
+    players().find((player) => player.person === props.view.person)
+  );
   return (
     <GameListPage
       kind="standings"
@@ -238,46 +229,43 @@ export function WeeklyStandings(props: Props) {
         props.view.person,
       ])}
       title={<Trans>Weekly standings</Trans>}
+      actions={<WeeklyRules />}
     >
-      <Narrative purpose="metadata">
-        <Trans>
-          Play friends in this space. Only the first qualifying result per game
-          with the same players counts each week. Ratings stay unchanged.
-        </Trans>
-      </Narrative>
-      <Section purpose="quickActions">
-        <Action
-          purpose="support"
-          scope="item"
-          label={t`Back to history`}
-          run={() => props.choose(null)}
-        />
-        <Action
-          purpose="support"
-          scope="item"
-          label={
-            props.view.gameOnly ? t`Show all games` : t`Only ${props.gameName}`
-          }
-          run={() =>
-            props.choose({
-              week: props.view.week,
-              gameOnly: !props.view.gameOnly,
-            })
-          }
-        />
-        <WeeklyRules />
-      </Section>
-      <WeekControls
-        weeks={weeks()}
-        current={week()}
-        change={(week) =>
-          props.choose({
-            week: week === now() ? undefined : week,
-            gameOnly: !!props.view.gameOnly,
-          })
+      <Show
+        when={selected()}
+        fallback={
+          <GameListFilter<'all' | 'game'>
+            label={t`Filter by game`}
+            testId="weekly-games"
+            topics={[
+              { value: 'all', label: t`All games` },
+              { value: 'game', label: props.gameName },
+            ]}
+            current={props.view.gameOnly ? 'game' : 'all'}
+            choose={(key) =>
+              props.choose({ week: props.view.week, gameOnly: key === 'game' })
+            }
+          >
+            {() => (
+              <>
+                <WeekControls
+                  weeks={weeks()}
+                  current={week()}
+                  change={(week) =>
+                    props.choose({
+                      week: week === now() ? undefined : week,
+                      gameOnly: !!props.view.gameOnly,
+                    })
+                  }
+                />
+                <Ranking context={props} players={players()} />
+              </>
+            )}
+          </GameListFilter>
         }
-      />
-      <Table context={props} players={players()} />
+      >
+        {(player) => <PlayerGames context={props} player={player()} />}
+      </Show>
     </GameListPage>
   );
 }

@@ -109,7 +109,12 @@ for (const width of [320, 1280]) {
           </TaskContext>
         </ClockProvider>
       ));
-      for (const label of ['Compare results', 'Form', 'Longest winning run']) {
+      for (const label of [
+        'History menu',
+        'Compare results',
+        'Form',
+        'Longest winning run',
+      ]) {
         fireEvent.click(screen.getByText(label));
         flush();
       }
@@ -124,7 +129,7 @@ for (const width of [320, 1280]) {
       });
       flush();
       expect(screen.queryByTestId('game-history-record')).toBeNull();
-      fireEvent.click(screen.getByText('All groups'));
+      controls.back()?.();
       flush();
       expect(screen.queryByText('Longest winning run')).toBeNull();
       fireEvent.click(screen.getByText('Latest games'));

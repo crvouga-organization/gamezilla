@@ -94,7 +94,7 @@ function mount(width: number) {
       </TaskContext>
     </ClockProvider>
   ));
-  return opened;
+  return { opened, back: controls.back };
 }
 function click(text: string) {
   fireEvent.click(screen.getByText(text));
@@ -102,7 +102,8 @@ function click(text: string) {
 }
 for (const width of [320, 1280])
   test('review games by clock pressure at ' + width, () => {
-    const opened = mount(width);
+    const { opened, back } = mount(width);
+    click('History menu');
     click('Compare results');
     click('Time left');
     const choices = screen.getAllByTestId('performance-group');
@@ -112,7 +113,8 @@ for (const width of [320, 1280])
     click('No time left');
     fireEvent.click(screen.getByTestId('game-history-record'));
     expect(opened).toEqual(['out']);
-    click('All groups');
+    back()?.();
+    flush();
     click('Under 10% left');
     expect(screen.getAllByTestId('game-history-record')).toHaveLength(2);
   });
