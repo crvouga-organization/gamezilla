@@ -65,10 +65,45 @@ function exempt(property: string, value: string): boolean {
   return property.startsWith('animation') && /\bsteps\(/.test(value);
 }
 
+const FONT_FACE = '@font-face';
+const JS_WHITESPACE = /\s/;
+
+function skipJsWhitespace(text: string, from: number): number {
+  for (let index = from; index < text.length; index += 1) {
+    if (!JS_WHITESPACE.test(text[index] ?? '')) return index;
+  }
+  return text.length;
+}
+
 function blankFontFaces(code: string): string {
-  return code.replace(/@font-face\s*\{[^}]*\}/g, (rule) =>
-    rule.replace(/[^\n]/g, ' ')
-  );
+  const parts: string[] = [];
+  let cursor = 0;
+  for (let step = 0; step < code.length; step += 1) {
+    if (cursor >= code.length) break;
+    const start = code.indexOf(FONT_FACE, cursor);
+    if (start === -1) {
+      parts.push(code.slice(cursor));
+      cursor = code.length;
+      break;
+    }
+    const open = skipJsWhitespace(code, start + FONT_FACE.length);
+    if (code.charAt(open) !== '{') {
+      parts.push(code.slice(cursor, start + FONT_FACE.length));
+      cursor = start + FONT_FACE.length;
+      continue;
+    }
+    const close = code.indexOf('}', open + 1);
+    if (close === -1) {
+      parts.push(code.slice(cursor));
+      cursor = code.length;
+      break;
+    }
+    parts.push(code.slice(cursor, start));
+    parts.push(code.slice(start, close + 1).replace(/[^\n]/g, ' '));
+    cursor = close + 1;
+  }
+  if (cursor < code.length) parts.push(code.slice(cursor));
+  return parts.join('');
 }
 
 export function literalViolations(path: string, source: string): string[] {
