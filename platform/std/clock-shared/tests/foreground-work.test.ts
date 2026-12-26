@@ -55,6 +55,32 @@ test('disposing background work releases pressure and drops speculation', () => 
   work.dispose();
   clock.advance(8000);
   expect(runs).toBe(0);
-  whenForegroundIdle(() => runs++);
+  const stop = whenForegroundIdle(() => runs++);
+  stop();
   expect(runs).toBe(1);
+});
+
+test('idle work runs immediately after recovery and cancellation removes the last timer', () => {
+  const { clock, timers } = createHarnessClock();
+  const work = installForegroundWork(clock, timers, () => undefined);
+  try {
+    expect(() => installForegroundWork(clock, timers, () => undefined)).toThrow(
+      'already installed'
+    );
+    let calls = 0;
+    const cancel = whenForegroundIdle(() => calls++);
+    clock.advance(800);
+    expect(clock.nextDueAt()).toBe(832);
+    cancel();
+    expect(clock.nextDueAt()).toBeNull();
+    const stop = whenForegroundIdle(() => calls++);
+    stop();
+    expect(calls).toBe(1);
+  } finally {
+    work.dispose();
+  }
+  work.dispose();
+  work.hidden(true);
+  expect(work.limited()).toBe(false);
+  expect(clock.nextDueAt()).toBeNull();
 });

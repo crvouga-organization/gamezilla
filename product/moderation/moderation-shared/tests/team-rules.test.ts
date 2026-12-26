@@ -10,6 +10,7 @@ import {
   shippedModerationRules,
 } from '@product/moderation-shared/moderation-rules';
 import type { TeamRule } from '@product/moderation-shared/policy';
+import { usernameRuleSnapshot } from '@product/moderation-shared/username-rules';
 
 function rulesOf(initial: readonly TeamRule[]) {
   let rules = initial;
@@ -28,6 +29,21 @@ function rulesOf(initial: readonly TeamRule[]) {
     }),
   };
 }
+
+test('username snapshots stay frozen and scoped to their original rules', () => {
+  const team = rulesOf([
+    { kind: 'username', name: 'chess_cheater', sinceMs: 10 },
+    { kind: 'spaceTitle', name: 'Cheater corner', sinceMs: 0 },
+  ]);
+  const current = team.moderation.current();
+  const snapshot = usernameRuleSnapshot(current);
+  expect(snapshot).toEqual(['chess_cheater']);
+  expect(Object.isFrozen(snapshot)).toBe(true);
+  expect(usernameRuleSnapshot(team.moderation.at(9))).toEqual([]);
+  team.set([]);
+  expect(usernameRuleSnapshot(team.moderation.current())).toEqual([]);
+  expect(usernameRuleSnapshot(current)).toBe(snapshot);
+});
 
 describe('team rules', () => {
   test('a username the team stops allowing is refused and shows its stand-in name', () => {

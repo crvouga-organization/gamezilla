@@ -100,6 +100,20 @@ test('redraws count toward par and old snapshots keep their original move count'
   );
 });
 
+test('a draw at the upper bound skips the cut and preserves the original walk', () => {
+  const { definition, solution } = generateNumberlink(
+    { width: 3, height: 2, pairs: [], coverage: 'all', format: 1 },
+    () => 1
+  );
+  expect(
+    solution.paths.map((path) => path.cells.map((cell) => cell.x))
+  ).toEqual([
+    [0, 1, 2],
+    [2, 1, 0],
+  ]);
+  expect(numberlinkComplete(definition, solution)).toBe(true);
+});
+
 test('seeded walk preserves cut order and consumes two draws per shuffle step', () => {
   let seed = 17;
   let draws = 0;

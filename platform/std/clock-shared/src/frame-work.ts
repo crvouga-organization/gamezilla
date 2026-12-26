@@ -259,13 +259,22 @@ function createQueue(frame: Paint, timers: Timers, now: () => number) {
 type Step = (shouldYield: () => boolean) => boolean;
 type Work = ReturnType<typeof frameWork>;
 
+function frameError(reason: unknown, message: string): Error {
+  return reason instanceof Error
+    ? reason
+    : new Error(message, { cause: reason });
+}
+
 export function runFrameSlices(work: Work, signal: AbortSignal, step: Step) {
   return new Promise<void>((resolve, reject) => {
-    signal.throwIfAborted();
     let remove: (() => void) | undefined;
     function cancel() {
       remove?.();
-      reject(signal.reason);
+      reject(frameError(signal.reason, 'Frame work cancelled'));
+    }
+    if (signal.aborted) {
+      cancel();
+      return;
     }
     const job: Job = {
       kind: 'background',
@@ -282,7 +291,7 @@ export function runFrameSlices(work: Work, signal: AbortSignal, step: Step) {
           resolve();
         } catch (error) {
           signal.removeEventListener('abort', cancel);
-          reject(error);
+          reject(frameError(error, 'Frame work failed'));
         }
       },
     };

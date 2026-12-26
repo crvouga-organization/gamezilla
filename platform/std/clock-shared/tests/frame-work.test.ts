@@ -217,6 +217,31 @@ test.each([60, 90, 120])(
   }
 );
 
+test('cancellation preserves errors and wraps other reasons without scheduling more work', async () => {
+  const { queue, callbacks, clock } = fixture();
+  const controller = new AbortController();
+  let calls = 0;
+  const step = () => ++calls > 1;
+  const job = runFrameSlices(queue, controller.signal, step);
+  controller.abort('superseded');
+  await expect(job).rejects.toMatchObject({
+    message: 'Frame work cancelled',
+    cause: 'superseded',
+  });
+  await expect(
+    runFrameSlices(queue, controller.signal, step)
+  ).rejects.toMatchObject({
+    cause: 'superseded',
+  });
+  const reason = new Error('view closed');
+  await expect(
+    runFrameSlices(queue, AbortSignal.abort(reason), step)
+  ).rejects.toBe(reason);
+  expect(calls).toBe(1);
+  expect(callbacks.size).toBe(0);
+  expect(clock.pendingOneShotCount()).toBe(0);
+});
+
 test('callback and downstream overruns are measured separately and slice errors release the queue', async () => {
   const { queue, clock, paint } = fixture();
   const controller = new AbortController();

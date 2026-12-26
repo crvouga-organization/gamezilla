@@ -1,10 +1,12 @@
 import { expect, test } from 'bun:test';
 import {
   attachPipelinedCommit,
+  attachQueryProjector,
   attachSnapshotCompanion,
   copySnapshotCompanion,
   getSnapshotCompanion,
   hasPipelinedCommit,
+  queryProjector,
   type SnapshotCompanionReader,
   schedulePipelinedCommit,
 } from '@platform/sql-client-shared/interface';
@@ -20,6 +22,37 @@ import {
 } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import { accounts } from './sqlite-fixture';
+
+test('watch projections and their versions stay on the owning connection', async () => {
+  using alice = accounts('alice');
+  using bob = accounts('bob');
+  const query = sql<{ id: string }>`SELECT id FROM accounts`;
+  expect(queryProjector(alice.client)).toBeUndefined();
+  attachQueryProjector(alice.client, {
+    version: () => 'alice-1',
+    read: () => alice.client.query(query),
+  });
+  expect(queryProjector(bob.client)).toBeUndefined();
+  attachQueryProjector(bob.client, {
+    version: () => 'bob-1',
+    read: () => bob.client.query(query),
+  });
+  for (const [client, id] of [
+    [alice.client, 'alice'],
+    [bob.client, 'bob'],
+  ] as const) {
+    const projector = queryProjector(client);
+    if (!projector) throw new Error('Missing connection projector');
+    expect(projector.version()).toBe(id + '-1');
+    expect(
+      await projector.read({
+        sql: query.sql,
+        values: query.values,
+        projection: { kind: 'watch', version: projector.version(), base: null },
+      })
+    ).toEqual([{ id }]);
+  }
+});
 
 test('statement reuse never crosses connections and evicts the least recently used SQL', () => {
   using a = accounts('a');
