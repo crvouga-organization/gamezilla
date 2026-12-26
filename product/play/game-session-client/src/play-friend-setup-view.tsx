@@ -1,5 +1,6 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
@@ -132,6 +133,14 @@ function seatOpens(seat: FrameSetupSeat): boolean {
   );
 }
 
+function seatSharing(session: Props, seat: FrameSetupSeat) {
+  if (seat.reserved || seat.holder.kind !== 'open' || !seat.choices?.invitees)
+    return undefined;
+  return session.phase === 'none' || session.play.canCancel
+    ? session.onShare
+    : undefined;
+}
+
 function SeatIdentity(props: {
   seat: FrameSetupSeat;
   session: Props;
@@ -141,8 +150,7 @@ function SeatIdentity(props: {
     <SetupSeatIdentity
       name={
         <Phrase purpose="name" testId={`game-session-${side()}-person`}>
-          <Show
-            when={props.seat.reserved && props.seat.holder.kind === 'open'}
+          <Switch
             fallback={
               <FrameHolderName
                 holder={props.seat.holder}
@@ -151,13 +159,25 @@ function SeatIdentity(props: {
               />
             }
           >
-            <Show
-              when={props.seat.canSit}
-              fallback={<Trans>Tournament seat</Trans>}
+            <Match
+              when={props.seat.reserved && props.seat.holder.kind === 'open'}
             >
-              <Trans>Your tournament seat</Trans>
-            </Show>
-          </Show>
+              <Show
+                when={props.seat.canSit}
+                fallback={<Trans>Tournament seat</Trans>}
+              >
+                <Trans>Your tournament seat</Trans>
+              </Show>
+            </Match>
+            <Match
+              when={
+                props.session.phase === 'none' &&
+                seatSharing(props.session, props.seat)
+              }
+            >
+              <Trans>Invite a friend</Trans>
+            </Match>
+          </Switch>
         </Phrase>
       }
     >
@@ -267,10 +287,15 @@ function seatedCount(seats: readonly FrameSetupSeat[]): number {
 
 function FriendTakeSeat(props: {
   readonly session: FriendSetupProps;
+  readonly invited: boolean;
 }): JSX.Element {
   return (
-    <>
-      <InvitationAnswer session={props.session} setup={props.session.setup} />
+    <Show
+      when={!props.invited}
+      fallback={
+        <InvitationAnswer session={props.session} setup={props.session.setup} />
+      }
+    >
       <Show when={props.session.setup.takeSeat}>
         {(side) => (
           <GameCommand
@@ -283,64 +308,62 @@ function FriendTakeSeat(props: {
           />
         )}
       </Show>
-    </>
+    </Show>
   );
 }
 
 export function FriendStartDock(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
+  const setup = () => props.session.setup;
+  const invited = () => setup().seats.find((seat) => seat.invitation?.mine);
+  const invite = () =>
+    props.session.play.canCancel &&
+    setup().start.reason?.kind === 'open-seats' &&
+    setup().seats.some(
+      (seat) => !seat.reserved && seat.holder.kind === 'open'
+    ) &&
+    !invited()
+      ? props.session.onShare
+      : undefined;
   return (
     <FrameStartView
-      start={props.session.setup.start}
+      start={invite() ? { ...setup().start, canStart: false } : setup().start}
       watching={
-        props.session.setup.start.reason?.kind !== 'arena-expired' &&
-        !props.session.setup.start.canStart &&
-        props.session.setup.start.readiness === null &&
-        props.session.setup.takeSeat === null &&
-        !props.session.setup.seats.some(
-          (seat) => seat.invitation?.mine === true
-        )
+        setup().start.reason?.kind !== 'arena-expired' &&
+        !setup().start.canStart &&
+        setup().start.readiness === null &&
+        setup().takeSeat === null &&
+        !invited()
       }
-      invitedTo={
-        props.session.setup.seats.find((seat) => seat.invitation?.mine === true)
-          ?.sideLabel
-      }
+      invitedTo={invited()?.sideLabel}
       onChoose={props.session.onChoose}
       onReady={props.session.onReady}
       onStart={props.session.onStartTable}
       offline={props.session.connection === 'needed'}
-      seat={<FriendTakeSeat session={props.session} />}
-    />
-  );
-}
-
-function ShareTableRow(props: {
-  readonly session: FriendSetupProps;
-}): JSX.Element {
-  const open = () =>
-    props.session.setup.seats.some(
-      (seat) => !seat.reserved && seat.holder.kind === 'open'
-    );
-  return (
-    <Show
-      when={
-        props.session.onShare &&
-        props.session.play.canCancel &&
-        props.session.setup.seats.some((seat) => !seat.reserved)
+      seat={
+        <Show
+          when={invite()}
+          fallback={
+            <FriendTakeSeat session={props.session} invited={!!invited()} />
+          }
+        >
+          {(share) => (
+            <Action
+              purpose={
+                setup().start.readiness?.ready === false
+                  ? 'alternative'
+                  : 'primary'
+              }
+              scope="lobby"
+              label={<Trans>Invite a friend</Trans>}
+              run={() => share()()}
+              dataSet={{ testid: 'game-session-share-table' }}
+            />
+          )}
+        </Show>
       }
-    >
-      <Entry
-        behavior="open"
-        whenAvailable={open() ? props.session.onShare : undefined}
-        title={
-          <Show when={open()} fallback={<Trans>No open seats</Trans>}>
-            <Trans>Invite a friend</Trans>
-          </Show>
-        }
-        dataSet={{ testid: 'game-session-share-table' }}
-      />
-    </Show>
+    />
   );
 }
 
@@ -381,13 +404,13 @@ function FriendSeatsSection(props: {
             />
           )}
         </For>
-        <ShareTableRow session={props.session} />
       </Collection>
       <Show when={openSeat()}>
         {(seat) => (
           <FrameSeatSection
             session={props.session}
             seat={seat()}
+            onShare={seatSharing(props.session, seat())}
             onClose={() => setOpenSide(null)}
           />
         )}
