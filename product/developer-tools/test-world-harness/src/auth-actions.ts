@@ -42,7 +42,7 @@ async function modalSettled(ui: Pick<Driver, 'get'>): Promise<boolean> {
 }
 
 async function tookOfferAtPuzzleLimit(ui: Driver): Promise<boolean> {
-  const offer = ui.get(`${Handles.chessPuzzleLimit}-action`);
+  const offer = ui.get(`${Handles.puzzleFeedLimit}-action`);
   if (!(await offer.isVisible())) return false;
   await offer.tap({ timeoutMs: WAIT_MS });
   return true;

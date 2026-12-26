@@ -4,16 +4,16 @@ import {
   standardSeats,
   standingsFromWinner,
 } from '@platform/turn-game-shared/game-frame';
-import type { PuzzlesCapability } from '@platform/turn-game-shared/game-puzzles';
+import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import type {
   GameRules,
   GameSide,
   GameWinner,
 } from '@platform/turn-game-shared/game-rules';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
 import type { GameClient } from '@product/game-menu-client/game-client';
 import { defineGameClient } from '@product/game-menu-client/game-client';
-import type { GamePuzzlesClient } from '@product/game-puzzle-client/puzzle-client';
+import type { PuzzleFeedClient } from '@product/game-puzzle-client/puzzle-feed-client';
 import { defineGame } from '@product/game-session-shared/game-definition';
 
 export const rules: GameRules = {
@@ -43,7 +43,7 @@ export const turnAutomation = {
   perform: async () => {},
 };
 export const history = { record: (position: string) => position };
-const puzzles: PuzzlesCapability = {
+const puzzles: PuzzleFeedCapability = {
   namespace: 'race/',
   content: { validate: () => ({ ok: true }) },
   marks: (_position, action) => ({ from: null, to: action }),
@@ -59,7 +59,7 @@ export const withPuzzles = defineGame({
   capabilities: { history, puzzles },
   turnAutomation,
 });
-export const puzzlesPart: GamePuzzlesClient = { Board: () => null };
+export const puzzleFeedPart: PuzzleFeedClient = { Board: () => null };
 export const contentFrame = { stats: {}, turnStatus: () => null };
 
 export const frame = {
@@ -93,7 +93,7 @@ export const parts = {
 };
 export const client: GameClient = { ...parts, shared: plain };
 
-export const content: PuzzleContent = {
+export const content: PuzzlePacks = {
   rulesVersion: 1,
   rules: {
     validateDefinition: () => ({ valid: true }),

@@ -5,8 +5,8 @@ import type {
   MutationDb,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { isBundledContent, starterEditions } from './bundled-content';
 import type {
   ContentDocument,
@@ -17,13 +17,13 @@ import type {
 import { contentDraftOf } from './content-types';
 
 export type ContentMutationCtx = MutationCtx & {
-  readonly puzzleContents: PuzzleContentCatalog;
+  readonly puzzlePacksCatalog: PuzzlePacksCatalog;
 };
 
 export function contentGame(
-  catalog: PuzzleContentCatalog,
+  catalog: PuzzlePacksCatalog,
   id: string
-): PuzzleContent {
+): PuzzlePacks {
   const game = catalog.byId(id);
   if (game === undefined)
     throw new MutationError(
@@ -82,7 +82,7 @@ function localEditions(ctx: ContentMutationCtx, id: string) {
   if (ctx.env.serverNow || !isBundledContent(id)) return undefined;
   const gameId = id.split(':')[1];
   if (!gameId) return undefined;
-  const game = ctx.puzzleContents.byId(gameId);
+  const game = ctx.puzzlePacksCatalog.byId(gameId);
   return game && starterEditions(gameId, game);
 }
 

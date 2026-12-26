@@ -205,7 +205,7 @@ test('summary opens the list of puzzles to revisit', () => {
     { onOpen: (place) => opened.push(place.screen) }
   );
   const row = screen.getByTestId('puzzle-stats-open-revisit');
-  expect(row.textContent).toContain('Puzzles to revisit');
+  expect(row.textContent).toContain('Puzzles to Revisit');
   expect(row.textContent).toContain('1');
   fireEvent.click(row);
   expect(opened).toEqual(['revisit']);

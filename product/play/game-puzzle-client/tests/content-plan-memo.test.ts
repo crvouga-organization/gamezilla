@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { FIRST_DAILY_DAY } from '@platform/turn-game-shared/daily-puzzles';
-import { dailyPackChoice } from '@product/game-puzzle-client/content-daily-puzzle';
 import {
   contentSubscriptionPlan,
   createContentPlanMemo,
   createPackDefinitionItemsCache,
 } from '@product/game-puzzle-client/content-subscription-plan';
+import { puzzlePackDailyChoice } from '@product/game-puzzle-client/puzzle-pack-daily';
 import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
 import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import { markWritten } from '@product/moderation-shared/user-written';
@@ -354,8 +354,8 @@ test('daily lookup reuses a published pack and reads a replacement edition afres
     },
   };
   const library = { ...editions, revisions: [published], drafts: [] };
-  const first = dailyPackChoice(library, gameId, game, FIRST_DAILY_DAY);
-  const second = dailyPackChoice(library, gameId, game, FIRST_DAILY_DAY + 1);
+  const first = puzzlePackDailyChoice(library, gameId, game, FIRST_DAILY_DAY);
+  const second = puzzlePackDailyChoice(library, gameId, game, FIRST_DAILY_DAY + 1);
   expect(first?.pack).toBe(published);
   expect(second?.pack).toBe(published);
   expect(second?.item.puzzleId).not.toBe(first?.item.puzzleId);
@@ -364,5 +364,5 @@ test('daily lookup reuses a published pack and reads a replacement edition afres
     ...library,
     revisions: [{ ...pack, definition: 'broken' }],
   };
-  expect(dailyPackChoice(changed, gameId, game, FIRST_DAILY_DAY)).toBeNull();
+  expect(puzzlePackDailyChoice(changed, gameId, game, FIRST_DAILY_DAY)).toBeNull();
 });

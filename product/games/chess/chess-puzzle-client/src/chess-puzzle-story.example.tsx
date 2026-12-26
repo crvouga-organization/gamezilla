@@ -6,7 +6,7 @@ import {
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import {
   PUZZLE_PLAY_STORY_ARGS,
-  PuzzleStageScreenView,
+  PuzzleFeedStageScreenView,
   STORY_LINE,
   type StoryPuzzleBoardProps,
   storyLine,
@@ -149,7 +149,7 @@ export function ChessPuzzleJourney() {
   const journey = createJourney();
   const { wrong, solved, hint, step } = journey;
   return (
-    <PuzzleStageScreenView
+    <PuzzleFeedStageScreenView
       supportsMoveBrowsing={PUZZLE_PLAY_STORY_ARGS.supportsMoveBrowsing}
       solverSide={PUZZLE_PLAY_STORY_ARGS.solverSide}
       correct={PUZZLE_PLAY_STORY_ARGS.correct}

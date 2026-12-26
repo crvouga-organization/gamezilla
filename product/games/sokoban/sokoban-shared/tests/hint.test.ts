@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
-const { rules, hint } = sokobanPuzzleContent;
+const { rules, hint } = sokobanPuzzlePacks;
 const MAX_HINTS = 500;
 
 function hintFor(definition: string, state: string): string {

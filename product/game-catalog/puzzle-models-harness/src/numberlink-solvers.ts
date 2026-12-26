@@ -3,7 +3,7 @@ import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-c
 import type { PropertyInvariant } from '@platform/deterministic-scenario-shared/property-target';
 import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
-import type { PuzzleSolution } from '@platform/turn-game-shared/puzzle-content';
+import type { PuzzleSolution } from '@platform/turn-game-shared/game-puzzle-packs';
 import { nextPick } from '@product/game-scenarios-harness/draws';
 import type { Thread, ThreadBoard } from '@product/numberlink-harness/threads';
 import {
@@ -16,7 +16,7 @@ import {
 } from '@product/numberlink-harness/threads';
 import type { PathCheck } from '@product/numberlink-shared/numberlink-path-check';
 import { checkNumberlinkPaths } from '@product/numberlink-shared/numberlink-path-check';
-import { numberlinkPuzzleContent } from '@product/numberlink-shared/numberlink-puzzle-content';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { findNumberlinkSolution } from '@product/numberlink-shared/numberlink-solver-fast';
 import type { NumberlinkState } from '@product/numberlink-shared/numberlink-types';
 import fc from 'fast-check';
@@ -51,10 +51,10 @@ const BASIS =
 
 export const SHIPPED_THREAD_SOLVERS: NumberlinkSolvers = {
   solve: (definition) =>
-    present(numberlinkPuzzleContent.solver, 'the solver').solve(definition),
+    present(numberlinkPuzzlePacks.solver, 'the solver').solve(definition),
   quick: findNumberlinkSolution,
   hint: (definition, state) =>
-    numberlinkPuzzleContent.hint?.(definition, state) ?? null,
+    numberlinkPuzzlePacks.hint?.(definition, state) ?? null,
   check: checkNumberlinkPaths,
 };
 

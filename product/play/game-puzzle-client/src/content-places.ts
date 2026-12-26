@@ -1,4 +1,4 @@
 export {
-  type ContentAttemptPlace,
   type ContentSection,
+  type PuzzlePackAttemptPlace,
 } from '@product/puzzle-draft-client/content-places';

@@ -61,7 +61,7 @@ test.each(['numberlink', 'sokoban'])(
         title: client.title,
         caption: client.caption,
         subtitle: () => client.caption,
-        puzzleContent: present(client.puzzleContent, id),
+        puzzlePacks: present(client.puzzlePacks, id),
       },
       () => false
     ).map((choice) => choice.screen);

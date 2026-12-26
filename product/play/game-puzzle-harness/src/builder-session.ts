@@ -1,9 +1,9 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import {
-  readContentLibrary,
-  workingContentDraft,
-} from '@product/game-puzzle-shared/content-library';
 import { contentBody } from '@product/game-puzzle-shared/content-types';
+import {
+  readPuzzlePacksLibrary,
+  workingContentDraft,
+} from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { fireEvent } from '@solidjs/testing-library';
 import { contentClient } from './content-actions';
@@ -88,7 +88,7 @@ export async function settleBuilder(
     )
   );
   const draft = workingContentDraft(
-    await readContentLibrary(contentClient(s, clientId).db),
+    await readPuzzlePacksLibrary(contentClient(s, clientId).db),
     session.documentId
   );
   if (draft === null) throw new Error('The builder lost its working draft');

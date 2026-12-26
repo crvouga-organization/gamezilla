@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngineQuerySubscriptionSpec } from '@platform/sync-engine-client/sync-engine-port';
-import { useBuiltInPacksReady } from '@product/game-puzzle-client/use-content-library';
 import {
   CONTENT_PRELOAD_OPTIONS,
   useContentSubscriptions,
 } from '@product/game-puzzle-client/use-content-subscriptions';
-import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { useBuiltInPacksReady } from '@product/game-puzzle-client/use-puzzle-packs-library';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { markWritten } from '@product/moderation-shared/user-written';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createEffect, createMemo, createSignal, flush } from 'solid-js';
@@ -295,7 +295,7 @@ test('useBuiltInPacksReady waits until synced daily edition rows are reflected i
       { id: dailyRevId, deleted_at: null },
     ],
   });
-  const [library, setLibrary] = createSignal<ContentLibrary>({
+  const [library, setLibrary] = createSignal<PuzzlePacksLibrary>({
     documents: [packDoc],
     drafts: [],
     revisions: [packRev],

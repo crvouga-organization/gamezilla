@@ -6,7 +6,7 @@ import {
   useLocalSearchParams,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
-import type { DailyGame } from '@product/game-puzzle-daily-shared/daily-games';
+import type { DailyPuzzleGame } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import { dailyNumberOfParam } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
@@ -15,11 +15,11 @@ import {
   PuzzleLinkScreenView,
   type PuzzleLinkStatus,
 } from './puzzle-link-screen-view';
-import { useDailyPackOpening } from './use-daily-pack-opening';
 import { useUtcToday } from './use-daily-results';
+import { usePuzzlePackDailyOpening } from './use-puzzle-pack-daily-opening';
 
 export type LinkedDaily = {
-  readonly game: DailyGame;
+  readonly game: DailyPuzzleGame;
   readonly number: number;
   readonly puzzleId: string;
 };
@@ -29,7 +29,7 @@ type DailyRefusal = {
 };
 
 export function linkedDaily(
-  games: readonly DailyGame[],
+  games: readonly DailyPuzzleGame[],
   params: { readonly gameId?: string; readonly number?: string },
   today: number | null
 ): LinkedDaily | DailyRefusal {
@@ -47,19 +47,19 @@ export function linkedDaily(
 
 const noop = (): void => {};
 
-function DailyPackOpener(props: {
+function PuzzlePackDailyOpener(props: {
   readonly gameId: string;
   readonly number: number;
 }): JSX.Element {
   const opening = untrack(() =>
-    useDailyPackOpening(props.gameId, props.number)
+    usePuzzlePackDailyOpening(props.gameId, props.number)
   );
   return <PuzzleLinkOutcome opening={opening.opening} retry={opening.retry} />;
 }
 
 /** `/daily/:gameId/:number`: one day's puzzle, on this person's own board. */
 export function DailyPuzzleLinkScreen(props: {
-  readonly games: readonly DailyGame[];
+  readonly games: readonly DailyPuzzleGame[];
 }): JSX.Element {
   const params = useLocalSearchParams<{
     gameId?: string;
@@ -97,10 +97,10 @@ export function DailyPuzzleLinkScreen(props: {
       }
     >
       {({ game, number, puzzleId }) =>
-        game.source === 'catalogue' ? (
+        game.source === 'puzzle-feed' ? (
           <PuzzleLinkOpener puzzleId={() => puzzleId} gameId={game.id} />
         ) : (
-          <DailyPackOpener gameId={game.id} number={number} />
+          <PuzzlePackDailyOpener gameId={game.id} number={number} />
         )
       }
     </Show>

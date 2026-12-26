@@ -1,6 +1,6 @@
 import { lineActions } from '@product/game-puzzle-shared/step';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
-import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 
 export function usePuzzleIdea(args: {
   puzzleId: Accessor<string>;

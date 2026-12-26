@@ -1,27 +1,27 @@
 import { defineContext } from '@platform/solid-context-client/define-context';
-import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
-import type { PuzzleContentCatalog } from '@platform/turn-game-shared/puzzle-content-catalog';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import type { Accessor } from 'solid-js';
 import type {
   ContentPlace,
   ContentSection,
   ContentSubject,
 } from './content-places';
-import type { PuzzleContentClient } from './puzzle-content-client';
+import type { PuzzlePacksClient } from './puzzle-packs-client';
 
 export type ContentGame = {
   readonly id: string;
   readonly title: string;
-  readonly content: PuzzleContent;
-  readonly client: PuzzleContentClient;
-  readonly catalog: PuzzleContentCatalog;
+  readonly content: PuzzlePacks;
+  readonly client: PuzzlePacksClient;
+  readonly catalog: PuzzlePacksCatalog;
   readonly section: ContentSection;
   readonly open: (subject: ContentSubject) => void;
   readonly back: () => void;
   readonly openPacks?: () => void;
 };
 
-const ContentGameContext = defineContext<ContentGame>('PuzzleContentGame');
+const ContentGameContext = defineContext<ContentGame>('PuzzlePacksGame');
 export const ContentGameProvider = ContentGameContext.Provider;
 export const useContentGame = ContentGameContext.use;
 

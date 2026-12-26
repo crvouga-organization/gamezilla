@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   nextPackAfter,
   shippedPacks,
-} from '@product/game-puzzle-client/content-packs';
+} from '@product/game-puzzle-client/puzzle-packs';
 import type { ContentCompletion } from '@product/game-puzzle-shared/attempt-types';
 import {
   BUNDLED_PUBLISHED_EPOCH_MS,

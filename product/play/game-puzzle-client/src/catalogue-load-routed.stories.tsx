@@ -11,7 +11,7 @@ import {
 
 const meta = {
   id: 'screens-puzzles-import-routed',
-  title: 'Screens/Space/Puzzles/Import routed page',
+  title: 'Screens/Space/Puzzle Practice/Puzzle Feed/Import routed page',
   component: CatalogueLoadScreenView,
   tags: ['autodocs'],
   parameters: {

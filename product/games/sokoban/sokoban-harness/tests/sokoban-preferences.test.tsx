@@ -14,7 +14,7 @@ import {
   tapToStep,
 } from '@product/sokoban-client/sokoban-preferences';
 import { sokobanSettings } from '@product/sokoban-client/sokoban-settings';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -51,7 +51,7 @@ function savedKv(saved: Saved = []): Kv {
 
 async function player(saved: Saved = [], definition = CORRIDOR) {
   const time = createHarnessClock();
-  const rules = sokobanPuzzleContent.rules;
+  const rules = sokobanPuzzlePacks.rules;
   const start = rules.initial(definition);
   if (!start.accepted) throw new Error('board refused');
   const [state, setState] = createSignal(start.state);

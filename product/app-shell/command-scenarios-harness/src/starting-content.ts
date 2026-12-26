@@ -180,9 +180,9 @@ async function publishOnePuzzle(
 }
 
 async function shippedPuzzles(): Promise<readonly [Shipped, Shipped]> {
-  const { puzzleContents } = await loadBootGamePlugins();
+  const { puzzlePacksCatalog } = await loadBootGamePlugins();
   const [starter] = present(
-    puzzleContents.byId('sokoban')?.starterPacks,
+    puzzlePacksCatalog.byId('sokoban')?.starterPacks,
     'the puzzle packs that ship with Sokoban'
   );
   return [

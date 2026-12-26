@@ -33,7 +33,7 @@ function HistoryPlyChip(props: HistoryPlyChipProps): JSX.Element {
   return (
     <Activate
       intent="review-move"
-      testId={`chess-puzzle-move-ply-${props.ply.plyIndex}`}
+      testId={`puzzle-feed-move-ply-${props.ply.plyIndex}`}
       disabled={!props.interactive}
       run={handlePress}
       selected={props.selected}
@@ -62,7 +62,7 @@ function SelectedPlyProbe(props: {
   if (!PUZZLE_TEST_ENABLED) return <></>;
   return (
     <Show when={props.selected}>
-      <Supplement purpose="diagnostic" testId="chess-puzzle-move-ply-selected">
+      <Supplement purpose="diagnostic" testId="puzzle-feed-move-ply-selected">
         {`${props.ply.plyIndex}|${props.ply.label}`}
       </Supplement>
     </Show>

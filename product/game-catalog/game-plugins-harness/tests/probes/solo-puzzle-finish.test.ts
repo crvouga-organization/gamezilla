@@ -22,7 +22,7 @@ import {
 import { reopenPuzzleApp } from '@product/game-session-harness/puzzle-result-recovery';
 import {
   moveOnToNextPuzzle,
-  openGamePuzzles,
+  openPuzzleFeed,
 } from '@product/game-session-harness/puzzle-screen';
 import {
   openPuzzleStatsPlace,
@@ -70,7 +70,7 @@ test('thirty solo catalogue puzzles can be completed over three offline days', a
   await s.apply(signInWithGoogleAsAccount, 'alice_phone', 'alice');
   await s.apply(returnToTabs, 'alice_phone');
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', id);
+  await s.apply(openPuzzleFeed, 'alice', id);
   await s.apply(stockMorePuzzles, id, 30);
   await s.until((surf) => countDevicePuzzles(surf, 'alice', 'solo-count/'), {
     maxMs: 20_000,
@@ -107,7 +107,7 @@ test('a clean finish sent before closing includes both solo actions', async () =
   await s.apply(returnToTabs, 'alice');
   await s.apply(writeKnownPuzzlePool, id, [{ id: 'solo-count/two-twos' }]);
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', id);
+  await s.apply(openPuzzleFeed, 'alice', id);
   await s.apply(finishGamePuzzleAsAppCloses, 'alice', id, 'clean');
   await s.apply(reopenPuzzleApp, 'alice', true);
   await s.apply(showGamePuzzleStats, 'alice', id);
@@ -129,7 +129,7 @@ test('two solo catalogue lines with the same supplied position solve without a c
     { id: 'solo-count/more-1' },
   ]);
   await s.apply(startSpace, 'alice');
-  await s.apply(openGamePuzzles, 'alice', id);
+  await s.apply(openPuzzleFeed, 'alice', id);
   await s.apply(partition, 'alice');
   await s.apply(solveKnownPuzzle, 'alice', id);
   expect((await s.read(readPuzzleProbe, 'alice'))?.status).toBe('solved');

@@ -4,10 +4,10 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { WordPosition } from '@product/game-board-ui-client/letters';
 import {
-  type PuzzlePlayerProps,
+  type PuzzlePackPlayerProps,
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
-} from '@product/game-puzzle-client/puzzle-content-client';
+} from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   readPuzzle,
   type WordTilesPuzzle,
@@ -25,7 +25,9 @@ import {
 } from './word-tiles-puzzle-player-view';
 
 /** Word challenge: the shared player keeps the attempt; this board makes each move. */
-export function WordTilesPuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
+export function WordTilesPuzzlePlayer(
+  props: PuzzlePackPlayerProps
+): JSX.Element {
   const openLibrary = usePuzzleLibraryNavigation();
   const puzzle = createMemo(() => readPuzzle(props.definition));
   const lexicon = useWordTilesLexicon(() => {

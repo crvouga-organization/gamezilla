@@ -8,7 +8,7 @@ export async function isPuzzleSetupShown(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  return (await actorUi(s, actorId)).get(Handles.chessPuzzleSetup).isVisible();
+  return (await actorUi(s, actorId)).get(Handles.puzzleFeedSetup).isVisible();
 }
 
 export async function leavePuzzleBoard(
@@ -16,8 +16,8 @@ export async function leavePuzzleBoard(
   actorId: string
 ): Promise<void> {
   const ui = await actorUi(s, actorId);
-  if (await ui.get(Handles.chessPuzzleSetup).isVisible()) return;
-  if (await ui.get(Handles.chessPuzzlePlayScreen).isVisible()) {
+  if (await ui.get(Handles.puzzleFeedSetup).isVisible()) return;
+  if (await ui.get(Handles.puzzleFeedPlayScreen).isVisible()) {
     await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
     await s.session.waitForIdle();
   }
@@ -31,7 +31,7 @@ export async function showPuzzleSetup(
   const ui = await actorUi(s, actorId);
   const settings = ui.get(Handles.gameChoice('puzzle'));
   if (await settings.isVisible()) await settings.tap({ timeoutMs: WAIT_MS });
-  await ui.get(Handles.chessPuzzleSetup).expect.visible({ timeoutMs: WAIT_MS });
+  await ui.get(Handles.puzzleFeedSetup).expect.visible({ timeoutMs: WAIT_MS });
 }
 
 export async function showMorePuzzleSettings(
@@ -48,14 +48,14 @@ export async function requestPuzzleStart(
   actorId: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
-  const start = ui.get(Handles.chessPuzzleStart);
-  const play = ui.get(Handles.chessPuzzlePlayScreen);
+  const start = ui.get(Handles.puzzleFeedStart);
+  const play = ui.get(Handles.puzzleFeedPlayScreen);
   const ready = await pollUntil(
     s,
     async () => {
       if (await play.isVisible()) return 'done';
       const stage = await ui
-        .get(Handles.chessPuzzleSetup)
+        .get(Handles.puzzleFeedSetup)
         .attribute('data-stage');
       if (stage === 'offline')
         return (await start.isVisible()) ? 'defer' : 'done';
@@ -80,6 +80,6 @@ export async function startPuzzles(
   if (!(await requestPuzzleStart(s, actorId))) return;
   const ui = await actorUi(s, actorId);
   await ui
-    .get(Handles.chessPuzzlePlayScreen)
+    .get(Handles.puzzleFeedPlayScreen)
     .expect.visible({ timeoutMs: WAIT_MS });
 }

@@ -3,7 +3,7 @@ import {
   dealShelves,
   numberedShelf,
 } from '@platform/turn-game-shared/daily-puzzles';
-import type { BundledPuzzlePack } from '@platform/turn-game-shared/puzzle-content';
+import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import warehouseBasics from './catalog/warehouse-basics.json';
 
 export const sokobanStarterPack: BundledPuzzlePack = warehouseBasics;

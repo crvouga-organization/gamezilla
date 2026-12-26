@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
 
-const { rules, hint } = sokobanPuzzleContent;
+const { rules, hint } = sokobanPuzzlePacks;
 const MOVE_LIMIT = 2_000;
 const DRY_DOCK = sokobanSeedPacks.find(
   (pack) => pack.id === 'sokoban-dry-dock'

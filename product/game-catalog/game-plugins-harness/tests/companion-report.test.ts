@@ -113,7 +113,7 @@ test('chess retries a failed analysis without losing the chosen move', async () 
     title: client.title,
     caption: client.caption,
     subtitle: () => client.caption,
-    puzzles: present(client.puzzles, 'chess puzzles'),
+    puzzleFeed: present(client.puzzleFeed, 'chess puzzles'),
     presentation: {
       ...client.presentation,
       companion: async () => {

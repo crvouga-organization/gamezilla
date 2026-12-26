@@ -50,7 +50,7 @@ function UnavailableReview(props: {
           ),
           onClick: props.review.onBackToLog,
         }}
-        dataSet={{ testid: 'chess-puzzle-review-unavailable' }}
+        dataSet={{ testid: 'puzzle-feed-review-unavailable' }}
       />
       {props.review.unavailableAction}
     </>
@@ -58,7 +58,7 @@ function UnavailableReview(props: {
 }
 
 /**
- * Puzzle review, presentational: a stage that replays one logged puzzle on
+ * Puzzle Review, presentational: a stage that replays one logged puzzle on
  * its board, titled by how the attempt went, with the line to step through
  * under it. When it cannot (nothing picked, or the puzzle is not on this
  * device yet) it says why and leads back to the game log. The board
@@ -84,7 +84,7 @@ export function PuzzleReviewScreenView(
             ),
             onClick: props.onBackToLog,
           }}
-          dataSet={{ testid: 'chess-puzzle-review-unselected' }}
+          dataSet={{ testid: 'puzzle-feed-review-unselected' }}
         />
       }
     >

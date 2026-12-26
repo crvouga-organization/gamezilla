@@ -6,7 +6,7 @@ import {
   placementOf,
   rackTileIds,
   type WordTilesPuzzle,
-  wordTilesPuzzleContent,
+  wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { INITIAL_RELAY } from '@product/word-tiles-shared/word-tiles-relay';
 import { RULESET } from '@product/word-tiles-shared/word-tiles-ruleset';
@@ -350,7 +350,7 @@ function playablePuzzle(packId: string, initial: string): Story {
           lexicon={lexicon.state()}
           onRetryLexicon={lexicon.retry}
           onAction={(action) => {
-            const next = wordTilesPuzzleContent.rules.apply(
+            const next = wordTilesPuzzlePacks.rules.apply(
               definition,
               state(),
               action

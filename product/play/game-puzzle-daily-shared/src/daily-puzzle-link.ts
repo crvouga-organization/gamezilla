@@ -1,22 +1,22 @@
-import type { DailyGame } from './daily-games';
+import type { DailyPuzzleGame } from './daily-puzzle-games';
 
 export const DAILY_PUZZLES_PATH = '/daily';
 
-export const DAILY_PUZZLE_DAYS_ROUTE = '/daily/:gameId';
+export const DAILY_PUZZLE_ARCHIVE_ROUTE = '/daily/:gameId';
 
 export const DAILY_PUZZLE_ROUTE = '/daily/:gameId/:number';
 
 export const LINKED_DAILY_PARAM = 'daily';
 
-export function dailyPuzzleDaysPath(gameId: DailyGame['id']): string {
+export function dailyPuzzleArchivePath(gameId: DailyPuzzleGame['id']): string {
   return `${DAILY_PUZZLES_PATH}/${encodeURIComponent(gameId)}`;
 }
 
 export function dailyPuzzlePath(
-  gameId: DailyGame['id'],
+  gameId: DailyPuzzleGame['id'],
   number: number
 ): string {
-  return `${dailyPuzzleDaysPath(gameId)}/${number}`;
+  return `${dailyPuzzleArchivePath(gameId)}/${number}`;
 }
 
 export function dailyNumberOfParam(param: string | undefined): number | null {

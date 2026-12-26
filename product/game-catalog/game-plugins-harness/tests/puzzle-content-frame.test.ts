@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
 import type {
   BundledPuzzle,
-  PuzzleContent,
-} from '@platform/turn-game-shared/puzzle-content';
+  PuzzlePacks,
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
-import type { PuzzleContentFrame } from '@product/game-puzzle-client/puzzle-content-client';
+import type { PuzzlePacksFrame } from '@product/game-puzzle-client/puzzle-packs-client';
 import { present } from './present-value';
 
 function solutionStates(
-  content: PuzzleContent,
+  content: PuzzlePacks,
   puzzle: BundledPuzzle
 ): readonly string[] {
   const start = content.rules.initial(puzzle.definition);
@@ -28,7 +28,7 @@ function solutionStates(
 }
 
 function missingLabels(
-  frame: PuzzleContentFrame,
+  frame: PuzzlePacksFrame,
   figures: readonly string[]
 ): string[] {
   const required = new Set(figures);
@@ -63,8 +63,8 @@ test('a total needs both parts of a labelled fraction', () => {
 });
 
 function unlabelled(
-  content: PuzzleContent,
-  frame: PuzzleContentFrame,
+  content: PuzzlePacks,
+  frame: PuzzlePacksFrame,
   puzzle: BundledPuzzle
 ): readonly string[] {
   return solutionStates(content, puzzle).flatMap((state) => {
@@ -89,10 +89,10 @@ test(
     );
     const checked: string[] = [];
     for (const definition of GAME_DEFINITIONS) {
-      const content = definition.puzzleContent;
+      const content = definition.puzzlePacks;
       const frame = GAME_CLIENT_DEFINITIONS.find(
         (client) => client.id === definition.id
-      )?.puzzleContent?.frame;
+      )?.puzzlePacks?.frame;
       if (content === undefined || frame === undefined) continue;
       await definition.turnGame?.rules.prepare?.();
       const puzzles = [

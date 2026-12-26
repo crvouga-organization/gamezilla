@@ -1,8 +1,8 @@
 import type {
   BundledPuzzle,
   BundledPuzzlePack,
-  PuzzleContent,
-} from '@platform/turn-game-shared/puzzle-content';
+  PuzzlePacks,
+} from '@platform/turn-game-shared/game-puzzle-packs';
 import { markWritten } from '@product/moderation-shared/user-written';
 import type { ContentDocument, ContentRevision } from './content-types';
 
@@ -29,7 +29,7 @@ type Shipped = {
 
 function editionOf(input: {
   readonly gameId: string;
-  readonly game: Pick<PuzzleContent, 'rulesVersion'>;
+  readonly game: Pick<PuzzlePacks, 'rulesVersion'>;
   readonly kind: 'puzzle' | 'pack';
   readonly shipped: Shipped;
   readonly publishedAt: string | null;
@@ -71,7 +71,7 @@ function editionOf(input: {
 
 function packEditions(
   gameId: string,
-  game: Pick<PuzzleContent, 'rulesVersion'>,
+  game: Pick<PuzzlePacks, 'rulesVersion'>,
   pack: BundledPuzzlePack,
   ordinal: number
 ) {
@@ -116,7 +116,7 @@ export type BuiltInEditions = {
 
 export function builtInEditions(
   gameId: string,
-  game: Pick<PuzzleContent, 'rulesVersion'>,
+  game: Pick<PuzzlePacks, 'rulesVersion'>,
   packs: readonly BundledPuzzlePack[]
 ): BuiltInEditions {
   const editions = packs.flatMap((pack, ordinal) =>
@@ -130,7 +130,7 @@ export function builtInEditions(
 
 export function starterEditions(
   gameId: string,
-  game: PuzzleContent
+  game: PuzzlePacks
 ): BuiltInEditions {
   return builtInEditions(gameId, game, game.starterPacks ?? []);
 }

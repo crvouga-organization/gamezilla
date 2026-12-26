@@ -133,7 +133,7 @@ test.each([390, 1440])(
 test('play and puzzle statistics remain peers in the supplied catalog order', () => {
   const puzzle: GameMenuChoiceView = {
     screen: 'puzzle',
-    title: 'Solve puzzles',
+    title: 'Puzzle Packs',
   };
   const stats: GameMenuChoiceView = {
     screen: 'stats',
@@ -371,7 +371,7 @@ test('both puzzle destinations show the puzzle-piece artwork', () => {
     place: { screen: 'home' },
     choices: ['puzzle', 'puzzle-library'].map((screen) => ({
       screen,
-      title: 'Solve puzzles',
+      title: 'Puzzle Packs',
     })),
   });
   for (const screen of ['puzzle', 'puzzle-library']) {
