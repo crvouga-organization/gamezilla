@@ -231,12 +231,18 @@ function RecordRow(props: {
     <Entry
       behavior="open"
       title={
-        <HistoryPlayers
-          players={props.record.players}
-          played={props.record.outcome !== null}
-          team={props.record.team}
-          people={props.people}
-        />
+        <>
+          <Show when={props.record.outcome !== 'cancelled'}>
+            <Trans>Replay</Trans>
+            {SEPARATOR}
+          </Show>
+          <HistoryPlayers
+            players={props.record.players}
+            played={props.record.outcome !== null}
+            team={props.record.team}
+            people={props.people}
+          />
+        </>
       }
       description={
         <RecordCaption record={props.record} people={props.people} />
@@ -502,6 +508,12 @@ function HistoryBrowser(props: {
     <HistoryRecords history={props.history} shown={rows} searching />
   );
   const [tips, setTips] = createSignal(false);
+  const shortList = () =>
+    props.history.records.length > 0 &&
+    props.history.records.length < FILTER_FROM &&
+    props.history.controls.filter === 'all' &&
+    !props.history.controls.performance &&
+    !props.history.controls.line;
   return (
     <>
       <Show
@@ -528,6 +540,13 @@ function HistoryBrowser(props: {
           <SavedGamesControl bookmarks={props.history.bookmarks} />
         </Show>
       </Section>
+      <Show when={ready() && shortList()}>
+        <HistoryRecords
+          history={props.history}
+          shown={matches()}
+          searching={searching()}
+        />
+      </Show>
       <HistorySearch history={props.history} tips={tips()} />
       <Show when={ready()} fallback={<SearchProgress />}>
         <Performance
@@ -549,12 +568,14 @@ function HistoryBrowser(props: {
           }
           filters={type.control()}
         >
-          <HistoryGames
-            history={props.history}
-            matches={matches()}
-            searching={searching()}
-            records={records}
-          />
+          <Show when={!shortList()}>
+            <HistoryGames
+              history={props.history}
+              matches={matches()}
+              searching={searching()}
+              records={records}
+            />
+          </Show>
         </Performance>
         <OlderGames
           loading={props.history.loading}

@@ -15,7 +15,7 @@ import type {
 import type { JSX } from '@solidjs/web';
 import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
-import { GameHistoryHomeScreen } from './game-history-home-screen';
+import { GameHistoryHomeScreenView } from './game-history-home-screen-view';
 import { MultiplayerScreen, SHARED_GAME_SCREEN } from './shared-game-screens';
 
 const ContentExperience = deferredComponent(
@@ -122,7 +122,7 @@ function playScreens(
   const back = navigation.showChoices;
   const id = game.shared.id;
   const history = offers('history')
-    ? () => navigation.showOwn(gameHistoryScreen(historyHub(game, offers)))
+    ? () => navigation.showOwn(SHARED_GAME_SCREEN.historyHome)
     : undefined;
   const standings = offersTournaments(offers)
     ? () => navigation.showOwn(SHARED_GAME_SCREEN.tournaments)
@@ -210,51 +210,29 @@ function contentHistory(game: GameClient): boolean {
   return game.puzzleContent !== undefined && game.puzzles === undefined;
 }
 
-function gameHistoryScreen(hub: boolean) {
-  return hub ? SHARED_GAME_SCREEN.historyGames : SHARED_GAME_SCREEN.historyHome;
-}
-
 function historyScreens(
   game: GameClient,
   offers: Offers,
   navigation: GameScreen
 ): readonly SharedScreen[] {
   if (!offers('history')) return [];
-  const id = game.shared.id;
-  if (!historyHub(game, offers))
-    return [
-      {
-        screen: SHARED_GAME_SCREEN.historyHome,
-        Screen: () => (
-          <GameHistory
-            onPlayFriends={() => navigation.show(SHARED_GAME_SCREEN.vsHuman)}
-            gameId={id}
-            onBack={navigation.showChoices}
-          />
-        ),
-      },
-    ];
+  const puzzleStats = game.puzzles
+    ? () => <GameHistoryHomeScreenView onOpen={navigation.show} />
+    : undefined;
+  const Screen = () => (
+    <GameHistory
+      onPlayFriends={() => navigation.show(SHARED_GAME_SCREEN.vsHuman)}
+      gameId={game.shared.id}
+      onBack={navigation.showChoices}
+      puzzleStats={puzzleStats}
+    />
+  );
+  // Existing spaces can still have the old game-only route selected.
   return [
-    {
-      screen: SHARED_GAME_SCREEN.historyHome,
-      Screen: () => (
-        <GameHistoryHomeScreen
-          onOpen={navigation.show}
-          onBack={navigation.showChoices}
-        />
-      ),
-    },
-    {
-      screen: SHARED_GAME_SCREEN.historyGames,
-      Screen: () => (
-        <GameHistory
-          onPlayFriends={() => navigation.show(SHARED_GAME_SCREEN.vsHuman)}
-          gameId={id}
-          onBack={() => navigation.show(SHARED_GAME_SCREEN.historyHome)}
-          backLabel={t`History and stats`}
-        />
-      ),
-    },
+    { screen: SHARED_GAME_SCREEN.historyHome, Screen },
+    ...(puzzleStats
+      ? [{ screen: SHARED_GAME_SCREEN.historyGames, Screen }]
+      : []),
   ];
 }
 
