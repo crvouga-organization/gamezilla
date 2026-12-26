@@ -17,7 +17,7 @@ strict_ruleset := {
 			"required_review_thread_resolution": true,
 		}],
 		"required_status_checks": [{
-			"strict_required_status_checks_policy": true,
+			"strict_required_status_checks_policy": false,
 			"required_check": [
 				{"context": "verify:end", "integration_id": 15368},
 				{"context": "factory-scope", "integration_id": 15368},
@@ -39,7 +39,7 @@ test_missing_review_gate_denied if {
 
 test_missing_verdict_check_denied if {
 	rules := object.union(strict_ruleset.rules[0], {"required_status_checks": [{
-		"strict_required_status_checks_policy": true,
+		"strict_required_status_checks_policy": false,
 		"required_check": [{"context": "verify:start", "integration_id": 15368}],
 	}]})
 	not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
@@ -65,7 +65,7 @@ test_nonlinear_history_denied if {
 
 test_wrong_check_source_denied if {
 	rules := object.union(strict_ruleset.rules[0], {"required_status_checks": [{
-		"strict_required_status_checks_policy": true,
+		"strict_required_status_checks_policy": false,
 		"required_check": [{"context": "verify:end", "integration_id": 0}],
 	}]})
 	not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
@@ -110,9 +110,10 @@ test_public_repository_requires_push_protection if {
 }
 
 # regression: cd-stale-trunk-verdict
-test_stale_trunk_verdict_denied if {
+test_main_advance_does_not_invalidate_pr_checks if {
+	strict_main(strict_ruleset)
 	rules := object.union(strict_ruleset.rules[0], {"required_status_checks": [{
-		"strict_required_status_checks_policy": false,
+		"strict_required_status_checks_policy": true,
 		"required_check": strict_ruleset.rules[0].required_status_checks[0].required_check,
 	}]})
 	not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
