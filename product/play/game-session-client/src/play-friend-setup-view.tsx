@@ -133,6 +133,14 @@ function seatOpens(seat: FrameSetupSeat): boolean {
   );
 }
 
+function seatSharing(session: Props, seat: FrameSetupSeat) {
+  if (seat.reserved || seat.holder.kind !== 'open' || !seat.choices?.invitees)
+    return undefined;
+  return session.phase === 'none' || session.play.canCancel
+    ? session.onShare
+    : undefined;
+}
+
 function SeatIdentity(props: {
   seat: FrameSetupSeat;
   session: Props;
@@ -142,8 +150,7 @@ function SeatIdentity(props: {
     <SetupSeatIdentity
       name={
         <Phrase purpose="name" testId={`game-session-${side()}-person`}>
-          <Show
-            when={props.seat.reserved && props.seat.holder.kind === 'open'}
+          <Switch
             fallback={
               <FrameHolderName
                 holder={props.seat.holder}
@@ -152,13 +159,25 @@ function SeatIdentity(props: {
               />
             }
           >
-            <Show
-              when={props.seat.canSit}
-              fallback={<Trans>Tournament seat</Trans>}
+            <Match
+              when={props.seat.reserved && props.seat.holder.kind === 'open'}
             >
-              <Trans>Your tournament seat</Trans>
-            </Show>
-          </Show>
+              <Show
+                when={props.seat.canSit}
+                fallback={<Trans>Tournament seat</Trans>}
+              >
+                <Trans>Your tournament seat</Trans>
+              </Show>
+            </Match>
+            <Match
+              when={
+                props.session.phase === 'none' &&
+                seatSharing(props.session, props.seat)
+              }
+            >
+              <Trans>Invite a friend</Trans>
+            </Match>
+          </Switch>
         </Phrase>
       }
     >
@@ -391,6 +410,7 @@ function FriendSeatsSection(props: {
           <FrameSeatSection
             session={props.session}
             seat={seat()}
+            onShare={seatSharing(props.session, seat())}
             onClose={() => setOpenSide(null)}
           />
         )}
