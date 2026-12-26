@@ -140,7 +140,7 @@
 [data-quoridor-coordinates] [data-component="Select"] {
   display: grid;
   align-items: center;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(var(--ui-control-size-md), auto) minmax(0, 1fr);
   gap: var(--ui-space-1);
   & [data-component="SelectTrigger"] {
     min-width: var(--ui-control-size-md);
