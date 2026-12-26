@@ -33,10 +33,7 @@ export class DefinedPuzzleGame implements GameDefinition {
       game.id,
       'DefinedPuzzleGame requires a non-empty game id'
     );
-    assert.defined(
-      game.puzzlePacks,
-      'DefinedPuzzleGame requires Puzzle Packs'
-    );
+    assert.defined(game.puzzlePacks, 'DefinedPuzzleGame requires Puzzle Packs');
     this.id = game.id;
     this.puzzlePacks = game.puzzlePacks;
     this.commandRouters = game.own?.commandRouters ?? [];
