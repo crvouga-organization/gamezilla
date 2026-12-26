@@ -122,8 +122,13 @@ function EmailLinkRecovery(props: { form: EmailSignInFormState }): JSX.Element {
       <Show
         when={props.form.resend.failureMessage()}
         fallback={
-          <Narrative purpose="annotation">
-            <Trans>No email after a minute? Check spam, or:</Trans>
+          <Narrative purpose="annotation" update="event">
+            <Show
+              when={props.form.resent()}
+              fallback={<Trans>No email after a minute? Check spam, or:</Trans>}
+            >
+              <Trans>New link sent</Trans>
+            </Show>
           </Narrative>
         }
       >
