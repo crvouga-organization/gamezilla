@@ -150,7 +150,7 @@
       "dependsOn": ["^src"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/biome.shared.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/biome.shared.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/biome-plugins/**",
         "$TURBO_ROOT$/oxlint.config.mts",
         "$TURBO_ROOT$/components.json",
@@ -231,7 +231,7 @@
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/storybook-source-comments.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/stylesheet-config-comments.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/checked-shape.ts",
-        "$TURBO_ROOT$/workspace-tools.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/workspace-tools.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/registered-regression-test.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-path-resolver.ts",
@@ -546,8 +546,7 @@
         ".env.production",
         ".env.production.local",
         "$TURBO_ROOT$/package.json",
-        "$TURBO_ROOT$/lingui.config.ts",
-        "$TURBO_ROOT$/lingui.solid.config.ts"
+        "$TURBO_ROOT$/lingui.config.ts"
       ],
       "outputLogs": "errors-only",
       "outputs": ["dist/**"]

@@ -12,7 +12,7 @@ export const LINGUI_CATALOG_INCLUDE = LINGUI_CATALOG_SOURCES.map(
   (dir) => `<rootDir>/${dir}`
 );
 
-export const LINGUI_JSX_MACRO_PACKAGES = [LINGUI_SOLID_MACRO] as const;
+const RUNTIME = '@platform/lingui-solid-client/runtime';
 
 const fastBabelExtractor =
   'extract' in babelExtractor
@@ -26,7 +26,12 @@ export default defineConfig({
   format: formatter({ origins: true, lineNumbers: false }),
   extractors: [fastBabelExtractor],
   macro: {
-    jsxPackage: [...LINGUI_JSX_MACRO_PACKAGES],
+    jsxPackage: [LINGUI_SOLID_MACRO],
+    jsxRuntime: 'solid',
+  },
+  runtimeConfigModule: {
+    Trans: [RUNTIME, 'Trans'],
+    useLingui: [RUNTIME, 'useLingui'],
   },
   catalogs: [
     {

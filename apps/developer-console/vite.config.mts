@@ -21,7 +21,7 @@ const repoRoot = findWorkspaceRoot(harnessDir);
 const publicDir = resolve(harnessDir, 'public');
 
 const linguiConfig = getConfig({
-  configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
+  configPath: resolve(repoRoot, 'lingui.config.ts'),
 });
 
 const DEV_PORT = Number(process.env['VITE_PORT'] ?? 5174);
