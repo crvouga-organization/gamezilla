@@ -178,18 +178,17 @@ test('a device that keeps changing still gets its first answer, and asks once mo
   const again: string[] = [];
   const ctx = { askAgain: (scope: string) => again.push(scope) };
   const held: Held = { checkpoint: null, changedUnloaded: 'write-1' };
-  for (const _ of [1, 2, 3]) {
+  for (const _ of [1, 2, 3, 4]) {
     const heldWhenAsked = heldForAnswer(entry, held);
     expect(heldWhenAsked).toEqual(held);
     expect(mustAskAgain(ctx, entry, 'stale', { heldWhenAsked })).toBe(true);
   }
-  expect(again).toHaveLength(3);
+  expect(again).toHaveLength(4);
 
   const heldWhenAsked = heldForAnswer(entry, held);
-  expect(heldWhenAsked).toBeUndefined();
+  expect(heldWhenAsked).toEqual(held);
   expect(mustAskAgain(ctx, entry, 'applied', { heldWhenAsked })).toBe(false);
-  expect(again).toHaveLength(4);
-  expect(heldForAnswer(entry, held)).toEqual(held);
+  expect(again).toHaveLength(5);
 });
 
 test('an answer that was asked for before a push undoes nothing when two servers gave out the same checkpoint', async () => {

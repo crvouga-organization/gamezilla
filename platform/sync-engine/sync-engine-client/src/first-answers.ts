@@ -9,12 +9,10 @@ function hasWaitedLongEnough(entry: PendingEntry): boolean {
 }
 
 export function heldForAnswer(
-  entry: PendingEntry,
+  _entry: PendingEntry,
   held: Held | undefined
 ): Held | undefined {
-  return held?.checkpoint === null && hasWaitedLongEnough(entry)
-    ? undefined
-    : held;
+  return held;
 }
 
 export function askedFor(

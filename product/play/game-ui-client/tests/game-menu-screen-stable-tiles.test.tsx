@@ -134,11 +134,12 @@ test('a title with no status is centred in the reserved title + status height', 
   const words = css.slice(wordsStart, css.indexOf('}', wordsStart));
   expect(words).toContain('justify-content: center;');
   expect(words.replace(/\s+/g, ' ')).toContain(
-    'var(--ui-text-title-leading) + var(--ui-text-caption-leading)'
+    'var(--ui-text-title-leading, 1.5rem) + var(--ui-text-caption-leading, 1.25rem)'
   );
-  const emptyStart = css.indexOf('.statusSlot:empty {');
-  expect(emptyStart).toBeGreaterThan(-1);
-  expect(css.slice(emptyStart, css.indexOf('}', emptyStart))).toContain(
-    'display: none;'
+  expect(css).not.toContain('.statusSlot:empty');
+  const slotStart = css.indexOf('.statusSlot {');
+  expect(slotStart).toBeGreaterThan(-1);
+  expect(css.slice(slotStart, css.indexOf('}', slotStart))).toContain(
+    'min-height: var(--ui-text-caption-leading, 1.25rem);'
   );
 });
