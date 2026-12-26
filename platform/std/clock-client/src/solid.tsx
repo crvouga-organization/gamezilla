@@ -71,6 +71,127 @@ export function useOptionalVisibilityPort(): VisibilityPort | undefined {
   return ClockContext.useOptional()?.visibility;
 }
 
+const POST_PAINT_BUDGET_MS = 8;
+
+type PostPaintEntry = {
+  readonly run: () => void;
+  cancelled: boolean;
+};
+
+type PostPaintQueue = {
+  readonly waiting: PostPaintEntry[];
+  readonly due: PostPaintEntry[];
+  frameHandle: number | null;
+  timerHandle: unknown;
+  timerPending: boolean;
+  readonly scheduleFrame: () => void;
+  readonly cancelIdleFrame: () => void;
+  readonly cancelIdleTimer: () => void;
+};
+
+const postPaintQueues = new WeakMap<
+  FramePort,
+  WeakMap<Timers, PostPaintQueue>
+>();
+
+function dropCancelled(list: PostPaintEntry[]): void {
+  for (let limit = list.length; limit > 0; limit--) {
+    if (list[0]?.cancelled !== true) return;
+    list.shift();
+  }
+}
+
+function removeEntry(list: PostPaintEntry[], target: PostPaintEntry): void {
+  const index = list.indexOf(target);
+  if (index !== -1) list.splice(index, 1);
+}
+
+function drainPostPaint(frame: FramePort, queue: PostPaintQueue): void {
+  queue.timerPending = false;
+  queue.timerHandle = undefined;
+  dropCancelled(queue.due);
+  if (queue.due.length === 0) return;
+  frame.beforePostPaint?.();
+  const now = frame.monotonicNow;
+  const startedAt = now?.();
+  try {
+    for (let limit = queue.due.length; limit > 0; limit--) {
+      const entry = queue.due.shift();
+      if (entry === undefined || entry.cancelled) continue;
+      entry.run();
+      dropCancelled(queue.due);
+      if (
+        queue.due.length > 0 &&
+        startedAt !== undefined &&
+        now !== undefined &&
+        now() - startedAt >= POST_PAINT_BUDGET_MS
+      ) {
+        break;
+      }
+    }
+  } finally {
+    dropCancelled(queue.due);
+    if (queue.due.length > 0) queue.scheduleFrame();
+  }
+}
+
+function createPostPaintQueue(
+  frame: FramePort,
+  timers: Timers
+): PostPaintQueue {
+  const queue: PostPaintQueue = {
+    waiting: [],
+    due: [],
+    frameHandle: null,
+    timerHandle: undefined,
+    timerPending: false,
+    scheduleFrame: () => {
+      if (queue.frameHandle !== null) return;
+      if (queue.waiting.length === 0 && queue.due.length === 0) return;
+      queue.frameHandle = frame.request(onPaint);
+    },
+    cancelIdleFrame: () => {
+      if (queue.frameHandle === null) return;
+      if (queue.waiting.length > 0 || queue.due.length > 0) return;
+      frame.cancel(queue.frameHandle);
+      queue.frameHandle = null;
+    },
+    cancelIdleTimer: () => {
+      if (!queue.timerPending || queue.due.length > 0) return;
+      timers.clearTimeout(queue.timerHandle);
+      queue.timerHandle = undefined;
+      queue.timerPending = false;
+    },
+  };
+  const onPaint = (): void => {
+    queue.frameHandle = null;
+    for (const entry of queue.waiting.splice(0, queue.waiting.length)) {
+      if (!entry.cancelled) queue.due.push(entry);
+    }
+    dropCancelled(queue.due);
+    if (queue.due.length === 0 || queue.timerPending) return;
+    queue.timerPending = true;
+    queue.timerHandle = timers.setTimeout(
+      () => drainPostPaint(frame, queue),
+      0
+    );
+  };
+  return queue;
+}
+
+function postPaintQueueFor(frame: FramePort, timers: Timers): PostPaintQueue {
+  let byTimers = postPaintQueues.get(frame);
+  if (byTimers === undefined) {
+    byTimers = new WeakMap();
+    postPaintQueues.set(frame, byTimers);
+  }
+  const existing = byTimers.get(timers);
+  if (existing !== undefined) return existing;
+  const created = createPostPaintQueue(frame, timers);
+  byTimers.set(timers, created);
+  return created;
+}
+
 export function afterPaint(
   frame: FramePort | undefined,
   timers: Timers,
@@ -80,15 +201,18 @@ export function afterPaint(
     run();
     return () => undefined;
   }
-  let stop = (): void => frame.cancel(request);
-  const request = frame.request(() => {
-    const handle = timers.setTimeout(() => {
-      frame.beforePostPaint?.();
-      run();
-    }, 0);
-    stop = () => timers.clearTimeout(handle);
-  });
-  return () => stop();
+  const queue = postPaintQueueFor(frame, timers);
+  const entry: PostPaintEntry = { run, cancelled: false };
+  queue.waiting.push(entry);
+  queue.scheduleFrame();
+  return () => {
+    if (entry.cancelled) return;
+    entry.cancelled = true;
+    removeEntry(queue.waiting, entry);
+    removeEntry(queue.due, entry);
+    queue.cancelIdleTimer();
+    queue.cancelIdleFrame();
+  };
 }
 
 export function useShownChoice() {

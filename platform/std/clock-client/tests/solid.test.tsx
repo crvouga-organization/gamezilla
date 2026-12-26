@@ -155,4 +155,36 @@ describe('afterPaint beforePostPaint hook', () => {
     afterPaint(frame, harness.timers, () => order.push('sync'));
     expect(order).toEqual(['sync']);
   });
+
+  test('yields remaining afterPaint callbacks to the next paint once a frame exceeds its 8 ms budget', () => {
+    const harness = createHarnessClock();
+    const { frame: base, paint } = createControlledFramePort();
+    let nowMs = 100;
+    const events: string[] = [];
+    const frame: FramePort = {
+      ...base,
+      monotonicNow: () => nowMs,
+      beforePostPaint: () => events.push('before'),
+    };
+    afterPaint(frame, harness.timers, () => {
+      events.push('heavy-1');
+      nowMs += 12;
+    });
+    afterPaint(frame, harness.timers, () => {
+      events.push('fast-2');
+      nowMs += 2;
+    });
+    afterPaint(frame, harness.timers, () => {
+      events.push('fast-3');
+      nowMs += 2;
+    });
+
+    paint();
+    harness.clock.advance(0);
+    expect(events).toEqual(['before', 'heavy-1']);
+
+    paint();
+    harness.clock.advance(0);
+    expect(events).toEqual(['before', 'heavy-1', 'before', 'fast-2', 'fast-3']);
+  });
 });
