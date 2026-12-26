@@ -9,8 +9,6 @@ import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schem
 import {
   AST_MUTATION_SQL,
   LOCAL_WRITE_CAPTURE,
-} from './deferred-mutation-modules';
-import {
   type MutationRegistrySource,
   peekMutationRegistry,
   resolveMutationRegistry,

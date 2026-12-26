@@ -2,7 +2,10 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
-import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import {
+  prepareSqliteProgram,
+  transactionPrograms,
+} from '@platform/sql-client-shared/statements';
 import type { QueryChannelsCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   subscribeTables,
@@ -14,7 +17,6 @@ import {
   readHeldTopics,
   type TableTopics,
 } from './attach-push-held-rows';
-import { prepareSqliteProgram } from './program-prepare';
 import type { PushSubscriptions } from './push-subscriptions';
 import type { ActiveSubscription } from './subscription-runtime';
 

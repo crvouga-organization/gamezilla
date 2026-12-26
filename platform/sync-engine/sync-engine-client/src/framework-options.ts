@@ -1,7 +1,15 @@
+import { deferredModule } from '@platform/async-shared/deferred';
 import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
 import type { CreateLocalSyncEngineOptions } from './sync-engine-port';
+
+export const LOCAL_WRITE_CAPTURE = deferredModule(
+  () => import('@platform/sync-engine-shared/write-capture')
+);
+export const AST_MUTATION_SQL = deferredModule(
+  () => import('@platform/sync-engine-shared/wrap-mutation-db')
+);
 
 export type MutationRegistrySource =
   | MutationRegistry

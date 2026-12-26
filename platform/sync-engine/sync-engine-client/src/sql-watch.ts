@@ -4,9 +4,9 @@ import type {
   WatchProgram,
 } from '@platform/sql-client-shared/interface';
 import { queryProjector } from '@platform/sql-client-shared/interface';
+import { prepareSqliteProgram } from '@platform/sql-client-shared/statements';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import { errorChainMessageMatches } from '@platform/sync-engine-shared/error-cause-chain';
-import { prepareSqliteProgram } from './program-prepare';
 import { WatchRows } from './sql-watch-rows';
 import type { TableChangeBus } from './table-change-bus';
 

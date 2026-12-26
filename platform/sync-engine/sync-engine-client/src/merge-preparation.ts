@@ -6,6 +6,9 @@ import type {
 } from '@platform/sql-client-shared/interface';
 import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
 import {
+  type ProgramPrepareInput,
+  preparedProgramEntry,
+  prepareSqliteProgram,
   transactionProgramPreparers,
   transactionPrograms,
 } from '@platform/sql-client-shared/statements';
@@ -32,11 +35,6 @@ import {
   invalidateOptimisticPeerCache,
   peerEmptyProbe,
 } from './optimistic-peer-rows';
-import {
-  type ProgramPrepareInput,
-  preparedProgramEntry,
-  prepareSqliteProgram,
-} from './program-prepare';
 import type { RowPush } from './scope-progress';
 
 export type { ProgramPrepareInput };

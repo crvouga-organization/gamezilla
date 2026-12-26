@@ -32,10 +32,7 @@ import {
   storeLocalRefusal,
   writeQueuedMutation,
 } from './apply-queued-mutation';
-import {
-  AST_MUTATION_SQL,
-  LOCAL_WRITE_CAPTURE,
-} from './deferred-mutation-modules';
+import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './framework-options';
 import { bindTxToDb } from './merge-upsert';
 import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
