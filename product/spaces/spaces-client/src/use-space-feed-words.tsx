@@ -6,9 +6,9 @@ import {
   spaceFeedPeople,
 } from '@product/spaces-shared/space-feed';
 import type { SpaceEvent } from '@product/ui-records-client/history';
-import { type Accessor, createMemo } from 'solid-js';
+import type { Accessor } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
-import { useSpacePeople } from './use-space-people';
+import { useSpaceNames } from './use-space-people';
 
 export type SpaceFeedLine = {
   readonly text: string;
@@ -229,12 +229,8 @@ export function useSpaceFeedWords(
   const { t } = useLingui();
   const myId = useMyId();
   const games = useGamesRegistry();
-  const ids = createMemo(() => [
-    ...new Set(items().flatMap((item) => spaceFeedPeople(item))),
-  ]);
-  const people = useSpacePeople(ids);
-  const names = createMemo(
-    () => new Map(people().map((person) => [person.id, person.name]))
+  const names = useSpaceNames(() =>
+    items().flatMap((item) => spaceFeedPeople(item))
   );
   const who = (id: string | null): string => {
     if (id === null) return t`Someone`;

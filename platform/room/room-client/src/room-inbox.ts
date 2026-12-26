@@ -25,6 +25,7 @@ import type { Receipts } from './room-receipt';
 
 const MAX_BUFFERED_FRAMES = 256;
 const ROOM_WORK_TIMEOUT_MS = 1000;
+const RECOVERY_BATCH = 16;
 
 type Remote = ActorRef<Work, Projection, never>;
 type Options = {
@@ -45,10 +46,16 @@ export class RoomInbox {
   private known = new Set<QueuedCommand>();
   private timer: unknown = null;
   private disabled = false;
+  private recovery: unknown = null;
   private busy = false;
   private readonly frames = new Set<ServerToClientWire>();
   constructor(private readonly options: Options) {}
   receive(frame: ServerToClientWire) {
+    if (this.recovery !== null) {
+      this.frames.add(frame);
+      if (this.frames.size > MAX_BUFFERED_FRAMES) this.recover(1);
+      return;
+    }
     if (this.disabled || (!this.busy && !stateFrame(frame)))
       return this.local(frame);
     this.frames.add(frame);
@@ -58,6 +65,7 @@ export class RoomInbox {
   reset() {
     this.stop();
     this.frames.clear();
+    this.finishRecovery();
   }
   private stop() {
     assert.ok(
@@ -80,10 +88,27 @@ export class RoomInbox {
     assert.ok(this.frames.size > 0, 'fallback requires pending frames');
     this.disabled = true;
     this.stop();
+    if (this.frames.size === 1) return this.recover(1);
+    this.recovery = this.options.timers.setInterval(
+      () => this.recover(RECOVERY_BATCH),
+      1
+    );
+    this.recover(RECOVERY_BATCH);
+  }
+  private finishRecovery() {
+    if (this.recovery !== null)
+      this.options.timers.clearInterval(this.recovery);
+    this.recovery = null;
+  }
+  private recover(limit: number) {
+    const start = this.options.clock.now();
+    let count = 0;
     for (const frame of this.frames) {
       this.frames.delete(frame);
-      this.options.local(frame);
+      this.local(frame);
+      if (++count >= limit || this.options.clock.now() - start >= 1) break;
     }
+    if (this.frames.size === 0) this.finishRecovery();
   }
   private open() {
     assert.ok(!this.disabled, 'disabled room actor cannot open');

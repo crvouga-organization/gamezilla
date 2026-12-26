@@ -521,3 +521,51 @@ test.each([true, false])(
     }
   }
 );
+
+test('room worker overflow drains in order across ticks, preserving arrivals and releasing recovery on close', async () => {
+  const uninstall = installRoomWorker(true);
+  const rig = await openTestRoom('test-room');
+  const { room, deliver, clock } = rig;
+  function commit(seq: number) {
+    deliver({ v: 1, kind: 'committed', entries: [{ seq, event: TICK_EVENT }] });
+  }
+  try {
+    deliver(welcomeFrame);
+    for (let seq = 2; seq <= 257; seq++) commit(seq);
+    expect(room.history.read()).toHaveLength(16);
+    commit(258);
+    expect(room.history.read()).toHaveLength(16);
+    clock.advance(1);
+    expect(room.history.read()).toHaveLength(32);
+    for (let tick = 0; tick < 16; tick++) clock.advance(1);
+    expect(room.history.read()).toHaveLength(258);
+    expect(room.confirmed.read()[countKey]).toBe(258);
+    commit(259);
+    expect(room.history.read()).toHaveLength(259);
+  } finally {
+    room.close();
+    uninstall();
+  }
+});
+
+test('closing during a stalled room recovery cancels the remaining buffered frames', async () => {
+  const uninstall = installRoomWorker(true);
+  const { room, deliver, clock } = await openTestRoom('test-room');
+  try {
+    deliver(welcomeFrame);
+    for (let seq = 2; seq <= 96; seq++)
+      deliver({
+        v: 1,
+        kind: 'committed',
+        entries: [{ seq, event: TICK_EVENT }],
+      });
+    clock.advance(1000);
+    expect(room.history.read()).toHaveLength(16);
+    room.close();
+    clock.advance(1000);
+    expect(room.history.read()).toHaveLength(16);
+  } finally {
+    room.close();
+    uninstall();
+  }
+});

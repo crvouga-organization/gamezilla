@@ -4,6 +4,7 @@ type Defer = (run: () => void) => () => void;
 type Input = {
   readonly hold: () => () => void;
   readonly interact: () => void;
+  readonly limited: () => boolean;
 };
 const current: { defer?: Defer; input?: Input } = {};
 

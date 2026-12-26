@@ -1,8 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
-import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
+import sql, { bulk } from '@platform/sql-shared/sql';
 import * as sync from '@platform/sync-engine-client/sync-engine-context';
-import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   createTurnGames,
   type GameSide,
@@ -15,9 +14,9 @@ import {
 import { useGameRecords } from '@product/game-session-client/use-game-records';
 import * as room from '@product/spaces-client/use-space-room-selector';
 import * as turn from '@product/turn-game-client/turn-games-context';
-import { createRoot, flush } from 'solid-js';
+import { createRoot } from 'solid-js';
+import { readingFrom } from './history-sql';
 import { raceGame } from './reference-race-game';
-import { pendingSyncEngine } from './synced-clock-fixture';
 
 const NEWEST_FIRST: readonly {
   readonly outcome: string;
@@ -53,31 +52,6 @@ async function playedGames() {
   await db.run(sql`INSERT INTO chess_multiplayer_games (id, outcome, winners, fen, updated_at)
     VALUES ${bulk(NEWEST_FIRST.map(({ outcome }, age) => [outcome, outcome.includes(',') ? 'draw' : outcome, outcome.includes(',') ? outcome : null, rules.initial(), `2026-12-0${9 - age}`]))}`);
   return db;
-}
-
-function readingFrom(db: SyncEngine['db']) {
-  const reads = new Set<() => Promise<void>>();
-  const watch = <T extends Record<string, unknown>>(query: Sql<T>) => {
-    let rows: readonly T[] | null = null;
-    return {
-      getSnapshot: () => rows ?? [],
-      getHydrated: () => rows !== null,
-      subscribe: (changed: () => void) => {
-        const refresh = async () => {
-          rows = await db.query(query);
-          changed();
-        };
-        reads.add(refresh);
-        return () => reads.delete(refresh);
-      },
-    };
-  };
-  const engine: SyncEngine = { ...pendingSyncEngine(), watch };
-  const settled = async () => {
-    await Promise.all(Array.from(reads, (read) => read()));
-    flush();
-  };
-  return { engine, settled };
 }
 
 test('the history of matched games names everybody who shared a victory and calls it won for them alone', async () => {

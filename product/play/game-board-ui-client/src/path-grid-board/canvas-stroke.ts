@@ -1,6 +1,7 @@
 import type { PathGridBoardProps } from '../path-grid-pointer';
 import {
   activeBounds,
+  type Background,
   type BackgroundPainter,
   type CanvasPalette,
   type DirtyRect,
@@ -159,8 +160,6 @@ function renderAll(
     } catch {
       state.background.dispose();
       drawBackground(ctx, frame, pal);
-    } finally {
-      bitmap.close();
     }
   } else drawBackground(ctx, frame, pal);
   const activeStyle = frame.styles.get(frame.pairId);
@@ -358,11 +357,60 @@ type Size = {
   lastCols: number;
   lastRows: number;
 };
+function samePaths(
+  before: LiveStrokeFrame['paths'],
+  after: LiveStrokeFrame['paths'],
+  skip?: string
+) {
+  if (before === after) return true;
+  if (before.length !== after.length) return false;
+  return before.every((path, i) => {
+    const next = after[i];
+    if (!next || next.pairId !== path.pairId) return false;
+    return path.pairId === skip || next.cells === path.cells;
+  });
+}
+
+function sameLayer(a: LiveStrokeFrame, b: LiveStrokeFrame) {
+  if (a === b) return true;
+  if (
+    a.pairId !== b.pairId ||
+    a.styles !== b.styles ||
+    a.showSevered !== b.showSevered
+  )
+    return false;
+  if (!samePaths(a.paths, b.paths, a.pairId)) return false;
+  if (a.showSevered && !samePaths(a.severed, b.severed)) return false;
+  if (a.connected === b.connected) return true;
+  return b.paths.every(
+    ({ pairId }) =>
+      pairId === b.pairId || a.connected.has(pairId) === b.connected.has(pairId)
+  );
+}
+
+function matchesSize(layer: Background, palette: CanvasPalette, size: Size) {
+  return (
+    layer.width === size.lastWidth &&
+    layer.height === size.lastHeight &&
+    layer.columns === size.lastCols &&
+    layer.rows === size.lastRows &&
+    layer.palette === palette
+  );
+}
+
+function eligible(frame: LiveStrokeFrame, size: Size) {
+  return (
+    frame.paths.length >= 15 &&
+    size.lastWidth <= 4096 &&
+    size.lastHeight <= 4096
+  );
+}
+
 export function createBackground(
   start: (() => BackgroundPainter | null) | undefined
 ) {
   let actor: BackgroundPainter | null | undefined;
-  let target: LiveStrokeFrame | undefined;
+  let target: Background | undefined;
   let misses = 0;
   let ready: ImageBitmap | undefined;
   function clear() {
@@ -376,41 +424,40 @@ export function createBackground(
     actor = null;
   }
   function prepare(frame: LiveStrokeFrame, palette: CanvasPalette, size: Size) {
-    clear();
     if (
-      frame.paths.length < 15 ||
-      size.lastWidth > 4096 ||
-      size.lastHeight > 4096
+      target &&
+      matchesSize(target, palette, size) &&
+      sameLayer(target.frame, frame)
     )
       return;
+    clear();
+    if (!eligible(frame, size)) return;
     if (actor === undefined) actor = start?.() ?? null;
     if (!actor || actor.pending()) return;
-    target = frame;
-    void actor
-      .ask({
-        width: size.lastWidth,
-        height: size.lastHeight,
-        columns: size.lastCols,
-        rows: size.lastRows,
-        palette,
-        frame: { ...frame, active: [] },
-      })
-      .then((bitmap) => {
-        if (target === frame) ready = bitmap;
-        else {
-          bitmap.close();
-          if (++misses >= 4) dispose();
-        }
-      }, dispose);
+    const request = {
+      width: size.lastWidth,
+      height: size.lastHeight,
+      columns: size.lastCols,
+      rows: size.lastRows,
+      palette,
+      frame: { ...frame, active: [] },
+    };
+    target = request;
+    void actor.ask(request).then((bitmap) => {
+      if (target === request) ready = bitmap;
+      else {
+        bitmap.close();
+        if (++misses >= 4) dispose();
+      }
+    }, dispose);
   }
   function take(frame: LiveStrokeFrame) {
-    const bitmap = target === frame ? ready : undefined;
-    if (bitmap) {
-      ready = undefined;
-      misses = 0;
+    if (target && sameLayer(target.frame, frame)) {
+      if (ready) misses = 0;
+      return ready;
     }
     clear();
-    return bitmap;
+    return undefined;
   }
   return { prepare, take, clear, dispose };
 }

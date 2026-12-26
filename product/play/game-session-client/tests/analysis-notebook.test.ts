@@ -5,6 +5,7 @@ import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import { createComponent, flush } from 'solid-js';
 import { notebookKey, useAnalysisNotebook } from '../src/analysis-notebook';
+import { readDueGames } from '../src/notebook-queue';
 
 afterEach(cleanup);
 const attr = asKeyword('game.analysis/variations');
@@ -462,4 +463,37 @@ test('malformed note maps and invalid keys do not hide valid comments or lines',
   const restored = mount(kv);
   await restored.settle();
   expect(restored.entries()).toEqual([first, second]);
+});
+
+test('save, review and removal invalidate a warm archive including previously empty games', async () => {
+  const kv = new KvImplInMemory();
+  const owner = 'alice';
+  const gameId = 'example';
+  const book = mount(kv, owner, JSON.stringify([gameId, '0']));
+  const ids = Array.from({ length: 60 }, (_, i) => String(i));
+  const read = (now: number) =>
+    readDueGames(kv, {
+      timers: { setTimeout: queueMicrotask },
+      ids,
+      owner,
+      gameId,
+      now,
+      cancelled: () => false,
+    });
+  await book.settle();
+  expect((await read(1)).games).toEqual([]);
+  book.save(first);
+  await book.settle();
+  book.record(first, 'white', 'clean', 10);
+  await book.settle();
+  const scheduled = await read(10);
+  expect(scheduled.next).toBe(86_400_010);
+  const due = await read(scheduled.next);
+  expect(due.games).toEqual([{ id: '0', due: scheduled.next, count: 1 }]);
+  book.record(first, 'white', 'clean', scheduled.next);
+  await book.settle();
+  expect((await read(scheduled.next)).next).toBeGreaterThan(scheduled.next);
+  book.remove(first);
+  await book.settle();
+  expect((await read(Number.MAX_SAFE_INTEGER)).games).toEqual([]);
 });

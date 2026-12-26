@@ -291,3 +291,40 @@ test('warm modules use spare capacity, and pressure drains leases without interr
   pool.dispose();
   expect(closed).toHaveLength(3);
 });
+
+test('only sustained pressure retires the final idle worker and never an active lease', async () => {
+  const { clock, timers } = createHarnessClock();
+  const closed: number[] = [];
+  let next = 0;
+  const pool = actorPool({
+    timers,
+    limit: 2,
+    backlog: 2,
+    idleMs: 15000,
+    pressureIdleMs: 2000,
+    open: () => ({ id: ++next }),
+    close: (slot) => closed.push(slot.id),
+  });
+  const signal = new AbortController().signal;
+  const first = await pool.acquire(signal);
+  first.release(true);
+  pool.setPressure(true);
+  clock.advance(1999);
+  pool.setPressure(false);
+  clock.advance(2001);
+  expect(closed).toEqual([]);
+  pool.setPressure(true);
+  clock.advance(1000);
+  const held = await pool.acquire(signal);
+  clock.advance(3000);
+  expect(closed).toEqual([]);
+  held.release(true);
+  clock.advance(2000);
+  expect(closed).toEqual([1]);
+  expect(pool.stats().idle).toBe(0);
+  const fresh = await pool.acquire(signal);
+  expect(fresh.resource.id).toBe(2);
+  fresh.release(true);
+  pool.dispose();
+  expect(clock.pendingOneShotCount()).toBe(0);
+});

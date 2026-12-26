@@ -2,6 +2,7 @@ import {
   useClock,
   useOptionalFramePort,
   useOptionalVisibilityPort,
+  useTimers,
 } from '@platform/clock-client/solid';
 import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
@@ -58,6 +59,7 @@ type PresentationWiring = {
   readonly current: Accessor<MultiplayerGame>;
   readonly rules: TurnGames;
   readonly clock: ReturnType<typeof useClock>;
+  readonly timers: ReturnType<typeof useTimers>;
   readonly framePort: ReturnType<typeof useOptionalFramePort>;
   readonly visibilityPort: ReturnType<typeof useOptionalVisibilityPort>;
   readonly online: Accessor<boolean>;
@@ -81,6 +83,7 @@ function connectPresentation(wiring: PresentationWiring): () => void {
     current,
     rules,
     clock,
+    timers,
     framePort,
     visibilityPort,
     online,
@@ -102,6 +105,7 @@ function connectPresentation(wiring: PresentationWiring): () => void {
     gameId,
     simulation: definition,
     clock,
+    timers,
     ...(framePort === undefined ? {} : { frames: framePort }),
     ...(visibilityPort === undefined ? {} : { visibility: visibilityPort }),
     generation: () => executionGeneration(acceptedRoom()?.execution),
@@ -136,6 +140,15 @@ function ownedMatchedSides(
   );
 }
 
+function usePresentationPorts() {
+  return {
+    clock: useClock(),
+    timers: useTimers(),
+    framePort: useOptionalFramePort(),
+    visibilityPort: useOptionalVisibilityPort(),
+  };
+}
+
 export function useMatchedSimulation(
   current: Accessor<MultiplayerGame>,
   room: Accessor<MatchRoomClient | null>,
@@ -143,9 +156,7 @@ export function useMatchedSimulation(
   online: Accessor<boolean>
 ) {
   const registry = useTurnRules();
-  const clock = useClock();
-  const framePort = useOptionalFramePort();
-  const visibilityPort = useOptionalVisibilityPort();
+  const ports = usePresentationPorts();
   const [shown, setShown] = createSignal<SimulationPresentation>(
     idlePresentation(),
     { equals: samePresentation }
@@ -176,9 +187,7 @@ export function useMatchedSimulation(
         live,
         current,
         rules,
-        clock,
-        framePort,
-        visibilityPort,
+        ...ports,
         online,
         link,
         setShown,

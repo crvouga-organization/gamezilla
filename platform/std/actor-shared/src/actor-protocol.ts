@@ -44,6 +44,7 @@ export type ActorDefinition<I, O, E = never> = {
   readonly name: string;
   readonly input: (value: unknown) => value is I;
   readonly output: (value: unknown) => value is O;
+  readonly concurrency?: number;
   readonly transferOutput?: (output: O) => readonly Transferable[];
   readonly event?: (value: unknown) => value is E;
   readonly create: (

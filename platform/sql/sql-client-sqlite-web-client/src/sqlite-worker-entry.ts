@@ -10,6 +10,7 @@ import {
 } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
 import type { Sqlite3Static } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
 import type { SqliteWorkerPort } from '@platform/sql-client-sqlite-web-shared/protocol';
+import type { LoadWatchProgram } from '@platform/sql-client-sqlite-web-shared/query-projection';
 import type { SqliteWorkerBackend } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
 import { createSqliteWorkerHost } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
 import { attachInitializingSqliteWorkerHost } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-startup';
@@ -40,6 +41,13 @@ async function runProgram(
   return loaded.run(tx, program.input);
 }
 
+const loadWatch: LoadWatchProgram = async ({ module, name }) => {
+  const loaded: {
+    watchProjection?: (name: string) => Awaited<ReturnType<LoadWatchProgram>>;
+  } = await import(sqliteProgramUrl(module));
+  return loaded.watchProjection?.(name);
+};
+
 const workerScope: SqliteWorkerPort = globalThis;
 
 if (typeof globalThis.addEventListener === 'function') {
@@ -54,5 +62,5 @@ if (typeof globalThis.addEventListener === 'function') {
 attachInitializingSqliteWorkerHost(workerScope, async () => {
   Reflect.set(globalThis, 'sqlite3ApiConfig', SQLITE_WORKER_API_CONFIG);
   const sqlite3 = await sqlite3InitModule();
-  return createSqliteWorkerHost(pickBackend(sqlite3), runProgram);
+  return createSqliteWorkerHost(pickBackend(sqlite3), runProgram, loadWatch);
 });

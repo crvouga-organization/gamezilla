@@ -1,4 +1,4 @@
-import type { Clock } from '@platform/clock-shared/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import {
   type FrameScheduler,
@@ -20,6 +20,7 @@ type PresentationOptions = {
   readonly gameId?: string;
   readonly simulation: RegisteredSimulation;
   readonly clock: Clock;
+  readonly timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
   readonly frames?: FrameScheduler;
   readonly visibility?: PresentationVisibility;
   readonly framed?: (intervalMs: number, workMs: number) => void;
@@ -44,12 +45,13 @@ function startPresentationLoop(
   replica: SimulationReplica,
   refresh: () => void,
   dispatch: SimulationDispatch
-): () => void {
+) {
   let previous: SimulationPresentation | undefined;
   dispatch.setVisible(options.visibility?.isVisible() ?? true);
   return observeLivePosition({
     frames: options.frames,
     ...(options.visibility !== undefined && { visibility: options.visibility }),
+    ...(options.timers !== undefined && { timers: options.timers }),
     ...(options.framed !== undefined && {
       framed: options.framed,
       now: options.frames?.monotonicNow ?? (() => options.clock.now()),
@@ -59,6 +61,12 @@ function startPresentationLoop(
       !shown.stale &&
       !options.watching() &&
       (options.seated?.() ?? true),
+    continuous: (shown) => !shown.paused && !shown.stale,
+    wakeAfterMs: () =>
+      Math.min(
+        dispatch.healthCheckInMs(),
+        previous?.stale ? Infinity : Math.max(0, replica.freshForMs() + 1)
+      ),
     refresh,
     release: () => {
       dispatch.setVisible(false);
@@ -100,7 +108,10 @@ export function samePresentation(
 }
 
 export function connectSimulationPresentation(options: PresentationOptions) {
+  let wakeLoop: () => void = () => {};
+  const wake = () => wakeLoop();
   const replica = new SimulationReplica({
+    wake,
     simulation: options.simulation,
     clock: options.clock,
     send: (message): string | null => dispatch.send(message),
@@ -109,35 +120,42 @@ export function connectSimulationPresentation(options: PresentationOptions) {
     ...(options.onDevice === undefined ? {} : { onDevice: options.onDevice }),
     watching: options.watching,
   });
-  const dispatch = new SimulationDispatch(options, replica);
-  const unsubscribe = options.subscribeSignal((message) =>
-    dispatch.receive(message)
-  );
+  const dispatch = new SimulationDispatch({ ...options, wake }, replica);
+  const unsubscribe = options.subscribeSignal((message) => {
+    dispatch.receive(message);
+    wakeLoop();
+  });
   const synced: Synced = {
     generation: options.generation(),
     ready: options.isReady(),
   };
   const refresh = () => {
     const generation = options.generation();
-    if (generation === undefined || !options.isReady()) return;
+    if (generation === undefined || !options.isReady()) {
+      wakeLoop();
+      return;
+    }
     synced.generation = generation;
     synced.ready = true;
     dispatch.reset();
     replica.resynchronize();
     options.send(RequestSimulationSnapshot({ version: 1 }));
     dispatch.warm();
+    wakeLoop();
   };
   const unsubscribeRoom = subscribeSimulationRoom(
     options,
     { replica, synced, dispatch },
-    refresh
+    refresh,
+    wake
   );
-  const stopFrames = startPresentationLoop(options, replica, refresh, dispatch);
+  const frames = startPresentationLoop(options, replica, refresh, dispatch);
+  wakeLoop = frames.wake;
   return {
     replica,
     refresh,
     dispose: () => {
-      stopFrames();
+      frames();
       unsubscribe();
       unsubscribeRoom();
       dispatch.reset();
@@ -153,7 +171,8 @@ function subscribeSimulationRoom(
     readonly synced: Synced;
     readonly dispatch: SimulationDispatch;
   },
-  refresh: () => void
+  refresh: () => void,
+  wake: () => void
 ): () => void {
   const { replica, synced, dispatch } = view;
   return options.subscribeRoom(() => {
@@ -167,5 +186,6 @@ function subscribeSimulationRoom(
       dispatch.reset();
       replica.reset();
     } else if (invalidated || replica.isStale()) refresh();
+    wake();
   });
 }

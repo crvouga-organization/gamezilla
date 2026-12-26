@@ -3,6 +3,7 @@ import { actorEntry, installActorHost } from '@platform/actor-shared/actor';
 import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { browserSyncFetch, syncPost } from '@platform/browser-client/sync-post';
 
+const queryUrl = 'https://example.test/api/query';
 const url = 'https://example.test/api/mutations';
 const init = {
   method: 'POST',
@@ -12,9 +13,11 @@ const init = {
 
 function setup(send: Parameters<typeof syncPost>[0]) {
   const direct: unknown[] = [];
+  let opened = 0;
   const ready = Promise.withResolvers<void>();
   const actor = actorEntry(syncPost(send));
   const uninstall = installActorHost(() => {
+    opened++;
     const [client, worker] = localPorts();
     actor(worker);
     return {
@@ -39,6 +42,7 @@ function setup(send: Parameters<typeof syncPost>[0]) {
   });
   return {
     direct,
+    opened: () => opened,
     send: service.fetch,
     prepare() {
       service.warm();
@@ -95,6 +99,7 @@ test('an active request can be cancelled without queuing unrelated writes behind
   const started = Promise.withResolvers<void>();
   const cancelled = Promise.withResolvers<void>();
   using fixture = setup(async (_, options) => {
+    if (options?.body === 'unrelated') return Response.json('remote');
     options?.signal?.addEventListener('abort', () => cancelled.resolve());
     started.resolve();
     await cancelled.promise;
@@ -104,7 +109,10 @@ test('an active request can be cancelled without queuing unrelated writes behind
   const controller = new AbortController();
   const pending = fixture.send(url, { ...init, signal: controller.signal });
   await started.promise;
-  expect(await (await fixture.send(url, init)).json()).toBe('direct');
+  expect(
+    await (await fixture.send(url, { ...init, body: 'unrelated' })).json()
+  ).toBe('remote');
+  expect(fixture.direct).toEqual([url]);
   controller.abort();
   await expect(pending).rejects.toThrow();
   await cancelled.promise;
@@ -121,4 +129,76 @@ test('repeated warmup sends no traffic and routes the first eligible POST throug
   expect(await (await fixture.send(url, init)).json()).toBe('remote');
   expect(requests).toBe(1);
   expect(fixture.direct).toEqual([]);
+});
+
+test('one warm sync actor runs independent posts, caps concurrency and skips cancelled queued reads', async () => {
+  const release = Promise.withResolvers<void>();
+  const active = Promise.withResolvers<void>();
+  const seen: string[] = [];
+  using fixture = setup(async (_input, options) => {
+    const id = String(options?.body);
+    seen.push(id);
+    if (seen.length === 6) active.resolve();
+    await release.promise;
+    return Response.json(id);
+  });
+  await fixture.prepare();
+  const pending = Array.from({ length: 6 }, (_, i) =>
+    fixture.send(queryUrl, { ...init, body: String(i) })
+  );
+  await active.promise;
+  const controller = new AbortController();
+  const cancelled = fixture.send(queryUrl, {
+    ...init,
+    body: 'cancelled',
+    signal: controller.signal,
+  });
+  const seventh = fixture.send(url, { ...init, body: 'write' });
+  controller.abort();
+  await expect(cancelled).rejects.toThrow();
+  expect(seen).toHaveLength(6);
+  release.resolve();
+  await Promise.all(pending);
+  expect(await (await seventh).json()).toBe('write');
+  expect(seen).toEqual(['0', '1', '2', '3', '4', '5', 'write']);
+  expect(fixture.direct).toEqual([]);
+  expect(fixture.opened()).toBe(1);
+});
+
+test('concurrent replies retain per-request credentials and are correlated out of order', async () => {
+  const release = Promise.withResolvers<void>();
+  using fixture = setup(async (_input, options) => {
+    const tag = new Headers(options?.headers).get('authorization');
+    if (tag === 'first') await release.promise;
+    return Response.json(tag);
+  });
+  await fixture.prepare();
+  const post = (tag: string) =>
+    fixture.send(queryUrl, {
+      ...init,
+      headers: { ...init.headers, authorization: tag },
+    });
+  const first = post('first');
+  const second = post('second');
+  expect(await (await second).json()).toBe('second');
+  release.resolve();
+  expect(await (await first).json()).toBe('first');
+  expect(fixture.direct).toEqual([]);
+});
+
+test('unsupported actor host falls back direct without retrying', async () => {
+  const direct: unknown[] = [];
+  const uninstall = installActorHost(() => null);
+  try {
+    const service = browserSyncFetch(async (input) => {
+      direct.push(input);
+      return Response.json('direct');
+    });
+    await service.warm();
+    expect(await (await service.fetch(url, init)).json()).toBe('direct');
+    expect(direct).toEqual([url]);
+    service.dispose();
+  } finally {
+    uninstall();
+  }
 });

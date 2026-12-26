@@ -32,15 +32,12 @@ import {
 import { flattenPages } from './sql-watch-rows';
 import { useSyncEngineInstance } from './sync-engine-context';
 import type { SqlWatchSubscription } from './sync-engine-port';
+import { watchKey } from './watch-program';
 
 export type QueryResult<T> = {
   readonly rows: Accessor<readonly T[]>;
   readonly isLoading: Accessor<boolean>;
 };
-
-function watchKey(query: Sql<unknown>): string {
-  return `${query.sql}\u0000${JSON.stringify(query.values)}`;
-}
 
 function createSqlQuery<T extends Record<string, unknown>, V>(
   query: Accessor<Sql<T>>,
@@ -130,13 +127,21 @@ function createDefinedQuery<D extends ObservableQuery>(
   const watch = createMemo(() => {
     key();
     return observeScreenQuery<QueryState<QueryValue<D>>>(
-      () => {
+      (activity) => {
         const sub = untrack(() => engine.openQuery(def, params()));
         const changes = connectRead(
           sub.subscribe,
           () => sub.getSnapshot().availability !== 'reading',
           timers,
-          undefined
+          {
+            refresh: activity?.refresh,
+            immediate: () => {
+              const state = sub.getSnapshot();
+              return (
+                state.availability !== 'available' || state.pendingWrites > 0
+              );
+            },
+          }
         );
         return () => {
           changes();
@@ -189,4 +194,42 @@ export function useMutationOutcome<D extends AnyServerMutation>(
     current.changes();
     return current.sub.getSnapshot();
   });
+}
+
+type Pages = readonly (readonly string[])[];
+
+export function createIdPages(ids: Accessor<readonly string[]>, size: number) {
+  return createMemo<Pages>((previous) => batches(ids(), size, previous), {
+    equals: (a, b) =>
+      a.length === b.length && a.every((page, i) => page === b[i]),
+  });
+}
+
+function batches(
+  ids: readonly string[],
+  size: number,
+  previous: Pages = []
+): Pages {
+  assert.positiveInteger(size, 'ID page size must be a positive integer');
+  const missing = new Set(ids);
+  missing.delete('');
+  const pages: Pages[number][] = [];
+  for (const page of previous) {
+    if (page.length !== size || !page.every((id) => missing.has(id))) continue;
+    pages.push(page);
+    for (const id of page) missing.delete(id);
+  }
+  const added = [...missing].sort();
+  const count = Math.ceil(added.length / size);
+  for (let i = 0; i < count; i++) {
+    const offset = i * size;
+    const page = added.slice(offset, offset + size);
+    const last = previous.at(-1);
+    pages.push(
+      last?.length === page.length && page.every((id, j) => id === last[j])
+        ? last
+        : page
+    );
+  }
+  return pages;
 }

@@ -4,12 +4,17 @@ import type {
   ProjectedQuery,
   ProjectionResult,
   WatchPatch,
+  WatchProgram,
 } from '@platform/sql-client-shared/interface';
 import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 import type { SqlWire } from './rpc';
 
 type Row = Record<string, unknown>;
+type MapRow = (row: Readonly<Row>) => Row;
+export type LoadWatchProgram = (
+  program: WatchProgram
+) => Promise<MapRow | undefined>;
 type Read = (sql: SqlWire) => Promise<Row[]>;
 const MAX_SNAPSHOTS = 64;
 const MAX_ROWS = 32768;
@@ -61,6 +66,30 @@ async function hashScope(
   return hashQueryTables(applyHardLimit(results, limit));
 }
 
+async function projectResult(
+  result: WatchPatch | Row[],
+  program: WatchProgram | undefined,
+  load: LoadWatchProgram | undefined
+): Promise<WatchPatch | Row[]> {
+  if (!program || !load) return result;
+  if (Array.isArray(result) ? !result.length : !result.changes.length)
+    return result;
+  try {
+    const project = await load(program);
+    if (!project) return result;
+    if (Array.isArray(result)) return result.map(project);
+    return {
+      ...result,
+      changes: result.changes.map(
+        ([index, value]) =>
+          [index, typeof value === 'number' ? value : project(value)] as const
+      ),
+    };
+  } catch {
+    return result;
+  }
+}
+
 export class QueryProjections {
   private readonly snapshots = new Map<string, Row[]>();
   private count = 0;
@@ -107,7 +136,11 @@ export class QueryProjections {
     );
   }
 
-  async run(query: ProjectedQuery, read: Read): Promise<ProjectionResult> {
+  async run(
+    query: ProjectedQuery,
+    read: Read,
+    load?: LoadWatchProgram
+  ): Promise<ProjectionResult> {
     const p = query.projection;
     if (p.kind === 'hash') return hashScope(p.tables, p.limit, read);
     if (p.kind === 'forget') {
@@ -117,7 +150,10 @@ export class QueryProjections {
     const rows = await read(query);
     const previous = p.base === null ? undefined : this.take(p.base);
     this.retain(p.version, rows);
-    if (previous === undefined || p.base === null) return rows;
-    return diff(p.base, previous, rows);
+    const output =
+      previous === undefined || p.base === null
+        ? rows
+        : diff(p.base, previous, rows);
+    return projectResult(output, p.program, load);
   }
 }

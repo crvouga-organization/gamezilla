@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { ActorPort } from '@platform/actor-shared/actor';
+import { frameWork } from '@platform/clock-shared/frame-work';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { actorDelivery } from '../src/actor-delivery';
 
@@ -8,16 +9,17 @@ function fixture() {
   const pressure: boolean[] = [];
   const updates: unknown[] = [];
   const callbacks = new Set<(at: number) => void>();
+  const frame = {
+    request(draw: (at: number) => void) {
+      callbacks.add(draw);
+      return 1;
+    },
+    cancel: () => callbacks.clear(),
+  };
   const delivery = actorDelivery({
     clock,
     timers,
-    frame: {
-      request(draw) {
-        callbacks.add(draw);
-        return 1;
-      },
-      cancel: () => callbacks.clear(),
-    },
+    frame,
     background: new Set(['review']),
     setPressure: (value) => pressure.push(value),
   });
@@ -50,7 +52,16 @@ function fixture() {
     callbacks.clear();
     for (const draw of pending) draw(at);
   }
-  return { delivery, updates, callbacks, clock, pressure, connect, paint };
+  return {
+    delivery,
+    updates,
+    callbacks,
+    clock,
+    pressure,
+    connect,
+    paint,
+    display: frameWork(frame, timers, clock.now),
+  };
 }
 
 test('analysis bursts yield at the time budget without blocking gameplay, room commits or sync', () => {
@@ -180,4 +191,42 @@ test('a slow idle display never keeps the sampler or reduced worker limit alive 
   expect(callbacks.size).toBe(0);
   expect(pressure).toEqual([true, false]);
   delivery.dispose();
+});
+
+test('a display refresh and a pooled actor share one paint while live traffic bypasses both', async () => {
+  const { delivery, updates, callbacks, clock, connect, paint, display } =
+    fixture();
+  const review = connect('review', 1);
+  const input = connect('pong-simulation');
+  for (let i = 0; i < 3; i++) {
+    display.submit({
+      kind: 'refresh',
+      checkpoints: 1,
+      run() {
+        updates.push('screen' + String(i));
+        queueMicrotask(() => clock.advance(1));
+      },
+    });
+    review.send('reply' + String(i));
+  }
+  expect(callbacks.size).toBe(1);
+  input.send('input');
+  expect(updates).toEqual(['input']);
+  for (let i = 1; i <= 6; i++) {
+    paint(16 * i);
+    await Promise.resolve();
+    expect(updates).toHaveLength(i + 1);
+  }
+  expect(updates).toEqual([
+    'input',
+    'screen0',
+    'reply0',
+    'screen1',
+    'reply1',
+    'screen2',
+    'reply2',
+  ]);
+  expect(delivery.inspect().pending).toBe(0);
+  delivery.dispose();
+  expect(callbacks.size).toBe(0);
 });

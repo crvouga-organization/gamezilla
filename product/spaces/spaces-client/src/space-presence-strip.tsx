@@ -20,10 +20,11 @@ export function useSpacePresenceFaces(
   clients: ReturnType<typeof useSpaceParticipants>
 ): () => readonly SpacePresenceFace[] {
   const people = useSpacePeople(() => clients().map((client) => client.id));
-  return createMemo((): readonly SpacePresenceFace[] =>
-    clients().map((actor) => ({
+  return createMemo((): readonly SpacePresenceFace[] => {
+    const byId = new Map(people().map((person) => [person.id, person]));
+    return clients().map((actor) => ({
       actor,
-      person: people().find((person) => person.id === actor.id) ?? null,
-    }))
-  );
+      person: byId.get(actor.id) ?? null,
+    }));
+  });
 }

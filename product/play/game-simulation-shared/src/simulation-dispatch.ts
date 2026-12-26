@@ -106,10 +106,15 @@ export class SimulationDispatch {
     this.replica.offload(undefined);
   }
 
-  checkHealth(): void {
-    if (this.pending.size === 0) return;
+  healthCheckInMs(): number {
     const oldest = this.pending.values().next().value;
-    if (oldest && this.options.clock.now() - oldest.at > 500) this.fallback();
+    return oldest
+      ? Math.max(0, 500 - (this.options.clock.now() - oldest.at))
+      : Infinity;
+  }
+
+  checkHealth(): void {
+    if (this.healthCheckInMs() === 0) this.fallback();
   }
 
   private fallback(): void {
@@ -150,8 +155,10 @@ export class SimulationDispatch {
           frame.revision === this.latest?.revision &&
           frame.input === this.latest.input &&
           frame.tick >= this.latest.tick
-        )
+        ) {
           this.latest = frame;
+          this.options.wake?.();
+        }
       });
       this.replica.offload((target) => {
         if (!this.framePending) this.post(null, target);
@@ -221,10 +228,12 @@ export class SimulationDispatch {
         if (!this.pending.delete(work)) return;
         if (!message) this.framePending = false;
         if (result) this.apply(work, result);
+        this.options.wake?.();
       },
       () => {
         if (this.actor !== actor) return;
         this.fallback();
+        this.options.wake?.();
       }
     );
   }

@@ -403,3 +403,42 @@ test('a hidden navigation controller follows the match immediately while its scr
   view.unmount();
   expect(match.listenerCount()).toBe(0);
 });
+
+test('hydration keeps only the latest row and releases queued reads on hide', () => {
+  const fake = createFakeEngine();
+  const [active, show] = createSignal(true);
+  const waiting = new Set<() => void>();
+  const queue = (read: () => void) => {
+    waiting.add(read);
+    return () => waiting.delete(read);
+  };
+  const refresh = Object.assign(queue, { initial: queue });
+  const view = render(() => (
+    <SyncEngineProvider value={fake.engine}>
+      <ScreenActivityContext value={{ active, refresh }}>
+        <Rows owner={() => 'a'} />
+        <Rows owner={() => 'b'} />
+      </ScreenActivityContext>
+    </SyncEngineProvider>
+  ));
+  for (const watch of fake.watches.values()) {
+    watch.emit([{ id: 'stale' }]);
+    watch.emit([{ id: 'current' }]);
+  }
+  flush();
+  expect(waiting.size).toBe(2);
+  expect(screen.queryByText('current')).toBeNull();
+  const first = waiting.values().next().value;
+  if (!first) throw new Error('missing scheduled hydration');
+  waiting.delete(first);
+  first();
+  flush();
+  expect(screen.getAllByText('current')).toHaveLength(1);
+  show(false);
+  flush();
+  expect(waiting.size).toBe(0);
+  show(true);
+  flush();
+  expect(screen.getAllByText('current')).toHaveLength(2);
+  view.unmount();
+});

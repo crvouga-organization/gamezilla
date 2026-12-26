@@ -1,6 +1,7 @@
 import {
   type ActorDefinition,
   type ActorRef,
+  MAX_ACTOR_PENDING,
   openActor,
 } from '@platform/actor-shared/actor';
 
@@ -72,6 +73,7 @@ export function syncPost(
 ): ActorDefinition<Post | null, Reply | null> {
   return {
     name: 'sync-post',
+    concurrency: 6,
     input: isPost,
     output: isReply,
     create:
@@ -151,7 +153,8 @@ export function browserSyncFetch(send: Send) {
     if (task === null) return send(input, init);
     init?.signal?.throwIfAborted();
     if (!channel) warm();
-    if (!ready || !channel || channel.pending()) return send(input, init);
+    if (!ready || !channel || channel.pending() >= MAX_ACTOR_PENDING)
+      return send(input, init);
     const signal = init?.signal;
     const result = await channel
       .ask(task, signal ? { signal } : {})

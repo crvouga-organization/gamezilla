@@ -17,6 +17,7 @@ type PoolOptions<T> = {
   readonly limit: number;
   readonly timers: Timers;
   readonly idleMs: number;
+  readonly pressureIdleMs?: number;
   readonly backlog: number;
 };
 export function actorPool<T extends object>(options: PoolOptions<T>) {
@@ -26,6 +27,11 @@ export function actorPool<T extends object>(options: PoolOptions<T>) {
     options.idleMs,
     'actor pool idle time must be positive'
   );
+  if (options.pressureIdleMs !== undefined)
+    assert.positiveInteger(
+      options.pressureIdleMs,
+      'actor pool pressure idle time must be positive'
+    );
   return new Pool(options);
 }
 
@@ -36,6 +42,20 @@ class Pool<T extends object> {
   private readonly waiting = new Set<Ticket<T>>();
   private disposed = false;
   private constrained = false;
+  private trimTimer: unknown;
+  private trim() {
+    const delay = this.options.pressureIdleMs;
+    if (!this.constrained || !this.idle.size || this.disposed) {
+      this.options.timers.clearTimeout(this.trimTimer);
+      this.trimTimer = undefined;
+      return;
+    }
+    if (this.trimTimer !== undefined || delay === undefined) return;
+    this.trimTimer = this.options.timers.setTimeout(() => {
+      this.trimTimer = undefined;
+      for (const item of this.idle.keys()) this.retire(item);
+    }, delay);
+  }
   private capacity() {
     return this.constrained ? 1 : this.options.limit;
   }
@@ -51,6 +71,7 @@ class Pool<T extends object> {
       this.retire(item);
     }
     this.schedule();
+    this.trim();
   }
   warm(prepare: (resource: T) => void) {
     if (
@@ -80,6 +101,7 @@ class Pool<T extends object> {
     if (!first.done) {
       this.options.timers.clearTimeout(this.idle.get(first.value));
       this.idle.delete(first.value);
+      this.trim();
       return first.value;
     }
     const resource = this.options.open();
@@ -111,6 +133,7 @@ class Pool<T extends object> {
         )
       );
     this.schedule();
+    this.trim();
   }
   readonly acquire = (signal: AbortSignal) => {
     return new Promise<Lease<T>>((resolve, reject) => {
@@ -144,6 +167,7 @@ class Pool<T extends object> {
       'actor pool exceeded its limit'
     );
     this.disposed = true;
+    this.trim();
     for (const ticket of this.waiting)
       ticket.fail(new Error('Actor pool disposed'));
     this.waiting.clear();

@@ -7,6 +7,8 @@ import {
 import sql from '@platform/sql-shared/sql';
 import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { withWatchProgram } from '@platform/sync-engine-client/watch-program';
+import { WatchRows } from '../src/sql-watch-rows';
 import { fakeSqlClient } from './fake-sql-client';
 
 type Row = { id: number; label: string };
@@ -50,7 +52,7 @@ function fixture(
       sql<Row>`SELECT id, created_at AS label FROM notes ORDER BY id`
     );
   const emit = () => bus.emit(['notes']);
-  return { open, replies, bases, forgotten, emit, requests };
+  return { open, registry, replies, bases, forgotten, emit, requests };
 }
 
 async function settle() {
@@ -407,4 +409,52 @@ test('a newest-first window shares its interior pages through shifts and subsequ
   expect(sub.getSnapshot()[1]).toBe(edited);
   expect(moved).toEqual(expected);
   stop();
+});
+
+test('full SQL replies reuse unchanged pages with nested fields and detect changes after them', () => {
+  const input = Array.from({ length: 512 }, (_, id) => ({
+    id,
+    detail: { tags: ['a', 'b'], rank: id },
+    status: 'ok',
+  }));
+  const index = WatchRows.initial(input);
+  const same = structuredClone(input);
+  expect(index.replace(same)).toBe(index);
+  const row = same[212];
+  if (!row) throw new Error('missing test row');
+  row.status = 'different';
+  const changed = index.replace(same);
+  expect(changed?.pages[0]).toBe(index.pages[0]);
+  expect(changed?.pages[2]).toBe(index.pages[2]);
+  expect(changed?.array()[212]?.status).toBe('different');
+  expect(index.array()[212]?.status).toBe('ok');
+  row.detail.tags[1] = 'c';
+  row.status = 'ok';
+  expect(index.replace(same)?.array()[212]?.detail.tags).toEqual(['a', 'c']);
+});
+
+test('a watch summary and a full read of the same SQL never share active or warm snapshots', async () => {
+  const { registry, requests, replies } = fixture([
+    { id: 1, label: 'summary' },
+  ]);
+  const query = sql<Row>`SELECT id, created_at AS label FROM notes ORDER BY id`;
+  const compact = withWatchProgram(query, 'brief', 'program-test.js');
+  replies.push([{ id: 1, label: 'full' }]);
+  const summary = registry.watch(compact);
+  const full = registry.watch(query);
+  const stopSummary = summary.subscribe(() => {});
+  const stopFull = full.subscribe(() => {});
+  await settle();
+  expect(summary.getSnapshot()[0]?.label).toBe('summary');
+  expect(full.getSnapshot()[0]?.label).toBe('full');
+  expect(requests[0]).toMatchObject({
+    program: { module: 'program-test.js', name: 'brief' },
+  });
+  expect(requests[1]).not.toHaveProperty('program');
+  stopFull();
+  stopSummary();
+  const reopen = registry.watch(query);
+  const close = reopen.subscribe(() => {});
+  expect(reopen.getSnapshot()[0]?.label).toBe('full');
+  close();
 });

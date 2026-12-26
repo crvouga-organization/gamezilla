@@ -84,6 +84,7 @@ test('only dense frames start the actor, late bitmaps close and failures leave l
   expect(background.take(frame)).toBeUndefined();
   background.prepare(frame, palette, size);
   expect(actor.sent()).toBe(1);
+  background.clear();
   const late = actor.finish();
   await Promise.resolve();
   expect(late.closed).toBe(true);
@@ -101,12 +102,60 @@ test('only dense frames start the actor, late bitmaps close and failures leave l
   expect(background.take(frame)).toBeUndefined();
 });
 
+test('active-only moves reuse the in-flight and ready background', async () => {
+  const actor = painter();
+  const background = createBackground(() => actor);
+  background.prepare(frame, palette, size);
+  expect(actor.sent()).toBe(1);
+  background.prepare({ ...frame, active: [{ x: 1, y: 19 }] }, palette, size);
+  expect(actor.sent()).toBe(1);
+  expect(background.take(frame)).toBeUndefined();
+  const bitmap = actor.finish();
+  await Promise.resolve();
+  expect(bitmap.closed).toBe(false);
+  background.prepare({ ...frame, active: [{ x: 2, y: 19 }] }, palette, size);
+  expect(actor.sent()).toBe(1);
+  expect(bitmap.closed).toBe(false);
+  expect(background.take({ ...frame, active: [{ x: 3, y: 19 }] })).toBe(bitmap);
+  expect(bitmap.closed).toBe(false);
+  background.prepare(frame, palette, size);
+  expect(actor.sent()).toBe(1);
+  background.dispose();
+  expect(bitmap.closed).toBe(true);
+});
+
+test('a changed saved path invalidates the cached background', async () => {
+  const actor = painter();
+  const background = createBackground(() => actor);
+  background.prepare(frame, palette, size);
+  const first = actor.finish();
+  await Promise.resolve();
+  const changed = {
+    ...frame,
+    paths: paths.map((path) =>
+      path.pairId === '0'
+        ? {
+            ...path,
+            cells: [
+              { x: 0, y: 0 },
+              { x: 1, y: 0 },
+            ],
+          }
+        : path
+    ),
+  };
+  background.prepare(changed, palette, size);
+  expect(actor.sent()).toBe(2);
+  expect(first.closed).toBe(true);
+});
+
 test('repeated misses stop speculative drawing', async () => {
   const actor = painter();
   const background = createBackground(() => actor);
   for (let i = 0; i < 4; i++) {
     background.prepare(frame, palette, size);
     expect(background.take(frame)).toBeUndefined();
+    background.clear();
     actor.finish();
     await Promise.resolve();
   }
@@ -127,15 +176,7 @@ function frameQueue() {
   };
 }
 
-test('the drag canvas composites the worker layer and falls back at the paint deadline', async () => {
-  const queue = frameQueue();
-  const canvas = document.createElement('canvas');
-  const root = document.createElement('div');
-  const actor = painter();
-  const port: LiveStroke = {
-    pointer: true,
-    openBackgroundPainter: () => actor,
-  };
+function drawing(canvas: HTMLCanvasElement) {
   let composites = 0;
   let strokes = 0;
   Object.defineProperty(canvas, 'getContext', {
@@ -145,6 +186,8 @@ test('the drag canvas composites the worker layer and falls back at the paint de
       beginPath() {},
       moveTo() {},
       lineTo() {},
+      arc() {},
+      fill() {},
       stroke() {
         strokes++;
       },
@@ -154,6 +197,19 @@ test('the drag canvas composites the worker layer and falls back at the paint de
       },
     }),
   });
+  return { composites: () => composites, strokes: () => strokes };
+}
+
+test('the drag canvas composites the worker layer and falls back at the paint deadline', async () => {
+  const queue = frameQueue();
+  const canvas = document.createElement('canvas');
+  const root = document.createElement('div');
+  const actor = painter();
+  const port: LiveStroke = {
+    pointer: true,
+    openBackgroundPainter: () => actor,
+  };
+  const draw = drawing(canvas);
   const detach = attachCanvasStroke(
     () => ({
       columns: 20,
@@ -173,12 +229,17 @@ test('the drag canvas composites the worker layer and falls back at the paint de
     port.paintFrame?.(frame);
     const fresh = actor.finish();
     await queue.paint();
-    expect(composites).toBe(1);
-    expect(fresh.closed).toBe(true);
-    expect(strokes).toBe(0);
+    expect(draw.composites()).toBe(1);
+    expect(fresh.closed).toBe(false);
+    expect(draw.strokes()).toBe(0);
     port.paintFrame?.(frame);
     await queue.paint();
-    expect(strokes).toBe(39);
+    expect(draw.composites()).toBe(2);
+    expect(actor.sent()).toBe(1);
+    port.paintFrame?.({ ...frame, connected: new Set() });
+    expect(fresh.closed).toBe(true);
+    await queue.paint();
+    expect(draw.strokes()).toBeGreaterThan(0);
     port.clearFrame?.();
     expect(root.hasAttribute('data-canvas-drag')).toBe(false);
   } finally {

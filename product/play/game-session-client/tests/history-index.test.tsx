@@ -4,12 +4,17 @@ import { envelope, localPorts } from '@platform/actor-shared/actor-protocol';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
 import {
   createHistoryControls,
   type GameHistoryRow,
 } from '@product/game-session-client/game-history-screen-view';
 import { historyMoveIndex } from '@product/game-session-client/history-notation';
-import { useHistorySearch } from '@product/game-session-client/use-history-search';
+import {
+  historySearchNeedsNames,
+  parseHistorySearch,
+  useHistorySearch,
+} from '@product/game-session-client/use-history-search';
 import { createSignal, flush } from 'solid-js';
 import type { LineIndex, MoveLine } from '../src/history-index';
 import entry from '../src/history-index.actor';
@@ -196,4 +201,215 @@ test('calendar ranges match local days across months without reading player name
   expect(seen.find?.matches()).toEqual([]);
   expect(projections).toBe(0);
   view.unmount();
+});
+
+test('parsed criteria gate profile demand by query shape', () => {
+  for (const query of [
+    '2026-02',
+    '2026-04-12..2026-04-12',
+    '1422-',
+    '1500-',
+    '1600+',
+    '1422..1623',
+    '2026-04 1422-',
+  ])
+    expect(historySearchNeedsNames(parseHistorySearch(query))).toBe(false);
+  for (const query of ['@Jordan', 'jordan', '2026-02 e4', '1600+ @jordan'])
+    expect(historySearchNeedsNames(parseHistorySearch(query))).toBe(true);
+  expect(historySearchNeedsNames(parseHistorySearch('2026-02'), true)).toBe(
+    true
+  );
+  for (const query of [
+    '2026',
+    '2026-0',
+    '2026-02-1',
+    '16',
+    '160',
+    '1422..',
+    '1422..1',
+  ])
+    expect(parseHistorySearch(query).incomplete).toBe(true);
+  expect(parseHistorySearch('1500-').incomplete).toBe(false);
+  expect(parseHistorySearch('1422..1623').incomplete).toBe(false);
+});
+
+test('rating-only searches filter on ratings without reading notation', () => {
+  let notationReads = 0;
+  const rows: GameHistoryRow[] = ['1422', '1600'].map((rating, i) => ({
+    id: String(i),
+    outcome: 'won',
+    endedAt: null,
+    label: '',
+    players: [
+      { person: `p${i}`, plainName: '', rating, bot: false, local: false },
+    ],
+    get notation() {
+      notationReads++;
+      return ['e4'];
+    },
+  }));
+  const [query, search] = createSignal('1422-');
+  const seen: { find?: ReturnType<typeof useHistorySearch> } = {};
+  function Probe() {
+    seen.find = useHistorySearch(
+      {
+        controls: createHistoryControls(),
+        loading: false,
+        records: rows,
+        onSelect() {},
+        statistics: { wins: 2, losses: 0, draws: 0 },
+      },
+      query
+    );
+    return null;
+  }
+  const view = renderWithI18n(() => <Probe />);
+  expect(seen.find?.matches().map((row) => row.id)).toEqual(['0']);
+  search('1600+');
+  flush();
+  expect(seen.find?.matches().map((row) => row.id)).toEqual(['1']);
+  expect(notationReads).toBe(0);
+  view.unmount();
+});
+
+test('unfinished numeric prefixes defer, then settle to literal searches', () => {
+  const { clock, timers } = createHarnessClock();
+  const rows: GameHistoryRow[] = [
+    {
+      id: '0',
+      players: [],
+      outcome: 'won',
+      endedAt: new Date(2026, 1, 12).toISOString(),
+      label: '',
+      clock: '5+0',
+      notation: ['e4'],
+    },
+  ];
+  const [query, search] = createSignal('2026-02');
+  const seen: { find?: ReturnType<typeof useHistorySearch> } = {};
+  function Probe() {
+    seen.find = useHistorySearch(
+      {
+        controls: createHistoryControls(),
+        loading: false,
+        records: rows,
+        onSelect() {},
+        statistics: { wins: 1, losses: 0, draws: 0 },
+      },
+      query
+    );
+    return null;
+  }
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <Probe />
+    </ClockProvider>
+  ));
+  expect(seen.find?.matches().map((row) => row.id)).toEqual(['0']);
+  search('2026-02-1');
+  flush();
+  expect(seen.find?.term()).toBe('2026-02');
+  expect(seen.find?.matches().map((row) => row.id)).toEqual(['0']);
+  clock.advance(300);
+  flush();
+  expect(seen.find?.term()).toBe('2026-02-1');
+  expect(seen.find?.matches()).toEqual([]);
+  search('16');
+  flush();
+  expect(seen.find?.term()).toBe('2026-02-1');
+  clock.advance(300);
+  flush();
+  expect(seen.find?.term()).toBe('16');
+  expect(seen.find?.matches()).toEqual([]);
+  search('2026-02');
+  flush();
+  expect(seen.find?.matches().map((row) => row.id)).toEqual(['0']);
+  view.unmount();
+});
+
+test('switching a pending large index to a date search cancels the actor work', async () => {
+  const host = actorHost();
+  const { clock, timers } = createHarnessClock();
+  const [query, search] = createSignal('a');
+  const rows = archive();
+  const seen: { find?: ReturnType<typeof useHistorySearch> } = {};
+  function Probe() {
+    seen.find = useHistorySearch(
+      {
+        controls: createHistoryControls(),
+        loading: false,
+        records: rows,
+        onSelect() {},
+        statistics: { wins: 0, losses: 0, draws: 200 },
+      },
+      query
+    );
+    return null;
+  }
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <Probe />
+    </ClockProvider>
+  ));
+  try {
+    expect(host.counts).toEqual([81]);
+    expect(seen.find?.ready()).toBe(false);
+    search('2026-02');
+    flush();
+    expect(seen.find?.ready()).toBe(true);
+    expect(seen.find?.matches()).toEqual([]);
+    const frozen = host.counts.length;
+    for (let i = 0; i < 5; i++) await host.turn();
+    expect(host.counts).toHaveLength(frozen);
+  } finally {
+    view.unmount();
+    host.stop();
+  }
+});
+
+test('index work pauses while the screen is inactive and resumes when shown', async () => {
+  const host = actorHost();
+  const { clock, timers } = createHarnessClock();
+  const [active, show] = createSignal(false);
+  const [query] = createSignal('a');
+  const rows = archive();
+  const seen: { find?: ReturnType<typeof useHistorySearch> } = {};
+  function Probe() {
+    seen.find = useHistorySearch(
+      {
+        controls: createHistoryControls(),
+        loading: false,
+        records: rows,
+        onSelect() {},
+        statistics: { wins: 0, losses: 0, draws: 200 },
+      },
+      query
+    );
+    return null;
+  }
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <ScreenActivityContext value={{ active }}>
+        <Probe />
+      </ScreenActivityContext>
+    </ClockProvider>
+  ));
+  try {
+    expect(seen.find?.ready()).toBe(false);
+    expect(host.counts).toEqual([]);
+    show(true);
+    flush();
+    expect(host.counts).toEqual([81]);
+    show(false);
+    flush();
+    const frozen = host.counts.length;
+    for (let i = 0; i < 5; i++) await host.turn();
+    expect(host.counts).toHaveLength(frozen);
+    show(true);
+    flush();
+    expect(host.counts.length).toBeGreaterThan(frozen);
+  } finally {
+    view.unmount();
+    host.stop();
+  }
 });

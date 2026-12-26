@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { getLocalSchemaTargetVersion } from '@platform/sync-engine-client/local-schema-version';
 import { appHeldTopicProgram } from '@product/app-env-client/create-client-pubsub';
-import { run } from '@product/app-shell-client/sqlite-program';
+import { run, watchProjection } from '@product/app-shell-client/sqlite-program';
 import {
   APP,
   SQLITE_HELD_TOPICS,
@@ -127,4 +127,30 @@ test('cold and warm startup use the same shipped program as membership refresh a
   } finally {
     await harness.dispose();
   }
+});
+
+test('the SQLite watch program returns a validated cursor and keeps stored history intact', () => {
+  const project = watchProjection('attempt-summary');
+  const row = {
+    id: 'saved',
+    history: JSON.stringify({
+      cursor: 87,
+      hintsUsed: 2,
+      entries: Array.from({ length: 300 }, (_, i) => ({
+        action: i ? 'a' : null,
+        state: String(i),
+      })),
+    }),
+  };
+  const summary = project?.(row);
+  expect(summary).toEqual({
+    id: 'saved',
+    history: JSON.stringify({
+      entries: [{ action: null, state: '87' }],
+      cursor: 0,
+      hintsUsed: 2,
+    }),
+  });
+  expect(row.history.length).toBeGreaterThan(4096);
+  expect(watchProjection('unknown')).toBeUndefined();
 });

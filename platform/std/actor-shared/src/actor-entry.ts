@@ -31,6 +31,32 @@ function publications<E>(
   return { lifetime, publish, acknowledge };
 }
 
+type RequestTask = () => Promise<void>;
+
+function mailbox(concurrency: number, stop: () => void) {
+  if (
+    !Number.isSafeInteger(concurrency) ||
+    concurrency < 1 ||
+    concurrency > MAX_ACTOR_PENDING
+  )
+    throw new RangeError('Invalid actor concurrency');
+  const waiting: (() => void)[] = [];
+  let active = 0;
+  async function processTask(task: RequestTask) {
+    if (active === concurrency)
+      await new Promise<void>((grant) => waiting.push(grant));
+    else active++;
+    try {
+      await Promise.resolve().then(task);
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else active--;
+    }
+  }
+  return (task: RequestTask) => void processTask(task).catch(stop);
+}
+
 export function actorEntry<I, O, E>(
   definition: ActorDefinition<I, O, E>
 ): ActorEntry {
@@ -45,7 +71,7 @@ export function actorEntry<I, O, E>(
         : undefined
     );
     const jobs = new Map<number, AbortController>();
-    let chain = Promise.resolve();
+    const submit = mailbox(definition.concurrency ?? 1, stop);
     let last = 0;
     function stop() {
       lifetime.abort();
@@ -71,9 +97,7 @@ export function actorEntry<I, O, E>(
       last = msg.id;
       const controller = new AbortController();
       jobs.set(msg.id, controller);
-      chain = chain
-        .then(() => run(msg.id, msg.data, controller.signal))
-        .catch(stop);
+      submit(() => run(msg.id, msg.data, controller.signal));
     }, stop);
     port.post(readyFrame(definition.name));
   };

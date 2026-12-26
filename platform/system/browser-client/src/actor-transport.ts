@@ -142,6 +142,7 @@ function computationPool(url: string, timers: Timers) {
     limit: cores >= 6 ? 2 : 1,
     backlog: 8,
     idleMs: 15_000,
+    pressureIdleMs: 2_000,
     timers,
   });
 }

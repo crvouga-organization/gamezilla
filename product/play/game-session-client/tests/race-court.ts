@@ -18,6 +18,8 @@ type HarnessTime = ReturnType<typeof createHarnessClock>;
 export type RaceCourtOptions = {
   readonly generation: () => string;
   readonly isReady: () => boolean;
+  readonly gameId?: string;
+  readonly accepted?: () => void;
   readonly requests?: string[];
   readonly inputs?: number[];
   readonly sent?: unknown[];
@@ -32,7 +34,18 @@ export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
     receive: () => {},
     roomChanged: () => {},
   };
+  let frameRequests = 0;
+  const frames = virtualFrames(time);
+  const countedFrames = {
+    ...frames,
+    request: (callback: (at: number) => void) => {
+      frameRequests++;
+      return frames.request(callback);
+    },
+  };
   const connection = connectSimulationPresentation({
+    ...(options.gameId !== undefined && { gameId: options.gameId }),
+    accepted: options.accepted,
     watching: options.watching ?? (() => false),
     ...(options.framed === undefined ? {} : { framed: options.framed }),
     simulation:
@@ -42,7 +55,7 @@ export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
         'raceGame.registration.simulation'
       ),
     ...time,
-    frames: virtualFrames(time),
+    frames: countedFrames,
     generation: options.generation,
     isReady: options.isReady,
     send: (message) => {
@@ -64,5 +77,5 @@ export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
     measure: () => {},
     changed: options.changed ?? (() => {}),
   });
-  return { connection, listeners };
+  return { connection, listeners, frameRequests: () => frameRequests };
 }

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
     "@platform/cache-shared": "workspace:*",

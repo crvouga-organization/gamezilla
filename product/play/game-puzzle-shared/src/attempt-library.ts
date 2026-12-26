@@ -44,13 +44,31 @@ export function attemptContinuations(
   return positions.filter((position) => !parents.has(position.id));
 }
 
+const projections = new WeakMap<
+  AttemptPosition,
+  {
+    readonly game: PuzzleContent;
+    readonly definition: string;
+    readonly result: ReturnType<typeof projectAttemptHistory>;
+  }
+>();
+
 export function projectAttemptPosition(args: {
   readonly position: AttemptPosition;
   readonly definition: string;
   readonly game: PuzzleContent;
 }) {
-  const history = decodeAttemptHistory(args.position.history);
-  return history === null ? null : projectAttemptHistory({ ...args, history });
+  const { position, game, definition } = args;
+  const saved = projections.get(position);
+  if (saved?.game === game && saved.definition === definition)
+    return saved.result;
+  const history = decodeAttemptHistory(position.history);
+  const result =
+    history === null
+      ? null
+      : projectAttemptHistory({ game, definition, history });
+  projections.set(position, { game, definition, result });
+  return result;
 }
 
 export function projectAttemptHistory(args: {

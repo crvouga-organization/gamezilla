@@ -69,7 +69,12 @@ function mount(openAttemptId: string | null) {
         positionRow('other-pos', 'other-attempt', otherHistory),
       ],
       puzzle_content_completions: [
-        { id: 'done', owner_id: OWNER, deleted_at: null },
+        {
+          id: 'done',
+          attempt_id: 'open-attempt',
+          owner_id: OWNER,
+          deleted_at: null,
+        },
       ],
     },
     observe

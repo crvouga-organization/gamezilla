@@ -3,7 +3,7 @@ import { type AttemptLibrary, newestFirst } from './attempt-library';
 import type { ContentAttempt, ContentCompletion } from './attempt-types';
 import type { ContentLibrary } from './content-library';
 import { decodePackDefinition } from './content-pack';
-import type { PackDefinition } from './content-types';
+import type { ContentRevision, PackDefinition } from './content-types';
 import { type PuzzleStars, savedStars } from './puzzle-stars';
 
 export type PackPuzzleProgress = {
@@ -37,15 +37,14 @@ function currentAttempt(row: ContentAttempt, player: PackPlayer | undefined) {
   );
 }
 
-export function indexPacks(
-  content: ContentLibrary,
-  play: AttemptLibrary,
+export function indexPackAttempts(
+  rows: AttemptLibrary['attempts'],
   player?: PackPlayer
 ) {
   const latestBySource = new Map<string, ContentAttempt>();
   const activeByPack = new Map<string, ContentAttempt>();
   const byPack = new Map<string, Map<string, ContentAttempt>>();
-  for (const row of play.attempts) {
+  for (const row of rows) {
     if (!currentAttempt(row, player)) continue;
     keepNewest(latestBySource, row.source_id, row);
     const pack = row.pack_revision_id;
@@ -55,20 +54,34 @@ export function indexPacks(
     keepNewest(attempts, row.source_id, row);
     byPack.set(pack, attempts);
   }
+  return { latestBySource, activeByPack, byPack };
+}
+
+export function indexPackCompletions(
+  completions: AttemptLibrary['completions'],
+  owner?: string
+) {
   const completed = new Map<string, ContentCompletion>();
-  for (const row of play.completions) {
-    if (row.deleted_at === null && (!player || row.owner_id === player.owner))
+  for (const row of completions) {
+    if (
+      row.deleted_at === null &&
+      (owner === undefined || row.owner_id === owner)
+    )
       completed.set(row.puzzle_revision_id, row);
   }
-  const revisions = new Map(content.revisions.map((row) => [row.id, row]));
-  const positions = new Map(play.positions.map((row) => [row.id, row]));
+  return completed;
+}
+
+export function indexPacks(
+  content: ContentLibrary,
+  play: AttemptLibrary,
+  player?: PackPlayer
+) {
   return {
-    revisions,
-    positions,
-    completed,
-    latestBySource,
-    activeByPack,
-    byPack,
+    revisions: new Map(content.revisions.map((row) => [row.id, row])),
+    positions: new Map(play.positions.map((row) => [row.id, row])),
+    completed: indexPackCompletions(play.completions, player?.owner),
+    ...indexPackAttempts(play.attempts, player),
   };
 }
 
@@ -85,11 +98,19 @@ export function packProgress(args: {
   );
 }
 
+const decoded = new WeakMap<ContentRevision, PackDefinition | null>();
+export function packDefinition(pack: ContentRevision) {
+  const previous = decoded.get(pack);
+  if (previous !== undefined) return previous;
+  const definition = decodePackDefinition(pack.definition);
+  decoded.set(pack, definition);
+  return definition;
+}
+
 export function indexedPackProgress(index: PackIndex, packRevisionId: string) {
   const { revisions, completed, latestBySource } = index;
   const pack = revisions.get(packRevisionId);
-  const definition =
-    pack?.kind === 'pack' ? decodePackDefinition(pack.definition) : null;
+  const definition = pack?.kind === 'pack' ? packDefinition(pack) : null;
   if (definition === null) return null;
   const active = index.activeByPack.get(packRevisionId);
   const attempts = index.byPack.get(packRevisionId);

@@ -8,6 +8,7 @@ import { createSqlWatch, queryTableNames } from './sql-watch';
 import { WatchRows } from './sql-watch-rows';
 import type { SqlWatchSubscription } from './sync-engine-port';
 import type { TableChangeBus } from './table-change-bus';
+import { watchKey } from './watch-program';
 
 const MAX_WARM_SNAPSHOTS = 64;
 
@@ -19,10 +20,6 @@ export function isRowRecords<T extends Record<string, unknown>>(
   rows: readonly unknown[]
 ): rows is T[] {
   return rows.every(isRowObject);
-}
-
-function watchQueryKey(sql: string, paramsKey: string): string {
-  return `${sql}\0${paramsKey}`;
 }
 
 export type WatchSqlHandle<
@@ -56,7 +53,7 @@ function getOrCreateEntry(
   open: OpenWatchSql,
   query: Sql<Record<string, unknown>>
 ): RegistryEntry {
-  const key = watchQueryKey(query.sql, JSON.stringify(query.values));
+  const key = watchKey(query);
   const existing = entries.get(key);
   if (existing !== undefined) {
     return existing;
@@ -106,7 +103,7 @@ function createWatchSubscription<T extends Record<string, unknown>>(
   query: Sql<T>,
   onClose?: OnCloseWatchSql
 ): SqlWatchSubscription<T> {
-  const key = watchQueryKey(query.sql, JSON.stringify(query.values));
+  const key = watchKey(query);
   let cachedSnapshot: Snapshot<T> = [];
   let cachedHydrated = false;
 
@@ -231,7 +228,7 @@ export function createSqlWatchRegistry(args: {
   });
   const registry = createSharedWatchRegistry(
     (query) => {
-      const key = watchQueryKey(query.sql, JSON.stringify(query.values));
+      const key = watchKey(query);
       const cached = warm.get(key);
       if (cached !== undefined) warm.delete(key);
       const handle = createSqlWatch({

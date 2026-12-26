@@ -1,6 +1,7 @@
 import type { ActorHost, ActorPort } from '@platform/actor-shared/actor';
 import { envelope } from '@platform/actor-shared/actor-protocol';
 import { frameCadence } from '@platform/clock-shared/frame-cadence';
+import { frameWork } from '@platform/clock-shared/frame-work';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 
 export type Paint = {
@@ -8,10 +9,7 @@ export type Paint = {
   cancel: (handle: number) => void;
 };
 
-const MAX_PER_FRAME = 24;
-const DELIVERY_MS = 1;
 const MAX_QUEUED = 2048;
-const SUSPENDED_MS = 80;
 const RECOVERY_FRAMES = 24;
 
 function pressure(set: (value: boolean) => void) {
@@ -58,157 +56,121 @@ type Options = {
   setPressure: (value: boolean) => void;
 };
 
-function budget(clock: Clock, resume: () => void) {
-  let applying = false;
-  let spent = 0;
-  let count = 0;
-  let overBudget = 0;
-  let worstMs = 0;
-  function charge(start: number) {
-    const cost = clock.now() - start;
-    spent += cost;
-    worstMs = Math.max(worstMs, cost);
-    if (cost >= DELIVERY_MS) overBudget++;
-  }
-  function deliver(receive: (value: unknown) => void, value: unknown) {
-    const start = clock.now();
-    count++;
-    const kind = envelope(value)?.kind;
-    applying = kind === 'result' || kind === 'event' || kind === 'failure';
-    try {
-      receive(value);
-    } finally {
-      if (applying) {
-        queueMicrotask(() =>
-          queueMicrotask(() => {
-            charge(start);
-            applying = false;
-            resume();
-          })
-        );
-      } else charge(start);
-    }
-  }
-  return {
-    deliver,
-    room: () => !applying && count < MAX_PER_FRAME && spent < DELIVERY_MS,
-    reset() {
-      spent = 0;
-      count = 0;
-    },
-    inspect: () => ({ overBudget, worstMs }),
-  };
-}
+type Pending = Set<{ cancel: () => void }>;
 
-function pump(options: Options, drain: () => boolean) {
-  const { frame, timers } = options;
+function monitor(
+  options: Options,
+  queue: ReturnType<typeof frameWork>,
+  pending: Pending
+) {
   const activity = pressure(options.setPressure);
-  let handle: number | undefined;
-  let timeout: unknown;
   let tail = 0;
-  let closed = false;
-  const tick = {
-    paint(at: number) {
-      handle = undefined;
-      timers.clearTimeout(timeout);
-      timeout = undefined;
+  let stop: (() => void) | undefined;
+
+  function sample(at: number | undefined) {
+    if (at !== undefined) {
       activity.sample(at);
       tail--;
-      const more = drain();
       if (
-        more ||
+        pending.size ||
         tail > 0 ||
         (activity.constrained() && tail > -RECOVERY_FRAMES)
       )
-        schedule(more);
-      else activity.reset();
-    },
-    suspended() {
-      timeout = undefined;
-      activity.reset();
-      if (drain()) schedule(true);
-    },
-  };
-  function schedule(queued: boolean) {
-    if (closed) return;
-    handle ??= frame.request(tick.paint);
-    if (queued && timeout === undefined)
-      timeout = timers.setTimeout(tick.suspended, SUSPENDED_MS);
+        return true;
+    }
+    activity.reset();
+    stop = undefined;
+    return false;
   }
+
+  function start() {
+    tail = RECOVERY_FRAMES + 1;
+    stop ??= queue.observe(sample);
+  }
+
   return {
-    start(queued: boolean) {
-      tail = RECOVERY_FRAMES + 1;
-      schedule(queued);
-    },
+    start,
     constrained: activity.constrained,
     dispose() {
-      closed = true;
-      if (handle !== undefined) frame.cancel(handle);
-      timers.clearTimeout(timeout);
+      stop?.();
+      activity.reset();
     },
   };
 }
 
-type Staged = {
-  port: Pending;
-  receive: (value: unknown) => void;
-  value: unknown;
-};
-type Pending = Set<Staged>;
+function stage(
+  queue: ReturnType<typeof frameWork>,
+  pending: Pending,
+  port: Pending,
+  reply: { value: unknown; receive: (value: unknown) => void }
+) {
+  const kind = envelope(reply.value)?.kind;
+  const applies = kind === 'result' || kind === 'event' || kind === 'failure';
+  const entry = {
+    forget() {
+      pending.delete(entry);
+      port.delete(entry);
+    },
+    cancel() {
+      entry.forget();
+      remove?.();
+    },
+  };
+  const remove = queue.submit({
+    kind: 'background',
+    checkpoints: applies ? 2 : 0,
+    run() {
+      entry.forget();
+      reply.receive(reply.value);
+    },
+  });
+  if (!remove) return false;
+  pending.add(entry);
+  port.add(entry);
+  return true;
+}
+
 function deliveryQueue(options: Options) {
-  const queue: Pending = new Set();
-  const slice = budget(options.clock, runAvailable);
+  const { frame, timers, clock } = options;
+  const queue = frameWork(frame, timers, clock.now);
+  const pending: Pending = new Set();
+  const activity = monitor(options, queue, pending);
   let deferred = 0;
   let peak = 0;
-  function runAvailable() {
-    for (const item of queue) {
-      if (!slice.room()) break;
-      queue.delete(item);
-      item.port.delete(item);
-      slice.deliver(item.receive, item.value);
-    }
-  }
-  function drain() {
-    slice.reset();
-    runAvailable();
-    return queue.size > 0;
-  }
-  const frames = pump(options, drain);
   function accept(
     port: Pending,
     receive: (value: unknown) => void,
     value: unknown
   ) {
-    if (!queue.size && slice.room()) slice.deliver(receive, value);
-    else {
-      if (queue.size >= MAX_QUEUED) return false;
-      const task = { port, receive, value };
-      port.add(task);
-      queue.add(task);
+    if (pending.size >= MAX_QUEUED) return false;
+    activity.start();
+    if (stage(queue, pending, port, { receive, value })) {
       deferred++;
-      peak = Math.max(peak, queue.size);
+      peak = Math.max(peak, pending.size);
     }
-    frames.start(queue.size > 0);
     return true;
   }
   return {
     accept,
-    start: () => frames.start(false),
+    start: activity.start,
     cancel(port: Pending) {
-      for (const task of port) queue.delete(task);
-      port.clear();
+      for (const entry of port) entry.cancel();
     },
     dispose() {
-      frames.dispose();
-      queue.clear();
+      activity.dispose();
+      for (const entry of pending) entry.cancel();
     },
-    inspect: () => ({
-      deferred,
-      peak,
-      ...slice.inspect(),
-      pending: queue.size,
-      constrained: frames.constrained(),
-    }),
+    inspect() {
+      const { background, ...metrics } = queue.inspect();
+      return {
+        deferred,
+        peak,
+        ...background,
+        ...metrics,
+        pending: pending.size,
+        constrained: activity.constrained(),
+      };
+    },
   };
 }
 

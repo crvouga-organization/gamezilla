@@ -1,44 +1,69 @@
 # Client worker checklist
 
-Keep input and rendering responsive during sync, play, analysis and imports. Use **F01** to verify the remaining device risks. The ranks below are the original estimates. Open items include partially migrated paths, platform limitations and device checks. Use current traces to decide what to move next.
+Protect input and rendering during sync, play and imports.
 
 [Latest pass](#frame-headroom) · [Actors](#actor-abstraction) · [Foundation](#foundation) · [1–15](#exceptional-return) · [16–35](#very-high-return) · [36–60](#high-return) · [61–90](#medium-return) · [91–111](#low-return) · [Verification](#verification) · [Work log](#work-log)
 
 ## Tracking progress
 
-- Keep IDs stable. Add new candidates after W121. Check only verified decisions. Reopen on regressions.
-- Log owner, date, decision, tests, measurements and next action. Group related IDs. Use **moved**, **optimized in place**, **kept on main** or **already covered**. Leave deferred work unchecked.
-- Update on landing or when decisions change. Keep player data, tokens and private traces out.
+Keep IDs stable. Record owner, date, evidence and next action. Reopen regressions.
 
 ## Frame headroom
 
-Codex · 2026-12-25 · Local measurements only. [Earlier work](CLIENT_WORKER_EVIDENCE.md) covers ownership, lint and baseline tests. Serialized bytes approximate message size. F01 and V11 still require device traces.
+Codex · 2026-12-25 · Local Bun measurements exclude paint unless stated. [Earlier work](CLIENT_WORKER_EVIDENCE.md). Device traces remain open under F01 and V11.
+
+### Burst handling
+
+- [x] **W131.** [Archive actor](../product/play/game-session-client/tests/archive-search.test.tsx) indexes changes during text search across 512+ games. Cancel stale searches. Reuse identical results. With 5,000 matches under simulated 120 Hz input, warm medians were 18–20 ms elapsed, cold 402–437 ms.
+- [x] **W132.** [Group profiles](../product/play/game-session-client/tests/history-profile-subscriptions.test.tsx). Across 40 replies and 5,000 games, six-ply search fell from 88.35 to 3.7–6.3 ms cumulative without workers or paint.
+- [x] **W133.** [Slice jobs](../platform/std/clock-shared/tests/frame-work.test.ts) at 60/90/120 Hz. Measure callbacks and microtasks separately. Single steps can still overrun.
+- [x] **W134.** Reuse cards, decode packs once and defer previews. One credit change across 200 packs fell from 7.8 to 0.05 ms.
+- [x] **W135.** SQLite or the fallback actor validates deep histories. For 32 × 1,000 moves, library JSON shrank from 724,813 to 3,341 bytes. Open attempts keep full histories.
+- [x] **W136.** Cap portraits at 48 including pending cancellations. Pace local draws.
+- [x] **W137.** Six concurrent sync POSTs per warm actor.
+- [x] **W138.** Reuse SQL pages. Comparing 5,000 cloned nested rows fell from 5.05 to 0.96 ms.
+- [x] **W139.** Drain stalled rooms in 16-frame or 1 ms batches.
+- [x] **W140.** Coalesce drag previews. Refresh bounds on scroll.
+- [x] **W141.** Reuse dense grid bitmaps across active strokes.
+- [x] **W142.** Retire idle workers after 2 s under pressure.
+
+### Shared frame budget
+
+- [x] **W122.** [Panes and replies](../product/app-shell/app-actors-client/tests/actor-delivery.test.ts) share 6% of a frame or 24 jobs, halved time and six jobs under pressure. Resume after 80 ms if suspended.
+- [x] **W123.** [Pace hydration](../platform/sync-engine/sync-engine-client/tests/solid-bindings.test.tsx) except access loss, navigation, writes and live controls.
+- [x] **W124.** W132 reduced 1,000 watches to 8. Setup fell from 5.83 to 1.28 ms median over 11 runs excluding SQL. Dates and ratings skip names and moves.
+- [x] **W125.** [Practice](../product/play/game-session-client/tests/notebook-queue.test.ts) with 5,000 empty notebooks cut warm reads from 5,000 to 16 and time from 40.99 to 3.33 ms median over 17 Bun runs. Cold build took 58.43 ms with 111 yields.
+- [x] **W126.** [History](../product/play/game-session-client/tests/history-pagination.test.ts) uses stable 100-row pages with one lookahead. Restrict private data to loaded IDs and owner.
+- [x] **W127.** [Share and cancel pooled SVG](../product/profile/profile-client/tests/avatar-actor.test.ts) requests.
+- [x] **W128.** [Sleep paused games](../product/play/game-session-client/tests/simulation-presentation-wake.test.ts). Spectators keep interpolating.
+- [x] **W129.** [Puzzle plans](../product/play/game-puzzle-client/tests/content-plan-memo.test.ts) reuse requests and up to 256 decoded packs. Iterate daily choices lazily.
+- [x] **W130.** [Frame sampling](../product/app-shell/app-root-client/tests/wall-perf-sampler.test.ts) adapts to 60/90/120 Hz, excludes hidden time and counts visible freezes.
 
 ### Interaction pass
 
-- [x] **W112 · Hidden panes.** [Release display watches](../platform/sync-engine/sync-engine-client/tests/solid-bindings.test.tsx) until reveal. Keep commands, account state and [match restoration](../product/play/game-matchmaking-client/src/return-to-game-offer.tsx) live. All 939 game scenarios passed after fixing stale match restoration. Fifty hidden notifications caused zero display reads, previously 50. Five replacements of a hidden 2,000-row list dropped key lookups from 10,000 to zero. [Observers, timers and artwork](../platform/ui/ui-client/tests/kept-screen-resources.test.tsx) pause too.
-- [x] **W113 · Delivery.** [Fold repeated SQL updates](../platform/std/clock-client/tests/display-refresh.test.tsx) after hydration. Check time every six reads. [Pooled replies](../product/app-shell/app-actors-client/tests/actor-delivery.test.ts) include immediate promise and reactive callbacks. Both queues yield at 1 ms or 24 items with an 80 ms fallback. These are soft limits. One callback can overrun. Gameplay, sync and room commits bypass pacing.
-- [x] **W114 · Scheduling.** [Pause speculative imports and mounts](../platform/std/clock-shared/tests/foreground-work.test.ts) during startup, input, hidden pages, simulation and slow frames. Limit new pool work to one slot. Resume queued work in separate turns. In-flight imports can finish.
-- [x] **W115 · Input.** [Invite picker](../platform/ui/ui-semantic-client/tests/portrait-choice.test.tsx) maps visible rows and overscan. Replacing 10,000 entries with the same people fell from 7.5 to under 0.01 ms closed and 13.6 to 0.2–0.4 ms open. [Restoring focus](../platform/ui/ui-client/tests/screen-focus.test.tsx) near the start of 130 controls cut ancestor checks from 129 to two.
-- [x] **W116 · Sync.** [Entity batches](../platform/sync-engine/sync-engine-client/tests/sync-entity-payload.test.ts) from 16 KiB cross the UI as blobs. SQLite revalidates before merging. Median clone and validation for 4,096 rows fell from 3.43 to 0.04 ms in 30 V8 runs. Owner parsing added 0.65 ms. Result queries retain schema validation.
-- [x] **W117 · History.** A [single correction](../product/play/game-session-client/tests/history-projection.test.tsx) across 5,000 games of 100 moves fell from 25.3 to 2.9 ms with 4,999 rows retained. Across 100 games, [position search](../product/play/game-session-client/tests/history-explorer.test.tsx) reduced calling-thread work from 48.7 to 1.04 ms in Quoridor, 13.8 to 0.39 in Connect Four and 0.76 to 0.26 in chess.
-- [x] **W118 · Text search.** [Index large archives](../product/play/game-session-client/tests/history-index.test.tsx) once per immutable move list, starting at 12,000 uncached moves. A 500,000-move literal search took 66 ms originally. The built actor took 3.83 ms to send pages and collect results plus 1.58 ms to search, 20.9 ms elapsed across ten warm Bun runs. Excludes rendering. Numbered searches skip this index. Longest-turn ranking waits for expansion.
-- [x] **W119 · Frames.** Omit duplicate boards and reuse validated positions. Across 1,200 frames, serialized publications shrank another 16–28% for Pong and 58–79% for Light Cycles. All six position hashes matched. [Concurrency tests](../product/app-shell/app-shell-harness/tests/responsiveness-during-sync.test.ts) exercise Pong input and Search through a 500-request sync and reconnect using virtual time.
-- [x] **W120 · Hosting.** All 27 actors started in each production bundle. Pong and Light Cycles each accepted 21 snapshots and published 65 positions without tick regression alongside 509–552 SQLite WASM refreshes. Stack startup used 1,967,527 of 1,998,000 bytes.
-- [x] **W121 · Date search.** [Compare local calendar days](../product/play/game-session-client/tests/history-index.test.tsx) without formatting every timestamp. Date-only filters skip player and move lookups. Median first month filter over 5,000 games fell from 14.82 to 1.34 ms across 15 Bun runs. Repeat filters took 0.16 ms. Tested in three time zones. Excludes rendering.
+- [x] **W112.** [Hidden lists](../platform/ui/ui-client/tests/kept-screen-resources.test.tsx) skipped 50 reads and 10,000 key lookups. All 939 game scenarios passed.
+- [x] **W113.** [Coalesce reads](../platform/std/clock-client/tests/display-refresh.test.tsx). W122 replaces separate budgets.
+- [x] **W114.** [Pause preloads](../platform/std/clock-shared/tests/foreground-work.test.ts) during startup, input, hidden pages, simulation and slow frames. Limit new pool work to one slot.
+- [x] **W115.** [Picker](../platform/ui/ui-semantic-client/tests/portrait-choice.test.tsx) refresh for 10,000 unchanged entries fell from 7.5 to under 0.01 ms closed and 13.6 to 0.2–0.4 ms open.
+- [x] **W116 · Sync.** [Blobs from 16 KiB](../platform/sync-engine/sync-engine-client/tests/sync-entity-payload.test.ts) cut UI clone and validation for 4,096 rows from 3.43 to 0.04 ms median in 30 V8 runs. SQLite revalidation added 0.65 ms.
+- [x] **W117 · History.** [One edit](../product/play/game-session-client/tests/history-projection.test.tsx) across 5,000 games of 100 moves fell from 25.3 to 2.9 ms. [Scanning 100 games](../product/play/game-session-client/tests/history-explorer.test.tsx) fell from 48.7 to 1.04 ms in Quoridor, 13.8 to 0.39 in Connect Four and 0.76 to 0.26 in chess.
+- [x] **W118.** [Indexing](../product/play/game-session-client/tests/history-index.test.tsx) 500,000 moves took 66 ms inline, 3.83 ms to dispatch and collect plus 1.58 ms to search, 20.9 ms elapsed in ten warm Bun runs.
+- [x] **W119.** Duplicate board removal cut bytes 16–28% for Pong and 58–79% for Light Cycles across 1,200 frames with six matching hashes. [Virtual tests](../product/app-shell/app-shell-harness/tests/responsiveness-during-sync.test.ts) cover input during a 500-request sync and reconnect.
+- [x] **W120.** Pong and Light Cycles each accepted 21 snapshots and published 65 positions during 509–552 SQLite WASM refreshes.
+- [x] **W121.** Local day comparison across 5,000 games cut the first month filter from 14.82 to 1.34 ms median over 15 Bun runs. Repeats took 0.16 ms. Excludes profiles and rendering.
 
 ### Earlier measurements
 
-- [x] **1, 8, 15 · Sync.** [Membership indexing](../product/spaces/spaces-shared/tests/profile-foreign-topics.test.ts) cut refresh derivation from 121 to 0.6 ms. A 4,096-row request shrank from 151,553 to 41 bytes. Reconnect coverage for 1,000 scopes fell from 23–26 to 0.034 ms. Cold startup fell from 16 requests to three, repair from 34 to three.
-- [x] **2, 11 · Layout.** Twenty title changes caused 20 layouts instead of 60 in Chromium. Square fitting needed two probes instead of five. Windowing mounted fewer than 20 of 500 games or 200 tournaments, fewer than 30 of 300 puzzles. Ten of 164 browser assertions failed on both revisions. Sorting 5,000 dated records fell from 14.6 to 1.3 ms.
+- [x] **1, 8, 15 · Sync.** [Membership indexing](../product/spaces/spaces-shared/tests/profile-foreign-topics.test.ts) cut refresh work from 121 to 0.6 ms and a 4,096-row request from 151,553 to 41 bytes. Startup requests fell from 16 to three, repair from 34 to three.
+- [x] **2, 11 · Layout.** Chromium layouts fell from 60 to 20 for 20 title changes. Windowing mounted under 20 games or tournaments and under 30 puzzles. Ten of 164 browser checks failed on both revisions.
 - [x] **3–7, 13, 14 · Play and SQL.** Streaming removed steady UI encodes. Immediate control previews stay local. A hundred updates in a 256-member space shrank from 968,896 to 98,025 bytes. Restoring 512 entries and one queued command needed one UI reduction. One mapped update among 5,000 rows fell from 152 to 19 µs.
 - [x] **9, 10, 12, 18 · Hosting and replay.** Lazy hosts overlap simulation startup with reads. [Five hundred seeks](../product/play/game-session-client/tests/session-replay.test.tsx) needed two requests or none with checkpoints. Local replay yields after eight games or 2 ms.
 - [x] **16, 17 · Media and diagnostics.** Chrome median main task fell from 53.4 to 2.2 ms for a 4,096 × 3,072 JPEG and 24.7 to 4.7 ms for a 4.4M-character export. A bounded ring cut 10,000 events from 30.6 to 0.65 ms. Offload batches of 32 spans or more.
-- [x] **19, 20 · Persistence.** A 583-clip refresh needed one index write and zero OPFS body reads. Batch 32 deletes. One hundred consecutive history updates shared one write. Keep durability barriers.
+- [x] **19, 20 · Persistence.** A 583-clip refresh needed one index write and zero OPFS body reads. Batch 32 deletes. 100 history updates shared one write. Keep durability barriers.
 
 ## Actor abstraction
 
-Keep actor identity and state ownership independent of the execution host. Feature code uses typed domain ports. The composition root selects where actors run. Many actors may share a host. Preserve a single owner for each transaction or state transition that needs to be atomic.
+Use typed ports. Select hosts at the composition root and retain one owner per atomic transition.
 
 ### Contracts and ownership
 
@@ -89,8 +114,6 @@ Keep DOM access, accessibility, navigation, browser authentication, immediate in
 
 ## Exceptional return
 
-Prioritize these first. Move related steps together when that avoids copying results back through the UI.
-
 - [x] **W01** Merge sync rows and reconcile results in the SQLite owner when available.
 - [x] **W02** Replay pending mutations and rebase in the same SQLite transaction.
 - [ ] **W03** Run bot search and game engine evaluation for local opponents.
@@ -108,8 +131,6 @@ Prioritize these first. Move related steps together when that avoids copying res
 - [x] **W15** Stream compressed catalogue imports through decompression, header checks and upload.
 
 ## Very high return
-
-Schedule after the relevant worker boundary is in place.
 
 - [x] **W16** Apply committed match and space events in sequence.
 - [x] **W17** Restore large registered room histories in the live actor.
@@ -199,7 +220,7 @@ Require evidence of a user-visible cost before scheduling. Prefer reducing or el
 
 ## Low return
 
-Default to keeping these on the main thread. Revisit only when a trace implicates the specific operation. No action is required to complete the higher tiers.
+Keep local unless a trace shows a bottleneck.
 
 - [ ] **W91** Small array sorts.
 - [ ] **W92** Small list filters.
@@ -225,24 +246,25 @@ Default to keeping these on the main thread. Revisit only when a trace implicate
 
 ## Verification
 
-Use [frame observations](../platform/observability/observability-client/src/experience-frames.ts), [interaction timing](../platform/observability/observability-client/src/interaction-timing.ts) and [simulation telemetry](../product/play/game-session-shared/src/simulation-telemetry.ts). Compare the same scenario and dataset before and after. Report total completion time, main-thread CPU, worker queue delay, bytes copied, peak memory and frame timing. Separate network wait from CPU time.
+Use [frames](../platform/observability/observability-client/src/experience-frames.ts), [interaction timing](../platform/observability/observability-client/src/interaction-timing.ts) and [simulation telemetry](../product/play/game-session-shared/src/simulation-telemetry.ts). Compare identical workloads. Separate elapsed time, UI CPU, network wait, queue delay, copied bytes, peak memory and frame timing.
 
 [Budget tests](../product/play/game-session-shared/tests/simulation-budget.test.ts) check threshold arithmetic at 60, 90 and 120 Hz. Simulation callback timing excludes later reactive work and paint. Input-to-render samples end at presentation. Refresh losses are inferred. Validate actual device targets under F01.
 
 | Measure | Initial target |
 |---|---|
 | Main-thread application work per gameplay frame | p95 under 2 ms and p99 under 4 ms |
-| Synchronous actor delivery | p95 under 1 ms |
+| Input handlers and display updates | Each p95 under 1 ms |
+| Background jobs including checkpoints | p95 under 0.5 ms |
 | Main-thread sync work | Under 2 ms per task, with bulk payload handling outside the UI |
 | Gameplay tasks of 50 ms or longer | Zero attributable to the migrated workload in controlled runs |
 | Input-to-render latency | p95 under 25 ms |
 | Dropped frames | Under 0.1% during controlled gameplay |
-| Interaction to Next Paint | Field p75 under 100 ms where supported |
+| Interaction to Next Paint | Controlled p95 under 50 ms, field p75 under 100 ms |
 | Background analysis, queues and rendering | No heavy UI-thread search, unbounded queues or synchronous waits for workers |
 
 ### Regression coverage
 
-Check each scenario once repeatable coverage exists. Link the test in the work log. Rerun affected scenarios on future changes following the [regression guide](EXPLORATORY_AND_REGRESSION_TESTING.md).
+Link repeatable tests and follow the [regression guide](EXPLORATORY_AND_REGRESSION_TESTING.md).
 
 - [ ] **V01** Repeat W119 on physical hardware and compare input latency and frame times.
 - [ ] **V02** Play Light Cycles through delayed and reordered updates. Verify final state against deterministic replay.
@@ -259,7 +281,7 @@ Check each scenario once repeatable coverage exists. Link the test in the work l
 
 ## Work log
 
-Latest results appear under [frame headroom](#frame-headroom). Earlier work by Codex on 2026-12-25 is grouped below. Reopen on regressions and record the owner, date, evidence and next action.
+Codex · 2026-12-25 · [Latest results](#frame-headroom)
 
 | IDs | Decision and evidence | Open verification |
 |---|---|---|

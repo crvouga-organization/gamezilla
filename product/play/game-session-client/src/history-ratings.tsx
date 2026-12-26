@@ -15,6 +15,10 @@ import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
 } from './game-history-screen-view';
+import { validDelta } from './history-filter';
+
+export { validDelta } from './history-filter';
+
 import type { GameHistoryRecord } from './use-game-records';
 
 export function ratingText(row: GameHistoryRow) {
@@ -32,14 +36,6 @@ export type RatingSample = {
   time: number;
   delta: number;
 };
-
-export function validDelta(value: number | null | undefined): value is number {
-  return (
-    value != null &&
-    Number.isSafeInteger(value) &&
-    Math.abs(value) <= RATING_MAX - RATING_MIN
-  );
-}
 
 function validStart(value: number, pool: string) {
   const speed = pool.split(':').at(-1);

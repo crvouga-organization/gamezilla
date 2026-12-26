@@ -15,7 +15,7 @@ import type {
   SqliteWorkerResponse,
 } from './protocol';
 import { isSqliteWorkerRequest } from './protocol';
-import { QueryProjections } from './query-projection';
+import { type LoadWatchProgram, QueryProjections } from './query-projection';
 import type { SqlWire } from './rpc';
 import { serializeError } from './rpc';
 import { sqlBatchFromWire, sqlFromWire } from './sql-wire';
@@ -58,7 +58,8 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
 
   constructor(
     private readonly backend: SqliteWorkerBackend,
-    private readonly runProgram?: RunProgram
+    private readonly runProgram?: RunProgram,
+    private readonly loadWatch?: LoadWatchProgram
   ) {}
 
   private requireDb(): SqliteWorkerDatabase {
@@ -257,7 +258,11 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
 
   private projectQuery(request: SqliteWorkerRequest<'query'>) {
     if ('projection' in request.args)
-      return this.projections.run(request.args, (wire) => this.queryOp(wire));
+      return this.projections.run(
+        request.args,
+        (wire) => this.queryOp(wire),
+        this.loadWatch
+      );
     return this.queryOp(request.args);
   }
 
@@ -304,9 +309,10 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
 
 export function createSqliteWorkerHost(
   backend: SqliteWorkerBackend,
-  runProgram?: RunProgram
+  runProgram?: RunProgram,
+  loadWatch?: LoadWatchProgram
 ): SqliteWorkerHost {
-  return new SqliteWorkerHostImpl(backend, runProgram);
+  return new SqliteWorkerHostImpl(backend, runProgram, loadWatch);
 }
 
 export function attachSqliteWorkerHost(

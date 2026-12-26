@@ -10,7 +10,7 @@ import {
   localPorts,
 } from './actor-protocol';
 
-export { actorEntry } from './actor-entry';
+export { actorEntry, MAX_ACTOR_PENDING } from './actor-entry';
 export type {
   ActorContext,
   ActorDefinition,

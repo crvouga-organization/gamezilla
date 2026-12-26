@@ -101,15 +101,13 @@ export function useBuiltInPacksReady(
     if (!ready() || packs.isLoading()) return false;
     if (editionIds().length > 0 && editions.isLoading()) return false;
     const { documents, revisions } = library();
+    const published = new Set(
+      documents.map((row) => row.published_revision_id)
+    );
+    const present = new Set(revisions.map((row) => row.id));
     return (
-      packs
-        .rows()
-        .every(
-          ({ id }) =>
-            documents.some((row) => row.published_revision_id === id) &&
-            revisions.some((row) => row.id === id)
-        ) &&
-      editions.rows().every(({ id }) => revisions.some((row) => row.id === id))
+      packs.rows().every(({ id }) => published.has(id) && present.has(id)) &&
+      editions.rows().every(({ id }) => present.has(id))
     );
   });
 }

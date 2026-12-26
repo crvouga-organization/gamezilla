@@ -25,7 +25,7 @@ export type CourtControls = {
   readonly onRelease: () => void;
 };
 
-type HeldGrip = Grip & { rect?: DOMRect | undefined };
+type HeldGrip = Grip & { rect?: DOMRect | undefined; target?: number };
 
 type CourtHold = {
   court: HTMLElement | undefined;
@@ -44,6 +44,7 @@ function watchCourtResize(
 ): () => void {
   const view = element.ownerDocument.defaultView;
   view?.addEventListener('resize', invalidate);
+  view?.addEventListener('scroll', invalidate, true);
   let observer: ResizeObserver | undefined;
   if (typeof ResizeObserver === 'function') {
     observer = new ResizeObserver(invalidate);
@@ -51,6 +52,7 @@ function watchCourtResize(
   }
   return () => {
     view?.removeEventListener('resize', invalidate);
+    view?.removeEventListener('scroll', invalidate, true);
     observer?.disconnect();
   };
 }
@@ -61,20 +63,19 @@ function reportTarget(
   props: CourtControls,
   event: PointerEvent,
   rect: DOMRect,
-  grip: Grip
+  grip: HeldGrip
 ): void {
-  if (rect.height > 0)
-    props.onTarget(
-      grip.side,
-      Math.max(
-        0,
-        Math.min(
-          1,
-          (event.clientY - rect.top - (grip.grabbed?.offset ?? 0)) / rect.height
-        )
-      ),
-      grip.grabbed?.anchor
-    );
+  if (rect.height <= 0) return;
+  const target = Math.max(
+    0,
+    Math.min(
+      1,
+      (event.clientY - rect.top - (grip.grabbed?.offset ?? 0)) / rect.height
+    )
+  );
+  if (grip.target === target) return;
+  grip.target = target;
+  props.onTarget(grip.side, target, grip.grabbed?.anchor);
 }
 
 function pointerSide(

@@ -231,6 +231,7 @@ export class SimulationReplica {
   }
 
   control(side: GameSide, input: unknown): boolean {
+    this.options.wake?.();
     const value = this.options.simulation.parseInput(input);
     if (value === null || this.latest === null || this.latest.paused)
       return false;
@@ -451,13 +452,18 @@ export class SimulationReplica {
     return this.latest?.paused ?? true;
   }
 
+  freshForMs(): number {
+    return this.latest === null
+      ? -1
+      : 1000 - (this.options.clock.now() - this.receivedAt);
+  }
+
   isStale(): boolean {
-    return (
-      this.latest === null || this.options.clock.now() - this.receivedAt > 1000
-    );
+    return this.freshForMs() < 0;
   }
 
   release(): void {
+    this.options.wake?.();
     this.held.clear();
     this.changed.clear();
   }

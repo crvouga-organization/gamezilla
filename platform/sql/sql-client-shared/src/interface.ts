@@ -137,6 +137,8 @@ export function assertQuery<T extends Record<string, unknown>>(
 type Statement = { readonly sql: string; readonly values: readonly Value[] };
 type Row = Record<string, unknown>;
 
+export type WatchProgram = { readonly module: string; readonly name: string };
+
 export type QueryProjection =
   | {
       readonly kind: 'hash';
@@ -145,6 +147,7 @@ export type QueryProjection =
     }
   | {
       readonly kind: 'watch';
+      readonly program?: WatchProgram | undefined;
       readonly base: string | null;
       readonly version: string;
     }

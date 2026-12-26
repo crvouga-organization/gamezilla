@@ -141,11 +141,17 @@ function refreshOnceSettled(
   else local.flush().then(refresh, failed);
 }
 
-function devicePorts({ frames, visibility, seated }: RoomSimulationOptions) {
+function devicePorts({
+  frames,
+  visibility,
+  seated,
+  timers,
+}: RoomSimulationOptions) {
   return {
     ...(frames === undefined ? {} : { frames }),
     ...(visibility === undefined ? {} : { visibility }),
     ...(seated === undefined ? {} : { seated }),
+    timers,
   };
 }
 

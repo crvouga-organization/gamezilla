@@ -8900,6 +8900,7 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/async-shared": "workspace:*",
+        "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/device-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
@@ -9197,6 +9198,7 @@
         "@platform/observability-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
         "@platform/room-adapter-memory-shared": "workspace:*",
+        "@platform/solid-context-client": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/ui-evidence-client": "workspace:*",
         "@solidjs/testing-library": "catalog:",
@@ -9645,6 +9647,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/cache-shared": "workspace:*",

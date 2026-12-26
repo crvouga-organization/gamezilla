@@ -69,12 +69,13 @@ test('touch tap on a DiscDropBoard column commits without calling elementFromPoi
     expect(hitTests).toBe(0);
 
     col3.dispatchEvent(trustedTouchPointer('pointerdown', { x: 100, y: 100 }));
-    frame?.dispatchEvent(
-      trustedTouchPointer('pointermove', { x: 160, y: 100 })
-    );
+    for (let x = 110; x <= 160; x += 5) {
+      frame?.dispatchEvent(trustedTouchPointer('pointermove', { x, y: 100 }));
+    }
+    expect(hitTests).toBe(0);
     frame?.dispatchEvent(trustedTouchPointer('pointerup', { x: 160, y: 100 }));
     expect(dropped).toEqual([2, 4]);
-    expect(hitTests).toBeGreaterThan(0);
+    expect(hitTests).toBe(1);
   } finally {
     document.elementFromPoint = original;
     view.unmount();

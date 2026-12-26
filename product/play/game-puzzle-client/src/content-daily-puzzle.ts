@@ -12,6 +12,7 @@ import type { ContentLibrary } from '@product/game-puzzle-shared/content-library
 import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import {
   matchesPackItem,
+  type ShippedPackItem,
   shippedPackItems,
   shippedPacks,
 } from './content-packs';
@@ -22,23 +23,20 @@ export type DailyPuzzle = {
   readonly puzzle: ContentRevision;
 };
 
-type DailyChoice = ReturnType<typeof shippedPackItems>[number];
-
 export function dailyPackChoice(
   content: ContentLibrary,
   gameId: string,
   game: Pick<PuzzleContent, 'daily'>,
   day: number
-): DailyChoice | null {
+): ShippedPackItem | null {
   if (game.daily === undefined) return null;
   const puzzleId = dailyPuzzleIdOf(game.daily, day);
   if (puzzleId === null) return null;
   const documentId = bundledDocumentId(gameId, puzzleId);
-  return (
-    shippedPackItems(shippedPacks(content, gameId)).find(
-      (choice) => choice.item.puzzleId === documentId
-    ) ?? null
-  );
+  for (const choice of shippedPackItems(shippedPacks(content, gameId))) {
+    if (choice.item.puzzleId === documentId) return choice;
+  }
+  return null;
 }
 
 export function dailyPackPuzzle(

@@ -1,4 +1,5 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { Timers } from '@platform/clock-shared/types';
 
 export type FrameScheduler = {
   readonly monotonicNow?: () => number;
@@ -16,6 +17,8 @@ export type LivePosition = {
   readonly paused: boolean;
   readonly stale: boolean;
 };
+
+export type LivePositionStop = (() => void) & { readonly wake: () => void };
 
 function documentFrames(ownerDocument: Document): FrameScheduler {
   const view = ownerDocument.defaultView;
@@ -41,6 +44,9 @@ type LiveOptions = {
   framed?: (intervalMs: number, workMs: number) => void;
   now?: () => number;
   playing?: (sample: LivePosition) => boolean;
+  continuous?: (sample: LivePosition) => boolean;
+  timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
+  wakeAfterMs?: () => number;
   sample: () => LivePosition;
   changed: (sample: LivePosition) => void;
   refresh: () => void;
@@ -58,52 +64,80 @@ function present(options: LiveOptions, at: number, previous: number) {
       start === undefined || end === undefined ? Number.NaN : end - start;
     options.framed?.(at - previous, work);
   }
-  return playing ? at : Number.NaN;
+  return {
+    continuous: options.continuous?.(sample) ?? playing,
+    previous: playing ? at : Number.NaN,
+  };
 }
 
-export function observeLivePosition(options: LiveOptions): () => void {
+function recoveryTimer(options: LiveOptions, wake: () => void) {
+  const timers = options.timers;
+  let cancel: (() => void) | undefined;
+  return {
+    cancel: () => cancel?.(),
+    arm() {
+      const delay = options.wakeAfterMs?.();
+      if (!timers || cancel || delay === undefined || !Number.isFinite(delay))
+        return;
+      const timer = timers.setTimeout(() => {
+        cancel = undefined;
+        wake();
+      }, delay);
+      cancel = () => {
+        timers.clearTimeout(timer);
+        cancel = undefined;
+      };
+    },
+  };
+}
+
+export function observeLivePosition(options: LiveOptions): LivePositionStop {
   const frames = options.frames ?? documentFrames(document);
+  const visibility = options.visibility ?? documentVisibility();
   let handle: number | null = null;
   let stopped = false;
   let previous = Number.NaN;
-  const visibility = options.visibility ?? documentVisibility();
-  const visible = visibility.isVisible;
-  const nextFrame: { callback: (at: number) => void } = {
-    callback: () => undefined,
-  };
-  const cancel = () => {
+  const next = { draw };
+  const inactive = () => stopped || handle !== null;
+  const recovery = recoveryTimer(options, wake);
+  function cancel() {
+    recovery.cancel();
     if (handle !== null) frames.cancel(handle);
     handle = null;
-  };
-  const scheduleFrame = () => {
-    if (!stopped) handle = frames.request(nextFrame.callback);
-  };
-  const frame = (at: number) => {
+  }
+  function wake() {
+    if (inactive() || !visibility.isVisible()) return;
+    recovery.cancel();
+    handle = frames.request(next.draw);
+  }
+  function draw(at: number) {
     handle = null;
-    if (stopped || !visible()) return;
-    previous = present(options, at, previous);
-    scheduleFrame();
-  };
-  nextFrame.callback = frame;
+    if (stopped || !visibility.isVisible()) return;
+    const result = present(options, at, previous);
+    previous = result.previous;
+    if (inactive()) return;
+    if (result.continuous) wake();
+    else recovery.arm();
+  }
   const change = () => {
     if (stopped) return;
     cancel();
     previous = Number.NaN;
     options.release();
-    if (visible()) {
+    if (visibility.isVisible()) {
       options.refresh();
-      options.changed(options.sample());
-      scheduleFrame();
+      cancel();
+      draw(Number.NaN);
     }
   };
-  const unsubscribeVisibility = visibility.subscribe(change);
-  if (visible()) {
-    options.changed(options.sample());
-    scheduleFrame();
-  }
-  return () => {
-    stopped = true;
-    cancel();
-    unsubscribeVisibility();
-  };
+  const unsubscribe = visibility.subscribe(change);
+  if (visibility.isVisible()) draw(Number.NaN);
+  return Object.assign(
+    () => {
+      stopped = true;
+      cancel();
+      unsubscribe();
+    },
+    { wake }
+  );
 }

@@ -5,73 +5,14 @@ import {
   contentSubscriptionPlan,
 } from '@product/game-puzzle-client/content-subscription-plan';
 import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
-import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
-import { markWritten } from '@product/moderation-shared/user-written';
-import type { ContentPages } from '@product/puzzle-draft-client/use-content-pages';
-import { createSignal } from 'solid-js';
-
-const GAME_ID = 'garden';
-const PACK_ID = 'bundled:garden:plots:aaaaaaaa';
-
-const [noRows] = createSignal<readonly never[]>([]);
-const [noCount] = createSignal(0);
-const [noMore] = createSignal(false);
-const noMoreRows = (): void => undefined;
-const noIds = {
-  afterIds: noRows,
-  limit: noCount,
-  hasMore: noMore,
-  more: noMoreRows,
-};
-const noPages = {
-  published: {
-    cursors: noRows,
-    documents: noRows,
-    hasMore: noMore,
-    more: noMoreRows,
-  },
-  owned: noIds,
-  attempts: {
-    cursors: noRows,
-    limit: noCount,
-    hasMore: noMore,
-    more: noMoreRows,
-  },
-  drafts: noIds,
-  positions: noIds,
-} satisfies ContentPages;
-
-function revision(id: string, kind: 'pack' | 'puzzle', definition: string) {
-  return {
-    id,
-    document_id: id,
-    owner_id: 'bundled',
-    game_id: GAME_ID,
-    kind,
-    edition: 1,
-    title: markWritten('puzzleTitle', id),
-    description: markWritten('puzzleDescription', ''),
-    difficulty: '',
-    definition,
-    rules_version: 1,
-    deleted_at: null,
-  } satisfies ContentRevision;
-}
-
-const puzzleIds = Array.from(
-  { length: 32 },
-  (_, index) => `bundled:garden:plot-${index}:bbbbbbbb`
-);
-const pack = revision(
+import {
+  GAME_ID,
+  noPages,
   PACK_ID,
-  'pack',
-  JSON.stringify({
-    items: puzzleIds.map((revisionId, index) => ({
-      puzzleId: `bundled:garden:plot-${index}`,
-      revisionId,
-    })),
-  })
-);
+  pack,
+  puzzleIds,
+  revision,
+} from './bundled-pack-fixture';
 
 // regression: built-in-pack-puzzles-not-preloaded
 test('the pack list preloads every built-in pack and its puzzles before any pack is opened', () => {

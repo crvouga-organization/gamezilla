@@ -42,7 +42,8 @@ export function observeQueryRead(
   timers: Timers | null
 ) {
   return observeScreenQuery(
-    (activity) => connectRead(subscribe, answered, timers, activity?.refresh),
+    (activity) =>
+      connectRead(subscribe, answered, timers, { refresh: activity?.refresh }),
     () => 0
   );
 }
@@ -51,7 +52,10 @@ export function connectRead(
   subscribe: (notify: () => void) => () => void,
   answered: () => boolean,
   timers: Timers | null,
-  refresh: ScreenActivity['refresh']
+  {
+    refresh,
+    immediate,
+  }: { refresh: ScreenActivity['refresh']; immediate?: () => boolean }
 ) {
   const [changes, setChanges] = createSignal(0);
   let finish: (() => void) | undefined;
@@ -62,14 +66,26 @@ export function connectRead(
     if (subscriptionReady) setChanges((count) => count + 1);
   };
   let ready = false;
+  function hydrate(urgent: boolean) {
+    const hydrated = answered();
+    ready = !!refresh && hydrated;
+    if (urgent) cancel?.();
+    if (finish && hydrated) finish();
+    else if (!urgent && hydrated && refresh?.initial) {
+      cancel = refresh.initial(publish);
+      return;
+    }
+    publish();
+  }
   const unsubscribe = subscribe(() => {
     if (!subscriptionReady) return;
-    if (finish && answered()) finish();
-    if (ready && refresh) cancel ??= refresh(publish);
-    else {
-      ready = !!refresh && answered();
-      publish();
+    const urgent = immediate?.();
+    if (cancel && !urgent) return;
+    if (!urgent && ready && refresh) {
+      cancel = refresh(publish);
+      return;
     }
+    hydrate(urgent === true);
   });
   ready = !!refresh && answered();
   subscriptionReady = true;
@@ -90,6 +106,14 @@ export function connectRead(
       onCleanup(finish);
     });
   });
+  return readWhenOpen(opening, timers, changes);
+}
+
+function readWhenOpen(
+  opening: Accessor<boolean>,
+  timers: Timers | null,
+  changes: Accessor<number>
+) {
   return () => {
     const result = opening();
     if (!timers) {

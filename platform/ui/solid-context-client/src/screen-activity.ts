@@ -6,9 +6,14 @@ import {
   useContext,
 } from 'solid-js';
 
+type DisplayRefresh = {
+  (publish: () => void): () => void;
+  initial?: (publish: () => void) => (() => void) | undefined;
+};
+
 export type ScreenActivity = {
   readonly active: Accessor<boolean>;
-  readonly refresh?: ((publish: () => void) => () => void) | undefined;
+  readonly refresh?: DisplayRefresh | undefined;
 };
 
 export const ScreenActivityContext = createContext<ScreenActivity | null>(null);

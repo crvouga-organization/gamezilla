@@ -5,6 +5,7 @@ import type { Sql } from '@platform/sql-shared/sql';
 import { errorChainMessageMatches } from '@platform/sync-engine-shared/error-cause-chain';
 import { WatchRows } from './sql-watch-rows';
 import type { TableChangeBus } from './table-change-bus';
+import { watchProgram } from './watch-program';
 
 export type ScheduleNotify = (notify: () => void) => void;
 
@@ -138,10 +139,16 @@ async function readProjected<T extends Record<string, unknown>>(
   const { query, db } = watch.args;
   const base = watch.version;
   const version = projector.version();
+  const program = watchProgram(query);
   const result = await projector.read({
     sql: query.sql,
     values: query.values,
-    projection: { kind: 'watch', base, version },
+    projection: {
+      kind: 'watch',
+      base,
+      version,
+      ...(program ? { program } : {}),
+    },
   });
   if (watch.closed) return forget(watch, version);
   const next = Array.isArray(result)

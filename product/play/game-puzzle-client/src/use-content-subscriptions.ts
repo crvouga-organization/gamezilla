@@ -143,7 +143,8 @@ export function useContentSubscriptions(
   options?: ContentSubscriptionsOptions
 ): Accessor<boolean> {
   const engine = useSyncEngineInstance();
-  const requests = createMemo(() => wantedMap(readRequests()));
+  const specs = createMemo(readRequests);
+  const requests = createMemo(() => wantedMap(specs()));
   const state = createPacingState();
   const [settledTick, setSettledTick] = createSignal(0);
   const [refillTick, setRefillTick] = createSignal(0);

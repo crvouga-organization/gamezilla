@@ -8,7 +8,14 @@ import {
   type GameSide,
 } from '@platform/turn-game-shared/game-rules';
 import { createSignal, onCleanup } from 'solid-js';
+import {
+  invalidateReview,
+  notebookKey,
+  reviewBucketFor,
+} from './notebook-index';
 import { nextReview, type Practice, readPractice } from './notebook-schedule';
+
+export { notebookKey };
 
 export type SavedVariation = {
   readonly index: number;
@@ -36,17 +43,6 @@ type Failure = 'read' | 'write' | 'full' | 'practice';
 const maxLines = 24;
 const maxMoves = 128;
 export const NOTE_LIMIT = 240;
-
-export function notebookKey(scope: string) {
-  let bucket = 0xcbf29ce484222325n;
-  for (const char of scope) {
-    bucket = BigInt.asUintN(
-      64,
-      (bucket ^ BigInt(char.codePointAt(0) ?? 0)) * 0x100000001b3n
-    );
-  }
-  return asKeyword(`game.analysis/lines-${bucket.toString(16)}`);
-}
 
 const codec = jsonKvCodec<Record<string, unknown>>(
   asKeyword('game.analysis/variations'),
@@ -125,7 +121,12 @@ export function sameVariation(a: SavedVariation, b: SavedVariation) {
 
 function notebook(owner: string, record: string) {
   const scope = JSON.stringify([owner, record]);
-  return { scope, key: notebookKey(scope) };
+  return {
+    scope,
+    key: notebookKey(scope),
+    owner,
+    record,
+  };
 }
 
 type Notebook = ReturnType<typeof notebook>;
@@ -193,10 +194,12 @@ async function execute(kv: Kv, book: Notebook, change?: Edit) {
   if (!change)
     return { entries: (await read(kv, book)).entries, result: 'read' };
   const { key, scope } = book;
-  return deviceTransaction(kv, key, async (tx) => {
+  const index = reviewBucketFor(book.owner, book.record);
+  return deviceTransaction(kv, index?.key ?? key, async (tx) => {
     const { all, entries } = await read(tx, book);
     const result = applyEdit(entries, change);
     if (result !== 'changed') return { entries, result };
+    if (index && change.kind !== 'annotate') await invalidateReview(tx, index);
     if (entries.length) all[scope] = entries;
     else delete all[scope];
     if (Object.keys(all).length) await tx.put(key, codec.encode(all));

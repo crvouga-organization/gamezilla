@@ -6,6 +6,37 @@ import type { WatchPatch } from '@platform/sql-client-shared/interface';
 const PAGE_SIZE = 128;
 type Row = Record<string, unknown>;
 
+function sameField(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++)
+      if (!Object.is(a[i], b[i])) return isEqual(a, b);
+    return true;
+  }
+  return isEqual(a, b);
+}
+
+function sameColumn(a: unknown, b: unknown) {
+  if (!isRow(a) || !isRow(b)) return sameField(a, b);
+  if (
+    Object.getPrototypeOf(a) !== Object.prototype ||
+    Object.getPrototypeOf(b) !== Object.prototype
+  )
+    return isEqual(a, b);
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  for (const key of keys) {
+    if (
+      !Object.prototype.propertyIsEnumerable.call(b, key) ||
+      !sameField(a[key], b[key])
+    )
+      return false;
+  }
+  return true;
+}
+
 function sameRow(
   previous: Record<string, unknown>,
   next: Record<string, unknown>
@@ -24,8 +55,7 @@ function sameRow(
     const left = previous[key];
     const right = next[key];
     if (Object.is(left, right)) continue;
-    if (typeof left !== 'object' || typeof right !== 'object') return false;
-    return isEqual(previous, next);
+    if (!sameColumn(left, right)) return false;
   }
   return true;
 }
@@ -224,11 +254,12 @@ export class WatchRows<T extends Row> {
     length: number,
     changes: Iterable<readonly [number, T | number]>
   ): WatchRows<T> {
-    const pages = this.resize(length);
+    let pages = length === this.length ? undefined : this.resize(length);
     let writing: T[] | undefined;
     for (const [index, change] of changes) {
       const row = this.changedRow(index, change);
       if (row === undefined) continue;
+      pages ??= this.pages.slice();
       const page = this.page(index);
       if (!writing || writing !== pages[page]) {
         writing = pages[page]?.slice() ?? [];
@@ -236,7 +267,7 @@ export class WatchRows<T extends Row> {
       }
       writing[this.slot(index)] = row;
     }
-    if (!writing && length === this.length) return this;
+    if (!pages) return this;
     return new WatchRows(pages, length);
   }
 

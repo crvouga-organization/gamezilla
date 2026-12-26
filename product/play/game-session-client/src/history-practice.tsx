@@ -160,6 +160,7 @@ function useQueue(scope: Scope) {
     update(undefined);
     const ids = scope.records.map((record) => record.id);
     void readDueGames(scope.kv, {
+      timers,
       owner: scope.owner,
       gameId: scope.gameId,
       ids,

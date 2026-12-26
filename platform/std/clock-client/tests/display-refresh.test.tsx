@@ -7,6 +7,7 @@ import { render } from '@solidjs/testing-library';
 function setup() {
   const { clock, timers } = createHarnessClock();
   let refresh: ReturnType<typeof useDisplayRefresh>;
+  const panes: NonNullable<typeof refresh>[] = [];
   const frames = new Set<(at: number) => void>();
   const frame = {
     synchronizedWithPaint: true,
@@ -19,10 +20,12 @@ function setup() {
   };
   function Probe() {
     refresh = useDisplayRefresh();
+    if (refresh) panes.push(refresh);
     return null;
   }
   const view = render(() => (
     <ClockProvider frame={frame} clock={clock} timers={timers}>
+      <Probe />
       <Probe />
     </ClockProvider>
   ));
@@ -30,10 +33,33 @@ function setup() {
   const paint = () => {
     for (const run of [...frames]) run(clock.now());
   };
-  return { refresh, frames, paint, clock, view };
+  return { refresh, panes, frames, paint, clock, view };
 }
 
-test('repeated reads coalesce and a costly reactive turn yields before the next group', async () => {
+async function checkpoint() {
+  for (let i = 0; i < 32; i++) await Promise.resolve();
+}
+
+test('two top-level panes share the same display budget', async () => {
+  const { panes, frames, clock, paint, view } = setup();
+  const seen: number[] = [];
+  panes.forEach((refresh, i) =>
+    refresh(() => {
+      seen.push(i);
+      clock.advance(1);
+    })
+  );
+  expect(frames.size).toBe(1);
+  paint();
+  await checkpoint();
+  expect(seen).toEqual([0]);
+  paint();
+  await checkpoint();
+  expect(seen).toEqual([0, 1]);
+  view.unmount();
+});
+
+test('repeated reads coalesce and a costly reactive turn yields before another callback', async () => {
   const { refresh, frames, clock, paint, view } = setup();
   const seen: number[] = [];
   const run = () => {
@@ -47,9 +73,10 @@ test('repeated reads coalesce and a costly reactive turn yields before the next 
   paint();
   await Promise.resolve();
   await Promise.resolve();
-  expect(seen).toEqual([-1, 0, 1, 2, 3, 4]);
+  expect(seen).toEqual([-1]);
   expect(frames.size).toBe(1);
   paint();
+  await checkpoint();
   expect(seen).toEqual([-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   expect(frames.size).toBe(0);
   expect(clock.pendingOneShotCount()).toBe(0);
@@ -63,9 +90,10 @@ test('suspended frames drain with a cap and cancelled work never publishes', asy
   const cancel = refresh(() => (count += 999));
   cancel();
   clock.advance(81);
-  for (let i = 0; i < 4; i++) await Promise.resolve();
+  await checkpoint();
   expect(count).toBe(24);
   clock.advance(81);
+  await checkpoint();
   expect(count).toBe(30);
   refresh(() => count++);
   view.unmount();

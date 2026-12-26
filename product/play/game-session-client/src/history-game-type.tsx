@@ -5,21 +5,9 @@ import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
 } from './game-history-screen-view';
-import { validDelta } from './history-ratings';
+import { byType, type GameType } from './history-filter';
 
-const byType = {
-  rated: (row: GameHistoryRow) =>
-    row.matched === true &&
-    validDelta(row.ratingChange) &&
-    row.outcome !== 'cancelled',
-  human: (row: GameHistoryRow) =>
-    row.players.length > 0 && row.players.every((player) => !player.bot),
-  bots: (row: GameHistoryRow) => row.players.some((player) => player.bot),
-  local: (row: GameHistoryRow) => row.players.some((player) => player.local),
-  takeback: (row: GameHistoryRow) => row.rewound === true,
-};
-
-export type GameType = keyof typeof byType | 'all';
+export type { GameType } from './history-filter';
 
 export function useGameType(history: GameHistoryScreenViewProps) {
   const options = createMemo(() => {

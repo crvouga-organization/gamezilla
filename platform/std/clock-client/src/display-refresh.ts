@@ -1,3 +1,4 @@
+import { frameWork } from '@platform/clock-shared/frame-work';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   observeWhileActive,
@@ -12,9 +13,12 @@ import {
   useOptionalTimers,
 } from './solid';
 
-const SLICE_MS = 1;
-const GROUP_SIZE = 6;
-const MAX_PER_PAINT = 24;
+export function useFrameWork() {
+  const frame = untrack(useOptionalFramePort);
+  const timers = untrack(useOptionalTimers);
+  if (!frame?.synchronizedWithPaint || !timers) return;
+  return frameWork(frame, timers, frame.monotonicNow ?? untrack(useClock).now);
+}
 
 export function useDisplayRefresh() {
   const parent = useContext(ScreenActivityContext);
@@ -27,56 +31,42 @@ export function useDisplayRefresh() {
 }
 
 function displayRefresh(frame: FramePort, timers: Timers) {
-  const waiting = new Set<() => void>();
-  let frameId: number | undefined;
-  let fallback: unknown;
-  let flushing = false;
-  function cancel() {
-    if (frameId === undefined) return;
-    frame.cancel(frameId);
-    frameId = undefined;
-    timers.clearTimeout(fallback);
-  }
-  const tick = {
-    start() {
-      cancel();
-      flushing = true;
-      void drain().finally(() => {
-        flushing = false;
-        schedule();
-      });
-    },
-  };
-  function schedule() {
-    if (flushing || frameId !== undefined || !waiting.size) return;
-    frameId = frame.request(tick.start);
-    fallback = timers.setTimeout(tick.start, 80);
-  }
-  async function drain() {
-    const start = frame.monotonicNow?.() ?? 0;
-    const limit = Math.min(waiting.size, MAX_PER_PAINT);
-    let count = 0;
-    for (const run of waiting) {
-      waiting.delete(run);
-      run();
-      if (++count === limit) break;
-      if (count % GROUP_SIZE !== 0) continue;
-      await Promise.resolve();
-      if ((frame.monotonicNow?.() ?? 0) - start >= SLICE_MS) break;
-    }
-  }
+  const work = frameWork(
+    frame,
+    timers,
+    frame.monotonicNow ?? untrack(useClock).now
+  );
+  const waiting = new Map<() => void, { cancel: () => void }>();
   onCleanup(() => {
-    cancel();
+    for (const entry of waiting.values()) entry.cancel();
     waiting.clear();
   });
-  return (publish: () => void) => {
-    waiting.add(publish);
-    schedule();
-    return () => {
-      waiting.delete(publish);
-      if (!waiting.size) cancel();
+  function submit(publish: () => void, kind: 'initial' | 'refresh') {
+    const pending = waiting.get(publish);
+    if (pending) return pending.cancel;
+    const stop = work.submit({
+      kind,
+      checkpoints: 1,
+      run() {
+        waiting.delete(publish);
+        publish();
+      },
+    });
+    if (!stop) return undefined;
+    const entry = {
+      cancel() {
+        if (waiting.get(publish) !== entry) return;
+        waiting.delete(publish);
+        stop();
+      },
     };
-  };
+    waiting.set(publish, entry);
+    return entry.cancel;
+  }
+  const refresh = (publish: () => void) =>
+    submit(publish, 'refresh') ?? (() => undefined);
+  refresh.initial = (publish: () => void) => submit(publish, 'initial');
+  return refresh;
 }
 
 export {

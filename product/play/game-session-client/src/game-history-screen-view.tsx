@@ -39,7 +39,7 @@ import { Performance, type PerformanceView } from './history-performance';
 import type { PositionIndex } from './history-position-scan';
 import { type RatingSample, ratingText, validDelta } from './history-ratings';
 import { HistorySearch, SearchTipsAction } from './history-search-field';
-import { useHistorySearch } from './use-history-search';
+import { type HistoryQuery, useHistorySearch } from './use-history-search';
 
 export type GameHistoryPlayer = {
   readonly person: string;
@@ -84,7 +84,9 @@ export type HistoryData = {
   readonly practice?: JSX.Element;
   readonly bookmarks?: SavedGames | undefined;
   readonly onLoadMore?: (() => void) | undefined;
+  readonly effectiveQuery?: HistoryQuery;
   readonly names?: ReadonlyMap<string, string>;
+  readonly namePages?: readonly ReadonlyMap<string, string>[] | undefined;
   /** Set when the person may not see this space's games. */
   readonly denial?: DenialView | undefined;
   /** Still reading the finished games. */

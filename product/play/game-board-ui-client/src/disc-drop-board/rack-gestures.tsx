@@ -111,7 +111,33 @@ type AimSession = {
   readonly onDeferClick: (column: number) => void;
 };
 
+function previewAim(session: AimSession) {
+  const view = session.frame.ownerDocument.defaultView;
+  let last: PointerEvent | undefined;
+  let handle: number | undefined;
+  function paint() {
+    handle = undefined;
+    if (!last || session.abort.signal.aborted) return;
+    session.enterAim(rackColumnAt(session.frame, last) ?? -1);
+    last = undefined;
+  }
+  session.abort.signal.addEventListener(
+    'abort',
+    () => {
+      if (handle !== undefined) view?.cancelAnimationFrame(handle);
+      last = undefined;
+    },
+    { once: true }
+  );
+  return (event: PointerEvent) => {
+    last = event;
+    if (!view?.requestAnimationFrame) return paint();
+    handle ??= view.requestAnimationFrame(paint);
+  };
+}
+
 function bindAimSessionListeners(session: AimSession): void {
+  const preview = previewAim(session);
   const options = { signal: session.abort.signal };
   const win = session.isMouse ? session.frame.ownerDocument.defaultView : null;
   let moved = false;
@@ -123,7 +149,7 @@ function bindAimSessionListeners(session: AimSession): void {
       session.cancel();
       return;
     }
-    session.enterAim(rackColumnAt(session.frame, event) ?? -1);
+    preview(event);
   };
   const onUp = (event: PointerEvent) => {
     if (event.pointerId !== session.start.pointerId) return;
