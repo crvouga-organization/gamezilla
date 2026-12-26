@@ -45,14 +45,21 @@ function DoneButton(props: {
 }
 
 function NewGameButton(props: {
-  readonly session: Pick<Props, 'mode' | 'onChoose'>;
+  readonly session: Pick<Props, 'mode' | 'onChoose' | 'next'>;
   readonly quiet?: boolean | undefined;
 }): JSX.Element {
   return (
     <GameCommand
       intent="new-game"
       cancelled={props.quiet !== true}
-      label={<Trans>New game</Trans>}
+      label={
+        <Show
+          when={soloBotReplay(props.session)}
+          fallback={<Trans>New game</Trans>}
+        >
+          <Trans>Game settings</Trans>
+        </Show>
+      }
       dataSet={{ testid: 'game-session-new' }}
       run={() =>
         props.session.onChoose({
@@ -77,6 +84,14 @@ function StandingsButton(props: { readonly open: () => void }): JSX.Element {
   );
 }
 
+function soloBotReplay(session: Pick<Props, 'mode' | 'next'>): boolean {
+  return (
+    session.mode === 'vs-bot' &&
+    session.next.rematch?.state === 'offer' &&
+    session.next.rematch.total === 1
+  );
+}
+
 function useNextGame(props: Props) {
   const session = useSpaceSessionStatus();
   const plays = () => !session?.readOnly && props.next.plays;
@@ -88,6 +103,7 @@ function useNextGame(props: Props) {
   const untouched = () => (rematch()?.state ?? 'offer') === 'offer';
   return {
     standings,
+    replay: () => rematch() !== null && soloBotReplay(props),
     creates,
     rematch,
     calledOff: () => props.phase === 'cancelled' && creates() && untouched(),
@@ -134,6 +150,12 @@ function ResultPrimaryAction(props: { readonly session: Props }): JSX.Element {
       <Match when={next.standings()}>
         {(open) => <StandingsButton open={open()} />}
       </Match>
+      <Match when={next.replay()}>
+        <RematchAction
+          session={props.session}
+          label={<Trans>Play again</Trans>}
+        />
+      </Match>
       <Match when={next.calledOff()}>
         <NewGameButton session={props.session} />
       </Match>
@@ -165,6 +187,12 @@ function SecondAction(props: { readonly session: Props }): JSX.Element {
   return (
     <Switch>
       <Match when={next.standings()}>{null}</Match>
+      <Match when={next.replay()}>
+        <DoneButton session={props.session} quiet />
+        <Show when={next.creates()}>
+          <NewGameButton session={props.session} quiet />
+        </Show>
+      </Match>
       <Match when={next.calledOff()}>
         <RematchAction session={props.session} quiet />
       </Match>
