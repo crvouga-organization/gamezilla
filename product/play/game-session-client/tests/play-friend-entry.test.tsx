@@ -104,7 +104,7 @@ test('someone who cannot open a table is shown nobody to invite', () => {
   expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
 });
 
-test('arriving table replaces the unrated eyebrow node instead of shifting it horizontally', () => {
+test('arriving table keeps the friends eyebrow lead and reserved clock slot', () => {
   const [live, setLive] = createSignal(false);
   mountFrame(() =>
     live()
@@ -115,16 +115,21 @@ test('arriving table replaces the unrated eyebrow node instead of shifting it ho
         })
       : entryProps({ canCreate: false })
   );
-  const before = screen.getByTestId('play-friend-unrated');
-  expect(screen.getByTestId('play-friend-mode').textContent).toContain(
-    'Play with friends'
-  );
+  const entryMode = screen.getByTestId('play-friend-mode');
+  expect(entryMode.textContent).toContain('Play with friends');
+  expect(entryMode.textContent).not.toContain('Untimed');
+  expect(
+    entryMode.querySelector('[data-clock-slot]')?.getAttribute('data-pending')
+  ).toBe('');
   setLive(true);
   flush();
-  const after = screen.getByTestId('game-session-unrated');
-  expect(screen.getByTestId('game-session-mode').textContent).toContain(
-    'Friends'
+  const afterMode = screen.getByTestId('game-session-mode');
+  expect(afterMode.textContent).toContain('Play with friends');
+  expect(afterMode.textContent).toContain('Untimed');
+  expect(
+    afterMode.querySelector('[data-clock-slot]')?.getAttribute('data-pending')
+  ).toBeNull();
+  expect(screen.getByTestId('game-session-unrated').textContent).toBe(
+    'Unrated'
   );
-  expect(after).not.toBe(before);
-  expect(before.isConnected).toBe(false);
 });
