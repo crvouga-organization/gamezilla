@@ -73,11 +73,13 @@ function mount(width: number) {
       </TaskContext>
     </ClockProvider>
   ));
-  return opened;
+  return { opened, back: controls.back };
 }
 
 function click(text: string) {
-  fireEvent.click(screen.getByText(text));
+  fireEvent.click(
+    screen.queryByRole('button', { name: text }) ?? screen.getByText(text)
+  );
   flush();
 }
 
@@ -86,7 +88,8 @@ for (const width of [320, 1280])
     'compare real starting ratings in start order and open the highest-impact games at ' +
       width,
     () => {
-      const opened = mount(width);
+      const { opened, back } = mount(width);
+      click('History menu');
       click('Compare results');
       click('Ratings');
       expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
@@ -107,7 +110,8 @@ for (const width of [320, 1280])
       click('Review biggest gain (+26)');
       click('Review biggest loss (-12)');
       expect(opened).toEqual(['slow win', 'loss']);
-      click('All groups');
+      back()?.();
+      flush();
       click('Rapid');
       expect(screen.queryByTestId('history-rating-chart')).toBeNull();
       expect(screen.getByTestId('history-rating-at-start').textContent).toBe(
@@ -121,6 +125,7 @@ for (const width of [320, 1280])
 
 test('narrow rating history without reusing pre-filter results', () => {
   mount(360);
+  click('History menu');
   click('Compare results');
   click('Ratings');
   click('Daily');

@@ -2,10 +2,7 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { shortRoster } from '@product/game-session-shared/arena-membership';
@@ -19,6 +16,10 @@ import {
   TournamentRoster,
   TournamentSetup,
 } from '@product/game-ui-client/game-menu-screen';
+import {
+  GameListPage,
+  GameListRow,
+} from '@product/game-ui-client/game-result/completion';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
 import {
@@ -257,6 +258,16 @@ function useTournament(props: StandingsProps) {
   const seats = createMemo(() => gameSides(rules.byId(game())).length);
   return {
     entry,
+    filter: {
+      get mine() {
+        return !!entry() && props.view.mineFor === entry()?.id;
+      },
+      change: (mine: boolean) =>
+        props.choose({
+          ...props.view,
+          mineFor: mine ? entry()?.id : undefined,
+        }),
+    },
     format,
     setFormat,
     selected,
@@ -290,6 +301,7 @@ function Standings(props: {
           {' '}
           <TournamentTable
             scores={scores()}
+            filter={model.filter}
             arena={model.arena()}
             expired={model.expired()}
             live={props.actions.fixture() === props.entry.id}
@@ -418,19 +430,22 @@ function History(props: { model: Model; route: StandingsProps }) {
           identify={(entry) => entry.id}
         >
           {(entry, index) => (
-            <Entry
-              behavior="open"
+            <GameListRow
               title={
                 <>
                   #{props.model.history().length - index} ·{' '}
-                  {formatName(entry().format)} ·{' '}
                   {props.model.name(entry().game)}
                 </>
               }
-              description={<Names players={entry().players} />}
+              description={
+                <>
+                  {formatName(entry().format)} ·{' '}
+                  <Names players={entry().players} />
+                </>
+              }
               value={new Date(entry().createdAt).toISOString().slice(0, 10)}
-              dataSet={{ testid: 'tournament-archive' }}
-              run={() => props.route.choose({ tournament: entry().id })}
+              testId="tournament-archive"
+              open={() => props.route.choose({ tournament: entry().id })}
             />
           )}
         </RecordList>
@@ -482,6 +497,22 @@ function LiveFixture(page: {
   );
 }
 
+function TournamentBack(page: { route: StandingsProps }) {
+  const props = page.route;
+  return (
+    <DefineBackButton
+      label={
+        props.view.tournament
+          ? t`Tournaments`
+          : (props.backLabel ?? t`Game history`)
+      }
+      onPress={() =>
+        props.choose(props.view.tournament ? { tournament: '' } : null)
+      }
+    />
+  );
+}
+
 /** A tournament page: its rounds, standings and the way to join or play on. */
 export function TournamentView(page: {
   route: StandingsProps;
@@ -490,53 +521,73 @@ export function TournamentView(page: {
   const props = page.route;
   const model = useTournament(props);
   const actions = page.actions;
+  const rules = () => (
+    <TournamentRules
+      swiss={model.selected() === 'swiss'}
+      arena={model.arena()}
+      seats={model.seats()}
+    />
+  );
   return (
     <>
       <DefineSpaceTitle title={t`Tournaments`} />
-      <DefineBackButton
-        label={
-          props.view.tournament
-            ? t`Tournaments`
-            : (props.backLabel ?? t`Game history`)
-        }
-        onPress={() =>
-          props.choose(props.view.tournament ? { tournament: '' } : null)
-        }
-      />
-      <TournamentSetup
-        gameId={model.game()}
-        title={model.name(model.game())}
-        format={
-          <>
-            {formatName(model.selected())} ·{' '}
-            {model.size().min === model.size().max
-              ? t`${model.size().min} players`
-              : t`${model.size().min}–${model.size().max} players`}
-          </>
-        }
-        help={
-          <TournamentRules
-            swiss={model.selected() === 'swiss'}
-            arena={model.arena()}
-            seats={model.seats()}
-          />
+      <TournamentBack route={props} />
+      <Show
+        when={model.scores() && model.entry()}
+        fallback={
+          <TournamentSetup
+            gameId={model.game()}
+            title={model.name(model.game())}
+            format={
+              <>
+                {formatName(model.selected())} ·{' '}
+                {model.size().min === model.size().max
+                  ? t`${model.size().min} players`
+                  : t`${model.size().min}–${model.size().max} players`}
+              </>
+            }
+            help={rules()}
+          >
+            <TournamentContent model={model} route={props} actions={actions} />
+          </TournamentSetup>
         }
       >
-        <Show when={model.entry()}>
-          {(entry) => (
-            <TournamentSummary entry={entry()} timed={model.timed()} />
-          )}
-        </Show>
-        <Feedback actions={actions} />
-        <LiveFixture route={props} model={model} actions={actions} />
-        <Competition
-          model={model}
-          actions={actions}
-          me={props.myId}
-          modeControl={props.modeControl}
-        />
-        <History model={model} route={props} />
-      </TournamentSetup>
+        {(entry) => (
+          <GameListPage
+            kind="tournaments"
+            scope={entry().id}
+            title={model.name(entry().game)}
+            description={formatName(entry().format)}
+            actions={rules()}
+          >
+            <TournamentContent model={model} route={props} actions={actions} />
+          </GameListPage>
+        )}
+      </Show>
+    </>
+  );
+}
+
+function TournamentContent(page: {
+  model: Model;
+  route: StandingsProps;
+  actions: Actions;
+}) {
+  const { model, route: props, actions } = page;
+  return (
+    <>
+      <Show when={model.entry()}>
+        {(entry) => <TournamentSummary entry={entry()} timed={model.timed()} />}
+      </Show>
+      <Feedback actions={actions} />
+      <LiveFixture route={props} model={model} actions={actions} />
+      <Competition
+        model={model}
+        actions={actions}
+        me={props.myId}
+        modeControl={props.modeControl}
+      />
+      <History model={model} route={props} />
     </>
   );
 }

@@ -58,6 +58,7 @@ export async function openTournament(s: OpenHarness, actor: string) {
   await s.read(bringToFront, actor);
   await s.apply(openGameHistory, actor);
   const ui = await s.read(actorUi, actor);
+  await ui.get('history-menu').tap();
   await ui.get('game-history-tournaments').tap();
   return ui;
 }

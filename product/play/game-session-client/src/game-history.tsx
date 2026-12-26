@@ -3,6 +3,7 @@ import { present } from '@platform/assert-shared/present';
 import { useClipboard } from '@platform/device-client/solid';
 import { Restriction } from '@platform/ui-semantic-client/semantic-state';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { GameListVisit } from '@product/game-ui-client/return-to-game';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { UserUsername } from '@product/profile-client/user-username';
@@ -343,16 +344,7 @@ function useArchiveSelection(model: ReturnType<typeof useGameRecords>) {
       close();
     });
   }
-  function back() {
-    const view = controls.performance;
-    if (view)
-      return () =>
-        controls.onPerformance(
-          view.label ? { dimension: view.dimension } : null
-        );
-    if (controls.line) return () => controls.onLine(null);
-    return undefined;
-  }
+  const back = controls.back;
   return { controls, rows, explore, back };
 }
 
@@ -505,27 +497,29 @@ export function GameHistory(props: HistoryProps): JSX.Element {
     >
       <Show when={scope()} keyed>
         {(archiveId) => (
-          <Show
-            when={props.tournaments}
-            fallback={
-              <AllowedGameHistory
-                archiveId={archiveId}
-                puzzleStats={props.puzzleStats}
-                onPlayFriends={props.onPlayFriends}
-                gameId={mode.gameId()}
+          <GameListVisit gameId={mode.gameId()}>
+            <Show
+              when={props.tournaments}
+              fallback={
+                <AllowedGameHistory
+                  archiveId={archiveId}
+                  puzzleStats={props.puzzleStats}
+                  onPlayFriends={props.onPlayFriends}
+                  gameId={mode.gameId()}
+                  modeControl={mode.control}
+                  onBack={props.onBack}
+                />
+              }
+            >
+              <TournamentHome
                 modeControl={mode.control}
+                gameId={mode.gameId()}
                 onBack={props.onBack}
+                onPlayFriends={props.onPlayFriends}
+                review={RecordReview}
               />
-            }
-          >
-            <TournamentHome
-              modeControl={mode.control}
-              gameId={mode.gameId()}
-              onBack={props.onBack}
-              onPlayFriends={props.onPlayFriends}
-              review={RecordReview}
-            />
-          </Show>
+            </Show>
+          </GameListVisit>
         )}
       </Show>
     </DecisionGate>

@@ -35,7 +35,7 @@ function records(): GameHistoryRow[] {
   }));
 }
 
-test('archive load older games calls onLoadMore', () => {
+function mount(count: number) {
   const clock = createHarnessClock();
   let loads = 0;
   renderWithI18n(() => (
@@ -45,8 +45,8 @@ test('archive load older games calls onLoadMore', () => {
           controls={createHistoryControls()}
           bookmarks={saved}
           loading={false}
-          records={records()}
-          statistics={{ wins: 10, losses: 9, draws: 5 }}
+          records={records().slice(0, count)}
+          statistics={{ wins: count, losses: 0, draws: 0 }}
           onLoadMore={() => {
             loads += 1;
           }}
@@ -57,7 +57,30 @@ test('archive load older games calls onLoadMore', () => {
       </TaskContext>
     </ClockProvider>
   ));
+  return () => loads;
+}
+
+for (const count of [1, 5, 6, 24]) {
+  test('archive placement of search tools for ' + count + ' games', () => {
+    mount(count);
+    const list = screen.getByTestId('game-history-records');
+    const search = screen.getByLabelText('Search game history');
+    const chips = screen.getByRole('radiogroup', {
+      name: 'Show games by result',
+    });
+    expect(
+      search.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      chips.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+}
+
+test('archive load older games calls onLoadMore', () => {
+  const loads = mount(24);
   fireEvent.click(screen.getByTestId('game-history-load-more'));
   flush();
-  expect(loads).toBe(1);
+  expect(loads()).toBe(1);
 });

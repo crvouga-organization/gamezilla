@@ -138,7 +138,7 @@ function mountHistory(
   const controls = createHistoryControls();
   renderWithI18n(() => (
     <ClockProvider clock={clock.clock} timers={clock.timers}>
-      <TaskContext scope="content" viewport={{ width, height: 760 }}>
+      <TaskContext scope="workspace" viewport={{ width, height: 760 }}>
         <GameHistoryScreenView
           controls={controls}
           bookmarks={bookmarks}
@@ -151,12 +151,13 @@ function mountHistory(
       </TaskContext>
     </ClockProvider>
   ));
-  const query = screen.getByLabelText('Search game history');
   const search = (value: string) => {
-    fireEvent.input(query, { target: { value } });
+    fireEvent.input(screen.getByLabelText('Search game history'), {
+      target: { value },
+    });
     flush();
   };
-  return { opened, search };
+  return { opened, search, back: controls.back };
 }
 
 for (const width of [375, 1280])
@@ -200,7 +201,7 @@ for (const width of [375, 1280])
     search('unknown');
     expect(screen.getByText('No matching games')).toBeTruthy();
     search('resign');
-    fireEvent.click(screen.getByRole('tab', { name: 'Lost' }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Lost/ }));
     flush();
     fireEvent.click(screen.getByTestId('game-history-record'));
     expect(opened).toEqual(['1']);
@@ -213,11 +214,15 @@ for (const width of [375, 1280])
     'explore personal moves and jump to the reached replay position at ' +
       width,
     () => {
-      const { opened, search } = mountHistory(width);
+      const { opened, search, back } = mountHistory(width);
       const click = (label: string) => {
-        fireEvent.click(screen.getByText(label));
+        fireEvent.click(
+          screen.queryByRole('button', { name: label }) ??
+            screen.getByText(label)
+        );
         flush();
       };
+      click('History menu');
       click('Explore moves');
       expect(screen.getAllByTestId('game-history-record')).toHaveLength(4);
       click('My games');
@@ -227,11 +232,12 @@ for (const width of [375, 1280])
       fireEvent.click(screen.getByTestId('game-history-record'));
       flush();
       expect(opened).toEqual(['1@2']);
-      click('Back one step');
+      click('Previous move');
       click('First move');
       search('resignation');
       expect(screen.queryByText('d4')).toBeNull();
-      click('Close explorer');
+      back()?.();
+      flush();
       expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
     }
   );
@@ -240,11 +246,15 @@ for (const width of [320, 1280])
   test(
     'compare results, filter by opponents and review a game at ' + width,
     () => {
-      const { opened, search } = mountHistory(width);
+      const { opened, search, back } = mountHistory(width);
       const click = (label: string) => {
-        fireEvent.click(screen.getByText(label));
+        fireEvent.click(
+          screen.queryByRole('button', { name: label }) ??
+            screen.getByText(label)
+        );
         flush();
       };
+      click('History menu');
       click('Compare results');
       expect(screen.getByTestId('performance-group').textContent).toContain(
         '4 games'
@@ -267,7 +277,8 @@ for (const width of [320, 1280])
       fireEvent.click(screen.getByTestId('game-history-record'));
       expect(opened).toEqual(['1@3']);
       search('');
-      click('All groups');
+      back()?.();
+      flush();
       click('Opponent');
       expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
       click('Provisional rating');
@@ -279,7 +290,10 @@ for (const width of [320, 1280])
       expect(screen.getByTestId('game-history-record').textContent).toContain(
         'Lost'
       );
-      click('Close breakdown');
+      back()?.();
+      flush();
+      back()?.();
+      flush();
       expect(screen.getAllByTestId('game-history-record')).toHaveLength(6);
     }
   );
@@ -327,12 +341,15 @@ test('move searches reuse their index until a game gets a new move list', () => 
 });
 
 test('opponent groups and an open band track filtered personal games through search changes', () => {
-  const { opened, search } = mountHistory(320);
+  const { opened, search, back } = mountHistory(320);
   const click = (label: string) => {
-    fireEvent.click(screen.getByText(label));
+    fireEvent.click(
+      screen.queryByRole('button', { name: label }) ?? screen.getByText(label)
+    );
     flush();
   };
   search('@jordan');
+  click('History menu');
   click('Compare results');
   click('Opponent');
   expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
@@ -345,7 +362,8 @@ test('opponent groups and an open band track filtered personal games through sea
   expect(opened).toEqual(['1@3']);
   search('1422-');
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
-  click('All groups');
+  back()?.();
+  flush();
   expect(screen.getByTestId('performance-group').textContent).toContain(
     '3 games'
   );
@@ -367,10 +385,13 @@ test('retrying a failed bookmark read leaves the search intact until the player 
   flush();
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
   expect(active()).toBe(false);
-  fireEvent.click(screen.getByText('Saved games'));
+  fireEvent.click(screen.getByRole('button', { name: 'Saved games' }));
   flush();
   expect(active()).toBe(true);
-  expect(screen.getByText('Show all games')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Saved games' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
 });
 
 test('show chess-specific search help and open the last ply of a dated PGN fragment', () => {
@@ -381,7 +402,7 @@ test('show chess-specific search help and open the last ply of a dated PGN fragm
   expect(screen.getByText(/Include move numbers/).textContent).toContain(
     '1... e5'
   );
-  fireEvent.click(screen.getByText('Hide search tips'));
+  fireEvent.keyDown(document, { key: 'Escape' });
   flush();
   expect(screen.queryByText(/Include move numbers/)).toBeNull();
   fireEvent.click(screen.getByTestId('game-history-record'));

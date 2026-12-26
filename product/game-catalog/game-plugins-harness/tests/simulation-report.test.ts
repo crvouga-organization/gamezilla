@@ -111,6 +111,7 @@ test('saved Pong history shows the final score and rally stats without paddle co
   expect(status).toContain('Last rally · 0 returns');
   expect(status).toContain('Total returns 0 · Best rally 0');
   await alice.get(Handles.navBack).tap();
+  await alice.get('history-menu').tap();
   await alice.get('game-history-weekly').tap();
   await alice.get('weekly-player').expect.text('3 points', { exact: false });
 }, 120_000);
@@ -169,7 +170,9 @@ test('saved Endless rally history shows joint returns instead of competing score
   await alice.get('game-history-board-score-left').expect.hidden();
   await alice.get('game-history-board-score-right').expect.hidden();
   await alice.get(Handles.navBack).tap();
+  await alice.get('history-menu').tap();
   await alice.get('game-history-weekly').tap();
+  await alice.get('weekly-help').tap();
   await alice
     .get('weekly-rules')
     .expect.text('Cooperative games', { exact: false });
