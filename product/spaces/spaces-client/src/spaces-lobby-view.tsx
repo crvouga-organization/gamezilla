@@ -31,6 +31,10 @@ export function preloadSpacesList(): Promise<void> {
   return SpacesList.preload().then(() => undefined);
 }
 
+export function spacesListLoaded(): boolean {
+  return SpacesList.isLoaded?.() === true;
+}
+
 function useSpaceListComplete(enabled: Accessor<boolean>): Accessor<boolean> {
   const [complete, setComplete] = createSignal(
     SpacesList.isLoaded?.() ?? false
@@ -308,9 +312,8 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
     setLocalFilter(next);
     props.onFilterChange?.(next);
   };
-  const listed = () => props.spaces.length > 0;
-  const listComplete = useSpaceListComplete(listed);
-  const menusComplete = useSpaceCardsComplete(listed);
+  const listComplete = useSpaceListComplete(() => true);
+  const menusComplete = useSpaceCardsComplete(() => true);
   const topics = useSpacesFilterTopics(props, currentFilter);
   const renderPanel = (tab: SpacesFilter): JSX.Element => {
     if (tab === 'discover') return props.recommended;
