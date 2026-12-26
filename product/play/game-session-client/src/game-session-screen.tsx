@@ -180,11 +180,11 @@ function useFrameCompanion(
 
 function useFrameNavigation(
   props: FrameProps,
-  play: ReturnType<typeof useFramePlay>,
-  friends: ReturnType<typeof useFriendLobbyExit>
+  play: ReturnType<typeof useFramePlay>
 ) {
   const model = props.model;
-  return useLeavePlay(
+  const friends = useFriendLobbyExit(model, useBoardConfirm(model));
+  const leave = useLeavePlay(
     model,
     () => play().canResign || play().heldResign,
     props.onBackFromBoard,
@@ -199,6 +199,7 @@ function useFrameNavigation(
       close: model.putAway,
     }
   );
+  return { leave, friends };
 }
 
 function useBoardConfirm(model: GameSessionScreenModel) {
@@ -268,8 +269,7 @@ function useFrameState(props: FrameProps) {
   const Screen = dynamicComponent(
     () => views[model.current()?.mode ?? props.mode]
   );
-  const friends = useFriendLobbyExit(model, useBoardConfirm(model));
-  const leave = useFrameNavigation(props, play, friends);
+  const navigation = useFrameNavigation(props, play);
   const connection = useShownConnection(model);
   return {
     model,
@@ -294,8 +294,7 @@ function useFrameState(props: FrameProps) {
     shown,
     other,
     Screen,
-    leave,
-    friends,
+    ...navigation,
     connection,
     chrome: useSpaceScreenChrome(),
     opening: useQuickBotStart(model, props.mode, memory).opening,
