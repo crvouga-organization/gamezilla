@@ -16,6 +16,7 @@ import {
   withRoundConnection,
 } from '@product/app-root-server/round-connection';
 import { runScheduledOutboxRound } from '@product/app-root-server/scheduled-outbox-round';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const Ping = createMessageNamespace('outbox', 'round-connection')(
   'ping',
@@ -285,4 +286,43 @@ test('a round rotates connections by per-connection statement budget without abo
   } finally {
     await h.db.disconnect();
   }
+});
+
+test('a fresh round connection is pinged before its first work runs', async () => {
+  const events: string[] = [];
+  const db: SqlClient = {
+    query: async () => {
+      events.push('query');
+      return [];
+    },
+    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    prepare: () => ({
+      query: async () => [],
+      run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    }),
+    transaction: async (fn) => fn(db),
+    connect: async () => undefined,
+    disconnect: async () => undefined,
+  };
+  await withRoundConnection(
+    {
+      open: async () => {
+        events.push('open');
+        return {
+          sqlClient: db,
+          ping: async () => {
+            events.push('ping');
+          },
+          close: async () => undefined,
+        };
+      },
+      dbScope: appPostgresDbScope(),
+      now: () => 0,
+      wait: async () => undefined,
+    },
+    async (connected) => {
+      await connected.query(sql<{ ok: number }>`SELECT 1 AS ok`);
+    }
+  );
+  expect(events).toEqual(['open', 'ping', 'query']);
 });

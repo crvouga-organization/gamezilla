@@ -81,6 +81,15 @@ async function pingOrClose(
   }
 }
 
+async function openPinged(
+  args: RoundConnectionArgs,
+  onStatement: () => void
+): Promise<OpenConnection> {
+  const connection = await args.open(onStatement);
+  await connection.ping().catch(() => undefined);
+  return connection;
+}
+
 export async function withRoundConnection<T>(
   args: RoundConnectionArgs,
   round: Round<T>
@@ -113,7 +122,7 @@ export async function withRoundConnection<T>(
     if (closing !== undefined) await closing;
     inFlight += 1;
     try {
-      current ??= args.open(onStatement);
+      current ??= openPinged(args, onStatement);
       return await work((await current).sqlClient);
     } finally {
       inFlight -= 1;
