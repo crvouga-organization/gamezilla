@@ -87,7 +87,8 @@ const COLOR_SOURCES = [
   /(^|\/)social-provider-config\/index\.tsx$/,
 ];
 
-const STRING_LITERAL = /'([^'\\\n]|\\.)*'|"([^"\\\n]|\\.)*"|`([^`\\]|\\.)*`/g;
+type QuoteChar = "'" | '"' | '`';
+
 const CSS_COLOR =
   /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|color-mix)\(/g;
 
@@ -98,13 +99,61 @@ function stripComments(line: string): string {
   return line;
 }
 
+function isLineTerminator(ch: string): boolean {
+  return ch === '\n' || ch === '\r' || ch === '\u2028' || ch === '\u2029';
+}
+
+function isQuoteChar(ch: string): ch is QuoteChar {
+  return ch === "'" || ch === '"' || ch === '`';
+}
+
+function scanQuotedLiteral(
+  text: string,
+  start: number,
+  quote: QuoteChar
+): { readonly closedAt: number } | { readonly failedAt: number } {
+  let escaped = false;
+  for (let i = start + 1; i < text.length; i += 1) {
+    const ch = text[i];
+    if (escaped) {
+      if (ch === undefined || isLineTerminator(ch)) {
+        return { failedAt: i - 1 };
+      }
+      escaped = false;
+      continue;
+    }
+    if (ch === quote) return { closedAt: i };
+    if (ch === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (ch === '\n' && quote !== '`') {
+      return { failedAt: i };
+    }
+  }
+  return { failedAt: escaped ? text.length - 1 : text.length };
+}
+
 function literalTokens(line: string): readonly string[] {
+  const source = stripComments(line);
   const out: string[] = [];
-  for (const match of stripComments(line).matchAll(STRING_LITERAL)) {
-    const body = match[0].slice(1, -1);
+  const failedUntil: Record<QuoteChar, number> = { "'": -1, '"': -1, '`': -1 };
+  let resumeAt = 0;
+  for (let i = 0; i < source.length; i += 1) {
+    if (i < resumeAt) continue;
+    const ch = source[i];
+    if (ch === undefined || !isQuoteChar(ch)) continue;
+    if (i < failedUntil[ch]) continue;
+    const scan = scanQuotedLiteral(source, i, ch);
+    if ('failedAt' in scan) {
+      failedUntil[ch] = scan.failedAt;
+      continue;
+    }
+    const body = source.slice(i + 1, scan.closedAt);
     for (const token of body.split(/\s+/)) {
       if (token.length > 0) out.push(token);
     }
+    resumeAt = scan.closedAt + 1;
   }
   return out;
 }
@@ -114,7 +163,9 @@ export function isDesignSource(path: string): boolean {
 }
 
 function isProductMarkup(path: string): boolean {
-  return /(^|\/)src\/.*\.tsx$/.test(path);
+  return (
+    path.endsWith('.tsx') && (path.startsWith('src/') || path.includes('/src/'))
+  );
 }
 
 function allowsColor(path: string): boolean {
@@ -351,13 +402,37 @@ function shellConstraintViolations(file: DesignSource, code: string): string[] {
   return out;
 }
 
+function blankCommentPreservingLines(comment: string): string {
+  return comment
+    .split('\n')
+    .map((segment) => ' '.repeat(segment.length))
+    .join('\n');
+}
+
+function stripCssBlockComments(text: string): string {
+  let start = text.indexOf('/*');
+  if (start === -1) return text;
+  const parts: string[] = [];
+  let cursor = 0;
+  for (let step = 0; step < text.length; step += 1) {
+    if (start === -1) break;
+    const end = text.indexOf('*/', start + 2);
+    if (end === -1) break;
+    parts.push(text.slice(cursor, start));
+    parts.push(blankCommentPreservingLines(text.slice(start, end + 2)));
+    cursor = end + 2;
+    start = text.indexOf('/*', cursor);
+  }
+  if (cursor === 0) return text;
+  parts.push(text.slice(cursor));
+  return parts.join('');
+}
+
 function stylesheetViolations(
   file: DesignSource,
   profile: DesignProfile
 ): string[] {
-  const code = file.text.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
-    comment.replace(/[^\n]/g, ' ')
-  );
+  const code = stripCssBlockComments(file.text);
   const out = [...code.matchAll(/\[\s*data-testid\b/gi)].map(
     (match) =>
       file.path +
