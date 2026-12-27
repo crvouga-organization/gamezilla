@@ -86,6 +86,162 @@ test('the Google sign-in tap reaches its button once while animation frames are 
   await tapReplacedButton('auth-method-google', false);
 });
 
+const DUPLICATE_TAB_MARKUP =
+  '<button data-testid="tab-spaces" hidden>Spaces (rail)</button>' +
+  '<button id="visible-tab" data-testid="tab-spaces">Spaces</button>';
+
+function stubDuplicateTabWindow(frames: boolean) {
+  const window = new Window();
+  window.document.body.innerHTML = DUPLICATE_TAB_MARKUP;
+  const prepare = () => {
+    const visible = window.document.querySelector('#visible-tab');
+    if (visible !== null) {
+      visible.scrollIntoView = () => undefined;
+      visible.getBoundingClientRect = () => new window.DOMRect(0, 100, 100, 40);
+    }
+    window.document.elementFromPoint = () => visible;
+  };
+  prepare();
+  Object.defineProperty(window, 'requestAnimationFrame', {
+    value: (callback: (timestamp: number) => void) => {
+      if (frames) queueMicrotask(() => callback(0));
+      return 1;
+    },
+  });
+  Object.defineProperty(window, 'cancelAnimationFrame', {
+    value: () => undefined,
+  });
+  return { window, prepare };
+}
+
+function isVisibilityOnlyScript(script: string): boolean {
+  return (
+    !script.includes('document.elementFromPoint') &&
+    script.includes('getComputedStyle') &&
+    !script.includes('__uiTestingPressVisibility')
+  );
+}
+
+function isPressableTargetScript(script: string): boolean {
+  return (
+    script.includes('document.elementFromPoint') &&
+    script.includes('__uiTestingPressVisibility') &&
+    !script.includes('the element is gone')
+  );
+}
+
+async function tapReplacedDuplicateControl(options: {
+  readonly frames: boolean;
+  readonly replace: (window: Window, prepare: () => void) => Promise<void>;
+}) {
+  const { window, prepare } = stubDuplicateTabWindow(options.frames);
+  let clicks = 0;
+  let clickedVisible = false;
+  const view: BunWebView = {
+    navigate: async () => undefined,
+    close: () => undefined,
+    press: async () => undefined,
+    screenshot: async () => new Uint8Array(),
+    evaluate: async (script) => {
+      if (isVisibilityOnlyScript(script)) return true;
+      const result = await window.eval(script);
+      if (isPressableTargetScript(script))
+        await options.replace(window, prepare);
+      return result;
+    },
+    click: async (selector: string | number) => {
+      const target =
+        typeof selector === 'string'
+          ? window.document.querySelector(selector)
+          : null;
+      if (target === null)
+        throw new Error(
+          `timeout waiting for '${String(selector)}' to be actionable`
+        );
+      clickedVisible = target.id === 'visible-tab';
+      trustedClick(window, target);
+      clicks += 1;
+    },
+  };
+  try {
+    const error = await new BunWebviewDriver({
+      view,
+      timers: createHarnessClock().timers,
+    })
+      .get('tab-spaces')
+      .tap({ timeoutMs: 10_000 })
+      .then(
+        () => null,
+        (caught: Error) => caught
+      );
+    return {
+      clicks,
+      clickedVisible,
+      error,
+      markerLeft: window.document.querySelector(
+        '[data-ui-testing-press-target]'
+      ),
+      trackingLeft: Reflect.has(window, '__uiTestingPressVisibility'),
+    };
+  } finally {
+    await window.happyDOM.close();
+  }
+}
+
+// regression: browser-tap-detached-marked-duplicate
+test('a replaced visible tab button with a hidden duplicate keeps its tap marker', async () => {
+  for (const frames of [true, false]) {
+    const result = await tapReplacedDuplicateControl({
+      frames,
+      replace: async (window, prepare) => {
+        window.document.body.innerHTML = DUPLICATE_TAB_MARKUP;
+        prepare();
+      },
+    });
+    expect(result).toEqual({
+      clicks: 1,
+      clickedVisible: true,
+      error: null,
+      markerLeft: null,
+      trackingLeft: false,
+    });
+  }
+});
+
+test('a marked duplicate button that disappears with no replacement still fails cleanly', async () => {
+  const result = await tapReplacedDuplicateControl({
+    frames: true,
+    replace: async (window, prepare) => {
+      window.document.body.innerHTML =
+        '<button data-testid="tab-spaces" hidden>Spaces (rail)</button>';
+      prepare();
+    },
+  });
+  expect(result.clicks).toBe(0);
+  expect(result.error?.message).toContain('the element is gone');
+  expect(result.markerLeft).toBeNull();
+  expect(result.trackingLeft).toBe(false);
+});
+
+test('a marked duplicate button replaced in a later flush still receives the tap', async () => {
+  const result = await tapReplacedDuplicateControl({
+    frames: false,
+    replace: async (window, prepare) => {
+      window.document.body.innerHTML = '';
+      await Promise.resolve();
+      window.document.body.innerHTML = DUPLICATE_TAB_MARKUP;
+      prepare();
+    },
+  });
+  expect(result).toEqual({
+    clicks: 1,
+    clickedVisible: true,
+    error: null,
+    markerLeft: null,
+    trackingLeft: false,
+  });
+});
+
 function lateNoticeWindow() {
   const window = new Window();
   window.document.body.innerHTML =
