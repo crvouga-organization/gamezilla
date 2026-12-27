@@ -1,5 +1,5 @@
 import indexproofs.model
-import indexproofs.settle
+import indexproofs.gate
 
 open indexproofs
 
@@ -60,9 +60,11 @@ def pairRow (a b : Index) : String :=
 def pairRows : List String := wideIndexes.flatMap fun a => wideIndexes.map (pairRow a)
 
 def cataloguedRow (x keeper other : Index) (name : Nat) : String :=
+  let planned : List Entry := [⟨1, x⟩, ⟨name, other⟩]
   "{\"x\":" ++ jsonIndex x ++ ",\"keeper\":" ++ jsonIndex keeper ++ ",\"other\":" ++ jsonIndex other
     ++ ",\"name\":" ++ toString name ++ ",\"redundant\":"
-    ++ toString (redundant [pkIndex 0, keeper] [⟨1, x⟩, ⟨name, other⟩] ⟨1, x⟩) ++ "}"
+    ++ toString (redundant [pkIndex 0, keeper] planned ⟨1, x⟩)
+    ++ ",\"kept\":" ++ jsonNats ((gate [keeper] planned).map Entry.name) ++ "}"
 
 def cataloguedRows : List String :=
   narrowIndexes.flatMap fun x => narrowIndexes.flatMap fun k => narrowIndexes.flatMap fun o =>

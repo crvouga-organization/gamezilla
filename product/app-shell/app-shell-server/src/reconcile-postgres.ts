@@ -10,7 +10,7 @@ import { installPostgresSqliteCompat } from '@platform/postgres-sqlite-compat-sh
 import { ensurePostgresSchema } from '@platform/sql-client-postgres-shared/ensure-schema';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
-import { raw } from '@platform/sql-shared/sql';
+import { join, raw, sql } from '@platform/sql-shared/sql';
 import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { APP_AUTH_PROVIDER } from './app-auth-provider';
@@ -97,12 +97,26 @@ function schemaReconcileFingerprint(deps: ReconcilePostgresDeps): string {
 
 async function retireDeclaredObsoleteIndexes(
   sqlClient: SqlClient,
-  logger: Logger
+  logger: Logger,
+  dbScope: PostgresDbScope
 ): Promise<void> {
-  await mapSqlPerTable(RETIRED_DECLARED_INDEX_NAMES, async (name) => {
-    await sqlClient.run(raw(renderDropRetiredDeclaredIndexSql(name, true)));
-    logger.info('retired obsolete declared index', { index: name });
-  });
+  const existing = await sqlClient.query<{ indexname: string }>(sql`
+    SELECT ic.relname AS indexname
+    FROM pg_index i
+    JOIN pg_class ic ON ic.oid = i.indexrelid
+    JOIN pg_namespace n ON n.oid = ic.relnamespace
+    WHERE n.nspname = ${dbScope.schema}
+      AND NOT i.indisunique AND NOT i.indisprimary
+      AND ic.relname IN (${join([...RETIRED_DECLARED_INDEX_NAMES])})
+  `);
+  const present = new Set(existing.map((row) => row.indexname));
+  await mapSqlPerTable(
+    RETIRED_DECLARED_INDEX_NAMES.filter((name) => present.has(name)),
+    async (name) => {
+      await sqlClient.run(raw(renderDropRetiredDeclaredIndexSql(name, true)));
+      logger.info('retired obsolete declared index', { index: name });
+    }
+  );
 }
 
 async function shouldSkipFullReconcile(
@@ -158,6 +172,18 @@ export async function reconcileWorkloadIndexesWhenDue(
   const clock = deps.clock;
   const indexDeadline = deps.indexDeadline ?? migrationDeadline(clock);
   remainingMigrationMs(clock, indexDeadline);
+  await retireDeclaredObsoleteIndexes(
+    declaredIndexClient(deps.sqlClient, clock, indexDeadline),
+    deps.logger,
+    deps.dbScope
+  );
+  return reconcileDueWorkload({ ...deps, indexDeadline });
+}
+
+async function reconcileDueWorkload(
+  deps: ReconcilePostgresDeps & { indexDeadline: number }
+): Promise<'reconciled' | 'unchanged'> {
+  const { clock, indexDeadline } = deps;
   const manifest = await extractAppWorkload();
   const fingerprint = indexReconcileFingerprint(
     manifest,
@@ -173,8 +199,7 @@ export async function reconcileWorkloadIndexesWhenDue(
     store,
     fingerprint,
     nowMs: clock.now(),
-    reconcile: () =>
-      reconcileWorkloadIndexes({ ...deps, indexDeadline }, manifest),
+    reconcile: () => reconcileWorkloadIndexes(deps, manifest),
   });
 }
 
@@ -193,14 +218,21 @@ export async function reconcilePostgres(
   };
   const reconcileIndexes =
     resolved.reuseRecentIndexReconcile && !skipIndexReconcile
-      ? reconcileWorkloadIndexesWhenDue
+      ? reconcileDueWorkload
       : reconcileWorkloadIndexes;
   await ensurePostgresSchema(resolved.sqlClient, resolved.dbScope);
   const fingerprint = schemaReconcileFingerprint(resolved);
   const check = await shouldSkipFullReconcile(resolved, fingerprint);
   if (check.skip) {
     await assertDeclaredSchemasCurrent(resolved);
-    resolved.logger.info('postgres schema fingerprint unchanged; skipping DDL');
+    resolved.logger.info(
+      'postgres schema fingerprint unchanged; skipping schema build'
+    );
+    await retireDeclaredObsoleteIndexes(
+      resolved.sqlClient,
+      resolved.logger,
+      resolved.dbScope
+    );
     await reconcileIndexes(workload);
     return;
   }
@@ -208,7 +240,11 @@ export async function reconcilePostgres(
     await installPostgresSqliteCompat({ sqlClient: resolved.sqlClient });
   }
   await reconcileDeclaredPostgresSchemas(workload);
-  await retireDeclaredObsoleteIndexes(resolved.sqlClient, resolved.logger);
+  await retireDeclaredObsoleteIndexes(
+    resolved.sqlClient,
+    resolved.logger,
+    resolved.dbScope
+  );
   await applyKvStorageOptimizations(resolved.sqlClient, resolved.logger, {
     allowTemporarilyUnavailableTable: true,
   });
