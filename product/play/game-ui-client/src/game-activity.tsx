@@ -3,12 +3,77 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show, untrack, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
-import { BoardHelp, GameScreen, playPolicy } from './game-screen/index';
+import {
+  BoardHelp,
+  BoardMoves,
+  GameScreen,
+  type MoveMenuProps,
+  playPolicy,
+} from './game-screen/index';
+import { GameSection } from './game-section/index';
 import { Versus, type VersusRound } from './game-stage-overlay/index';
 import { CurrentGame } from './game-tile/index';
 
-export { GameInformation } from './game-information';
 export { useResultReveal } from './game-session-layout/game-result-dialog';
+
+type Topic =
+  | { topic: 'standings' | 'private-setup' | 'match-moves' | 'session-moves' }
+  | { topic: 'progress'; subject: JSX.Element };
+const chapters = {
+  standings: { testid: 'profile-match-leaderboard' },
+  'private-setup': undefined,
+  'session-moves': {
+    component: 'GameSessionReview',
+    testid: 'game-session-record',
+  },
+  'match-moves': undefined,
+  progress: { testid: 'puzzle-attempt-panel' },
+};
+function chapterName(request: Topic): JSX.Element {
+  if (request.topic === 'progress') return request.subject;
+  return {
+    standings: <Trans>Match leaderboard</Trans>,
+    'match-moves': <Trans>Moves</Trans>,
+    'session-moves': <Trans>Moves</Trans>,
+    'private-setup': <Trans>Private setups</Trans>,
+  }[request.topic];
+}
+/** Associate supplemental information with its topic in the current game. */
+export function GameInformation(
+  props:
+    | (Topic & { children: JSX.Element })
+    | (MoveMenuProps & { topic: 'move-history' })
+): JSX.Element {
+  return (
+    <Show
+      when={props.topic === 'move-history' ? props : undefined}
+      fallback={
+        <Show when={props.topic !== 'move-history' ? props : undefined}>
+          {(chapter) => <GameChapter {...chapter()} />}
+        </Show>
+      }
+    >
+      {(menu) => <BoardMoves {...menu()} />}
+    </Show>
+  );
+}
+function GameChapter(props: Topic & { children: JSX.Element }): JSX.Element {
+  return (
+    <GameSection
+      title={chapterName(props)}
+      description={
+        props.topic === 'private-setup' ? (
+          <Trans>
+            Each side chooses a private setup before the first move.
+          </Trans>
+        ) : undefined
+      }
+      dataSet={chapters[props.topic]}
+    >
+      {props.children}
+    </GameSection>
+  );
+}
 
 type Play =
   | {
@@ -87,30 +152,28 @@ function factsFor(request: Play): JSX.Element {
   return 'facts' in request ? request.facts : undefined;
 }
 function nextTask(request: Play): JSX.Element {
-  switch (request.activity) {
-    case 'practice':
-      return (
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={<Trans>Replay</Trans>}
-          run={request.review}
-          dataSet={{ testid: 'rematch-exit' }}
-        />
-      );
-    case 'study':
-      return (
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={<Trans>Done</Trans>}
-          run={request.finish}
-        />
-      );
-    default:
-      return undefined;
-  }
+  if (request.activity === 'practice')
+    return (
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={<Trans>Replay</Trans>}
+        run={request.review}
+        dataSet={{ testid: 'rematch-exit' }}
+      />
+    );
+  if (request.activity === 'study')
+    return (
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={<Trans>Done</Trans>}
+        run={request.finish}
+      />
+    );
+  return undefined;
 }
+const MATCH_HELP_STAGES = new Set(['playing', 'finished']);
 /** Organize the current activity according to the game and phase of play. */
 export function GameActivity(
   props: Play & {
@@ -130,7 +193,7 @@ export function GameActivity(
             when={
               (props.activity === 'play' && !props.preparing) ||
               (props.activity === 'match' &&
-                ['playing', 'finished'].includes(props.stage)) ||
+                MATCH_HELP_STAGES.has(props.stage)) ||
               props.activity === 'puzzle' ||
               props.activity === 'practice'
             }
