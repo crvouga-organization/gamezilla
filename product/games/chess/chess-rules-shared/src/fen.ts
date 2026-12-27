@@ -95,7 +95,12 @@ function enPassantError(
 }
 
 function halfmoveError(half: string | undefined): FenError | null {
-  if (half !== undefined && COUNTER_RE.test(half)) return null;
+  if (
+    half !== undefined &&
+    COUNTER_RE.test(half) &&
+    Number.isSafeInteger(Number(half))
+  )
+    return null;
   return {
     field: 'halfmoveClock',
     message: `expected a non-negative integer, got '${half}'`,
@@ -103,7 +108,12 @@ function halfmoveError(half: string | undefined): FenError | null {
 }
 
 function fullmoveError(full: string | undefined): FenError | null {
-  if (full !== undefined && COUNTER_RE.test(full) && Number(full) >= 1)
+  if (
+    full !== undefined &&
+    COUNTER_RE.test(full) &&
+    Number.isSafeInteger(Number(full)) &&
+    Number(full) >= 1
+  )
     return null;
   return {
     field: 'fullmoveNumber',
@@ -133,21 +143,21 @@ export function parseFen(fen: string): FenParseResult {
   }
   const structural = structuralError(parts);
   if (structural !== null) return { ok: false, error: structural };
+  const [placement, side, castling, enPassant, half, full] = parts;
+  const fields: FenFields = {
+    placement: placement ?? '',
+    sideToMove: side === 'b' ? 'b' : 'w',
+    castling: castling ?? '',
+    enPassant: enPassant ?? '',
+    halfmoveClock: Number(half),
+    fullmoveNumber: Number(full),
+  };
+  const consistency = fenConsistencyError(fields);
+  if (consistency !== null) return { ok: false, error: consistency };
   const semantic = validateFen(parts.join(' '));
   if (!semantic.ok)
     return fail('position', semantic.error ?? 'illegal position');
-  const [placement, side, castling, enPassant, half, full] = parts;
-  return {
-    ok: true,
-    fields: {
-      placement: placement ?? '',
-      sideToMove: side === 'b' ? 'b' : 'w',
-      castling: castling ?? '',
-      enPassant: enPassant ?? '',
-      halfmoveClock: Number(half),
-      fullmoveNumber: Number(full),
-    },
-  };
+  return { ok: true, fields };
 }
 
 function pieceOn(placement: string, square: string): string | null {
