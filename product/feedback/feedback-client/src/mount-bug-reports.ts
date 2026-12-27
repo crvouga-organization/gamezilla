@@ -15,6 +15,7 @@ import {
   enableSubjectActions,
   type SubjectActions,
 } from '@product/ui-shell-client/subject';
+import { createCrashReporter } from './automatic-crashes';
 import type { renderBugReportSurface } from './bug-report-surface';
 import { BugReportController } from './controller';
 import { installDebugRecording } from './debug-recording';
@@ -49,6 +50,10 @@ export type MountBugReportsOptions = {
   readonly connection: ConnectionPort;
   readonly providers: readonly DiagnosticProvider[];
   readonly applicationErrorEvent?: string;
+  readonly automaticCrashes?: {
+    readonly build: string;
+    readonly platform: string;
+  };
   readonly browser?: BrowserPort;
   readonly loadSurface?: () => Promise<BugReportSurfaceModule>;
 };
@@ -237,6 +242,16 @@ function installRuntime(args: {
       document,
       debug,
       timers,
+      ...(options.automaticCrashes
+        ? {
+            onCrash: createCrashReporter({
+              ...options.automaticCrashes,
+              storage,
+              clock: options.clock,
+              flush: controller.flush,
+            }),
+          }
+        : {}),
       onKeep: () => void storage.keepTrail(() => debug.snapshot()),
       ...(options.applicationErrorEvent
         ? { applicationErrorEvent: options.applicationErrorEvent }

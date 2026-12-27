@@ -66,3 +66,48 @@ test('early applicationErrorEvent before feedback boot is buffered and recorded 
   expect(submittedJson).toContain('SpaceModule is not loaded yet');
   expect(submittedJson).toContain('"kind":"trouble"');
 });
+
+test('an early assertion queues one minimal issue and an immediate feedback request still opens', async () => {
+  const submissions: string[] = [];
+  const message =
+    'native SQLite transactions must not overlap on one connection';
+  const error = new Error(message);
+  error.name = 'AssertCrashError';
+  error.stack =
+    'private text\nrun@capacitor://localhost/assets/app-3abc.js:31:43';
+  teardown.dispose = bootBrowserBugReports({
+    build: 'abc1234',
+    endpoint: 'https://api.example/api/bug-reports',
+    applicationErrorEvent: 'product-crash',
+    automaticCrashes: true,
+    http: {
+      fetch: async (_input, init) => {
+        submissions.push(readReportJson(init?.body));
+        return new Response(null, { status: 201 });
+      },
+    },
+    startApplication: async () => {
+      document.dispatchEvent(
+        new CustomEvent('product-crash', { detail: error })
+      );
+      document.dispatchEvent(new CustomEvent('bug-report:open'));
+      document.dispatchEvent(
+        new CustomEvent('product-crash', { detail: error })
+      );
+    },
+  });
+  const { controller } = await waitForBugReports();
+  await controller.ready;
+  for (let attempt = 0; attempt < 100 && submissions.length === 0; attempt++)
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  await controller.settled();
+  expect(controller.state().open).toBe(true);
+  expect(submissions).toHaveLength(1);
+  const report = submissions[0] ?? '';
+  expect(report).toContain(message);
+  expect(report).toContain('abc1234');
+  expect(report).toContain('app-3abc.js:31:43');
+  expect(report).not.toContain('private text');
+  expect(report).not.toContain('localhost');
+  expect(report).not.toContain('navigation');
+});
