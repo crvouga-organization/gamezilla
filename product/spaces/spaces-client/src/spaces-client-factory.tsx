@@ -1,10 +1,15 @@
-import { deferredComponent } from '@platform/async-client/deferred-component';
+import {
+  deferredComponent,
+  deferredModule,
+} from '@platform/async-client/deferred-component';
+import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { SubClient } from '@product/app-module-client/client';
 import { defineSubClient } from '@product/app-module-client/client';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import type { Component } from 'solid-js';
+import { type Component, createSignal, onCleanup, Show } from 'solid-js';
+import { type GameOutline, GameOutlinesContext } from './game-registry-source';
 import { prefetchHostingInviteModal } from './hosting-invite';
 import { prefetchLeaveSpaceConfirmModal } from './leave-space-modal-provider';
 import SessionProvider from './session-provider';
@@ -39,20 +44,55 @@ function prefetchSpaceConfirmationModals(): Promise<void> {
   ]).then(() => undefined);
 }
 
+const NO_OUTLINES: readonly GameOutline[] = [];
+
 function createSpaceScreen(loadRegistry: () => Promise<unknown>) {
-  return deferredComponent(async () => {
-    const [loaded] = await Promise.all([
-      SPACE_SCREEN.load(),
-      preloadSpaceRoomComposer(),
-      loadRegistry(),
-    ]);
-    return loaded;
-  });
+  const Screen = deferredComponent(SPACE_SCREEN.load);
+  const games = deferredModule(() =>
+    Promise.all([preloadSpaceRoomComposer(), loadRegistry()])
+  );
+  function SpaceBeforeGames(): JSX.Element {
+    const waitForPaint = useWaitForPaint();
+    const [failure, setFailure] = createSignal<{
+      readonly error: unknown;
+    } | null>(null);
+    let left = false;
+    let reported: unknown;
+    onCleanup(() => {
+      left = true;
+    });
+    const load = (): void => {
+      void waitForPaint()
+        .then((shown) => (shown ? games.load() : undefined))
+        .catch((error: unknown) => {
+          if (!left) setFailure({ error });
+        });
+    };
+    load();
+    const usable = (): boolean => {
+      const failed = failure();
+      if (failed === null) return true;
+      if (failed !== reported) {
+        reported = failed;
+        throw failed.error;
+      }
+      load();
+      return true;
+    };
+    const Ready = SPACE_SCREEN.peek()?.default ?? Screen;
+    return (
+      <Show when={usable()}>
+        <Ready />
+      </Show>
+    );
+  }
+  return Object.assign(SpaceBeforeGames, { preload: Screen.preload });
 }
 
 export function buildSpacesSubClient<R>(options: {
   readonly registry: R;
   readonly loadRegistry: () => Promise<unknown>;
+  readonly outlines?: readonly GameOutline[] | undefined;
   readonly GamesProvider: Component<{
     readonly registry: R;
     readonly children: JSX.Element;
@@ -67,7 +107,9 @@ export function buildSpacesSubClient<R>(options: {
     return (
       <SpaceAdmissionsInFlightContext value={admissions}>
         <SpaceDockReservationProvider>
-          <Provider registry={options.registry}>{props.children}</Provider>
+          <GameOutlinesContext value={options.outlines ?? NO_OUTLINES}>
+            <Provider registry={options.registry}>{props.children}</Provider>
+          </GameOutlinesContext>
         </SpaceDockReservationProvider>
       </SpaceAdmissionsInFlightContext>
     );

@@ -206,6 +206,7 @@ export function sessionFacts(props: Props) {
         : { ...play, sessionActions: [...play.sessionActions, 'learn'] },
     canFlip: !!props.canFlip,
     observing: props.viewerSide === null,
+    botPlayer: props.mode === 'vs-bot' && props.viewerSide !== null,
     accompanied: props.viewerSide !== null && !!props.companion,
     stopped: props.stopped,
     otherGame: !!props.otherGame,

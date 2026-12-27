@@ -1,4 +1,5 @@
 import { deferredModule } from '@platform/async-client/deferred-component';
+import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   type GameCuePort,
@@ -136,6 +137,7 @@ export function DeferredGamesProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const source = untrack(() => props.registry);
+  const waitForPaint = useWaitForPaint();
   const [loaded, setLoaded] = createSignal<GameRegistry | null>(
     source.current()
   );
@@ -150,7 +152,9 @@ export function DeferredGamesProvider(props: {
   onCleanup(source.subscribe(() => setLoaded(source.current())));
   const ensureLoaded = (): void => {
     setRetryToken((count) => count + 1);
-    void source.load().catch(() => undefined);
+    void waitForPaint()
+      .then((shown) => (shown ? source.load() : undefined))
+      .catch(() => undefined);
   };
   return (
     <EnsureGamesLoadedContext value={ensureLoaded}>

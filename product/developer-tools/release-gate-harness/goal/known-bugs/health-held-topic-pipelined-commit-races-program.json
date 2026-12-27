@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health logged TxAbortedError during multiplayer topic refreshes. An early commit could close the transaction before the SQLite owner finished reading held rows. Refresh now awaits the owner program before scheduling commit and uses the local read if the transaction aborts. Invalid replies still surface as errors.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/held-topic-program.test.ts"
+}

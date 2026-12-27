@@ -135,7 +135,7 @@ test.each([390, 1440])(
 test('puzzles lead into statistics in the supplied catalog order', () => {
   const puzzle: GameMenuChoiceView = {
     screen: 'puzzle',
-    title: 'Puzzle Packs',
+    title: 'Puzzle Feed',
   };
   const stats: GameMenuChoiceView = {
     screen: 'stats',
@@ -376,29 +376,35 @@ test('the game menu offers its destinations without a mode choice', () => {
 });
 
 // regression: game-menu-puzzles-show-books
-test('both puzzle destinations show the puzzle-piece artwork', () => {
+test('each puzzle mode has distinct artwork on its own play row', async () => {
   const reference = renderWithI18n(() => <Subject subject="puzzle" />);
-  const puzzleSource = reference.container
-    .querySelector('img')
-    ?.getAttribute('src');
+  const puzzleSource = (await reference.findByAltText('')).getAttribute('src');
   expect(puzzleSource).toBeTruthy();
   reference.unmount();
+  const choices = [
+    { screen: 'puzzle-library', title: 'Puzzle Packs' },
+    { screen: 'puzzle', title: 'Puzzle Feed' },
+    { screen: 'puzzle-daily', title: 'Daily Puzzle' },
+    { screen: 'puzzle-sprint', title: 'Puzzle Sprint' },
+    { screen: 'puzzle-survival', title: 'Puzzle Survival' },
+  ];
   const view = menu({
     width: 390,
     lesson: undefined,
     place: { screen: 'home' },
-    choices: ['puzzle', 'puzzle-library'].map((screen) => ({
-      screen,
-      title: 'Puzzle Packs',
-    })),
+    choices,
   });
-  for (const screen of ['puzzle', 'puzzle-library']) {
-    expect(
-      view
-        .getByTestId(`game-choice-${screen}`)
-        .querySelector('img')
-        ?.getAttribute('src')
-    ).toBe(puzzleSource);
+  const artwork = new Set<string>();
+  for (const { screen, title } of choices) {
+    const row = view.getByTestId(`game-choice-${screen}`);
+    expect(row.textContent).toBe(title);
+    expect(row.closest('li')?.dataset['activity']).toBe('play');
+    const image = await view.findByAltText((_, node) => row.contains(node));
+    const source = image.getAttribute('src');
+    expect(source).toBeTruthy();
+    if (screen === 'puzzle') expect(source).toBe(puzzleSource);
+    if (source) artwork.add(source);
   }
+  expect(artwork.size).toBe(choices.length);
   view.unmount();
 });

@@ -1,7 +1,6 @@
 import type { Decision } from '@platform/policy-shared/decision';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
-  useLocalSearchParams,
   usePathname,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
@@ -13,8 +12,8 @@ import {
 } from '@product/game-puzzle-shared/play-attr';
 import { ClearPuzzlePlay } from '@product/game-puzzle-shared/play-messages';
 import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
-import { LINKED_PUZZLE_PARAM } from '@product/game-puzzle-shared/puzzle-link';
 import { useUnlock } from '@product/permissions-client/unlock';
+import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
 import {
   useSpaceRoomDispatch,
@@ -29,6 +28,7 @@ import {
   type Setter,
   untrack,
 } from 'solid-js';
+import { useLinkedPuzzle } from './use-linked-puzzle';
 import { useNextPuzzleId } from './use-next-puzzle-id';
 import { isFinishedPuzzleStatus } from './use-puzzle-feed-player-handlers';
 import { usePuzzleRatingEvents } from './use-puzzle-rating-events';
@@ -353,15 +353,17 @@ function useLinkedPuzzleRequest(args: {
   roomStatus: Accessor<PuzzlePlayStatus>;
   requestLinked: (puzzleId: string, over: boolean) => void;
 }): void {
-  const params = useLocalSearchParams<{ puzzle?: string | undefined }>();
+  const link = useLinkedPuzzle();
+  const gameScreen = useGameScreen();
   const pathname = usePathname();
   const router = useRouter();
   const requested: { current: string | null } = { current: null };
   createEffect(
     () => {
-      const linked = params()[LINKED_PUZZLE_PARAM];
-      if (linked === undefined || linked.length === 0 || !args.canPick())
+      const target = link();
+      if (!target || target.screen !== gameScreen.screen() || !args.canPick())
         return null;
+      const linked = target.id;
       return {
         linked,
         placed:
@@ -400,7 +402,9 @@ export function useLinkedPuzzles(args: {
   });
 }
 
-function useShownRoomPuzzle(): Accessor<string | null> {
+function useShownRoomPuzzle(
+  inMode: Accessor<boolean>
+): Accessor<string | null> {
   const puzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
   const status = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
   const attempt = useSpaceRoomSelector(PuzzleResultAttr.attempt.from);
@@ -408,6 +412,7 @@ function useShownRoomPuzzle(): Accessor<string | null> {
   return createMemo(() => {
     const id = puzzleId();
     if (id === null || status() === PUZZLE_PLAY_STATUS.idle) return null;
+    if (!inMode()) return null;
     const over = isFinishedPuzzleStatus(status());
     return visit.showsPuzzle(attempt() ?? id, over) ? id : null;
   });
@@ -415,7 +420,8 @@ function useShownRoomPuzzle(): Accessor<string | null> {
 
 export function useDriverPlacement(
   myId: Accessor<string>,
-  poolReady: Accessor<boolean>
+  poolReady: Accessor<boolean>,
+  inMode: Accessor<boolean>
 ): {
   canPick: Accessor<boolean>;
   gate: RatedStartGate;
@@ -433,7 +439,7 @@ export function useDriverPlacement(
   };
   const placement = usePuzzlePlacement({
     myId,
-    roomPuzzleId: useShownRoomPuzzle(),
+    roomPuzzleId: useShownRoomPuzzle(inMode),
     roomReady: () =>
       roomSynced() ||
       roomStatus() !== PUZZLE_PLAY_STATUS.idle ||

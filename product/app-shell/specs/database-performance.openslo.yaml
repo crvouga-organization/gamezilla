@@ -1,0 +1,53 @@
+# live
+# Reliability is judged from observed outcomes; missing evidence is not a pass.
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: database-performance-passing
+  displayName: Checks that the database answers quickly
+spec:
+  description: >-
+    Of the team's hourly checks from outside, the share that found no query
+    averaging over ten milliseconds while consuming over one percent of the
+    database's time, and no query averaging over fifty milliseconds. A check
+    that did not run is not a pass.
+  ratioMetric:
+    counter: false
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            The team's hourly checks that found every query answering quickly.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every one of the team's hourly checks that the database answers
+            quickly.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: database-queries-stay-fast
+  displayName: Database queries stay fast
+  labels:
+    tier: "1"
+    evidence-schedule: every-slice
+spec:
+  description: >-
+    Database queries stay fast. Every hourly check over the last seven
+    days passes; one failed check breaks the promise. A check that did not
+    run is not a pass.
+  service: app-shell
+  indicatorRef: database-performance-passing
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Timeslices
+  objectives:
+    - displayName: Every check passes
+      target: 1
+      timeSliceTarget: 1
+      timeSliceWindow: 1h

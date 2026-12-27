@@ -4,7 +4,9 @@ import {
   bundleIssues,
   standardAlerts,
 } from '@platform/openslo-shared/alert-policy';
+import { evidenceScheduleIssue } from '@platform/openslo-shared/evaluate';
 import type { OpenSloDoc, Slo } from '@platform/openslo-shared/model';
+import { parseDuration } from '@platform/openslo-shared/window';
 import type { AlertRule } from './alert-rule';
 import {
   EMITTED_METRICS,
@@ -49,6 +51,20 @@ export function catalogIssues(
     issues.push(...indicatorIssues(indicator));
   issues.push(...freshnessIssues());
   for (const file of files) issues.push(...policyIssues(file));
+  for (const file of files) issues.push(...scheduleIssues(file));
+  return issues;
+}
+
+const DAY_MS = 86_400_000;
+
+function scheduleIssues(file: ObjectiveFile): readonly string[] {
+  const issues: string[] = [];
+  for (const slo of file.doc.slos) {
+    const durationMs = parseDuration(slo.timeWindow.duration);
+    const days = durationMs === null ? Number.NaN : durationMs / DAY_MS;
+    const issue = evidenceScheduleIssue(slo, days);
+    if (issue !== null) issues.push(`${file.path}: ${issue}`);
+  }
   return issues;
 }
 

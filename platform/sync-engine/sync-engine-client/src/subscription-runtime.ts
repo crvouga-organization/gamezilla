@@ -17,7 +17,6 @@ import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
 import * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
-import { waitForFirstAnswers } from './first-answers';
 import { detachScope } from './merge';
 import {
   applyBusTableVersions,
@@ -45,6 +44,7 @@ import type {
   SweepEntry,
 } from './subscription-runtime-sweep';
 import { runSubscriptionSweep } from './subscription-runtime-sweep';
+import { waitForFirstAnswers } from './sweep-answers';
 
 export {
   type ActiveSubscription,

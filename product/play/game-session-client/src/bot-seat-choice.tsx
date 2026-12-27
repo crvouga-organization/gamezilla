@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
-import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  Choice,
+  SetupChoice,
+} from '@platform/ui-semantic-client/semantic-selection';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { DEFAULT_BOT_DIFFICULTY } from '@product/game-session-shared/game-session-state';
 import type { JSX } from '@solidjs/web';
@@ -50,8 +53,9 @@ function SoloBotChoice(props: {
 }): JSX.Element {
   const selected = () => selectedSeatValue(props.seat);
   return (
-    <SetupChoice
-      label={props.single ? t`Difficulty` : props.seat.sideLabel}
+    <Choice
+      purpose="preference"
+      accessibleName={props.single ? t`Difficulty` : props.seat.sideLabel}
       dataSet={{ testid: seatDifficultyId(props.seat) }}
       value={props.seat.choices?.difficulty ?? DEFAULT_BOT_DIFFICULTY}
       options={botSeatOptions(props.seat, false)}

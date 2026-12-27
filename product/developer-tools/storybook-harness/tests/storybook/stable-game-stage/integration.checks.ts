@@ -301,10 +301,49 @@ for (const viewport of [
   });
 }
 
+test('storybook integration: puzzle status takes keyboard focus only when it overflows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, 'screens-puzzle-challenges--survival-retry');
+  const info = page.locator('[data-component="PuzzleInfo"]');
+  await expect(info).toHaveAttribute('tabindex', '0');
+  await info.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect
+    .poll(() => info.evaluate((node) => node.scrollLeft))
+    .toBeGreaterThan(0);
+  await page.keyboard.press('Tab');
+  await expect(info).not.toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(info).toBeVisible();
+  await expect(info).not.toHaveAttribute('tabindex', '0');
+});
+
 test.describe('game menu and puzzle stage evidence', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   for (const [story, selector] of [
     ['screens-game-home--with-puzzles-and-settings', '[data-layout="hero"]'],
+    [
+      'screens-puzzle-feed-in-a-space--host-setup',
+      '[data-testid="puzzle-feed-start"]',
+    ],
+    [
+      'screens-puzzle-feed-in-a-space--daily-puzzle',
+      '[data-testid="puzzle-feed-daily"]',
+    ],
+    [
+      'screens-puzzle-challenges--first-sprint',
+      '[data-testid="puzzle-challenge-rules"]',
+    ],
+    [
+      'screens-puzzle-challenges--first-survival',
+      '[data-testid="puzzle-challenge-rules"]',
+    ],
+    [
+      'screens-puzzle-packs-pack-practice--daily-not-started',
+      '[data-testid="puzzle-pack-daily-play"]',
+    ],
     ['screens-matchmaking-home--choose-time-control', '[aria-pressed="true"]'],
     [
       'screens-matchmaking-searching--searching',

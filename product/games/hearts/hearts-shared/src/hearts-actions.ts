@@ -20,6 +20,7 @@ import {
 import {
   canClaimRemainingTricks,
   computeDealScores,
+  legalCards,
   lowestSeats,
   type MoonChoice,
   matchOver,
@@ -252,6 +253,33 @@ function played(
   return finishPlayedDeal({ ...position, plays }, label, action.next);
 }
 
+function claimedSequenceIsLegal(
+  position: HeartsPosition,
+  cards: readonly Card[]
+): boolean {
+  const assigned: Seat[] = [];
+  for (let i = 0; i < cards.length; i += 1) {
+    const sim: HeartsPosition = {
+      ...position,
+      plays: [...position.plays, ...cards.slice(0, i)],
+    };
+    const seat = seatToPlay(sim);
+    if (seat === null) return false;
+    assigned.push(seat);
+  }
+  for (let i = 0; i < cards.length; i += 1) {
+    const sim: HeartsPosition = {
+      ...position,
+      plays: [...position.plays, ...cards.slice(0, i)],
+    };
+    const seat = present(assigned[i], 'seat for claimed card');
+    const hand = cards.filter((_, j) => assigned[j] === seat && j >= i);
+    const card = present(cards[i], 'claimed card');
+    if (!legalCards(sim, seat, hand).includes(card)) return false;
+  }
+  return true;
+}
+
 function claimed(position: HeartsPosition, text: string): HeartsStep | null {
   const parts =
     /^claim:([2-9TJQKACDSH]+)(\+deal(?::(?:white|black|red|blue))?)?$/.exec(
@@ -265,6 +293,7 @@ function claimed(position: HeartsPosition, text: string): HeartsStep | null {
   if (!canClaimRemainingTricks(position, seat, mine)) return null;
   const plays = [...position.plays, ...cards];
   if (new Set(plays).size !== 52) return null;
+  if (!claimedSequenceIsLegal(position, cards)) return null;
   const final = parseHeartsAction(String(cards.at(-1)) + (parts?.[2] ?? ''));
   if (final?.kind !== 'card') return null;
   return finishPlayedDeal(

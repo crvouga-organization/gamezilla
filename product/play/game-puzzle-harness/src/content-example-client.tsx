@@ -85,16 +85,22 @@ const SECTIONS: readonly {
   title: string;
 }[] = [
   { section: 'play', screen: 'puzzle-library', title: 'Puzzle Packs' },
+  { section: 'daily', screen: 'puzzle-daily', title: 'Daily Puzzle' },
   { section: 'build', screen: 'puzzle-build', title: 'Build puzzles' },
   { section: 'history', screen: 'puzzle-history', title: 'History and stats' },
 ];
 
 function ExampleChoices(props: {
+  daily: boolean;
   onChoose: (section: ContentSection) => void;
 }): JSX.Element {
   return (
     <Section purpose="actions" dataSet={{ testid: Handles.gameChoices }}>
-      <For each={SECTIONS}>
+      <For
+        each={SECTIONS.filter(
+          ({ section }) => props.daily || section !== 'daily'
+        )}
+      >
         {(entry) => (
           <Action
             purpose="alternative"
@@ -121,7 +127,12 @@ export function ContentExampleClient(props: {
       <Show
         when={section()}
         keyed
-        fallback={<ExampleChoices onChoose={setSection} />}
+        fallback={
+          <ExampleChoices
+            daily={props.content.daily !== undefined}
+            onChoose={setSection}
+          />
+        }
       >
         {(open) => (
           <PuzzlePacksExperience

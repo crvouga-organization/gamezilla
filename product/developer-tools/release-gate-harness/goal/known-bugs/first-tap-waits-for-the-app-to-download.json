@@ -1,0 +1,4 @@
+{
+  "summary": "A first website visit downloaded and started none of the app until a tap or 5.5 s, so the first tap waited for all of it and for a new local database. That delay exists so someone who leaves at once costs no account. Fixed by preparing the app right after the first screen while holding every server request until a tap or the same 5.5 s.",
+  "regressionTest": "product/app-shell/app-root-client/tests/server-contact.test.ts"
+}

@@ -407,3 +407,68 @@ test('runs foreground-local-write ahead of queued read-only-snapshot transaction
   ]);
   await client.disconnect();
 });
+
+test('lets a foreground local-write finish without waiting for an in-flight background transaction', async () => {
+  const client = createNativeSqliteClient(
+    'fg-inflight-test',
+    createFakeNativePlugin()
+  );
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  const backgroundStarted = Promise.withResolvers<void>();
+  const releaseBackground = Promise.withResolvers<void>();
+  const background = client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'bg'})`);
+    backgroundStarted.resolve();
+    await releaseBackground.promise;
+  });
+  await backgroundStarted.promise;
+  let backgroundDone = false;
+  void background.then(() => {
+    backgroundDone = true;
+  });
+  await client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'fg'})`);
+  }, 'foreground-local-write');
+  expect(backgroundDone).toBe(false);
+  releaseBackground.resolve();
+  await background;
+  const rows = await client.query<{ id: string }>(
+    sql`SELECT id FROM moves ORDER BY rowid ASC`
+  );
+  expect(rows.map((row) => row.id)).toEqual(['fg', 'bg']);
+  await client.disconnect();
+});
+
+test('keeps later background writes behind a preempted transaction', async () => {
+  const client = createNativeSqliteClient(
+    'fg-order-test',
+    createFakeNativePlugin()
+  );
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  const backgroundStarted = Promise.withResolvers<void>();
+  const releaseBackground = Promise.withResolvers<void>();
+  const first = client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'bg-1'})`);
+    backgroundStarted.resolve();
+    await releaseBackground.promise;
+  });
+  await backgroundStarted.promise;
+  const second = client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'bg-2'})`);
+  });
+  await client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'fg'})`);
+  }, 'foreground-local-write');
+  releaseBackground.resolve();
+  await first;
+  await second;
+  const ids = (
+    await client.query<{ id: string }>(
+      sql`SELECT id FROM moves ORDER BY rowid ASC`
+    )
+  ).map((row) => row.id);
+  expect(ids.indexOf('bg-2')).toBeGreaterThan(ids.indexOf('bg-1'));
+  await client.disconnect();
+});

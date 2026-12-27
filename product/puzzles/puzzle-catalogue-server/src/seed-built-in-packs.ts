@@ -264,12 +264,12 @@ export class SeedBuiltInPacks {
     const unique = [...new Set(gameIds)];
     if (unique.length === 0) return byGame;
     const rows = await this.db.query(sql<Stored>`
-          SELECT d.id, d.game_id, d.kind, d.status, d.published_revision_id, d.publication_count, p.published_at
-          FROM puzzle_content_documents d
-          LEFT JOIN puzzle_content_publications p ON p.id = d.id
-          WHERE d.owner_id = 'bundled' AND d.game_id IN (${join(
-            unique.map((id) => sql`${id}`)
-          )}) AND d.deleted_at IS NULL
+          SELECT docs.id, docs.game_id, docs.kind, docs.status, docs.published_revision_id, docs.publication_count, pubs.published_at
+          FROM puzzle_content_documents AS docs
+          LEFT JOIN puzzle_content_publications AS pubs ON pubs.id = docs.id
+          WHERE docs.deleted_at IS NULL
+            AND docs.owner_id = 'bundled'
+            AND docs.game_id IN (${join(unique.map((id) => sql`${id}`))})
         `);
     for (const row of rows) {
       let map = byGame.get(row.game_id);

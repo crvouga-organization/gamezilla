@@ -231,6 +231,7 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   const { t } = useLingui();
   return (
     <GameBoardTemplate
+      deferStage={props.task === 'study'}
       companion={props.objective}
       primaryAction={props.primaryAction}
       controlsCovered={props.controlsCovered}
@@ -422,6 +423,7 @@ type Round =
   | {
       task: 'result';
       resultCommands?: JSX.Element;
+      boardFirst?: boolean;
       phase: string;
       companion: JSX.Element;
       outcome: JSX.Element;
@@ -450,6 +452,9 @@ type Session = Round & {
   history?: JSX.Element;
   seats?: number | undefined;
 };
+function boardFirst(round: Round) {
+  return round.task === 'result' && round.boardFirst === true;
+}
 function taskMark(round: Round) {
   if (round.task === 'match') return { 'can-flip': String(round.canFlip) };
   if (round.task === 'search') return { 'match-search': 'true' };
@@ -460,6 +465,7 @@ function taskMark(round: Round) {
     testid: 'game-session-content',
     phase: round.phase,
   };
+  if (boardFirst(round)) return { ...table, 'bot-result': 'true' };
   if (round.task !== 'play') return table;
   return {
     ...table,
@@ -513,6 +519,7 @@ export function PlaySession(props: Session): JSX.Element {
       history={historyContent(props, t`Go to move`)}
       companion={'companion' in props ? props.companion : undefined}
       primaryAction={'next' in props ? props.next : undefined}
+      detailsOnly={boardFirst(props)}
       primaryInResultOnly={props.task === 'puzzle'}
       actions={props.commands}
       sheet={'outcome' in props ? props.outcome : undefined}
@@ -526,7 +533,7 @@ export function PlaySession(props: Session): JSX.Element {
           : undefined
       }
       initialResultDismissed={
-        props.task === 'puzzle' ? props.acknowledged : undefined
+        props.task === 'puzzle' ? props.acknowledged : boardFirst(props)
       }
       onResultDismissedChange={(acknowledged) => {
         if (props.task === 'puzzle') props.onAcknowledge(acknowledged);

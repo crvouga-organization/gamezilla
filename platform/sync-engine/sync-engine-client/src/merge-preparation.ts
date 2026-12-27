@@ -102,10 +102,18 @@ export type MergeTablesPrepareInput = {
   readonly hash: string;
 };
 
-const registered = new WeakMap<
-  MutationEnv,
-  { module: string; gamesLoaded: boolean }
->();
+export type MergeProgramRegistration = {
+  readonly module: string;
+  readonly gamesLoaded: boolean;
+};
+const registered = new WeakMap<MutationEnv, MergeProgramRegistration>();
+
+export function mergeProgramFor(
+  env: MutationEnv
+): MergeProgramRegistration | undefined {
+  return registered.get(env);
+}
+
 export function registerMergeProgram(
   env: MutationEnv,
   module: string,
@@ -121,7 +129,7 @@ class ProgramRollback extends Error {
   }
 }
 
-type RequestedWork =
+export type RequestedWork =
   | Work
   | { readonly kind: 'result'; readonly input: ResultMergeInput };
 
@@ -155,7 +163,7 @@ function checkSchemaReply(
     throw new Error('Invalid local schema program response');
 }
 
-function checkedResult(reply: ProgramResult, work: RequestedWork) {
+export function checkedResult(reply: ProgramResult, work: RequestedWork) {
   const { outcome, changed, rebased, peerEmpty } = reply;
   if (work.kind === 'schema') checkSchemaReply(reply, work);
   if (outcome === 'stale') throw new ProgramRollback('stale');
@@ -181,7 +189,7 @@ export function warmMergeProgramReplay(db: SqlClient, env: MutationEnv): void {
   });
 }
 
-async function prepareReplayOutsideTx(
+export async function prepareReplayOutsideTx(
   deps: Pick<MergeApplierDeps, 'db'> &
     Partial<Pick<MergeApplierDeps, 'clientId'>>,
   registration: { readonly module: string; readonly gamesLoaded: boolean },
@@ -209,7 +217,7 @@ async function prepareReplayOutsideTx(
   await prepareSqliteProgram(deps.db, registration.module, input);
 }
 
-async function preparePackedTablesOutsideTx(
+export async function preparePackedTablesOutsideTx(
   deps: Pick<MergeApplierDeps, 'db'> &
     Partial<Pick<MergeApplierDeps, 'clientId'>>,
   registration: { readonly module: string },
@@ -231,6 +239,16 @@ async function preparePackedTablesOutsideTx(
   return prepareId;
 }
 
+export async function prepareBaseProgram(
+  db: SqlClient,
+  registration: { readonly module: string }
+): Promise<void> {
+  await prepareSqliteProgram(db, registration.module, {
+    kind: 'prepare',
+    target: 'base',
+  });
+}
+
 async function prepareMergeProgramOutsideTx(
   deps: Pick<MergeApplierDeps, 'db'> &
     Partial<Pick<MergeApplierDeps, 'clientId'>>,
@@ -238,10 +256,7 @@ async function prepareMergeProgramOutsideTx(
   work: RequestedWork
 ): Promise<string | undefined> {
   if (!transactionProgramPreparers.has(deps.db)) return undefined;
-  await prepareSqliteProgram(deps.db, registration.module, {
-    kind: 'prepare',
-    target: 'base',
-  });
+  await prepareBaseProgram(deps.db, registration);
   const replay =
     work.kind === 'wipe' || work.kind === 'full' || work.kind === 'images'
       ? prepareReplayOutsideTx(deps, registration, work.kind)
@@ -251,6 +266,25 @@ async function prepareMergeProgramOutsideTx(
     preparePackedTablesOutsideTx(deps, registration, work),
   ]);
   return prepareId;
+}
+
+export function programInputFor(args: {
+  readonly deps: Pick<MergeApplierDeps, 'env'> &
+    Partial<Pick<MergeApplierDeps, 'clientId'>>;
+  readonly gamesLoaded: boolean;
+  readonly work: RequestedWork;
+  readonly prepareId: string | undefined;
+}): MergeProgramInput {
+  const { deps, gamesLoaded, work, prepareId } = args;
+  const { actorId, deviceId, accountId, isAnon } = deps.env;
+  return {
+    work: serializeWork(work),
+    clientId: deps.clientId,
+    identity: { actorId, deviceId, accountId, isAnon },
+    nowIso: deps.env.now().toISOString(),
+    gamesLoaded,
+    ...(prepareId === undefined ? {} : { prepareId }),
+  };
 }
 
 function runMergeProgramTx(args: {
@@ -265,21 +299,18 @@ function runMergeProgramTx(args: {
   readonly prepareId: string | undefined;
 }) {
   const { deps, registration, work, isCurrent, prepareId } = args;
-  const { actorId, deviceId, accountId, isAnon } = deps.env;
   const canPipelineCommit =
     isCurrent === undefined && (work.kind === 'images' || work.kind === 'deny');
   return deps.db.transaction(async (tx) => {
     const run = transactionPrograms.get(tx);
     if (!run) throw new ProgramRollback(undefined);
     if (isCurrent?.() === false) throw new ProgramRollback('stale');
-    const input: MergeProgramInput = {
-      work: serializeWork(work),
-      clientId: deps.clientId,
-      identity: { actorId, deviceId, accountId, isAnon },
-      nowIso: deps.env.now().toISOString(),
+    const input = programInputFor({
+      deps,
       gamesLoaded: registration.gamesLoaded,
-      ...(prepareId === undefined ? {} : { prepareId }),
-    };
+      work,
+      prepareId,
+    });
     const pending = run({ module: registration.module, input });
     if (canPipelineCommit) schedulePipelinedCommit(tx);
     const reply = await pending;

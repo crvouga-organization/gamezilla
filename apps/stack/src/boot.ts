@@ -73,6 +73,11 @@ export function bootProductApp(
   getPendingClick: () => FreshLandingClick | null = () => null
 ): void {
   if (hasAnyPriorLocalDatabase()) warmLocalDatabase();
+  else {
+    document.addEventListener('app:warm-local-database', warmLocalDatabase, {
+      once: true,
+    });
+  }
   replayClickAfterReveal(getPendingClick);
 
   const offline = wallOfflineNetworkController();

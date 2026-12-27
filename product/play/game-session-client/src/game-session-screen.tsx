@@ -303,7 +303,7 @@ function useFrameState(props: FrameProps) {
     review.live() ? live.pointed() : reviewed.pointed(review.boardPly())
   );
   const memory = useBotSettingsMemory(model.myId, props.gameId);
-  const draft = useBotDraft(model, props.mode, memory.remember);
+  const draft = useBotDraft(model, props.mode, memory);
   const setup = useFrameSetup(draft.model);
   const table = useFrameTable(model, board);
   const play = useFramePlay(model, board, review.live);

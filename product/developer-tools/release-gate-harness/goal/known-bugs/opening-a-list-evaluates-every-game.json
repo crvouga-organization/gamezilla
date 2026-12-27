@@ -1,0 +1,4 @@
+{
+  "summary": "The bundler parked one small module that the room screen shares with the games inside the chunk holding every game's rules, so opening the home screen downloaded and evaluated all games in one task before the first tap. Each game now has its own rules chunk, shared state has named packs in game-chunks.ts, and the Release bundle budget fails when a screen or another game reaches a game's rules.",
+  "regressionTest": "apps/stack/scripts/bundle-budget.test.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "The first tap added every navigation preload to the page inside its own task, before the tap could be painted. Fixed by preloadAfterTap, which waits for the paint and a pause.",
+  "regressionTest": "product/app-shell/app-root-client/tests/after-first-screen-idle.test.tsx"
+}

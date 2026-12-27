@@ -1,5 +1,4 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { PUZZLE_MODES } from '@platform/turn-game-shared/puzzle-modes';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Details,
@@ -189,26 +188,6 @@ function StartButton(props: {
   );
 }
 
-function PuzzleChallengeChoices(
-  props: Pick<PuzzleFeedSetupViewProps, 'onPuzzleChallenge'>
-): JSX.Element {
-  const label = usePuzzleModeLabel();
-  return (
-    <Show when={props.onPuzzleChallenge} keyed>
-      {(open) =>
-        PUZZLE_MODES.challenges.map((mode) => (
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={label(mode)}
-            run={() => open(mode)}
-          />
-        ))
-      }
-    </Show>
-  );
-}
-
 function PuzzleFeedHelp(): JSX.Element {
   const { t } = useLingui();
   return (
@@ -252,7 +231,16 @@ export function PuzzleFeedSetupView(
         next={
           <Show when={props.stage !== 'waiting'}>
             <PreparationStep task="practice">
-              <StartButton setup={props} intent={intent} />
+              <Show
+                when={!props.dailyOnHold}
+                fallback={
+                  <Narrative purpose="guidance">
+                    <Trans>Finish your Daily Puzzle first.</Trans>
+                  </Narrative>
+                }
+              >
+                <StartButton setup={props} intent={intent} />
+              </Show>
             </PreparationStep>
           </Show>
         }
@@ -270,15 +258,9 @@ export function PuzzleFeedSetupView(
           }
         >
           <Section purpose="directory">
-            <Show when={!intent.requested()}>
-              <PuzzleChallengeChoices
-                onPuzzleChallenge={props.onPuzzleChallenge}
-              />
-            </Show>
             <StatusState setup={props} />
 
             <PuzzleFeedSettingsView feed={props.feed} />
-            <Show when={!intent.requested()}>{props.daily}</Show>
           </Section>
         </Show>
       </Preparation>

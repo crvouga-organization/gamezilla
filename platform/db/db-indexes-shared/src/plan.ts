@@ -11,12 +11,13 @@ import { ingestManifest } from './ingest';
 import { assertWithinLimit, LIMITS } from './limits';
 import { assertIsOwnedName, isOwnedName } from './naming';
 import {
+  applyRedundancyGate,
+  filterSchemaCoveredCandidates,
   isOwnedRedundant,
   isReconcilable,
   leftoversInheriting,
   shadowsKeptIndex,
 } from './redundancy';
-import { keyServes, predicateServes } from './schema-coverage';
 import type {
   Candidate,
   DbPort,
@@ -202,38 +203,6 @@ export function catalogueAfterBuilds(
       isOwned: true,
     })),
   ];
-}
-
-function filterSchemaCoveredCandidates(args: {
-  readonly candidates: readonly Candidate[];
-  readonly indexes: readonly IndexInfo[];
-  readonly skipped: SkippedItem[];
-}): Candidate[] {
-  const nonOwned = args.indexes.filter(
-    (ix) => ix.isValid && !isReconcilable(ix)
-  );
-  if (nonOwned.length === 0) return [...args.candidates];
-  const out: Candidate[] = [];
-  for (const cand of args.candidates) {
-    const targetCols = cand.definition.columns.map((c) => c.name);
-    const covering = nonOwned.find(
-      (ix) =>
-        ix.table === cand.definition.table &&
-        predicateServes(ix.predicate, cand.definition.predicate) &&
-        keyServes(ix.columns, targetCols, cand.equalityColumns ?? 0)
-    );
-    if (covering !== undefined) {
-      args.skipped.push({
-        reason: 'covered_by_schema',
-        detail: `covered by ${covering.name}`,
-        candidateName: cand.name,
-        queryName: cand.sourceQuery,
-      });
-      continue;
-    }
-    out.push(cand);
-  }
-  return out;
 }
 
 function pushOwnedDropAction(
@@ -507,11 +476,13 @@ export async function planIndexes(args: {
   });
   skipped.push(...consolidated.skipped);
 
+  const desired = applyRedundancyGate(consolidated.kept, indexes, skipped);
+
   const metas = await args.db.readOwnedMeta();
   const usage = await args.db.readIndexUsage();
 
   const { actions, kept } = diffOwnedIndexes({
-    desired: consolidated.kept,
+    desired,
     indexes,
     metas,
     usage,
@@ -521,7 +492,7 @@ export async function planIndexes(args: {
   });
 
   return {
-    desired: consolidated.kept,
+    desired,
     actions,
     skipped,
     kept: kept.map((n) => asOwnedIndexName(n)),

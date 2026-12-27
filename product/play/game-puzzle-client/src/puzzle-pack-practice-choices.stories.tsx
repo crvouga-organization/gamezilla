@@ -42,6 +42,7 @@ function rulesLoading(prepare: () => Promise<void>) {
 function ChallengeStory(props: ChallengeStoryProps) {
   return (
     <StoryPuzzleGame
+      section="daily"
       play={props.play}
       open={props.onOpen}
       tables={{
@@ -90,7 +91,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
-/** Today's puzzle waits above the packs, with the time until the next one. */
+/** Today's puzzle shows the time until the next one. */
 export const DailyNotStarted: Story = {
   play: async ({ args, canvasElement }) => {
     await userEvent.click(
@@ -121,8 +122,8 @@ const SOLVED_TODAY: DailyResultRow = {
   solved_at: minutesAgo(8),
 };
 
-/** Today's puzzle is solved, and an older one with a star to win is suggested. */
-export const DailySolvedWithPractice: Story = {
+/** A solved daily puzzle offers sharing without any practice suggestions. */
+export const DailySolved: Story = {
   args: {
     results: [SOLVED_TODAY],
     play: playedPuzzles([
@@ -138,25 +139,21 @@ export const DailySolvedWithPractice: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByTestId('content-practice-play')
-    ).toBeEnabled();
+    await expect(canvas.queryByTestId('content-practice-play')).toBeNull();
     await expect(
       await canvas.findByTestId('puzzle-pack-daily-share')
     ).toBeEnabled();
   },
 };
 
-/** In a space, the game's rules are still loading: the daily card keeps its place and the packs stay. */
+/** In a space, the game's rules are still loading: the daily card keeps its place. */
 export const RulesLoading: Story = {
   args: { rules: () => new Promise(() => undefined) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('puzzle-pack-daily')).toBeVisible();
     await expect(canvas.getByTestId('puzzle-pack-daily-play')).toBeDisabled();
-    await expect(
-      await canvas.findByTestId('content-library-browse')
-    ).toBeVisible();
+    await expect(canvas.queryByTestId('content-library-browse')).toBeNull();
   },
 };
 

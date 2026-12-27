@@ -265,11 +265,6 @@ function usePuzzleInteractionUi(args: {
     appendUsedHint: args.m.appendUsedHint,
     onRequestNext: args.onRequestNext,
   });
-  usePuzzleAutoAdvance({
-    status: args.m.status,
-    canDrive: args.m.canDrive,
-    onNext: controls.onNext,
-  });
   const visual = usePuzzleFeedPlayerVisual({
     status: args.m.status,
     wrongMark: args.m.wrongMark,
@@ -433,6 +428,7 @@ export function usePuzzleFeedPlayerState(args: {
   readyGeneration: Accessor<number>;
   startNonce: Accessor<number>;
   onRequestNext: () => void;
+  autoAdvance: boolean;
 }): PuzzleFeedPlayerChromeModel {
   const m = usePuzzleFeedPlayerModel({
     puzzleId: args.puzzleId,
@@ -445,6 +441,12 @@ export function usePuzzleFeedPlayerState(args: {
     onRequestNext: args.onRequestNext,
     m,
   });
+  if (args.autoAdvance)
+    usePuzzleAutoAdvance({
+      status: m.status,
+      canDrive: m.canDrive,
+      onNext: ui.onNext,
+    });
   onCleanup(
     registerFeedbackContext({
       name: 'chess-puzzle',

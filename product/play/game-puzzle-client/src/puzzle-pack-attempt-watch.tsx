@@ -252,6 +252,9 @@ function WaitingTitle(props: {
   const modeLabel = usePuzzleModeLabel();
   return (
     <Switch fallback={modeLabel('puzzle-packs')}>
+      <Match when={props.section === 'daily'}>
+        <Trans>Daily Puzzle</Trans>
+      </Match>
       <Match when={props.section === 'build'}>
         <Trans>Build puzzles</Trans>
       </Match>
@@ -275,7 +278,9 @@ export function SpectatedContentWaitingView(props: {
       ? 'puzzle-packs-home-creations'
       : props.section === 'history'
         ? 'puzzle-packs-home-history'
-        : 'puzzle-packs-home-packs';
+        : props.section === 'daily'
+          ? 'puzzle-packs-home-daily'
+          : 'puzzle-packs-home-packs';
   return (
     <Activity
       purpose={props.section === 'play' ? 'catalogue' : 'records'}

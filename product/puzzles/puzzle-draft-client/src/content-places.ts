@@ -3,7 +3,7 @@ import {
   stageShows,
 } from '@product/turn-game-client/screen-places';
 
-export type ContentSection = 'play' | 'build' | 'history';
+export type ContentSection = 'play' | 'daily' | 'build' | 'history';
 
 export type ContentSubject =
   | { readonly kind: 'library' }
@@ -20,6 +20,8 @@ export type ContentStage =
   | Exclude<ContentSubject['kind'], 'library'>;
 
 export type ContentPlayPlace = { readonly screen: 'packs' };
+
+export type ContentDailyPlace = { readonly screen: 'daily' };
 
 export type ContentBuildPlace = {
   readonly screen: 'creations' | 'playtests';
@@ -41,6 +43,7 @@ export type PuzzlePackAttemptPlace = {
 
 export type ContentStagePlace = {
   readonly play: ContentPlayPlace;
+  readonly daily: ContentDailyPlace;
   readonly build: ContentBuildPlace;
   readonly history: ContentHistoryPlace;
   readonly builder: ContentBuilderPlace;
@@ -52,6 +55,7 @@ export type ContentPlace = ContentStagePlace[ContentStage];
 
 const HOME: { readonly [Stage in ContentStage]: ContentStagePlace[Stage] } = {
   play: { screen: 'packs' },
+  daily: { screen: 'daily' },
   build: { screen: 'creations' },
   history: { screen: 'history' },
   builder: { screen: 'board' },
@@ -61,6 +65,7 @@ const HOME: { readonly [Stage in ContentStage]: ContentStagePlace[Stage] } = {
 
 const PLAIN_CONTENT_SCREENS: readonly string[] = [
   'packs',
+  'daily',
   'creations',
   'playtests',
   'history',
@@ -90,6 +95,7 @@ export const CONTENT_PLACES = defineScreenPlaces<ContentStage, ContentPlace>({
   home: HOME,
   screens: {
     play: ['packs'],
+    daily: ['daily'],
     build: ['creations', 'playtests'],
     history: ['history'],
     builder: ['board', 'details', 'preview', 'publish', 'copies'],

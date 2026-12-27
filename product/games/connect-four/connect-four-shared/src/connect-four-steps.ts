@@ -44,7 +44,9 @@ export function parseRulesAction(
   action: string,
   config: ConnectFourConfig
 ): ConnectFourStep | null {
-  const { columns } = BOARD_SPECS[config.board];
+  const spec = BOARD_SPECS[config.board];
+  if (spec === undefined) return null;
+  const { columns } = spec;
   if (isDefaultConfig(config)) {
     const step = parseStepToken(action, columns);
     return step?.kind === 'drop' ? step : null;

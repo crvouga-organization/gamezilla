@@ -5,10 +5,6 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import {
-  heldForAnswer,
-  mustAskAgain,
-} from '@platform/sync-engine-client/first-answers';
 import { markPendingForCacheReplay } from '@platform/sync-engine-client/local-schema';
 import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import {
@@ -22,6 +18,10 @@ import {
   readHeldOf,
 } from '@platform/sync-engine-client/scope-progress';
 import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
+import {
+  heldForAnswer,
+  mustAskAgain,
+} from '@platform/sync-engine-client/sweep-answers';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
