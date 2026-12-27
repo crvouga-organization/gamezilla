@@ -101,6 +101,19 @@ function seatParticipant(
   return FIXED_SEAT_PARTICIPANTS[choice.operation];
 }
 
+function seatGameParticipant(
+  game: GameSession,
+  choice: Extract<GameSessionChoice, { side: GameSessionSide }>,
+  participant: GameSessionParticipant,
+  actor: string
+): GameSession {
+  const seated = replaceGameSessionSide(game, choice.side, participant);
+  return seated !== game &&
+    (choice.operation === 'accept' || choice.operation === 'claim')
+    ? setGameSessionReady(seated, actor, true)
+    : seated;
+}
+
 function configureGameSeat(
   game: GameSession,
   choice: GameSessionChoice,
@@ -108,12 +121,9 @@ function configureGameSeat(
 ): GameSession {
   if (!('side' in choice)) return game;
   const participant = seatParticipant(choice, actor);
-  if (participant === undefined) return game;
-  const seated = replaceGameSessionSide(game, choice.side, participant);
-  return seated !== game &&
-    (choice.operation === 'accept' || choice.operation === 'claim')
-    ? setGameSessionReady(seated, actor, true)
-    : seated;
+  return participant === undefined
+    ? game
+    : seatGameParticipant(game, choice, participant, actor);
 }
 
 function swapGameSessionSides(game: GameSession): GameSession {

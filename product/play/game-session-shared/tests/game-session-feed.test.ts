@@ -14,7 +14,10 @@ import {
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
 import { createSpaceFeed } from '@product/spaces-shared/space-feed';
-import { SpaceSeatLeft } from '@product/spaces-shared/space-members-messages';
+import {
+  SpaceSeatJoined,
+  SpaceSeatLeft,
+} from '@product/spaces-shared/space-members-messages';
 
 function session(over: Partial<GameSession> = {}): GameSession {
   return {
@@ -171,15 +174,26 @@ test('an invited person turning the invitation down is told, a host taking it ba
   expect(feedOf(changed(offered), changed(session())).slice(2)).toEqual([]);
 });
 
+function seatEvent(event: LogEntry['event']): LogEntry {
+  return { seq: 0, actor: { id: 'bob', clientId: 'c' }, event };
+}
+
+const left = seatEvent(SpaceSeatLeft({ memberId: 'bob' }));
+
 test('leaving the space with an invitation pending is not a decline', () => {
-  const left: LogEntry = {
-    seq: 0,
-    actor: { id: 'bob', clientId: 'c' },
-    event: SpaceSeatLeft({ memberId: 'bob' }),
-  };
   expect(
     feedOf(changed(offered), left, changed(session(), 'bob')).slice(2)
   ).toEqual([]);
+});
+
+test('someone who left and came back is still told as declining', () => {
+  const back = seatEvent(SpaceSeatJoined({ memberId: 'bob' }));
+  expect(
+    feedOf(changed(offered), left, back, changed(session(), 'bob')).slice(2)
+  ).toEqual([
+    { kind: 'joined', personId: 'bob' },
+    { kind: 'game-invitation-declined', personId: 'bob' },
+  ]);
 });
 
 test('a declined invitation stops being unanswered once that person is asked again, sits down or a new table opens', () => {
