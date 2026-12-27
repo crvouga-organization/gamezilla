@@ -312,11 +312,12 @@ function runMergeProgramTx(args: {
       prepareId,
     });
     const pending = run({ module: registration.module, input });
-    if (canPipelineCommit) schedulePipelinedCommit(tx);
     const reply = await pending;
     if (reply === null) throw new ProgramRollback(undefined);
     if (isCurrent?.() === false) throw new ProgramRollback('stale');
-    return checkedResult(reply, work);
+    const result = checkedResult(reply, work);
+    if (canPipelineCommit) schedulePipelinedCommit(tx);
+    return result;
   });
 }
 

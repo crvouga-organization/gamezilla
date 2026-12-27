@@ -8,6 +8,8 @@ import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/
 import sql from '@platform/sql-shared/sql';
 import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { denyScope } from '@platform/sync-engine-client/merge';
+import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
+import { programDb } from './merge-program.fixture';
 import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
 import { applySweepResponses } from '@platform/sync-engine-client/subscription-runtime-sweep';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
@@ -150,6 +152,56 @@ test('denyScope on a brand-new scope commits in one pipelined turn with no write
     expect(row?.state).toBe('denied');
     expect(row?.query_name).toBe('billingSummary');
     expect(row?.kind).toBe('result');
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+// regression: merge-program-commit-before-owner-program-resolves
+test('deny merge programs schedule pipelined commit after the owner program resolves', async () => {
+  const { raw, env } = await openFixture();
+  const order: string[] = [];
+  const programmed = programDb(raw, async (_tx, input) => {
+    if (input.work.kind !== 'deny') throw new Error('expected deny work');
+    order.push('program-started');
+    await Promise.resolve();
+    order.push('program-resolved');
+    return {
+      outcome: 'applied',
+      changed: ['sync_engine_query_snapshots', 'sync_engine_scope_meta'],
+      rebased: false,
+      peerEmpty: true,
+    };
+  });
+  const db: SqlClient = {
+    connect: () => programmed.connect(),
+    disconnect: () => programmed.disconnect(),
+    prepare: (q) => programmed.prepare(q),
+    query: (q) => programmed.query(q),
+    run: (q) => programmed.run(q),
+    transaction: (fn, mode) =>
+      programmed.transaction(async (tx) => {
+        attachPipelinedCommit(tx, () => {
+          order.push('commit-scheduled');
+        });
+        return fn(tx);
+      }, mode),
+  };
+  registerMergeProgram(env, 'program-test.js', false);
+  try {
+    await denyScope(
+      { db, bus: createTableChangeBus(), env },
+      {
+        scopeHash: 'scope-billing',
+        queryName: 'billingSummary',
+        kind: 'result',
+      }
+    );
+    expect(order).toEqual([
+      'program-started',
+      'program-resolved',
+      'commit-scheduled',
+    ]);
   } finally {
     await raw.disconnect();
   }

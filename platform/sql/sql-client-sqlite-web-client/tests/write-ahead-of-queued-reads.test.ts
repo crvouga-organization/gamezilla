@@ -10,7 +10,10 @@ import type {
   RpcRequest,
   RpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
-import { isRetryableTxAbort } from '@platform/sql-client-sqlite-web-shared/rpc';
+import {
+  isRetryableTxAbort,
+  RPC_ERROR_TX_PREEMPTED,
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
@@ -478,4 +481,57 @@ describe('a foreground local-write during out-of-band worker program preparation
     await pendingPrepare;
     expect(order).toEqual(['fg-write-done', 'prepare-done']);
   });
+});
+
+// regression: preempted-tx-abort-reason-lost-after-later-abort
+test('a late statement for a preempted transaction still reports that preemption after a later abort', async () => {
+  const runtime = createOwnerRuntime({
+    dbName: 'queue',
+    timers: parkedTimers,
+    logger: createNoopLogger(),
+    createOwner: () => recordingOwner([]),
+  });
+  await runtime.open();
+  const ask = (op: RpcOp, payload: RpcRequest['payload']) =>
+    runtime.handleRequest({
+      id: `rpc_${op}`,
+      dbName: 'queue',
+      op,
+      payload,
+    });
+  try {
+    await ask('run', {
+      sql: 'CREATE TABLE moves (id TEXT)',
+      values: [],
+    });
+    const first = await ask('beginTx', {});
+    const tx1 = txIdOf(first);
+    await ask('txRun', {
+      txId: tx1,
+      sql: { sql: "INSERT INTO moves VALUES ('held')", values: [] },
+    });
+    const foreground = await ask('beginTx', { priority: 'foreground' });
+    const fgId = txIdOf(foreground);
+    await ask('txRun', {
+      txId: fgId,
+      sql: { sql: "INSERT INTO moves VALUES ('fg')", values: [] },
+    });
+    await ask('commitTx', { txId: fgId });
+    const second = await ask('beginTx', {});
+    const tx2 = txIdOf(second);
+    const laterForeground = await ask('beginTx', { priority: 'foreground' });
+    const laterFgId = txIdOf(laterForeground);
+    await ask('commitTx', { txId: laterFgId });
+    await ask('rollbackTx', { txId: tx2 }).catch(() => undefined);
+    const late = await ask('txRun', {
+      txId: tx1,
+      sql: { sql: 'SELECT 1', values: [] },
+    });
+    expect(late.ok).toBe(false);
+    if (late.ok) return;
+    expect(late.error.code).toBe(RPC_ERROR_TX_PREEMPTED);
+    expect(late.error.message).not.toContain('is not active');
+  } finally {
+    await runtime.close();
+  }
 });
