@@ -49,6 +49,18 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "plan:github-security": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "apply:github-security": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "drift:github-security": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
     "plan:repository-policy": {
       "cache": false,
       "passThroughEnv": ["*"]

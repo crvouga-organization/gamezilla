@@ -14,6 +14,8 @@ on:
       - 'product/infrastructure/infra-shared/src/retired-provider-state.ts'
       - 'product/infrastructure/infra-server/scripts/retired-provider-state.ts'
       - 'product/infrastructure/infra-server/scripts/tofu.ts'
+      - 'product/infrastructure/infra-server/scripts/github-security.ts'
+      - 'product/infrastructure/infra-server/src/github-security.ts'
       - 'product/brand/product-identity-shared-neutral/product-identity.json'
       - '.github/workflows/infra.yml'
   schedule:
@@ -170,6 +172,9 @@ jobs:
           [[ -n "$main" && "$main" == "$GITHUB_SHA" ]] || { echo "::error::Cannot establish current main before apply"; exit 1; }
       - name: Apply reviewed repository configuration
         run: bunx turbo run @product/infra-server#apply:repository-policy
+      - *current-main
+      - name: Apply reviewed GitHub security settings
+        run: bunx turbo run @product/infra-server#apply:github-security
 
   infra-fleet:
     name: Shared services
@@ -304,6 +309,8 @@ jobs:
           fi
       - name: Detect repository configuration drift through OpenTofu
         run: bunx turbo run @product/infra-server#drift:repository-policy
+      - name: Detect GitHub security settings drift
+        run: bunx turbo run @product/infra-server#drift:github-security
       - name: Detect shared services drift through OpenTofu
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:fleet
 

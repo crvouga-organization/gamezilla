@@ -72,6 +72,8 @@ test('OpenTofu applies when the stacks, the plan policy, the retired provider st
     'product/infrastructure/infra-shared/src/retired-provider-state.ts',
     'product/infrastructure/infra-server/scripts/retired-provider-state.ts',
     'product/infrastructure/infra-server/scripts/tofu.ts',
+    'product/infrastructure/infra-server/scripts/github-security.ts',
+    'product/infrastructure/infra-server/src/github-security.ts',
     'product/brand/product-identity-shared-neutral/product-identity.json',
     '.github/workflows/infra.yml',
   ]);
