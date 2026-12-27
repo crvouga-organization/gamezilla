@@ -196,3 +196,13 @@ test('a missing board times out once even if a late sync delivers it', () => {
     }
   );
 });
+
+test('leaving a space while queued plays the exit cue once, even across repeated teardown', () => {
+  const { heard, port } = listening();
+  const observe = createMatchedGameReady(port);
+  observe(seen);
+  observe({ ...seen, waiting: true });
+  observe({ ...seen, seeking: false });
+  observe({ ...seen, seeking: false });
+  expect(heard).toEqual(['searching', 'search-stopped']);
+});

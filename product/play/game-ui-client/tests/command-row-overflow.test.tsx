@@ -97,8 +97,10 @@ test('a phone row that cannot hold every command puts the rest behind More, the 
   expect(rowCss).not.toMatch(/overflow(-x)?:\s*(auto|scroll)/);
 });
 
-test('a full-width command shares a phone row instead of pushing the next one off the screen', () => {
-  expect(rowCss).toMatch(/flex: 1 0 auto;\s*width: auto;/);
+test('the measured command row uses the design system bottom actions', () => {
+  commandRow();
+  const row = document.querySelector('[data-command-part="row"]');
+  expect(row?.getAttribute('data-component')).toBe('BottomActionRow');
 });
 
 test('More lifts the other commands, a press on one runs it and puts them away', async () => {

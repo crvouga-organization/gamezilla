@@ -16,7 +16,6 @@ import { hosting } from './actions/variants';
 
 const outlook = 'multiplayer-waiting-outlook';
 const helpButton = 'multiplayer-while-waiting';
-const practiceSquare = 'multiplayer-practice-board-square-';
 
 async function eventually(p: Player, id: string, text: string, ms: number) {
   await expect(p.loc(id)).toContainText(text, { timeout: ms });
@@ -37,6 +36,7 @@ async function emptyQueue(d: Director, a: Player) {
     'Read the line under a new search',
     'It says what happens as soon as an opponent is found',
     async () => {
+      await a.hit('multiplayer-search-details');
       await a.see(outlook, 'The game starts here as soon as an opponent');
       await stillSearching(a);
     }
@@ -52,49 +52,12 @@ async function emptyQueue(d: Director, a: Player) {
     }
   );
 }
-async function practice(d: Director, a: Player) {
-  await d.step(
-    ['practice', 'Practice', 'A'],
-    'Start a practice game from While you wait',
-    'The board is ready for a first move and the search goes on',
-    async () => {
-      await a.hit(helpButton);
-      await a.absent('multiplayer-other-clock');
-      await a.hit('multiplayer-practice');
-      await a.see(outlook, 'Practice game: your turn');
-      await stillSearching(a);
-    }
-  );
-  await d.step(
-    ['practice-move', 'Practice', 'A'],
-    'Play e4 against the computer',
-    'The pawn leaves e2, the computer answers and the search goes on',
-    async () => {
-      await a.loc(practiceSquare + 'e2').press('Enter');
-      await a.loc(practiceSquare + 'e4').press('Enter');
-      await a.attribute(practiceSquare + 'e2', 'aria-label', 'e2, empty');
-      await a.see(outlook, 'Practice game: your turn');
-      await stillSearching(a);
-    }
-  );
-  await d.step(
-    ['practice-stop', 'Practice', 'A'],
-    'Stop practicing',
-    'The practice game is gone and the same search still waits',
-    async () => {
-      await a.hit(helpButton, 'multiplayer-practice-stop');
-      await a.see(outlook, 'Nobody else is looking for this game right now');
-      await stillSearching(a);
-    }
-  );
-}
 async function slowSearch(d: Director) {
   await hosting(d);
   await queue(d, 'A');
   const a = d.actor('A'),
     b = d.actor('B');
   await emptyQueue(d, a);
-  await practice(d, a);
   await d.step(
     ['elsewhere', 'Another clock', 'B'],
     'Basil looks for an opponent at 10+0',
@@ -314,11 +277,11 @@ export const matchedPlay: Plan[] = [
       id: 'slow-search',
       title: 'Something to do while a search is slow',
       description:
-        'Alice waits alone, learns why, practices against the computer and then takes the clock where Basil is waiting.',
+        'Alice waits alone, learns why, and then takes the clock where Basil is waiting.',
       features: ['games', 'matchmaking', 'chess'],
       roles: ['Waiting player', 'Player at another clock'],
       routes: spaceRoutes,
-      states: ['waiting', 'nobody else', 'practice', 'other clock', 'matched'],
+      states: ['waiting', 'nobody else', 'other clock', 'matched'],
       sources: ['play/finding-an-opponent-slow-search'],
     }),
     perform: slowSearch,

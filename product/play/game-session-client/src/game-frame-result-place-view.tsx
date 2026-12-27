@@ -9,7 +9,6 @@ import {
 import { GameCommand, TurnActions } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-import { FrameMovesCard } from './game-frame-moves-view';
 import { FrameOutcomeCard } from './game-frame-outcome-card';
 import {
   DeclineRematch,
@@ -23,7 +22,7 @@ import {
   FrameErrorView,
   FrameStatusView,
 } from './game-frame-status-view';
-import { FrameFacts } from './game-session-board-layout';
+import { FrameFacts, SessionMoveMenu } from './game-session-board-layout';
 import type { FramePlayProps } from './game-session-screen-view';
 import { SessionCompanion } from './session-companion';
 
@@ -209,7 +208,10 @@ function SecondAction(props: { readonly session: Props }): JSX.Element {
   );
 }
 
-function NextActions(props: { readonly session: Props }): JSX.Element {
+function NextActions(props: {
+  readonly session: Props;
+  readonly dialog?: boolean;
+}): JSX.Element {
   const phase = (): Record<string, string> => {
     const state = props.session.next.rematch?.state;
     return state === undefined ? {} : { phase: state };
@@ -230,7 +232,7 @@ function NextActions(props: { readonly session: Props }): JSX.Element {
           dataSet={{ testid: 'game-session-review-start' }}
         />
       </Show>
-      <Show when={props.session.record?.history}>
+      <Show when={props.dialog && props.session.record?.history}>
         <Action
           purpose="alternative"
           label={<Trans>History</Trans>}
@@ -257,6 +259,9 @@ export function FrameResultPlace(
   return (
     <GameActivity
       activity="result"
+      boardMenu={
+        <SessionMoveMenu session={props.session} active={!session?.readOnly} />
+      }
       name={props.session.title}
       facts={<ResultFacts session={props.session} />}
     >
@@ -293,7 +298,7 @@ export function FrameResultPlace(
         }
         next={<ResultPrimaryAction session={props.session} />}
         commands={<NextActions session={props.session} />}
-        history={<FrameMovesCard session={props.session} />}
+        resultCommands={<NextActions session={props.session} dialog />}
       >
         <FrameStage session={props.session} view="result" />
       </PlaySession>

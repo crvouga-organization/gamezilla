@@ -137,13 +137,16 @@ test('stable game stage keeps the reported Quoridor positions on phone and table
       ['pawns-passed', 8],
     ] as const) {
       await open(page, `screens-games-quoridor-classic--${story}`);
-      const history = page.locator('[data-game-slot="history"]');
+      const history = page.getByTestId('board-moves');
+      await history.click();
       await expect(
-        history.getByTestId(`game-session-review-move-${moves}`)
+        page.getByTestId(`game-session-review-move-${moves}`)
       ).toBeVisible();
       await expect(
-        history.getByRole('button', { name: 'All moves' })
+        page.getByRole('button', { name: 'Review moves', exact: true })
       ).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(history).toHaveAttribute('aria-expanded', 'false');
       const boxes = await frame(page);
       const grid = await rect(page.getByTestId('game-session-board'));
       expect(grid.x + grid.width / 2).toBeCloseTo(

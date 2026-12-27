@@ -81,12 +81,7 @@ function thePlacePart1(): void {
     expect(shown('game-session-commands')).toBe(false);
     expect(shown('game-session-resume')).toBe(false);
     const commands = screen.getByTestId('game-session-commands-inline');
-    for (const row of [
-      'game-session-offer',
-      'game-session-review-moves',
-      'game-session-history-stats',
-      'game-session-resign',
-    ])
+    for (const row of ['game-session-offer', 'game-session-resign'])
       expect(within(commands).getAllByTestId(row)).toHaveLength(1);
     expect(shown('game-session-resign-now')).toBe(false);
     expect(shown('game-session-offer-draw')).toBe(false);
@@ -203,19 +198,14 @@ function thePlacePart4(): void {
   // regression: phone-strip-first-move-reflow
   // regression: move-strip-chip-butts-arrow
   // regression: phone-record-said-twice
-  test('the move history precedes the board in reading order', () => {
+  test('the header opens the move record without a permanent strip', () => {
     mountFrame(() => frameProps());
-    expect(
-      document.querySelector('[data-component="GameSessionPinned"]')
-    ).toBeNull();
-    const records = screen.getAllByTestId('game-session-record');
-    expect(records).toHaveLength(1);
-    expect(
-      precedes(
-        screen.getByTestId('game-session-record'),
-        screen.getByTestId('story-board')
-      )
-    ).toBe(true);
+    expect(document.querySelector('[data-has-history]')).toBeNull();
+    const trigger = screen.getByTestId('board-moves');
+    expect(precedes(trigger, screen.getByTestId('story-board'))).toBe(true);
+    expect(shown('game-session-record')).toBe(false);
+    fireEvent.click(trigger);
+    expect(screen.getAllByTestId('game-session-record')).toHaveLength(1);
     expect(shown('game-session-move-strip')).toBe(false);
     expect(shown('game-session-review-move-3')).toBe(true);
   });
@@ -223,6 +213,7 @@ function thePlacePart4(): void {
   // regression: game-record-panel-stretched-empty
   test('wide: the moves card is as tall as its moves, never stretched to the board', () => {
     mountFrame(() => frameProps(), 1440);
+    fireEvent.click(screen.getByTestId('board-moves'));
     expect(
       screen.getByTestId('game-session-record').getAttribute('data-fill')
     ).toBe('false');
@@ -234,6 +225,7 @@ function thePlacePart5(): void {
   // regression: unplayed-game-record-card
   test('before the first move the moves card says there are none yet', () => {
     mountFrame(() => frameProps({ record: record([]) }));
+    fireEvent.click(screen.getByTestId('board-moves'));
     expect(screen.getByTestId('game-session-record').textContent).toContain(
       'No moves yet.'
     );
@@ -252,6 +244,7 @@ function thePlacePart5(): void {
         }),
       })
     );
+    fireEvent.click(screen.getByTestId('board-moves'));
     const outline = screen.getByTestId('game-session-record-outline');
     expect(outline.textContent).toContain('Deal 1');
     expect(outline.textContent).toContain('Pass right');
@@ -413,6 +406,7 @@ function thePlacePart10(): void {
     mountFrame(() =>
       frameProps({ onSeek: (ply) => calls.push(`seek ${String(ply)}`) })
     );
+    fireEvent.click(screen.getByTestId('board-moves'));
     fireEvent.click(screen.getByTestId('game-session-review-move-2'));
     expect(calls).toEqual(['seek 2']);
     expect(shown('game-session-back-to-live')).toBe(true);
@@ -462,14 +456,12 @@ describe('the play screen', () => {
 
 describe('the game menu', () => {
   // regression: history-link-moves-around
-  test('holds every command as a row, History and stats among them, once, in a dropdown from its button, over the live board', () => {
+  test('keeps play commands in their own menu and history in the header', () => {
     mountFrame(() => frameProps());
     fireEvent.click(screen.getByTestId('game-session-commands'));
     const menu = screen.getByTestId('game-session-stage-menu');
     for (const row of [
       'game-session-offer',
-      'game-session-review-moves',
-      'game-session-history-stats',
       'game-session-resign',
       'game-session-resume',
     ])
@@ -495,6 +487,7 @@ describe('the game menu', () => {
 });
 
 const openMoves = (): void => {
+  fireEvent.click(screen.getByTestId('board-moves'));
   fireEvent.click(screen.getByTestId('game-session-review-move-1'));
 };
 

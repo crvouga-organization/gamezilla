@@ -4,6 +4,7 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import { OPPONENT_TIME_CONTROL_KEY } from '@product/game-matchmaking-search-shared/search-config';
 import { OPPONENT_STAKES_KEY, type PlayStakes, stakesOf } from './match-choice';
+import { SEARCH_LEASE_MS } from './search-lease';
 
 export async function projectFormedOpponentSearches(
   tx: SqlTx,
@@ -33,6 +34,7 @@ export async function writeStartedOpponentSearchProjection(
   args: {
     readonly ownerId: string;
     readonly participantId: string;
+    readonly spaceId: string;
     readonly joinedAtMs: number;
     readonly observedAtMs: number;
     readonly formulas: unknown;
@@ -42,10 +44,10 @@ export async function writeStartedOpponentSearchProjection(
 ): Promise<void> {
   const iso = new Date(args.observedAtMs).toISOString();
   await tx.run(sql`INSERT INTO chess_opponent_searches
-    (id, owner_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, stakes, created_at, updated_at, deleted_at)
-    VALUES (${args.ownerId}, ${args.ownerId}, ${args.participantId}, ${'waiting'}, ${null},
+    (id, owner_id, search_id, space_id, lease_until_ms, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, stakes, created_at, updated_at, deleted_at)
+    VALUES (${args.ownerId}, ${args.ownerId}, ${args.participantId}, ${args.spaceId}, ${args.joinedAtMs + SEARCH_LEASE_MS}, ${'waiting'}, ${null},
       ${args.joinedAtMs}, ${args.observedAtMs}, ${JSON.stringify(args.formulas)}, ${args.timeControl}, ${args.stakes}, ${iso}, ${iso}, ${null})
-    ON CONFLICT (id) DO UPDATE SET search_id = excluded.search_id, standing = excluded.standing,
+    ON CONFLICT (id) DO UPDATE SET space_id = excluded.space_id, lease_until_ms = excluded.lease_until_ms, search_id = excluded.search_id, standing = excluded.standing,
       match_id = excluded.match_id, joined_at_ms = excluded.joined_at_ms,
       observed_at_ms = excluded.observed_at_ms, formulas = excluded.formulas,
       time_control = COALESCE(excluded.time_control, chess_opponent_searches.time_control),

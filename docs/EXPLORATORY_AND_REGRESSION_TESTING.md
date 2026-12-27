@@ -142,6 +142,7 @@ Not a fix: deleting or weakening an invariant, dropping a scenario, a command or
 
 ## Extending it
 
+- **Opponent searches** in `matches/search` renew the current space’s search from its connected phone. Exercise lost answers, offline phones, late renewals and a final opponent arriving at expiry. The search invariant rejects a match after expiry. The four-seat regression in `game-matchmaking-shared/tests/monitor-search.test.ts` also covers stopped and ended spaces, duplicate departures, and departures after pairing.
 - **A new game** takes part as soon as it is registered: table rules, matched play, live play and puzzles get their targets from the registry. Add an independent referee for its rules next to the others in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`; never call the production rules to judge themselves.
 - **A new target**: `systemTarget` (commands on a running system) or `propertyTarget` (one generated input) in the scenario package of its area, exported from `src/targets.ts`. Reuse the actions and reads of the harness package. Then `scenario record`. A new scenario package also needs its line in `scenario-groups.ts` and a `regression.test.ts` that hands its own folder to `regressionSuite`.
 - **An invariant**: `contract` in the words of the product, `basis`, `severity`, and `timing`: `step` for always, `settled` for after recovery. Throw `BrokenContract(claim, evidence)`; only the claim enters the fingerprint. Prove that it can fail: add a planted defect to the package's `*-defects.ts`.

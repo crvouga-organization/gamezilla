@@ -24,6 +24,7 @@ export function GameColumn(props: { children: JSX.Element }): JSX.Element {
 
 export type GameScreenProps = {
   screenId: string;
+  boardMenu?: JSX.Element;
   headingComponent?: string;
   title: JSX.Element;
   subtitle?: JSX.Element | undefined;
@@ -50,10 +51,21 @@ export type GameScreenProps = {
   children: JSX.Element;
 };
 
+function HeadingTools(props: { menu: ScreenSlot }): JSX.Element {
+  return (
+    <Show when={props.menu.present()}>
+      <div class={componentStyles['tools']} data-board-menu="">
+        {props.menu.content()}
+      </div>
+    </Show>
+  );
+}
+
 /** Shows a game session with its title, match details, and play area. */
 export function GameScreen(props: GameScreenProps): JSX.Element {
   const scroll = createScrollStop();
   const facts = createScreenSlot(() => props.facts);
+  const menu = createScreenSlot(() => props.boardMenu);
   return (
     <EmbeddedScreen
       screenId={props.screenId}
@@ -64,7 +76,11 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     >
       <GameColumn>
         <Show
-          when={facts.present() || props.headingComponent !== undefined}
+          when={
+            menu.present() ||
+            facts.present() ||
+            props.headingComponent !== undefined
+          }
           fallback={
             <ScreenIntro
               title={props.title}
@@ -95,6 +111,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
             <div class={componentStyles['facts']} data-game-facts="">
               {facts.content()}
             </div>
+            <HeadingTools menu={menu} />
           </div>
         </Show>
         {props.children}

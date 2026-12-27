@@ -171,9 +171,12 @@ for (const [width, height] of [
         'screens-game-sessions-stage--your-turn',
         '[data-testid="game-session-board"]'
       );
-      await page.getByTestId('game-session-review-moves').click();
+      await page.getByTestId('board-moves').click();
+      await page
+        .getByRole('button', { name: 'Review moves', exact: true })
+        .click();
       await page.getByTestId('game-session-back-to-live').click();
-      await expect(page.getByTestId('game-session-review-moves')).toBeVisible();
+      await expect(page.getByTestId('board-moves')).toBeVisible();
       await expectStable(page, observer);
     });
   });

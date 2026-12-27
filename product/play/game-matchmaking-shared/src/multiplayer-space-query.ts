@@ -67,6 +67,7 @@ export const multiplayerSpaceQuery = defineQuery({
       ctx.db.query(sql`
         SELECT os.* FROM chess_opponent_searches AS os
         INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND os.owner_id = s.host_member_id
+        WHERE os.space_id = s.id OR os.standing <> 'waiting' OR os.deleted_at IS NOT NULL
         ORDER BY os.id
       `),
       ctx.db.query(sql`

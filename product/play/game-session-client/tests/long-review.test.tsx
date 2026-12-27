@@ -26,6 +26,7 @@ function longGame(width: 390 | 1440) {
       }),
     width
   );
+  click('board-moves');
   return calls;
 }
 
@@ -122,6 +123,7 @@ test('seeking within the same list keeps the visible move labels', () => {
       }),
     1440
   );
+  click('board-moves');
   expect(reads).toBeGreaterThanOrEqual(40);
   click(moveId(118));
   reads = 0;

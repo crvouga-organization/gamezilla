@@ -110,7 +110,9 @@ export const BoardFlipped: Story = {
 export const EarlierPosition: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('multiplayer-move-2'));
+    await userEvent.click(await canvas.findByTestId('board-moves'));
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('multiplayer-move-2'));
     await expect(
       await canvas.findByTestId('multiplayer-reviewing')
     ).toHaveTextContent('After 1... Column 4');

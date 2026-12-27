@@ -1,4 +1,7 @@
-import { dataAttrs } from '@platform/ui-shared/component-id';
+import {
+  type ComponentDataSet,
+  dataAttrs,
+} from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';
 import {
@@ -7,6 +10,27 @@ import {
   type BottomActionBarItem,
   type BottomActionBarProps,
 } from '../bottom-action-bar-parts/index';
+
+import styles from './bottom-action-bar.module.css';
+
+/** Composable counterpart to the item API. Keep the buttons mounted while
+ * their owner measures overflow or switches between a dock and a dialog. */
+export function BottomActionRow(props: {
+  children: JSX.Element;
+  ref?: ((row: HTMLDivElement) => void) | undefined;
+  presentation?: 'bar' | 'dialog' | undefined;
+  dataSet?: ComponentDataSet | undefined;
+}): JSX.Element {
+  return (
+    <div
+      ref={props.ref}
+      class={props.presentation === 'dialog' ? undefined : styles['row']}
+      {...dataAttrs({ component: 'BottomActionRow', ...props.dataSet })}
+    >
+      {props.children}
+    </div>
+  );
+}
 
 const BOTTOM_ACTION_BAR_MIN_HEIGHT = 56;
 
@@ -35,7 +59,7 @@ function BottomActionBarSlot(props: {
 export function BottomActionBar(props: BottomActionBarProps): JSX.Element {
   return (
     <div
-      class="box flex-row items-center self-stretch gap-2 px-3"
+      class={`box flex-row items-center self-stretch gap-2 px-3 ${styles['bar']}`}
       {...dataAttrs({ component: 'BottomActionBar', ...props.dataSet })}
       style={{ 'min-height': `${BOTTOM_ACTION_BAR_MIN_HEIGHT}px` }}
     >

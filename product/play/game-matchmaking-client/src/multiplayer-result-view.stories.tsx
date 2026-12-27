@@ -41,7 +41,7 @@ function duel(own: string, theirs: string): MultiplayerResultShown['players'] {
   return [
     {
       id: 'white',
-      name: 'alice',
+      name: 'River',
       avatar: <StoryAvatar who="alice" purpose="result" />,
       score: own,
       winner: own === '1',
@@ -146,7 +146,7 @@ export const Watching: Story = {
       watching: true,
       result: {
         verdict: 'observed',
-        title: 'alice won',
+        title: 'River won',
         caption: 'By resignation.',
       },
     })(args),

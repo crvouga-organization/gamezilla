@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, For, Show } from 'solid-js';
@@ -304,7 +305,10 @@ export function WordProspect(
             update="event"
             dataSet={{ testid: `${value().testId}-status` }}
           >
-            {value().message}
+            <Show when={value().state === 'prompt'} fallback={value().message}>
+              <Supplement purpose="instruction">{value().message}</Supplement>
+              {'\u00a0'}
+            </Show>
           </Narrative>
         </Section>
       )}

@@ -20,7 +20,6 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createContext,
   createMemo,
   getOwner,
   merge,
@@ -38,6 +37,10 @@ import {
   useSpacePresenceFaces,
 } from './space-presence-strip';
 import { SpaceRefusedChangeNotice } from './space-refused-change-notice';
+import {
+  SpaceLiveNoticeContext,
+  SpaceScreenChromeContext,
+} from './space-screen-chrome-context';
 import {
   type SpaceOverlays,
   SpaceScreenOverlays,
@@ -89,12 +92,6 @@ export type SpaceScreenChromeValue = {
   readonly personCapabilities: readonly SpacePersonCapability[];
   readonly testIds: SpaceReferences;
 };
-
-const SpaceScreenChromeContext = createContext<SpaceScreenChromeValue | null>(
-  null
-);
-
-const SpaceLiveNoticeContext = createContext(false);
 
 function usePresentPeople(
   host: Accessor<SpaceHostMembershipDisplay | null>,

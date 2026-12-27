@@ -78,6 +78,8 @@ export const opponentSearches = defineTable({
   columns: {
     owner_id: 'text',
     search_id: 'text',
+    space_id: 'text',
+    lease_until_ms: 'integer',
     standing: 'text',
     match_id: 'text',
     joined_at_ms: 'integer',

@@ -58,6 +58,16 @@ export const NoMovesYet: Story = {
   args: { game: { ...STORY_GAME, leave: 'abort', moves: storyMoves(0, []) } },
 };
 
+export const Versus: Story = {
+  args: NoMovesYet.args ?? {},
+  render: (args) =>
+    renderStory({
+      shown: 0,
+      reveal: true,
+      announcement: { title: 'Your turn.' },
+    })(args),
+};
+
 /** A game without turns has no move list, no board to flip and no one's turn. */
 export const WithoutTurns: Story = {
   render: (args) =>
@@ -70,7 +80,7 @@ export const Watching: Story = {
   render: (args) =>
     renderStory({
       watching: true,
-      announcement: { title: "You're watching. alice to move." },
+      announcement: { title: "You're watching. River to move." },
     })(args),
   args: { game: { ...STORY_GAME, leave: null, draw: 'none' } },
 };
@@ -106,7 +116,9 @@ export const CommandRefused: Story = {
 export const OpenMove: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('multiplayer-move-2'));
+    await userEvent.click(await canvas.findByTestId('board-moves'));
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('multiplayer-move-2'));
     await expect(args.commands.chooseMove).toHaveBeenCalledWith(2);
     await expect(
       await canvas.findByTestId('multiplayer-review-back')
@@ -128,7 +140,9 @@ export const OfferDrawNow: Story = {
 export const ReviewMoves: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('multiplayer-open-moves'));
+    await userEvent.click(await canvas.findByTestId('board-moves'));
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('multiplayer-all-moves'));
     await expect(
       await canvas.findByTestId('multiplayer-review-back')
     ).toBeVisible();

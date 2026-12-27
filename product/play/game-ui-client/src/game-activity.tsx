@@ -4,7 +4,10 @@ import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
 import { GameScreen, playPolicy } from './game-screen/index';
+import { BoardMoves, type MoveMenuProps } from './game-screen/move-menu';
+import { BoardHelp } from './game-screen/play-help';
 import { GameSection } from './game-section/index';
+import { Versus, type VersusRound } from './game-stage-overlay/versus';
 import { CurrentGame } from './game-tile/index';
 
 export { useResultReveal } from './game-session-layout/game-result-dialog';
@@ -35,8 +38,25 @@ function chapterName(request: Topic): JSX.Element {
 }
 /** Associate supplemental information with its topic in the current game. */
 export function GameInformation(
-  props: Topic & { children: JSX.Element }
+  props:
+    | (Topic & { children: JSX.Element })
+    | (MoveMenuProps & { topic: 'move-history' })
 ): JSX.Element {
+  return (
+    <Show
+      when={props.topic === 'move-history' ? props : undefined}
+      fallback={
+        <Show when={props.topic !== 'move-history' ? props : undefined}>
+          {(chapter) => <GameChapter {...chapter()} />}
+        </Show>
+      }
+    >
+      {(menu) => <BoardMoves {...menu()} />}
+    </Show>
+  );
+}
+
+function GameChapter(props: Topic & { children: JSX.Element }): JSX.Element {
   return (
     <GameSection
       title={chapterName(props)}
@@ -57,6 +77,7 @@ export function GameInformation(
 type Play =
   | {
       activity: 'play';
+      preparing?: boolean | undefined;
       mode: 'vs-human' | 'vs-bot';
       name: JSX.Element;
       facts: JSX.Element;
@@ -65,6 +86,7 @@ type Play =
   | { activity: 'record' }
   | {
       activity: 'puzzle';
+      objective?: string | undefined;
       name: JSX.Element;
       facts: JSX.Element;
       attempt: {
@@ -155,13 +177,32 @@ function nextTask(request: Play): JSX.Element {
 }
 /** Organize the current activity according to the game and phase of play. */
 export function GameActivity(
-  props: Play & { children: JSX.Element }
+  props: Play & { children: JSX.Element; boardMenu?: JSX.Element }
 ): JSX.Element {
   const game = useContext(CurrentGame);
   const plan = () => playPolicy(props.activity, game?.());
   return (
     <GameScreen
       screenId={playRoute(props)}
+      boardMenu={
+        <>
+          <Show
+            when={
+              (props.activity === 'play' && !props.preparing) ||
+              (props.activity === 'match' && props.stage === 'playing') ||
+              props.activity === 'puzzle' ||
+              props.activity === 'practice'
+            }
+          >
+            <BoardHelp
+              objective={
+                props.activity === 'puzzle' ? props.objective : undefined
+              }
+            />
+          </Show>
+          {props.boardMenu}
+        </>
+      }
       title={playTitle(props)}
       keepTitle={plan().retain}
       subtitle={
@@ -233,6 +274,7 @@ type PlayfieldKind =
   | 'board-and-rack'
   | 'board-and-reserves';
 export type SessionPosition = {
+  readonly roundId?: string | undefined;
   readonly position: string;
   readonly status: string;
   readonly turn: string;
@@ -252,6 +294,7 @@ type MatchPosition = {
   reason: string;
 };
 type ContestBoard = {
+  readonly versus?: VersusRound | undefined;
   participants: number;
   players: JSX.Element;
   field?: PlayfieldKind | undefined;
@@ -340,7 +383,13 @@ export function Playfield(
       workspace={plan().workspace}
       dataSet={boardData(props)}
       players={participants(props)}
-      overlay={'overlay' in props ? props.overlay : undefined}
+      overlay={
+        props.source === 'search' ? (
+          props.overlay
+        ) : 'versus' in props ? (
+          <Versus round={props.versus} />
+        ) : undefined
+      }
       feedback={'feedback' in props ? props.feedback : undefined}
       tools={props.source === 'session' ? props.operations : undefined}
     >
@@ -361,7 +410,6 @@ type Round =
       phase: string;
       canFlip: boolean;
       companion: JSX.Element;
-      review: (() => void) | undefined;
     }
   | {
       task: 'review';
@@ -373,12 +421,13 @@ type Round =
     }
   | {
       task: 'result';
+      resultCommands?: JSX.Element;
       phase: string;
       companion: JSX.Element;
       outcome: JSX.Element;
       next: JSX.Element;
     }
-  | { task: 'match'; canFlip: boolean; review: (() => void) | undefined }
+  | { task: 'match'; canFlip: boolean }
   | { task: 'search' }
   | { task: 'match-result'; outcome: JSX.Element; next: JSX.Element }
   | { task: 'preparation'; phase?: string }
@@ -418,16 +467,6 @@ function taskMark(round: Round) {
     'can-flip': String(round.canFlip),
   };
 }
-function moveAccess(round: Round) {
-  if (!('review' in round) || !round.review) return undefined;
-  const testId =
-    round.task === 'match'
-      ? 'multiplayer-all-moves'
-      : round.mode === 'vs-human'
-        ? 'game-session-all-moves'
-        : 'play-bots-all-moves';
-  return { testId, label: <Trans>All moves</Trans>, onPress: round.review };
-}
 function sessionActivity(round: Round) {
   if (round.task === 'puzzle') return 'puzzle' as const;
   if (
@@ -437,9 +476,9 @@ function sessionActivity(round: Round) {
   )
     return 'match' as const;
   if (round.task === 'play' || round.task === 'result') return 'play' as const;
-  return round.task === 'preparation' && round.phase !== undefined
-    ? ('play' as const)
-    : undefined;
+  if (round.task === 'preparation')
+    return round.phase === undefined ? ('match' as const) : ('play' as const);
+  return undefined;
 }
 function historyContent(request: Session, label: string): JSX.Element {
   if (request.task !== 'review') return request.history;
@@ -453,12 +492,18 @@ function historyContent(request: Session, label: string): JSX.Element {
   );
 }
 
+function resultActions(round: Round): JSX.Element {
+  if (round.task === 'puzzle') return round.progress;
+  return round.task === 'result' ? round.resultCommands : undefined;
+}
+
 /** Coordinate the current task, turn feedback, commands, review and result for one session. */
 export function PlaySession(props: Session): JSX.Element {
   const { t } = useLingui();
   return (
     <GameBoardTemplate
       activity={sessionActivity(props)}
+      preparing={props.task === 'preparation'}
       deferBoard={props.task === 'preparation' || props.task === 'play'}
       seatCount={props.seats}
       dataSet={taskMark(props)}
@@ -466,13 +511,12 @@ export function PlaySession(props: Session): JSX.Element {
       statusSpokenOnly={props.task === 'review' && props.turnExplained}
       notices={props.notices}
       history={historyContent(props, t`Go to move`)}
-      allMoves={moveAccess(props)}
       companion={'companion' in props ? props.companion : undefined}
       primaryAction={'next' in props ? props.next : undefined}
       primaryInResultOnly={props.task === 'puzzle'}
       actions={props.commands}
       sheet={'outcome' in props ? props.outcome : undefined}
-      sheetActions={props.task === 'puzzle' ? props.progress : undefined}
+      sheetActions={resultActions(props)}
       dismissOnBackdrop={props.task !== 'puzzle'}
       dialogLabel={
         props.task === 'puzzle'

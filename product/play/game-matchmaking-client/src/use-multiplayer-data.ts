@@ -84,7 +84,7 @@ function useMatchRows(
     FROM chess_opponent_searches AS c
     JOIN spaces AS s ON s.host_member_id = c.owner_id
     WHERE s.id = ${spaceId() ?? ''} AND s.deleted_at IS NULL AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
-      AND c.deleted_at IS NULL`
+      AND (c.space_id = s.id OR c.standing <> 'waiting') AND c.deleted_at IS NULL`
   );
   const ratings = createQuery(
     () => sql<MultiplayerRatingRow>`SELECT speed, rating, games, casual_games FROM chess_multiplayer_ratings

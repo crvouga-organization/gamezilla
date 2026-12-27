@@ -14,6 +14,10 @@ import { friendsBlocks } from '@product/friends-shared/tables';
 import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
 import { formGameMatches } from '@product/game-matchmaking-shared/match-handoff';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import {
+  endSpaceSearches,
+  renewOpponentSearchMutation,
+} from '@product/game-matchmaking-shared/search-lease';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
@@ -39,6 +43,29 @@ function openLobbyDatabase() {
     matchmakingRestrictions,
     matchmakingWaiting,
   ]);
+}
+
+async function renew(
+  db: Awaited<ReturnType<typeof openLobbyDatabase>>,
+  nowMs: number,
+  owner: string,
+  spaceId = owner
+) {
+  const rows = await db.query(
+    sql<{
+      search_id: string;
+    }>`SELECT search_id FROM chess_opponent_searches WHERE owner_id=${owner}`
+  );
+  const searchId = rows[0]?.search_id;
+  if (!searchId) throw new Error('Expected an existing search');
+  const env = {
+    ...mutationEnvFor('free account', nowMs),
+    actorId: owner,
+    accountId: owner,
+  };
+  await db.transaction((tx) =>
+    renewOpponentSearchMutation.run({ tx, env }, { spaceId, searchId })
+  );
 }
 
 async function lobby() {
@@ -83,6 +110,8 @@ async function lobby() {
     );
   return {
     db,
+    heartbeat: (owner: string, spaceId = owner) =>
+      renew(db, nowMs, owner, spaceId),
     find,
     form,
     advance: (ms: number) => {
@@ -114,12 +143,15 @@ test('Find keeps signed-in monitors separate from people and anonymous automated
 });
 
 test('pre-isolation monitor waits and abandoned monitor searches end while ordinary waits survive', async () => {
-  const { db, find, form, advance } = await lobby();
+  const { db, find, form, advance, heartbeat } = await lobby();
   try {
     await find('legacy', 'legacy');
     await find('abandoned', 'monitor');
     await find('human', 'person');
-    advance(120_000);
+    for (let i = 0; i < 6; i++) {
+      advance(20_000);
+      await heartbeat('human');
+    }
     for (const id of ['a', 'b', 'c']) await find(id, 'monitor');
     for (const id of ['one', 'two']) await find(id, 'person');
     expect(await form()).toEqual([]);
@@ -137,6 +169,82 @@ test('pre-isolation monitor waits and abandoned monitor searches end while ordin
       'three',
       'two',
     ]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test.each(['leave', 'end', 'offline'] as const)(
+  'a search cannot pair after %s even when the last seat arrives',
+  async (event) => {
+    const { db, find, form, advance, heartbeat } = await lobby();
+    try {
+      await find('departed', 'person');
+      if (event === 'leave')
+        await db.run(
+          sql`UPDATE spaces SET stopped_at = ${new Date(CASE_NOW_MS).toISOString()} WHERE id = 'departed'`
+        );
+      if (event === 'end')
+        await db.run(
+          sql`UPDATE spaces SET ended_at = ${new Date(CASE_NOW_MS).toISOString()} WHERE id = 'departed'`
+        );
+      if (event === 'offline') advance(30_000);
+      await heartbeat('departed');
+      for (const person of ['one', 'two', 'three'])
+        await find(person, 'person');
+      await form();
+      expect(
+        await db.query(
+          sql<{
+            standing: string;
+          }>`SELECT standing FROM chess_opponent_searches WHERE owner_id = 'departed'`
+        )
+      ).toEqual([{ standing: 'ended' }]);
+      expect(
+        await db.query(
+          sql<{
+            id: string;
+          }>`SELECT id FROM matchmaking_waiting WHERE owner_id = 'departed' AND deleted_at IS NULL`
+        )
+      ).toEqual([]);
+      expect(
+        await db.query(
+          sql<{ id: string }>`SELECT id FROM chess_multiplayer_games`
+        )
+      ).toEqual([]);
+      await find('four', 'person');
+      expect([...(await form())].sort()).toEqual([
+        'four',
+        'one',
+        'three',
+        'two',
+      ]);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);
+
+test('departure delivery is scoped to the original space and never ends a formed game', async () => {
+  const { db, find, form } = await lobby();
+  const depart = (space: string, member: string | null) =>
+    db.transaction((tx) => endSpaceSearches(tx, space, member, CASE_NOW_MS));
+  try {
+    await find('alice', 'person');
+    expect(await depart('alice', 'watcher')).toEqual([]);
+    expect(await depart('other', null)).toEqual([]);
+    expect(await depart('alice', 'alice')).toEqual(['alice']);
+    expect(await depart('alice', 'alice')).toEqual([]);
+    for (const id of ['a', 'b', 'c', 'd']) await find(id, 'person');
+    expect(await form()).toHaveLength(4);
+    expect(await depart('a', null)).toEqual([]);
+    expect(
+      await db.query(
+        sql<{
+          standing: string;
+        }>`SELECT standing FROM chess_opponent_searches WHERE owner_id='a'`
+      )
+    ).toEqual([{ standing: 'matched' }]);
   } finally {
     await db.disconnect();
   }

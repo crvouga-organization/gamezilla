@@ -217,7 +217,6 @@
 @media (max-width: 639px) {
   .whole {
     --whole-gap: calc(var(--ui-space-1) / 2);
-    gap: var(--whole-gap);
     max-inline-size: min(
       100%,
       var(
@@ -554,4 +553,7 @@
       }
     }
   }
+}
+[data-game-board-stage]:has(.whole) {
+  --game-seat-min: 8rem;
 }

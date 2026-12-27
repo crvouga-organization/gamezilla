@@ -196,6 +196,14 @@ function BoardStage(props: StageProps): JSX.Element {
   return (
     <Playfield
       source="match"
+      versus={
+        props.game.outcome === 'ongoing' && props.view.moves().length === 0
+          ? {
+              id: props.game.id,
+              names: board.seats.map((seat) => seat.name || seat.side),
+            }
+          : undefined
+      }
       preparation={props.preparation}
       participants={multiplayerSides(props.game).length}
       feedback={props.feedback}

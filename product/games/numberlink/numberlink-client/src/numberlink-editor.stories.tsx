@@ -103,9 +103,13 @@ export const NoPairs: Story = {
     await expect(
       await canvas.findByRole('radio', { name: 'New pair' })
     ).toBeChecked();
-    await expect(canvas.getByTestId('numberlink-tool-hint')).toHaveTextContent(
-      'Choose two free tiles for the new pair.'
-    );
+    await userEvent.click(canvas.getByTestId('numberlink-tool-help'));
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByTestId(
+        'numberlink-tool-hint'
+      )
+    ).toHaveTextContent('Choose two free tiles for the new pair.');
+    await userEvent.keyboard('{Escape}');
     await expect(
       canvas.getByTestId('content-author-board-unplayable')
     ).toHaveTextContent('Fix the board');

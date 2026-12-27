@@ -61,6 +61,7 @@ export type MatchmakingScreenViewProps = {
   readonly stage: MultiplayerStage;
   /** Leaves finding an opponent for the game's choices. */
   readonly onLeave: () => void;
+  readonly onCancelSearch?: (() => void) | undefined;
   /** Set in the `denied` stage: why, and the way forward. */
   readonly denial?: DenialView | undefined;
   /** A command the person may not give, such as a daily limit or finishing their current game first. */
@@ -337,6 +338,7 @@ function SearchingPlace(props: { readonly match: Props }): JSX.Element {
           stakes={props.match.game?.stakes}
           notices={<MatchNotices match={props.match} />}
           search={search()}
+          cancel={props.match.onCancelSearch}
           you={props.match.you}
           searchBoard={props.match.searchBoard}
           stats={props.match.searchStats}

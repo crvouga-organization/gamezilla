@@ -18,6 +18,8 @@ export const reviewGameSessionMove = scenarioAction({
   act: async (s, actor: string, ply: number) => {
     const ui = await actorUi(s, actor);
     const jump = ui.get('game-session-review-ply');
+    if (!(await jump.isVisible()) && (await ui.get('board-moves').isVisible()))
+      await ui.get('board-moves').tap();
     if (!(await jump.isVisible())) {
       for (const row of MOVES_PLACE_ROWS)
         if (
@@ -48,6 +50,8 @@ export const openGameHistory = scenarioAction({
         if (await ui.get('game-history-statistics').isVisible()) return true;
         if (await ui.get('game-session-history-stats').isVisible())
           await ui.get('game-session-history-stats').tap();
+        else if (await ui.get('board-moves').isVisible())
+          await ui.get('board-moves').tap();
         else if (await ui.get('game-session-commands').isVisible())
           await ui.get('game-session-commands').tap();
         else if (await ui.get(Handles.gameChoice('game-history')).isVisible())

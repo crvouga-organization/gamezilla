@@ -299,8 +299,7 @@ test('BattleshipWholeBoard settles in one pass on mount and steadyFit stops a 1p
     expect(owned?.()).toBe(425);
     expect(passes).toBe(1);
 
-    passes = 0;
-    whole.setAttribute('data-probe', 'changed');
+    whole.dataset['finished'] = 'true';
     await Promise.resolve();
     for (const cb of frames.splice(0)) cb(0);
     expect(owned?.()).toBe(425);
