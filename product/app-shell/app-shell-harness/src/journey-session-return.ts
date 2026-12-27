@@ -171,7 +171,9 @@ export async function bot(w: AppWorld): Promise<Path> {
         'Reviews the Game Session’s moves',
         'Game Session: Reviewing',
         async () => {
-          await d.hit('game-result-close');
+          if (await d.ui.get('game-result-close').isVisible())
+            await d.hit('game-result-close');
+          await d.hit('board-moves');
           await d.hit('game-session-review-move-1');
           await d.see('game-session-back-to-live');
         }

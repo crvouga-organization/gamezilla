@@ -129,13 +129,13 @@ test('a four-seat search states its required group size before and while waiting
     pred: (view) => view.search?.standing === 'waiting',
   });
   expect(queued.game).toBeNull();
-  const waiting = await s.read(
+  const description = await s.read(
     shownMultiplayerText,
     'alice',
-    'multiplayer-waiting'
+    'multiplayer-search-description'
   );
-  expect(waiting).toContain('3 other players');
-  expect(waiting).toContain('4 players including you');
+  expect(description).toContain('3 other players');
+  expect(description).toContain('4 players including you');
   await s.apply(
     pressControlWithKeyboard,
     'alice',

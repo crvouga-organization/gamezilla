@@ -1,6 +1,7 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { pressBackUntilVisible } from '@product/test-world-harness/driver-gestures';
+import { withBoardMoves } from './game-session-move-list';
 import {
   atTabShell,
   check,
@@ -130,12 +131,14 @@ function tapMove(
 ): (ui: Driver) => Promise<void> {
   return async (ui) => {
     if (previous !== undefined)
-      await ui
-        .get(`multiplayer-move-${String(previous.ply)}`)
-        .expect.text(previous.san, {
-          exact: false,
-          timeoutMs: JOURNEY_WAIT_MS,
-        });
+      await withBoardMoves(ui, () =>
+        ui
+          .get(`multiplayer-move-${String(previous.ply)}`)
+          .expect.text(previous.san, {
+            exact: false,
+            timeoutMs: JOURNEY_WAIT_MS,
+          })
+      );
     const board = ui.get('multiplayer-board');
     const moveList = ui.get(`multiplayer-move-${String(expected.ply)}`);
     const expectedMoves = expected.san;
@@ -145,18 +148,22 @@ function tapMove(
       await board.tapAt({ xRatio: to.x / 8, yRatio: to.y / 8 });
       if (
         await settlesWithin(() =>
-          moveList.expect.text(expectedMoves, {
-            exact: false,
-            timeoutMs: MOVE_SETTLE_MS,
-          })
+          withBoardMoves(ui, () =>
+            moveList.expect.text(expectedMoves, {
+              exact: false,
+              timeoutMs: MOVE_SETTLE_MS,
+            })
+          )
         )
       )
         return;
     }
-    await moveList.expect.text(expectedMoves, {
-      exact: false,
-      timeoutMs: MOVE_SETTLE_MS,
-    });
+    await withBoardMoves(ui, () =>
+      moveList.expect.text(expectedMoves, {
+        exact: false,
+        timeoutMs: MOVE_SETTLE_MS,
+      })
+    );
   };
 }
 
@@ -171,9 +178,11 @@ export const PLAY_E5 = tapMove(
 );
 
 async function seeE5(ui: Driver): Promise<void> {
-  await ui
-    .get('multiplayer-move-2')
-    .expect.text('e5', { exact: false, timeoutMs: JOURNEY_WAIT_MS });
+  await withBoardMoves(ui, () =>
+    ui
+      .get('multiplayer-move-2')
+      .expect.text('e5', { exact: false, timeoutMs: JOURNEY_WAIT_MS })
+  );
 }
 
 export async function openWithE4AndE5(

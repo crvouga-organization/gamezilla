@@ -39,6 +39,12 @@ test('the Hill party returns a real reviewed board to the live position', async 
     ...base,
     act: (name, gestures) =>
       base.act(name, async (ui) => {
+        if (name === 'startPartyGame') {
+          for (const side of ['black', 'red', 'blue'] as const) {
+            const medium = ui.get(`play-bots-${side}-difficulty-medium`);
+            if (await medium.isVisible()) await medium.tap();
+          }
+        }
         if (name === 'readPartyBoard' && !reviewed) {
           const raw = await ui
             .get('game-session-public')
@@ -50,6 +56,7 @@ test('the Hill party returns a real reviewed board to the live position', async 
             expect(view.position).toBe(
               'quoridor:1:hill:e2,b5,e8,h5,e3,c5,e7,g5,e4,e4h,e6,e5h,d4,d5,d5v,f5'
             );
+            await ui.get('board-moves').tap();
             await ui.get('game-session-review-move-15').tap();
             reviewed = true;
           }

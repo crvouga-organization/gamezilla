@@ -6,6 +6,7 @@ import {
   expectGameSessionReady,
   playGameSessionE4,
 } from '@product/app-shell-harness/game-session-journey';
+import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import {
   expectVisible,
   hostSpace,
@@ -67,7 +68,7 @@ async function shortcuts(ui: JourneyDriver) {
   await expectVisible(ui, puzzles);
   const words = await ui.get('space-quick-actions').text();
   expect(await ui.get(bot).text()).toMatch(/Chess\s*Vs bots/);
-  expect(await ui.get(puzzles).text()).toMatch(/Sokoban\s*Puzzles/);
+  expect(await ui.get(puzzles).text()).toMatch(/Sokoban\s*Puzzle Packs/);
   expect(words).not.toMatch(/matchmaking|offline|connect to/i);
   return words;
 }
@@ -117,7 +118,12 @@ When('Alice starts Chess from the bot shortcut and plays e4', playChess);
 async function playChess(w: World) {
   await w.journey.act('playChessShortcut', async (ui) => {
     await tap(ui, bot);
-    await tap(ui, 'game-session-start');
+    await ui.get('game-session-board').wait('visible', {
+      timeoutMs,
+      visibleOr: ['game-session-start'],
+    });
+    if (await ui.get('game-session-start').isVisible())
+      await tap(ui, 'game-session-start');
     await expectGameSessionReady(ui);
     await playGameSessionE4(ui);
   });
@@ -127,7 +133,12 @@ Then('the bot answers e4 legally and gives Alice the turn', rememberReply);
 async function rememberReply(w: World) {
   await w.journey.act('rememberReply', async (ui) => {
     await expectGameSessionBotReply(ui);
-    w.memo.set('reply', await ui.get('game-session-review-move-2').text());
+    w.memo.set(
+      'reply',
+      await withBoardMoves(ui, () =>
+        ui.get('game-session-review-move-2').text()
+      )
+    );
   });
 }
 
@@ -135,10 +146,12 @@ Then('Alice has exactly the same two moves and the turn', async (w) => {
   await w.journey.elapse(5000);
   await w.journey.act('compareReply', async (ui) => {
     await expectGameSessionBotReply(ui);
-    expect(await ui.get('game-session-review-move-2').text()).toBe(
-      recalledText(w, 'reply')
-    );
-    await ui.get('game-session-review-move-3').expect.hidden();
+    await withBoardMoves(ui, async () => {
+      expect(await ui.get('game-session-review-move-2').text()).toBe(
+        recalledText(w, 'reply')
+      );
+      await ui.get('game-session-review-move-3').expect.hidden();
+    });
   });
 });
 

@@ -132,7 +132,7 @@ test('playing Black against a Chess bot keeps the opening bot move on undo', asy
   expect(first.moves).toHaveLength(1);
   const ui = await s.read(actorUi, 'alice');
   await ui.get('game-session-commands').tap();
-  await ui.get('game-session-review-moves').expect.visible();
+  await ui.get('game-session-resume').expect.visible();
   await ui.get('game-session-takeback').expect.hidden();
   await ui.get('game-session-resume').tap();
   const after = await playRound(s, 'chess', 'c7c5');
@@ -159,7 +159,7 @@ test.each([
     expect(after.black.kind).toBe('bot');
     const ui = await s.read(actorUi, 'alice');
     await ui.get('game-session-commands').tap();
-    await ui.get('game-session-review-moves').expect.visible();
+    await ui.get('game-session-resume').expect.visible();
     await ui.get('game-session-takeback').expect.hidden();
     await ui.get('game-session-request-undo').expect.hidden();
     await ui.get('game-session-resume').tap();

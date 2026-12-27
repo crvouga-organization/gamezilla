@@ -11,6 +11,8 @@ import { nextPuzzleDifferent } from '@product/chess-puzzle-harness/chess-propert
 import { preparePuzzleModelPool } from '@product/chess-puzzle-harness/puzzle-model-pool';
 import { FRIENDS_HARNESS_ACTIONS } from '@product/friends-harness/friends-actions';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
+import { seedHarnessPacks } from '@product/game-puzzle-harness/seed-harness-packs';
 import { PROFILE_HARNESS_ACTIONS } from '@product/profile-harness/profile-actions';
 import { SEARCH_HARNESS_ACTIONS } from '@product/search-harness/search-actions';
 import { searchDoesNotHang } from '@product/search-harness/search-properties';
@@ -44,8 +46,26 @@ export const APP_COMPOSITION: HarnessComposition = {
     createInProcessRoomNode(env, { games: GAME_DEFINITIONS, gateway }),
   seedServer: async (sqlClient) => {
     await seedChessPuzzlesForHarness(sqlClient);
-
     await seedSokobanJourneyPacks(sqlClient);
+    await seedHarnessPacks(
+      sqlClient,
+      GAME_PUZZLE_PACKS.flatMap(({ gameId }) => {
+        if (gameId === 'sokoban') return [];
+        const puzzlePacks = GAME_DEFINITIONS.find(
+          (entry) => entry.id === gameId
+        )?.puzzlePacks;
+        const starter = puzzlePacks?.starterPacks?.[0];
+        return puzzlePacks && starter
+          ? [
+              {
+                gameId,
+                rulesVersion: puzzlePacks.rulesVersion,
+                packs: [starter],
+              },
+            ]
+          : [];
+      })
+    );
   },
   billingOffer: PLUS_MEMBERSHIP_OFFER,
   properties: [searchDoesNotHang, nextPuzzleDifferent],

@@ -28,6 +28,7 @@ import {
 import { Handles as H } from '@product/test-ids-shared/handles';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { withBoardMoves } from './game-session-move-list';
 import { existing } from './journey-account';
 import type { Device } from './journey-app';
 import { chess, device, newSpace } from './journey-app';
@@ -267,7 +268,10 @@ export async function playOn(w: AppWorld): Promise<Path> {
         'Multiplayer: Playing multiplayer',
         async () => {
           await PLAY_E5((await device(w, black)).ui);
-          await (await device(w, white)).text('multiplayer-move-2', 'e5');
+          const whiteDevice = await device(w, white);
+          await withBoardMoves(whiteDevice.ui, () =>
+            whiteDevice.text('multiplayer-move-2', 'e5')
+          );
         }
       ),
     ],

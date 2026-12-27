@@ -85,22 +85,25 @@ function useSearchLease(data: MultiplayerData) {
   const capture = useSpaceMutationControl();
   const current = () => {
     const row = data.rawSearch();
+    const spaceId = data.spaceId();
     return row?.standing === 'waiting' &&
       data.seeksForSpace() &&
       sync.status().online &&
       !session?.readOnly &&
       !session?.checking &&
-      data.spaceId()
-      ? row.search_id
+      spaceId
+      ? `${spaceId}\0${row.search_id}`
       : null;
   };
-  createEffect(current, (searchId) => {
-    const spaceId = data.spaceId();
-    if (!searchId || !spaceId) return;
+  createEffect(current, (key) => {
+    if (!key) return;
+    const separator = key.indexOf('\0');
+    const spaceId = key.slice(0, separator);
+    const searchId = key.slice(separator + 1);
     let active = true;
     const renew = async () => {
       const args = await capture({ spaceId, searchId }, true);
-      if (active && current() === searchId && data.spaceId() === spaceId)
+      if (active && current() === key)
         await client.mutate(renewOpponentSearchMutation, args);
     };
     let pending = false;

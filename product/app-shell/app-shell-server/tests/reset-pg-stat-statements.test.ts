@@ -55,3 +55,26 @@ test('skips the stats reset when pg_stat_statements is absent', async () => {
     executed.some((text) => text.includes('pg_stat_statements_reset'))
   ).toBe(false);
 });
+
+test('skips the stats reset when pg_stat_statements is installed without shared_preload_libraries', async () => {
+  const db: EnsurePgStatStatementsDb = {
+    query: () => Promise.resolve([{ present: true }]),
+    run: () =>
+      Promise.reject(
+        Object.assign(
+          new Error(
+            'pg_stat_statements must be loaded via shared_preload_libraries'
+          ),
+          { code: '55000' }
+        )
+      ),
+  };
+
+  expect(
+    await resetPgStatStatements({
+      sqlClient: db,
+      dbScope: createPostgresDbScope('public'),
+      logger: createNoopLogger(),
+    })
+  ).toBe(false);
+});

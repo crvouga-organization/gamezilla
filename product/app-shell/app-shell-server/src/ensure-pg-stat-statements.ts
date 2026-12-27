@@ -51,6 +51,21 @@ export async function ensurePgStatStatements(
   }
 }
 
+function isPgStatStatementsNotPreloaded(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const code = 'code' in error ? error.code : undefined;
+  const message =
+    error instanceof Error
+      ? error.message
+      : 'message' in error && typeof error.message === 'string'
+        ? error.message
+        : '';
+  return (
+    code === '55000' ||
+    message.includes('pg_stat_statements must be loaded via')
+  );
+}
+
 export async function resetPgStatStatements(
   deps: EnsurePgStatStatementsDeps
 ): Promise<boolean> {
@@ -64,7 +79,17 @@ export async function resetPgStatStatements(
     deps.logger.info('pg_stat_statements is absent; skipping stats reset');
     return false;
   }
-  await deps.sqlClient.run(sql`SELECT pg_stat_statements_reset()`);
+  try {
+    await deps.sqlClient.run(sql`SELECT pg_stat_statements_reset()`);
+  } catch (error) {
+    if (isPgStatStatementsNotPreloaded(error)) {
+      deps.logger.info(
+        'pg_stat_statements is not preloaded; skipping stats reset'
+      );
+      return false;
+    }
+    throw error;
+  }
   deps.logger.info(
     'reset pg_stat_statements for the hourly performance window'
   );
