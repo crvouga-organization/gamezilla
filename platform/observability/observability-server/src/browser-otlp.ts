@@ -3,7 +3,10 @@ import {
   type EventContract,
   validateEvent,
 } from '@platform/observability-shared/event-contract';
-import { EXPERIENCE_TARGET_METRIC } from '@platform/observability-shared/experience-metrics';
+import {
+  EXPERIENCE_TARGET_METRIC,
+  RESIZE_CADENCE_METRIC,
+} from '@platform/observability-shared/experience-metrics';
 import {
   type MetricContract,
   SYNC_TARGET_METRIC,
@@ -387,7 +390,8 @@ function browserMetricInstance(
             record(metric) &&
             typeof metric['name'] === 'string' &&
             (metric['name'].startsWith('sync.work.') ||
-              metric['name'] === EXPERIENCE_TARGET_METRIC.name)
+              metric['name'] === EXPERIENCE_TARGET_METRIC.name ||
+              metric['name'] === RESIZE_CADENCE_METRIC.name)
         )
     );
   if (!hasSync) return [];
@@ -413,7 +417,11 @@ function browserMetricInstance(
 }
 
 type Row = Record<string, unknown>;
-const contracts = [SYNC_TARGET_METRIC, EXPERIENCE_TARGET_METRIC];
+const contracts = [
+  SYNC_TARGET_METRIC,
+  EXPERIENCE_TARGET_METRIC,
+  RESIZE_CADENCE_METRIC,
+];
 const isSyncRecord = (x: unknown): x is Row =>
   x !== null && typeof x === 'object' && !Array.isArray(x);
 

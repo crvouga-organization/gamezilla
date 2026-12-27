@@ -11,34 +11,51 @@ import { useOpening } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
 
+const COMPANION_CHECK_DELAY_MS = 3_000;
 const COMPANION_PRELOAD_IDLE_MS = 60_000;
 
-function useCompanionDownloadGate() {
-  const env = useClientEnv();
-  const opening = useOpening();
+function createStartGate() {
   const waiting: (() => void)[] = [];
-  let timer: unknown;
   let opened = false;
-  let needed = false;
-  let disposed = false;
-  onCleanup(() => {
-    disposed = true;
-    if (timer !== undefined) env.timers.clearTimeout(timer);
-  });
-  const open = () => {
-    if (disposed) return;
-    opened = true;
-    for (const start of waiting.splice(0)) start();
-  };
-  opening.afterReveal(() => {
-    if (disposed || opened) return;
-    timer = env.timers.setTimeout(open, COMPANION_PRELOAD_IDLE_MS);
-  });
   return {
     after: (start: () => void): void => {
       if (opened) start();
       else waiting.push(start);
     },
+    open: (): void => {
+      opened = true;
+      for (const start of waiting.splice(0)) start();
+    },
+  };
+}
+
+function useCompanionDownloadGate() {
+  const env = useClientEnv();
+  const opening = useOpening();
+  const check = createStartGate();
+  const download = createStartGate();
+  const timers: unknown[] = [];
+  let needed = false;
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+    for (const timer of timers) env.timers.clearTimeout(timer);
+  });
+  const open = () => {
+    if (disposed) return;
+    check.open();
+    download.open();
+  };
+  opening.afterReveal(() => {
+    if (disposed) return;
+    timers.push(
+      env.timers.setTimeout(check.open, COMPANION_CHECK_DELAY_MS),
+      env.timers.setTimeout(open, COMPANION_PRELOAD_IDLE_MS)
+    );
+  });
+  return {
+    check: check.after,
+    after: download.after,
     openNow: (): void => {
       if (needed) return;
       needed = true;
@@ -84,6 +101,7 @@ export function AppServicesProvider(props: {
     <ObjectStoreProvider value={env.objectStore}>
       <TtsProvider
         apiUrl={env.serverUrl}
+        checkCompanionAfter={downloads.check}
         preloadCompanionAfter={downloads.after}
       >
         <CompanionVoiceProvider

@@ -25,6 +25,7 @@ export const METRIC_DIMENSION_KEYS = [
   'app.sync.target',
   'app.experience.target',
   'app.platform',
+  'app.display.cadence',
   'app.service.target',
   'http.request.method',
   'app.http.status_class',
