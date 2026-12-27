@@ -303,6 +303,7 @@ export type VersusRound = {
   readonly id: string;
   readonly names: readonly string[];
 };
+/** Introduce the players once per round and dismiss the overlay automatically without blocking board input. */
 export function Versus(props: { round: VersusRound | undefined }): JSX.Element {
   const timers = useOptionalTimers();
   const [visible, show] = createSignal(false);

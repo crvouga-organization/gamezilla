@@ -363,6 +363,7 @@ function useMoveNotice(props: MoveMenuProps) {
   return { open, setOpen, notice, announce };
 }
 
+/** Show the move record and review actions on demand. Announce new moves only while the menu is closed. */
 export function BoardMoves(props: MoveMenuProps): JSX.Element {
   const { t } = useLingui();
   const { open, setOpen, notice, announce } = useMoveNotice(props);
@@ -461,6 +462,7 @@ function useControls() {
   } satisfies Record<GameTileMotif, () => string>;
 }
 
+/** Show the current objective and game controls on request. Omit the trigger when neither is available. */
 export function BoardHelp(props: {
   objective?: string | undefined;
 }): JSX.Element {

@@ -477,12 +477,13 @@ function taskMark(round: Round) {
     'can-flip': String(round.canFlip),
   };
 }
-function sessionActivity(round: Round): 'play' | 'match' | 'puzzle' | undefined {
+function sessionActivity(round: Round) {
   if (round.task === 'review' || round.task === 'practice') return undefined;
-  if (round.task === 'puzzle') return 'puzzle';
-  if (round.task === 'play' || round.task === 'result') return 'play';
-  if (round.task === 'preparation' && round.phase !== undefined) return 'play';
-  return 'match';
+  if (round.task === 'puzzle') return 'puzzle' as const;
+  if (round.task === 'play' || round.task === 'result') return 'play' as const;
+  if (round.task === 'preparation' && round.phase !== undefined)
+    return 'play' as const;
+  return 'match' as const;
 }
 function historyContent(request: Session, label: string): JSX.Element {
   if (request.task !== 'review') return request.history;
