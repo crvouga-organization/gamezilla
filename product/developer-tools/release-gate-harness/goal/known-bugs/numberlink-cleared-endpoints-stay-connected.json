@@ -1,0 +1,4 @@
+{
+  "summary": "Tapping an endpoint to clear its path removed the path but left both endpoints looking connected: the drag canvas put back the state it had found, after the board had already changed it. Fixed by restoring what the board says now.",
+  "regressionTest": "product/play/game-board-ui-client/tests/path-background.test.ts"
+}
