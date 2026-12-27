@@ -100,7 +100,7 @@ describe('quotaWindowBounds validation', () => {
     ).toThrow('quota window needs a finite time');
     expect(() =>
       quotaWindowBounds({
-        grant: { limit: 1, window: 'fortnight' } as QuotaGrant,
+        grant: { limit: 1, window: 'fortnight' } as unknown as QuotaGrant,
         nowMs: 0,
       })
     ).toThrow('unknown quota window');
