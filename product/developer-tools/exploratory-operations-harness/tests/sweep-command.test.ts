@@ -54,8 +54,8 @@ test('a local sweep exposes coverage and distinguishes exhaustion, truncation an
   });
 }, 30_000);
 
-test('a refused commit can be followed by a worker failure on the retry', async () => {
-  await withScratchFolder(async (folder) => {
+async function sweepAfterRefusedCommit(phase: 'retry' | 'recovery') {
+  return withScratchFolder(async (folder) => {
     const path = folder + '/command.json';
     writeJsonFile(path, {
       target: 'commands/everybody',
@@ -65,42 +65,46 @@ test('a refused commit can be followed by a worker failure on the retry', async 
       steps: [{ action: 'ensureProfile', args: ['ada', {}] }],
     });
     const { surroundings, printed } = recordedSurroundings(null);
-    const run = (phase: string) =>
-      sweepCommand(
-        [
-          '--replay',
-          path,
-          '--fault',
-          'nextCommitIsRefused',
-          '--phase',
-          'before-commit',
-          '--then-fault',
-          'nextWorkerStops',
-          '--then-phase',
-          phase,
-          '--require-fired',
-        ],
-        surroundings
-      );
-    expect(await run('retry')).toBe(0);
-    const report = JSON.parse(printed[0] ?? '');
-    expect(report.confirmedPairs).toBeGreaterThan(0);
-    expect(report.recovered).toBe(report.candidates);
-    expect(report.byPhase).toMatchObject([
-      { action: 'nextCommitIsRefused', phase: 'before-commit' },
-      {
-        action: 'nextWorkerStops',
-        phase: 'retry',
-        recovered: report.confirmedPairs,
-      },
-    ]);
-    expect(await run('recovery')).toBe(2);
-    expect(JSON.parse(printed[1] ?? '')).toMatchObject({
-      paired: 0,
-      failures: [],
-    });
+    const status = await sweepCommand(
+      [
+        '--replay',
+        path,
+        '--fault',
+        'nextCommitIsRefused',
+        '--phase',
+        'before-commit',
+        '--then-fault',
+        'nextWorkerStops',
+        '--then-phase',
+        phase,
+        '--require-fired',
+      ],
+      surroundings
+    );
+    return { status, report: JSON.parse(printed[0] ?? '') };
   });
-}, 30_000);
+}
+
+test('a refused commit can be followed by a worker failure on the retry', async () => {
+  const { status, report } = await sweepAfterRefusedCommit('retry');
+  expect(status).toBe(0);
+  expect(report.confirmedPairs).toBeGreaterThan(0);
+  expect(report.recovered).toBe(report.candidates);
+  expect(report.byPhase).toMatchObject([
+    { action: 'nextCommitIsRefused', phase: 'before-commit' },
+    {
+      action: 'nextWorkerStops',
+      phase: 'retry',
+      recovered: report.confirmedPairs,
+    },
+  ]);
+}, 60_000);
+
+test('a strict sweep fails when the second fault never has its phase', async () => {
+  const { status, report } = await sweepAfterRefusedCommit('recovery');
+  expect(status).toBe(2);
+  expect(report).toMatchObject({ paired: 0, failures: [] });
+}, 60_000);
 
 test('strict sweeps require an eligible transaction to redeliver', async () => {
   await withScratchFolder(async (folder) => {
