@@ -23,6 +23,16 @@ export function prefixCovers(cover: IndexKey, index: IndexKey): boolean {
   );
 }
 
+type NamedKey = IndexKey & { readonly name: string };
+
+export function outranks(other: NamedKey, owned: NamedKey): boolean {
+  return (
+    other.name !== owned.name &&
+    prefixCovers(other, owned) &&
+    (!prefixCovers(owned, other) || other.name < owned.name)
+  );
+}
+
 export function sameKey(a: IndexKey, b: IndexKey): boolean {
   return (
     a.table === b.table &&
@@ -85,10 +95,7 @@ export function isOwnedRedundant(
     if (isKeeper(other, desiredNames)) {
       return trimmed.columns.length > 0 && prefixCovers(other, trimmed);
     }
-    return (
-      prefixCovers(other, owned) &&
-      (!prefixCovers(owned, other) || other.name < owned.name)
-    );
+    return outranks(other, owned);
   });
 }
 

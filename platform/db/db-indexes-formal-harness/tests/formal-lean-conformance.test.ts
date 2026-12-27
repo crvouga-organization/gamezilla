@@ -18,11 +18,17 @@ import {
   prefixCovers,
   shadowsKeptIndex,
 } from '@platform/db-indexes-shared/redundancy';
+import { applyRedundancyGate } from '@platform/db-indexes-shared/redundancy-gate';
 import {
   keyServes,
   predicateServes,
 } from '@platform/db-indexes-shared/schema-coverage';
-import type { AccessPath, IndexInfo } from '@platform/db-indexes-shared/types';
+import {
+  type AccessPath,
+  asOwnedIndexName,
+  type Candidate,
+  type IndexInfo,
+} from '@platform/db-indexes-shared/types';
 
 type LeanShape = {
   readonly eqs: readonly number[];
@@ -120,6 +126,36 @@ const PRIMARY_KEY = indexOf({ cols: [0], pred: null }, 't_pkey', {
   isOwned: false,
 });
 
+function plannedIndex(value: unknown, id: number): Candidate {
+  const name = asOwnedIndexName(`autoidx_t_0000000${String(id)}`);
+  const ix = indexOf(value, name);
+  return {
+    name,
+    definition: {
+      table: ix.table,
+      columns: ix.columns.map((column) => ({ name: column, order: 'asc' })),
+      include: [],
+      predicate: ix.predicate,
+    },
+    sourceQuery: 'q',
+    sourceStatementIndex: id,
+    weight: 1,
+  };
+}
+
+function typescriptGate(row: unknown): readonly number[] {
+  const other = naturals([field(row, 'name')], 'name')[0];
+  if (other === undefined) throw new Error('missing index name');
+  const planned = [
+    plannedIndex(field(row, 'x'), 1),
+    plannedIndex(field(row, 'other'), other),
+  ];
+  const schema = indexOf(field(row, 'keeper'), 'kept', { isOwned: false });
+  return applyRedundancyGate(planned, [schema], []).map(
+    (ix) => ix.sourceStatementIndex
+  );
+}
+
 function typescriptRedundant(row: unknown): boolean {
   const x = indexOf(field(row, 'x'), 'leftover_1');
   const other = `leftover_${String(naturals([field(row, 'name')], 'name')[0])}`;
@@ -132,6 +168,15 @@ function typescriptRedundant(row: unknown): boolean {
       indexOf(field(row, 'other'), other),
     ],
     new Set(['kept'])
+  );
+}
+
+function checkCatalogue(row: unknown): void {
+  expect(typescriptGate(row), JSON.stringify(row)).toEqual(
+    naturals(field(row, 'kept'), 'kept')
+  );
+  expect(typescriptRedundant(row), JSON.stringify(row)).toBe(
+    flag(field(row, 'redundant'), 'redundant')
   );
 }
 
@@ -191,9 +236,7 @@ describe('the TypeScript planner agrees with the proved Lean model', () => {
     const rows = items(field(vectors, 'catalogues'), 'catalogues');
     expect(rows.length).toBe(24 ** 3 * 2);
     for (const row of rows) {
-      expect(typescriptRedundant(row), JSON.stringify(row)).toBe(
-        flag(field(row, 'redundant'), 'redundant')
-      );
+      checkCatalogue(row);
     }
   }, 300_000);
 });
