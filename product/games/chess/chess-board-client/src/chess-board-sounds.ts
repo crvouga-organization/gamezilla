@@ -15,13 +15,21 @@ import type {
 import { semanticTierGain } from '@platform/sounds-shared/semantic-sound';
 import { sounds } from '@platform/sounds-shared/sounds.generated';
 import { perceptualVolumeGain } from '@platform/sounds-shared/volume-curve';
+import { useStageReady } from '@platform/ui-client/screen-slot';
 import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
 import type { ChessMoveSoundPlayer } from '@product/chess-board-core-shared/move-sound';
 import {
   type GameCuePort,
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
-import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  getOwner,
+  onCleanup,
+  runWithOwner,
+  untrack,
+} from 'solid-js';
 import { attemptQuietly } from './attempt-quietly';
 
 const BOARD_SOUND_KEYS = [
@@ -130,22 +138,24 @@ function warmBank(bank: Bank, handles: readonly PlayFromStartHandle[]): void {
 }
 
 function boardPlayers(args: {
-  readonly bank: Bank;
+  readonly bank: () => Bank;
   readonly owner: symbol;
   readonly audible: () => boolean;
   readonly effectiveVolume: () => number;
   readonly theme: () => 'dark' | 'light' | undefined;
 }): Record<BoardSoundKey, PlayableAudioPlayer> {
-  const { bank, owner, audible, effectiveVolume, theme } = args;
+  const { owner, audible, effectiveVolume, theme } = args;
   return soundRecord((key) => ({
-    seekTo: (seconds: number) => bank.players[key].seekTo(seconds),
+    seekTo: (seconds: number) => args.bank().players[key].seekTo(seconds),
     pause: () => {
+      const bank = args.bank();
       if (bank.owners.get(key) === owner) bank.players[key].pause();
     },
     play: () => {
       if (!audible()) return;
       const resolved = resolveBoardSound(key, theme());
       if (resolved.url.length === 0) return;
+      const bank = args.bank();
       if (bank.loadedUrl.get(key) !== resolved.url) {
         bank.loadedUrl.set(key, resolved.url);
         bank.players[key].replace(resolved.url);
@@ -161,11 +171,13 @@ function boardPlayers(args: {
 }
 
 function cancelBoardSounds(
-  bank: Bank,
+  loaded: () => Bank | undefined,
   owner: symbol,
   handles: Readonly<Record<BoardSoundKey, PlayFromStartHandle>>
 ): () => void {
   return () => {
+    const bank = loaded();
+    if (bank === undefined) return;
     for (const key of BOARD_SOUND_KEYS) {
       handles[key].cancel();
       if (bank.owners.get(key) !== owner) continue;
@@ -204,15 +216,8 @@ function buildBoardPlayerApi(
   };
 }
 
-export function createChessBoardSounds(
-  enabled: Accessor<boolean>,
-  cues?: GameCuePort
-): ChessMoveSoundPlayer & { readonly cancel: () => void } {
-  const port = useAudioPlaybackPort();
-  const fallbackCues = useGameCuePort();
-  const hapticCues = cues ?? fallbackCues;
+function boardLoudness(enabled: Accessor<boolean>) {
   const preference = useOptionalSoundsPreference();
-  const colorScheme = useOptionalColorScheme();
   const effectiveVolume = (): number =>
     perceptualVolumeGain(preference?.masterVolume() ?? 1) *
     perceptualVolumeGain(preference?.effectsVolume() ?? 1);
@@ -221,33 +226,57 @@ export function createChessBoardSounds(
     preference?.muted() !== true &&
     preference?.effectsMuted() !== true &&
     effectiveVolume() > 0;
-  const { bank, isNew } = acquireBoardBank(port);
+  return { effectiveVolume, effectiveEnabled };
+}
+
+export function createChessBoardSounds(
+  enabled: Accessor<boolean>,
+  cues?: GameCuePort
+): ChessMoveSoundPlayer & { readonly cancel: () => void } {
+  const port = useAudioPlaybackPort();
+  const fallbackCues = useGameCuePort();
+  const hapticCues = cues ?? fallbackCues;
+  const colorScheme = useOptionalColorScheme();
+  const { effectiveVolume, effectiveEnabled } = boardLoudness(enabled);
+  const boardOwner = getOwner();
+  let loaded: Bank | undefined;
   let closed = false;
   const audible = (): boolean => !closed && untrack(effectiveEnabled);
   const owner = Symbol('board-audio');
   const handles = createPlayFromStartHandles(
     boardPlayers({
-      bank,
+      bank: () => loadBank(),
       owner,
       audible,
       effectiveVolume,
       theme: () => untrack(() => colorScheme?.()),
     })
   );
-  const cancel = cancelBoardSounds(bank, owner, handles);
-  if (isNew) {
-    warmBank(
-      bank,
-      BOARD_SOUND_KEYS.map((key) => handles[key])
-    );
-  }
+  const cancel = cancelBoardSounds(() => loaded, owner, handles);
+  const loadBank = (): Bank => {
+    if (loaded !== undefined) return loaded;
+    const { bank, isNew } = acquireBoardBank(port);
+    loaded = bank;
+    if (isNew) {
+      runWithOwner(boardOwner, () =>
+        warmBank(
+          bank,
+          BOARD_SOUND_KEYS.map((key) => handles[key])
+        )
+      );
+    }
+    return bank;
+  };
+  createEffect(useStageReady('after-board'), (ready) => {
+    if (ready) loadBank();
+  });
   createEffect(effectiveEnabled, (on) => {
     if (!on) cancel();
   });
   onCleanup(() => {
     closed = true;
     cancel();
-    releaseBank(port, bank);
+    if (loaded !== undefined) releaseBank(port, loaded);
   });
   return buildBoardPlayerApi(cancel, (key) => {
     if (audible()) handles[key].play();

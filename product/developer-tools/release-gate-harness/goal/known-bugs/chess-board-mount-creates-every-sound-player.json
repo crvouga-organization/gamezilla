@@ -1,0 +1,4 @@
+{
+  "summary": "Mounting a chess board created nine sound players and their requests before the board painted. They now load after the board paints, or at the first sound.",
+  "regressionTest": "product/games/chess/chess-board-client/tests/sound-warmup.contract.test.tsx"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Starting a game mounted the companion's portrait and words in the same task as the rest of the stage. The stage now holds the companion's room and draws it in a paint after the board, while the controls stay in the first one.",
+  "regressionTest": "product/play/game-ui-client/tests/play-stage-turns.test.tsx"
+}

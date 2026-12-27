@@ -190,6 +190,7 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   const { t } = useLingui();
   return (
     <GameBoardTemplate
+      deferStage={props.task === 'study'}
       companion={props.objective}
       primaryAction={props.primaryAction}
       controlsCovered={props.controlsCovered}

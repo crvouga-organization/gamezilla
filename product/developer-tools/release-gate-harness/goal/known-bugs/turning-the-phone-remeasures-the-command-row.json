@@ -1,0 +1,4 @@
+{
+  "summary": "Turning the phone draws the same commands as new elements, and widths kept per element were measured again with two style invalidations. Widths are now kept by what a command looks like and forgotten when a new font face loads.",
+  "regressionTest": "product/play/game-ui-client/tests/command-row-overflow.test.tsx"
+}
