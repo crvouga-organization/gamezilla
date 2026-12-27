@@ -39,7 +39,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'platform/build/workspace-cli-harness/scripts/dbc-lint.ts':
       'bbfec0cb1cb5f9732b5db1154725e7bb8ffe494c26b0f963639ed324dd422312',
     'platform/std/assert-shared/src/assert.ts':
-      '856bd2d4d374044c6f3d33a07c028285745e695ecc5f8b98aff33f7442331c0c',
+      '2894675e17340f2a3dc109a2e1ed1e23e934609b07d47a9561186ff160f4134e',
     'platform/std/assert-shared/src/crash.ts':
       'd25bef80ffeb906e7c2ae2743b11a9125a38c136a8bde60718ea314149167ce1',
   })
