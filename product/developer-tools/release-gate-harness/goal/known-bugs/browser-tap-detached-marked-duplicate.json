@@ -1,0 +1,4 @@
+{
+  "summary": "When a control had a hidden duplicate in the DOM (such as tab-spaces across responsive rail and bottom bar), the browser driver pinned the visible node with a temporary data-ui-testing-press-target attribute. Replacing the cold opening shell with the full app before native dispatch detached that marked node and stranded click actionability until timeout. Press tracking now observes DOM changes and re-marks the replacement visible control while keeping cleanup and missing-element failures intact.",
+  "regressionTest": "platform/testing/ui-testing-bun-webview-shared/tests/moving-tap-target.test.ts"
+}

@@ -362,6 +362,25 @@ function StageControls(props: StageControlsProps): JSX.Element {
   );
 }
 
+/** Holds the fixed-stage box geometry while private match data loads. */
+export function FixedStageShell(props: {
+  readonly pending?: JSX.Element | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Show when={props.pending} fallback={props.children}>
+      {(loading) => (
+        <div
+          class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']} ${layoutStyles['stage']}`}
+          data-game-fixed="true"
+        >
+          {loading()}
+        </div>
+      )}
+    </Show>
+  );
+}
+
 /** Players, moves and status precede the board. Commands sit below or beside it. */
 export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const stage = createMeasure('resize');

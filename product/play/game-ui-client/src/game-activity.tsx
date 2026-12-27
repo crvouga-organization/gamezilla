@@ -1,7 +1,7 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
-import { Show, useContext } from 'solid-js';
+import { Show, untrack, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
 import {
   BoardHelp,
@@ -17,9 +17,7 @@ import { CurrentGame } from './game-tile/index';
 export { useResultReveal } from './game-session-layout/game-result-dialog';
 
 type Topic =
-  | {
-      topic: 'standings' | 'private-setup' | 'match-moves' | 'session-moves';
-    }
+  | { topic: 'standings' | 'private-setup' | 'match-moves' | 'session-moves' }
   | { topic: 'progress'; subject: JSX.Element };
 const chapters = {
   standings: { testid: 'profile-match-leaderboard' },
@@ -59,7 +57,6 @@ export function GameInformation(
     </Show>
   );
 }
-
 function GameChapter(props: Topic & { children: JSX.Element }): JSX.Element {
   return (
     <GameSection
@@ -155,33 +152,35 @@ function factsFor(request: Play): JSX.Element {
   return 'facts' in request ? request.facts : undefined;
 }
 function nextTask(request: Play): JSX.Element {
-  switch (request.activity) {
-    case 'practice':
-      return (
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={<Trans>Replay</Trans>}
-          run={request.review}
-          dataSet={{ testid: 'rematch-exit' }}
-        />
-      );
-    case 'study':
-      return (
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={<Trans>Done</Trans>}
-          run={request.finish}
-        />
-      );
-    default:
-      return undefined;
-  }
+  if (request.activity === 'practice')
+    return (
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={<Trans>Replay</Trans>}
+        run={request.review}
+        dataSet={{ testid: 'rematch-exit' }}
+      />
+    );
+  if (request.activity === 'study')
+    return (
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={<Trans>Done</Trans>}
+        run={request.finish}
+      />
+    );
+  return undefined;
 }
+const MATCH_HELP_STAGES = new Set(['playing', 'finished']);
 /** Organize the current activity according to the game and phase of play. */
 export function GameActivity(
-  props: Play & { children: JSX.Element; boardMenu?: JSX.Element }
+  props: Play & {
+    children: JSX.Element;
+    boardMenu?: JSX.Element;
+    pending?: JSX.Element;
+  }
 ): JSX.Element {
   const game = useContext(CurrentGame);
   const plan = () => playPolicy(props.activity, game?.());
@@ -193,7 +192,8 @@ export function GameActivity(
           <Show
             when={
               (props.activity === 'play' && !props.preparing) ||
-              (props.activity === 'match' && props.stage === 'playing') ||
+              (props.activity === 'match' &&
+                MATCH_HELP_STAGES.has(props.stage)) ||
               props.activity === 'puzzle' ||
               props.activity === 'practice'
             }
@@ -218,7 +218,9 @@ export function GameActivity(
       facts={factsFor(props)}
       dataSet={playSource(props)}
     >
-      {props.children}
+      <FixedStageShell pending={props.pending}>
+        {props.children}
+      </FixedStageShell>
     </GameScreen>
   );
 }
@@ -259,14 +261,13 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   );
 }
 
-import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   createScreenSlot,
   useStageReady,
 } from '@platform/ui-client/screen-slot';
-import { untrack } from 'solid-js';
 import { playfieldPlan } from './game-board-stage/index';
 import {
+  FixedStageShell,
   GameBoardSurface,
   GameBoardTemplate,
   StageDetails,
