@@ -23,7 +23,14 @@ import {
 import { SetupDecision } from '@product/game-ui-client/game-subject';
 import { Side } from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, For, Match, Show, Switch } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  For,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import {
   FrameHolderAvatar,
   FrameHolderName,
@@ -276,7 +283,41 @@ function InvitationAnswer(
   );
 }
 
+function DeclinedInvitations(props: {
+  readonly session: Props & { readonly setup: FrameSetup };
+}): JSX.Element {
+  return (
+    <For
+      each={props.session.setup.declined ?? []}
+      keyed={(each) => each.person}
+    >
+      {(declined) => (
+        <Alert severity="info">
+          <Narrative
+            purpose="body"
+            update="event"
+            testId="game-session-declined"
+          >
+            <FramePersonName
+              person={declined().person}
+              plainName={declined().plainName}
+              people={props.session.people}
+              player
+            />{' '}
+            <Trans>declined your invitation. The seat is open again.</Trans>
+          </Narrative>
+        </Alert>
+      )}
+    </For>
+  );
+}
+
 type FriendSetupProps = Props & { readonly setup: FrameSetup };
+
+export type SeatSheet = {
+  readonly side: Accessor<GameSide | null>;
+  readonly open: (side: GameSide | null) => void;
+};
 
 function seatedCount(seats: readonly FrameSetupSeat[]): number {
   return seats.filter((seat) => {
@@ -341,6 +382,7 @@ export function FriendStartDock(props: {
       onReady={props.session.onReady}
       onStart={props.session.onStartTable}
       offline={props.session.connection === 'needed'}
+      inviting={invite() !== undefined}
       seat={
         <Show
           when={invite()}
@@ -350,11 +392,7 @@ export function FriendStartDock(props: {
         >
           {(share) => (
             <Action
-              purpose={
-                setup().start.readiness?.ready === false
-                  ? 'alternative'
-                  : 'primary'
-              }
+              purpose="primary"
               scope="lobby"
               label={<Trans>Invite a friend</Trans>}
               run={() => share()()}
@@ -369,8 +407,10 @@ export function FriendStartDock(props: {
 
 function FriendSeatsSection(props: {
   readonly session: FriendSetupProps;
+  readonly sheet: SeatSheet;
 }): JSX.Element {
-  const [openSide, setOpenSide] = createSignal<GameSide | null>(null);
+  const openSide = () => props.sheet.side();
+  const setOpenSide = (side: GameSide | null) => props.sheet.open(side);
   const openSeat = () => {
     const side = openSide();
     if (side === null) return null;
@@ -421,12 +461,14 @@ function FriendSeatsSection(props: {
 
 export function PlayFriendSetupPlace(props: {
   readonly session: FriendSetupProps;
+  readonly sheet: SeatSheet;
 }): JSX.Element {
   return (
     <>
       <Show when={props.session.setup.seats.length > 0}>
-        <FriendSeatsSection session={props.session} />
+        <FriendSeatsSection session={props.session} sheet={props.sheet} />
       </Show>
+      <DeclinedInvitations session={props.session} />
       <For each={props.session.setup.seats}>
         {(seat) => <OwnInvitation session={props.session} seat={seat} />}
       </For>

@@ -14,7 +14,10 @@ function detectTheme(window: Window): 'dark' | 'light' {
   }
 }
 
-function detectPlatform(window: Window, installed: boolean): string {
+export function detectPlatform(
+  window: Window,
+  installed = isInstalled(window)
+): string {
   const origin = window.location.origin;
   const ua = window.navigator.userAgent;
   if (origin.startsWith('capacitor://')) return 'ios-capacitor';

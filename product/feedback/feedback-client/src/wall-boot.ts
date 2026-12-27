@@ -6,7 +6,7 @@ import type { HttpClient } from '@platform/http-client-shared/types';
 import { createCacheApiObjectStore } from '@platform/object-store-opfs-shared/impl-cache-api';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { captureEvidence } from '@product/ui-shell-client/evidence';
-import { browserDetails } from './browser-details';
+import { browserDetails, detectPlatform } from './browser-details';
 import { feedbackMedia } from './feedback-media';
 import { mountBugReports } from './mount-bug-reports';
 import type { ConnectionPort } from './ports';
@@ -32,6 +32,7 @@ const browserConnection: ConnectionPort = {
 export type BrowserBugReportsOptions = {
   readonly endpoint: string;
   readonly build?: string;
+  readonly automaticCrashes?: boolean;
   readonly startApplication: () => Promise<unknown>;
   readonly applicationErrorEvent?: string;
   readonly http?: HttpClient;
@@ -131,6 +132,14 @@ export function mountBrowserBugReports(
     normalizeImage,
     compressVideo,
     connection: browserConnection,
+    ...(options.automaticCrashes
+      ? {
+          automaticCrashes: {
+            build: options.build ?? 'unknown',
+            platform: detectPlatform(window),
+          },
+        }
+      : {}),
     providers: browserDetails(window, options.build ?? 'unknown'),
     browser: browserPort(window),
     loadSurface: () => import('./bug-report-surface-wall'),

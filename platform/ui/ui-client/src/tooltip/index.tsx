@@ -9,6 +9,7 @@ import type { JSX } from '@solidjs/web';
 import {
   createContext,
   createEffect,
+  createMemo,
   createSignal,
   createUniqueId,
   onCleanup,
@@ -350,22 +351,20 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     claimActiveTooltip(dismiss);
     setVisible(true);
   };
-  createEffect(
-    () => props.callout,
-    (update) => {
-      if (!update) {
-        if (untrack(message)) hide();
-        return undefined;
-      }
-      show();
-      setMessage(update.text);
-      if (!timers) return undefined;
-      const timeout = timers.setTimeout(() => {
-        if (untrack(message)) hide();
-      }, 3600);
-      return () => timers.clearTimeout(timeout);
+  const callout = createMemo(() => props.callout);
+  createEffect(callout, (update) => {
+    if (!update) {
+      if (untrack(message)) hide();
+      return undefined;
     }
-  );
+    show();
+    setMessage(update.text);
+    if (!timers) return undefined;
+    const timeout = timers.setTimeout(() => {
+      if (untrack(message)) hide();
+    }, 3600);
+    return () => timers.clearTimeout(timeout);
+  });
   onCleanup(() => releaseActiveTooltip(dismiss));
 
   const controller: TooltipController = { show, hide, id, visible };

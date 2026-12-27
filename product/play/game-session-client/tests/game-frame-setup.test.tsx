@@ -72,6 +72,9 @@ test('each role is told its place at the table in its own words', () => {
     "All seats are taken. You'll watch."
   );
   expect(frameViewerNotice('watcher', 1)).toBe("You're watching this game.");
+  expect(frameViewerNotice('watcher', 0, false, 1)).toBe(
+    "You'll watch unless a seat opens."
+  );
   for (const role of ['member', 'watcher'] as const)
     expect(frameViewerNotice(role, 0)).not.toContain('!');
 });

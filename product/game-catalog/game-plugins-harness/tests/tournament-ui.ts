@@ -69,13 +69,17 @@ export async function restartEntrant(s: OpenHarness, link: string) {
   return openTournament(s, 'bob');
 }
 
+export async function confirmReady(s: OpenHarness, actor: string) {
+  await s.read(bringToFront, actor);
+  const ready = (await s.read(actorUi, actor)).get('game-session-ready');
+  if ((await ready.isVisible()) && (await ready.text())?.includes("I'm ready"))
+    await ready.tap();
+}
+
 export async function readyAndStart(s: OpenHarness, opponent = 'bob') {
-  await s.read(bringToFront, opponent);
-  const guest = await s.read(actorUi, opponent);
-  await guest.get('game-session-ready').tap();
-  await s.read(bringToFront, 'alice');
+  await confirmReady(s, opponent);
+  await confirmReady(s, 'alice');
   const alice = await s.read(actorUi, 'alice');
-  await alice.get('game-session-ready').tap();
   await alice.get('game-session-start').tap();
   await alice.get('game-session-board').expect.visible();
 }

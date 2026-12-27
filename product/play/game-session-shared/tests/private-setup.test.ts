@@ -233,7 +233,7 @@ test('becoming ready again in the lobby changes nothing and is not refused', () 
   );
   if (!again.ok) throw new Error('refused');
   const after = again.events.reduce((s, e) => ROOM.reduce(s, e), readied);
-  expect(current(after).ready).toEqual(['white']);
+  expect(current(after).ready).toEqual(['white', 'black']);
 });
 
 test('a game without private setups refuses a setup', () => {

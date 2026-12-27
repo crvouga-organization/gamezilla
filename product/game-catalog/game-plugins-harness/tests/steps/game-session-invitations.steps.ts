@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { readGameSessionDecline } from '@product/game-session-harness/game-session-decline';
 import { readGameSessionName } from '@product/game-session-harness/game-session-names';
 import {
   gameSessionInvitationShown,
@@ -6,6 +7,7 @@ import {
 } from '@product/game-session-harness/game-session-reads';
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
 import { GAME_SESSION_SIDES } from '@product/game-session-shared/game-session-state';
+import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
 import { Then, When } from '@product/test-world-harness/define';
 import {
   choose,
@@ -83,6 +85,17 @@ Then(
   }
 );
 
+Then(
+  '{actor} is told {actor} declined the invitation',
+  async (w, host: string, person: string) => {
+    const name = await w.s.read(nameEveryoneSeesOf, person);
+    expect(
+      await w.s.until((s) => readGameSessionDecline(s, host), {
+        pred: (text) => text?.includes(String(name)) === true,
+      })
+    ).toContain('declined your invitation');
+  }
+);
 Then(
   '{actor} is told that side is not their invitation',
   async (w, actor: string) => toldOf(w, actor, 'not your invitation')

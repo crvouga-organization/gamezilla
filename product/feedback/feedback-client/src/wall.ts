@@ -23,14 +23,21 @@ function afterUsableTurn(run: () => void): () => void {
   return () => clearTimeout(handle);
 }
 
+type BootState = {
+  readonly early: AbortController;
+  disposed: boolean;
+  mounted: BootMount | null;
+};
+
 function mountWallBoot(
   options: BrowserBugReportsOptions & { readonly http: HttpClient },
   host: HTMLElement,
   buffers: EarlyBuffers,
-  state: { disposed: boolean; mounted: BootMount | null }
+  state: BootState
 ): void {
   void import('./wall-boot').then(({ mountBrowserBugReports }) => {
     if (state.disposed) return;
+    state.early.abort();
     state.mounted = mountBrowserBugReports(options, host, {
       errors: buffers.errors.splice(0),
       rejections: buffers.rejections.splice(0),
@@ -50,7 +57,8 @@ function createBootTrigger(
   readonly loadAfterPaint: () => void;
   readonly dispose: () => void;
 } {
-  const state: { disposed: boolean; mounted: BootMount | null } = {
+  const state: BootState = {
+    early,
     disposed: false,
     mounted: null,
   };
@@ -72,7 +80,6 @@ function createBootTrigger(
   const loadNow = (): void => {
     if (started || state.disposed) return;
     started = true;
-    early.abort();
     clearFallback();
     clearPaint();
     mountWallBoot(options, host, buffers, state);

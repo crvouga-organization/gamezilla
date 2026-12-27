@@ -258,7 +258,7 @@ test('cancellation during live play still mounts the result', () => {
   expect(returns).toBe(0);
 });
 
-test('live cancellation still asks for confirmation and acknowledgement', async () => {
+test('live cancellation still asks for confirmation, then shows the result without another step', async () => {
   const [phase, setPhase] = createSignal<FramePhase>('active');
   let sent = 0;
   mountFrame(
@@ -276,10 +276,12 @@ test('live cancellation still asks for confirmation and acknowledgement', async 
   click('cancel');
   expect(sent).toBe(0);
   click('cancel-confirm');
-  await screen.findByTestId('game-session-cancel-done');
-  expect(sent).toBe(1);
-  click('cancel-done');
   expect(
-    screen.getByTestId('game-session-result-headline')
+    await screen.findByTestId('game-session-result-headline')
   ).toBeInTheDocument();
+  expect(sent).toBe(1);
+  await waitFor(() =>
+    expect(screen.queryByTestId('game-session-cancel-confirm')).toBeNull()
+  );
+  expect(screen.queryByTestId('game-session-cancel-done')).toBeNull();
 });

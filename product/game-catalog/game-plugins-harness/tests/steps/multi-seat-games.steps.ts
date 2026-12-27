@@ -54,6 +54,7 @@ Given(
 Given('Alice, Bob and Carol are ready but Dave is not ready', async (w) => {
   for (const person of PEOPLE.slice(0, -1))
     await chosen(w, person, { operation: 'ready' });
+  await chosen(w, 'dave', { operation: 'unready' });
 });
 Given(
   'Alice, Bob, Carol and Dave have a four-player game session under way',

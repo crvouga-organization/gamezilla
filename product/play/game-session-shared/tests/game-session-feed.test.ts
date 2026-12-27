@@ -4,13 +4,20 @@ import {
   GameSessionProgressed,
   GameSessionsChanged,
 } from '@product/game-session-shared/game-session-commands';
-import { gameSessionFeedProjector } from '@product/game-session-shared/game-session-feed';
+import {
+  declinedGameInvitations,
+  gameSessionFeedProjector,
+} from '@product/game-session-shared/game-session-feed';
 import { GameSessionRematchChanged } from '@product/game-session-shared/game-session-rematch';
 import {
   type GameSession,
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
 import { createSpaceFeed } from '@product/spaces-shared/space-feed';
+import {
+  SpaceSeatJoined,
+  SpaceSeatLeft,
+} from '@product/spaces-shared/space-members-messages';
 
 function session(over: Partial<GameSession> = {}): GameSession {
   return {
@@ -154,6 +161,60 @@ test('someone invited, someone sitting down and someone ready are told while set
     { kind: 'game-seated', personId: 'bob' },
     { kind: 'game-ready', personId: 'bob', ready: true },
   ]);
+});
+
+const offered = session({ black: { kind: 'invitation', person: 'bob' } });
+
+test('an invited person turning the invitation down is told, a host taking it back is not', () => {
+  const told = feedOf(changed(offered), changed(session(), 'bob'));
+  expect(told.slice(2)).toEqual([
+    { kind: 'game-invitation-declined', personId: 'bob' },
+  ]);
+  expect(declinedGameInvitations(told)).toEqual(['bob']);
+  expect(feedOf(changed(offered), changed(session())).slice(2)).toEqual([]);
+});
+
+function seatEvent(event: LogEntry['event']): LogEntry {
+  return { seq: 0, actor: { id: 'bob', clientId: 'c' }, event };
+}
+
+const left = seatEvent(SpaceSeatLeft({ memberId: 'bob' }));
+
+test('leaving the space with an invitation pending is not a decline', () => {
+  expect(
+    feedOf(changed(offered), left, changed(session(), 'bob')).slice(2)
+  ).toEqual([]);
+});
+
+test('someone who left and came back is still told as declining', () => {
+  const back = seatEvent(SpaceSeatJoined({ memberId: 'bob' }));
+  expect(
+    feedOf(changed(offered), left, back, changed(session(), 'bob')).slice(2)
+  ).toEqual([
+    { kind: 'joined', personId: 'bob' },
+    { kind: 'game-invitation-declined', personId: 'bob' },
+  ]);
+});
+
+test('a declined invitation stops being unanswered once that person is asked again, sits down or a new table opens', () => {
+  const declined = {
+    kind: 'game-invitation-declined',
+    personId: 'bob',
+  } as const;
+  const answers = [
+    { kind: 'game-invited', personId: 'bob', byId: 'alice' },
+    { kind: 'game-seated', personId: 'bob' },
+    { kind: 'game-created', personId: 'alice', bot: false },
+  ] as const;
+  for (const answer of answers)
+    expect(declinedGameInvitations([declined, answer])).toEqual([]);
+  expect(
+    declinedGameInvitations([
+      declined,
+      { kind: 'game-invited', personId: 'carol', byId: 'alice' },
+      declined,
+    ])
+  ).toEqual(['bob']);
 });
 
 test('the start, each move and the end are told, a move credited to whose turn it was', () => {

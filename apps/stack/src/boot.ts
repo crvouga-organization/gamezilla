@@ -126,6 +126,7 @@ export function bootProductApp(
       ? '/api/bug-reports'
       : bugReportEndpoint(import.meta.env.VITE_API_URL || location.origin),
     applicationErrorEvent: 'product-crash',
+    automaticCrashes: import.meta.env.PROD,
     http: startupHttp,
     startApplication,
   });

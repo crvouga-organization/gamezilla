@@ -55,7 +55,6 @@ test('one-device Chess lets Black resign and start the timed rematch as White in
   await ui.get('game-session-resign-now').tap();
   expect(await ui.snapshotHtml()).toContain('Resign as Black?');
   await ui.get('game-session-resign-confirm').tap();
-  await ui.get('game-session-resign-done').tap();
   await ui.get('game-session-result-headline').expect.text('White won');
   const finished = present((await view()).current, 'resigned game');
   expect(finished).toMatchObject({

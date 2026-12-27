@@ -1,0 +1,4 @@
+{
+  "summary": "A Game finished step with a Done button hid the result and the rematch after resigning.",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-play-places.test.tsx"
+}

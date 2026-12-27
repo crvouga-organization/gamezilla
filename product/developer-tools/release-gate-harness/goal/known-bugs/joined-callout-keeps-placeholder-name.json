@@ -1,0 +1,4 @@
+{
+  "summary": "The arrival callout kept saying Someone joined after the name had loaded.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-screen-frame.test.tsx"
+}

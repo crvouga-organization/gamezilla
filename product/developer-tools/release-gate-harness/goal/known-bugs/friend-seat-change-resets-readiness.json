@@ -1,0 +1,4 @@
+{
+  "summary": "Inviting, accepting or declining a seat made everyone who was already ready confirm again.",
+  "regressionTest": "product/play/game-session-shared/tests/seat-readiness.test.ts"
+}

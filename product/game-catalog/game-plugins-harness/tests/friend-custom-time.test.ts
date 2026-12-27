@@ -111,7 +111,7 @@ test('Chess rejects invalid custom clocks before creating a table or inviting an
   expect(invited.current?.minutes).toBe(7);
   expect(invited.current?.increment).toBe(4);
   await bob.get('game-session-black-accept').tap();
-  await bob.get('game-session-ready').tap();
+  await bob.get('game-session-ready').expect.text("I'm not ready");
   await s.read(bringToFront, 'alice');
   expect(await alice.get('game-session-ready').isVisible()).toBe(false);
   await alice.get('game-session-start').tap();
