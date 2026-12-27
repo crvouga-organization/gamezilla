@@ -62,15 +62,15 @@ bun run --silent regression run                     # replay every known defect
 bun run --silent on-stack <command>                 # the same command with a real local stack
 ```
 
-Exit codes: 0 holds, 1 fails, 2 cannot say (another format, a missing target, no stack). An old recording that no longer fits is reported as such. It never counts as fixed.
+Exit codes: 0 holds, 1 fails, 2 cannot say (another format, a missing target, no stack). An old recording that no longer fits is reported and never counts as fixed.
 
 ## What is explored
 
-Every scenario package keeps a `catalog.json`: its targets with their commands, invariants, faults and regression cases. `product/developer-tools/scenario-catalog-harness` checks that together they cover the product. A pull request cannot shrink them by accident:
+Every scenario package keeps a `catalog.json`: its targets with their commands, invariants, faults and regression cases. `product/developer-tools/scenario-catalog-harness` checks that together they cover the product. They cannot shrink by accident:
 
 - A catalog must equal the code (`bun run --silent scenario record [group]` writes it).
 - A command, fault, invariant, target or fidelity that disappears needs an entry in `retired.json` with a reason.
-- Every game rules package, every test system, every command of the product (`defineMutation`) and every infrastructure boundary (`"scenarioBoundary": true`) needs a target that explores it or a line in `participation.json`: which target does, or why none can and which test checks it instead.
+- Every game rules package, every test system, every command of the product (`defineMutation`) and every infrastructure boundary (`"scenarioBoundary": true`) needs a target that explores it or a line in `participation.json`: which target does, or why none can and which test checks it.
 - Every scenario package must be registered in `scenario-groups.ts`.
 - Every invariant names the file that states its contract. `trust` says whether a test or specification already proves it (`proven`) or it was derived for this purpose (`provisional`). A provisional invariant alone never makes a finding a product bug.
 
