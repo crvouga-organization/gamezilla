@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { Serve } from '@platform/sql-client-harness/server-trouble';
 import { createRequestTrouble } from '@platform/sql-client-harness/server-trouble';
 import type { Turnstile } from '@platform/sql-client-harness/turnstile';
@@ -31,6 +32,10 @@ export function createLinkTrouble(args: {
   let underWay = 0;
   return {
     ...requests,
+    expect: (trouble) => {
+      assert.positiveInteger(trouble.at, 'requests are counted from one');
+      requests.expect(trouble);
+    },
     over: (serve) => async (url, init) => {
       underWay += 1;
       try {

@@ -100,6 +100,7 @@ export function createServerTrouble(args: {
     stopAt: (...stop) => {
       assert.ok(isServerStop(stop), 'valid statement or commit position');
       const [at, point = 'statement'] = stop;
+      assert.positiveInteger(at, 'statements are counted from one');
       stops.expect(point, STOPS[point], at);
     },
     calm: stops.calm,
