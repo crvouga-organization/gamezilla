@@ -66,6 +66,8 @@ function txError(code: string, message: string): Error {
   });
 }
 
+const ABORT_ERROR_LIMIT = 128;
+
 function createBypassClient(owner: SqlClient): SqlClient {
   return directWorkerSqlClient(owner);
 }
@@ -165,7 +167,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   private txGate: Promise<void> | null = null;
   private foregroundTxWaiting = 0;
   private foregroundTxIdle: PromiseWithResolvers<void> | null = null;
-  private lastAbort: { txId: string; error: Error } | null = null;
+  private readonly abortErrors = new Map<string, Error>();
   private readonly originHold = createOriginHold();
   private closed = false;
 
@@ -199,6 +201,19 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     for (const listener of this.changeListeners) listener(notify);
   }
 
+  private rememberAbort(txId: string, error: Error): void {
+    assert.nonEmptyString(txId, 'aborted transaction id must be non-empty');
+    assert.instanceOf(error, Error, 'remembered abort reason must be an Error');
+    if (
+      this.abortErrors.size >= ABORT_ERROR_LIMIT &&
+      !this.abortErrors.has(txId)
+    ) {
+      const oldest = this.abortErrors.keys().next().value;
+      if (oldest !== undefined) this.abortErrors.delete(oldest);
+    }
+    this.abortErrors.set(txId, error);
+  }
+
   private touchTxIdle(tx: ActiveTx): void {
     if (tx.idleTimerId !== null) this.timers.clearTimeout(tx.idleTimerId);
     tx.idleTimerId = this.timers.setTimeout(() => {
@@ -220,7 +235,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       tx.idleTimerId = null;
     }
     this.activeTx = null;
-    this.lastAbort = { txId: tx.txId, error };
+    this.rememberAbort(tx.txId, error);
     if (
       tx.origin !== undefined &&
       'code' in error &&
@@ -329,8 +344,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         this.foregroundTxIdle ??= Promise.withResolvers<void>();
         return this.foregroundTxIdle.promise;
       },
-      getAbortError: (txId) =>
-        this.lastAbort?.txId === txId ? this.lastAbort.error : null,
+      getAbortError: (txId) => this.abortErrors.get(txId) ?? null,
       waitForHeldOrigin: (request) => this.originHold.wait(request),
       releaseHeldOrigin: (origin) => this.originHold.release(origin),
       getActiveTx: () => this.activeTx,
