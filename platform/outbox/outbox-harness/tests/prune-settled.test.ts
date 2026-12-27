@@ -66,3 +66,30 @@ test('one batch removes no more than its limit, oldest first', async () => {
   expect(await h.events()).toEqual(['c']);
   expect(await h.prune({ limit: 2 })).toBe(1);
 });
+
+test('settled prune looks up events by created_at without a table scan', async () => {
+  const h = await openHistory();
+  await h.append({ id: 'old' });
+  await h.delivery({ eventId: 'old', processed: true });
+  const cutoff = new Date(LATER).toISOString();
+  const plan = await h.db.query(sql<{ detail: string }>`
+    EXPLAIN QUERY PLAN
+    SELECT e.id
+      FROM outbox_events AS e
+     WHERE e.created_at <= ${cutoff}
+       AND (e.available_at IS NULL OR e.available_at <= ${cutoff})
+       AND NOT EXISTS (
+         SELECT 1
+           FROM outbox_deliveries AS d
+          WHERE d.event_id = e.id
+            AND d.deleted_at IS NULL
+            AND (d.processed_at IS NULL OR d.processed_at > ${cutoff})
+       )
+     ORDER BY e.created_at, e.id
+     LIMIT ${25}
+  `);
+  const detail = plan.map((row) => row.detail).join(' | ');
+  expect(detail).toMatch(/SEARCH e USING (COVERING )?INDEX/);
+  expect(detail).not.toContain('SCAN e');
+  expect(detail).not.toContain('SCAN outbox_events');
+});
