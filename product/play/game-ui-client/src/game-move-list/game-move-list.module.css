@@ -127,7 +127,7 @@
   text-overflow: ellipsis;
 }
 .list[data-layout="table"] .moveButton {
-  min-width: 0;
+  justify-content: center;
   padding-block: var(--ui-space-1);
   white-space: normal;
   overflow-wrap: anywhere;
