@@ -280,6 +280,7 @@ function ResultSummary(props: {
 export function FrameResultPlace(
   props: { readonly session: Props } & { readonly confirming: boolean }
 ): JSX.Element {
+  const session = useSpaceSessionStatus();
   const boardFirst = () =>
     soloBotReplay(props.session) &&
     props.session.phase === 'completed' &&
