@@ -32,7 +32,11 @@ import {
   estimateFloatingMenuHeight,
   floatingMenuBounds,
 } from '../floating-menu-position';
-import { moveFocus } from '../move-focus';
+import {
+  cancelFocusWithin,
+  focusedElement,
+  useMoveFocusAfterPaint,
+} from '../move-focus';
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
 import { measureHostFrame, windowRectToHostLocal } from '../portal-host-frame';
@@ -128,20 +132,20 @@ function useMenuFocus(
   active: () => boolean,
   onClose: () => void
 ): void {
+  const moveFocus = useMoveFocusAfterPaint();
   createEffect(createMemo(active), (isActive) => {
     const el = host();
     if (!isActive || el === undefined) return undefined;
-    const previous =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    const focused = focusedElement(document);
+    const previous = focused instanceof HTMLElement ? focused : null;
     moveFocus(menuItems(el)[0] ?? el, { preventScroll: true });
     const unsubscribe = pushEscapeDismissHandler(onClose, () => el.isConnected);
     return () => {
       unsubscribe();
-      const now = document.activeElement;
+      const now = focusedElement(document);
       if (now === null || now === document.body || el.contains(now))
         moveFocus(previous, { preventScroll: true });
+      cancelFocusWithin(el);
     };
   });
 }

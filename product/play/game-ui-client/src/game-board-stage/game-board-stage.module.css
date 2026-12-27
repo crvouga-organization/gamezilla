@@ -1,3 +1,13 @@
+@property --game-board-room {
+  syntax: "*";
+  inherits: false;
+}
+.region,
+.content,
+.players {
+  --game-board-room: inherit;
+}
+
 @container game-column (max-width: 879px) {
   .start {
     align-self: flex-start;
