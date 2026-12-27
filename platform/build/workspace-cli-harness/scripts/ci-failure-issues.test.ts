@@ -285,6 +285,7 @@ test('completion reporting covers all main workflows without running failed sour
     'Regression Testing',
     'Prod SQL',
     'Experience Walkthroughs',
+    'Code Scanning',
   ]);
   expect(workflow.on.workflow_run.branches).toEqual(['main']);
   expect(ciFailureJob.if).toContain(
