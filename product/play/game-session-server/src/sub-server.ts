@@ -15,7 +15,6 @@ import {
   OpponentRequested,
   OpponentRetryDue,
 } from '@product/game-matchmaking-shared/opponent-requested';
-import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
 import { MULTIPLAYER_TELEMETRY } from '@product/game-matchmaking-shared/telemetry';
 import {
   prepareSettleDueGame,
@@ -23,7 +22,6 @@ import {
 } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
 import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
-import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
 import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import { gameSessionSeatsGuard } from './game-session-seats-guard';
 import { matchmakingStatsRunner } from './matchmaking-stats-runner';
@@ -180,23 +178,6 @@ export function createGameSessionServer(
       registry.register(createMultiplayerNoticesConsumer(rules));
       registry.register(createMultiplayerTurnReminderConsumer(rules));
       registry.register(createMultiplayerAvailabilityConsumer(rules));
-      registry.register(
-        defineOutboxConsumer({
-          id: 'chess.end-space-searches',
-          on: spaceRoomMembershipChanged,
-          async handler(ctx, change) {
-            if (change.change === 'joined') return {};
-            return {
-              notifyUserIds: await endSpaceSearches(
-                ctx.tx,
-                change.spaceId,
-                change.change === 'left' ? change.memberId : null,
-                ctx.clock.now()
-              ),
-            };
-          },
-        })
-      );
       registry.register(formOpponentMatchConsumer(rules, rooms));
       registry.register(retryOpponentMatchConsumer(rules, rooms));
       registry.register(settleMultiplayerDeadlineConsumer(rules, rooms));
