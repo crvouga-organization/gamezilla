@@ -1,0 +1,4 @@
+{
+  "summary": "The puzzle pack Play list treated an empty built-in packs query as ready, so a starter pack painted first and the catalog then pushed the published list down.",
+  "regressionTest": "product/play/game-puzzle-client/tests/paced-content-preload.test.tsx"
+}
