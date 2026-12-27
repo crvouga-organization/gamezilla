@@ -1,0 +1,4 @@
+{
+  "summary": "Going back closed a game that a friend had joined without asking the host first.",
+  "regressionTest": "product/play/game-session-client/tests/close-game-dialog.test.tsx"
+}

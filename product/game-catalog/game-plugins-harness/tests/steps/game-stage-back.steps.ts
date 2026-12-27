@@ -35,3 +35,21 @@ Then(
     expect(await w.s.read(gameBackOffered, actor)).toBe('Abort game');
   }
 );
+
+When(
+  '{actor} presses Back while setting up the game session',
+  (w, actor: string) => w.s.apply(goBackInGame, actor)
+);
+
+Then(
+  '{actor} is asked whether to close the game session',
+  async (w, actor: string) => {
+    expect(
+      await w.s.until((s) => gameBackOffered(s, actor), { pred: Boolean })
+    ).toBe('Close game');
+  }
+);
+
+When('{actor} confirms closing the game session', (w, actor: string) =>
+  w.s.apply(answerGameBack, actor, 'confirm')
+);

@@ -7,6 +7,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
+import { CLOCK_PRESETS, clockLabel } from './clock-choice';
 import { ClockTimeFields, validClock } from './clock-time-fields';
 import {
   createFrameChoices,
@@ -82,41 +83,49 @@ function FrameOptionsSection(props: {
 
 type FrameClock = NonNullable<FrameOptions['clock']>;
 
-function ClockModeSection(props: {
-  readonly clock: FrameClock;
-  readonly choices: FrameChoices;
-  readonly minutes: string;
-  readonly increment: string;
-  readonly onChoose: Props['onChoose'];
-}): JSX.Element {
-  const selected = () => (props.clock.minutes === 0 ? 'untimed' : 'timed');
+type ClockMode = 'untimed' | 'timed' | (string & {});
+
+function clockMode(clock: FrameClock, custom: boolean): ClockMode {
+  if (clock.minutes === 0) return 'untimed';
+  if (custom) return 'timed';
   return (
-    <SetupChoice
+    CLOCK_PRESETS.find(
+      (preset) =>
+        preset.minutes === clock.minutes && preset.increment === clock.increment
+    )?.key ?? 'timed'
+  );
+}
+
+function ClockModeSection(props: {
+  readonly mode: ClockMode;
+  readonly choices: FrameChoices;
+  readonly change: (mode: ClockMode) => void;
+}): JSX.Element {
+  return (
+    <SetupChoice<ClockMode>
       label={t`Time control`}
       dataSet={{ testid: 'game-session-time' }}
-      value={selected()}
+      value={props.mode}
       disabled={props.choices.pending() !== null}
       options={[
         { key: 'untimed', label: t`Untimed`, testid: 'game-session-untimed' },
-        { key: 'timed', label: t`Timed`, testid: 'game-session-timed' },
+        ...CLOCK_PRESETS.filter((preset) => preset.minutes > 0).map(
+          ({ key, minutes, increment }) => ({
+            key,
+            label: clockLabel(minutes, increment),
+            testid: `game-session-time-${key}`,
+          })
+        ),
+        { key: 'timed', label: t`Custom`, testid: 'game-session-timed' },
       ]}
       change={(mode) => {
-        if (mode === selected()) return;
-        props.choices.choose(mode, () =>
-          mode === 'untimed'
-            ? props.onChoose({ operation: 'untimed' })
-            : props.onChoose({
-                operation: 'clock',
-                minutes: Number(props.minutes),
-                increment: Number(props.increment),
-              })
-        );
+        if (mode !== props.mode) props.change(mode);
       }}
     />
   );
 }
 
-function SidesSection(props: {
+export function SidesSection(props: {
   readonly choices: FrameChoices;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
@@ -133,10 +142,10 @@ function SidesSection(props: {
   );
 }
 
-function FrameClockSection(props: {
+function useClockEditing(props: {
   readonly clock: FrameClock;
   readonly onChoose: Props['onChoose'];
-}): JSX.Element {
+}) {
   const [minutes, setMinutes] = createSignal(
     untrack(() => String(props.clock.minutes || 5))
   );
@@ -149,6 +158,29 @@ function FrameClockSection(props: {
     validClock(minutes(), increment()) &&
     (Number(minutes()) !== props.clock.minutes ||
       Number(increment()) !== props.clock.increment);
+  const [custom, setCustom] = createSignal(false);
+  const mode = () => clockMode(props.clock, custom());
+  const show = (clock: { minutes: number; increment: number }) => {
+    setMinutes(String(clock.minutes || 5));
+    setIncrement(String(clock.increment));
+  };
+  const change = (next: ClockMode): void => {
+    const preset = CLOCK_PRESETS.find((each) => each.key === next);
+    setCustom(next === 'timed');
+    if (preset) show(preset);
+    else if (next === 'timed' || !validClock(minutes(), increment()))
+      show(props.clock);
+    if (next === 'timed' && props.clock.minutes > 0) return;
+    choices.choose(next, () =>
+      next === 'untimed'
+        ? props.onChoose({ operation: 'untimed' })
+        : props.onChoose({
+            operation: 'clock',
+            minutes: preset?.minutes ?? 5,
+            increment: preset?.increment ?? 0,
+          })
+    );
+  };
   const save = (): void => {
     if (!edited()) return;
     void props.onChoose({
@@ -157,35 +189,41 @@ function FrameClockSection(props: {
       increment: Number(increment()),
     });
   };
+  return {
+    minutes,
+    setMinutes,
+    increment,
+    setIncrement,
+    choices,
+    mode,
+    change,
+    save,
+  };
+}
+
+function FrameClockSection(props: {
+  readonly clock: FrameClock;
+  readonly onChoose: Props['onChoose'];
+}): JSX.Element {
+  const edit = useClockEditing(props);
   return (
     <Section purpose="form" testId="game-session-setup-clock">
       <ClockModeSection
-        clock={props.clock}
-        choices={choices}
-        minutes={minutes()}
-        increment={increment()}
-        onChoose={(input) => {
-          if (
-            input.operation === 'untimed' &&
-            !validClock(minutes(), increment())
-          ) {
-            setMinutes(String(props.clock.minutes));
-            setIncrement(String(props.clock.increment));
-          }
-          return props.onChoose(input);
-        }}
+        mode={edit.mode()}
+        choices={edit.choices}
+        change={edit.change}
       />
-      <Show when={props.clock.minutes > 0}>
+      <Show when={edit.mode() === 'timed'}>
         <ClockTimeFields
-          minutes={minutes()}
-          increment={increment()}
-          onMinutes={setMinutes}
-          onIncrement={setIncrement}
-          onSave={save}
+          minutes={edit.minutes()}
+          increment={edit.increment()}
+          onMinutes={edit.setMinutes}
+          onIncrement={edit.setIncrement}
+          onSave={edit.save}
         />
       </Show>
       <Show when={!props.clock.fixedSeats}>
-        <SidesSection choices={choices} onChoose={props.onChoose} />
+        <SidesSection choices={edit.choices} onChoose={props.onChoose} />
       </Show>
     </Section>
   );

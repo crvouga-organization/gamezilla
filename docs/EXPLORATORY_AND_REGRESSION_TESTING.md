@@ -169,7 +169,7 @@ At most 5 new issues per run, 2 per target and 20 open ones. More findings wait 
 
 ## Measuring it
 
-`bun run --silent exploratory report` prints it, `--out <file>` writes it as JSON, and every health run shows it in its summary: what was found and how sure that is, product bugs per million scenarios and per runner-hour, the time from discovery to a verified fix, what was reached, how much of the time runners explore and whether other work had to wait. Findings without a classification are listed on their own and count in no rate. The same on GitHub:
+`bun run --silent exploratory report` prints it, `--out <file>` writes it as JSON, and every health run shows it in its summary: what was found and how sure that is, product bugs per million scenarios and per runner-hour, the time from discovery to a verified fix, what was reached, how much of the time runners explore and whether other work had to wait. Findings without a classification are listed on their own and count in no rate. On GitHub:
 
 | Question | Search |
 |---|---|
@@ -185,7 +185,7 @@ At most 5 new issues per run, 2 per target and 20 open ones. More findings wait 
 ## Testing the testing
 
 - Every invariant has a planted defect in the `*-defects.ts` of its package. The nightly gate fails when exploration no longer finds it.
-- `exploratory detection` edits real modules in memory, one curated mutant at a time, and counts how many exploration finds. Nothing is written to a file.
+- `exploratory detection` edits real modules in memory, one curated mutant at a time, and counts how many exploration finds. It writes no files.
 - The issue lifecycle has a self-test on GitHub. Such issues get `exploratory:self-test` and `invalid`: the factory skips them and no figure counts them.
 
 ```sh

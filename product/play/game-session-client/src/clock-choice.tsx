@@ -8,7 +8,7 @@ export function clockLabel(minutes: number, increment: number) {
   return increment === 0 ? t`${minutes} min` : t`${minutes} + ${increment}`;
 }
 
-const clocks = [
+export const CLOCK_PRESETS = [
   { key: 'none', minutes: 0, increment: 0 },
   { key: '3+2', minutes: 3, increment: 2 },
   { key: '5+0', minutes: 5, increment: 0 },
@@ -24,7 +24,7 @@ export function createClockChoice(flexible = false) {
       return validClock(minutes(), increment())
         ? { minutes: Number(minutes()), increment: Number(increment()) }
         : null;
-    const preset = clocks.find((item) => item.key === time());
+    const preset = CLOCK_PRESETS.find((item) => item.key === time());
     return preset
       ? { minutes: preset.minutes, increment: preset.increment }
       : undefined;
@@ -59,7 +59,7 @@ export function ClockChoice(props: {
           ...(props.choices.flexible
             ? [{ key: 'any', label: t`Any clock`, testid: prefix + 'any' }]
             : []),
-          ...clocks.map(({ key, minutes, increment }) => ({
+          ...CLOCK_PRESETS.map(({ key, minutes, increment }) => ({
             key,
             label: clockLabel(minutes, increment),
             testid: prefix + key,

@@ -206,6 +206,16 @@ async function screenInSpace(
   return (await gameSessionScreen(s, actor)) ?? UNKNOWN_SCREEN;
 }
 
+async function confirmClosingSetup(
+  ui: Awaited<ReturnType<typeof actorUi>>
+): Promise<boolean> {
+  const close = ui.get('game-back-confirm');
+  if (!(await close.isVisible())) return false;
+  if ((await close.text()) !== 'Close game') return false;
+  await close.tap();
+  return true;
+}
+
 export const switchSpaceGame = scenarioAction({
   name: 'switchSpaceGame',
   act: async (s, host: string, gameId: string) => {
@@ -217,6 +227,7 @@ export const switchSpaceGame = scenarioAction({
         await bringToFront(s, host);
         const screen = await screenInSpace(s, host, gameId);
         if (screen === 'games') return true;
+        if (await confirmClosingSetup(ui)) return null;
         await pressOnce(screen, remainingMs, () =>
           pressWhileShown(ui.get(Handles.navBack), () =>
             tapSpaceBarControl(ui, Handles.navBack, SPACE_WAIT_MS)

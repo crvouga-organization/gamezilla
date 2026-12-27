@@ -164,7 +164,9 @@ test.each(
     expect(table?.minutes).toBe(7);
     expect(table?.increment).toBe(4);
 
-    await alice.get('game-session-time').expect.text('Timed', { exact: false });
+    await alice
+      .get('game-session-time')
+      .expect.text('Custom', { exact: false });
   },
   120_000
 );

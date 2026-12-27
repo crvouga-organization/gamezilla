@@ -18,6 +18,12 @@ Feature: A game's choices
       When Alice opens the setup for playing a friend
       Then Bob is shown the setup for playing a friend within 15 seconds
 
+    @regression:waiting-friend-sees-empty-page
+    Scenario: Bob sees who starts the game while he waits
+      Given Alice has picked the game for the space Bob joined
+      When Alice opens the setup for playing a friend
+      Then Bob is told that Alice, the host, starts the game
+
     Scenario: Going back returns everyone to the game's choices
       Given Alice has opened the setup for playing a friend in the space Bob joined
       When Alice goes back to the game's choices

@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a game for friends replaced its settings with different controls.",
+  "regressionTest": "product/play/game-session-client/tests/friend-setup-continuity.test.tsx"
+}

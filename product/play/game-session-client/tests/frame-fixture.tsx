@@ -208,10 +208,12 @@ const SCREEN_VIEWS = {
   'vs-bot': PlayBotsScreenView,
 };
 
-export function FrameScenario(input: {
+type Scenario = {
   readonly session: () => GameSessionScreenViewProps;
   readonly mode: keyof typeof SCREEN_VIEWS;
-}) {
+};
+
+export function FrameScenario(input: Scenario) {
   const View = SCREEN_VIEWS[input.mode];
   const state = createMemo(input.session);
   return (
@@ -242,6 +244,7 @@ export function FrameScenario(input: {
       sides={state().sides}
       opponents={state().opponents}
       setup={state().setup}
+      waiting={state().waiting}
       table={state().table}
       play={state().play}
       playSetup={state().playSetup}
