@@ -28,7 +28,8 @@ export async function rememberAttempt(
 
 export const arrangePersonalAttempt = defineAction({
   name: 'arrangePersonalAttempt',
-  weight: (s) => (s.documents.has('River') || s.offline.size > 0 ? 0 : 3),
+  enabled: (s: ContentHarness) => s.offline.size === 0,
+  weight: (s) => (s.documents.has('River') ? 0 : 3),
   sample: () => (rng) => ({
     title: 'River',
     fresh: rng.next() < 0.5,

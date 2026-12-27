@@ -2,6 +2,7 @@ import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-c
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import { RACE_VIEWERS } from '@product/game-session-harness/live-network-system';
 import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { RecoverSimulation } from '@product/game-session-shared/simulation-recovery';
 import type { RaceRule } from './race-record';
 import type { RaceWorld } from './race-world';
 import { raceIn } from './race-world';
@@ -56,6 +57,38 @@ const INPUTS: readonly SystemInvariant<RaceWorld>[] = [
   },
 ];
 
+async function checkConfirmed(world: RaceWorld): Promise<void> {
+  const { record, kit } = world;
+  const conflict = record.brokenBy('confirmed-is-kept');
+  if (conflict !== null)
+    throw new BrokenContract(
+      'the race a device was shown is no longer part of the race',
+      conflict
+    );
+
+  const game = raceIn(world);
+  if (record.retained(game.execution?.tick ?? 0, game.fen)) return;
+  const saved = await kit.storage.loadLiveState(kit.topic);
+  const frame =
+    saved !== null && RecoverSimulation.is(saved.payload)
+      ? saved.payload.payload.checkpoint
+      : null;
+  if (
+    frame?.gameId === game.id &&
+    frame.execution.epoch === game.execution?.epoch &&
+    record.retained(frame.execution.tick, frame.position)
+  )
+    return;
+  throw new BrokenContract(
+    'the last confirmed race is missing from storage',
+    JSON.stringify({
+      confirmed: record.furthest(),
+      committed: game.fen,
+      saved: frame?.position,
+    })
+  );
+}
+
 const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
   {
     ...STEP,
@@ -68,10 +101,7 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
     severity: 'critical',
     evidence: 'the two moments that contradict each other',
     basis: 'product/play/specs/game-sessions.feature',
-    ...keepsRule(
-      'confirmed-is-kept',
-      'the race a device was shown is no longer part of the race'
-    ),
+    check: ({ surface }) => checkConfirmed(surface),
   },
   {
     ...STEP,
@@ -110,8 +140,8 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'the moment the race ends in the room',
     severity: 'high',
     evidence: 'the result and what was missing for it',
-    basis: 'product/games/light-cycles/specs/light-cycles-connection.feature',
-    trust: 'provisional',
+    basis:
+      'product/play/live-game-scenarios-harness/tests/race-results.test.ts',
     check: ({ surface: { record } }) => {
       const claim = record.brokenBy('result-is-earned');
       if (claim !== null) throw new BrokenContract(claim, '');

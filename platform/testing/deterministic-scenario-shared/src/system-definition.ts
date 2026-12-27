@@ -1,9 +1,14 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { Awaitable } from '@platform/test-runtime-shared/awaitable';
 import type {
   ActionDef,
   CatalogAction,
 } from '@platform/test-runtime-shared/effect';
 import type { RunEvidence } from '@platform/test-runtime-shared/evidence';
+import type {
+  FaultSite,
+  FaultSites,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import type {
@@ -57,9 +62,15 @@ export type SystemDefinition<S> = {
   readonly gaps?: GapsByFidelity;
   readonly actions?: ActionSlice<S>;
   readonly overlapping?: readonly string[];
+  readonly watchFaults?: (
+    surface: S,
+    step: ScenarioStep,
+    initial: boolean
+  ) => () => FaultSites;
   readonly faults?: Readonly<Record<string, FaultSpec>>;
   readonly invariants: readonly SystemInvariant<S>[];
   readonly inputs?: Arbitrary<JsonValue>;
+  readonly enabled?: (surface: S, step: ScenarioStep) => boolean;
   readonly accepts?: (step: ScenarioStep) => boolean;
   readonly networks?: NetworkProfiles;
   readonly prepare?: (run: Run<S>) => void | Promise<void>;
@@ -68,6 +79,80 @@ export type SystemDefinition<S> = {
   readonly elapse?: ElapseRange;
   readonly maxSteps: number;
 };
+
+type DirectFault = {
+  readonly phase?: FaultSite['phase'];
+  readonly choices: number | boolean | readonly (readonly JsonValue[])[];
+  readonly evidence: unknown;
+};
+
+function directSite(
+  { choices, phase }: DirectFault,
+  placement: 'initial' | 'after'
+): FaultSite[] {
+  if (!choices) return [];
+  const site = { placement, ...(phase && { phase }) };
+  if (choices === true) return [{ args: [], ...site }];
+  if (typeof choices !== 'number')
+    return choices.map((args) => ({ args, ...site }));
+  assert.ok(
+    Number.isSafeInteger(choices) && choices > 0,
+    'positive choice count'
+  );
+  return [{ args: [], ...site, picks: choices }];
+}
+
+type WatchFaults<S> = NonNullable<SystemDefinition<S>['watchFaults']>;
+
+export function combineFaults<S>(
+  ...watchers: readonly WatchFaults<S>[]
+): WatchFaults<S> {
+  return (surface, step, initial) => {
+    const finishes = watchers.map((watch) => watch(surface, step, initial));
+    return () => {
+      const sites: Record<string, readonly FaultSite[]> = {};
+      for (const finish of finishes) {
+        for (const [name, entries] of Object.entries(finish())) {
+          assert.ok(
+            !Object.hasOwn(sites, name),
+            'a fault action has one monitor',
+            { name }
+          );
+          sites[name] = entries;
+        }
+      }
+      return sites;
+    };
+  };
+}
+
+export function directFaults<S>(
+  read: (surface: S) => Readonly<Record<string, DirectFault>>
+): WatchFaults<S> {
+  return (surface, step, initial) => {
+    const before = read(surface);
+    return () => {
+      const sites: Record<string, FaultSite[]> = {};
+      for (const [name, current] of Object.entries(read(surface))) {
+        const prior = before[name];
+        const records = directSite(current, 'after');
+        if (initial && prior) records.push(...directSite(prior, 'initial'));
+        if (
+          step.action === name &&
+          prior &&
+          prior.evidence !== current.evidence
+        )
+          records.push({
+            args: step.args,
+            fired: true,
+            ...(prior.phase && { phase: prior.phase }),
+          });
+        sites[name] = records;
+      }
+      return sites;
+    };
+  };
+}
 
 export type SystemCatalog<S> = {
   readonly definition: SystemDefinition<S>;
@@ -83,12 +168,14 @@ export function catalogOf<S>(
       ? getSystemRegistry(definition.system).actions
       : resolveActions(definition.system, definition.actions);
   const names = new Set(actions.map(({ name }) => name));
-  for (const name of [
-    ...Object.keys(definition.faults ?? {}),
-    ...(definition.overlapping ?? []),
-  ])
+  const faults = Object.keys(definition.faults ?? {});
+  for (const name of [...faults, ...(definition.overlapping ?? [])])
     if (!names.has(name))
       throw new Error(`${definition.id}: no action is named ${name}`);
+  if (faults.length > 0 && !definition.watchFaults)
+    throw new Error(
+      `${definition.id}: declare watchFaults for ${faults.join(', ')}`
+    );
   return {
     definition,
     actions: new Map(actions.map((action) => [action.name, action])),

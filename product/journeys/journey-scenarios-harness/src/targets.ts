@@ -32,7 +32,12 @@ import {
 import type { JourneyWorld } from './journey-world';
 import { worldOf } from './journey-world';
 import type { Look } from './outages';
-import { APP_FAULTS, OUTAGE_COMMANDS, recoverAndLook } from './outages';
+import {
+  APP_FAULTS,
+  OUTAGE_COMMANDS,
+  recoverAndLook,
+  watchOutages,
+} from './outages';
 import { movesIn, stageOf } from './playable-games';
 import { SPACE_COMMANDS } from './space-commands';
 import { lookAround } from './survey';
@@ -280,6 +285,11 @@ function targetFor(
   { id = part.id, alter = (command) => command, look = lookAround }: Alterations
 ): ScenarioTarget {
   const commands = [...part.commands, ...part.outages];
+  const faults = Object.fromEntries(
+    Object.entries(APP_FAULTS).filter(([name]) =>
+      part.outages.some((outage) => outage.name === name)
+    )
+  );
   return rehearsedOnce(
     systemTarget<ProductHarness>({
       id,
@@ -305,11 +315,8 @@ function targetFor(
       ),
       actions: untriedFirst(commands).map(alter),
       overlapping: part.commands.map(({ name }) => name),
-      faults: Object.fromEntries(
-        Object.entries(APP_FAULTS).filter(([name]) =>
-          part.outages.some((outage) => outage.name === name)
-        )
-      ),
+      faults,
+      watchFaults: watchOutages(Object.keys(faults)),
       invariants: part.invariants,
       inputs: startingAs(part.starts),
       prepare: prepareJourney,

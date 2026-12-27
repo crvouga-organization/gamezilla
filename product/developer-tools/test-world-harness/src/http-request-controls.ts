@@ -2,6 +2,11 @@ import type { ServerHttp } from '@product/app-module-shared/sync';
 import { requestMethod, requestPath } from './http-request';
 
 type Outcome = 'hold' | 'fail';
+type Rule = {
+  readonly outcome: Outcome;
+  readonly applied?: () => void;
+};
+type RequestControl = Outcome | Rule | null;
 type Pending = { readonly finish: (failed: boolean) => void };
 type Pendings = Map<string, Set<Pending>>;
 
@@ -13,7 +18,7 @@ const key = (actor: string, method: string, path: string) =>
   `${actor}:${method}:${path}`;
 
 function matchingRule(
-  rules: ReadonlyMap<string, Outcome>,
+  rules: ReadonlyMap<string, Rule>,
   id: string
 ): string | undefined {
   if (rules.has(id)) return id;
@@ -29,6 +34,7 @@ function holdUntilReleased(args: {
   readonly rule: string;
   readonly signal: AbortSignal | null;
   readonly send: () => Promise<Response>;
+  readonly applied: Rule['applied'];
 }): Promise<Response> {
   const { pending, rule, signal, send } = args;
   return new Promise<Response>((resolve, reject) => {
@@ -55,11 +61,30 @@ function holdUntilReleased(args: {
     signal?.addEventListener('abort', abort, { once: true });
     held.add(item);
     pending.set(rule, held);
+    args.applied?.();
   });
 }
 
+function setRule(
+  rules: Map<string, Rule>,
+  pending: Pendings,
+  id: string,
+  control: RequestControl
+): void {
+  const rule = typeof control === 'string' ? { outcome: control } : control;
+  if (rule === null) rules.delete(id);
+  else rules.set(id, rule);
+  if (rule?.outcome === 'hold') return;
+  const held = pending.get(id);
+  pending.delete(id);
+  for (const item of held ?? []) {
+    item.finish(rule !== null);
+    rule?.applied?.();
+  }
+}
+
 export function createHttpRequestControls() {
-  const rules = new Map<string, Outcome>();
+  const rules = new Map<string, Rule>();
   const rewrites = new Map<string, (request: Request) => Promise<Request>>();
   const pending: Pendings = new Map();
   return {
@@ -73,14 +98,8 @@ export function createHttpRequestControls() {
       if (transform === null) rewrites.delete(id);
       else rewrites.set(id, transform);
     },
-    set(actor: string, method: string, path: string, outcome: Outcome | null) {
-      const id = key(actor, method, path);
-      if (outcome === null) rules.delete(id);
-      else rules.set(id, outcome);
-      if (outcome === 'hold') return;
-      const held = pending.get(id);
-      pending.delete(id);
-      for (const item of held ?? []) item.finish(outcome === 'fail');
+    set(actor: string, method: string, path: string, control: RequestControl) {
+      setRule(rules, pending, key(actor, method, path), control);
     },
     dropHeld(actor: string) {
       for (const [id, held] of [...pending]) {
@@ -101,13 +120,17 @@ export function createHttpRequestControls() {
               );
         };
         const rule = matchingRule(rules, id);
-        const outcome = rule === undefined ? undefined : rules.get(rule);
-        if (rule === undefined || outcome === undefined) return send();
-        if (outcome === 'fail') return Promise.resolve(failure());
+        const match = rule === undefined ? undefined : rules.get(rule);
+        if (rule === undefined || match === undefined) return send();
+        if (match.outcome === 'fail') {
+          match.applied?.();
+          return Promise.resolve(failure());
+        }
         return holdUntilReleased({
           pending,
           rule,
           send,
+          applied: match.applied,
           signal:
             init?.signal ?? (input instanceof Request ? input.signal : null),
         });

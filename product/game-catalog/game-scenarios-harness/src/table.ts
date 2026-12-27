@@ -41,13 +41,13 @@ export type Attempt = {
   readonly before: string;
   readonly after: string;
   readonly added: number;
+  readonly decision: string;
   readonly prediction: string;
 };
 
 type Undo = {
   readonly expected: Ply;
-  readonly shown: Pick<GameSession, 'fen' | 'turn'>;
-  readonly moves: readonly string[];
+  readonly shown: Pick<GameSession, 'fen' | 'turn' | 'moves'>;
 };
 
 type DrawAnswer = {

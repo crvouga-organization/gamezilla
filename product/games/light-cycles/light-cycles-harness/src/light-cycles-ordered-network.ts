@@ -32,6 +32,16 @@ export type OrderedNetworkTap = (
 
 export type OrderedNetwork = Network & {
   readonly queued: () => number;
+  readonly onNextDelay: (
+    keys: readonly FlowKey[],
+    previous: NetworkFaults,
+    fired: () => void
+  ) => void;
+};
+
+type DelayWatch = {
+  readonly previous: NetworkFaults;
+  readonly fire: () => void;
 };
 
 type OrderedCore = {
@@ -43,6 +53,7 @@ type OrderedCore = {
   readonly held: Set<FlowKey>;
   readonly flows: Map<FlowKey, Flow>;
   readonly overrides: Map<FlowKey, Partial<NetworkFaults>>;
+  readonly nextDelay: Map<FlowKey, DelayWatch>;
   defaults: NetworkFaults;
   delivering: number;
 };
@@ -75,6 +86,7 @@ function newOrderedCore(session: Session, tap: OrderedNetworkTap): OrderedCore {
     held: new Set(),
     flows: new Map(),
     overrides: new Map(),
+    nextDelay: new Map(),
     defaults: RELIABLE_NETWORK,
     delivering: 0,
   };
@@ -87,9 +99,11 @@ function faultsOf(core: OrderedCore, key?: FlowKey): NetworkFaults {
   };
 }
 
-function delayOf(core: OrderedCore, key: FlowKey): number {
-  const { latencyMeanMs, latencyJitterMs } = faultsOf(core, key);
-  const jitter = Math.floor((core.random.next() * 2 - 1) * latencyJitterMs);
+function delayOf(
+  { latencyMeanMs, latencyJitterMs }: NetworkFaults,
+  sample: number
+): number {
+  const jitter = Math.floor((sample * 2 - 1) * latencyJitterMs);
   return Math.max(0, latencyMeanMs + jitter);
 }
 
@@ -182,10 +196,13 @@ function sendFrame(
   if (core.partitioned.has(edge(from, to))) return;
   const key = opts?.key ?? edge(from, to);
   const flow = flowOf(core, key);
-  const at = Math.max(
-    core.scheduler.clock.now() + delayOf(core, key),
-    flow.lastAt
-  );
+  const now = core.scheduler.clock.now();
+  const sample = core.random.next();
+  const due = (faults: NetworkFaults) =>
+    Math.max(now + delayOf(faults, sample), flow.lastAt);
+  const at = due(faultsOf(core, key));
+  const watch = core.nextDelay.get(key);
+  if (watch && at > now && at !== due(watch.previous)) watch.fire();
   flow.lastAt = at;
   flow.frames.push({ from, to, payload, at });
   if (!flow.pumping) pump(core, key, flow);
@@ -212,6 +229,13 @@ export function orderedNetwork(
 ): OrderedNetwork {
   const core = newOrderedCore(session, tap);
   return {
+    onNextDelay(keys, previous, fired) {
+      const fire = () => {
+        for (const key of keys) core.nextDelay.delete(key);
+        fired();
+      };
+      for (const key of keys) core.nextDelay.set(key, { previous, fire });
+    },
     register: (id, deliver) => {
       core.endpoints.set(id, deliver);
     },
@@ -240,8 +264,13 @@ export function orderedNetwork(
     faults: (key) => faultsOf(core, key),
     setFaults: (partial, key) => setFaultsOf(core, partial, key),
     clearFaults: (key) => {
-      if (key === undefined) core.overrides.clear();
-      else core.overrides.delete(key);
+      if (key === undefined) {
+        core.overrides.clear();
+        core.nextDelay.clear();
+      } else {
+        core.overrides.delete(key);
+        core.nextDelay.delete(key);
+      }
     },
     inFlight: () => dueCount(core),
     lostSinceRegistered: () => 0,

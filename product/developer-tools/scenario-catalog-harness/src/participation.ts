@@ -1,4 +1,5 @@
 import type { ScenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
+import { faultsFor } from '@platform/regression-testing-harness/scenario-catalog';
 import * as z from 'zod';
 
 const EXCLUDED = z.object({
@@ -7,6 +8,7 @@ const EXCLUDED = z.object({
 });
 
 const PARTICIPATION = z.object({
+  withoutFaults: z.record(z.string(), EXCLUDED),
   rules: z.record(z.string(), EXCLUDED),
   systems: z.record(
     z.string(),
@@ -83,11 +85,7 @@ function boundaryProblems(
     catalogs.flatMap(({ targets: known, faults }) =>
       Object.entries(known).map(([id, target]) => [
         id,
-        new Set(
-          faults
-            .filter(({ action }) => target.faults.includes(action))
-            .map(({ fault }) => fault)
-        ),
+        new Set(faultsFor(id, target.faults, faults).map(({ fault }) => fault)),
       ])
     )
   );
@@ -179,6 +177,16 @@ function unexploredRules(
   ];
 }
 
+export function faultFreeTargets(
+  catalogs: readonly ScenarioCatalog[]
+): string[] {
+  return catalogs.flatMap(({ targets }) =>
+    Object.entries(targets).flatMap(([id, target]) =>
+      target.faults.length === 0 && target.networks.length === 0 ? [id] : []
+    )
+  );
+}
+
 export function participationProblems(
   participation: Participation,
   facts: RepositoryFacts,
@@ -189,8 +197,13 @@ export function participationProblems(
       Object.values(targets).map(({ system }) => system)
     )
   );
-  const { systems, commands, boundaries, rules } = participation;
+  const { systems, commands, boundaries, rules, withoutFaults } = participation;
   return [
+    ...unlisted(
+      faultFreeTargets(catalogs),
+      withoutFaults,
+      'inject a fault or explain why this target has no failure boundary and name its test'
+    ),
     ...unexploredRules(participation, facts, catalogs),
     ...unlisted(
       facts.systems,
@@ -208,7 +221,7 @@ export function participationProblems(
       'name the faults that explore it, or say why none can and what checks it instead'
     ),
     ...missingChecks(
-      { ...rules, ...systems, ...commands, ...boundaries },
+      { ...rules, ...systems, ...commands, ...boundaries, ...withoutFaults },
       facts.exists
     ),
     ...Object.entries(systems).flatMap(([path, entry]) =>

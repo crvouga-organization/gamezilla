@@ -45,6 +45,7 @@ const INVARIANT = z.object({
 });
 
 const FAULT = z.object({
+  appliesTo: z.array(z.string()).min(1).optional(),
   action: z.string(),
   fault: z.string(),
   boundary: z.string(),
@@ -69,6 +70,7 @@ const CATALOG = z.object({
 });
 
 const COVERED = z.object({
+  faults: z.array(FAULT).default([]),
   targets: z.record(
     z.string(),
     z.object({
@@ -91,7 +93,11 @@ const COVERED = z.object({
   ),
   invariants: z.record(
     z.string(),
-    z.object({ timing: z.string(), severity: z.string() })
+    z.object({
+      timing: z.string(),
+      severity: z.string(),
+      trust: z.string().optional(),
+    })
   ),
   regressions: z.record(
     z.string(),

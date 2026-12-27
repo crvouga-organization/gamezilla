@@ -200,5 +200,8 @@ test.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
     await expect(
       exploreWithinBounds({ ...target, maxSteps: invalid }, budget)
     ).rejects.toThrow('steps');
+    await expect(
+      exploreWithinBounds(target, { ...budget, faultProbeSteps: invalid })
+    ).rejects.toThrow('fault probe');
   }
 );

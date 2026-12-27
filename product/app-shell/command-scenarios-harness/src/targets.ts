@@ -1,4 +1,5 @@
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   ScenarioProbe,
   SystemDefinition,
@@ -7,21 +8,24 @@ import {
   type SystemTarget,
   systemTarget,
 } from '@platform/deterministic-scenario-shared/system-target';
-import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type {
+  FaultSpec,
+  ScenarioTarget,
+} from '@platform/deterministic-scenario-shared/target';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { Gen } from '@platform/test-runtime-shared/gen';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import {
   acceptsStep,
-  COMMAND_FAULTS,
   COMMAND_STEPS,
   COURSE_ACTIONS,
   comeBack,
   FAULT_ACTIONS,
   PROOF_ACTIONS,
-  PROOF_FAULTS,
   RIGHTS_COMMANDS,
+  savesOf,
+  watchProofs,
 } from './actions';
 import { oneOf } from './arguments';
 import { COMMANDS, isUnfinished } from './commands';
@@ -36,7 +40,59 @@ import type { Parts } from './stage';
 import { nowOn, PRODUCTION_PARTS } from './stage';
 import { START_MS, startingPoint } from './starting-point';
 import type { Delivery, World } from './world';
-import { openWorld } from './world';
+import { canStopRetry, openWorld } from './world';
+
+const COMMAND_FAULTS: Readonly<Record<string, FaultSpec>> = {
+  arrivesAgain: {
+    fault: 'message-reordering',
+    boundary: 'app to server',
+    level: 'ordinary',
+    contract:
+      'A request that the app gave up on can still arrive, after later requests of the same and of other devices.',
+  },
+  nextRequestArrivesTwice: {
+    fault: 'message-duplication',
+    boundary: 'app to server',
+    level: 'ordinary',
+    contract:
+      'The app sends a request again while the first one is still being handled.',
+  },
+  nextAnswerIsLost: {
+    fault: 'delayed-acknowledgement',
+    boundary: 'server to database',
+    level: 'ordinary',
+    contract:
+      'The connection to the database can break after a commit and before its answer.',
+  },
+  nextCommitIsRefused: {
+    fault: 'transaction-failure',
+    boundary: 'server to database',
+    level: 'ordinary',
+    contract:
+      'The database can refuse a commit because of another transaction, which has to be repeated.',
+  },
+  nextStatementMeetsDeadlock: {
+    fault: 'transaction-failure',
+    boundary: 'server to database',
+    level: 'harsh',
+    contract:
+      'The database can end a transaction at any statement to resolve a deadlock.',
+  },
+  nextWorkerStops: {
+    fault: 'process-restart',
+    boundary: 'server',
+    level: 'harsh',
+    contract:
+      'The platform can stop a worker waiting for the database, including after a commit or on a retry. The app sends the request again.',
+  },
+  backgroundRoundStops: {
+    fault: 'process-restart',
+    boundary: 'server',
+    level: 'harsh',
+    contract:
+      'The platform can stop a background round whenever it waits for the database, and a later round goes on.',
+  },
+};
 
 type CommandArgs = { readonly leaver: string | null };
 
@@ -85,6 +141,7 @@ function observe(world: World): Observation {
     last: last?.kind ?? 'none',
     answer: verdict?.code ?? verdict?.status ?? 'none',
     trouble: memory.next.kind,
+    struck: last?.struck ? last.trouble : 'none',
     offline: offline.size,
     waiting: [...offline.values()].flat().length,
     gone: gone.size,
@@ -223,6 +280,36 @@ function within(
   });
 }
 
+function canArmWorkerStop(
+  { memory }: World,
+  { action, args }: ScenarioStep
+): boolean {
+  if (action !== COMMAND_STEPS.nextWorkerStops.name) return true;
+  return args[0] === 'retry'
+    ? canStopRetry(memory.next)
+    : memory.next.kind === 'none';
+}
+
+function watchCommandFaults(world: World) {
+  const armed = world.memory.next.kind !== 'none';
+  const finish = world.faults.watch(...Object.keys(COMMAND_FAULTS));
+  return () => {
+    for (const index of savesOf(world).keys())
+      world.faults.visit('arrivesAgain', [index], false, 'after');
+    const sites = finish();
+    if (!armed) return sites;
+    return Object.fromEntries(
+      Object.entries(sites).map(([name, choices]) => [
+        name,
+        choices.filter(
+          ({ fired, phase, placement }) =>
+            fired || phase === 'retry' || placement !== 'before'
+        ),
+      ])
+    );
+  };
+}
+
 export function everybodyTarget(scope: Scope = {}): SystemTarget<World> {
   const { parts = PRODUCTION_PARTS, leaver } = scope;
   return within(scope, {
@@ -264,7 +351,9 @@ export function everybodyTarget(scope: Scope = {}): SystemTarget<World> {
     }),
     overlapping: [...COMMANDS.keys()],
     faults: COMMAND_FAULTS,
+    watchFaults: watchCommandFaults,
     invariants: COMMAND_INVARIANTS,
+    enabled: canArmWorkerStop,
     accepts: acceptsStep,
     observe,
     settle: comeToRest,
@@ -280,7 +369,7 @@ export function rightsTarget(scope: Scope = {}): SystemTarget<World> {
     title: 'Who may send which command',
     domain: 'auth',
     sources: FEATURES,
-    mechanisms: ['property-based', 'model-based'],
+    mechanisms: ['property-based', 'model-based', 'fault-injection'],
     simulation: SIMULATION,
     system: defineSystem<World, CommandArgs>({
       name: 'commands.rights',
@@ -290,8 +379,18 @@ export function rightsTarget(scope: Scope = {}): SystemTarget<World> {
         openWorld(session, { point: await startingPoint(), parts }, leaver),
       actions: [...RIGHTS_COMMANDS, ...PROOF_ACTIONS],
     }),
-    faults: PROOF_FAULTS,
+    faults: {
+      asksWithASignInFromTheFuture: {
+        fault: 'clock-skew',
+        boundary: 'sign-in to server',
+        level: 'extreme',
+        contract:
+          'The clock that dates a sign-in can run ahead of the clock that checks it.',
+      },
+    },
+    watchFaults: watchProofs,
     invariants: RIGHTS_INVARIANTS,
+    settle: ({ surface }) => workInBackground(surface, NO_TROUBLE),
     accepts: acceptsStep,
     observe,
     maxSteps: 16,

@@ -16,8 +16,9 @@ import { seen } from './space-world';
 
 type AboutSomebody = {
   readonly name: string;
-  readonly weight: number;
+  readonly weight: number | ((world: SpaceWorld) => number);
   readonly people?: readonly string[];
+  readonly prefer?: (world: SpaceWorld, person: string) => boolean;
   readonly suits: (world: SpaceWorld, person: string) => boolean;
   readonly act: (world: SpaceWorld, person: string) => Promise<void> | void;
 };
@@ -30,7 +31,13 @@ function aboutSomebody(spec: AboutSomebody): Action<SpaceWorld, [string]> {
     name,
     weight,
     enabled: (world) => suited(world).length > 0,
-    sample: (world) => oneOf(suited(world)),
+    sample: (world) => {
+      const choices = suited(world);
+      const preferred = choices.filter((person) =>
+        spec.prefer?.(world, person)
+      );
+      return oneOf(preferred.length > 0 ? preferred : choices);
+    },
     act,
   });
 }
@@ -58,9 +65,19 @@ function leaving({ changes }: SpaceWorld, person: string): SavedChange {
   return { person, deed: 'left', run: changes.leave };
 }
 
+function departureInFlight(world: SpaceWorld, person: string): boolean {
+  const saves = world.record.shutOutBy(person) ?? [];
+  return (
+    world.calls.late() > 0 &&
+    saves.some((save) => seen(world).undelivered.has(save))
+  );
+}
+
 const joinSpace = aboutSomebody({
   name: 'joinSpace',
-  weight: 4,
+  weight: (world) =>
+    GUESTS.some((person) => departureInFlight(world, person)) ? 24 : 4,
+  prefer: departureInFlight,
   suits: ownChoice('out', 'listed'),
   act: async (world, person) => {
     await world.server.save(person, [joining(world, person)]);
@@ -91,7 +108,7 @@ const changeMindAtOnce = aboutSomebody({
 
 const removePerson = aboutSomebody({
   name: 'removePerson',
-  weight: 3,
+  weight: ({ calls }) => (calls.expected() === 'arrives late' ? 12 : 3),
   suits: whileOpen('out', 'listed', 'in'),
   act: async ({ server, changes }, person) => {
     await server.save(HOST, [

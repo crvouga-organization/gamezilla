@@ -52,3 +52,30 @@ test('a wildcard rule applies only to the actor it was set for', async () => {
     200
   );
 });
+
+test('a request fault fires only if a matching request is held or failed', async () => {
+  const controls = createHttpRequestControls();
+  const http = controls.wrap('alice', backend().http);
+  const seen: string[] = [];
+  const path = '/api/mutations';
+  controls.set('alice', 'POST', path, {
+    outcome: 'hold',
+    applied: () => seen.push('held'),
+  });
+  await http(path);
+  await expect(
+    http(path, { method: 'POST', signal: AbortSignal.abort() })
+  ).rejects.toMatchObject({ name: 'AbortError' });
+  expect(seen).toEqual([]);
+  const pending = http(path, { method: 'POST' });
+  expect(seen).toEqual(['held']);
+  controls.set('alice', 'POST', path, {
+    outcome: 'fail',
+    applied: () => seen.push('failed'),
+  });
+  expect((await pending).status).toBe(503);
+  expect((await http(path, { method: 'POST' })).status).toBe(503);
+  controls.set('alice', 'POST', path, null);
+  await http(path, { method: 'POST' });
+  expect(seen).toEqual(['held', 'failed', 'failed']);
+});

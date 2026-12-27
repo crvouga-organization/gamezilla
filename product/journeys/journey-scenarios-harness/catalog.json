@@ -151,7 +151,10 @@
         "reopenApp",
         "teamStopsReceiving"
       ],
-      "invariants": ["feedback.delivered-once"]
+      "invariants": [
+        "feedback.accepted-reports-arrive",
+        "feedback.delivered-once"
+      ]
     },
     "journeys/people": {
       "title": "Several people sign in and out, and become and stop being friends",
@@ -422,6 +425,18 @@
       "severity": "medium",
       "evidence": "the device whose search is still loading",
       "basis": "product/search/search-harness/src/search-properties.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "feedback.accepted-reports-arrive": {
+      "contract": "After recovery the team gets every accepted bug report with its original description.",
+      "domain": "ui",
+      "guarantee": "recovery",
+      "scope": "accepted reports after connectivity, tracker and daily capacity recover",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "submitted descriptions and the reports attached to tracker issues, including repeats",
+      "basis": "product/feedback/specs/delivery.feature",
       "needs": [],
       "trust": "proven"
     },

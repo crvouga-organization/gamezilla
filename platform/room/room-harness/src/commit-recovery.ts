@@ -1,5 +1,6 @@
 import type { RoomCommandPayload } from '@platform/room-shared/types';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import type { RoomHarness } from './harness';
 
 export type QueuedRoomChange = {
@@ -31,6 +32,8 @@ export const stopAsRoomChangeCounts = defineAction<
     const original = storage.commitCommand;
     storage.commitCommand = async (topic, id, entries) => {
       await original.call(storage, topic, id, entries);
+      if (id === change.id)
+        s.kit.faultFired('stopAsRoomChangeCounts', [assertJsonValue(change)]);
       throw new InterruptedCommit('room stopped before confirming');
     };
     try {

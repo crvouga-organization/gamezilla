@@ -3,6 +3,10 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { HarnessClockBundle } from '@platform/clock-shared/harness-clock';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Message } from '@platform/message-shared/message';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
@@ -55,6 +59,7 @@ export type OnlineMatch = HarnessClockBundle & {
   readonly game: SimulationHarnessGame;
   readonly simulation: RegisteredSimulation;
   readonly fault: OnlineFault;
+  readonly faults: FaultRecorder;
   readonly seed: string;
   readonly engine: FixedStepSimulation<unknown, unknown>;
   readonly authority: SimulationAuthority<unknown, unknown>;
@@ -290,7 +295,7 @@ function join(match: OnlineMatch, side: GameSide | null, seat: number): void {
   const device: OnlineDevice = {
     name,
     side,
-    line: orderedLine(match, drawsFrom(seat + 1)),
+    line: orderedLine(match, drawsFrom(seat + 1), seat),
     unsettled: new Map(),
     news: { from: 0, to: 0 },
     replica: openReplica(match, { name, side }),
@@ -327,6 +332,7 @@ export function openOnlineMatch(
     game,
     simulation,
     fault,
+    faults: createFaultRecorder(),
     seed,
     engine,
     authority: openAuthority(

@@ -364,6 +364,7 @@ function reportingApi(me: Me) {
     send: () => send(me),
     sendSaying: (text: string) => sendSaying(me, text),
     sendMany: (count: number) => sendMany(me, count),
+    submitted: (): readonly string[] => me.sent.slice(),
     kept: (): readonly string[] =>
       screen.waiting() === 0 ? [] : me.sent.slice(-screen.waiting()),
     type: (text: string) => typeText(me, text),

@@ -1,4 +1,9 @@
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import {
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
+import { CONFLICTS_IN_A_ROW } from './command-faults';
 import { Outage } from './outage';
 import type { Travel } from './travel';
 
@@ -21,30 +26,67 @@ export type ServerSaves = {
   readonly expect: (
     kind: Saver['kind'],
     trouble: SaveTrouble,
-    times: number
+    times: number,
+    at?: number
   ) => void;
   readonly expected: () => SaveTrouble | null;
   readonly calm: () => void;
 };
 
-type Expected = {
-  readonly kind: Saver['kind'];
-  readonly trouble: SaveTrouble;
-  readonly times: number;
-};
+const ACTIONS = {
+  command: {
+    conflicts: 'nextSavesConflict',
+    fails: 'nextSaveFails',
+    'loses its answer': 'nextSaveLosesItsAnswer',
+  },
+  delivery: {
+    conflicts: 'nextDeliveriesConflict',
+    fails: 'nextDeliveryFails',
+    'loses its answer': 'nextDeliveryLosesItsAnswer',
+  },
+} as const;
 
-type SaveState = {
-  saver: Saver | null;
-  open: boolean;
-  expected: Expected | null;
-};
+function saveChoice(kind: Saver['kind'], trouble: SaveTrouble, times = 1) {
+  return {
+    action: ACTIONS[kind][trouble],
+    args: trouble === 'conflicts' ? [times] : [],
+    phase: trouble === 'loses its answer' ? 'before-ack' : 'before-commit',
+  } as const;
+}
 
-function takeTrouble(state: SaveState): SaveTrouble | null {
-  const { expected, saver } = state;
-  if (expected === null || saver?.kind !== expected.kind) return null;
-  state.expected =
-    expected.times > 1 ? { ...expected, times: expected.times - 1 } : null;
-  return expected.trouble;
+function saveFaults(faults: FaultRecorder) {
+  const slot = createFaultSlot<{ kind: Saver['kind']; trouble: SaveTrouble }>(
+    faults
+  );
+  return {
+    expect(
+      kind: Saver['kind'],
+      trouble: SaveTrouble,
+      times: number,
+      at?: number
+    ) {
+      slot.expect(
+        { kind, trouble },
+        saveChoice(kind, trouble, times),
+        at,
+        times
+      );
+    },
+    expected: () => slot.pending()?.trouble ?? null,
+    calm: slot.calm,
+    take(saver: Saver | null) {
+      if (!saver) return null;
+      if (!slot.pending())
+        slot.offer(saver.kind, [
+          saveChoice(saver.kind, 'fails'),
+          saveChoice(saver.kind, 'loses its answer'),
+          ...CONFLICTS_IN_A_ROW.map((times) =>
+            saveChoice(saver.kind, 'conflicts', times)
+          ),
+        ]);
+      return slot.take(slot.pending()?.kind === saver.kind);
+    },
+  };
 }
 
 function conflict(): Outage {
@@ -57,14 +99,21 @@ function connectionLost(): Outage {
   return new Outage('the connection to the database was lost');
 }
 
-export function createServerSaves(args: {
+type SavePorts = {
   readonly db: SqlClient;
   readonly travel: Travel;
+  readonly faults: FaultRecorder;
   readonly witness: SaveWitness;
   readonly saved: () => void;
-}): ServerSaves {
+};
+
+export function createServerSaves(args: SavePorts): ServerSaves {
   const { db, travel, witness, saved } = args;
-  const state: SaveState = { saver: null, open: false, expected: null };
+  const state: { saver: Saver | null; open: boolean } = {
+    saver: null,
+    open: false,
+  };
+  const plan = saveFaults(args.faults);
   const transaction: SqlClient['transaction'] = async (body, mode) => {
     if (mode === 'read-only-snapshot') return db.transaction(body, mode);
     await travel.turn();
@@ -73,9 +122,13 @@ export function createServerSaves(args: {
       state.open = true;
       try {
         const done = await body(tx);
-        const trouble = takeTrouble(state);
-        if (trouble === 'conflicts') throw conflict();
-        if (trouble === 'fails') throw connectionLost();
+        const trouble = plan.take(state.saver);
+        if (trouble && trouble.value.trouble !== 'loses its answer') {
+          trouble.fire();
+          throw trouble.value.trouble === 'conflicts'
+            ? conflict()
+            : connectionLost();
+        }
         const { saver } = state;
         const tell = saver === null ? null : await witness(tx, saver);
         return { done, trouble, tell };
@@ -85,7 +138,10 @@ export function createServerSaves(args: {
     }, mode);
     tell?.();
     saved();
-    if (trouble === 'loses its answer') throw connectionLost();
+    if (trouble) {
+      trouble.fire();
+      throw connectionLost();
+    }
     return done;
   };
   return {
@@ -101,12 +157,8 @@ export function createServerSaves(args: {
       state.saver = saver;
     },
     isOpen: () => state.open,
-    expect: (kind, trouble, times) => {
-      state.expected = { kind, trouble, times };
-    },
-    expected: () => state.expected?.trouble ?? null,
-    calm: () => {
-      state.expected = null;
-    },
+    expect: plan.expect,
+    expected: plan.expected,
+    calm: plan.calm,
   };
 }

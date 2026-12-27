@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import type { ServerStop } from '@platform/sql-client-harness/server-trouble';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import type { HarnessBillingProvider } from '@product/test-world-harness/billing';
@@ -200,12 +201,16 @@ export const AT_PROVIDER_ACTIONS = [
   manage('refund', (world, person) => (hasPaid(world, person) ? 5 : 0), refund),
 ] as const;
 
-async function arrive(world: MembershipWorld, notice: Notice): Promise<void> {
+async function arrive(
+  world: MembershipWorld,
+  notice: Notice,
+  repeat?: number
+): Promise<void> {
   const { notices } = world;
   await undertake(world, placeOf(notice), async () => {
     const repeated = notices.handled.includes(notice);
     const cutShort = notices.cutShort.has(notice);
-    const handled = await deliver(world, notice);
+    const handled = await deliver(world, notice, repeat);
     return { kind: 'notice', notice, handled, repeated, cutShort };
   });
 }
@@ -269,12 +274,19 @@ export const EVENTS = [
     act: async (world, back) => {
       const { handled } = world.notices;
       const notice = handled.at(-1 - (back % Math.max(1, handled.length)));
-      if (notice !== undefined) await arrive(world, notice);
+      if (notice !== undefined) await arrive(world, notice, back);
     },
   }),
 ] as const;
 
 type Outage = { readonly provider: ProviderId; readonly down: boolean };
+
+export function outages({ calls, nodes }: MembershipWorld): Outage[] {
+  return PROVIDER_IDS.flatMap((provider) => {
+    const node = nodes.get(provider);
+    return node ? [{ provider, down: !calls.down.has(node.netNode) }] : [];
+  });
+}
 
 export const TROUBLE = [
   defineAction<MembershipWorld, [boolean]>({
@@ -304,15 +316,7 @@ export const TROUBLE = [
   defineAction<MembershipWorld, [Outage]>({
     name: 'providerUnreachable',
     weight: 2,
-    sample: ({ calls, nodes }) =>
-      gen(
-        fc
-          .constantFrom(...PROVIDER_IDS.filter((id) => nodes.get(id)))
-          .map((provider) => ({
-            provider,
-            down: !calls.down.has(nodes.get(provider)?.netNode ?? ''),
-          }))
-      ),
+    sample: (world) => gen(fc.constantFrom(...outages(world))),
     act: ({ calls, nodes }, { provider, down }) => {
       const place = nodes.get(provider)?.netNode;
       if (place === undefined) return;
@@ -320,10 +324,10 @@ export const TROUBLE = [
       else calls.down.delete(place);
     },
   }),
-  defineAction<MembershipWorld, [number]>({
+  defineAction<MembershipWorld, ServerStop>({
     name: 'serverStops',
     weight: 3,
     sample: () => gen(fc.integer({ min: 1, max: 24 })),
-    act: ({ stops }, statement) => stops.stopAt(statement),
+    act: ({ stops }, ...stop) => stops.stopAt(...stop),
   }),
 ] as const;

@@ -3,7 +3,13 @@ import type { BrokerPort } from '@platform/sql-client-sqlite-web-shared/broker-c
 import { isSqlOwnerCapacityError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import { persistImage } from './owners';
 import type { SqlClientWebState } from './types';
-import { HARNESS_DB_NAME, nextRpcId, requireBroker, requireTab } from './types';
+import {
+  HARNESS_DB_NAME,
+  nextRpcId,
+  requireBroker,
+  requireStore,
+  requireTab,
+} from './types';
 
 export function tabPort(tabId: string): BrokerPort {
   return { id: tabId, postMessage: () => undefined };
@@ -46,12 +52,17 @@ export async function ensureOwnerClient(
   if (elected === null) return null;
   const tab = requireTab(state, elected);
   if (!tab.open) {
+    const destructiveOpen =
+      state.appliedEpoch !== state.epoch ||
+      (state.backend === 'web-harness-opfs' && requireStore(state).corrupt);
     try {
       await tab.runtime.open();
     } catch (error) {
       if (isSqlOwnerCapacityError(error)) return null;
       throw error;
     }
+    if (destructiveOpen) state.expected.clear();
+    state.appliedEpoch = state.epoch;
     tab.open = true;
     persistImage(state, tab.runtime.getClient());
   }

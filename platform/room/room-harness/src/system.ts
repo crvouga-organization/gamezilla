@@ -2,9 +2,10 @@ import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-c
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type { ScenarioSetup } from '@platform/deterministic-scenario-shared/scenario';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
-import type {
-  SystemDefinition,
-  SystemInvariant,
+import {
+  combineFaults,
+  type SystemDefinition,
+  type SystemInvariant,
 } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
@@ -19,7 +20,13 @@ import {
   roomSystemCatalog,
 } from './boot';
 import { stopAsRoomChangeCounts } from './commit-recovery';
-import { CONNECTION_FAULTS, observeConnections } from './connection-faults';
+import {
+  CONNECTION_FAULTS,
+  DEVICE_INJECTIONS,
+  observeConnections,
+  watchConnectionFaults,
+  watchRoomInjections,
+} from './connection-faults';
 import { exampleApp } from './example-app-app';
 import {
   readMatchStatus,
@@ -28,7 +35,7 @@ import {
   readTurnedAway,
 } from './game-room';
 import type { RoomHarness } from './harness';
-import { hostileClient } from './hostile-client';
+import { hostileClient, hostileFrames } from './hostile-client';
 import { inSync, serverCrashed } from './observations';
 import { recoverAll } from './room-actions';
 import type { RoomApp } from './scenario-app';
@@ -253,6 +260,23 @@ export type RoomVariant = {
   readonly open?: () => BootRoomOpts;
 };
 
+const roomEnabled: NonNullable<SystemDefinition<RoomHarness>['enabled']> = (
+  { kit },
+  { action, args: [op] }
+) => {
+  if (
+    action !== 'domain' ||
+    typeof op !== 'object' ||
+    op === null ||
+    !('clientId' in op)
+  )
+    return true;
+  return (
+    typeof op['clientId'] === 'string' &&
+    kit.clients.get(op['clientId'])?.isCrashed() === false
+  );
+};
+
 export function roomDefinition(
   id: string,
   { name, app, open }: RoomVariant
@@ -282,6 +306,14 @@ export function roomDefinition(
     system,
     overlapping: ['domain'],
     faults: FAULTS,
+    enabled: roomEnabled,
+    watchFaults: combineFaults<RoomHarness>(
+      watchConnectionFaults,
+      watchRoomInjections<RoomHarness>({
+        ...DEVICE_INJECTIONS,
+        hostileClient: hostileFrames,
+      })
+    ),
     invariants: INVARIANTS,
     networks: {
       ordinary: [

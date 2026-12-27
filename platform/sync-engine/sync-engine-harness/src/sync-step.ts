@@ -8,9 +8,10 @@ import {
 import {
   AUTH_STATUSES,
   CORRUPTION_VARIANTS,
-  HARNESS_PBT_CRASH_EVENTS,
+  CRASH_EVENTS,
   HOLD_TRAFFIC,
   HTTP_FAULTS,
+  NETWORK_PROFILES,
   pubsubFaults,
   SCHEMA_VARIANTS,
   SKEW_MS_VALUES,
@@ -19,7 +20,6 @@ import {
 } from './catalog';
 import { exampleApp } from './example-app-app';
 import { notesAllWithColorQuery } from './hardening-fixtures';
-import { NETWORK_PROFILES } from './sync-actions';
 import { SHARED_NOTES } from './sync-writes';
 import { NOTES_ALL_TOPIC } from './topics';
 
@@ -44,13 +44,12 @@ const SECOND_VALUES: Readonly<Record<string, readonly unknown[]>> = {
   partition: ['sync'],
   pauseNetwork: HOLD_TRAFFIC,
   resumeNetwork: HOLD_TRAFFIC,
-  armHttpFault: HTTP_FAULTS,
-  armCrashAt: HARNESS_PBT_CRASH_EVENTS,
+
+  armCrashAt: CRASH_EVENTS,
   auth: AUTH_STATUSES,
   restartWithSchema: SCHEMA_VARIANTS,
   skew: SKEW_MS_VALUES,
   tamperLocalStorage: STORAGE_TAMPERS,
-  armStoragePressure: STORAGE_PRESSURES,
 };
 
 const MUTATIONS = [
@@ -110,6 +109,30 @@ const detail: CheckArgs = (args) =>
 const query: CheckArgs = (args) =>
   args.length === 2 && isOneOf(args[1], QUERIES);
 const DEVICE_ARGS: Readonly<Record<string, CheckArgs>> = {
+  armStoragePressure: (args) =>
+    (args.length === 2 && isOneOf(args[1], STORAGE_PRESSURES)) ||
+    (args.length === 3 &&
+      args[1] === 'tornTxnAfterStatement' &&
+      typeof args[2] === 'number' &&
+      Number.isSafeInteger(args[2]) &&
+      args[2] > 0),
+  armHttpFault: (args) => {
+    const fault = args[1];
+    if (args.length !== 2) return false;
+    if (
+      isMergeableArgs(fault) &&
+      fault['kind'] === 'failMutationsInsideTxnAfter'
+    ) {
+      const after = fault['after'];
+      return (
+        typeof after === 'number' &&
+        Number.isSafeInteger(after) &&
+        after >= 0 &&
+        Object.keys(fault).length === 2
+      );
+    }
+    return isOneOf(fault, HTTP_FAULTS);
+  },
   addPeerEngine: (args) => args.length === 2 && isNode(args[1]),
   tagNote: detail,
   colourNote: detail,

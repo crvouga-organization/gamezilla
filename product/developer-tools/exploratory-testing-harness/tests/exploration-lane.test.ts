@@ -1,11 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { readReplay } from '@platform/deterministic-scenario-shared/replay';
+import {
+  readReplay,
+  replayScenario,
+} from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { explorationInput } from '../src/exploration-input';
 import type { LaneAssignment } from '../src/exploration-lane';
 import { exploreLane } from '../src/exploration-lane';
 import type { LaneReport } from '../src/exploration-report';
 import { readLaneReport } from '../src/exploration-report';
+import { usableRegressions } from '../src/usable-corpus';
 import { OVERFILLED_GARAGE, SOUND_GARAGE } from './garage-target';
 
 const SHA = 'a'.repeat(40);
@@ -100,6 +105,38 @@ describe('one exploration lane', () => {
   });
 });
 
+test('a single new command after a passing regression reaches a deeper defect', async () => {
+  const target = {
+    ...OVERFILLED_GARAGE,
+    maxSteps: 1,
+    actions: OVERFILLED_GARAGE.actions.filter(({ name }) => name === 'enter'),
+  };
+  const enter = { action: 'enter', args: [] };
+  const regression: Scenario = {
+    target: target.id,
+    fidelity: 'in-process',
+    input: null,
+    seed: 995,
+    network: null,
+    decisions: null,
+    steps: [enter, enter, enter],
+  };
+  expect((await replayScenario(target, regression, null)).failure).toBeNull();
+  const { report } = await explore(target, { regressions: [regression] }, 2);
+  expect(report.targets[target.id]?.strategies['mutation']).toBeGreaterThan(0);
+  expect(report.findings).toHaveLength(1);
+  const { scenario } = readReplay(report.findings[0]);
+  expect(scenario.steps).toEqual([enter, enter, enter, enter]);
+  expect(
+    (await replayScenario(target, scenario, null)).failure?.invariant
+  ).toBe('garage.within-capacity');
+  expect(
+    (await replayScenario(SOUND_GARAGE, scenario, null)).failure
+  ).toBeNull();
+  const control = await explore(target, {}, 2);
+  expect(control.report.findings).toEqual([]);
+});
+
 describe('what earlier exploration left behind', () => {
   test('a candidate is reported again only while it still fails', async () => {
     const { report } = await explore(OVERFILLED_GARAGE, { input: SHORT_INPUT });
@@ -157,4 +194,27 @@ describe('what earlier exploration left behind', () => {
     expect(next.report.findings).toEqual([]);
     expect(next.report.corpus.length).toBe(report.corpus.length);
   });
+});
+
+test('a lane only branches from compatible in-process recordings with commands', () => {
+  const seed: Scenario = {
+    target: SOUND_GARAGE.id,
+    fidelity: 'in-process',
+    input: null,
+    seed: 7,
+    network: null,
+    decisions: null,
+    steps: [{ action: 'enter', args: [] }],
+  };
+  const seeds = usableRegressions(
+    [
+      seed,
+      { ...seed, steps: [] },
+      { ...seed, target: 'elsewhere' },
+      { ...seed, fidelity: 'localhost' },
+      { ...seed, steps: [{ action: 'removed', args: [] }] },
+    ],
+    [SOUND_GARAGE]
+  );
+  expect([...seeds.entries()]).toEqual([[seed.target, [seed]]]);
 });

@@ -1,4 +1,5 @@
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import { combineFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
@@ -9,12 +10,13 @@ import {
   CONNECTION_FAULTS,
   FAR_AWAY,
   observeConnections,
+  watchConnectionFaults,
 } from '@platform/room-harness/connection-faults';
 import { invariants } from '@platform/room-harness/observations';
 import { recoverAll } from '@platform/room-harness/room-actions';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { pauseRaceForEverybody } from '@product/game-session-harness/live-network-system';
-import { acceptsRaceStep, RACE_ACTIONS } from './race-actions';
+import { acceptsRaceStep, RACE_ACTIONS, watchRaceFaults } from './race-actions';
 import { RACE_INVARIANTS } from './race-invariants';
 import { RACE_PLAYERS, RACE_SIDES } from './race-record';
 import { RACE_RESOURCE_INVARIANTS } from './race-resource-invariants';
@@ -97,6 +99,10 @@ export function raceTarget(parts: RaceParts = {}): SystemTarget<RaceWorld> {
       'Three devices run the production live game client against the production room over in-memory sockets that keep order and fall silent after a loss. Screens refresh in virtual time.',
     system: raceSystemOf('live.games', parts),
     faults: FAULTS,
+    watchFaults: combineFaults<RaceWorld>(
+      watchConnectionFaults,
+      watchRaceFaults
+    ),
     invariants: [...RACE_INVARIANTS, ...RACE_RESOURCE_INVARIANTS],
     networks: { ordinary: [FAR_AWAY] },
     accepts: acceptsRaceStep,

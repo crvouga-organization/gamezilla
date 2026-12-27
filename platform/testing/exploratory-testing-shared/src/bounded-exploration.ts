@@ -7,7 +7,7 @@ import type { TargetTally } from './exploratory-campaign-state';
 import { tallyOf } from './exploratory-campaign-state';
 import type { ExploratoryFinding } from './exploratory-finding';
 import type { ExplorationStrategy } from './strategies';
-import { EXPLORATION_STRATEGIES } from './strategies';
+import { EXPLORATION_STRATEGIES, faultCoverage } from './strategies';
 
 export type ExplorationBounds = {
   readonly seed: string;
@@ -16,6 +16,7 @@ export type ExplorationBounds = {
   readonly strategies?: readonly ExplorationStrategy[];
   readonly auditShare?: number;
   readonly schedulesPerBase?: number;
+  readonly faultProbeSteps?: number;
   readonly minimizingReplays?: number;
 };
 
@@ -40,6 +41,48 @@ function findingText(finding: ExploratoryFinding): string {
   ].join('\n');
 }
 
+function faultProblems(target: ScenarioTarget, tally: TargetTally) {
+  const problems: string[] = [];
+  const {
+    withoutWork,
+    unmonitored,
+    unreached,
+    notFired,
+    unswept,
+    unsweptPhases,
+    uncheckedRecovery,
+  } = faultCoverage(
+    {
+      actions: target.actions.map(({ name }) => name),
+      networks: Object.keys(target.networks),
+      faults: target.actions.flatMap(({ name, fault }) =>
+        fault === null ? [] : [name]
+      ),
+    },
+    (feature) => tally.features.has(feature)
+  );
+  for (const fault of withoutWork)
+    problems.push(`${target.id}: no ordinary command followed ${fault}`);
+  for (const fault of unmonitored)
+    problems.push(`${target.id}: no injection monitor for ${fault}`);
+  for (const fault of unreached)
+    problems.push(`${target.id}: no injection site reached for ${fault}`);
+  for (const fault of notFired)
+    problems.push(`${target.id}: ${fault} never fired`);
+  for (const phase of unsweptPhases)
+    problems.push(`${target.id}: no confirmed sweep for ${phase}`);
+  for (const fault of unswept)
+    problems.push(`${target.id}: no confirmed sweep for ${fault}`);
+  if (
+    target.invariants.some(
+      (rule) => rule.timing === 'settled' && rule.trust === 'proven'
+    )
+  )
+    for (const name of uncheckedRecovery)
+      problems.push(`${target.id}: no checked recovery after ${name}`);
+  return problems;
+}
+
 function coverageProblems(
   target: ScenarioTarget,
   tally: TargetTally
@@ -51,6 +94,7 @@ function coverageProblems(
   for (const { name } of target.actions)
     if (!tally.features.has(performedFeature(name)))
       problems.push(`${target.id}: ${name} was never performed`);
+  problems.push(...faultProblems(target, tally));
   const proposed = tally.applied + tally.skipped;
   if (proposed > 0 && tally.skipped / proposed > SKIPPED_LIMIT)
     problems.push(
@@ -75,6 +119,8 @@ export async function exploreWithinBounds(
     target.maxSteps,
     'exploration needs a positive limit on steps'
   );
+  if (budget.faultProbeSteps !== undefined)
+    assert.positiveInteger(budget.faultProbeSteps, 'a fault probe needs work');
   const maxReplays = budget.minimizingReplays ?? MINIMIZING_REPLAYS;
   const state = await runExploratoryCampaign({
     targets: [target],
@@ -88,6 +134,7 @@ export async function exploreWithinBounds(
     maxShrinks: Math.min(MOST_SHRINKS, maxReplays),
     auditShare: budget.auditShare ?? AUDIT_SHARE,
     schedulesPerBase: budget.schedulesPerBase ?? SCHEDULES_PER_BASE,
+    faultProbeSteps: budget.faultProbeSteps,
     corpus: [],
     coverage: new Map(),
     known: new Set(),

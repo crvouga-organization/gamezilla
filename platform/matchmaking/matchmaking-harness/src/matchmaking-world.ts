@@ -67,6 +67,7 @@ export type MatchmakingWorld = {
     leavePerson: string | null;
     update: UpdateFormulasResult | null;
     updatePerson: string | null;
+    redelivered: number;
     offline: boolean;
     http: { status: number; body: unknown } | null;
   };
@@ -210,6 +211,7 @@ export async function startMatchmaking(
       leavePerson: null,
       update: null,
       updatePerson: null,
+      redelivered: 0,
       offline: false,
       http: null,
     },

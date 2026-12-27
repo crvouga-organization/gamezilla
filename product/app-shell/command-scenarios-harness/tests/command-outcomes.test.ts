@@ -1,0 +1,346 @@
+import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
+import {
+  createPostgresCluster,
+  scheduleOn,
+} from '@platform/storage-scenarios-harness/postgres-cluster';
+import { waitQuiescence } from '@platform/test-runtime-shared/idle';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { connectionTo, contentsOf, NO_TROUBLE, rowsOf } from '../src/database';
+import {
+  type Answer,
+  type Envelope,
+  inVirtualTime,
+  saving,
+  tokenOf,
+  verdictsIn,
+} from '../src/product-server';
+import {
+  elsewhere,
+  onStage,
+  type Parts,
+  PRODUCTION_PARTS,
+  type Setting,
+  type Stage,
+} from '../src/stage';
+import { START_MS, signIn, startingPoint } from '../src/starting-point';
+import { deviceNamed } from '../src/world';
+import { withTampering } from './tampered-connection';
+
+type App = Setting & Stage;
+
+async function withApp<T>(
+  run: (app: App) => Promise<T>,
+  parts: Parts = PRODUCTION_PARTS
+) {
+  const point = await startingPoint();
+  const image = {
+    database: point.image,
+    rooms: point.rooms,
+    files: point.files,
+  };
+  return elsewhere({ point, parts }, { image, startMs: START_MS }, (stage) =>
+    run({ ...stage, point, parts })
+  );
+}
+
+function command(
+  { session }: App,
+  name: string,
+  args: JsonValue,
+  { seq = 1001, person = 'ada' }: { seq?: number; person?: string } = {}
+): Envelope {
+  return {
+    id: session.ports.createId(),
+    name,
+    args: JSON.stringify(args),
+    clientId: 'app-on-' + person,
+    seq,
+    createdAt: new Date(session.ports.clock.now()).toISOString(),
+    originTraceparent: null,
+  };
+}
+
+function request(
+  app: App,
+  commands: readonly Envelope[],
+  person = 'ada',
+  proof = 0
+) {
+  const { id } = deviceNamed(app, person);
+  return saving({ id, token: tokenOf(person, proof) }, commands);
+}
+
+function send(app: App, ...commands: Envelope[]) {
+  return inVirtualTime(app.session, () =>
+    app.server.service.ask(request(app, commands))
+  );
+}
+
+function verdict(answer: Answer, sent: Envelope) {
+  expect(answer.status).toBe(200);
+  return present(verdictsIn(answer).get(sent.id), 'verdict for ' + sent.name);
+}
+
+const rename = {
+  spaceId: 'space-of-ada',
+  title: 'Garden room',
+  extra: 'unknown field',
+};
+
+test('stopping the worker on either side of COMMIT leaves different durable state', async () => {
+  await withApp(async ({ place: { database } }) => {
+    const title = () =>
+      rowsOf(database, 'spaces').get(rename.spaceId)?.['title'];
+    const original = title();
+    expect(original).not.toBe(rename.title);
+    for (const afterCommit of [false, true]) {
+      const { client, stopped, isStopped } = connectionTo(database, {
+        kind: 'worker stops',
+        at: 3,
+        afterCommit,
+      });
+      const saving = client.transaction((tx) =>
+        tx.run(
+          sql`UPDATE spaces SET title = ${rename.title} WHERE id = ${rename.spaceId}`
+        )
+      );
+      await Promise.race([saving, stopped]);
+      expect(isStopped()).toBe(true);
+      expect(title()).toBe(afterCommit ? rename.title : original);
+    }
+  });
+});
+
+test('an odd field can be accepted, while invalid text gets a refusal with a reason', async () => {
+  await withApp(async (app) => {
+    const spaces = () => rowsOf(app.place.database, 'spaces');
+    const before = spaces();
+    const invalid = command(app, 'renameSpace', {
+      ...rename,
+      title: 'bad\0title',
+    });
+    expect(verdict(await send(app, invalid), invalid)).toMatchObject({
+      status: 'rejected',
+      code: 'INVALID_ARGS',
+      message: expect.stringMatching(/\S/),
+    });
+    expect(spaces()).toEqual(before);
+
+    const valid = command(app, 'renameSpace', rename, { seq: 1002 });
+    expect(verdict(await send(app, valid), valid).status).toBe('applied');
+    const after = spaces();
+    expect(after.get(rename.spaceId)?.['title']).toBe(rename.title);
+    expect(before.has('space-of-ben')).toBe(true);
+    for (const [id, row] of before)
+      if (id !== rename.spaceId) expect(after.get(id)).toEqual(row);
+  });
+});
+
+test('a server failure after the odd request wrote its title rolls the entire save back', async () => {
+  let updates = 0;
+  const parts = withTampering(
+    {
+      on: 'UPDATE spaces SET updated_at = ?, title = ?',
+      meanwhile: () => {
+        updates += 1;
+      },
+    },
+    {
+      on: 'INSERT INTO sync_engine_observability_events',
+      fails: 'interrupted after update',
+    }
+  );
+  await withApp(async (app) => {
+    const warmup = command(app, 'ensureProfile', {});
+    expect(verdict(await send(app, warmup), warmup).status).toBe('applied');
+    const sent = command(app, 'renameSpace', rename, { seq: 1002 });
+    const saved = () =>
+      contentsOf(app.place.database, app.point.contents.keys());
+    const before = saved();
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      const { value } = await onStage(
+        { point: app.point, parts },
+        { stage: app, trouble: NO_TROUBLE },
+        (service) => service.ask(request(app, [sent]))
+      );
+      expect(value?.status).toBe(500);
+      expect(updates).toBe(attempt);
+      expect(saved()).toEqual(before);
+    }
+  });
+});
+
+async function exported(app: App, person: string) {
+  const {
+    session,
+    place,
+    server: { service },
+  } = app;
+  await signIn(place.database, session.ports.clock.now(), {
+    person,
+    session: 1,
+    id: session.ports.createId(),
+  });
+  const sent = command(
+    app,
+    'requestPersonalDataExport',
+    {},
+    { seq: 1002, person }
+  );
+  const answer = await inVirtualTime(session, () =>
+    service.ask(request(app, [sent], person, 1))
+  );
+  expect(verdict(answer, sent).status).toBe('applied');
+  for (const wait of [2_000, 15_000]) {
+    await session.advanceTime(wait);
+    expect(await inVirtualTime(session, () => service.background())).toEqual(
+      []
+    );
+  }
+  const key = 'privacy/exports/' + deviceNamed(app, person).member + '.json';
+  return new TextDecoder().decode(present(place.files.get(key), key).bytes);
+}
+
+test('a profile change affects only its owner and leaves a bystander’s complete export untouched', async () => {
+  const baseline = await withApp((app) => exported(app, 'ben'));
+  expect(baseline).toContain('Home of zqben');
+  await withApp(async (app) => {
+    const profiles = () => rowsOf(app.place.database, 'profile_details');
+    const before = profiles();
+    const city = 'Tucson';
+    const sent = command(app, 'updateProfileDetails', { city });
+    expect(verdict(await send(app, sent), sent).status).toBe('applied');
+    const after = profiles();
+    const owner = deviceNamed(app, 'ada').member;
+    const changed = [...after.values()].filter(
+      (row) => row['owner_id'] === owner
+    );
+    expect(changed).toMatchObject([{ city }]);
+    expect(after.size).toBe(before.size);
+    for (const [id, row] of before)
+      if (row['owner_id'] !== owner) expect(after.get(id)).toEqual(row);
+    expect(await exported(app, 'ben')).toBe(baseline);
+    expect(await exported(app, 'ada')).toContain(city);
+  });
+});
+
+test('the server handles a deadlocked save and reports failed background work to the caller', async () => {
+  const unhandled: unknown[] = [];
+  const observe = (reason: unknown) => {
+    unhandled.push(reason);
+  };
+  process.on('unhandledRejection', observe);
+  try {
+    await withApp(async (app) => {
+      const save = command(app, 'ensureProfile', {});
+      const { value, struck } = await onStage(
+        app,
+        { stage: app, trouble: { kind: 'statement refused', at: 1 } },
+        (service) => service.ask(request(app, [save]))
+      );
+      expect(struck).toBe(true);
+      expect(verdict(present(value, 'answer after retry'), save).status).toBe(
+        'applied'
+      );
+    });
+    const parts = withTampering({
+      on: 'UPDATE outbox_deliveries SET claimed_until',
+      fails: 'interrupted background work',
+    });
+    await withApp(async ({ session, server }) => {
+      expect(
+        await inVirtualTime(session, () => server.service.background())
+      ).toEqual(['Error: interrupted background work']);
+    }, parts);
+    await waitQuiescence();
+    expect(unhandled).toEqual([]);
+  } finally {
+    process.off('unhandledRejection', observe);
+  }
+});
+
+async function overlap(app: App, commands: readonly Envelope[]) {
+  const {
+    session,
+    place,
+    server: { service },
+  } = app;
+  const cluster = createPostgresCluster(place.database, scheduleOn(session));
+  const connect = () =>
+    cluster.connect({
+      name: 'server',
+      pooled: true,
+      connections: 1,
+      connectionOf: (connection) => connection,
+    }).client;
+  try {
+    return await inVirtualTime(session, () =>
+      service.on({ ...place, connect }, () =>
+        Promise.all(commands.map((sent) => service.ask(request(app, [sent]))))
+      )
+    );
+  } finally {
+    await cluster.close();
+  }
+}
+
+type Order = 'accept first' | 'decline first' | 'overlap' | 'batch';
+
+async function decideRequest(order: Order) {
+  return withApp(async (app) => {
+    const { database } = app.place;
+    const requests = () => rowsOf(database, 'friends_requests');
+    const pending = [...requests().values()].find(
+      (row) =>
+        row['from_user_id'] === deviceNamed(app, 'cleo').member &&
+        row['to_user_id'] === deviceNamed(app, 'ada').member &&
+        row['status'] === 'pending'
+    );
+    const requestId = String(present(pending, 'pending request to Ada')['id']);
+    const commands = [
+      command(app, 'acceptFriendRequest', { requestId }),
+      command(app, 'declineFriendRequest', { requestId }, { seq: 1002 }),
+      command(app, 'acceptFriendRequest', { requestId }, { seq: 1003 }),
+      command(app, 'declineFriendRequest', { requestId }, { seq: 1004 }),
+    ];
+    const answers = await answerIn(app, commands, order);
+    const results = new Map(
+      answers.flatMap((answer) => [...verdictsIn(answer)])
+    );
+    expect(results.size).toBe(commands.length);
+    return {
+      verdicts: commands.map(({ id }) =>
+        present(results.get(id), 'decision verdict')
+      ),
+      status: requests().get(requestId)?.['status'],
+      friendships: [...rowsOf(database, 'friends_friendships').values()]
+        .filter((row) => row['source_request_id'] === requestId)
+        .map((row) => [row['user_low'], row['user_high'], row['deleted_at']]),
+    };
+  });
+}
+
+async function answerIn(app: App, commands: readonly Envelope[], order: Order) {
+  if (order === 'overlap') return overlap(app, commands);
+  if (order === 'batch') return [await send(app, ...commands)];
+  const answers: Answer[] = [];
+  for (const sent of order === 'accept first'
+    ? commands
+    : commands.toReversed())
+    answers.push(await send(app, sent));
+  return answers;
+}
+
+test('four simultaneous or batched decisions give the same verdicts and friendship as a serial order', async () => {
+  const accepted = await decideRequest('accept first');
+  const declined = await decideRequest('decline first');
+  expect(accepted.status).toBe('accepted');
+  expect(accepted.friendships).toHaveLength(1);
+  expect(declined.status).toBe('declined');
+  expect(declined.friendships).toHaveLength(0);
+  expect(accepted.verdicts).not.toEqual(declined.verdicts);
+  expect([accepted, declined]).toContainEqual(await decideRequest('overlap'));
+  expect(await decideRequest('batch')).toEqual(accepted);
+});

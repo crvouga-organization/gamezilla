@@ -2,6 +2,10 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
 import sql from '@platform/sql-shared/sql';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { createBankTables } from './fixture-tables';
 import type { Schedule } from './postgres-cluster';
@@ -37,6 +41,7 @@ export type BankWorld = {
   readonly store: Store;
   readonly ledger: Ledger;
   readonly schedule: Schedule;
+  readonly faults: FaultRecorder;
   readonly tally: {
     running: number;
     attempts: number;
@@ -62,6 +67,7 @@ export async function startBank(
     store,
     ledger: openLedger(),
     schedule,
+    faults: createFaultRecorder(),
     tally: { running: 0, attempts: 0, reads: 0, faults: 0 },
   };
 }

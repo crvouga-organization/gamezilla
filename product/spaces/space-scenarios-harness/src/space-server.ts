@@ -14,6 +14,10 @@ import type {
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
+import {
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Timers } from '@platform/test-runtime-shared/resting-timers';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { identityFor } from '@product/permissions-shared/people';
@@ -33,7 +37,7 @@ export type SpaceServer = {
     by: string,
     changes: readonly SavedChange[]
   ) => Promise<string>;
-  readonly stopAfterSaving: () => void;
+  readonly stopAfterSaving: (at?: number) => void;
   readonly calm: () => void;
   readonly willStop: () => boolean;
   readonly startRounds: (firstInMs: number) => void;
@@ -47,6 +51,7 @@ const ROUND_PASSES = 40;
 
 type ServerArgs = {
   readonly session: Session;
+  readonly faults: FaultRecorder;
   readonly timers: Timers;
   readonly db: SpaceDatabase;
   readonly registry: OutboxConsumerRegistry;
@@ -133,15 +138,21 @@ export function createSpaceServer(args: ServerArgs): SpaceServer {
   const { session, timers, db, registry, background } = args;
   const { clock, createId } = session.ports;
   const deps: DrainOutboxDeps = { db, clock, createId, registry };
-  const state = { saves: 0, stops: false };
+  const state = { saves: 0 };
+  const stops = createFaultSlot<true>(args.faults);
+  const stop = {
+    action: 'workerStopsAfterSaving',
+    phase: 'after-commit',
+  } as const;
   const saveAndDeliver = async (
     save: string,
     committing: Promise<boolean>
   ): Promise<void> => {
     if (!(await committing)) return;
-    const { stops } = state;
-    state.stops = false;
-    if (!stops) await deliverOwn(deps, save);
+    if (!stops.pending()) stops.offer('committed', [stop]);
+    const consumed = stops.take();
+    if (consumed) consumed.fire();
+    else await deliverOwn(deps, save);
   };
   return {
     save: async (by, changes) => {
@@ -154,13 +165,9 @@ export function createSpaceServer(args: ServerArgs): SpaceServer {
       });
       return save;
     },
-    stopAfterSaving: () => {
-      state.stops = true;
-    },
-    calm: () => {
-      state.stops = false;
-    },
-    willStop: () => state.stops,
+    stopAfterSaving: (at) => stops.expect(true, stop, at),
+    calm: stops.calm,
+    willStop: () => stops.pending() !== null,
     startRounds: (firstInMs) => {
       const round = roundOf(deps, pauseOf(timers));
       const first = timers.setTimeout(() => {

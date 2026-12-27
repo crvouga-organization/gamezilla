@@ -91,3 +91,38 @@ export const ROOM_RESOURCES: SystemInvariant<LifecycleWorld> = {
     checkSample(after, IDLE);
   },
 };
+
+export const SCREENS_RESUME: SystemInvariant<LifecycleWorld> = {
+  id: 'light-cycles.screens-resume',
+  contract:
+    'After mounting or replacing screens, every player sees the current game updating live by the first second of play after startup.',
+  domain: 'recovery',
+  guarantee: 'recovery',
+  scope: 'every player screen in each game and rematch',
+  timing: 'settled',
+  severity: 'high',
+  trust: 'proven',
+  needs: ['virtualTime'],
+  basis:
+    'product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts',
+  evidence:
+    'the expected game, each screen’s game, live status and number of different positions displayed',
+  check: ({ surface }) => {
+    for (const { mode, games, screens } of surface.records) {
+      for (const [index, game] of games.entries()) {
+        const seen = screens[index] ?? [];
+        if (
+          seen.length !== (mode === 'duel-practice' ? 1 : 2) ||
+          seen.some(
+            (screen) =>
+              screen.game !== game || !screen.live || screen.positions < 2
+          )
+        )
+          throw new BrokenContract(
+            'a mounted screen failed to resume live play',
+            JSON.stringify({ mode, game, seen })
+          );
+      }
+    }
+  },
+};

@@ -93,10 +93,9 @@ export async function fireCrashIfArmed(
   nodeId: string,
   event: HarnessCrashEvent
 ): Promise<boolean> {
-  if (!k.faults.takeCrash(nodeId, event)) return false;
-  if (k.clients.has(nodeId)) {
-    await crashClientImpl(k, nodeId, { keepDb: true });
-  }
+  if (!k.clients.has(nodeId) || !k.faults.takeCrash(nodeId, event))
+    return false;
+  await crashClientImpl(k, nodeId, { keepDb: true });
   return true;
 }
 

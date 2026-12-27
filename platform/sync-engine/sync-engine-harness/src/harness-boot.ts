@@ -146,7 +146,7 @@ export async function bootHarnessServer(args: {
     authByDevice,
     authStatusByDevice: new Map(),
     outdatedTabs: new Set(),
-    storagePressure: createStoragePressureController(),
+    storagePressure: createStoragePressureController(boundaryFaults.recorder),
     durableCrashPoints:
       createDurableCrashPointController<HarnessClientDbBundle>(),
     frozenClients: new Set(),

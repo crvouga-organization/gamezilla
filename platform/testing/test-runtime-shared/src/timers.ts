@@ -20,9 +20,14 @@ function cancelHandle(live: Map<number, Handle>, handle: unknown): void {
 
 const intervalSteps = {
   arm(scheduler: Scheduler, handle: Handle, fn: () => void, ms: number): void {
-    scheduler.scheduleAfter(ms, () => {
-      intervalSteps.fire(scheduler, handle, fn, ms);
-    });
+    scheduler.scheduleAfter(
+      ms,
+      () => {
+        intervalSteps.fire(scheduler, handle, fn, ms);
+      },
+      'task',
+      () => handle.cancelled
+    );
   },
   fire(scheduler: Scheduler, handle: Handle, fn: () => void, ms: number): void {
     if (handle.cancelled) return;
@@ -40,11 +45,16 @@ export function createTimers(scheduler: Scheduler): Timers {
     setTimeout: (fn: () => void, ms: number): unknown => {
       const handle: Handle = { id: nextId++, cancelled: false };
       live.set(handle.id, handle);
-      scheduler.scheduleAfter(ms, () => {
-        if (handle.cancelled) return;
-        live.delete(handle.id);
-        fn();
-      });
+      scheduler.scheduleAfter(
+        ms,
+        () => {
+          if (handle.cancelled) return;
+          live.delete(handle.id);
+          fn();
+        },
+        'task',
+        () => handle.cancelled
+      );
       return handle;
     },
     clearTimeout: (handle: unknown): void => {

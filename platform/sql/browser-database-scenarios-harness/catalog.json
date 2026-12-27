@@ -197,7 +197,11 @@
         "put"
       ],
       "faults": ["corruptStore", "fillPool", "killTab"],
-      "invariants": ["sql-client.in-sync"]
+      "invariants": [
+        "sql-client.in-sync",
+        "sql-client.owner-recovers",
+        "sql-client.writes-survive-failover"
+      ]
     }
   },
   "invariants": {
@@ -221,9 +225,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the work that the read does not show",
-      "basis": "product/app-shell/specs/data-copies.feature",
+      "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-database.a-readable-file-is-never-erased": {
       "contract": "What the database file holds stays in it until somebody asks for a reset, or the file is damaged or removed.",
@@ -245,9 +249,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the work that came back",
-      "basis": "platform/sql/sql-client-sqlite-web-shared/tests/owner-handlers.test.ts",
+      "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-database.a-tab-keeps-its-order": {
       "contract": "What one tab saves takes effect in the order it asked for. Only what a person does may overtake transactions of the background.",
@@ -281,9 +285,9 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the requests that still wait",
-      "basis": "platform/sql/sql-client-sqlite-web-shared/tests/rpc.test.ts",
+      "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-database.every-tab-shows-the-same": {
       "contract": "A page that reads again after its own work and after every announcement shows what the file has.",
@@ -305,9 +309,9 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the pages that cannot save",
-      "basis": "platform/sql/sql-client-sqlite-web-client/tests/connect-handshake-retry.test.ts",
+      "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-database.nobody-slips-into-a-transaction": {
       "contract": "Between the first read of a transaction and its end nobody else writes.",
@@ -329,9 +333,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "that more workers were started",
-      "basis": "platform/sql/sql-client-sqlite-web-shared/tests/open-retry.test.ts",
+      "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-database.nothing-stays-behind": {
       "contract": "Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left.",
@@ -341,9 +345,9 @@
       "timing": "settled",
       "severity": "medium",
       "evidence": "what is left and whose it is",
-      "basis": "platform/sql/sql-client-sqlite-web-client/tests/opfs-close.test.ts",
+      "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-database.one-worker-has-the-file-open": {
       "contract": "At most one worker of the whole browser has the database file open.",
@@ -413,9 +417,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the work that is there twice",
-      "basis": "platform/sql/sql-client-sqlite-web-shared/tests/broker-repeated-request-id.test.ts",
+      "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "sql-client.in-sync": {
       "contract": "At most one tab owns the cache. It keeps every expected value and never wipes a readable store.",
@@ -425,6 +429,30 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "open owners, readable store wipes and the current owner rows",
+      "basis": "platform/sql/sql-client-harness/tests/sql-client-web.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "sql-client.owner-recovers": {
+      "contract": "Once space is available, a surviving tab takes over or a lone tab reconnects. The owner can save and read again.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "the elected owner after capacity returns and after each takeover",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the previous owner, elected port, open tabs and a new save",
+      "basis": "platform/sql/sql-client-harness/tests/sql-client-web.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "sql-client.writes-survive-failover": {
+      "contract": "The next owner reads exactly the latest saved values. Only an OPFS corruption reset or a schema epoch change discards earlier writes.",
+      "domain": "persistence",
+      "guarantee": "quiescent",
+      "scope": "all saved keys at recovery and after another owner change",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the owner, key, expected value and value after reopening",
       "basis": "platform/sql/sql-client-harness/tests/sql-client-web.test.ts",
       "needs": [],
       "trust": "proven"
@@ -492,14 +520,19 @@
       "fault": "disconnect",
       "boundary": "tab to broker",
       "level": "ordinary",
-      "contract": "A tab can disappear without disconnecting first."
+      "contract": "A tab can disappear without disconnecting first.",
+      "appliesTo": ["browser-database/sql-client-web"]
     },
     {
       "action": "killTab",
       "fault": "process-restart",
       "boundary": "a browser tab",
       "level": "ordinary",
-      "contract": "A browser or a phone may end a tab without telling the page. Its workers end with it, its locks are released, and its messages that were sent still arrive."
+      "contract": "A browser or a phone may end a tab without telling the page. Its workers end with it, its locks are released, and its messages that were sent still arrive.",
+      "appliesTo": [
+        "browser-database/leader-election",
+        "browser-database/shared-worker"
+      ]
     },
     {
       "action": "pageIsBusy",

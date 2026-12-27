@@ -116,6 +116,7 @@ export function tryOn(table: Table, trial: Trial): boolean {
     finishedBefore: game.status !== 'active',
     before,
     after: tableText(table),
+    decision: JSON.stringify(currentGame(table.state)),
     added: currentGame(table.state).moves.length - game.moves.length,
   });
   table.note = reply.accepted ? trial.kind : reply.reason;

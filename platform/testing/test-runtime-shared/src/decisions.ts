@@ -28,13 +28,31 @@ export type ScheduleDecision = SchedulePick & {
   readonly scopes: readonly string[];
 };
 
+export function commutes(decision: ScheduleDecision, index: number): boolean {
+  const moved = decision.scopes[index] ?? '';
+  if (moved === '') return false;
+  return decision.scopes
+    .slice(0, index)
+    .every((scope) => scope !== '' && scope !== moved);
+}
+
+type SendSite = {
+  readonly link: string;
+  readonly nth: number;
+  readonly decision: NetworkDecision;
+  readonly nextChoice: number;
+  readonly latencyMs: number | null;
+};
+
 export type DecisionLog = {
   readonly schedule: readonly ScheduleDecision[];
   readonly network: readonly NetworkPick[];
-  readonly sent: readonly string[];
+  readonly sent: readonly SendSite[];
 };
 
 export type Decisions = {
+  readonly resumeSampling: () => void;
+  readonly withSeededNetwork: <T>(body: () => Promise<T>) => Promise<T>;
   readonly pickTask: (
     scopes: readonly string[],
     seeded: () => number
@@ -97,24 +115,51 @@ export function createDecisions(plan: DecisionPlan = {}): Decisions {
   const messages = pinnedNetwork(plan);
   const schedule: ScheduleDecision[] = [];
   const network: NetworkPick[] = [];
-  const sent: string[] = [];
+  const sent: SendSite[] = [];
   const counts = new Map<string, number>();
+  let sampling = false;
+  let replaying = true;
   return {
+    resumeSampling() {
+      replaying = false;
+    },
+    async withSeededNetwork(body) {
+      const previous = sampling;
+      sampling = true;
+      try {
+        return await body();
+      } finally {
+        sampling = previous;
+      }
+    },
     pickTask(scopes, seeded) {
       assert.positive(scopes.length, 'a choice needs at least one task');
       const at = schedule.length;
-      const usual = plan.schedule?.rest === 'first' ? 0 : seeded();
-      const index = Math.min(tasks.get(at) ?? usual, scopes.length - 1);
+      const usual = replaying && plan.schedule?.rest === 'first' ? 0 : seeded();
+      const pinned = replaying ? tasks.get(at) : undefined;
+      const index = Math.min(pinned ?? usual, scopes.length - 1);
       schedule.push({ at, index, size: scopes.length, scopes });
       return index;
     },
     deliver(link, usual, seeded) {
       const nth = counts.get(link) ?? 0;
       counts.set(link, nth + 1);
-      sent.push(link);
+      const nextChoice = schedule.length;
+      const sample = sampling || !replaying;
       const seededOrUsual =
-        plan.network?.rest === 'reliable' ? { deliveries: usual } : seeded();
-      const decision = messages.get(messageName(link, nth)) ?? seededOrUsual;
+        !sample && plan.network?.rest === 'reliable'
+          ? { deliveries: usual }
+          : seeded();
+      const decision = sample
+        ? seededOrUsual
+        : (messages.get(messageName(link, nth)) ?? seededOrUsual);
+      sent.push({
+        link,
+        nth,
+        nextChoice,
+        latencyMs: usual[0] ?? null,
+        decision,
+      });
       if (
         decision.partition !== undefined ||
         !sameDeliveries(decision.deliveries, usual)

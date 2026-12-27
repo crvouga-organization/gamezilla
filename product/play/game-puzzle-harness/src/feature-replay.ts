@@ -103,8 +103,10 @@ export function puzzleFeatureReplay<S>(example: Example<S>): void {
     expect(result.scenario.steps.map((step) => step.action)).toEqual([
       ...example.actions,
     ]);
-    for (const { id } of target.invariants)
-      expect(result.checks[id]).toBe(result.scenario.steps.length + 1);
+    for (const { id, timing } of target.invariants)
+      expect(result.checks[id]).toBe(
+        timing === 'step' ? result.scenario.steps.length + 1 : 1
+      );
     const serialized = JSON.stringify(scenarioReplay(result.scenario, null));
     const { scenario } = readReplay(JSON.parse(serialized));
     const played = await replayScenario(target, scenario, null);

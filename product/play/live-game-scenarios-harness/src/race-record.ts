@@ -32,6 +32,7 @@ type Steering = {
 type ConfirmedRecord = {
   readonly confirmed: (viewer: string, race: ConfirmedRace) => void;
   readonly furthest: () => RaceState | null;
+  readonly retained: (tick: number, position: string) => boolean;
   readonly counted: (
     side: RaceSide,
     race: RaceState
@@ -140,6 +141,16 @@ function recordConfirmed(report: Report, steering: Steering): ConfirmedRecord {
   const furthest: { race: Judged | null } = { race: null };
   return {
     furthest: () => furthest.race?.race ?? null,
+    retained: (tick, state) => {
+      const known = furthest.race;
+      if (known === null) return true;
+      const race = decode(state);
+      return (
+        race !== null &&
+        tick >= known.tick &&
+        continues(known, { tick, state, race })
+      );
+    },
     counted: (side, race) => followSent(race, side, steering).counted,
     confirmed: (viewer, { tick, state }) => {
       const known = furthest.race;
@@ -231,8 +242,12 @@ function unearned(
     return (decode(fen)?.distance ?? 0) >= RACE_LENGTH
       ? null
       : 'the race was won before the finish line';
-  const absent = RACE_SIDES.find((side) => !outcome.startsWith(side));
-  return absent !== undefined && away.includes(absent)
+  if (away.length === RACE_SIDES.length)
+    return 'the race was won after both players had stayed away';
+  const winner = RACE_SIDES.find((side) => !away.includes(side));
+  return away.length === 1 &&
+    winner !== undefined &&
+    outcome === `${winner} wins because the opponent stayed away`
     ? null
     : 'the race was won from somebody who had not been away';
 }

@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { present } from '@platform/assert-shared/present';
 import { readReplay } from '@platform/deterministic-scenario-shared/replay';
 import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
@@ -8,7 +9,7 @@ import { committedGroupOf } from '@product/scenario-catalog-harness/catalog-file
 import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 import { EXAMPLES, exampleGroupOf } from './example-group';
 import { whyNoStack } from './plain-environment';
-import { startPlayer } from './player-process';
+import { type PlayerStart, startPlayer } from './player-process';
 import type { Replayed, RequestedReplay } from './replay-request';
 import { readReplayed } from './replay-request';
 
@@ -97,4 +98,11 @@ export async function playReplays(
   for (const together of placed.values())
     results.push(...(await playTogether(together, folder)));
   return results;
+}
+
+export function startSweep(options: Omit<PlayerStart, 'entry' | 'fidelity'>) {
+  return startPlayer({
+    ...options,
+    entry: fileURLToPath(import.meta.resolve('../scripts/sweep-player.ts')),
+  });
 }

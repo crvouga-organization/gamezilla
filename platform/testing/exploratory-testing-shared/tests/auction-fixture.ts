@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
@@ -10,12 +11,17 @@ import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-r
 type Auction = {
   readonly session: Session;
   readonly bids: number[];
+  readonly offers: number[];
   readonly lots: number;
   closed: boolean;
   lateBids: number;
 };
 
-export type AuctionDefect = 'takes-late-bids' | 'remembers-other-runs';
+export type AuctionDefect =
+  | 'takes-late-bids'
+  | 'takes-late-bids-after-a-gap'
+  | 'takes-late-retries'
+  | 'remembers-other-runs';
 
 const bid = defineAction<Auction, [string, number]>({
   name: 'bid',
@@ -23,8 +29,9 @@ const bid = defineAction<Auction, [string, number]>({
     rng.next() < 0.5 ? 'ann' : 'bob',
     1 + Math.floor(rng.next() * 9),
   ],
-  act: ({ session }, person, amount) => {
-    session.network.send(person, 'house', amount);
+  act: ({ session, offers }, person, amount) => {
+    const id = offers.push(amount) - 1;
+    session.network.send(person, 'house', id);
   },
 });
 
@@ -44,14 +51,29 @@ function auctionSystem(defect: AuctionDefect | null) {
       const auction: Auction = {
         session,
         bids: [],
+        offers: [],
         lots: defect === 'remembers-other-runs' ? history.runs : 1,
         closed: false,
         lateBids: 0,
       };
+      const accepted = new Set<number>();
+      let gap = false;
       session.network.register('house', (message) => {
-        if (message === 'close') auction.closed = true;
-        else if (!auction.closed) auction.bids.push(Number(message));
-        else if (defect === 'takes-late-bids') auction.lateBids += 1;
+        if (message === 'close') {
+          auction.closed = true;
+          return;
+        }
+        const id = Number(message);
+        if (!auction.closed) {
+          if (id > 0 && !accepted.has(id - 1)) gap = true;
+          accepted.add(id);
+          auction.bids.push(present(auction.offers[id], 'submitted bid'));
+        } else if (
+          defect === 'takes-late-bids' ||
+          (defect === 'takes-late-bids-after-a-gap' && gap) ||
+          (defect === 'takes-late-retries' && accepted.has(id))
+        )
+          auction.lateBids += 1;
       });
       return auction;
     },
@@ -77,6 +99,13 @@ export function auctionTarget(defect: AuctionDefect | null): ScenarioTarget {
     simulation: 'Nothing outside this fixture exists.',
     system: auctionSystem(defect),
     overlapping: ['bid', 'close'],
+    accepts: ({ action, args: [person, amount] }) =>
+      action !== 'bid' ||
+      ((person === 'ann' || person === 'bob') &&
+        typeof amount === 'number' &&
+        Number.isInteger(amount) &&
+        amount >= 1 &&
+        amount <= 9),
     invariants: [
       {
         id: 'auction.closes',

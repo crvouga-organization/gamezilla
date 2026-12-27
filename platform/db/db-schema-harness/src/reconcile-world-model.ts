@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import type { IntrospectedCatalog } from '@platform/db-schema-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { createFaultController, Fault } from './fault-client';
 import type { ChainVersion, Mutation } from './schema-chain';
@@ -26,6 +27,7 @@ export type Outcome = {
   readonly fault: Fault;
   readonly failed: boolean;
   readonly committed: boolean;
+  readonly commits: number;
   readonly before: CatalogFacts;
   readonly after: CatalogFacts;
   readonly statements: readonly string[];
@@ -37,11 +39,14 @@ export type World = {
   readonly chain: readonly ChainVersion[];
   readonly controller: ReturnType<typeof createFaultController>;
   readonly client: SqlClient;
-  readonly introspect: () => Promise<CatalogFacts>;
+  readonly introspect: () => Promise<
+    CatalogFacts & { readonly catalog: IntrospectedCatalog }
+  >;
   readonly reconciled: Set<number>;
   readonly deployed: Set<number>;
   readonly acked: Map<string, RowFacts>;
   readonly dispose: () => Promise<void>;
+  newestInterrupted: number | null;
   nextRow: number;
   previous: CatalogFacts;
   outcome: Outcome | null;

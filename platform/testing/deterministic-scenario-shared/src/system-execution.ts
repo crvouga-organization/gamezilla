@@ -5,7 +5,7 @@ import type { RunEvidence } from '@platform/test-runtime-shared/evidence';
 import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
 import type { FailureSite, ScenarioFailure, Verdict } from './failure';
 import { describeFailure, JudgedError } from './failure';
-import { decisionFeatures, faultFeatures } from './features';
+import { deadlineFeatures, decisionFeatures, faultFeatures } from './features';
 import { isNoise } from './fidelity-gaps';
 import { Stalled, withinLimits } from './limits';
 import type { ScenarioOutcome } from './outcome';
@@ -94,6 +94,7 @@ function outcomeOf<S>(args: {
   const checks = invariantChecks(session, evidence);
   const features = new Set([
     ...session.features,
+    ...deadlineFeatures(session.deadlines, session.timeline),
     ...faultFeatures(session.timeline, catalog.specs),
     ...decisionFeatures(evidence.decisions),
     ...Object.entries(checks).flatMap(([id, count]) =>
@@ -113,6 +114,7 @@ function outcomeOf<S>(args: {
     failure,
     decisions: evidence.decisions,
     timeline: session.timeline,
+    ...(session.deadlines.length && { deadlines: session.deadlines }),
     trace: evidence.trace,
     observed: session.memory.observed,
     features: [...features],

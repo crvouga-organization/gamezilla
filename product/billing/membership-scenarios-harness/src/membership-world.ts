@@ -2,6 +2,10 @@ import type { ServerTrouble } from '@platform/sql-client-harness/server-trouble'
 import { createServerTrouble } from '@platform/sql-client-harness/server-trouble';
 import type { Turnstile } from '@platform/sql-client-harness/turnstile';
 import { createTurnstile } from '@platform/sql-client-harness/turnstile';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Rng } from '@platform/test-runtime-shared/rng';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { HarnessBillingProviders } from '@product/test-world-harness/billing';
@@ -76,6 +80,7 @@ export type MembershipWorld = {
   readonly db: MembershipDatabase;
   readonly server: MembershipServer;
   readonly stops: ServerTrouble;
+  readonly faults: FaultRecorder;
   readonly calls: ProviderCalls;
   readonly notices: Notices;
   readonly turnstile: Turnstile;
@@ -139,10 +144,11 @@ function shuffled<T>(items: readonly T[], rng: Rng): readonly T[] {
 
 export async function deliver(
   { notices, stops }: MembershipWorld,
-  notice: Notice
+  notice: Notice,
+  repeat?: number
 ): Promise<boolean> {
   try {
-    return await stops.during(() => notices.deliver(notice));
+    return await stops.during(() => notices.deliver(notice, repeat));
   } catch {
     notices.cutShort.add(notice);
     return false;
@@ -269,7 +275,10 @@ function movingClock(session: Session): {
   };
 }
 
-type Running = Pick<MembershipWorld, 'now' | 'turnstile' | 'stops' | 'calls'>;
+type Running = Pick<
+  MembershipWorld,
+  'now' | 'turnstile' | 'stops' | 'calls' | 'faults'
+>;
 
 function openTrouble(
   session: Session,
@@ -285,15 +294,19 @@ function openTrouble(
     await inner.pause();
   };
   const turnstile = { ...inner, pause };
+  const faults = createFaultRecorder();
   return {
+    faults,
     now,
     turnstile,
     stops: createServerTrouble({
+      faults,
       turnstile,
       struck,
       restart: () => Promise.resolve(),
     }),
     calls: createProviderCalls({
+      faults,
       pause,
       struck,
       changed: () => {
@@ -339,7 +352,12 @@ export async function startMembership(
     tick,
     db,
     server,
-    notices: createNotices({ nodes, now, receive: server.receive }),
+    notices: createNotices({
+      nodes,
+      now,
+      faults: running.faults,
+      receive: server.receive,
+    }),
     facts: {
       refunded: new Set(),
       paidUntil: new Map(),

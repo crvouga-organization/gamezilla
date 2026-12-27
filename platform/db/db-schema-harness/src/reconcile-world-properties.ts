@@ -20,22 +20,29 @@ function sameColumns(a: CatalogFacts, b: CatalogFacts): boolean {
   return true;
 }
 
+export function checkCatalogGrowth(
+  previous: CatalogFacts,
+  now: CatalogFacts
+): void {
+  for (const [table, columns] of previous.tables) {
+    const current = now.tables.get(table);
+    if (current === undefined) throw new Error(`table ${table} disappeared`);
+    for (const [column, type] of columns) {
+      if (current.get(column) !== type)
+        throw new Error(`column ${table}.${column} lost or changed: ${type}`);
+    }
+  }
+  for (const index of previous.indexes) {
+    if (!now.indexes.has(index))
+      throw new Error(`valid index ${index} was dropped`);
+  }
+}
+
 export const catalogOnlyGrows = defineProperty({
   name: 'catalogOnlyGrows',
   check: async (s: World) => {
     const now = await s.introspect();
-    for (const [table, columns] of s.previous.tables) {
-      const current = now.tables.get(table);
-      if (current === undefined) throw new Error(`table ${table} disappeared`);
-      for (const [column, type] of columns) {
-        if (current.get(column) !== type)
-          throw new Error(`column ${table}.${column} lost or changed: ${type}`);
-      }
-    }
-    for (const index of s.previous.indexes) {
-      if (!now.indexes.has(index))
-        throw new Error(`valid index ${index} was dropped`);
-    }
+    checkCatalogGrowth(s.previous, now);
     s.previous = now;
   },
 });
@@ -88,30 +95,32 @@ export const tablePhaseIsAtomic = defineProperty({
   },
 });
 
+export async function checkAcknowledgedRows(s: World): Promise<void> {
+  const ids = [...s.acked.keys()];
+  const fetched = await querySqlChunks(ids, 200, (chunk) =>
+    s.client.query(
+      sql<
+        Record<string, unknown>
+      >`SELECT * FROM ${ident('w')} WHERE id IN (${join(chunk)})`
+    )
+  );
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const row of fetched) byId.set(String(row['id']), row);
+  for (const [id, facts] of s.acked) {
+    const row = byId.get(id);
+    if (row === undefined) throw new Error(`acknowledged row ${id} vanished`);
+    for (const [column, value] of Object.entries(facts)) {
+      if (String(row[column]) !== String(value))
+        throw new Error(
+          `row ${id}.${column} is ${String(row[column])}, not ${String(value)}`
+        );
+    }
+  }
+}
+
 export const acknowledgedRowsSurvive = defineProperty({
   name: 'acknowledgedRowsSurvive',
-  check: async (s: World) => {
-    const ids = [...s.acked.keys()];
-    const fetched = await querySqlChunks(ids, 200, (chunk) =>
-      s.client.query(
-        sql<
-          Record<string, unknown>
-        >`SELECT * FROM ${ident('w')} WHERE id IN (${join(chunk)})`
-      )
-    );
-    const byId = new Map<string, Record<string, unknown>>();
-    for (const row of fetched) byId.set(String(row['id']), row);
-    for (const [id, facts] of s.acked) {
-      const row = byId.get(id);
-      if (row === undefined) throw new Error(`acknowledged row ${id} vanished`);
-      for (const [column, value] of Object.entries(facts)) {
-        if (String(row[column]) !== String(value))
-          throw new Error(
-            `row ${id}.${column} is ${String(row[column])}, not ${String(value)}`
-          );
-      }
-    }
-  },
+  check: checkAcknowledgedRows,
 });
 
 export const deployedVersionsStaySupported = defineProperty({

@@ -1,5 +1,6 @@
 import type { HttpClient } from '@platform/http-client-shared/types';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
 import type { Ports } from '@platform/test-runtime-shared/runtime-types';
 import {
   type Account,
@@ -8,6 +9,13 @@ import {
   type OAuthRuntime,
   type OAuthRuntimeOptions,
 } from 'emulates/oauth';
+import {
+  failureStatus,
+  observeProvider,
+  type ProviderFaults,
+  TOKEN_PATH,
+  USERINFO_PATH,
+} from './oauth-faults';
 import {
   APPLE_CLIENT_ID,
   APPLE_KEY_ID,
@@ -97,15 +105,7 @@ function accountOf(entry: DirectoryEntry, provider: OauthProviderId): Account {
   };
 }
 
-export type ProviderFaults = {
-  readonly tokenEndpoint: 'ok' | 'server_error' | 'invalid_client';
-  readonly userinfoEndpoint: 'ok' | 'server_error' | 'unauthorized';
-  readonly denyConsent: boolean;
-  readonly withholdRefreshToken: boolean;
-  readonly stringBooleanClaims: boolean;
-  readonly idTokenClockSkewSeconds: number;
-  readonly idTokenSignedWithUnknownKey: boolean;
-};
+export type { ProviderFaults };
 
 export const NO_PROVIDER_FAULTS: ProviderFaults = {
   tokenEndpoint: 'ok',
@@ -127,11 +127,6 @@ export type AuthIdp = {
 };
 
 export type AuthIdps = Readonly<Record<OauthProviderId, AuthIdp>>;
-
-const TOKEN_PATH: Readonly<Record<OauthProviderId, string>> = {
-  google: '/token',
-  apple: '/auth/token',
-};
 
 function behaviorOf(
   provider: OauthProviderId,
@@ -170,7 +165,7 @@ function faultRulesOf(provider: OauthProviderId, faults: ProviderFaults) {
             id: 'token',
             method: 'POST',
             pathPrefix: TOKEN_PATH[provider],
-            status: faults.tokenEndpoint === 'server_error' ? 500 : 401,
+            status: failureStatus(faults.tokenEndpoint),
             body: { error: faults.tokenEndpoint },
           },
         ];
@@ -180,8 +175,8 @@ function faultRulesOf(provider: OauthProviderId, faults: ProviderFaults) {
       : [
           {
             id: 'userinfo',
-            pathPrefix: '/v1/userinfo',
-            status: faults.userinfoEndpoint === 'server_error' ? 500 : 401,
+            pathPrefix: USERINFO_PATH,
+            status: failureStatus(faults.userinfoEndpoint),
             body: { error: faults.userinfoEndpoint },
           },
         ];
@@ -205,6 +200,7 @@ function providerClock(ports: Ports): ProviderClock {
 
 function startIdp(
   provider: OauthProviderId,
+  recorder: FaultRecorder | undefined,
   options: Pick<
     OAuthRuntimeOptions,
     'clients' | 'clock' | 'issuer' | 'webhooks'
@@ -223,7 +219,19 @@ function startIdp(
     provider,
     origin: options.issuer ?? '',
     runtime,
-    fetch: async (request) => await runtime.fetch(request),
+    fetch: async (request) => {
+      const faults = current;
+      const response = await runtime.fetch(request);
+      if (recorder?.active())
+        await observeProvider({
+          recorder,
+          provider,
+          faults,
+          request,
+          response,
+        });
+      return response;
+    },
     faults: () => current,
     setFaults: (faults) => {
       current = faults;
@@ -237,12 +245,13 @@ function startIdp(
 
 export async function startIdpNodes(args: {
   readonly ports: Ports;
+  readonly faults?: FaultRecorder | undefined;
   readonly egress: HttpClient;
 }): Promise<AuthIdps> {
   const apple = await sharedAppleKeys();
   const clock = providerClock(args.ports);
   return {
-    google: startIdp('google', {
+    google: startIdp('google', args.faults, {
       clock,
       issuer: GOOGLE_ORIGIN,
       clients: [
@@ -254,7 +263,7 @@ export async function startIdpNodes(args: {
         },
       ],
     }),
-    apple: startIdp('apple', {
+    apple: startIdp('apple', args.faults, {
       clock,
       issuer: APPLE_ORIGIN,
       webhooks: {

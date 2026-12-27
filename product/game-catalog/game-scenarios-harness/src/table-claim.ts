@@ -7,7 +7,6 @@ export const PROVEN = {
   guarantee: 'safety',
   trust: 'proven',
 } as const;
-export const PROVISIONAL = { ...PROVEN, trust: 'provisional' } as const;
 
 type Claim = Pick<
   SystemInvariant<Table>,

@@ -1,6 +1,9 @@
 import { present } from '@platform/assert-shared/present';
+import { watchRoomInjections } from '@platform/room-harness/connection-faults';
+import { roomNetKey } from '@platform/room-harness/network';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { gen } from '@platform/test-runtime-shared/fast-check';
+import { simulationRoomGame } from '@product/game-session-harness/simulation-room-fixture';
 import type { LightCyclesSeat } from '@product/light-cycles-shared/light-cycles-config';
 import {
   type ForgeryKind,
@@ -15,6 +18,52 @@ import {
 } from './light-cycles-network-world';
 import { decodeArena, LIGHT_CYCLES_RIDERS, seatOf } from './light-cycles-quad';
 import { type SteerStyle, steeringFor } from './light-cycles-steering-policy';
+
+function connectedPeers({ peers, kit }: LightCyclesWorld) {
+  return [...peers.values()].filter(
+    ({ id, dropped }) => !dropped && kit.clients.get(id)?.isConnected()
+  );
+}
+
+function activeArena({ kit }: LightCyclesWorld) {
+  return (
+    simulationRoomGame(kit.server.getCommittedState())?.status === 'active'
+  );
+}
+
+function linkChoices(world: LightCyclesWorld) {
+  if (!activeArena(world)) return [];
+  return connectedPeers(world).flatMap(({ id }) => {
+    const current = world.network.faults(roomNetKey(id, 'toClient'));
+    return [80, 150]
+      .filter(
+        (ms) => ms !== current.latencyMeanMs || current.latencyJitterMs !== 0
+      )
+      .map((ms) => [id, ms, 0]);
+  });
+}
+
+export const watchArenaFaults = watchRoomInjections<LightCyclesWorld>({
+  dropConnection: (world) => connectedPeers(world).map(({ id }) => [id]),
+  replaceConnection: (world) =>
+    connectedPeers(world)
+      .filter(
+        ({ id }) => world.kit.server.connectionIdsForActor(id, id).length > 0
+      )
+      .map(({ id }) => [id]),
+  impairLink: linkChoices,
+  holdSnapshots: (world) =>
+    activeArena(world)
+      ? connectedPeers(world).flatMap(({ id }) => [
+          [id, 300],
+          [id, 1200],
+        ])
+      : [],
+  stallAuthority: (world) =>
+    activeArena(world) && world.probe.outstanding() > 0
+      ? [[150], [400], [1000]]
+      : [],
+});
 
 export const steerRider = defineAction({
   name: 'steerRider',
@@ -68,7 +117,11 @@ export const dropConnection = defineAction({
     if (peer === undefined || peer.dropped) return;
     const latest = world.tap.latest();
     const leftFrom = world.session.ports.clock.now();
+    const client = present(world.kit.clients.get(id), 'a joined arena peer');
+    const connected = client.isConnected();
     await world.kit.node(id).disconnect();
+    if (connected && !client.isConnected())
+      world.kit.faultFired('dropConnection', [id]);
     peer.dropped = true;
     const seat = seatOf(id);
     if (seat !== null)
@@ -117,6 +170,9 @@ export const replaceConnection = defineAction({
     if (peer === undefined || peer.dropped) return;
     const before = world.kit.server.connectionIdsForActor(id, id);
     await world.kit.node(id).takeOver();
+    const after = world.kit.server.connectionIdsForActor(id, id);
+    if (before.length > 0 && after.some((key) => !before.includes(key)))
+      world.kit.faultFired('replaceConnection', [id]);
     for (const connection of before)
       world.retired.push({ identity: id, id: connection });
     await world.kit.runFor(50);
@@ -134,6 +190,15 @@ export const impairLink = defineAction({
     jitterMs: number
   ) => {
     if (!world.peers.has(id)) return;
+    const keys = [roomNetKey(id, 'toClient'), roomNetKey(id, 'toServer')];
+    const prior = world.network.faults(roomNetKey(id, 'toClient'));
+    if (
+      prior.latencyMeanMs === latencyMs &&
+      prior.latencyJitterMs === jitterMs
+    ) {
+      await world.kit.runFor(50);
+      return;
+    }
     world.links.get(id)?.restore();
     world.links.set(
       id,
@@ -143,6 +208,10 @@ export const impairLink = defineAction({
         dropProbability: 0,
       })
     );
+    if (latencyMs > 0 || jitterMs > 0)
+      world.network.onNextDelay(keys, prior, () =>
+        world.kit.faultFired('impairLink', [id, latencyMs, jitterMs])
+      );
     await world.kit.runFor(50);
   },
 });
@@ -153,9 +222,15 @@ export const holdSnapshots = defineAction({
   sample: () => gen(NETWORK_INPUTS.holdSnapshots.args),
   act: async (world: LightCyclesWorld, id: LightCyclesPeerId, ms: number) => {
     if (!world.peers.has(id)) return;
+    const before = world.tap.lastSentTo(id);
     const held = world.kit.net(id).set({ toClient: 'hold' });
     try {
       await world.kit.runFor(ms);
+      if (
+        world.network.isHeld(roomNetKey(id, 'toClient')) &&
+        world.tap.lastSentTo(id) !== before
+      )
+        world.kit.faultFired('holdSnapshots', [id, ms]);
     } finally {
       held.restore();
     }
@@ -170,8 +245,11 @@ export const stallAuthority = defineAction({
   act: async (world: LightCyclesWorld, ms: number) => {
     const now = world.session.ports.clock.now();
     world.stalls.push({ fromMs: now, toMs: now + ms });
+    const before = world.probe.lateness().totalMs;
     world.probe.stall(ms);
     await world.kit.runFor(ms + 50);
+    if (world.probe.lateness().totalMs > before)
+      world.kit.faultFired('stallAuthority', [ms]);
   },
 });
 
