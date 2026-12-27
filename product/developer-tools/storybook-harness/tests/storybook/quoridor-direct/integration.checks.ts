@@ -111,7 +111,10 @@ test.describe('mouse', () => {
       const board = page.getByTestId('game-session-board');
       const cell = (id: string) => board.locator(`[data-cell="${id}"]`);
       await cell('e2').click();
-      await page.getByTestId('game-session-review-moves').click();
+      await page.getByTestId('board-moves').click();
+      await page
+        .getByRole('button', { name: 'Review moves', exact: true })
+        .click();
       const back = page.getByTestId('game-session-back-to-live');
       await expect(back).toBeVisible();
       const target = await center(cell(destination));

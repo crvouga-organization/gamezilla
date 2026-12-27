@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
 test.use({ trace: 'retain-on-failure', hasTouch: true });
@@ -70,23 +70,89 @@ function uncoveredCorners(latest: Element, corners: [number, number][]) {
 }
 
 // regression: game-frame-move-strip-under-chevron
-test('storybook integration: game frame 320 keeps its latest move whole on the line over the board', async ({
+test('storybook integration: game frame 320 keeps its latest move whole in the menu without shifting the board', async ({
   page,
 }) => {
   await openNarrowPlay(page);
   await expect(
     page.locator('[data-component="GameSessionPinned"]')
   ).toHaveCount(0);
+  const board = page.locator('[data-game-board]');
+  const before = await board.boundingBox();
+  await expect(page.getByTestId('game-session-record')).toHaveCount(0);
+  await page.getByTestId('board-moves').click();
   const moves = page
     .getByTestId('game-session-record')
     .locator('[data-testid^="game-session-review-move-"]');
   expect(await moves.count()).toBeGreaterThan(0);
   const latest = moves.last();
+  await latest.scrollIntoViewIfNeeded();
   const edges = await latest.evaluate(measureLatestMove);
   const covered = await latest.evaluate(uncoveredCorners, edges.corners);
-  expect(edges.lineBottom).toBeLessThanOrEqual(edges.stageTop);
+  expect(await board.boundingBox()).toEqual(before);
   expect(edges.moveLeft).toBeGreaterThanOrEqual(edges.seenLeft);
   expect(edges.moveRight).toBeLessThanOrEqual(edges.seenRight);
   expect(covered).toEqual([]);
   expect(edges.lineRight).toBeLessThanOrEqual(320);
 });
+
+test('four puzzle actions keep readable icons and labels on narrow boards', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(
+    '/iframe.html?id=screens-games-numberlink-puzzle--fresh&viewMode=story'
+  );
+  await checkActions(
+    page,
+    page.locator('[data-component="BottomActionRow"] button:visible')
+  );
+});
+
+test('standalone bottom actions use the same icon, label and spacing', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    '/iframe.html?id=components-inputs-bottomactionbar--states&viewMode=story'
+  );
+  await checkActions(
+    page,
+    page
+      .locator('[data-component="BottomActionBar"]')
+      .first()
+      .getByRole('button')
+  );
+});
+
+async function checkActions(page: Page, buttons: Locator) {
+  await page
+    .locator('#storybook-root[data-story-ready="true"]')
+    .waitFor({ state: 'attached' });
+  await expect(buttons).toHaveCount(4);
+  await page.evaluate(() => document.fonts.ready);
+  const sizes = await buttons.evaluateAll((actions) =>
+    actions.map((action) => {
+      const icon = action.querySelector('svg');
+      const label = action.querySelector('p');
+      if (!icon || !label) throw new Error('Missing action icon or label');
+      const glyph = icon.getBoundingClientRect();
+      const text = label.getBoundingClientRect();
+      return {
+        width: action.getBoundingClientRect().width,
+        icon: Math.min(glyph.width, glyph.height),
+        gap: text.top - glyph.bottom,
+        font: Number.parseFloat(getComputedStyle(label).fontSize),
+        fits: label.scrollWidth <= label.clientWidth && text.height < 24,
+      };
+    })
+  );
+  const widths = sizes.map((size) => size.width);
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+  for (const size of sizes) {
+    expect(size.icon).toBeGreaterThanOrEqual(28);
+    expect(size.gap).toBeGreaterThanOrEqual(6);
+    expect(size.font).toBeGreaterThanOrEqual(16);
+    expect(size.fits).toBe(true);
+  }
+}

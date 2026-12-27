@@ -15,6 +15,7 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
   ChevronUpIcon,
+  ClockIcon,
   CompassIcon,
   CopyIcon,
   CreditCardIcon,
@@ -24,6 +25,7 @@ import {
   FeedbackIcon,
   FlagIcon,
   Gamepad2Icon,
+  HandshakeIcon,
   HistoryIcon,
   KeyRoundIcon,
   LayoutGridIcon,
@@ -304,14 +306,10 @@ type Command = {
 );
 
 function symbol(command: Command): IconComponent {
-  switch (command.intent) {
-    case 'history':
-      return taskSymbols[command.movement];
-    case 'maximize-window':
-      return command.maximized ? Minimize2Icon : Maximize2Icon;
-    default:
-      return operations[command.intent];
-  }
+  if (command.intent === 'history') return taskSymbols[command.movement];
+  if (command.intent === 'maximize-window')
+    return command.maximized ? Minimize2Icon : Maximize2Icon;
+  return operations[command.intent];
 }
 
 /** A command in a related set. The owner supplies the operation, accessible name and domain state. */
@@ -474,6 +472,8 @@ const taskSymbols = {
   next: ChevronRightIcon,
   review: ListChecksIcon,
   exchange: ArrowLeftRightIcon,
+  draw: HandshakeIcon,
+  clock: ClockIcon,
   preferences: SlidersHorizontalIcon,
   move: CompassIcon,
   stop: PowerIcon,

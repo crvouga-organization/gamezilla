@@ -1,14 +1,19 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { GameInformation } from '@product/game-ui-client/game-activity';
 import {
   MoveRecord,
   type RecordedMove,
 } from '@product/game-ui-client/game-command';
-
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import type { MultiplayerMovesShown } from './multiplayer-game-view';
+import type {
+  MultiplayerGameCommands,
+  MultiplayerGameView,
+  MultiplayerMovesShown,
+} from './multiplayer-game-view';
 
 type ListProps = {
   readonly moves: MultiplayerMovesShown;
@@ -60,5 +65,50 @@ export function MultiplayerMoveList(props: ListProps): JSX.Element {
         </Narrative>
       </Show>
     </>
+  );
+}
+
+export function MatchMoveMenu(props: {
+  match: {
+    game: MultiplayerGameView;
+    commands: MultiplayerGameCommands;
+    onMoves: () => void;
+    boardPending?: boolean | undefined;
+    movesOpen?: boolean | undefined;
+  };
+}): JSX.Element {
+  const device = useSpaceSessionStatus();
+  return (
+    <Show
+      when={
+        !device?.readOnly &&
+        !props.match.boardPending &&
+        !props.match.movesOpen &&
+        props.match.game.moves
+      }
+    >
+      {(moves) => (
+        <GameInformation
+          topic="move-history"
+          count={moves().moves.length}
+          latest={moves().moves.at(-1)?.name}
+          review={
+            moves().moves.length > 0 ? () => props.match.onMoves() : undefined
+          }
+          testId="multiplayer-all-moves"
+        >
+          <GameInformation topic="match-moves">
+            <MultiplayerMoveList
+              moves={moves()}
+              perTurn={props.match.game.players}
+              onChoose={(ply) => {
+                props.match.commands.chooseMove(ply);
+                props.match.onMoves();
+              }}
+            />
+          </GameInformation>
+        </GameInformation>
+      )}
+    </Show>
   );
 }

@@ -12,12 +12,9 @@ const sessionLayout = await Bun.file(
   join(layoutDir, 'game-session-layout.module.css')
 ).text();
 
-test('compact command bar buttons shrink with a short game column container', () => {
-  expect(commandBar).toMatch(
-    /@container game-column \(width < 550px\) and \(height < 440px\)\s*\{\s*min-height: var\(--ui-control-size-md\);/
-  );
-  expect(commandBar).toMatch(
-    /@container game-column \(width < 380px\)[\s\S]*?:global\(\.btn:not\(\[data-has-icon="true"\]\)\)\s*>\s*span\s*>\s*div\s*>\s*p\s*\{\s*font-size: var\(--ui-font-size-xs\);/
+test('command bar delegates button internals to the design system', () => {
+  expect(commandBar).not.toMatch(
+    /> span|data-button-(face|icon|label)|\bsvg\b/
   );
 });
 

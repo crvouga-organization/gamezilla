@@ -19,7 +19,7 @@ type Plan = { scope: Stage; primary: boolean; task?: ActionTask };
 const commands = {
   'find-rival': { scope: 'step', primary: true },
   'stop-search': { scope: 'step', primary: false },
-  'offer-draw': { scope: 'task', primary: false, task: 'exchange' },
+  'offer-draw': { scope: 'task', primary: false, task: 'draw' },
   'accept-draw': { scope: 'task', primary: true, task: 'accept' },
   'decline-draw': { scope: 'task', primary: false, task: 'cancel' },
   'choose-setup': { scope: 'task', primary: true },
@@ -404,7 +404,7 @@ export function GameResponse(props: {
         {(offer) => (
           <GameCommand
             intent="offer-draw"
-            label={<Trans>Offer draw</Trans>}
+            label={<Trans>Draw</Trans>}
             disabled={props.spent === true}
             dataSet={{
               testid: props.spent

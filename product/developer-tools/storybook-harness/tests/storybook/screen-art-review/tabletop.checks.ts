@@ -221,7 +221,7 @@ test('tabletop-review all five replay controls fit at 390px and 320px and return
 });
 
 // regression: puzzle-stage-status-clips-second-line
-test('tabletop-review complete puzzle directions and save feedback fit at 390px and 1280px', async ({
+test('tabletop-review puzzle directions open on demand and saves are announced at 390px and 1280px', async ({
   page,
 }) => {
   for (const [story, instruction] of [
@@ -237,34 +237,19 @@ test('tabletop-review complete puzzle directions and save feedback fit at 390px 
       globals: {},
       suffix: '',
     });
-    const status = page.getByRole('region', { name: 'Game status' });
-    const rule = status.getByTestId('puzzle-attempt-rule');
-    const save = status.getByRole('status');
-    await expect(rule).toHaveText(instruction);
+    const help = page.getByTestId('board-help');
+    const save = page.getByTestId('content-position-save-status');
     await expect(save).toHaveText('Progress saved on this device.');
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
-      await expect(status).toBeInViewport({ ratio: 1 });
-      for (const message of [rule, save]) {
-        const visible = await message.evaluate((el) => {
-          const clip = el.closest('[role="region"]')?.getBoundingClientRect();
-          if (!clip) return false;
-          const text = document.createRange();
-          text.selectNodeContents(el);
-          const lines = Array.from(text.getClientRects());
-          return (
-            lines.length > 0 &&
-            lines.every(
-              (line) =>
-                line.left >= clip.left - 1 &&
-                line.top >= clip.top - 1 &&
-                line.right <= clip.right + 1 &&
-                line.bottom <= clip.bottom + 1
-            )
-          );
-        });
-        expect(visible).toBe(true);
-      }
+      await expect(page.getByText(instruction)).toHaveCount(0);
+      await expect(help).toBeInViewport({ ratio: 1 });
+      await help.click();
+      const dialog = page.getByRole('dialog', { name: 'How to play' });
+      await expect(dialog.getByText(instruction)).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(help).toBeFocused();
     }
   }
 });

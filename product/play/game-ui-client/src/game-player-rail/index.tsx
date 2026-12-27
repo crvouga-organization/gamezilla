@@ -67,6 +67,7 @@ export function GamePlayerRail(props: GamePlayerRailProps): JSX.Element {
       class={styles['playerRail']}
       role="list"
       aria-label={props['aria-label']}
+      data-paired={seatCount() === 2 ? 'true' : undefined}
       data-seats-3plus={seatCount() >= 3 ? 'true' : undefined}
       data-seats-4plus={seatCount() >= 4 ? 'true' : undefined}
       {...dataAttrs({ ...props.dataSet, component: 'GamePlayerRail' })}

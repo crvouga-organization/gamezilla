@@ -360,9 +360,9 @@ export const LongContent: Story = {
 export const ReviewMoves = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByTestId('game-session-review-moves')
-    );
+    await userEvent.click(await canvas.findByTestId('board-moves'));
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('game-session-all-moves'));
     await expect(
       await canvas.findByTestId('game-session-back-to-live')
     ).toBeVisible();
@@ -392,8 +392,10 @@ export const EarlierGame: Story = {
 export const OpenMove: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('board-moves'));
+    const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await canvas.findByTestId('game-session-review-move-3')
+      await page.findByTestId('game-session-review-move-3')
     );
     await expect(args.onSeek).toHaveBeenCalledWith(3);
     await expect(

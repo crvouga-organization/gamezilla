@@ -27,6 +27,7 @@ import {
 } from 'solid-js';
 import { GameBoardStage } from './game-board-stage/index';
 import { GameScreen } from './game-screen/index';
+import { BoardHelp } from './game-screen/play-help';
 import { FixedGameSession } from './game-session-layout/index';
 
 function EditorStartsAtSheetTop(): JSX.Element {
@@ -166,7 +167,13 @@ function RoomCompanion(props: RoomStageProps & { hint: string }): JSX.Element {
   const { t } = useLingui();
   const prompt = useRoomPrompt(props);
   return (
-    <Show when={props.pack.seat >= 0 && props.pack.vacant >= 0}>
+    <Show
+      when={
+        props.pack.seat >= 0 &&
+        props.pack.vacant >= 0 &&
+        (props.pack.complete || props.pack.activity?.blocked)
+      }
+    >
       <SpeakingAvatar
         prompt={prompt()}
         message={props.pack.complete ? t`Puzzle solved!` : props.hint}
@@ -200,6 +207,9 @@ export function RoomPuzzleStage(props: RoomStageProps): JSX.Element {
   return (
     <GameScreen
       screenId="puzzle-pack-stage"
+      boardMenu={
+        <BoardHelp objective={current()?.hint ?? props.pack.description} />
+      }
       title={current()?.title ?? props.pack.title}
       keepTitle
       facts={

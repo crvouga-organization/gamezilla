@@ -159,9 +159,11 @@ function createStoryRuntime(
 }
 
 const withProviders = createJSXDecorator((Story, context) => {
-  const safeArea =
+  const safeArea = () =>
     context.parameters['safeArea'] ?? context.globals['safeArea'] ?? 'none';
-  onCleanup(applyStorySafeArea(context.canvasElement, safeArea));
+  createEffect(safeArea, (area) =>
+    applyStorySafeArea(context.canvasElement, area)
+  );
   if (context.viewMode === 'story') {
     fillStoryViewport(context.canvasElement, context.parameters['layout']);
     onCleanup(
@@ -200,7 +202,9 @@ const withProviders = createJSXDecorator((Story, context) => {
                 context.parameters['minimizedSpace'] ??
                 context.globals['minimizedSpace'] ??
                 'none',
-              safeArea,
+              get safeArea() {
+                return safeArea();
+              },
               args: context.args,
             },
             () => (

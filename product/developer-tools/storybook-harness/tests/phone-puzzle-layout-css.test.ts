@@ -27,7 +27,7 @@ test('headings reserve a stable slot with room for title and facts', () => {
 // regression: puzzle-commands-clip-labels-on-phones
 test('narrow command labels can wrap inside the shared controls', () => {
   const css = source(
-    '../../../play/game-ui-client/src/game-session-layout/command-bar.module.css'
+    '../../../../platform/ui/ui-client/src/bottom-action-bar/bottom-action-bar.module.css'
   );
   expect(css).toContain('white-space: normal');
   expect(css).toContain('overflow-wrap: anywhere');

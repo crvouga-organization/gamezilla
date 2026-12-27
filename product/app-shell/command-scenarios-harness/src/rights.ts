@@ -85,7 +85,11 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     basis: PUZZLE_CONTENT,
     commands: ['createPuzzleContent'],
   },
-  'matchmaking:use': everybody('findChessOpponent', 'findNewChessOpponent'),
+  'matchmaking:use': everybody(
+    'findChessOpponent',
+    'findNewChessOpponent',
+    'renewOpponentSearch'
+  ),
   'matchmaking:stop': everybody('stopFindingChessOpponent'),
   'chess:multiplayer-play': everybody(
     'abortMultiplayer',

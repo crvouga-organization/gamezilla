@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { TurnActions } from '@product/game-ui-client/game-command';
 import { OpponentSearch } from '@product/game-ui-client/game-subject';
 import { Players, WaitingSeat } from '@product/game-ui-client/participants';
@@ -32,6 +33,7 @@ import {
 type SearchingProps = MultiplayerPlaceFrame & {
   readonly search: MultiplayerSearchView;
   readonly devicePending?: boolean;
+  readonly cancel?: (() => void) | undefined;
   /** Who is searching, for their seat in the player rail. */
   readonly you?: MultiplayerSearchYou | undefined;
   /** The game's initial board, rendered behind the searching loading overlay. */
@@ -66,7 +68,7 @@ function SearchingSeats(props: {
         label={
           props.offline ? offlineSeatLabel() : waitingSeatLabel(props.search)
         }
-        status={props.offline ? <Trans>Paused</Trans> : <Trans>Matching</Trans>}
+        status={props.offline ? <Trans>Offline</Trans> : undefined}
         offline={props.offline}
       />
     </Players>
@@ -82,8 +84,32 @@ function SearchingOutlook(props: {
       <MultiplayerSearchOutlook
         search={props.searching.search}
         crowd={props.searching.crowd ?? null}
-        practice={props.searching.help?.practice?.standing ?? null}
       />
+    </Show>
+  );
+}
+
+function SearchActions(
+  props: Pick<SearchingProps, 'help' | 'cancel'> & {
+    readonly available: boolean;
+  }
+): JSX.Element {
+  return (
+    <Show when={props.available && (props.cancel || props.help?.otherClock)}>
+      <TurnActions scope="session" name={t`Search actions`}>
+        <Show when={props.cancel}>
+          {(cancel) => (
+            <Action
+              purpose="alternative"
+              task="cancel"
+              label={<Trans>Cancel</Trans>}
+              run={() => cancel()()}
+              dataSet={{ testid: 'multiplayer-cancel-search' }}
+            />
+          )}
+        </Show>
+        <WaitingHelpControl help={props.help} />
+      </TurnActions>
     </Show>
   );
 }
@@ -109,7 +135,6 @@ export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
             ? {
                 field: props.searchBoard.field,
                 content: props.searchBoard.board,
-                live: props.searchBoard.live,
               }
             : undefined
         }
@@ -132,18 +157,13 @@ export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
         }
         outlook={<SearchingOutlook searching={props} offline={offline()} />}
         commands={
-          <Show
-            when={
-              !props.search.watching &&
-              !offline() &&
-              !props.devicePending &&
-              (props.help?.practice || props.help?.otherClock)
+          <SearchActions
+            available={
+              !props.search.watching && !offline() && !props.devicePending
             }
-          >
-            <TurnActions scope="session" name={t`Search actions`}>
-              <WaitingHelpControl help={props.help} />
-            </TurnActions>
-          </Show>
+            cancel={props.cancel}
+            help={props.help}
+          />
         }
       />
     </MultiplayerStagePlace>

@@ -18,7 +18,6 @@ import {
   type WaitingCrowd,
   WaitingLine,
 } from './waiting-help-view';
-import type { PracticeStanding } from './waiting-practice';
 
 export type MultiplayerSearchStats = MatchmakingStatsResult;
 
@@ -43,14 +42,14 @@ function WaitingDescription(props: {
     <Show
       when={!props.search.watching}
       fallback={
-        <Narrative purpose="citation" testId="multiplayer-watching-search">
+        <Narrative purpose="citation" testId="multiplayer-search-observer">
           <Trans>
             Watching the host search for a {props.search.gameName} match.
           </Trans>
         </Narrative>
       }
     >
-      <Narrative purpose="citation" testId="multiplayer-waiting">
+      <Narrative purpose="citation" testId="multiplayer-search-description">
         <Show
           when={count() > 2}
           fallback={
@@ -124,15 +123,10 @@ export function WaitingDescriptionSlot(props: {
     <Show
       when={!props.offline}
       fallback={
-        <Narrative purpose="citation" testId="multiplayer-waiting-offline">
+        <Narrative purpose="citation" testId="multiplayer-search-disconnected">
           <Show
             when={props.search.watching}
-            fallback={
-              <Trans>
-                Your search can still find a match offline. Reconnect to see its
-                progress or stop it.
-              </Trans>
-            }
+            fallback={<Trans>Offline. Reconnect to check your match.</Trans>}
           >
             <Trans>Reconnect to see the host’s search progress.</Trans>
           </Show>
@@ -155,7 +149,16 @@ export function WaitingElapsed(props: {
   return (
     <Show when={tick()} keyed>
       {(shown) => (
-        <Phrase purpose="citation">
+        <Phrase
+          purpose="citation"
+          testId={
+            props.offline
+              ? 'multiplayer-waiting-offline'
+              : props.search.watching
+                ? 'multiplayer-watching-search'
+                : 'multiplayer-waiting'
+          }
+        >
           <ElapsedWords seconds={shown.seconds} offline={shown.offline} />
         </Phrase>
       )}
@@ -320,14 +323,12 @@ export function searchStatItems(
 export function MultiplayerSearchOutlook(props: {
   readonly search: MultiplayerSearchView;
   readonly crowd: WaitingCrowd | null;
-  readonly practice: PracticeStanding | null;
 }): JSX.Element {
   return (
     <WaitingLine
       slow={props.search.seconds >= SLOW_SEARCH_SECONDS}
       players={props.search.players}
       crowd={props.crowd}
-      practice={props.practice}
     >
       <Show
         when={props.search.players > 2}

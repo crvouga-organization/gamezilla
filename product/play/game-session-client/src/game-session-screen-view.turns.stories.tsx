@@ -395,9 +395,9 @@ const reviewArgs = {
 } satisfies Partial<GameSessionScreenViewProps>;
 
 async function openMoves(canvasElement: HTMLElement) {
-  await userEvent.click(
-    await command(canvasElement, 'game-session-review-moves')
-  );
+  const page = pageOf(canvasElement);
+  await userEvent.click(await page.findByTestId('board-moves'));
+  await userEvent.click(await page.findByTestId('game-session-all-moves'));
   await expect(
     await pageOf(canvasElement).findByTestId('game-session-back-to-live')
   ).toBeVisible();

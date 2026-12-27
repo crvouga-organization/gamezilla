@@ -103,7 +103,7 @@
   min-width: 0;
 }
 
-.previewBoard[data-live="false"] {
+.previewBoard {
   pointer-events: none;
   user-select: none;
   filter: saturate(0.75);
@@ -149,7 +149,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--ui-space-4);
-  padding: var(--ui-space-6) var(--ui-space-8);
+  padding: var(--ui-space-3) var(--ui-space-5);
   border-radius: var(--ui-radius-card);
   border: var(--ui-space-hairline) solid var(--ui-color-border);
   background: var(--ui-finish-surface) var(--ui-color-surface-elevated);
@@ -254,51 +254,27 @@
   }
 }
 
-[data-game-column]:has(> [data-game-fixed][data-match-search]) {
-  align-self: center;
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
   width: 100%;
-  max-width: min(100svh, var(--ui-max-width-prose));
+  min-height: var(--ui-control-size-md);
+  font-variant-numeric: tabular-nums;
 }
-
-@container game-column (height < 440px) {
-  .boardOverlay {
-    display: none;
-  }
+.info > summary {
+  cursor: pointer;
+  padding-block: var(--ui-space-2);
 }
-
-[data-game-fixed="true"][data-match-search="true"] {
-  & [data-game-information] {
-    flex-flow: column;
-    align-items: stretch;
-    gap: var(--ui-space-1);
-  }
-  & [data-component="GameStageStatus"] {
-    flex: none;
-    min-height: 0;
-    & > div > div > div {
-      justify-content: flex-start;
-      font-weight: inherit;
-      text-align: start;
-    }
-  }
-  & [data-game-slot="history"] {
-    flex: 1 1 auto;
-    flex-direction: column;
-    align-items: stretch;
-    height: auto;
-  }
+.info[open] {
+  width: 100%;
 }
-
-@container game-column (width < 550px) or (
-  (width < 880px) and (height >= 440px)
-) {
-  [data-game-fixed="true"][data-match-search="true"] [data-game-information] {
-    padding-block: var(--ui-space-1);
-    max-height: 40cqb;
-    overflow: auto;
-  }
-  [data-game-fixed="true"][data-match-search="true"]
-    [data-game-slot="history"] {
-    flex: 0 1 auto;
-  }
+.summary:has(.info[open]) {
+  flex-wrap: wrap;
+  max-height: 35cqb;
+  overflow: auto;
+}
+.panel {
+  padding-block: var(--ui-space-2);
 }

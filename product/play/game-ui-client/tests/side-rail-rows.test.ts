@@ -50,15 +50,15 @@ test('puzzle and watcher headings draw inside the same space the rail reserves',
   );
 });
 
-test('compact session targets wrap below the title in space reserved by the rail', async () => {
+test('the board title and facts each stay on a single line at narrow widths', async () => {
   const screen = await sheet('../game-screen/game-screen');
-  const compact = screen.split(compactRail)[1] ?? '';
-  expect(compact).toMatch(/flex-wrap: wrap;[\s\S]*display: contents;/);
-  expect(compact).toMatch(/\[data-wrap="true"\]\s*\{\s*flex-basis: 100%;/);
-  expect(compact).toMatch(
-    /&,\s*& \+ \[data-game-fixed\]\s*\{\s*--game-side-head: 4rem;/
+  expect(screen).toContain('grid-template-rows: auto auto;');
+  expect(screen).toMatch(
+    /\[data-game-heading-title\],[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/
   );
-  expect(compact).toContain(':not([data-game-replay], [data-puzzle-attempt])');
+  expect(screen).toMatch(
+    /\[data-component="GameFacts"\] \{[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/
+  );
 });
 
 test('tall puzzle commands only use the compact side rail range', async () => {

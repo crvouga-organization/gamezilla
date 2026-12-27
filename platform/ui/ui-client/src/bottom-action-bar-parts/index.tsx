@@ -68,7 +68,8 @@ export function BottomActionBarAction(props: {
     (typeof props.item.label === 'string' ? props.item.label : undefined);
   return (
     <SdkButton
-      class="clickable clickableTint flex-1 rounded-control items-center justify-center min-w-0 min-h-11 py-1 gap-1"
+      data-button-face=""
+      class="clickable clickableTint flex-1 rounded-control items-center justify-center min-w-0 min-h-11 py-1"
       {...dataAttrs({
         component: 'BottomActionBarAction',
         ...props.item.dataSet,
@@ -88,6 +89,7 @@ export function BottomActionBarAction(props: {
         color={iconColor()}
       />
       <p
+        data-button-label=""
         class={[
           'text textCaption controlLabel text-center w-full',
           {
@@ -111,7 +113,11 @@ export function BottomActionBarButton(props: {
     <div
       class="box items-stretch justify-center min-w-0"
       data-component="BottomActionBarButton"
-      style={{ 'flex-grow': props.item.flex ?? 1, 'flex-shrink': 1 }}
+      style={{
+        'flex-grow': props.item.flex ?? 1,
+        'flex-shrink': 1,
+        'flex-basis': '0',
+      }}
     >
       <Button
         title={props.item.title}

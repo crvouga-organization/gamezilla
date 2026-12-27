@@ -41,6 +41,7 @@ import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer
 import { OpponentRequested } from '@product/game-matchmaking-shared/opponent-requested';
 import { createGameSessionServer } from '@product/game-session-server/sub-server';
 import { openConformanceDb } from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const STUB_RULES: GameRules = {
   id: 'stub-turn',
@@ -92,6 +93,7 @@ function recordingRooms(opened: string[]): RoomServicePort {
 async function openRoomDb() {
   const db = await openConformanceDb([
     ...FRIENDS_TABLES,
+    ...SPACES_TABLES,
     ...MULTIPLAYER_TABLES,
     matchmakingActivePartitions,
     matchmakingMatched,
@@ -124,8 +126,11 @@ async function search(db: SqlClient, owner: string, joinedAtMs: number) {
         [OPPONENT_RATING_KEY]: 1500,
         [OPPONENT_TIME_CONTROL_KEY]: '5+0',
       })}, ${JSON.stringify(OPPONENT_SEARCH_FORMULAS)})`);
-  await db.run(sql`INSERT INTO chess_opponent_searches (id, owner_id, search_id)
-    VALUES (${owner}, ${owner}, ${searchId})`);
+  await db.run(
+    sql`INSERT INTO spaces (id,host_member_id) VALUES (${owner},${owner})`
+  );
+  await db.run(sql`INSERT INTO chess_opponent_searches (id, owner_id, search_id, space_id, standing, lease_until_ms)
+    VALUES (${owner}, ${owner}, ${searchId}, ${owner}, 'waiting', ${joinedAtMs + 30000})`);
   await db.transaction((tx) =>
     insertOutboxEvent(tx, {
       id: `requested-${owner}`,

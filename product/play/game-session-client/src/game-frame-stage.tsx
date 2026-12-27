@@ -58,11 +58,28 @@ function FrameBoard(props: Props): JSX.Element {
   );
 }
 
+function openingRound(props: Props) {
+  return props.view === 'stage' &&
+    !props.session.stopped &&
+    props.session.boardState?.roundId &&
+    props.session.boardState.ply === 0 &&
+    props.session.table.others.length > 0
+    ? {
+        id: props.session.boardState.roundId,
+        names: [
+          props.session.table.near,
+          ...props.session.table.others,
+        ].flatMap((seat) => (seat ? [seat.plainName] : [])),
+      }
+    : undefined;
+}
+
 export function FrameStage(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   return (
     <Playfield
       source="session"
+      versus={openingRound(props)}
       preparation={
         props.view === 'stage' && props.session.playSetup?.showBoard
           ? props.session.setupBoard

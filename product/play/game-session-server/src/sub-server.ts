@@ -15,6 +15,7 @@ import {
   OpponentRequested,
   OpponentRetryDue,
 } from '@product/game-matchmaking-shared/opponent-requested';
+import { endSpaceSearches } from '@product/game-matchmaking-shared/search-lease';
 import { MULTIPLAYER_TELEMETRY } from '@product/game-matchmaking-shared/telemetry';
 import {
   prepareSettleDueGame,
@@ -22,6 +23,7 @@ import {
 } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
 import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
+import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
 import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import { gameSessionSeatsGuard } from './game-session-seats-guard';
 import { matchmakingStatsRunner } from './matchmaking-stats-runner';
@@ -61,6 +63,7 @@ async function formWaitingMatches(
   rules: TurnGames,
   rooms: RoomServicePort
 ) {
+  const expired: string[] = [];
   let waiting: readonly string[] = [];
   let retry: Promise<readonly string[]> | undefined;
   const [ids, initialWaiting] = await Promise.all([
@@ -70,6 +73,7 @@ async function formWaitingMatches(
         nowMs: ctx.clock.now(),
         serverNow: () => new Date(ctx.clock.now()),
         createId: ctx.createId,
+        onExpired: (owners) => expired.push(...owners),
         duringWrites: (tx) => {
           retry ??= scheduleFormationRetry(tx, ctx.clock.now());
           return retry.then((searchIds) => {
@@ -82,11 +86,17 @@ async function formWaitingMatches(
     readWaitingSearches(ctx.tx),
   ]);
   waiting =
-    retry === undefined
-      ? await scheduleFormationRetryFor(ctx.tx, ctx.clock.now(), initialWaiting)
-      : await retry;
+    retry !== undefined
+      ? await retry
+      : expired.length
+        ? await scheduleFormationRetry(ctx.tx, ctx.clock.now())
+        : await scheduleFormationRetryFor(
+            ctx.tx,
+            ctx.clock.now(),
+            initialWaiting
+          );
   return {
-    notifyUserIds: ids,
+    notifyUserIds: [...ids, ...expired],
     afterCommit: () => openWaitingMatchRooms(rooms, waiting),
   };
 }
@@ -170,6 +180,23 @@ export function createGameSessionServer(
       registry.register(createMultiplayerNoticesConsumer(rules));
       registry.register(createMultiplayerTurnReminderConsumer(rules));
       registry.register(createMultiplayerAvailabilityConsumer(rules));
+      registry.register(
+        defineOutboxConsumer({
+          id: 'chess.end-space-searches',
+          on: spaceRoomMembershipChanged,
+          async handler(ctx, change) {
+            if (change.change === 'joined') return {};
+            return {
+              notifyUserIds: await endSpaceSearches(
+                ctx.tx,
+                change.spaceId,
+                change.change === 'left' ? change.memberId : null,
+                ctx.clock.now()
+              ),
+            };
+          },
+        })
+      );
       registry.register(formOpponentMatchConsumer(rules, rooms));
       registry.register(retryOpponentMatchConsumer(rules, rooms));
       registry.register(settleMultiplayerDeadlineConsumer(rules, rooms));
