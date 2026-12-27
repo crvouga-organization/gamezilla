@@ -3,8 +3,10 @@ import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import fc from 'fast-check';
+import type { Browser } from './browser';
 import type { LoadedPage, Tab, TabHost } from './browser-tabs';
 import { AWAKE, AWAY, OPEN } from './browser-tabs';
+import type { BrowserThread } from './browser-thread';
 import {
   closeTab,
   freezeTab,
@@ -25,9 +27,12 @@ export const pause = fc.constantFrom(...PAUSES_MS);
 type TabState = Tab<LoadedPage>['state'];
 type World<A extends LoadedPage> = TabHost<A> & {
   readonly session: Session;
-  readonly browser: { readonly kind: { readonly announcesFreezing: boolean } };
+  readonly browser: Browser;
 };
-type Gently = { readonly hiddenMs?: number; readonly lastMessagesMs?: number };
+export type Gently = {
+  readonly hiddenMs?: number;
+  readonly lastMessagesMs?: number;
+};
 type Weight<W> = number | ((world: W) => number);
 
 export function tabsIn(
@@ -41,13 +46,13 @@ export function browserAction<W extends { readonly session: Session }>(how: {
   readonly name: string;
   readonly weight?: Weight<W>;
   readonly enabled?: (world: W) => boolean;
-  readonly act: (world: W) => void;
+  readonly act: (world: W, thenMs: number) => void;
 }): CatalogAction<W> {
   return defineAction<W, [number]>({
     ...how,
     sample: () => gen(fc.tuple(pause)),
     act: async (world, thenMs) => {
-      how.act(world);
+      how.act(world, thenMs);
       await world.session.advanceTime(thenMs);
     },
   });
@@ -72,9 +77,11 @@ export function tabAction<A extends LoadedPage, W extends World<A>>(how: {
   });
 }
 
-export function busyAction<W extends { readonly session: Session }>(
+export function busyAction<
+  W extends { readonly session: Session; readonly browser: Browser },
+>(
   name: string,
-  busy: (world: W) => readonly { keepBusy: (ms: number) => void }[],
+  busy: (world: W) => readonly BrowserThread[],
   weight = 1
 ): CatalogAction<W> {
   return defineAction<W, [number, number]>({
@@ -83,7 +90,11 @@ export function busyAction<W extends { readonly session: Session }>(
     enabled: (world) => busy(world).length > 0,
     sample: () => gen(fc.tuple(pause, fc.constantFrom(...BUSY_MS))),
     act: async (world, thenMs, ms) => {
-      for (const thread of busy(world)) thread.keepBusy(ms);
+      for (const thread of busy(world)) {
+        if (thread.isOver() || thread.busyFor() >= ms) continue;
+        thread.keepBusy(ms);
+        world.browser.troubles.busyPeriods++;
+      }
       await world.session.advanceTime(thenMs);
     },
   });
@@ -119,32 +130,47 @@ export function visitingActions<
   ];
 }
 
+export function shownThreads({
+  tabs,
+}: Pick<TabHost<LoadedPage>, 'tabs'>): BrowserThread[] {
+  return tabs.flatMap(({ app, state }) =>
+    app !== null && state === 'shown' ? [app.page.thread] : []
+  );
+}
+
+export function busyFault(browser: Browser, threads: readonly BrowserThread[]) {
+  const choices = BUSY_MS.filter((ms) =>
+    threads.some((thread) => !thread.isOver() && thread.busyFor() < ms)
+  ).map((ms) => [0, ms]);
+  return { choices, evidence: browser.troubles.busyPeriods };
+}
+
 export function tabTroubles<A extends LoadedPage, W extends World<A>>(
   gently: Gently = {}
 ): readonly CatalogAction<W>[] {
-  return [
-    tabAction<A, W>({ name: 'killTab', on: OPEN, weight: 2, act: killTab }),
-    tabAction<A, W>({
-      name: 'freezeTab',
-      on: AWAKE,
-      weight: 2,
-      act: (world, at) => freezeTab(world, at, gently),
-    }),
+  const freeze = (name: 'freezeTab' | 'stopTimers') =>
     defineAction<W, [number, number]>({
-      name: 'stopTimers',
+      name,
+      weight: name === 'freezeTab' ? 2 : 1,
       enabled: (world) =>
-        world.browser.kind.announcesFreezing && tabsIn(world, AWAKE).length > 0,
+        (name === 'freezeTab' || world.browser.kind.announcesFreezing) &&
+        tabsIn(world, AWAKE).length > 0,
       sample: (world) =>
         gen(fc.tuple(fc.constantFrom(...tabsIn(world, AWAKE)), pause)),
       act: async (world, at, thenMs) => {
-        freezeTab(world, at, { ...gently, what: 'timers' });
+        freezeTab(world, at, {
+          ...gently,
+          what: name === 'freezeTab' ? 'everything' : 'timers',
+          onFrozen: () =>
+            world.browser.troubles.recorder.visit(name, [at, thenMs], true),
+        });
         await world.session.advanceTime(thenMs);
       },
-    }),
-    busyAction<W>('pageIsBusy', ({ tabs }) =>
-      tabs.flatMap(({ app, state }) =>
-        app !== null && state === 'shown' ? [app.page.thread] : []
-      )
-    ),
+    });
+  return [
+    tabAction<A, W>({ name: 'killTab', on: OPEN, weight: 2, act: killTab }),
+    freeze('freezeTab'),
+    freeze('stopTimers'),
+    busyAction<W>('pageIsBusy', shownThreads),
   ];
 }

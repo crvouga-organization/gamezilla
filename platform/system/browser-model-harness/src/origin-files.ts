@@ -1,3 +1,5 @@
+import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
+import { createQuota } from './browser-faults';
 import type { BrowserThread } from './browser-thread';
 
 const STORAGE_MS = 1;
@@ -26,13 +28,15 @@ type Path = readonly string[];
 export type LostFolder = 'NotFoundError' | 'UnknownError';
 
 type FileHabits = {
+  readonly recorder?: FaultRecorder;
   readonly sharesFiles?: boolean;
   readonly lostFolder?: LostFolder;
 };
 
 type Store = {
   readonly root: Folder;
-  readonly state: { limit: number; changes: number };
+  readonly state: { changes: number };
+  readonly quota: ReturnType<typeof createQuota>;
   readonly letGo: (release: () => void) => void;
   readonly sharesFiles: boolean;
   readonly lostFolder: LostFolder;
@@ -46,7 +50,7 @@ export type OriginFiles = {
   readonly filesIn: (...path: readonly string[]) => readonly StoredFile[];
   readonly heldBy: (thread: FilesThread) => number;
   readonly changes: () => number;
-  readonly limitTo: (spareBytes: number | null) => void;
+  readonly limitTo: (spareBytes: number | null, thenMs?: number) => void;
   readonly evict: () => void;
   readonly touch: () => void;
 };
@@ -65,14 +69,13 @@ function filesBelow(folder: Folder): readonly StoredFile[] {
   return files;
 }
 
-function usedBytes({ root }: Store): number {
+function usedBytes(root: Folder): number {
   return filesBelow(root).reduce((sum, { size }) => sum + size, 0);
 }
 
 function resize(store: Store, file: StoredFile, size: number): void {
   const growth = size - file.size;
-  if (growth > 0 && usedBytes(store) + growth > store.state.limit)
-    throw refusal('QuotaExceededError');
+  if (store.quota.refuses(growth)) throw refusal('QuotaExceededError');
   if (size > file.bytes.byteLength) {
     const bytes = new Uint8Array(Math.max(size, file.bytes.byteLength * 2));
     bytes.set(file.bytes.subarray(0, file.size));
@@ -295,13 +298,24 @@ function folderHandle(
 
 export function createOriginFiles(
   letGo: (release: () => void) => void,
-  { sharesFiles = false, lostFolder = 'NotFoundError' }: FileHabits = {}
+  {
+    sharesFiles = false,
+    lostFolder = 'NotFoundError',
+    recorder,
+  }: FileHabits = {}
 ): OriginFiles {
   const root: Folder = { kind: 'directory', name: '', entries: new Map() };
-  const state = { limit: NO_LIMIT, changes: 0 };
+  const state = { changes: 0 };
+  const quota = createQuota(
+    'storageIsFull',
+    () => usedBytes(root),
+    NO_LIMIT,
+    recorder
+  );
   const store: Store = {
     root,
     state,
+    quota,
     letGo,
     sharesFiles,
     lostFolder,
@@ -322,10 +336,7 @@ export function createOriginFiles(
     heldBy: (thread) =>
       filesBelow(root).filter(({ holders }) => holders.has(thread)).length,
     changes: () => state.changes,
-    limitTo: (spareBytes) => {
-      state.limit =
-        spareBytes === null ? NO_LIMIT : usedBytes(store) + spareBytes;
-    },
+    limitTo: quota.limitTo,
     evict: () => {
       root.entries.clear();
       state.changes += 1;

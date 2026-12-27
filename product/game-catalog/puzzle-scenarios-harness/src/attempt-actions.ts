@@ -1,4 +1,6 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
+import type { AttemptHistory } from '@product/game-puzzle-shared/attempt-types';
+import { ATTEMPT_HISTORY_KEYFRAME } from '@product/game-puzzle-shared/attempt-types';
 import { anyPick, nextPick } from '@product/game-scenarios-harness/draws';
 import type { Attempt } from './attempt';
 import {
@@ -106,6 +108,49 @@ const openAgain = defineAction<Attempt, []>({
   },
 });
 
+function incompleteSave(history: AttemptHistory, pick: number): string {
+  const { entries, cursor } = history;
+  const frame = cursor - (cursor % ATTEMPT_HISTORY_KEYFRAME);
+  switch (pick % 4) {
+    case 0:
+      return JSON.stringify(history).slice(0, -1);
+    case 1:
+      return JSON.stringify({ ...history, entries: entries.slice(0, cursor) });
+    default:
+      return JSON.stringify({
+        ...history,
+        entries: entries.map((entry, at) =>
+          at === (pick % 4 === 2 ? cursor : frame)
+            ? { action: entry.action }
+            : entry
+        ),
+      });
+  }
+}
+
+const openIncompleteSave = defineAction<Attempt, [number]>({
+  name: 'openIncompleteSave',
+  enabled: healthy,
+  sample: () => (rng) => [anyPick(rng) % 4],
+  act: (attempt, pick) => {
+    const { history, kept, cursor, hints } = attempt;
+    attempt.interrupted.push({
+      saved: JSON.stringify(history),
+      kept,
+      cursor,
+      hints,
+    });
+    const saved = incompleteSave(history, pick);
+    if (attempt.game.desk.reopen(saved) !== null)
+      attempt.doubts.push({
+        about: 'incomplete',
+        claim: 'an incomplete saved attempt was accepted',
+        evidence: saved,
+      });
+    attempt.note = 'read incomplete save';
+  },
+});
+
 const takeHints = defineAction<Attempt, []>({
   name: 'followHints',
   enabled: (attempt) =>
@@ -127,5 +172,6 @@ export const ATTEMPT_ACTIONS = [
   stepBack,
   stepForward,
   openAgain,
+  openIncompleteSave,
   takeHints,
 ];

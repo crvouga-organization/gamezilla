@@ -1,6 +1,10 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
-import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import {
+  combineFaults,
+  directFaults,
+  type SystemInvariant,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
@@ -8,9 +12,15 @@ import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-r
 import { createExampleApp } from './example-app';
 import { createExamplePerson } from './example-person';
 import type { ConfigureRecords } from './example-team';
-import { FEEDBACK_ACTIONS, type FeedbackReportingWorld } from './feedback';
+import {
+  FEEDBACK_ACTIONS,
+  type FeedbackReportingWorld,
+  restoreDelivery,
+} from './feedback';
 
 const ONCE = 'The team gets each bug report once.';
+const ARRIVE =
+  'After recovery the team gets every accepted bug report with its original description.';
 
 const FAULTS = {
   connection: {
@@ -41,6 +51,40 @@ const FAULTS = {
 
 const INVARIANTS: readonly SystemInvariant<FeedbackReportingWorld>[] = [
   {
+    id: 'feedback.accepted-reports-arrive',
+    domain: 'ui',
+    guarantee: 'recovery',
+    timing: 'settled',
+    severity: 'high',
+    scope:
+      'accepted reports after connectivity, tracker and daily capacity recover',
+    contract: ARRIVE,
+    basis: 'product/feedback/specs/delivery.feature',
+    evidence:
+      'submitted descriptions and the reports attached to tracker issues, including repeats',
+    needs: [],
+    trust: 'proven',
+    async check({ surface: { alice, app } }) {
+      const expected = alice
+        .submitted()
+        .map((text) => text.trim())
+        .sort();
+      const issues = await app.team.received();
+      const actual = issues.map(({ report }) => report?.description).sort();
+      if (actual.length !== expected.length)
+        throw new BrokenContract(
+          ARRIVE,
+          `expected ${String(expected.length)} submissions, received ${String(actual.length)} issues`
+        );
+      const mismatch = expected.findIndex((text, i) => actual[i] !== text);
+      if (mismatch >= 0)
+        throw new BrokenContract(
+          ARRIVE,
+          `description mismatch at sorted index ${String(mismatch)}`
+        );
+    },
+  },
+  {
     id: 'feedback.delivered-once',
     domain: 'ui',
     guarantee: 'safety',
@@ -63,6 +107,21 @@ const INVARIANTS: readonly SystemInvariant<FeedbackReportingWorld>[] = [
     },
   },
 ];
+
+const watchFaults = combineFaults<FeedbackReportingWorld>(
+  directFaults(({ app }) => {
+    const online = app.phone.connection.online();
+    return {
+      connection: { choices: [[!online]], evidence: online },
+      deviceSendsAgain: {
+        choices: online && app.team.canRetry(),
+        evidence: app.team.retries(),
+      },
+      reopenApp: { choices: true, evidence: app.surface() },
+    };
+  }),
+  ({ app }) => app.team.watchRefusals()
+);
 
 export function feedbackTarget(configure?: ConfigureRecords) {
   const system = defineSystem<FeedbackReportingWorld>({
@@ -98,6 +157,8 @@ export function feedbackTarget(configure?: ConfigureRecords) {
     mechanisms: ['fault-injection', 'invariant'],
     maxSteps: 10,
     faults: FAULTS,
+    watchFaults,
+    settle: ({ surface }) => restoreDelivery(surface),
     invariants: INVARIANTS,
   });
 }

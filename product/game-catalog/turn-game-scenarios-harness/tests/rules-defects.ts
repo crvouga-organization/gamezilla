@@ -1,5 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
 import { TURN_GAMES } from '@product/game-scenarios-harness/targets';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import {
@@ -191,29 +192,31 @@ export const HIDDEN_GAME_DEFECTS: readonly KnownDefect[] = [
   ]),
 ];
 
+const MISSING_MOVE: Fault = (rules) => ({
+  ...rules,
+  moves: (position, history, actions) =>
+    rules.moves(position, history, actions).slice(1),
+});
+
+const MATCHED_RULES: readonly Mistake[] = [
+  [
+    'refuses the winning move',
+    'accepts-every-legal-move',
+    faults.REFUSES_THE_WINNING_MOVE,
+  ],
+  [
+    'lets the loser win',
+    'shows-what-the-rules-give',
+    faults.LETS_THE_LOSER_WIN,
+  ],
+  ['accepts any move', 'refuses-wrong-moves', faults.ACCEPTS_ANY_MOVE],
+];
+
 function matchedMistakes(): readonly KnownDefect[] {
-  const registered = gameNamed('connect-four');
-  const game = refereed(
-    registered,
-    'a controlled defect',
-    CONNECT_FOUR_REFEREE
-  );
-  const { turnGame } = registered.shared;
+  const game = FOUR;
+  const { turnGame } = FOUR_GAME.shared;
   const correct = matchedTarget(game, turnGame);
-  const mistakes: readonly Mistake[] = [
-    [
-      'refuses the winning move',
-      'accepts-every-legal-move',
-      faults.REFUSES_THE_WINNING_MOVE,
-    ],
-    [
-      'lets the loser win',
-      'shows-what-the-rules-give',
-      faults.LETS_THE_LOSER_WIN,
-    ],
-    ['accepts any move', 'refuses-wrong-moves', faults.ACCEPTS_ANY_MOVE],
-  ];
-  return mistakes.map(([name, claim, fault]) => ({
+  const faultyRules = MATCHED_RULES.map(([name, claim, fault]) => ({
     name: `a server that plays matched Connect Four but ${name}`,
     breaks: `matched-play.${claim}`,
     faulty: matchedTarget(
@@ -223,6 +226,81 @@ function matchedMistakes(): readonly KnownDefect[] {
     ),
     correct,
   }));
+  return [
+    ...faultyRules,
+    {
+      name: 'a matched game that advances its revision twice',
+      breaks: 'matched-play.one-revision-per-move',
+      faulty: matchedTarget(
+        game,
+        turnGame,
+        '@defect',
+        (stored, input, games) => {
+          const moved = playMultiplayerMove(stored, input, games);
+          return {
+            ...moved,
+            game: { ...moved.game, revision: moved.game.revision + 1 },
+          };
+        }
+      ),
+      correct,
+    },
+    {
+      name: 'a matched game that treats a retry as a move on the latest board',
+      breaks: 'matched-play.refuses-wrong-moves',
+      faulty: matchedTarget(game, turnGame, '@defect', (stored, input, games) =>
+        playMultiplayerMove(
+          stored,
+          { ...input, revision: stored.revision },
+          games
+        )
+      ),
+      correct,
+    },
+  ];
 }
 
-export const MATCHED_DEFECTS: readonly KnownDefect[] = matchedMistakes();
+const FOUR_GAME = gameNamed('connect-four');
+const FOUR = refereed(FOUR_GAME, 'a controlled defect', CONNECT_FOUR_REFEREE);
+const TILES_GAME = gameNamed('word-tiles');
+const TILES = refereed(TILES_GAME, 'a controlled defect', WORD_TILES_REFEREE);
+
+export const RECORD_DEFECTS: readonly KnownDefect[] = [
+  {
+    name: 'a game that loses the opening move from a restored record',
+    breaks: 'game-record.recovers-after-a-short-read',
+    faulty: refereeTarget(
+      { ...FOUR, rules: MISSING_MOVE(FOUR.rules) },
+      '@defect'
+    ),
+    correct: refereeTarget(FOUR),
+  },
+  {
+    name: 'a matched game that loses the opening move from the stored record',
+    breaks: 'matched-play.keeps-the-game-after-a-retry',
+    faulty: matchedTarget(
+      FOUR,
+      { ...FOUR_GAME.shared.turnGame, rules: MISSING_MOVE(FOUR.rules) },
+      '@defect'
+    ),
+    correct: matchedTarget(FOUR, FOUR_GAME.shared.turnGame),
+  },
+];
+
+export const MATCHED_DEFECTS: readonly KnownDefect[] = [
+  ...matchedMistakes(),
+  {
+    name: 'a matched game that drops the private deal when saving a move',
+    breaks: 'matched-play.keeps-the-game-after-a-retry',
+    faulty: matchedTarget(
+      TILES,
+      TILES_GAME.shared.turnGame,
+      '@defect',
+      (stored, input, games) => ({
+        ...playMultiplayerMove(stored, input, games),
+        hidden: null,
+      })
+    ),
+    correct: matchedTarget(TILES, TILES_GAME.shared.turnGame),
+  },
+];

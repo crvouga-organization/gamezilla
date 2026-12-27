@@ -2,6 +2,8 @@ import { keptContracts } from '@platform/storage-scenarios-harness/kept-contract
 import type { DeviceWorld } from './device-world';
 import { judgeDevice } from './device-world';
 
+const DEVICE_CONTRACTS =
+  'product/app-shell/browser-device-scenarios-harness/tests/device-contracts.test.ts';
 const LEASE_TESTS =
   'product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts';
 const SECURE_TESTS = 'platform/secrets/secure-storage-web-client/tests';
@@ -61,8 +63,8 @@ export const DEVICE_INVARIANTS = keptContracts(
       scope: 'every page',
       severity: 'high',
       evidence: 'the error',
-      basis: `${SECURE_TESTS}/return-to-a-page.test.ts`,
-      trust: 'provisional',
+      basis: DEVICE_CONTRACTS,
+      trust: 'proven',
     },
     {
       rule: 'answered',
@@ -74,8 +76,8 @@ export const DEVICE_INVARIANTS = keptContracts(
       scope: 'every open page',
       severity: 'high',
       evidence: 'what still waits',
-      basis: 'platform/kv/kv-client/tests/device-transaction.test.ts',
-      trust: 'provisional',
+      basis: DEVICE_CONTRACTS,
+      trust: 'proven',
     },
     {
       rule: 'views',
@@ -126,8 +128,8 @@ export const DEVICE_INVARIANTS = keptContracts(
       scope: 'every open tab and a new one',
       severity: 'critical',
       evidence: 'how much is unsaved',
-      basis: 'platform/kv/kv-client/tests/device-transaction.test.ts',
-      trust: 'provisional',
+      basis: DEVICE_CONTRACTS,
+      trust: 'proven',
     },
   ]
 );

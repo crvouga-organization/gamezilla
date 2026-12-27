@@ -14,6 +14,10 @@ import {
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
 import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
+import {
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Timers } from '@platform/test-runtime-shared/resting-timers';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import {
@@ -59,7 +63,7 @@ type SyncApp = ReturnType<typeof createSyncApp>;
 export type CommandServer = {
   readonly post: (command: Command) => Promise<Reply>;
   readonly rounds: OutboxRounds;
-  readonly stopAfterSaving: () => void;
+  readonly stopAfterSaving: (at?: number) => void;
   readonly willStop: () => boolean;
   readonly calm: () => void;
 };
@@ -163,6 +167,7 @@ type Opening = {
   readonly session: Session;
   readonly timers: Timers;
   readonly travel: Travel;
+  readonly faults: FaultRecorder;
   readonly saves: ServerSaves;
   readonly background: BackgroundWork;
   readonly parts: CommandServerParts;
@@ -172,10 +177,15 @@ type Outgoing = Pick<DrainOutboxDeps, 'clock' | 'createId' | 'registry'> & {
   readonly objectStore: ObjectStoreImplInMemory;
 };
 
+const STOP_AFTER_SAVE = {
+  action: 'serverStopsAfterSaving',
+  phase: 'after-commit',
+} as const;
+
 function appFor(
   { travel, saves, background, parts }: Opening,
   { clock, createId, registry, objectStore }: Outgoing,
-  state: { stops: boolean }
+  stops: ReturnType<typeof createFaultSlot<true>>
 ): SyncApp {
   const { consumers: _consumers, ...served } = parts;
   const own = requestOutboxRegistry(registry);
@@ -203,10 +213,10 @@ function appFor(
         objectStore,
       }),
     settleCommitted: async (followOn) => {
-      const { stops } = state;
-      state.stops = false;
-      if (!stops)
-        background.start(travel.turn().then(followOn).catch(forgiveOutage));
+      if (!stops.pending()) stops.offer('stop', [STOP_AFTER_SAVE]);
+      const stop = stops.take();
+      if (stop) stop.fire();
+      else background.start(travel.turn().then(followOn).catch(forgiveOutage));
     },
   });
   app.onError((error) => new Response(String(error), { status: 503 }));
@@ -233,8 +243,8 @@ export function openCommandServer(opening: Opening): CommandServer {
     ),
     objectStore: new ObjectStoreImplInMemory(),
   };
-  const state = { stops: false };
-  const app = appFor(opening, outgoing, state);
+  const stops = createFaultSlot<true>(opening.faults);
+  const app = appFor(opening, outgoing, stops);
   return {
     post: (command) => deliver(app, command),
     rounds: startOutboxRounds({
@@ -242,12 +252,8 @@ export function openCommandServer(opening: Opening): CommandServer {
       timers,
       background,
     }),
-    stopAfterSaving: () => {
-      state.stops = true;
-    },
-    willStop: () => state.stops,
-    calm: () => {
-      state.stops = false;
-    },
+    stopAfterSaving: (at) => stops.expect(true, STOP_AFTER_SAVE, at),
+    willStop: () => stops.pending() !== null,
+    calm: stops.calm,
   };
 }

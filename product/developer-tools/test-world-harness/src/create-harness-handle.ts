@@ -119,6 +119,7 @@ function deviceHooks(kernel: HarnessKernel) {
     setDeviceDataDelay: (id: string, delayMs: number) => {
       kernel.deviceDataDelays.set(id, delayMs);
     },
+    onDeviceData: kernel.deviceDataDelays.onRoundTrip,
     damageDeviceData: (id: string) => {
       kernel.unusableDeviceData.add(id);
     },

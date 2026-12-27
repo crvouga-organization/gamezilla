@@ -75,7 +75,7 @@ function createCrash(
       const event = opts.at;
       ops.armCrashHook(nodeId, event);
       return syncDisposable(() => {
-        k.faults.takeCrash(nodeId, event);
+        k.faults.cancelCrash(nodeId, event);
       });
     }
     if (nodeId === HARNESS_SERVER_NODE_ID) return ops.crashServer();

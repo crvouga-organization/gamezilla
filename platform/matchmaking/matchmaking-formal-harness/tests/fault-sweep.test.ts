@@ -82,7 +82,15 @@ async function crashThenRedeliver(
   const { lobby, controller } = await lobbyWithTwoWaiting(backend);
   try {
     controller.arm(fault);
-    await tickOnce(lobby).catch(() => undefined);
+    try {
+      await tickOnce(lobby);
+    } catch (error) {
+      if (!controller.isInjected(error)) throw error;
+    }
+    expect({ fault, injected: controller.injected }).toEqual({
+      fault,
+      injected: true,
+    });
     controller.disarm();
     const afterCrash = await snapshot(lobby);
     await tickOnce(lobby);

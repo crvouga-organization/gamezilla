@@ -6,7 +6,7 @@ import type { MembershipWorld } from './membership-world';
 type Declared = Pick<
   SystemInvariant<MembershipWorld>,
   'id' | 'contract' | 'severity' | 'basis' | 'scope' | 'evidence'
-> & { readonly trust?: 'proven' | 'provisional' };
+>;
 
 const SPECS = 'product/billing/specs';
 
@@ -153,8 +153,8 @@ const NEWS: readonly SystemInvariant<MembershipWorld>[] = [
     severity: 'high',
     evidence:
       'what changed with the repeated notice, and the state at the provider',
-    basis: 'platform/sync-engine/sync-engine-server/src/external-events.ts',
-    trust: 'provisional',
+    basis:
+      'product/billing/membership-scenarios-harness/tests/provider-outcomes.test.ts',
   }),
   judged('trouble-is-told', {
     id: 'membership.unreachable-provider-is-told',
@@ -163,8 +163,8 @@ const NEWS: readonly SystemInvariant<MembershipWorld>[] = [
     scope: 'every request made while the provider cannot be reached',
     severity: 'high',
     evidence: 'the request and the person',
-    basis: 'product/billing/billing-shared/src/billing-operations.ts',
-    trust: 'provisional',
+    basis:
+      'product/billing/membership-scenarios-harness/tests/provider-outcomes.test.ts',
   }),
 ];
 

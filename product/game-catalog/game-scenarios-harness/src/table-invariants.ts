@@ -8,6 +8,7 @@ import {
   GameSessionHandsAttr,
   gameSessionHidden,
 } from '@product/game-session-shared/game-session-hands';
+import { gameSessionOutcome } from '@product/game-session-shared/game-session-outcome';
 import { GameSessionSetupsAttr } from '@product/game-session-shared/game-session-setup';
 import { nextPick } from './draws';
 import type { Attempt, Ply, Table } from './table';
@@ -16,12 +17,11 @@ import {
   mustAccept,
   mustRefuse,
   PROVEN,
-  PROVISIONAL,
   tableInvariant,
   told,
 } from './table-claim';
 import { DRAW_INVARIANT } from './table-draws';
-import { offersTo, openTurns } from './table-play';
+import { offersTo, openTurns, ownHand } from './table-play';
 
 const TURN_TRICKS: readonly string[] = [
   'watcher',
@@ -30,7 +30,7 @@ const TURN_TRICKS: readonly string[] = [
   'early',
 ];
 
-type Answer = Pick<Ply, 'after' | 'turn' | 'label' | 'finished'>;
+type Answer = Pick<Ply, 'after' | 'turn' | 'label' | 'finished' | 'outcome'>;
 
 function answer(rules: GameRules, table: Table, ply: number): Answer | null {
   const at = table.plies[ply];
@@ -44,6 +44,14 @@ function answer(rules: GameRules, table: Table, ply: number): Answer | null {
         turn: played.turn,
         label: played.label,
         finished: played.winner !== null,
+        outcome:
+          played.winner === null
+            ? ''
+            : gameSessionOutcome(
+                played.winner,
+                String(played.reason),
+                seatedSides(table)
+              ),
       };
 }
 
@@ -53,9 +61,9 @@ function sameAnswers(table: Table): void {
   for (const ply of new Set([count - 1, nextPick(count) % count])) {
     const at = table.plies[ply];
     if (at === undefined) continue;
-    const { after, turn, label, finished } = at;
+    const { after, turn, label, finished, outcome } = at;
     const now = JSON.stringify(answer(table.room.rules, table, ply));
-    const first = JSON.stringify({ after, turn, label, finished });
+    const first = JSON.stringify({ after, turn, label, finished, outcome });
     if (now !== first)
       throw new BrokenContract(
         'the rules answer an earlier move differently now',
@@ -153,9 +161,8 @@ function secretsStay(table: Table): void {
 }
 
 function predictionHolds(table: Table): void {
-  const shown = JSON.stringify(currentGame(table.state));
-  for (const [index, attempt] of table.attempts.entries()) {
-    const { prediction, accepted } = attempt;
+  for (const attempt of table.attempts) {
+    const { prediction, accepted, decision } = attempt;
     if (prediction === 'nothing') continue;
     if (prediction.startsWith('failed: '))
       throw new BrokenContract(
@@ -175,10 +182,10 @@ function predictionHolds(table: Table): void {
         'the device showed a move the server refuses',
         told(attempt)
       );
-    if (index === table.attempts.length - 1 && prediction !== shown)
+    if (prediction !== decision)
       throw new BrokenContract(
         'the device showed another game than the server decided',
-        `${attempt.text}: the device showed ${prediction}, the game became ${shown}`
+        `${attempt.text}: the device showed ${prediction}, the game became ${decision}`
       );
   }
 }
@@ -272,6 +279,8 @@ function oneOwner(table: Table): void {
   }
 }
 
+const TABLE_CONTRACTS =
+  'product/game-catalog/game-scenarios-harness/tests/table-contracts.test.ts';
 const TURNS = 'product/play/specs/game-turns.feature';
 
 export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
@@ -403,38 +412,55 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
   }),
   DRAW_INVARIANT,
   tableInvariant({
-    ...PROVISIONAL,
+    ...PROVEN,
     id: 'game.same-history-same-answer',
     contract:
       'Asking the rules again about an earlier move of this game gives the same position, turn, label and result, whatever was asked in between.',
-    basis:
-      'platform/turn-game/turn-game-shared/src/game-rules.ts: play is a function of the position, the action and the history',
+    basis: TABLE_CONTRACTS,
     evidence: 'the move and both answers',
     check: sameAnswers,
   }),
   tableInvariant({
-    ...PROVISIONAL,
+    ...PROVEN,
     severity: 'high',
     id: 'game.positions-belong-to-one-game',
     contract:
       'Every position belongs to one registered game: its own rules recognize it and the rules of no other game do.',
-    basis:
-      'platform/turn-game/turn-game-shared/src/game-rules.ts: a stored game is found by its position',
+    basis: TABLE_CONTRACTS,
     evidence: 'the position and the game that claims it, or that does not',
     check: oneOwner,
   }),
   tableInvariant({
-    ...PROVISIONAL,
+    ...PROVEN,
     severity: 'high',
     id: 'game.prediction-equals-authority',
     contract:
       'What a device shows before the server answers is what the server then decides, and it refuses nothing the server accepts.',
-    basis:
-      'product/play/game-session-shared/src/game-session-play.ts: the device and the server decide a move with the same rules',
+    basis: TABLE_CONTRACTS,
     evidence: 'the predicted game and the decided one',
     check: predictionHolds,
   }),
 ];
+
+export const HAND_INVARIANT = tableInvariant({
+  ...PROVEN,
+  id: 'game.players-see-their-current-hand',
+  contract:
+    'During play each player sees the hand the room has dealt to their side, including after a move or restart.',
+  basis: 'product/play/game-session-shared/tests/dealt-hands.test.ts',
+  evidence: 'the side whose displayed hand differs from the current deal',
+  check: (table) => {
+    const game = currentGame(table.state);
+    if (game.status !== 'active') return;
+    const hidden = gameSessionHidden(table.state, game);
+    const { hands } = table.room.rules;
+    if (hidden === null || hands === undefined)
+      throw new BrokenContract('no current deal', game.id);
+    for (const side of seatedSides(table))
+      if (ownHand(table, side) !== hands.hand(hidden, side))
+        throw new BrokenContract('a player sees the wrong hand', side);
+  },
+});
 
 export const SECRET_INVARIANT = tableInvariant({
   ...PROVEN,
@@ -457,24 +483,29 @@ export const BOT_INVARIANT = tableInvariant({
 });
 
 export const UNDO_INVARIANT = tableInvariant({
-  ...PROVISIONAL,
+  ...PROVEN,
   severity: 'high',
   id: 'game.undo-restores-the-position',
   contract:
     'When everyone agrees to take back the last move, the position, the turn and the move list are those from before it.',
-  basis: 'product/game-catalog/game-plugins-harness/tests/friend-undo.test.ts',
+  basis: TABLE_CONTRACTS,
   evidence: 'the position before the move and after taking it back',
   check: (table) => {
     mustAccept(table, ['undo']);
-    for (const { expected, shown, moves } of table.undone)
+    for (const { expected, shown } of table.undone)
       if (
         shown.fen !== expected.before ||
         shown.turn !== expected.side ||
-        moves.length !== table.plies.length
+        shown.moves.length !== table.plies.length ||
+        shown.moves.some(
+          ({ uci, san }, index) =>
+            uci !== table.plies[index]?.action ||
+            san !== table.plies[index]?.label
+        )
       )
         throw new BrokenContract(
           'taking back a move does not bring back the position before it',
-          `taking back ${expected.action} shows ${shown.fen} with ${shown.turn} to move instead of ${expected.before}`
+          `taking back ${expected.action} shows ${shown.fen} with ${shown.turn} to move instead of ${expected.before} with ${String(expected.side)} to move, moves ${JSON.stringify(shown.moves)}`
         );
   },
 });

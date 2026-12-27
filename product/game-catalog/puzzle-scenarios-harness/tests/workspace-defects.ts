@@ -1,13 +1,21 @@
+import { present } from '@platform/assert-shared/present';
 import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
 } from '@platform/deterministic-scenario-shared/system-target';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import { contentClient } from '@product/game-puzzle-harness/content-actions';
 import {
   CONTENT,
   CONTENT_TARGET,
+  type ContentHarness,
 } from '@product/game-puzzle-harness/content-system';
+import { replacePositionHistory } from '@product/game-puzzle-harness/refuse-position-save';
+import {
+  NUMBERLINK_CATALOG,
+  NUMBERLINK_CATALOG_TARGET,
+} from '@product/numberlink-harness/numberlink-catalog';
 import {
   NUMBERLINK,
   NUMBERLINK_TARGET,
@@ -44,7 +52,46 @@ function defect<S>(
   return { name, breaks, correct, faulty };
 }
 
+function losesRetriedMove(
+  definition: SystemDefinition<ContentHarness>,
+  correct: SystemTarget<ContentHarness>,
+  where: 'device' | 'server'
+): KnownDefect {
+  const faulty = systemTarget<ContentHarness>({
+    ...definition,
+    id: definition.id + '@defect',
+    settle: async (probe) => {
+      await definition.settle?.(probe);
+      const s = probe.surface;
+      if (s.retriedPosition === null) return;
+      const { offline } = s.retriedPosition;
+      const history = present(offline.history, 'offline history');
+      await replacePositionHistory(
+        where === 'server' ? s.server.db : contentClient(s, 'bob:tablet').db,
+        present(offline.id, 'offline position'),
+        {
+          ...history,
+          entries: history.entries.map((entry, index) =>
+            index === history.cursor
+              ? { ...entry, state: s.game.positionExample.initial }
+              : entry
+          ),
+        }
+      );
+    },
+  });
+  return {
+    name: `the ${where} keeps the retried ${definition.id} move with the previous board`,
+    breaks: 'puzzle.retried-position-survives-recovery',
+    correct,
+    faulty,
+  };
+}
+
 export const WORKSPACE_DEFECTS: readonly KnownDefect[] = [
+  losesRetriedMove(CONTENT, CONTENT_TARGET, 'server'),
+  losesRetriedMove(SOKOBAN, SOKOBAN_TARGET, 'device'),
+  losesRetriedMove(NUMBERLINK_CATALOG, NUMBERLINK_CATALOG_TARGET, 'server'),
   defect(
     CONTENT,
     CONTENT_TARGET,

@@ -2,6 +2,11 @@ import type {
   RoomServicePort,
   RoomServiceReceipt,
 } from '@platform/room-shared/room-service';
+import {
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
+import { LATE_BY_MS } from './command-faults';
 import { Outage } from './outage';
 import type { Travel } from './travel';
 
@@ -12,35 +17,58 @@ export type CallTrouble =
 
 export type RoomCalls = {
   readonly rooms: RoomServicePort;
-  readonly expect: (trouble: CallTrouble) => void;
+  readonly expect: (trouble: CallTrouble, at?: number) => void;
   readonly expected: () => CallTrouble['kind'] | null;
   readonly calm: () => void;
 };
 
 type Attempt = () => Promise<RoomServiceReceipt>;
 
+function callChoice(trouble: CallTrouble) {
+  if (trouble.kind === 'arrives late')
+    return { action: 'nextRoomCallIsLate', args: [trouble.ms] };
+  if (trouble.kind === 'fails') return { action: 'nextRoomCallFails' };
+  return { action: 'nextRoomCallLosesItsAnswer', phase: 'before-ack' as const };
+}
+
 export function createRoomCalls(args: {
   readonly rooms: RoomServicePort;
   readonly travel: Travel;
+  readonly faults: FaultRecorder;
   readonly mayBeLate: () => boolean;
 }): RoomCalls {
   const { rooms, travel, mayBeLate } = args;
-  const state: { trouble: CallTrouble | null } = { trouble: null };
-  const troubleNow = (): CallTrouble | null => {
-    const { trouble } = state;
-    if (trouble?.kind === 'arrives late' && !mayBeLate()) return null;
-    state.trouble = null;
-    return trouble;
-  };
+  const slot = createFaultSlot<CallTrouble>(args.faults);
   const carry = async (attempt: Attempt): Promise<RoomServiceReceipt> => {
-    const trouble = troubleNow();
-    if (trouble?.kind === 'fails')
+    const delayable = mayBeLate();
+    if (!slot.pending()) {
+      slot.offer('call', [
+        callChoice({ kind: 'fails' }),
+        callChoice({ kind: 'loses its answer' }),
+      ]);
+      if (delayable)
+        slot.offer(
+          'delayable-call',
+          LATE_BY_MS.map((ms) => callChoice({ kind: 'arrives late', ms }))
+        );
+    }
+    const trouble = slot.take(
+      delayable || slot.pending()?.kind !== 'arrives late'
+    );
+    if (trouble?.value.kind === 'fails') {
+      trouble.fire();
       throw new Outage('the room cannot be reached');
-    if (trouble?.kind === 'arrives late') await travel.wait(trouble.ms);
+    }
+    if (trouble?.value.kind === 'arrives late') {
+      trouble.fire();
+      await travel.wait(trouble.value.ms);
+    }
     await travel.turn();
     const receipt = await attempt();
-    if (trouble?.kind === 'loses its answer')
+    if (trouble?.value.kind === 'loses its answer') {
+      trouble.fire();
       throw new Outage('the answer of the room was lost');
+    }
     return receipt;
   };
   return {
@@ -53,12 +81,8 @@ export function createRoomCalls(args: {
           rooms.sendAndDisconnect(topic, commandId, command, identity)
         ),
     },
-    expect: (trouble) => {
-      state.trouble = trouble;
-    },
-    expected: () => state.trouble?.kind ?? null,
-    calm: () => {
-      state.trouble = null;
-    },
+    expect: (trouble, at) => slot.expect(trouble, callChoice(trouble), at),
+    expected: () => slot.pending()?.kind ?? null,
+    calm: slot.calm,
   };
 }

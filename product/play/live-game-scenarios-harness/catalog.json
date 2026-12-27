@@ -208,9 +208,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the result and what was missing for it",
-      "basis": "product/games/light-cycles/specs/light-cycles-connection.feature",
+      "basis": "product/play/live-game-scenarios-harness/tests/race-results.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "live-games.room-keeps-its-log": {
       "contract": "The room of a live game is its event log: numbered without gaps, one outcome per command, and every unsent command also in durable storage.",

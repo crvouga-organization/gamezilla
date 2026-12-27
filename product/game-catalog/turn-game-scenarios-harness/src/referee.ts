@@ -100,6 +100,7 @@ export type Playout<M> = {
   model: M;
   over: boolean;
   tried: number;
+  truncatedReads: number;
   note: string;
 };
 
@@ -137,6 +138,7 @@ export function openPlayout<M>(
     model: referee.open(position, secret),
     over: false,
     tried: 0,
+    truncatedReads: 0,
     note: 'open',
   };
   const board = compareBoard(playout);
@@ -184,6 +186,7 @@ function shownBy(
   const winner = winnerText(played.winner);
   return JSON.stringify({
     position: reads(played.position),
+    turn: names(played.turn),
     winner: winner === null ? null : names(winner),
     reason: played.reason,
   });

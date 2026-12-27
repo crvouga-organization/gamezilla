@@ -451,7 +451,7 @@
       "fault": "process-restart",
       "boundary": "the server, between any two database statements",
       "level": "harsh",
-      "contract": "A worker can be stopped at any await; its open transaction is rolled back and its memory is gone."
+      "contract": "A stop rolls back an open transaction. A committed transaction survives even if the worker stops before it answers."
     },
     {
       "action": "setOnline",

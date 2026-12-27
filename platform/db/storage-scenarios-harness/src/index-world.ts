@@ -17,11 +17,12 @@ import type {
   Ports,
   Session,
 } from '@platform/test-runtime-shared/runtime-types';
+import { createPostgresCatalog } from './catalog-store';
 import { NOTES_TABLES, PROTECTED_INDEXES } from './fixture-tables';
 import type { Findings } from './kept-contracts';
 import { breakRule, noFindings } from './kept-contracts';
-import type { PostgresCluster, Schedule } from './postgres-cluster';
-import { createPostgresCluster, scheduleOn } from './postgres-cluster';
+import type { Schedule } from './postgres-cluster';
+import { scheduleOn } from './postgres-cluster';
 
 export const LOOKUPS = ['author', 'owner', 'folder'] as const;
 export type Lookup = (typeof LOOKUPS)[number];
@@ -60,10 +61,9 @@ type Run = {
 export type IndexWorld = {
   readonly args: IndexArgs;
   readonly parts: IndexParts;
-  readonly cluster: PostgresCluster;
+  readonly cluster: ReturnType<typeof createPostgresCatalog>;
   readonly clock: Ports['clock'];
   readonly schedule: Schedule;
-  readonly crashes: Map<number, number>;
   readonly parsed: Map<string, ParsedStatement>;
   readonly scans: Map<string, number>;
   readonly uses: { lookup: Lookup; at: number; turn: number }[];
@@ -133,7 +133,7 @@ export async function startIndexes(
       },
       { portOf: (port) => port }
     );
-  const cluster = createPostgresCluster(setup.rawDb, schedule);
+  const cluster = createPostgresCatalog(setup.rawDb, schedule);
   session.onDispose(() => cluster.close());
   const tally = {
     running: 0,
@@ -160,7 +160,6 @@ export async function startIndexes(
     cluster,
     clock,
     schedule,
-    crashes: new Map(),
     parsed: new Map(),
     scans: new Map(),
     uses: [],
@@ -258,16 +257,8 @@ async function reconcileOn(
   server: number,
   run: Run
 ): Promise<ReconcileReport | null> {
-  const { cluster, crashes, parts, clock, args, tally } = world;
-  const { client, isOpen, cutAfter } = cluster.connect({
-    name: `server-${String(server)}`,
-    pooled: false,
-    connections: 1,
-    connectionOf: (connection) => connection,
-  });
-  const after = crashes.get(server);
-  crashes.delete(server);
-  if (after !== undefined) cutAfter(after);
+  const { cluster, parts, clock, args, tally } = world;
+  const { client, isOpen } = cluster.connect(server);
   try {
     const connected = await client;
     const report = await reconcileOnce(

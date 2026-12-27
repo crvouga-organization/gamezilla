@@ -4,7 +4,7 @@ import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
 import type { DomainOp } from './actions';
 import type { RoomCrashEvent } from './edge-faults';
-import { HARNESS_PBT_CRASH_EVENTS } from './edge-faults';
+import { ALL_ROOM_CRASH_EVENTS } from './edge-faults';
 import { NET_FAULT_PROFILES } from './faults';
 import type { RoomHarness } from './harness';
 import type { MalformedMessageInjectKind } from './malformed-messages';
@@ -13,7 +13,11 @@ import {
   MALFORMED_MESSAGE_INJECT_KINDS,
 } from './malformed-messages';
 import type { RoomFaultProfile, RoomNetSetArg } from './network';
-import { ROOM_SERVER_ENDPOINT, roomClientEndpoint } from './network';
+import {
+  ROOM_SERVER_ENDPOINT,
+  roomClientEndpoint,
+  roomNetKey,
+} from './network';
 import {
   caps,
   clientIds,
@@ -101,17 +105,21 @@ export const dispatch = defineAction<RoomHarness, [Dispatch]>({
 
 type ClientsOf = (room: RoomHarness) => readonly string[];
 
-const openLinks: ClientsOf = (room) => {
-  const held = new Set(heldClients(room));
-  return linkUpClients(room).filter((id) => !held.has(id));
-};
+export const openLinks: ClientsOf = (room) =>
+  linkUpClients(room).filter(
+    (id) =>
+      !room.session.network.isHeld(roomNetKey(id, 'toClient')) &&
+      !room.session.network.isHeld(roomNetKey(id, 'toServer'))
+  );
 
-const reachingTheServer: ClientsOf = (room) => {
-  const cut = new Set(partitioned(room).flatMap((pair) => pair.split('|')));
-  return cut.has(ROOM_SERVER_ENDPOINT)
-    ? clientIds(room).filter((id) => !cut.has(roomClientEndpoint(id)))
-    : clientIds(room);
-};
+export const reachingTheServer: ClientsOf = (room) =>
+  clientIds(room).filter(
+    (id) =>
+      !room.session.network.isPartitioned(
+        ROOM_SERVER_ENDPOINT,
+        roomClientEndpoint(id)
+      )
+  );
 
 const withoutSocket: ClientsOf = (room) => {
   const gone = new Set([...connected(room), ...crashedIds(room)]);
@@ -194,18 +202,18 @@ const takeOver = defineAction<RoomHarness, [string]>({
   },
 });
 
+export const runningClients: ClientsOf = (room) =>
+  clientIds(room).filter((id) => !room.clients.get(id)?.isCrashed());
+
 export const crash = defineAction<RoomHarness, [string]>({
   name: 'crash',
-  enabled: (s) => {
-    const crashed = new Set(crashedIds(s));
-    return clientIds(s).some((id) => !crashed.has(id));
-  },
-  sample: (s) => {
-    const crashed = new Set(crashedIds(s));
-    return pickClientId(clientIds(s).filter((id) => !crashed.has(id)));
-  },
+  enabled: (s) => runningClients(s).length > 0,
+  sample: (s) => pickClientId(runningClients(s)),
   act: async (s, id) => {
+    const client = s.clients.get(id);
+    const running = client?.isCrashed() === false;
     await s.kit.node(id).crash();
+    if (running && client.isCrashed()) s.kit.faultFired('crash', [id]);
   },
 });
 
@@ -314,13 +322,12 @@ const clearFaults = defineAction<RoomHarness>({
 
 const armCrashAt = defineAction<RoomHarness, [ArmCrashAtSpec]>({
   name: 'armCrashAt',
-  enabled: (s) => connected(s).length > 0,
-  weight: 1,
+  weight: (s) => (connected(s).length > 0 ? 1 : 0),
   sample: (s) =>
     gen(
       fc.record({
         clientId: arbClientId(connected(s)),
-        event: fc.constantFrom(...HARNESS_PBT_CRASH_EVENTS),
+        event: fc.constantFrom(...ALL_ROOM_CRASH_EVENTS),
       })
     ),
   act: (s, spec) => {

@@ -6,7 +6,12 @@ import type {
   Action,
   CatalogAction,
 } from '@platform/test-runtime-shared/effect';
+import type { FaultSite } from '@platform/test-runtime-shared/fault-sites';
 import type { Gen } from '@platform/test-runtime-shared/gen';
+import {
+  CONFLICTS_IN_A_ROW,
+  LATE_BY_MS,
+} from '@product/command-server-harness/command-faults';
 import type { CallTrouble } from '@product/command-server-harness/room-calls';
 import type {
   Saver,
@@ -19,9 +24,6 @@ import { truthOf } from './game-ledger';
 import type { Device } from './people';
 import { DEVICES, deviceNamed } from './people';
 import type { MatchWorld } from './world';
-
-const LATE_BY_MS = [50, 900, 4_000, 20_000] as const;
-const CONFLICTS_IN_A_ROW = [1, 2, 6] as const;
 
 function devicesIn({ people }: MatchWorld): readonly Device[] {
   return DEVICES.filter(({ person }) => people.includes(person));
@@ -49,21 +51,25 @@ function named(deviceId: string): Device {
 function nextRequest(
   name: string,
   trouble: RequestTrouble
-): Action<MatchWorld, [string]> {
-  return defineAction<MatchWorld, [string]>({
+): Action<MatchWorld, [string, number?]> {
+  return defineAction<MatchWorld, [string, number?]>({
     name,
     weight: 0.6,
     enabled: someUndisturbed,
-    sample: anyDevice(isUndisturbed),
-    act: ({ devices }, device) => devices.expect(named(device), trouble),
+    sample: (world) => {
+      const device = anyDevice(isUndisturbed)(world);
+      return (rng) => [device(rng)];
+    },
+    act: ({ devices }, device, at) =>
+      devices.expect(named(device), trouble, at),
   });
 }
 
 function nextRequestAfter(
   name: string,
   kind: 'request is late' | 'request arrives again'
-): Action<MatchWorld, [string, number]> {
-  return defineAction<MatchWorld, [string, number]>({
+): Action<MatchWorld, [string, number, number?]> {
+  return defineAction<MatchWorld, [string, number, number?]>({
     name,
     weight: 0.6,
     enabled: someUndisturbed,
@@ -71,8 +77,8 @@ function nextRequestAfter(
       const device = anyDevice(isUndisturbed)(world);
       return (rng) => [device(rng), anyOf(LATE_BY_MS, rng)];
     },
-    act: ({ devices }, device, ms) =>
-      devices.expect(named(device), { kind, ms }),
+    act: ({ devices }, device, ms, at) =>
+      devices.expect(named(device), { kind, ms }, at),
   });
 }
 
@@ -82,7 +88,13 @@ const deviceGoesOffline = defineAction<MatchWorld, [string]>({
   enabled: (world) =>
     devicesIn(world).some((device) => world.devices.isOnline(device)),
   sample: anyDevice(({ devices }, device) => devices.isOnline(device)),
-  act: ({ devices }, device) => devices.disconnect(named(device)),
+  act: ({ devices, faults }, device) => {
+    const line = named(device);
+    if (devices.isOnline(line)) {
+      devices.disconnect(line);
+      faults.visit('deviceGoesOffline', [device], true);
+    }
+  },
 });
 
 const deviceComesBack = defineAction<MatchWorld, [string]>({
@@ -102,50 +114,53 @@ type SaveArgs = {
 function nextSave(
   name: string,
   { kind, trouble }: SaveArgs
-): Action<MatchWorld> {
-  return defineAction<MatchWorld>({
+): Action<MatchWorld, [number?]> {
+  return defineAction<MatchWorld, [number?]>({
     name,
     weight: 0.5,
     enabled: ({ saves }) => saves.expected() === null,
-    act: ({ saves }) => saves.expect(kind, trouble, 1),
+    act: ({ saves }, at) => saves.expect(kind, trouble, 1, at),
   });
 }
 
 function nextConflicts(
   name: string,
   kind: Saver['kind']
-): Action<MatchWorld, [number]> {
-  return defineAction<MatchWorld, [number]>({
+): Action<MatchWorld, [number, number?]> {
+  return defineAction<MatchWorld, [number, number?]>({
     name,
     weight: 0.8,
     enabled: ({ saves }) => saves.expected() === null,
-    sample: () => (rng) => anyOf(CONFLICTS_IN_A_ROW, rng),
-    act: ({ saves }, times) => saves.expect(kind, 'conflicts', times),
+    sample: () => (rng) => [anyOf(CONFLICTS_IN_A_ROW, rng)],
+    act: ({ saves }, times, at) => saves.expect(kind, 'conflicts', times, at),
   });
 }
 
-const serverStopsAfterSaving = defineAction<MatchWorld>({
+const serverStopsAfterSaving = defineAction<MatchWorld, [number?]>({
   name: 'serverStopsAfterSaving',
   weight: 0.6,
   enabled: ({ server }) => !server.willStop(),
-  act: ({ server }) => server.stopAfterSaving(),
+  act: ({ server }, at) => server.stopAfterSaving(at),
 });
 
-function nextRoomCall(name: string, trouble: CallTrouble): Action<MatchWorld> {
-  return defineAction<MatchWorld>({
+function nextRoomCall(
+  name: string,
+  trouble: CallTrouble
+): Action<MatchWorld, [number?]> {
+  return defineAction<MatchWorld, [number?]>({
     name,
     weight: 0.6,
     enabled: ({ calls }) => calls.expected() === null,
-    act: ({ calls }) => calls.expect(trouble),
+    act: ({ calls }, at) => calls.expect(trouble, at),
   });
 }
 
-const nextRoomCallIsLate = defineAction<MatchWorld, [number]>({
+const nextRoomCallIsLate = defineAction<MatchWorld, [number, number?]>({
   name: 'nextRoomCallIsLate',
   weight: 0.6,
   enabled: ({ calls }) => calls.expected() === null,
-  sample: () => (rng) => anyOf(LATE_BY_MS, rng),
-  act: ({ calls }, ms) => calls.expect({ kind: 'arrives late', ms }),
+  sample: () => (rng) => [anyOf(LATE_BY_MS, rng)],
+  act: ({ calls }, ms, at) => calls.expect({ kind: 'arrives late', ms }, at),
 });
 
 function openRooms({ ledger, rooms }: MatchWorld): readonly string[] {
@@ -155,13 +170,15 @@ function openRooms({ ledger, rooms }: MatchWorld): readonly string[] {
     .filter((topic) => rooms.stateOf(topic) !== null);
 }
 
-const matchRoomRestarts = defineAction<MatchWorld>({
+const matchRoomRestarts = defineAction<MatchWorld, [number?]>({
   name: 'matchRoomRestarts',
   weight: 0.4,
   enabled: (world) => openRooms(world).length > 0,
-  act: async (world) => {
-    const topic = openRooms(world).at(-1);
-    if (topic !== undefined) await world.rooms.restart(topic);
+  act: async (world, at) => {
+    const topic = openRooms(world).at(at === undefined ? -1 : at - 1);
+    if (topic === undefined) return;
+    await world.rooms.restart(topic);
+    world.faults.visit('matchRoomRestarts', at === undefined ? [] : [at], true);
   },
 });
 
@@ -368,7 +385,17 @@ function isMovesBehind(value: unknown): boolean {
   );
 }
 
-export function acceptsStep({ args }: ScenarioStep): boolean {
+function acceptsFault(
+  { boundary }: FaultSpec,
+  args: ScenarioStep['args']
+): boolean {
+  if (boundary !== TO_THE_SERVER) return args.every(isWait);
+  return deviceNamed(args[0] ?? null) !== null && args.slice(1).every(isWait);
+}
+
+export function acceptsStep({ action, args }: ScenarioStep): boolean {
+  const fault = MATCH_FAULTS[action];
+  if (fault) return acceptsFault(fault, args);
   const [first, second, third] = args;
   if (first === undefined) return true;
   if (typeof first === 'number') return isWait(first);
@@ -376,4 +403,51 @@ export function acceptsStep({ args }: ScenarioStep): boolean {
   if (second === undefined) return true;
   if (typeof second === 'number') return isWait(second);
   return isWord(second) && (third === undefined || isMovesBehind(third));
+}
+
+export function eligibleFault(
+  world: MatchWorld,
+  { action, args }: ScenarioStep
+) {
+  if (MATCH_FAULTS[action]?.boundary !== TO_THE_SERVER) return true;
+  const device = deviceNamed(args[0] ?? null);
+  if (!device || !world.devices.isOnline(device)) return false;
+  return (
+    action === 'deviceGoesOffline' || world.devices.expected(device) === null
+  );
+}
+
+function endpoints(world: MatchWorld, placement: 'initial' | 'after') {
+  const offline: FaultSite[] = devicesIn(world)
+    .filter((device) => world.devices.isOnline(device))
+    .map(({ id }) => ({ args: [id], placement }));
+  const restart: FaultSite[] = openRooms(world).map((_, index) => ({
+    args: [index + 1],
+    placement,
+  }));
+  return { offline, restart };
+}
+
+export function watchMatchFaults(world: MatchWorld, initial?: 'initial') {
+  const before = initial
+    ? endpoints(world, initial)
+    : { offline: [], restart: [] };
+  const finish = world.faults.watch(...Object.keys(MATCH_FAULTS));
+  return () => {
+    const sites = finish();
+    const after = endpoints(world, 'after');
+    return {
+      ...sites,
+      deviceGoesOffline: [
+        ...before.offline,
+        ...after.offline,
+        ...(sites['deviceGoesOffline'] ?? []),
+      ],
+      matchRoomRestarts: [
+        ...before.restart,
+        ...after.restart,
+        ...(sites['matchRoomRestarts'] ?? []),
+      ],
+    };
+  };
 }

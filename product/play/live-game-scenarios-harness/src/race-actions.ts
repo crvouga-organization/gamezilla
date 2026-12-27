@@ -1,5 +1,10 @@
 import { present } from '@platform/assert-shared/present';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import {
+  injectFrame,
+  sendingClients,
+  watchRoomInjections,
+} from '@platform/room-harness/connection-faults';
 import { EFFECTIVE_ACTIONS } from '@platform/room-harness/effective-actions';
 import { connected } from '@platform/room-harness/observations';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
@@ -111,7 +116,8 @@ const forgeInput = defineAction<RaceWorld, [ForgedInput]>({
         )
         .map(([forgery, value]) => ({ ...forgery, value }))
     ),
-  act: (world, { by, side, kind, value }) => {
+  act: (world, frame) => {
+    const { by, side, kind, value } = frame;
     if (!forgeriesBy(world, by).some((f) => f.side === side && f.kind === kind))
       return;
     const snapshot = present(
@@ -120,16 +126,18 @@ const forgeInput = defineAction<RaceWorld, [ForgedInput]>({
     );
     const { epoch, tick } = snapshot;
     const used = usedNumber(world, snapshot, side);
-    submitRaceInput(world, by, {
-      side,
-      value,
-      tick: tick + 2,
-      sequence: kind === 'used sequence' ? used : used + 1_000,
-      epoch:
-        kind === 'earlier epoch'
-          ? present(world.record.earlierEpochs(by).at(-1), 'an earlier epoch')
-          : epoch,
-    });
+    injectFrame(world, 'forgeInput', frame, () =>
+      submitRaceInput(world, by, {
+        side,
+        value,
+        tick: tick + 2,
+        sequence: kind === 'used sequence' ? used : used + 1_000,
+        epoch:
+          kind === 'earlier epoch'
+            ? present(world.record.earlierEpochs(by).at(-1), 'an earlier epoch')
+            : epoch,
+      })
+    );
   },
 });
 
@@ -143,7 +151,25 @@ const reloadDevice = defineAction<RaceWorld, [string]>({
     await kit.node(viewer).crash();
     await kit.node(viewer).restart();
     race.watchRace(viewer);
+    kit.faultFired('reloadDevice', [viewer]);
   },
+});
+
+const FORGED_VALUES = Array.from(
+  { length: HIGHEST_FORGERY - LOWEST_FORGERY + 1 },
+  (_, i) => LOWEST_FORGERY + i
+);
+
+export const watchRaceFaults = watchRoomInjections<RaceWorld>({
+  reloadDevice: ({ kit }) =>
+    kit.isServerCrashed() ? [] : RACE_VIEWERS.map((viewer) => [viewer]),
+  forgeInput: (world) =>
+    sendingClients(world)
+      .filter((viewer) => world.clients.get(viewer)?.isSynced())
+      .flatMap((viewer) => forgeriesBy(world, viewer))
+      .flatMap((forgery) =>
+        FORGED_VALUES.map((value) => [{ ...forgery, value }])
+      ),
 });
 
 const HOW_OFTEN: Readonly<Record<string, number>> = {

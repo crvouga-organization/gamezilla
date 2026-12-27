@@ -109,7 +109,7 @@ function timeOf({
 function laneVolume(lane: LaneReport): Volume {
   const targets = Object.values(lane.targets).map((target) => ({
     ...NO_VOLUME,
-    scenarioMs: target.elapsedMs,
+    scenarioMs: target.elapsedMs + (target.searchMs ?? 0),
     batches: target.batches,
     scenarios: target.scenarios,
     shrinkScenarios: target.shrinkScenarios,

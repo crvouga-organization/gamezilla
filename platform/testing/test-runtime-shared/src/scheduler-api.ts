@@ -32,7 +32,6 @@ export function createVirtualScheduler(
     ...(opts.decisions !== undefined ? { decisions: opts.decisions } : {}),
     ...(opts.trace !== undefined ? { trace: opts.trace } : {}),
   });
-  const cancelled = new WeakSet<object>();
 
   return {
     virtual: true,
@@ -42,18 +41,15 @@ export function createVirtualScheduler(
     schedule(task, atMs) {
       const handle = { disposed: false };
       const run = () => {
-        if (handle.disposed || cancelled.has(handle)) return;
+        if (handle.disposed) return;
         return task();
       };
-      if (atMs === undefined) {
-        underlying.scheduleAfter(0, run);
-      } else {
-        underlying.scheduleAt(atMs, run);
-      }
+      underlying.scheduleAt(atMs ?? opts.clock.now(), run, 'task', {
+        cancelled: () => handle.disposed,
+      });
       return {
         dispose() {
           handle.disposed = true;
-          cancelled.add(handle);
         },
       };
     },

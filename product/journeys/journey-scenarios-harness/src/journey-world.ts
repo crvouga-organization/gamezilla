@@ -1,4 +1,8 @@
 import { present } from '@platform/assert-shared/present';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Begun } from './belief';
 import { MOST_UNDER_WAY } from './belief';
@@ -40,6 +44,7 @@ export type Outcome = {
 
 export type JourneyWorld = {
   readonly start: unknown;
+  readonly faults: FaultRecorder;
   readonly model: JourneyModel;
   readonly outages: Map<string, Outage>;
   readonly slowPhones: Set<Device>;
@@ -60,6 +65,7 @@ const worlds = new WeakMap<object, JourneyWorld>();
 export function openWorld(s: ProductHarness, start: unknown): JourneyWorld {
   const world: JourneyWorld = {
     start,
+    faults: createFaultRecorder(),
     model: createJourneyModel(),
     outages: new Map(),
     slowPhones: new Set(),

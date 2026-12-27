@@ -154,6 +154,26 @@ test('only the device that was made slow is slow', async () => {
   expect(answers).toEqual(['read after 0 ms']);
 });
 
+test('round trips report the actual delay only while watched', async () => {
+  const { delays, ask, pass } = await openPhone();
+  const seen: [string, number][] = [];
+  const stop = delays.onRoundTrip((id, ms) => seen.push([id, ms]));
+  delays.set('phone', ROUND_TRIP_MS);
+  expect(seen).toEqual([]);
+  const restore = delays.suspend('phone');
+  ask('fast', read);
+  restore();
+  ask('slow', read);
+  await pass(ROUND_TRIP_MS);
+  stop();
+  ask('unobserved', read);
+  await pass(ROUND_TRIP_MS);
+  expect(seen).toEqual([
+    ['phone', 0],
+    ['phone', ROUND_TRIP_MS],
+  ]);
+});
+
 const SYSTEM = defineProductSystem(composeHarnessSlices('slow-device', []));
 const LOOKS_FOR_UNSENT_CHANGES_WITHIN_MS = 5_000;
 const MOST_TURNS_TO_CLOSE = 2_000;

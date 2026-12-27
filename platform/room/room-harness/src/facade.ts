@@ -94,11 +94,16 @@ function edgeFaultApi<
   E extends RoomEvent,
 >(
   k: RoomKernel<S, C, E>
-): Pick<RoomHarnessRuntime<S, C, E>, 'armCrashAt' | 'clearEdgeFaults'> {
+): Pick<
+  RoomHarnessRuntime<S, C, E>,
+  'armCrashAt' | 'clearEdgeFaults' | 'watchFaults' | 'faultFired'
+> {
   return {
     armCrashAt: (clientId: string, event: RoomCrashEvent) => {
       k.boundary.armCrash(clientId, event);
     },
+    watchFaults: k.boundary.watchFaults,
+    faultFired: k.boundary.faultFired,
     clearEdgeFaults: () => {
       k.boundary.clearCrashArms();
     },

@@ -23,6 +23,10 @@ import { createServerTrouble } from '@platform/sql-client-harness/server-trouble
 import type { Turnstile } from '@platform/sql-client-harness/turnstile';
 import { createTurnstile } from '@platform/sql-client-harness/turnstile';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { adoptAll, adoptSignIns } from './sign-in-adoption';
@@ -67,6 +71,7 @@ export type SignInWorld = AuthSurface & {
   readonly clients: Map<string, ActorState>;
   readonly devices: Map<string, Device>;
   readonly turnstile: Turnstile;
+  readonly faults: FaultRecorder;
   readonly server: ServerTrouble;
   readonly notices: NoticeBox;
   readonly facts: Facts;
@@ -77,6 +82,7 @@ export type SignInWorld = AuthSurface & {
     round: Round | null;
     last: Snapshot | null;
     unseen: boolean;
+    restarts: number;
   };
 };
 
@@ -203,6 +209,7 @@ type Setting = {
   readonly parts: SignInParts;
   readonly struck: () => void;
   readonly turnstile: Turnstile;
+  readonly faults: FaultRecorder;
 };
 
 async function openServer({
@@ -210,11 +217,13 @@ async function openServer({
   args,
   parts,
   struck,
+  faults,
   turnstile,
 }: Setting): Promise<Pick<SignInWorld, 'store' | 'server' | 'notices'>> {
   const running: { store: AuthStore | null } = { store: null };
   const server = createServerTrouble({
     turnstile,
+    faults,
     struck,
     restart: async () => await running.store?.restart(),
   });
@@ -223,6 +232,7 @@ async function openServer({
     serverSession(session.fork('store'), parts.serverClockBehindMs ?? 0),
     {
       fabric: args.fabric,
+      faults,
       servedSql: (sql) => server.watch(parts.database?.(sql) ?? sql),
       arriving: (serve) =>
         notices.over(server.over(parts.server?.(serve) ?? serve)),
@@ -233,7 +243,7 @@ async function openServer({
 }
 
 function openDevices(
-  { session, args, parts, struck, turnstile }: Setting,
+  { session, args, parts, struck, turnstile, faults }: Setting,
   store: AuthStore
 ): Pick<SignInWorld, 'devices' | 'clients' | 'start'> {
   const start = (id: string, { storage, link, clock }: Device): ActorState =>
@@ -250,7 +260,7 @@ function openDevices(
     const storage = createInMemoryAuthClientStorage();
     const device: Device = {
       storage: parts.storage?.(storage) ?? storage,
-      link: createLinkTrouble({ turnstile, struck }),
+      link: createLinkTrouble({ turnstile, struck, faults, device: id }),
       clock: { aheadMs: 0 },
       unsure: false,
     };
@@ -274,12 +284,14 @@ export async function startSignIn(
     round: null,
     last: null,
     unseen: false,
+    restarts: 0,
   };
   const struck = (): void => {
     if (trouble.round !== null) trouble.round.disturbed = true;
   };
   const turnstile = createTurnstile(session.ports.rng.fork('turnstile'));
-  const setting = { session, args, parts, struck, turnstile };
+  const faults = createFaultRecorder();
+  const setting = { session, args, parts, struck, turnstile, faults };
   const opened = await openServer(setting);
   return {
     ...opened,
@@ -293,6 +305,7 @@ export async function startSignIn(
     },
     lastStatus: null,
     turnstile,
+    faults,
     facts: {
       tokens: new Set(),
       startedAt: new Map(),

@@ -227,9 +227,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "what changed with the repeated notice, and the state at the provider",
-      "basis": "platform/sync-engine/sync-engine-server/src/external-events.ts",
+      "basis": "product/billing/membership-scenarios-harness/tests/provider-outcomes.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "membership.shown-agrees-with-granted": {
       "contract": "After recovery the billing plans show paid access exactly when the server grants it.",
@@ -263,9 +263,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the request and the person",
-      "basis": "product/billing/billing-shared/src/billing-operations.ts",
+      "basis": "product/billing/membership-scenarios-harness/tests/provider-outcomes.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     }
   },
   "faults": [
@@ -302,7 +302,7 @@
       "fault": "process-restart",
       "boundary": "the server, between any two database statements",
       "level": "harsh",
-      "contract": "A worker can be stopped at any await; its open transaction is rolled back and its memory is gone."
+      "contract": "A stop rolls back an open transaction. A committed transaction survives even if the worker stops before it answers."
     }
   ],
   "regressions": {

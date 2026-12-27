@@ -1,71 +1,20 @@
-import type {
-  RunResult,
-  SqlClient,
-  SqlTransactionMode,
-} from '@platform/sql-client-shared/interface';
-import type { Sql } from '@platform/sql-shared/sql';
+import { interceptSql } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  createFaultRecorder,
+  type FaultSites,
+} from '@platform/test-runtime-shared/fault-sites';
 
 class DatabaseTrouble extends Error {}
 
-type Trouble =
-  | { readonly kind: 'statement-fails'; readonly at: number }
-  | { readonly kind: 'answer-is-lost' };
+type Trouble = {
+  readonly kind: 'statement-fails' | 'answer-is-lost';
+  readonly at: number;
+  readonly round: number;
+};
 
 export function onlyTheAnswerWasLost(error: unknown): boolean {
   return error instanceof DatabaseTrouble && error.cause === 'answer-is-lost';
-}
-
-type Watcher = {
-  readonly statement: () => void;
-  readonly committed: () => void;
-};
-
-function watchedStatements(
-  inner: SqlClient,
-  { statement }: Watcher
-): SqlClient {
-  const batch = inner.runBatch?.bind(inner);
-  return {
-    connect: () => inner.connect(),
-    disconnect: () => inner.disconnect(),
-    prepare: (query) => inner.prepare(query),
-    query: async <T extends Record<string, unknown>>(
-      query: Sql<T>
-    ): Promise<T[]> => {
-      statement();
-      return inner.query(query);
-    },
-    run: async (query: Sql<unknown>): Promise<RunResult> => {
-      statement();
-      return inner.run(query);
-    },
-    ...(batch === undefined
-      ? {}
-      : {
-          runBatch: async (statements: readonly Sql<unknown>[]) => {
-            statement();
-            await batch(statements);
-          },
-        }),
-    transaction: (work, mode) => inner.transaction(work, mode),
-  };
-}
-
-function watched(inner: SqlClient, watcher: Watcher): SqlClient {
-  return {
-    ...watchedStatements(inner, watcher),
-    transaction: async <T>(
-      work: (tx: SqlClient) => Promise<T>,
-      mode?: SqlTransactionMode
-    ): Promise<T> => {
-      const result = await inner.transaction(
-        (tx) => work(watchedStatements(tx, watcher)),
-        mode
-      );
-      watcher.committed();
-      return result;
-    },
-  };
 }
 
 type Attempt<T> =
@@ -73,6 +22,7 @@ type Attempt<T> =
   | { readonly answered: false };
 
 export type TroubledDatabase = {
+  readonly watchFaults: () => () => FaultSites;
   readonly open: (inner: SqlClient) => SqlClient;
   readonly expect: (trouble: Trouble) => void;
   readonly isExpected: () => boolean;
@@ -81,54 +31,81 @@ export type TroubledDatabase = {
   readonly persist: <T>(request: () => Promise<T>) => Promise<T>;
 };
 
+function databaseProbes() {
+  const recorder = createFaultRecorder();
+  let pending: Trouble | null = null;
+  let active = 0;
+  let round = 0;
+  let statements = 0;
+  let commits = 0;
+  function visit(kind: Trouble['kind'], at: number) {
+    if (active === 0) return;
+    const failed =
+      pending?.kind === kind && pending.round === round && pending.at === at;
+    const statement = kind === 'statement-fails';
+    recorder.visit(
+      statement ? 'statementFails' : 'answerIsLost',
+      [at, round],
+      failed,
+      statement ? 'before' : { phase: 'before-ack' }
+    );
+    if (!failed) return;
+    pending = null;
+    const message = statement
+      ? `the database refused statement ${String(at)}`
+      : 'the connection was lost after the commit';
+    throw new DatabaseTrouble(message, { cause: kind });
+  }
+  return {
+    open: (inner: SqlClient) =>
+      interceptSql(
+        inner,
+        async (batch, run) => {
+          for (const _statement of batch)
+            visit('statement-fails', ++statements);
+          return run();
+        },
+        () => visit('answer-is-lost', ++commits)
+      ),
+    watchFaults: () => {
+      if (pending === null) round = 0;
+      return recorder.watch('statementFails', 'answerIsLost');
+    },
+    expect: (trouble: Trouble) => {
+      round = 0;
+      pending = trouble;
+    },
+    isExpected: () => pending !== null,
+    calm: () => {
+      pending = null;
+    },
+    enter: () => {
+      if (active++ > 0) return;
+      round++;
+      statements = 0;
+      commits = 0;
+    },
+    leave: () => {
+      if (--active === 0 && pending?.round === round) pending = null;
+    },
+  };
+}
+
 export function createTroubledDatabase(): TroubledDatabase {
-  const state: { next: Trouble | null; armed: Trouble | null; seen: number } = {
-    next: null,
-    armed: null,
-    seen: 0,
-  };
-  const strike = (what: string): never => {
-    const cause = state.armed?.kind;
-    state.armed = null;
-    throw new DatabaseTrouble(what, { cause });
-  };
-  const watcher: Watcher = {
-    statement: () => {
-      if (state.armed?.kind !== 'statement-fails') return;
-      state.seen += 1;
-      if (state.seen === state.armed.at)
-        strike(`the database refused statement ${String(state.seen)}`);
-    },
-    committed: () => {
-      if (state.armed?.kind === 'answer-is-lost')
-        strike('the connection was lost after the commit');
-    },
-  };
+  const { enter, leave, ...probes } = databaseProbes();
   const attempt = async <T>(request: () => Promise<T>): Promise<Attempt<T>> => {
-    if (state.next !== null) {
-      state.armed = state.next;
-      state.next = null;
-      state.seen = 0;
-    }
+    enter();
     try {
       return { answered: true, answer: await request() };
     } catch (error) {
       if (!(error instanceof DatabaseTrouble)) throw error;
       return { answered: false };
     } finally {
-      state.armed = null;
+      leave();
     }
   };
   return {
-    open: (inner) => watched(inner, watcher),
-    expect: (trouble) => {
-      state.next = trouble;
-    },
-    isExpected: () => state.next !== null,
-    calm: () => {
-      state.next = null;
-      state.armed = null;
-    },
+    ...probes,
     attempt,
     persist: async (request) => {
       const first = await attempt(request);

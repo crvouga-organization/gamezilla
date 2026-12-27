@@ -1,7 +1,9 @@
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
+import { acceptsCatalogFault } from './catalog-store';
 import type { Schedule } from './postgres-cluster';
 import type { Store } from './server-store';
 
@@ -13,7 +15,6 @@ type BusyWorld = {
 };
 
 type StoreWorld = BusyWorld & {
-  readonly args: { readonly callers: number };
   readonly store: Store;
 };
 
@@ -72,21 +73,72 @@ export const STORE_FAULTS: Readonly<Record<string, FaultSpec>> = {
   },
 };
 
-export function storeFaultActions<W extends StoreWorld>() {
-  const caller = ({ args }: W) =>
-    gen(fc.tuple(fc.nat({ max: args.callers - 1 })));
+function isStatementFault({ args }: ScenarioStep): boolean {
+  const [at] = args;
+  return (
+    typeof at === 'number' &&
+    Number.isSafeInteger(at) &&
+    at > 0 &&
+    (args.length === 1 || (args.length === 2 && args[1] === 'immediate'))
+  );
+}
+
+export function watchStoreFaults(
+  { store }: StoreWorld,
+  _step: ScenarioStep,
+  initial: boolean
+) {
+  return store.watchFaults(initial);
+}
+
+function isCaller(value: unknown, callers: number): boolean {
+  return (
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value < callers
+  );
+}
+
+function isLater(at: unknown): boolean {
+  return typeof at === 'number' && Number.isSafeInteger(at) && at > 1;
+}
+
+export function acceptsStoreFault(
+  step: ScenarioStep,
+  callers: number
+): boolean | undefined {
+  const { action, args } = step;
+  if (action === 'statementFails') return isStatementFault(step);
+  const [first] = args;
+  if (action === 'commitIsRefused')
+    return args.length === 0 || (args.length === 1 && isLater(first));
+  if (action === 'connectionBreaks')
+    return args.length === 1 && isCaller(first, callers);
+  if (action === 'databaseRestarts' || action === 'commitAnswerIsLost')
+    return acceptsCatalogFault(step, callers);
+  return undefined;
+}
+
+export function storeFaultActions<W extends StoreWorld>(
+  callers: (world: W) => number,
+  lastStatement: number
+) {
+  const caller = (world: W) =>
+    gen(fc.tuple(fc.nat({ max: callers(world) - 1 })));
   return [
-    defineAction({
+    defineAction<W, [number, number?]>({
       name: 'commitAnswerIsLost',
       enabled: ({ store }: W) => store.loseNextCommitAnswerOf !== null,
       sample: caller,
-      act: (world: W, at: number) =>
-        strike(world, () => world.store.loseNextCommitAnswerOf?.(at)),
+      act: (world, caller, at) =>
+        strike(world, () => world.store.loseNextCommitAnswerOf?.(caller, at)),
     }),
-    defineAction({
+    defineAction<W, [number?]>({
       name: 'commitIsRefused',
       enabled: ({ store }: W) => store.refuseNextCommit !== null,
-      act: (world: W) => strike(world, () => world.store.refuseNextCommit?.()),
+      act: (world, at) =>
+        strike(world, () => world.store.refuseNextCommit?.(at)),
     }),
     defineAction({
       name: 'connectionBreaks',
@@ -95,12 +147,16 @@ export function storeFaultActions<W extends StoreWorld>() {
       act: (world: W, at: number) =>
         strike(world, () => world.store.breakConnection?.(at)),
     }),
-    defineAction({
+    defineAction<W, [number, 'immediate'?]>({
       name: 'statementFails',
-      enabled: ({ store }: W) => store.failStatement !== null,
-      sample: () => gen(fc.tuple(fc.integer({ min: 1, max: LAST_STATEMENT }))),
-      act: (world: W, at: number) =>
-        strike(world, () => world.store.failStatement?.(at)),
+      enabled: ({ store }) => store.failStatement !== null,
+      sample: () => gen(fc.tuple(fc.integer({ min: 1, max: lastStatement }))),
+      act: (world, at, timing) => {
+        if (timing === undefined)
+          return strike(world, () => world.store.failStatement?.(at));
+        world.tally.faults++;
+        world.store.failStatement?.(at, timing);
+      },
     }),
     defineAction({
       name: 'databaseRestarts',

@@ -30,10 +30,8 @@ function takeHostile(args: HostileArgs): HarnessHttpFault | undefined {
     return undefined;
   }
   for (const kind of HOSTILE_KINDS) {
-    const fault = args.faults.peekHttpFault(args.clientNode, kind);
-    if (fault === undefined) continue;
-    if ('route' in fault && fault.route !== args.route) continue;
-    return args.faults.takeHttpFault(args.clientNode, kind);
+    const fault = args.faults.takeHttpFault(args.clientNode, kind, args.route);
+    if (fault !== undefined) return fault;
   }
   return undefined;
 }

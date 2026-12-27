@@ -19,7 +19,8 @@ export type ModelPage = {
   readonly comeBack: () => 'restored' | 'gone';
   readonly freeze: (
     what?: 'timers' | 'everything',
-    lastMessagesMs?: number
+    lastMessagesMs?: number,
+    onFrozen?: () => void
   ) => void;
   readonly thaw: (isHidden: boolean) => void;
 };
@@ -107,12 +108,15 @@ function canBeKept({ kind, locks }: Browser, thread: BrowserThread): boolean {
 function stopAfter(
   lastMessagesMs: number,
   { thread, view }: Pick<Parts, 'thread' | 'view'>,
-  what: Parameters<BrowserThread['freeze']>[0]
+  what: Parameters<BrowserThread['freeze']>[0],
+  onFrozen?: () => void
 ): void {
   const freezing = {};
   view.isFreezing = freezing;
   const stop = (): void => {
-    if (view.isFreezing === freezing) thread.freeze(what);
+    if (view.isFreezing !== freezing) return;
+    thread.freeze(what);
+    onFrozen?.();
   };
   if (lastMessagesMs === 0) stop();
   else thread.later(stop, lastMessagesMs);
@@ -161,9 +165,9 @@ function lifeOf(
       });
       return 'restored';
     },
-    freeze: (what, lastMessagesMs = 0) => {
+    freeze: (what, lastMessagesMs = 0, onFrozen) => {
       announce('freeze');
-      stopAfter(lastMessagesMs, { thread, view }, what);
+      stopAfter(lastMessagesMs, { thread, view }, what, onFrozen);
     },
     thaw: (isHidden) => {
       view.isFreezing = null;

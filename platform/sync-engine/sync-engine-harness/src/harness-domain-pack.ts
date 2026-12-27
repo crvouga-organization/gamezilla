@@ -9,6 +9,7 @@ import type {
 } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import type { InvariantViolation } from './invariant-tracker';
+import type { StorageChange } from './storage-faults';
 
 export type HarnessSessionQuery = {
   readonly name: string;
@@ -43,7 +44,7 @@ export type HarnessDomainPack = {
     params: unknown,
     ctx: QueryChannelsCtx
   ) => readonly Topic[];
-  readonly tamperDomainRow?: (db: SqlClient) => Promise<void>;
+  readonly tamperDomainRow?: StorageChange;
   readonly fuzzDropTopic?: Topic;
 };
 

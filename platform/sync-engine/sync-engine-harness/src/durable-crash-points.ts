@@ -1,10 +1,12 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { interceptSql } from '@platform/sql-client-shared/fault-injecting-sql-client';
 import type {
   PreparedStatement,
-  RunResult,
   SqlClient,
+  SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
+import type { EdgeFaultController } from './edge-faults';
 import { HarnessProcessDied } from './harness-process-died';
 
 export type CrashMoment = 'beforeCommit' | 'afterCommit';
@@ -33,7 +35,12 @@ export type DurableCrashPointController<B> = {
   readonly boundaries: (clientId: string) => readonly DurableBoundary[];
   readonly crashes: () => readonly DurableCrash[];
   readonly onKill: (listener: (clientId: string) => void) => void;
-  readonly wrap: (clientId: string, raw: SqlClient, storage: B) => SqlClient;
+  readonly wrap: (
+    clientId: string,
+    raw: SqlClient,
+    storage: B,
+    localWrites?: EdgeFaultController
+  ) => SqlClient;
   readonly storage: (clientId: string) => B | undefined;
 };
 
@@ -56,6 +63,7 @@ type ClientState = {
 
 type Generation = {
   readonly clientId: string;
+  readonly localWrites: EdgeFaultController | undefined;
   dead: boolean;
 };
 
@@ -79,58 +87,20 @@ function noteWrite(writes: string[], text: string): boolean {
   return true;
 }
 
-class TransactionScope implements SqlClient {
-  private readonly gen: Generation;
-  private readonly tx: SqlClient;
-  private readonly writes: string[];
-
-  constructor(gen: Generation, tx: SqlClient, writes: string[]) {
-    assert.nonEmptyString(
-      gen.clientId,
-      'transaction scope clientId must be non-empty'
-    );
-    this.gen = gen;
-    this.tx = tx;
-    this.writes = writes;
-  }
-
-  connect(): Promise<void> {
-    return this.tx.connect();
-  }
-
-  disconnect(): Promise<void> {
-    return this.tx.disconnect();
-  }
-
-  query<T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> {
-    return this.guard(query.sql, () => this.tx.query(query));
-  }
-
-  run(query: Sql<unknown>): Promise<RunResult> {
-    return this.guard(query.sql, () => this.tx.run(query));
-  }
-
-  prepare<T extends Record<string, unknown>>(
-    query: Sql<T>
-  ): PreparedStatement<T> {
-    const prepared = this.tx.prepare(query);
-    return {
-      query: (params) => this.guard(query.sql, () => prepared.query(params)),
-      run: (params) => this.guard(query.sql, () => prepared.run(params)),
-    };
-  }
-
-  transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
-    return this.tx.transaction((inner) =>
-      fn(new TransactionScope(this.gen, inner, this.writes))
-    );
-  }
-
-  private guard<T>(text: string, call: () => Promise<T>): Promise<T> {
-    alive(this.gen);
-    noteWrite(this.writes, text);
-    return call();
-  }
+function transactionScope(
+  gen: Generation,
+  tx: SqlClient,
+  writes: string[]
+): SqlClient {
+  assert.nonEmptyString(
+    gen.clientId,
+    'transaction scope clientId must be non-empty'
+  );
+  return interceptSql(tx, (statements, run) => {
+    alive(gen);
+    for (const statement of statements) noteWrite(writes, statement.sql);
+    return run();
+  });
 }
 
 type Engine = {
@@ -142,17 +112,22 @@ type Engine = {
 async function durableTransaction<T>(
   on: Engine,
   kind: DurableBoundary['kind'],
-  fn: (tx: SqlClient) => Promise<T>
+  fn: (tx: SqlClient) => Promise<T>,
+  mode?: SqlTransactionMode
 ): Promise<T> {
   const { ctx, gen, inner } = on;
   alive(gen);
+  const { clientId, localWrites } = gen;
   let killAfter: DurableBoundary | null = null;
+  let localWrite: DurableBoundary | null = null;
   const result = await inner.transaction(async (tx) => {
     alive(gen);
     const writes: string[] = [];
-    const value = await fn(new TransactionScope(gen, tx, writes));
+    const value = await fn(transactionScope(gen, tx, writes));
     if (writes.length === 0) return value;
-    const s = ctx.state(gen.clientId);
+    if (localWrites && !writes.includes('insert sync_engine_mutations'))
+      return value;
+    const s = ctx.state(clientId);
     const entry: DurableBoundary = {
       index: s.log.length + 1,
       kind,
@@ -160,19 +135,27 @@ async function durableTransaction<T>(
     };
     s.log.push(entry);
     const arm = s.arm?.at === entry.index ? s.arm : null;
-    if (arm?.when === 'beforeCommit') {
+    if (
+      arm?.when === 'beforeCommit' ||
+      localWrites?.takeCrash(clientId, 'beforeNextLocalWriteCommit')
+    ) {
       ctx.kill(gen, entry, 'beforeCommit');
-      throw new HarnessProcessDied(gen.clientId);
+      throw new HarnessProcessDied(clientId);
     }
     if (arm?.when === 'afterCommit') {
       gen.dead = true;
       killAfter = entry;
-    }
+    } else if (localWrites) localWrite = entry;
     return value;
-  });
+  }, mode);
+  if (
+    localWrite &&
+    localWrites?.takeCrash(clientId, 'afterNextLocalWriteCommit')
+  )
+    killAfter = localWrite;
   if (killAfter !== null) {
     ctx.kill(gen, killAfter, 'afterCommit');
-    throw new HarnessProcessDied(gen.clientId);
+    throw new HarnessProcessDied(clientId);
   }
   return result;
 }
@@ -185,7 +168,7 @@ function wrapClient(ctx: Ctx, gen: Generation, inner: SqlClient): SqlClient {
     inTx: (tx: SqlClient) => Promise<T>
   ): Promise<T> => {
     alive(gen);
-    if (classifyWrite(text) === null) return direct();
+    if (gen.localWrites || classifyWrite(text) === null) return direct();
     return durableTransaction(on, 'statement', inTx);
   };
   return {
@@ -222,7 +205,17 @@ function wrapClient(ctx: Ctx, gen: Generation, inner: SqlClient): SqlClient {
           ),
       };
     },
-    transaction: (fn) => durableTransaction(on, 'transaction', fn),
+    transaction: (fn, mode) => {
+      const faults = gen.localWrites;
+      if (
+        !gen.dead &&
+        faults &&
+        !faults.recorder.active() &&
+        !faults.hasAnyArm()
+      )
+        return inner.transaction(fn, mode);
+      return durableTransaction(on, 'transaction', fn, mode);
+    },
   };
 }
 
@@ -266,9 +259,9 @@ export function createDurableCrashPointController<
     onKill: (listener) => {
       listeners.push(listener);
     },
-    wrap: (clientId, raw, storage) => {
+    wrap: (clientId, raw, storage, localWrites) => {
       storages.set(clientId, storage);
-      return wrapClient(ctx, { clientId, dead: false }, raw);
+      return wrapClient(ctx, { clientId, localWrites, dead: false }, raw);
     },
     storage: (clientId) => storages.get(clientId),
   };

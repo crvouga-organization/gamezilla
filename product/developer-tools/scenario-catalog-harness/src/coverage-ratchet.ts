@@ -1,3 +1,4 @@
+import { faultsFor } from '@platform/regression-testing-harness/scenario-catalog';
 import * as z from 'zod';
 import type { EarlierCatalog } from './catalog-format';
 
@@ -49,6 +50,7 @@ function claimsAt(
 function coverageClaims({
   targets,
   invariants,
+  faults,
   regressions,
 }: EarlierCatalog): readonly string[] {
   return [
@@ -56,15 +58,22 @@ function coverageClaims({
       `target ${id}`,
       ...target.actions.map((action) => `target ${id} performs ${action}`),
       ...target.faults.map((action) => `target ${id} injects ${action}`),
+      ...faultsFor(id, target.faults, faults).map(
+        ({ action, fault, boundary, level }) =>
+          `target ${id} injects ${action} as ${fault} at ${boundary} (${level})`
+      ),
       ...target.networks.map((level) => `target ${id} runs on ${level} links`),
       ...target.fidelities.flatMap((name) => claimsAt(id, target, name)),
       ...target.invariants.map((name) => `target ${id} checks ${name}`),
     ]),
-    ...Object.entries(invariants).flatMap(([id, { timing, severity }]) => [
-      `invariant ${id}`,
-      `invariant ${id} is judged at every ${timing}`,
-      `invariant ${id} is ${severity}`,
-    ]),
+    ...Object.entries(invariants).flatMap(
+      ([id, { timing, severity, trust }]) => [
+        `invariant ${id}`,
+        `invariant ${id} is judged at every ${timing}`,
+        `invariant ${id} is ${severity}`,
+        ...(trust === 'proven' ? [`invariant ${id} is proven`] : []),
+      ]
+    ),
     ...Object.entries(regressions).flatMap(
       ([id, { replays, minimumSteps }]) => [
         `regression ${id}`,

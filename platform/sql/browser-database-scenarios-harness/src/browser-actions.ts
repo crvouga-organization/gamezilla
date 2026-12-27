@@ -184,17 +184,15 @@ const TROUBLES: readonly Acting[] = [
   busyAction('databaseWorkerIsBusy', databaseWorkersInUse, 3),
   browserAction<World>({
     name: 'databaseWorkerFailsToLoad',
-    enabled: ({ browser }) => browser.troubles.failingWorkers === 0,
-    act: ({ browser }) => {
-      browser.troubles.failingWorkers = 1;
-    },
+    enabled: ({ browser }) => !browser.troubles.databaseLoad.pending(),
+    act: ({ browser }, thenMs) => browser.troubles.databaseLoad.arm(thenMs),
   }),
   defineAction<World, [number, number]>({
     name: 'handlesLinger',
-    enabled: ({ browser }) => browser.troubles.handlesLingerMs === 0,
+    enabled: ({ browser }) => browser.troubles.linger === null,
     sample: () => gen(fc.tuple(pause, fc.constantFrom(...LINGERING_MS))),
     act: async ({ browser, session }, thenMs, ms) => {
-      browser.troubles.handlesLingerMs = ms;
+      if (ms > 0) browser.troubles.linger = [thenMs, ms];
       await session.advanceTime(thenMs);
     },
   }),
@@ -202,7 +200,7 @@ const TROUBLES: readonly Acting[] = [
     name: 'storageIsFull',
     sample: () => gen(fc.tuple(pause, fc.constantFrom(...SPARE_BYTES))),
     act: async ({ browser, session }, thenMs, spareBytes) => {
-      browser.files.limitTo(spareBytes);
+      browser.files.limitTo(spareBytes, thenMs);
       await session.advanceTime(thenMs);
     },
   }),
@@ -242,10 +240,8 @@ export const SHARED_WORKER_ACTIONS: readonly Acting[] = [
   }),
   browserAction<World>({
     name: 'sharedWorkerFailsToLoad',
-    enabled: ({ browser }) => browser.troubles.failingSharedWorkers === 0,
-    act: ({ browser }) => {
-      browser.troubles.failingSharedWorkers = 1;
-    },
+    enabled: ({ browser }) => !browser.troubles.sharedLoad.pending(),
+    act: ({ browser }, thenMs) => browser.troubles.sharedLoad.arm(thenMs),
   }),
 ];
 

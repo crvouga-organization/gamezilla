@@ -1,6 +1,10 @@
+import {
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Timers } from '@platform/test-runtime-shared/resting-timers';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { pauseOf } from './room-calls';
+import { LATE_BY_MS, pauseOf } from './room-calls';
 import type { SpaceRecord } from './space-record';
 
 type Rights = readonly string[];
@@ -11,29 +15,34 @@ export type LookAgain = (first: Rights, read: ReadRights) => Promise<Rights>;
 export type SpaceDoor = {
   readonly knock: (person: string) => void;
   readonly rightsOf: (person: string, read: ReadRights) => Promise<Rights>;
-  readonly delayNext: (ms: number) => void;
+  readonly delayNext: (ms: number, at?: number) => void;
   readonly willDelay: () => boolean;
   readonly onTheWay: () => number;
   readonly calm: () => void;
   readonly cameInAsMembers: ReadonlySet<string>;
 };
 
-type DoorState = { delayMs: number | null; onTheWay: number };
+const DELAYS = LATE_BY_MS.map((ms) => ({
+  action: 'nextAdmissionIsLate',
+  args: [ms],
+}));
 
 export function createSpaceDoor(args: {
   readonly timers: Timers;
+  readonly faults: FaultRecorder;
   readonly record: SpaceRecord;
   readonly lookAgain: LookAgain;
 }): SpaceDoor {
   const { record, lookAgain } = args;
   const pause = pauseOf(args.timers);
-  const state: DoorState = { delayMs: null, onTheWay: 0 };
+  const delay = createFaultSlot<number>(args.faults);
+  const state = { onTheWay: 0 };
   const knocking = new Set<string>();
   const cameInAsMembers = new Set<string>();
   const firstLooks = new Map<string, Rights>();
   const admit = async (person: string, read: ReadRights): Promise<Rights> => {
-    const { delayMs } = state;
-    state.delayMs = null;
+    if (!delay.pending()) delay.offer('admissions', DELAYS);
+    const delayed = delay.take();
     const wasMember = record.isMember(person);
     const rights = await read();
     const isMember = wasMember || record.isMember(person);
@@ -41,9 +50,10 @@ export function createSpaceDoor(args: {
       cameInAsMembers.add(person);
     else cameInAsMembers.delete(person);
     firstLooks.set(person, rights);
-    if (delayMs === null) return rights;
+    if (!delayed) return rights;
+    delayed.fire();
     state.onTheWay += 1;
-    await pause(delayMs);
+    await pause(delayed.value);
     state.onTheWay -= 1;
     return rights;
   };
@@ -55,14 +65,11 @@ export function createSpaceDoor(args: {
       knocking.delete(person)
         ? admit(person, read)
         : lookAgain(firstLooks.get(person) ?? [], read),
-    delayNext: (ms) => {
-      state.delayMs = ms;
-    },
-    willDelay: () => state.delayMs !== null,
+    delayNext: (ms, at) =>
+      delay.expect(ms, { action: 'nextAdmissionIsLate', args: [ms] }, at),
+    willDelay: () => delay.pending() !== null,
     onTheWay: () => state.onTheWay,
-    calm: () => {
-      state.delayMs = null;
-    },
+    calm: delay.calm,
     cameInAsMembers,
   };
 }

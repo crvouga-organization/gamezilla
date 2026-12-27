@@ -11,14 +11,21 @@
         "product/play/game-simulation-shared/src/simulation-inputs.ts",
         "platform/turn-game/turn-game-shared/src/simulation.ts"
       ],
-      "mechanisms": ["invariant", "model-based"],
+      "mechanisms": ["invariant", "model-based", "fault-injection"],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "The production engine runs a game that only lists the inputs it gets. Room and lead are small, so that every limit is reached.",
       "networks": [],
-      "actions": ["run", "send", "sendImpossible", "startAgain"],
-      "faults": [],
+      "actions": [
+        "duplicateInput",
+        "run",
+        "send",
+        "sendImpossible",
+        "startAgain"
+      ],
+      "faults": ["duplicateInput", "startAgain"],
       "invariants": [
+        "input-queue.drained-inputs-are-acknowledged",
         "input-queue.inputs-are-taken-by-the-rules",
         "input-queue.overtaken-inputs-free-their-room",
         "input-queue.taken-inputs-count-once-in-order"
@@ -33,7 +40,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/light-cycles/light-cycles-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.",
@@ -42,14 +55,16 @@
         "badInput",
         "botsPlay",
         "catchUp",
+        "duplicateInput",
         "everyoneSteers",
         "leave",
         "resume",
         "run",
         "steer"
       ],
-      "faults": [],
+      "faults": ["duplicateInput", "resume"],
       "invariants": [
+        "arcade.accepted-controls-confirmed",
         "arcade.bots-steer-like-players",
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
@@ -100,7 +115,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/light-cycles/light-cycles-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.",
@@ -109,14 +130,16 @@
         "badInput",
         "botsPlay",
         "catchUp",
+        "duplicateInput",
         "everyoneSteers",
         "leave",
         "resume",
         "run",
         "steer"
       ],
-      "faults": [],
+      "faults": ["duplicateInput", "resume"],
       "invariants": [
+        "arcade.accepted-controls-confirmed",
         "arcade.bots-steer-like-players",
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
@@ -167,7 +190,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/light-cycles/light-cycles-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.",
@@ -176,14 +205,16 @@
         "badInput",
         "botsPlay",
         "catchUp",
+        "duplicateInput",
         "everyoneSteers",
         "leave",
         "resume",
         "run",
         "steer"
       ],
-      "faults": [],
+      "faults": ["duplicateInput", "resume"],
       "invariants": [
+        "arcade.accepted-controls-confirmed",
         "arcade.bots-steer-like-players",
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
@@ -234,14 +265,17 @@
         "product/play/game-simulation-shared",
         "product/games/light-cycles/light-cycles-shared"
       ],
-      "mechanisms": ["invariant", "property-based"],
+      "mechanisms": ["invariant", "property-based", "fault-injection"],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Production rooms and device replicas play out duels and four-seat games with virtual time and ordered links. Timer and subscription probes track the resources they hold.",
       "networks": [],
-      "actions": ["playRoomLifecycle"],
-      "faults": [],
-      "invariants": ["light-cycles.room-resources"]
+      "actions": ["interruptScreens", "playRoomLifecycle"],
+      "faults": ["interruptScreens"],
+      "invariants": [
+        "light-cycles.room-resources",
+        "light-cycles.screens-resume"
+      ]
     },
     "games/pong/match": {
       "title": "Pong: one match on a server and on every player’s device",
@@ -252,7 +286,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/pong/pong-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.",
@@ -261,13 +301,15 @@
         "badInput",
         "botsPlay",
         "catchUp",
+        "duplicateInput",
         "everyoneSteers",
         "resume",
         "run",
         "steer"
       ],
-      "faults": [],
+      "faults": ["duplicateInput", "resume"],
       "invariants": [
+        "arcade.accepted-controls-confirmed",
         "arcade.bots-steer-like-players",
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
@@ -389,6 +431,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "arcade.accepted-controls-confirmed": {
+      "contract": "Once late controls arrive, both servers and every device confirm the same tick, position and last accepted input number for each player, with no controls left pending.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the server or device, final tick, position and input acknowledgements",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/arcade-play.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "arcade.bots-steer-like-players": {
       "contract": "Every input a bot gives is one a person could give.",
       "domain": "gameplay",
@@ -397,9 +451,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the input the game does not know",
-      "basis": "platform/turn-game/turn-game-shared/src/game-simulation.ts",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/arcade-play.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "arcade.every-moment-can-be-stored": {
       "contract": "Every moment of a match is a valid position that can be stored and read back unchanged.",
@@ -409,9 +463,9 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moment that is refused or changed",
-      "basis": "platform/turn-game/turn-game-shared/src/game-simulation.ts: a simulation stores its state through its codec",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/arcade-play.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "arcade.finished-matches-stay-finished": {
       "contract": "Once a match has a result, neither time nor input changes the result.",
@@ -433,9 +487,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the input that was accepted",
-      "basis": "platform/turn-game/turn-game-shared/src/simulation.ts",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/arcade-play.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "arcade.rollback-equals-straight-play": {
       "contract": "A device that heard inputs late and re-simulated them shows exactly the moments the server had.",
@@ -445,9 +499,9 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the device, the tick and both states",
-      "basis": "product/play/game-simulation-shared/src/rollback-timeline.ts",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/arcade-play.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "arcade.same-inputs-give-the-same-game": {
       "contract": "A server that resumed from storage and received the same accepted inputs is in the same state at every tick, whatever was refused.",
@@ -457,9 +511,9 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the first tick that differs and both states",
-      "basis": "platform/turn-game/turn-game-shared/src/simulation.ts: a step is a function of the state, the inputs and the tick",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/arcade-play.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "authoritative-arena": {
       "contract": "Each publication is a legal arena transition and never acknowledges a forged command.",
@@ -495,6 +549,18 @@
       "evidence": "published snapshots, commands, refusals and device presentations",
       "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-network.property.test.ts",
       "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "input-queue.drained-inputs-are-acknowledged": {
+      "contract": "After the last accepted tick, the queue is empty and the snapshot acknowledges exactly the last input that counted for each player, including across restarts.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "the inputs of every player that one game server holds",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the last tick, remaining inputs and expected and recorded input numbers",
+      "basis": "product/play/game-simulation-shared/tests/simulation-inputs.property.test.ts",
+      "needs": [],
       "trust": "proven"
     },
     "input-queue.inputs-are-taken-by-the-rules": {
@@ -569,6 +635,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "light-cycles.screens-resume": {
+      "contract": "After mounting or replacing screens, every player sees the current game updating live by the first second of play after startup.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every player screen in each game and rematch",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the expected game, each screen’s game, live status and number of different positions displayed",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "light-cycles.the-last-rider-wins-the-round": {
       "contract": "A round ends at the first step with at most one rider riding, and only that rider gets the round win.",
       "domain": "gameplay",
@@ -601,9 +679,9 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the device and the moment",
-      "basis": "product/play/game-simulation-shared/src/simulation-replica.ts",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/online-play.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "online.steering-counts-in-order": {
       "contract": "Everything a player steers and the server takes counts once, in the order the player did it.",
@@ -625,9 +703,9 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the two moments the screen showed",
-      "basis": "product/play/game-session-harness/tests/live-network-regression.test.ts",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/online-play.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "pong-room.interruptions": {
       "contract": "Scores never decrease. A missing player pauses the court, a missing spectator does not, and disconnected devices keep their last view.",
@@ -673,9 +751,9 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the court before and after it",
-      "basis": "product/games/pong/pong-shared/src/pong-config.ts",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/pong-flight.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "pong.paddles-follow-their-players": {
       "contract": "Each player guides their own paddle within the court, never faster than a paddle can go, and a paddle without guidance stops.",
@@ -709,9 +787,9 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the tick with the court before and after it",
-      "basis": "product/games/pong/pong-shared/src/pong-config.ts and product/games/pong/pong-shared/tests/pong-return-reference.test.ts",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/pong-flight.test.ts and product/games/pong/pong-shared/tests/pong-return-reference.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "pong.the-target-ends-the-match": {
       "contract": "A match ends exactly when the target score is reached, for the player who reached it.",
@@ -733,6 +811,27 @@
       "boundary": "device to room",
       "level": "ordinary",
       "contract": "A player or a spectator can lose the connection in any round."
+    },
+    {
+      "action": "duplicateInput",
+      "fault": "message-duplication",
+      "boundary": "player to simulation input queue",
+      "level": "ordinary",
+      "contract": "An accepted input can arrive again before or after it counts.",
+      "appliesTo": ["games/arcade/input-queue"]
+    },
+    {
+      "action": "duplicateInput",
+      "fault": "message-duplication",
+      "boundary": "player to simulation server",
+      "level": "ordinary",
+      "contract": "A second copy of a pending input can arrive before the next tick.",
+      "appliesTo": [
+        "games/light-cycles-3/match",
+        "games/light-cycles-4/match",
+        "games/light-cycles/match",
+        "games/pong/match"
+      ]
     },
     {
       "action": "holdSnapshots",
@@ -763,6 +862,13 @@
       "contract": "A player or a watcher can lose their connection during a rally."
     },
     {
+      "action": "interruptScreens",
+      "fault": "lifecycle-race",
+      "boundary": "device screens to game replicas",
+      "level": "ordinary",
+      "contract": "All screens can unmount and reconnect to a running game while its timers and subscriptions are active."
+    },
+    {
       "action": "replaceConnection",
       "fault": "lifecycle-race",
       "boundary": "room connection ownership",
@@ -770,11 +876,25 @@
       "contract": "A new connection may take over while the previous one is still connected."
     },
     {
+      "action": "resume",
+      "fault": "process-restart",
+      "boundary": "simulation server",
+      "level": "ordinary",
+      "contract": "A server can restart from a saved snapshot with inputs still pending."
+    },
+    {
       "action": "stallAuthority",
       "fault": "timeout",
       "boundary": "arena simulation timer",
       "level": "harsh",
       "contract": "A busy authority may miss several timer deadlines."
+    },
+    {
+      "action": "startAgain",
+      "fault": "process-restart",
+      "boundary": "simulation input queue",
+      "level": "ordinary",
+      "contract": "After restoring the last snapshot, the server can receive pending inputs in reverse order."
     },
     {
       "action": "travel",

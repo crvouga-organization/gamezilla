@@ -1,4 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  combineFaults,
+  directFaults,
+  type SystemDefinition,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import {
   corruptHarnessOpfsStore,
@@ -22,12 +27,13 @@ import {
 } from './ownership';
 import { readToyRow, readToyRows, writeToyRow } from './toy-kv';
 import type { SqlClientWebBackend, SqlClientWebSurface } from './types';
-import { boardOf, requireStore } from './types';
+import { boardOf, HARNESS_DB_NAME, requireBroker, requireStore } from './types';
+import { recoverCache, WEB_RECOVERY } from './web-recovery';
 
 function range(n: number): number[] {
   assert.inRange(
     n,
-    0,
+    1,
     1024,
     'sql-client harness tab count must be within valid bounds'
   );
@@ -161,11 +167,13 @@ export const fillPool = defineAction({
   },
 });
 
+function releasePool(s: SqlClientWebSurface): void {
+  requireStore(boardOf(s)).paths.clear();
+}
+
 export const freePool = defineAction({
   name: 'freePool',
-  act: (s: SqlClientWebSurface) => {
-    requireStore(boardOf(s)).paths.clear();
-  },
+  act: releasePool,
 });
 
 export function wipeCount(s: SqlClientWebSurface): number {
@@ -214,6 +222,10 @@ const sqlClientWeb = defineSystem<SqlClientWebSurface, SqlClientWebArgs>({
   args: SQL_CLIENT_WEB_ARGS,
   sample: () => gen(arbSqlClientWebArgs()),
   create(session, args) {
+    assert.positiveInteger(
+      args.poolCapacity,
+      'freeing the pool must leave a handle for the database'
+    );
     const storeSession = session.fork('store');
     const { board } = startStore(storeSession, {
       poolCapacity: args.poolCapacity,
@@ -249,7 +261,7 @@ const sqlClientWeb = defineSystem<SqlClientWebSurface, SqlClientWebArgs>({
   properties: [inSync],
 });
 
-export const SQL_CLIENT_WEB_TARGET = systemTarget<SqlClientWebSurface>({
+export const SQL_CLIENT_WEB_DEFINITION = {
   id: 'browser-database/sql-client-web',
   title: 'Share a local SQL cache between tabs',
   domain: 'persistence',
@@ -262,6 +274,14 @@ export const SQL_CLIENT_WEB_TARGET = systemTarget<SqlClientWebSurface>({
   simulation:
     'Tabs use the real broker and owner runtime with simulated browser storage or an in-memory SQLite database.',
   system: sqlClientWeb,
+  watchFaults: combineFaults<SqlClientWebSurface>(
+    directFaults(({ board }) => {
+      const connected = requireBroker(board).getSlot(HARNESS_DB_NAME)?.portIds;
+      const choices = Array.from(connected ?? [], (id) => [id]);
+      return { killTab: { choices, evidence: choices.length } };
+    }),
+    ({ board }) => board.faults.watch('fillPool', 'corruptStore')
+  ),
   invariants: [
     {
       id: 'sql-client.in-sync',
@@ -278,6 +298,7 @@ export const SQL_CLIENT_WEB_TARGET = systemTarget<SqlClientWebSurface>({
       needs: [],
       trust: 'proven',
     },
+    ...WEB_RECOVERY,
   ],
   faults: {
     killTab: {
@@ -307,6 +328,14 @@ export const SQL_CLIENT_WEB_TARGET = systemTarget<SqlClientWebSurface>({
     epoch: surface.board.epoch,
     backend: surface.board.backend,
   }),
+  settle: async ({ surface }) => {
+    releasePool(surface);
+    surface.recovery = await recoverCache(surface, (tabId, key, value) =>
+      put.act(surface, { tabId, key, value })
+    );
+  },
   elapse: { minMs: 0, maxMs: 5_000 },
   maxSteps: 10,
-});
+} satisfies SystemDefinition<SqlClientWebSurface>;
+
+export const SQL_CLIENT_WEB_TARGET = systemTarget(SQL_CLIENT_WEB_DEFINITION);

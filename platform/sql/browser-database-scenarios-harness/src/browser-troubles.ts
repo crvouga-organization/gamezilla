@@ -1,5 +1,14 @@
 import type { BrowserThread } from '@platform/browser-model-harness/browser-thread';
+import {
+  tabFaults,
+  watchBrowserEffects,
+} from '@platform/browser-model-harness/lifecycle-faults';
+import { busyFault } from '@platform/browser-model-harness/tab-actions';
 import { killTab } from '@platform/browser-model-harness/tab-moves';
+import {
+  combineFaults,
+  directFaults,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { DATABASE } from './browser-page';
 import type { World } from './browser-world';
 import { DATA_STARTS_AT, mainFiles } from './kept-rows';
@@ -20,7 +29,10 @@ export function canDamageFile({ browser }: World): boolean {
   return (
     file !== undefined &&
     file.holders.size === 0 &&
-    file.size > DATA_STARTS_AT + HEADER_BYTES
+    file.size > DATA_STARTS_AT + HEADER_BYTES &&
+    file.bytes
+      .subarray(DATA_STARTS_AT, DATA_STARTS_AT + HEADER_BYTES)
+      .some((byte) => byte !== NONSENSE)
   );
 }
 
@@ -33,8 +45,11 @@ export function damageFile(world: World): void {
   if (world.kept().state === 'readable') endLoss(world.ledger, loss, false);
 }
 
-export function canEvict({ tabs }: World): boolean {
-  return tabs.every(({ state }) => state === 'closed');
+export function canEvict({ tabs, browser }: World): boolean {
+  return (
+    tabs.every(({ state }) => state === 'closed') &&
+    browser.files.filesIn().length > 0
+  );
 }
 
 export function evictStorage(world: World): void {
@@ -47,3 +62,35 @@ export function evictStorage(world: World): void {
 export function endBrowser(world: World): void {
   for (const { at } of world.tabs) killTab(world, at);
 }
+
+export const watchDatabaseFaults = combineFaults<World>(
+  watchBrowserEffects(({ kind }) => [
+    'databaseWorkerFailsToLoad',
+    'handlesLinger',
+    'storageIsFull',
+    ...(kind.hasSharedWorkers ? ['sharedWorkerFailsToLoad'] : []),
+  ]),
+  directFaults<World>((world) => {
+    const { browser, sharedWorkers } = world;
+    const threads = sharedWorkers.threads();
+    const damage = canDamageFile(world);
+    return {
+      ...tabFaults(world),
+      databaseWorkerIsBusy: busyFault(browser, databaseWorkersInUse(world)),
+      fileIsDamaged: { choices: damage ? [[0]] : [], evidence: damage },
+      storageIsEvicted: {
+        choices: canEvict(world) ? [[0]] : [],
+        evidence: browser.files.filesIn().length,
+      },
+      ...(browser.kind.hasSharedWorkers
+        ? {
+            sharedWorkerIsBusy: busyFault(browser, threads),
+            sharedWorkerEnds: {
+              choices: threads.length > 0 ? [[0]] : [],
+              evidence: browser.troubles.endedSharedWorkers,
+            },
+          }
+        : {}),
+    };
+  })
+);

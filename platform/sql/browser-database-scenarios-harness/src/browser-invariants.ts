@@ -2,6 +2,8 @@ import { keptContracts } from '@platform/storage-scenarios-harness/kept-contract
 import type { World } from './browser-world';
 import { judgeWork } from './judge-work';
 
+const DATABASE_CONTRACTS =
+  'platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts';
 const CLIENT_TESTS = 'platform/sql/sql-client-sqlite-web-client/tests';
 const SHARED_TESTS = 'platform/sql/sql-client-sqlite-web-shared/tests';
 
@@ -100,8 +102,8 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'every piece of work, in the file and in every read',
       severity: 'high',
       evidence: 'the work that is there twice',
-      basis: `${SHARED_TESTS}/broker-repeated-request-id.test.ts`,
-      trust: 'provisional',
+      basis: DATABASE_CONTRACTS,
+      trust: 'proven',
     },
     {
       rule: 'order',
@@ -126,8 +128,8 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'every read',
       severity: 'high',
       evidence: 'the work that the read does not show',
-      basis: 'product/app-shell/specs/data-copies.feature',
-      trust: 'provisional',
+      basis: DATABASE_CONTRACTS,
+      trust: 'proven',
     },
     {
       rule: 'reset',
@@ -139,8 +141,8 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'all work before the reset, in the file and in every read',
       severity: 'high',
       evidence: 'the work that came back',
-      basis: `${SHARED_TESTS}/owner-handlers.test.ts`,
-      trust: 'provisional',
+      basis: DATABASE_CONTRACTS,
+      trust: 'proven',
     },
     {
       rule: 'echo',
@@ -178,8 +180,8 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'all workers of the browser',
       severity: 'high',
       evidence: 'that more workers were started',
-      basis: `${SHARED_TESTS}/open-retry.test.ts`,
-      trust: 'provisional',
+      basis: DATABASE_CONTRACTS,
+      trust: 'proven',
     },
     {
       rule: 'left page',
@@ -204,8 +206,8 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'every request of an open page',
       severity: 'high',
       evidence: 'the requests that still wait',
-      basis: `${SHARED_TESTS}/rpc.test.ts`,
-      trust: 'provisional',
+      basis: DATABASE_CONTRACTS,
+      trust: 'proven',
     },
     {
       rule: 'works',
@@ -217,8 +219,8 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'every open tab and a new one',
       severity: 'critical',
       evidence: 'the pages that cannot save',
-      basis: `${CLIENT_TESTS}/connect-handshake-retry.test.ts`,
-      trust: 'provisional',
+      basis: DATABASE_CONTRACTS,
+      trust: 'proven',
     },
     {
       rule: 'views',
@@ -243,8 +245,8 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'every page that let go',
       severity: 'medium',
       evidence: 'what is left and whose it is',
-      basis: `${CLIENT_TESTS}/opfs-close.test.ts`,
-      trust: 'provisional',
+      basis: DATABASE_CONTRACTS,
+      trust: 'proven',
     },
   ]
 );

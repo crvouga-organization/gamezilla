@@ -14,6 +14,7 @@ import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
+import type { FaultSites } from '@platform/test-runtime-shared/fault-sites';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import {
@@ -28,8 +29,12 @@ import {
 } from './broadcast-world';
 import { everybodyHears, judgeClaims } from './heard-messages';
 import type { BroadcastParts, BroadcastWorld } from './invited-people';
-import { PEOPLE, TOPICS } from './invited-people';
-import type { RequestTrouble } from './simulated-hub';
+import { everybody, PEOPLE, TOPICS } from './invited-people';
+import {
+  acceptsRequestPosition,
+  REQUEST_LOSSES,
+  type RequestTrouble,
+} from './request-faults';
 
 const RECOVERY_MS = 150_000;
 const DELIVERY_MS = 2_000;
@@ -45,10 +50,10 @@ const byPerson = () => gen(fc.tuple(person));
 const hasRoom = ({ tally }: BroadcastWorld): boolean =>
   tally.running < MOST_RUNNING;
 
-const requestTrouble = (name: string, trouble: RequestTrouble) =>
-  defineAction({
+const requestTrouble = (name: RequestTrouble) =>
+  defineAction<BroadcastWorld, [number?]>({
     name,
-    act: ({ hub }: BroadcastWorld) => hub.arm(trouble),
+    act: ({ hub }, at) => hub.arm(name, at),
   });
 
 const TALK = [
@@ -123,8 +128,7 @@ const TROUBLE = [
     name: 'hubRestarts',
     act: ({ hub }: BroadcastWorld) => hub.restart(),
   }),
-  requestTrouble('requestIsLost', 'request-lost'),
-  requestTrouble('answerIsLost', 'answer-lost'),
+  ...REQUEST_LOSSES.map(requestTrouble),
   defineAction({
     name: 'ticketExpires',
     sample: byPerson,
@@ -257,8 +261,9 @@ const BROADCAST_INVARIANTS = keptContracts(
       scope: 'the messages of one topic that a person heard',
       severity: 'high',
       evidence: 'the two messages',
-      basis: 'platform/pubsub/pubsub-websocket-server/src/hub.ts',
-      trust: 'provisional',
+      basis:
+        'platform/testing/storage-and-pubsub-scenarios-harness/tests/broadcast-order.test.ts',
+      trust: 'proven',
     },
     {
       rule: 'missed',
@@ -342,8 +347,20 @@ async function settleBroadcast({
 const isIndex = (value: unknown, below: number): boolean =>
   Number.isInteger(value) && Number(value) >= 0 && Number(value) < below;
 
+function isBroadcastFault({ action, args }: ScenarioStep): boolean {
+  if (REQUEST_LOSSES.some((name) => name === action))
+    return acceptsRequestPosition(args);
+  if (action === 'hubSleeps' || action === 'hubRestarts')
+    return args.length === 0;
+  if (!isIndex(args[0], PEOPLE)) return false;
+  if (action === 'connectionStalls')
+    return args.length === 2 && isIndex(args[1], 100_000);
+  return args.length === 1;
+}
+
 function isBroadcastStep({ action, args }: ScenarioStep): boolean {
   const [first, second] = args;
+  if (Object.hasOwn(FAULTS, action)) return isBroadcastFault({ action, args });
   if (action === 'announce') return isIndex(first, TOPICS.length);
   if (action === 'announceTogether')
     return (
@@ -351,12 +368,33 @@ function isBroadcastStep({ action, args }: ScenarioStep): boolean {
       first.length > 1 &&
       first.every((where) => isIndex(where, TOPICS.length))
     );
-  if (action === 'connectionStalls')
-    return isIndex(first, PEOPLE) && isIndex(second, 100_000);
   return (
     (first === undefined || isIndex(first, PEOPLE)) &&
     (second === undefined || isIndex(second, TOPICS.length))
   );
+}
+
+function watchBroadcast(
+  { hub }: BroadcastWorld,
+  _step: ScenarioStep,
+  initial: boolean
+) {
+  const finish = hub.faults.watch(...Object.keys(FAULTS));
+  return (): FaultSites => {
+    hub.offerFaults(everybody(), STALLS_MS);
+    const sites = finish();
+    if (!initial) return sites;
+    const opening = (name: string) =>
+      (sites[name] ?? []).map((site) => ({
+        ...site,
+        placement: 'initial' as const,
+      }));
+    return {
+      ...sites,
+      ticketExpires: opening('ticketExpires'),
+      ticketIsNotSent: opening('ticketIsNotSent'),
+    };
+  };
 }
 
 export function broadcastTarget(
@@ -401,6 +439,7 @@ export function broadcastTarget(
       'hubRestarts',
     ],
     faults: FAULTS,
+    watchFaults: watchBroadcast,
     invariants: BROADCAST_INVARIANTS,
     observe: observeBroadcast,
     settle: settleBroadcast,

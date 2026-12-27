@@ -61,8 +61,16 @@ function acceptance<S>({
 
 function controls<S>(session: SystemSession<S>): ScenarioSession {
   return {
+    resumeSampling: () => session.handle.internal.session.resumeSampling?.(),
     propose: (names, rng) => proposeStep(session, names, rng),
-    perform: (step) => takeStep(session, step),
+    perform: (step, options) => {
+      const run = () => takeStep(session, step);
+      if (!options?.seededNetwork) return run();
+      const sample = session.handle.internal.session.withSeededNetwork;
+      if (!sample)
+        throw new Error('a network injection requires virtual delivery');
+      return sample(run);
+    },
     skip: () => {
       session.tally.skipped += 1;
     },

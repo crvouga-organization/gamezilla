@@ -24,10 +24,9 @@ import type {
   OnlineRule,
 } from './online-match';
 import { letTimePass, openOnlineMatch, press, rejoin } from './online-match';
+import { LATENCIES_MS } from './ordered-line';
 
-const LATENCIES_MS = [5, 20, 40, 80, 150, 250, 400] as const;
 const FAR_MS = 100;
-const CALM_MS = 20;
 const SETTLING_MS = 2_000;
 
 function going({ broken, finished }: OnlineMatch): boolean {
@@ -93,9 +92,7 @@ const travel = defineAction<OnlineMatch, [number, number, number]>({
     anyPick(rng) % 40,
   ],
   act: ({ devices }, index, latency, jitterMs) => {
-    const { line } = chosen(devices, index);
-    line.latencyMs = chosen(LATENCIES_MS, latency);
-    line.jitterMs = jitterMs;
+    chosen(devices, index).line.travel(index, latency, jitterMs);
   },
 });
 
@@ -170,8 +167,9 @@ const ONLINE_INVARIANTS: readonly SystemInvariant<OnlineMatch>[] = [
       'A device that is told what everybody steers computes the same game as the server. It corrects itself only for an input of its own that came too late or was refused, and after coming back.',
     severity: 'medium',
     evidence: 'the device and the moment',
-    basis: 'product/play/game-simulation-shared/src/simulation-replica.ts',
-    trust: 'provisional',
+    basis:
+      'product/game-catalog/arcade-scenarios-harness/tests/online-play.test.ts',
+    trust: 'proven',
   }),
   onlineInvariant('time-on-screen-never-runs-back', {
     contract:
@@ -179,8 +177,8 @@ const ONLINE_INVARIANTS: readonly SystemInvariant<OnlineMatch>[] = [
     severity: 'medium',
     evidence: 'the two moments the screen showed',
     basis:
-      'product/play/game-session-harness/tests/live-network-regression.test.ts',
-    trust: 'provisional',
+      'product/game-catalog/arcade-scenarios-harness/tests/online-play.test.ts',
+    trust: 'proven',
   }),
   {
     id: 'online.everybody-ends-up-in-the-same-game',
@@ -226,10 +224,7 @@ function outline({
 }
 
 function calmDown(match: OnlineMatch): void {
-  for (const { line } of match.devices) {
-    line.latencyMs = CALM_MS;
-    line.jitterMs = 0;
-  }
+  for (const { line } of match.devices) line.calm();
   letTimePass(match, SETTLING_MS);
 }
 
@@ -264,6 +259,7 @@ export function onlineTarget(
       ],
       actions: [wait, steer, steerQuickly, travel, freezeScreen, comeBack],
     }),
+    watchFaults: ({ faults }) => faults.watch(travel.name),
     faults: {
       travel: {
         fault: 'latency',

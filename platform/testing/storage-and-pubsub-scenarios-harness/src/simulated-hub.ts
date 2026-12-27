@@ -12,6 +12,17 @@ import {
   KEEPALIVE_PONG,
 } from '@platform/pubsub-websocket-shared/wire';
 import type { Schedule } from '@platform/storage-scenarios-harness/postgres-cluster';
+import {
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
+import {
+  createRequestRecorder,
+  REQUEST_LOSSES,
+  type RequestRecorder,
+  type RequestTrouble,
+  requestChoice,
+} from './request-faults';
 import type { SimulatedSocket } from './simulated-socket';
 import {
   breakOff,
@@ -20,7 +31,32 @@ import {
   stop,
 } from './simulated-socket';
 
-export type RequestTrouble = 'request-lost' | 'answer-lost';
+function publisherFaults(faults: RequestRecorder) {
+  const empty = createFaultSlot<RequestTrouble>(faults);
+  const armed: (typeof empty)[] = [];
+  return {
+    arm(action: RequestTrouble, at?: number) {
+      const slot = createFaultSlot<RequestTrouble>(faults);
+      slot.expect(action, requestChoice(action), at);
+      armed.push(slot);
+    },
+    take() {
+      const slot = armed.at(-1);
+      if (faults.visitCaller('publisher', slot !== undefined)) {
+        empty.offer('publish', REQUEST_LOSSES.map(requestChoice));
+      }
+      const taken = slot?.take();
+      if (taken) armed.pop();
+      return taken;
+    },
+    calm: () => {
+      armed.length = 0;
+    },
+    count: () => armed.length,
+  };
+}
+
+type PublisherFaults = ReturnType<typeof publisherFaults>;
 
 type Hub = InstanceType<ReturnType<typeof createHubDurableObjectClass>>;
 type Links = Set<SimulatedSocket>;
@@ -41,11 +77,16 @@ export type SimulatedHub = {
   readonly forge: (person: number, frame: string) => void;
   readonly isDelivering: (person: number) => boolean;
   readonly cut: (person: number) => void;
-  readonly hold: (person: number) => () => void;
+  readonly hold: (person: number, ms: number) => () => void;
   readonly silence: (person: number) => void;
   readonly sleep: () => void;
   readonly restart: () => void;
-  readonly arm: (trouble: RequestTrouble) => void;
+  readonly arm: PublisherFaults['arm'];
+  readonly faults: FaultRecorder;
+  readonly offerFaults: (
+    people: readonly number[],
+    stalls: readonly number[]
+  ) => void;
   readonly calm: () => void;
   readonly state: () => {
     readonly connections: number;
@@ -127,15 +168,19 @@ function upgradeWith(grants: readonly string[]): Request {
 function requestsTo(
   { awake }: DurableObject,
   schedule: Schedule,
-  { armed, watch }: { readonly armed: RequestTrouble[]; readonly watch: Watch }
+  {
+    requests,
+    watch,
+  }: { readonly requests: PublisherFaults; readonly watch: Watch }
 ): (request: Request) => Promise<Response> {
   return (request) => {
     const answer = Promise.withResolvers<Response>();
     const lose = (): void =>
       schedule(() => answer.reject(new Error('Network connection lost.')));
     schedule(() => {
-      const trouble = armed.pop();
-      if (trouble === 'request-lost') {
+      const trouble = requests.take();
+      if (trouble?.value === 'requestIsLost') {
+        trouble.fire();
         lose();
         return;
       }
@@ -144,8 +189,10 @@ function requestsTo(
         .fetch(request)
         .then((response) => {
           handled();
-          if (trouble === 'answer-lost') lose();
-          else schedule(() => answer.resolve(response));
+          if (trouble?.value === 'answerIsLost') {
+            trouble.fire();
+            lose();
+          } else schedule(() => answer.resolve(response));
         });
     });
     return answer.promise;
@@ -192,7 +239,8 @@ export function createSimulatedHub(
   const links: Links = new Set();
   const latest = new Map<number, SimulatedSocket>();
   const held: Links = new Set();
-  const armed: RequestTrouble[] = [];
+  const faults = createRequestRecorder();
+  const requests = publisherFaults(faults);
   const object = durableObject(links);
   const door = doorOf(object, links, watchFrame);
   const withLink = (
@@ -225,42 +273,68 @@ export function createSimulatedHub(
       };
     };
   return {
+    faults,
     openSocketFor: connect,
     namespaceFor: (watch) => {
-      const fetch = requestsTo(object, schedule, { armed, watch });
+      const fetch = requestsTo(object, schedule, { requests, watch });
       return { idFromName: (name) => ({ name }), get: () => ({ fetch }) };
     },
     forge: (person, frame) =>
       withLink(person, (link) => link.up.send(() => door.hear(link, frame))),
     isDelivering: (person) => latest.get(person)?.down.isWaiting() ?? false,
-    ...troublesOf({ links, held, armed, object, withLink, release }, door.lose),
+    ...troublesOf(
+      { links, held, requests, faults, object, withLink, release },
+      door.lose
+    ),
   };
 }
 
-function troublesOf(
-  hub: {
-    readonly links: Links;
-    readonly held: Links;
-    readonly armed: RequestTrouble[];
-    readonly object: DurableObject;
-    readonly release: (link: SimulatedSocket) => void;
-    readonly withLink: (
-      person: number,
-      act: (link: SimulatedSocket) => void
-    ) => void;
-  },
+type TroubleState = {
+  readonly links: Links;
+  readonly held: Links;
+  readonly requests: PublisherFaults;
+  readonly faults: FaultRecorder;
+  readonly object: DurableObject;
+  readonly release: (link: SimulatedSocket) => void;
+  readonly withLink: (
+    person: number,
+    act: (link: SimulatedSocket) => void
+  ) => void;
+};
+
+function connectionTroubles(
+  { held, faults, withLink, release }: TroubleState,
   lose: (link: SimulatedSocket) => void
 ) {
-  const { links, held, armed, object, withLink, release } = hub;
+  const cut = new WeakSet<SimulatedSocket>();
+  const live = (link: SimulatedSocket) =>
+    link.isOpen && !link.isSilent && !cut.has(link);
   return {
+    offerConnections(people: readonly number[], stalls: readonly number[]) {
+      for (const person of people)
+        withLink(person, (link) => {
+          if (!live(link)) return;
+          faults.visit('connectionDies', [person], false, 'after');
+          faults.visit('connectionGoesSilent', [person], false, 'after');
+          if (!held.has(link))
+            for (const ms of stalls)
+              faults.visit('connectionStalls', [person, ms], false, 'after');
+        });
+    },
     cut: (person: number) =>
       withLink(person, (link) => {
+        if (live(link)) {
+          cut.add(link);
+          faults.visit('connectionDies', [person], true);
+        }
         breakOff(link);
         link.up.send(() => lose(link));
       }),
-    hold: (person: number) => {
+    hold: (person: number, ms: number) => {
       const stopped: SimulatedSocket[] = [];
       withLink(person, (link) => {
+        if (live(link) && !held.has(link) && ms > 0)
+          faults.visit('connectionStalls', [person, ms], true);
         stop(link);
         held.add(link);
         stopped.push(link);
@@ -271,25 +345,42 @@ function troublesOf(
     },
     silence: (person: number) =>
       withLink(person, (link) => {
+        if (live(link)) faults.visit('connectionGoesSilent', [person], true);
         stop(link);
         link.isSilent = true;
       }),
-    sleep: object.forget,
+  };
+}
+
+function troublesOf(hub: TroubleState, lose: (link: SimulatedSocket) => void) {
+  const { held, links, object, requests, faults, release } = hub;
+  const { offerConnections, ...connections } = connectionTroubles(hub, lose);
+  const canRestart = () => object.isAwake() || links.size > 0;
+  return {
+    ...connections,
+    offerFaults(people: readonly number[], stalls: readonly number[]) {
+      offerConnections(people, stalls);
+      if (object.isAwake()) faults.visit('hubSleeps', [], false, 'after');
+      if (canRestart()) faults.visit('hubRestarts', [], false, 'after');
+    },
+    sleep: () => {
+      if (object.isAwake()) faults.visit('hubSleeps', [], true);
+      object.forget();
+    },
     restart: () => {
+      if (canRestart()) faults.visit('hubRestarts', [], true);
       object.forget();
       for (const link of links) breakOff(link);
       links.clear();
     },
-    arm: (trouble: RequestTrouble) => {
-      armed.push(trouble);
-    },
+    arm: requests.arm,
     calm: () => {
-      armed.length = 0;
+      requests.calm();
       for (const link of [...held]) release(link);
     },
     state: () => ({
       connections: links.size,
-      troubles: armed.length,
+      troubles: requests.count(),
       isAwake: object.isAwake(),
     }),
   };

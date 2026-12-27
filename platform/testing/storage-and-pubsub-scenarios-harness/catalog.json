@@ -216,9 +216,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the two messages",
-      "basis": "platform/pubsub/pubsub-websocket-server/src/hub.ts",
+      "basis": "platform/testing/storage-and-pubsub-scenarios-harness/tests/broadcast-order.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "broadcast.only-guests-hear-a-topic": {
       "contract": "Nobody hears a topic that the server did not grant to them, and nobody can speak in one.",
@@ -395,14 +395,16 @@
       "fault": "delayed-acknowledgement",
       "boundary": "server to S3, on the way back",
       "level": "harsh",
-      "contract": "An HTTP connection can break after the service did the work and before the caller read the answer."
+      "contract": "An HTTP connection can break after the service did the work and before the caller read the answer.",
+      "appliesTo": ["infrastructure/objects"]
     },
     {
       "action": "answerIsLost",
       "fault": "delayed-acknowledgement",
       "boundary": "server to hub, on the way back",
       "level": "harsh",
-      "contract": "A request to a Durable Object can fail after the object did the work."
+      "contract": "A request to a Durable Object can fail after the object did the work.",
+      "appliesTo": ["infrastructure/broadcast"]
     },
     {
       "action": "bodyBreaksOff",
@@ -486,14 +488,16 @@
       "fault": "failed-request",
       "boundary": "server to S3, on the way there",
       "level": "ordinary",
-      "contract": "An HTTP request can fail before it reaches the service; the caller only learns that it failed."
+      "contract": "An HTTP request can fail before it reaches the service; the caller only learns that it failed.",
+      "appliesTo": ["infrastructure/objects"]
     },
     {
       "action": "requestIsLost",
       "fault": "failed-request",
       "boundary": "server to hub, on the way there",
       "level": "ordinary",
-      "contract": "A request to a Durable Object can fail before the object sees it."
+      "contract": "A request to a Durable Object can fail before the object sees it.",
+      "appliesTo": ["infrastructure/broadcast"]
     },
     {
       "action": "statementFails",

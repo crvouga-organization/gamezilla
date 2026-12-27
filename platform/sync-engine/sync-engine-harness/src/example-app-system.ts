@@ -87,7 +87,6 @@ export function syncSystem(name: string, parts: SyncParts, kernelOnly = false) {
       });
       return Object.assign(harness, {
         record: openRecord(),
-        stopped: new WeakSet<object>(),
       });
     },
     actions: parts.actions ?? SYNC_TARGET_ACTIONS,

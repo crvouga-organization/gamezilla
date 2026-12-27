@@ -224,6 +224,14 @@ function authControlFor(
       ctx.outdatedTabs.has(tab)
         ? 'upgrade_required'
         : (ctx.authStatusByDevice.get(deviceId) ?? 'valid'),
+    onRequest: (status) => {
+      if (ctx.clients.has(tab))
+        ctx.faults.recorder.visit(
+          'protocolCut',
+          [tab],
+          status === 'upgrade_required'
+        );
+    },
     refreshExpired: () => {
       if (ctx.authStatusByDevice.get(deviceId) === 'expired') {
         ctx.authStatusByDevice.set(deviceId, 'valid');
@@ -323,6 +331,8 @@ export async function addClientImpl(
   }
   const wrapped = wireMutateCrashArm(ctx, handle);
   ctx.clients.set(clientArgs.id, wrapped);
-  await waitForSessionSync(ctx.scheduler, wrapped, clientArgs.id);
+  if (ctx.authStatusByDevice.get(ids.deviceId) === 'refreshUnavailable')
+    await waitQuiescence();
+  else await waitForSessionSync(ctx.scheduler, wrapped, clientArgs.id);
   return wrapped;
 }

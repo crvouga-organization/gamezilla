@@ -5,11 +5,20 @@ import type {
   Network as KernelNetwork,
 } from '@platform/test-runtime-shared/network-state';
 
+import type { NetworkProfile } from './catalog';
 import type { HarnessFaultOptions } from './faults';
 import type { ClientTraffic, HarnessTraffic } from './traffic';
 import { clientForHop } from './traffic';
+import { createTrafficFaults, type HoldSource } from './traffic-faults';
 
 export type SyncNetwork = {
+  readonly isRegistered: (id: EndpointId) => boolean;
+  readonly watchFaults: ReturnType<typeof createTrafficFaults>['watchFaults'];
+  readonly setProfile: (
+    nodeId: string,
+    traffic: HarnessTraffic,
+    profile?: NetworkProfile
+  ) => void;
   readonly register: (id: EndpointId, deliver: Deliver) => void;
   readonly unregister: (id: EndpointId) => void;
   readonly send: (from: EndpointId, to: EndpointId, payload: unknown) => void;
@@ -18,7 +27,11 @@ export type SyncNetwork = {
   readonly restoreAllNetwork: () => void;
   readonly setDefaultFaults: (faults: HarnessFaultOptions) => void;
   readonly faults: () => HarnessFaultOptions;
-  readonly hold: (nodeId: string, traffic: HarnessTraffic) => void;
+  readonly hold: (
+    nodeId: string,
+    traffic: HarnessTraffic,
+    source?: HoldSource
+  ) => void;
   readonly release: (nodeId: string, traffic: HarnessTraffic) => void;
   readonly releaseAll: () => void;
   readonly setNodeFaults: (
@@ -103,18 +116,6 @@ function isHeldTraffic(
   );
 }
 
-function holdTraffic(
-  kernel: KernelNetwork,
-  nodeId: string,
-  traffic: HarnessTraffic
-): void {
-  if (traffic === 'all') {
-    kernel.hold(syncNetKey(nodeId, 'all'));
-    return;
-  }
-  kernel.hold(syncNetKey(nodeId, traffic));
-}
-
 function releaseTraffic(
   kernel: KernelNetwork,
   nodeId: string,
@@ -147,21 +148,16 @@ function clearNodeOverrides(
   }
 }
 
-export function wrapHarnessNetwork(
+function endpoints(
   kernel: KernelNetwork,
-  initialFaults?: HarnessFaultOptions
-): SyncNetwork {
-  if (initialFaults !== undefined) {
-    kernel.setFaults(toKernelFaults(initialFaults));
-  }
-  const overrides = new Map<FlowKey, HarnessFaultOptions>();
-
+  overrides: Map<FlowKey, HarnessFaultOptions>,
+  monitor: ReturnType<typeof createTrafficFaults>
+): Pick<SyncNetwork, 'isRegistered' | 'register' | 'unregister' | 'send'> {
+  const registered = new Set<EndpointId>();
   return {
-    register: (id, deliver) => kernel.register(id, deliver),
-    unregister: (id) => kernel.unregister(id),
     send(from, to, payload) {
       const client = clientForHop(from, to);
-      if (client === null) {
+      if (from === to || client === null) {
         kernel.send(from, to, payload);
         return;
       }
@@ -171,8 +167,42 @@ export function wrapHarnessNetwork(
         client.nodeId,
         client.traffic
       );
-      kernel.send(from, to, payload, { key });
+      monitor.send(from, to, payload, { ...client, key });
     },
+    isRegistered: (id) => registered.has(id),
+    register(id, deliver) {
+      kernel.register(id, deliver);
+      registered.add(id);
+    },
+    unregister(id) {
+      kernel.unregister(id);
+      registered.delete(id);
+    },
+  };
+}
+
+export function wrapHarnessNetwork(
+  kernel: KernelNetwork,
+  initialFaults?: HarnessFaultOptions
+): SyncNetwork {
+  if (initialFaults !== undefined) {
+    kernel.setFaults(toKernelFaults(initialFaults));
+  }
+  const overrides = new Map<FlowKey, HarnessFaultOptions>();
+  const monitor = createTrafficFaults(kernel, overrides, syncNetKey);
+  function setNodeFaults(
+    nodeId: string,
+    traffic: HarnessTraffic,
+    faults: HarnessFaultOptions
+  ) {
+    const key = syncNetKey(nodeId, traffic);
+    overrides.set(key, faults);
+    kernel.setFaults(toKernelFaults(faults), key);
+  }
+
+  return {
+    watchFaults: monitor.watchFaults,
+    ...endpoints(kernel, overrides, monitor),
     partition: (a, b) => kernel.partition(a, b),
     restoreNetwork: (a, b) => kernel.heal(a, b),
     restoreAllNetwork: () => kernel.healAll(),
@@ -180,13 +210,12 @@ export function wrapHarnessNetwork(
       kernel.setFaults(toKernelFaults(next));
     },
     faults: () => fromKernelFaults(kernel.faults()),
-    hold: (nodeId, traffic) => holdTraffic(kernel, nodeId, traffic),
+    hold: monitor.hold,
     release: (nodeId, traffic) => releaseTraffic(kernel, nodeId, traffic),
     releaseAll: () => kernel.releaseAll(),
-    setNodeFaults(nodeId, traffic, faults) {
-      const key = syncNetKey(nodeId, traffic);
-      overrides.set(key, faults);
-      kernel.setFaults(toKernelFaults(faults), key);
+    setNodeFaults,
+    setProfile(nodeId, traffic, profile) {
+      setNodeFaults(nodeId, traffic, monitor.profile(nodeId, traffic, profile));
     },
     clearNodeFaults: (nodeId) => clearNodeOverrides(kernel, overrides, nodeId),
     clearNodeFaultsForTraffic(nodeId, traffic) {

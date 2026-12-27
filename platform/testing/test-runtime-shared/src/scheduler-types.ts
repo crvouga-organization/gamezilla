@@ -4,6 +4,7 @@ export type Task = {
   readonly at: number;
   readonly id: number;
   readonly run: TaskBody;
+  readonly cancelled?: () => boolean;
   readonly label: string;
   readonly scope: string;
 };

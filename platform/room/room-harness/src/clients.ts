@@ -259,7 +259,10 @@ async function clearClientLocalData<
   if (slot.room !== null) {
     await crashClient(k, slot);
   }
+  const prior = slot.clientStorage;
   slot.clientStorage = k.openClientStorage(actorOf(slot));
+  if (slot.clientStorage !== prior)
+    k.boundary.faultFired('clearLocalData', [slot.key]);
   if (wasConnected || slot.crashed) {
     await attachClient(k, slot);
   }

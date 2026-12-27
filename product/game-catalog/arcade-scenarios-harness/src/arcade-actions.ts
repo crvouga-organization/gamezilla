@@ -42,7 +42,7 @@ const JUNK: readonly unknown[] = [
 
 type Stamped = Pick<SimulationInput<unknown>, 'playerId' | 'sequence' | 'tick'>;
 
-function going(match: ArcadeMatch): boolean {
+export function going(match: ArcadeMatch): boolean {
   return (
     match.problems.length === 0 &&
     (match.outcome === null ||
@@ -219,6 +219,23 @@ const badInput = defineAction<ArcadeMatch, [number, number]>({
   },
 });
 
+const duplicateInput = defineAction<ArcadeMatch, [number]>({
+  name: 'duplicateInput',
+  enabled: (match) => going(match) && match.pending.length > 0,
+  sample: () => (rng) => [anyPick(rng)],
+  act: (match, pick) => {
+    const sent = chosen(match.pending, pick);
+    const result = match.authority.enqueue({ ...sent });
+    match.duplicateInputs++;
+    match.note = result.accepted ? 'accepted twice' : result.reason;
+    if (result.accepted)
+      report(match, {
+        invariant: 'arcade.impossible-inputs-are-refused',
+        evidence: `accepted twice: ${JSON.stringify(sent)}`,
+      });
+  },
+});
+
 const resume = defineAction<ArcadeMatch>({
   name: 'resume',
   enabled: going,
@@ -270,6 +287,7 @@ export const ARCADE_ACTIONS = [
   everyoneSteers,
   botsPlay,
   badInput,
+  duplicateInput,
   resume,
   catchUp,
   leave,

@@ -171,7 +171,7 @@ export async function exploreBatch(
   const startedAt = now();
   const property = fc.asyncProperty(
     fc.limitShrink(
-      exploratoryScenarios(target, plan, request.limits),
+      exploratoryScenarios(target, plan, request.limits, request.seen),
       request.maxShrinks
     ),
     async (generated: ExploratoryScenario) => {

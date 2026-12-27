@@ -47,6 +47,12 @@ const RECEIPTS_ARE_NOT_KEPT: Tampering = {
 
 export const SAVE_DEFECTS: readonly KnownDefect[] = [
   planted({
+    name: 'acknowledging a save without recording its receipt',
+    breaks: 'commands.verdict-matches-receipt',
+    parts: withTampering(RECEIPTS_ARE_NOT_KEPT),
+    among: ['renameSpace'],
+  }),
+  planted({
     name: 'a column that the database does not have',
     breaks: 'commands.every-save-gets-a-declared-answer',
     parts: withTampering({
@@ -120,7 +126,12 @@ export const SAVE_DEFECTS: readonly KnownDefect[] = [
     name: 'forgetting a command whose answer was lost',
     breaks: 'commands.trouble-changes-no-outcome',
     parts: withTampering(RECEIPTS_ARE_NOT_KEPT),
-    among: ['leaveSpace', 'nextRequestArrivesTwice', 'nextAnswerIsLost'],
+    among: [
+      'leaveSpace',
+      'nextRequestArrivesTwice',
+      'nextAnswerIsLost',
+      'nextWorkerStops',
+    ],
   }),
 ];
 

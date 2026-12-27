@@ -187,5 +187,6 @@ export async function repeatRequest(
       ? { via: 'server', server: index }
       : { place, server: index }
   );
+  if (place === undefined || !world.last.offline) world.last.redelivered++;
   await finishAct(world);
 }

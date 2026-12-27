@@ -19,6 +19,7 @@ import {
   settleArena,
   stallAuthority,
   steerRider,
+  watchArenaFaults,
 } from './light-cycles-network-actions';
 import {
   absentRiders,
@@ -321,6 +322,7 @@ export const LIGHT_CYCLES_NETWORK_TARGET = systemTarget<LightCyclesWorld>({
     'Real rooms and device replicas use virtual time and ordered links. A steering policy stands in for each rider.',
   system: lightCyclesNetworkSystem,
   actions: LIGHT_CYCLES_NETWORK_ACTIONS,
+  watchFaults: watchArenaFaults,
   faults: {
     dropConnection: {
       fault: 'disconnect',

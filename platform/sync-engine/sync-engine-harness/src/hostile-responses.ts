@@ -2,22 +2,16 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { MutationUploadResult } from '@platform/sync-engine-client/mutation-upload-queue';
 import { captivePortal } from '@platform/ui-evidence-server/testing/portal';
 
-export type VerdictCorruption =
-  | 'unknownStatus'
-  | 'unknownId'
-  | 'missingVerdict'
-  | 'duplicateVerdict'
-  | 'rejectedWithoutCode'
-  | 'notOk';
-
-export const VERDICT_CORRUPTIONS: readonly VerdictCorruption[] = [
+export const VERDICT_CORRUPTIONS = [
   'unknownStatus',
   'unknownId',
   'missingVerdict',
   'duplicateVerdict',
   'rejectedWithoutCode',
   'notOk',
-];
+] as const;
+
+export type VerdictCorruption = (typeof VERDICT_CORRUPTIONS)[number];
 
 export const CAPTIVE_PORTAL_HTML = captivePortal('Sign in to Wi-Fi');
 

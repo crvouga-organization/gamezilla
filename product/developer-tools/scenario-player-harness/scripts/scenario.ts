@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -8,15 +9,20 @@ import {
   FIDELITIES,
   fidelityNamed,
 } from '@platform/deterministic-scenario-shared/taxonomy';
+import { faultsFor } from '@platform/regression-testing-harness/scenario-catalog';
+import { catalogGaps } from '@product/scenario-catalog-harness/catalog-check';
+import { committedParticipation } from '@product/scenario-catalog-harness/catalog-decisions';
 import {
   catalogPath,
   committedCatalog,
+  committedCatalogs,
 } from '@product/scenario-catalog-harness/catalog-files';
 import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 import {
   SCENARIO_GROUPS,
   scenarioGroup,
 } from '@product/scenario-catalog-harness/scenario-groups';
+import { scenarioInventory } from '@product/scenario-catalog-harness/scenario-inventory';
 import { formatFiles } from '../src/format-files';
 import {
   catalogsBefore,
@@ -33,6 +39,7 @@ import { withScratchFolder } from '../src/scratch-folder';
 const USAGE = `Scenario targets, shared by exploratory and regression testing.
 
   bun run --silent scenario list                 every target, its commands and invariants
+  bun run --silent scenario inventory            JSON of all rules, evidence, faults, gaps and exclusions
   bun run --silent scenario show <target>        one target: commands, faults, invariants
   bun run --silent scenario replay <file|->      play a recorded scenario, a finding or a regression case
       [--fidelity ${FIDELITIES.join('|')}] [--revision <commit>]
@@ -62,6 +69,22 @@ function list(): number {
   return 0;
 }
 
+function inventory(): number {
+  const gaps = catalogGaps();
+  print(
+    JSON.stringify(
+      {
+        ...scenarioInventory(committedCatalogs()),
+        participation: committedParticipation(),
+        gaps,
+      },
+      null,
+      2
+    )
+  );
+  return gaps.length === 0 ? 0 : 1;
+}
+
 function show(id: string): number {
   for (const group of SCENARIO_GROUPS) {
     const catalog = committedCatalog(group);
@@ -74,9 +97,7 @@ function show(id: string): number {
           id,
           group: group.name,
           ...rest,
-          faults: catalog.faults.filter(({ action }) =>
-            faults.includes(action)
-          ),
+          faults: faultsFor(id, faults, catalog.faults),
           invariants: Object.fromEntries(
             invariants.map((name) => [name, catalog.invariants[name]])
           ),
@@ -165,6 +186,7 @@ function usage(): number {
 
 const COMMANDS: Readonly<Record<string, Command>> = {
   list,
+  inventory,
   record,
   show: (subject) => (subject === undefined ? usage() : show(subject)),
   replay: (subject, { fidelity, revision }) =>

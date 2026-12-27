@@ -19,6 +19,10 @@ import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
 import sql from '@platform/sql-shared/sql';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type {
   Ports,
   Session,
@@ -70,6 +74,7 @@ type Order = {
   readonly kind: Kind;
   readonly dueAt: number;
   isRefused: boolean;
+  confirmed: boolean;
 };
 
 export type OutboxWorld = {
@@ -78,6 +83,7 @@ export type OutboxWorld = {
   readonly ports: Ports;
   readonly store: Store;
   readonly schedule: Schedule;
+  readonly faults: FaultRecorder;
   readonly orders: Map<string, Order>;
   readonly mailed: Map<string, number>;
   readonly failures: Map<string, number>;
@@ -125,6 +131,7 @@ export async function startOutbox(
     ports: session.ports,
     store,
     schedule,
+    faults: createFaultRecorder(),
     orders: new Map(),
     mailed: new Map(),
     failures: new Map(),
@@ -278,7 +285,7 @@ export function placeOrder(
   const { orders, ports } = world;
   const id = `order-${String(orders.size + 1)}`;
   const dueAt = ports.clock.now() + (kind === 'late' ? LATE_MS : 0);
-  const order: Order = { id, kind, dueAt, isRefused: false };
+  const order: Order = { id, kind, dueAt, isRefused: false, confirmed: false };
   orders.set(id, order);
   sendOrder(world, worker, order, how);
 }
@@ -324,6 +331,7 @@ export function sendOrder(
           if (how === 'roll back') throw new Refusal('the order was withdrawn');
         },
       });
+      order.confirmed = true;
       if (how === 'deliver') await drain(world, client, { eventIds: [id] });
     },
     (_how, error) => {
@@ -386,8 +394,10 @@ export function standStill(
   runRound(world, worker, {
     beforeDelivery: () => {
       deliveries.held += 1;
-      if (deliveries.held === 1)
+      if (deliveries.held === 1) {
         world.ports.timers.setTimeout(takeOver, OUTBOX_DELIVERY_LEASE_MS + 1);
+        world.faults.visit('workerStandsStill', [worker, takeover], true);
+      }
       return canGoOn;
     },
   });

@@ -1,3 +1,5 @@
+import { createRequestTrouble } from '@platform/sql-client-harness/server-trouble';
+import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
 import type {
   HarnessBillingProvider,
   HarnessBillingProviders,
@@ -27,24 +29,19 @@ function refusal(): Response {
 
 export function createProviderCalls(args: {
   readonly pause: () => Promise<void>;
+  readonly faults: FaultRecorder;
   readonly struck: () => void;
   readonly changed: () => void;
 }): ProviderCalls {
   const down = new Set<string>();
-  const state: { next: CallTrouble | null; seen: number } = {
-    next: null,
-    seen: 0,
-  };
-  const due = (): CallTrouble['kind'] | null => {
-    if (state.next === null) return null;
-    state.seen += 1;
-    if (state.seen !== state.next.at) return null;
-    const { kind } = state.next;
-    state.next = null;
-    args.struck();
-    return kind;
-  };
+  const { send, ...requests } = createRequestTrouble({
+    action: 'callTrouble',
+    faults: args.faults,
+    struck: args.struck,
+    refuse: refusal,
+  });
   return {
+    ...requests,
     down,
     hop: (to, inner) => async (input, init) => {
       await args.pause();
@@ -52,25 +49,13 @@ export function createProviderCalls(args: {
         args.struck();
         return refusal();
       }
-      const trouble = due();
-      if (trouble === 'refused') return refusal();
-      if (trouble === 'never-arrives')
-        throw new TypeError('the request never arrived');
-      if ((init?.method ?? 'GET') !== 'GET') args.changed();
-      const answer = await inner(input, init);
-      await args.pause();
-      if (trouble === 'answer-is-lost')
-        throw new TypeError('the answer never arrived');
-      return answer;
+      return send(async () => {
+        if ((init?.method ?? 'GET') !== 'GET') args.changed();
+        const answer = await inner(input, init);
+        await args.pause();
+        return answer;
+      });
     },
-    expect: (trouble) => {
-      state.next = trouble;
-      state.seen = 0;
-    },
-    calm: () => {
-      state.next = null;
-    },
-    isExpected: () => state.next !== null,
   };
 }
 
@@ -87,7 +72,7 @@ export type Notices = {
   readonly handled: Notice[];
   readonly cutShort: Set<Notice>;
   readonly collect: () => Promise<boolean>;
-  readonly deliver: (notice: Notice) => Promise<boolean>;
+  readonly deliver: (notice: Notice, repeat?: number) => Promise<boolean>;
   held: boolean;
 };
 
@@ -146,6 +131,7 @@ async function signed(
 
 export function createNotices(args: {
   readonly nodes: HarnessBillingProviders;
+  readonly faults: FaultRecorder;
   readonly now: () => number;
   readonly receive: (provider: string, init: RequestInit) => Promise<number>;
 }): Notices {
@@ -177,10 +163,12 @@ export function createNotices(args: {
       }
       return seen.size > before;
     },
-    deliver: async (notice) => {
+    deliver: async (notice, repeat) => {
       const node = nodes.get(notice.provider);
       if (node === undefined) return false;
       const init = await signed(node, notice, now());
+      if (repeat !== undefined && handled.includes(notice))
+        args.faults.visit('noticeRepeats', [repeat], true, 'after');
       const status = await args.receive(notice.provider, init);
       if (status >= 300) return false;
       const at = waiting.indexOf(notice);

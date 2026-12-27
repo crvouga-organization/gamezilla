@@ -10,6 +10,7 @@ export class HttpResponseBarrier {
   private readonly waiters = new Set<Waiter>();
   private requests = 0;
   private readonly lifetime = new AbortController();
+  private onAnswerHeld: (() => void) | undefined;
 
   constructor(readonly admitted = false) {}
 
@@ -20,8 +21,8 @@ export class HttpResponseBarrier {
   requestsStarted(): number {
     return this.requests;
   }
-  acceptWithoutAnswer(): void {
-    this.changePhase('after');
+  acceptWithoutAnswer(onAnswerHeld?: () => void): void {
+    this.changePhase('after', onAnswerHeld);
   }
   release(): void {
     this.changePhase('open');
@@ -71,6 +72,7 @@ export class HttpResponseBarrier {
         },
       };
       this.waiters.add(waiter);
+      if (phase === 'after') this.onAnswerHeld?.();
       signal?.addEventListener(
         'abort',
         () => {
@@ -83,13 +85,14 @@ export class HttpResponseBarrier {
     });
   }
 
-  private changePhase(phase: Phase): void {
+  private changePhase(phase: Phase, onAnswerHeld?: () => void): void {
     assert.oneOf(
       phase,
       ['before', 'after', 'open'] as const,
       'http response barrier phase must be valid'
     );
     this.phase = phase;
+    this.onAnswerHeld = onAnswerHeld;
     for (const waiter of [...this.waiters]) {
       if (waiter.phase !== phase) waiter.release();
     }
