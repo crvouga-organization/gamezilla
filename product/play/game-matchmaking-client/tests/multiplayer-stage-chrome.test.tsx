@@ -35,10 +35,15 @@ test.each(WIDTHS)(
     const controls = () =>
       view.container.querySelector('[data-component="GameControls"]');
     expect(controls()).toBeNull();
+    expect(
+      view.container.querySelector('[data-game-column] > [data-game-fixed]')
+    ).not.toBeNull();
+    expect(screen.getByTestId('board-moves')).toBeTruthy();
     view.set({ boardPending: false });
     expect(screen.getByTestId('multiplayer-screen')).toBe(frame);
     expect(screen.getByTestId('slot-board')).toBeTruthy();
     expect(controls()).toBeTruthy();
+    expect(screen.getByTestId('board-moves')).toBeTruthy();
   }
 );
 
