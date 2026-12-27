@@ -9,6 +9,7 @@ import {
   onCleanup,
   type ParentProps,
 } from 'solid-js';
+import { beginPostPaintFrame, tryClaimPostPaintTurn } from './post-paint-turn';
 
 export type FramePort = {
   readonly monotonicNow?: () => number;
@@ -106,33 +107,46 @@ function removeEntry(list: PostPaintEntry[], target: PostPaintEntry): void {
   if (index !== -1) list.splice(index, 1);
 }
 
-function drainPostPaint(frame: FramePort, queue: PostPaintQueue): void {
-  queue.timerPending = false;
-  queue.timerHandle = undefined;
-  dropCancelled(queue.due);
-  if (queue.due.length === 0) return;
-  frame.beforePostPaint?.();
+function postPaintBudgetSpent(
+  frame: FramePort,
+  startedAt: number | undefined
+): boolean {
   const now = frame.monotonicNow;
-  const startedAt = now?.();
+  if (startedAt === undefined || now === undefined) return false;
+  return now() - startedAt >= POST_PAINT_BUDGET_MS;
+}
+
+function runDuePostPaint(frame: FramePort, queue: PostPaintQueue): void {
+  const startedAt = frame.monotonicNow?.();
   try {
     for (let limit = queue.due.length; limit > 0; limit--) {
       const entry = queue.due.shift();
       if (entry === undefined || entry.cancelled) continue;
       entry.run();
       dropCancelled(queue.due);
-      if (
-        queue.due.length > 0 &&
-        startedAt !== undefined &&
-        now !== undefined &&
-        now() - startedAt >= POST_PAINT_BUDGET_MS
-      ) {
-        break;
-      }
+      if (queue.due.length > 0 && postPaintBudgetSpent(frame, startedAt)) break;
     }
   } finally {
     dropCancelled(queue.due);
     if (queue.due.length > 0) queue.scheduleFrame();
   }
+}
+
+function drainPostPaint(
+  frame: FramePort,
+  timers: Timers,
+  queue: PostPaintQueue
+): void {
+  queue.timerPending = false;
+  queue.timerHandle = undefined;
+  dropCancelled(queue.due);
+  if (queue.due.length === 0) return;
+  if (!tryClaimPostPaintTurn(frame, timers)) {
+    queue.scheduleFrame();
+    return;
+  }
+  frame.beforePostPaint?.();
+  runDuePostPaint(frame, queue);
 }
 
 function createPostPaintQueue(
@@ -165,6 +179,7 @@ function createPostPaintQueue(
   };
   const onPaint = (): void => {
     queue.frameHandle = null;
+    beginPostPaintFrame(frame, timers);
     for (const entry of queue.waiting.splice(0, queue.waiting.length)) {
       if (!entry.cancelled) queue.due.push(entry);
     }
@@ -172,7 +187,7 @@ function createPostPaintQueue(
     if (queue.due.length === 0 || queue.timerPending) return;
     queue.timerPending = true;
     queue.timerHandle = timers.setTimeout(
-      () => drainPostPaint(frame, queue),
+      () => drainPostPaint(frame, timers, queue),
       0
     );
   };
