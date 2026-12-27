@@ -79,6 +79,7 @@ export type FixedGameSessionProps = {
   readonly sheetActions?: JSX.Element;
   readonly dismissOnBackdrop?: boolean;
   readonly dialogLabel?: string | undefined;
+  readonly detailsOnly?: boolean | undefined;
   readonly initialResultDismissed?: boolean | undefined;
   readonly onResultDismissedChange?: ((dismissed: boolean) => void) | undefined;
   /** Another modal (e.g. a lesson completion dialog) covers the stage's controls. */
@@ -272,7 +273,9 @@ type SheetSlots = {
 
 function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
   const primary = createScreenSlot(() =>
-    props.dialog.open() ? props.source.primaryAction : undefined
+    props.dialog.open() && !props.source.detailsOnly
+      ? props.source.primaryAction
+      : undefined
   );
   const sheetActions = createScreenSlot(() =>
     props.dialog.open() && props.source.activity === 'puzzle'
@@ -291,7 +294,7 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
           <Show when={primary.present()}>{primary.content()}</Show>
         }
         actions={
-          <Show when={props.dialog.open()}>
+          <Show when={props.dialog.open() && !props.source.detailsOnly}>
             <Show
               when={props.source.activity === 'puzzle'}
               fallback={<GameActions>{props.source.actions}</GameActions>}
@@ -323,7 +326,12 @@ function StageControls(props: StageControlsProps): JSX.Element {
       data-game-slot="controls"
       data-component="GameControls"
       data-bar=""
-      data-controls-covered={props.source.controlsCovered ? '' : undefined}
+      data-controls-covered={
+        props.source.controlsCovered ||
+        (props.source.detailsOnly && props.covered)
+          ? ''
+          : undefined
+      }
       inert={props.covered ? true : undefined}
       aria-hidden={props.covered ? 'true' : undefined}
     >

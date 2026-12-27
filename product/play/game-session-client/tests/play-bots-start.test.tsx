@@ -216,9 +216,9 @@ function soloBotSetupPart2(): void {
         document.querySelector('[data-component="GameOpponentCard"]')
       ).toBeNull();
       expect(screen.getByLabelText('Difficulty')).toBeVisible();
-      const strength = screen.getByTestId('play-bots-black-difficulty');
-      expect(strength).toHaveAttribute('data-value', 'medium');
-      fireEvent.click(strength);
+      expect(
+        screen.getByTestId('play-bots-black-difficulty-medium')
+      ).toBeVisible();
       fireEvent.click(screen.getByTestId('play-bots-black-difficulty-hard'));
       expect(chosen).toEqual([
         { operation: 'difficulty', side: 'black', difficulty: 'hard' },

@@ -22,11 +22,19 @@ test.each([390, 1440] as const)(
       width,
       'vs-bot'
     );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('play-bots-outcome')).toHaveTextContent(
+      'You lost'
+    );
+    fireEvent.click(screen.getByTestId('game-show-result'));
     const dialog = screen.getByRole('dialog', { name: 'Game over' });
-    const actions = within(dialog);
-    expect(
-      dialog.querySelectorAll('button[data-variant="solid"]')
-    ).toHaveLength(1);
+    expect(within(dialog).queryByTestId('game-session-rematch')).toBeNull();
+    fireEvent.click(screen.getByTestId('game-result-close'));
+    const actions = screen;
+    expect(screen.getByTestId('game-session-rematch')).toHaveAttribute(
+      'data-variant',
+      'solid'
+    );
     fireEvent.click(actions.getByRole('button', { name: 'Play again' }));
     fireEvent.click(actions.getByRole('button', { name: 'Game settings' }));
     fireEvent.click(actions.getByRole('button', { name: 'Done' }));
