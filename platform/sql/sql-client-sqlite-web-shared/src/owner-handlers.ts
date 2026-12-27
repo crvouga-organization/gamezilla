@@ -10,9 +10,10 @@ import {
 } from '@platform/sql-client-shared/statements';
 import type { Value } from '@platform/sql-shared/sql';
 import { isOpRequest } from './broker-message-guards';
+import { handleBeginTx } from './owner-begin-tx';
 import type { OwnerLane, RunExclusive } from './owner-queue';
 import { laneOfSql } from './owner-queue';
-import type { BeginTxResult, RpcRequest, RpcResponse, SqlWire } from './rpc';
+import type { RpcRequest, RpcResponse, SqlWire } from './rpc';
 import { RPC_ERROR_TX_ABORTED, serializeError, withErrorCode } from './rpc';
 import { isSqlWire, sqlBatchFromWire, sqlFromWire } from './sql-wire';
 import { workerProjections } from './sqlite-worker-client';
@@ -84,6 +85,7 @@ export type ActiveTx = {
   readonly client: SqlClient;
   readonly begin?: Promise<unknown>;
   readonly origin?: string;
+  readonly lane: OwnerLane;
   idleTimerId: unknown | null;
   resolveGate: () => void;
   rejectGate: (error: unknown) => void;
@@ -104,6 +106,14 @@ export type OwnerHandlerDeps = {
   readonly resetDatabase: (origin?: string) => Promise<void>;
   readonly exportBytes: () => Promise<Uint8Array>;
   readonly importBytes: (bytes: Uint8Array) => Promise<void>;
+  readonly abortActiveTx: (error: Error) => Promise<void>;
+  readonly getForegroundTxWaiting: () => number;
+  readonly beginForegroundTxWait: () => void;
+  readonly endForegroundTxWait: () => void;
+  readonly waitForForegroundTxIdle: () => Promise<void>;
+  readonly getAbortError: (txId: string) => Error | null;
+  readonly waitForHeldOrigin: (request: RpcRequest) => Promise<void>;
+  readonly releaseHeldOrigin: (origin: string | undefined) => void;
   getActiveTx: () => ActiveTx | null;
   setActiveTx: (tx: ActiveTx | null) => void;
   getTxGate: () => Promise<void> | null;
@@ -131,6 +141,8 @@ async function querySql<T extends Record<string, unknown>>(
 function requireTx(deps: OwnerHandlerDeps, txId: string): ActiveTx {
   const activeTx = deps.getActiveTx();
   if (activeTx === null || activeTx.txId !== txId) {
+    const aborted = deps.getAbortError(txId);
+    if (aborted !== null) throw aborted;
     const error = new Error(`Transaction ${txId} is not active`);
     error.name = 'TxAbortedError';
     throw withErrorCode(error, RPC_ERROR_TX_ABORTED);
@@ -148,64 +160,6 @@ function lookupStmt(
     throw new Error(`Unknown statement ${stmtId}`);
   }
   return stmt;
-}
-
-function beginTxLane(payload: unknown): OwnerLane {
-  if (!hasField(payload, 'priority')) return 'transaction';
-  if (payload.priority === 'foreground') return 'foreground-transaction';
-  if (payload.priority === 'read') return 'read';
-  return 'transaction';
-}
-
-async function handleBeginTx(
-  deps: OwnerHandlerDeps,
-  request: RpcRequest
-): Promise<RpcResponse> {
-  const lane: OwnerLane = beginTxLane(request.payload);
-  const result = await new Promise<BeginTxResult>(
-    (resolveBegin, rejectBegin) => {
-      void deps
-        .runExclusive(async () => {
-          try {
-            const c = await deps.ensureOpen();
-            const id = deps.nextTxId();
-            const gate = Promise.withResolvers<void>();
-            deps.setTxGate(gate.promise);
-            const bypass = deps.createBypassClient(c);
-            let begin: Promise<unknown> | undefined;
-            if (bypass !== c) {
-              begin = bypass.run(sqlFromWire({ sql: 'BEGIN', values: [] }));
-              void begin.catch(() => undefined);
-            } else {
-              await c.run(sqlFromWire({ sql: 'BEGIN', values: [] }));
-            }
-            const origin = requestOrigin(request);
-            const activeTx: ActiveTx = {
-              txId: id,
-              client: bypass,
-              ...(begin !== undefined ? { begin } : {}),
-              ...(origin !== undefined ? { origin } : {}),
-              idleTimerId: null,
-              resolveGate: gate.resolve,
-              rejectGate: gate.reject,
-            };
-            deps.setActiveTx(activeTx);
-            deps.touchTxIdle(activeTx);
-            resolveBegin({
-              txId: id,
-              ...(transactionPrograms.has(bypass) && { supportsProgram: true }),
-              ...(activeTx.client.runBatch && { supportsRunBatch: true }),
-            });
-            await deps.getTxGate();
-          } catch (error: unknown) {
-            rejectBegin(error);
-            throw error;
-          }
-        }, lane)
-        .catch(rejectBegin);
-    }
-  );
-  return { id: request.id, ok: true, result };
 }
 
 async function handleQuery(
@@ -329,6 +283,7 @@ export async function handleOwnerRequest(
   request: RpcRequest
 ): Promise<RpcResponse> {
   try {
+    await deps.waitForHeldOrigin(request);
     return await dispatchOwnerRequest(deps, request);
   } catch (error: unknown) {
     return {
@@ -486,6 +441,7 @@ async function finishTx(
     }
     tx.resolveGate();
     deps.setTxGate(null);
+    deps.releaseHeldOrigin(tx.origin);
   }
   if (emit) deps.emitChanged(txId, requestOrigin(request) ?? tx.origin);
   return { id: request.id, ok: true, result: null };
