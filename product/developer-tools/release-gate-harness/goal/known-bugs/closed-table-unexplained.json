@@ -1,0 +1,4 @@
+{
+  "summary": "A friend was sent back to the menu without being told that the host closed the table.",
+  "regressionTest": "product/play/game-session-client/tests/host-closed-notice.test.tsx"
+}

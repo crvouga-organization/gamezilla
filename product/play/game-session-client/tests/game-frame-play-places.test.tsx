@@ -131,7 +131,8 @@ function thePlacePart2(): void {
     expect(view.queryByRole('dialog')).not.toBeNull();
   });
 
-  test('the result opens after the resigning player dismisses Done', async () => {
+  // regression: resign-acknowledgement-hides-rematch
+  test('the result opens as soon as the resignation is accepted', async () => {
     const [finished, setFinished] = createSignal(false);
     mountFrame(() =>
       finished()
@@ -144,10 +145,8 @@ function thePlacePart2(): void {
     );
     fireEvent.click(screen.getByTestId('game-session-resign-now'));
     fireEvent.click(screen.getByTestId('game-session-resign-confirm'));
-    const done = await screen.findByTestId('game-session-resign-done');
-    expect(shown('game-result-close')).toBe(false);
-    fireEvent.click(done);
     expect(await screen.findByTestId('game-result-close')).toBeDefined();
+    expect(shown('game-session-resign-done')).toBe(false);
   });
 }
 

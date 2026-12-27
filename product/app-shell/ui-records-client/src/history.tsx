@@ -67,6 +67,7 @@ const events = {
   takeback: { icon: UndoIcon, tone: 'neutral' },
   'offered-draw': { icon: CheckCheckIcon, tone: 'neutral' },
   'offered-rematch': { icon: Gamepad2Icon, tone: 'info' },
+  'declined-invitation': { icon: XIcon, tone: 'neutral' },
   'declined-rematch': { icon: XIcon, tone: 'neutral' },
   draw: { icon: CheckCheckIcon, tone: 'neutral' },
   finished: { icon: FlagIcon, tone: 'neutral' },

@@ -131,23 +131,11 @@ async function runConnectFourBotMatchScenarios(
     act: () => clickTestId(page, 'game-back-confirm'),
     waitReady: () =>
       page
-        .locator(
-          '[data-testid="game-choices"], [data-testid="game-session-resign-done"], [data-testid="game-session-cancel-done"], button:has-text("Start game")'
-        )
+        .locator('[data-testid="game-choices"], button:has-text("Start game")')
         .locator('visible=true')
         .first()
         .waitFor({ state: 'visible', timeout: PERF_TIMEOUT_MS }),
   });
-  const doneBtn = page
-    .locator(
-      '[data-testid="game-session-resign-done"], [data-testid="game-session-cancel-done"]'
-    )
-    .locator('visible=true')
-    .first();
-  if (await doneBtn.isVisible().catch(() => false)) {
-    await doneBtn.click();
-    await waitSettled(page, 2);
-  }
   if (
     !(await byTestId(page, 'game-choices')
       .isVisible()

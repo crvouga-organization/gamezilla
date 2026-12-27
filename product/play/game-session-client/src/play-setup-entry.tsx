@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
@@ -19,11 +20,24 @@ export function FriendDraftAction(props: {
   readonly session: Pick<FramePlaceProps, 'onChallenge'>;
   readonly settings: FriendSettings | null;
   readonly local: boolean;
+  readonly invite?: (() => void) | undefined;
 }): JSX.Element {
   return (
     <PreparationStep task="opening">
+      <Show when={props.invite}>
+        {(invite) => (
+          <Action
+            purpose="primary"
+            scope="lobby"
+            label={<Trans>Invite a friend</Trans>}
+            run={() => invite()()}
+            dataSet={{ testid: 'game-session-invite' }}
+          />
+        )}
+      </Show>
       <GameCommand
         intent="open-table"
+        quiet={props.invite !== undefined}
         label={
           props.local ? <Trans>Start game</Trans> : <Trans>I'm ready</Trans>
         }

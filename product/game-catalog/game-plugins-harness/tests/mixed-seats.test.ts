@@ -49,7 +49,7 @@ test.each(['vs-human', 'vs-bot'] as const)(
       await s.read(bringToFront, 'bob');
       const bob = await s.read(actorUi, 'bob');
       await bob.get('game-session-black-accept').tap();
-      await bob.get('game-session-ready').tap();
+      await bob.get('game-session-ready').expect.text("I'm not ready");
       await s.read(bringToFront, 'alice');
       expect(
         await (await s.read(actorUi, 'alice'))

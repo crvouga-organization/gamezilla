@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { RoomActor } from '@platform/room-shared/types';
-import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -84,7 +84,7 @@ function SpaceMemberBadges(props: {
       <Show when={removable() !== null}>
         <Action
           scope="item"
-          purpose="alternative"
+          purpose="support"
           label={<Trans>Remove</Trans>}
           name={removeName()}
           opens="dialog"
@@ -276,9 +276,11 @@ function rosterRow({
     details: (
       <Section purpose="summary">
         <Show when={!member().isYou && invites.players().has(id)}>
-          <Command
-            intent="invite-to-play"
-            label={t`Invite ${member().person?.name || unnamed()} to play`}
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>Invite</Trans>}
+            name={t`Invite ${member().person?.name || unnamed()} to play`}
             disabled={invites.disabled() || invites.players().get(id)?.disabled}
             run={() => invites.invite(id)}
             dataSet={{ testid: 'play-friend-challenge' }}

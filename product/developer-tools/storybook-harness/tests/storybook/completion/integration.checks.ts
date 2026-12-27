@@ -238,7 +238,7 @@ for (const story of [
 
 // regression: completed-game-next-actions-below-board
 // regression: game-session-result-covers-resign-done
-test('storybook integration: resigning from the game menu keeps one outcome and the confirmation acknowledgment, then the moves and back', async ({
+test('storybook integration: resigning from the game menu goes straight to one outcome with a rematch, then the moves and back', async ({
   page,
 }) => {
   await open(page, 'result--finish-from-game-menu', {
@@ -247,10 +247,8 @@ test('storybook integration: resigning from the game menu keeps one outcome and 
   });
   await page.getByTestId('game-session-resign').click();
   await page.getByTestId('game-session-resign-confirm').click();
-  const done = page.getByTestId('game-session-resign-done');
-  await expect(done).toBeVisible();
-  await done.click();
   const dialog = page.getByRole('dialog', { name: 'Game over' });
+  await expect(page.getByTestId('game-session-resign-done')).toHaveCount(0);
   await expect(dialog.getByTestId('game-session-result-headline')).toHaveCount(
     1
   );
