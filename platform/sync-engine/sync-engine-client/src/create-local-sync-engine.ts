@@ -28,7 +28,6 @@ import type { QueryObservers } from '@platform/sync-engine-snapshots-client/quer
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './framework-options';
-import { seedLastSyncedAt } from './last-synced';
 import {
   emptyLocalCache,
   initializeLocalSchema,
@@ -57,6 +56,7 @@ import type { createSqlWatchRegistry } from './shared-watch-registry';
 import { createSubscribeQueries } from './subscribe-queries';
 import type { QuerySubscription } from './subscription-runtime';
 import { SubscriptionRuntime } from './subscription-runtime';
+import { seedLastSyncedAt } from './subscription-runtime-sweep';
 import type {
   ClearLocalDataReason,
   CreateLocalSyncEngineOptions,

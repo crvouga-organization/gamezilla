@@ -13,6 +13,7 @@ import {
   startupCodeBudgetBytes,
   staticChunkImports,
 } from './bundle-budget';
+import { gameRuleViolations } from './game-rule-chunks';
 
 const HTML = `<script type="module" src="/assets/index-a.js"></script>
 <link rel="modulepreload" href="/assets/vendor-b.js">
@@ -52,11 +53,11 @@ test('the navigation budget catches growth across many chunks without charging s
     ...WITHIN,
     {
       path: 'assets/a.js',
-      bytes: 400_000,
+      bytes: 300_000,
       imports: ['assets/c.js', 'assets/vendor-b.js'],
     },
-    { path: 'assets/b.js', bytes: 500_000, imports: ['assets/c.js'] },
-    { path: 'assets/c.js', bytes: 500_000 },
+    { path: 'assets/b.js', bytes: 300_000, imports: ['assets/c.js'] },
+    { path: 'assets/c.js', bytes: 300_000 },
   ];
   const violations = (bytes: number) =>
     bundleBudgetViolations(
@@ -66,7 +67,7 @@ test('the navigation budget catches growth across many chunks without charging s
   expect(violations(50_000)).toEqual([]);
   const [violation] = violations(50_001);
   expect(violation).toContain('navigation code');
-  expect(violation).toContain('exceeds the 1450000 byte budget by 1');
+  expect(violation).toContain('exceeds the 950000 byte budget by 1');
 });
 
 test('search cannot pull the room or its games into the first tab switch', () => {
@@ -91,6 +92,40 @@ test('search cannot pull the room or its games into the first tab switch', () =>
   expect(violations(['assets/space-a.js'])[0]).toContain(
     'search tab and its static imports beyond startup: 830000 bytes'
   );
+});
+
+// regression: opening-a-list-evaluates-every-game
+test('no screen before a game, and no other game, loads the rules of a game', () => {
+  const html = `${HTML}
+    <meta name="staged:navigation" content="/assets/space-abcdefgh.js">`;
+  const chunk = (path: string, imports: string[] = []) => ({
+    path: `assets/${path}.js`,
+    bytes: 1,
+    imports: imports.map((name) => `assets/${name}.js`),
+  });
+  const violations = (space: string[], pong: string[]) =>
+    gameRuleViolations(
+      [
+        ...WITHIN,
+        chunk('space-abcdefgh', space),
+        chunk('space-state-abcdefgh'),
+        chunk('chess-game-a-cdefgh'),
+        chunk('chess-game-client-abcdefgh', ['chess-game-a-cdefgh']),
+        chunk('pong-game-abcdefgh', pong),
+      ],
+      html,
+      ['chess-game', 'pong-game']
+    );
+  expect(violations(['space-state-abcdefgh'], [])).toEqual([]);
+  expect(violations(['pong-game-abcdefgh'], [])).toEqual([
+    expect.stringContaining('pong-game rules load with the opening'),
+  ]);
+  expect(violations([], ['chess-game-a-cdefgh'])).toEqual([
+    expect.stringContaining('pong-game rules import the chess-game chunk'),
+  ]);
+  expect(gameRuleViolations(WITHIN, html, ['chess-game'])).toEqual([
+    'Missing the rules chunk of chess-game',
+  ]);
 });
 
 test('growth of the opening document, the application chunk or a deferred chunk each names its budget and the overshoot', () => {
