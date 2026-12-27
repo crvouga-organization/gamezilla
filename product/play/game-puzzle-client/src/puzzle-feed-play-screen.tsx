@@ -312,18 +312,17 @@ function PuzzleFeedSetup(props: {
   );
 }
 
-export function PuzzleFeedPlayScreen(): JSX.Element {
-  return <PuzzlePlayScreen mode={PUZZLE_SCREEN.puzzleFeed} />;
-}
-
 export function DailyPuzzlePlayScreen(): JSX.Element {
-  return <PuzzlePlayScreen mode={PUZZLE_SCREEN.daily} />;
+  return <PuzzleFeedPlayScreen mode={PUZZLE_SCREEN.daily} />;
 }
 
-function PuzzlePlayScreen(props: { mode: PuzzlePlayMode }): JSX.Element {
+type PuzzlePlayProps = { readonly mode?: PuzzlePlayMode };
+
+export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
   const label = usePuzzleModeLabel();
-  const daily = props.mode === PUZZLE_SCREEN.daily;
-  const state = usePuzzleFeedPlayScreenState(props.mode);
+  const mode = props.mode ?? PUZZLE_SCREEN.puzzleFeed;
+  const daily = mode === PUZZLE_SCREEN.daily;
+  const state = usePuzzleFeedPlayScreenState(mode);
   const timing = usePuzzleReadinessTiming();
   const moveOn = (): void => {
     const from = state.activePuzzleId();
