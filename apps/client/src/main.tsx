@@ -4,6 +4,7 @@ import { browserSyncFetch } from '@platform/browser-client/sync-post';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
 import { installBrowserActors } from '@product/app-actors-client/actor-host';
+import { preloadAfterTap } from '@product/app-root-client/after-first-screen-idle';
 import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
 import {
   createClient,
@@ -89,6 +90,7 @@ function scheduleAfterRevealOrInteraction(
 ): () => void {
   let cancelled = false;
   let armed = false;
+  let cancelPreload: (() => void) | undefined;
   let timerId: unknown;
   const listeners = new AbortController();
   const clear = (): void => {
@@ -97,6 +99,7 @@ function scheduleAfterRevealOrInteraction(
     listeners.abort();
   };
   const cancel = (): void => {
+    cancelPreload?.();
     if (cancelled) return;
     cancelled = true;
     clear();
@@ -105,7 +108,11 @@ function scheduleAfterRevealOrInteraction(
     if (cancelled) return;
     cancelled = true;
     clear();
-    fn();
+    cancelPreload = preloadAfterTap({
+      timers: wallTimers,
+      frame: clientEnv.frame,
+      preload: fn,
+    });
   };
   const arm = (): void => {
     if (cancelled) return;

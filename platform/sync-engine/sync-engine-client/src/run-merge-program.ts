@@ -26,20 +26,17 @@ import {
   denyScope,
   reapplyPendingAfterWipe,
 } from './merge';
+import { transactionView } from './merge-batch';
 import type {
   MergeProgramInput,
   MergeTablesPrepareInput,
 } from './merge-preparation';
-import { bindTxToDb, invalidateTableColumnsCache } from './merge-upsert';
+import { invalidateTableColumnsCache } from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
   isOptimisticPeerCacheKnownEmpty,
 } from './optimistic-peer-rows';
-import {
-  applyResultSnapshotTx,
-  markWorkerTransactionDb,
-  SNAPSHOT_TABLES,
-} from './result-merge';
+import { applyResultSnapshotTx, SNAPSHOT_TABLES } from './result-merge';
 import { createTableChangeBus } from './table-change-bus';
 
 type ReplayContext = {
@@ -169,24 +166,6 @@ export async function prepareMergeTables(
   if (!isPackedTables(input.tables)) return;
   const unpacked = await unpackTables(input.tables, input);
   rememberPreparedTables(load, input.prepareId, unpacked);
-}
-
-function transactionView(tx: SqlClient): SqlClient {
-  const runBatch = tx.runBatch;
-  const view: SqlClient = {
-    connect: async () => {},
-    disconnect: async () => {},
-    prepare: (q) => tx.prepare(q),
-    run: (q) => tx.run(q),
-    query: (q) => tx.query(q),
-    ...(runBatch === undefined
-      ? {}
-      : { runBatch: (statements) => runBatch.call(tx, statements) }),
-    transaction: async (fn) => fn(view),
-  };
-  bindTxToDb(view, tx);
-  markWorkerTransactionDb(view);
-  return view;
 }
 
 async function runResult(

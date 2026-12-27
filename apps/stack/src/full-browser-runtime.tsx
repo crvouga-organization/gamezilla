@@ -5,6 +5,7 @@ import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
 import { installBrowserActors } from '@product/app-actors-client/actor-host';
 import type { AnimationFramePort } from '@product/app-env-client/client-env';
+import { preloadAfterTap } from '@product/app-root-client/after-first-screen-idle';
 import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
 import {
   createClient,
@@ -150,7 +151,9 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
     startWhen: (start) => setObsTrigger({ start }),
   });
   const stopListening = webPageLifecycle().onLeave(() => void client.close());
+  let cancelPreload: (() => void) | undefined;
   onCleanup(() => {
+    cancelPreload?.();
     stopListening();
     props.onDisposeAgent();
     void client.close();
@@ -161,7 +164,11 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
         timers={wallTimers}
         delayMs={POST_REVEAL_IDLE_MS}
         onDue={() => {
-          preloadNavigation();
+          cancelPreload = preloadAfterTap({
+            timers: wallTimers,
+            frame: env.frame,
+            preload: preloadNavigation,
+          });
         }}
       />
       <AfterReveal

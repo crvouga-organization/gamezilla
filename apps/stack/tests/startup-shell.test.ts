@@ -59,6 +59,16 @@ test('the production browser mounts the app inside the web reward provider', asy
   );
 });
 
+test.each(['../src/full-browser-runtime.tsx', '../../client/src/main.tsx'])(
+  '%s never preloads code inside the task of a tap',
+  async (file) => {
+    const source = await Bun.file(join(import.meta.dir, file)).text();
+    expect(source).toContain('preloadAfterTap({');
+    expect(source).not.toMatch(/onDue=\{\(\) => \{\s*preloadNavigation\(\)/);
+    expect(source).not.toMatch(/clear\(\);\s*fn\(\);/);
+  }
+);
+
 test('every file a returning device preloads at once still exists', () => {
   const repoRoot = findWorkspaceRoot(import.meta.dir);
   const entries = CLIENT_STAGES[RETURNING_STAGE];

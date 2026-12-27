@@ -240,6 +240,28 @@ test('boot entries group their dependencies only after opening chunks claim shar
   expect(matches('/repo/other/boot.ts')).toBe(false);
 });
 
+test('a named pack of modules shares one chunk, claimed in list order', () => {
+  const groups = readSplittingGroups(
+    openingChunks({
+      startup: '/src/root.ts',
+      opening: '/src/main.tsx',
+      bootEntries: [
+        { name: 'room-state', entries: ['/room/log.ts', '/room/seats.ts'] },
+        '/runtime/search.tsx',
+      ],
+    })
+  );
+  const names = groups.map((group) => group['name']);
+  expect(names.indexOf('room-state')).toBeLessThan(names.indexOf('search'));
+  const matches = groups.find((group) => group['name'] === 'room-state')?.[
+    'test'
+  ];
+  if (typeof matches !== 'function') throw new Error('Missing pack matcher');
+  expect(matches('/repo/room/log.ts')).toBe(true);
+  expect(matches('/repo/room/seats.ts')).toBe(true);
+  expect(matches('/repo/runtime/search.tsx')).toBe(false);
+});
+
 test('buildEnd skips specifier resolution for modules unreachable from startup and opening', async () => {
   const plugin = openingChunks({
     startup: '/src/root.ts',
