@@ -66,8 +66,6 @@ function txError(code: string, message: string): Error {
   });
 }
 
-const ABORT_ERROR_LIMIT = 128;
-
 function createBypassClient(owner: SqlClient): SqlClient {
   return directWorkerSqlClient(owner);
 }
@@ -201,19 +199,6 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     for (const listener of this.changeListeners) listener(notify);
   }
 
-  private rememberAbort(txId: string, error: Error): void {
-    assert.nonEmptyString(txId, 'aborted transaction id must be non-empty');
-    assert.instanceOf(error, Error, 'remembered abort reason must be an Error');
-    if (
-      this.abortErrors.size >= ABORT_ERROR_LIMIT &&
-      !this.abortErrors.has(txId)
-    ) {
-      const oldest = this.abortErrors.keys().next().value;
-      if (oldest !== undefined) this.abortErrors.delete(oldest);
-    }
-    this.abortErrors.set(txId, error);
-  }
-
   private touchTxIdle(tx: ActiveTx): void {
     if (tx.idleTimerId !== null) this.timers.clearTimeout(tx.idleTimerId);
     tx.idleTimerId = this.timers.setTimeout(() => {
@@ -235,7 +220,11 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       tx.idleTimerId = null;
     }
     this.activeTx = null;
-    this.rememberAbort(tx.txId, error);
+    this.abortErrors.set(tx.txId, error);
+    if (this.abortErrors.size > 128) {
+      const oldest = this.abortErrors.keys().next().value;
+      if (oldest !== undefined) this.abortErrors.delete(oldest);
+    }
     if (
       tx.origin !== undefined &&
       'code' in error &&
