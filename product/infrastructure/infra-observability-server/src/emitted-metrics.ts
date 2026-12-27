@@ -16,6 +16,7 @@ import {
 } from '@platform/observability-shared/billing-metrics';
 import {
   EXPERIENCE_TARGET_METRIC,
+  RESIZE_CADENCE_METRIC,
   SERVICE_TARGET_METRIC,
 } from '@platform/observability-shared/experience-metrics';
 import { httpMetricContracts } from '@platform/observability-shared/http-metrics';
@@ -63,6 +64,7 @@ function emitted(
 export const EMITTED_METRICS: readonly EmittedMetric[] = [
   emitted(SYNC_TARGET_METRIC),
   emitted(EXPERIENCE_TARGET_METRIC),
+  emitted(RESIZE_CADENCE_METRIC),
   emitted(SERVICE_TARGET_METRIC),
   emitted(http.requests),
   emitted(http.duration),

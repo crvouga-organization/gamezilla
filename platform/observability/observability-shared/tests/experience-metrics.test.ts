@@ -5,6 +5,7 @@ import {
   EXPERIENCE_TARGET_METRIC,
   EXPERIENCE_TARGETS,
   judge,
+  RESIZE_CADENCE_METRIC,
   SERVICE_TARGET_METRIC,
   SERVICE_TARGETS,
 } from '@platform/observability-shared/experience-metrics';
@@ -147,8 +148,12 @@ describe('the server recorder', () => {
   });
 });
 
-test('both metrics stay inside the series budget with unique target ids', () => {
-  for (const contract of [EXPERIENCE_TARGET_METRIC, SERVICE_TARGET_METRIC]) {
+test('every experience metric stays inside the series budget with unique target ids', () => {
+  for (const contract of [
+    EXPERIENCE_TARGET_METRIC,
+    RESIZE_CADENCE_METRIC,
+    SERVICE_TARGET_METRIC,
+  ]) {
     const series = Object.values(contract.dimensions).reduce(
       (total, values) => total * values.length,
       1
