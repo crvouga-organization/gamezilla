@@ -225,15 +225,29 @@ test('guards against re-entrant crashes without infinite recursion', () => {
   }
 });
 
+test('an enabled assert throws through never', () => {
+  const kind: 'a' | 'b' = JSON.parse('"z"');
+  switch (kind) {
+    case 'a':
+      break;
+    case 'b':
+      break;
+    default:
+      expect(() => assert.never(kind, 'unreachable')).toThrow(AssertCrashError);
+  }
+});
+
 test('a disabled assert reports nothing through fail, never, or ok', () => {
   const mode: AssertErrorMode = 'noop';
   const disabled = Assert.withErrorMode(mode);
   expect(disabled.isEnabled()).toBe(false);
   expect(() => disabled.fail('x')).not.toThrow();
   expect(() => disabled.ok(false, 'x')).not.toThrow();
-  const kind: 'a' = 'a';
+  const kind: 'a' | 'b' = JSON.parse('"z"');
   switch (kind) {
     case 'a':
+      break;
+    case 'b':
       break;
     default:
       expect(() => disabled.never(kind, 'x')).not.toThrow();
