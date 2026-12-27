@@ -122,8 +122,15 @@ export async function withRoundConnection<T>(
     if (closing !== undefined) await closing;
     inFlight += 1;
     try {
-      current ??= openPinged(args, onStatement);
-      return await work((await current).sqlClient);
+      const attempt = (current ??= openPinged(args, onStatement));
+      let client: SqlClient;
+      try {
+        client = (await attempt).sqlClient;
+      } catch (error) {
+        if (current === attempt) current = undefined;
+        throw error;
+      }
+      return await work(client);
     } finally {
       inFlight -= 1;
     }
