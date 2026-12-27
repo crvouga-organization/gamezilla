@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { present } from '@platform/assert-shared/present';
 import { readReplay } from '@platform/deterministic-scenario-shared/replay';
 import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
@@ -102,6 +103,6 @@ export async function playReplays(
 export function startSweep(options: Omit<PlayerStart, 'entry' | 'fidelity'>) {
   return startPlayer({
     ...options,
-    entry: join(import.meta.dir, '../scripts/sweep-player.ts'),
+    entry: fileURLToPath(import.meta.resolve('../scripts/sweep-player.ts')),
   });
 }
