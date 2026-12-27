@@ -40,6 +40,16 @@ export function expandingRadius(
   );
 }
 
+function assertOptionalRadiusValue(
+  value: number | undefined,
+  label: string
+): void {
+  assert.ok(
+    value === undefined || (Number.isFinite(value) && value >= 0),
+    `radius ${label} must be a non-negative finite number`
+  );
+}
+
 function formulaRadius(
   formula: FormulaWire,
   waitSec: number,
@@ -47,20 +57,9 @@ function formulaRadius(
 ): number {
   const r = formula.radius;
   if (r === undefined) return globalRadius;
-  assert.ok(
-    Number.isFinite(r.baseRadius ?? 0) && (r.baseRadius ?? 0) >= 0,
-    'radius base must be a non-negative finite number'
-  );
-  assert.ok(
-    Number.isFinite(r.radiusGrowthPerSecond ?? 0) &&
-      (r.radiusGrowthPerSecond ?? 0) >= 0,
-    'radius growth must be a non-negative finite number'
-  );
-  assert.ok(
-    Number.isFinite(r.maxRadius ?? r.baseRadius ?? 0) &&
-      (r.maxRadius ?? r.baseRadius ?? 0) >= 0,
-    'radius max must be a non-negative finite number'
-  );
+  assertOptionalRadiusValue(r.baseRadius, 'base');
+  assertOptionalRadiusValue(r.radiusGrowthPerSecond, 'growth');
+  assertOptionalRadiusValue(r.maxRadius, 'max');
   const base = r.baseRadius ?? 0;
   const growth = r.radiusGrowthPerSecond ?? 0;
   const max = r.maxRadius ?? base;

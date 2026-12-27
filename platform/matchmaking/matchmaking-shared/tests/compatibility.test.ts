@@ -10,9 +10,9 @@ test('expandingRadius refuses negative radius parameters', () => {
   expect(() => expandingRadius(0, 1000, { ...radius, maxRadius: -5 })).toThrow(
     'radius max must be a non-negative finite number'
   );
-  expect(() =>
-    expandingRadius(0, 1000, { ...radius, baseRadius: -1 })
-  ).toThrow('radius base must be a non-negative finite number');
+  expect(() => expandingRadius(0, 1000, { ...radius, baseRadius: -1 })).toThrow(
+    'radius base must be a non-negative finite number'
+  );
   expect(() =>
     expandingRadius(0, 1000, { ...radius, radiusGrowthPerSecond: -1 })
   ).toThrow('radius growth must be a non-negative finite number');
@@ -38,11 +38,15 @@ test('pairMatch refuses negative term weights and penalties', () => {
     pairMatch({
       a: {
         ...side,
-        formulas: [{ numeric: [], categorical: [{ path: 'rating', penalty: -1 }] }],
+        formulas: [
+          { numeric: [], categorical: [{ path: 'rating', penalty: -1 }] },
+        ],
       },
       b: {
         ...side,
-        formulas: [{ numeric: [], categorical: [{ path: 'rating', penalty: 1 }] }],
+        formulas: [
+          { numeric: [], categorical: [{ path: 'rating', penalty: 1 }] },
+        ],
       },
       nowMs: 0,
       globalRadius: radius,
