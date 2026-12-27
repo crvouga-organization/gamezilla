@@ -1,7 +1,10 @@
 import { expect, spyOn, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { PubSub } from '@platform/pubsub-shared/interface';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  attachPipelinedCommit,
+  type SqlClient,
+} from '@platform/sql-client-shared/interface';
 import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql, { raw } from '@platform/sql-shared/sql';
@@ -34,7 +37,11 @@ function isHeldInput(input: unknown): input is HeldTopicInput {
 
 function ownerBridge(rawDb: SqlClient, topicMap: TopicMap) {
   const replies: unknown[] = [];
+  const order: string[] = [];
   const work = {
+    order,
+    gate: Promise.resolve(),
+    invalidReply: false,
     uiRows: 0,
     programs: 0,
     replies,
@@ -57,6 +64,9 @@ function ownerBridge(rawDb: SqlClient, topicMap: TopicMap) {
           if (module !== 'program-test.js' || !isHeldInput(input))
             return unexpectedCall();
           work.programs++;
+          order.push('program-started');
+          await work.gate;
+          if (work.invalidReply) return { pending: false, updates: [] };
           if (work.unavailable) return null;
           const reply = await runHeldTopicProgram(tx, structuredClone(input), {
             topicMap,
@@ -65,7 +75,11 @@ function ownerBridge(rawDb: SqlClient, topicMap: TopicMap) {
           });
           work.replies.push(reply);
           work.afterRead();
+          order.push('program-resolved');
           return structuredClone(reply);
+        });
+        attachPipelinedCommit(tx, () => {
+          order.push('commit-scheduled');
         });
         return fn(tx);
       }),
@@ -320,6 +334,79 @@ test('an unregistered map and an unavailable program use local callbacks and lat
     expect(app.work.programs).toBe(3);
   } finally {
     await local.close();
+    await app.close();
+  }
+});
+
+// regression: health-held-topic-pipelined-commit-races-program
+test('held topics keep the transaction open until the owner program resolves', async () => {
+  const app = await attach();
+  const gate = Promise.withResolvers<void>();
+  try {
+    app.work.gate = gate.promise;
+    const mark = app.work.order.length;
+    await app.db.run(sql`UPDATE places SET id = 'second'`);
+    app.bus.emit(['places']);
+    await settle();
+    expect(app.work.order.slice(mark)).toEqual(['program-started']);
+    gate.resolve();
+    await settle();
+    expect(app.work.order.slice(mark)).toEqual([
+      'program-started',
+      'program-resolved',
+      'commit-scheduled',
+    ]);
+    expect(app.work.uiRows).toBe(0);
+    expect([...app.topics].sort()).toEqual([
+      'room:independent',
+      'room:reader-second',
+    ]);
+  } finally {
+    gate.resolve();
+    await app.close();
+  }
+});
+
+test('an aborted owner transaction falls back to the local held-row read', async () => {
+  const app = await attach();
+  try {
+    app.work.afterRead = () => {
+      throw Object.assign(new Error('Transaction tx_test is not active'), {
+        code: 'E_TX_ABORTED',
+      });
+    };
+    await app.db.run(sql`UPDATE places SET id = 'third'`);
+    app.bus.emit(['places']);
+    await settle();
+    expect(app.work.uiRows).toBe(1026);
+    expect([...app.topics].sort()).toEqual([
+      'room:independent',
+      'room:reader-third',
+    ]);
+  } finally {
+    await app.close();
+  }
+});
+
+test('a malformed owner reply reports the error and preserves the last subscriptions', async () => {
+  const app = await attach();
+  const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    app.work.invalidReply = true;
+    await app.db.run(sql`UPDATE places SET id = 'third'`);
+    app.bus.emit(['places']);
+    await settle();
+    expect(warn).toHaveBeenCalledWith(
+      '[push] held-row topic refresh failed',
+      new Error('Invalid held topic update count')
+    );
+    expect(app.work.uiRows).toBe(0);
+    expect([...app.topics].sort()).toEqual([
+      'room:independent',
+      'room:reader-first',
+    ]);
+  } finally {
+    warn.mockRestore();
     await app.close();
   }
 });
