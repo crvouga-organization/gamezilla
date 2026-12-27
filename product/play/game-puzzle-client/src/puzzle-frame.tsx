@@ -55,7 +55,11 @@ export function PuzzleSessionEffects(props: {
   readonly puzzleFeed: PuzzleFeedClient;
 }): JSX.Element {
   return (
-    <PuzzleGameProvider gameId={props.gameId} client={props.puzzleFeed}>
+    <PuzzleGameProvider
+      gameId={props.gameId}
+      client={props.puzzleFeed}
+      fallback={null}
+    >
       <ReconcilePuzzleResult />
     </PuzzleGameProvider>
   );
