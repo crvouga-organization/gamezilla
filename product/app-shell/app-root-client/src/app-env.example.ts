@@ -5,6 +5,7 @@ import { createInMemorySecureStorage } from '@platform/secure-storage-shared/imp
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import type { ClientEnv } from '@product/app-env-client/client-env';
+import { createDirectMessages } from '@product/app-module-shared/direct-messages';
 import type { ServerHttp } from '@product/app-module-shared/sync';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { createInMemoryClientPorts } from './in-memory-client-ports';
@@ -57,6 +58,7 @@ export function appExampleEnv(host: AppExampleHost): AppExampleEnv {
     seed: host.seed,
     server: host.server,
     events: createInMemoryPubSub({ logger: createNoopLogger() }),
+    directMessages: createDirectMessages(),
     createPubSub: () => createInMemoryPubSub({ logger: createNoopLogger() }),
     openSqlClient: createExampleSqlClientOpener(clock, sqlClients),
     kv: new KvImplInMemory(),

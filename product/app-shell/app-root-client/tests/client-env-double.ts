@@ -6,6 +6,7 @@ import { createInMemorySecureStorage } from '@platform/secure-storage-shared/imp
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import type { ClientEnv } from '@product/app-env-client/client-env';
 import type { ClientPubSubArgs } from '@product/app-env-client/create-client-pubsub';
+import { createDirectMessages } from '@product/app-module-shared/direct-messages';
 import { createInMemoryClientPorts } from '@product/app-root-client/in-memory-client-ports';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { authClientPortDouble } from './auth-client-port-double';
@@ -25,6 +26,7 @@ export function clientEnvDouble(overrides: Partial<ClientEnv> = {}): ClientEnv {
     seed: 1n,
     server: async () => new Response('ok'),
     events: createInMemoryPubSub({ logger: createNoopLogger() }),
+    directMessages: createDirectMessages(),
     createPubSub: () => null,
     openSqlClient: () => Promise.reject(new Error('no local database here')),
     kv: new KvImplInMemory(),

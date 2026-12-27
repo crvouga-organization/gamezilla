@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { bulk, retypeSql, type Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   createTurnGames,
@@ -8,10 +8,12 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { MATCHMAKING_ONLINE_COUNT_LIMIT } from '@product/game-matchmaking-shared/profile-match-queries';
 import {
   matchmakingStatsRunner,
   medianWaitSeconds,
 } from '@product/game-session-server/matchmaking-stats-runner';
+import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-reporting';
 import { openConformanceDb } from '@product/permissions-shared/world';
 
 const gameARules: GameRules = {
@@ -109,7 +111,7 @@ test('medianWaitSeconds computes exact median and ignores empty or invalid durat
 
 async function seedStatsWorld(db: Awaited<ReturnType<typeof open>>['db']) {
   const fresh = new Date(NOW_MS - 10_000).toISOString();
-  const stale = new Date(NOW_MS - 90_000).toISOString();
+  const stale = new Date(NOW_MS - LIVE_ONLINE_WINDOW_MS - 1).toISOString();
 
   await db.run(sql`INSERT INTO population_live_sessions
     (id, account_id, device_id, place, activity, game, heartbeat_at, deleted_at)
@@ -186,6 +188,48 @@ test('matchmakingStats aggregates online players, queue depth, active games, and
       activeGames: 1,
       typicalWaitSeconds: 12,
       searchingAt: [{ timeControl: 'game-b/match', searching: 1 }],
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('matchmakingStats still counts everyone waiting when many matches were just made', async () => {
+  const { db, ctx, runner } = await open();
+  try {
+    await db.run(sql`INSERT INTO chess_opponent_searches
+      (id, owner_id, search_id, standing, time_control, joined_at_ms, observed_at_ms)
+      VALUES ('w1', 'alice', 'w1', 'waiting', '5+0', ${NOW_MS - 60_000}, ${NOW_MS - 60_000})`);
+    const ids = Array.from({ length: 250 }, (_, i) => String(i));
+    await db.run(sql`INSERT INTO chess_opponent_searches
+      (id, owner_id, search_id, standing, time_control, joined_at_ms, observed_at_ms)
+      VALUES ${bulk(ids.map((id) => [`m${id}`, `p${id}`, `m${id}`, 'matched', '5+0', NOW_MS - 20_000, NOW_MS - 10_000]))}`);
+    const stats = await runner.run(ctx, {
+      gameId: 'game-a',
+      timeControl: '5+0',
+    });
+    expect(stats).toMatchObject({ searchingInGame: 1, typicalWaitSeconds: 10 });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('matchmakingStats stops counting online players at its limit', async () => {
+  const { db, ctx, runner } = await open();
+  try {
+    const fresh = new Date(NOW_MS - 10_000).toISOString();
+    const ids = Array.from(
+      { length: MATCHMAKING_ONLINE_COUNT_LIMIT + 5 },
+      (_, i) => String(i)
+    );
+    await db.run(sql`INSERT INTO population_live_sessions
+      (id, account_id, device_id, heartbeat_at) VALUES ${bulk(ids.map((id) => [`s${id}`, `p${id}`, `d${id}`, fresh]))}`);
+    const stats = await runner.run(ctx, {
+      gameId: 'game-a',
+      timeControl: null,
+    });
+    expect(stats).toMatchObject({
+      onlinePlayers: MATCHMAKING_ONLINE_COUNT_LIMIT,
     });
   } finally {
     await db.disconnect();

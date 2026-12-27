@@ -4,6 +4,7 @@ import { readOwnUserRows } from './own-auth-batch-read';
 
 export const ownUser = defineQuery({
   name: 'ownUser',
+  changesWith: 'owner',
   async run(ctx) {
     const rows = await readOwnUserRows(ctx, () =>
       ctx.db.query(

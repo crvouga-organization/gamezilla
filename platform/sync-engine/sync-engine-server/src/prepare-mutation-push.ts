@@ -1,6 +1,11 @@
 import { present } from '@platform/assert-shared/present';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
+import {
+  type TopicChanges,
+  unannouncedChanges,
+} from '@platform/sync-engine-shared/owner-changes';
 import { appendCompanionFanoutRows } from '@platform/sync-engine-shared/partition-fanout-rows';
 import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
 import {
@@ -19,7 +24,7 @@ import {
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
-import { prefetchedTopicsForRows, stagedTopicPushSeqs } from './save-wave';
+import { prefetchedTopicsForRows, stagedPush } from './save-wave';
 
 function byIdFor(
   imagesByTable: Map<string, Map<string, QueryRow>>,
@@ -126,20 +131,30 @@ type ResolvedTableTopics = {
   readonly perRow: readonly (readonly Topic[])[];
 };
 
+function recordChange(
+  changes: Map<Topic, Set<string>>,
+  topic: Topic,
+  table: string
+): void {
+  const tables = changes.get(topic);
+  if (tables === undefined) changes.set(topic, new Set([table]));
+  else tables.add(table);
+}
+
 function recordRowTopics(args: {
   readonly table: string;
   readonly row: QueryRow;
   readonly rowTopics: readonly Topic[];
   readonly recordTopics: boolean;
   readonly recordFanout: boolean;
-  readonly topicSet: Set<Topic>;
+  readonly changes: Map<Topic, Set<string>>;
   readonly partitioned: Map<Topic, Record<string, QueryRow[]>>;
 }): void {
   const seen = new Set<Topic>();
   for (const topic of args.rowTopics) {
     if (seen.has(topic)) continue;
     seen.add(topic);
-    if (args.recordTopics) args.topicSet.add(topic);
+    if (args.recordTopics) recordChange(args.changes, topic, args.table);
     if (args.recordFanout) {
       appendTopicRow(args.partitioned, topic, args.table, args.row);
     }
@@ -152,12 +167,13 @@ function collectTopicsAndFanout(args: {
   readonly fanoutRows: Readonly<Record<string, QueryRow[]>> | undefined;
   readonly ctx: TopicMapCtx;
 }) {
-  const topicSet = new Set<Topic>();
+  const changes = new Map<Topic, Set<string>>();
   const partitioned = new Map<Topic, Record<string, QueryRow[]>>();
   for (const { table, entry, rows, perRow } of args.resolved) {
     const hasImages = (args.capture.images[table]?.length ?? 0) > 0;
     if (!hasImages && entry.fallbackTopics !== undefined) {
-      for (const topic of entry.fallbackTopics(args.ctx)) topicSet.add(topic);
+      for (const topic of entry.fallbackTopics(args.ctx))
+        recordChange(changes, topic, table);
     }
     const recordTopics = hasImages || entry.fallbackTopics === undefined;
     const recordFanout = args.fanoutRows?.[table] !== undefined;
@@ -168,15 +184,12 @@ function collectTopicsAndFanout(args: {
         rowTopics: present(perRow[rowIndex], 'resolved row topics'),
         recordTopics,
         recordFanout,
-        topicSet,
+        changes,
         partitioned,
       });
     }
   }
-  return {
-    topics: [...topicSet].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
-    partitioned,
-  };
+  return { changes, partitioned };
 }
 
 async function resolveTopicsAndFanout(args: {
@@ -212,7 +225,7 @@ async function resolveTopicsAndFanout(args: {
       };
     })
   );
-  const { topics, partitioned } = collectTopicsAndFanout({
+  const { changes, partitioned } = collectTopicsAndFanout({
     resolved,
     capture,
     fanoutRows,
@@ -233,7 +246,7 @@ async function resolveTopicsAndFanout(args: {
       ? undefined
       : filterPublishableTopics(partitioned, topicMap, ctx);
   return {
-    topics,
+    changes,
     ...(rowsByTopic !== undefined && rowsByTopic.size > 0
       ? { rowsByTopic }
       : {}),
@@ -257,6 +270,7 @@ async function resolveUnmappedFanout(args: {
 export type PreparedMutationPush = {
   readonly tables: readonly string[];
   readonly pushSeqs: ReadonlyMap<Topic, string>;
+  readonly unannounced?: TopicChanges;
   readonly rows?: Readonly<Record<string, readonly QueryRow[]>>;
   readonly rowsByTopic?: ReadonlyMap<Topic, Record<string, QueryRow[]>>;
 };
@@ -287,26 +301,41 @@ export async function prepareMutationPush(args: {
       ...images,
     };
   }
-  const { topics, rowsByTopic } = await resolveTopicsAndFanout({
+  const { changes, rowsByTopic } = await resolveTopicsAndFanout({
     db,
     capture,
     topicMap,
     ctx,
     rowImageFanout: args.rowImageFanout,
   });
-  const staged = stagedTopicPushSeqs(db);
-  const pushSeqs =
-    staged !== undefined
-      ? await staged
-      : await allocateTopicPushSeqs(
-          db,
-          topics,
-          args.now,
-          args.onFinalQuerySent
-        );
+  const staged = stagedPush(db);
+  const pushSeqs = await (staged?.pushSeqs ??
+    allocateTopicPushSeqs(db, changes, args.now, args.onFinalQuerySent));
+  const unannounced =
+    staged === undefined
+      ? undefined
+      : unannouncedChanges(changes, staged.changes);
   return {
     tables: capture.tables,
     pushSeqs,
+    ...(unannounced === undefined || unannounced.size === 0
+      ? {}
+      : { unannounced }),
     ...(rowsByTopic === undefined ? {} : { rowsByTopic }),
   };
+}
+
+export async function settledPushSeqs(
+  db: SqlClient,
+  { pushSeqs, unannounced }: PreparedMutationPush,
+  now: () => number
+): Promise<PreparedMutationPush['pushSeqs']> {
+  if (unannounced === undefined) return pushSeqs;
+  try {
+    const late = await allocateTopicPushSeqs(db, unannounced, now);
+    return new Map([...pushSeqs, ...late]);
+  } catch (error: unknown) {
+    warnPush('[pubsub] late allocate failed', error);
+    return pushSeqs;
+  }
 }

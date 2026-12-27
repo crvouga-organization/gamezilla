@@ -5,6 +5,7 @@ export const PUZZLE_FEED_RATING_EVENT_LIMIT = 5000;
 
 export const puzzleFeedRatingEventsQuery = defineQuery({
   name: 'chessPuzzleRatingEvents',
+  changesWith: 'owner',
   limit: PUZZLE_FEED_RATING_EVENT_LIMIT,
   async run(ctx) {
     const rows = await ctx.db.query(sql`

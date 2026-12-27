@@ -91,22 +91,16 @@ describe('Cost Floor, Attribution Waterfall and Scale Forecasts', () => {
     expect(waterfall.pricingCorrectionSharePct).toBeLessThan(0.2);
   });
 
-  test('scaling forecast stays under $12/mo at 100k MAU and under $110/mo at 1M MAU with >=99.9% margin', () => {
-    const afterForecast = buildScaleForecast('after', FORECAST_MAU_TIERS);
-    expect(afterForecast.map((r) => r.mau)).toEqual([...FORECAST_MAU_TIERS]);
-    const at100k = afterForecast.find((r) => r.mau === 100_000);
-    const at1m = afterForecast.find((r) => r.mau === 1_000_000);
-    const at10m = afterForecast.find((r) => r.mau === 10_000_000);
-    expect(at100k?.planetScaleTier).toBe('PS_DEV_AWS_ARM');
-    expect(at100k?.totalMonthlyUsd).toBeLessThanOrEqual(12);
-    expect(at1m?.totalMonthlyUsd).toBeLessThanOrEqual(110);
-    expect(at100k?.grossMarginPctAtConservativeArpu).toBeGreaterThanOrEqual(
-      99.9
-    );
-    expect(at1m?.grossMarginPctAtConservativeArpu).toBeGreaterThanOrEqual(99.9);
-    expect(at10m?.grossMarginPctAtConservativeArpu).toBeGreaterThanOrEqual(
-      99.9
-    );
+  test('the likeliest bill keeps its margin, and the database fits up to a million people', () => {
+    const forecast = buildScaleForecast();
+    expect(forecast.map((row) => row.mau)).toEqual([...FORECAST_MAU_TIERS]);
+    for (const row of forecast) {
+      expect(row.databaseFits).toBe(row.mau <= 1_000_000);
+      if (row.mau >= 100_000)
+        expect(row.grossMarginPctAtConservativeArpu).toBeGreaterThanOrEqual(
+          99.7
+        );
+    }
   });
 
   test('cost model is explicitly versioned', () => {

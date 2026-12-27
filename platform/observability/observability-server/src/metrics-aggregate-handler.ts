@@ -2,6 +2,10 @@ import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import { createDeltaJsonMetricExporter } from '@platform/observability-runtime-shared/worker-exporters';
 import {
+  createTelemetryShareMeter,
+  TELEMETRY_SHARE_HEADER,
+} from '@platform/observability-shared/telemetry-share';
+import {
   aggregateStateEntries,
   buildAggregateOtlpExport,
   postAggregateOtlpExport,
@@ -16,17 +20,17 @@ import {
   payloadPageIds,
 } from './metrics-aggregate-fold';
 import {
+  createAggregateCommits,
   loadPageMarks,
   type MetricsAggregateStorage,
-  pageMarkEntries,
   prunePageMarks,
-  trimPageCache,
 } from './metrics-aggregate-pages';
 
 export type { MetricsAggregateStorage };
 
 export const METRICS_AGGREGATE_NAME = 'metrics-aggregate';
 export const METRICS_INGEST_PATH = '/__metrics/ingest';
+export const METRICS_PAGE_INGEST_PATH = `${METRICS_INGEST_PATH}?from=page`;
 export const METRICS_FLUSH_PATH = '/__metrics/flush';
 
 const STATE_STORAGE_KEY = 'metrics:state:v1';
@@ -119,6 +123,8 @@ async function handleIngestRequest(input: {
   readonly box: StateBox;
   readonly highWater: PageHighWaters;
   readonly config: MetricsAggregatorConfig;
+  readonly commit: (pageIds: readonly string[]) => Promise<void>;
+  readonly shareOfPages: () => number;
 }): Promise<Response> {
   let payload: unknown;
   try {
@@ -142,12 +148,12 @@ async function handleIngestRequest(input: {
     defaultServiceName: input.config.defaultServiceName,
   });
   input.box.droppedPoints += droppedPoints;
-  const stored = input.config.storage.put({
-    ...pageMarkEntries(input.highWater, pageIds, nowMs),
-    ...aggregateStateEntries(loaded, STATE_STORAGE_KEY),
-  });
-  trimPageCache(input.highWater);
-  await stored;
+  await input.commit(pageIds);
+  if (new URL(input.request.url).searchParams.get('from') === 'page')
+    return new Response(null, {
+      status: 204,
+      headers: { [TELEMETRY_SHARE_HEADER]: String(input.shareOfPages()) },
+    });
   return new Response(null, { status: 204 });
 }
 
@@ -191,11 +197,29 @@ export function createMetricsAggregator(config: MetricsAggregatorConfig) {
     hydration: undefined,
     droppedPoints: 0,
   };
+  const share = createTelemetryShareMeter(config.clock.now);
+  const commit = createAggregateCommits({
+    storage: config.storage,
+    clock: config.clock,
+    timers: config.timers,
+    highWater,
+    stateEntries: () =>
+      box.state === undefined
+        ? {}
+        : aggregateStateEntries(box.state, STATE_STORAGE_KEY),
+  });
   return {
     async fetch(request: Request): Promise<Response> {
       const path = new URL(request.url).pathname;
       if (path === METRICS_INGEST_PATH && request.method === 'POST') {
-        return handleIngestRequest({ request, box, highWater, config });
+        return handleIngestRequest({
+          request,
+          box,
+          highWater,
+          config,
+          commit,
+          shareOfPages: share.report,
+        });
       }
       if (path === METRICS_FLUSH_PATH && request.method === 'POST') {
         return handleFlushRequest(box, highWater, config);

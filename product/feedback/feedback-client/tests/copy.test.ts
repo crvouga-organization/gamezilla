@@ -12,7 +12,7 @@ import {
   screenshotsText,
   waitingText,
 } from '@product/feedback-client/copy';
-import { SUBJECT_FEEDBACK } from '@product/feedback-shared/bug-report';
+import { SUBJECT_FEEDBACK } from '@product/feedback-shared/bug-report-subject';
 
 const NOTICES: readonly BugReportNotice[] = [
   'describe',

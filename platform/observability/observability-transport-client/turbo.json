@@ -7,6 +7,8 @@
         "@platform/actor-shared#src",
         "@platform/browser-shared#src",
         "@platform/clock-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/object-store-shared#src",
         "@platform/observability-runtime-shared#src"
       ]
     }

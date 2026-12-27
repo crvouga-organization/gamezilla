@@ -1,9 +1,12 @@
 import { expect, test } from 'bun:test';
-import sql, { retypeSql } from '@platform/sql-shared/sql';
+import sql, { bulk, retypeSql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { searchPeopleRunner } from '@product/friends-server/search-people-runner';
+import {
+  LOOSE_MATCH_PEOPLE,
+  searchPeopleRunner,
+} from '@product/friends-server/search-people-runner';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { storedText } from '@product/moderation-shared/user-written';
 import { CASE_NOW_MS, identityFor } from '@product/permissions-shared/people';
@@ -167,6 +170,33 @@ test('searchPeopleRunner finds users forgivingly by substring, @handle, separato
       expect(await foundUsernames(db, q)).toEqual(['bjvouga']);
     }
     expect(await foundUsernames(db, 'alicesmith')).toEqual(['alice_smith']);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('searchPeopleRunner finds anyone by the start of a name, and looks inside the names of the newest people only', async () => {
+  const db = await openSearchDb();
+  try {
+    await seedUser(db, { id: 'viewer', username: 'crvouga' });
+    await seedUser(db, {
+      id: 'a-early',
+      username: 'zorblatt',
+      displayName: 'Quentin Early',
+    });
+    const newer = Array.from(
+      { length: LOOSE_MATCH_PEOPLE },
+      (_, i) => `b-${String(i)}`
+    );
+    await db.run(sql`
+      INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+      VALUES ${bulk(newer.map((id) => [id, id, id, STAMP, STAMP]))}`);
+    await db.run(sql`
+      INSERT INTO profile_details (id, owner_id, created_at, updated_at)
+      VALUES ${bulk(newer.map((id) => [`det-${id}`, id, STAMP, STAMP]))}`);
+    expect(await foundUsernames(db, 'zorb')).toEqual(['zorblatt']);
+    expect(await foundUsernames(db, 'quentin')).toEqual(['zorblatt']);
+    expect(await foundUsernames(db, 'blatt')).toEqual([]);
   } finally {
     await db.disconnect();
   }

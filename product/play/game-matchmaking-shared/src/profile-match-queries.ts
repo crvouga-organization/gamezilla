@@ -89,6 +89,7 @@ export type MatchGameBoard = z.infer<typeof gameBoard>;
 export type MatchActivityEntry = z.infer<typeof activityEntry>;
 
 const MATCHMAKING_STATS_REFRESH_MS = 10_000;
+export const MATCHMAKING_ONLINE_COUNT_LIMIT = 1_000;
 
 const matchmakingStatsParamsSchema = z.object({
   gameId: z.string().min(1).max(128),

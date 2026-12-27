@@ -9,7 +9,6 @@ import { assertRunnersMatchContracts } from '@platform/sync-engine-results-share
 import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
 import { FRAMEWORK_MUTATIONS } from '@platform/sync-engine-shared/acknowledge-write-rejection';
 import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
-import { withFrameworkTopicMap } from '@platform/sync-engine-shared/framework-topic-map';
 import type {
   ContentRules,
   MutationAuthorize,
@@ -17,6 +16,7 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { withFrameworkTopicMap } from '@platform/sync-engine-shared/topic-map';
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';

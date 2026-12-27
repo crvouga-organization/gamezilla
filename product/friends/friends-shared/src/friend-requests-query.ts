@@ -4,6 +4,7 @@ import { readFriendRequestRows } from './friends-batch-read';
 
 export const friendRequests = defineQuery({
   name: 'friendRequests',
+  changesWith: 'owner',
   limit: 500,
   async run(ctx) {
     const actor = ctx.env.actorId;

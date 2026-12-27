@@ -196,6 +196,7 @@ function entityAnswer(
         heldWhenAsked: settlement.heldWhenAsked,
         ...(settlement.keepHeldRows === true ? { keepHeldRows: true } : {}),
         hash: response.hash,
+        stamp: response.stamp,
         tables: response.tables,
         isCurrent: settlement.isCurrent,
         onRebasedPending: () => {

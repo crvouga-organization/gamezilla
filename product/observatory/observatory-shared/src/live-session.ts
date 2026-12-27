@@ -1,8 +1,5 @@
 import * as z from 'zod';
 
-export const LIVE_HEARTBEAT_MS = 15_000;
-export const LIVE_ONLINE_WINDOW_MS = 40_000;
-
 const LIVE_PLACES = [
   'spaces',
   'space',
@@ -30,7 +27,13 @@ export const liveHeartbeatSchema = z.object({
 });
 export type LiveHeartbeat = z.infer<typeof liveHeartbeatSchema>;
 
-export type LiveHeartbeatAnswer = { readonly watched: false };
+export type LiveHeartbeatAnswer = {
+  readonly watched: false;
+  readonly full?: true;
+};
+
+export const LIVE_SESSIONS_KEPT = 2_000;
+export const LIVE_FULL_RETRY_MS = 60 * 60_000;
 
 export const OBSERVATORY_TOPIC = 'observatory:live';
 

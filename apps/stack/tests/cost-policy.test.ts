@@ -9,7 +9,9 @@ import {
   workspaceTier,
 } from '@platform/fs-server/workspaces';
 import { MAX_DATABASE_BYTES } from '@platform/observability-cli-shared/db-physical-hygiene';
+import { PAGE_REPORTS_PER_MINUTE } from '@platform/observability-shared/telemetry-share';
 import { readDeploymentProtection } from '@product/app-root-shared/env';
+import { FORECAST_PAGE_REPORTS_PER_MINUTE } from '@product/infra-cost-shared/infra-cost-forecast';
 import {
   PLANETSCALE_TIERS,
   PROVIDER_PRICING,
@@ -27,6 +29,7 @@ import { sourceFiles } from '@product/infra-shared/infra-source';
 import { renderWranglerConfig } from '@product/infra-shared/wrangler';
 import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import { Glob } from 'bun';
+import { COST_REPORT_FILE, costReportData } from '../scripts/cost-report-data';
 import { isJsonRecord } from '../scripts/json-shape';
 import {
   ARCHIVE_EPOCH_DAYS,
@@ -112,6 +115,22 @@ test('the platform tracer samples as sparsely as the Worker', async () => {
   expect((await productionConfig())['observability']).toMatchObject({
     traces: { head_sampling_rate: 0.001 },
   });
+});
+
+test('platform logs are sampled, so their bytes stay inside the included amount for longer', async () => {
+  expect((await productionConfig())['observability']).toMatchObject({
+    logs: { head_sampling_rate: 0.1 },
+  });
+});
+
+test('the cost forecast prices the telemetry budget that pages are held to', () => {
+  expect(FORECAST_PAGE_REPORTS_PER_MINUTE).toBe(PAGE_REPORTS_PER_MINUTE);
+});
+
+test('the review console shows the cost model as it is now (bun apps/stack/scripts/cost-report-data.ts)', async () => {
+  expect(await Bun.file(REPO + COST_REPORT_FILE).json()).toEqual(
+    JSON.parse(costReportData())
+  );
 });
 
 test('production runs one scheduled trigger, at most once a minute', async () => {

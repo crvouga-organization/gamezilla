@@ -4,6 +4,7 @@ import { readOwnProfileDetailsRows } from './own-profile-batch-read';
 
 export const ownProfileDetails = defineQuery({
   name: 'ownProfileDetails',
+  changesWith: 'owner',
   async run(ctx) {
     const rows = await readOwnProfileDetailsRows(ctx, () =>
       ctx.db.query(sql`

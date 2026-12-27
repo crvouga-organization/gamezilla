@@ -6,6 +6,11 @@ import { present } from '@platform/assert-shared/present';
 import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import type { ProductionUsage } from '@product/infra-cost-shared/infra-cost-assumptions';
+import {
+  projectFromProduction,
+  readAssumptions,
+} from '@product/infra-cost-shared/infra-cost-projection';
 import {
   judgeMeasuredCost,
   type MeasuredCost,
@@ -40,6 +45,31 @@ export function costReport(cost: MeasuredCost): string {
   ].join('\n');
 }
 
+export function projectionReport(production: ProductionUsage): string {
+  if (production.days === 0) return '';
+  const usd = (value: number) => `$${value.toFixed(0)}`;
+  return [
+    '### Projected monthly cost with more people',
+    '',
+    'Eight in ten draws of the assumptions fall in the likely range.',
+    '',
+    '| Monthly people | Middle | Likely range | Every guess best to worst |',
+    '| --- | --- | --- | --- |',
+    ...projectFromProduction(production).map(
+      (range) =>
+        `| ${range.mau.toLocaleString('en-US')} | ${usd(range.middleUsd)} | ${usd(range.likelyLowUsd)} to ${usd(range.likelyHighUsd)} | ${usd(range.bestUsd)} to ${usd(range.worstUsd)} |`
+    ),
+    '',
+    '| Assumption production can check | Measured | Range we assume | Result |',
+    '| --- | --- | --- | --- |',
+    ...readAssumptions(production).map(
+      ({ label, measured, assumption, withinRange }) =>
+        `| ${label} | ${amount(measured)} | ${amount(assumption.low)} to ${amount(assumption.high)} | ${withinRange ? 'holds' : 'UPDATE THE MODEL'} |`
+    ),
+    '',
+  ].join('\n');
+}
+
 function required(name: string): string {
   const value = process.env[name]?.trim() ?? '';
   if (value === '') throw new Error(`cost-efficiency: ${name} is not set`);
@@ -65,7 +95,7 @@ async function measure(
     });
     const cost = judgeMeasuredCost(usage);
     process.stdout.write(
-      `${costReport(cost)}\n${window.from} to ${window.to}: ${JSON.stringify(usage)}\n`
+      `${costReport(cost)}\n${projectionReport(usage)}\n${window.from} to ${window.to}: ${JSON.stringify(usage)}\n`
     );
     return cost.passed;
   } catch (cause) {

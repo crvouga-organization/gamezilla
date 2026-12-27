@@ -33,6 +33,7 @@ test('machines are kept apart from people on the routes only machines call', () 
     '/api/observatory-live/*',
     '/api/observatory-live/end',
     '/api/observatory-live/heartbeat',
+    '/api/observatory-live/watch',
   ]);
   for (const group of ROUTE_GROUPS) {
     expect(routes.some((route) => routeGroupOf(route) === group)).toBe(true);

@@ -9,7 +9,7 @@ import {
 import {
   MAX_SUBJECT_SELECTION,
   MAX_SUBJECT_TEST_IDS,
-} from '@product/feedback-shared/bug-report';
+} from '@product/feedback-shared/bug-report-subject';
 import type {
   BugReportAnnotation,
   BugReportSubject,

@@ -10,6 +10,7 @@ export type QueryBatchItem = {
   readonly params: unknown;
   readonly supportsRetryableErrors?: boolean;
   readonly lastHash?: string;
+  readonly stamp?: string;
   readonly checkpoint?: string;
   readonly version?: number;
   readonly period?: string;
@@ -44,6 +45,7 @@ type Optional<T> =
 
 type QueryOptionals = {
   readonly lastHash?: string;
+  readonly stamp?: string;
   readonly checkpoint?: string;
   readonly version?: number;
   readonly period?: string;
@@ -92,19 +94,22 @@ function optionalVersion(value: unknown): Optional<number> {
   return { ok: false };
 }
 
+const TEXT_OPTIONALS = ['lastHash', 'stamp', 'checkpoint', 'period'] as const;
+
 function parseQueryOptionals(
   value: Record<string, unknown>
 ): QueryOptionals | null {
-  const lastHash = optionalString(value['lastHash']);
-  const checkpoint = optionalString(value['checkpoint']);
   const version = optionalVersion(value['version']);
-  const period = optionalString(value['period']);
-  if (!lastHash.ok || !checkpoint.ok || !version.ok || !period.ok) return null;
+  if (!version.ok) return null;
+  const texts: Partial<Record<(typeof TEXT_OPTIONALS)[number], string>> = {};
+  for (const key of TEXT_OPTIONALS) {
+    const text = optionalString(value[key]);
+    if (!text.ok) return null;
+    if (text.value !== undefined) texts[key] = text.value;
+  }
   return {
-    ...(lastHash.value === undefined ? {} : { lastHash: lastHash.value }),
-    ...(checkpoint.value === undefined ? {} : { checkpoint: checkpoint.value }),
+    ...texts,
     ...(version.value === undefined ? {} : { version: version.value }),
-    ...(period.value === undefined ? {} : { period: period.value }),
   };
 }
 

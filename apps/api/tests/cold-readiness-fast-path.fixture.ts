@@ -1,6 +1,9 @@
 import { mock, spyOn } from 'bun:test';
 import { readUtf8 } from '@platform/object-store-shared/helpers';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { createTelemetryBatcher } from '@platform/observability-archive-shared/archive-batcher';
+import { TELEMETRY_BATCH_PATH } from '@platform/observability-archive-shared/batched-archive-http';
+import { createOtlpArchiveHttp } from '@platform/observability-archive-shared/otlp-archive-sink';
 
 const counts = {
   productServerLoaded: 0,
@@ -156,10 +159,29 @@ async function archivedTraces() {
   };
 }
 
+const ARCHIVED_AT_MS = 1_800_000_000_000;
+const archivedDocuments = { count: 0 };
+const telemetryBatcher = createTelemetryBatcher({
+  archive: createOtlpArchiveHttp({
+    store: archive,
+    environment: 'prd',
+    now: () => ARCHIVED_AT_MS,
+    id: () => `document-${String(++archivedDocuments.count)}`,
+  }),
+  now: () => ARCHIVED_AT_MS,
+  timers: {
+    setTimeout: (write) => queueMicrotask(write),
+    clearTimeout: () => undefined,
+  },
+});
+
 const hubNamespace = {
   idFromName: (name: string) => ({ name }),
   get: () => ({
     fetch: async (request: Request) => {
+      if (new URL(request.url).pathname === TELEMETRY_BATCH_PATH) {
+        return telemetryBatcher.fetch(request);
+      }
       if (new URL(request.url).pathname.startsWith('/__metrics/')) {
         return new Response(null, { status: 204 });
       }

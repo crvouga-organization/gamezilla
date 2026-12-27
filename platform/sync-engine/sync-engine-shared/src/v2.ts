@@ -27,6 +27,7 @@ export type QueryRequestItem = {
   readonly params: Readonly<Record<string, unknown>>;
   readonly supportsRetryableErrors?: boolean;
   readonly lastHash?: string | undefined;
+  readonly stamp?: string | undefined;
   readonly checkpoint?: string | undefined;
   readonly version?: number | undefined;
   readonly period?: string | undefined;
@@ -43,6 +44,7 @@ type EntitySnapshotResponse = {
   readonly status: 'ok';
   readonly checkpoint: string;
   readonly hash: string;
+  readonly stamp?: string;
   readonly tables: Readonly<Record<string, readonly QueryRow[]>>;
 };
 
@@ -62,7 +64,7 @@ export type QueryResponse =
       readonly code: string;
       readonly retryAfterMs: number;
     }
-  | { readonly status: 'not_modified' }
+  | { readonly status: 'not_modified'; readonly stamp?: string }
   | { readonly status: 'denied' };
 
 export type MutationRequestItem = {

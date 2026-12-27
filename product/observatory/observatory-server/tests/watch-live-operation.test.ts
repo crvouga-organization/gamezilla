@@ -105,3 +105,22 @@ test('an operator who may only view the list cannot start a watch', async () => 
     watched: false,
   });
 });
+
+const OPERATOR_APP = { accountId: 'operator-1', deviceId: 'operator-device' };
+
+test('opening a watch asks only the watched person’s apps to report each move', async () => {
+  const { sessionId } = await openWatching();
+  const { live, askedForPlace } = slot.current();
+  expect(await live.watch(OPERATOR_APP, sessionId)).toBe(true);
+  expect(askedForPlace).toEqual([BOB.accountId]);
+  await live.end(BOB);
+  expect(await live.watch(OPERATOR_APP, sessionId)).toBe(true);
+  expect(askedForPlace).toEqual([BOB.accountId]);
+});
+
+test('someone without permission to watch reaches nobody’s apps', async () => {
+  const { sessionId } = await openWatching('denied');
+  const { live, askedForPlace } = slot.current();
+  expect(await live.watch(OPERATOR_APP, sessionId)).toBe(false);
+  expect(askedForPlace).toEqual([]);
+});

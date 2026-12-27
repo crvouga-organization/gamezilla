@@ -2,12 +2,13 @@ import { expect, test } from 'bun:test';
 import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
-import { allocateTopicPushSeq } from '@platform/sync-engine-server/allocate-topic-push-seq';
+import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import {
   createSharedQueryCache,
   runQuery,
 } from '@platform/sync-engine-server/run-query';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 
@@ -28,7 +29,7 @@ async function openTruncatedCacheFixture() {
     transaction: (fn) => inner.transaction(fn),
   };
   await sqlite(syncEngineServerSchema, inner).reconcile();
-  await allocateTopicPushSeq(db, TOPIC, () => 1_000);
+  await allocateTopicPushSeqs(db, changesTo([TOPIC]), () => 1_000);
   const cache = createSharedQueryCache();
   let cp = 0;
   const auth = {

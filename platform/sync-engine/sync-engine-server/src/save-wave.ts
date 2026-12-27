@@ -5,6 +5,7 @@ import type {
   MutationDb,
   TopicPrefetchRow,
 } from '@platform/sync-engine-shared/mutations-types';
+import type { TopicChanges } from '@platform/sync-engine-shared/owner-changes';
 import {
   bindSaveWaveSeal,
   bindSaveWaveTableListener,
@@ -30,6 +31,11 @@ type PrefetchedSlot = {
   invalidated: boolean;
 };
 
+export type StagedPush = {
+  readonly changes: TopicChanges;
+  readonly pushSeqs: Promise<ReadonlyMap<Topic, string>>;
+};
+
 type SaveWave = {
   armed: boolean;
   sealed: boolean;
@@ -39,7 +45,7 @@ type SaveWave = {
   readonly onFinalQuerySent: (() => void) | undefined;
   record: (() => void) | undefined;
   recordOnWrite: (() => void) | undefined;
-  seq: Promise<ReadonlyMap<Topic, string>> | undefined;
+  staged: StagedPush | undefined;
   readonly prefetched: PrefetchedSlot[];
   readonly unpredictedTables: Set<string>;
   activePrefetchTables: ReadonlySet<string>;
@@ -121,23 +127,29 @@ function predictTableTopics(
   return topicsForEntry(entry, ctx);
 }
 
-function predictTopics(
+function predictChanges(
   tables: readonly string[],
   wave: SaveWave
-): Topic[] | null {
+): TopicChanges | null {
   const { topicMap, ctx } = wave;
   if (topicMap === undefined || ctx === undefined || tables.length === 0) {
     return null;
   }
-  const groups: (readonly Topic[])[] = [];
+  let mapped = false;
+  const changes = new Map<Topic, Set<string>>();
   for (const table of tables) {
     const entry = topicMap[table];
     if (entry === undefined) continue;
     const topics = predictTableTopics(table, entry, wave, ctx);
     if (topics === null) return null;
-    groups.push(topics);
+    mapped = true;
+    for (const topic of topics) {
+      const changed = changes.get(topic);
+      if (changed === undefined) changes.set(topic, new Set([table]));
+      else changed.add(table);
+    }
   }
-  return groups.length === 0 ? null : unionTopics(groups);
+  return mapped ? changes : null;
 }
 
 function recordWrittenTable(wave: SaveWave, table: string): void {
@@ -174,19 +186,20 @@ function pendingPrefetchSlots(
 
 function commitSeal(db: SqlClient, wave: SaveWave): boolean {
   if (!wave.armed || wave.sealed) return false;
-  const topics = predictTopics(saveWaveTables(db), wave);
-  if (topics === null) return false;
+  const changes = predictChanges(saveWaveTables(db), wave);
+  if (changes === null) return false;
   wave.sealed = true;
   wave.record?.();
-  if (topics.length === 0) {
-    wave.seq = Promise.resolve(new Map<Topic, string>());
+  if (changes.size === 0) {
+    wave.staged = { changes, pushSeqs: Promise.resolve(new Map()) };
     wave.onFinalQuerySent?.();
     return true;
   }
-  wave.seq = allocateTopicPushSeqs(db, topics, wave.now, () => {
+  const pushSeqs = allocateTopicPushSeqs(db, changes, wave.now, () => {
     wave.onFinalQuerySent?.();
   });
-  void wave.seq.catch(() => undefined);
+  void pushSeqs.catch(() => undefined);
+  wave.staged = { changes, pushSeqs };
   return true;
 }
 
@@ -209,7 +222,7 @@ export function openSaveWave(
     onFinalQuerySent: args.onFinalQuerySent,
     record: undefined,
     recordOnWrite: undefined,
-    seq: undefined,
+    staged: undefined,
     prefetched: [],
     unpredictedTables: new Set(),
     activePrefetchTables: new Set(),
@@ -340,12 +353,6 @@ export function armSaveWaveRecord(tx: object, record: () => void): void {
   wave.recordOnWrite = record;
 }
 
-export function stagedTopicPushSeqs(
-  db: object
-): Promise<ReadonlyMap<Topic, string>> | undefined {
-  const wave = waveOf(db);
-  if (wave === undefined || !wave.sealed || wave.seq === undefined) {
-    return undefined;
-  }
-  return wave.seq;
+export function stagedPush(db: object): StagedPush | undefined {
+  return waveOf(db)?.staged;
 }

@@ -5,6 +5,7 @@ export const PERMISSION_QUOTA_LEDGER_LIMIT = 5000;
 
 export const permissionQuotaLedgerQuery = defineQuery({
   name: 'permissionQuotaLedger',
+  changesWith: 'owner',
   limit: PERMISSION_QUOTA_LEDGER_LIMIT,
   async run(ctx) {
     const rows = await ctx.db.query(sql`

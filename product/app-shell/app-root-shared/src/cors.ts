@@ -1,7 +1,7 @@
 import type { MiddlewareHandler } from 'hono';
 import { resolveWebClientOrigin } from './web-client-origin';
 
-const EXPOSE_HEADERS = 'set-auth-token, traceparent';
+const EXPOSE_HEADERS = 'set-auth-token, traceparent, x-telemetry-share';
 const ALLOW_METHODS = 'GET, HEAD, PUT, POST, PATCH, DELETE, OPTIONS';
 const STANDARD_ALLOW_HEADERS = [
   'Authorization',

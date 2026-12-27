@@ -217,7 +217,7 @@ test('refresh identity route seeds the save auth hint cache so the first signed-
   ).toHaveLength(1);
 });
 
-test('warm real-human signed-in startSpace and sealed lesson/seat saves use direct hinted prefetches', async () => {
+test('warm real-human signed-in startSpace and lesson saves take two waves, and a seat save one more to learn whom to tell', async () => {
   const meter = createMeter();
   const server = await bootSaveFastPathServer(pg.url, meter);
 
@@ -244,9 +244,9 @@ test('warm real-human signed-in startSpace and sealed lesson/seat saves use dire
     started.saveTxStatements.filter((s) => s.includes('billing_subscriptions'))
   ).toHaveLength(1);
 
-  for (const [name, args] of [
-    ['completeGameLesson', { game: 'chess', lesson: 'opening-1' }],
-    ['resetGameLessonProgress', { game: 'chess' }],
+  for (const [name, args, wavesAtMost] of [
+    ['completeGameLesson', { game: 'chess', lesson: 'opening-1' }, 2],
+    ['resetGameLessonProgress', { game: 'chess' }, 2],
     [
       'noteGameSessionSeats',
       {
@@ -255,11 +255,12 @@ test('warm real-human signed-in startSpace and sealed lesson/seat saves use dire
         people: [],
         underWay: false,
       },
+      3,
     ],
   ] as const) {
     const res = await sendSignedIn(server, meter, name, args);
     expect(res.verdicts).toEqual(['applied']);
-    expect(res.saveTxWaves).toBeLessThanOrEqual(2);
+    expect(res.saveTxWaves).toBeLessThanOrEqual(wavesAtMost);
     expect(
       res.saveTxStatements.filter((s) => s.includes('FROM client_config'))
     ).toEqual([]);

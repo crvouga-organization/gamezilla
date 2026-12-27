@@ -35,14 +35,14 @@ function sizingCommand() {
 
 const PR_SIZING_CASES = [
   [1, { filename: 'README.md' }, 1, true],
-  [1, { filename: 'mise.toml' }, 12],
+  [1, { filename: 'mise.toml' }, 16],
   [
     1,
     {
       filename:
         'platform/build/workspace-cli-harness/scripts/task-runner-policy.ts',
     },
-    12,
+    16,
   ],
   [
     1,
@@ -50,14 +50,14 @@ const PR_SIZING_CASES = [
       filename:
         'platform/build/workspace-cli-harness/scripts/workspace-model.ts',
     },
-    12,
+    16,
   ],
   [
     1,
     {
       filename: 'platform/build/srp-lint-harness/srp-ratchet.json',
     },
-    12,
+    16,
   ],
   [
     1,
@@ -81,18 +81,18 @@ const PR_SIZING_CASES = [
       filename:
         'product/developer-tools/test-world-harness/scripts/spec-parts.ts',
     },
-    12,
+    16,
   ],
   [
     1,
     { filename: 'product/developer-tools/test-world-harness/turbo.json' },
-    12,
+    16,
   ],
-  [1, { filename: 'product/play/specs/a.feature', status: 'removed' }, 12],
+  [1, { filename: 'product/play/specs/a.feature', status: 'removed' }, 16],
   [
     1,
     { filename: 'platform/turn-game/turn-game-shared/src/game-simulation.ts' },
-    12,
+    16,
   ],
   [
     1,
@@ -100,7 +100,7 @@ const PR_SIZING_CASES = [
       filename: 'other.ts',
       previous_filename: 'product/play/game-simulation-shared/src/replica.ts',
     },
-    12,
+    16,
   ],
   [8, { filename: 'apps/stack/src/main.tsx' }, 2],
   [
@@ -151,10 +151,10 @@ const PR_SIZING_CASES = [
     8,
   ],
   [1, { filename: 'product/play/game-ui-client/src/game-tile/index.tsx' }, 10],
-  [101, { filename: 'README.md' }, 12],
-  [399, { filename: 'apps/stack/src/main.tsx' }, 12],
+  [101, { filename: 'README.md' }, 16],
+  [399, { filename: 'apps/stack/src/main.tsx' }, 16],
   [400, { filename: 'apps/stack/src/main.tsx' }, 16],
-  [1, { filename: 'README.md', previous_filename: 'docs/guide.md' }, 12],
+  [1, { filename: 'README.md', previous_filename: 'docs/guide.md' }, 16],
   [1, { filename: 'SECURITY.md', previous_filename: 'README.md' }, 1, true],
 ] as const;
 
@@ -226,10 +226,10 @@ test('only narrow follow-ups to substantially completed runs reduce runner deman
         { filename: 'platform/build/workspace-cli-harness/scripts/verify.ts' },
         6,
       ],
-      [8, { filename: file }, 12],
-      [10, { filename: file }, 12, 121],
-      [12, { filename: 'turbo.json' }, 12],
-      [12, { filename: file, previous_filename: 'bun.lock' }, 12],
+      [8, { filename: file }, 16],
+      [10, { filename: file }, 16, 121],
+      [12, { filename: 'turbo.json' }, 16],
+      [12, { filename: file, previous_filename: 'bun.lock' }, 16],
     ] as const) {
       const env = {
         ...sizingEnv(dir),
@@ -290,7 +290,7 @@ test('PR sizing reuses admission metadata without repeating file or lock request
     const env = { ...sizingEnv(dir), COUNT: '1' };
     expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(0);
     expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
-      'shards=[1,2,3,4,5,6,7,8,9,10,11,12]'
+      'shards=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]'
     );
   } finally {
     removeTree(dir);
@@ -317,7 +317,7 @@ test('PR sizing fails conservatively when turbo.json is unavailable for workspac
     const env = { ...sizingEnv(dir), COUNT: '1', PR_HEAD: 'test-head' };
     expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(0);
     expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
-      'shards=[1,2,3,4,5,6,7,8,9,10,11,12]'
+      'shards=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]'
     );
   } finally {
     removeTree(dir);

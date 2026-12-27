@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import type { Sql } from '@platform/sql-shared/sql';
+import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
 import { UserObservatory } from '@product/observatory-server/user-observatory';
+import { LIVE_HEARTBEAT_MS } from '@product/observatory-shared/live-reporting';
+import { LIVE_SESSIONS_KEPT } from '@product/observatory-shared/live-session';
 import { observatoryFixture } from './observatory-fixture';
 
 const BROWSING = { place: 'spaces', activity: 'browsing', game: null } as const;
@@ -33,7 +35,7 @@ function recording(db: SqlClient) {
 }
 
 // regression: live-heartbeat-held-a-transaction-open
-test('a heartbeat is one read and one write, with no transaction around them', async () => {
+test('a heartbeat is one read and one write, plus one count on arriving, with no transaction around them', async () => {
   const f = await observatoryFixture();
   try {
     const recorded = recording(f.db);
@@ -41,16 +43,51 @@ test('a heartbeat is one read and one write, with no transaction around them', a
     const device = { accountId: f.createId(), deviceId: f.createId() };
 
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
-    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    expect(recorded.take()).toEqual(['SELECT', 'SELECT', 'INSERT']);
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
     expect(recorded.take()).toEqual(['SELECT']);
-    f.clock.advance(10_000);
+    f.clock.advance(LIVE_HEARTBEAT_MS / 2);
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
     expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
     expect(f.notices()).toEqual(['presence']);
 
     await live.heartbeat(device, { ...BROWSING, activity: 'playing' });
     expect(f.notices()).toEqual(['presence', 'presence']);
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('with the list of people online full, newcomers are turned away without a write and those listed stay', async () => {
+  const f = await observatoryFixture();
+  try {
+    const recorded = recording(f.db);
+    const live = new UserObservatory(recorded.client, f.ports);
+    const listed = { accountId: f.createId(), deviceId: f.createId() };
+    await live.heartbeat(listed, BROWSING);
+    const at = new Date(f.clock.now()).toISOString();
+    const others = Array.from({ length: LIVE_SESSIONS_KEPT - 1 }, () =>
+      f.createId()
+    );
+    await f.db.run(sql`INSERT INTO population_live_sessions
+      (id, account_id, device_id, place, activity, heartbeat_at, created_at, updated_at)
+      VALUES ${bulk(others.map((id) => [id, id, id, 'spaces', 'browsing', at, at, at]))}`);
+    recorded.take();
+
+    const newcomer = { accountId: f.createId(), deviceId: f.createId() };
+    expect(await live.heartbeat(newcomer, BROWSING)).toEqual({
+      watched: false,
+      full: true,
+    });
+    expect(recorded.take()).toEqual(['SELECT', 'SELECT']);
+    expect(
+      await live.heartbeat(listed, { ...BROWSING, activity: 'playing' })
+    ).toEqual({ watched: false });
+
+    await live.end(listed);
+    expect(await live.heartbeat(newcomer, BROWSING)).toEqual({
+      watched: false,
+    });
   } finally {
     await f.db.disconnect();
   }
