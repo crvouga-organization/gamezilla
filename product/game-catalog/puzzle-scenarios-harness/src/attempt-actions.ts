@@ -133,14 +133,20 @@ const openIncompleteSave = defineAction<Attempt, [number]>({
   enabled: healthy,
   sample: () => (rng) => [anyPick(rng) % 4],
   act: (attempt, pick) => {
-    const saved = incompleteSave(attempt.history, pick);
+    const { history, kept, cursor, hints } = attempt;
+    attempt.interrupted.push({
+      saved: JSON.stringify(history),
+      kept,
+      cursor,
+      hints,
+    });
+    const saved = incompleteSave(history, pick);
     if (attempt.game.desk.reopen(saved) !== null)
       attempt.doubts.push({
         about: 'incomplete',
         claim: 'an incomplete saved attempt was accepted',
         evidence: saved,
       });
-    attempt.incompleteReads++;
     attempt.note = 'read incomplete save';
   },
 });

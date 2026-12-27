@@ -177,6 +177,11 @@ type Outgoing = Pick<DrainOutboxDeps, 'clock' | 'createId' | 'registry'> & {
   readonly objectStore: ObjectStoreImplInMemory;
 };
 
+const STOP_AFTER_SAVE = {
+  action: 'serverStopsAfterSaving',
+  phase: 'after-commit',
+} as const;
+
 function appFor(
   { travel, saves, background, parts }: Opening,
   { clock, createId, registry, objectStore }: Outgoing,
@@ -208,8 +213,7 @@ function appFor(
         objectStore,
       }),
     settleCommitted: async (followOn) => {
-      if (!stops.pending())
-        stops.offer('stop', [{ action: 'serverStopsAfterSaving' }]);
+      if (!stops.pending()) stops.offer('stop', [STOP_AFTER_SAVE]);
       const stop = stops.take();
       if (stop) stop.fire();
       else background.start(travel.turn().then(followOn).catch(forgiveOutage));
@@ -248,8 +252,7 @@ export function openCommandServer(opening: Opening): CommandServer {
       timers,
       background,
     }),
-    stopAfterSaving: (at) =>
-      stops.expect(true, { action: 'serverStopsAfterSaving' }, at),
+    stopAfterSaving: (at) => stops.expect(true, STOP_AFTER_SAVE, at),
     willStop: () => stops.pending() !== null,
     calm: stops.calm,
   };

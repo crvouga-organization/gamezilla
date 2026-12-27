@@ -120,6 +120,7 @@ test('the report distinguishes missing faults from faults with no following work
     ...target,
     actions: ['pay', 'lost', 'crash', 'full'],
     faults: ['lost', 'crash', 'full'],
+    networks: ['ordinary'],
   }));
   const summary = reported({
     targets,
@@ -131,6 +132,10 @@ test('the report distinguishes missing faults from faults with no following work
           'watch:lost': [1, 20],
           'site:lost': [1, 20],
           'fired:lost': [1, 20],
+          'site:lost@before-ack': [1, 20],
+          'swept:lost@before-ack': [1, 20],
+          'site:lost@retry': [1, 20],
+          'fired:lost@retry': [1, 20],
           'act:crash': [1, 20],
           'act:lost': [1, 20],
           'pair:lost>pay': [8, 20],
@@ -148,7 +153,16 @@ test('the report distinguishes missing faults from faults with no following work
     'Reached faults that never fired include services/purse crash'
   );
   expect(summary).toContain(
-    'Faults that fired without a confirmed sweep include services/purse lost'
+    'Faults missing a confirmed sweep include services/purse lost, services/purse network'
+  );
+  expect(summary).toContain(
+    'confirmed 1 of 2 observed fault and operation phase combinations'
+  );
+  expect(summary).toContain(
+    'Operation phases still missing a confirmed sweep include services/purse lost@retry'
+  );
+  expect(summary).toContain(
+    'Confirmed sweeps missing recovery checks include services/purse lost@before-ack'
   );
   expect(summary).toContain('Unused faults include services/purse full');
   expect(summary).toContain(

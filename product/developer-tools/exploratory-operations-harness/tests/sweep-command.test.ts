@@ -24,12 +24,26 @@ test('a local sweep exposes coverage and distinguishes exhaustion, truncation an
       fired: 1,
     });
     expect(
-      await run('--fault', 'loseReconcileCommitAnswer', '--require-fired')
+      await run(
+        '--fault',
+        'loseReconcileCommitAnswer',
+        '--phase',
+        'before-ack',
+        '--require-fired'
+      )
     ).toBe(0);
     expect(JSON.parse(printed[1] ?? '')).toMatchObject({
       complete: true,
       skipped: 0,
       unconfirmed: 0,
+      byPhase: [
+        {
+          action: 'loseReconcileCommitAnswer',
+          phase: 'before-ack',
+          fired: 1,
+          recovered: 1,
+        },
+      ],
       failures: [],
     });
     expect(await run('--fault', 'absent')).toBe(2);
@@ -37,6 +51,63 @@ test('a local sweep exposes coverage and distinguishes exhaustion, truncation an
       candidates: 0,
       complete: false,
     });
+  });
+}, 30_000);
+
+test('a refused commit can be followed by a worker failure on the retry', async () => {
+  await withScratchFolder(async (folder) => {
+    const path = folder + '/command.json';
+    writeJsonFile(path, {
+      target: 'commands/everybody',
+      seed: 314,
+      fidelity: 'in-process',
+      input: { leaver: null },
+      steps: [{ action: 'ensureProfile', args: ['ada', {}] }],
+    });
+    const { surroundings, printed } = recordedSurroundings(null);
+    const run = (phase: string) =>
+      sweepCommand(
+        [
+          '--replay',
+          path,
+          '--fault',
+          'nextCommitIsRefused',
+          '--phase',
+          'before-commit',
+          '--then-fault',
+          'nextWorkerStops',
+          '--then-phase',
+          phase,
+          '--require-fired',
+        ],
+        surroundings
+      );
+    expect(await run('retry')).toBe(0);
+    const report = JSON.parse(printed[0] ?? '');
+    expect(report.confirmedPairs).toBeGreaterThan(0);
+    expect(report.recovered).toBe(report.candidates);
+    expect(report.byPhase).toMatchObject([
+      { action: 'nextCommitIsRefused', phase: 'before-commit' },
+      {
+        action: 'nextWorkerStops',
+        phase: 'retry',
+        recovered: report.confirmedPairs,
+      },
+    ]);
+    expect(await run('recovery')).toBe(2);
+    expect(JSON.parse(printed[1] ?? '')).toMatchObject({
+      paired: 0,
+      failures: [],
+    });
+  });
+}, 30_000);
+
+test('strict sweeps require an eligible transaction to redeliver', async () => {
+  await withScratchFolder(async (folder) => {
+    const path = folder + '/transactions.json';
+    const { surroundings, printed } = recordedSurroundings(null);
+    const run = (...args: string[]) =>
+      sweepCommand(['--replay', path, ...args], surroundings);
     writeJsonFile(path, {
       target: 'storage/transactions',
       seed: 1,
@@ -45,14 +116,14 @@ test('a local sweep exposes coverage and distinguishes exhaustion, truncation an
       steps: [{ action: 'elapse', args: [10] }],
     });
     expect(await run('--fault', 'duplicateDeposit', '--require-fired')).toBe(0);
-    expect(JSON.parse(printed[3] ?? '')).toMatchObject({
+    expect(JSON.parse(printed[0] ?? '')).toMatchObject({
       complete: true,
       candidates: 48,
       fired: 48,
       unconfirmed: 0,
     });
     expect(await run('--fault', 'sendAgain', '--require-fired')).toBe(2);
-    expect(JSON.parse(printed[4] ?? '')).toMatchObject({
+    expect(JSON.parse(printed[1] ?? '')).toMatchObject({
       complete: false,
       candidates: 0,
       unconfirmed: 0,
@@ -61,39 +132,44 @@ test('a local sweep exposes coverage and distinguishes exhaustion, truncation an
   });
 }, 30_000);
 
-test('strict sweeps cannot pass a requested race with no contested choices', async () => {
-  await withScratchFolder(async (folder) => {
-    const path = folder + '/reconcile.json';
-    writeJsonFile(path, {
-      target: 'storage/reconcile',
-      seed: 1,
-      fidelity: 'in-process',
-      input: { engine: 'sqlite', mutations: [] },
-      steps: [{ action: 'reconcile', args: [0, { kind: 'none' }] }],
+test.each(['--races', '--deadlines'])(
+  'strict sweeps require a confirmed branch for %s',
+  async (mode) => {
+    await withScratchFolder(async (folder) => {
+      const path = folder + '/reconcile.json';
+      writeJsonFile(path, {
+        target: 'storage/reconcile',
+        seed: 1,
+        fidelity: 'in-process',
+        input: { engine: 'sqlite', mutations: [] },
+        steps: [{ action: 'reconcile', args: [0, { kind: 'none' }] }],
+      });
+      const { surroundings, printed } = recordedSurroundings(null);
+      const status = await sweepCommand(
+        [
+          '--replay',
+          path,
+          '--fault',
+          'loseReconcileCommitAnswer',
+          mode,
+          '--require-fired',
+        ],
+        surroundings
+      );
+      expect(status).toBe(2);
+      expect(JSON.parse(printed[0] ?? '')).toMatchObject({
+        complete: true,
+        fired: 1,
+        raced: 0,
+        timed: 0,
+        failures: [],
+      });
     });
-    const { surroundings, printed } = recordedSurroundings(null);
-    const status = await sweepCommand(
-      [
-        '--replay',
-        path,
-        '--fault',
-        'loseReconcileCommitAnswer',
-        '--races',
-        '--require-fired',
-      ],
-      surroundings
-    );
-    expect(status).toBe(2);
-    expect(JSON.parse(printed[0] ?? '')).toMatchObject({
-      complete: true,
-      fired: 1,
-      raced: 0,
-      failures: [],
-    });
-  });
-}, 30_000);
+  },
+  30_000
+);
 
-test('two simultaneous room commands exercise both requested modes in a strict sweep', async () => {
+test('a strict room sweep keeps the injection through pairs, races and deadlines', async () => {
   await withScratchFolder(async (folder) => {
     const path = folder + '/room.json';
     const play = (clientId: string) => ({
@@ -119,6 +195,7 @@ test('two simultaneous room commands exercise both requested modes in a strict s
         'network',
         '--pairs',
         '--races',
+        '--deadlines',
         '--require-fired',
       ],
       surroundings
@@ -131,10 +208,13 @@ test('two simultaneous room commands exercise both requested modes in a strict s
       unconfirmed: 0,
       failures: [],
     });
+    expect(report.confirmedDeadlines).toBeGreaterThan(0);
+    expect(report.confirmedDeadlines).toBe(report.timed);
     expect(report.confirmedRaces).toBeGreaterThan(0);
     expect(report.confirmedPairs).toBeGreaterThan(0);
     expect(report.confirmedRaces).toBe(report.raced);
     expect(report.confirmedPairs).toBe(report.paired);
     expect(report.fired).toBe(report.candidates);
+    expect(report.recovered).toBe(report.fired);
   });
 }, 30_000);

@@ -19,7 +19,7 @@ import {
   performedFeature,
   stepFeatures,
 } from './features';
-import type { TimelineEntry } from './outcome';
+import type { Deadlines, TimelineEntry } from './outcome';
 import type { ScenarioSetup, ScenarioStep } from './scenario';
 import type { ScenarioProbe, SystemCatalog } from './system-definition';
 import { commandsOf, ELAPSE, overlapping, TOGETHER } from './system-definition';
@@ -33,6 +33,7 @@ export type SystemSession<S> = {
   readonly probe: ScenarioProbe<S>;
   readonly steps: ScenarioStep[];
   readonly timeline: TimelineEntry[];
+  readonly deadlines: Deadlines[];
   readonly features: Set<string>;
   readonly checks: Map<string, number>;
   readonly unsupported: ReadonlyMap<string, string>;
@@ -117,7 +118,8 @@ async function initializeSession<S>(
   const timeline: TimelineEntry[] = [];
   const { clock } = handle.internal.session.ports;
   const openedAt = clock.now();
-  return {
+  const session: SystemSession<S> = {
+    deadlines: [],
     catalog,
     setup,
     handle,
@@ -136,6 +138,23 @@ async function initializeSession<S>(
     tally: { skipped: 0, idle: 0 },
     memory: { state: abstractState(observed), observed },
   };
+  noteDeadlines(session);
+  return session;
+}
+
+function noteDeadlines<S>({
+  catalog,
+  handle,
+  setup,
+  timeline,
+  deadlines,
+}: SystemSession<S>) {
+  const { elapse } = catalog.definition;
+  if (!elapse || setup.fidelity !== 'in-process') return;
+  const delaysMs = handle.internal.session.scheduler.underlying.futureDelays(
+    elapse.maxMs
+  );
+  if (delaysMs.length) deadlines.push({ at: timeline.length, delaysMs });
 }
 
 async function isEnabled<S>(
@@ -332,5 +351,6 @@ export async function takeStep<S>(
   session.memory.state = after;
   session.memory.observed = observed;
   await checkInvariants(session, 'step');
+  noteDeadlines(session);
   return true;
 }

@@ -67,7 +67,12 @@ export type Attempt = {
   kept: readonly Kept[];
   cursor: number;
   hints: number;
-  incompleteReads: number;
+  readonly interrupted: {
+    readonly saved: string;
+    readonly kept: readonly Kept[];
+    readonly cursor: number;
+    readonly hints: number;
+  }[];
   note: string;
 };
 

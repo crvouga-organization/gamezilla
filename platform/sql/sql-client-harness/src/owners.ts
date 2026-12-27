@@ -66,24 +66,33 @@ function needsAnotherHandle({ paths, capacity }: HarnessOpfsStore): boolean {
   return !paths.has(HARNESS_DB_NAME) && paths.size >= capacity;
 }
 
+function recordOpfsFault(
+  state: SqlClientWebState,
+  fault: 'corruptStore' | 'fillPool',
+  fired: boolean
+): void {
+  state.faults.visit(fault, [], fired, {
+    phase: state.appliedEpoch > 0 ? 'recovery' : undefined,
+  });
+}
+
 async function openOpfs(
   state: SqlClientWebState,
   owner: SqlOwner
 ): Promise<SqlClient> {
   const store = requireStore(state);
   const full = needsAnotherHandle(store);
-  const { faults } = state;
-  if (faults.count('openOpfs') === 1 && !store.corrupt) {
-    faults.visit('corruptStore', [], false);
-    if (!full) faults.visit('fillPool', [], false);
+  if (state.faults.count('openOpfs') === 1 && !store.corrupt) {
+    recordOpfsFault(state, 'corruptStore', false);
+    if (!full) recordOpfsFault(state, 'fillPool', false);
   }
   try {
     return await owner.open();
   } catch (error: unknown) {
     if (store.corrupt && isSqlOwnerWipeWorthyError(error))
-      faults.visit('corruptStore', [], true);
+      recordOpfsFault(state, 'corruptStore', true);
     else if (full && store.capacity > 0 && isSqlOwnerCapacityError(error))
-      faults.visit('fillPool', [], true);
+      recordOpfsFault(state, 'fillPool', true);
     throw error;
   }
 }
@@ -106,9 +115,8 @@ export function createTabOwner(
     release: () => inner.release(),
     resetStore: async () => {
       state.wipes += 1;
-      if (!store.corrupt) state.readableWipes += 1;
-      state.expected.clear();
-      state.appliedEpoch = 0;
+      if (state.backend !== 'web-harness-opfs' || !store.corrupt)
+        state.readableWipes += 1;
       await inner.resetStore();
     },
   };

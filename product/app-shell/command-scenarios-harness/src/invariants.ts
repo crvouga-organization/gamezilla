@@ -7,8 +7,8 @@ import {
   firstProblem,
   inTheEnd,
   isOwnNote,
+  REFUSAL_NOTICES,
   receiptProblem,
-  toldOf,
 } from './cases';
 import type { Change } from './database';
 import type { Moment } from './moments';
@@ -27,6 +27,14 @@ const STEP = {
 } as const;
 const RIGHTS = { ...STEP, domain: 'auth' } as const;
 const SETTLED = { ...STEP, timing: 'settled' } as const;
+
+function kindOf({ before, after }: Change): string {
+  if (after === null) return 'removed';
+  return before === null ? 'added' : 'changed';
+}
+
+const toldOf = (effects: readonly Change[]): string =>
+  effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
 
 const effectsOfOne = (moment: Moment): readonly Change[] =>
   isAlone(moment) ? effectsIn(moment) : [];
@@ -86,6 +94,7 @@ function turnedAway(found: Case): Evidence {
 }
 
 export const RIGHTS_INVARIANTS: readonly CommandInvariant[] = [
+  REFUSAL_NOTICES,
   {
     ...RIGHTS,
     id: 'commands.only-the-entitled-have-an-effect',
@@ -403,7 +412,8 @@ const COURSE: readonly CommandInvariant[] = [
     contract:
       'A lost answer, a request that arrives twice, a repeated transaction or a stopped worker leaves the same state and the same answer as an undisturbed save.',
     guarantee: 'recovery',
-    scope: 'every save and every background round that meets trouble once',
+    scope:
+      'every disturbed save or background round, including a stop on the first retry',
     severity: 'critical',
     evidence: 'the differences from the undisturbed course',
     basis: 'platform/sync-engine/specs/notes-saved-once.feature',

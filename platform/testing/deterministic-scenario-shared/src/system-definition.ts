@@ -81,23 +81,25 @@ export type SystemDefinition<S> = {
 };
 
 type DirectFault = {
+  readonly phase?: FaultSite['phase'];
   readonly choices: number | boolean | readonly (readonly JsonValue[])[];
   readonly evidence: unknown;
 };
 
 function directSite(
-  choices: DirectFault['choices'],
+  { choices, phase }: DirectFault,
   placement: 'initial' | 'after'
 ): FaultSite[] {
   if (!choices) return [];
-  if (choices === true) return [{ args: [], placement }];
+  const site = { placement, ...(phase && { phase }) };
+  if (choices === true) return [{ args: [], ...site }];
   if (typeof choices !== 'number')
-    return choices.map((args) => ({ args, placement }));
+    return choices.map((args) => ({ args, ...site }));
   assert.ok(
     Number.isSafeInteger(choices) && choices > 0,
     'positive choice count'
   );
-  return [{ args: [], placement, picks: choices }];
+  return [{ args: [], ...site, picks: choices }];
 }
 
 type WatchFaults<S> = NonNullable<SystemDefinition<S>['watchFaults']>;
@@ -131,15 +133,20 @@ export function directFaults<S>(
     const before = read(surface);
     return () => {
       const sites: Record<string, FaultSite[]> = {};
-      for (const [name, { choices, evidence }] of Object.entries(
-        read(surface)
-      )) {
+      for (const [name, current] of Object.entries(read(surface))) {
         const prior = before[name];
-        const records = directSite(choices, 'after');
-        if (initial && prior)
-          records.push(...directSite(prior.choices, 'initial'));
-        if (step.action === name && prior && prior.evidence !== evidence)
-          records.push({ args: step.args, fired: true });
+        const records = directSite(current, 'after');
+        if (initial && prior) records.push(...directSite(prior, 'initial'));
+        if (
+          step.action === name &&
+          prior &&
+          prior.evidence !== current.evidence
+        )
+          records.push({
+            args: step.args,
+            fired: true,
+            ...(prior.phase && { phase: prior.phase }),
+          });
         sites[name] = records;
       }
       return sites;

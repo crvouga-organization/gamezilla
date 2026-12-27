@@ -43,16 +43,24 @@ function findingText(finding: ExploratoryFinding): string {
 
 function faultProblems(target: ScenarioTarget, tally: TargetTally) {
   const problems: string[] = [];
-  const { withoutWork, unmonitored, unreached, notFired, unswept } =
-    faultCoverage(
-      {
-        actions: target.actions.map(({ name }) => name),
-        faults: target.actions.flatMap(({ name, fault }) =>
-          fault === null ? [] : [name]
-        ),
-      },
-      (feature) => tally.features.has(feature)
-    );
+  const {
+    withoutWork,
+    unmonitored,
+    unreached,
+    notFired,
+    unswept,
+    unsweptPhases,
+    uncheckedRecovery,
+  } = faultCoverage(
+    {
+      actions: target.actions.map(({ name }) => name),
+      networks: Object.keys(target.networks),
+      faults: target.actions.flatMap(({ name, fault }) =>
+        fault === null ? [] : [name]
+      ),
+    },
+    (feature) => tally.features.has(feature)
+  );
   for (const fault of withoutWork)
     problems.push(`${target.id}: no ordinary command followed ${fault}`);
   for (const fault of unmonitored)
@@ -61,8 +69,17 @@ function faultProblems(target: ScenarioTarget, tally: TargetTally) {
     problems.push(`${target.id}: no injection site reached for ${fault}`);
   for (const fault of notFired)
     problems.push(`${target.id}: ${fault} never fired`);
+  for (const phase of unsweptPhases)
+    problems.push(`${target.id}: no confirmed sweep for ${phase}`);
   for (const fault of unswept)
     problems.push(`${target.id}: no confirmed sweep for ${fault}`);
+  if (
+    target.invariants.some(
+      (rule) => rule.timing === 'settled' && rule.trust === 'proven'
+    )
+  )
+    for (const name of uncheckedRecovery)
+      problems.push(`${target.id}: no checked recovery after ${name}`);
   return problems;
 }
 

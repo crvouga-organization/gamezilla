@@ -1,11 +1,15 @@
-import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import {
+  gameSides,
+  type RecordedMove,
+} from '@platform/turn-game-shared/game-rules';
 import {
   chosen,
   nextPick,
   pickBelow,
 } from '@product/game-scenarios-harness/draws';
 import type { Doubt, Playout } from './referee';
-import { legalAction, performedHere } from './referee';
+import { advance, legalAction, performedHere } from './referee';
 
 type Check<M> = (playout: Playout<M>, pick: number) => Doubt | null;
 
@@ -269,4 +273,76 @@ export function prepare<M>(playout: Playout<M>, pick: number): void {
         'a secret preparation is not accepted exactly when it keeps the rules',
       evidence: `${setup} at ${position}: expected ${expected}, got ${got}`,
     });
+}
+
+export function copyPlayout<M>(playout: Playout<M>): Playout<M> {
+  return {
+    ...playout,
+    actions: [...playout.actions],
+    trail: [...playout.trail],
+    histories: [...playout.histories],
+    doubts: [],
+  };
+}
+
+export function checkRecoveredRecord<M>(
+  { actions, trail }: Playout<M>,
+  moves: readonly RecordedMove[],
+  lastPosition: string
+): void {
+  if (moves.length !== actions.length)
+    throw new BrokenContract(
+      'the recovered record does not list every accepted move once',
+      `${String(actions.length)} moves accepted, ${String(moves.length)} shown`
+    );
+  for (const [index, move] of moves.entries()) {
+    const after =
+      index + 1 === actions.length ? lastPosition : trail[index + 1];
+    if (
+      move.before !== trail[index] ||
+      move.after !== after ||
+      (move.action !== undefined && move.action !== actions[index])
+    )
+      throw new BrokenContract(
+        'a recovered move does not show the transition that was played',
+        `move ${String(index + 1)} of ${String(actions.length)}`
+      );
+  }
+}
+
+export function nextLegalAction<M>(playout: Playout<M>): string {
+  const action = legalAction(playout, playout.actions.length);
+  if (action === null)
+    throw new BrokenContract(
+      'there is no way to continue the recovered game',
+      `after ${String(playout.actions.length)} moves`
+    );
+  return action;
+}
+
+function checkPlayout<M>(playout: Playout<M>): void {
+  const [doubt] = playout.doubts;
+  if (doubt !== undefined)
+    throw new BrokenContract(doubt.claim, doubt.evidence);
+  const { rules, actions, position } = playout;
+  checkRecoveredRecord(
+    playout,
+    rules.moves(position, '', [...actions]),
+    position
+  );
+}
+
+export function recoverRecord<M>(surface: Playout<M>): void {
+  const copy = copyPlayout(surface);
+  const { rules, actions } = copy;
+  copy.position = rules.replay([...actions], actions.length, surface.position);
+  if (copy.position !== surface.position)
+    throw new BrokenContract(
+      'the recovered record no longer reaches the last accepted position',
+      `after ${String(actions.length)} moves`
+    );
+  checkPlayout(copy);
+  if (copy.over) return;
+  advance(copy, nextLegalAction(copy));
+  checkPlayout(copy);
 }

@@ -69,6 +69,10 @@ test('a queue join and pairing expose every observed SQL position and committed 
     expect(result.failures.map((o) => o.failure)).toEqual([]);
     expect(result.complete).toBe(true);
     expect(result.fired).toBe(placements.length);
+    if (only === 'answerIsLost')
+      expect(result.byPhase).toMatchObject([
+        { action: only, phase: 'before-ack', fired: placements.length },
+      ]);
   }
 }, 60000);
 
@@ -104,5 +108,9 @@ test('every link and online route can drop or repeat the accepted search', async
       candidates: count,
       fired: count,
     });
+    if (only === 'requestArrivesAgain')
+      expect(result.byPhase).toMatchObject([
+        { action: only, phase: 'retry', fired: count },
+      ]);
   }
 });

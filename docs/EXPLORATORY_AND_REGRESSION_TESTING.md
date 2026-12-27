@@ -1,14 +1,6 @@
 # Exploratory and regression testing
 
-**Examples illustrate rules, exploration finds counterexamples and regression replays them in the same deterministic simulation.**
-
-| | Exploratory testing | Regression testing |
-|---|---|---|
-| Question | What is broken that nobody knows about? | Is everything we fixed still fixed? |
-| Plays | New generated scenarios, different in every run | Recorded counterexamples, the same in every run |
-| Runs | Without a break on `main`, and briefly on every pull request | On every pull request, every push to `main` and every hour |
-| A failure means | A finding: an issue with a minimized replay | A defect is back: the build is red |
-| Code | `*exploratory*` | `*regression*` |
+Examples illustrate rules. Exploration generates new deterministic scenarios and minimizes failures into findings. Regression tests replay recorded counterexamples and block merges when a defect returns.
 
 ## Architecture
 
@@ -38,15 +30,15 @@ flowchart TB
   corpus -->|evidence from main| findings
 ```
 
-A target owns commands, invariants, faults and starting points. Scenarios record seeds, commands and decisions. Only `exploratory-findings-server` files issues. It never loads targets.
+Targets own commands, invariants, faults and starting points. Recordings preserve seeds, commands and decisions. Only `exploratory-findings-server` files issues. It never loads targets.
 
 ### Examples
 
-Open the same target for examples, exploration and regression. Use [scriptLifecycle](../platform/testing/deterministic-scenario-shared/src/script-lifecycle.ts), `apply` for changes and `read` for observations. Polls record time advances. Use `pool: false` for commands requiring authored setup. They replay but aren't sampled.
+Share targets across examples, exploration and regression. Use [scriptLifecycle](../platform/testing/deterministic-scenario-shared/src/script-lifecycle.ts), `apply` and `read`. Polls record time advances. Commands with `pool: false` replay but require authored setup.
 
-[Feedback](../product/feedback/feedback-harness/src/feedback-target.ts) checks for duplicates after every action. After recovery it matches all accepted descriptions against received issues, including repeated text. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
+[Feedback](../product/feedback/feedback-harness/src/feedback-target.ts) checks duplicates per action and accepted descriptions after recovery. Gherkin `Then` assertions run before recovery. Check `step` and `settled` after recovery and `closed` after disposal. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skips.
 
-Replay failure JSON with `scenario replay`. The [sign-in tests](../platform/sign-in/sign-in-harness/tests/sign-in-execution.test.ts) also seed exploration from examples. Live features still require their hosts.
+[Sign-in](../platform/sign-in/sign-in-harness/tests/sign-in-execution.test.ts) seeds exploration from examples. Live features require hosts.
 
 ## Commands
 
@@ -57,7 +49,7 @@ bun run --silent scenario show services/room   # commands, faults, invariants an
 bun run --silent scenario losses --since HEAD
 bun run --silent scenario replay file.json     # recording and timeline
 bun run --silent exploratory run --changed
-bun run --silent exploratory sweep --replay file.json [--limit 500] [--fault action|network] [--pairs] [--races] [--require-fired]
+bun run --silent exploratory sweep --replay file.json [--limit 500] [--fault action|network] [--phase phase] [--pairs] [--then-fault action|network] [--then-phase phase] [--races] [--deadlines] [--require-fired]
 bun run --silent exploratory replay --issue 123 # --original uses the discovery revision
 bun run --silent exploratory report
 bun run --silent exploratory detection --target services/room
@@ -74,21 +66,23 @@ Register packages in `scenario-groups.ts`. Keep `catalog.json` in sync with `bun
 
 - Record removals, proof downgrades and changes to fault kind, boundary or level in `retired.json`. Shared actions use `appliesTo` for variants.
 - Cover game rules, test systems, mutations (`defineMutation`) and boundaries (`"scenarioBoundary": true`). In `participation.json`, cite a reason and test for exclusions, including targets with neither faults nor network profiles (`withoutFaults`).
-- Each target needs a proven invariant. To promote a rule, cite an independent test or spec in `basis` and check a planted defect and its corrected replay. Provisional rules alone cannot establish a product bug.
+- Every target needs a proven invariant. Fault actions or network profiles require a proven `settled` check against independent evidence after recovery. Try the next legal operation when possible. Only proven rules can establish product bugs.
 
 ### Exercising faults
 
-Bounded tests and daily checks require a confirmed sweep and ordinary work after each fault. Injections and systematic search share a replay budget. Search rotates across commands, including late races, and interleaves single and paired reorderings.
+Register monitors with `watchFaults`. Use `directFaults` for observable changes and `createFaultSlot` for deferred failures. Track registration (`watch`), opportunity (`site`), effect (`fired`) and targeted replay (`swept`). Arming earns no credit. A replay earns `recovered` only when the intended fault fires and every proven settled check passes in that run. Bounded and daily checks require recovery evidence for every fault action and observed phase. Targets with network profiles also need a confirmed change to a message sent during the workload (`swept:network`, `recovered:network`).
 
-Campaign lanes branch from compatible in-process regressions near the last command or at an earlier cut. Novel passing reorderings join the corpus. Mutations replay saved task and network decisions through the retained commands, then sample and record new decisions.
+Record `phase` at both offer and effect. Confirm the consuming step, arguments and phase. Inspect `byPhase` in sweep JSON. The [command matrix](../product/app-shell/command-scenarios-harness/tests/fault-matrix.ts) exercises `before-commit`, `after-commit`, `before-ack`, `retry` and `recovery`. To stop a worker retrying a refused commit in a `commands/everybody` recording, run
 
-In app journeys, `faultProbeSteps` shortens only targeted probes with eligible sites in the prefix. Walks, recovery checks and systematic sweeps run in full.
+```sh
+bun run --silent exploratory sweep --replay file.json --fault nextCommitIsRefused --then-fault nextWorkerStops --then-phase retry --require-fired
+```
 
-`sweep` varies one observed action or delivery. `--pairs` adds a later fault, including on a retry. `--races` changes one contested task order after injection. See `confirmedPairs` and `confirmedRaces` for retained effects. Exit 1 reports failures. Exit 2 means no candidates or a truncated search. With `--require-fired`, skips, unconfirmed effects and empty requested modes also exit 2. Exit 0 covers only this recording.
+Add another fault with `--pairs` (same filters) or a separate filter with `--then-fault` or `--then-phase`. Add competing task orders with `--races`. With `--deadlines`, pairs can interrupt the timer created by the first fault. `confirmedTimedPairs` counts pairs retaining both effects and the live deadline. Exit 1 reports failures, 2 an empty or truncated search. With `--require-fired`, skips, missing effects or recovery checks and empty requested modes also exit 2.
 
-Register each fault via `watchFaults`. Use `directFaults` for observable state changes and `createFaultSlot` for deferred failures. Count eligible calls and confirm the arguments at consumption. Coverage tracks the monitor (`watch`), site (`site`), effect (`fired`) and targeted replay (`swept`). Arming alone earns no effect credit.
+In-process targets with `elapse` share a search budget across faults, timers and reorderings. Insert or replace one wait before work or settlement from `elapse.minMs` to `elapse.maxMs`. Try integer deadlines exactly and ±1 ms, fractional ones rounded both ways. Skip cancelled timers and duplicate waits. The [chessboard test](../product/game-catalog/game-scenarios-harness/tests/exploratory-0.test.ts) delivers a refusal at 149, 150 and 151 ms.
 
-The [command matrix](../product/app-shell/command-scenarios-harness/tests/fault-matrix.ts) checks every mutation under duplicates, lost commit answers, refused commits, deadlocks and worker stops. Other targets cover truncated saves and logs, restarts, races and SQL failures.
+Campaigns branch from in-process regressions at early or late cuts. Novel passing reorderings join the corpus. Mutations retain prefix decisions and resample the tail. In app journeys `faultProbeSteps` shortens only targeted probes with eligible sites in the prefix.
 
 ### Fidelities
 
@@ -96,6 +90,8 @@ The [command matrix](../product/app-shell/command-scenarios-harness/tests/fault-
 |---|---|---|
 | `in-process` | The production code of clients, servers, rooms and storage adapters. Time, order, network and databases are simulated. | All exploration, almost all regression cases |
 | `localhost` | A real browser, real processes, sockets and HTTP on a local stack with emulated cloud services | Comparing the simulation with reality, confirming findings |
+
+[SQLite replays](../platform/sql/sql-client-contract-harness/tests/sqlite-replay.test.ts) compare emulated and native SQLite on overlap, delivery takeover and SQL faults during retries. Reopen a file to check durable rows independently. [Generated histories](../platform/sql/sql-client-contract-harness/tests/sqlite-transaction-fidelity.test.ts) compare rollback and retry after each attempt.
 
 Targets declare unsupported actions, observations and environmental noise in `gaps`. A missing capability makes a scenario unsupported.
 
@@ -127,11 +123,9 @@ Each affected package must run `regression.test.ts` and fixed-seed, bounded `exp
 
 ## A finding, from discovery to proof
 
-1. Replay and minimize the failure. Compare scheduler choices and network sends with the recording. Keep the original in the artifact.
-2. The target, invariant and claim identify the failure. A known fingerprint updates its existing issue.
-3. Evidence decides its kind. A product bug needs a repeatable failure of a proven invariant.
-4. A new issue gets `source:exploratory-testing`. That label is never removed.
-5. The factory fixes it. Regression testing then replays the recorded scenario on `main`. Only that proof sets `resolution:fixed`. If the defect comes back, the issue is opened again with `regression:returned`.
+1. Replay, check choices and sends, minimize and retain the original. Target, invariant and claim identify recurrences.
+2. A product bug requires a repeatable violation of a proven invariant. Keep `source:exploratory-testing` permanently.
+3. Only a passing replay on `main` after the factory fix sets `resolution:fixed`. Reopen recurrences with `regression:returned`.
 
 | Labels | Meaning |
 |---|---|
@@ -160,8 +154,9 @@ Not a fix: deleting or weakening an invariant, dropping a scenario, a command or
 
 - **A new game** joins table, match, live and puzzle exploration on registration. Add an independent referee in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`. Never use production rules to judge themselves.
 - **A new target** uses `systemTarget` for commands or `propertyTarget` for one input. Reuse harness actions and reads, export from `src/targets.ts` and run `scenario record`. Register new packages in `scenario-groups.ts` and pass their folder to `regressionSuite` in `regression.test.ts`.
-- **An invariant**: `contract` in the words of the product, `basis`, `severity`, and `timing`: `step` for always, `settled` for after recovery. Throw `BrokenContract(claim, evidence)`; only the claim enters the fingerprint. Prove that it can fail: add a planted defect to the package's `*-defects.ts`.
-- **A fault**: name the contract of the real infrastructure that allows it, its boundary and its level (`ordinary`, `harsh`, `extreme`). A fault that production cannot have finds defects that do not exist.
+- Give each invariant a product contract, independent spec or test in `basis`, severity and timing (`step` or `settled`). Throw `BrokenContract(claim, evidence)`. Only the claim enters the fingerprint. Prove detection and corrected replay in `*-defects.ts`.
+- Cite the infrastructure contract permitting a fault, its boundary and level (`ordinary`, `harsh`, `extreme`).
+
 - **Randomness and time** come from the target's session. Anything else shows up as `nondeterminism`.
 
 ## Health

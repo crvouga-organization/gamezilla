@@ -38,6 +38,16 @@ test('a worker only stalls once it has a delivery to hold', async () => {
   ).toEqual([[], [], [], [[0, 'finished']]]);
 });
 
+test('the outbox records a retry only after the same order is submitted again', async () => {
+  const repeat = { action: 'sendAgain', args: [0, 0] };
+  const first = await trace(OUTBOX_TARGET, 'sqlite', order);
+  expect(first.features).toContain('site:sendAgain@retry');
+  expect(first.features).not.toContain('fired:sendAgain@retry');
+  const retried = await trace(OUTBOX_TARGET, 'sqlite', order, repeat, round);
+  expect(retried.features).toContain('fired:sendAgain@retry');
+  expect(retried.commands.skipped).toBe(0);
+});
+
 test('each PostgreSQL outbox injection reaches its boundary', async () => {
   expect(await sweep(OUTBOX_TARGET, 'postgres', order, round)).toEqual([
     'commitAnswerIsLost',

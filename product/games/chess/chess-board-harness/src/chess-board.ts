@@ -282,6 +282,36 @@ export const CHESS_BOARD: SystemDefinition<BoardWorld> = {
   system: boardSystem,
   invariants: [
     {
+      id: 'chess-board.motion-settles',
+      contract:
+        'After the last input, animation finishes without leaving a captured piece, changing the position or emitting a move.',
+      domain: 'ui',
+      guarantee: 'quiescent',
+      scope: 'the latest mounted board after one second of virtual time',
+      timing: 'settled',
+      severity: 'high',
+      trust: 'proven',
+      needs: ['virtualTime'],
+      basis: 'product/games/chess/specs/board-motion.feature',
+      evidence:
+        'unfinished arrivals, capture remnant, position and move count after animation',
+      check: async ({ surface: { app, session }, run }) => {
+        if (app.closed()) return;
+        const position = app.probe().fen;
+        const moves = app.moveDetails().length;
+        if (session.scheduler.underlying.futureDelays(1000).length > 0)
+          await run.advanceTime(1000);
+        const { active, ghost } = app.view();
+        const final = app.probe().fen;
+        const emitted = app.moveDetails().length - moves;
+        if (active || ghost || final !== position || emitted !== 0)
+          throw new BrokenContract(
+            'the latest position did not settle',
+            JSON.stringify({ active, ghost, position, final, emitted })
+          );
+      },
+    },
+    {
       id: 'chess-board.superseded-arrivals',
       contract:
         'A cancelled animation cannot change the current board, finish a newer arrival or emit a move.',

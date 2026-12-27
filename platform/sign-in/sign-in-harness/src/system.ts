@@ -11,6 +11,7 @@ import {
 } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { isServerStop } from '@platform/sql-client-harness/server-trouble';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
@@ -88,7 +89,7 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     boundary: 'the server, between any two database statements',
     level: 'harsh',
     contract:
-      'A worker can be stopped at any await; its open transaction is rolled back and its memory is gone.',
+      'A stop rolls back an open transaction. A committed transaction survives even if the worker stops before it answers.',
   },
 };
 
@@ -194,7 +195,6 @@ function isWholeFrom(least: number): (value: unknown) => boolean {
 const RANGES: Readonly<Record<string, (value: unknown) => boolean>> = {
   timePasses: isWholeFrom(1),
   answersLater: isWholeFrom(1),
-  serverStops: isWholeFrom(1),
   appleDeliversLate: isWholeFrom(0),
   appleRepeats: isWholeFrom(0),
   requestTrouble: (value) =>
@@ -205,6 +205,7 @@ const RANGES: Readonly<Record<string, (value: unknown) => boolean>> = {
 };
 
 function isSignInStep({ action, args }: ScenarioStep): boolean {
+  if (action === 'serverStops') return isServerStop(args);
   return RANGES[action]?.(args[0]) ?? true;
 }
 

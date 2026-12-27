@@ -91,9 +91,10 @@ function pacedDevice(
 }
 
 async function openStorage(
-  prepare: Prepare
-): Promise<SqlClientImplEmulatesSqlite> {
-  const client = SqlClientImplEmulatesSqlite.open();
+  prepare: Prepare,
+  open: () => SqlClient = () => SqlClientImplEmulatesSqlite.open()
+): Promise<SqlClient> {
+  const client = open();
   await client.connect();
   await prepare(client);
   return client;
@@ -101,7 +102,7 @@ async function openStorage(
 
 type Boot = {
   readonly power: { on: boolean };
-  readonly stored: Promise<SqlClientImplEmulatesSqlite>;
+  readonly stored: Promise<SqlClient>;
   readonly client: Promise<SqlClient>;
 };
 
@@ -137,9 +138,7 @@ function bootFrom(
 
 const isAlive = sql<{ alive: number }>`SELECT 1 AS alive`;
 
-async function leftAfterCrash({
-  stored,
-}: Boot): Promise<SqlClientImplEmulatesSqlite> {
+async function leftAfterCrash({ stored }: Boot): Promise<SqlClient> {
   const client = await stored;
   await client.query(isAlive);
   return client;
@@ -155,11 +154,12 @@ function isStuck({ stored }: Boot): Promise<boolean> {
 export function createSqliteDevice(
   prepare: Prepare,
   schedule: Schedule,
-  recorder = createFaultRecorder()
+  recorder = createFaultRecorder(),
+  open?: () => SqlClient
 ): SqliteDevice {
   const trouble = createFaultSlot<true>(recorder);
   const hardware = { schedule, trouble };
-  const live = { boot: bootFrom(hardware, openStorage(prepare)) };
+  const live = { boot: bootFrom(hardware, openStorage(prepare, open)) };
   return {
     current: () => {
       const { client, power } = live.boot;

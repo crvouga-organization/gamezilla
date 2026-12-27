@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { FAULT_PHASES } from '@platform/deterministic-scenario-shared/fault-exploration';
 import { readReplay } from '@platform/deterministic-scenario-shared/replay';
 import { fidelityNamed } from '@platform/deterministic-scenario-shared/taxonomy';
 import { readJsonFile } from '@product/exploratory-testing-harness/json-files';
@@ -60,38 +61,64 @@ const RESULTS = z.looseObject({
   complete: z.boolean(),
   candidates: z.int(),
   fired: z.int(),
+  recovered: z.int(),
   paired: z.int(),
   raced: z.int(),
+  timed: z.int(),
   failures: z.array(z.unknown()),
 });
 
 function sweepStatus(
   report: z.infer<typeof RESULTS>,
-  options: { pairs: boolean; races: boolean; 'require-fired': boolean }
+  options: {
+    pairs: boolean;
+    races: boolean;
+    deadlines: boolean;
+    'require-fired': boolean;
+  }
 ): 0 | 1 | 2 {
   if (report.failures.length > 0) return 1;
   if (!report.complete || report.candidates === 0) return 2;
   if (!options['require-fired']) return 0;
-  if (options.races && !report.raced) return 2;
-  if (options.pairs && !report.paired) return 2;
-  return report.fired === report.candidates ? 0 : 2;
+  const modes = [
+    [options.deadlines, report.timed],
+    [options.races, report.raced],
+    [options.pairs, report.paired],
+  ] as const;
+  if (modes.some(([requested, count]) => requested && !count)) return 2;
+  return report.fired === report.candidates && report.recovered === report.fired
+    ? 0
+    : 2;
 }
 
-export const sweepCommand: Command = async (
-  args,
-  { print, timers, stopRequested }
-) => {
+function sweepArguments(args: string[]) {
   const { values } = parseArgs({
     args,
     options: {
       replay: { type: 'string' },
       limit: { type: 'string', default: '500' },
       fault: { type: 'string' },
+      phase: { type: 'string' },
+      'then-fault': { type: 'string' },
+      'then-phase': { type: 'string' },
+      deadlines: { type: 'boolean', default: false },
       pairs: { type: 'boolean', default: false },
       races: { type: 'boolean', default: false },
       'require-fired': { type: 'boolean', default: false },
     },
   });
+  const only = values['then-fault'];
+  const phase = z.enum(FAULT_PHASES).optional().parse(values['then-phase']);
+  const second =
+    only === undefined && phase === undefined ? undefined : { only, phase };
+  return { ...values, pairs: values.pairs || second !== undefined, second };
+}
+
+export const sweepCommand: Command = async (
+  args,
+  { print, timers, stopRequested }
+) => {
+  const values = sweepArguments(args);
   const { scenario } = readReplay(
     readJsonFile(required('replay', values.replay))
   );
@@ -117,7 +144,10 @@ export const sweepCommand: Command = async (
         maxReplays,
         pairs: values.pairs,
         races: values.races,
+        deadlines: values.deadlines,
+        phase: z.enum(FAULT_PHASES).optional().parse(values.phase),
         only: values.fault,
+        second: values.second,
       },
     });
     const cancel = timers.setInterval(() => {

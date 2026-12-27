@@ -156,6 +156,18 @@ describe('merging what the runners found', () => {
   });
 });
 
+test('replays around a batch count as time in scenarios', () => {
+  const report = lane();
+  const targets = Object.fromEntries(
+    Object.entries(report.targets).map(([id, target]) => [
+      id,
+      { ...target, searchMs: 500 },
+    ])
+  );
+  const { generation } = mergeGeneration(null, [shard(lane({ targets }))], RUN);
+  expect(generation.volume.scenarioMs).toBe(1_500);
+});
+
 describe('what a generation says about failures', () => {
   test('one defect found by several lanes is one finding', () => {
     const { findings, state } = mergeGeneration(

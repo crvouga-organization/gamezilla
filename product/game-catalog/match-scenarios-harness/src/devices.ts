@@ -122,6 +122,7 @@ function choiceFor(device: string, trouble: RequestTrouble) {
   return {
     action: REQUEST_ACTIONS[trouble.kind],
     args: 'ms' in trouble ? [device, trouble.ms] : [device],
+    ...(trouble.kind === 'answer is lost' && { phase: 'before-ack' as const }),
   };
 }
 

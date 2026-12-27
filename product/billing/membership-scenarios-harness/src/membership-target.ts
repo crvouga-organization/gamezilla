@@ -9,6 +9,7 @@ import type {
   FaultSpec,
   ScenarioTarget,
 } from '@platform/deterministic-scenario-shared/target';
+import { isServerStop } from '@platform/sql-client-harness/server-trouble';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
@@ -55,7 +56,7 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     boundary: 'the server, between any two database statements',
     level: 'harsh',
     contract:
-      'A worker can be stopped at any await; its open transaction is rolled back and its memory is gone.',
+      'A stop rolls back an open transaction. A committed transaction survives even if the worker stops before it answers.',
   },
 };
 
@@ -130,14 +131,10 @@ const OVERLAPPING: readonly string[] = [
   'noticeRepeats',
 ];
 
-const COUNTED = new Set([
-  'noticeArrives',
-  'noticeRepeats',
-  'serverStops',
-  'daysPass',
-]);
+const COUNTED = new Set(['noticeArrives', 'noticeRepeats', 'daysPass']);
 
 function isMembershipStep({ action, args }: ScenarioStep): boolean {
+  if (action === 'serverStops') return isServerStop(args);
   if (!COUNTED.has(action)) return true;
   const least =
     action === 'noticeArrives' || action === 'noticeRepeats' ? 0 : 1;

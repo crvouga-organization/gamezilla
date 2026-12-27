@@ -29,7 +29,11 @@ import { numberlinkSeedPacks } from '@product/numberlink-shared/numberlink-seed-
 import { decodeNumberlinkState } from '@product/numberlink-shared/numberlink-state';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
-import { isNumberlinkAction } from './numberlink-fixtures';
+import {
+  isNumberlinkAction,
+  numberedCells,
+  numberlinkFixture,
+} from './numberlink-fixtures';
 
 const BOB = 'bob:phone';
 const PACK = 'First threads';
@@ -398,9 +402,19 @@ export const retryDaily = defineAction({
   },
 });
 
+const firstPath = { pairId: 'first', cells: numberedCells('A1 B1 C1') };
 const numberlinkCatalog = contentDefinition(
   {
     id: 'numberlink',
+    positionExample: {
+      definition: JSON.stringify(numberlinkFixture('Two rows')),
+      initial: JSON.stringify({ paths: [] }),
+      action: JSON.stringify(firstPath),
+      state: JSON.stringify({ paths: [firstPath] }),
+      control: 'numberlink-board',
+      play: (s, view) =>
+        draw(s, view, { width: 3, action: JSON.stringify(firstPath) }),
+    },
     title: 'Numberlink',
     client,
     content: () => numberlinkPuzzlePacks,
@@ -437,4 +451,10 @@ const numberlinkCatalog = contentDefinition(
   }
 );
 
-export const NUMBERLINK_CATALOG_TARGET = systemTarget(numberlinkCatalog);
+export const NUMBERLINK_CATALOG = {
+  ...numberlinkCatalog,
+  prepare: async () => {
+    await numberlinkGameClient.preloadMenu();
+  },
+};
+export const NUMBERLINK_CATALOG_TARGET = systemTarget(NUMBERLINK_CATALOG);

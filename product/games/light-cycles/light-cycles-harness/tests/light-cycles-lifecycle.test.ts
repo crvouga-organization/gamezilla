@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
@@ -60,6 +61,23 @@ test('replacing screens mid-game leaves one set of resources through the rematch
     await run.apply(playRoomLifecycle, mode, 2);
     expect(await run.read(({ remountAfterMs }) => remountAfterMs)).toBeNull();
   }
+  const records = await run.read(({ records }) => records);
+  for (const { mode, games, screens } of records) {
+    expect(screens).toHaveLength(2);
+    for (const [index, displays] of screens.entries()) {
+      expect(displays.map(({ owner }) => owner)).toEqual(
+        mode === 'duel-practice' ? ['alice'] : ['alice', 'bob']
+      );
+      for (const display of displays) {
+        expect(display.game).toBe(present(games[index], 'the game on screen'));
+        expect(display.live).toBe(true);
+        expect(display.positions).toBeGreaterThan(1);
+      }
+    }
+  }
+  const outcome = await run.finish();
+  expect(outcome.failure).toBeNull();
+  expect(outcome.checks['light-cycles.screens-resume']).toBe(1);
 }, 60_000);
 
 test('tick subscription counting is scoped per room and ignores unrelated simulations', async () => {

@@ -94,7 +94,7 @@ const sendAgain = defineAction({
     const order = repeatable(world)[at];
     if (order === undefined) return;
     sendOrder(world, index, order, 'commit');
-    world.faults.visit('sendAgain', [index, at], true);
+    world.faults.visit('sendAgain', [index, at], true, { phase: 'retry' });
   },
 });
 
@@ -129,7 +129,10 @@ function offerOutboxFaults(world: OutboxWorld) {
   const repeats = repeatable(world);
   for (let index = 0; index < WORKERS; index++) {
     for (const at of repeats.keys())
-      faults.visit('sendAgain', [index, at], false, 'after');
+      faults.visit('sendAgain', [index, at], false, {
+        placement: 'after',
+        phase: 'retry',
+      });
     if (ready)
       for (const takeover of TAKEOVERS)
         faults.visit('workerStandsStill', [index, takeover], false, 'after');

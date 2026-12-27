@@ -6,6 +6,7 @@ import type {
   SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
+import type { EdgeFaultController } from './edge-faults';
 import { HarnessProcessDied } from './harness-process-died';
 
 export type CrashMoment = 'beforeCommit' | 'afterCommit';
@@ -34,7 +35,12 @@ export type DurableCrashPointController<B> = {
   readonly boundaries: (clientId: string) => readonly DurableBoundary[];
   readonly crashes: () => readonly DurableCrash[];
   readonly onKill: (listener: (clientId: string) => void) => void;
-  readonly wrap: (clientId: string, raw: SqlClient, storage: B) => SqlClient;
+  readonly wrap: (
+    clientId: string,
+    raw: SqlClient,
+    storage: B,
+    localWrites?: EdgeFaultController
+  ) => SqlClient;
   readonly storage: (clientId: string) => B | undefined;
 };
 
@@ -57,6 +63,7 @@ type ClientState = {
 
 type Generation = {
   readonly clientId: string;
+  readonly localWrites: EdgeFaultController | undefined;
   dead: boolean;
 };
 
@@ -110,13 +117,17 @@ async function durableTransaction<T>(
 ): Promise<T> {
   const { ctx, gen, inner } = on;
   alive(gen);
+  const { clientId, localWrites } = gen;
   let killAfter: DurableBoundary | null = null;
+  let localWrite: DurableBoundary | null = null;
   const result = await inner.transaction(async (tx) => {
     alive(gen);
     const writes: string[] = [];
     const value = await fn(transactionScope(gen, tx, writes));
     if (writes.length === 0) return value;
-    const s = ctx.state(gen.clientId);
+    if (localWrites && !writes.includes('insert sync_engine_mutations'))
+      return value;
+    const s = ctx.state(clientId);
     const entry: DurableBoundary = {
       index: s.log.length + 1,
       kind,
@@ -124,19 +135,27 @@ async function durableTransaction<T>(
     };
     s.log.push(entry);
     const arm = s.arm?.at === entry.index ? s.arm : null;
-    if (arm?.when === 'beforeCommit') {
+    if (
+      arm?.when === 'beforeCommit' ||
+      localWrites?.takeCrash(clientId, 'beforeNextLocalWriteCommit')
+    ) {
       ctx.kill(gen, entry, 'beforeCommit');
-      throw new HarnessProcessDied(gen.clientId);
+      throw new HarnessProcessDied(clientId);
     }
     if (arm?.when === 'afterCommit') {
       gen.dead = true;
       killAfter = entry;
-    }
+    } else if (localWrites) localWrite = entry;
     return value;
   }, mode);
+  if (
+    localWrite &&
+    localWrites?.takeCrash(clientId, 'afterNextLocalWriteCommit')
+  )
+    killAfter = localWrite;
   if (killAfter !== null) {
     ctx.kill(gen, killAfter, 'afterCommit');
-    throw new HarnessProcessDied(gen.clientId);
+    throw new HarnessProcessDied(clientId);
   }
   return result;
 }
@@ -149,7 +168,7 @@ function wrapClient(ctx: Ctx, gen: Generation, inner: SqlClient): SqlClient {
     inTx: (tx: SqlClient) => Promise<T>
   ): Promise<T> => {
     alive(gen);
-    if (classifyWrite(text) === null) return direct();
+    if (gen.localWrites || classifyWrite(text) === null) return direct();
     return durableTransaction(on, 'statement', inTx);
   };
   return {
@@ -186,7 +205,17 @@ function wrapClient(ctx: Ctx, gen: Generation, inner: SqlClient): SqlClient {
           ),
       };
     },
-    transaction: (fn, mode) => durableTransaction(on, 'transaction', fn, mode),
+    transaction: (fn, mode) => {
+      const faults = gen.localWrites;
+      if (
+        !gen.dead &&
+        faults &&
+        !faults.recorder.active() &&
+        !faults.hasAnyArm()
+      )
+        return inner.transaction(fn, mode);
+      return durableTransaction(on, 'transaction', fn, mode);
+    },
   };
 }
 
@@ -230,9 +259,9 @@ export function createDurableCrashPointController<
     onKill: (listener) => {
       listeners.push(listener);
     },
-    wrap: (clientId, raw, storage) => {
+    wrap: (clientId, raw, storage, localWrites) => {
       storages.set(clientId, storage);
-      return wrapClient(ctx, { clientId, dead: false }, raw);
+      return wrapClient(ctx, { clientId, localWrites, dead: false }, raw);
     },
     storage: (clientId) => storages.get(clientId),
   };

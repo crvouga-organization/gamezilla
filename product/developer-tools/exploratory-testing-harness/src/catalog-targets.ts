@@ -8,6 +8,7 @@ export type KnownTarget = RunsAtFidelities & {
   readonly sources: readonly string[];
   readonly actions: readonly string[];
   readonly faults: readonly string[];
+  readonly networks: readonly string[];
   readonly invariants: readonly string[];
 };
 
@@ -18,12 +19,16 @@ export function selected(id: string, only: readonly string[]): boolean {
 export function knownTargets(): readonly KnownTarget[] {
   return SCENARIO_GROUPS.flatMap((group) =>
     Object.entries(committedCatalog(group)?.targets ?? {}).map(
-      ([id, { sources, actions, faults, invariants, fidelities, gaps }]) => ({
+      ([
+        id,
+        { sources, actions, faults, networks, invariants, fidelities, gaps },
+      ]) => ({
         id,
         group: group.name,
         sources,
         actions,
         faults,
+        networks,
         invariants,
         fidelities,
         gaps,

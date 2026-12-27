@@ -1,5 +1,6 @@
 import type { DecisionLog } from '@platform/test-runtime-shared/decisions';
-import type { TimelineEntry } from './outcome';
+import { type Deadlines, deadlineOffsets, type TimelineEntry } from './outcome';
+import { ELAPSE } from './system-definition';
 import type { ActionSpec } from './target';
 
 export type Observation = Readonly<Record<string, unknown>>;
@@ -77,6 +78,25 @@ export function stepFeatures(args: {
   return features;
 }
 
+function siteFeatures(
+  entry: TimelineEntry,
+  actions: ReadonlyMap<string, ActionSpec>
+) {
+  const features: string[] = [];
+  for (const [name, sites] of Object.entries(entry.sites ?? {})) {
+    if (!actions.get(name)?.fault) continue;
+    features.push(`watch:${name}`);
+    if (sites.length > 0) features.push(`site:${name}`);
+    if (sites.some((site) => site.fired)) features.push(`fired:${name}`);
+    for (const { phase, fired } of sites) {
+      if (!phase) continue;
+      features.push(`site:${name}@${phase}`);
+      if (fired) features.push(`fired:${name}@${phase}`);
+    }
+  }
+  return features;
+}
+
 export function faultFeatures(
   timeline: readonly TimelineEntry[],
   actions: ReadonlyMap<string, ActionSpec>
@@ -85,12 +105,7 @@ export function faultFeatures(
   let previous = 'start';
   let active: string | null = null;
   for (const entry of timeline) {
-    for (const [name, sites] of Object.entries(entry.sites ?? {})) {
-      if (!actions.get(name)?.fault) continue;
-      features.push(`watch:${name}`);
-      if (sites.length > 0) features.push(`site:${name}`);
-      if (sites.some((site) => site.fired)) features.push(`fired:${name}`);
-    }
+    features.push(...siteFeatures(entry, actions));
     const fault = actions.get(entry.action)?.fault ?? null;
     if (fault !== null) {
       features.push(
@@ -118,6 +133,24 @@ export function decisionFeatures(log: DecisionLog): readonly string[] {
     if (partition !== undefined) features.push(`wire:${partition}`);
     if (deliveries.length === 0) features.push('wire:lost');
     if (deliveries.length > 1) features.push('wire:duplicated');
+  }
+  return features;
+}
+
+export function deadlineFeatures(
+  pending: readonly Deadlines[],
+  timeline: readonly TimelineEntry[]
+): string[] {
+  const features: string[] = [];
+  for (const { at, delaysMs } of pending) {
+    const entry = timeline[at];
+    if (entry?.action !== ELAPSE) continue;
+    const ms = entry.toMs - entry.fromMs;
+    for (const delay of delaysMs) {
+      if (!deadlineOffsets(delay).includes(ms)) continue;
+      const side = ms === delay ? 'at' : ms < delay ? 'before' : 'after';
+      features.push(`deadline:${side}>${timeline[at + 1]?.action ?? 'settle'}`);
+    }
   }
   return features;
 }

@@ -163,6 +163,7 @@
         "commands.overlapping-saves-act-in-turn",
         "commands.private-requests-need-a-recent-proof",
         "commands.refusal-leaves-no-trace",
+        "commands.refusals-reach-the-sender",
         "commands.sent-again-changes-nothing",
         "commands.the-entitled-are-not-turned-away",
         "commands.the-refused-hear-why",
@@ -285,6 +286,7 @@
       "invariants": [
         "commands.only-the-entitled-have-an-effect",
         "commands.private-requests-need-a-recent-proof",
+        "commands.refusals-reach-the-sender",
         "commands.the-entitled-are-not-turned-away",
         "commands.the-refused-hear-why"
       ]
@@ -471,6 +473,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "commands.refusals-reach-the-sender": {
+      "contract": "After background work, each refused command still has one unacknowledged notice with the original reason on the device that sent it.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "refused commands from people whose accounts still exist",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the original verdict and the notice stored for the sending device",
+      "basis": "platform/sync-engine/specs/note-refused-edits.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "commands.sent-again-changes-nothing": {
       "contract": "A command that arrives again with the same id, however late, changes nothing further and gets the answer it got before.",
       "domain": "persistence",
@@ -511,7 +525,7 @@
       "contract": "A lost answer, a request that arrives twice, a repeated transaction or a stopped worker leaves the same state and the same answer as an undisturbed save.",
       "domain": "persistence",
       "guarantee": "recovery",
-      "scope": "every save and every background round that meets trouble once",
+      "scope": "every disturbed save or background round, including a stop on the first retry",
       "timing": "step",
       "severity": "critical",
       "evidence": "the differences from the undisturbed course",
@@ -587,7 +601,7 @@
       "fault": "process-restart",
       "boundary": "server",
       "level": "harsh",
-      "contract": "The platform can stop a worker whenever it waits for the database, and the app sends the request again."
+      "contract": "The platform can stop a worker waiting for the database, including after a commit or on a retry. The app sends the request again."
     }
   ],
   "regressions": {

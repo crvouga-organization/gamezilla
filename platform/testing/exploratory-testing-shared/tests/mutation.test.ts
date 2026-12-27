@@ -5,6 +5,14 @@ import { campaign } from './scripted-mutants';
 test('exploration detects weakened bounds, vacuous checks and changed failure identity', () => {
   expect(verifyMutations(campaign)).toEqual(
     new Set([
+      'credit-settlement-send',
+      'skip-delivery-probe',
+      'skip-retry-interruption',
+      'credit-missing-deadline',
+      'credit-unchecked-recovery',
+      'credit-another-phase',
+      'ignore-post-fault-timers',
+      'skip-exact-deadline',
       'spend-budget-on-early-races',
       'postpone-paired-races',
       'discard-reordered-histories',

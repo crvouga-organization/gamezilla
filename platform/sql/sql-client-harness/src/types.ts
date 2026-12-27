@@ -35,6 +35,10 @@ export type SqlClientWebSurface = {
   readonly session: Session;
   readonly board: SqlClientWebState;
   readonly tabIds: readonly string[];
+  recovery?: {
+    readonly ownerIssue: string | null;
+    readonly rowIssue: string | null;
+  };
 };
 
 export function createSqlClientWebState(): SqlClientWebState {

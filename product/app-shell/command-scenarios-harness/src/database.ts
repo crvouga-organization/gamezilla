@@ -171,7 +171,11 @@ export type Trouble =
   | { readonly kind: 'commit refused'; readonly at?: number }
   | { readonly kind: 'commit answer lost'; readonly at?: number }
   | { readonly kind: 'statement refused'; readonly at: number }
-  | { readonly kind: 'worker stops'; readonly at: number };
+  | {
+      readonly kind: 'worker stops';
+      readonly at: number;
+      readonly afterCommit?: boolean;
+    };
 
 export const NO_TROUBLE: Trouble = { kind: 'none' };
 
@@ -179,6 +183,8 @@ export type Connection = {
   readonly client: SqlClient;
   readonly stopped: Promise<void>;
   readonly struck: () => boolean;
+  readonly retrying: () => void;
+  readonly isStopped: () => boolean;
 };
 
 type Line = {
@@ -189,6 +195,8 @@ type Line = {
 export type Probe = {
   readonly recorder: FaultRecorder;
   readonly background: boolean;
+  readonly retry?: { readonly armed: boolean; reached: boolean };
+  readonly resending?: boolean;
 };
 
 type State = {
@@ -199,6 +207,7 @@ type State = {
   statements: number;
   isStruck: boolean;
   isStopped: boolean;
+  retrying: boolean;
 };
 
 const REFUSED_COMMIT = '40001';
@@ -236,6 +245,16 @@ async function commit(
   [run, text, values]: Asked
 ): ReturnType<PgTextQuery> {
   const { trouble, statements } = state;
+  const recorder =
+    state.probe?.background || state.probe?.resending
+      ? undefined
+      : state.probe?.recorder;
+  recorder?.visit(
+    'nextCommitIsRefused',
+    [statements],
+    trouble.kind === 'commit refused',
+    { phase: 'before-commit' }
+  );
   if (trouble.kind === 'commit refused') {
     state.isStruck = true;
     await run(ROLLBACK);
@@ -245,16 +264,32 @@ async function commit(
     );
   }
   const answer = await run(text, values);
+  line.inTransaction = false;
+  if ('command' in answer && answer.command === 'ROLLBACK') return answer;
+  const stops = trouble.kind === 'worker stops' && trouble.afterCommit === true;
+  recorder?.visit('nextWorkerStops', [statements, 'after-commit'], stops, {
+    phase: 'after-commit',
+  });
+  if (stops) {
+    stopWorker(state);
+    return never();
+  }
+  recorder?.visit(
+    'nextAnswerIsLost',
+    [statements],
+    trouble.kind === 'commit answer lost',
+    { phase: 'before-ack' }
+  );
   if (trouble.kind !== 'commit answer lost') return answer;
   state.isStruck = true;
-  state.probe?.recorder.visit('nextAnswerIsLost', [statements], true);
   line.isCut = true;
   throw new Error('Connection terminated unexpectedly');
 }
 
 const isDue = ({ isStruck, statements, trouble }: State): boolean =>
   !isStruck &&
-  (trouble.kind === 'worker stops' || trouble.kind === 'statement refused') &&
+  ((trouble.kind === 'worker stops' && !trouble.afterCommit) ||
+    trouble.kind === 'statement refused') &&
   statements >= trouble.at;
 
 const ENDS_THE_TRANSACTION = /^(?:COMMIT|ROLLBACK(?! TO))/;
@@ -263,31 +298,57 @@ const TAKES_NO_LOCK = /^(?:BEGIN|COMMIT|RELEASE|ROLLBACK|SAVEPOINT)/;
 function visitStatement(
   state: State,
   locks: boolean,
-  committing: boolean
+  inTransaction: boolean
 ): void {
   const { probe, statements, trouble } = state;
-  if (probe === undefined || state.isStruck) return;
+  if (probe === undefined || state.isStruck || probe.resending) return;
   const args = [statements];
   const { recorder } = probe;
   const stops = isDue(state) && trouble.kind === 'worker stops';
   if (probe.background) {
-    recorder.visit('backgroundRoundStops', args, stops, 'replace');
+    recorder.visit('backgroundRoundStops', args, stops, {
+      placement: 'replace',
+      phase: 'recovery',
+    });
     return;
   }
-  recorder.visit('nextWorkerStops', args, stops);
+  recorder.visit(
+    'nextWorkerStops',
+    args,
+    stops,
+    inTransaction ? { phase: 'before-commit' } : 'before'
+  );
   if (locks)
     recorder.visit(
       'nextStatementMeetsDeadlock',
       args,
-      isDue(state) && trouble.kind === 'statement refused'
+      isDue(state) && trouble.kind === 'statement refused',
+      { phase: 'before-commit' }
     );
-  if (!committing) return;
-  recorder.visit(
-    'nextCommitIsRefused',
-    args,
-    trouble.kind === 'commit refused'
+}
+
+function stopDuringRetry(state: State, text: string): boolean {
+  const { probe } = state;
+  const retry = probe?.retry;
+  if (!probe || !retry || retry.reached) return false;
+  if (!probe.resending && !(state.retrying && text.startsWith('BEGIN')))
+    return false;
+  retry.reached = true;
+  probe.recorder.visit('nextWorkerStops', ['retry'], retry.armed, {
+    phase: 'retry',
+  });
+  return retry.armed;
+}
+
+function reachesCommit(
+  { isStruck, statements, trouble }: State,
+  text: string
+): boolean {
+  return (
+    text === 'COMMIT' &&
+    !isStruck &&
+    (!('at' in trouble) || statements >= trouble.at)
   );
-  recorder.visit('nextAnswerIsLost', args, false);
 }
 
 async function troubled(
@@ -297,14 +358,13 @@ async function troubled(
 ): ReturnType<PgTextQuery> {
   const [run, text, values] = asked;
   if (line.isCut) throw new Error('Connection terminated unexpectedly');
+  if (stopDuringRetry(state, text)) {
+    stopWorker(state);
+    return never();
+  }
   state.statements += 1;
   const locks = line.inTransaction && !TAKES_NO_LOCK.test(text);
-  const { trouble } = state;
-  const committing =
-    text === 'COMMIT' &&
-    !state.isStruck &&
-    (!('at' in trouble) || state.statements >= trouble.at);
-  visitStatement(state, locks, committing);
+  visitStatement(state, locks, line.inTransaction);
   if (isDue(state)) {
     if (state.trouble.kind === 'worker stops') {
       stopWorker(state);
@@ -316,7 +376,9 @@ async function troubled(
       throw refusal(DEADLOCK, 'deadlock detected');
     }
   }
-  return committing ? commit(state, line, asked) : run(text, values);
+  return reachesCommit(state, text)
+    ? commit(state, line, asked)
+    : run(text, values);
 }
 
 function lineOver(state: State, inner: PoolClient): PoolClient {
@@ -408,19 +470,26 @@ export function connectionTo(
     statements: 0,
     isStruck: false,
     isStopped: false,
+    retrying: false,
   };
   const inner = answeringLikePostgres(
     adaptEmulatesPostgresAsPool(() => database)
   );
   return {
     client: new SqlClientImplPg(
-      trouble.kind === 'none' && !probe?.recorder.active()
+      trouble.kind === 'none' &&
+        !probe?.recorder.active() &&
+        !probe?.retry?.armed
         ? inner
         : poolOver(state, inner),
       SCOPE
     ),
     stopped: stopping.promise,
     struck: () => state.isStruck,
+    retrying: () => {
+      state.retrying = state.isStruck;
+    },
+    isStopped: () => state.isStopped,
   };
 }
 

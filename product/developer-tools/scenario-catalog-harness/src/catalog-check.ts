@@ -49,6 +49,28 @@ export function brokenReferences(
   return [...new Set(missing)];
 }
 
+function ruleGaps(
+  id: string,
+  target: ScenarioCatalog['targets'][string],
+  invariants: ScenarioCatalog['invariants'],
+  injects: boolean
+) {
+  const problems: string[] = [];
+  for (const name of target.invariants)
+    if (invariants[name] === undefined)
+      problems.push(`${id} has no definition for ${name}`);
+  const proven = target.invariants.filter(
+    (name) => invariants[name]?.trust === 'proven'
+  );
+  if (proven.length === 0) problems.push(`${id} has no proven invariant`);
+  else if (
+    injects &&
+    !proven.some((name) => invariants[name]?.timing === 'settled')
+  )
+    problems.push(`${id} needs a proven settled invariant after faults`);
+  return problems;
+}
+
 export function targetGaps({
   targets,
   faults,
@@ -69,11 +91,7 @@ export function targetGaps({
       )
         problems.push(`${id} needs one fault definition for action ${name}`);
     }
-    for (const name of target.invariants)
-      if (invariants[name] === undefined)
-        problems.push(`${id} has no definition for ${name}`);
-    if (!target.invariants.some((name) => invariants[name]?.trust === 'proven'))
-      problems.push(`${id} has no proven invariant`);
+    problems.push(...ruleGaps(id, target, invariants, injects));
     return problems;
   });
 }

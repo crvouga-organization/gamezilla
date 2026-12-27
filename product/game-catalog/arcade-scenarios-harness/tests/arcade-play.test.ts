@@ -68,6 +68,11 @@ for (const game of REAL_TIME_GAMES) {
         expect(device.insert(input)).toBe('inserted');
       for (const [index, position] of history.entries())
         expect(device.heldAt(index + 1)).toEqual(position);
+      expect(device.confirm(ticks)).toBe(true);
+      expect(device.confirmedTick()).toBe(ticks);
+      expect(codec.encode(device.confirmed())).toBe(expectedPosition);
+      expect(device.pendingCount()).toBe(0);
+      expect(device.acknowledgments()).toEqual(server.snapshot().acknowledged);
     });
   }
 

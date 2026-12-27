@@ -15,6 +15,7 @@ import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-
 import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
 import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
+import { fireEvent } from '@solidjs/testing-library';
 import { SOKOBAN_ACTIONS } from './sokoban-action-list';
 import { SAVED_SOKOBAN } from './sokoban-invariants';
 
@@ -45,6 +46,31 @@ const client = sokobanGameClient.puzzlePacks;
 if (client === undefined) throw new Error('Sokoban registers no puzzle client');
 
 const SOKOBAN_GAME: ContentHarnessGame = {
+  positionExample: {
+    definition: JSON.stringify({
+      format: 1,
+      rows: ['######', '#@ $.#', '######'],
+    }),
+    initial: JSON.stringify({
+      worker: [1, 1],
+      crates: [[3, 1]],
+      moves: 0,
+      pushes: 0,
+    }),
+    action: 'r',
+    state: JSON.stringify({
+      worker: [2, 1],
+      crates: [[3, 1]],
+      moves: 1,
+      pushes: 0,
+    }),
+    control: 'sokoban-board',
+    play: (_s, view) => {
+      fireEvent.keyDown(view.getByTestId('sokoban-board'), {
+        key: 'ArrowRight',
+      });
+    },
+  },
   id: 'sokoban',
   title: 'Sokoban',
   client,

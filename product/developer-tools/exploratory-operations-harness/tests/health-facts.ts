@@ -149,6 +149,7 @@ export const HEALTHY: HealthFacts = {
       sources: ['platform/db/purse-shared'],
       actions: ['pay'],
       faults: [],
+      networks: [],
       invariants: ['purse.keeps-coins'],
       fidelities: ['in-process', 'localhost'],
       gaps: {},

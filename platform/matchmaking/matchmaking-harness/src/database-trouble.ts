@@ -46,7 +46,8 @@ function databaseProbes() {
     recorder.visit(
       statement ? 'statementFails' : 'answerIsLost',
       [at, round],
-      failed
+      failed,
+      statement ? 'before' : { phase: 'before-ack' }
     );
     if (!failed) return;
     pending = null;

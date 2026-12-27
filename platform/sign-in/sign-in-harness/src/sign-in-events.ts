@@ -19,6 +19,7 @@ import {
 } from '@platform/sign-in-inhouse-harness/world-flows';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { OAUTH_PROVIDER_IDS } from '@platform/sign-in-shared/sign-in-method';
+import type { ServerStop } from '@platform/sql-client-harness/server-trouble';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { Action } from '@platform/test-runtime-shared/effect';
 import { gen } from '@platform/test-runtime-shared/fast-check';
@@ -396,11 +397,11 @@ export const SIGN_IN_TROUBLE = [
     act: ({ devices }, { device, kind, at }) =>
       devices.get(device)?.link.expect({ kind, at }),
   }),
-  defineAction<SignInWorld, [number]>({
+  defineAction<SignInWorld, ServerStop>({
     name: 'serverStops',
     weight: 2.5,
     sample: () => gen(oftenEarly(8, 24)),
-    act: ({ server }, statement) => server.stopAt(statement),
+    act: ({ server }, ...stop) => server.stopAt(...stop),
   }),
   defineAction<SignInWorld, [string]>({
     name: 'appRestarts',

@@ -15,9 +15,10 @@ test('the first fault batch exercises a fault even on a two-step budget', async 
     { seed: 'pull-request', batches: 1, scenariosPerBatch: 4 }
   );
   expect(tally.strategies['faults']).toBe(4);
-  expect(tally.features.get('act:restartServer')).toBe(5);
+  expect(tally.features.get('act:restartServer')).toBe(6);
   expect(tally.features.get('swept:restartServer')).toBe(1);
-  expect(tally.faultSearch).toMatchObject({ explored: 1, fired: 1 });
+  expect(tally.features.get('swept:network')).toBe(1);
+  expect(tally.faultSearch).toMatchObject({ explored: 2, fired: 2 });
   expect(tally.applied).toBe(8);
 });
 
@@ -104,6 +105,68 @@ const PROBE_BOUNDS = {
   auditShare: 0,
 } as const;
 
+const subject = {
+  ...target,
+  invariants: target.invariants.map((rule) =>
+    rule.timing === 'settled' ? { ...rule, trust: 'proven' as const } : rule
+  ),
+};
+
+test('a network profile needs a targeted delivery and recovery on the same replay', async () => {
+  const disabled = await exploreWithinBounds(subject, {
+    ...PROBE_BOUNDS,
+    schedulesPerBase: 0,
+  });
+  expect(disabled.problems).toContain(
+    `${target.id}: no confirmed sweep for network`
+  );
+  const healthy = await exploreWithinBounds(subject, PROBE_BOUNDS);
+  expect(healthy.tally.features.get('swept:network')).toBe(1);
+  expect(healthy.tally.features.get('recovered:network')).toBe(1);
+  const unchecked = await exploreWithinBounds(
+    {
+      ...subject,
+      async play(...args) {
+        const outcome = await subject.play(...args);
+        if (!outcome.scenario.decisions?.network?.picks.length) return outcome;
+        return { ...outcome, checks: {} };
+      },
+    },
+    PROBE_BOUNDS
+  );
+  expect(unchecked.tally.features.get('recovered:restartServer')).toBe(1);
+  expect(unchecked.tally.features.has('recovered:network')).toBe(false);
+  expect(unchecked.problems).toContain(
+    `${target.id}: no checked recovery after network`
+  );
+});
+
+test('a confirmed sweep cannot borrow recovery checks from the original walk', async () => {
+  const healthy = await exploreWithinBounds(subject, PROBE_BOUNDS);
+  expect(healthy.tally.features.get('recovered:restartServer')).toBe(1);
+  let runs = 0;
+  const { tally, problems } = await exploreWithinBounds(
+    {
+      ...subject,
+      async play(...args) {
+        const outcome = await subject.play(...args);
+        if (++runs === 1) return outcome;
+        return {
+          ...outcome,
+          checks: { ...outcome.checks, 'tally.agrees-in-the-end': 0 },
+        };
+      },
+    },
+    PROBE_BOUNDS
+  );
+  expect(tally.checks['tally.agrees-in-the-end']).toBe(1);
+  expect(tally.faultSearch).toMatchObject({ fired: 2, recovered: 0 });
+  expect(tally.features.has('recovered:restartServer')).toBe(false);
+  expect(problems).toContain(
+    `${target.id}: no checked recovery after restartServer`
+  );
+});
+
 test('a short fault probe keeps the generated walk and checks recovery after the injection', async () => {
   const full = await exploreWithinBounds(target, PROBE_BOUNDS);
   const { tally } = await exploreWithinBounds(target, {
@@ -112,10 +175,10 @@ test('a short fault probe keeps the generated walk and checks recovery after the
   });
   expect(tally.applied).toBeGreaterThan(2);
   expect(tally.applied).toBe(full.tally.applied);
-  expect(tally.sweptSteps).toBe(3);
+  expect(tally.sweptSteps).toBe(5);
   expect(full.tally.sweptSteps).toBeGreaterThan(tally.sweptSteps);
   expect(tally.features.get('swept:restartServer')).toBe(1);
-  expect(tally.checks['tally.agrees-in-the-end']).toBe(2);
+  expect(tally.checks['tally.agrees-in-the-end']).toBe(3);
 });
 
 test('a probe uses the full walk if the only accepted offer comes late', async () => {
@@ -138,11 +201,11 @@ test('a probe uses the full walk if the only accepted offer comes late', async (
     { ...PROBE_BOUNDS, faultProbeSteps: 2 }
   );
   expect(tally.faultSearch).toMatchObject({
-    candidates: 1,
-    explored: 1,
-    fired: 1,
+    candidates: 25,
+    explored: 2,
+    fired: 2,
   });
-  expect(tally.sweptSteps).toBe(tally.applied + 1);
+  expect(tally.sweptSteps).toBe(tally.applied + 1 + 2);
 });
 
 test('an unconfirmed short probe spends its replay without earning coverage', async () => {
@@ -165,11 +228,13 @@ test('an unconfirmed short probe spends its replay without earning coverage', as
     { ...PROBE_BOUNDS, faultProbeSteps: 2 }
   );
   expect(tally.faultSearch).toMatchObject({
-    explored: 1,
-    fired: 0,
+    explored: 2,
+    fired: 1,
     unconfirmed: 1,
   });
-  expect(tally.sweptSteps).toBe(3);
+  expect(tally.features.has('swept:restartServer')).toBe(false);
+  expect(tally.features.get('swept:network')).toBe(1);
+  expect(tally.sweptSteps).toBe(5);
   expect(problems).toContain(
     `${target.id}: no confirmed sweep for restartServer`
   );

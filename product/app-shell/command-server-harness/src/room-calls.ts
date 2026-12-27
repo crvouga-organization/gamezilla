@@ -27,12 +27,8 @@ type Attempt = () => Promise<RoomServiceReceipt>;
 function callChoice(trouble: CallTrouble) {
   if (trouble.kind === 'arrives late')
     return { action: 'nextRoomCallIsLate', args: [trouble.ms] };
-  return {
-    action:
-      trouble.kind === 'fails'
-        ? 'nextRoomCallFails'
-        : 'nextRoomCallLosesItsAnswer',
-  };
+  if (trouble.kind === 'fails') return { action: 'nextRoomCallFails' };
+  return { action: 'nextRoomCallLosesItsAnswer', phase: 'before-ack' as const };
 }
 
 export function createRoomCalls(args: {

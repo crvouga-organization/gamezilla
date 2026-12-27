@@ -202,6 +202,8 @@ export async function buildHarnessClient(
     db = createSerialSqlClient(
       crashPoints.wrap(args.id, dbBundle.raw, dbBundle)
     );
+  } else if (crashPoints && args.faults) {
+    db = crashPoints.wrap(args.id, dbBundle.serial, dbBundle, args.faults);
   }
   const lifecycle = createControllableLifecycle({
     foreground: true,

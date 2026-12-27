@@ -55,6 +55,30 @@ test('a fault sweep reaches the selected port and each OPFS failure at open', as
   expect(report.failures).toEqual([]);
 });
 
+test('a sweep injects both OPFS faults when a survivor reopens saved work', async () => {
+  const base = await play([
+    { action: 'put', args: [{ tabId: 't0', key: 'a', value: '1' }] },
+    connect,
+    { action: 'killTab', args: ['t0'] },
+  ]);
+  const report = await exploreFaults({
+    target,
+    base,
+    phase: 'recovery',
+    maxReplays: 2,
+    limits: null,
+    expired: () => false,
+    observe: ({ checks }) => {
+      expect(checks['sql-client.owner-recovers']).toBe(1);
+      expect(checks['sql-client.writes-survive-failover']).toBe(1);
+    },
+  });
+  expect(report.complete).toBe(true);
+  expect(report.byFault['fillPool']?.fired).toBe(1);
+  expect(report.byFault['corruptStore']?.fired).toBe(1);
+  expect(report.failures).toEqual([]);
+});
+
 test('the owner must encounter the failure and the killed tab must have been connected', async () => {
   const { timeline } = await play([
     fill,

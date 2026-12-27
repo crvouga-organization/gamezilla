@@ -16,6 +16,7 @@ import {
   nextPick,
   pickBelow,
 } from '@product/game-scenarios-harness/draws';
+import { afterGameFault } from '@product/game-scenarios-harness/recovery';
 import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
 import fc from 'fast-check';
 import type { Match, MatchDoubt } from './matched-play';
@@ -23,6 +24,7 @@ import {
   going,
   newMatch,
   playMatched,
+  recoverMatch,
   retryMatched,
   tryMatched,
 } from './matched-play';
@@ -185,6 +187,25 @@ const MATCHED_FAULTS = {
   },
 } as const;
 
+function matchedInvariants<M>(): readonly SystemInvariant<Match<M>>[] {
+  return [
+    ...(['accepts', 'shows', 'refuses', 'revision'] as const).map((about) =>
+      invariantFor<M>(about)
+    ),
+    afterGameFault<Match<M>>({
+      id: 'matched-play.keeps-the-game-after-a-retry',
+      scope: 'a matched game after a stale move and any later play',
+      contract:
+        'The stored game keeps the accepted moves and deal after a retry, and an unfinished game still takes the next legal turn exactly once.',
+      basis:
+        'product/play/specs/matched-game-turns.feature and product/play/game-matchmaking-shared/tests/multiplayer-hands.test.ts',
+      evidence:
+        'the first wrong recorded move, deal revision, or disagreement with the referee after continued play',
+      check: recoverMatch,
+    }),
+  ];
+}
+
 export function matchedTarget<M>(
   game: RefereedGame<M>,
   registered: RegisteredGame,
@@ -210,6 +231,7 @@ export function matchedTarget<M>(
     faults: MATCHED_FAULTS,
     watchFaults: directFaults((match: Match<M>) => ({
       retryMove: {
+        phase: 'retry',
         choices: match.tried < AFTER_THE_END ? match.orders.length : 0,
         evidence: match.retries,
       },
@@ -233,9 +255,7 @@ export function matchedTarget<M>(
       ],
       actions: actionsOf(referee),
     }),
-    invariants: (['accepts', 'shows', 'refuses', 'revision'] as const).map(
-      (about) => invariantFor<M>(about)
-    ),
+    invariants: matchedInvariants<M>(),
     inputs: fc.nat({ max: 1_000 }),
     observe: ({ game: { outcome, revision }, note }) => ({
       outcome,

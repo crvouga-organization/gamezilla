@@ -1,4 +1,5 @@
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   ScenarioProbe,
   SystemDefinition,
@@ -39,7 +40,7 @@ import type { Parts } from './stage';
 import { nowOn, PRODUCTION_PARTS } from './stage';
 import { START_MS, startingPoint } from './starting-point';
 import type { Delivery, World } from './world';
-import { openWorld } from './world';
+import { canStopRetry, openWorld } from './world';
 
 const COMMAND_FAULTS: Readonly<Record<string, FaultSpec>> = {
   arrivesAgain: {
@@ -82,7 +83,7 @@ const COMMAND_FAULTS: Readonly<Record<string, FaultSpec>> = {
     boundary: 'server',
     level: 'harsh',
     contract:
-      'The platform can stop a worker whenever it waits for the database, and the app sends the request again.',
+      'The platform can stop a worker waiting for the database, including after a commit or on a retry. The app sends the request again.',
   },
   backgroundRoundStops: {
     fault: 'process-restart',
@@ -279,6 +280,36 @@ function within(
   });
 }
 
+function canArmWorkerStop(
+  { memory }: World,
+  { action, args }: ScenarioStep
+): boolean {
+  if (action !== COMMAND_STEPS.nextWorkerStops.name) return true;
+  return args[0] === 'retry'
+    ? canStopRetry(memory.next)
+    : memory.next.kind === 'none';
+}
+
+function watchCommandFaults(world: World) {
+  const armed = world.memory.next.kind !== 'none';
+  const finish = world.faults.watch(...Object.keys(COMMAND_FAULTS));
+  return () => {
+    for (const index of savesOf(world).keys())
+      world.faults.visit('arrivesAgain', [index], false, 'after');
+    const sites = finish();
+    if (!armed) return sites;
+    return Object.fromEntries(
+      Object.entries(sites).map(([name, choices]) => [
+        name,
+        choices.filter(
+          ({ fired, phase, placement }) =>
+            fired || phase === 'retry' || placement !== 'before'
+        ),
+      ])
+    );
+  };
+}
+
 export function everybodyTarget(scope: Scope = {}): SystemTarget<World> {
   const { parts = PRODUCTION_PARTS, leaver } = scope;
   return within(scope, {
@@ -320,15 +351,9 @@ export function everybodyTarget(scope: Scope = {}): SystemTarget<World> {
     }),
     overlapping: [...COMMANDS.keys()],
     faults: COMMAND_FAULTS,
-    watchFaults: (world) => {
-      const finish = world.faults.watch(...Object.keys(COMMAND_FAULTS));
-      return () => {
-        for (const index of savesOf(world).keys())
-          world.faults.visit('arrivesAgain', [index], false, 'after');
-        return finish();
-      };
-    },
+    watchFaults: watchCommandFaults,
     invariants: COMMAND_INVARIANTS,
+    enabled: canArmWorkerStop,
     accepts: acceptsStep,
     observe,
     settle: comeToRest,
@@ -365,6 +390,7 @@ export function rightsTarget(scope: Scope = {}): SystemTarget<World> {
     },
     watchFaults: watchProofs,
     invariants: RIGHTS_INVARIANTS,
+    settle: ({ surface }) => workInBackground(surface, NO_TROUBLE),
     accepts: acceptsStep,
     observe,
     maxSteps: 16,

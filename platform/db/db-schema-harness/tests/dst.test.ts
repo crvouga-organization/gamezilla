@@ -26,6 +26,7 @@ describe('distinguishing injected failures from unexpected errors', () => {
         attemptReconcile({ ...world, client }, 0, { kind: 'ambiguous-commit' })
       ).rejects.toThrow('unexpected transaction failure');
       await attemptReconcile(world, 0, { kind: 'fail', at: 999 });
+      expect(world.newestInterrupted).toBeNull();
       expect(world.outcome).toMatchObject({
         failed: false,
         fault: { kind: 'none' },
@@ -85,6 +86,53 @@ test('an older PostgreSQL build may refuse columns left by an ambiguous commit',
   }
 });
 
+test.each(['sqlite', 'postgres'] as const)(
+  '%s checks recovery when a fault interrupts the last schema change',
+  async (engine) => {
+    const target = RECONCILE_TARGET;
+    for (const action of [
+      'failReconcileStatement',
+      'dropReconcileConnection',
+      'loseReconcileCommitAnswer',
+    ]) {
+      const outcome = await replayScenario(
+        target,
+        {
+          target: target.id,
+          fidelity: 'in-process',
+          seed: 123,
+          input: {
+            engine,
+            mutations: [
+              {
+                kind: 'addColumn',
+                table: 0,
+                type: 'integer',
+                backfilled: true,
+              },
+              { kind: 'addIndex', table: 0, column: 1 },
+              { kind: 'addTable', unique: true },
+            ],
+          },
+          network: null,
+          decisions: null,
+          steps: [
+            { action: 'reconcile', args: [0, { kind: 'none' }] },
+            { action: 'deploy', args: [0] },
+            { action: 'write', args: [0] },
+            { action, args: [3, 1] },
+          ],
+        },
+        null
+      );
+      expect(outcome.failure).toBeNull();
+      expect(outcome.timeline.at(-1)?.sites?.[action]?.[0]?.fired).toBe(true);
+      expect(outcome.observed).toMatchObject({ failed: true, rows: 1 });
+      expect(outcome.checks['reconcile.retryRestoresSchemaAndRows']).toBe(1);
+    }
+  }
+);
+
 describe('production reconcilers under deterministic simulation', () => {
   test('postgres and sqlite hold every safety property across faults, rollbacks and mixed versions', async () => {
     for (const engine of ['postgres', 'sqlite'] as const) {
@@ -115,8 +163,13 @@ describe('production reconcilers under deterministic simulation', () => {
       expect(tally.applied).toBeGreaterThanOrEqual(6 * 24);
       for (const fault of ['fail', 'lose-connection', 'ambiguous-commit'])
         expect(tally.features.has(`state:fault=${fault}`)).toBe(true);
-      expect(Object.keys(tally.checks)).toHaveLength(8);
-      for (const checked of Object.values(tally.checks))
+      const { 'reconcile.retryRestoresSchemaAndRows': settled, ...safety } =
+        tally.checks;
+      expect(settled).toBe(
+        tally.scenarios + tally.faultSearch.explored - tally.faultSearch.skipped
+      );
+      expect(Object.keys(safety)).toHaveLength(8);
+      for (const checked of Object.values(safety))
         expect(checked).toBe(tally.applied + tally.sweptSteps);
     }
   }, 120_000);

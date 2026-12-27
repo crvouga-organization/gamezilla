@@ -90,6 +90,39 @@ describe('an exploratory campaign', () => {
   });
 });
 
+test.each(EXPLORATION_STRATEGIES)(
+  'replays around a %s batch do not shrink the next one',
+  async (strategy) => {
+    const clock = { ms: 0 };
+    const subject = tallyTarget(null);
+    const target: ScenarioTarget = {
+      ...subject,
+      play: (...args) => {
+        clock.ms += 25;
+        return subject.play(...args);
+      },
+    };
+    const runs: number[] = [];
+    const { tallies } = await campaign([target], {
+      strategies: [...new Set([strategy, 'systematic', 'faults'] as const)],
+      batchMs: 1_000,
+      maxRuns: 100,
+      maxBatches: 4,
+      schedulesPerBase: 20,
+      budget: { ...BUDGET, now: () => clock.ms },
+      observe: (event) => {
+        if (event.type === 'started') runs.push(event.batch.runs);
+      },
+    });
+    expect(runs).toEqual([8, 40, 40, 40]);
+    const tally = tallies.get(target.id);
+    expect(tally?.searchMs).toBeGreaterThan(0);
+    expect(tally?.elapsedMs).toBe(
+      25 * ((tally?.scenarios ?? 0) + (tally?.shrinkScenarios ?? 0))
+    );
+  }
+);
+
 describe('what an exploratory campaign remembers', () => {
   test('a successful reordering seeds later mutations', async () => {
     const target = auctionTarget(null);

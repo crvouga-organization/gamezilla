@@ -3,13 +3,14 @@ import { assert } from '@platform/assert-shared/singleton';
 import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-server/emulates-postgres-test-client';
 import { readPostgresCatalog } from '@platform/db-schema-postgres-shared/catalog';
 import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import type { IntrospectedCatalog } from '@platform/db-schema-shared/types';
 import { readSqliteCatalog } from '@platform/db-schema-sqlite-shared/catalog';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
-import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
-  PostgresSqlClient,
-  SqlClient,
-} from '@platform/sql-client-shared/interface';
+  SystemDefinition,
+  SystemInvariant,
+} from '@platform/deterministic-scenario-shared/system-definition';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
@@ -24,6 +25,7 @@ import {
   faultyClient,
 } from './fault-client';
 import { insertRow, selectColumns } from './probe-statements';
+import { recoveryInvariant } from './reconcile-recovery';
 import type {
   CatalogFacts,
   ColumnFacts,
@@ -44,41 +46,8 @@ import {
 } from './reconcile-world-properties';
 import { buildChain, type ChainVersion, type Mutation } from './schema-chain';
 
-function tableNames(chain: readonly ChainVersion[]): readonly string[] {
-  const last = chain.at(-1);
-  return last === undefined ? [] : last.tables.map((table) => table.name);
-}
-
-async function introspectPostgres(
-  client: PostgresSqlClient,
-  chain: readonly ChainVersion[]
-): Promise<CatalogFacts> {
-  const last = present(chain.at(-1), 'last chain version');
-  const catalog = await readPostgresCatalog(client, last.schema._declared);
-  return toFacts(catalog.tables, catalog.indexes);
-}
-
-async function introspectSqlite(
-  client: SqlClient,
-  chain: readonly ChainVersion[]
-): Promise<CatalogFacts> {
-  const catalog = await readSqliteCatalog(client, new Set(tableNames(chain)));
-  return toFacts(catalog.tables, catalog.indexes);
-}
-
-function toFacts(
-  tables: ReadonlyMap<
-    string,
-    {
-      readonly columns: readonly {
-        readonly name: string;
-        readonly type: string;
-        readonly physical: string;
-      }[];
-    }
-  >,
-  indexes: readonly { readonly name: string; readonly invalid?: boolean }[]
-): CatalogFacts {
+function toFacts(catalog: IntrospectedCatalog) {
+  const { tables, indexes } = catalog;
   const out = new Map<string, ColumnFacts>();
   for (const [name, table] of tables) {
     out.set(
@@ -92,6 +61,7 @@ function toFacts(
     );
   }
   return {
+    catalog,
     tables: out,
     indexes: new Set(
       indexes.filter((ix) => ix.invalid !== true).map((ix) => ix.name)
@@ -99,43 +69,44 @@ function toFacts(
   };
 }
 
+async function openDatabase(engine: EngineName, latest: ChainVersion) {
+  if (engine === 'postgres') {
+    const bundle = await createEmulatesPostgresTestClient('dst_world');
+    const client = bundle.sqlClient;
+    return {
+      client,
+      read: () => readPostgresCatalog(client, latest.schema._declared),
+      dispose: () => bundle.close(),
+    };
+  }
+  const client = SqlClientImplBunSqlite.openMemory();
+  await client.connect();
+  const names = new Set(latest.tables.map(({ name }) => name));
+  return {
+    client,
+    read: () => readSqliteCatalog(client, names),
+    dispose: () => client.disconnect(),
+  };
+}
+
 export async function openWorld(args: WorldArgs): Promise<World> {
   const chain = buildChain(args.mutations);
   const controller = createFaultController();
-  if (args.engine === 'postgres') {
-    const bundle = await createEmulatesPostgresTestClient('dst_world');
-    const base = bundle.sqlClient;
-    const client = faultyClient(base, controller);
-    const introspect = () => introspectPostgres(base, chain);
-    return {
-      engine: 'postgres',
-      chain,
-      controller,
-      client,
-      introspect,
-      reconciled: new Set(),
-      deployed: new Set(),
-      acked: new Map(),
-      dispose: () => bundle.close(),
-      nextRow: 0,
-      previous: { tables: new Map(), indexes: new Set() },
-      outcome: null,
-      secondRunStatements: null,
-      readFailure: null,
-    };
-  }
-  const base = SqlClientImplBunSqlite.openMemory();
-  await base.connect();
+  const db = await openDatabase(
+    args.engine,
+    present(chain.at(-1), 'last chain version')
+  );
   return {
-    engine: 'sqlite',
+    engine: args.engine,
     chain,
     controller,
-    client: faultyClient(base, controller),
-    introspect: () => introspectSqlite(base, chain),
+    client: faultyClient(db.client, controller),
+    introspect: async () => toFacts(await db.read()),
     reconciled: new Set(),
     deployed: new Set(),
     acked: new Map(),
-    dispose: () => base.disconnect(),
+    dispose: db.dispose,
+    newestInterrupted: null,
     nextRow: 0,
     previous: { tables: new Map(), indexes: new Set() },
     outcome: null,
@@ -223,6 +194,8 @@ export async function attemptReconcile(
   const statements = [...s.controller.statements];
   const { committed, commits } = s.controller;
   const injected = s.controller.injected;
+  if (injected)
+    s.newestInterrupted = Math.max(s.newestInterrupted ?? version, version);
   const after = await s.introspect();
   s.secondRunStatements = null;
   if (!failed) {
@@ -407,8 +380,7 @@ export const reconcileWorld = defineSystem({
   properties: SAFETY_RULES.map(([property]) => property),
 });
 
-export const RECONCILE_TARGET = systemTarget<World>({
-  id: 'storage/reconcile',
+const DEFINITION: Omit<SystemDefinition<World>, 'id' | 'invariants'> = {
   title: 'Deploy and roll back versions against the same schema',
   domain: 'persistence',
   sources: [
@@ -429,6 +401,7 @@ export const RECONCILE_TARGET = systemTarget<World>({
         return Array.from({ length: count }, (_, i) => ({
           args: [result?.version ?? 0, i + 1],
           placement: 'replace' as const,
+          ...(kind === 'ambiguous-commit' && { phase: 'before-ack' as const }),
           fired:
             result?.fault.kind === kind &&
             'at' in result.fault &&
@@ -469,7 +442,19 @@ export const RECONCILE_TARGET = systemTarget<World>({
         'The database can commit without the caller receiving the answer.',
     },
   },
-  invariants: SAFETY_RULES.map(([property, contract]) => ({
+  observe: ({ engine, deployed, reconciled, acked, outcome }) => ({
+    engine,
+    deployed: deployed.size,
+    reconciled: reconciled.size,
+    rows: acked.size,
+    fault: outcome?.fault.kind ?? null,
+    failed: outcome?.failed ?? false,
+  }),
+  maxSteps: 24,
+};
+
+const STEP_INVARIANTS: readonly SystemInvariant<World>[] = SAFETY_RULES.map(
+  ([property, contract]) => ({
     id: `reconcile.${property.name}`,
     property: property.name,
     contract,
@@ -483,17 +468,21 @@ export const RECONCILE_TARGET = systemTarget<World>({
     basis: 'platform/db/db-schema-harness/formal/assurance-case.json',
     needs: [],
     trust: 'proven',
-  })),
-  observe: ({ engine, deployed, reconciled, acked, outcome }) => ({
-    engine,
-    deployed: deployed.size,
-    reconciled: reconciled.size,
-    rows: acked.size,
-    fault: outcome?.fault.kind ?? null,
-    failed: outcome?.failed ?? false,
-  }),
-  maxSteps: 24,
-});
+  })
+);
+
+export function reconcileTarget(id: string, retry: typeof reconcileOnce) {
+  return systemTarget<World>({
+    ...DEFINITION,
+    id,
+    invariants: [...STEP_INVARIANTS, recoveryInvariant(retry)],
+  });
+}
+
+export const RECONCILE_TARGET = reconcileTarget(
+  'storage/reconcile',
+  reconcileOnce
+);
 
 function mutationArb(): fc.Arbitrary<Mutation> {
   return fc.oneof(

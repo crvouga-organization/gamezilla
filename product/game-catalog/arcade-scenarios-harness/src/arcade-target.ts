@@ -12,7 +12,7 @@ import { ARCADE_ACTIONS, going } from './arcade-actions';
 import type { ArcadeLaw } from './arcade-invariants';
 import { ARCADE_INVARIANTS } from './arcade-invariants';
 import type { ArcadeFault, ArcadeMatch } from './arcade-match';
-import { openMatch } from './arcade-match';
+import { openMatch, settleMatch } from './arcade-match';
 import { arcadeOptions, MATCH_INPUTS, matchChoice } from './arcade-words';
 
 export type ArcadeVariation = {
@@ -37,6 +37,14 @@ const MATCH_FAULTS = {
       'A server can restart from a saved snapshot with inputs still pending.',
   },
 } as const;
+
+const watchMatchFaults = directFaults((match: ArcadeMatch) => ({
+  duplicateInput: {
+    choices: going(match) ? match.pending.length : 0,
+    evidence: match.duplicateInputs,
+  },
+  resume: { choices: going(match), evidence: match.twin },
+}));
 
 function observeMatch(match: ArcadeMatch) {
   return {
@@ -75,13 +83,7 @@ export function arcadeTarget(
       'fault-injection',
     ],
     faults: MATCH_FAULTS,
-    watchFaults: directFaults((match: ArcadeMatch) => ({
-      duplicateInput: {
-        choices: going(match) ? match.pending.length : 0,
-        evidence: match.duplicateInputs,
-      },
-      resume: { choices: going(match), evidence: match.twin },
-    })),
+    watchFaults: watchMatchFaults,
     simulation:
       'Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.',
     system: defineSystem<ArcadeMatch, unknown>({
@@ -108,6 +110,7 @@ export function arcadeTarget(
     ],
     inputs: MATCH_INPUTS,
     observe: observeMatch,
+    settle: ({ surface }) => settleMatch(surface),
     maxSteps: 20,
   });
 }

@@ -439,6 +439,7 @@
       "product/developer-tools/scenario-player-harness": {
         "entry": [
           "scripts/replay-player.ts",
+          "scripts/sweep-player.ts",
           "tests/loud-player.ts"
         ]
       },

@@ -21,6 +21,7 @@ import {
   REQUEST_LOSSES,
   type RequestRecorder,
   type RequestTrouble,
+  requestChoice,
 } from './request-faults';
 import type { SimulatedSocket } from './simulated-socket';
 import {
@@ -36,16 +37,13 @@ function publisherFaults(faults: RequestRecorder) {
   return {
     arm(action: RequestTrouble, at?: number) {
       const slot = createFaultSlot<RequestTrouble>(faults);
-      slot.expect(action, { action }, at);
+      slot.expect(action, requestChoice(action), at);
       armed.push(slot);
     },
     take() {
       const slot = armed.at(-1);
       if (faults.visitCaller('publisher', slot !== undefined)) {
-        empty.offer(
-          'publish',
-          REQUEST_LOSSES.map((action) => ({ action }))
-        );
+        empty.offer('publish', REQUEST_LOSSES.map(requestChoice));
       }
       const taken = slot?.take();
       if (taken) armed.pop();

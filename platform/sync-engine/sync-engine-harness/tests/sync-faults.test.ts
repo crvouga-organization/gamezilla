@@ -111,6 +111,57 @@ test('storage damage requires a matching row and a failed open cannot confirm a 
   ]);
 });
 
+test('a full disk leaves a commit crash armed for the next pending save', async () => {
+  const crash = {
+    action: 'armCrashAt',
+    args: ['c0', 'afterNextLocalWriteCommit'],
+  };
+  const full = { action: 'armStoragePressure', args: ['c0', 'sqliteFull'] };
+  const pending = {
+    clientId: 'c0',
+    mutation: 'pendingNote',
+    args: { id: 'n0', body: 'pending' },
+    pending: true,
+  };
+  const timeline = await run([
+    crash,
+    full,
+    WRITE,
+    { action: 'domain', args: [pending] },
+  ]);
+  expect(timeline.map(hits)).toEqual([[], [], [full], [crash]]);
+  expect(
+    timeline[2]?.sites?.['armCrashAt']?.some(
+      (site) => site.phase === 'after-commit'
+    )
+  ).toBe(false);
+});
+
+test('a delayed upload can crash the writer before acknowledgment only if it is still running', async () => {
+  const crash = {
+    action: 'armCrashAt',
+    args: ['c0', 'afterNextMutationsPostAccepted'],
+  };
+  for (const stopped of [false, true]) {
+    const timeline = await run([
+      { action: 'setFaults', args: ['c0', 'sync', 'slow'] },
+      crash,
+      WRITE,
+      ...(stopped ? [{ action: 'crash', args: ['c0'] }] : []),
+      { action: 'elapse', args: [2500] },
+    ]);
+    const arrival = timeline.at(-1);
+    expect(arrival?.changed).toContain('decided');
+    expect(arrival?.changed.includes('devices')).toBe(!stopped);
+    const sites = arrival?.sites?.['armCrashAt']?.filter(
+      (site) => site.phase === 'before-ack'
+    );
+    expect(sites).toMatchObject(
+      stopped ? [] : [{ args: crash.args, fired: true }]
+    );
+  }
+});
+
 test('network and version controls fire only on the affected request or push', async () => {
   for (const fault of [
     { action: 'protocolCut', args: ['c0'] },

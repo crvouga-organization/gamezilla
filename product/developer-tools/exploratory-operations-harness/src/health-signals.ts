@@ -177,14 +177,27 @@ function faultGaps(
   lately: (target: string, feature: string) => boolean
 ): readonly string[] {
   return targets.flatMap((target) => {
-    const { missing, withoutWork, unmonitored, unreached, notFired, unswept } =
-      faultCoverage(target, (feature) => lately(target.id, feature));
+    const {
+      missing,
+      withoutWork,
+      unmonitored,
+      unreached,
+      notFired,
+      unswept,
+      unsweptPhases,
+      uncheckedRecovery,
+    } = faultCoverage(target, (feature) => lately(target.id, feature));
     return [
       ...missing.map((name) => `${target.id} ${name} (unused)`),
       ...unmonitored.map((name) => `${target.id} ${name} (no monitor)`),
       ...unreached.map((name) => `${target.id} ${name} (no site reached)`),
       ...notFired.map((name) => `${target.id} ${name} (never fired)`),
-      ...unswept.map((name) => `${target.id} ${name} (no confirmed sweep)`),
+      ...[...unswept, ...unsweptPhases].map(
+        (name) => `${target.id} ${name} (no confirmed sweep)`
+      ),
+      ...uncheckedRecovery.map(
+        (name) => `${target.id} ${name} (no checked recovery)`
+      ),
       ...withoutWork.map(
         (name) => `${target.id} ${name} (no following command)`
       ),

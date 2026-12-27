@@ -61,6 +61,16 @@ async function checkSweep(target: ScenarioTarget, ...steps: ScenarioStep[]) {
   expect(report.complete).toBe(true);
   expect(Object.keys(report.byFault).sort()).toEqual(faultNames(target));
   expect(report.fired).toBe(report.candidates);
+  expect(report.byPhase).toContainEqual(
+    expect.objectContaining({
+      action: 'answerIsLost',
+      phase: 'before-ack',
+      unconfirmed: 0,
+    })
+  );
+  expect(
+    report.byPhase.find((row) => row.action === 'answerIsLost')?.fired
+  ).toBeGreaterThan(0);
 }
 
 test('all broadcast faults replay at their recorded sites, including initial and renewed connections', async () => {

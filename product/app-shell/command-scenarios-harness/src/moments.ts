@@ -6,7 +6,7 @@ import {
   scheduleOn,
 } from '@platform/storage-scenarios-harness/postgres-cluster';
 import { isUnfinished } from './commands';
-import type { Change, Contents, Trace, Trouble } from './database';
+import type { Change, Contents, Probe, Trace, Trouble } from './database';
 import { changesBetween, NO_TROUBLE } from './database';
 import { peopleInvolved, peopleLinkedWith, peopleNamedIn } from './people';
 import type { Answer, Verdict, Verdicts } from './product-server';
@@ -29,7 +29,7 @@ import {
   unlikeEveryOrder,
 } from './undisturbed';
 import type { Delivery, NextTrouble, World } from './world';
-import { requestFor } from './world';
+import { requestFor, troubleFor } from './world';
 
 export type Reaction = {
   readonly delivery: Delivery;
@@ -67,17 +67,12 @@ const NOBODY_ANSWERED: Answer = {
 async function sendAlone(
   world: World,
   delivery: Delivery,
-  trouble?: Trouble
+  probe?: Probe,
+  trouble: Trouble = NO_TROUBLE
 ): Promise<Outcome<Answer>> {
   const { stage } = world;
-  const probe =
-    trouble === undefined
-      ? {}
-      : { probe: { recorder: world.faults, background: false } };
-  return onStage(
-    world,
-    { stage, trouble: trouble ?? NO_TROUBLE, ...probe },
-    (service) => service.ask(requestFor(world, delivery))
+  return onStage(world, { stage, trouble, probe }, (service) =>
+    service.ask(requestFor(world, delivery))
   );
 }
 
@@ -170,11 +165,12 @@ const isFinal = (reply: Reply): reply is Answer =>
 async function repeatUntilAnswered(
   world: World,
   delivery: Delivery,
-  first: Reply
+  first: Reply,
+  probe?: Probe
 ): Promise<Reaction> {
   let reply = first;
   for (let tries = 1; tries < MOST_TRIES && !isFinal(reply); tries += 1)
-    reply = (await sendAlone(world, delivery)).value;
+    reply = (await sendAlone(world, delivery, probe)).value;
   const answer = reply ?? NOBODY_ANSWERED;
   return { delivery, answer, verdicts: verdictsIn(answer) };
 }
@@ -384,21 +380,15 @@ async function remember(
   await stage.session.advanceTime(BETWEEN_SAVES_MS);
 }
 
-function troubleFor(
-  { memory }: World,
-  deliveries: readonly Delivery[]
-): NextTrouble {
-  if (deliveries.length > 1) return NO_TROUBLE;
-  const { next } = memory;
-  memory.next = NO_TROUBLE;
-  return next;
-}
-
 async function repliesTo(
   world: World,
   sent: readonly Delivery[],
   trouble: NextTrouble
-): Promise<{ readonly replies: readonly Reply[]; readonly struck: boolean }> {
+): Promise<{
+  readonly replies: readonly Reply[];
+  readonly struck: boolean;
+  readonly retry?: Probe;
+}> {
   const [first, ...others] = sent;
   if (others.length === 0 || trouble.kind === 'arrives twice')
     world.faults.visit(
@@ -411,12 +401,21 @@ async function repliesTo(
       replies: await sendAtOnce(world, sent),
       struck: trouble.kind === 'arrives twice',
     };
+  const retry = { armed: trouble.stopOnRetry === true, reached: false };
+  const probe = { recorder: world.faults, background: false, retry };
   const { value, struck } = await sendAlone(
     world,
     present(first, 'a delivery'),
+    probe,
     trouble
   );
-  return { replies: [value], struck };
+  return {
+    replies: [value],
+    struck,
+    ...(struck && !retry.reached
+      ? { retry: { ...probe, resending: true } }
+      : {}),
+  };
 }
 
 export async function send(
@@ -433,11 +432,11 @@ export async function send(
     trouble.kind === 'arrives twice'
       ? [...deliveries, ...deliveries]
       : deliveries;
-  const { replies, struck } = await repliesTo(world, sent, trouble);
+  const { replies, struck, retry } = await repliesTo(world, sent, trouble);
   const reactions: Reaction[] = [];
   for (const [index, delivery] of sent.entries())
     reactions.push(
-      await repeatUntilAnswered(world, delivery, replies[index] ?? null)
+      await repeatUntilAnswered(world, delivery, replies[index] ?? null, retry)
     );
   await remember(world, {
     kind: 'saves',

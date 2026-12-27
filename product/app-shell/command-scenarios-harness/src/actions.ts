@@ -24,7 +24,13 @@ import { exampleFrom, isWellFormed } from './recipes';
 import { hasRight, LEAVING } from './rights';
 import { nowOn } from './stage';
 import type { Asked, Delivery, FieldChange, NextTrouble, World } from './world';
-import { deviceNamed, envelopeFor, isFieldChange, signInOf } from './world';
+import {
+  canStopRetry,
+  deviceNamed,
+  envelopeFor,
+  isFieldChange,
+  signInOf,
+} from './world';
 
 const travelsAlone = ({ name }: Envelope): boolean =>
   commandNamed(name).needsConnection;
@@ -346,20 +352,15 @@ function nextCommit(
   });
 }
 
-function nextAt(
-  name: string,
-  kind: 'statement refused' | 'worker stops'
-): Action<World, [number]> {
-  return defineAction<World, [number]>({
-    name,
-    weight: FAULT_WEIGHT,
-    enabled: isCalm,
-    sample: () => (rng) => [between(rng, 1, LAST_STATEMENT)],
-    act: ({ memory }, at) => {
-      memory.next = { kind, at };
-    },
-  });
-}
+const nextStatementMeetsDeadlock = defineAction<World, [number]>({
+  name: 'nextStatementMeetsDeadlock',
+  weight: FAULT_WEIGHT,
+  enabled: isCalm,
+  sample: () => (rng) => [between(rng, 1, LAST_STATEMENT)],
+  act: ({ memory }, at) => {
+    memory.next = { kind: 'statement refused', at };
+  },
+});
 
 export const savesOf = ({ moments }: World): readonly Delivery[] =>
   moments.flatMap(({ kind, reactions }) =>
@@ -387,7 +388,26 @@ const backgroundRoundStops = defineAction<World, [number]>({
   act: (world, at) => workInBackground(world, { kind: 'worker stops', at }),
 });
 
-const nextWorkerStops = nextAt('nextWorkerStops', 'worker stops');
+const nextWorkerStops = defineAction<
+  World,
+  [number, 'after-commit'?] | ['retry']
+>({
+  name: 'nextWorkerStops',
+  weight: (world) => (isCalm(world) ? FAULT_WEIGHT : 0),
+  sample: () => (rng) => [between(rng, 1, LAST_STATEMENT)],
+  act: ({ memory }, ...[at, phase]) => {
+    if (at === 'retry') {
+      assert.ok(canStopRetry(memory.next), 'a retry follows a save fault');
+      memory.next = { ...memory.next, stopOnRetry: true };
+      return;
+    }
+    memory.next = {
+      kind: 'worker stops',
+      at,
+      afterCommit: phase === 'after-commit',
+    };
+  },
+});
 
 export const COMMAND_STEPS = {
   commands: commandActions(mostlyThoseWhoMay),
@@ -400,10 +420,7 @@ export const COMMAND_STEPS = {
   }),
   nextAnswerIsLost: nextCommit('nextAnswerIsLost', 'commit answer lost'),
   nextCommitIsRefused: nextCommit('nextCommitIsRefused', 'commit refused'),
-  nextStatementMeetsDeadlock: nextAt(
-    'nextStatementMeetsDeadlock',
-    'statement refused'
-  ),
+  nextStatementMeetsDeadlock,
 };
 
 export const FAULT_ACTIONS: readonly CatalogAction<World>[] = [
@@ -510,7 +527,14 @@ const ACCEPTS: ReadonlyMap<string, Accepts> = new Map([
   ['nextAnswerIsLost', (args) => args.length === 0 || isPlace(args)],
   ['nextCommitIsRefused', (args) => args.length === 0 || isPlace(args)],
   ['nextStatementMeetsDeadlock', isPlace],
-  ['nextWorkerStops', isPlace],
+  [
+    'nextWorkerStops',
+    (args) =>
+      (args.length === 1 && args[0] === 'retry') ||
+      (isPlace(args) &&
+        (args.length === 1 ||
+          (args.length === 2 && args[1] === 'after-commit'))),
+  ],
   ['backgroundRoundStops', isPlace],
   ['arrivesAgain', ([index]) => isCount(index)],
   ['asksAfterSigningIn', isPrivateRequest],

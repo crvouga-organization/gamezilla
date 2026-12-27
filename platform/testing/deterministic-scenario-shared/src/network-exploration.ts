@@ -72,11 +72,14 @@ function ordinary(decision: NetworkDecision, latency: number | null): boolean {
 
 export function delivered(
   outcome: ScenarioOutcome,
-  pick: NetworkPick,
-  message: number
+  base: Scenario,
+  { at, pick, message }: DeliveryChange
 ): boolean {
+  const span = outcome.timeline[at]?.messages;
+  if (!span || message < span.from || message >= span.to) return false;
   const send = outcome.decisions.sent[message];
   return (
+    outcome.scenario.steps[at] === base.steps[at] &&
     send !== undefined &&
     send.link === pick.link &&
     send.nth === pick.nth &&

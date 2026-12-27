@@ -20,6 +20,7 @@ import {
   UNDO_INVARIANT,
 } from './table-invariants';
 import { seatEveryone, TABLE_INPUTS, tableInput } from './table-opening';
+import { TABLE_RECOVERY } from './table-recovery';
 import type { TableFault } from './table-room';
 
 const NO_FAULT: TableFault = {};
@@ -50,6 +51,7 @@ function invariantsFor(
   return [
     ...(rules.hands === undefined ? [] : [HAND_INVARIANT]),
     ...TURN_INVARIANTS,
+    TABLE_RECOVERY,
     ...(secret ? [SECRET_INVARIANT] : []),
     ...(capabilities['vs-bot'] === undefined ? [] : [BOT_INVARIANT]),
     ...(undoable ? [UNDO_INVARIANT] : []),
@@ -72,6 +74,7 @@ function actionsFor(game: TurnHarnessGame) {
 const tableFaults = directFaults((table: Table) => ({
   restart: { choices: table.devices.size + 1, evidence: table.restarts },
   retryMove: {
+    phase: 'retry',
     choices: table.latest !== null,
     evidence: table.attempts.at(-1),
   },

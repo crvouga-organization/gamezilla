@@ -2,7 +2,12 @@ import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { anyPick, chosen } from '@product/game-scenarios-harness/draws';
 import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import type { AcceptedInputs, QueuedInput, Refusal } from './accepted-inputs';
-import { countedInputs, objectionsTo, waitingInputs } from './accepted-inputs';
+import {
+  acknowledgesEveryPlayer,
+  countedInputs,
+  objectionsTo,
+  waitingInputs,
+} from './accepted-inputs';
 
 type Position = readonly QueuedInput[];
 
@@ -23,6 +28,7 @@ export type QueueChoice = AcceptedInputs['limits'];
 export type QueueRule =
   | 'inputs-are-taken-by-the-rules'
   | 'taken-inputs-count-once-in-order'
+  | 'drained-inputs-are-acknowledged'
   | 'overtaken-inputs-free-their-room';
 
 type Breach = { readonly claim: string; readonly evidence: string };
@@ -205,17 +211,53 @@ const sendImpossible = defineAction<InputQueue, [number, number, number]>({
   },
 });
 
+function advanceQueue(queue: InputQueue, ticks: number): void {
+  for (let count = 0; count < ticks; count += 1) {
+    queue.server.advanceTicks(1);
+    queue.accepted.now++;
+    compareWithTheRules(queue);
+  }
+}
+
+export function drainQueue(queue: InputQueue): void {
+  const { accepted, server } = queue;
+  const through = Math.max(
+    accepted.now,
+    ...accepted.inputs.map(({ tick }) => tick)
+  );
+  advanceQueue(queue, through - accepted.now);
+  const expected = new Map(
+    countedInputs(accepted).map(({ playerId, sequence }) => [
+      playerId,
+      sequence,
+    ])
+  );
+  const { tick, acknowledged } = server.snapshot();
+  const pending = PLAYERS.map((player) => server.pendingFor(player));
+  if (
+    tick !== through ||
+    pending.some((count) => count !== 0) ||
+    !acknowledgesEveryPlayer(acknowledged, expected)
+  )
+    report(queue, 'drained-inputs-are-acknowledged', {
+      claim: 'the drained queue lost track of the last input that counted',
+      evidence: JSON.stringify({
+        through,
+        tick,
+        pending,
+        acknowledged,
+        expected: Object.fromEntries(expected),
+      }),
+    });
+}
+
 const run = defineAction<InputQueue, [number]>({
   name: 'run',
   enabled: going,
   weight: 3,
   sample: () => (rng) => [1 + (anyPick(rng) % MOST_TICKS)],
   act: (queue, ticks) => {
-    for (let count = 0; count < ticks; count += 1) {
-      queue.server.advanceTicks(1);
-      queue.accepted.now = queue.server.committedTick();
-      compareWithTheRules(queue);
-    }
+    advanceQueue(queue, ticks);
     queue.note = 'ran';
   },
 });

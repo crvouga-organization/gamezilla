@@ -4,7 +4,10 @@ import { test } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { present } from '@platform/assert-shared/present';
 import { wallTimers } from '@platform/clock-shared/wall';
-import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
+import {
+  exploreFaults,
+  FAULT_PHASES,
+} from '@platform/deterministic-scenario-shared/fault-exploration';
 import {
   replayScenario,
   scenarioReplay,
@@ -25,6 +28,14 @@ const REQUEST = z.object({
   only: z.string().optional(),
   pairs: z.boolean(),
   races: z.boolean().default(false),
+  deadlines: z.boolean().default(false),
+  phase: z.enum(FAULT_PHASES).optional(),
+  second: z
+    .object({
+      only: z.string().optional(),
+      phase: z.enum(FAULT_PHASES).optional(),
+    })
+    .optional(),
 });
 
 test('sweeps fault placements in a passing recording', async () => {
@@ -47,6 +58,9 @@ test('sweeps fault placements in a passing recording', async () => {
     only,
     pairs: request.pairs,
     races: request.races,
+    deadlines: request.deadlines,
+    phase: request.phase,
+    second: request.second,
     expired: () => false,
   });
   const failed = base.failure === null ? failures : [base];

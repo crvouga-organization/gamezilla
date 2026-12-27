@@ -34,10 +34,10 @@ import {
 import type { ExploratoryFinding } from './exploratory-finding';
 import type { InvestigationBudget } from './investigate';
 import { auditDeterminism, investigate, timeIsUp } from './investigate';
-import { exploreSchedules } from './schedule-exploration';
+import { exploreDeadlines, exploreSchedules } from './schedule-exploration';
 import { keepingSteps } from './step-removal';
 import type { ExplorationPlan, ExplorationStrategy } from './strategies';
-import { planExploration } from './strategies';
+import { planExploration, type SearchBase, targetOffers } from './strategies';
 
 export type PlannedBatch = {
   readonly target: string;
@@ -247,26 +247,27 @@ function countFaults(tally: TargetTally, report: FaultReport) {
     'explored',
     'skipped',
     'fired',
+    'recovered',
     'unconfirmed',
   ] as const)
     tally.faultSearch[key] += report[key];
-  for (const [feature, count] of [
-    ['race:after-fault', report.confirmedRaces],
-    ['sweep:fault-pair', report.confirmedPairs],
-  ] as const)
+  const note = (feature: string, count: number) => {
     if (count > 0)
       tally.features.set(feature, (tally.features.get(feature) ?? 0) + count);
+  };
+  note('race:after-fault', report.confirmedRaces);
+  note('deadline:after-fault', report.confirmedDeadlines);
+  note('sweep:fault-pair', report.confirmedPairs);
+  note('sweep:timed-pair', report.confirmedTimedPairs);
+  for (const { action, phase, fired, recovered } of report.byPhase) {
+    note(`swept:${action}@${phase}`, fired);
+    note(`recovered:${action}@${phase}`, recovered);
+  }
   for (const [name, counts] of Object.entries(report.byFault)) {
-    if (!counts.fired || name === 'network') continue;
-    const feature = `swept:${name}`;
-    tally.features.set(
-      feature,
-      (tally.features.get(feature) ?? 0) + counts.fired
-    );
+    note(`swept:${name}`, counts.fired);
+    note(`recovered:${name}`, counts.recovered);
   }
 }
-
-type SearchBase = { readonly base: ScenarioOutcome; readonly only?: string };
 
 function searches(
   request: ExploratoryCampaignRequest,
@@ -277,46 +278,22 @@ function searches(
   const bases = worthRepeating(report);
   if (report.plan.strategy === 'systematic')
     return bases.slice(0, SCHEDULE_BASES).map((base) => ({ base }));
-  if (
-    !request.strategies.includes('faults') ||
-    request.schedulesPerBase <= 0 ||
-    target.maxSteps < 2
-  )
+  if (!request.strategies.includes('faults') || request.schedulesPerBase <= 0)
     return [];
-  const needed = new Set(
-    target.actions.flatMap(({ name, fault }) =>
-      fault && !tally.features.has(`swept:${name}`) ? [name] : []
-    )
-  );
-  return targetOffers(bases, needed, request.schedulesPerBase);
-}
-
-function targetOffers(
-  bases: readonly ScenarioOutcome[],
-  needed: Set<string>,
-  limit: number
-) {
-  const pending: SearchBase[] = [];
-  let used = 0;
-  for (const base of bases.toSorted(
-    (a, b) => a.timeline.length - b.timeline.length
-  )) {
-    if (needed.size === 0 || used >= SCHEDULE_BASES) break;
-    let attempts = 0;
-    for (const name of needed) {
-      if (
-        !base.timeline.some((entry) =>
-          entry.sites?.[name]?.some((site) => !site.fired)
-        )
+  return targetOffers(
+    bases,
+    new Set(
+      target.actions.flatMap(({ name, fault }) =>
+        fault && target.maxSteps >= 2 ? [name] : []
       )
-        continue;
-      pending.push({ base, only: name });
-      needed.delete(name);
-      if (++attempts >= limit) break;
+    ),
+    tally.features,
+    {
+      perBase: request.schedulesPerBase,
+      maxBases: SCHEDULE_BASES,
+      network: target,
     }
-    if (attempts > 0) used++;
-  }
-  return pending;
+  );
 }
 
 async function probeFault(
@@ -336,11 +313,52 @@ async function probeFault(
   return report.candidates === 0 ? exploreFaults(search) : report;
 }
 
+async function systematicSearch(
+  request: ExploratoryCampaignRequest,
+  state: ExploratoryCampaignState,
+  options: Pick<FaultSearch, 'target' | 'expired' | 'limits' | 'base'>,
+  tally: TargetTally
+) {
+  const { base } = options;
+  const total = request.schedulesPerBase;
+  const faults =
+    request.strategies.includes('faults') && base.scenario.steps.length > 0;
+  const deadlines = await exploreDeadlines({
+    ...options,
+    maxReplays: Math.floor(total / 3),
+    observe: (outcome) => rememberReplay(state, tally, outcome, 'schedule'),
+  });
+  const remaining = total - deadlines.explored;
+  const schedules = await exploreSchedules({
+    ...options,
+    scenario: base.scenario,
+    deviations: 2,
+    maxSchedules: faults ? Math.ceil(remaining / 2) : remaining,
+    observe: (outcome) => rememberReplay(state, tally, outcome, 'schedule'),
+  });
+  tally.schedules += schedules.explored + deadlines.explored;
+  tally.independentSchedules += schedules.skippedAsIndependent;
+  const failures = [...schedules.failures, ...deadlines.failures];
+  if (faults && schedules.explored < remaining && !options.expired()) {
+    const report = await exploreFaults({
+      ...options,
+      maxReplays: remaining - schedules.explored,
+      deadlines: total >= 6,
+      pairs: total >= 6,
+      races: total >= 6 && request.strategies.includes('races'),
+      observe: (outcome) => rememberReplay(state, tally, outcome, 'fault'),
+    });
+    countFaults(tally, report);
+    failures.push(...report.failures);
+  }
+  return failures;
+}
+
 async function searchBase(
   request: ExploratoryCampaignRequest,
   state: ExploratoryCampaignState,
   target: ScenarioTarget,
-  { base, only }: SearchBase
+  { base, only, phase }: SearchBase
 ): Promise<readonly ScenarioOutcome[]> {
   const tally = tallyOf(state, target);
   const start = request.budget.now();
@@ -356,41 +374,23 @@ async function searchBase(
         ...options,
         base,
         only,
+        phase,
         maxReplays: 1,
         observe: (outcome) => rememberReplay(state, tally, outcome, 'fault'),
       },
       request.faultProbeSteps
     );
     countFaults(tally, report);
-    tally.elapsedMs += request.budget.now() - start;
+    tally.searchMs += request.budget.now() - start;
     return report.failures;
   }
-  const total = request.schedulesPerBase;
-  const faults =
-    request.strategies.includes('faults') && base.scenario.steps.length > 0;
-  const schedules = await exploreSchedules({
-    ...options,
-    scenario: base.scenario,
-    deviations: 2,
-    maxSchedules: faults ? Math.ceil(total / 2) : total,
-    observe: (outcome) => rememberReplay(state, tally, outcome, 'schedule'),
-  });
-  tally.schedules += schedules.explored;
-  tally.independentSchedules += schedules.skippedAsIndependent;
-  const failures = [...schedules.failures];
-  if (faults && schedules.explored < total && !options.expired()) {
-    const report = await exploreFaults({
-      ...options,
-      base,
-      maxReplays: total - schedules.explored,
-      pairs: total >= 6,
-      races: total >= 6 && request.strategies.includes('races'),
-      observe: (outcome) => rememberReplay(state, tally, outcome, 'fault'),
-    });
-    countFaults(tally, report);
-    failures.push(...report.failures);
-  }
-  tally.elapsedMs += request.budget.now() - start;
+  const failures = await systematicSearch(
+    request,
+    state,
+    { ...options, base },
+    tally
+  );
+  tally.searchMs += request.budget.now() - start;
   return failures;
 }
 

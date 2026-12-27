@@ -122,6 +122,7 @@ const watchLinks = directFaults((world: MatchmakingWorld) => {
       evidence: choices.filter(([link]) => link?.connected).length,
     },
     requestArrivesAgain: {
+      phase: 'retry',
       choices: retryRoutes(world),
       evidence: world.last.redelivered,
     },

@@ -222,6 +222,29 @@ test('a race that loses the original injection is unconfirmed even if its task r
   ]);
 });
 
+test('a send shifted into settlement cannot confirm a delivery race', async () => {
+  const original = auctionTarget(null);
+  const target = {
+    ...original,
+    networks: { ordinary: [duplicate] },
+    play: async (...args: Parameters<typeof original.play>) => {
+      const result = await original.play(...args);
+      if (!result.scenario.decisions?.schedule?.picks.length) return result;
+      const timeline = result.timeline.map((entry) => ({
+        ...entry,
+        messages: { from: 0, to: 0 },
+      }));
+      return { ...result, timeline };
+    },
+  };
+  const base = await replayScenario(target, BID_WHILE_CLOSING, null);
+  const report = await exploreFaults({ ...options, target, base, races: true });
+  expect(report.raced).toBeGreaterThan(0);
+  expect(report.confirmedRaces).toBe(0);
+  expect(report.unconfirmed).toBe(report.raced);
+  expect(report.fired).toBe(3);
+});
+
 test('one single, one pair and one race fit a three-replay budget when both are available', async () => {
   const target = {
     ...auctionTarget(null),

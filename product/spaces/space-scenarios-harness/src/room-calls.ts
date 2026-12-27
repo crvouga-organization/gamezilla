@@ -81,7 +81,7 @@ function choice(trouble: CallTrouble) {
     case 'fails':
       return { action: 'nextCallFails' };
     case 'loses its answer':
-      return { action: 'nextAnswerIsLost' };
+      return { action: 'nextAnswerIsLost', phase: 'before-ack' as const };
     case 'arrives late':
       return { action: 'nextCallIsLate', args: [trouble.ms] };
     case 'outlives the worker':

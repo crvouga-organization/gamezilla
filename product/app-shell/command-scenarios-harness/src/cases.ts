@@ -1,7 +1,7 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import { commandNamed, fieldsIn } from './commands';
-import type { Change, Trace } from './database';
+import { type Change, type Row, rowsOf, type Trace } from './database';
 import type { Moment } from './moments';
 import { isAlone } from './moments';
 import type { Device } from './people';
@@ -108,14 +108,6 @@ export const isOwnNote = (change: Change): boolean =>
 export const effectsIn = ({ changes }: Moment): readonly Change[] =>
   changes.filter((change) => !isOwnNote(change));
 
-function kindOf({ before, after }: Change): string {
-  if (after === null) return 'removed';
-  return before === null ? 'added' : 'changed';
-}
-
-export const toldOf = (effects: readonly Change[]): string =>
-  effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
-
 export type Case = {
   readonly moment: Moment;
   readonly device: Device;
@@ -221,3 +213,59 @@ function refusalProblem(found: Case, verdict: Verdict): Evidence {
     ? null
     : 'the stored refusal differs from the answer';
 }
+
+function issueWithNotice(
+  rows: readonly Row[],
+  clientId: string,
+  verdict: Verdict
+): Evidence {
+  const [notice] = rows;
+  if (rows.length !== 1 || !notice)
+    return `found ${String(rows.length)} refusal notices`;
+  if (notice['client_id'] !== clientId)
+    return `notice for ${String(notice['client_id'])} instead of ${clientId}`;
+  if (String(notice['acknowledged']) !== '0')
+    return 'already marked as acknowledged';
+  return notice['code'] === verdict.code &&
+    notice['message'] === verdict.message
+    ? null
+    : 'the refusal notice gives a different reason';
+}
+
+function missingNotice({ moments, stage, gone }: World): Breach {
+  const notices = rowsOf(stage.place.database, 'sync_engine_write_rejections');
+  const byCommand = Map.groupBy(
+    [...notices.values()].filter((row) => row['deleted_at'] === null),
+    (row) => row['mutation_id']
+  );
+  for (const moment of moments) {
+    if (moment.kind !== 'saves') continue;
+    const problem = firstProblem(moment, ({ envelope, device, verdict }) =>
+      verdict?.status === 'rejected' && !gone.has(device.person)
+        ? issueWithNotice(
+            byCommand.get(envelope.id) ?? [],
+            envelope.clientId,
+            verdict
+          )
+        : null
+    );
+    if (problem) return problem;
+  }
+  return null;
+}
+
+export const REFUSAL_NOTICES: CommandInvariant = {
+  id: 'commands.refusals-reach-the-sender',
+  domain: 'auth',
+  timing: 'settled',
+  needs: ['virtualTime'],
+  contract:
+    'After background work, each refused command still has one unacknowledged notice with the original reason on the device that sent it.',
+  guarantee: 'safety',
+  scope: 'refused commands from people whose accounts still exist',
+  severity: 'high',
+  evidence: 'the original verdict and the notice stored for the sending device',
+  basis: 'platform/sync-engine/specs/note-refused-edits.feature',
+  trust: 'proven',
+  ...inTheEnd('a refusal notice was lost or misdirected', missingNotice),
+};

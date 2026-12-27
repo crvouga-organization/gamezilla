@@ -36,10 +36,12 @@ const OUTAGES_AT_ONCE = 2;
 const API = '/api/';
 const ANY_REQUEST = `${API}*`;
 const CHANGES = '/api/mutations';
+const LOST_ANSWER = { phase: 'before-ack' } as const;
 
 type OutageSpec = FaultSpec & {
   readonly name: string;
   readonly kind: OutageKind;
+  readonly visit?: typeof LOST_ANSWER;
   readonly begin: (
     s: ProductHarness,
     device: Device,
@@ -122,6 +124,7 @@ const OUTAGES: readonly OutageSpec[] = [
   {
     name: 'answersGetLost',
     kind: 'answers get lost',
+    visit: LOST_ANSWER,
     fault: 'delayed-acknowledgement',
     boundary: 'device and API',
     level: 'ordinary',
@@ -185,6 +188,7 @@ function outageOptions(world: JourneyWorld): [Device][] {
 function outageCommand({
   name,
   kind,
+  visit,
   begin,
   lift,
 }: OutageSpec): JourneyCommand {
@@ -199,7 +203,9 @@ function outageCommand({
         lift: () => lift(s, device),
       });
       if (HOLDS_UP_REQUESTS.has(kind)) bePatient(world, SENT_AGAIN_WITHIN_MS);
-      await begin(s, device, () => world.faults.visit(name, [device], true));
+      await begin(s, device, () =>
+        world.faults.visit(name, [device], true, visit)
+      );
     },
   });
 }
@@ -317,7 +323,7 @@ function watchRequests(s: ProductHarness, world: JourneyWorld) {
     if (path.startsWith(API)) world.faults.visit('requestsFail', [from], false);
     if (path === CHANGES) {
       world.faults.visit('requestsWait', [from], false);
-      world.faults.visit('answersGetLost', [from], false);
+      world.faults.visit('answersGetLost', [from], false, LOST_ANSWER);
     }
   });
 }

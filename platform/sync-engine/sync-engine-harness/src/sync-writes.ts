@@ -1,5 +1,6 @@
 import type { TimelineEntry } from '@platform/deterministic-scenario-shared/outcome';
 import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
+import sql from '@platform/sql-shared/sql';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
@@ -14,6 +15,7 @@ import {
   observeAbstractState,
   remember,
 } from './abstract-state';
+import { HarnessProcessDied } from './harness-process-died';
 import { peerClientIdsSharingRawDb } from './lifecycle';
 import { appendNote, serverRejectNote, setNote } from './mutations';
 import { isToleratedPoolError, oweRestart } from './pool-support';
@@ -85,6 +87,17 @@ type Writer = NonNullable<ReturnType<SyncWorld['clients']['get']>>;
 
 type Text = Pick<LedgerWrite, 'noteId' | 'piece' | 'refusable'>;
 
+async function committedMutation(
+  { serial }: Writer['dbBundle'],
+  piece: string
+): Promise<string | undefined> {
+  const [row] = await serial.query(sql<{ id: string }>`
+    SELECT id FROM sync_engine_mutations
+    WHERE deleted_at IS NULL AND instr(args, ${piece}) > 0
+  `);
+  return row?.id;
+}
+
 async function saveText(
   { record, clients }: SyncWorld,
   by: string,
@@ -96,13 +109,19 @@ async function saveText(
   record.asked += 1;
   const number = String(record.asked);
   const text = { ...name(number), piece: `<${by}#${number}>` };
-  const saved = await save(writer, text);
-  if (saved.ok)
-    record.writes.push({
-      clientId: by,
-      mutationId: saved.mutationId,
-      ...text,
-    });
+  const keep = (mutationId: string) =>
+    record.writes.push({ clientId: by, mutationId, ...text });
+  const { dbBundle } = writer;
+  try {
+    const saved = await save(writer, text);
+    if (saved.ok) keep(saved.mutationId);
+  } catch (error) {
+    if (error instanceof HarnessProcessDied) {
+      const committed = await committedMutation(dbBundle, text.piece);
+      if (committed !== undefined) keep(committed);
+    }
+    throw error;
+  }
 }
 
 const addToSharedNote = (

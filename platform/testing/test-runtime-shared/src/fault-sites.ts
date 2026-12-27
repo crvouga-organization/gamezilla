@@ -1,7 +1,17 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { canonicalJsonStringify, type JsonValue } from './json';
 
+export const FAULT_PHASES = [
+  'before-commit',
+  'after-commit',
+  'before-ack',
+  'retry',
+  'recovery',
+] as const;
+export type FaultPhase = (typeof FAULT_PHASES)[number];
+
 export type FaultSite = {
+  readonly phase?: FaultPhase;
   readonly args: readonly JsonValue[];
   readonly placement?: 'before' | 'after' | 'replace' | 'initial';
   readonly picks?: number;
@@ -10,6 +20,11 @@ export type FaultSite = {
 };
 
 export type FaultSites = Readonly<Record<string, readonly FaultSite[]>>;
+
+type Placement = 'before' | 'after' | 'replace';
+type Visit =
+  | Placement
+  | { readonly placement?: Placement; readonly phase?: FaultPhase | undefined };
 
 export function createFaultRecorder() {
   const counts = new Map<string, number>();
@@ -38,13 +53,15 @@ export function createFaultRecorder() {
       action: string,
       args: readonly JsonValue[],
       fired: boolean,
-      placement: 'before' | 'after' | 'replace' = 'before'
+      visit: Visit = 'before'
     ) {
       const records = observing?.get(action);
       if (records === undefined) return;
-      const key = canonicalJsonStringify([placement, ...args]);
+      const { placement = 'before', phase } =
+        typeof visit === 'string' ? { placement: visit } : visit;
+      const key = canonicalJsonStringify([placement, phase ?? null, ...args]);
       if (!records.has(key) || fired)
-        records.set(key, { args, fired, placement });
+        records.set(key, { args, fired, placement, ...(phase && { phase }) });
     },
   };
 }
@@ -82,6 +99,7 @@ export function createCrashArms<Event extends string>(
 }
 
 type Choice = {
+  readonly phase?: FaultPhase;
   readonly action: string;
   readonly args?: readonly JsonValue[] | ((at: number) => readonly JsonValue[]);
 };
@@ -89,6 +107,7 @@ type Choice = {
 type Armed<T> = {
   readonly value: T;
   readonly choice: {
+    readonly phase?: FaultPhase;
     readonly action: string;
     readonly args: readonly JsonValue[];
   };
@@ -125,7 +144,9 @@ export function createFaultSlot<T>(recorder: FaultRecorder) {
       const position = recorder.count(key);
       if (position === undefined) return;
       for (const choice of choices)
-        recorder.visit(choice.action, argsAt(choice, position), false);
+        recorder.visit(choice.action, argsAt(choice, position), false, {
+          phase: choice.phase,
+        });
     },
     take(eligible = true) {
       if (!armed || !eligible) return null;
@@ -137,7 +158,10 @@ export function createFaultSlot<T>(recorder: FaultRecorder) {
       if (--armed.remaining === 0) armed = null;
       return {
         value,
-        fire: () => recorder.visit(choice.action, choice.args, true),
+        fire: () =>
+          recorder.visit(choice.action, choice.args, true, {
+            phase: choice.phase,
+          }),
       };
     },
   };

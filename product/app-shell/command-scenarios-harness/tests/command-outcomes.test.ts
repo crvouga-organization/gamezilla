@@ -1,12 +1,13 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
 import {
   createPostgresCluster,
   scheduleOn,
 } from '@platform/storage-scenarios-harness/postgres-cluster';
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
-import { contentsOf, NO_TROUBLE, rowsOf } from '../src/database';
+import { connectionTo, contentsOf, NO_TROUBLE, rowsOf } from '../src/database';
 import {
   type Answer,
   type Envelope,
@@ -87,6 +88,30 @@ const rename = {
   title: 'Garden room',
   extra: 'unknown field',
 };
+
+test('stopping the worker on either side of COMMIT leaves different durable state', async () => {
+  await withApp(async ({ place: { database } }) => {
+    const title = () =>
+      rowsOf(database, 'spaces').get(rename.spaceId)?.['title'];
+    const original = title();
+    expect(original).not.toBe(rename.title);
+    for (const afterCommit of [false, true]) {
+      const { client, stopped, isStopped } = connectionTo(database, {
+        kind: 'worker stops',
+        at: 3,
+        afterCommit,
+      });
+      const saving = client.transaction((tx) =>
+        tx.run(
+          sql`UPDATE spaces SET title = ${rename.title} WHERE id = ${rename.spaceId}`
+        )
+      );
+      await Promise.race([saving, stopped]);
+      expect(isStopped()).toBe(true);
+      expect(title()).toBe(afterCommit ? rename.title : original);
+    }
+  });
+});
 
 test('an odd field can be accepted, while invalid text gets a refusal with a reason', async () => {
   await withApp(async (app) => {

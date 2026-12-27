@@ -27,7 +27,10 @@ import {
   lightCyclesPositionCodec,
   lightCyclesStart,
 } from '@product/light-cycles-shared/light-cycles-position';
-import { ROOM_RESOURCES } from './light-cycles-lifecycle-invariant';
+import {
+  ROOM_RESOURCES,
+  SCREENS_RESUME,
+} from './light-cycles-lifecycle-invariant';
 import { orderedNetwork } from './light-cycles-ordered-network';
 import {
   countingRoom,
@@ -55,10 +58,18 @@ export type ResourceSample = {
   readonly pendingCommands: number;
 };
 
+type ScreenSample = {
+  readonly owner: string;
+  readonly game: string | null;
+  readonly live: boolean;
+  readonly positions: number;
+};
+
 type LifecycleRecord = {
   readonly requested: number;
   readonly mode: LifecycleMode;
   readonly games: string[];
+  readonly screens: ScreenSample[][];
   readonly running: ResourceSample[];
   readonly between: ResourceSample[];
   after: ResourceSample | null;
@@ -78,6 +89,7 @@ type Room = {
 
 export type LifecycleWorld = {
   readonly session: Session;
+  readonly reconnect: typeof connectSimulationRoomFixture;
   readonly records: LifecycleRecord[];
   readonly faults: FaultRecorder;
   remountAfterMs: number | null;
@@ -148,6 +160,7 @@ async function openRoom(
     mode,
     requested,
     games: [],
+    screens: [],
     running: [],
     between: [],
     after: null,
@@ -166,9 +179,16 @@ async function openRoom(
   };
 }
 
-function mountScreens(world: LifecycleWorld, room: Room) {
-  return room.people.map((person) =>
-    connectSimulationRoomFixture(MODES[room.record.mode].game, {
+function mountScreens(
+  world: LifecycleWorld,
+  room: Room,
+  connect = connectSimulationRoomFixture
+) {
+  return room.people.map((person) => {
+    let live = false;
+    let positions = 0;
+    let last: string | null = null;
+    const screen = connect(MODES[room.record.mode].game, {
       owner: person.id,
       room: countingRoom(
         present(person.room(), 'person.room()'),
@@ -177,17 +197,37 @@ function mountScreens(world: LifecycleWorld, room: Room) {
       clock: world.session.ports.clock,
       timers: room.device.timers,
       createId: world.session.ports.createId,
-      changed: () => {},
+      changed: ({ stale, paused, position }) => {
+        live = !stale && !paused && position !== null;
+        if (live && position !== last) {
+          positions++;
+          last = position;
+        }
+      },
       failed: (error) => room.record.errors.push(String(error)),
-    })
-  );
+    });
+    return {
+      dispose: screen.dispose,
+      read: (): ScreenSample => ({
+        owner: person.id,
+        game: current(person)?.id ?? null,
+        live,
+        positions,
+      }),
+    };
+  });
 }
 
-async function playToCompletion(room: Room): Promise<void> {
+async function playToCompletion(
+  room: Room,
+  screens: ReturnType<typeof mountScreens>
+): Promise<void> {
   const host = present(room.people[0], 'room.people[0]');
   for (let elapsed = 0; elapsed <= 300_000; elapsed += 1000) {
     if (current(host)?.status === 'completed') return;
     await room.kit.runFor(1000);
+    if (elapsed === 0)
+      room.record.screens.push(screens.map((screen) => screen.read()));
     if (current(host)?.status === 'active')
       room.record.running.push(sample(room));
   }
@@ -237,7 +277,7 @@ async function playWithScreens(
     if (ms !== null) {
       await room.kit.runFor(ms);
       for (const screen of screens) screen.dispose();
-      screens = mountScreens(world, room);
+      screens = mountScreens(world, room, world.reconnect);
       world.remountAfterMs = null;
       world.faults.visit(interruptScreens.name, [ms], true);
     } else if (room.record.games.length === 1) {
@@ -245,7 +285,7 @@ async function playWithScreens(
         world.faults.visit(interruptScreens.name, [delay], false);
     }
     await room.kit.runFor(100);
-    await playToCompletion(room);
+    await playToCompletion(room, screens);
   } finally {
     for (const screen of screens) screen.dispose();
   }
@@ -282,47 +322,54 @@ export const playRoomLifecycle = defineAction({
   },
 });
 
-const lightCyclesLifecycleSystem = defineSystem({
-  name: 'light-cycles-room-lifecycle',
-  runtimes: [ROOM_VIRTUAL_RUNTIME],
-  create: (session: Session): LifecycleWorld => ({
-    session,
-    records: [],
-    faults: createFaultRecorder(),
-    remountAfterMs: null,
-  }),
-  actions: [playRoomLifecycle, interruptScreens],
-});
+export function lightCyclesLifecycleTarget(
+  reconnect = connectSimulationRoomFixture
+) {
+  const lightCyclesLifecycleSystem = defineSystem({
+    name: 'light-cycles-room-lifecycle',
+    runtimes: [ROOM_VIRTUAL_RUNTIME],
+    create: (session: Session): LifecycleWorld => ({
+      session,
+      reconnect,
+      records: [],
+      faults: createFaultRecorder(),
+      remountAfterMs: null,
+    }),
+    actions: [playRoomLifecycle, interruptScreens],
+  });
 
-export const LIGHT_CYCLES_LIFECYCLE_TARGET = systemTarget<LifecycleWorld>({
-  id: 'games/light-cycles/room-lifecycle',
-  title: 'Light Cycles room resources across rematches and disposal',
-  domain: 'resources',
-  sources: [
-    'product/play/game-session-client',
-    'product/play/game-simulation-shared',
-    'product/games/light-cycles/light-cycles-shared',
-  ],
-  mechanisms: ['invariant', 'property-based', 'fault-injection'],
-  watchFaults: ({ faults }) => faults.watch(interruptScreens.name),
-  faults: {
-    interruptScreens: {
-      fault: 'lifecycle-race',
-      level: 'ordinary',
-      boundary: 'device screens to game replicas',
-      contract:
-        'All screens can unmount and reconnect to a running game while its timers and subscriptions are active.',
+  return systemTarget<LifecycleWorld>({
+    id: 'games/light-cycles/room-lifecycle',
+    title: 'Light Cycles room resources across rematches and disposal',
+    domain: 'resources',
+    sources: [
+      'product/play/game-session-client',
+      'product/play/game-simulation-shared',
+      'product/games/light-cycles/light-cycles-shared',
+    ],
+    mechanisms: ['invariant', 'property-based', 'fault-injection'],
+    watchFaults: ({ faults }) => faults.watch(interruptScreens.name),
+    faults: {
+      interruptScreens: {
+        fault: 'lifecycle-race',
+        level: 'ordinary',
+        boundary: 'device screens to game replicas',
+        contract:
+          'All screens can unmount and reconnect to a running game while its timers and subscriptions are active.',
+      },
     },
-  },
-  simulation:
-    'Production rooms and device replicas play out duels and four-seat games with virtual time and ordered links. Timer and subscription probes track the resources they hold.',
-  system: lightCyclesLifecycleSystem,
-  invariants: [ROOM_RESOURCES],
-  observe: ({ records, remountAfterMs }) => ({
-    remountPending: remountAfterMs !== null,
-    rooms: records.length,
-    mode: records.at(-1)?.mode ?? null,
-    games: records.at(-1)?.games.length ?? 0,
-  }),
-  maxSteps: 3,
-});
+    simulation:
+      'Production rooms and device replicas play out duels and four-seat games with virtual time and ordered links. Timer and subscription probes track the resources they hold.',
+    system: lightCyclesLifecycleSystem,
+    invariants: [ROOM_RESOURCES, SCREENS_RESUME],
+    observe: ({ records, remountAfterMs }) => ({
+      remountPending: remountAfterMs !== null,
+      rooms: records.length,
+      mode: records.at(-1)?.mode ?? null,
+      games: records.at(-1)?.games.length ?? 0,
+    }),
+    maxSteps: 3,
+  });
+}
+
+export const LIGHT_CYCLES_LIFECYCLE_TARGET = lightCyclesLifecycleTarget();

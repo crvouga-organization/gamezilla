@@ -1,10 +1,14 @@
+import { present } from '@platform/assert-shared/present';
 import {
   commutes,
   type DecisionLog,
   type ScheduleDecision,
   type SchedulePick,
 } from '@platform/test-runtime-shared/decisions';
-import type { FaultSites } from '@platform/test-runtime-shared/fault-sites';
+import type {
+  FaultPhase,
+  FaultSites,
+} from '@platform/test-runtime-shared/fault-sites';
 import { createRng, type Rng } from '@platform/test-runtime-shared/rng';
 import type { TraceRecord } from '@platform/test-runtime-shared/trace';
 import { checksum } from './digest';
@@ -31,7 +35,13 @@ type CommandCounts = {
   readonly idle: number;
 };
 
+export type Deadlines = {
+  readonly at: number;
+  readonly delaysMs: readonly number[];
+};
+
 export type ScenarioOutcome = {
+  readonly deadlines?: readonly Deadlines[];
   readonly scenario: Scenario;
   readonly failure: ScenarioFailure | null;
   readonly decisions: DecisionLog;
@@ -140,6 +150,7 @@ export function executionDigest(outcome: ScenarioOutcome): string {
   return checksum(
     JSON.stringify([
       outcome.timeline,
+      ...(outcome.deadlines?.length ? [outcome.deadlines] : []),
       outcome.observed,
       outcome.trace,
       outcome.decisions.schedule,
@@ -168,6 +179,8 @@ export function firstDivergence(
   if (choice !== null) return `scheduler choice ${String(choice)}`;
   const send = firstDifferent(left.decisions.sent, right.decisions.sent);
   if (send !== null) return `network send ${String(send)}`;
+  if (JSON.stringify(left.deadlines) !== JSON.stringify(right.deadlines))
+    return 'pending deadlines';
   for (const [at, entry] of left.timeline.entries()) {
     if (JSON.stringify(entry) !== JSON.stringify(right.timeline[at]))
       return `step ${String(at)} ${entry.action}`;
@@ -179,4 +192,136 @@ export function firstDivergence(
   return left.failure?.fingerprint === right.failure?.fingerprint
     ? 'final observation'
     : 'failure';
+}
+
+export function rankedBranches<T>(capacity: number) {
+  const rows: T[][] = [];
+  let size = 0;
+  return {
+    pending: () => size > 0,
+    add(candidate: T, rank: number) {
+      if (rank >= capacity) return;
+      if (size === capacity) {
+        rows.length = rows.findLastIndex((row) => row?.length) + 1;
+        if (rank >= rows.length - 1) return;
+        present(rows.at(-1), 'last branch').pop();
+        size--;
+      }
+      const row = rows[rank] ?? [];
+      row.push(candidate);
+      rows[rank] = row;
+      size++;
+    },
+    next() {
+      if (!size) return undefined;
+      const row = present(
+        rows.find((r) => r?.length),
+        'pending branch'
+      );
+      const result = row.shift();
+      size--;
+      if (!size) rows.length = 0;
+      return result;
+    },
+  };
+}
+
+export function deadlineOffsets(delay: number): number[] {
+  return Number.isInteger(delay)
+    ? [delay, delay - 1, delay + 1]
+    : [Math.floor(delay), Math.ceil(delay)];
+}
+
+export type FaultCounts = {
+  candidates: number;
+  explored: number;
+  skipped: number;
+  fired: number;
+  recovered: number;
+  unconfirmed: number;
+};
+
+export function faultCounts(): FaultCounts {
+  return {
+    candidates: 0,
+    explored: 0,
+    skipped: 0,
+    fired: 0,
+    recovered: 0,
+    unconfirmed: 0,
+  };
+}
+
+export type FaultReport = Readonly<FaultCounts> & {
+  readonly paired: number;
+  readonly raced: number;
+  readonly timed: number;
+  readonly confirmedDeadlines: number;
+  readonly confirmedRaces: number;
+  readonly confirmedPairs: number;
+  readonly timedPairs: number;
+  readonly confirmedTimedPairs: number;
+  readonly byPhase: readonly (Readonly<FaultCounts> & {
+    readonly action: string;
+    readonly phase: FaultPhase;
+  })[];
+  readonly byFault: Readonly<Record<string, Readonly<FaultCounts>>>;
+  readonly complete: boolean;
+  readonly failures: readonly ScenarioOutcome[];
+};
+
+export type FaultAttempt = {
+  readonly outcome: ScenarioOutcome;
+  readonly applied: boolean;
+  readonly fired: boolean;
+};
+
+function countFaultAttempt(
+  counts: FaultCounts,
+  result: FaultAttempt & { recovered: boolean }
+): void {
+  counts.explored++;
+  if (result.recovered) counts.recovered++;
+  if (!result.applied) counts.skipped++;
+  else if (result.fired) counts.fired++;
+  else counts.unconfirmed++;
+}
+
+type Injection = {
+  readonly action: string;
+  readonly phase?: FaultPhase | undefined;
+};
+type PhaseCounts = FaultCounts & { action: string; phase: FaultPhase };
+
+export function injectionCounters(recovery: readonly string[]) {
+  const tally = faultCounts();
+  const byFault = new Map<string, FaultCounts>();
+  const byPhase = new Map<string, PhaseCounts>();
+  function counts({ action, phase }: Injection) {
+    const fault = byFault.get(action) ?? faultCounts();
+    byFault.set(action, fault);
+    if (!phase) return [tally, fault];
+    const key = `${action}@${phase}`;
+    const row = byPhase.get(key) ?? { action, phase, ...faultCounts() };
+    byPhase.set(key, row);
+    return [tally, fault, row];
+  }
+  return {
+    tally,
+    byFault,
+    byPhase,
+    register(injection: Injection) {
+      for (const row of counts(injection)) row.candidates++;
+    },
+    record(injection: Injection, attempt: FaultAttempt) {
+      const { fired, outcome } = attempt;
+      const recovered =
+        fired &&
+        !outcome.failure &&
+        recovery.length > 0 &&
+        recovery.every((id) => (outcome.checks[id] ?? 0) > 0);
+      const result = { ...attempt, recovered };
+      for (const row of counts(injection)) countFaultAttempt(row, result);
+    },
+  };
 }

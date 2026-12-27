@@ -17,7 +17,72 @@ const walks =
   'platform/testing/exploratory-testing-shared/src/exploratory-scenarios.ts';
 const schedules =
   'platform/testing/exploratory-testing-shared/src/schedule-exploration.ts';
+const deadlineTest = 'tests/deadline-exploration.test.ts';
 const mutants: readonly Mutant[] = [
+  {
+    file: network,
+    test: races,
+    id: 'credit-settlement-send',
+    find: 'if (!span || message < span.from || message >= span.to) return false;',
+    replace: '',
+    evidence: /\(fail\) a send shifted into settlement/,
+  },
+  {
+    file: 'platform/testing/exploratory-testing-shared/src/strategies.ts',
+    test: 'tests/fault-walk.test.ts',
+    id: 'skip-delivery-probe',
+    find: 'if (network && deliveryChanges(network, base).length)',
+    replace: 'if (false)',
+    evidence: /\(fail\) a network profile needs a targeted delivery/,
+  },
+  {
+    file: search,
+    test: deadlineTest,
+    id: 'skip-retry-interruption',
+    find: 'if (!outcome.failure) follow.interrupt(outcome, change, deadline);',
+    replace: '',
+    evidence: /\(fail\) a second fault can interrupt/,
+  },
+  {
+    file: search,
+    test: deadlineTest,
+    id: 'credit-missing-deadline',
+    find: 'reachedDeadline(outcome, { ...during, at })',
+    replace: 'true',
+    evidence: /\(fail\) a retry without the original deadline/,
+  },
+  {
+    file: 'platform/testing/deterministic-scenario-shared/src/outcome.ts',
+    test: 'tests/fault-walk.test.ts',
+    id: 'credit-unchecked-recovery',
+    find: 'recovery.every((id) => (outcome.checks[id] ?? 0) > 0)',
+    replace: 'true',
+    evidence: /\(fail\) a confirmed sweep cannot borrow recovery/,
+  },
+  {
+    file: search,
+    test: deadlineTest,
+    id: 'credit-another-phase',
+    find: 'site.phase === phase &&',
+    replace: '',
+    evidence: /\(fail\) a different phase cannot confirm/,
+  },
+  {
+    file: search,
+    test: deadlineTest,
+    id: 'ignore-post-fault-timers',
+    find: 'if (search.deadlines) {',
+    replace: 'if (false) {',
+    evidence: /\(fail\) a retry deadline exists only/,
+  },
+  {
+    file: 'platform/testing/deterministic-scenario-shared/src/outcome.ts',
+    test: deadlineTest,
+    id: 'skip-exact-deadline',
+    find: '[delay, delay - 1, delay + 1]',
+    replace: '[delay - 1, delay + 1]',
+    evidence: /\(fail\) deadline branches straddle/,
+  },
   {
     file: 'platform/testing/deterministic-scenario-shared/src/outcome.ts',
     test: 'tests/schedule-exploration.test.ts',

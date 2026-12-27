@@ -46,6 +46,14 @@ const ACTIONS = {
   },
 } as const;
 
+function saveChoice(kind: Saver['kind'], trouble: SaveTrouble, times = 1) {
+  return {
+    action: ACTIONS[kind][trouble],
+    args: trouble === 'conflicts' ? [times] : [],
+    phase: trouble === 'loses its answer' ? 'before-ack' : 'before-commit',
+  } as const;
+}
+
 function saveFaults(faults: FaultRecorder) {
   const slot = createFaultSlot<{ kind: Saver['kind']; trouble: SaveTrouble }>(
     faults
@@ -57,23 +65,24 @@ function saveFaults(faults: FaultRecorder) {
       times: number,
       at?: number
     ) {
-      const action = ACTIONS[kind][trouble];
-      const args = trouble === 'conflicts' ? [times] : [];
-      slot.expect({ kind, trouble }, { action, args }, at, times);
+      slot.expect(
+        { kind, trouble },
+        saveChoice(kind, trouble, times),
+        at,
+        times
+      );
     },
     expected: () => slot.pending()?.trouble ?? null,
     calm: slot.calm,
     take(saver: Saver | null) {
       if (!saver) return null;
-      const actions = ACTIONS[saver.kind];
       if (!slot.pending())
         slot.offer(saver.kind, [
-          { action: actions.fails },
-          { action: actions['loses its answer'] },
-          ...CONFLICTS_IN_A_ROW.map((times) => ({
-            action: actions.conflicts,
-            args: [times],
-          })),
+          saveChoice(saver.kind, 'fails'),
+          saveChoice(saver.kind, 'loses its answer'),
+          ...CONFLICTS_IN_A_ROW.map((times) =>
+            saveChoice(saver.kind, 'conflicts', times)
+          ),
         ]);
       return slot.take(slot.pending()?.kind === saver.kind);
     },

@@ -253,13 +253,44 @@ test('exploration restarts only when none is active and none started lately', ()
   ).toBe(false);
 });
 
+test('a seeded network effect cannot replace a recent targeted delivery and recovery', () => {
+  const signals = (swept: number, recovered: number) =>
+    unhealthy({
+      ...HEALTHY,
+      targets: HEALTHY.targets.map((target) => ({
+        ...target,
+        networks: ['ordinary'],
+      })),
+      state: state(RECENT_GENERATIONS, {
+        coverage: {
+          'services/purse': {
+            'inv:purse.keeps-coins': [1, 20],
+            'wire:lost': [1, 20],
+            'swept:network': [1, swept],
+            'recovered:network': [1, recovered],
+          },
+        },
+      }),
+    });
+  const gap = ['Every fault fires and is followed by a command daily'];
+  expect(signals(0, 20)).toEqual(gap);
+  expect(signals(20, 0)).toEqual(gap);
+  expect(signals(20, 20)).toEqual([]);
+});
+
 test('an old fault and a recent command only count together when adjacent in a recent scenario', () => {
   const targets = HEALTHY.targets.map((target) => ({
     ...target,
     actions: ['pay', 'lost'],
     faults: ['lost'],
   }));
-  const signals = (when: number, fired = 20, swept = 20) =>
+  const signals = ({
+    when = 20,
+    fired = 20,
+    swept = 20,
+    phase = 20,
+    recovery = 20,
+  } = {}) =>
     unhealthy({
       ...HEALTHY,
       targets,
@@ -273,14 +304,20 @@ test('an old fault and a recent command only count together when adjacent in a r
             'site:lost': [1, 20],
             'fired:lost': [1, fired],
             'swept:lost': [1, swept],
+            'site:lost@before-ack': [1, 20],
+            'swept:lost@before-ack': [1, phase],
+            'recovered:lost': [1, 20],
+            'recovered:lost@before-ack': [1, recovery],
             'pair:lost>pay': [1, when],
           },
         },
       }),
     });
   const gap = ['Every fault fires and is followed by a command daily'];
-  expect(signals(0)).toEqual(gap);
-  expect(signals(20, 0)).toEqual(gap);
-  expect(signals(20, 20, 0)).toEqual(gap);
-  expect(signals(20)).toEqual([]);
+  expect(signals({ when: 0 })).toEqual(gap);
+  expect(signals({ fired: 0 })).toEqual(gap);
+  expect(signals({ swept: 0 })).toEqual(gap);
+  expect(signals({ phase: 0 })).toEqual(gap);
+  expect(signals({ recovery: 0 })).toEqual(gap);
+  expect(signals()).toEqual([]);
 });

@@ -2,6 +2,7 @@ import type { Topic } from '@platform/pubsub-shared/topic';
 import {
   createCrashArms,
   createFaultRecorder,
+  type FaultPhase,
   type FaultRecorder,
 } from '@platform/test-runtime-shared/fault-sites';
 import {
@@ -16,7 +17,24 @@ import type { VerdictCorruption } from './hostile-responses';
 import type { LocalStorageTamper } from './storage-faults';
 
 export type HarnessCrashEvent = (typeof CRASH_EVENTS)[number];
+const CRASH_PHASE: Partial<Record<HarnessCrashEvent, FaultPhase>> = {
+  beforeNextLocalWriteCommit: 'before-commit',
+  afterNextLocalWriteCommit: 'after-commit',
+  afterNextMutationsPostAccepted: 'before-ack',
+};
 type Route = 'mutations' | 'query';
+
+function httpPhase(fault: HarnessHttpFault): FaultPhase | undefined {
+  switch (fault.kind) {
+    case 'dropMutationsResponse':
+    case 'failMutationsAfterCommit':
+      return 'before-ack';
+    case 'abortResponseBody':
+      return fault.route === 'mutations' ? 'before-ack' : undefined;
+    default:
+      return undefined;
+  }
+}
 
 export type HarnessHttpFault =
   | {
@@ -85,6 +103,7 @@ export type EdgeFaultController = {
   readonly cancelCrash: (nodeId: string, event: HarnessCrashEvent) => boolean;
   readonly armCrash: (nodeId: string, event: HarnessCrashEvent) => void;
   readonly clearCrashArms: (nodeId?: string) => void;
+  readonly hasAnyArm: () => boolean;
   readonly takeCrash: (nodeId: string, event: HarnessCrashEvent) => boolean;
   readonly hasHttpFault: (nodeId: string) => boolean;
   readonly armHttpFault: (nodeId: string, fault: HarnessHttpFault) => void;
@@ -129,7 +148,9 @@ function createHttpFaultArms(recorder: FaultRecorder): HttpFaultArms {
   ) {
     if (recorder.active() && kind !== 'failMutationsInsideTxnAfter')
       for (const fault of httpVariants(kind, route))
-        recorder.visit('armHttpFault', [nodeId, fault], false);
+        recorder.visit('armHttpFault', [nodeId, fault], false, {
+          phase: httpPhase(fault),
+        });
     return (
       httpFaults
         .get(nodeId)
@@ -161,7 +182,9 @@ function createHttpFaultArms(recorder: FaultRecorder): HttpFaultArms {
       const [fault] = list.splice(idx, 1);
       if (list.length === 0) httpFaults.delete(nodeId);
       if (fault !== undefined)
-        recorder.visit('armHttpFault', [nodeId, fault], true);
+        recorder.visit('armHttpFault', [nodeId, fault], true, {
+          phase: httpPhase(fault),
+        });
       return fault;
     },
     peekHttpFault(nodeId, kind, route) {
@@ -210,7 +233,9 @@ export function createBoundaryFaultController(): EdgeFaultController {
         'publishFault'
       ),
     ...createCrashArms<HarnessCrashEvent>((id, event, fired) =>
-      recorder.visit('armCrashAt', [id, event], fired)
+      recorder.visit('armCrashAt', [id, event], fired, {
+        phase: CRASH_PHASE[event],
+      })
     ),
     ...createHttpFaultArms(recorder),
     ...createPublishArms(recorder),

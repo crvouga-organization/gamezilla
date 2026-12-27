@@ -1,5 +1,6 @@
 import { isStorageFullError } from '@platform/sync-engine-shared/storage-full-error';
 import { recordBestEffortFailure } from './best-effort-failure';
+import { HarnessProcessDied } from './harness-process-died';
 import type { SyncHarnessBase } from './harness-types';
 import { otherTabsSignedIn } from './lifecycle';
 import type { SyncHarness } from './scenario-system';
@@ -135,6 +136,7 @@ export async function prepareClientsForInSync(s: SyncHarness): Promise<void> {
 }
 
 export function isToleratedPoolError(error: unknown): boolean {
+  if (error instanceof HarnessProcessDied) return true;
   if (isStorageFullError(error)) return true;
   const msg = error instanceof Error ? error.message : String(error);
   return (

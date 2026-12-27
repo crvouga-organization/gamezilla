@@ -2,7 +2,10 @@ import { present } from '@platform/assert-shared/present';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
-import type { SimulationInput } from '@platform/turn-game-shared/simulation';
+import type {
+  SimulationInput,
+  SimulationSnapshot,
+} from '@platform/turn-game-shared/simulation';
 import { drawsFrom } from '@product/game-scenarios-harness/draws';
 import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
 import type { RollbackTimeline } from '@product/game-simulation-shared/rollback-timeline';
@@ -15,6 +18,9 @@ export type ArcadeFault = {
   readonly simulation?: (
     simulation: RegisteredSimulation
   ) => RegisteredSimulation;
+  readonly resume?: (
+    saved: SimulationSnapshot<unknown>
+  ) => SimulationSnapshot<unknown>;
 };
 
 type Relayed = {
@@ -55,6 +61,7 @@ export type TickRule = {
 
 export type ArcadeMatch = {
   readonly game: SimulationHarnessGame;
+  readonly fault: ArcadeFault;
   readonly simulation: RegisteredSimulation;
   readonly seed: string;
   readonly start: string;
@@ -121,6 +128,7 @@ export function openMatch(
   const base = { tick: 0, state: decoded(simulation, start), acknowledged: {} };
   const match: ArcadeMatch = {
     game,
+    fault,
     simulation,
     seed,
     start,
@@ -152,7 +160,8 @@ export function openMatch(
 
 export function resumeTwin(match: ArcadeMatch): void {
   const { simulation, seed, pending } = match;
-  const { tick, state, acknowledged } = match.twin.snapshot();
+  const saved = match.twin.snapshot();
+  const { tick, state, acknowledged } = match.fault.resume?.(saved) ?? saved;
   const text = simulation.codec.encode(state);
   simulation.codec.encode(decoded(simulation, match.start));
   const twin = engine(simulation, decoded(simulation, text), seed);
@@ -303,4 +312,15 @@ export function runTicks(match: ArcadeMatch, ticks: number): void {
     runOneTick(match);
   }
   forgetPast(match);
+}
+
+export function settleMatch(match: ArcadeMatch): void {
+  const now = match.authority.committedTick();
+  const through = Math.max(now, ...match.pending.map(({ tick }) => tick));
+  runTicks(match, through - now);
+  if (match.problems.length > 0) return;
+  for (const device of match.devices) {
+    hear(match, device, Number.POSITIVE_INFINITY);
+    device.timeline.confirm(through);
+  }
 }

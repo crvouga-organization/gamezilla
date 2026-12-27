@@ -11,6 +11,7 @@ import {
   createRequestRecorder,
   REQUEST_LOSSES,
   type RequestRecorder,
+  requestChoice,
 } from './request-faults';
 
 export const BUCKET = 'shop-bucket';
@@ -98,7 +99,10 @@ function intercept(
   if (available)
     slot.offer(
       `request-${String(user)}`,
-      REQUEST_FAULTS.map((action) => ({ action, args: [user] }))
+      REQUEST_FAULTS.map((action) => ({
+        ...requestChoice(action),
+        args: [user],
+      }))
     );
   const position =
     available && extra ? recorder.count(`${extra}-${String(user)}`) : undefined;
@@ -196,7 +200,11 @@ export function createObjectNetwork(session: Session): ObjectNetwork {
       return answer.promise;
     },
     arm: (user, action, at) =>
-      forUser(user).expect(action, { action, args: [user] }, at),
+      forUser(user).expect(
+        action,
+        { ...requestChoice(action), args: [user] },
+        at
+      ),
     watchFaults: () => recorder.watch(...OBJECT_TROUBLES),
     calm: () => slots.clear(),
   };

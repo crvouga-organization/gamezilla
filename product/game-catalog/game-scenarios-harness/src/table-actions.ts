@@ -1,6 +1,4 @@
 import { present } from '@platform/assert-shared/present';
-import { asKeyword } from '@platform/keyword-shared/keyword';
-import type { RoomState } from '@platform/room-shared/types';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { DrawWord } from './draw-offer';
@@ -19,7 +17,7 @@ import type { Trick } from './table-attempts';
 import { mover, TRICKS, trial } from './table-attempts';
 import { agreeToRematch } from './table-opening';
 import { inputFor, openTurns, ownHand, playOffered, tryOn } from './table-play';
-import { openRoom } from './table-room';
+import { openRoom, reread } from './table-room';
 
 const AFTER_THE_END = 4;
 
@@ -105,15 +103,6 @@ const trick = defineAction<Table, [Trick, number]>({
     if (planned !== null) tryOn(table, planned);
   },
 });
-
-function reread(state: RoomState): RoomState {
-  const stored = JSON.stringify(state);
-  const read: unknown = JSON.parse(stored);
-  const next: RoomState = {};
-  for (const [key, value] of Object.entries(read ?? {}))
-    next[asKeyword(key)] = value;
-  return next;
-}
 
 const retryMove = defineAction<Table>({
   name: 'retryMove',

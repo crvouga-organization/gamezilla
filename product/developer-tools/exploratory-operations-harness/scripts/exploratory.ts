@@ -16,7 +16,7 @@ const USAGE = `Exploratory testing: looks for defects nobody knows about yet.
       [--target <id or prefix>]...          only these targets (default: all)
       [--changed]                           only targets whose packages changed since origin/main
       [--minutes 1] [--lanes 2] [--profile quick|standard|deep] [--seed <text>]
-  bun run --silent exploratory sweep --replay <file> [--limit 500] [--fault <action|network>] [--pairs] [--races] [--require-fired]
+  bun run --silent exploratory sweep --replay <file> [--limit 500] [--fault <action|network>] [--phase <before-commit|after-commit|before-ack|retry|recovery>] [--pairs] [--then-fault <action|network>] [--then-phase <phase>] [--races] [--deadlines] [--require-fired]
                                             sweep fault placements and print JSON with replays
   bun run --silent exploratory replay --issue <n>
       [--fidelity in-process|localhost]     play it where it was found, or closer to production

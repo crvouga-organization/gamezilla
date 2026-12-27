@@ -54,7 +54,11 @@ test('each offered request, SQL stop and provider response fires during the sign
     expect(
       sites?.['requestTrouble']?.map(({ args }) => args[0])
     ).toContainEqual({ device: 'c0', kind: 'answer-is-lost', at: 2 });
-    for (const only of ['setProviderFault', 'requestTrouble', 'serverStops']) {
+    for (const [only, phase] of [
+      ['setProviderFault', undefined],
+      ['requestTrouble', 'before-ack'],
+      ['serverStops', 'after-commit'],
+    ] as const) {
       const count = sites?.[only]?.length ?? 0;
       expect(count).toBeGreaterThan(1);
       const result = await exploreFaults({
@@ -64,6 +68,15 @@ test('each offered request, SQL stop and provider response fires during the sign
         maxReplays: count,
         expired: () => false,
         limits: null,
+        observe: ({ checks, features, observed }) => {
+          expect(checks['sign-in.everyone-gets-back-in']).toBe(1);
+          if (features.includes('fired:serverStops@after-commit'))
+            expect(observed).toMatchObject({
+              accounts: 1,
+              methods: 1,
+              openSignIns: 0,
+            });
+        },
       });
       expect(result.fired).toBe(count);
       expect(result.unconfirmed).toBe(0);
@@ -71,9 +84,37 @@ test('each offered request, SQL stop and provider response fires during the sign
       expect(result.failures.map(({ failure }) => failure?.message)).toEqual(
         []
       );
+      if (phase) {
+        const fired = sites?.[only]?.filter(
+          (site) => site.phase === phase
+        ).length;
+        expect(fired).toBeGreaterThan(0);
+        expect(result.byPhase).toMatchObject([
+          { action: only, phase, fired, recovered: fired },
+        ]);
+      }
     }
   }
 }, 60_000);
+
+test('retrying after a committed sign-in reuses the account and a denial consumes no commit', async () => {
+  const stop = { action: 'serverStops', args: [1, 'after-commit'] };
+  const google = signIn('google');
+  const retry = await play(stop, google, google);
+  expect(retry.features).toContain('fired:serverStops@after-commit');
+  expect(retry.observed).toMatchObject({
+    accounts: 1,
+    methods: 1,
+    openSignIns: 1,
+  });
+
+  const denied = await play(stop, signIn('google', 'deny'), google);
+  expect(
+    denied.timeline[1]?.sites?.['serverStops']?.filter((site) => site.phase)
+  ).toEqual([]);
+  expect(denied.features).not.toContain('fired:serverStops');
+  expect(denied.observed).toMatchObject({ openSignIns: 1 });
+});
 
 test('the wrong device, an unreached provider endpoint and a user denial cannot confirm an injection', async () => {
   const result = await play(

@@ -66,6 +66,7 @@ test('journeys offer faults only on eligible device requests and database trips'
       args: ['alice'],
       placement: 'before',
       fired: false,
+      ...(name === 'answersGetLost' && { phase: 'before-ack' }),
     });
   }
   expect(
@@ -93,7 +94,12 @@ test.each([
     ]);
     expect(arm?.[action]?.filter((site) => site.fired)).toEqual([]);
     expect(work?.[action]?.filter((site) => site.fired)).toEqual([
-      { args, fired: true, placement: 'before' },
+      {
+        args,
+        fired: true,
+        placement: 'before',
+        ...(action === 'answersGetLost' && { phase: 'before-ack' }),
+      },
     ]);
   }
 );

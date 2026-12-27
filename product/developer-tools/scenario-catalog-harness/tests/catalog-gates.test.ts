@@ -52,7 +52,24 @@ test('fault coverage requires an unambiguous action and a proven rule', () => {
     [{ ...DICE, mechanisms: ['fault-injection'] }],
     []
   );
-  expect(targetGaps(catalog)).toEqual([]);
+  const gap = 'test/dice needs a proven settled invariant after faults';
+  expect(targetGaps(catalog)).toEqual([gap]);
+  const rule = present(IN_RANGE, 'a rule');
+  const recovery = { ...rule, id: 'dice.restored', timing: 'settled' } as const;
+  const withRecovery = (trust: 'proven' | 'provisional') =>
+    scenarioCatalog(
+      [
+        {
+          ...DICE,
+          mechanisms: ['fault-injection'],
+          invariants: [rule, { ...recovery, trust }],
+        },
+      ],
+      []
+    );
+  expect(targetGaps(withRecovery('provisional'))).toEqual([gap]);
+  expect(targetGaps(withRecovery('proven'))).toEqual([]);
+  expect(targetGaps(scenarioCatalog([diceTarget(6)], []))).toEqual([]);
   expect(
     targetGaps({
       ...catalog,

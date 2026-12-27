@@ -179,20 +179,24 @@ export function onStage<T>(
   }: {
     readonly stage: Stage;
     readonly trouble: Trouble;
-    readonly probe?: Probe;
+    readonly probe?: Probe | undefined;
   },
   work: (service: Service) => Promise<T>
 ): Promise<Outcome<T>> {
   const { session, place, server } = stage;
   const { database, rooms, files } = place;
-  const { client, stopped, struck } = connectionTo(database, trouble, probe);
+  const { client, stopped, struck, retrying, isStopped } = connectionTo(
+    database,
+    trouble,
+    probe
+  );
   const connect = () => setting.parts.connection(client);
   return inVirtualTime(session, async () => {
     const { service } = server;
-    const value = await service.on({ connect, rooms, files }, () =>
+    const value = await service.on({ connect, rooms, files, retrying }, () =>
       Promise.race([work(service), stopped.then(() => null)])
     );
-    if (struck() && trouble.kind === 'worker stops')
+    if (isStopped())
       server.service = await startServer(setting, session, place);
     return { value, struck: struck() };
   });

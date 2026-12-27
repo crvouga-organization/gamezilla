@@ -41,6 +41,14 @@ test('a membership change reaches every call, admission, restart and delivery fa
   );
   expect(report.complete).toBe(true);
   expect(report.fired).toBe(report.candidates);
+  expect(
+    Object.fromEntries(
+      report.byPhase.map(({ action, phase }) => [action, phase])
+    )
+  ).toEqual({
+    workerStopsAfterSaving: 'after-commit',
+    nextAnswerIsLost: 'before-ack',
+  });
   const armed = await replayScenario(
     target,
     { ...scenario, steps: [{ action: 'nextCallFails', args: [] }] },

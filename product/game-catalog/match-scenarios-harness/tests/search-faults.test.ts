@@ -167,6 +167,21 @@ test('sweep reaches the request, commit, each outbox delivery and the room for t
     Object.keys(MATCH_FAULTS).sort()
   );
   expect(result.byFault['nextDeliveryFails']?.fired).toBe(1);
+  expect(
+    Object.fromEntries(
+      result.byPhase.map(({ action, phase }) => [action, phase])
+    )
+  ).toEqual({
+    nextSavesConflict: 'before-commit',
+    nextSaveFails: 'before-commit',
+    nextSaveLosesItsAnswer: 'before-ack',
+    serverStopsAfterSaving: 'after-commit',
+    nextDeliveriesConflict: 'before-commit',
+    nextDeliveryFails: 'before-commit',
+    nextDeliveryLosesItsAnswer: 'before-ack',
+    nextRoomCallLosesItsAnswer: 'before-ack',
+    nextAnswerIsLost: 'before-ack',
+  });
   expect(result.complete).toBe(true);
   expect(result.fired).toBe(result.candidates);
 });
@@ -201,6 +216,7 @@ test('a concurrent search can lose either commit answer, including the second', 
     target,
     base,
     only: action,
+    phase: 'before-ack',
     observe: (outcome) => placements.push(outcome.scenario.steps[0]?.args),
     maxReplays: 5,
     expired: () => false,

@@ -25,6 +25,7 @@
       ],
       "faults": ["duplicateInput", "startAgain"],
       "invariants": [
+        "input-queue.drained-inputs-are-acknowledged",
         "input-queue.inputs-are-taken-by-the-rules",
         "input-queue.overtaken-inputs-free-their-room",
         "input-queue.taken-inputs-count-once-in-order"
@@ -63,6 +64,7 @@
       ],
       "faults": ["duplicateInput", "resume"],
       "invariants": [
+        "arcade.accepted-controls-confirmed",
         "arcade.bots-steer-like-players",
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
@@ -137,6 +139,7 @@
       ],
       "faults": ["duplicateInput", "resume"],
       "invariants": [
+        "arcade.accepted-controls-confirmed",
         "arcade.bots-steer-like-players",
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
@@ -211,6 +214,7 @@
       ],
       "faults": ["duplicateInput", "resume"],
       "invariants": [
+        "arcade.accepted-controls-confirmed",
         "arcade.bots-steer-like-players",
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
@@ -268,7 +272,10 @@
       "networks": [],
       "actions": ["interruptScreens", "playRoomLifecycle"],
       "faults": ["interruptScreens"],
-      "invariants": ["light-cycles.room-resources"]
+      "invariants": [
+        "light-cycles.room-resources",
+        "light-cycles.screens-resume"
+      ]
     },
     "games/pong/match": {
       "title": "Pong: one match on a server and on every player’s device",
@@ -302,6 +309,7 @@
       ],
       "faults": ["duplicateInput", "resume"],
       "invariants": [
+        "arcade.accepted-controls-confirmed",
         "arcade.bots-steer-like-players",
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
@@ -423,6 +431,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "arcade.accepted-controls-confirmed": {
+      "contract": "Once late controls arrive, both servers and every device confirm the same tick, position and last accepted input number for each player, with no controls left pending.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the server or device, final tick, position and input acknowledgements",
+      "basis": "product/game-catalog/arcade-scenarios-harness/tests/arcade-play.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "arcade.bots-steer-like-players": {
       "contract": "Every input a bot gives is one a person could give.",
       "domain": "gameplay",
@@ -531,6 +551,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "input-queue.drained-inputs-are-acknowledged": {
+      "contract": "After the last accepted tick, the queue is empty and the snapshot acknowledges exactly the last input that counted for each player, including across restarts.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "the inputs of every player that one game server holds",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the last tick, remaining inputs and expected and recorded input numbers",
+      "basis": "product/play/game-simulation-shared/tests/simulation-inputs.property.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "input-queue.inputs-are-taken-by-the-rules": {
       "contract": "A game server takes an input exactly when its moment lies ahead within the allowed lead, its number is new and there is room. It names a reason that applies when it refuses one.",
       "domain": "multiplayer",
@@ -599,6 +631,18 @@
       "timing": "step",
       "severity": "high",
       "evidence": "distinct game ids, timers, tick and room subscriptions, pending commands and queued frames",
+      "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "light-cycles.screens-resume": {
+      "contract": "After mounting or replacing screens, every player sees the current game updating live by the first second of play after startup.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every player screen in each game and rematch",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the expected game, each screen’s game, live status and number of different positions displayed",
       "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-lifecycle.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"

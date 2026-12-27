@@ -50,3 +50,15 @@ test('cancellation and a fresh step reset the arm and the call order independent
   expect(() => slot.expect(1, choice, 0)).toThrow();
   expect(() => slot.expect(1, choice, 1, -1)).toThrow();
 });
+
+test('identical arguments at different operation phases keep independent evidence', () => {
+  const recorder = createFaultRecorder();
+  const finish = recorder.watch('stop');
+  recorder.visit('stop', [], false, { phase: 'before-commit' });
+  recorder.visit('stop', [], true, { phase: 'after-commit' });
+  recorder.visit('stop', [], false, { phase: 'after-commit' });
+  expect(finish()['stop']).toMatchObject([
+    { phase: 'before-commit', fired: false },
+    { phase: 'after-commit', fired: true },
+  ]);
+});

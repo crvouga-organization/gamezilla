@@ -10,11 +10,25 @@ import type { Turnstile } from './turnstile';
 
 export type Serve = (url: string, init?: RequestInit) => Promise<Response>;
 
+export type ServerStop =
+  | [statement: number]
+  | [commit: number, phase: 'after-commit'];
+
+export function isServerStop(args: readonly unknown[]): boolean {
+  const [at, phase] = args;
+  return (
+    typeof at === 'number' &&
+    Number.isSafeInteger(at) &&
+    at > 0 &&
+    (args.length === 1 || (args.length === 2 && phase === 'after-commit'))
+  );
+}
+
 export type ServerTrouble = {
   readonly watch: (sql: SqlClient) => SqlClient;
   readonly over: (serve: Serve) => Serve;
   readonly during: <T>(work: () => Promise<T>) => Promise<T>;
-  readonly stopAt: (statement: number) => void;
+  readonly stopAt: (...args: ServerStop) => void;
   readonly calm: () => void;
   readonly isExpected: () => boolean;
 };
@@ -25,7 +39,14 @@ class ServerStopped extends Error {
   }
 }
 
-const STOP = { action: 'serverStops', args: (at: number) => [at] };
+const STOPS = {
+  statement: { action: 'serverStops', args: (at: number) => [at] },
+  'after-commit': {
+    action: 'serverStops',
+    phase: 'after-commit',
+    args: (at: number) => [at, 'after-commit'],
+  },
+} as const;
 
 export function createServerTrouble(args: {
   readonly turnstile: Turnstile;
@@ -34,15 +55,15 @@ export function createServerTrouble(args: {
   readonly restart: () => Promise<void>;
 }): ServerTrouble {
   const { turnstile } = args;
-  const stops = createFaultSlot<true>(args.faults);
+  const stops = createFaultSlot<keyof typeof STOPS>(args.faults);
   const transaction = new AsyncLocalStorage<true>();
   const calls = new AsyncLocalStorage<{ stopped: boolean }>();
-  const statement = (): void => {
+  const visit = (point: keyof typeof STOPS): void => {
     const call = calls.getStore();
     if (call?.stopped === true)
       throw new ServerStopped('the server has stopped');
-    stops.offer(STOP.action, [STOP]);
-    const stop = stops.take();
+    stops.offer(`serverStops:${point}`, [STOPS[point]]);
+    const stop = stops.take(stops.pending() === point);
     if (stop === null) return;
     stop.fire();
     if (call !== undefined) call.stopped = true;
@@ -62,17 +83,24 @@ export function createServerTrouble(args: {
   };
   return {
     watch: (sql) =>
-      interceptSql(sql, async (batch, run, operation) => {
-        if (operation !== 'connect' && !transaction.getStore())
-          await turnstile.pause();
-        for (const _query of batch) statement();
-        return operation === 'transaction' ? transaction.run(true, run) : run();
-      }),
+      interceptSql(
+        sql,
+        async (batch, run, operation) => {
+          if (operation !== 'connect' && !transaction.getStore())
+            await turnstile.pause();
+          for (const _query of batch) visit('statement');
+          return operation === 'transaction'
+            ? transaction.run(true, run)
+            : run();
+        },
+        () => visit('after-commit')
+      ),
     over: (serve) => (url, init) => during(() => serve(url, init)),
     during,
-    stopAt: (at) => {
-      assert.positiveInteger(at, 'statements are counted from one');
-      stops.expect(true, STOP, at);
+    stopAt: (...stop) => {
+      assert.ok(isServerStop(stop), 'valid statement or commit position');
+      const [at, point = 'statement'] = stop;
+      stops.expect(point, STOPS[point], at);
     },
     calm: stops.calm,
     isExpected: () => stops.pending() !== null,
@@ -80,6 +108,9 @@ export function createServerTrouble(args: {
 }
 
 type RequestFailure = 'refused' | 'never-arrives' | 'answer-is-lost';
+type RequestFault = { readonly kind: RequestFailure; readonly at: number };
+
+const BEFORE_ACK = { phase: 'before-ack' } as const;
 
 export function createRequestTrouble(args: {
   readonly faults: FaultRecorder;
@@ -94,13 +125,7 @@ export function createRequestTrouble(args: {
     device === undefined ? { kind, at } : { device, kind, at },
   ];
   return {
-    expect({
-      kind,
-      at,
-    }: {
-      readonly kind: RequestFailure;
-      readonly at: number;
-    }) {
+    expect({ kind, at }: RequestFault) {
       assert.positiveInteger(at, 'requests are counted from one');
       assert.ok(
         kind !== 'refused' || refuse !== undefined,
@@ -108,7 +133,11 @@ export function createRequestTrouble(args: {
       );
       slot.expect(
         kind,
-        { action, args: (position) => choice(kind, position) },
+        {
+          action,
+          args: (position) => choice(kind, position),
+          ...(kind === 'answer-is-lost' && BEFORE_ACK),
+        },
         at
       );
     },
@@ -129,7 +158,7 @@ export function createRequestTrouble(args: {
       }
       const answer = await serve();
       if (at !== undefined)
-        faults.visit(action, choice('answer-is-lost', at), false);
+        faults.visit(action, choice('answer-is-lost', at), false, BEFORE_ACK);
       if (failure !== null) {
         failure.fire();
         args.struck();

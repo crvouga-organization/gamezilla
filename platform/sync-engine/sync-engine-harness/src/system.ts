@@ -240,7 +240,8 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     fault: 'process-restart',
     boundary: 'device process, right after a protocol step',
     level: 'harsh',
-    contract: 'A tab can close between saving, sending and hearing the answer.',
+    contract:
+      'A tab can close just before or after a local write commits, or between sending it and hearing the answer.',
   },
   restart: {
     fault: 'memory-loss',

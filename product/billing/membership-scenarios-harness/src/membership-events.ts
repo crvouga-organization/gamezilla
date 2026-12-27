@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import type { ServerStop } from '@platform/sql-client-harness/server-trouble';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import type { HarnessBillingProvider } from '@product/test-world-harness/billing';
@@ -323,10 +324,10 @@ export const TROUBLE = [
       else calls.down.delete(place);
     },
   }),
-  defineAction<MembershipWorld, [number]>({
+  defineAction<MembershipWorld, ServerStop>({
     name: 'serverStops',
     weight: 3,
     sample: () => gen(fc.integer({ min: 1, max: 24 })),
-    act: ({ stops }, statement) => stops.stopAt(statement),
+    act: ({ stops }, ...stop) => stops.stopAt(...stop),
   }),
 ] as const;

@@ -1,6 +1,17 @@
 import { present } from '@platform/assert-shared/present';
 import type { Tampering } from '@platform/browser-model-harness/browser';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import {
+  SQL_CLIENT_WEB_DEFINITION,
+  SQL_CLIENT_WEB_TARGET,
+} from '@platform/sql-client-harness/system';
+import {
+  HARNESS_DB_NAME,
+  requireBroker,
+  requireStore,
+  type SqlClientWebState,
+} from '@platform/sql-client-harness/types';
 import { bundleProductScripts } from '../src/product-scripts';
 import { BROWSER_DATABASE_TARGETS, browserTarget } from '../src/targets';
 import {
@@ -144,7 +155,45 @@ export const SHARING_DEFECTS: readonly KnownDefect[] = [
   ),
 ];
 
+function sqlOwnerDefect(
+  name: string,
+  breaks: string,
+  onDeparture: (board: SqlClientWebState) => void
+): KnownDefect {
+  return {
+    name,
+    breaks,
+    correct: SQL_CLIENT_WEB_TARGET,
+    faulty: systemTarget({
+      ...SQL_CLIENT_WEB_DEFINITION,
+      id: `${SQL_CLIENT_WEB_TARGET.id}@${name}`,
+      prepare: (run) =>
+        run.read(({ board }) => {
+          const broker = requireBroker(board);
+          const { detachPort } = broker;
+          broker.detachPort = (id) => {
+            const owner = broker.getSlot(HARNESS_DB_NAME)?.ownerPortId;
+            detachPort(id);
+            if (id === owner) onDeparture(board);
+          };
+        }),
+    }),
+  };
+}
+
 export const RECOVERY_DEFECTS: readonly KnownDefect[] = [
+  sqlOwnerDefect('skips-election', 'sql-client.owner-recovers', (board) => {
+    const slot = requireBroker(board).getSlot(HARNESS_DB_NAME);
+    if (slot) slot.ownerPortId = null;
+  }),
+  sqlOwnerDefect(
+    'drops-image-with-last-tab',
+    'sql-client.writes-survive-failover',
+    (board) => {
+      const slot = requireBroker(board).getSlot(HARNESS_DB_NAME);
+      if (slot?.portIds.size === 0) requireStore(board).image = null;
+    }
+  ),
   defect(
     'never-waits-between-two-tries',
     'nobody-tries-without-a-pause',

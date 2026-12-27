@@ -3,7 +3,12 @@ import {
   type ScenarioOutcome,
   scheduleChanges,
 } from '@platform/deterministic-scenario-shared/outcome';
-import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import {
+  atDeadline,
+  deadlineChanges,
+  reachedDeadline,
+  replayScenario,
+} from '@platform/deterministic-scenario-shared/replay';
 import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   ExecutionLimits,
@@ -96,4 +101,40 @@ export async function exploreSchedules(
     }
   }
   return { ...queue.summary(explored), failures: [...failures.values()] };
+}
+
+export async function exploreDeadlines(search: {
+  readonly target: ScenarioTarget;
+  readonly base: ScenarioOutcome;
+  readonly maxReplays: number;
+  readonly expired: () => boolean;
+  readonly limits: ExecutionLimits | null;
+  readonly observe?: (outcome: ScenarioOutcome) => void;
+}) {
+  const { target, base, limits } = search;
+  const failures = new Map<string, ScenarioOutcome>();
+  let explored = 0;
+  let reached = 0;
+  let complete = true;
+  for (const change of deadlineChanges(target, base)) {
+    if (explored >= search.maxReplays || search.expired()) {
+      complete = false;
+      break;
+    }
+    explored++;
+    const outcome = await replayScenario(
+      target,
+      atDeadline(base.scenario, change),
+      limits
+    );
+    if (reachedDeadline(outcome, change)) reached++;
+    search.observe?.(outcome);
+    if (outcome.failure) failures.set(outcome.failure.fingerprint, outcome);
+  }
+  return {
+    explored,
+    reached,
+    complete: complete && explored > 0,
+    failures: [...failures.values()],
+  };
 }

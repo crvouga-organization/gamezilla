@@ -140,7 +140,10 @@ export function createSpaceServer(args: ServerArgs): SpaceServer {
   const deps: DrainOutboxDeps = { db, clock, createId, registry };
   const state = { saves: 0 };
   const stops = createFaultSlot<true>(args.faults);
-  const stop = { action: 'workerStopsAfterSaving' };
+  const stop = {
+    action: 'workerStopsAfterSaving',
+    phase: 'after-commit',
+  } as const;
   const saveAndDeliver = async (
     save: string,
     committing: Promise<boolean>

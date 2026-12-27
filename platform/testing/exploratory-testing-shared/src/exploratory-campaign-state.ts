@@ -20,6 +20,7 @@ export type TargetTally = {
   idle: number;
   virtualMs: number;
   elapsedMs: number;
+  searchMs: number;
   readonly faultSearch: FaultCounts;
   schedules: number;
   independentSchedules: number;
@@ -80,6 +81,7 @@ export function tallyOf(
     idle: 0,
     virtualMs: 0,
     elapsedMs: 0,
+    searchMs: 0,
     faultSearch: faultCounts(),
     schedules: 0,
     independentSchedules: 0,

@@ -1,7 +1,12 @@
 import { unsafe } from '@platform/sql-shared/sql';
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import { prepareClientsForInSync, resetClockSkews } from './pool-support';
+import { HarnessProcessDied } from './harness-process-died';
+import {
+  oweRestart,
+  prepareClientsForInSync,
+  resetClockSkews,
+} from './pool-support';
 import { pumpInSync } from './pump';
 import type { PostRows } from './regression-support';
 import {
@@ -78,7 +83,10 @@ export const startMutate = defineAction({
     args: unknown
   ) => {
     s.runtime.lastMutation.delete(clientId);
-    void submit(s, clientId, named, args);
+    void submit(s, clientId, named, args).catch((error: unknown) => {
+      if (!(error instanceof HarnessProcessDied)) throw error;
+      if (!s.clients.has(clientId)) oweRestart(s, clientId);
+    });
   },
 });
 

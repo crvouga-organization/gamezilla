@@ -47,6 +47,9 @@ type Reached = {
   readonly unmonitored: readonly string[];
   readonly unreached: readonly string[];
   readonly unswept: readonly string[];
+  readonly phases: readonly string[];
+  readonly unsweptPhases: readonly string[];
+  readonly uncheckedRecovery: readonly string[];
   readonly notFired: readonly string[];
   readonly fired: readonly string[];
   readonly unusedFaults: readonly string[];
@@ -98,6 +101,9 @@ function sharesOf(
       | 'unmonitored'
       | 'unreached'
       | 'unswept'
+      | 'phases'
+      | 'unsweptPhases'
+      | 'uncheckedRecovery'
       | 'notFired'
       | 'fired'
       | 'missing'
@@ -110,6 +116,9 @@ function sharesOf(
     unmonitored: bindings('unmonitored'),
     unreached: bindings('unreached'),
     unswept: bindings('unswept'),
+    phases: bindings('phases'),
+    unsweptPhases: bindings('unsweptPhases'),
+    uncheckedRecovery: bindings('uncheckedRecovery'),
     notFired: bindings('notFired'),
     fired: bindings('fired'),
     faultPairs: faults.reduce((sum, { pairs }) => sum + pairs, 0),
@@ -333,9 +342,15 @@ function explorationLines({
     `- Reached so far: ${String(reached.targets)} of ${String(all.targets)} targets and ${String(reached.invariants)} of ${String(all.invariants)} invariants`,
     `- A regular command followed ${String(all.faults - reached.unusedFaults.length - reached.faultsWithoutWork.length)} of ${String(all.faults)} fault actions across ${String(reached.faultPairs)} distinct pairs`,
     `- Confirmed injections for ${String(reached.fired.length)} of ${String(all.faults - reached.unmonitored.length)} monitored fault actions. ${String(reached.unmonitored.length)} lack monitoring evidence.`,
+    ...faultGaps('Faults missing a confirmed sweep', reached.unswept),
+    `- Targeted sweeps confirmed ${String(reached.phases.length - reached.unsweptPhases.length)} of ${String(reached.phases.length)} observed fault and operation phase combinations.`,
     ...faultGaps(
-      'Faults that fired without a confirmed sweep',
-      reached.unswept
+      'Operation phases still missing a confirmed sweep',
+      reached.unsweptPhases
+    ),
+    ...faultGaps(
+      'Confirmed sweeps missing recovery checks',
+      reached.uncheckedRecovery
     ),
     ...faultGaps('Reached faults that never fired', reached.notFired),
     ...faultGaps('Monitored faults never reached', reached.unreached),

@@ -339,9 +339,10 @@ export function createPostgresCluster(
   };
 }
 
-const refusal = { action: 'commitIsRefused' };
+const refusal = { action: 'commitIsRefused', phase: 'before-commit' } as const;
 const loss = (caller: number) => ({
   action: 'commitAnswerIsLost',
+  phase: 'before-ack' as const,
   args: [caller],
 });
 

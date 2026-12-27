@@ -12,6 +12,8 @@ export const CRASH_EVENTS = [
   'afterNextMutationsPostAccepted',
   'onNextTimerTickWhileSyncUndelivered',
   'onNextEngineOpenAfterCacheWipe',
+  'beforeNextLocalWriteCommit',
+  'afterNextLocalWriteCommit',
 ] as const;
 
 export const CORRUPTION_VARIANTS: readonly HarnessCorruptionVariant[] = [
@@ -133,7 +135,7 @@ export const SKEW_MS_VALUES = [
 
 export const HOLD_TRAFFIC: readonly HarnessTraffic[] = ['live', 'sync', 'all'];
 
-export const MILD_NET_FAULTS = {
+const MILD_NET_FAULTS = {
   dropProbability: 0.05,
   reorderWindow: 2,
   partitionProbability: 0.02,

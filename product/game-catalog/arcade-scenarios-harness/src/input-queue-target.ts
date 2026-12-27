@@ -18,7 +18,7 @@ import type {
   QueueFault,
   QueueRule,
 } from './input-queue';
-import { openInputQueue, QUEUE_ACTIONS } from './input-queue';
+import { drainQueue, openInputQueue, QUEUE_ACTIONS } from './input-queue';
 
 const LIMITS = fc.record({
   room: fc.integer({ min: 1, max: 5 }),
@@ -71,6 +71,18 @@ const QUEUE_INVARIANTS: readonly SystemInvariant<InputQueue>[] = [
     severity: 'medium',
     evidence: 'the player and how many inputs wait',
   }),
+  {
+    ...queueInvariant('drained-inputs-are-acknowledged', {
+      contract:
+        'After the last accepted tick, the queue is empty and the snapshot acknowledges exactly the last input that counted for each player, including across restarts.',
+      severity: 'high',
+      evidence:
+        'the last tick, remaining inputs and expected and recorded input numbers',
+    }),
+    timing: 'settled',
+    domain: 'recovery',
+    guarantee: 'recovery',
+  },
 ];
 
 const QUEUE_FAULTS = {
@@ -128,6 +140,7 @@ export function inputQueueTarget({
       actions: QUEUE_ACTIONS,
     }),
     invariants: QUEUE_INVARIANTS,
+    settle: ({ surface }) => drainQueue(surface),
     inputs: LIMITS,
     observe: ({ accepted, note }) => {
       const waiting = waitingInputs(accepted).length;

@@ -182,12 +182,10 @@ function offerRepeats(world: BankWorld) {
   for (const back of repeatableWork(world).keys())
     for (let caller = 0; caller < world.args.callers; caller++)
       for (const how of HOW)
-        world.faults.visit(
-          'sendAgain',
-          [{ caller, back, how }],
-          false,
-          'after'
-        );
+        world.faults.visit('sendAgain', [{ caller, back, how }], false, {
+          placement: 'after',
+          phase: 'retry',
+        });
 }
 
 export const watchBankFaults = combineFaults<BankWorld>(
@@ -235,7 +233,9 @@ const sendAgain = defineAction({
     const work = repeatableWork(world).at(-1 - back);
     if (work === undefined) return;
     ask(world, caller, work, how);
-    world.faults.visit('sendAgain', [{ caller, back, how }], true);
+    world.faults.visit('sendAgain', [{ caller, back, how }], true, {
+      phase: 'retry',
+    });
   },
 });
 

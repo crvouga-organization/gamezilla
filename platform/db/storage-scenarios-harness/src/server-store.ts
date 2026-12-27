@@ -26,6 +26,7 @@ export const ENGINES = ['postgres', 'postgres-pooler', 'sqlite'] as const;
 export type Engine = (typeof ENGINES)[number];
 
 export type StoreParts = {
+  readonly openSqlite?: () => SqlClient;
   readonly connectionOf?: (connection: PostgresSqlClient) => PostgresSqlClient;
   readonly clientOf?: (client: SqlClient) => SqlClient;
 };
@@ -183,11 +184,11 @@ async function openPostgresStore(
 }
 
 function openSqliteStore(
-  { prepare, parts: { clientOf = sameClient } }: HowToOpen,
+  { prepare, parts: { clientOf = sameClient, openSqlite } }: HowToOpen,
   schedule: Schedule
 ): Store {
   const recorder = createFaultRecorder();
-  const device = createSqliteDevice(prepare, schedule, recorder);
+  const device = createSqliteDevice(prepare, schedule, recorder, openSqlite);
   return {
     connectionOf: () => {
       const { client, isOn } = device.current();

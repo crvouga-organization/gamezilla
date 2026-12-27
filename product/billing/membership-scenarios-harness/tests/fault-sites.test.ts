@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
@@ -32,7 +33,10 @@ const checkout = step('startCheckout', 'ann');
 
 test('membership sweeps replay the actual payment calls and SQL statements', async () => {
   const base = await play(checkout);
-  for (const only of ['callTrouble', 'serverStops']) {
+  for (const [only, phase] of [
+    ['callTrouble', 'before-ack'],
+    ['serverStops', 'after-commit'],
+  ] as const) {
     const sites = base.timeline[0]?.sites?.[only] ?? [];
     expect(sites.length).toBeGreaterThan(1);
     const result = await exploreFaults({
@@ -42,13 +46,49 @@ test('membership sweeps replay the actual payment calls and SQL statements', asy
       maxReplays: sites.length,
       expired: () => false,
       limits: null,
+      observe: ({ checks }) => {
+        expect(checks['membership.access-follows-payment']).toBe(1);
+        expect(checks['membership.everyone-can-subscribe-again']).toBe(1);
+      },
     });
     expect(result.fired).toBe(sites.length);
     expect(result.unconfirmed).toBe(0);
     expect(result.skipped).toBe(0);
     expect(result.failures.map(({ failure }) => failure?.message)).toEqual([]);
+    const fired = sites.filter((site) => site.phase === phase).length;
+    expect(fired).toBeGreaterThan(0);
+    expect(result.byPhase).toMatchObject([
+      { action: only, phase, fired, recovered: fired },
+    ]);
   }
 }, 60_000);
+
+test('after the last checkout commit the page is lost, then retrying and paying grants access once', async () => {
+  const base = await play(checkout);
+  const { args } = present(
+    base.timeline[0]?.sites?.['serverStops']?.findLast(
+      (site) => site.phase === 'after-commit'
+    ),
+    'checkout committed'
+  );
+  const stop = { action: 'serverStops', args };
+  const interrupted = await play(stop, checkout);
+  expect(interrupted.features).toContain('fired:serverStops@after-commit');
+  expect(interrupted.observed).toMatchObject({ unpaidPages: 0, withAccess: 0 });
+  const retry = await play(
+    stop,
+    checkout,
+    checkout,
+    step('payCheckout', 'ann'),
+    step('confirmCheckoutReturn', 'ann')
+  );
+  expect(retry.observed).toMatchObject({
+    memberships: 'trialing',
+    kept: 'trialing',
+    withAccess: 1,
+    unpaidPages: 0,
+  });
+});
 
 test('a provider outage blocks injection into its calls and no-op toggles never fire', async () => {
   const outage = step('providerUnreachable', {
@@ -116,6 +156,13 @@ test('an armed fault only fires at consumption, with the original arguments', as
     expect(result.timeline[0]?.sites?.[fault.action]).toEqual([]);
     expect(
       result.timeline[1]?.sites?.[fault.action]?.filter((site) => site.fired)
-    ).toEqual([{ args: fault.args, fired: true, placement: 'before' }]);
+    ).toEqual([
+      {
+        args: fault.args,
+        fired: true,
+        placement: 'before',
+        ...(fault.action === 'callTrouble' && { phase: 'before-ack' }),
+      },
+    ]);
   }
 });

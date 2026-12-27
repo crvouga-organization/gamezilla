@@ -39,3 +39,42 @@ test('a correct second prediction cannot hide a wrong first prediction in the sa
     else expect(outcome.failure?.invariant).toBe(breaks);
   }
 });
+
+for (const fault of [
+  { action: 'restart', args: [1] },
+  { action: 'retryMove', args: [] },
+]) {
+  test(`${fault.action} must recover the player's own fleet even when all public boards agree`, async () => {
+    const { faulty, correct, breaks } = present(
+      TABLE_DEFECTS.find(({ name }) => name.includes('private setups')),
+      'a device missing its fleet'
+    );
+    for (const target of [faulty, correct]) {
+      const outcome = await replayScenario(
+        target,
+        {
+          target: target.id,
+          fidelity: 'in-process',
+          seed: 1,
+          network: null,
+          decisions: null,
+          input: null,
+          steps: [{ action: 'move', args: [0] }, fault],
+        },
+        null
+      );
+      expect(outcome.timeline[1]?.sites?.[fault.action]).toContainEqual(
+        expect.objectContaining({
+          args: fault.args,
+          fired: true,
+        })
+      );
+      if (target === faulty)
+        expect(outcome.failure).toMatchObject({
+          phase: 'settle',
+          invariant: breaks,
+        });
+      else expect(outcome.failure).toBeNull();
+    }
+  });
+}

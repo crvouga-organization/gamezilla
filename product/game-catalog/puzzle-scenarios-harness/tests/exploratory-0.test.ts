@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import { CONTENT_TARGET } from '@product/game-puzzle-harness/content-system';
 import { WORKSPACE_TARGETS } from '../src/targets';
 import { explorePuzzles } from './explore-puzzles';
@@ -102,3 +104,37 @@ for (const target of WORKSPACE_TARGETS)
       });
     }
   );
+
+for (const target of WORKSPACE_TARGETS)
+  test(`${target.id} recovers a failed save retried offline before restarting`, async () => {
+    const result = await replayScenario(
+      target,
+      {
+        ...exampleSetup('retry while disconnected'),
+        target: target.id,
+        steps: [
+          { action: 'retryFailedPositionOffline', args: [] },
+          { action: 'reopenContentDevice', args: ['bob:tablet'] },
+        ],
+      },
+      null
+    );
+    expect(result.failure).toBeNull();
+    expect(result.features).toContain('fired:retryFailedPositionOffline');
+    expect(result.features).toContain(
+      'fired:retryFailedPositionOffline@before-commit'
+    );
+    expect(
+      result.timeline[0]?.sites?.['retryFailedPositionOffline']
+    ).toContainEqual({
+      args: [],
+      placement: 'initial',
+      phase: 'before-commit',
+    });
+    expect(result.features).toContain('fired:reopenContentDevice');
+    expect(result.checks['puzzle.retried-position-survives-recovery']).toBe(1);
+    const replay = await replayScenario(target, result.scenario, null);
+    expect(replay.failure).toBeNull();
+    expect(replay.timeline).toEqual(result.timeline);
+    expect(executionDigest(replay)).toBe(executionDigest(result));
+  });

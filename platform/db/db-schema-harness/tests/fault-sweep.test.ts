@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  insertRow,
+  selectColumns,
+} from '@platform/db-schema-harness/probe-statements';
+import {
   openWorld,
   reconcileOnce,
 } from '@platform/db-schema-harness/reconcile-world';
@@ -18,6 +22,18 @@ type Facts = Awaited<
 >;
 
 type OpenedWorld = Awaited<ReturnType<typeof openWorld>>;
+
+const ORIGINAL = { id: 'before-upgrade', body: 'acknowledged' };
+
+async function startWithRow(world: OpenedWorld): Promise<void> {
+  await reconcileOnce(world, 0);
+  await world.client.run(insertRow(ORIGINAL));
+}
+
+async function expectRowPreserved(world: OpenedWorld): Promise<void> {
+  const rows = await world.client.query(selectColumns(['id', 'body']));
+  expect(rows).toEqual([ORIGINAL]);
+}
 
 type PhaseOutcome = {
   readonly engine: EngineName;
@@ -55,7 +71,7 @@ function schemaChanges(statements: readonly string[]): string[] {
 
 async function measureFinalReconcile(engine: EngineName): Promise<Baseline> {
   const probe = await openWorld({ engine, mutations: MUTATIONS });
-  await reconcileOnce(probe, 0);
+  await startWithRow(probe);
   const finalVersion = probe.chain.length - 1;
   probe.controller.arm({ kind: 'none' });
   await reconcileOnce(probe, finalVersion);
@@ -91,6 +107,7 @@ async function expectRetryConverges(
 ): Promise<void> {
   world.controller.arm({ kind: 'none' });
   await reconcileOnce(world, baseline.finalVersion);
+  await expectRowPreserved(world);
   expect({
     at,
     converged: summary(await world.introspect()),
@@ -111,7 +128,7 @@ async function failAndRecover(
 ): Promise<void> {
   const world = await openWorld({ engine, mutations: MUTATIONS });
   try {
-    await reconcileOnce(world, 0);
+    await startWithRow(world);
     const beforeFacts = await world.introspect();
     world.controller.arm({ kind, at });
     await expect(reconcileOnce(world, baseline.finalVersion)).rejects.toThrow();
@@ -153,13 +170,14 @@ describe.each(['postgres', 'sqlite'] as const)(
       const world = await openWorld({ engine, mutations: MUTATIONS });
       try {
         const finalVersion = world.chain.length - 1;
-        await reconcileOnce(world, 0);
+        await startWithRow(world);
         world.controller.arm({ kind: 'ambiguous-commit' });
         await expect(reconcileOnce(world, finalVersion)).rejects.toThrow(
           'after COMMIT'
         );
         world.controller.arm({ kind: 'none' });
         await reconcileOnce(world, finalVersion);
+        await expectRowPreserved(world);
         world.controller.arm({ kind: 'none' });
         await reconcileOnce(world, finalVersion);
         expect(schemaChanges(world.controller.statements)).toEqual([]);

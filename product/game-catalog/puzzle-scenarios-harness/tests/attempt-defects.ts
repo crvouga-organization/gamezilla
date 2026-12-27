@@ -101,6 +101,21 @@ const forgetsHints = desk(({ advance }) => ({
   },
 }));
 
+const changesSavedMove = desk(({ reopen }) => ({
+  reopen: (text) => {
+    const history = reopen(text);
+    if (history === null) return null;
+    return {
+      ...history,
+      entries: history.entries.map((entry, at) =>
+        at === history.cursor && at > 0
+          ? { ...entry, action: 'another move' }
+          : entry
+      ),
+    };
+  },
+}));
+
 const replaysAllButTheLast = desk(({ replay }) => ({
   replay: (rules, definition, actions) =>
     replay(rules, definition, actions.slice(0, -1)),
@@ -338,6 +353,15 @@ function mistakesIn(
 }
 
 export const ATTEMPT_DEFECTS: readonly KnownDefect[] = [
+  ...['numberlink', 'sokoban', 'word-tiles'].flatMap((id) =>
+    mistakesIn(id, [
+      [
+        'recovers the same board with a different last move after a partial read',
+        'puzzle.complete-history-recovers-after-partial-read',
+        changesSavedMove,
+      ],
+    ])
+  ),
   ...mistakesIn('sokoban', SOKOBAN),
   ...mistakesIn('numberlink', NUMBERLINK),
   ...mistakesIn('word-tiles', WORD_TILES),

@@ -9,6 +9,7 @@ import {
   GameSessionsChanged,
 } from '@product/game-session-shared/game-session-commands';
 import { GameSessionHandShown } from '@product/game-session-shared/game-session-hands';
+import { GameSessionSetupChosen } from '@product/game-session-shared/game-session-setup';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import { currentGame, PEOPLE } from '../src/table';
@@ -170,6 +171,22 @@ type Known = readonly [
 const LONG_POSITION = 12;
 
 const KNOWN: readonly Known[] = [
+  [
+    'loses the owners’ private setups on their devices',
+    'game.reopened-table-keeps-play',
+    { audience: (event) => (GameSessionSetupChosen.is(event) ? [] : null) },
+    BATTLESHIP,
+  ],
+  [
+    'acknowledges moves without advancing the game',
+    'game.reopened-table-keeps-play',
+    {
+      decide: (decide) => (state, context, command) => {
+        const reply = decide(state, context, command);
+        return isMove(command) && reply.ok ? { ...reply, events: [] } : reply;
+      },
+    },
+  ],
   [
     'loses a private hand during delivery',
     'game.players-see-their-current-hand',

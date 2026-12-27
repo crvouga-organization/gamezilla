@@ -53,6 +53,7 @@ function targetReport(tally: TargetTally): TargetReport {
     idle: tally.idle,
     virtualMs: tally.virtualMs,
     elapsedMs: tally.elapsedMs,
+    searchMs: tally.searchMs,
     faultSearch: { ...tally.faultSearch },
     schedules: tally.schedules,
     independentSchedules: tally.independentSchedules,

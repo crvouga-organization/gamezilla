@@ -10,6 +10,7 @@ import fc from 'fast-check';
 import type { Attempt, AttemptAspect, PuzzleGame } from './attempt';
 import { isOnTheLine, isSolved, openPuzzle } from './attempt';
 import { ATTEMPT_ACTIONS } from './attempt-actions';
+import { RECOVERED_ATTEMPT } from './attempt-recovery';
 import type { Contract } from './doubts';
 import { doubtInvariant } from './doubts';
 
@@ -163,7 +164,7 @@ function begun(game: PuzzleGame, input: unknown): Attempt {
     puzzle: selected,
     doubts: [],
     note: 'opened',
-    incompleteReads: 0,
+    interrupted: [],
   };
 }
 
@@ -174,8 +175,9 @@ const SHAPES = fc.oneof(
 
 const attemptFaults = directFaults((attempt: Attempt) => ({
   openIncompleteSave: {
+    phase: 'recovery',
     choices: attempt.doubts.length === 0 ? 4 : 0,
-    evidence: attempt.incompleteReads,
+    evidence: attempt.interrupted.length,
   },
 }));
 
@@ -215,12 +217,15 @@ export function attemptTarget(game: PuzzleGame, suffix = ''): ScenarioTarget {
       ],
       actions: ATTEMPT_ACTIONS,
     }),
-    invariants: [...CONTRACTS, ...refereed(game)].map((contract) =>
-      doubtInvariant<AttemptAspect, Attempt>(
-        contract,
-        'one attempt at one puzzle'
-      )
-    ),
+    invariants: [
+      ...[...CONTRACTS, ...refereed(game)].map((contract) =>
+        doubtInvariant<AttemptAspect, Attempt>(
+          contract,
+          'one attempt at one puzzle'
+        )
+      ),
+      RECOVERED_ATTEMPT,
+    ],
     inputs: fc.record({
       puzzle: fc.nat({ max: 9_999 }),
       shape: guide.made === undefined ? fc.constant<number[]>([]) : SHAPES,

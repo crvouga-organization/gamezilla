@@ -212,6 +212,7 @@ async function openProduct(
 
 export type Storage = {
   readonly connect: () => SqlClient | Promise<SqlClient>;
+  readonly retrying?: () => void;
   readonly rooms: Rooms;
   readonly files: Files;
 };
@@ -262,12 +263,18 @@ export async function openService(
 ): Promise<Service> {
   const { timers, random } = session.ports;
   const chosen = { storage: usual };
+  const backoff = timerBackoff({ setTimeout: timers.setTimeout, random });
   const product = await openProduct(session.ports, {
-    open: async () =>
-      retryingConflicts(
-        await chosen.storage.connect(),
-        timerBackoff({ setTimeout: timers.setTimeout, random })
-      ),
+    open: async () => {
+      const { connect, retrying } = chosen.storage;
+      return retryingConflicts(await connect(), {
+        random,
+        wait: (ms) => {
+          retrying?.();
+          return backoff.wait(ms);
+        },
+      });
+    },
     rooms: roomServiceOver(() => chosen.storage.rooms),
     files: fileStoreOver(() => chosen.storage.files),
     payments,

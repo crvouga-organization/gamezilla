@@ -197,7 +197,11 @@
         "put"
       ],
       "faults": ["corruptStore", "fillPool", "killTab"],
-      "invariants": ["sql-client.in-sync"]
+      "invariants": [
+        "sql-client.in-sync",
+        "sql-client.owner-recovers",
+        "sql-client.writes-survive-failover"
+      ]
     }
   },
   "invariants": {
@@ -425,6 +429,30 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "open owners, readable store wipes and the current owner rows",
+      "basis": "platform/sql/sql-client-harness/tests/sql-client-web.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "sql-client.owner-recovers": {
+      "contract": "Once space is available, a surviving tab takes over or a lone tab reconnects. The owner can save and read again.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "the elected owner after capacity returns and after each takeover",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the previous owner, elected port, open tabs and a new save",
+      "basis": "platform/sql/sql-client-harness/tests/sql-client-web.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "sql-client.writes-survive-failover": {
+      "contract": "The next owner reads exactly the latest saved values. Only an OPFS corruption reset or a schema epoch change discards earlier writes.",
+      "domain": "persistence",
+      "guarantee": "quiescent",
+      "scope": "all saved keys at recovery and after another owner change",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the owner, key, expected value and value after reopening",
       "basis": "platform/sql/sql-client-harness/tests/sql-client-web.test.ts",
       "needs": [],
       "trust": "proven"

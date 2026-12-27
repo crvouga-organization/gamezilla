@@ -56,6 +56,7 @@ function createWallUnderlying(
     },
     pendingTaskCount: () => timers.size,
     nextDueAt: () => null,
+    futureDelays: () => [],
     reset() {
       for (const t of timers) clearTimeout(t);
       timers.clear();

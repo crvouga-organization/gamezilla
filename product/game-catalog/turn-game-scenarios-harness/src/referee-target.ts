@@ -11,9 +11,10 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import type { GameRules } from '@platform/turn-game-shared/game-rules';
 import { anyPick, nextPick } from '@product/game-scenarios-harness/draws';
+import { afterGameFault } from '@product/game-scenarios-harness/recovery';
 import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
 import fc from 'fast-check';
-import { prepare, replayTruncated, reread } from './records';
+import { prepare, recoverRecord, replayTruncated, reread } from './records';
 import type { Doubt, Playout, PlayoutInput, Referee } from './referee';
 import {
   advance,
@@ -292,16 +293,16 @@ function isPlayoutInput(value: unknown): value is PlayoutInput {
 
 const recordFaults = <M>(playout: Playout<M>) => ({
   replayTruncated: {
+    phase: 'recovery' as const,
     choices: judging(playout) && playout.remembers ? playout.actions.length : 0,
     evidence: playout.truncatedReads,
   },
 });
 
-export function refereeTarget<M>(
-  game: RefereedGame<M>,
-  suffix = ''
-): SystemTarget<Playout<M>> {
-  const { rules, referee } = game;
+function rulesInvariants<M>(
+  game: RefereedGame<M>
+): readonly SystemInvariant<Playout<M>>[] {
+  const { referee } = game;
   const aspects: readonly Doubt['about'][] = [
     'offers',
     'refusals',
@@ -312,6 +313,27 @@ export function refereeTarget<M>(
     ...(referee.strange === undefined ? [] : (['positions'] as const)),
     ...(referee.prepared === undefined ? [] : (['preparation'] as const)),
   ];
+  return [
+    ...aspects.map((about) => invariantFor(game, about)),
+    afterGameFault<Playout<M>>({
+      id: 'game-record.recovers-after-a-short-read',
+      scope: 'a complete game record after a truncated read and any later play',
+      contract:
+        'The recovered record shows every accepted move in order and can be extended by the next legal turn while play is open.',
+      basis:
+        'product/play/specs/game-history.feature and product/play/game-session-harness/src/game-rules-laws.ts',
+      evidence:
+        'the missing or changed move, or the disagreement with the independent referee on the next turn',
+      check: recoverRecord,
+    }),
+  ];
+}
+
+export function refereeTarget<M>(
+  game: RefereedGame<M>,
+  suffix = ''
+): SystemTarget<Playout<M>> {
+  const { rules, referee } = game;
   const isAlwaysAlike =
     referee.starts === undefined &&
     rules.hands === undefined &&
@@ -339,7 +361,7 @@ export function refereeTarget<M>(
       ],
       actions: actionsOf(referee),
     }),
-    invariants: aspects.map((about) => invariantFor(game, about)),
+    invariants: rulesInvariants(game),
     inputs: fc.record({
       options: fc.array(fc.nat({ max: 60 }), {
         maxLength: referee.options.length === 0 ? 0 : 3,

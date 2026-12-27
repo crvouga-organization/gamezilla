@@ -165,6 +165,7 @@
         "reconcile.failedReconcileLeavesNoTrace",
         "reconcile.olderBuildOnlyAddsWhatItDeclares",
         "reconcile.onlySafeStatementsRun",
+        "reconcile.retryRestoresSchemaAndRows",
         "reconcile.successfulReconcileIsIdempotent",
         "reconcile.tablePhaseIsAtomic"
       ]
@@ -594,6 +595,18 @@
       "severity": "critical",
       "evidence": "catalogs, statements and acknowledged rows before and after each operation",
       "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
+      "needs": [],
+      "trust": "proven"
+    },
+    "reconcile.retryRestoresSchemaAndRows": {
+      "contract": "After faults stop, one clean retry completes the newest attempted schema and preserves every acknowledged row and value.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "the newest attempted version and all rows acknowledged before or after a fault",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the engine, version, retry error or missing schema or row data",
+      "basis": "platform/db/db-schema-harness/tests/fault-sweep.test.ts",
       "needs": [],
       "trust": "proven"
     },

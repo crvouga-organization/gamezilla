@@ -1,6 +1,9 @@
 import { present } from '@platform/assert-shared/present';
 import type { SchedulePick } from '@platform/test-runtime-shared/decisions';
-import type { FaultSite } from '@platform/test-runtime-shared/fault-sites';
+import type {
+  FaultPhase,
+  FaultSite,
+} from '@platform/test-runtime-shared/fault-sites';
 import { canonicalJsonStringify } from '@platform/test-runtime-shared/json';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import {
@@ -9,10 +12,31 @@ import {
   delivered,
   deliveryChanges,
 } from './network-exploration';
-import { type ScenarioOutcome, scheduleChanges } from './outcome';
-import { replayScenario } from './replay';
+import {
+  type FaultAttempt,
+  type FaultReport,
+  injectionCounters,
+  rankedBranches,
+  type ScenarioOutcome,
+  scheduleChanges,
+} from './outcome';
+import {
+  atDeadline,
+  type DeadlineChange,
+  deadlineChanges,
+  reachedDeadline,
+  replayScenario,
+} from './replay';
 import type { Scenario, ScenarioStep } from './scenario';
 import type { ExecutionLimits, ScenarioTarget } from './target';
+
+export { FAULT_PHASES } from '@platform/test-runtime-shared/fault-sites';
+export {
+  type FaultCounts,
+  type FaultReport,
+  faultCounts,
+  rankedBranches,
+} from './outcome';
 
 type ActionChange = {
   readonly kind: 'action';
@@ -23,38 +47,22 @@ type ActionChange = {
 
 type Change = ActionChange | DeliveryChange;
 
-export type FaultSearch = {
+type FaultFilter = {
+  readonly only?: string | undefined;
+  readonly phase?: FaultPhase | undefined;
+};
+
+export type FaultSearch = FaultFilter & {
   readonly target: ScenarioTarget;
   readonly base: ScenarioOutcome;
   readonly maxReplays: number;
   readonly pairs?: boolean;
   readonly races?: boolean;
-  readonly only?: string | undefined;
+  readonly deadlines?: boolean;
+  readonly second?: FaultFilter | undefined;
   readonly expired: () => boolean;
   readonly limits: ExecutionLimits | null;
   readonly observe?: (outcome: ScenarioOutcome) => void;
-};
-
-export type FaultCounts = {
-  candidates: number;
-  explored: number;
-  skipped: number;
-  fired: number;
-  unconfirmed: number;
-};
-
-export function faultCounts(): FaultCounts {
-  return { candidates: 0, explored: 0, skipped: 0, fired: 0, unconfirmed: 0 };
-}
-
-export type FaultReport = Readonly<FaultCounts> & {
-  readonly paired: number;
-  readonly raced: number;
-  readonly confirmedRaces: number;
-  readonly confirmedPairs: number;
-  readonly byFault: Readonly<Record<string, Readonly<FaultCounts>>>;
-  readonly complete: boolean;
-  readonly failures: readonly ScenarioOutcome[];
 };
 
 function addSites(
@@ -88,26 +96,36 @@ function actionChanges(
   for (const { name, fault } of target.actions) {
     if (fault === null || missing?.[name] !== undefined) continue;
     if (only !== undefined && name !== only) continue;
-    for (const [at, entry] of base.timeline.entries()) {
+    for (const entry of base.timeline) {
       const sites = entry.sites?.[name];
       if (sites !== undefined)
-        addSites(changes, target, { group: name, index: at, sites });
+        addSites(changes, target, { group: name, index: entry.step, sites });
     }
   }
   return changes;
 }
 
-function placements({ target, base, only }: FaultSearch): Change[] {
+function networkPlacements({ target, base, only, phase }: FaultSearch) {
+  if (phase || (only !== undefined && only !== 'network')) return [];
+  return deliveryChanges(target, base);
+}
+
+function placements(search: FaultSearch): Change[] {
+  const { target, base, only, phase } = search;
   if (base.failure !== null || base.scenario.fidelity !== 'in-process')
     return [];
   const rng = createRng(base.scenario.seed).fork('fault placements');
   const all = [
-    ...actionChanges(target, base, only),
-    ...(only === undefined || only === 'network'
-      ? deliveryChanges(target, base)
-      : []),
+    ...actionChanges(target, base, only).filter(
+      (change) => !phase || change.site.phase === phase
+    ),
+    ...networkPlacements(search),
   ];
-  const groups = Map.groupBy(all, (change) => change.group);
+  const groups = Map.groupBy(all, (change) =>
+    change.kind === 'action' && change.site.phase
+      ? `${change.group}@${change.site.phase}`
+      : change.group
+  );
   const ranked = [...groups.values()].map((changes) => ({
     changes,
     rank: rng.next(),
@@ -133,21 +151,19 @@ function placements({ target, base, only }: FaultSearch): Change[] {
   return ordered;
 }
 
-type Attempt = {
-  readonly outcome: ScenarioOutcome;
-  readonly applied: boolean;
-  readonly fired: boolean;
-};
-
 function hit(
   outcome: ScenarioOutcome,
   at: number,
-  step: ScenarioStep
+  step: ScenarioStep,
+  phase: FaultPhase | undefined
 ): boolean {
   const key = canonicalJsonStringify([...step.args]);
   return (
     outcome.timeline[at]?.sites?.[step.action]?.some(
-      (site) => site.fired && canonicalJsonStringify([...site.args]) === key
+      (site) =>
+        site.fired &&
+        site.phase === phase &&
+        canonicalJsonStringify([...site.args]) === key
     ) ?? false
   );
 }
@@ -156,7 +172,7 @@ async function tryAction(
   { target, limits }: FaultSearch,
   scenario: Scenario,
   { group: action, at, site }: ActionChange
-): Promise<Attempt> {
+): Promise<FaultAttempt> {
   const { steps, target: _id, ...setup } = scenario;
   const injection = { action, args: site.args };
   const before = (site.placement ?? 'before') === 'before';
@@ -183,7 +199,10 @@ async function tryAction(
   return {
     outcome,
     applied,
-    fired: applied && worked && hit(outcome, before ? at + 1 : at, injection),
+    fired:
+      applied &&
+      worked &&
+      hit(outcome, before ? at + 1 : at, injection, site.phase),
   };
 }
 
@@ -192,6 +211,8 @@ type Candidate = {
   readonly change: Change;
   readonly first?: Change;
   readonly race?: SchedulePick;
+  readonly deadline?: DeadlineChange;
+  readonly during?: DeadlineChange;
 };
 
 function retained(
@@ -200,8 +221,7 @@ function retained(
   first: Change,
   next?: Change
 ): boolean {
-  if (first.kind === 'delivery')
-    return delivered(outcome, first.pick, first.message);
+  if (first.kind === 'delivery') return delivered(outcome, scenario, first);
   const deferred = (first.site.placement ?? 'before') === 'before';
   const effect = first.at + Number(deferred);
   const inserted =
@@ -210,10 +230,15 @@ function retained(
     next.at <= effect;
   const at = effect + Number(inserted);
   if (outcome.scenario.steps[at] !== scenario.steps[effect]) return false;
-  return hit(outcome, at, {
-    action: first.group,
-    args: first.site.args,
-  });
+  return hit(
+    outcome,
+    at,
+    {
+      action: first.group,
+      args: first.site.args,
+    },
+    first.site.phase
+  );
 }
 
 function* reorderings(
@@ -242,16 +267,20 @@ function reschedule(base: Scenario, pick: SchedulePick): Scenario {
 
 async function attempt(
   search: FaultSearch,
-  { scenario: base, change, race }: Candidate
-): Promise<Attempt> {
-  if (race) {
-    const scenario = reschedule(base, race);
+  { scenario: base, change, race, deadline }: Candidate
+): Promise<FaultAttempt> {
+  if (deadline || race) {
+    const scenario = deadline
+      ? atDeadline(base, deadline)
+      : reschedule(base, present(race, 'schedule change'));
     const outcome = await replayScenario(
       search.target,
       scenario,
       search.limits
     );
-    const applied = outcome.decisions.schedule[race.at]?.index === race.index;
+    const applied = race
+      ? outcome.decisions.schedule[race.at]?.index === race.index
+      : reachedDeadline(outcome, present(deadline, 'deadline change'));
     return {
       outcome,
       applied,
@@ -261,19 +290,36 @@ async function attempt(
   if (change.kind === 'action') return tryAction(search, base, change);
   const scenario = changeDelivery(base, change.pick);
   const outcome = await replayScenario(search.target, scenario, search.limits);
-  const fired = delivered(outcome, change.pick, change.message);
+  const fired = delivered(outcome, base, change);
   return { outcome, applied: fired, fired };
 }
 
-function nameOf(change: Change): string {
-  return change.kind === 'action' ? change.group : 'network';
+function retainedPair(
+  { first, scenario, change, during }: Candidate,
+  outcome: ScenarioOutcome
+): boolean {
+  if (!first) return true;
+  if (!retained(outcome, scenario, first, change)) return false;
+  if (!during) return true;
+  const at = during.at + Number(change.kind === 'action');
+  return (
+    outcome.scenario.steps[at] === scenario.steps[during.at] &&
+    reachedDeadline(outcome, { ...during, at })
+  );
 }
 
-function countAttempt(counts: FaultCounts, result: Attempt): void {
-  counts.explored++;
-  if (!result.applied) counts.skipped++;
-  else if (result.fired) counts.fired++;
-  else counts.unconfirmed++;
+function* duringWait(search: FaultSearch, base: ScenarioOutcome, at: number) {
+  const entry = present(base.timeline[at], 'observed wait');
+  for (const change of placements({
+    ...search,
+    base: { ...base, timeline: [entry] },
+  })) {
+    if (
+      change.kind === 'delivery' ||
+      (change.site.placement ?? 'before') === 'before'
+    )
+      yield change;
+  }
 }
 
 function later(first: Change, next: Change): boolean {
@@ -282,44 +328,48 @@ function later(first: Change, next: Change): boolean {
   return next.at > first.at;
 }
 
-export function rankedBranches<T>(capacity: number) {
-  const rows: T[][] = [];
-  let size = 0;
+function followUpLanes(capacity: number) {
+  const lane = () => ({
+    branches: rankedBranches<Candidate>(capacity),
+    used: 0,
+  });
+  const paired = lane();
+  const races = lane();
+  const timed = lane();
+  const interruptions = lane();
+  const lanes = [paired, races, timed, interruptions];
   return {
-    pending: () => size > 0,
-    add(candidate: T, rank: number) {
-      if (rank >= capacity) return;
-      if (size === capacity) {
-        if (rank >= rows.length - 1) return;
-        const last = present(rows.at(-1), 'last branch');
-        last.pop();
-        if (!last.length) rows.pop();
-        size--;
-      }
-      const row = rows[rank] ?? [];
-      row.push(candidate);
-      rows[rank] = row;
-      size++;
-    },
+    paired: paired.branches,
+    races: races.branches,
+    timed: timed.branches,
+    timedPairs: interruptions.branches,
     next() {
-      if (!size) return undefined;
-      const row = present(
-        rows.find((r) => r?.length),
-        'pending branch'
-      );
-      const result = row.shift();
-      size--;
-      if (!size) rows.length = 0;
-      return result;
+      const selected = lanes
+        .filter((row) => row.branches.pending())
+        .sort((a, b) => a.used - b.used)[0];
+      if (!selected) return;
+      selected.used++;
+      return selected.branches.next();
     },
+    reserved: () =>
+      lanes.filter((row) => !row.used && row.branches.pending()).length,
+    summary: () => ({
+      paired: paired.used + interruptions.used,
+      timedPairs: interruptions.used,
+      raced: races.used,
+      timed: timed.used,
+    }),
   };
 }
 
 function followUps(search: FaultSearch, register: (change: Change) => void) {
-  const paired = rankedBranches<Candidate>(search.maxReplays);
-  const races = rankedBranches<Candidate>(search.maxReplays);
-  let pairs = 0;
-  let raced = 0;
+  const withPairs = search.pairs || search.second !== undefined;
+  const second = search.second
+    ? { ...search, only: search.second.only, phase: search.second.phase }
+    : search;
+  const { paired, races, timed, timedPairs, ...lanes } = followUpLanes(
+    search.maxReplays
+  );
   function extend(base: ScenarioOutcome, first: Change) {
     const { scenario } = base;
     if (search.races) {
@@ -329,74 +379,100 @@ function followUps(search: FaultSearch, register: (change: Change) => void) {
         races.add({ scenario, change: first, race }, rank++);
       }
     }
-    if (!search.pairs) return;
+    if (search.deadlines) {
+      const deferred =
+        first.kind === 'action' &&
+        (first.site.placement ?? 'before') === 'before';
+      const from = first.at + 1 + Number(deferred);
+      let rank = 0;
+      for (const deadline of deadlineChanges(search.target, base, from)) {
+        register(first);
+        timed.add({ scenario, change: first, deadline }, rank++);
+      }
+    }
+    if (!withPairs) return;
     let rank = 0;
-    for (const change of placements({ ...search, base })) {
+    for (const change of placements({ ...second, base })) {
       if (!later(first, change)) continue;
       register(change);
       paired.add({ scenario, change, first }, rank++);
     }
   }
-  function next() {
-    const branch =
-      pairs <= raced
-        ? (paired.next() ?? races.next())
-        : (races.next() ?? paired.next());
-    if (branch?.race) raced++;
-    else if (branch) pairs++;
-    return branch;
-  }
   return {
     extend,
-    next,
-    reserved: () =>
-      Number(pairs === 0 && paired.pending()) +
-      Number(raced === 0 && races.pending()),
-    summary: () => ({ paired: pairs, raced }),
+    interrupt(base: ScenarioOutcome, first: Change, during: DeadlineChange) {
+      if (!withPairs) return;
+      let rank = 0;
+      for (const change of duringWait(second, base, during.at)) {
+        register(change);
+        timedPairs.add(
+          { scenario: base.scenario, change, first, during },
+          rank++
+        );
+      }
+    },
+    ...lanes,
   };
 }
 
-function faultQueue(search: FaultSearch) {
-  const tally = faultCounts();
-  const byFault = new Map<string, FaultCounts>();
-  const single: Candidate[] = [];
+function injection(change: Change) {
+  return change.kind === 'delivery'
+    ? { action: 'network' }
+    : { action: change.group, phase: change.site.phase };
+}
 
-  let singles = 0;
-  let confirmedPairs = 0;
-  let confirmedRaces = 0;
-
-  function register(change: Change) {
-    const key = nameOf(change);
-    const counts = byFault.get(key) ?? faultCounts();
-    counts.candidates++;
-    byFault.set(key, counts);
-    tally.candidates++;
-  }
-  for (const change of placements(search)) {
-    register(change);
-    if (single.length < search.maxReplays)
-      single.push({ scenario: search.base.scenario, change });
-  }
-  const follow = followUps(search, register);
-  function next() {
-    const remaining = search.maxReplays - tally.explored;
+function nextCandidate(
+  search: FaultSearch,
+  register: (change: Change) => void,
+  follow: ReturnType<typeof followUps>
+) {
+  const singles = placements(search);
+  for (const change of singles) register(change);
+  if (singles.length > search.maxReplays) singles.length = search.maxReplays;
+  let index = 0;
+  return (turn: number): Candidate | undefined => {
     if (
-      singles === single.length ||
-      tally.explored % 3 === 2 ||
-      remaining <= follow.reserved()
+      index === singles.length ||
+      turn % 3 === 2 ||
+      search.maxReplays - turn <= follow.reserved()
     ) {
       const followUp = follow.next();
       if (followUp) return followUp;
     }
-    return single[singles++];
-  }
-  function count({ first, change, race }: Candidate, result: Attempt) {
-    countAttempt(tally, result);
-    countAttempt(present(byFault.get(nameOf(change)), 'fault counter'), result);
-    if (!result.fired) return;
-    if (race) confirmedRaces++;
+    const change = singles[index++];
+    return change && { scenario: search.base.scenario, change };
+  };
+}
+
+function faultQueue(search: FaultSearch) {
+  const counters = injectionCounters(
+    search.target.invariants.flatMap((rule) =>
+      rule.trust === 'proven' && rule.timing === 'settled' ? [rule.id] : []
+    )
+  );
+  const { tally, byFault, byPhase } = counters;
+  const register = (change: Change) => counters.register(injection(change));
+  let confirmedPairs = 0;
+  let confirmedTimedPairs = 0;
+  let confirmedRaces = 0;
+  let confirmedDeadlines = 0;
+
+  const follow = followUps(search, register);
+  const next = nextCandidate(search, register, follow);
+  function count(
+    { first, change, race, deadline, during }: Candidate,
+    attempted: FaultAttempt
+  ) {
+    counters.record(injection(change), attempted);
+    const { outcome, fired } = attempted;
+    if (!fired) return;
+    if (during) confirmedTimedPairs++;
+    if (deadline) {
+      confirmedDeadlines++;
+      if (!outcome.failure) follow.interrupt(outcome, change, deadline);
+    } else if (race) confirmedRaces++;
     else if (first) confirmedPairs++;
-    else if (!result.outcome.failure) follow.extend(result.outcome, change);
+    else if (!outcome.failure) follow.extend(outcome, change);
   }
   return {
     next,
@@ -405,8 +481,11 @@ function faultQueue(search: FaultSearch) {
       ...tally,
       ...follow.summary(),
       confirmedPairs,
+      confirmedTimedPairs,
+      confirmedDeadlines,
       confirmedRaces,
       byFault: Object.fromEntries(byFault),
+      byPhase: [...byPhase.values()],
       complete: tally.candidates > 0 && tally.explored === tally.candidates,
     }),
   };
@@ -417,14 +496,11 @@ export async function exploreFaults(search: FaultSearch): Promise<FaultReport> {
   const failures = new Map<string, ScenarioOutcome>();
   for (let i = 0; i < search.maxReplays; i++) {
     if (search.expired()) break;
-    const candidate = queue.next();
+    const candidate = queue.next(i);
     if (candidate === undefined) break;
     const attemptResult = await attempt(search, candidate);
-    const { first, change } = candidate;
     const result =
-      first &&
-      attemptResult.fired &&
-      !retained(attemptResult.outcome, candidate.scenario, first, change)
+      attemptResult.fired && !retainedPair(candidate, attemptResult.outcome)
         ? { ...attemptResult, fired: false }
         : attemptResult;
     queue.count(candidate, result);

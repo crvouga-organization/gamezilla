@@ -1,12 +1,18 @@
+import { present } from '@platform/assert-shared/present';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type {
   GameSide,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { gameSides, winningSides } from '@platform/turn-game-shared/game-rules';
-import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
+import {
+  type MultiplayerMove,
+  playMultiplayerMove,
+} from '@product/game-matchmaking-shared/game';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { chosen, nextPick } from '@product/game-scenarios-harness/draws';
+import { checkRecoveredRecord, copyPlayout, nextLegalAction } from './records';
 import type { Playout, Verdict } from './referee';
 import { advance, legalAction } from './referee';
 
@@ -23,6 +29,7 @@ export type Match<M> = {
   readonly orders: Order[];
   readonly play: typeof playMultiplayerMove;
   game: MultiplayerGame;
+  hidden: string | null;
   tried: number;
   retries: number;
   note: string;
@@ -43,6 +50,7 @@ export function newMatch<M>(
     playout,
     games,
     play,
+    hidden: typeof playout.secret === 'string' ? playout.secret : null,
     orders: [],
     doubts: [],
     tried: 0,
@@ -85,11 +93,11 @@ type Order = {
   readonly revision: number;
 };
 type Reply =
-  | { readonly kind: 'played'; readonly game: MultiplayerGame }
+  | ({ readonly kind: 'played' } & MultiplayerMove)
   | { readonly kind: 'refused' | 'crashed'; readonly text: string };
 
 function send<M>(
-  { game, games, play, playout: { secret } }: Match<M>,
+  { game, games, play, hidden, playout: { secret } }: Match<M>,
   { person, proposal, revision }: Order
 ): Reply {
   try {
@@ -101,11 +109,11 @@ function send<M>(
         uci: proposal,
         nowMs: 0,
         setups: typeof secret === 'string' ? null : secret,
-        hidden: typeof secret === 'string' ? secret : null,
+        hidden,
       },
       games
     );
-    return { kind: 'played', game: moved.game };
+    return { kind: 'played', ...moved };
   } catch (error) {
     const text = error instanceof Error ? error.message : String(error);
     return error instanceof MutationError
@@ -143,7 +151,8 @@ function compare<M>(match: Match<M>): void {
     over,
   });
   const got = JSON.stringify({
-    position: game.fen.split('~')[0],
+    position:
+      rules.setup !== undefined && over ? game.fen.split('~')[0] : game.fen,
     turn: game.turn,
     winners: winnersIn(game, sides),
     over: game.outcome !== 'ongoing',
@@ -174,6 +183,7 @@ export function playMatched<M>(match: Match<M>, action: string): void {
   if (reply.kind === 'played') {
     match.orders.push(order);
     match.game = reply.game;
+    match.hidden = reply.hidden;
     if (reply.game.revision !== match.orders.length)
       match.doubts.push({
         about: 'revision',
@@ -251,4 +261,45 @@ function expectRefusal<M>(match: Match<M>, order: Order): void {
       claim: 'a matched game does not refuse a move it must refuse',
       evidence: `${JSON.stringify(order)} at ${match.game.fen}: ${reply.kind}`,
     });
+}
+
+function checkMatch<M>({
+  game,
+  games,
+  hidden,
+  playout,
+  doubts,
+}: Match<M>): void {
+  const doubt = doubts[0] ?? playout.doubts[0];
+  if (doubt !== undefined)
+    throw new BrokenContract(doubt.claim, doubt.evidence);
+  if (typeof playout.secret === 'string' && hidden !== playout.secret)
+    throw new BrokenContract(
+      'the stored deal differs from the deal after the accepted moves',
+      `at revision ${String(game.revision)}`
+    );
+  const rules = present(
+    games.turnsForPosition(game.fen),
+    'a matched turn game'
+  );
+  if (playout.trail[0] === (rules.matchedInitial?.() ?? rules.initial()))
+    checkRecoveredRecord(
+      playout,
+      rules.moves(game.fen, game.pgn, []),
+      game.fen
+    );
+}
+
+export function recoverMatch<M>(surface: Match<M>): void {
+  checkMatch(surface);
+  if (surface.playout.over) return;
+  const copy: Match<M> = {
+    ...surface,
+    game: { ...surface.game },
+    orders: [...surface.orders],
+    doubts: [],
+    playout: copyPlayout(surface.playout),
+  };
+  playMatched(copy, nextLegalAction(copy.playout));
+  checkMatch(copy);
 }

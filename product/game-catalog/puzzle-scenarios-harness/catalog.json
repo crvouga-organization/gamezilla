@@ -73,11 +73,19 @@
         "openNewPack",
         "reopenContentDevice",
         "retryDaily",
+        "retryFailedPositionOffline",
         "solveDaily",
         "syncShippedPack"
       ],
-      "faults": ["contentDeviceOffline", "reopenContentDevice"],
-      "invariants": ["puzzle.kept-work-is-private-and-readable"]
+      "faults": [
+        "contentDeviceOffline",
+        "reopenContentDevice",
+        "retryFailedPositionOffline"
+      ],
+      "invariants": [
+        "puzzle.kept-work-is-private-and-readable",
+        "puzzle.retried-position-survives-recovery"
+      ]
     },
     "games/numberlink/puzzle": {
       "title": "numberlink: one attempt at a puzzle, with undo, redo, hints and reopening",
@@ -113,6 +121,7 @@
         "numberlink.actions-follow-the-rules-of-the-puzzle",
         "numberlink.is-complete-exactly-when-the-rules-say",
         "puzzle.a-new-action-replaces-the-redo-choice",
+        "puzzle.complete-history-recovers-after-partial-read",
         "puzzle.counts-moves-and-hints-truly",
         "puzzle.every-reached-position-is-valid",
         "puzzle.hints-lead-to-the-solution",
@@ -180,6 +189,7 @@
       "faults": ["openIncompleteSave"],
       "invariants": [
         "puzzle.a-new-action-replaces-the-redo-choice",
+        "puzzle.complete-history-recovers-after-partial-read",
         "puzzle.counts-moves-and-hints-truly",
         "puzzle.every-reached-position-is-valid",
         "puzzle.hints-lead-to-the-solution",
@@ -245,12 +255,18 @@
         "redoSokobanMove",
         "reopenContentDevice",
         "restartSokobanPuzzle",
+        "retryFailedPositionOffline",
         "startStarterPuzzle",
         "undoSokobanMove"
       ],
-      "faults": ["contentDeviceOffline", "reopenContentDevice"],
+      "faults": [
+        "contentDeviceOffline",
+        "reopenContentDevice",
+        "retryFailedPositionOffline"
+      ],
       "invariants": [
         "puzzle.kept-work-is-private-and-readable",
+        "puzzle.retried-position-survives-recovery",
         "sokoban.saved-counters-agree-with-the-board"
       ]
     },
@@ -315,6 +331,7 @@
       "faults": ["openIncompleteSave"],
       "invariants": [
         "puzzle.a-new-action-replaces-the-redo-choice",
+        "puzzle.complete-history-recovers-after-partial-read",
         "puzzle.counts-moves-and-hints-truly",
         "puzzle.every-reached-position-is-valid",
         "puzzle.hints-lead-to-the-solution",
@@ -355,10 +372,18 @@
         "renameContentDraft",
         "renameOtherContentDraft",
         "reopenContentDevice",
-        "restartContentAttempt"
+        "restartContentAttempt",
+        "retryFailedPositionOffline"
       ],
-      "faults": ["contentDeviceOffline", "reopenContentDevice"],
-      "invariants": ["puzzle.kept-work-is-private-and-readable"]
+      "faults": [
+        "contentDeviceOffline",
+        "reopenContentDevice",
+        "retryFailedPositionOffline"
+      ],
+      "invariants": [
+        "puzzle.kept-work-is-private-and-readable",
+        "puzzle.retried-position-survives-recovery"
+      ]
     }
   },
   "invariants": {
@@ -518,6 +543,18 @@
       "needs": [],
       "trust": "proven"
     },
+    "puzzle.complete-history-recovers-after-partial-read": {
+      "contract": "After an incomplete read, opening the complete record restores the same moves, positions, undo and redo choices and hint count.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "each incomplete read in a puzzle attempt, including earlier attempts after a restart",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the independently kept actions and positions at each interruption and the history opened from its complete record",
+      "basis": "product/puzzles/specs/keep-attempts.feature and product/game-catalog/puzzle-scenarios-harness/tests/kept-actions.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "puzzle.counts-moves-and-hints-truly": {
       "contract": "The number of moves is the number of actions taken, hints are counted, and nobody needs fewer moves than the best possible number.",
       "domain": "gameplay",
@@ -599,6 +636,18 @@
       "severity": "high",
       "evidence": "the actions and the first position that differs",
       "basis": "product/puzzles/specs/keep-attempts.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "puzzle.retried-position-survives-recovery": {
+      "contract": "A refused save leaves the previous position intact. Retrying offline keeps the requested move exactly once on both device and server after reconnection.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "one fresh playtest retried after a local storage failure",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the requested move and expected board, the previous and offline positions, and the recovered device and server records",
+      "basis": "product/puzzles/specs/offline-work.feature and product/games/sokoban/specs/starter-pack.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -828,6 +877,13 @@
       "boundary": "app on one device",
       "level": "ordinary",
       "contract": "The app can restart with its saved database and no in-memory editor."
+    },
+    {
+      "action": "retryFailedPositionOffline",
+      "fault": "persistence-failure",
+      "boundary": "puzzle player to the local position table",
+      "level": "harsh",
+      "contract": "A device may refuse to save a move, then accept a retry while still disconnected from the server."
     }
   ],
   "regressions": {

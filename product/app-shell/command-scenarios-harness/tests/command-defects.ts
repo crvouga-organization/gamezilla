@@ -126,7 +126,12 @@ export const SAVE_DEFECTS: readonly KnownDefect[] = [
     name: 'forgetting a command whose answer was lost',
     breaks: 'commands.trouble-changes-no-outcome',
     parts: withTampering(RECEIPTS_ARE_NOT_KEPT),
-    among: ['leaveSpace', 'nextRequestArrivesTwice', 'nextAnswerIsLost'],
+    among: [
+      'leaveSpace',
+      'nextRequestArrivesTwice',
+      'nextAnswerIsLost',
+      'nextWorkerStops',
+    ],
   }),
 ];
 

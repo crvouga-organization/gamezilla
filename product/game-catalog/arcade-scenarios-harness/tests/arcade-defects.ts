@@ -345,6 +345,21 @@ const KNOWN: readonly Known[] = [
   ],
 ];
 
+export const MATCH_RECOVERY_DEFECTS: readonly KnownDefect[] =
+  REAL_TIME_GAMES.map((game) => {
+    const laws = lawsOf(game);
+    return {
+      name: `a resumed ${game.label} server that forgot the input numbers in its snapshot`,
+      breaks: 'arcade.accepted-controls-confirmed',
+      faulty: arcadeTarget(game, {
+        laws,
+        suffix: '@defect',
+        fault: { resume: (saved) => ({ ...saved, acknowledged: {} }) },
+      }),
+      correct: arcadeTarget(game, { laws }),
+    };
+  });
+
 export const ARCADE_DEFECTS: readonly KnownDefect[] = KNOWN.map(
   ([name, breaks, change, id = 'pong']) => {
     const game = gameNamed(id);
