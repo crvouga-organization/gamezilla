@@ -28,19 +28,25 @@ test('the full runtime is prepared across turns before it is painted', async () 
   const runtime = await Bun.file(
     join(import.meta.dir, '../src/full-browser-runtime.tsx')
   ).text();
-  const prepared = main.indexOf(
-    'await mod.prepareFullBrowserRuntime(http, args.frame)'
+  const bridge = await Bun.file(
+    join(import.meta.dir, '../src/cold-runtime-bridge.ts')
+  ).text();
+  expect(main).toMatch(
+    /prepare: \(mod\) =>\s*mod\.prepareFullBrowserRuntime\(http, args\.frame, args\.contact\.allowed\)/
   );
-  const painted = main.indexOf(
-    'args.onLoaded({ component: mod.FullBrowserApp })'
+  expect(main).toContain(
+    'show: (mod) => args.onLoaded({ component: mod.FullBrowserApp })'
   );
+  expect(main).toMatch(
+    /shown: \(acted\) => \{[^}]*if \(prefetchRequested \|\| acted\) dispatchPrefetchNow\(\);/
+  );
+  const prepared = bridge.indexOf('await ports.prepare(runtime)');
+  const painted = bridge.indexOf('ports.show(runtime)');
+  const replay = bridge.indexOf('ports.later(() => {');
   expect(prepared).toBeGreaterThan(-1);
   expect(painted).toBeGreaterThan(prepared);
-  const replay = main.indexOf('wallTimers.setTimeout(replay, 0)');
   expect(replay).toBeGreaterThan(painted);
-  expect(main.indexOf('dispatchPrefetchNow();', painted)).toBeGreaterThan(
-    replay
-  );
+  expect(bridge.indexOf('ports.shown(')).toBeGreaterThan(replay);
   expect(runtime.includes('stageFullRuntime')).toBe(true);
 });
 
