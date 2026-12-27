@@ -152,6 +152,9 @@
     font-size: var(--ui-font-size-sm);
     color: var(--ui-color-text-secondary);
   }
+  &:has([data-game-facts]) {
+    min-height: calc(var(--ui-space-10) + var(--ui-space-1));
+  }
   &:has([data-board-menu]) {
     min-height: calc(var(--ui-space-10) + var(--ui-space-1));
     @container game-column (width < 550px) or (

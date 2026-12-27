@@ -234,6 +234,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
         <div
           class={`${styles['status']} ${railStyles['status']}`}
           data-stage-status=""
+          data-has-result={props.outcome.present() ? 'true' : undefined}
           data-component="GameStageStatus"
         >
           <ScrollView

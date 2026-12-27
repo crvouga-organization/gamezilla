@@ -66,9 +66,7 @@ test('rotate turns the next placement down, and the five ships make the canonica
     'fleet:carrier@a1h;battleship@a3v;cruiser@c3v;submarine@e3v;destroyer@g3v'
   );
   expect(acceptFleet(board.setup())).toBe(board.setup());
-  expect(byTestId('setup-progress').textContent).toBe(
-    'All five ships placed. Your fleet is ready.'
-  );
+  expect(byTestId('setup-progress').textContent).toBe('All five ships placed.');
 });
 
 test('an overlapping placement is refused with its reason and leaves the fleet unchanged', () => {

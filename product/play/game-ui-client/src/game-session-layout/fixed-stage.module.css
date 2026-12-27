@@ -215,6 +215,9 @@
   }
   .information > .status {
     min-block-size: var(--ui-space-10);
+    &[data-has-result] {
+      min-block-size: calc(var(--ui-control-size-sm) + 2 * var(--ui-space-1));
+    }
     padding-block: var(--ui-space-1);
   }
   @container stage-strip (max-width: 8rem) {
