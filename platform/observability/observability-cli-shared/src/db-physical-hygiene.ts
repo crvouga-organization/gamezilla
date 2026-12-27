@@ -2,6 +2,7 @@ import type {
   DbHygieneFinding,
   DbHygieneSnapshot,
   DbHygieneThresholds,
+  StatementHygieneRow,
 } from './db-hygiene';
 
 type IndexKey = {
@@ -260,4 +261,54 @@ export function evaluateHotSeqScans(
       remediation: `Inspect queries hitting ${row.table_name} and add a covering or partial index for the hot predicates.`,
     });
   }
+}
+
+function deltaCount(
+  current: number | string,
+  previous: number | string
+): number {
+  return num(current) - num(previous);
+}
+
+function recentStatement(
+  current: StatementHygieneRow,
+  previous: StatementHygieneRow | undefined
+): StatementHygieneRow | undefined {
+  if (previous === undefined) return current;
+  const calls = deltaCount(current.calls, previous.calls);
+  const total = deltaCount(current.total_exec_ms, previous.total_exec_ms);
+  if (num(current.calls) < num(previous.calls) || total < 0) return current;
+  if (calls <= 0) return undefined;
+  const rows = Math.max(0, deltaCount(current.rows, previous.rows));
+  return {
+    query_id: current.query_id,
+    query: current.query,
+    calls,
+    total_exec_ms: total,
+    mean_exec_ms: total / calls,
+    rows,
+  };
+}
+
+export function statementsSince(
+  previous: readonly StatementHygieneRow[],
+  current: readonly StatementHygieneRow[]
+): StatementHygieneRow[] {
+  const prior = new Map(previous.map((row) => [row.query_id, row]));
+  const recent: StatementHygieneRow[] = [];
+  for (const row of current) {
+    const next = recentStatement(row, prior.get(row.query_id));
+    if (next !== undefined) recent.push(next);
+  }
+  return recent;
+}
+
+export function snapshotWithRecentStatements(
+  current: DbHygieneSnapshot,
+  previous: readonly StatementHygieneRow[]
+): DbHygieneSnapshot {
+  return {
+    ...current,
+    statements: statementsSince(previous, current.statements),
+  };
 }

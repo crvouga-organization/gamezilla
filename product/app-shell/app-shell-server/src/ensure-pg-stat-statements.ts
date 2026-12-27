@@ -50,3 +50,23 @@ export async function ensurePgStatStatements(
     });
   }
 }
+
+export async function resetPgStatStatements(
+  deps: EnsurePgStatStatementsDeps
+): Promise<boolean> {
+  if (deps.dbScope.schema !== 'public') return false;
+  const installed = await deps.sqlClient.query(sql<PresentRow>`
+    SELECT EXISTS (
+      SELECT 1 FROM pg_extension WHERE extname = 'pg_stat_statements'
+    ) AS present
+  `);
+  if (!isPresent(installed[0]?.present)) {
+    deps.logger.info('pg_stat_statements is absent; skipping stats reset');
+    return false;
+  }
+  await deps.sqlClient.run(sql`SELECT pg_stat_statements_reset()`);
+  deps.logger.info(
+    'reset pg_stat_statements for the hourly performance window'
+  );
+  return true;
+}
