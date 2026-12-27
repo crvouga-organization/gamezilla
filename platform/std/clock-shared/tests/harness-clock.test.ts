@@ -85,6 +85,34 @@ describe('createHarnessClock scheduling', () => {
     expect(() => timers.setTimeout(noop, Number.POSITIVE_INFINITY)).toThrow();
     expect(() => timers.setInterval(noop, Number.NaN)).toThrow();
   });
+});
+
+describe('createHarnessClock bounds', () => {
+  test('set advances to the target and fires timers due by then', () => {
+    const { clock, timers } = createHarnessClock({ startMs: 0 });
+    let hit = 0;
+    timers.setTimeout(() => {
+      hit += 1;
+    }, 100);
+    clock.set(99);
+    expect(hit).toBe(0);
+    clock.set(100);
+    expect(hit).toBe(1);
+    expect(clock.now()).toBe(100);
+    expect(() => clock.set(99)).toThrow();
+  });
+
+  test('an interval that outruns the flush budget refuses instead of looping forever', () => {
+    const { clock, timers } = createHarnessClock({ startMs: 0 });
+    let fires = 0;
+    timers.setInterval(() => {
+      fires += 1;
+    }, 1);
+    expect(() => clock.advance(1_000_001)).toThrow(
+      'timers still due after 1000000 callbacks'
+    );
+    expect(fires).toBe(1_000_000);
+  });
 
   test('pendingOneShotCount ignores intervals', () => {
     const { clock, timers } = createHarnessClock({ startMs: 0 });
