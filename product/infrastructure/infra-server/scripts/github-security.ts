@@ -116,6 +116,8 @@ function applyAll(organization: boolean): void {
 
 function main(): void {
   const command = parseShape(isCommand, process.argv[2], 'command');
+  if (process.argv.slice(3).join(' ') !== '--stack bootstrap')
+    throw new Error('GitHub security settings belong to --stack bootstrap');
   const permitted = canManageOrganization(gh(['--include', 'rate_limit']));
   if (!permitted)
     writeLine(
