@@ -41,23 +41,28 @@ function mayPassHeldOrigin(request: RpcRequest): boolean {
 
 export function createOriginHold(): OriginHold {
   let heldOrigin: string | null = null;
-  let idle: PromiseWithResolvers<void> | null = null;
+  const waiters = new Set<PromiseWithResolvers<void>>();
   const clear = (): void => {
     heldOrigin = null;
-    const pending = idle;
-    idle = null;
-    pending?.resolve();
+    const pending = [...waiters];
+    waiters.clear();
+    for (const waiter of pending) waiter.resolve();
   };
   return {
     hold(origin) {
       heldOrigin = origin;
-      idle = Promise.withResolvers<void>();
     },
     wait(request) {
-      if (heldOrigin === null || idle === null) return Promise.resolve();
+      if (heldOrigin === null) return Promise.resolve();
       if (requestOrigin(request) !== heldOrigin) return Promise.resolve();
       if (mayPassHeldOrigin(request)) return Promise.resolve();
-      return idle.promise;
+      const waiter = Promise.withResolvers<void>();
+      waiters.add(waiter);
+      waiter.promise.then(
+        () => waiters.delete(waiter),
+        () => waiters.delete(waiter)
+      );
+      return waiter.promise;
     },
     release(origin) {
       if (origin === undefined || origin !== heldOrigin) return;
