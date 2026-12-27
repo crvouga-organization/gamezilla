@@ -5,10 +5,10 @@ import {
   type SpacePerson,
   type SpaceViewerCan,
 } from '@product/space-ui-client/visit';
-import type { GameClientAction } from '@product/spaces-shared/game';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
+import type { GameOutline } from './game-outlines';
 import {
   SPACE_QUICK_ACTIONS_TEST_ID,
   spaceQuickActions,
@@ -17,15 +17,8 @@ import {
 import { SpaceOffer } from './space-offer-context';
 import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
 
-export type SpaceHomeGame = {
-  readonly id: string;
-  readonly title: string;
-  readonly players?: number | undefined;
-  readonly bots: boolean;
+export type SpaceHomeGame = GameOutline & {
   readonly preloadMenu?: () => Promise<unknown>;
-  readonly family?: string | undefined;
-  readonly mode?: { readonly game: string } | undefined;
-  readonly actions?: readonly GameClientAction[] | undefined;
 };
 
 export type SpaceHomeScreenViewProps = {
@@ -38,6 +31,8 @@ export type SpaceHomeScreenViewProps = {
    */
   readonly roleKnown?: boolean | undefined;
   readonly onSelectGame: (gameId: string) => void;
+  /** The tile or shortcut held until its game has downloaded (its key). */
+  readonly opening?: string | undefined;
   readonly recentActionKeys?: readonly string[] | undefined;
   readonly onSelectAction?:
     | ((gameId: string, screen: string) => void)
@@ -63,6 +58,13 @@ export function spaceLauncherGames(
   });
 }
 
+function sameLauncherGames(
+  previous: readonly AvailableGame[],
+  next: readonly AvailableGame[]
+): boolean {
+  return JSON.stringify(previous) === JSON.stringify(next);
+}
+
 export function spaceHomePeople(
   people: readonly SpacePerson[]
 ): readonly SpacePerson[] {
@@ -78,7 +80,9 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   const presentCount = createMemo(() =>
     Math.max(1, chrome.presentCount ?? chrome.people.length)
   );
-  const games = createMemo(() => spaceLauncherGames(props.games));
+  const games = createMemo(() => spaceLauncherGames(props.games), {
+    equals: sameLauncherGames,
+  });
   const quickActions = createMemo(() =>
     props.can.chooseGame
       ? spaceQuickActions(
@@ -118,6 +122,7 @@ export function SpaceHomeScreenView(
         void game?.preloadMenu?.().catch(() => undefined);
       }}
       choose={props.onSelectGame}
+      opening={props.opening}
       open={(action) => {
         if (props.onSelectAction)
           props.onSelectAction(action.gameKey, action.screen);

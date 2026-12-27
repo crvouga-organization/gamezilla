@@ -37,11 +37,14 @@ import {
   GAME_RULES_STAGE,
   NAVIGATION_STAGE,
 } from './game-chunks';
+import { GAME_OUTLINES } from './game-outlines';
 import { QuickPlayGames } from './quick-play-games';
 
 export function preloadNavigation(): void {
   preloadStagedModulesOnWall(NAVIGATION_STAGE);
-  void warmStagedModulesOnWall(GAME_RULES_STAGE);
+  void warmStagedModulesOnWall(NAVIGATION_STAGE).then(() =>
+    warmStagedModulesOnWall(GAME_RULES_STAGE)
+  );
 }
 
 const GAME_PLUGINS = deferredModule(() => import('./game-plugins-bundle'));
@@ -92,6 +95,7 @@ async function loadGames() {
 
 const SPACES_CLIENT = createDeferredSpacesClient({
   registry: GAME_REGISTRY,
+  outlines: GAME_OUTLINES,
 });
 
 const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({

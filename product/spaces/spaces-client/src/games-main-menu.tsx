@@ -13,6 +13,7 @@ import {
   Alert,
   Alerts,
   Failure,
+  Loading,
 } from '@platform/ui-semantic-client/semantic-state';
 import { quickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { useTellStillPlaying } from '@product/quick-play-client/quick-start-context';
@@ -30,6 +31,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { useGameOutlines } from './game-outlines';
 import { GameSetupModeContext } from './game-setup-mode';
 import { useGamesRegistry } from './games-registry-context';
 import { encodeSpaceActionKey } from './space-home-actions';
@@ -268,6 +270,46 @@ function useBackToGames(
   return { hostChooses, onBackToGames };
 }
 
+type EarlyChoice = { readonly game: string; readonly screen?: string };
+
+function useChoiceBeforeGames(args: {
+  readonly games: readonly GameClientDefinition[];
+  readonly allowed: () => boolean;
+  readonly shownGame: () => SelectedGameId;
+  readonly open: (choice: EarlyChoice) => void;
+}) {
+  const outlines = useGameOutlines();
+  const params = useLocalSearchParams<{ game?: string | undefined }>();
+  const [held, setHeld] = createSignal<EarlyChoice | null>(null);
+  const waiting = () => args.games.length === 0 && outlines.length > 0;
+  createEffect(
+    () => (waiting() ? null : held()),
+    (choice) => {
+      if (choice === null) return;
+      setHeld(null);
+      if (untrack(args.allowed)) untrack(() => args.open(choice));
+    }
+  );
+  const choose = (choice: EarlyChoice): void => {
+    if (untrack(waiting)) setHeld(choice);
+    else args.open(choice);
+  };
+  return {
+    choose,
+    homeGames: () => (waiting() ? outlines : args.games),
+    opening: (): string | undefined => {
+      const choice = held();
+      if (choice === null) return undefined;
+      return choice.screen === undefined
+        ? choice.game
+        : encodeSpaceActionKey(choice.game, choice.screen);
+    },
+    openingGame: () =>
+      waiting() &&
+      (args.shownGame() !== null || params()[SPACE_GAME_PARAM] !== undefined),
+  };
+}
+
 function useGameMenu(browse: StoredBrowse) {
   const games = useGamesRegistry();
   const engine = useSyncEngine();
@@ -305,7 +347,17 @@ function useGameMenu(browse: StoredBrowse) {
   const selectedMenu = createMemo(
     () => games.find((g) => g.id === shownGame()) ?? null
   );
+  const early = useChoiceBeforeGames({
+    games,
+    allowed: canSelectGame,
+    shownGame,
+    open: ({ game, screen }) => {
+      if (screen === undefined) chooseGame(game);
+      else if (!lock.held()) onSelectAction(game, screen);
+    },
+  });
   return {
+    early,
     lock,
     selectedMenu,
     games,
@@ -313,7 +365,6 @@ function useGameMenu(browse: StoredBrowse) {
     viewerCan,
     chooseGame,
     recentActionKeys,
-    onSelectAction,
     canSelectGame,
     hostChooses,
     onBackToGames,
@@ -339,6 +390,7 @@ export function GamesMainMenu(props: {
   readonly browse: StoredBrowse;
 }): JSX.Element {
   const {
+    early,
     lock,
     selectedMenu,
     games,
@@ -346,7 +398,6 @@ export function GamesMainMenu(props: {
     viewerCan,
     chooseGame,
     recentActionKeys,
-    onSelectAction,
     canSelectGame,
     hostChooses,
     onBackToGames,
@@ -355,21 +406,23 @@ export function GamesMainMenu(props: {
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck
-        showingHome={() => selectedMenu() === null}
+        showingHome={() => selectedMenu() === null && !early.openingGame()}
         home={() => (
           <SpaceHomeScreenView
-            games={games}
+            games={early.homeGames()}
             offline={offline()}
             can={viewerCan}
             roleKnown={viewerCan.roleKnown}
-            onSelectGame={chooseGame}
+            onSelectGame={(game) => early.choose({ game })}
+            opening={early.opening()}
             recentActionKeys={recentActionKeys()}
-            onSelectAction={(game, screen) => {
-              if (!lock.held()) onSelectAction(game, screen);
-            }}
+            onSelectAction={(game, screen) => early.choose({ game, screen })}
           />
         )}
       >
+        <Show when={early.openingGame()}>
+          <Loading scope="page" dataSet={{ testid: Handles.spaceLoading }} />
+        </Show>
         <Show when={selectedMenu()} keyed>
           {(game) => (
             <SelectedGameMenu

@@ -10234,6 +10234,7 @@
       "devDependencies": {
         "@lingui/core": "catalog:",
         "@platform/actor-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/keyword-shared": "workspace:*",

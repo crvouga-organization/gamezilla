@@ -191,6 +191,7 @@ type Gathering = Room & {
   quickActions: readonly SpaceLauncherAction[];
   prepare?: (key: string) => void;
   choose: (key: string) => void;
+  opening?: string | undefined;
   open: (action: SpaceLauncherAction) => void;
   references: {
     waiting: string;
@@ -243,7 +244,7 @@ function GatherBody(props: Gathering): JSX.Element {
         quickActions={props.quickActions}
         onPrepare={(key) => (canChoose() ? props.prepare?.(key) : undefined)}
         onChoose={canChoose() ? choose : undefined}
-        opening={opening()}
+        opening={opening() ?? props.opening}
         onAction={canChoose() ? open : undefined}
         testIds={{
           status: props.permissions.chooseGame

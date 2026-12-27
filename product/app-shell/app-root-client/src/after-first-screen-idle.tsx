@@ -7,7 +7,7 @@ import { behindNextPaint, yieldForPrewarm } from './turn-gap';
 type PaintFrame = Parameters<typeof behindNextPaint>[1];
 
 const FIRST_SCREEN_IDLE_MS = 5_500;
-const FIRST_SCREEN_SETTLE_MS = 250;
+const FIRST_SCREEN_SETTLE_MS = 0;
 
 /**
  * Starts what costs the network or the server for someone who may leave at
