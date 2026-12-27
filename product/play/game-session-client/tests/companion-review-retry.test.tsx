@@ -97,6 +97,7 @@ test('a bot result preserves the outcome and offers retry instead of a stale sum
     390,
     'vs-bot'
   );
+  fireEvent.click(screen.getByTestId('game-show-result'));
   expect(screen.queryByText('Reading the game')).toBeNull();
   retryAnalysis();
   expect(failed()).toBe(false);

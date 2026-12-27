@@ -64,9 +64,9 @@ test('bot strength and time are editable together before starting a game', async
   await using s = await openPlayBots('chess');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('game-session-create').expect.hidden();
-  await s.apply(tap, 'play-bots-black-difficulty');
+  await ui.get('game-session-timed').expect.hidden();
   await s.apply(tap, 'play-bots-black-difficulty-hard');
-  await s.apply(tap, 'game-session-time');
+  await s.apply(tap, 'play-bots-settings');
   await s.apply(tap, 'game-session-timed');
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
   await s.apply(tap, 'game-session-start');
@@ -82,7 +82,8 @@ test('a rematch starts in one press and a new game is one press from being playe
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await s.apply(tap, 'play-bots-resign-now');
   await s.apply(tap, 'game-session-resign-confirm');
-  await ui.get('game-result-close').expect.visible();
+  await ui.get('play-bots-outcome').expect.visible();
+  await ui.get('game-result-close').expect.hidden();
   await ui.get('game-session-resign-done').expect.hidden();
   await s.apply(tap, 'game-session-rematch');
   const rematch = await underWay(s);
