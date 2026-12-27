@@ -41,6 +41,7 @@ import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer
 import { OpponentRequested } from '@product/game-matchmaking-shared/opponent-requested';
 import { createGameSessionServer } from '@product/game-session-server/sub-server';
 import { openConformanceDb } from '@product/permissions-shared/world';
+import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const STUB_RULES: GameRules = {
@@ -341,3 +342,64 @@ test('room delivery distinguishes equal-revision updates and replays each public
     await db.disconnect();
   }
 });
+
+for (const change of [
+  'expired',
+  'joined',
+  'left',
+  'stopped',
+  'ended',
+] as const) {
+  test(`waiting search follows space lifecycle on ${change}`, async () => {
+    const db = await openRoomDb();
+    try {
+      const opened: string[] = [];
+      await search(
+        db,
+        'alice',
+        change === 'expired' ? NOW_MS - 30_000 : NOW_MS
+      );
+      if (change !== 'expired') {
+        await insertOutboxEvent(db, {
+          id: change,
+          message: spaceRoomMembershipChanged({
+            id: change,
+            spaceId: 'alice',
+            memberId: 'alice',
+            change,
+          }),
+          nowIso: new Date(NOW_MS).toISOString(),
+        });
+      }
+      let nextId = 0;
+      const result = await drainOutbox({
+        db,
+        clock: { now: () => NOW_MS },
+        createId: () => `generated-${++nextId}`,
+        registry: registryFor(recordingRooms(opened)),
+        eventIds: [change === 'expired' ? 'requested-alice' : change],
+      });
+      expect(result.processed).toBeGreaterThan(0);
+      expect(result.notifyUserIds).toEqual(
+        change === 'joined' ? [] : ['alice']
+      );
+      expect(
+        await db.query(
+          sql<{
+            standing: string;
+          }>`SELECT standing FROM chess_opponent_searches WHERE owner_id = 'alice'`
+        )
+      ).toEqual([{ standing: change === 'joined' ? 'waiting' : 'ended' }]);
+      expect(
+        await db.query(
+          sql<{
+            id: string;
+          }>`SELECT id FROM matchmaking_waiting WHERE deleted_at IS NULL`
+        )
+      ).toEqual(change === 'joined' ? [{ id: 'search-alice' }] : []);
+      expect(opened).toEqual([]);
+    } finally {
+      await db.disconnect();
+    }
+  });
+}
