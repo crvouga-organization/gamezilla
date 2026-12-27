@@ -1,6 +1,8 @@
+import { assert } from '@platform/assert-shared/singleton';
 import { assertUuid } from './uuid';
 
 export function createUuidV7(nowMs: number, entropyUuid: string): string {
+  assert.number(nowMs, 'UUIDv7 timestamp must be a finite number');
   assertUuid(entropyUuid, 'UUIDv7 entropy must be a UUID');
   const timestamp = BigInt(Math.max(0, Math.floor(nowMs))) & 0xffffffffffffn;
   const entropy = entropyUuid.toLowerCase().replaceAll('-', '');
