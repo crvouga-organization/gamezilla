@@ -199,7 +199,7 @@ test('two-shard server PRs spread scenario and runtime suites across both shards
     '@product/journey-scenarios-harness#test:unit:1',
     '@product/journey-scenarios-harness#test:unit:2',
     '@product/command-scenarios-harness#test',
-    '@product/command-scenarios-harness#test:unit:2',
+    '@product/command-scenarios-harness#test:unit:1',
     '@product/app-shell-server#test',
     '@product/match-scenarios-harness#test',
     '@platform/workspace-cli-harness#test',
@@ -221,7 +221,7 @@ test('two-shard server PRs spread scenario and runtime suites across both shards
     '@product/journey-scenarios-harness#test:unit:1',
     '@product/journey-scenarios-harness#test:unit:2',
     '@product/command-scenarios-harness#test',
-    '@product/command-scenarios-harness#test:unit:2',
+    '@product/command-scenarios-harness#test:unit:1',
     '@product/app-shell-server#test',
     '@product/match-scenarios-harness#test',
   ]);
@@ -247,7 +247,7 @@ test('twelve-shard PR plans keep shard 1 busy, spread heavy suites, and group we
     '@product/journey-scenarios-harness#test:unit:2',
     '@product/match-scenarios-harness#test',
     '@product/membership-scenarios-harness#test',
-    '@product/command-scenarios-harness#test:unit:2',
+    '@product/command-scenarios-harness#test:unit:1',
   ];
   const filler = Array.from(
     { length: 24 },
@@ -302,7 +302,7 @@ test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap 
     '@product/journey-scenarios-harness#test:unit:2',
     '@product/journey-scenarios-harness#test:unit:3',
     '@product/journey-scenarios-harness#test:unit:4',
-    '@product/command-scenarios-harness#test:unit:2',
+    '@product/command-scenarios-harness#test:unit:1',
     '@product/command-scenarios-harness#test',
     '@product/match-scenarios-harness#test',
     '@product/friends-harness#test',
@@ -338,7 +338,7 @@ test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap 
   ).toBe(false);
   const heaviest = shardWith(
     shards,
-    '@product/command-scenarios-harness#test:unit:2'
+    '@product/command-scenarios-harness#test:unit:1'
   );
   const lightest = shardWith(
     shards,

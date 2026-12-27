@@ -1,4 +1,3 @@
-import './fault-matrix';
 import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { COMMAND_TARGETS } from '../src/targets';
 

@@ -72,7 +72,7 @@ Register packages in `scenario-groups.ts`. Keep `catalog.json` in sync with `bun
 
 Register monitors with `watchFaults`. Use `directFaults` for observable changes and `createFaultSlot` for deferred failures. Track registration (`watch`), opportunity (`site`), effect (`fired`) and targeted replay (`swept`). Arming earns no credit. A replay earns `recovered` only when the intended fault fires and every proven settled check passes in that run. Bounded and daily checks require recovery evidence for every fault action and observed phase. Targets with network profiles also need a confirmed change to a message sent during the workload (`swept:network`, `recovered:network`).
 
-Record `phase` at both offer and effect. Confirm the consuming step, arguments and phase. Inspect `byPhase` in sweep JSON. The [command matrix](../product/app-shell/command-scenarios-harness/tests/fault-matrix.ts) exercises `before-commit`, `after-commit`, `before-ack`, `retry` and `recovery`. To stop a worker retrying a refused commit in a `commands/everybody` recording, run
+Record `phase` at both offer and effect. Confirm the consuming step, arguments and phase. Inspect `byPhase` in sweep JSON. The [command matrix](../product/app-shell/command-scenarios-harness/tests/fault-matrix.test.ts) covers `before-commit`, `after-commit`, `before-ack`, `retry` and `recovery`. To stop a worker retrying a refused commit in a `commands/everybody` recording, run
 
 ```sh
 bun run --silent exploratory sweep --replay file.json --fault nextCommitIsRefused --then-fault nextWorkerStops --then-phase retry --require-fired
