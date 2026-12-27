@@ -147,7 +147,7 @@ jobs:
               ['platform/build/workspace-cli-harness/scripts/dbc-regression.ts', '7aa620f94f5a2cc292d09f26fd5e3d6dbe2b77b7e76fe5dbad5c51e9d244958a'],
               ['platform/build/workspace-cli-harness/scripts/dbc-regression-extract.ts', 'd828f4907c9756471691281119e01923e8a4c60a6a77e6686826b54a1c2311d8'],
               ['platform/build/workspace-cli-harness/scripts/dbc-lint.ts', 'bbfec0cb1cb5f9732b5db1154725e7bb8ffe494c26b0f963639ed324dd422312'],
-              ['platform/std/assert-shared/src/assert.ts', '856bd2d4d374044c6f3d33a07c028285745e695ecc5f8b98aff33f7442331c0c'],
+              ['platform/std/assert-shared/src/assert.ts', '2894675e17340f2a3dc109a2e1ed1e23e934609b07d47a9561186ff160f4134e'],
               ['platform/std/assert-shared/src/crash.ts', 'd25bef80ffeb906e7c2ae2743b11a9125a38c136a8bde60718ea314149167ce1'],
             ]);
             const protectedFromDeletion = new Set([
