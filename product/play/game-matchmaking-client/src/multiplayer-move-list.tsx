@@ -81,10 +81,7 @@ export function MatchMoveMenu(props: {
   return (
     <Show
       when={
-        !device?.readOnly &&
-        !props.match.boardPending &&
-        !props.match.movesOpen &&
-        props.match.game.moves
+        !device?.readOnly && !props.match.movesOpen && props.match.game.moves
       }
     >
       {(moves) => (
