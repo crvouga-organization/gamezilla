@@ -8,7 +8,7 @@ import {
   formatDbHygieneReport,
   PERFORMANCE_DB_HYGIENE_THRESHOLDS,
 } from '@platform/observability-cli-shared/db-hygiene';
-import { DATABASE_PERFORMANCE_CHECK } from '@product/infra-observability-server/synthetic-checks';
+import { DATABASE_PERFORMANCE_CHECK } from '@product/infra-observability-server/slo-indicators';
 import { LOCAL_SECRETS_ENV } from '@product/infra-shared/envs';
 import {
   openProductionDbHygieneSession,

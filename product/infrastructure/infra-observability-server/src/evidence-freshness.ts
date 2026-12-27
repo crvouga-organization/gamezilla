@@ -27,9 +27,8 @@ import {
   REPOSITORY_URL,
 } from './slo-alerts';
 import type { Matcher, MetricIndicator } from './slo-indicators';
-import { metricIndicators } from './slo-indicators';
+import { DATABASE_PERFORMANCE_CHECK, metricIndicators } from './slo-indicators';
 import {
-  DATABASE_PERFORMANCE_CHECK,
   RESTORE_DRILL_CHECK,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,

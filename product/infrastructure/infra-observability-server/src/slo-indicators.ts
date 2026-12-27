@@ -27,7 +27,6 @@ import { RECOVERY_INDICATORS } from './slo-recovery-indicators';
 import { JUDGED_TARGET_INDICATORS } from './slo-target-indicators';
 import type { RecordedCheck } from './synthetic-checks';
 import {
-  DATABASE_PERFORMANCE_CHECK,
   MATCHMAKING_CHECKS,
   RESTORE_DRILL_CHECK,
   SYNTHETIC_CHECK_DIMENSION,
@@ -35,6 +34,8 @@ import {
 } from './synthetic-checks';
 
 export const DATABASE_HYGIENE_CHECK: RecordedCheck = 'runtime.database-hygiene';
+export const DATABASE_PERFORMANCE_CHECK: RecordedCheck =
+  'runtime.database-performance';
 export const COST_EFFICIENCY_CHECK: RecordedCheck = 'runtime.cost-efficiency';
 
 export type Matcher = MetricMatcher;
