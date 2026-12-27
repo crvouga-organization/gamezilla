@@ -328,3 +328,94 @@ test('useBuiltInPacksReady waits until synced daily edition rows are reflected i
   flush();
   expect(packsReady()).toBe(true);
 });
+
+// regression: health-starter-pack-list-grows-when-catalog-arrives
+test('useBuiltInPacksReady stays false while the built-in packs query is still empty', () => {
+  const local = slowLocalEngine({
+    puzzle_content_publications: [
+      {
+        id: 'bundled:garden:gone',
+        game_id: 'garden',
+        owner_id: 'bundled',
+        kind: 'pack',
+        status: 'published',
+        published_revision_id: 'bundled:garden:gone:aaaaaaaa',
+        deleted_at: '2026-01-01T00:00:00.000Z',
+      },
+    ],
+    puzzle_content_revisions: [
+      {
+        id: 'bundled:garden:gone:aaaaaaaa',
+        deleted_at: '2026-01-01T00:00:00.000Z',
+      },
+    ],
+  });
+  const [library] = createSignal<PuzzlePacksLibrary>({
+    documents: [],
+    drafts: [],
+    revisions: [],
+  });
+  let packsReady: () => boolean = () => false;
+
+  function Probe() {
+    packsReady = useBuiltInPacksReady(
+      () => 'garden',
+      () => true,
+      library
+    );
+    return null;
+  }
+
+  render(() => (
+    <local.Provider>
+      <Probe />
+    </local.Provider>
+  ));
+  local.answer();
+  expect(packsReady()).toBe(false);
+});
+
+test('useBuiltInPacksReady becomes true once the built-in pack row is in the library', () => {
+  const packRevId = 'bundled:garden:pack-1:aaaaaaaa';
+  const { packDoc, packRev } = makePackLibraryFixtures(
+    packRevId,
+    'bundled:garden:daily-1:bbbbbbbb'
+  );
+  const local = slowLocalEngine({
+    puzzle_content_publications: [
+      {
+        id: packDoc.id,
+        game_id: 'garden',
+        owner_id: 'bundled',
+        kind: 'pack',
+        status: 'published',
+        published_revision_id: packRevId,
+        deleted_at: null,
+      },
+    ],
+    puzzle_content_revisions: [{ id: packRevId, deleted_at: null }],
+  });
+  const [library] = createSignal<PuzzlePacksLibrary>({
+    documents: [packDoc],
+    drafts: [],
+    revisions: [packRev],
+  });
+  let packsReady: () => boolean = () => false;
+
+  function Probe() {
+    packsReady = useBuiltInPacksReady(
+      () => 'garden',
+      () => true,
+      library
+    );
+    return null;
+  }
+
+  render(() => (
+    <local.Provider>
+      <Probe />
+    </local.Provider>
+  ));
+  local.answer();
+  expect(packsReady()).toBe(true);
+});
