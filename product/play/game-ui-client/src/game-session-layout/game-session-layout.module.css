@@ -289,7 +289,7 @@
       &:has([data-has-status], [data-has-history]) {
         --status-room: var(--ui-space-10);
         @container game-column (height < 440px) {
-          --status-room: 2.25rem;
+          --status-room: var(--ui-space-6);
         }
       }
       & [data-game-information] {
