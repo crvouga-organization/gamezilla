@@ -1,3 +1,5 @@
+import { assert } from '@platform/assert-shared/singleton';
+
 export const QUOTA_WINDOWS = [
   'day',
   'week',
@@ -36,7 +38,9 @@ const formatters = new Map<string, Intl.DateTimeFormat>();
 function formatterFor(timeZone: string): Intl.DateTimeFormat {
   const cached = formatters.get(timeZone);
   if (cached !== undefined) return cached;
-  const created = new Intl.DateTimeFormat('en-US', {
+  let created: Intl.DateTimeFormat;
+  try {
+    created = new Intl.DateTimeFormat('en-US', {
     timeZone,
     hourCycle: 'h23',
     year: 'numeric',
@@ -45,7 +49,10 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
     hour: 'numeric',
     minute: 'numeric',
     second: 'numeric',
-  });
+    });
+  } catch {
+    assert.fail('unknown time zone', { timeZone });
+  }
   formatters.set(timeZone, created);
   return created;
 }
@@ -131,6 +138,12 @@ export function quotaWindowBounds(args: {
   readonly timeZone?: string | null;
 }): WindowBounds {
   const { grant, nowMs } = args;
+  assert.ok(Number.isFinite(nowMs), 'quota window needs a finite time');
+  assert.ok(
+    QUOTA_WINDOWS.includes(grant.window),
+    'unknown quota window',
+    { window: grant.window }
+  );
   if (grant.window === 'lifetime') return { startMs: 0, resetsAtMs: null };
   if (grant.window === 'rolling24h') {
     return { startMs: nowMs - DAY_MS, resetsAtMs: nowMs + DAY_MS };

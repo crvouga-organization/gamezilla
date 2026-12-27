@@ -93,6 +93,30 @@ describe('quotaWindowBounds in a user zone', () => {
   });
 });
 
+describe('quotaWindowBounds validation', () => {
+  test('non-finite nowMs and unknown windows are refused', () => {
+    expect(() =>
+      quotaWindowBounds({ grant: { limit: 1, window: 'day' }, nowMs: Number.NaN })
+    ).toThrow('quota window needs a finite time');
+    expect(() =>
+      quotaWindowBounds({
+        grant: { limit: 1, window: 'fortnight' } as QuotaGrant,
+        nowMs: 0,
+      })
+    ).toThrow('unknown quota window');
+  });
+
+  test('an invalid time zone is refused with an assert, not a raw RangeError', () => {
+    expect(() =>
+      bounds(
+        { limit: 1, window: 'day', resetBoundary: 'userLocalMidnight' },
+        '2026-09-19T12:00:00Z',
+        'Not/AZone'
+      )
+    ).toThrow('unknown time zone');
+  });
+});
+
 describe('quotaWindowBounds properties', () => {
   test('property: every instant lies in [start, reset) and reset is the next start', () => {
     const zones = [

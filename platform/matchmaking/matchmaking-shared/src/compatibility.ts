@@ -1,6 +1,23 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { AttributeState } from '@platform/attribute-shared/attribute';
 import type { FormulaWire } from './formula-wire';
 import type { RadiusOptions } from './types';
+
+function assertRadius(radius: RadiusOptions): void {
+  assert.ok(
+    Number.isFinite(radius.baseRadius) && radius.baseRadius >= 0,
+    'radius base must be a non-negative finite number'
+  );
+  assert.ok(
+    Number.isFinite(radius.radiusGrowthPerSecond) &&
+      radius.radiusGrowthPerSecond >= 0,
+    'radius growth must be a non-negative finite number'
+  );
+  assert.ok(
+    Number.isFinite(radius.maxRadius) && radius.maxRadius >= 0,
+    'radius max must be a non-negative finite number'
+  );
+}
 
 function readAttribute(state: AttributeState, path: string): unknown {
   return Reflect.get(state, path);
@@ -11,6 +28,11 @@ export function expandingRadius(
   nowMs: number,
   radius: RadiusOptions
 ): number {
+  assert.ok(
+    Number.isFinite(joinedAtMs) && Number.isFinite(nowMs),
+    'radius times must be finite'
+  );
+  assertRadius(radius);
   const waitSec = Math.max((nowMs - joinedAtMs) / 1000, 0);
   return Math.min(
     radius.baseRadius + waitSec * radius.radiusGrowthPerSecond,
@@ -25,6 +47,20 @@ function formulaRadius(
 ): number {
   const r = formula.radius;
   if (r === undefined) return globalRadius;
+  assert.ok(
+    Number.isFinite(r.baseRadius ?? 0) && (r.baseRadius ?? 0) >= 0,
+    'radius base must be a non-negative finite number'
+  );
+  assert.ok(
+    Number.isFinite(r.radiusGrowthPerSecond ?? 0) &&
+      (r.radiusGrowthPerSecond ?? 0) >= 0,
+    'radius growth must be a non-negative finite number'
+  );
+  assert.ok(
+    Number.isFinite(r.maxRadius ?? r.baseRadius ?? 0) &&
+      (r.maxRadius ?? r.baseRadius ?? 0) >= 0,
+    'radius max must be a non-negative finite number'
+  );
   const base = r.baseRadius ?? 0;
   const growth = r.radiusGrowthPerSecond ?? 0;
   const max = r.maxRadius ?? base;
@@ -52,6 +88,10 @@ function pairDistance(
 ): number {
   let d = 0;
   for (const term of formula.numeric) {
+    assert.ok(
+      Number.isFinite(term.weight) && term.weight >= 0,
+      'match term weight must be a non-negative finite number'
+    );
     const av = readAttribute(a, term.path);
     const bv = readAttribute(b, term.path);
     if (typeof av !== 'number' || typeof bv !== 'number') {
@@ -60,6 +100,10 @@ function pairDistance(
     d += term.weight * Math.abs(av - bv);
   }
   for (const term of formula.categorical ?? []) {
+    assert.ok(
+      Number.isFinite(term.penalty) && term.penalty >= 0,
+      'match term penalty must be a non-negative finite number'
+    );
     const av = readAttribute(a, term.path);
     const bv = readAttribute(b, term.path);
     if (av !== bv) d += term.penalty;
