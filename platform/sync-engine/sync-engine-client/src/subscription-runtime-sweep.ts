@@ -7,7 +7,6 @@ import type {
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
-import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
 import type {
@@ -21,17 +20,17 @@ import {
   markSweepFirst,
   mustAskAgain,
 } from './first-answers';
-import { stampScopesConfirmed } from './last-synced';
+import { saveStamps, stampScopesConfirmed } from './last-synced';
 import type { MergeApplierDeps } from './merge';
 import { applyFullMerge, applyResultSnapshot, denyScope } from './merge';
 import { isOptimisticPeerCacheKnownEmpty } from './optimistic-peer-rows';
 import { postQueryBatch } from './post-query-batch';
 import { type Held, readHeld, readHeldOf } from './scope-progress';
 import {
+  baseQueryItem,
+  buildSweepRequests,
   ensureMissingEntitySnapshots,
   isScopeDrifted,
-  loadSweepBases,
-  requestCacheKeys,
 } from './subscription-cache-keys';
 import {
   type CleanCandidate,
@@ -77,48 +76,6 @@ function contractOf(
   return ctx.queryRegistry?.[entry.spec.name];
 }
 
-function baseQueryItem(spec: SweepEntry['spec']): QueryRequestItem {
-  return {
-    name: spec.name,
-    params: spec.params,
-    ...(spec.version === undefined ? {} : { version: spec.version }),
-    ...(spec.period === undefined ? {} : { period: spec.period }),
-  };
-}
-
-export async function buildSweepRequests(
-  ctx: SubscriptionSweepContext,
-  active: readonly SweepEntry[],
-  verifiedCleanScopes?: Set<string>
-): Promise<QueryRequestItem[]> {
-  ctx.ensureBusWatch();
-  const requests: QueryRequestItem[] = [];
-  const bases =
-    active.length > 1
-      ? await loadSweepBases(ctx.db, active, ctx.queryRegistry)
-      : undefined;
-  for (const entry of active) {
-    const cache = await requestCacheKeys({
-      db: ctx.db,
-      bases,
-      entry,
-      queryRegistry: ctx.queryRegistry,
-      getMergeDeps: ctx.getMergeDeps,
-      scopeClean: ctx.cleanScopes.has(entry.scope),
-      recordSources: ctx.recordSources,
-      ...(verifiedCleanScopes === undefined
-        ? {}
-        : { onHashVerified: (scope) => verifiedCleanScopes.add(scope) }),
-    });
-    requests.push({
-      ...baseQueryItem(entry.spec),
-      supportsRetryableErrors: true,
-      ...cache,
-    });
-  }
-  return requests;
-}
-
 type Settlement = {
   readonly isCurrent: () => boolean;
   readonly heldWhenAsked?: Held | undefined;
@@ -150,6 +107,7 @@ type DeferredNotModified = {
   readonly entry: SweepEntry;
   readonly settlement: Settlement;
   readonly contract: QueryContract | undefined;
+  readonly stamp?: string | undefined;
 };
 
 function canKeepScopeClean(
@@ -201,6 +159,12 @@ async function flushConfirmedNotModified(
     ctx.db,
     active.map((item) => item.entry.scope),
     now
+  );
+  await saveStamps(
+    ctx.db,
+    active.flatMap(({ entry, stamp }) =>
+      stamp === undefined ? [] : [{ scope: entry.scope, stamp }]
+    )
   );
   await ensureMissingEntitySnapshots(ctx.db, active, now.toISOString());
   if (active.some((item) => item.contract !== undefined))
@@ -298,6 +262,7 @@ async function settleEntitySnapshot(
     heldWhenAsked: settlement.heldWhenAsked,
     ...(settlement.keepHeldRows === true ? { keepHeldRows: true } : {}),
     hash: response.hash,
+    stamp: response.stamp,
     tables: response.tables,
     isCurrent: settlement.isCurrent,
     onRebasedPending: () => {
@@ -411,7 +376,14 @@ async function applyEntryResponse(input: {
   };
   args.ctx.onAnswered?.(entry.scope, response);
   if (response.status === 'not_modified') {
-    await collectNotModified({ args, entry, settlement, deferred, newlyClean });
+    await collectNotModified({
+      args,
+      entry,
+      settlement,
+      stamp: response.stamp,
+      deferred,
+      newlyClean,
+    });
     return;
   }
   if (await handleNonNotModifiedResponse(args.ctx, entry, response, settlement))
@@ -452,10 +424,11 @@ async function collectNotModified(input: {
   readonly args: Parameters<typeof applySweepResponses>[0];
   readonly entry: SweepEntry;
   readonly settlement: Settlement;
+  readonly stamp: string | undefined;
   readonly deferred: DeferredNotModified[];
   readonly newlyClean: CleanCandidate[];
 }): Promise<void> {
-  const { args, entry, settlement, deferred, newlyClean } = input;
+  const { args, entry, settlement, stamp, deferred, newlyClean } = input;
   args.ctx.onQueryNotice?.(entry.scope, null);
   const healed = await healNotModifiedIfDrifted(
     args.ctx,
@@ -468,7 +441,12 @@ async function collectNotModified(input: {
     return;
   }
   if (settlement.isCurrent()) {
-    deferred.push({ entry, settlement, contract: contractOf(args.ctx, entry) });
+    deferred.push({
+      entry,
+      settlement,
+      stamp,
+      contract: contractOf(args.ctx, entry),
+    });
   }
 }
 

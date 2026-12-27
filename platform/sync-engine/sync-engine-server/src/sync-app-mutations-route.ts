@@ -39,7 +39,7 @@ import {
   parseMutationsBatchBody,
 } from './parse-batch-body';
 import { prepareSingleBatchValue } from './prepare-mutation';
-import { prepareMutationPush } from './prepare-mutation-push';
+import { prepareMutationPush, settledPushSeqs } from './prepare-mutation-push';
 import { processMutationsBatch } from './process-mutations-batch';
 import {
   type MutationRow,
@@ -190,6 +190,7 @@ async function notifyAfterCommit(
     if (deps.pubsub !== undefined && push !== undefined) {
       await publishPushMessages({
         ...push,
+        pushSeqs: await settledPushSeqs(db, push, deps.now),
         pubsub: deps.pubsub,
         checkpoint: deps.nextCheckpoint(),
         label: result.applied.map((applied) => applied.name).join(','),

@@ -36,6 +36,8 @@ import { GuardedLogExporter } from './guarded-log-exporter';
 import type { TelemetryOptions, TelemetryRuntime } from './options';
 import { workerMetricExporter } from './worker-exporters';
 
+export const PAGE_METRIC_INTERVAL_MS = 10 * 60_000;
+
 export function createSignals(
   options: TelemetryOptions,
   worker: boolean
@@ -152,7 +154,10 @@ function createMeter(
         readers: [
           worker
             ? new FlushMetricReader(metricExporter)
-            : new PeriodicExportingMetricReader({ exporter: metricExporter }),
+            : new PeriodicExportingMetricReader({
+                exporter: metricExporter,
+                exportIntervalMillis: PAGE_METRIC_INTERVAL_MS,
+              }),
         ],
         views: Object.values(InstrumentType).map((instrumentType) => ({
           instrumentType,

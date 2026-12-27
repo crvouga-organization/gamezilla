@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import {
   isFiniteNumberArray,
   isRecord,
@@ -77,10 +78,13 @@ export function pageMarkEntries(
   return entries;
 }
 
-export function trimPageCache(cache: PageHighWaters): void {
+export function trimPageCache(
+  cache: PageHighWaters,
+  unsaved: ReadonlySet<string>
+): void {
   for (const pageId of cache.keys()) {
     if (cache.size <= CACHED_PAGES) return;
-    cache.delete(pageId);
+    if (!unsaved.has(pageId)) cache.delete(pageId);
   }
 }
 
@@ -112,4 +116,78 @@ export async function prunePageMarks(
   for (const batch of batches) await storage.delete(batch);
   for (const pageId of silent) cache.delete(pageId);
   await storage.put({ [PRUNED_AT_KEY]: nowMs });
+}
+
+export const AGGREGATE_COMMIT_SPACING_MS = 1000;
+const ENTRIES_PER_PUT = 128;
+const NO_PAGES: ReadonlySet<string> = new Set();
+
+type Commit = {
+  readonly pageIds: Set<string>;
+  readonly done: PromiseWithResolvers<void>;
+};
+
+function inPuts(entries: Record<string, unknown>): Record<string, unknown>[] {
+  const all = Object.entries(entries);
+  const puts = Math.ceil(all.length / ENTRIES_PER_PUT);
+  assert.nonNegativeInteger(
+    puts,
+    'aggregate put count must be a non-negative integer'
+  );
+  return Array.from({ length: puts }, (_, index) =>
+    Object.fromEntries(
+      all.slice(index * ENTRIES_PER_PUT, (index + 1) * ENTRIES_PER_PUT)
+    )
+  );
+}
+
+export function createAggregateCommits(options: {
+  readonly storage: MetricsAggregateStorage;
+  readonly clock: Clock;
+  readonly timers: Timers;
+  readonly highWater: PageHighWaters;
+  readonly stateEntries: () => Record<string, unknown>;
+}): (pageIds: readonly string[]) => Promise<void> {
+  let next: Commit | undefined;
+  let lastCommitAt = Number.NEGATIVE_INFINITY;
+
+  const unsavedPages = (): ReadonlySet<string> => next?.pageIds ?? NO_PAGES;
+
+  async function run(commit: Commit): Promise<void> {
+    next = undefined;
+    lastCommitAt = options.clock.now();
+    try {
+      const puts = inPuts({
+        ...pageMarkEntries(
+          options.highWater,
+          [...commit.pageIds],
+          lastCommitAt
+        ),
+        ...options.stateEntries(),
+      });
+      const stored = Promise.all(puts.map((put) => options.storage.put(put)));
+      await stored;
+      trimPageCache(options.highWater, unsavedPages());
+      commit.done.resolve();
+    } catch (error: unknown) {
+      commit.done.reject(error);
+    }
+  }
+
+  return (pageIds) => {
+    if (next !== undefined) {
+      for (const pageId of pageIds) next.pageIds.add(pageId);
+      return next.done.promise;
+    }
+    const commit: Commit = {
+      pageIds: new Set(pageIds),
+      done: Promise.withResolvers<void>(),
+    };
+    next = commit;
+    const waitMs =
+      lastCommitAt + AGGREGATE_COMMIT_SPACING_MS - options.clock.now();
+    if (waitMs <= 0) void run(commit);
+    else options.timers.setTimeout(() => void run(commit), waitMs);
+    return commit.done.promise;
+  };
 }

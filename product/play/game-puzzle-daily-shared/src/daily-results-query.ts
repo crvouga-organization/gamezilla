@@ -9,6 +9,7 @@ const DAILY_RESULTS_LIMIT = DEFAULT_QUERY_LIMIT;
 
 export const puzzleDailyResultsOwned = defineQuery({
   name: 'puzzleDailyResultsOwned',
+  changesWith: 'owner',
   limit: DAILY_RESULTS_LIMIT,
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   async run(ctx) {

@@ -51,6 +51,7 @@ function ProfileEntityBootstrap(props: {
         void PROFILE_ENSURER.load()
           .then(({ ProfileEnsurer }) =>
             new ProfileEnsurer(mutationClient, authClient).ensure(
+              id,
               typeof externalId === 'string' ? externalId : null
             )
           )

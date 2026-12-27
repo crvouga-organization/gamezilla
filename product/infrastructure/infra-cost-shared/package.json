@@ -3,10 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
+    "./infra-cost-assumptions": "./src/infra-cost-assumptions.ts",
     "./infra-cost-benchmarks": "./src/infra-cost-benchmarks.ts",
     "./infra-cost-floor": "./src/infra-cost-floor.ts",
     "./infra-cost-forecast": "./src/infra-cost-forecast.ts",
     "./infra-cost-model": "./src/infra-cost-model.ts",
+    "./infra-cost-projection": "./src/infra-cost-projection.ts",
     "./infra-cost-slos": "./src/infra-cost-slos.ts",
     "./infra-cost-usage": "./src/infra-cost-usage.ts"
   },
@@ -16,7 +18,8 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@platform/assert-shared": "workspace:*"
+    "@platform/assert-shared": "workspace:*",
+    "@product/observatory-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

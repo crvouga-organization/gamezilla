@@ -4,6 +4,7 @@ import { readOwnAccountPrivacyRows } from './account-privacy-batch-read';
 
 export const ownAccountPrivacy = defineQuery({
   name: 'ownAccountPrivacy',
+  changesWith: 'owner',
   async run(ctx) {
     return {
       profile_account_privacy: await readOwnAccountPrivacyRows(ctx, () =>

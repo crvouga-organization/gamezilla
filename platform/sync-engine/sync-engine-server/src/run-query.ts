@@ -250,6 +250,20 @@ async function resolveSharedCache(
   return { hit: null, write };
 }
 
+export async function mayReadQuery(
+  deps: RunQueryDeps,
+  def: QueryDef<unknown>,
+  input: unknown
+): Promise<boolean> {
+  const paramsSchema = def.params;
+  assert.defined(paramsSchema, `Query ${def.name}: params schema missing`);
+  const params = await parseStandardSchema(paramsSchema, input);
+  return (
+    params.ok &&
+    (await isAuthorized(deps, def, authEnv(deps.auth), params.value))
+  );
+}
+
 export type PreparedQuery = {
   readonly params: unknown;
   readonly env: QueryCtx['env'];

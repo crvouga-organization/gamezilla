@@ -1,12 +1,13 @@
 import { expect, test } from 'bun:test';
 import { PLACED_ROUND_STATUS } from '@apps/api/placed-schedule';
+import { MEASURED_PRODUCTION_WEEK } from '@product/infra-cost-shared/infra-cost-assumptions';
 import { judgeMeasuredCost } from '@product/infra-cost-shared/infra-cost-usage';
 import {
   lastCompleteDays,
   r2OperationClass,
   readCloudflareUsage,
 } from './cloudflare-usage';
-import { costReport } from './cost-efficiency';
+import { costReport, projectionReport } from './cost-efficiency';
 
 const window = lastCompleteDays(Date.UTC(2026, 11, 21, 6, 41));
 const days = [14, 15, 16, 17, 18, 19, 20].map((day) => `2026-12-${day}`);
@@ -111,6 +112,19 @@ test('the week the hub never slept is reported over budget', async () => {
   expect(cost.overageUsd).toBe(0);
   expect(cost.passed).toBe(false);
   expect(costReport(cost)).toContain('OVER BUDGET');
+});
+
+test('the daily report projects growth and says which assumptions no longer hold', () => {
+  const report = projectionReport(MEASURED_PRODUCTION_WEEK);
+  expect(report).toContain('| 1,000,000 | $');
+  expect(report).not.toContain('UPDATE THE MODEL');
+  expect(
+    projectionReport({
+      ...MEASURED_PRODUCTION_WEEK,
+      objectRequests: MEASURED_PRODUCTION_WEEK.objectRequests * 5,
+    })
+  ).toContain('UPDATE THE MODEL');
+  expect(projectionReport({ ...MEASURED_PRODUCTION_WEEK, days: 0 })).toBe('');
 });
 
 test('a refused or unavailable reading never becomes a pass', async () => {

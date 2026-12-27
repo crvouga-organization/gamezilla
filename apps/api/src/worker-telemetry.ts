@@ -8,6 +8,10 @@ import {
 import type { HttpClient } from '@platform/http-client-shared/types';
 import { createLogger } from '@platform/logger-shared/logger';
 import {
+  type BatchUrgency,
+  createBatchedArchiveHttp,
+} from '@platform/observability-archive-shared/batched-archive-http';
+import {
   createOtlpArchiveHttp,
   OTLP_ARCHIVE_URLS,
 } from '@platform/observability-archive-shared/otlp-archive-sink';
@@ -16,7 +20,7 @@ import {
   createAggregateMetricExporter,
   flushMetricsAggregateTarget,
   METRICS_AGGREGATE_NAME,
-  METRICS_INGEST_PATH,
+  METRICS_PAGE_INGEST_PATH,
   sendMetricsAggregateRequest,
 } from '@platform/observability-server/metrics-aggregate-handler';
 import { observedWaitUntil } from '@platform/observability-server/observe-background-work';
@@ -77,9 +81,10 @@ export type TelemetrySink = {
 };
 
 export function telemetrySink(
-  env: TelemetrySinkEnv,
+  env: TelemetrySinkEnv & Pick<ApiWorkerEnv, 'PUBSUB_HUB'>,
   http: HttpClient,
-  createId: () => string
+  createId: () => string,
+  urgency: BatchUrgency = 'spaced'
 ): TelemetrySink | undefined {
   if (observabilityOff(env)) return undefined;
   if (!isDeployed(env)) {
@@ -88,15 +93,24 @@ export function telemetrySink(
   }
   const store = deployedTelemetryArchive(env, http);
   if (store === null) return undefined;
+  const archive = createOtlpArchiveHttp({
+    store,
+    environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
+    now: wallClock.now,
+    id: createId,
+    fallback: http,
+  });
+  const aggregate = deployedMetricsAggregate(env);
   return {
     urls: OTLP_ARCHIVE_URLS,
-    http: createOtlpArchiveHttp({
-      store,
-      environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
-      now: wallClock.now,
-      id: createId,
-      fallback: http,
-    }),
+    http:
+      aggregate === undefined
+        ? archive
+        : createBatchedArchiveHttp({
+            batcher: aggregateFetcher(aggregate),
+            archive,
+            urgency,
+          }),
   };
 }
 
@@ -237,7 +251,7 @@ export function businessEventDeliveryOptions(
   timers: Timers,
   createId: () => string
 ) {
-  const sink = telemetrySink(env, http, createId);
+  const sink = telemetrySink(env, http, createId, 'prompt');
   if (sink === undefined) return {};
   const deliverBusinessEvent = createBusinessEventDelivery(
     {
@@ -380,7 +394,7 @@ export function telemetryEndpointOptions(
             }
             return sendMetricsAggregateRequest(
               aggregateFetcher(aggregate),
-              METRICS_INGEST_PATH,
+              METRICS_PAGE_INGEST_PATH,
               payload
             );
           },

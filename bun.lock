@@ -1265,6 +1265,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
       },
@@ -1431,6 +1432,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@opentelemetry/api": "catalog:",
+        "@opentelemetry/api-logs": "catalog:",
         "@opentelemetry/otlp-transformer": "catalog:",
         "@opentelemetry/resources": "catalog:",
         "@opentelemetry/sdk-logs": "catalog:",
@@ -1439,6 +1441,8 @@
         "@platform/actor-shared": "workspace:*",
         "@platform/browser-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/http-client-shared": "workspace:*",
+        "@platform/object-store-shared": "workspace:*",
         "@platform/observability-runtime-shared": "workspace:*",
       },
       "devDependencies": {
@@ -4595,6 +4599,7 @@
         "@product/infra-observability-shared": "workspace:*",
         "@product/infra-storage-shared": "workspace:*",
         "@product/moderation-shared": "workspace:*",
+        "@product/observatory-shared": "workspace:*",
         "@product/permissions-server": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/product-identity-shared": "workspace:*",
@@ -7873,6 +7878,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@product/observatory-shared": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -8246,6 +8252,7 @@
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
+        "@platform/room-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@product/app-pubsub-server": "workspace:*",
         "@types/bun": "catalog:",
@@ -8310,7 +8317,9 @@
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
+        "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
+        "@product/app-module-shared": "workspace:*",
         "@product/auth-client": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/friends-shared": "workspace:*",
@@ -9313,6 +9322,7 @@
         "@product/game-session-shared": "workspace:*",
         "@product/notifications-server": "workspace:*",
         "@product/notifications-shared": "workspace:*",
+        "@product/observatory-shared": "workspace:*",
         "@product/permissions-server": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/profile-shared": "workspace:*",

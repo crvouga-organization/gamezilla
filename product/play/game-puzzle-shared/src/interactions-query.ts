@@ -9,6 +9,7 @@ export const newestPuzzleInteractions = sql`
 
 export const puzzleFeedInteractionsQuery = defineQuery({
   name: 'chessPuzzleInteractions',
+  changesWith: 'owner',
   limit: PUZZLE_FEED_INTERACTION_LIMIT,
   async run(ctx) {
     const rows = await ctx.db.query(sql`

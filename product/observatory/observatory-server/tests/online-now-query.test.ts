@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-session';
+import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-reporting';
 import {
   onlineNow,
   onlineNowResultSchema,

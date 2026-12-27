@@ -4,6 +4,7 @@ import {
   takePendingSignupUsername,
 } from '@product/auth-shared/pending-signup-username';
 import { ensureProfileMutation } from '@product/profile-shared/ensure-profile-mutation';
+import { profileRowByIdSql } from '@product/profile-shared/profile-row-sql';
 
 export class ProfileEnsurer {
   constructor(
@@ -11,13 +12,22 @@ export class ProfileEnsurer {
     private readonly authClient: object
   ) {}
 
-  async ensure(externalUserId: string | null): Promise<void> {
+  async ensure(
+    profileId: string,
+    externalUserId: string | null
+  ): Promise<void> {
     const username = peekPendingSignupUsername(this.authClient, externalUserId);
+    if (username === null && (await this.isNamed(profileId))) return;
     const result = await this.mutationClient.mutate(
       ensureProfileMutation,
       username === null ? {} : { username }
     );
     if (!result.ok) throw new Error(result.failures[0]?.message);
     if (username !== null) takePendingSignupUsername(this.authClient);
+  }
+
+  private async isNamed(profileId: string): Promise<boolean> {
+    const [row] = await this.mutationClient.query(profileRowByIdSql(profileId));
+    return Boolean(row?.username);
   }
 }

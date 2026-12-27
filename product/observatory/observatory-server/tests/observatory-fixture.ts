@@ -26,6 +26,7 @@ export async function observatoryFixture() {
     presenceChanged: async () => {
       notices.push('presence');
     },
+    askForPlace: async () => undefined,
   };
   return {
     db,

@@ -4,6 +4,7 @@ import { readOwnPrivacySettingsRows } from './own-profile-batch-read';
 
 export const ownPrivacySettings = defineQuery({
   name: 'ownPrivacySettings',
+  changesWith: 'owner',
   async run(ctx) {
     const rows = await readOwnPrivacySettingsRows(ctx, () =>
       ctx.db.query(sql`

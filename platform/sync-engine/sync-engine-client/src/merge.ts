@@ -74,6 +74,7 @@ export type MergeFullInput = {
   readonly heldWhenAsked?: Held | undefined;
   readonly keepHeldRows?: boolean;
   readonly hash: string;
+  readonly stamp?: string | undefined;
   readonly tables: MergeTables;
   readonly isCurrent?: () => boolean;
   readonly onRebasedPending?: () => void;

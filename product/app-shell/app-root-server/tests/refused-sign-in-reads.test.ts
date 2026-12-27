@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import { skipsLinkedSubscriptionPrefetch } from '@platform/sign-in-shared/linked-subscription-prefetch';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  requestReadSharing,
+  withScopedRequestCache,
+} from '@platform/sql-client-shared/statement-cache';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { resolveSaveAuth } from '@product/app-root-server/resolve-save-auth';
 import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
@@ -43,16 +49,30 @@ function failingDatabase(): SqlClient {
   };
 }
 
-function signIn(sqlClient: SqlClient): Promise<unknown> {
+function emptyDatabase(statements: string[]): SqlClient {
+  return {
+    ...failingDatabase(),
+    query: async (q) => {
+      statements.push(q.sql);
+      return [];
+    },
+  };
+}
+
+function signIn(
+  sqlClient: SqlClient,
+  authServer: AuthServerPort = NO_AUTH_SERVER
+): Promise<unknown> {
   const ports = createHarnessAdapters({ seed: 1 });
   const request = new Request('https://api.example.test/query', {
-    headers: { 'x-anon-id': DEVICE_ID },
+    method: 'POST',
+    headers: { 'x-anon-id': DEVICE_ID, authorization: 'Bearer token' },
   });
   return apiRequestAsyncLocalStorage.run(
     {
       ...ports,
       sqlClient,
-      sessionAuth: new SessionAuth(NO_AUTH_SERVER, ports),
+      sessionAuth: new SessionAuth(authServer, ports),
       objectStore: new ObjectStoreImplInMemory(),
       kv: { get: unused, put: unused, zap: unused, tx: unused },
       secretStore: new RecordSecretStore({}),
@@ -78,3 +98,27 @@ test('when the database is gone the request fails once and leaves no failure tha
     process.off('unhandledRejection', hear);
   }
 });
+
+test.each([
+  ['matchmakingStats', false],
+  ['userProfileView', true],
+])(
+  'membership is read while signing in only for a query that uses it: %s',
+  async (name, used) => {
+    const statements: string[] = [];
+    const db = withScopedRequestCache(emptyDatabase(statements));
+    requestReadSharing.setBatchQueryNames(db, new Set([name]));
+    const skipped: boolean[] = [];
+    await signIn(db, {
+      ...NO_AUTH_SERVER,
+      verifySessionToken: async (_token, sql) => {
+        skipped.push(sql !== undefined && skipsLinkedSubscriptionPrefetch(sql));
+        return null;
+      },
+    });
+    expect(statements.some((text) => text.includes('client_config'))).toBe(
+      used
+    );
+    expect(skipped).toEqual([!used]);
+  }
+);

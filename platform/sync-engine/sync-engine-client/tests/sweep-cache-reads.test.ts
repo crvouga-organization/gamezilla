@@ -2,13 +2,12 @@ import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { saveStamps } from '@platform/sync-engine-client/last-synced';
 import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { touchScopeMeta } from '@platform/sync-engine-client/merge';
+import { buildSweepRequests } from '@platform/sync-engine-client/subscription-cache-keys';
 import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
-import {
-  buildSweepRequests,
-  type SubscriptionSweepContext,
-} from '@platform/sync-engine-client/subscription-runtime-sweep';
+import type { SubscriptionSweepContext } from '@platform/sync-engine-client/subscription-runtime-sweep';
 import { hashResultSnapshot } from '@platform/sync-engine-shared/canonical';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { emptyObjectSchema } from '@platform/sync-engine-shared/standard-schema';
@@ -148,6 +147,46 @@ test('mixed sweep preserves order, checks local drift and only reuses intact res
     ]);
     expect([...sources]).toEqual([['valid', ['notes']]]);
     expect([...verified]).toEqual(['clean']);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a query that changes with its owner sends the stamp it was last given', async () => {
+  const db = SqlClientImplEmulatesSqlite.open();
+  try {
+    await ensureFrameworkSchema(db);
+    const owned = defineQuery({
+      name: 'owned',
+      changesWith: 'owner',
+      run: async () => ({ notes: [] }),
+    });
+    const now = () => new Date(0);
+    for (const scopeHash of ['stamped', 'unstamped', 'other'])
+      await touchScopeMeta(
+        db,
+        { scopeHash, checkpoint: '1', hash: 'h', stamp: 'first' },
+        now
+      );
+    await saveStamps(db, [{ scope: 'stamped', stamp: 'renewed' }]);
+    await touchScopeMeta(
+      db,
+      { scopeHash: 'unstamped', checkpoint: '2', hash: 'h' },
+      now
+    );
+    const ctx = sweepContext(db);
+    const ask = (scope: string) =>
+      createSweepEntry({ name: 'owned', params: {} }, scope);
+    const requests = await buildSweepRequests(
+      { ...ctx, queryRegistry: { notes, owned } },
+      [ask('stamped'), ask('unstamped'), ask('never-loaded'), entity('other')]
+    );
+    expect(requests.map(({ stamp }) => stamp)).toEqual([
+      'renewed',
+      '',
+      undefined,
+      undefined,
+    ]);
   } finally {
     await db.disconnect();
   }

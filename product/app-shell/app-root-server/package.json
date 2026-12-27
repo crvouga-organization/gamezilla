@@ -51,6 +51,7 @@
     "@product/infra-observability-shared": "workspace:*",
     "@product/infra-storage-shared": "workspace:*",
     "@product/moderation-shared": "workspace:*",
+    "@product/observatory-shared": "workspace:*",
     "@product/permissions-server": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/product-identity-shared": "workspace:*",

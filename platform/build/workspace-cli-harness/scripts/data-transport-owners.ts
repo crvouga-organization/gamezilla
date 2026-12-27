@@ -177,14 +177,14 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: 'names the route groups telemetry is aggregated by',
   },
   {
-    path: 'product/observatory/observatory-client/src/live-report-client.ts',
+    path: 'platform/observability/observability-transport-client/src/telemetry-share-gate.ts',
     category: 'OBSERVABILITY',
-    reason: 'streams the live-session report an operator watches',
+    reason: 'reads the share of pages asked to report from telemetry answers',
   },
   {
-    path: 'product/observatory/observatory-client/src/live-session-reporter.tsx',
+    path: 'product/observatory/observatory-client/src/live-report-client.ts',
     category: 'OBSERVABILITY',
-    reason: 'reports the live session and ends it when the page is discarded',
+    reason: 'reports the live session and asks for the place being watched',
   },
   {
     path: 'product/app-shell/room-app-shared/src/create-room-service.ts',

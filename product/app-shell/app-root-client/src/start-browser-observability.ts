@@ -24,7 +24,12 @@ import {
   type ExperienceOsFamily,
   recordExperience,
 } from '@platform/observability-shared/experience-metrics';
+import {
+  parseTelemetryShare,
+  TELEMETRY_SHARE_HEADER,
+} from '@platform/observability-shared/telemetry-share';
 import { browserTelemetryPreparation } from '@platform/observability-transport-client/telemetry-preparation';
+import { createTelemetryShareGate } from '@platform/observability-transport-client/telemetry-share-gate';
 import {
   installBrowserObservabilityBoundaries,
   setBrowserTraceFlush,
@@ -136,19 +141,28 @@ function openTelemetry(
   const tracesUrl = signalUrl(args.env.serverUrl, 'traces');
   const page = webPageLifecycle();
   const prepare = browserTelemetryPreparation(page, args.env.timers);
+  const share = createTelemetryShareGate({
+    header: TELEMETRY_SHARE_HEADER,
+    parse: parseTelemetryShare,
+    store: args.env.objectStore.withPrefix('observability/share/'),
+    now: args.env.clock.now,
+    roll: args.env.random(),
+  });
   return createBrowserTelemetry({
     instanceId: args.env.createId(),
     monotonicNow: args.monotonicNow,
     performanceTimers: args.env.timers,
     ...(deviceOs === undefined ? {} : { deviceOs }),
     syncCohort: () => browserSyncCohort(window, page),
-    metricExporter: acknowledgedMetricExporter(
-      signalUrl(args.env.serverUrl, 'metrics'),
-      {
-        fetch: createOfflineHttp(args.offline, args.env.server),
-        prepare: prepare.metrics,
-      },
-      args.env.timers
+    metricExporter: share.metrics(
+      acknowledgedMetricExporter(
+        signalUrl(args.env.serverUrl, 'metrics'),
+        share.http({
+          fetch: createOfflineHttp(args.offline, args.env.server),
+          prepare: prepare.metrics,
+        }),
+        args.env.timers
+      )
     ),
     serviceName: serviceName('client'),
     serviceVersion: APP_VERSION,
@@ -162,11 +176,13 @@ function openTelemetry(
       http: { ...http, prepare: prepare.traces },
     }),
     otlpUrl: tracesUrl,
-    logExporter: new AcknowledgedLogExporter(
-      signalUrl(args.env.serverUrl, 'logs'),
-      {},
-      { ...http, prepare: prepare.logs },
-      args.env.timers
+    logExporter: share.logs(
+      new AcknowledgedLogExporter(
+        signalUrl(args.env.serverUrl, 'logs'),
+        {},
+        { ...http, prepare: prepare.logs },
+        args.env.timers
+      )
     ),
   });
 }

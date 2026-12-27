@@ -353,13 +353,14 @@ export async function touchScopeMeta(
     readonly scopeHash: string;
     readonly checkpoint: string;
     readonly hash: string;
+    readonly stamp?: string | undefined;
   },
   now: () => Date
 ): Promise<void> {
   const nowIso = now().toISOString();
   await tx.run(sql`
     INSERT INTO sync_engine_scope_meta (
-      id, scope_hash, last_active_at, last_checkpoint, last_hash,
+      id, scope_hash, last_active_at, last_checkpoint, last_hash, last_stamp,
       created_at, updated_at, deleted_at
     )
     VALUES (
@@ -368,6 +369,7 @@ export async function touchScopeMeta(
       ${nowIso},
       ${input.checkpoint},
       ${input.hash},
+      ${input.stamp ?? null},
       ${nowIso},
       ${nowIso},
       ${null}
@@ -375,6 +377,7 @@ export async function touchScopeMeta(
     ON CONFLICT (id) DO UPDATE SET
       last_checkpoint = excluded.last_checkpoint,
       last_hash = excluded.last_hash,
+      last_stamp = excluded.last_stamp,
       last_active_at = excluded.last_active_at,
       updated_at = excluded.updated_at,
       deleted_at = NULL

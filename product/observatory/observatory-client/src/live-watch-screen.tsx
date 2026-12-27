@@ -8,13 +8,15 @@ import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Show, untrack } from 'solid-js';
+import { useWatchedPlace } from './live-report-client';
 import { LiveWatchScreenView } from './live-watch-screen-view';
 import { useLiveWatch } from './use-live-watch';
 
 function WatchedSession(props: { readonly sessionId: string }): JSX.Element {
   const router = useRouter();
   const watch = useLiveWatch(() => props.sessionId);
+  useWatchedPlace(untrack(() => props.sessionId));
   return (
     <LiveWatchScreenView
       state={watch.state()}

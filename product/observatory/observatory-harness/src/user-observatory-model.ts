@@ -7,7 +7,7 @@ import {
 import {
   LIVE_HEARTBEAT_MS,
   LIVE_ONLINE_WINDOW_MS,
-} from '@product/observatory-shared/live-session';
+} from '@product/observatory-shared/live-reporting';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   partition,

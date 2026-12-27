@@ -18,10 +18,10 @@ import { pruneMutationArtifacts } from '@platform/sync-engine-server/prune-mutat
 import type { ComposedQueryEnv } from '@platform/sync-engine-server/run-result-query';
 import type { MonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
-import { withFrameworkTopicMap } from '@platform/sync-engine-shared/framework-topic-map';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { withFrameworkTopicMap } from '@platform/sync-engine-shared/topic-map';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { EdgeFaultController } from './edge-faults';

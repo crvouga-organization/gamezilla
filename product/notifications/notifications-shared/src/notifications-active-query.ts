@@ -3,6 +3,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 const notificationsActive = defineQuery({
   name: 'notificationsActive',
+  changesWith: 'owner',
   limit: 500,
   async run(ctx) {
     const rows = await ctx.db.query(sql`

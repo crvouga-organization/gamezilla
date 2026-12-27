@@ -1,6 +1,7 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
 
 import type { MutationDb } from './mutations-types';
+import { SYNC_ENGINE_WRITE_REJECTIONS } from './tables';
 import type { QueryRow } from './v2';
 import type { WriteCaptureSnapshot } from './write-capture';
 
@@ -183,4 +184,17 @@ export function topicsFromHeldRows(args: {
       collectSubscriptionTopics(entry, { rows, ctx: args.ctx, held }, add);
   }
   return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+const FRAMEWORK_TOPIC_MAP = defineTopicMap({
+  [SYNC_ENGINE_WRITE_REJECTIONS]: {
+    topics(_row, ctx) {
+      return [`user:${ctx.actorId}`];
+    },
+  },
+});
+
+export function withFrameworkTopicMap(map?: TopicMap): TopicMap | undefined {
+  if (map === undefined) return FRAMEWORK_TOPIC_MAP;
+  return { ...FRAMEWORK_TOPIC_MAP, ...map };
 }

@@ -3,6 +3,7 @@ import { createPolicedHaptics } from '@platform/device-shared/haptic-policy';
 import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { ClientEnv } from '@product/app-env-client/client-env';
+import { createDirectMessages } from '@product/app-module-shared/direct-messages';
 import { canSubscribeToTopic } from '@product/app-module-shared/sync';
 import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
 import type { AppModeration } from '@product/moderation-shared/policy';
@@ -10,7 +11,7 @@ import { setOriginAvailability } from './origin-availability-for-env';
 
 export type AssembleClientEnvArgs = Omit<
   ClientEnv,
-  'events' | 'emailSignIn' | 'moderation'
+  'events' | 'directMessages' | 'emailSignIn' | 'moderation'
 > & {
   readonly events?: PubSub;
   readonly getEvents?: () => PubSub;
@@ -131,6 +132,7 @@ export function assembleClientEnv(args: AssembleClientEnvArgs): ClientEnv {
     get events() {
       return readEvents();
     },
+    directMessages: createDirectMessages(),
     createPubSub: args.createPubSub,
     canSubscribe: args.canSubscribe ?? canSubscribeToTopic,
     openSqlClient: args.openSqlClient,

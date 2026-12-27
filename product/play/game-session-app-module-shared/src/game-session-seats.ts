@@ -1,7 +1,6 @@
 import sql, { join } from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
-import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
 import type {
   GameSession,
@@ -74,16 +73,12 @@ export function gameSessionSeatsNoteHolds(
 export const noteGameSessionSeatsMutation = defineMutation({
   name: 'noteGameSessionSeats',
   startedByApp: true,
-  sealsAtWrite: true,
   args: noteGameSessionSeatsArgs,
   async run(ctx, args) {
     const iso = ctx.env.now().toISOString();
     if (!args.underWay) {
-      await finishWriteWave(
-        ctx.tx,
-        ctx.tx.run(
-          sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id=${args.gameSessionId} AND under_way=${true}`
-        )
+      await ctx.tx.run(
+        sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id=${args.gameSessionId} AND under_way=${true}`
       );
       return;
     }
@@ -92,7 +87,7 @@ export const noteGameSessionSeatsMutation = defineMutation({
     );
     const people = [...new Set(args.people)].sort();
     if (people.length === 0) {
-      await finishWriteWave(ctx.tx, clearOthers);
+      await clearOthers;
       return;
     }
     const upsertSeats = ctx.tx.run(
@@ -103,12 +98,13 @@ export const noteGameSessionSeatsMutation = defineMutation({
         )
       )} ON CONFLICT(id)DO UPDATE SET game_session_id=excluded.game_session_id,under_way=excluded.under_way,updated_at=excluded.updated_at,deleted_at=excluded.deleted_at`
     );
-    await finishWriteWave(ctx.tx, Promise.all([clearOthers, upsertSeats]));
+    await Promise.all([clearOthers, upsertSeats]);
   },
 });
 
 export const gameSessionSeatsQuery = defineQuery({
   name: 'gameSessionSeats',
+  changesWith: 'owner',
   async run(ctx) {
     return {
       chess_game_session_seats: await ctx.db.query(

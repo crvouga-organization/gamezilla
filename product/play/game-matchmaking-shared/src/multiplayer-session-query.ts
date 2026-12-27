@@ -292,6 +292,7 @@ const authorizeMatchmakingView = queryRequires(PERMISSION.matchmakingView);
 
 export const multiplayerSessionQuery = defineQuery({
   name: 'chessMultiplayerSession',
+  changesWith: 'owner',
   authorize(ctx) {
     markSessionInScope(ctx.db, ctx.env.actorId);
     return authorizeMatchmakingView(ctx);

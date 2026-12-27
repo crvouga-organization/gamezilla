@@ -6,11 +6,17 @@ import {
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { useLiveHeartbeatLoop } from '@product/observatory-client/live-session-reporter';
 import {
+  LIVE_CHANGE_GATHER_MS,
   LIVE_HEARTBEAT_MS,
+  LIVE_HEARTBEAT_RETRY_MS,
+  LIVE_WATCH_LEASE_MS,
+} from '@product/observatory-shared/live-reporting';
+import {
+  LIVE_FULL_RETRY_MS,
   type LiveHeartbeat,
 } from '@product/observatory-shared/live-session';
 import { cleanup, render } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -90,6 +96,7 @@ test('useLiveHeartbeatLoop pauses heartbeats while hidden, resumes on visible, a
   flush();
   await settle();
   expect(heartbeats).toBe(2);
+  expect(ends).toBe(1);
 
   visibility.setVisible(true);
   flush();
@@ -103,5 +110,110 @@ test('useLiveHeartbeatLoop pauses heartbeats while hidden, resumes on visible, a
 
   view.unmount();
   await settle();
-  expect(ends).toBe(1);
+  expect(ends).toBe(2);
+});
+
+function reporting(full = false) {
+  const time = createHarnessClock();
+  const [doing, setDoing] = createSignal<LiveHeartbeat>(BROWSING);
+  const sent: LiveHeartbeat[] = [];
+  let online = true;
+  let wanted = (): void => undefined;
+  function Harness() {
+    useLiveHeartbeatLoop({
+      report: {
+        heartbeat: async (value) => {
+          sent.push(value);
+          if (full) return { watched: false, full: true };
+          return online ? { watched: false } : null;
+        },
+        end: async () => true,
+      },
+      activity: doing,
+      onPlaceWanted: (listener) => {
+        wanted = listener;
+        return () => undefined;
+      },
+    });
+    return null;
+  }
+  render(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <Harness />
+    </ClockProvider>
+  ));
+  return {
+    sent,
+    setDoing,
+    watch: () => wanted(),
+    goOffline: () => {
+      online = false;
+    },
+    pass: async (ms: number) => {
+      flush();
+      await settle();
+      time.clock.advance(ms);
+      flush();
+      await settle();
+    },
+  };
+}
+
+test('moving between screens unwatched sends nothing until the next renewal', async () => {
+  const app = reporting();
+  await app.pass(0);
+  app.setDoing({ ...BROWSING, place: 'settings' });
+  await app.pass(LIVE_CHANGE_GATHER_MS);
+  app.setDoing({ ...BROWSING, place: 'profile' });
+  await app.pass(LIVE_CHANGE_GATHER_MS);
+  expect(app.sent).toHaveLength(1);
+  await app.pass(LIVE_HEARTBEAT_MS);
+  expect(app.sent.map(({ place }) => place)).toEqual(['spaces', 'profile']);
+});
+
+test('someone watched reports where they are and each move at once, until the watch lapses', async () => {
+  const app = reporting();
+  await app.pass(0);
+  app.setDoing({ ...BROWSING, place: 'settings' });
+  await app.pass(0);
+  app.watch();
+  await app.pass(0);
+  app.setDoing({ ...BROWSING, place: 'profile' });
+  await app.pass(0);
+  expect(app.sent.map(({ place }) => place)).toEqual([
+    'spaces',
+    'settings',
+    'profile',
+  ]);
+  await app.pass(LIVE_WATCH_LEASE_MS);
+  app.setDoing({ ...BROWSING, place: 'other' });
+  await app.pass(LIVE_CHANGE_GATHER_MS);
+  expect(app.sent).toHaveLength(3);
+});
+
+test('a new activity is reported once it settles, and a failed report is tried again after a minute', async () => {
+  const app = reporting();
+  await app.pass(0);
+  app.goOffline();
+  app.setDoing({ ...BROWSING, activity: 'looking', game: 'Chess' });
+  await app.pass(LIVE_CHANGE_GATHER_MS - 1);
+  app.setDoing({ ...BROWSING, activity: 'playing', game: 'Chess' });
+  await app.pass(LIVE_CHANGE_GATHER_MS);
+  expect(app.sent.map(({ activity }) => activity)).toEqual([
+    'browsing',
+    'playing',
+  ]);
+  await app.pass(LIVE_HEARTBEAT_RETRY_MS);
+  expect(app.sent).toHaveLength(3);
+});
+
+test('an app turned away because the list is full stays quiet for an hour, whatever the person does', async () => {
+  const app = reporting(true);
+  await app.pass(0);
+  app.setDoing({ ...BROWSING, activity: 'playing' });
+  await app.pass(LIVE_CHANGE_GATHER_MS);
+  await app.pass(LIVE_FULL_RETRY_MS - LIVE_CHANGE_GATHER_MS - 1);
+  expect(app.sent).toHaveLength(1);
+  await app.pass(1);
+  expect(app.sent).toHaveLength(2);
 });

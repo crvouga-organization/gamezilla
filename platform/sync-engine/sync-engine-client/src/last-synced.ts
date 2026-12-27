@@ -21,6 +21,23 @@ export async function stampScopesConfirmed(
   await confirmSnapshots(db, scopeHashes, nowIso);
 }
 
+export async function saveStamps(
+  db: SqlTx,
+  stamps: readonly { readonly scope: string; readonly stamp: string }[]
+): Promise<void> {
+  await runSqlChunks(stamps, 300, async (chunk) => {
+    const cases = chunk.map(
+      (item) => sql`WHEN ${item.scope} THEN ${item.stamp}`
+    );
+    await db.run(sql`
+      UPDATE sync_engine_scope_meta
+      SET last_stamp = CASE scope_hash ${join(cases, ' ')} END
+      WHERE scope_hash IN (${join(chunk.map((item) => item.scope))})
+        AND deleted_at IS NULL
+    `);
+  });
+}
+
 export async function readLastSyncedAtMs(
   db: Pick<SqlClient, 'query'>
 ): Promise<number | null> {
