@@ -28,7 +28,7 @@ function pendingOpponent(): { ui: Driver; gestures: string[] } {
       wait: async () => {
         gestures.push(`${id}:enabled`);
       },
-      isVisible: unused,
+      isVisible: async () => false,
       text: unused,
       tap: unused,
       key: async () => {

@@ -182,7 +182,7 @@ Then(
   async (w, actor: string) => {
     for (const [id, label] of [
       ['multiplayer-abort', 'Abort the multiplayer game'],
-      ['multiplayer-offer-draw', 'Offer a multiplayer draw'],
+      ['multiplayer-offer-draw', 'Draw'],
     ] as const)
       expect(await w.s.read(shownMultiplayerText, actor, id)).toContain(label);
     const html = await w.s.read(actorHtml, actor);

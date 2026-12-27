@@ -55,6 +55,7 @@
     "removeFriend",
     "removeSpaceUser",
     "renameSpace",
+    "renewOpponentSearch",
     "requestPersonalDataExport",
     "resetGameLessonProgress",
     "resignMultiplayer",

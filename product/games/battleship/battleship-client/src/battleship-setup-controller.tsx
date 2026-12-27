@@ -132,8 +132,8 @@ function statusText(
 ): string {
   if (unplacedShips(draft).length === 0)
     return draft.board && draft.board !== CLASSIC
-      ? t`All ships placed. Your fleet is ready.`
-      : t`All five ships placed. Your fleet is ready.`;
+      ? t`All ships placed.`
+      : t`All five ships placed.`;
   const placed = draft.size;
   const total = (draft.board ?? CLASSIC).ships.length;
   const count = t`${placed} of ${total} ships placed.`;

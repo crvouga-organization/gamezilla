@@ -6,6 +6,6 @@ export const PUZZLE_MODES = {
   challenges: ['sprint', 'survival'],
 } as const;
 
-export type PuzzlePracticeMode = (typeof PUZZLE_MODES.practice)[number];
+type PuzzlePracticeMode = (typeof PUZZLE_MODES.practice)[number];
 export type PuzzleChallengeMode = (typeof PUZZLE_MODES.challenges)[number];
 export type PuzzleMode = PuzzlePracticeMode | PuzzleChallengeMode;

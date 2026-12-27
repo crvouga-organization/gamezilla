@@ -153,9 +153,12 @@ function latestTurn(list: HTMLElement): HTMLElement {
 }
 
 export async function expectLatestMoveWhole(canvasElement: HTMLElement) {
-  const record = await within(canvasElement).findByTestId(
-    'game-session-record'
+  const page = within(canvasElement.ownerDocument.body);
+  await expect(page.queryByTestId('game-session-record')).toBeNull();
+  await userEvent.click(
+    await within(canvasElement).findByTestId('board-moves')
   );
+  const record = await page.findByTestId('game-session-record');
   const list = record.querySelector<HTMLElement>(
     '[data-component="GameMoveList"]'
   );

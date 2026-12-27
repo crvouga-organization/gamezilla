@@ -4,6 +4,7 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { PlayableGame } from '@product/game-session-harness/harness-game';
+import { withBoardMoves } from './game-session-move-list';
 import {
   acceptPartyProgress,
   readPartyDevices,
@@ -66,9 +67,11 @@ export async function completeGameSessionParty(
     let view: PublicGameSession | undefined;
     await host.act('readPartyBoard', async (ui) => {
       if (acceptedPly > 0)
-        await ui
-          .get(`game-session-review-move-${acceptedPly}`)
-          .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+        await withBoardMoves(ui, () =>
+          ui
+            .get(`game-session-review-move-${acceptedPly}`)
+            .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+        );
       view = await readPublicGameSession(ui);
     });
     check(view !== undefined, 'The party game did not open');
@@ -80,9 +83,11 @@ export async function completeGameSessionParty(
     const before = await readPartyDevices(host);
     if (seat >= humanSeats) {
       await host.act('awaitPartyBot', (ui) =>
-        ui
-          .get(`game-session-review-move-${current.ply + 1}`)
-          .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+        withBoardMoves(ui, () =>
+          ui
+            .get(`game-session-review-move-${current.ply + 1}`)
+            .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+        )
       );
       acceptedPly = current.ply + 1;
       await acceptPartyProgress(host, acceptedPly, before, null);
@@ -122,9 +127,11 @@ export async function observeGameSessionPartyJourney(
   finished: PublicGameSession
 ): Promise<void> {
   const observe = async (ui: Driver): Promise<void> => {
-    await ui
-      .get(`game-session-review-move-${finished.ply}`)
-      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+    await withBoardMoves(ui, () =>
+      ui
+        .get(`game-session-review-move-${finished.ply}`)
+        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+    );
     const view = await readPublicGameSession(ui);
     check(
       view.status === 'completed' &&

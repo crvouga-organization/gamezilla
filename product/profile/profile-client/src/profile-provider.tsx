@@ -8,7 +8,13 @@ import { useAuthClientPort } from '@product/auth-client/auth-client-provider';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { SESSION_EXTERNAL_USER_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, type ParentProps, Show } from 'solid-js';
+import {
+  createEffect,
+  createSignal,
+  onCleanup,
+  type ParentProps,
+  Show,
+} from 'solid-js';
 
 const PROFILE_ENSURER = deferredModule(() => import('./ensure-profile'));
 
@@ -43,23 +49,31 @@ function ProfileEntityBootstrap(props: {
   const authClient = useAuthClientPort();
   const afterReveal = useAfterOpeningReveal();
 
+  let mounted = true;
+  onCleanup(() => {
+    mounted = false;
+  });
+
   createEffect(
     () => ({ id: myId(), externalId: externalUserItem.value() }),
     ({ id, externalId }) => {
       if (id.length === 0) return;
       const run = (): void => {
+        if (!mounted) return;
         void PROFILE_ENSURER.load()
-          .then(({ ProfileEnsurer }) =>
-            new ProfileEnsurer(mutationClient, authClient).ensure(
+          .then(({ ProfileEnsurer }) => {
+            if (!mounted) return;
+            return new ProfileEnsurer(mutationClient, authClient).ensure(
               id,
               typeof externalId === 'string' ? externalId : null
-            )
-          )
+            );
+          })
           .then(
             () => {
-              props.onSettledId({ id, ok: true });
+              if (mounted) props.onSettledId({ id, ok: true });
             },
             (error: unknown) => {
+              if (!mounted) return;
               props.onSettledId({ id, ok: false });
               const bootstrapError = new Error('Profile bootstrap failed', {
                 cause: error,

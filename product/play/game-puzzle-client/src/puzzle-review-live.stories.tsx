@@ -109,7 +109,7 @@ export const PracticeNotSaved: Story = {
         canvas.queryByRole('button', { name: 'Finish the line' })
       ).not.toBeInTheDocument();
       await expect(
-        canvas.queryByText('Practice not saved. Retry') ??
+        canvas.queryByRole('button', { name: 'Log solve' }) ??
           canvas.queryByRole('button', { name: 'More' })
       ).not.toBeNull();
     });
@@ -118,7 +118,7 @@ export const PracticeNotSaved: Story = {
     const page = within(canvasElement.ownerDocument.body);
     await page.findByRole('button', { name: 'Retry save' });
     await expect(
-      await page.findByText('Practice not saved. Retry')
+      await page.findByRole('button', { name: 'Log solve' })
     ).toBeVisible();
     if (more !== null) await userEvent.keyboard('{Escape}');
   },

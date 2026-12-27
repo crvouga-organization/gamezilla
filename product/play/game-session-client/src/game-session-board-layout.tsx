@@ -3,6 +3,7 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import {
   Audience,
   GameActivity,
+  GameInformation,
   PlaySession,
   SessionTerms,
 } from '@product/game-ui-client/game-activity';
@@ -119,11 +120,43 @@ function ActivePlaySession(
         </Show>
       }
       commands={<Show when={props.active}>{props.actions}</Show>}
-      history={<FrameMovesCard session={props.session} />}
-      review={props.active ? allMovesOf(props.session) : undefined}
     >
       <FrameStage session={props.session} view="stage" />
     </PlaySession>
+  );
+}
+
+export function SessionMoveMenu(props: {
+  session: FramePlayProps;
+  active: boolean;
+}): JSX.Element {
+  return (
+    <Show
+      when={
+        !props.session.playSetup &&
+        (props.session.record?.turns || props.session.record?.history) &&
+        props.active
+      }
+    >
+      <GameInformation
+        topic="move-history"
+        count={props.session.record?.moves.length ?? 0}
+        latest={props.session.record?.moves.at(-1)}
+        review={allMovesOf(props.session)}
+        history={
+          props.session.record?.history
+            ? props.session.onOpenHistory
+            : undefined
+        }
+        testId={
+          props.session.mode === 'vs-human'
+            ? 'game-session-all-moves'
+            : 'play-bots-all-moves'
+        }
+      >
+        <FrameMovesCard session={props.session} />
+      </GameInformation>
+    </Show>
   );
 }
 
@@ -136,9 +169,11 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
   return (
     <GameActivity
       activity="play"
+      preparing={!!props.session.playSetup}
       mode={props.session.mode}
       name={props.session.title}
       facts={props.facts}
+      boardMenu={<SessionMoveMenu session={props.session} active={active()} />}
     >
       <Show
         when={props.session.playSetup}

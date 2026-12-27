@@ -1,5 +1,5 @@
 {
-  "release": 49,
+  "release": 50,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -178,10 +178,12 @@
       "chess_opponent_searches": {
         "formulas": "json",
         "joined_at_ms": "integer",
+        "lease_until_ms": "integer",
         "match_id": "text",
         "observed_at_ms": "integer",
         "owner_id": "text",
         "search_id": "text",
+        "space_id": "text",
         "stakes": "text",
         "standing": "text",
         "time_control": "text"
@@ -636,6 +638,7 @@
       ["chess_multiplayer_hands", "owner_id"],
       ["chess_multiplayer_players", "game_id"],
       ["chess_multiplayer_setups", "owner_id"],
+      ["chess_opponent_searches", "space_id"],
       ["chess_puzzle_interactions", "owner_id", "activity_order"],
       ["chess_puzzle_interactions", "owner_id", "puzzle_id"],
       ["chess_puzzle_rating_events", "owner_id", "outcome", "at"],

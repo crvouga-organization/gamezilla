@@ -24,12 +24,13 @@ import {
   sideDoubts,
   unagreedRematch,
 } from './pairing';
-import { PEOPLE } from './people';
+import { PEOPLE, spaceOf } from './people';
 import type { Deed, Ruling } from './rulings';
 import { isRematch, OVER, outcomeLike } from './rulings';
 
 export type Wish =
   | { readonly kind: 'play'; readonly game: string; readonly deed: Deed }
+  | { readonly kind: 'renew' }
   | { readonly kind: 'find'; readonly choice: string }
   | {
       readonly kind: 'stop';
@@ -251,7 +252,7 @@ export class MatchLedger {
 
   private consider(ask: OpenAsk): void {
     const { wish } = ask;
-    if (wish.kind === 'dismiss') ask.harmless = true;
+    if (wish.kind === 'dismiss' || wish.kind === 'renew') ask.harmless = true;
     if (wish.kind === 'find') this.considerFind(ask, wish.choice);
     if (wish.kind === 'stop') {
       if (this.facts.searches.get(ask.person)?.id !== wish.search)
@@ -415,20 +416,43 @@ export class MatchLedger {
     this.lives.compare(life, expected, actual, { by: ask, atMs: nowMs });
   }
 
-  private searched(person: string, { ask, before, after }: Saving): void {
+  private searched(person: string, saving: Saving): void {
+    const { ask, before, after } = saving;
     const was = before.searches.get(person);
     const is = after.searches.get(person);
+    if (is && (is.space !== spaceOf(person) || is.expires <= is.sinceMs)) {
+      this.doubts.raise({
+        invariant: INVARIANT.searchEnds,
+        claim: 'a search lacks a live lease in its own space',
+        evidence: { person, search: is },
+      });
+    }
     if (was?.id === is?.id) return;
     const own = ask?.person === person ? ask : null;
     if (is !== undefined) this.raiseAll(this.beginningSearch(person, own));
     if (was === undefined) return;
+    this.checkSearchExit(person, saving, own, was);
+  }
+
+  private checkSearchExit(
+    person: string,
+    { before, after, nowMs, ask }: Saving,
+    own: OpenAsk | null,
+    was: { readonly id: string; readonly expires: number }
+  ): void {
     const isPaired = [...after.games.values()].some(
       (row) =>
         !before.games.has(row.id) && accountOf(row).seats.includes(person)
     );
     const isStopped = own?.wish.kind === 'stop' && own.wish.search === was.id;
     if (isStopped && own !== null) own.counted = true;
-    if (!isPaired && !isStopped)
+    if (isPaired && was.expires <= nowMs)
+      this.doubts.raise({
+        invariant: INVARIANT.searchEnds,
+        claim: 'an expired search was paired',
+        evidence: { person, search: was, nowMs },
+      });
+    if (!isPaired && !isStopped && was.expires > nowMs)
       this.doubts.raise({
         invariant: INVARIANT.searchEnds,
         claim: 'a search ends without a matched game and without being stopped',

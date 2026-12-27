@@ -2,14 +2,15 @@ import { expect, test } from 'bun:test';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
 import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { openConformanceHarness } from './conformance-world';
 
 const openHistory = scenarioAction({
-  name: 'openHistoryFromGameSession',
+  name: 'openHistoryFromGameChoices',
   act: async (s) => {
     const ui = await actorUi(s, 'alice');
-    await ui.get('game-session-history-stats').tap();
+    await ui.get(Handles.gameChoice('history')).tap();
   },
 });
 

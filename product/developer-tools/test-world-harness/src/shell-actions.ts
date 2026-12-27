@@ -1,6 +1,6 @@
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { actorUi, scenarioAction } from './actor-ui';
+import { actorUi, pollUntil, scenarioAction } from './actor-ui';
 import {
   expectShellShown,
   leaveStoppedSpace,
@@ -58,7 +58,26 @@ export const backToTabs = scenarioAction({
         await minimizeSpace(ui);
       } else if (!(await leaveStoppedSpace(ui, WAIT_MS))) {
         if (!(await ui.get(Handles.navBack).isVisible())) break;
-        await pressBackOnce(ui, WAIT_MS);
+        const actor = s.actors.get(actorId);
+        const beforePath = actor ? await actor.currentPath() : null;
+        if (actor !== undefined && beforePath !== null) {
+          await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+          await pollUntil(
+            s,
+            async () =>
+              (await actor.currentPath()) !== beforePath ||
+              !(await ui.get(Handles.navBack).isVisible())
+                ? true
+                : null,
+            {
+              maxMs: 2_000,
+              stepMs: 25,
+              description: `${actorId} navigating back`,
+            }
+          ).catch(() => undefined);
+        } else {
+          await pressBackOnce(ui, WAIT_MS);
+        }
       }
       await s.session.waitForIdle();
     }

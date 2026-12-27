@@ -78,9 +78,7 @@ export const FirstGame: Story = {
   render: (args) => onBoard(YOUR_TURN_MOVES, 'vs-bot')(args),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'How to play' })
-    );
+    await userEvent.click(await canvas.findByRole('button', { name: 'Learn' }));
     await expect(args.onLearn).toHaveBeenCalledOnce();
   },
 };

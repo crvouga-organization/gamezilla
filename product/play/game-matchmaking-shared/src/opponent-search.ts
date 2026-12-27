@@ -290,6 +290,7 @@ export async function beginOpponentSearch(
       : writeStartedOpponentSearchProjection(ctx.tx, {
           ownerId: ctx.env.actorId,
           participantId,
+          spaceId: input.spaceId,
           joinedAtMs: startedAtMs,
           observedAtMs: startedAtMs,
           formulas: OPPONENT_SEARCH_FORMULAS,

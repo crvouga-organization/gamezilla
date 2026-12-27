@@ -43,5 +43,5 @@ test('a locked fleet says it is locked once', () => {
   );
   expect(byTestId('polish-locked').textContent).toContain('locked in');
   expect(document.querySelector('[data-testid="polish-progress"]')).toBeNull();
-  expect(document.body.textContent).not.toContain('Your fleet is ready');
+  expect(document.body.textContent).not.toContain('All five ships placed');
 });

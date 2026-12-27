@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { spaceBackName } from '@product/spaces-client/space-back-name';
+import { spaceBackName } from '@product/spaces-client/space-screen-chrome-context';
 
 // regression: space-bar-competing-nav-controls
 test.each([

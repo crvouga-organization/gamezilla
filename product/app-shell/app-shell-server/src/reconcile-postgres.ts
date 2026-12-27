@@ -15,7 +15,10 @@ import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { APP_AUTH_PROVIDER } from './app-auth-provider';
 import { extractAppWorkload } from './app-workload';
-import { ensurePgStatStatements } from './ensure-pg-stat-statements';
+import {
+  ensurePgStatStatements,
+  resetPgStatStatements,
+} from './ensure-pg-stat-statements';
 import { grantObsRead } from './grant-obs-read';
 import {
   declaredIndexClient,
@@ -37,6 +40,8 @@ import { runMigrateIndexReconcile } from './run-migrate-index-reconcile';
 const SCHEMA_RECONCILE_KEY = releaseKvKey('release/schema-reconcile');
 const SCHEMA_FINGERPRINT_FIELD = releaseKvKey('release/schema-fingerprint');
 const SCHEMA_MODE_FIELD = releaseKvKey('release/schema-mode');
+const STATS_RESET_KEY = releaseKvKey('release/pg-stat-statements-reset');
+const STATS_RESET_FIELD = releaseKvKey('release/pg-stat-statements-reset-done');
 
 export const RETIRED_DECLARED_INDEX_NAMES: readonly string[] = [
   'ix_entity_store_4f779b6968bfb79a',
@@ -235,8 +240,21 @@ export async function reconcilePostgres(
       resolved.dbScope
     );
     await reconcileIndexes(workload);
+    await resetStatementStatsOnce(resolved, check.kv);
     return;
   }
+  await rebuildDeclaredSchema(resolved, workload, fingerprint, check.kv);
+  await assertDeclaredSchemasCurrent(resolved);
+  await reconcileIndexes(workload);
+  await resetStatementStatsOnce(resolved, check.kv);
+}
+
+async function rebuildDeclaredSchema(
+  resolved: ReconcilePostgresDeps,
+  workload: ReconcilePostgresDeps,
+  fingerprint: string,
+  kv: KvImplPostgres | null
+): Promise<void> {
   if (!resolved.skipSqliteCompat) {
     await installPostgresSqliteCompat({ sqlClient: resolved.sqlClient });
   }
@@ -255,12 +273,22 @@ export async function reconcilePostgres(
   });
   await ensurePgStatStatements(resolved);
   await grantObsRead(resolved.sqlClient, resolved.logger);
-  if (check.kv !== null) {
+  if (kv !== null) {
     await assertDeclaredSchemasCurrent(resolved);
-    await check.kv.put(SCHEMA_RECONCILE_KEY, {
+    await kv.put(SCHEMA_RECONCILE_KEY, {
       [SCHEMA_FINGERPRINT_FIELD]: fingerprint,
       [SCHEMA_MODE_FIELD]: resolved.skipIndexReconcile ? 'schema' : 'full',
     });
   }
-  await reconcileIndexes(workload);
+}
+
+async function resetStatementStatsOnce(
+  deps: ReconcilePostgresDeps,
+  kv: KvImplPostgres | null
+): Promise<void> {
+  if (deps.skipAdvisoryLock || kv === null) return;
+  const stored = await kv.get(STATS_RESET_KEY);
+  if (stored?.[STATS_RESET_FIELD] === true) return;
+  await resetPgStatStatements(deps);
+  await kv.put(STATS_RESET_KEY, { [STATS_RESET_FIELD]: true });
 }

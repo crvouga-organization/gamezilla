@@ -3,6 +3,7 @@
 }
 [data-game-column]:has(> .fixed) {
   position: relative;
+  container-name: game-column action-surface;
   container-type: size;
   flex: 1 1 0;
   min-height: 0;
@@ -75,11 +76,11 @@
 }
 .information {
   display: flex;
-  flex-flow: row wrap;
-  align-items: center;
+  flex-flow: column nowrap;
+  align-items: stretch;
   min-width: 0;
   padding-inline: var(--ui-space-3);
-  column-gap: var(--ui-space-3);
+  row-gap: var(--ui-space-1);
   background: var(--ui-color-surface);
   & > * {
     min-width: 0;
@@ -92,14 +93,10 @@
   min-width: 0;
 }
 .status {
-  flex: 0 1 auto;
-  max-width: 100%;
-  min-height: 40px;
+  flex: none;
+  width: 100%;
+  min-height: var(--ui-space-6);
   align-items: stretch;
-}
-.status:only-child,
-.information:not([data-has-history="true"]) > .status {
-  flex: 1 1 100%;
 }
 .statusLine {
   display: flex;
@@ -117,11 +114,10 @@
     min-width: 0;
   }
   & > [data-component="GameTurnPill"]:only-child {
-    position: relative;
-    inset-inline-start: 50%;
+    flex: 1 1 auto;
+    width: 100%;
     max-width: 100%;
-    margin-inline-end: auto;
-    translate: -50% 0;
+    margin-inline: auto;
   }
 }
 .status:not(:has([role="timer"], [data-component="Notice"]))
@@ -130,6 +126,7 @@
   align-self: stretch;
   & > [data-turn-pill-surface] {
     align-self: stretch;
+    width: 100%;
   }
   & [data-turn-pill-words] > [data-turn-pill-line]:only-child {
     flex: 1 1 auto;
@@ -170,8 +167,9 @@
   scrollbar-width: none;
 }
 .strip {
-  flex: 1 1 10rem;
-  height: 40px;
+  flex: none;
+  width: 100%;
+  height: calc(var(--ui-space-8) + var(--ui-space-1));
   gap: var(--ui-space-1);
   & > section {
     display: flex;
@@ -196,40 +194,34 @@
     }
   }
   & > button {
+    color: var(--ui-color-text-secondary);
     flex: none;
   }
 }
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
-  .fixed:not([data-puzzle-attempt]):not([data-match-search])
-    .information[data-has-history="true"]:not(:has([data-record-outline])) {
-    flex-wrap: nowrap;
-    height: 2.75rem;
-    & > .status {
-      flex: 0 1 auto;
-      max-width: 50%;
-      height: 100%;
-      font-size: var(--ui-text-caption-size);
+  .information > .strip {
+    container: stage-strip / inline-size;
+    border-block-start: var(--ui-space-hairline) solid var(--ui-color-border);
+    & [data-component="GameMoveList"] {
+      width: 100%;
     }
-    & > .status:has([data-turn-pill]) {
-      width: var(--turn-width, 50%);
+    & > [data-all-moves="true"] {
+      margin-inline-start: auto;
     }
-    & > .status:not(:has([data-turn-pill])) {
-      max-width: max(64%, 14rem);
-      width: max(64%, 14rem);
+  }
+  .fixed:has([data-game-players])
+    [data-game-board-stage]:not([data-board-workspace])
+    [data-game-board-content] {
+    margin-block: 0 auto;
+  }
+  .information > .status {
+    min-block-size: var(--ui-space-10);
+    &[data-has-result] {
+      min-block-size: calc(var(--ui-control-size-sm) + 2 * var(--ui-space-1));
     }
-    & > .strip {
-      flex: 1 1 0;
-      min-width: var(--ui-control-size-md);
-      container: stage-strip / inline-size;
-      & [data-component="GameMoveList"] {
-        width: 100%;
-      }
-      & > [data-all-moves="true"] {
-        margin-inline-start: auto;
-      }
-    }
+    padding-block: var(--ui-space-1);
   }
   @container stage-strip (max-width: 8rem) {
     .strip:has(> button) > :not(button) {

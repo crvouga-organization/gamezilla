@@ -25,8 +25,14 @@ test('the viewer’s turn keeps its pill even on a quiet line, so it has a shape
   }
 });
 
-test('a phone’s status row strips every pill but the viewer’s', () => {
+test('the board uses a small text label with emphasis for the active player', () => {
   expect(stage).toMatch(
-    /& \[data-turn-pill\]\[data-emphasis="yours"\] \[data-turn-pill-surface\] \{[^}]*background: var\(--ui-color-tint-subtle\);[^}]*box-shadow: inset 0 0 0 var\(--ui-ring-hairline\) var\(--ui-color-tint\);/
+    /\[data-stage-status\] \{\s*font-size: var\(--ui-text-caption-size\);/
+  );
+  expect(stage).toMatch(
+    /\[data-turn-pill-body\] \{[^}]*background: transparent;[^}]*box-shadow: none;/
+  );
+  expect(stage).toMatch(
+    /\[data-emphasis="yours"\] \[data-turn-pill-line\] \{[^}]*font-weight: var\(--ui-font-weight-bold\);/
   );
 });

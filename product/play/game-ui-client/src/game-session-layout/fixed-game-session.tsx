@@ -13,6 +13,7 @@ import {
   createScreenSlot,
   useStageReady,
 } from '@platform/ui-client/screen-slot';
+import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { useThemeLayout } from '@platform/ui-client/theme-context';
 import { ToastStack } from '@platform/ui-client/toast-stack';
@@ -56,6 +57,8 @@ type GameSessionAllMoves = {
 
 export type FixedGameSessionProps = {
   readonly activity?: 'play' | 'match' | 'puzzle' | undefined;
+  /** Private setup must mount before the public board is ready. */
+  readonly preparing?: boolean | undefined;
 
   readonly children: (information: JSX.Element) => JSX.Element;
   readonly status?: JSX.Element;
@@ -216,11 +219,15 @@ function StageInformation(props: StageInformationProps): JSX.Element {
     history.present() || props.source.allMoves !== undefined;
   return (
     <div
-      class={`${styles['information']} ${railStyles['band']} ${layoutStyles['band']}`}
+      class={`${styles['information']} ${layoutStyles['band']}`}
       data-game-information
       data-has-history={hasHistory() ? 'true' : undefined}
       data-has-status={showStatus() ? 'true' : undefined}
     >
+      <HistoryStrip
+        history={history.content()}
+        allMoves={props.source.allMoves}
+      />
       <Show when={props.source.statusSpokenOnly}>
         <div class="sr-only">{status.content()}</div>
       </Show>
@@ -228,6 +235,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
         <div
           class={`${styles['status']} ${railStyles['status']}`}
           data-stage-status=""
+          data-has-result={props.outcome.present() ? 'true' : undefined}
           data-component="GameStageStatus"
         >
           <ScrollView
@@ -248,10 +256,6 @@ function StageInformation(props: StageInformationProps): JSX.Element {
           </ScrollView>
         </div>
       </Show>
-      <HistoryStrip
-        history={history.content()}
-        allMoves={props.source.allMoves}
-      />
     </div>
   );
 }
@@ -260,10 +264,13 @@ function StageCompanion(props: {
   readonly children?: JSX.Element;
 }): JSX.Element {
   const companion = createScreenSlot(() => props.children);
+  const scroll = createScrollStop();
   return (
     <Show when={companion.present()}>
       <div
         class={styles['companion']}
+        ref={scroll.ref}
+        tabindex={scroll.tabIndex()}
         data-game-slot="companion"
         data-component="GameStageCompanion"
       >
@@ -287,9 +294,7 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
       : undefined
   );
   const sheetActions = createScreenSlot(() =>
-    props.dialog.open() && props.source.activity === 'puzzle'
-      ? props.source.sheetActions
-      : undefined
+    props.dialog.open() ? props.source.sheetActions : undefined
   );
   return (
     <Show when={props.outcome.present()}>
@@ -305,7 +310,9 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
         actions={
           <Show when={props.dialog.open() && !props.source.detailsOnly}>
             <Show
-              when={props.source.activity === 'puzzle'}
+              when={
+                props.source.activity === 'puzzle' || sheetActions.present()
+              }
               fallback={<GameActions>{props.source.actions}</GameActions>}
             >
               <Show when={sheetActions.present()}>
@@ -355,12 +362,7 @@ function StageControls(props: StageControlsProps): JSX.Element {
   );
 }
 
-/**
- * A game in play, never scrolled. On a wide screen the board takes all the
- * room it can and one sidebar beside it holds everything else: the companion,
- * the players, the status, the moves and the commands. On a phone they sit
- * over and under the board. The result is a dialog, and alerts float.
- */
+/** Players, moves and status precede the board. Commands sit below or beside it. */
 export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const stage = createMeasure('resize');
   const { layout } = useThemeLayout();
@@ -387,10 +389,11 @@ function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
 function SessionStage(props: StageInformationProps): JSX.Element {
   const activity = untrack(() => props.source.activity);
   const ready = useStageReady(
-    activity === 'play' ||
-      activity === 'match' ||
-      activity === 'puzzle' ||
-      untrack(() => props.source.deferStage) === true
+    !untrack(() => props.source.preparing) &&
+      (activity === 'play' ||
+        activity === 'match' ||
+        activity === 'puzzle' ||
+        untrack(() => props.source.deferStage) === true)
       ? 'after-controls'
       : 'immediate'
   );

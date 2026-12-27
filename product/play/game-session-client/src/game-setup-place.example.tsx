@@ -9,23 +9,51 @@ import {
   AVERY,
   BOT,
   frameArgs,
+  JORDAN,
   playSeat,
   setup,
   status,
 } from './game-frame-story.example';
 
-export function GameSetupPlace(props: {
+type SetupPlaceProps = {
   readonly title: string;
   readonly gameId: string;
   readonly goal: string;
+  readonly sideLabel: (side: GameSide) => string;
+  readonly bot: boolean;
+  readonly locked: boolean;
   readonly setupBoard: JSX.Element;
   readonly complete?: boolean | undefined;
   readonly onRandomSetup: () => Promise<void>;
   readonly onChooseSetup?: (() => Promise<void>) | undefined;
-}): JSX.Element {
+};
+
+function setupTable(props: SetupPlaceProps) {
+  const player = (seat: typeof AVERY) => ({
+    ...seat,
+    participant: { gameId: props.gameId, side: seat.side },
+    sideLabel: props.sideLabel(seat.side),
+  });
+  return {
+    shape: 'strip' as const,
+    near: playSeat(player(AVERY), {
+      choosing: !props.locked,
+      deciding: !props.locked,
+      committed: props.locked,
+    }),
+    others: [
+      playSeat(player(props.bot ? BOT : JORDAN), {
+        committed: props.bot,
+        choosing: !props.bot,
+      }),
+    ],
+  };
+}
+
+export function GameSetupPlace(props: SetupPlaceProps): JSX.Element {
   return (
     <FrameStory
-      mode="vs-bot"
+      mode={props.bot ? 'vs-bot' : 'vs-human'}
       gameId={props.gameId}
       session={frameArgs()}
       changes={{
@@ -38,25 +66,25 @@ export function GameSetupPlace(props: {
         phase: 'active',
         viewerSide: 'white',
         status: status({
-          lineup: 'First side: avery. Second side: Bot (medium).',
+          lineup: props.bot
+            ? 'First side: avery. Second side: Bot (medium).'
+            : 'First side: avery. Second side: jordan_plays.',
           description: 'The players are choosing their private setups.',
           plainTurn: false,
           actor: 'viewer',
         }),
-        table: {
-          shape: 'strip',
-          near: playSeat(AVERY, { choosing: true, deciding: true }),
-          others: [playSeat(BOT, { committed: true })],
+        get table() {
+          return setupTable(props);
         },
         play: { ...FRAME_NO_PLAY, canCancel: true },
         get playSetup() {
           return {
             showBoard: true,
-            choosing: true,
+            choosing: !props.locked,
             complete: props.complete ?? true,
-            ready: false,
+            ready: props.locked,
             allReady: false,
-            locked: false,
+            locked: props.locked,
             manyPlayers: false,
           };
         },

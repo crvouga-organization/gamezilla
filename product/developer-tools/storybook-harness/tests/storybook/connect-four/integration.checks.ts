@@ -21,6 +21,7 @@ test('storybook integration: connect-four Moves keeps the latest rack read-only 
   await openBoard(page, 'drop-a-disc');
   const rack = page.getByTestId('game-session-board');
   const before = await rack.getAttribute('data-cells');
+  await page.getByTestId('board-moves').click();
   await page.getByTestId('game-session-review-move-1').click();
   const first = page.getByTestId('game-session-board-column-1');
   const last = page.getByTestId('game-session-board-column-7');

@@ -345,9 +345,9 @@ function RaceInstructions(props: {
           when={!props.replay}
           fallback={<ReplaySlider replay={props.replay} />}
         >
-          <Phrase purpose="metadata" liveValue>
+          <Supplement purpose="instruction">
             {gestureHint(props.showKeys, props.controlled.length > 0)}
-          </Phrase>
+          </Supplement>
         </Show>
         {props.reviewLink}
       </div>

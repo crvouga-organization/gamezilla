@@ -517,6 +517,7 @@ function AttemptStage(props: StageSessionProps): JSX.Element {
   return (
     <GameActivity
       activity="puzzle"
+      objective={props.attempt.attempt.description}
       name={props.attempt.attempt.title}
       facts={<AttemptFacts attempt={props.attempt} />}
       attempt={props.attempt.attempt}

@@ -298,6 +298,7 @@ export function useFrameBoardState(
     const current = model.current();
     const canMove = board.interactive();
     return {
+      roundId: current?.id,
       position: review.fen(),
       status: current?.status ?? '',
       turn: current?.turn ?? '',

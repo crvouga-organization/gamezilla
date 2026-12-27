@@ -1,6 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { GATE_DIRECTIONS } from '@product/numberlink-shared/numberlink-special-tiles';
 import {
@@ -17,7 +20,7 @@ import {
   type WrapMode,
 } from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
-import { createSignal, untrack } from 'solid-js';
+import { createSignal, Show, untrack } from 'solid-js';
 
 type Tool =
   | 'new'
@@ -341,12 +344,40 @@ function toolHint(props: {
       : singleHint(tool);
   };
 }
-export function TerrainTools(props: {
+type TerrainToolsProps = {
   controls: ReturnType<typeof createTerrainTools>;
   board: NumberlinkDefinition;
   selectedLabel?: string | undefined;
   disabled: boolean;
-}): JSX.Element {
+};
+function ToolHelp(props: { hint: string; pending: boolean }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show
+      when={props.pending}
+      fallback={
+        <Details
+          purpose="help"
+          title={t`Tool instructions`}
+          toggleTestId="numberlink-tool-help"
+        >
+          <Narrative purpose="body" testId="numberlink-tool-hint">
+            {props.hint}
+          </Narrative>
+        </Details>
+      }
+    >
+      <Narrative
+        purpose="annotation"
+        update="event"
+        testId="numberlink-tool-hint"
+      >
+        {props.hint}
+      </Narrative>
+    </Show>
+  );
+}
+export function TerrainTools(props: TerrainToolsProps): JSX.Element {
   const { t } = useLingui();
   const hint = toolHint(props);
   const tools = (): readonly { key: Tool; label: string }[] => [
@@ -374,13 +405,13 @@ export function TerrainTools(props: {
         change={props.controls.select}
         dataSet={{ testid: 'numberlink-tools' }}
       />
-      <Narrative
-        purpose="annotation"
-        update="event"
-        dataSet={{ testid: 'numberlink-tool-hint' }}
-      >
-        {hint()}
-      </Narrative>
+      <ToolHelp
+        hint={hint()}
+        pending={
+          props.controls.pending() !== undefined ||
+          missingPair(props.controls.tool(), props.board)
+        }
+      />
     </>
   );
 }

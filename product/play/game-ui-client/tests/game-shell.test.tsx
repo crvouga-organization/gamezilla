@@ -16,6 +16,30 @@ import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
 
+test('the paired rail follows the number of mounted seats', () => {
+  const [third, showThird] = createSignal(false);
+  renderWithI18n(() => (
+    <ThemeProvider>
+      <GamePlayerRail aria-label="Players">
+        <GamePlayerChip name="Near" />
+        <GamePlayerChip name="Far" />
+        <Show when={third()}>
+          <GamePlayerChip name="Left" />
+        </Show>
+      </GamePlayerRail>
+    </ThemeProvider>
+  ));
+  const rail = screen.getByRole('list', { name: 'Players' });
+  expect(rail.getAttribute('data-paired')).toBe('true');
+  showThird(true);
+  flush();
+  expect(rail.hasAttribute('data-paired')).toBe(false);
+  expect(rail.getAttribute('data-seats-3plus')).toBe('true');
+  showThird(false);
+  flush();
+  expect(rail.getAttribute('data-paired')).toBe('true');
+});
+
 test('the current turn belongs to the list item even when the viewer has a named place', () => {
   const [active, setActive] = createSignal(true);
   renderWithI18n(() => (

@@ -1,0 +1,178 @@
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+.bar,
+.row {
+  --action-icon: 1.75rem;
+  --action-gap: calc(var(--ui-space-3) / 2);
+  --action-label: var(--ui-font-size-base);
+}
+
+.bar > [data-button-face],
+.row [data-button-face] {
+  flex-direction: var(--action-direction, column);
+  gap: var(--action-gap);
+  justify-content: center;
+  width: 100%;
+}
+.bar > [data-button-face] svg,
+.row [data-button-icon]:has([data-icon-family]),
+.row [data-button-icon] [data-icon-family] svg {
+  inline-size: var(--action-icon);
+  block-size: var(--action-icon);
+}
+.bar [data-button-label],
+.row [data-button-label] {
+  font-size: var(--action-label);
+  line-height: 1.2;
+  text-align: center;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.row[data-measuring="true"] [data-button-label] {
+  white-space: nowrap;
+}
+.row :global(.btnKeyHint) {
+  position: absolute;
+  inset-block-start: var(--ui-space-1);
+  inset-inline-end: var(--ui-space-1);
+  min-width: var(--ui-space-4);
+  height: var(--ui-space-4);
+  margin-inline-start: 0;
+  padding: 0 var(--ui-space-hairline);
+}
+.row
+  :global(
+    .btn:is(
+      [data-variant="outline"],
+      [data-variant="ghost"]
+    )[data-pressed="true"]
+  ) {
+  border-color: var(--ui-color-focus-ring);
+  background: var(--ui-color-interactive-press);
+}
+@container action-surface (min-width: 56rem) {
+  .row :global(.btn:has(.btnKeyHint)) {
+    padding-inline: var(--ui-space-10);
+  }
+  .row :global(.btnKeyHint) {
+    inset-block-start: auto;
+    inset-inline-end: var(--ui-space-3);
+  }
+  .row :global(.btn[data-variant="outline"]:enabled:active) {
+    border-color: var(--ui-color-focus-ring);
+    background: var(--ui-color-interactive-press);
+  }
+}
+.row :global(.btn) {
+  flex: 1 1 0;
+  min-height: 3.5rem;
+  padding-block: var(--ui-space-0);
+  padding-inline: var(--ui-space-1);
+  border-radius: var(--ui-radius-control);
+}
+.row
+  :global(
+    .btn:is([data-variant="outline"], [data-variant="ghost"]):not(
+      [aria-pressed="true"],
+      [data-pressed="true"]
+    )
+  ) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--ui-color-surface-muted);
+    }
+  }
+}
+
+@container action-surface (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  .row :global(.btn[data-slot="button"]) {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 44px;
+    container: action-item / inline-size;
+  }
+}
+@media (max-height: 560px) {
+  .row {
+    --action-icon: 1.25rem;
+    --action-label: var(--ui-text-caption-size);
+    --action-gap: var(--ui-space-2);
+    --action-direction: row;
+  }
+  .row :global(.btn) {
+    min-height: var(--ui-control-size-md);
+  }
+}
+@container action-surface (height < 440px) or (width >= 880px) {
+  .row {
+    --action-icon: 1.25rem;
+    --action-label: var(--ui-text-caption-size);
+    --action-gap: var(--ui-space-2);
+    --action-direction: row;
+  }
+  .row :global(.btn) {
+    min-height: var(--ui-control-size-md);
+  }
+}
+@container action-surface (width < 380px) and (height < 440px) {
+  .row :global(.btn:not([data-has-icon="true"])) [data-button-label] {
+    font-size: var(--ui-font-size-xs);
+  }
+}
+@container action-surface (width >= 550px) and (height < 440px) {
+  .row {
+    --action-label: var(--ui-font-size-xs);
+  }
+}
+@container action-surface (width >= 880px) or (
+  (width >= 550px) and (height < 440px)
+) {
+  .row
+    :is([data-action-group="steps"], [data-component="ArrowKeyGroup"])
+    [data-button-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@container action-surface (width < 550px) or (width >= 880px) {
+  .row [data-action-group="steps"]:has([data-playback-speed]) {
+    --action-direction: column;
+    --action-gap: var(--ui-space-0);
+    --action-label: var(--ui-font-size-xs);
+    & [data-button-label] {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+}
+@container action-item (width < 4rem) {
+  .row [data-button-label] {
+    font-size: var(--ui-font-size-xs);
+  }
+}
+@container action-item (width < 2.5rem) {
+  .row [data-has-icon="true"] [data-button-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

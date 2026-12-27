@@ -35,7 +35,11 @@
     box-shadow: inset 0 0 0 var(--ui-ring-hairline)
       var(--ui-color-primary-strong);
   }
-  & .chipFrame:not(:has(.chipTrailing)):has(.chipFacts:empty) .chipNameLine {
+  &
+    .chipFrame:not(:has(.chipTrailing)):not(
+      :has(.chipFacts[data-has-facts="true"])
+    )
+    .chipNameLine {
     grid-row: 1 / 3;
   }
 }
@@ -393,6 +397,69 @@
     }
     & .chipFacts:empty {
       display: none;
+    }
+  }
+}
+
+@container game-column (height >= 440px) {
+  [data-game-fixed]:not(:has([data-game-slot="companion"], [data-game-tools]))
+    [data-seat-count="2"]:not([data-board-workspace])
+    .playerRail[data-paired="true"] {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, var(--game-seat-min, 18rem)), 1fr)
+      );
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-1) var(--ui-space-3);
+    & .chipFrame {
+      min-block-size: var(--ui-control-size-md);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: var(--ui-space-1) var(--ui-space-2);
+      border-radius: var(--ui-radius-sm);
+      background: transparent;
+      gap: var(--ui-space-2);
+    }
+    & [data-active="true"] > .chipFrame {
+      background: var(--ui-color-tint-subtle);
+      border-color: var(--ui-color-primary-strong);
+    }
+    & .chipAvatar {
+      display: flex;
+      @container game-column (width < 360px) {
+        display: none;
+      }
+    }
+    & .chipLines {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    & .chipNameLine {
+      display: flex;
+      align-items: center;
+    }
+    & .chipName {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      font-size: var(--ui-font-size-sm);
+    }
+    & .chipFacts:empty {
+      display: none;
+    }
+    & .chipTrailing {
+      margin-inline-start: auto;
+    }
+    & .chipTrailing [data-component="GameClock"] {
+      min-block-size: var(--ui-control-size-md);
+      padding-inline: var(--ui-space-3);
+      font-size: var(--ui-font-size-lg);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-font-weight-bold);
     }
   }
 }

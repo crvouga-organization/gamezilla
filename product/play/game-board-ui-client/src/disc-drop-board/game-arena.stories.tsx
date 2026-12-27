@@ -1,7 +1,7 @@
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, mocked, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import Example, { BoardTransitions } from './game-arena.example';
+import Example from './game-arena.example';
 import { DiscDropBoard } from './index';
 
 const meta = {
@@ -95,10 +95,10 @@ export const SearchAndCancel: StoryObj<SearchArgs> = {
 
 export const SquareTransitions: StoryObj = {
   parameters: { layout: 'fullscreen' },
-  render: () => <BoardTransitions square />,
+  render: () => <Example transitions="square" />,
 };
 
 export const RectangularTransitions: StoryObj = {
   parameters: { layout: 'fullscreen' },
-  render: () => <BoardTransitions square={false} />,
+  render: () => <Example transitions="rectangular" />,
 };

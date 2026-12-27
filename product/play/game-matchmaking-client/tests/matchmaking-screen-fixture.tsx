@@ -149,6 +149,7 @@ function Screen(props: {
       onReview={props.screen.onReview}
       gamesLeft={props.screen.gamesLeft}
       search={props.screen.search}
+      onCancelSearch={props.screen.onCancelSearch}
       searchBoard={props.screen.searchBoard}
       searchStats={props.screen.searchStats}
       waitingHelp={props.screen.waitingHelp}

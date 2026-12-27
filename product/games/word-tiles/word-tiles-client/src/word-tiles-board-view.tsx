@@ -8,7 +8,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
-import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import {
   BlankChoice,
   type LetterCell,
@@ -394,24 +394,22 @@ export function WordTilesBoardView(
 
 function LexiconRecovery(props: { draft: WordTilesDraft }): JSX.Element {
   return (
-    <Alerts scope="play" lifetime="condition">
-      <Show when={props.draft.lexicon.state().status === 'unavailable'}>
-        <Alert severity="warning">
-          <Narrative
-            purpose="body"
-            update="event"
-          >{t`The word list could not load. Your draft is kept. Reload it to preview words, or play for the game to check them.`}</Narrative>
-          <Section purpose="navigation">
-            <Action
-              purpose="alternative"
-              label={t`Reload word list`}
-              dataSet={{ testid: `${props.draft.props.testId}-lexicon-retry` }}
-              run={props.draft.lexicon.retry}
-            />
-          </Section>
-        </Alert>
-      </Show>
-    </Alerts>
+    <Show when={props.draft.lexicon.state().status === 'unavailable'}>
+      <Alert severity="warning">
+        <Narrative
+          purpose="body"
+          update="event"
+        >{t`The word list could not load. Your draft is kept. Reload it to preview words, or play for the game to check them.`}</Narrative>
+        <Section purpose="navigation">
+          <Action
+            purpose="alternative"
+            label={t`Reload word list`}
+            dataSet={{ testid: `${props.draft.props.testId}-lexicon-retry` }}
+            run={props.draft.lexicon.retry}
+          />
+        </Section>
+      </Alert>
+    </Show>
   );
 }
 

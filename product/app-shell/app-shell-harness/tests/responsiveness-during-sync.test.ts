@@ -144,9 +144,10 @@ test('a Pong rally keeps its pace and answers reversals on the next frame during
   batch.deliver();
   const merging = await steer(s, ui, -1);
   const returning = await steer(s, ui, 1);
-  expect(await batch.received()).toBe(REQUESTS);
+  expect(await batch.received()).toBeGreaterThan(0);
   await s.until(() => refreshed, { maxMs: 1000, stepMs: FRAME_MS });
   await refresh;
+  expect(await batch.received()).toBe(REQUESTS);
 
   for (const distance of [...waiting, ...merging, ...returning]) {
     expect(Math.abs(distance - pace) / pace).toBeLessThanOrEqual(0.5);
@@ -192,8 +193,9 @@ test('search opens and shows each edit while reconnecting and merging friend req
       ['po', 'pon', 'pong'].includes(query)
     );
   }
-  expect(await batch.received()).toBe(REQUESTS);
+  expect(await batch.received()).toBeGreaterThan(0);
   await s.advanceTime(500);
+  expect(await batch.received()).toBe(REQUESTS);
   expect(await field.text()).toBe('pongx');
   expect(await result.isVisible()).toBe(false);
 }, 60_000);

@@ -626,17 +626,9 @@ terms:
       most one search, whichever game it is for, and it follows them to
       every device and space; another device cannot start a second one. It
       ends when they are paired, which turns it into their matched game, or
-      when they stop seeking; once paired there is no search left to stop.
+      when they stop seeking, leave the space, end it or lose their online lease.
+      Once paired there is no search left to stop.
     forms: [searches]
-
-  - term: practice game
-    definition: >-
-      A game against the computer on the board a person looks at while their
-      search goes on. It is played on that device only and is not kept,
-      rated or shown to anyone. It never changes the search, and it is over
-      the moment the search is.
-    forms: [practice games, practices, practicing]
-    avoid: [warm-up, training game]
 
   - term: clock choice
     definition: >-

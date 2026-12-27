@@ -126,7 +126,7 @@ function ReviewActions(props: {
         <Action
           scope="item"
           purpose="alternative"
-          label={t`Practice not saved. Retry`}
+          label={t`Log solve`}
           run={props.review.progress.retryPractice}
         />
       </Show>

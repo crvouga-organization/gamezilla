@@ -17,7 +17,7 @@ test.each(WIDTHS)(
       },
     };
     mountFrame(() => frameProps(lesson), width, 'vs-bot', true);
-    fireEvent.click(screen.getByRole('button', { name: 'How to play' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Learn' }));
     expect(opened).toBe(1);
     expect(screen.getByTestId('story-board')).toBeVisible();
   }
@@ -25,7 +25,7 @@ test.each(WIDTHS)(
 
 test.each(WIDTHS)('at %ipx a later game offers no lesson', (width) => {
   mountFrame(() => frameProps(), width, 'vs-bot', true);
-  expect(screen.queryByRole('button', { name: 'How to play' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Learn' })).toBeNull();
 });
 
 const NEW_GAME = { gameId: 'game', first: undefined, drawn: false } as const;

@@ -2,6 +2,7 @@ import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import { playedRulesOf } from '@product/game-session-harness/played-rules';
 import { Handles } from '@product/test-ids-shared/handles';
+import { withBoardMoves } from './game-session-move-list';
 import {
   check,
   hostSpace,
@@ -111,9 +112,11 @@ async function playMove(
   move: { readonly ply: number; readonly accepted: string }
 ): Promise<void> {
   if (move.ply > 1)
-    await ui
-      .get(`multiplayer-move-${move.ply - 1}`)
-      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+    await withBoardMoves(ui, () =>
+      ui
+        .get(`multiplayer-move-${move.ply - 1}`)
+        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+    );
   await ui.get('multiplayer-offline').expect.hidden({
     timeoutMs: JOURNEY_WAIT_MS,
   });
@@ -122,7 +125,12 @@ async function playMove(
     Handles.multiplayerBoard,
     action
   );
-  await ui.get(move.accepted).expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+  if (move.accepted.startsWith('multiplayer-move-'))
+    await withBoardMoves(ui, () =>
+      ui.get(move.accepted).expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+    );
+  else
+    await ui.get(move.accepted).expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
 }
 
 export async function playJourneyMove(

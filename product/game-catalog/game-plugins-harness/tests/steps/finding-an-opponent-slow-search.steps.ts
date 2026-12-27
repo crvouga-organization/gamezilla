@@ -1,14 +1,13 @@
 import { expect } from 'bun:test';
 import { multiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { actorUi } from '@product/test-world-harness/actor-ui';
-import { Given, Then, When } from '@product/test-world-harness/define';
+import { Then, When } from '@product/test-world-harness/define';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const WAITING = 'multiplayer-while-waiting';
 const CLOSE = 'multiplayer-while-waiting-close';
 const OUTLOOK = 'multiplayer-waiting-outlook';
-const PRACTICE_BOARD = 'multiplayer-practice-board';
 const OTHER_CLOCK = 'multiplayer-other-clock';
 
 async function openHelp(s: ProductHarness, actor: string) {
@@ -27,34 +26,23 @@ function chooseHelp(w: HarnessWorld, actor: string, row: string) {
   });
 }
 
+async function readDetails(s: ProductHarness, actor: string, target: string) {
+  const ui = await actorUi(s, actor);
+  const toggle = ui.get('multiplayer-search-details');
+  if (
+    (await toggle.isVisible()) &&
+    !(await ui.get('multiplayer-search-description').isVisible())
+  )
+    await toggle.tap();
+  return multiplayerText(s, actor, target);
+}
+
 function toldWhileWaiting(w: HarnessWorld, actor: string, words: string) {
-  return w.s.until((s) => multiplayerText(s, actor, OUTLOOK), {
+  return w.s.until((s) => readDetails(s, actor, OUTLOOK), {
     pred: (said) => said?.includes(words) === true,
   });
 }
 
-function boardShown(w: HarnessWorld, actor: string, shown: boolean) {
-  return w.s.until(
-    async (s) => (await actorUi(s, actor)).get(PRACTICE_BOARD).isVisible(),
-    { pred: (visible) => visible === shown }
-  );
-}
-
-async function practicing(w: HarnessWorld, actor: string) {
-  await chooseHelp(w, actor, 'multiplayer-practice');
-  await boardShown(w, actor, true);
-}
-
-Given('{actor} has started a practice game', (w, actor: string) =>
-  practicing(w, actor)
-);
-
-When('{actor} starts a practice game', (w, actor: string) =>
-  practicing(w, actor)
-);
-When('{actor} stops practicing', (w, actor: string) =>
-  chooseHelp(w, actor, 'multiplayer-practice-stop')
-);
 When('{actor} searches at the clock she is offered', (w, actor: string) =>
   chooseHelp(w, actor, OTHER_CLOCK)
 );
@@ -70,16 +58,6 @@ Then(
   (w, actor: string) =>
     toldWhileWaiting(w, actor, 'as soon as an opponent is found')
 );
-Then(
-  '{actor} sees it is her turn in the practice game',
-  async (w, actor: string) => {
-    expect(await boardShown(w, actor, true)).toBe(true);
-    await toldWhileWaiting(w, actor, 'Practice game: your turn');
-  }
-);
-Then('{actor} sees no practice game', async (w, actor: string) => {
-  expect(await boardShown(w, actor, false)).toBe(false);
-});
 Then(
   '{actor} is offered to search at {word} instead',
   async (w, actor: string, clock: string) => {
@@ -97,15 +75,11 @@ Then(
   }
 );
 Then('{actor} is offered no other clock', async (w, actor: string) => {
-  await w.s.until(
-    (s) => multiplayerText(s, actor, 'multiplayer-stats-online'),
-    { pred: (online) => online !== null && online.trim() !== '—' }
-  );
-  const offered = await w.s.read(async (s) => {
-    const ui = await openHelp(s, actor);
-    const visible = await ui.get(OTHER_CLOCK).isVisible();
-    await ui.get(CLOSE).tap();
-    return visible;
+  await w.s.until((s) => readDetails(s, actor, 'multiplayer-stats-online'), {
+    pred: (online) => online !== null && online.trim() !== '—',
   });
+  const offered = await w.s.read(async (s) =>
+    (await actorUi(s, actor)).get(WAITING).isVisible()
+  );
   expect(offered).toBe(false);
 });

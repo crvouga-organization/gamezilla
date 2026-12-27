@@ -198,7 +198,7 @@ export const SERVICE_TARGET_METRIC: MetricContract = {
   },
 };
 
-export const DISPLAY_CADENCES = ['30', '60', '90', '120', 'unknown'] as const;
+const DISPLAY_CADENCES = ['30', '60', '90', '120', 'unknown'] as const;
 export type DisplayCadence = (typeof DISPLAY_CADENCES)[number];
 
 export const RESIZE_CADENCE_METRIC: MetricContract = {

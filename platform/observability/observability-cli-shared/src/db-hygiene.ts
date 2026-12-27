@@ -11,7 +11,7 @@ import {
   type StorageHygieneRow,
 } from './db-physical-hygiene';
 
-type StatementHygieneRow = {
+export type StatementHygieneRow = {
   readonly query_id: string;
   readonly query: string;
   readonly calls: number | string;

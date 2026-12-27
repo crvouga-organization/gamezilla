@@ -1,8 +1,14 @@
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
 import { GAME_SESSION_SIDES } from '@product/game-session-shared/game-session-state';
+import {
+  localNameOf,
+  nameEveryoneSeesOf,
+  standInNameOf,
+} from '@product/profile-harness/profile-ui-reads';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { bringToFront } from '@product/test-world-harness/observations';
+import { readGameSessionProbe } from './game-session-probe';
 
 export async function gameSessionInvitationShown(
   s: ProductHarness,
@@ -83,6 +89,22 @@ export async function readGameSessionMoveList(
 ): Promise<readonly string[]> {
   const ui = await actorUi(s, actor);
   await bringToFront(s, actor);
+  const trigger = ui.get('board-moves');
+  const open =
+    (await trigger.isVisible()) &&
+    (await trigger.attribute('aria-expanded')) !== 'true';
+  if (open) await trigger.tap();
+  try {
+    return await readListedMoves(ui, actor);
+  } finally {
+    if (open) await ui.key('escape');
+  }
+}
+
+async function readListedMoves(
+  ui: Awaited<ReturnType<typeof actorUi>>,
+  actor: string
+) {
   const listed = (ply: number) =>
     ui.get(`game-session-review-move-${String(ply)}`);
   const first = await firstListedPly(await playedPly(ui), listed);
@@ -125,6 +147,21 @@ export async function readGameSessionAlert(
   return (await alert.isVisible()) ? ((await alert.text()) ?? '') : '';
 }
 
+async function selectedBotSeatName(
+  ui: Awaited<ReturnType<typeof actorUi>>,
+  side: GameSessionSide
+): Promise<string | null> {
+  for (const level of ['easy', 'medium', 'hard'] as const) {
+    const option = ui.get(`play-bots-${side}-difficulty-${level}`);
+    if (!(await option.isVisible())) continue;
+    const chosen =
+      (await option.attribute('aria-checked')) === 'true' ||
+      (await option.attribute('aria-pressed')) === 'true';
+    if (chosen) return `Bot (${level})`;
+  }
+  return null;
+}
+
 export async function gameSessionSeatName(
   s: ProductHarness,
   actor: string,
@@ -136,5 +173,16 @@ export async function gameSessionSeatName(
   if (await withPeople.isVisible()) return withPeople.text();
   const againstBots = ui.get(`play-bots-${side}-person`);
   if (await againstBots.isVisible()) return againstBots.text();
+  if (await ui.get('play-bots-setup-seats').isVisible()) {
+    const bot = await selectedBotSeatName(ui, side);
+    if (bot !== null) return bot;
+    const probe = await readGameSessionProbe(s, actor);
+    if (probe?.mySide === side)
+      return (
+        (await nameEveryoneSeesOf(s, actor)) ??
+        (await localNameOf(s, actor)) ??
+        (await standInNameOf(s, actor))
+      );
+  }
   return withPeople.text();
 }

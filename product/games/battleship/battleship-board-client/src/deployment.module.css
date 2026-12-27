@@ -14,6 +14,13 @@
         100cqb -
         var(--ui-space-8)
       );
+      @container battleship-deployment (width < 37.5rem) {
+        max-inline-size: min(
+          100%,
+          var(--whole-board-fit, 100%),
+          max(18rem, 100cqb - 7rem)
+        );
+      }
     }
   }
 }
@@ -24,6 +31,7 @@
   min-width: 0;
 }
 .panel {
+  text-align: center;
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-2);
@@ -31,6 +39,9 @@
   max-inline-size: var(--ui-max-width-content);
   min-width: 0;
   margin-inline: auto;
+}
+.feedback {
+  min-block-size: calc(2 * var(--ui-text-caption-leading, 1.25rem));
 }
 @media (min-width: 640px) {
   .columns > [data-scrolls="true"] {
@@ -65,5 +76,42 @@
   }
   .panel :global([data-component="BattleshipShipDock"]) {
     grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  }
+}
+
+[data-game-board-stage]:has(.columns[data-locked="false"]) [data-stage-status] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.placementHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-inline-start: var(--ui-space-8);
+}
+.progress {
+  display: block;
+  width: 100%;
+  text-align: center;
+  line-height: var(--ui-space-8);
+  font-weight: var(--ui-font-weight-bold);
+}
+@container battleship-deployment (width < 37.5rem) {
+  .panel
+    [data-component="GameActions"][data-sizing="share"]:has(
+      [aria-expanded="false"]
+    )
+    > button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--ui-space-1);
+    font-size: var(--ui-font-size-xs);
+    & > span > div {
+      flex-direction: column;
+      gap: var(--ui-space-1);
+    }
   }
 }

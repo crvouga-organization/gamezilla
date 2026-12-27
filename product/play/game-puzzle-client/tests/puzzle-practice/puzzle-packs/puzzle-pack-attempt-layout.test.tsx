@@ -147,13 +147,15 @@ test('once solved, the control onward is the one filled command', () => {
 
 // regression: puzzle-attempt-rule-at-bottom
 for (const width of [390, 1440]) {
-  test(`at ${width}px the stage gives its instructions through the companion`, () => {
+  test(`at ${width}px puzzle instructions open from the header help button`, () => {
     mount(width, 'attempt');
-    expect(screen.queryByTestId('puzzle-attempt-rule')).toBeNull();
+    const help = screen.getByTestId('board-help');
+    expect(help.closest('[data-game-heading]')).toBeTruthy();
+    expect(screen.queryByText(/Push each of the two crates/)).toBeNull();
+    fireEvent.click(help);
+    flush();
     expect(
-      screen
-        .getByTestId('content-attempt')
-        .querySelector('[data-game-slot="companion"]')?.textContent
+      screen.getByRole('dialog', { name: 'How to play' }).textContent
     ).toContain('Push each of the two crates');
   });
 }

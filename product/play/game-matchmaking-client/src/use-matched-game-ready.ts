@@ -3,7 +3,7 @@ import {
   type GameCuePort,
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
-import { createEffect } from 'solid-js';
+import { createEffect, onCleanup } from 'solid-js';
 import type { useMultiplayerData } from './use-multiplayer-data';
 
 export type MatchedGameSeen = {
@@ -32,7 +32,12 @@ function createSearchHeard(
 ): (seen: MatchedGameSeen, searchingFrom: string | null | undefined) => void {
   let waiting: boolean | null = null;
   return (seen, searchingFrom) => {
-    if (!seen.seeking || !seen.settled) return;
+    if (!seen.settled) return;
+    if (!seen.seeking) {
+      if (waiting && !seen.matched && !seen.gameId) cues.play('search-stopped');
+      waiting = null;
+      return;
+    }
     if (waiting === false && seen.waiting) cues.play('searching');
     else if (waiting === true && stoppedWithoutMatch(seen, searchingFrom))
       cues.play('search-stopped');
@@ -91,7 +96,17 @@ export function createMatchedGameReady(
 }
 
 function useMatchedGameReady(seen: () => MatchedGameSeen): void {
-  createEffect(seen, createMatchedGameReady(useGameCuePort()));
+  const observe = createMatchedGameReady(useGameCuePort());
+  createEffect(seen, observe);
+  onCleanup(() =>
+    observe({
+      seeking: false,
+      settled: true,
+      waiting: false,
+      playable: false,
+      gameId: null,
+    })
+  );
 }
 
 export function useBoardReadiness(

@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
@@ -156,16 +159,21 @@ export function StudyStatus(props: {
         keyed
         fallback={
           <>
-            <Narrative purpose="metadata">
-              {s.practice
-                ? s.done()
-                  ? s.line.explanation
-                  : t`Find the continuation. Swipe right from empty space to retry.`
-                : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
-            </Narrative>
-            <Narrative purpose="metadata">
-              {s.done() ? t`Tap the left half to retry.` : studyHelp(s)}
-            </Narrative>
+            <Show when={s.practice && s.done()}>
+              <Narrative purpose="metadata">{s.line.explanation}</Narrative>
+            </Show>
+            <Details purpose="help" title={t`Study controls`}>
+              <Show when={!s.done()}>
+                <Narrative purpose="body">
+                  {s.practice
+                    ? t`Find the continuation. Swipe right from empty space to retry.`
+                    : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
+                </Narrative>
+              </Show>
+              <Narrative purpose="body">
+                {s.done() ? t`Tap the left half to retry.` : studyHelp(s)}
+              </Narrative>
+            </Details>
           </>
         }
       >

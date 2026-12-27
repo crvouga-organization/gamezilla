@@ -35,9 +35,7 @@ test('Rotate ship turns the ship about to be placed, and has nothing to turn onc
   expect(board.setup()).toBe('fleet:carrier@b2v');
   board.press(board.tool('More tools'));
   board.press(board.tool('Perimeter fleet'));
-  expect(byTestId('setup-progress').textContent).toBe(
-    'All five ships placed. Your fleet is ready.'
-  );
+  expect(byTestId('setup-progress').textContent).toBe('All five ships placed.');
   expect(byTestId('setup-rotate')).toBeDisabled();
 });
 

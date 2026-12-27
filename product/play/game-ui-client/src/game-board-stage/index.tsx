@@ -155,7 +155,7 @@ export type GameBoardStageProps = {
   align?: 'start' | undefined;
   /** A composite board lays out its own tools inside the fixed board area. */
   workspace?: boolean | undefined;
-  /** The status and the moves, over everything; beside the board when wide. */
+  /** Move history and game status above the board. */
   information?: JSX.Element;
   /** Tools for the current position, below the board. */
   tools?: JSX.Element;
@@ -220,10 +220,10 @@ export function GameBoardStage(props: GameBoardStageProps): JSX.Element {
       data-board-workspace={workspace() ? 'true' : undefined}
       {...dataAttrs({ component: 'GameBoardStage', ...props.dataSet })}
     >
-      {props.information}
       <Show when={players.present()}>
         <PlayerRegion>{players.content()}</PlayerRegion>
       </Show>
+      {props.information}
       <BoardRegion
         surface={setSurface}
         content={setContent}
