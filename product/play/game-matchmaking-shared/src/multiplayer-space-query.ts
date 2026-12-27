@@ -52,29 +52,30 @@ export const multiplayerSpaceQuery = defineQuery({
     return decide(PERMISSION.gameMultiplayerWatch, { spacePresence }).allowed;
   },
   async run(ctx, params) {
+    const hostJoin = sql`INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND p.owner_id = s.host_member_id`;
     const [players, games, searches, profiles] = await Promise.all([
       ctx.db.query(sql`
         SELECT p.* FROM chess_multiplayer_players AS p
-        INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND p.owner_id = s.host_member_id
+        ${hostJoin}
         ORDER BY p.id
       `),
       ctx.db.query(sql`
         SELECT g.* FROM chess_multiplayer_games AS g
         INNER JOIN chess_multiplayer_players AS p ON p.game_id = g.id
-        INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND p.owner_id = s.host_member_id
+        ${hostJoin}
         ORDER BY g.id
       `),
       ctx.db.query(sql`
-        SELECT os.* FROM chess_opponent_searches AS os
-        INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND os.owner_id = s.host_member_id
-        ORDER BY os.id
+        SELECT p.* FROM chess_opponent_searches AS p
+        ${hostJoin}
+        ORDER BY p.id
       `),
       ctx.db.query(sql`
         WITH space_games AS (
           SELECT g.white_id, g.black_id, g.red_id, g.blue_id
           FROM chess_multiplayer_games AS g
           INNER JOIN chess_multiplayer_players AS p ON p.game_id = g.id
-          INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND p.owner_id = s.host_member_id
+          ${hostJoin}
         ),
         participant_ids AS (
           SELECT white_id AS id FROM space_games WHERE white_id IS NOT NULL AND white_id <> ''
