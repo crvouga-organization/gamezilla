@@ -11,6 +11,7 @@ const checkReviewEnd = scenarioAction({
   name: 'checkReviewEnd',
   act: async (s, actor: string) => {
     const ui = await actorUi(s, actor);
+    await ui.get('board-moves').tap();
     await ui.get('game-session-all-moves').tap();
     await ui.get('game-session-review-first').tap();
     const destination = ui.get('game-session-board-action-e3');
