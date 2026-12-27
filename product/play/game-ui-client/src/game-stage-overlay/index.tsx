@@ -1,3 +1,4 @@
+import { useOptionalTimers } from '@platform/clock-client/solid';
 import { CloseIconButton } from '@platform/ui-client/close-icon-button';
 import { ChevronDownIcon } from '@platform/ui-client/icons';
 import { VictoryArt } from '@platform/ui-client/illustration';
@@ -12,7 +13,7 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createSignal, For, onSettled, Show } from 'solid-js';
+import { createEffect, createSignal, For, onSettled, Show } from 'solid-js';
 import styles from './game-stage-overlay.module.css';
 import card from './result-card.module.css';
 
@@ -295,5 +296,51 @@ export function GameStageOverlayFrame(props: {
     >
       {props.children}
     </div>
+  );
+}
+
+export type VersusRound = {
+  readonly id: string;
+  readonly names: readonly string[];
+};
+export function Versus(props: { round: VersusRound | undefined }): JSX.Element {
+  const timers = useOptionalTimers();
+  const [visible, show] = createSignal(false);
+  let last: string | undefined;
+  createEffect(
+    () => props.round?.id,
+    (id) => {
+      if (!id || id === last || !timers) {
+        show(false);
+        return;
+      }
+      last = id;
+      show(true);
+      const handle = timers.setTimeout(() => show(false), 1350);
+      return () => timers.clearTimeout(handle);
+    }
+  );
+  return (
+    <Show when={visible() && props.round}>
+      {(round) => (
+        <div
+          class={styles['versus']}
+          data-testid="game-versus"
+          data-seats-3plus={round().names.length >= 3 ? 'true' : undefined}
+          aria-hidden="true"
+        >
+          <For each={round().names}>
+            {(name, index) => (
+              <>
+                <Show when={index() > 0}>
+                  <strong>VS</strong>
+                </Show>
+                <span>{name}</span>
+              </>
+            )}
+          </For>
+        </div>
+      )}
+    </Show>
   );
 }

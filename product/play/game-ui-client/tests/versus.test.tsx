@@ -5,7 +5,7 @@ import {
 } from '@platform/clock-client/solid';
 import { render, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { Versus } from '../src/game-stage-overlay/versus';
+import { Versus } from '../src/game-stage-overlay/index';
 
 test('a round reveals its players once, dismisses and cancels its timer on exit', () => {
   const pending = new Map<unknown, () => void>();

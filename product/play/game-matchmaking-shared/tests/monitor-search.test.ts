@@ -17,7 +17,7 @@ import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer
 import {
   endSpaceSearches,
   renewOpponentSearchMutation,
-} from '@product/game-matchmaking-shared/search-lease';
+} from '@product/game-matchmaking-shared/search-projection';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,

@@ -15,7 +15,7 @@ import {
   OpponentRequested,
   OpponentRetryDue,
 } from '@product/game-matchmaking-shared/opponent-requested';
-import { endSpaceSearches } from '@product/game-matchmaking-shared/search-lease';
+import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
 import { MULTIPLAYER_TELEMETRY } from '@product/game-matchmaking-shared/telemetry';
 import {
   prepareSettleDueGame,

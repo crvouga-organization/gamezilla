@@ -27,7 +27,6 @@ import {
   Show,
   useContext,
 } from 'solid-js';
-import { spaceBackName } from './space-back-name';
 import { SpaceHostOfflineNotice } from './space-connection-notice';
 import { SpaceDeviceControlProvider } from './space-device-control-bar';
 import { SpaceGameInvites } from './space-management-context';
@@ -40,6 +39,7 @@ import { SpaceRefusedChangeNotice } from './space-refused-change-notice';
 import {
   SpaceLiveNoticeContext,
   SpaceScreenChromeContext,
+  spaceBackName,
 } from './space-screen-chrome-context';
 import {
   type SpaceOverlays,

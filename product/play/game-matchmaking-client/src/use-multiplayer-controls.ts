@@ -33,7 +33,7 @@ import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resi
 import {
   renewOpponentSearchMutation,
   SEARCH_LEASE_MS,
-} from '@product/game-matchmaking-shared/search-lease';
+} from '@product/game-matchmaking-shared/search-projection';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import {

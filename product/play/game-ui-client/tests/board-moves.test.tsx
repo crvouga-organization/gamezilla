@@ -7,7 +7,7 @@ import {
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { BoardMoves } from '../src/game-screen/move-menu';
+import { BoardMoves } from '../src/game-screen/index';
 
 test('new moves replace the timed notice without replaying the record on entry or undo', () => {
   const pending = new Map<unknown, () => void>();

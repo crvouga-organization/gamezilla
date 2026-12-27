@@ -26,8 +26,7 @@ import {
   Show,
 } from 'solid-js';
 import { GameBoardStage } from './game-board-stage/index';
-import { GameScreen } from './game-screen/index';
-import { BoardHelp } from './game-screen/play-help';
+import { BoardHelp, GameScreen } from './game-screen/index';
 import { FixedGameSession } from './game-session-layout/index';
 
 function EditorStartsAtSheetTop(): JSX.Element {
