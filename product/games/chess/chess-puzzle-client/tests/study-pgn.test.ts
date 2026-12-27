@@ -313,9 +313,8 @@ test('a compact custom game round trips after move numbers expand it past 16 KiB
 
 test('current-line export refuses inconsistent FEN and unsupported move annotations', () => {
   const inconsistent = START.replace('KQkq -', 'KQkq e6');
-  const moves = trace(inconsistent, ['e2e4']);
-  expect(moves).toHaveLength(1);
-  expect(exportLine(inconsistent, moves)).toBeNull();
+  expect(trace(inconsistent, ['e2e4'])).toHaveLength(0);
+  expect(exportLine(inconsistent, trace(START, ['e2e4']))).toBeNull();
   expect(
     exportLine(START, trace(START, ['e2e4']), { 1: note('} 1... e5') })
   ).toBeNull();
