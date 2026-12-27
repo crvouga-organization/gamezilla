@@ -187,6 +187,7 @@ type Recording = {
   readonly debug: DebugBuffer;
   readonly timers: Timers;
   readonly applicationErrorEvent?: string;
+  readonly onCrash?: (reason: unknown) => Promise<void>;
   readonly onKeep?: () => void;
 };
 
@@ -203,9 +204,14 @@ function caughtDetail(event: Event): unknown {
 function surfaced(
   where: string,
   trouble: (text: string) => void,
-  read: (event: Event) => unknown
+  read: (event: Event) => unknown,
+  crash: (reason: unknown) => void
 ): EventListener {
-  return (event) => trouble(surfacedTrouble(where, read(event)));
+  return (event) => {
+    const reason = read(event);
+    crash(reason);
+    trouble(surfacedTrouble(where, reason));
+  };
 }
 
 function troubleListeners(
@@ -213,19 +219,34 @@ function troubleListeners(
   trouble: (text: string) => void
 ): Listener[] {
   const { window, document, applicationErrorEvent } = options;
+  const crash = (reason: unknown): void => {
+    try {
+      void options.onCrash?.(reason);
+    } catch {
+      return;
+    }
+  };
+  const recordError = uncaughtError(window, trouble);
   const listeners: Listener[] = [
-    [window, 'error', uncaughtError(window, trouble)],
+    [
+      window,
+      'error',
+      (event) => {
+        if (event instanceof ErrorEvent) crash(event.error ?? event.message);
+        recordError(event);
+      },
+    ],
     [
       window,
       'unhandledrejection',
-      surfaced('An unhandled rejection', trouble, rejectionReason),
+      surfaced('An unhandled rejection', trouble, rejectionReason, crash),
     ],
   ];
   if (applicationErrorEvent)
     listeners.push([
       document,
       applicationErrorEvent,
-      surfaced('A failure the app caught', trouble, caughtDetail),
+      surfaced('A failure the app caught', trouble, caughtDetail, crash),
     ]);
   return listeners;
 }

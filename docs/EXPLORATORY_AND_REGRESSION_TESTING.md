@@ -74,6 +74,8 @@ Every scenario package keeps a `catalog.json`: its targets with their commands, 
 - Every scenario package must be registered in `scenario-groups.ts`.
 - Every invariant names the file that states its contract. `trust` says whether a test or specification already proves it (`proven`) or it was derived for this purpose (`provisional`). A provisional invariant alone never makes a finding a product bug.
 
+Assert offline, open **Send feedback** and reconnect. Check for one automatic issue. On iOS, queue work after a failed `BEGIN`.
+
 ### Fidelities
 
 | Fidelity | What is real | Used for |

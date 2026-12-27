@@ -472,3 +472,46 @@ test('keeps later background writes behind a preempted transaction', async () =>
   expect(ids.indexOf('bg-2')).toBeGreaterThan(ids.indexOf('bg-1'));
   await client.disconnect();
 });
+
+test('a failed BEGIN releases the lane for the next queued transaction', async () => {
+  const plugin = createFakeNativePlugin();
+  let fail = true;
+  const statements: string[] = [];
+  const client = createNativeSqliteClient('failed-begin', {
+    ...plugin,
+    async execute(options) {
+      statements.push(options.sql);
+      if (fail && options.sql === 'BEGIN') {
+        fail = false;
+        throw new Error('database busy');
+      }
+      return plugin.execute(options);
+    },
+  });
+  await client.connect();
+  const first = client.transaction(async () => 'unexpected');
+  const second = client.transaction(async () => 'recovered');
+  await expect(first).rejects.toThrow('database busy');
+  expect(await second).toBe('recovered');
+  expect(statements).toEqual(['BEGIN', 'BEGIN', 'COMMIT']);
+  await client.disconnect();
+});
+
+test('clients for the same native database serialize transactions', async () => {
+  const factory = createResettableSqlFactory(createFakeNativePlugin());
+  const first = factory.createSqlClient('shared');
+  const second = factory.createSqlClient('shared');
+  await Promise.all([first.connect(), second.connect()]);
+  const order: string[] = [];
+  await Promise.all(
+    [first, second].map((client, index) =>
+      client.transaction(async (tx) => {
+        order.push('start' + index);
+        await tx.run(sql`CREATE TABLE IF NOT EXISTS moves (id TEXT)`);
+        order.push('end' + index);
+      })
+    )
+  );
+  expect(order).toEqual(['start0', 'end0', 'start1', 'end1']);
+  await first.disconnect();
+});

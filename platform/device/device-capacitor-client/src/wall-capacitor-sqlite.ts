@@ -362,15 +362,18 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
       this.txAbort = Promise.withResolvers<never>();
       void this.txAbort.promise.catch(() => undefined);
       this.activeTxLane = lane;
-      await this.execRun('BEGIN', []);
+      let began = false;
       let commitPromise: Promise<RunResult> | undefined;
-      attachPipelinedCommit(this.txClient, () => {
-        if (commitPromise !== undefined) return;
-        const pending = this.execRun('COMMIT', []);
-        commitPromise = pending;
-        void pending.catch(() => undefined);
-      });
       try {
+        await this.execRun('BEGIN', []);
+        began = true;
+        this.throwIfTxPreempted();
+        attachPipelinedCommit(this.txClient, () => {
+          if (commitPromise !== undefined) return;
+          const pending = this.execRun('COMMIT', []);
+          commitPromise = pending;
+          void pending.catch(() => undefined);
+        });
         const result = await Promise.race([
           fn(this.txClient),
           this.txAbort.promise,
@@ -381,7 +384,7 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
       } catch (error: unknown) {
         if (commitPromise !== undefined) {
           await commitPromise.catch(() => undefined);
-        } else {
+        } else if (began) {
           await this.execRun('ROLLBACK', []).catch(() => undefined);
         }
         throw error;
@@ -472,17 +475,20 @@ export function createResettableSqlFactory(
   readonly createSqlClient: (dbName: string) => SqlClient;
   readonly resetLocalSql: () => Promise<void>;
 } {
-  const opened = new Set<string>();
+  const opened = new Map<string, ResettableCapacitorSqlClient>();
   return {
     createSqlClient: (dbName) => {
-      opened.add(dbName);
-      return createNativeSqliteClient(dbName, plugin);
+      const existing = opened.get(dbName);
+      if (existing) return existing;
+      const client = createNativeSqliteClient(dbName, plugin);
+      opened.set(dbName, client);
+      return client;
     },
     resetLocalSql: async () => {
-      const names = [...opened];
+      const clients = [...opened.values()];
       opened.clear();
-      for (const dbName of names) {
-        await plugin.reset({ dbName }).catch(() => undefined);
+      for (const client of clients) {
+        await client.resetDatabase().catch(() => undefined);
       }
     },
   };
