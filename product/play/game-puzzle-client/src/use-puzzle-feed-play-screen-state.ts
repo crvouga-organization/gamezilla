@@ -126,12 +126,8 @@ function useRoomAttempt(mode: PuzzlePlayMode) {
   const status = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
   const pendingPuzzle = () =>
     isUnfinishedPuzzleStatus(status()) ? roomPuzzleId() : null;
-  const sourceScreen = useSpaceRoomSelector(PuzzlePlayAttr.sourceScreen.from);
-  const inMode = () =>
-    mode ===
-    (sourceScreen() === PUZZLE_SCREEN.daily
-      ? PUZZLE_SCREEN.daily
-      : PUZZLE_SCREEN.puzzleFeed);
+  const dailyAttempt = useSpaceRoomSelector(PuzzlePlayAttr.daily.from);
+  const inMode = () => dailyAttempt() === (mode === PUZZLE_SCREEN.daily);
   const pendingElsewhere = () => pendingPuzzle() !== null && !inMode();
   return { roomPuzzleId, pendingPuzzle, inMode, pendingElsewhere };
 }

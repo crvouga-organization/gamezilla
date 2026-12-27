@@ -4,6 +4,8 @@ import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import { parseRecommendations } from './recommendations';
 
+export const DAILY_PUZZLE_SCREEN = 'puzzle-daily';
+
 export const PUZZLE_PLAY_STATUS = {
   idle: 'idle',
   solving: 'solving',
@@ -53,7 +55,7 @@ const playNs = createAttrNamespace(GAME_PLATFORM_NAMESPACE, 'puzzle', 'play');
 
 export const PuzzlePlayAttr = {
   puzzleId: playNs.textOrNull('puzzle-id', readNullableNonEmptyString),
-  sourceScreen: playNs.textOrNull('source-screen', readNullableNonEmptyString),
+  daily: playNs.boolean('daily', (v) => v === true),
   driverIdentity: playNs.textOrNull(
     'host-identity',
     readNullableNonEmptyString

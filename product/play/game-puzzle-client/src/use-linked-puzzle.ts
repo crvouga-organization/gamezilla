@@ -23,14 +23,14 @@ export function useLinkedPuzzle() {
   const schedule = usePuzzleGame().game.puzzles.daily;
   const roomId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
   const status = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
-  const source = useSpaceRoomSelector(PuzzlePlayAttr.sourceScreen.from);
+  const dailyAttempt = useSpaceRoomSelector(PuzzlePlayAttr.daily.from);
   return createMemo(() => {
     const id = params()[LINKED_PUZZLE_PARAM];
     if (!id) return null;
     const number = dailyNumberOfParam(params()[LINKED_DAILY_PARAM]);
     const daily =
       id === roomId() && isUnfinishedPuzzleStatus(status())
-        ? source() === PUZZLE_SCREEN.daily
+        ? dailyAttempt()
         : schedule !== undefined &&
           number !== null &&
           dailyPuzzleIdOf(schedule, dailyDayOf(number)) === id;

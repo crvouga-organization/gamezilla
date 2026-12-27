@@ -1,7 +1,11 @@
 import { createMessageRouter } from '@platform/message-shared/router';
 import type { RoomState } from '@platform/room-shared/types';
 import { GamesRoomAttr } from '@product/spaces-shared/games';
-import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
+import {
+  DAILY_PUZZLE_SCREEN,
+  PUZZLE_PLAY_STATUS,
+  PuzzlePlayAttr,
+} from './play-attr';
 import {
   PuzzleHintRevealed,
   PuzzleHostReclaimed,
@@ -25,6 +29,12 @@ import {
 } from './play-result';
 import { clearRecommendation, recommendMove } from './recommendations';
 
+function withoutDailyMarker(state: RoomState): RoomState {
+  if (!(PuzzlePlayAttr.daily.key in state)) return state;
+  const { [PuzzlePlayAttr.daily.key]: _daily, ...rest } = state;
+  return rest;
+}
+
 export const puzzlePlayEventReducer = createMessageRouter<
   RoomState,
   void,
@@ -33,10 +43,12 @@ export const puzzlePlayEventReducer = createMessageRouter<
   .on(PuzzlePlayStarted, (state, _ctx, ev) => {
     const p = ev.payload;
     return {
-      ...state,
+      ...withoutDailyMarker(state),
       ...startPuzzleResult(p.hostIdentity, p.attemptId),
       ...PuzzlePlayAttr.puzzleId(p.puzzleId),
-      ...PuzzlePlayAttr.sourceScreen(GamesRoomAttr.screen.from(state)),
+      ...(GamesRoomAttr.screen.from(state) === DAILY_PUZZLE_SCREEN
+        ? PuzzlePlayAttr.daily(true)
+        : {}),
       ...PuzzlePlayAttr.position(p.fen),
       ...PuzzlePlayAttr.line(p.moves),
       ...PuzzlePlayAttr.driverIdentity(p.hostIdentity),
@@ -195,34 +207,14 @@ export const puzzlePlayEventReducer = createMessageRouter<
     ...PuzzlePlayAttr.driverIdentity(ev.payload.hostIdentity),
   }))
   .on(PuzzlePlayCleared, (state) => ({
-    ...state,
-    ...startPuzzleResult(null, null),
-    ...PuzzlePlayAttr.puzzleId(null),
-    ...PuzzlePlayAttr.sourceScreen(null),
-    ...PuzzlePlayAttr.position(''),
-    ...PuzzlePlayAttr.line(''),
-    ...PuzzlePlayAttr.driverIdentity(null),
-    ...PuzzlePlayAttr.displayPosition(null),
-    ...PuzzlePlayAttr.solverSide('white'),
-    ...PuzzlePlayAttr.status(PUZZLE_PLAY_STATUS.idle),
-    ...PuzzlePlayAttr.solveIdx(0),
-    ...PuzzlePlayAttr.furthestSolveIdx(0),
-    ...PuzzlePlayAttr.layoutKey(0),
-    ...PuzzlePlayAttr.wrongAction(null),
-    ...PuzzlePlayAttr.wrongMark(null),
-    ...PuzzlePlayAttr.hintFrom(null),
-    ...PuzzlePlayAttr.hintTo(null),
-    ...PuzzlePlayAttr.solutionRevealed(0),
-    ...PuzzlePlayAttr.startedAtMs(null),
-    ...PuzzlePlayAttr.endedAtMs(null),
-    ...PuzzlePlayAttr.recommendations({}),
+    ...withoutDailyMarker(state),
+    ...puzzlePlayInitialAttrs(),
   }));
 
 export function puzzlePlayInitialAttrs(): RoomState {
   return {
     ...startPuzzleResult(null, null),
     ...PuzzlePlayAttr.puzzleId(null),
-    ...PuzzlePlayAttr.sourceScreen(null),
     ...PuzzlePlayAttr.position(''),
     ...PuzzlePlayAttr.line(''),
     ...PuzzlePlayAttr.driverIdentity(null),
