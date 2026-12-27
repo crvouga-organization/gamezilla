@@ -111,6 +111,13 @@ const DEFAULT_DB_HYGIENE_THRESHOLDS: DbHygieneThresholds = {
   maxSeqToIdxScanRatio: 2,
 };
 
+export const PERFORMANCE_DB_HYGIENE_THRESHOLDS: DbHygieneThresholds = {
+  ...DEFAULT_DB_HYGIENE_THRESHOLDS,
+  maxSingleQueryShare: 0.01,
+  maxDominantMeanMs: 10,
+  maxSevereMeanMs: 50,
+};
+
 const CATALOG_QUERY_RE =
   /\b(?:pg_catalog|pg_indexes|pg_class|pg_index|pg_attribute|pg_namespace|pg_constraint|information_schema)\b/i;
 const HYGIENE_SELF_RE =

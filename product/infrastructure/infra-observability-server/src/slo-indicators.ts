@@ -27,6 +27,7 @@ import { RECOVERY_INDICATORS } from './slo-recovery-indicators';
 import { JUDGED_TARGET_INDICATORS } from './slo-target-indicators';
 import type { RecordedCheck } from './synthetic-checks';
 import {
+  DATABASE_PERFORMANCE_CHECK,
   MATCHMAKING_CHECKS,
   RESTORE_DRILL_CHECK,
   SYNTHETIC_CHECK_DIMENSION,
@@ -419,6 +420,11 @@ export const INDICATORS: readonly Indicator[] = [
     sli: 'database-hygiene-passing',
     owner: 'runtime',
     checks: [DATABASE_HYGIENE_CHECK],
+  }),
+  healthChecks({
+    sli: 'database-performance-passing',
+    owner: 'runtime',
+    checks: [DATABASE_PERFORMANCE_CHECK],
   }),
   healthChecks({
     sli: 'cost-efficiency-slos-passing',

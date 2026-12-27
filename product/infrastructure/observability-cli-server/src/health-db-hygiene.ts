@@ -56,7 +56,7 @@ export async function queryProductionDbHygiene(
   }, deps.timers);
 }
 
-async function openProductionDbHygieneSession(
+export async function openProductionDbHygieneSession(
   connectionString: string,
   schema: string
 ): Promise<HealthDbHygieneSession> {
