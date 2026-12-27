@@ -78,6 +78,7 @@ export function MultiplayerLobbyPlace(
  */
 export function MultiplayerStagePlace(
   props: Omit<MultiplayerPlaceFrame, 'notices'> & {
+    readonly boardMenu?: JSX.Element;
     readonly title: JSX.Element;
     readonly children: JSX.Element;
   }
@@ -85,6 +86,7 @@ export function MultiplayerStagePlace(
   return (
     <GameActivity
       activity="match"
+      boardMenu={props.boardMenu}
       stage={props.stage}
       clock={props.clock}
       target={props.target}

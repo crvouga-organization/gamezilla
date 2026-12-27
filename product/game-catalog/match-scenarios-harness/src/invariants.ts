@@ -171,7 +171,7 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
   },
   searchEnds: {
     contract:
-      'A search begins only because its person asked for it, and ends only with a matched game or because its person stopped it. A search that was withdrawn before it began never begins.',
+      'A search begins only because its person asked for it, and is tied to their space and ends on pairing, withdrawal or lease expiry. An expired search cannot pair. A search that was withdrawn before it began never begins.',
     guarantee: 'safety',
     scope: 'every search for an opponent',
     severity: 'high',

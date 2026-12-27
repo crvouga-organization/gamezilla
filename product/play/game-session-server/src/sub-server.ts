@@ -61,6 +61,7 @@ async function formWaitingMatches(
   rules: TurnGames,
   rooms: RoomServicePort
 ) {
+  const expired: string[] = [];
   let waiting: readonly string[] = [];
   let retry: Promise<readonly string[]> | undefined;
   const [ids, initialWaiting] = await Promise.all([
@@ -70,6 +71,7 @@ async function formWaitingMatches(
         nowMs: ctx.clock.now(),
         serverNow: () => new Date(ctx.clock.now()),
         createId: ctx.createId,
+        onExpired: (owners) => expired.push(...owners),
         duringWrites: (tx) => {
           retry ??= scheduleFormationRetry(tx, ctx.clock.now());
           return retry.then((searchIds) => {
@@ -82,11 +84,17 @@ async function formWaitingMatches(
     readWaitingSearches(ctx.tx),
   ]);
   waiting =
-    retry === undefined
-      ? await scheduleFormationRetryFor(ctx.tx, ctx.clock.now(), initialWaiting)
-      : await retry;
+    retry !== undefined
+      ? await retry
+      : expired.length
+        ? await scheduleFormationRetry(ctx.tx, ctx.clock.now())
+        : await scheduleFormationRetryFor(
+            ctx.tx,
+            ctx.clock.now(),
+            initialWaiting
+          );
   return {
-    notifyUserIds: ids,
+    notifyUserIds: [...ids, ...expired],
     afterCommit: () => openWaitingMatchRooms(rooms, waiting),
   };
 }

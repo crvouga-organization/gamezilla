@@ -83,6 +83,22 @@ export async function readGameSessionMoveList(
 ): Promise<readonly string[]> {
   const ui = await actorUi(s, actor);
   await bringToFront(s, actor);
+  const trigger = ui.get('board-moves');
+  const open =
+    (await trigger.isVisible()) &&
+    (await trigger.attribute('aria-expanded')) !== 'true';
+  if (open) await trigger.tap();
+  try {
+    return await readListedMoves(ui, actor);
+  } finally {
+    if (open) await ui.key('escape');
+  }
+}
+
+async function readListedMoves(
+  ui: Awaited<ReturnType<typeof actorUi>>,
+  actor: string
+) {
   const listed = (ply: number) =>
     ui.get(`game-session-review-move-${String(ply)}`);
   const first = await firstListedPly(await playedPly(ui), listed);

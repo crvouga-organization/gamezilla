@@ -214,7 +214,7 @@ describe('instant setup controls and confirm copy', () => {
     fireEvent.click(button);
     fireEvent.click(button);
     expect(random).toHaveBeenCalledTimes(3);
-    expect(button.textContent).toBe('Random setup');
+    expect(button.textContent).toBe('Shuffle');
   });
 
   test('confirm modal uses clear Keep playing and Game resigned copy', async () => {

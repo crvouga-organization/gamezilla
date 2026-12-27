@@ -74,12 +74,19 @@ function coalesceButtonLabel(
 const FACE = 'box max-w-full min-w-0 flex-row items-center justify-center';
 
 function ButtonLabelText(props: { label: JSX.Element }): JSX.Element {
-  return <p class="text textLabel controlLabel text-center">{props.label}</p>;
+  return (
+    <p data-button-label="" class="text textLabel controlLabel text-center">
+      {props.label}
+    </p>
+  );
 }
 
 function IconSlot(props: { size: ButtonSizeSpec; children: JSX.Element }) {
   return (
-    <div class={`box items-center justify-center ${props.size.slotClass}`}>
+    <div
+      data-button-icon=""
+      class={`box items-center justify-center ${props.size.slotClass}`}
+    >
       {props.children}
     </div>
   );
@@ -112,6 +119,7 @@ function ButtonIdleContent(
         props.size.gapClass,
         { 'opacity-0 pointer-events-none': props.phase === 'loading' },
       ]}
+      data-button-face=""
       aria-hidden={props.hideLabel ? 'true' : undefined}
     >
       <Show when={hasLeading()}>

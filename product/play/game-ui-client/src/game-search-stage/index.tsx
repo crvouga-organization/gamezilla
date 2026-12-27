@@ -1,3 +1,4 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
 import { Avatar } from '@platform/ui-client/avatar';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { Spinner } from '@platform/ui-client/spinner';
@@ -140,17 +141,14 @@ function SearchFocalBadge(props: {
       data-component="GameSearchBoardState"
       data-searching={String(props.active)}
     >
-      <div class={styles['tileFrame']} data-active={String(props.active)}>
-        <Show when={props.active}>
-          <span class={styles['pulse']} aria-hidden="true" />
-        </Show>
-        <GameTile motif={props.motif} size="xl" />
-      </div>
-      <div class={`text textLabel ${styles['badgeState']}`}>
+      <div
+        data-component="GameSearchStatus"
+        class={`text textLabel ${styles['badgeState']}`}
+      >
         <Show when={props.active} fallback={props.mark}>
           <Spinner size="sm" />
         </Show>
-        <span>{props.label}</span>
+        <h2 class="text textLabel">{props.label}</h2>
       </div>
     </div>
   );
@@ -200,23 +198,51 @@ export function GameSearchFallbackBoard(props: {
   );
 }
 
-/**
- * Wraps the board of a search: a game's initial board, inert behind the
- * searching overlay, or a live one to practice on in the same place.
- */
+/** The preview never accepts moves, even when focus comes from the keyboard. */
 export function GameSearchPreviewBoard(props: {
-  readonly live?: boolean | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
     <div
       class={styles['previewBoard']}
-      inert={props.live !== true}
-      aria-hidden={props.live === true ? undefined : 'true'}
-      data-live={String(props.live === true)}
+      inert
+      aria-hidden="true"
       data-game-slot="search-board-preview"
     >
       {props.children}
+    </div>
+  );
+}
+
+export function SearchSummary(props: {
+  offline: boolean;
+  elapsed: JSX.Element;
+  detail?: JSX.Element;
+  stats?: readonly GameSearchStatItem[] | undefined;
+  description: JSX.Element;
+  outlook?: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class={styles['summary']}>
+      <div role="timer" aria-live="off" class="text textNumeral">
+        {props.elapsed}
+      </div>
+      <details class={styles['info']}>
+        <summary
+          data-testid="multiplayer-search-details"
+          class="text textLabel"
+        >
+          <Trans>Match details</Trans>
+        </summary>
+        <div class={styles['panel']}>
+          <Show when={!props.offline}>{props.detail}</Show>
+          <GameSearchDetailsPanel
+            stats={props.stats}
+            description={props.description}
+            outlook={props.outlook}
+          />
+        </div>
+      </details>
     </div>
   );
 }

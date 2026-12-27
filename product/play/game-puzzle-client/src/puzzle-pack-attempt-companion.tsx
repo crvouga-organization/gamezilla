@@ -4,6 +4,7 @@ import {
   Guidance,
 } from '@product/game-companion-client/guidance';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 
 type AttemptCompanionProps = {
   readonly solved: boolean;
@@ -49,13 +50,21 @@ export function AttemptCompanion(props: AttemptCompanionProps): JSX.Element {
       : 'calm';
   };
   return (
-    <Guidance
-      purpose="puzzle"
-      prompt={props.prompt}
-      subject={undefined}
-      waiting={false}
-      message={message()}
-      mood={mood()}
-    />
+    <Show
+      when={
+        props.solved ||
+        props.spectating ||
+        props.prompt?.query.concept === 'puzzleProgress'
+      }
+    >
+      <Guidance
+        purpose="puzzle"
+        prompt={props.prompt}
+        subject={undefined}
+        waiting={false}
+        message={message()}
+        mood={mood()}
+      />
+    </Show>
   );
 }

@@ -211,6 +211,7 @@ export async function acceptGameMatch(
 }
 
 type FormationPorts = {
+  readonly onExpired?: (owners: readonly string[]) => void;
   readonly nowMs: number;
   readonly serverNow?: () => Date;
   readonly createId: () => string;
@@ -324,11 +325,14 @@ export async function formGameMatches(
 ): Promise<readonly string[]> {
   const owners: string[] = [];
   const prepared = new Map<string, AcceptanceFacts>();
+  const expired: string[] = [];
   const waiting = await readyOpponentPools(
     tx,
     matchmakingSizes(rules),
-    ports.nowMs
+    ports.nowMs,
+    expired
   );
+  if (expired.length) ports.onExpired?.(expired);
   if (waiting.size === 0) return owners;
   for (const control of offeredMatchChoices(rules)) {
     for (const monitor of [false, true]) {

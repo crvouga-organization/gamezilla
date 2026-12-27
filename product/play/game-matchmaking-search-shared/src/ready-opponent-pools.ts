@@ -21,7 +21,8 @@ export async function isMonitorAccount(
 export async function readyOpponentPools(
   tx: SqlTx,
   sizes: readonly number[],
-  nowMs: number
+  nowMs: number,
+  endedOwners: string[]
 ): Promise<ReadonlySet<string>> {
   if (sizes.length === 0) return new Set();
   const rows = await tx.query(sql<{
@@ -30,11 +31,17 @@ export async function readyOpponentPools(
   }>`
     WITH waits AS (
       SELECT w.partition_signature, w.group_size,
-        CASE WHEN w.partition_signature LIKE ${MONITOR_SIGNATURE_PATTERN}
+        CASE WHEN s.id IS NULL OR s.lease_until_ms IS NULL OR s.lease_until_ms <= ${nowMs}
+          OR room.id IS NULL THEN w.id
+          WHEN w.partition_signature LIKE ${MONITOR_SIGNATURE_PATTERN}
           THEN CASE WHEN a.user_id IS NULL OR w.joined_at <= ${nowMs - MONITOR_WAIT_MS} THEN w.id END
           WHEN a.user_id IS NOT NULL THEN w.id END AS obsolete
       FROM matchmaking_waiting AS w
       JOIN matchmaking_owners AS o ON o.id = w.owner_id
+      LEFT JOIN chess_opponent_searches AS s ON s.owner_id = w.owner_id AND s.search_id = w.id
+        AND s.standing = 'waiting' AND s.deleted_at IS NULL
+      LEFT JOIN spaces AS room ON room.id = s.space_id AND room.host_member_id = w.owner_id
+        AND room.stopped_at IS NULL AND room.ended_at IS NULL AND room.deleted_at IS NULL
       LEFT JOIN auth_external_accounts AS a ON a.user_id = w.owner_id
         AND ${monitorIdentity}
       WHERE w.group_size IN (${join(sizes)}) AND w.deleted_at IS NULL
@@ -54,11 +61,15 @@ export async function readyOpponentPools(
     const ended = await tx.query(
       deleteWaitingIdsQuery({ ids: obsolete, nowMs, nowIso })
     );
-    if (ended.length > 0)
-      await tx.run(sql`UPDATE chess_opponent_searches
+    if (ended.length > 0) {
+      const owners = await tx.query(sql<{
+        owner_id: string;
+      }>`UPDATE chess_opponent_searches
         SET standing = 'ended', observed_at_ms = ${nowMs}, updated_at = ${nowIso}
         WHERE search_id IN (${join(ended.map((row) => row.id))})
-          AND standing = 'waiting' AND deleted_at IS NULL`);
+          AND standing = 'waiting' AND deleted_at IS NULL RETURNING owner_id`);
+      endedOwners.push(...owners.map((row) => row.owner_id));
+    }
   }
   return ready;
 }

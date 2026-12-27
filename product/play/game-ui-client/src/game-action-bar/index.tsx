@@ -1,4 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { BottomActionRow } from '@platform/ui-client/bottom-action-bar';
 import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import {
@@ -308,17 +309,19 @@ export function GameCommandBar(props: GameCommandBarProps): JSX.Element {
           </div>
         </Show>
         <Show when={row.present()}>
-          <div
+          <BottomActionRow
             ref={overflow.setRow}
-            class={styles['row']}
-            data-command-part="row"
-            data-expanded={overflow.open() ? 'true' : undefined}
+            presentation={props.layout}
+            dataSet={{
+              'command-part': 'row',
+              expanded: String(overflow.open()),
+            }}
           >
             {row.content()}
             <Show when={overflow.more()}>
               <MoreCommands open={overflow.open()} toggle={overflow.toggle} />
             </Show>
-          </div>
+          </BottomActionRow>
         </Show>
         <Show when={footer.present()}>
           <div class={styles['footer']} data-command-part="footer">

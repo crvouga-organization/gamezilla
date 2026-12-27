@@ -1,3 +1,4 @@
+import type { GameSetupBoardProps } from '@platform/turn-game-shared/game-presentation';
 import { Region } from '@platform/ui-semantic-client/semantic-section';
 import {
   parseFleet,
@@ -11,6 +12,7 @@ import {
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { sideName } from './battleship-copy';
 import { battleshipFrame } from './battleship-frame';
 import { BattleshipSetupBoard } from './battleship-setup-board';
 import { checkSetupScreenOnPhone } from './battleship-setup-placement.example';
@@ -23,23 +25,7 @@ const meta = {
   title: 'Screens/Space/Boards/Battleship/Fleet setup',
   component: BattleshipSetupBoard,
   tags: ['autodocs'],
-  render: (args) => {
-    const [fleet, setFleet] = createSignal(() => untrack(() => args.setup));
-    return (
-      <Region purpose="preparation">
-        <BattleshipSetupBoard
-          side={args.side}
-          locked={args.locked}
-          testId={args.testId}
-          setup={fleet()}
-          onChange={(value) => {
-            setFleet(value);
-            args.onChange(value);
-          }}
-        />
-      </Region>
-    );
-  },
+  render: (args) => setupScreen(args, false),
   parameters: {
     appRouter: true,
     controls: { exclude: ['onChange'] },
@@ -75,6 +61,9 @@ export const Partial: Story = {
     const cell = within(canvasElement).getByTestId(
       'game-session-setup-cell-a1'
     );
+    await expect(
+      within(canvasElement).queryByText(/Tap water to place/)
+    ).toBeNull();
     const bounds = cell.getBoundingClientRect();
     await expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(
       24
@@ -83,7 +72,28 @@ export const Partial: Story = {
 };
 
 /** All five ships placed: the fleet is ready to be locked in. */
-export const Complete: Story = { args: { setup: FULL_FLEET } };
+export const Complete: Story = {
+  args: { setup: FULL_FLEET },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const grid = await canvas.findByTestId('game-session-setup-grid');
+    await expect(grid.closest('[data-game-board-stage]')).not.toBeNull();
+    await expect(canvas.getByTestId('game-session-seat-near')).toBeVisible();
+    await expect(canvas.getByText('jordan_plays')).toBeVisible();
+    if (window.innerWidth < 640) await checkSetupScreenOnPhone(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(page.queryByText(/Tap a ship to rotate it/)).toBeNull();
+    await userEvent.click(canvas.getByTestId('game-session-setup-help'));
+    await expect(
+      await page.findByText(/Tap a ship to rotate it/)
+    ).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.getByTestId('game-session-setup-help')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  },
+};
 
 /** A ready fleet is locked: it says so, and no ship can be chosen or moved. */
 export const Locked: Story = { args: { setup: FULL_FLEET, locked: true } };
@@ -231,35 +241,48 @@ export const MoreTools: Story = {
   },
 };
 
-const setupScreen: NonNullable<Story['render']> = (args) => {
+function setupScreen(args: GameSetupBoardProps, bot: boolean) {
   const [fleet, setFleet] = createSignal(() => untrack(() => args.setup));
+  const [confirmed, setConfirmed] = createSignal(false);
+  const locked = () => args.locked || confirmed();
+  function change(value: string) {
+    setFleet(value);
+    args.onChange(value);
+  }
   return (
     <GameSetupPlace
       title="Battleship"
       gameId="battleship"
+      sideLabel={sideName}
+      bot={bot}
+      locked={locked()}
       goal="Hide your fleet, then sink every ship of theirs first."
       complete={parseFleet(fleet()) !== null}
+      onChooseSetup={() => {
+        setConfirmed(true);
+        return Promise.resolve();
+      }}
       onRandomSetup={() => {
-        setFleet(randomFleet(() => 0.5));
+        change(randomFleet(() => 0.5));
         return Promise.resolve();
       }}
       setupBoard={
         <BattleshipSetupBoard
           side={args.side}
-          locked={args.locked}
+          locked={locked()}
           testId={args.testId}
           setup={fleet()}
-          onChange={setFleet}
+          onChange={change}
         />
       }
     />
   );
-};
+}
 
 /** The first bot screen shows the editable fleet and game commands together. */
 export const OnTheSetupScreen: Story = {
   args: { setup: FULL_FLEET },
-  render: setupScreen,
+  render: (args) => setupScreen(args, true),
   play: async ({ canvasElement }) => {
     if (window.innerWidth >= 640) return;
     await checkSetupScreenOnPhone(canvasElement);
@@ -269,7 +292,7 @@ export const OnTheSetupScreen: Story = {
 /** Ships still to place during play setup: the fleet cannot be confirmed until it is whole. */
 export const SetupScreenFleetIncomplete: Story = {
   args: { setup: 'fleet:carrier@a1h;battleship@a3v' },
-  render: setupScreen,
+  render: (args) => setupScreen(args, true),
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByTestId('game-session-setup-choose')

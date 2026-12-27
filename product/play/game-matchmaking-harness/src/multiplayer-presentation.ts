@@ -20,8 +20,15 @@ export async function shownMultiplayerSearch(s: ProductHarness, actor: string) {
     actor,
     'multiplayer-waiting-seconds'
   );
+  const ui = await actorUi(s, actor);
+  const details = ui.get('multiplayer-search-details');
+  if (
+    (await details.isVisible()) &&
+    !(await ui.get('multiplayer-search-description').isVisible())
+  )
+    await details.tap();
   return {
-    message: await multiplayerText(s, actor, 'multiplayer-waiting'),
+    message: await multiplayerText(s, actor, 'multiplayer-search-description'),
     elapsedSeconds:
       elapsed !== null && /^\d+$/.test(elapsed) ? Number(elapsed) : null,
   };

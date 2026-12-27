@@ -144,7 +144,7 @@ function DrawRows(
         <Entry
           behavior="perform"
           topic="draw"
-          title={<Trans>Offer a multiplayer draw</Trans>}
+          title={<Trans>Draw</Trans>}
           control={
             props.draw.sending() ? (
               <Loading scope="operation" label={t`Sending`} />

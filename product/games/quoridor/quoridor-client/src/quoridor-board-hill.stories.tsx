@@ -275,7 +275,8 @@ export const FourPlayerRound: Story = {
     await expect(
       await canvas.findByTestId('game-session-board-action-a3')
     ).toBeEnabled();
-    const moves = canvasElement.querySelectorAll<HTMLElement>(
+    await userEvent.click(await canvas.findByTestId('board-moves'));
+    const moves = canvasElement.ownerDocument.querySelectorAll<HTMLElement>(
       '[data-component="GameMoveList"] button'
     );
     await expect(moves.length).toBeGreaterThan(0);

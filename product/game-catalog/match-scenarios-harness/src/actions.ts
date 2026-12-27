@@ -23,7 +23,14 @@ import type { Person } from './people';
 import { DEVICES, deviceNamed, spaceOf } from './people';
 import type { Deed } from './rulings';
 import type { MatchWorld } from './world';
-import { chooseSetup, findOpponent, moveAt, play, tableIn } from './world';
+import {
+  advanceWithSearches,
+  chooseSetup,
+  findOpponent,
+  moveAt,
+  play,
+  tableIn,
+} from './world';
 
 type Seat = {
   readonly world: MatchWorld;
@@ -466,7 +473,7 @@ export const timePasses = defineAction<MatchWorld, [number]>({
     };
   },
   act: (world, ms) =>
-    world.session.advanceTime(Math.min(ms, longestWaitMs(world))),
+    advanceWithSearches(world, Math.min(ms, longestWaitMs(world))),
 });
 
 export const SEARCH_ACTIONS: readonly CatalogAction<MatchWorld>[] = [

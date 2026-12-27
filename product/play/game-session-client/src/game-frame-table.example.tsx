@@ -392,6 +392,7 @@ function GameFrameTable(props: TableProps): JSX.Element {
   const phase = (): FramePhase => (over() ? 'completed' : 'active');
   return (
     <FrameStory
+      gameId={props.gameId}
       session={frameArgs()}
       mode={props.table.mode}
       stage={tableDetails(props)}

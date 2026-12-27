@@ -4,40 +4,26 @@ import { join } from 'node:path';
 const read = (...path: string[]) =>
   Bun.file(join(import.meta.dir, '..', 'src', ...path)).text();
 
-const [stage, rail, moves, bar, dialog, layout] = await Promise.all([
+const [stage, rail, moves, bar, dialog] = await Promise.all([
   read('game-session-layout', 'fixed-stage.module.css'),
   read('game-session-layout', 'side-rail.module.css'),
   read('game-move-list', 'game-move-list.module.css'),
   read('game-session-layout', 'command-bar.module.css'),
   read('game-session-layout', 'game-result-dialog.module.css'),
-  read('game-session-layout', 'game-session-layout.module.css'),
 ]);
 
-test('phone turn pills reserve a stable width per mode beside the latest move', () => {
-  for (const css of [stage, rail]) {
-    const status =
-      /\[data-has-history="true"\][^{]*\{[\s\S]*?& > \.status \{([^}]*)\}/.exec(
-        css
-      );
-    expect(status?.[1]).toContain('flex: 0 1 auto');
-    expect(status?.[1]).toContain('max-width: 50%');
+test('moves and status have separate full-width rows, including short text', async () => {
+  expect(stage).toMatch(/\.information \{[^}]*flex-flow: column nowrap;/);
+  for (const slot of ['status', 'strip']) {
+    expect(stage).toContain('.' + slot + ' {\n  flex: none;\n  width: 100%;');
   }
-  expect(stage).toMatch(
-    /& > \.status:has\(\[data-turn-pill\]\) \{\s*width: var\(--turn-width, 50%\);/
+  const layout = await read('game-session-layout', 'fixed-game-session.tsx');
+  expect(layout.indexOf('<HistoryStrip')).toBeGreaterThan(0);
+  expect(layout.indexOf('<HistoryStrip')).toBeLessThan(
+    layout.indexOf('data-stage-status')
   );
-  expect(layout).toMatch(
-    /&\[data-component="PlayBotsContent"\] \{\s*--turn-width: 36%;\s*\}/
-  );
-});
 
-test('a status sentence outside a turn pill gets the room to end', () => {
-  for (const css of [stage, rail])
-    expect(css).toMatch(
-      /& > \.status:not\(:has\(\[data-turn-pill\]\)\) \{\s*max-width: max\(64%, 14rem\);/
-    );
-  expect(stage).toMatch(
-    /& > \.status:not\(:has\(\[data-turn-pill\]\)\) \{\s*max-width: max\(64%, 14rem\);\s*width: max\(64%, 14rem\);/
-  );
+  expect(rail).not.toContain('max-width: 50%');
 });
 
 test('the latest move drops its number whole before its words are cut', () => {
@@ -74,5 +60,19 @@ test('the result command bar reserves the rematch slot before board tools with m
 test('a compact turn-layout move strip stays single-row and horizontally scrollable', () => {
   expect(moves).toMatch(
     /\[data-game-slot="history"\]\s*\.list\[data-layout="turn"\] \{[\s\S]*?overflow: auto hidden;[\s\S]*?flex-wrap: nowrap;/
+  );
+});
+
+test('the board history marks the current move with text weight and leaves full history styling alone', () => {
+  const compact = moves
+    .split('[data-game-fixed="true"] [data-game-slot="history"] {')[1]
+    ?.split('\n}')[0];
+  expect(compact).toContain('font-size: var(--ui-font-size-xs)');
+  expect(compact).toContain('color: var(--ui-color-text-secondary)');
+  expect(compact).toMatch(
+    /\[data-current="true"\] \{[^}]*font-weight: var\(--ui-font-weight-bold\);[^}]*background: transparent;/
+  );
+  expect(compact).toMatch(
+    /\.turn\[data-current-turn="true"\] \{\s*background: transparent;/
   );
 });

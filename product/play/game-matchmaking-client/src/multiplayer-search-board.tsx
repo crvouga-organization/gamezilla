@@ -1,12 +1,9 @@
-import { t } from '@lingui/core/macro';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   drawRegion,
   queryRegion,
 } from '@platform/sync-engine-client/query-region';
-import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
-import { gameSides } from '@platform/turn-game-shared/game-rules';
 import {
   type MatchmakingStatsResult,
   matchmakingStats,
@@ -26,12 +23,9 @@ import {
   Show,
   untrack,
 } from 'solid-js';
-import { MultiplayerFrameBoard } from './multiplayer-frame-board';
 import { nearbyClock } from './nearby-clock';
 import { timeControlText } from './time-control-name';
-import { type PracticeModel, useWaitingPractice } from './use-waiting-practice';
 import { type WaitingHelp, waitingCrowd } from './waiting-help-view';
-import { PRACTICE_SIDE } from './waiting-practice';
 
 type SearchBoardField =
   | 'square-grid'
@@ -42,7 +36,6 @@ type SearchBoardField =
 export type MultiplayerSearchBoard = {
   readonly field?: SearchBoardField | undefined;
   readonly board: JSX.Element;
-  readonly live?: boolean | undefined;
 };
 
 function SearchFrameBoard(props: {
@@ -78,78 +71,21 @@ function SearchFrameBoard(props: {
   return <Board />;
 }
 
-function PracticeFrameBoard(props: {
-  readonly game: GamePresentation<JSX.Element>;
-  readonly initial: string;
-  readonly practice: PracticeModel;
-}): JSX.Element {
-  const rules = useTurnGames();
-  const board: GameFrameBoardProps = {
-    get position() {
-      return props.practice.game()?.position ?? props.initial;
-    },
-    get lastAction() {
-      return props.practice.game()?.lastAction ?? null;
-    },
-    orientation: PRACTICE_SIDE,
-    get interactive() {
-      return props.practice.standing() === 'mine';
-    },
-    get syncKey() {
-      return props.practice.syncKey();
-    },
-    arrival: null,
-    testId: 'multiplayer-practice-board',
-    setup: null,
-    get hand() {
-      return props.practice.hand();
-    },
-    committed: [],
-    commitment: null,
-    drawToAnswer: false,
-    viewer: PRACTICE_SIDE,
-    get seats() {
-      return gameSides(rules.forPosition(props.initial)).map((side) => ({
-        side,
-        name: side === PRACTICE_SIDE ? undefined : t`Computer`,
-      }));
-    },
-    onAction: (action) => {
-      props.practice.play(action);
-    },
-  };
-  return <MultiplayerFrameBoard game={props.game} board={board} />;
-}
-
 function useSearchBoardPreview(
   rawTimeControl: Accessor<string | null | undefined>,
-  active: Accessor<boolean>,
-  practice: PracticeModel
+  active: Accessor<boolean>
 ): Accessor<MultiplayerSearchBoard | undefined> {
   const rules = useTurnGames();
   const presentation = useGamePresentation();
-  const practicing = createMemo(() => practice.game() !== null);
   return createMemo<MultiplayerSearchBoard | undefined>(() => {
     if (!active()) return undefined;
     const game = rules.forControl(rawTimeControl() ?? '');
     const initial = game.initial();
     const shown = presentation(initial);
-    return practicing()
-      ? {
-          field: shown.frame.playfield,
-          board: (
-            <PracticeFrameBoard
-              game={shown}
-              initial={initial}
-              practice={practice}
-            />
-          ),
-          live: true,
-        }
-      : {
-          field: shown.frame.playfield,
-          board: <SearchFrameBoard game={shown} position={initial} />,
-        };
+    return {
+      field: shown.frame.playfield,
+      board: <SearchFrameBoard game={shown} position={initial} />,
+    };
   });
 }
 
@@ -183,23 +119,11 @@ export function useMatchmakingSearchExtras(args: {
   readonly active: Accessor<boolean>;
   readonly gameId: Accessor<string | null>;
   readonly rawTimeControl: Accessor<string | null | undefined>;
-  readonly searchId: Accessor<string | null>;
   readonly own: Accessor<boolean>;
   readonly searchAt: (timeControl: string) => Promise<void>;
 }) {
   const [stats, setStats] = createSignal<MatchmakingStatsResult | null>(null);
-  const practice = useWaitingPractice(() => {
-    const id = args.searchId();
-    const control = args.rawTimeControl();
-    return args.active() && args.own() && id !== null && control
-      ? { id, control }
-      : null;
-  });
-  const board = useSearchBoardPreview(
-    args.rawTimeControl,
-    args.active,
-    practice
-  );
+  const board = useSearchBoardPreview(args.rawTimeControl, args.active);
   const help = createMemo<WaitingHelp | undefined>(() => {
     if (!args.active() || !args.own()) return undefined;
     const nearby = nearbyClock(
@@ -207,13 +131,6 @@ export function useMatchmakingSearchExtras(args: {
       stats()?.searchingAt ?? []
     );
     return {
-      practice: practice.offered()
-        ? {
-            standing: practice.standing(),
-            start: practice.start,
-            stop: practice.stop,
-          }
-        : undefined,
       otherClock:
         nearby === null
           ? undefined

@@ -125,6 +125,7 @@ function MenuCommands(
     readonly session: Pick<
       Props,
       | 'play'
+      | 'phase'
       | 'record'
       | 'otherGame'
       | 'onChoose'
@@ -157,7 +158,7 @@ function MenuCommands(
           onChoose={props.session.onChoose}
         />
       </Show>
-      <Show when={looking()}>
+      <Show when={props.session.phase !== 'active' && looking()}>
         <LookingCommands
           record={props.session.record}
           onOpenMoves={props.session.onOpenMoves}
@@ -209,12 +210,15 @@ export function sessionFacts(props: Props) {
     accompanied: props.viewerSide !== null && !!props.companion,
     stopped: props.stopped,
     otherGame: !!props.otherGame,
-    record: recordPlayed(props.record)
-      ? 'played'
-      : props.record?.turns
-        ? 'empty'
-        : 'none',
-    history: props.record?.history === true,
+    record:
+      props.phase === 'active'
+        ? 'none'
+        : recordPlayed(props.record)
+          ? 'played'
+          : props.record?.turns
+            ? 'empty'
+            : 'none',
+    history: props.phase !== 'active' && props.record?.history === true,
   } as const;
 }
 
@@ -246,7 +250,7 @@ export function useBarFacts(props: { readonly session: Props }) {
     const now = sessionFacts(props.session);
     return {
       ...now,
-      history: history(),
+      history: props.session.phase !== 'active' && history(),
       accompanied: now.accompanied || hintSpent(),
       play: spent()
         ? { ...now.play, canOfferDraw: held().offer, canResign: held().resign }
