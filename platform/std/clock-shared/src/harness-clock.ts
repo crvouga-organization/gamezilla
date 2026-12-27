@@ -75,9 +75,6 @@ function flushDueUpTo(state: HarnessClockState, target: number): void {
   for (let fired = 0; fired < MAX_FLUSH_CALLBACKS; fired++) {
     const due = soonestDueEntry(state, target);
     if (due === null) return;
-    // Step the clock to the timer's due time before firing it, so callbacks
-    // observe their scheduled time and intervals reschedule from it.
-    state.now = due.at;
     fireEntry(state, due);
   }
   const due = soonestDueEntry(state, target);
@@ -109,8 +106,8 @@ function advanceBy(state: HarnessClockState, ms: number): void {
     throw new Error(`HarnessClock.advance: bad delta ${ms}`);
   }
   const target = state.now + ms;
-  flushDueUpTo(state, target);
   state.now = target;
+  flushDueUpTo(state, target);
 }
 
 function setNow(state: HarnessClockState, ms: number): void {
@@ -119,8 +116,8 @@ function setNow(state: HarnessClockState, ms: number): void {
       `HarnessClock.set: cannot go backwards (${ms} < ${state.now})`
     );
   }
-  flushDueUpTo(state, ms);
   state.now = ms;
+  flushDueUpTo(state, ms);
 }
 
 function resetTo(state: HarnessClockState, ms: number): void {
@@ -160,12 +157,14 @@ function removeEntry(state: HarnessClockState, handle: unknown): void {
 function createTimers(state: HarnessClockState): Timers {
   return {
     setTimeout: (fn, ms) => {
-      if (!Number.isFinite(ms)) throw new Error(`HarnessClock.setTimeout: bad delay ${ms}`);
+      if (!Number.isFinite(ms))
+        throw new Error(`HarnessClock.setTimeout: bad delay ${ms}`);
       return scheduleEntry(state, fn, state.now + Math.max(0, ms), null);
     },
     clearTimeout: (handle) => removeEntry(state, handle),
     setInterval: (fn, ms) => {
-      if (!Number.isFinite(ms)) throw new Error(`HarnessClock.setInterval: bad delay ${ms}`);
+      if (!Number.isFinite(ms))
+        throw new Error(`HarnessClock.setInterval: bad delay ${ms}`);
       const intervalMs = Math.max(1, ms);
       return scheduleEntry(state, fn, state.now + intervalMs, intervalMs);
     },

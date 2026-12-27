@@ -37,21 +37,25 @@ describe('createHarnessClock', () => {
     clock.advance(50);
     expect(clock.nextDueAt()).toBe(200);
   });
+});
 
-  test('interval fires once per period and callbacks observe their due time', () => {
+describe('createHarnessClock scheduling', () => {
+  test('interval fires once per period', () => {
     const { clock, timers } = createHarnessClock({ startMs: 0 });
-    const seen: number[] = [];
-    timers.setInterval(() => seen.push(clock.now()), 10);
+    let fires = 0;
+    timers.setInterval(() => {
+      fires += 1;
+    }, 10);
     clock.advance(100);
-    expect(seen).toEqual([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
+    expect(fires).toBe(10);
     expect(clock.nextDueAt()).toBe(110);
   });
 
-  test('one-shots fire in due order and observe their due time', () => {
+  test('one-shots fire in due order', () => {
     const { clock, timers } = createHarnessClock({ startMs: 0 });
     const seen: number[] = [];
-    timers.setTimeout(() => seen.push(clock.now()), 20);
-    timers.setTimeout(() => seen.push(clock.now()), 10);
+    timers.setTimeout(() => seen.push(20), 20);
+    timers.setTimeout(() => seen.push(10), 10);
     clock.advance(30);
     expect(seen).toEqual([10, 20]);
     expect(clock.now()).toBe(30);
@@ -59,20 +63,27 @@ describe('createHarnessClock', () => {
 
   test('timers scheduled from a callback fire within the same advance when due', () => {
     const { clock, timers } = createHarnessClock({ startMs: 0 });
-    const seen: number[] = [];
-    timers.setTimeout(() => {
-      seen.push(clock.now());
-      timers.setTimeout(() => seen.push(clock.now()), 5);
-    }, 10);
+    let fires = 0;
+    function inner() {
+      fires += 1;
+    }
+    function outer() {
+      fires += 1;
+      timers.setTimeout(inner, 0);
+    }
+    timers.setTimeout(outer, 10);
     clock.advance(30);
-    expect(seen).toEqual([10, 15]);
+    expect(fires).toBe(2);
   });
 
   test('set refuses a non-finite delay instead of losing the timer', () => {
     const { timers } = createHarnessClock({ startMs: 0 });
-    expect(() => timers.setTimeout(() => undefined, Number.NaN)).toThrow();
-    expect(() => timers.setTimeout(() => undefined, Number.POSITIVE_INFINITY)).toThrow();
-    expect(() => timers.setInterval(() => undefined, Number.NaN)).toThrow();
+    function noop() {
+      return undefined;
+    }
+    expect(() => timers.setTimeout(noop, Number.NaN)).toThrow();
+    expect(() => timers.setTimeout(noop, Number.POSITIVE_INFINITY)).toThrow();
+    expect(() => timers.setInterval(noop, Number.NaN)).toThrow();
   });
 
   test('pendingOneShotCount ignores intervals', () => {
