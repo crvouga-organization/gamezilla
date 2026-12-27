@@ -100,7 +100,7 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 | Verdict | Meaning |
 |---|---|
 | `agrees` | Both hold |
-| `reproduced` | Both break the same invariant: the finding is confirmed at the higher fidelity |
+| `reproduced` | Both break the same invariant, confirming the finding |
 | `differs` | Only one fails, repeatedly: a `fidelity-discrepancy` of undecided cause |
 | `unsupported` | The higher fidelity cannot play this scenario |
 | `inconclusive` | It failed for a reason unrelated to the contract |
@@ -111,8 +111,8 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 |---|---|---|
 | `exploratory-testing.yml` | Every 2 hours | plan → explore on 4 runners → compare with a real stack once a day → merge → file findings |
 | `regression-testing.yml` | Push to `main` (cancels superseded pushes), every 2 hours | Replays every case and every open finding on `main`, then marks findings fixed or returned |
-| `monitors.yml` (`exploratory-health`) | Every 2 hours | Checks the limits below from outside and restarts a stopped chain |
-| `monitors.yml` (`ci-reconcile`) | Every Monitors run | Starts Exploratory Testing again when GitHub missed the schedule and none has started for 3 hours |
+| `monitors.yml` (`exploratory-health`) | Every 2 hours | Checks these limits and restarts a stopped chain |
+| `monitors.yml` (`ci-reconcile`) | Every Monitors run | Starts Exploratory Testing if none has started for 3 hours |
 
 - Use `seed` to repeat a generation, including shard and lane seeds.
 - Prioritize changed, novel or neglected targets.
@@ -133,7 +133,7 @@ Each affected package must run `regression.test.ts` and fixed-seed, bounded `exp
 |---|---|
 | `source:exploratory-testing` | Found by exploratory testing |
 | `exploratory:<mechanism>` | How it was found |
-| `fidelity:<name>` | Where it was found. Later confirmations are in the issue |
+| `fidelity:<name>` | Where it was found |
 | `finding:<kind>` | What it turned out to be (one) |
 | `reproduction:confirmed`, `pending`, `failed` | Whether the recording still fails |
 | `resolution:<how>` | How it ended |
