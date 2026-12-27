@@ -14,7 +14,7 @@ import {
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-change-sql-client';
 import serveMerge from '@platform/sync-engine-wire-client/sync-merge-plan.actor';
-import { stopMergePreparation } from '../src/merge-preparation';
+import { stopMergePreparation } from '../src/result-merge';
 
 const puzzleBoards = defineTable({
   domain: 'puzzle',

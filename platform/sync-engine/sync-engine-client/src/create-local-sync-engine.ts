@@ -37,7 +37,6 @@ import {
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { createLocalSyncStatusStore } from './local-sync-status';
 import { reapplyPendingAfterWipe } from './merge';
-import { stopMergePreparation } from './merge-preparation';
 import {
   MutationUploadQueue,
   retainsLocalRowsOnRejection,
@@ -52,6 +51,7 @@ import {
   bindRecoveryScopes,
   type createRecoveryObservation,
 } from './recovery-observation';
+import { stopMergePreparation } from './result-merge';
 import { outdateEarlierAnswers } from './scope-progress';
 import type { createSqlWatchRegistry } from './shared-watch-registry';
 import { createSubscribeQueries } from './subscribe-queries';

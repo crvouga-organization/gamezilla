@@ -26,17 +26,20 @@ import {
   denyScope,
   reapplyPendingAfterWipe,
 } from './merge';
-import {
-  type MergeProgramInput,
-  type MergeTablesPrepareInput,
-  markWorkerTransactionDb,
+import type {
+  MergeProgramInput,
+  MergeTablesPrepareInput,
 } from './merge-preparation';
 import { bindTxToDb, invalidateTableColumnsCache } from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
   isOptimisticPeerCacheKnownEmpty,
 } from './optimistic-peer-rows';
-import { applyResultSnapshotTx, SNAPSHOT_TABLES } from './result-merge';
+import {
+  applyResultSnapshotTx,
+  markWorkerTransactionDb,
+  SNAPSHOT_TABLES,
+} from './result-merge';
 import { createTableChangeBus } from './table-change-bus';
 
 type ReplayContext = {
