@@ -3,6 +3,8 @@ import {
   is,
   not,
 } from '@platform/observability-archive-shared/metric-selector';
+import { evaluateObjective } from '@platform/openslo-shared/evaluate';
+import { parseOpenSlo } from '@platform/openslo-shared/parse';
 import { parseObjectiveFiles } from '@product/infra-observability-server/objective-files';
 import { tiersFor } from '@product/infra-observability-server/slo-alerts';
 import {
@@ -23,7 +25,7 @@ import {
   RECORDED_CHECKS,
   SYNTHETIC_CHECK_DIMENSION,
 } from '@product/infra-observability-server/synthetic-checks';
-import { objectiveFiles } from './specs';
+import { objectiveFiles, readRepoFile } from './specs';
 
 function counterRatio(sli: string): CounterRatioIndicator {
   const found = metric(sli);
@@ -69,6 +71,60 @@ describe('the live objective files and the indicator catalog', () => {
       for (const sli of file.doc.slis)
         expect(indicatorFor(sli.name)).toBeUndefined();
     }
+  });
+});
+
+describe('the database performance objective', () => {
+  test('evaluates its hourly checks without throwing', () => {
+    const parsed = parseOpenSlo(
+      readRepoFile('product/app-shell/specs/database-performance.openslo.yaml')
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) throw new Error(parsed.issues.join('; '));
+    const slo = parsed.doc.slos[0];
+    const sli = parsed.doc.slis[0];
+    const objective = slo?.objectives[0];
+    if (slo === undefined || sli === undefined || objective === undefined)
+      throw new Error('database-performance.openslo.yaml is missing its SLO');
+    const nowMs = Date.UTC(2026, 11, 27, 6);
+    expect(() =>
+      evaluateObjective({
+        slo,
+        sli,
+        objective,
+        nowMs,
+        measurement: {
+          kind: 'events',
+          events: [{ atMs: nowMs - 60_000, good: true }],
+        },
+      })
+    ).not.toThrow();
+  });
+
+  test('reports an unknown evidence schedule as a catalog issue', () => {
+    const file = objectiveFiles().find((entry) =>
+      entry.path.endsWith('database-performance.openslo.yaml')
+    );
+    const slo = file?.doc.slos[0];
+    if (file === undefined || slo === undefined)
+      throw new Error('database-performance.openslo.yaml is missing its SLO');
+    const issues = catalogIssues([
+      {
+        ...file,
+        doc: {
+          ...file.doc,
+          slos: [
+            {
+              ...slo,
+              labels: { ...slo.labels, 'evidence-schedule': ['hourly'] },
+            },
+          ],
+        },
+      },
+    ]);
+    expect(issues).toContain(
+      `${file.path}: Invalid evidence schedule for database-queries-stay-fast`
+    );
   });
 });
 

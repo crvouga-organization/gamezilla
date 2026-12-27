@@ -230,10 +230,7 @@ function drillDays(
   ).size;
 }
 
-function checkSchedule(
-  slo: Slo,
-  days: number
-): 'daily' | 'two-days-per-week' | null {
+export function evidenceScheduleIssue(slo: Slo, days: number): string | null {
   const schedule = slo.labels['evidence-schedule'];
   if (schedule === undefined) return null;
   const [only] = schedule;
@@ -243,9 +240,22 @@ function checkSchedule(
     days !== 7 ||
     (only !== 'daily' && only !== 'two-days-per-week')
   ) {
-    throw new Error(`Invalid evidence schedule for ${slo.name}`);
+    return `Invalid evidence schedule for ${slo.name}`;
   }
-  return only;
+  return null;
+}
+
+function checkSchedule(
+  slo: Slo,
+  days: number
+): 'daily' | 'two-days-per-week' | null {
+  const issue = evidenceScheduleIssue(slo, days);
+  if (issue !== null) throw new Error(issue);
+  const schedule = slo.labels['evidence-schedule'];
+  if (schedule === undefined) return null;
+  const [only] = schedule;
+  if (only === 'every-slice') return null;
+  return only === 'daily' || only === 'two-days-per-week' ? only : null;
 }
 
 function missingCheckDays(
