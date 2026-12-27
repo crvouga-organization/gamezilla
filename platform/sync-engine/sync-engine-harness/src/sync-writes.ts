@@ -1,6 +1,5 @@
 import type { TimelineEntry } from '@platform/deterministic-scenario-shared/outcome';
 import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
-import sql from '@platform/sql-shared/sql';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
@@ -19,6 +18,7 @@ import { HarnessProcessDied } from './harness-process-died';
 import { peerClientIdsSharingRawDb } from './lifecycle';
 import { appendNote, serverRejectNote, setNote } from './mutations';
 import { isToleratedPoolError, oweRestart } from './pool-support';
+import { queuedMutations } from './queued-mutations';
 import { liveNotes } from './reads';
 import type { SyncHarness } from './scenario-system';
 import type { NotesShown, ShownBefore } from './shown-notes';
@@ -87,17 +87,6 @@ type Writer = NonNullable<ReturnType<SyncWorld['clients']['get']>>;
 
 type Text = Pick<LedgerWrite, 'noteId' | 'piece' | 'refusable'>;
 
-async function committedMutation(
-  { serial }: Writer['dbBundle'],
-  piece: string
-): Promise<string | undefined> {
-  const [row] = await serial.query(sql<{ id: string }>`
-    SELECT id FROM sync_engine_mutations
-    WHERE deleted_at IS NULL AND instr(args, ${piece}) > 0
-  `);
-  return row?.id;
-}
-
 async function saveText(
   { record, clients }: SyncWorld,
   by: string,
@@ -117,8 +106,10 @@ async function saveText(
     if (saved.ok) keep(saved.mutationId);
   } catch (error) {
     if (error instanceof HarnessProcessDied) {
-      const committed = await committedMutation(dbBundle, text.piece);
-      if (committed !== undefined) keep(committed);
+      const committed = (await queuedMutations(dbBundle)).find(({ args }) =>
+        args.includes(text.piece)
+      );
+      if (committed !== undefined) keep(committed.id);
     }
     throw error;
   }

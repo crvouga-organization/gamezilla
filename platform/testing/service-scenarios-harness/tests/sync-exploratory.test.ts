@@ -5,6 +5,7 @@ import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/ou
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
+import sql from '@platform/sql-shared/sql';
 import { HTTP_FAULTS } from '@platform/sync-engine-harness/catalog';
 import { liveNote } from '@platform/sync-engine-harness/reads';
 import {
@@ -82,6 +83,87 @@ test.each([
     expect(replay.checks['sync.saved-writes-get-one-verdict']).toBe(1);
   }
 );
+
+const crashedSave = (pending: boolean, moment: 'before' | 'after') => {
+  const save = (id: string) => ({
+    action: 'domain',
+    args: [
+      {
+        clientId: 'c0',
+        mutation: pending ? 'pendingNote' : 'setNote',
+        args: { id, body: id },
+        ...(pending && { pending }),
+      },
+    ],
+  });
+  return {
+    ...syncSetup(117),
+    target: SYNC_TARGET.id,
+    input: { clientCount: 2, atAppPace: false },
+    steps: [
+      { action: 'offline', args: ['c0'] },
+      save('first'),
+      { action: 'elapse', args: [10] },
+      { action: 'armCrashAt', args: ['c0', `${moment}NextLocalWriteCommit`] },
+      save('second'),
+      { action: 'elapse', args: [10] },
+    ],
+  };
+};
+
+test.each([
+  [false, 'before', 1],
+  [false, 'after', 2],
+  [true, 'before', 1],
+  [true, 'after', 2],
+] as const)(
+  'an app save (pending: %p) that crashes %s its commit leaves %i saves to keep',
+  async (pending, moment, kept) => {
+    const inspecting = systemTarget({
+      ...SYNC,
+      settle: async (probe) => {
+        const { clients, runtime } = probe.surface;
+        expect(clients.has('c0')).toBe(false);
+        const ids = runtime.savedMutations.map(({ mutationId }) => mutationId);
+        expect(new Set(ids).size).toBe(kept);
+        expect(ids).toHaveLength(kept);
+        await SYNC.settle?.(probe);
+        const second = await probe.run.read(liveNote, 'server', 'second');
+        expect(second?.body).toBe(kept === 2 ? 'second' : undefined);
+      },
+    });
+    const outcome = await replayScenario(
+      inspecting,
+      crashedSave(pending, moment),
+      null
+    );
+    expect(outcome.failure).toBeNull();
+    expect(outcome.features).toContain(`fired:armCrashAt@${moment}-commit`);
+  }
+);
+
+test('losing an app save that committed before the crash is caught', async () => {
+  const forgetful = systemTarget({
+    ...SYNC,
+    settle: async (probe) => {
+      const { kernel } = probe.surface.runtime;
+      const db = present(kernel.metas.get('c0')?.lastDbBundle, 'saved device');
+      await db.serial.run(sql`
+        DELETE FROM sync_engine_mutations
+        WHERE id = (
+          SELECT q.id FROM sync_engine_mutations q ORDER BY q.seq DESC LIMIT 1
+        )
+      `);
+      await SYNC.settle?.(probe);
+    },
+  });
+  const scenario = crashedSave(false, 'after');
+  const lost = await replayScenario(forgetful, scenario, null);
+  expect(lost.failure?.invariant).toBe('sync.saved-write-is-never-lost');
+  expect(
+    (await replayScenario(SYNC_TARGET, scenario, null)).failure
+  ).toBeNull();
+});
 
 test('a device learns about a silent server write after refresh service returns', async () => {
   const outcome = await replayScenario(
