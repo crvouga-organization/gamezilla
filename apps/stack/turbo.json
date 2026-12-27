@@ -1,9 +1,14 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "test:release-journeys": {
-      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "dependsOn": [
+        "^src",
+        "//#task:i18n:compile"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
@@ -22,10 +27,15 @@
         ".cache/release-report/all/**",
         ".cache/critical-journeys/release-all/**"
       ],
-      "passThroughEnv": ["*"]
+      "passThroughEnv": [
+        "*"
+      ]
     },
     "test:release-journeys:critical": {
-      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "dependsOn": [
+        "^src",
+        "//#task:i18n:compile"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
@@ -34,15 +44,23 @@
         "$TURBO_ROOT$/product/journeys/specs/reopening.feature",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ],
-      "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
+      "env": [
+        "JOURNEY_CAPTURE_STEPS",
+        "VERIFY_PROFILE"
+      ],
       "outputs": [
         ".cache/release-report/all/**",
         ".cache/critical-journeys/release-all/**"
       ],
-      "passThroughEnv": ["*"]
+      "passThroughEnv": [
+        "*"
+      ]
     },
     "test:release-journeys:0": {
-      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "dependsOn": [
+        "^src",
+        "//#task:i18n:compile"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
@@ -51,15 +69,23 @@
         "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ],
-      "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
+      "env": [
+        "JOURNEY_CAPTURE_STEPS",
+        "VERIFY_PROFILE"
+      ],
       "outputs": [
         ".cache/release-report/part-0-of-3/**",
         ".cache/critical-journeys/release-part-0-of-3/**"
       ],
-      "passThroughEnv": ["*"]
+      "passThroughEnv": [
+        "*"
+      ]
     },
     "test:release-journeys:1": {
-      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "dependsOn": [
+        "^src",
+        "//#task:i18n:compile"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
@@ -68,15 +94,23 @@
         "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ],
-      "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
+      "env": [
+        "JOURNEY_CAPTURE_STEPS",
+        "VERIFY_PROFILE"
+      ],
       "outputs": [
         ".cache/release-report/part-1-of-3/**",
         ".cache/critical-journeys/release-part-1-of-3/**"
       ],
-      "passThroughEnv": ["*"]
+      "passThroughEnv": [
+        "*"
+      ]
     },
     "test:release-journeys:2": {
-      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "dependsOn": [
+        "^src",
+        "//#task:i18n:compile"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
@@ -85,18 +119,29 @@
         "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ],
-      "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
+      "env": [
+        "JOURNEY_CAPTURE_STEPS",
+        "VERIFY_PROFILE"
+      ],
       "outputs": [
         ".cache/release-report/part-2-of-3/**",
         ".cache/critical-journeys/release-part-2-of-3/**"
       ],
-      "passThroughEnv": ["*"]
+      "passThroughEnv": [
+        "*"
+      ]
     },
     "build": {
-      "dependsOn": ["^src", "//#task:i18n:compile"]
+      "dependsOn": [
+        "^src",
+        "//#task:i18n:compile"
+      ]
     },
     "tc": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/tsconfig.json"]
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/tsconfig.json"
+      ]
     },
     "test": {
       "inputs": [
@@ -130,12 +175,18 @@
     },
     "test:stack": {
       "cache": false,
-      "env": ["JOURNEY_CAPTURE_STEPS"],
-      "passThroughEnv": ["*"],
+      "env": [
+        "JOURNEY_CAPTURE_STEPS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
       "outputs": []
     },
     "test:spec:0": {
-      "inputs": ["$TURBO_EXTENDS$"]
+      "inputs": [
+        "$TURBO_EXTENDS$"
+      ]
     },
     "test:unit:1": {
       "inputs": [
@@ -204,6 +255,7 @@
         "@platform/object-store-s3-server#src",
         "@platform/object-store-shared#src",
         "@platform/observability-archive-shared#src",
+        "@platform/observability-cli-shared#src",
         "@platform/observability-shared#src",
         "@platform/openslo-server#src",
         "@platform/openslo-shared#src",
@@ -255,6 +307,7 @@
         "@product/infra-server#src",
         "@product/infra-shared#src",
         "@product/infra-storage-shared#src",
+        "@product/observability-cli-server#src",
         "@product/product-brand-shared#src",
         "@product/product-identity-shared#src",
         "@product/quoridor-harness#src",
@@ -265,11 +318,16 @@
       ]
     },
     "dev:prepare": {
-      "dependsOn": ["//#workspace:install", "//#workspace:merge"],
+      "dependsOn": [
+        "//#workspace:install",
+        "//#workspace:merge"
+      ],
       "cache": false
     },
     "dev": {
-      "dependsOn": ["dev:prepare"],
+      "dependsOn": [
+        "dev:prepare"
+      ],
       "with": [
         "dev:postgres",
         "dev:s3",
@@ -284,61 +342,93 @@
       "cache": false
     },
     "dev:postgres": {
-      "dependsOn": ["dev:prepare"],
+      "dependsOn": [
+        "dev:prepare"
+      ],
       "persistent": true,
       "cache": false
     },
     "dev:s3": {
-      "dependsOn": ["dev:prepare"],
+      "dependsOn": [
+        "dev:prepare"
+      ],
       "persistent": true,
       "cache": false
     },
     "dev:observability": {
-      "dependsOn": ["dev:prepare"],
+      "dependsOn": [
+        "dev:prepare"
+      ],
       "persistent": true,
       "cache": false
     },
     "dev:idp": {
-      "dependsOn": ["dev:prepare"],
+      "dependsOn": [
+        "dev:prepare"
+      ],
       "persistent": true,
       "cache": false
     },
     "dev:billing": {
-      "dependsOn": ["dev:prepare"],
+      "dependsOn": [
+        "dev:prepare"
+      ],
       "persistent": true,
       "cache": false
     },
     "dev:server": {
-      "dependsOn": ["dev:prepare"],
+      "dependsOn": [
+        "dev:prepare"
+      ],
       "persistent": true,
       "cache": false
     },
     "dev:web": {
-      "dependsOn": ["dev:prepare"],
+      "dependsOn": [
+        "dev:prepare"
+      ],
       "persistent": true,
       "cache": false
     },
     "lighthouse": {
-      "dependsOn": ["build"],
-      "inputs": ["scripts/lighthouse-*.ts", "dist/**"],
-      "outputs": ["dist/lighthouse*.json"],
+      "dependsOn": [
+        "build"
+      ],
+      "inputs": [
+        "scripts/lighthouse-*.ts",
+        "dist/**"
+      ],
+      "outputs": [
+        "dist/lighthouse*.json"
+      ],
       "cache": false,
       "outputLogs": "full"
     },
     "verify:worker-retirement": {
-      "dependsOn": ["@apps/stack#build"],
-      "inputs": ["scripts/verify-worker-retirement.ts", "public/sw.js"],
+      "dependsOn": [
+        "@apps/stack#build"
+      ],
+      "inputs": [
+        "scripts/verify-worker-retirement.ts",
+        "public/sw.js"
+      ],
       "outputs": [],
       "outputLogs": "errors-only"
     },
     "release:upload": {
       "cache": false,
-      "passThroughEnv": ["PLAY_APP_SIGNING_CERTIFICATES"],
-      "dependsOn": ["build"]
+      "passThroughEnv": [
+        "PLAY_APP_SIGNING_CERTIFICATES"
+      ],
+      "dependsOn": [
+        "build"
+      ]
     },
     "release:prepare": {
       "cache": false,
-      "dependsOn": ["release:upload"]
+      "dependsOn": [
+        "release:upload"
+      ]
     },
     "release:data": {
       "cache": false,
@@ -352,16 +442,27 @@
     },
     "deploy": {
       "cache": false,
-      "dependsOn": ["release:prepare"]
+      "dependsOn": [
+        "release:prepare"
+      ]
     },
     "verify:bundle-budget": {
-      "dependsOn": ["^src", "build"],
-      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"],
+      "dependsOn": [
+        "^src",
+        "build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md"
+      ],
       "outputLogs": "errors-only",
       "outputs": []
     },
     "verify:worker-bundle": {
-      "dependsOn": ["^src", "build"],
+      "dependsOn": [
+        "^src",
+        "build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
@@ -372,7 +473,10 @@
       "outputs": []
     },
     "verify:rendered-worker": {
-      "dependsOn": ["^src", "build"],
+      "dependsOn": [
+        "^src",
+        "build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
@@ -384,7 +488,9 @@
     },
     "test:fuzz": {
       "cache": false,
-      "passThroughEnv": ["*"]
+      "passThroughEnv": [
+        "*"
+      ]
     }
   }
 }
