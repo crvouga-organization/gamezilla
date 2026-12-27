@@ -318,6 +318,7 @@ export function DailyPuzzlePlayScreen(): JSX.Element {
 
 type PuzzlePlayProps = { readonly mode?: PuzzlePlayMode };
 
+/** Shows the board, hints and result for a Puzzle Feed or Daily Puzzle attempt. */
 export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
   const label = usePuzzleModeLabel();
   const mode = props.mode ?? PUZZLE_SCREEN.puzzleFeed;
