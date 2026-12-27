@@ -21,7 +21,7 @@ import {
   UndoIcon,
 } from '@platform/ui-client/icons';
 import type { BrowserPort } from '@product/feedback-shared/browser';
-import { SUBJECT_FEEDBACK } from '@product/feedback-shared/bug-report';
+import { SUBJECT_FEEDBACK } from '@product/feedback-shared/bug-report-subject';
 import type { MenuTarget } from './feedback-subject';
 
 export const CONTEXT_MENU = {

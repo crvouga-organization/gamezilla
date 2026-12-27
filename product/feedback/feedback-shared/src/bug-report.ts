@@ -1,3 +1,7 @@
+import {
+  MAX_SUBJECT_SELECTION,
+  MAX_SUBJECT_TEST_IDS,
+} from './bug-report-subject';
 import type {
   BugReportAnnotation,
   BugReportSubject,
@@ -10,7 +14,6 @@ import type {
 } from './types';
 
 export { BUG_REPORT_PATH } from './bug-report-path';
-export const SUBJECT_FEEDBACK = 'Send feedback about this';
 export const MAX_DESCRIPTION_LENGTH = 4000;
 export const MAX_SCREENSHOTS = 4;
 export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
@@ -110,9 +113,7 @@ export const BUG_REPORT_ID =
   /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
 const MAX_DEBUG_EVENTS = 300;
-export const MAX_SUBJECT_TEST_IDS = 12;
 const MAX_SUBJECT_TEXT = 200;
-export const MAX_SUBJECT_SELECTION = 1000;
 const MAX_SCREEN_PX = 100_000;
 const MAX_DEBUG_DETAILS = 20;
 const EVENT_KINDS: readonly DebugEventKind[] = [
