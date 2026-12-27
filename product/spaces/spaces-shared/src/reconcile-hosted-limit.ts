@@ -22,13 +22,22 @@ export function readLiveHostedSpaces(
   args: { readonly spaceId: string; readonly memberId: string }
 ): Promise<LiveHosted[]> {
   return tx.query<LiveHosted>(sql`
-    SELECT id, created_at
+    SELECT spaces.id, spaces.created_at
     FROM spaces
-    WHERE (stopped_at IS NULL AND ended_at IS NULL)
-      AND deleted_at IS NULL
-      AND (host_member_id = ${args.memberId} OR host_account_id = ${args.memberId})
-      AND id <> ${args.spaceId}
-    ORDER BY created_at ASC NULLS LAST
+    WHERE spaces.stopped_at IS NULL
+      AND spaces.ended_at IS NULL
+      AND spaces.deleted_at IS NULL
+      AND spaces.host_member_id = ${args.memberId}
+      AND spaces.id <> ${args.spaceId}
+    UNION
+    SELECT spaces.id, spaces.created_at
+    FROM spaces
+    WHERE spaces.stopped_at IS NULL
+      AND spaces.ended_at IS NULL
+      AND spaces.deleted_at IS NULL
+      AND spaces.host_account_id = ${args.memberId}
+      AND spaces.id <> ${args.spaceId}
+    ORDER BY created_at ASC NULLS LAST, id ASC
   `);
 }
 

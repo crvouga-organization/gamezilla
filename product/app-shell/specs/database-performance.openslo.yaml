@@ -34,7 +34,7 @@ metadata:
   displayName: Database queries stay fast
   labels:
     tier: "1"
-    evidence-schedule: hourly
+    evidence-schedule: every-slice
 spec:
   description: >-
     Database queries stay fast. Every hourly check over the last seven

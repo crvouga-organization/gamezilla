@@ -23,7 +23,7 @@ export async function pruneSettledOutbox(
          SELECT e.id
            FROM outbox_events AS e
           WHERE e.created_at <= ${cutoff}
-            AND COALESCE(e.available_at, e.created_at) <= ${cutoff}
+            AND (e.available_at IS NULL OR e.available_at <= ${cutoff})
             AND NOT EXISTS (
               SELECT 1
                 FROM outbox_deliveries AS d

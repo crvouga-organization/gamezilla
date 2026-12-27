@@ -9,10 +9,22 @@ export function liveHostedSpacesCountSql(args: {
 }): Sql<HostedCountRow> {
   return sql<HostedCountRow>`
     SELECT COUNT(*) AS hosted
-    FROM spaces
-    WHERE (stopped_at IS NULL AND ended_at IS NULL)
-      AND deleted_at IS NULL
-      AND (host_member_id = ${args.memberId} OR host_account_id = ${args.memberId})
-      AND id <> ${args.exceptSpaceId ?? ''}
+    FROM (
+      SELECT spaces.id AS id
+      FROM spaces
+      WHERE spaces.stopped_at IS NULL
+        AND spaces.ended_at IS NULL
+        AND spaces.deleted_at IS NULL
+        AND spaces.host_member_id = ${args.memberId}
+        AND spaces.id <> ${args.exceptSpaceId ?? ''}
+      UNION
+      SELECT spaces.id AS id
+      FROM spaces
+      WHERE spaces.stopped_at IS NULL
+        AND spaces.ended_at IS NULL
+        AND spaces.deleted_at IS NULL
+        AND spaces.host_account_id = ${args.memberId}
+        AND spaces.id <> ${args.exceptSpaceId ?? ''}
+    )
   `;
 }
