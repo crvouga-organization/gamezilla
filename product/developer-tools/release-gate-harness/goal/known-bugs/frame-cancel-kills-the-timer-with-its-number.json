@@ -1,0 +1,4 @@
+{
+  "summary": "The website cancelled an animation frame by also clearing the timer with the same number, though browsers number the two separately. Every first visit lost about ten unrelated timers, among them the retry after a failed health check, so one failed check was never repeated. Fixed by createBrowserFramePort, which cancels a frame only as a frame.",
+  "regressionTest": "apps/stack/tests/browser-frame-port.test.ts"
+}

@@ -17,7 +17,7 @@ import {
 } from '@platform/device-client/wall-web-device';
 import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
-import type { HttpClient } from '@platform/http-client-shared/types';
+import type { HttpClient, HttpFetch } from '@platform/http-client-shared/types';
 import { KvImplWeb } from '@platform/kv-web-client/impl-kv-web';
 import { createLogger } from '@platform/logger-shared/logger';
 import { lazyObjectStore } from '@platform/object-store-shared/lazy-object-store';
@@ -56,6 +56,7 @@ import { clearLocalDatabaseReady } from './local-db-boot-marker';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
 import { onDeviceReturn } from './on-device-return';
+import { holdRequestsUntil } from './server-contact';
 import { webDevicePorts } from './test-device-ports';
 import { afterNextPaint } from './turn-gap';
 import {
@@ -226,13 +227,15 @@ export type WallClientEnvArgs = {
   readonly objectStore?: ClientEnv['objectStore'];
   readonly room: CreateRoomTransport;
   readonly frame?: AnimationFramePort | undefined;
+  readonly serverAllowed?: Promise<void> | undefined;
 };
 
 function measuredApiFetch(args: WallClientEnvArgs, serverUrl: string) {
-  return measureApiRequests(createWallTracedHttp(args.http).fetch, {
+  const measured = measureApiRequests(createWallTracedHttp(args.http).fetch, {
     apiOrigin: new URL(serverUrl).origin,
     online: () => !args.offline.isOffline() && navigator.onLine,
   });
+  return holdRequestsUntil(args.serverAllowed, measured);
 }
 
 function createWallPubSub(
@@ -375,17 +378,34 @@ function wallSyncLeasePort() {
   });
 }
 
+function wallOriginAvailability(
+  args: WallClientEnvArgs,
+  serverUrl: string,
+  send: HttpFetch,
+  lifecycle: Parameters<typeof onDeviceReturn>[0]
+) {
+  return createHealthOriginAvailability({
+    healthUrl: apiHealthUrl(serverUrl),
+    fetch: send,
+    timers: wallTimers,
+    clock: wallClock,
+    onDeviceReturn: onDeviceReturn(lifecycle),
+    ...(args.serverAllowed === undefined
+      ? {}
+      : { startAfter: args.serverAllowed }),
+  });
+}
+
 export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   const serverUrl = args.serverUrl ?? getServerBaseUrl();
   const innerFetch = measuredApiFetch(args, serverUrl);
   const platform = wallPlatformSurface(args);
-  const availability = createHealthOriginAvailability({
-    healthUrl: apiHealthUrl(serverUrl),
-    fetch: innerFetch,
-    timers: wallTimers,
-    clock: wallClock,
-    onDeviceReturn: onDeviceReturn(platform.lifecycle),
-  });
+  const availability = wallOriginAvailability(
+    args,
+    serverUrl,
+    innerFetch,
+    platform.lifecycle
+  );
   const server = createOriginAwareFetch({ fetch: innerFetch, availability });
   const pubsubLogger = createLogger({ name: 'pubsub', now: wallClock.now });
   const kv = new KvImplWeb();

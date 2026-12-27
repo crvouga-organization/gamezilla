@@ -1,4 +1,4 @@
-// @io-wall-ok network timers
+// @io-wall-ok network
 
 import { assert } from '@platform/assert-shared/singleton';
 import {
@@ -6,7 +6,10 @@ import {
   wallClock,
   wallTimers,
 } from '@platform/clock-shared/wall';
-import { AfterFirstScreenIdle } from '@product/app-root-client/after-first-screen-idle';
+import {
+  AfterFirstScreenIdle,
+  AfterFirstScreenShown,
+} from '@product/app-root-client/after-first-screen-idle';
 import {
   type ColdSpacesIntent,
   ColdSpacesShell,
@@ -14,10 +17,20 @@ import {
   deferredModule,
 } from '@product/app-root-client/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
+import {
+  createServerContact,
+  type ServerContact,
+} from '@product/app-root-client/server-contact';
 import { renderApplication } from '@product/ui-shell-client/browser-entry';
 import { AfterReveal, BrowserOpening } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onCleanup, Show } from 'solid-js';
+import { createBrowserFramePort } from './browser-frame-port';
+import {
+  type ColdRuntimeBridge,
+  createColdRuntimeBridge,
+  watchPress,
+} from './cold-runtime-bridge';
 import type {
   BrowserHttpTransport,
   FullBrowserAppProps,
@@ -89,37 +102,6 @@ function createAfterRevealLoader() {
   return { flush: requestFlush, deferUiAgent, dispose };
 }
 
-function createBrowserAnimationFramePort(): ColdSpacesShellProps['frame'] {
-  const beforePostPaintListeners = new Set<() => void>();
-  return {
-    monotonicNow: monotonicClock.now,
-    synchronizedWithPaint:
-      typeof globalThis.requestAnimationFrame === 'function',
-    request: (callback) => {
-      if (typeof globalThis.requestAnimationFrame === 'function') {
-        return globalThis.requestAnimationFrame(callback);
-      }
-      const handle = wallTimers.setTimeout(() => callback(wallClock.now()), 16);
-      return typeof handle === 'number' ? handle : 0;
-    },
-    cancel: (handle) => {
-      if (typeof globalThis.cancelAnimationFrame === 'function') {
-        globalThis.cancelAnimationFrame(handle);
-      }
-      wallTimers.clearTimeout(handle);
-    },
-    beforePostPaint: () => {
-      for (const run of beforePostPaintListeners) run();
-    },
-    onBeforePostPaint: (run) => {
-      beforePostPaintListeners.add(run);
-      return () => {
-        beforePostPaintListeners.delete(run);
-      };
-    },
-  };
-}
-
 function replayColdAction(selector: string): () => void {
   const find = (): HTMLElement | null =>
     document.querySelector<HTMLElement>(selector);
@@ -171,67 +153,83 @@ function coldIntentSelectors(
   }
 }
 
-function createColdRuntimeBridge(args: {
+type FullRuntimeArgs = {
   readonly frame: ColdSpacesShellProps['frame'];
+  readonly contact: ServerContact;
   readonly onLoaded: (slot: FullRuntimeSlot) => void;
-}) {
-  let pendingIntent: ColdSpacesIntent | null = null;
-  let prefetchRequested = false;
-  let loading = false;
-  let disposed = false;
+};
 
-  const activate = (): void => {
-    if (loading || disposed) return;
-    loading = true;
-    void fullRuntime
-      .load()
-      .then(async (mod) => {
-        if (disposed) return;
-        const intent = pendingIntent;
-        pendingIntent = null;
-        if (intent?.kind === 'tab') {
-          window.history.pushState(null, '', intent.href);
-        }
-        const coldActions = coldIntentSelectors(intent).map(replayColdAction);
-        const replay = (): void => {
-          if (disposed) return;
-          for (const act of coldActions) act();
-        };
-        await mod.prepareFullBrowserRuntime(http, args.frame);
-        if (disposed) return;
-        args.onLoaded({ component: mod.FullBrowserApp });
-        if (coldActions.length > 0) wallTimers.setTimeout(replay, 0);
-        if (prefetchRequested || intent !== null) dispatchPrefetchNow();
-      })
-      .catch((error: unknown) => {
-        loading = false;
-        const normalized =
-          error instanceof Error ? error : new Error(String(error));
-        document.dispatchEvent(
-          new CustomEvent('product-crash', { detail: normalized })
-        );
-      });
+function inLaterTurn(run: () => void): void {
+  wallTimers.setTimeout(run, 0);
+}
+
+function beginColdIntent(intent: ColdSpacesIntent): () => void {
+  if (intent.kind === 'tab') window.history.pushState(null, '', intent.href);
+  const actions = coldIntentSelectors(intent).map(replayColdAction);
+  return () => {
+    for (const act of actions) act();
   };
+}
 
+function reportCrash(error: unknown): void {
+  const detail = error instanceof Error ? error : new Error(String(error));
+  document.dispatchEvent(new CustomEvent('product-crash', { detail }));
+}
+
+function useFullRuntime(
+  args: FullRuntimeArgs
+): ColdRuntimeBridge<ColdSpacesIntent> {
+  let prefetchRequested = false;
+  const press = watchPress(window, inLaterTurn);
+  const bridge = createColdRuntimeBridge<
+    ColdSpacesIntent,
+    typeof import('./full-browser-runtime')
+  >({
+    load: () => fullRuntime.load(),
+    prepare: (mod) =>
+      mod.prepareFullBrowserRuntime(http, args.frame, args.contact.allowed),
+    finishLoading: (mod) => mod.loadAppAhead(),
+    beginIntent: beginColdIntent,
+    pressReleased: press.released,
+    show: (mod) => args.onLoaded({ component: mod.FullBrowserApp }),
+    shown: (acted) => {
+      press.stop();
+      if (prefetchRequested || acted) dispatchPrefetchNow();
+    },
+    later: inLaterTurn,
+    onError: reportCrash,
+  });
   const onPrefetchNow = (): void => {
     prefetchRequested = true;
-    activate();
+    args.contact.allow();
+    bridge.activate();
   };
+  const touched = { capture: true, passive: true, once: true };
   window.addEventListener('app:prefetch-now', onPrefetchNow);
   document.addEventListener('app:prefetch-now', onPrefetchNow);
-
+  window.addEventListener('pointerdown', args.contact.allow, touched);
+  window.addEventListener('keydown', args.contact.allow, touched);
   return {
-    activate,
-    setIntent: (intent: ColdSpacesIntent): void => {
-      pendingIntent = intent;
-      activate();
+    prepareAhead: bridge.prepareAhead,
+    activate: bridge.activate,
+    setIntent: (intent) => {
+      args.contact.allow();
+      bridge.setIntent(intent);
     },
-    dispose: (): void => {
-      disposed = true;
+    dispose: () => {
+      press.stop();
+      bridge.dispose();
       window.removeEventListener('app:prefetch-now', onPrefetchNow);
       document.removeEventListener('app:prefetch-now', onPrefetchNow);
+      window.removeEventListener('pointerdown', args.contact.allow, true);
+      window.removeEventListener('keydown', args.contact.allow, true);
     },
   };
+}
+
+function handleColdUsable(): void {
+  document.documentElement.dataset['appPrefetched'] ??= 'pending';
+  document.dispatchEvent(new CustomEvent('feedback:app-usable'));
 }
 
 function AppBoot(props: {
@@ -241,22 +239,35 @@ function AppBoot(props: {
   const coldEntry =
     window.location.pathname === '/' && !hasAnyPriorLocalDatabase();
   const [full, setFull] = createSignal<FullRuntimeSlot | null>(null);
-  const bridge = createColdRuntimeBridge({
+  const contact = createServerContact();
+  const bridge = useFullRuntime({
     frame: props.frame,
+    contact,
     onLoaded: (slot) => setFull(slot),
   });
-  if (!coldEntry) bridge.activate();
-  onCleanup(() => bridge.dispose());
-
-  const handleColdUsable = (): void => {
-    document.documentElement.dataset['appPrefetched'] ??= 'pending';
-    document.dispatchEvent(new CustomEvent('feedback:app-usable'));
+  const prepareAhead = (): void => {
+    document.dispatchEvent(new Event('app:warm-local-database'));
+    bridge.prepareAhead();
   };
+  const startUntouched = (): void => {
+    contact.allow();
+    bridge.activate();
+  };
+  if (!coldEntry) {
+    contact.allow();
+    bridge.activate();
+  }
+  onCleanup(() => bridge.dispose());
 
   return (
     <>
-      <Show when={coldEntry && full() === null}>
-        <AfterFirstScreenIdle timers={wallTimers} onDue={bridge.activate} />
+      <Show when={coldEntry}>
+        <AfterFirstScreenShown
+          timers={wallTimers}
+          frame={props.frame}
+          onDue={prepareAhead}
+        />
+        <AfterFirstScreenIdle timers={wallTimers} onDue={startUntouched} />
       </Show>
       <Show
         when={full()}
@@ -284,7 +295,12 @@ function AppBoot(props: {
 function renderAppBoot(container: HTMLElement): void {
   container.replaceChildren();
   const uiAgent = createAfterRevealLoader();
-  const frames = createBrowserAnimationFramePort();
+  const frames = createBrowserFramePort({
+    view: window,
+    timers: wallTimers,
+    now: wallClock.now,
+    monotonicNow: monotonicClock.now,
+  });
   const dispose = renderApplication(
     () => (
       <BrowserOpening root={container} timers={wallTimers} frames={frames}>
