@@ -1,5 +1,6 @@
 import { PlaySession } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import type {
   MatchmakingScreenViewProps,
   MultiplayerBoardSlot,
@@ -38,21 +39,22 @@ export function MatchmakingPrivateSetupView(
       target={props.target}
       stakes={props.stakes}
       title={props.title}
+      boardMenu={
+        <Show when={!props.boardPending}>
+          <MultiplayerCommandsControl
+            game={props.game}
+            stage={props.stage}
+            onMenu={props.onMenu}
+          />
+        </Show>
+      }
     >
       <PlaySession
         task="preparation"
         notices={props.notices}
         status={props.setup?.status ?? props.status}
-        commands={
-          <>
-            {props.setup?.actions}
-            <MultiplayerCommandsControl
-              game={props.game}
-              stage={props.stage}
-              onMenu={props.onMenu}
-            />
-          </>
-        }
+        seats={props.game.players}
+        commands={props.setup?.actions}
       >
         {props.board({ setup: props.setup?.board })}
       </PlaySession>

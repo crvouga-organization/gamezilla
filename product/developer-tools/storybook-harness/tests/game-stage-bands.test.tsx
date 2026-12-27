@@ -112,7 +112,6 @@ test('a crowded table is marked before its board and player rail arrive', () => 
         phase="active"
         canFlip={false}
         companion={null}
-        review={undefined}
         seats={4}
         commands={<button type="button">Resign</button>}
       >

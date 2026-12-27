@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
@@ -81,25 +84,31 @@ function SetupFeedback(props: {
       <Show
         when={props.setup.refusal()}
         fallback={
-          <Narrative
-            purpose="setup"
-            update="event"
-            testId={`${props.testId}-guidance`}
-            liveValue
-          >
-            {`${props.setup.instruction().text} ${props.setup.instruction().hint}`}
-          </Narrative>
+          <Show when={props.setup.instruction().text}>
+            <Narrative
+              purpose="annotation"
+              update="event"
+              testId={`${props.testId}-guidance`}
+              liveValue
+            >
+              {props.setup.instruction().text}
+            </Narrative>
+          </Show>
         }
       >
         {(reason) => (
           <BoardRefusal
-            reason={`${reason()} ${t`Choose another cell or rotate the ship, then try again.`}`}
+            reason={reason()}
             dataSet={{ testid: `${props.testId}-refusal` }}
           />
         )}
       </Show>
     </Show>
   );
+}
+
+function keyboardHelp(): string {
+  return t`Enter rotates a ship. Space selects it for a move or takes it off the board. Use arrows and Enter to move.`;
 }
 
 function SetupProgress(props: {
@@ -110,16 +119,28 @@ function SetupProgress(props: {
 }): JSX.Element {
   return (
     <Show when={!props.locked}>
-      <Section purpose="hint">
-        <Narrative
-          purpose="annotation"
-          update="event"
-          testId={`${props.testId}-progress`}
-          id={props.statusId}
+      <div class={styles['placementHeader']}>
+        <Section purpose="hint">
+          <Narrative
+            purpose="annotation"
+            update="event"
+            testId={`${props.testId}-progress`}
+            id={props.statusId}
+          >
+            <span class={`tabular-nums ${styles['progress']}`}>
+              {props.setup.status()}
+            </span>
+          </Narrative>
+        </Section>
+        <Details
+          purpose="help"
+          title={t`Fleet placement`}
+          toggleTestId={`${props.testId}-help`}
         >
-          <span class="tabular-nums">{props.setup.status()}</span>
-        </Narrative>
-      </Section>
+          <Narrative purpose="body">{props.setup.instruction().hint}</Narrative>
+          <Narrative purpose="body">{keyboardHelp()}</Narrative>
+        </Details>
+      </div>
     </Show>
   );
 }
@@ -221,7 +242,7 @@ export function Deployment(props: {
   return (
     <Section purpose="setup" testId={props.testId}>
       <Show when={!props.locked}>
-        <Supplement purpose="instruction">{t`Enter rotates a ship. Space selects it for a move or takes it off the board. Use arrows and Enter to move.`}</Supplement>
+        <Supplement purpose="instruction">{keyboardHelp()}</Supplement>
       </Show>
       <SetupLockedNotice locked={props.locked} testId={props.testId} />
       <div

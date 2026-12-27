@@ -40,6 +40,36 @@ export type MatchWorld = ServerWithRooms<MatchServices> & {
   readonly client: MatchParts['client'];
 };
 
+export async function advanceWithSearches(
+  world: MatchWorld,
+  ms: number
+): Promise<void> {
+  const { ledger, session, devices } = world;
+  let remaining = ms;
+  const steps = Math.ceil(ms / 10_000);
+  for (let i = 0; i < steps; i++) {
+    const step = ledger.known().searches.size
+      ? Math.min(10_000, remaining)
+      : remaining;
+    await session.advanceTime(step);
+    remaining -= step;
+    for (const [person, search] of ledger.known().searches) {
+      const now = session.ports.clock.now();
+      if (search.expires <= now || search.expires - now > 20_000) continue;
+      const device = present(deviceNamed(`${person}-phone`), 'search phone');
+      if (devices.isOnline(device))
+        devices.command(
+          device,
+          'renewOpponentSearch',
+          { searchId: search.id, spaceId: search.space },
+          { kind: 'renew' }
+        );
+    }
+    if (remaining <= 0) break;
+    await comeToRest(world);
+  }
+}
+
 export function findOpponent(
   { devices }: Pick<MatchWorld, 'devices'>,
   deviceId: string,

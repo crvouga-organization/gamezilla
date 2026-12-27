@@ -142,8 +142,9 @@ Not a fix: deleting or weakening an invariant, dropping a scenario, a command or
 
 ## Extending it
 
-- **A new game** takes part as soon as it is registered: table rules, matched play, live play and puzzles get their targets from the registry. Add an independent referee for its rules next to the others in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`; never call the production rules to judge themselves.
-- **A new target**: `systemTarget` (commands on a running system) or `propertyTarget` (one generated input) in the scenario package of its area, exported from `src/targets.ts`. Reuse the actions and reads of the harness package. Then `scenario record`. A new scenario package also needs its line in `scenario-groups.ts` and a `regression.test.ts` that hands its own folder to `regressionSuite`.
+- **Opponent searches** in `matches/search` cover lost replies, disconnects, late renewals and pairing at expiry. In `monitor-search.test.ts`, verify seat cleanup when a player leaves twice, leaves after pairing or stops or ends the space.
+- **New games** get table, match, live and puzzle targets from the registry. Add an independent referee to `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`. Never use production rules as the referee.
+- **New targets** use `systemTarget` for commands or `propertyTarget` for a generated input. Export from the area's `src/targets.ts`, reuse harness actions and reads, then run `scenario record`. Register new packages in `scenario-groups.ts` and pass their folder to `regressionSuite` in `regression.test.ts`.
 - **An invariant**: `contract` in the words of the product, `basis`, `severity`, and `timing`: `step` for always, `settled` for after recovery. Throw `BrokenContract(claim, evidence)`; only the claim enters the fingerprint. Prove that it can fail: add a planted defect to the package's `*-defects.ts`.
 - **A fault**: name the contract of the real infrastructure that allows it, its boundary and its level (`ordinary`, `harsh`, `extreme`). A fault that production cannot have finds defects that do not exist.
 - **Randomness and time** come from the target's session. Anything else shows up as `nondeterminism`.

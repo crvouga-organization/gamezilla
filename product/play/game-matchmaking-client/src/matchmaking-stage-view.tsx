@@ -6,10 +6,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-action';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
-import {
-  GameInformation,
-  PlaySession,
-} from '@product/game-ui-client/game-activity';
+import { PlaySession } from '@product/game-ui-client/game-activity';
 import {
   GameCommand,
   MatchDecisions,
@@ -23,7 +20,7 @@ import type {
   MultiplayerGameCommands,
   MultiplayerGameView,
 } from './multiplayer-game-view';
-import { MultiplayerMoveList } from './multiplayer-move-list';
+import { MatchMoveMenu } from './multiplayer-move-list';
 import {
   type MultiplayerPlaceFrame,
   MultiplayerStagePlace,
@@ -159,7 +156,7 @@ function SeatLeftActions(props: {
         intent="reclaim"
         run={props.match.commands.takeSeatBack}
         disabled={!props.match.canCommand}
-        label={<Trans>Take back my side</Trans>}
+        label={<Trans>Reclaim</Trans>}
         dataSet={{ testid: 'multiplayer-take-seat-back' }}
       />
       <GameCommand
@@ -192,7 +189,7 @@ function ClaimWinAction(props: {
         intent="claim-win"
         run={props.match.commands.claimWin}
         disabled={!props.match.canCommand}
-        label={<Trans>Claim the win</Trans>}
+        label={<Trans>Claim</Trans>}
         dataSet={{ testid: 'multiplayer-claim-win' }}
       />
     </Show>
@@ -215,7 +212,7 @@ function OfferDrawAction(props: {
     },
     labels: {
       get idle() {
-        return t`Offer a multiplayer draw`;
+        return t`Draw`;
       },
       get loading() {
         return t`Working…`;
@@ -229,6 +226,7 @@ function OfferDrawAction(props: {
     <Show when={props.match.game.draw === 'offer'}>
       <Action
         purpose="alternative"
+        task="draw"
         operation={offer}
         dataSet={{
           testid: props.more
@@ -287,12 +285,6 @@ function QuickCommands(props: QuickProps): JSX.Element {
   );
 }
 
-function allMovesLink(props: PlayProps) {
-  return (props.game.moves?.moves.length ?? 0) > 0
-    ? () => props.onMoves()
-    : undefined;
-}
-
 function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
   return (
     <TurnActions
@@ -309,7 +301,7 @@ function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
           draw: props.match.game.draw,
           leave: props.match.game.leave,
           canFlip: !!props.match.game.flip,
-          recorded: !!props.match.game.moves,
+          recorded: false,
           choosing: !!props.match.menuOpen,
         }}
         flip={
@@ -346,27 +338,6 @@ function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
   );
 }
 
-function MatchHistory(props: {
-  readonly match: Pick<PlayProps, 'game' | 'commands' | 'onMoves'>;
-}): JSX.Element {
-  return (
-    <Show when={props.match.game.moves}>
-      {(moves) => (
-        <GameInformation topic="match-moves">
-          <MultiplayerMoveList
-            moves={moves()}
-            perTurn={props.match.game.players}
-            onChoose={(ply) => {
-              props.match.commands.chooseMove(ply);
-              props.match.onMoves();
-            }}
-          />
-        </GameInformation>
-      )}
-    </Show>
-  );
-}
-
 export function MatchmakingStageView(props: PlayProps): JSX.Element {
   const device = useSpaceSessionStatus();
   return (
@@ -377,6 +348,7 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
       target={props.target}
       stakes={props.stakes}
       title={props.title}
+      boardMenu={<MatchMoveMenu match={props} />}
     >
       <PlaySession
         task="match"
@@ -384,11 +356,9 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
         seats={props.game.players}
         notices={props.notices}
         status={device?.readOnly ? undefined : props.status}
-        review={device?.readOnly ? undefined : allMovesLink(props)}
         commands={
           device?.readOnly ? undefined : <MatchCommandBar match={props} />
         }
-        history={props.movesOpen ? undefined : <MatchHistory match={props} />}
       >
         {props.board({ feedback: props.actionFeedback })}
       </PlaySession>

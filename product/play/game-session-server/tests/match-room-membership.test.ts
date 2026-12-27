@@ -146,10 +146,12 @@ test('match-room-membership skips aborted and deleted games while disconnecting 
       createId: () => `id-${++seq}`,
       registry,
     });
-    expect(result.processed).toBe(MEMBERSHIP_CASES.length);
-    expect(disconnects).toEqual([
-      { topic: matchRoomTopic('game-ongoing'), identity: 'guest-3' },
+    expect(result.processed).toBe(MEMBERSHIP_CASES.length * 2);
+    expect(
+      disconnects.toSorted((a, b) => a.topic.localeCompare(b.topic))
+    ).toEqual([
       { topic: matchRoomTopic('game-finished'), identity: null },
+      { topic: matchRoomTopic('game-ongoing'), identity: 'guest-3' },
     ]);
   } finally {
     await db.disconnect();

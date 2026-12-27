@@ -2,10 +2,7 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
-import {
-  GameInformation,
-  PlaySession,
-} from '@product/game-ui-client/game-activity';
+import { PlaySession } from '@product/game-ui-client/game-activity';
 import { GameCommand, TurnActions } from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
@@ -15,7 +12,7 @@ import type {
   MultiplayerGameCommands,
   MultiplayerGameView,
 } from './multiplayer-game-view';
-import { MultiplayerMoveList } from './multiplayer-move-list';
+import { MatchMoveMenu } from './multiplayer-move-list';
 import {
   type MultiplayerPlaceFrame,
   MultiplayerStagePlace,
@@ -251,6 +248,7 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
       target={props.target}
       stakes={props.stakes}
       title={props.title}
+      boardMenu={<MatchMoveMenu match={props} />}
     >
       <PlaySession
         task="match-result"
@@ -279,22 +277,6 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
             <Review match={props} />
             <Flip match={props} />
           </TurnActions>
-        }
-        history={
-          <Show when={!props.movesOpen && props.game.moves}>
-            {(moves) => (
-              <GameInformation topic="match-moves">
-                <MultiplayerMoveList
-                  moves={moves()}
-                  perTurn={props.game.players}
-                  onChoose={(ply) => {
-                    props.commands.chooseMove(ply);
-                    props.onMoves();
-                  }}
-                />
-              </GameInformation>
-            )}
-          </Show>
         }
       >
         {props.board({})}

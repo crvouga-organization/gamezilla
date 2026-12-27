@@ -54,8 +54,11 @@ export async function expectQuoridorWallPreview(
   const bar = canvasElement.querySelector('[data-preview-wall]');
   if (!bar) throw new Error('The proposed wall is not drawn');
   const style = view.getComputedStyle(bar, '::after');
-  const long = Math.max(parseFloat(style.width), parseFloat(style.height));
-  await expect(long).toBeGreaterThan(bar.getBoundingClientRect().width * 2);
+  const axis =
+    bar.getAttribute('data-preview-wall') === 'v' ? 'height' : 'width';
+  await expect(parseFloat(style[axis])).toBeGreaterThan(
+    bar.getBoundingClientRect()[axis] * 2
+  );
 }
 
 const BOARD = 'game-session-board';

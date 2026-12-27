@@ -17,7 +17,7 @@ import { isUnfinished, truthOf } from './game-ledger';
 import { deliveryDoubts } from './notices';
 import { acceptEachOther, ratingIn } from './pairing';
 import { DEVICES, deviceNamed, spaceOf } from './people';
-import type { MatchWorld } from './world';
+import { advanceWithSearches, type MatchWorld } from './world';
 
 const STEP_MS = 15_000;
 const LEAST_STEPS = 6;
@@ -28,7 +28,7 @@ const WAITED_LONG_MS = 60_000;
 const QUIET_MS = 45_000;
 
 async function pass(world: MatchWorld, ms: number): Promise<void> {
-  await world.session.advanceTime(ms);
+  await advanceWithSearches(world, ms);
   await comeToRest(world);
 }
 

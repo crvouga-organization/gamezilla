@@ -21,6 +21,8 @@ type Search = {
   readonly id: string;
   readonly choice: string;
   readonly sinceMs: number;
+  readonly expires: number;
+  readonly space: string;
 };
 
 export type Rating = {
@@ -192,7 +194,7 @@ export async function readFacts(tx: SqlTx): Promise<Facts> {
   );
   const projections = await tx.query(sql<Projection>`
     SELECT owner_id AS person, search_id AS id, time_control AS choice,
-           joined_at_ms AS "sinceMs", standing, match_id AS "match"
+           joined_at_ms AS "sinceMs", space_id AS space, lease_until_ms AS expires, standing, match_id AS "match"
       FROM chess_opponent_searches
      WHERE deleted_at IS NULL`);
   const playing = await tx.query(sql<{ person: string; game: string | null }>`
@@ -216,9 +218,9 @@ export async function readFacts(tx: SqlTx): Promise<Facts> {
     searches: new Map(
       projections
         .filter((row) => row.standing === 'waiting')
-        .map(({ person, id, choice, sinceMs }) => [
+        .map(({ person, id, choice, sinceMs, space, expires }) => [
           person,
-          { id, choice, sinceMs },
+          { id, choice, sinceMs, space, expires },
         ])
     ),
     playing: new Map(playing.map(({ person, game }) => [person, game ?? ''])),

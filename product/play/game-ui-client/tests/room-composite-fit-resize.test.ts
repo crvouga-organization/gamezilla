@@ -505,6 +505,6 @@ test('command-bar measuring isolates layout and style to avoid full-document ref
     'utf8'
   );
   expect(css).toMatch(
-    /\.row\[data-measuring="true"\]\s*\{\s*contain:\s*layout style;/
+    /\[data-command-part="row"\]\[data-measuring="true"\]\s*\{\s*contain:\s*layout style;/
   );
 });

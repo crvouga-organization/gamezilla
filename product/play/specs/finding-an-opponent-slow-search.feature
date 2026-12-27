@@ -1,6 +1,6 @@
 @domain:play
 Feature: Make use of a slow search for an opponent
-  When few people are looking for the game Alice chose, she wants to know why she waits and what she can do meanwhile, so waiting never feels like wasted time. Nothing offered here ends her search unless she picks another clock herself.
+  The board stays ready while Alice waits. She can switch to a clock where another player is waiting.
 
   Rule: A search that has gone on for 30 seconds says why it is slow
 
@@ -19,32 +19,6 @@ Feature: Make use of a slow search for an opponent
       Given Alice is the only person seeking an opponent for the game at 5+0
       When 5 seconds pass
       Then Alice is told her game starts as soon as an opponent is found
-
-  Rule: A person may play a practice game while their search goes on
-    No counter-example: practicing never pauses, restarts or ends a search.
-
-    Scenario: Alice practices while she waits
-      Given Alice is seeking an opponent for the game at 5+0
-      When Alice starts a practice game
-      Then Alice sees it is her turn in the practice game
-      And Alice is still waiting with her same search
-
-    Scenario: Alice stops practicing
-      Given Alice is seeking an opponent for the game at 5+0
-      And Alice has started a practice game
-      When Alice stops practicing
-      Then Alice sees no practice game
-      And Alice is still waiting with her same search
-
-  Rule: A practice game gives way to the matched game
-    No counter-example: a matched game never waits for a practice game to finish.
-
-    Scenario: An opponent is found while Alice practices
-      Given Alice and Bob are seeking an opponent for the game at 5+0
-      And Alice has started a practice game
-      When they are paired
-      Then Alice and Bob receive the same new game on opposite sides
-      And Alice sees no practice game
 
   Rule: Another clock is offered only where somebody is waiting now
 

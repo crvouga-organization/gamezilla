@@ -401,7 +401,6 @@ function useMatchContent(props: ScreenProps) {
     active: () => screen.stage() === 'searching',
     gameId: () => screen.search()?.gameId ?? null,
     rawTimeControl: () => data.search()?.time_control,
-    searchId: () => data.search()?.search_id ?? null,
     own: () => sync.status().online && screen.search()?.watching !== true,
     searchAt: (timeControl) =>
       controls.searchAt(timeControl, stakesOf(data.search() ?? {})),
@@ -463,6 +462,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         goal={screen.goal()}
         stage={screen.stage()}
         onLeave={props.onLeave}
+        onCancelSearch={content.navigation.back}
         denial={screen.denial()}
         error={controls.error()}
         online={sync.status().online}

@@ -194,7 +194,7 @@ function handInstruction(
   if (!props.interactive || props.hand === null) return undefined;
   if (decodeHearts(props.position)?.phase !== 'play') return undefined;
   return confirming
-    ? t`Your turn. Pick a card, then tap its place on the table.`
+    ? t`Your turn. Choose a card.`
     : t`Your turn. Play any card.`;
 }
 
@@ -223,7 +223,7 @@ function playAction(
     status:
       picked === null
         ? t`Choose a card to play.`
-        : t`${cardName(picked)} chosen. Tap its place on the table to play it.`,
+        : t`${cardName(picked)} chosen.`,
     enabled: picked !== null,
     testId: `${props.testId}-play`,
     onActivate: onPlay,

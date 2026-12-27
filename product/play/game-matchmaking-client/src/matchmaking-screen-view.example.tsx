@@ -163,13 +163,22 @@ type StorySeatProps = {
   readonly watching?: boolean | undefined;
   readonly offline?: boolean | undefined;
   readonly lowClock?: boolean | undefined;
+  readonly opening: boolean;
   readonly deciding: boolean;
 };
+function storyClock(opening: boolean, local: boolean, low: boolean) {
+  if (opening) return { remaining: '5:00', duration: '5 minutes' };
+  if (!local) return { remaining: '4:12', duration: '4 minutes 12 seconds' };
+  return low
+    ? { remaining: '0:09', duration: '9 seconds' }
+    : { remaining: '3:47', duration: '3 minutes 47 seconds' };
+}
 function StorySeat(props: StorySeatProps): JSX.Element {
   const local = () => props.side === 'white';
   const who = () => (local() ? 'alice' : 'bob');
   const sideName = () => (local() ? 'Red' : 'Yellow');
   const low = () => local() && props.lowClock === true;
+  const clock = () => storyClock(props.opening, local(), low());
   const active = () => props.deciding && !props.offline;
   return (
     <Player
@@ -180,7 +189,7 @@ function StorySeat(props: StorySeatProps): JSX.Element {
       identity={{ gameId: games.connectFour, side: props.side }}
       sideName={sideName()}
       portrait={<StoryAvatar who={who()} purpose="seat" />}
-      name={local() ? `${props.ownName ?? 'alice'} (1500)` : 'Bob (1487)'}
+      name={local() ? `${props.ownName ?? 'River'} (1500)` : 'Bob (1487)'}
       identification={undefined}
       relationship={<StoryRelationship playing={local() && !props.watching} />}
       facts={
@@ -206,24 +215,19 @@ function StorySeat(props: StorySeatProps): JSX.Element {
           side={props.side}
           running={active()}
           low={low()}
-          remaining={local() ? (low() ? '0:09' : '3:47') : '4:12'}
-          duration={
-            local()
-              ? low()
-                ? '9 seconds'
-                : '3 minutes 47 seconds'
-              : '4 minutes 12 seconds'
-          }
+          remaining={clock().remaining}
+          duration={clock().duration}
         />
       }
     />
   );
 }
 
-export function StoryStage(props: {
+type StoryStageProps = {
   readonly setupWaiting?: boolean | undefined;
   readonly moves?: readonly number[] | undefined;
   readonly onDrop?: ((column: number) => void) | undefined;
+  readonly reveal?: boolean | undefined;
   readonly shown?: number | undefined;
   readonly active: boolean;
   readonly ownName?: string | undefined;
@@ -235,17 +239,24 @@ export function StoryStage(props: {
   readonly lowClock?: boolean | undefined;
   readonly preparation?: JSX.Element;
   readonly feedback?: JSX.Element;
-}): JSX.Element {
+};
+export function StoryStage(props: StoryStageProps): JSX.Element {
   const drops = () =>
     props.moves ?? DROPS.slice(0, props.shown ?? DROPS.length);
   return (
     <Playfield
       source="match"
+      versus={
+        props.reveal && props.active
+          ? { id: 'opening', names: [props.ownName ?? 'River', 'Bob'] }
+          : undefined
+      }
       participants={2}
       feedback={props.feedback}
       players={
         <Players scope="match">
           <StorySeat
+            opening={drops().length === 0}
             setupWaiting={props.setupWaiting}
             side="white"
             ownName={props.ownName}
@@ -255,6 +266,7 @@ export function StoryStage(props: {
             deciding={props.active && !props.theirTurn}
           />
           <StorySeat
+            opening={drops().length === 0}
             setupWaiting={props.setupWaiting}
             side="black"
             deciding={props.theirTurn === true}
@@ -397,6 +409,7 @@ export function StoryPlaces(
       goal={props.goal}
       stage={props.stage}
       onLeave={props.onLeave}
+      onCancelSearch={props.onLeave}
       denial={props.denial}
       commandDenial={props.commandDenial}
       error={props.error}
@@ -443,10 +456,10 @@ export function StoryPlaces(
 
 export type StorySlots = {
   readonly gameId?: string;
+  readonly reveal?: boolean | undefined;
   readonly shown?: number;
   readonly ownName?: string;
   readonly watching?: boolean;
-  readonly practiced?: readonly number[];
   readonly offline?: boolean;
   readonly announcement?: {
     readonly title: string;
@@ -470,18 +483,13 @@ export function renderStory(slots: StorySlots = {}) {
         }}
         searchBoard={
           args.searchBoard ?? {
-            board: (
-              <ConnectFourStoryBoard
-                moves={slots.practiced ?? []}
-                interactive={slots.practiced !== undefined}
-              />
-            ),
-            live: slots.practiced !== undefined,
+            board: <ConnectFourStoryBoard moves={[]} interactive={false} />,
           }
         }
         board={(stage) => (
           <StoryStage
             setupWaiting={slots.setup ? !slots.setup.choosing : undefined}
+            reveal={slots.reveal}
             shown={slots.shown}
             ownName={slots.ownName}
             watching={slots.watching}

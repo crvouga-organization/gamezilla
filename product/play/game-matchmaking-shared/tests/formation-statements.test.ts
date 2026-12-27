@@ -33,6 +33,7 @@ import {
 } from '@product/game-matchmaking-shared/match-handoff';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { countingRules } from './counting-rules';
 
 function game(id: string, unprefixed: boolean): RegisteredTurnGame {
@@ -58,6 +59,7 @@ const rules = createTurnGames([game('first', true), game('second', false)]);
 
 const TABLES = [
   ...MULTIPLAYER_TABLES,
+  ...SPACES_TABLES,
   friendsBlocks,
   authExternalAccounts,
   matchmakingActivePartitions,
@@ -68,6 +70,14 @@ const TABLES = [
   matchmakingWaiting,
 ];
 
+async function seedLease(db: SqlTx, owner: string, search: string) {
+  await db.run(
+    sql`INSERT INTO spaces (id,host_member_id) VALUES (${owner},${owner})`
+  );
+  await db.run(sql`INSERT INTO chess_opponent_searches (id,owner_id,search_id,space_id,lease_until_ms,standing)
+    VALUES (${owner},${owner},${search},${owner},${ports.nowMs + 30000},'waiting')`);
+}
+
 async function seedWaiting(
   db: SqlClient,
   waitingPools: readonly string[]
@@ -75,6 +85,7 @@ async function seedWaiting(
   for (const [index, signature] of waitingPools.entries()) {
     const owner = `waiting-${String(index)}`;
     const searchId = `search-${owner}`;
+    await seedLease(db, owner, searchId);
     await db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
       VALUES (${owner}, ${searchId}, ${true})`);
     await db.run(sql`INSERT INTO matchmaking_waiting (id, owner_id, partition_signature, group_size, joined_at, data, formulas)
@@ -245,6 +256,7 @@ test.each([
           await pass.db.run(sql`INSERT INTO auth_external_accounts (id,user_id,provider,external_id)
           VALUES (${owner},${owner},'idp',${`synthetic-monitor:${owner}`})`);
         const searchId = `search-${owner}`;
+        await seedLease(pass.db, owner, searchId);
         await pass.db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
         VALUES (${owner}, ${searchId}, ${true})`);
         await pass.db.run(sql`INSERT INTO matchmaking_waiting (id, owner_id, partition_signature, group_size, joined_at, accepted_order, data, formulas)
