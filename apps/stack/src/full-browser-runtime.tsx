@@ -52,6 +52,10 @@ const appSubs = deferredModule(() =>
   })
 );
 
+export function loadAppAhead(): Promise<void> {
+  return appSubs.load().then(() => undefined);
+}
+
 onAppGamePluginsLoaded(() => {
   void appSubs.peek()?.loadBootGamePlugins();
 });
@@ -68,17 +72,23 @@ const runtimeHolder: {
 
 export function prepareFullBrowserRuntime(
   http: BrowserHttpTransport,
-  frame?: AnimationFramePort | undefined
+  frame?: AnimationFramePort | undefined,
+  serverAllowed?: Promise<void> | undefined
 ): Promise<void> {
   if (runtimeHolder.current !== undefined) return Promise.resolve();
-  return (runtimeHolder.preparing ??= startRuntime(http, frame).finally(() => {
+  return (runtimeHolder.preparing ??= startRuntime(
+    http,
+    frame,
+    serverAllowed
+  ).finally(() => {
     delete runtimeHolder.preparing;
   }));
 }
 
 async function startRuntime(
   http: BrowserHttpTransport,
-  frame?: AnimationFramePort
+  frame?: AnimationFramePort,
+  serverAllowed?: Promise<void>
 ) {
   let offline: ReturnType<typeof wallOfflineNetworkController> | undefined;
   const sync = browserSyncFetch(http.fetch);
@@ -91,6 +101,7 @@ async function startRuntime(
         room: wallSpaceRoomTransport(http.fetch),
         offline: created,
         ...(frame === undefined ? {} : { frame }),
+        ...(serverAllowed === undefined ? {} : { serverAllowed }),
       });
     },
     createClient: (env) => {
