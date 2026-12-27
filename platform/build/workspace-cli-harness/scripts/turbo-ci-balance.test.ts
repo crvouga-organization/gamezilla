@@ -352,3 +352,42 @@ test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap 
       .sort()
   ).toEqual([...allIds].sort());
 });
+
+test('the shard holding the shared type check takes no long suite in any round', () => {
+  const sharedCheck = '@platform/a11y-shared#tc';
+  const suites = Array.from(
+    { length: 35 },
+    (_, i) => `@product/suite-${String(i)}-harness#test`
+  );
+  const lints = Array.from(
+    { length: 200 },
+    (_, i) => `@product/cheap-${String(i)}-shared#lint`
+  );
+  const allIds = [sharedCheck, ...suites, ...lints];
+  const tasks = allIds.map((taskId) => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+    directory: 'product/play/x',
+    dependencies: [],
+  }));
+  const costs = {
+    [sharedCheck]: 194,
+    ...Object.fromEntries(suites.map((taskId) => [taskId, 55])),
+  };
+  const shards = Array.from({ length: 12 }, (_, i) =>
+    partitionPrTasks(tasks, { index: i + 1, total: 12 }, costs)
+  );
+  const holder = shardWith(shards, sharedCheck);
+  expect(holder?.filter((task) => suites.includes(task.taskId))).toEqual([]);
+  for (const shard of shards)
+    expect(
+      shard.filter((task) => suites.includes(task.taskId)).length
+    ).toBeLessThanOrEqual(4);
+  expect(
+    shards
+      .flat()
+      .map((task) => task.taskId)
+      .sort()
+  ).toEqual([...allIds].sort());
+});

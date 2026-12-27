@@ -178,11 +178,16 @@ function balancedRunner(loads: readonly number[]) {
     lints: new Set<number>(),
   };
   const chooseRunner = runnerForTask(loads);
+  const typeCheckRunners = new Set<number>();
   return (task: DryRunTask, cost: number): number => {
     const assigned = assignedRunnerSet(task, cost, loads.length, sets);
     const target = chooseRunner(task, assigned);
     if (loads.length >= 4 && reservesSuiteSlot(task))
       reserveRunner(sets.longTests, target, loads.length);
+    if (heavyTypeCheck(task, cost) && typeCheckRunners.size < loads.length / 4)
+      typeCheckRunners.add(target);
+    if (loads.length >= 4)
+      for (const runner of typeCheckRunners) sets.longTests.add(runner);
     return target;
   };
 }
