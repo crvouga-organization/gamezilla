@@ -3,6 +3,10 @@ import type {
   SpaceFeedProjector,
 } from '@product/spaces-shared/space-feed';
 import {
+  SpaceSeatJoined,
+  SpaceSeatLeft,
+} from '@product/spaces-shared/space-members-messages';
+import {
   GameSessionProgressed,
   GameSessionsChanged,
 } from './game-session-commands';
@@ -43,29 +47,35 @@ function sameParticipant(
   return a.kind === b.kind && a.person === b.person;
 }
 
+function seatChange(
+  before: GameSessionParticipant | null,
+  now: GameSessionParticipant,
+  { creator, actorId }: { creator: string; actorId: string | null }
+): SpaceFeedEvent | null {
+  if (now.kind === 'invitation')
+    return { kind: 'game-invited', personId: now.person, byId: actorId };
+  if (before === null) return null;
+  if (now.kind === 'person' && now.person !== creator)
+    return { kind: 'game-seated', personId: now.person };
+  const invited = before.kind === 'invitation' ? before.person : null;
+  return now.kind === 'open' && invited !== null && invited === actorId
+    ? { kind: 'game-invitation-declined', personId: invited }
+    : null;
+}
+
 function seatChanges(
   before: GameSession | null,
   after: GameSession,
   actorId: string | null
 ): readonly SpaceFeedEvent[] {
-  const events: SpaceFeedEvent[] = [];
-  for (const side of after.sides) {
-    const now = after[side];
-    if (before !== null && sameParticipant(before[side], now)) continue;
-    if (now.kind === 'invitation')
-      events.push({
-        kind: 'game-invited',
-        personId: now.person,
-        byId: actorId,
-      });
-    else if (
-      before !== null &&
-      now.kind === 'person' &&
-      now.person !== after.creator
-    )
-      events.push({ kind: 'game-seated', personId: now.person });
-  }
-  return events;
+  return after.sides.flatMap((side) => {
+    const previous = before?.[side] ?? null;
+    if (previous !== null && sameParticipant(previous, after[side])) return [];
+    return (
+      seatChange(previous, after[side], { creator: after.creator, actorId }) ??
+      []
+    );
+  });
 }
 
 function readyChanges(
@@ -216,12 +226,38 @@ function rematchChange(
   return [];
 }
 
+export function declinedGameInvitations(
+  events: readonly SpaceFeedEvent[]
+): readonly string[] {
+  let declined: readonly string[] = [];
+  for (const event of events) {
+    if (event.kind === 'game-created') declined = [];
+    else if (event.kind === 'game-invitation-declined')
+      declined = [
+        ...declined.filter((id) => id !== event.personId),
+        event.personId,
+      ];
+    else if (event.kind === 'game-invited' || event.kind === 'game-seated')
+      declined = declined.filter((id) => id !== event.personId);
+  }
+  return declined;
+}
+
 export const gameSessionFeedProjector: SpaceFeedProjector = () => {
   let games: GameSessions = EMPTY_GAME_SESSIONS;
   let withdrawal: GameSessionWithdrawal | null = null;
   let rematch: GameSessionRematch | null = null;
+  let departed: string | null = null;
   return ({ event, actor }) => {
     const before = games.current;
+    if (SpaceSeatLeft.is(event)) {
+      departed = event.payload.memberId;
+      return [];
+    }
+    if (SpaceSeatJoined.is(event)) {
+      departed = null;
+      return [];
+    }
     if (GameSessionWithdrew.is(event)) {
       withdrawal = event.payload;
       return [];
@@ -236,6 +272,12 @@ export const gameSessionFeedProjector: SpaceFeedProjector = () => {
     else if (GameSessionProgressed.is(event))
       games = progressedGameSessions(games, event.payload);
     else return [];
-    return story(before, games.current, actor?.id ?? null, withdrawal);
+    const told = story(before, games.current, actor?.id ?? null, withdrawal);
+    const leaver = departed;
+    departed = null;
+    return told.filter(
+      (each) =>
+        each.kind !== 'game-invitation-declined' || each.personId !== leaver
+    );
   };
 };

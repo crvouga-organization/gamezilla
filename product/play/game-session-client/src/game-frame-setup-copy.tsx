@@ -5,7 +5,8 @@ import type { FrameViewerRole } from './game-frame-viewer';
 export function frameViewerNotice(
   role: FrameViewerRole,
   openSeats: number,
-  paired = false
+  paired = false,
+  invitedSeats = 0
 ): string | null {
   switch (role) {
     case 'host':
@@ -18,6 +19,8 @@ export function frameViewerNotice(
     case 'watcher':
       if (paired)
         return t`Seats are reserved for the paired players. You can watch.`;
+      if (openSeats === 0 && invitedSeats > 0)
+        return t`You'll watch unless a seat opens.`;
       return openSeats === 0
         ? t`All seats are taken. You'll watch.`
         : t`You're watching this game.`;

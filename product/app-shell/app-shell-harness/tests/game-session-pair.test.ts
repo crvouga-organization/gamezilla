@@ -33,7 +33,10 @@ function pairDriver(actor: 'alice' | 'bob', state: PairState): Driver {
       scroll: unused,
       wait: unused,
       isVisible: async () => true,
-      text: async () => 'TotalDonkey649',
+      text: async () => {
+        if (id !== 'game-session-ready') return 'TotalDonkey649';
+        return state.ready.has(actor) ? "I'm not ready" : "I'm ready";
+      },
       tap: async () => {
         if (id !== 'game-session-ready') return;
         if (actor === 'alice' && !state.accepted)

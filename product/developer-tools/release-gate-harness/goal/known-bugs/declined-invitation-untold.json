@@ -1,0 +1,4 @@
+{
+  "summary": "A host was never told that a friend declined their invitation.",
+  "regressionTest": "product/play/game-session-client/tests/friend-invitation-answers.test.tsx"
+}

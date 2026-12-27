@@ -219,11 +219,19 @@ export function expectBlackNamed(name: string): (ui: Driver) => Promise<void> {
     });
 }
 
+async function readinessGiven(ui: Driver): Promise<boolean> {
+  const readiness = ui.get('game-session-ready');
+  if (!(await readiness.isVisible()))
+    return ui.get('game-session-start').isVisible();
+  return (await readiness.text())?.includes("I'm not ready") === true;
+}
+
 export async function becomeReady(ui: Driver): Promise<void> {
   await openGameSessionJourney(ui);
   await ui.get('game-session-black-invited').expect.hidden({
     timeoutMs: JOURNEY_WAIT_MS,
   });
+  if (await readinessGiven(ui)) return;
   await tap(ui, 'game-session-ready');
   await ui.get('game-session-ready').expect.text("I'm not ready", {
     exact: false,

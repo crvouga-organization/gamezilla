@@ -39,9 +39,10 @@ const commands = {
 } as const satisfies Record<string, Plan>;
 
 type Request =
-  | { intent: keyof typeof commands }
+  | { intent: Exclude<keyof typeof commands, 'open-table'> }
   | { intent: 'find-opponent'; rematchOffered: boolean }
-  | { intent: 'readiness'; ready: boolean }
+  | { intent: 'readiness'; ready: boolean; quiet?: boolean | undefined }
+  | { intent: 'open-table'; quiet?: boolean | undefined }
   | { intent: 'rematch' | 'new-game'; cancelled: boolean };
 
 function gameCommandPolicy(request: Request): Plan {
@@ -53,7 +54,9 @@ function gameCommandPolicy(request: Request): Plan {
         task: 'opponent',
       };
     case 'readiness':
-      return { scope: 'lobby', primary: !request.ready };
+      return { scope: 'lobby', primary: !request.ready && !request.quiet };
+    case 'open-table':
+      return { scope: 'lobby', primary: !request.quiet };
     case 'rematch':
       return {
         scope: 'task',

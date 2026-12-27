@@ -131,8 +131,14 @@ export type FrameStart = {
   readonly canStart: boolean;
 };
 
+export type FrameDecline = {
+  readonly person: string;
+  readonly plainName: string;
+};
+
 export type FrameSetup = {
   readonly viewerNotice: string | null;
+  readonly declined?: readonly FrameDecline[] | undefined;
   readonly takeSeat: GameSide | null;
   readonly seats: readonly FrameSetupSeat[];
   readonly options: FrameOptions | null;

@@ -36,6 +36,7 @@ export type SpaceFeedEvent =
       readonly personId: string;
       readonly byId: string | null;
     }
+  | { readonly kind: 'game-invitation-declined'; readonly personId: string }
   | { readonly kind: 'game-seated'; readonly personId: string }
   | {
       readonly kind: 'game-ready';

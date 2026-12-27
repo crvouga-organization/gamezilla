@@ -1,4 +1,5 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
 import {
@@ -10,6 +11,7 @@ import { useOfferGameInvites } from '@product/spaces-client/space-management-con
 import type { JSX } from '@solidjs/web';
 import {
   createMemo,
+  createSignal,
   merge,
   onSettled,
   Show,
@@ -18,6 +20,7 @@ import {
 } from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';
 import { setupTimeControl } from './game-frame-status-view';
+import type { FrameSetup } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { entryConnection, useBotSettings } from './play-bots-entry-view';
 import { BotStartDock, PlayBotsSetupPlace } from './play-bots-setup-view';
@@ -31,6 +34,20 @@ import {
   useFriendSettings,
 } from './play-setup-entry';
 import { SetupTerms } from './session-setup-terms';
+
+function useSeatInvitation(draft: () => { readonly setup: FrameSetup } | null) {
+  const [side, open] = createSignal<GameSide | null>(null);
+  const invite = () => {
+    const seat = draft()?.setup.seats.find(
+      (each) =>
+        each.holder.kind === 'open' &&
+        !each.reserved &&
+        each.choices?.invitees != null
+    );
+    return seat && (() => open(seat.side));
+  };
+  return { invite, sheet: { side, open } };
+}
 
 function useSessionSetup(props: { session: FramePlaceProps }) {
   const gameName = useSetupGameName();
@@ -77,14 +94,22 @@ function useSessionSetup(props: { session: FramePlaceProps }) {
           : session.onChoose(input),
     });
   });
-  return { gameName, bots, bot, friend, table, friends };
+  return {
+    gameName,
+    bots,
+    bot,
+    friend,
+    table,
+    friends,
+    ...useSeatInvitation(() => (table() ? null : friends())),
+  };
 }
 
 type SetupState = ReturnType<typeof useSessionSetup>;
 
 function setupDock(
   props: { session: FramePlaceProps },
-  { table, bots, bot, friend }: SetupState
+  { table, bots, bot, friend, invite }: SetupState
 ) {
   return (
     <Show
@@ -98,6 +123,7 @@ function setupDock(
                 session={props.session}
                 settings={friend.settings()}
                 local={friend.local()}
+                invite={invite()}
               />
             }
           >
@@ -117,12 +143,14 @@ function setupDock(
 
 function setupBody(
   props: { session: FramePlaceProps },
-  { table, friends, bots, bot, friend }: SetupState
+  { table, friends, bots, bot, friend, sheet }: SetupState
 ) {
   return (
     <>
       <Show when={friends()}>
-        {(players) => <PlayFriendSetupPlace session={players()} />}
+        {(players) => (
+          <PlayFriendSetupPlace session={players()} sheet={sheet} />
+        )}
       </Show>
       <Show
         when={table()}

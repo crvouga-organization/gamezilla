@@ -436,11 +436,9 @@ describe('the confirmation', () => {
     expect(view.queryByTestId(`game-session-resign`)).toBeNull();
     expect(view.queryAllByRole('dialog').length).toBeGreaterThan(0);
     acknowledge();
-    const done = await view.findByTestId(`game-session-resign-done`);
-    expect(view.getByText('Game finished')).toBeInTheDocument();
-    fireEvent.click(done);
+    const outcome = await view.findByRole('dialog', { name: 'Game over' });
     expect(view.queryByTestId(`game-session-resign-done`)).toBeNull();
-    const outcome = view.getByRole('dialog', { name: 'Game over' });
+    expect(view.queryByTestId(`game-session-resign-confirm`)).toBeNull();
     expect(
       outcome.contains(view.getByTestId('game-session-result-headline'))
     ).toBe(true);
