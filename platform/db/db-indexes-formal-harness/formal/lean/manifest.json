@@ -148,9 +148,30 @@
       "file": "indexproofs/settle.lean",
       "class": "lemma",
       "claim": "The narrowest-first visit order that the redundancy theorem assumes exists for every pool of indexes, so the theorem is not vacuous."
+    },
+    {
+      "id": "IDX-LEAN-22",
+      "name": "indexproofs.gate_no_schema_cover",
+      "file": "indexproofs/gate.lean",
+      "class": "no-junk",
+      "claim": "No surviving candidate is prefix-covered by a valid schema index on the same table with a serving predicate."
+    },
+    {
+      "id": "IDX-LEAN-23",
+      "name": "indexproofs.gate_no_planned_cover",
+      "file": "indexproofs/gate.lean",
+      "class": "no-junk",
+      "claim": "No distinct named pair in the final desired set has one key prefix-covered by the other. Equal keys with equivalent predicates retain a single representative."
+    },
+    {
+      "id": "IDX-LEAN-24",
+      "name": "indexproofs.gate_removed_covered",
+      "file": "indexproofs/gate.lean",
+      "class": "coverage",
+      "claim": "For distinct planned names, each removed candidate is prefix-covered by a schema index or a survivor of the gate. By serves_of_prefix that index serves every lookup the candidate served."
     }
   ],
-  "conformance": "indexproofs/vectors.lean enumerates every access path over three columns with up to two equality columns, three range columns and two order columns, and every index of up to three columns over four, and the TypeScript test checks generateCandidates, keyServes and predicateServes agree with the Lean definitions on all of them. It also enumerates every pair of indexes of up to three columns over three with three predicates, and every catalogue of one keeper and two leftovers of up to two columns over three, and the test checks prefixCovers, compareNarrowestFirst, shadowsKeptIndex and isOwnedRedundant agree with the Lean definitions on all of them.",
+  "conformance": "indexproofs/vectors.lean enumerates every access path over three columns with up to two equality columns, three range columns and two order columns, and every index of up to three columns over four, and the TypeScript test checks generateCandidates, keyServes and predicateServes agree with the Lean definitions on all of them. It also enumerates every pair of indexes of up to three columns over three with three predicates, and every catalogue of one keeper and two leftovers of up to two columns over three, and the test checks prefixCovers, compareNarrowestFirst, shadowsKeptIndex and isOwnedRedundant agree with the Lean definitions on all of them. For each small catalogue the test also compares which planned names survive the final gate, treating the keeper as a schema index.",
   "notProved": [
     "That the serves relation matches what the Postgres planner actually uses: the model is the planner's own rule, not Postgres semantics (cost-based choice, statistics, skip scans).",
     "SQL parsing: that parse-node-sql extracts the right access paths from a statement is tested, not proved.",

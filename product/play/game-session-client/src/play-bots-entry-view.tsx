@@ -1,17 +1,20 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
-import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge, Show } from 'solid-js';
+import { clockLabel } from './clock-choice';
 import {
   FrameAgreedSections,
   FramePrimaryOption,
   primaryRuleOption,
 } from './game-frame-agreed-view';
+import type { FrameOptions } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { BotTable } from './play-bots-setup-view';
 
@@ -40,11 +43,31 @@ export function entryConnection(session: FramePlaceProps) {
     : session.connection;
 }
 
+function settingsSummary(options: FrameOptions | null) {
+  if (!options?.clock) return undefined;
+  const { minutes, increment } = options.clock;
+  const labels = options.groups.flatMap((group) => {
+    if (group.id === 'arena') return [];
+    const value = group.read(options.position);
+    if (group.kind === 'count') return [t`${group.label()} ${value}`];
+    const selected = group.options.find((choice) => choice.value === value);
+    return selected ? [selected.label()] : [];
+  });
+  return [clockLabel(minutes, increment), ...labels].join(' · ');
+}
+
 function BotEntryOptions(props: {
   readonly session: FramePlaceProps;
   readonly setup: NonNullable<FramePlaceProps['setup']>;
 }): JSX.Element {
   const arena = () => primaryRuleOption(props.setup.options)?.id === 'arena';
+  const settings = () => (
+    <FrameAgreedSections
+      options={props.setup.options}
+      excludeOptionId={arena() ? 'arena' : undefined}
+      onChoose={props.session.onChoose}
+    />
+  );
   return (
     <>
       <BotTable
@@ -60,25 +83,31 @@ function BotEntryOptions(props: {
           onChoose={props.session.onChoose}
         />
       </Show>
-      <FrameAgreedSections
-        options={props.setup.options}
-        excludeOptionId={arena() ? 'arena' : undefined}
-        onChoose={props.session.onChoose}
-      />
+      <Show when={props.setup.options?.clock} fallback={settings()}>
+        <Details
+          purpose="alternatives"
+          title={t`Game settings`}
+          toggleTestId="play-bots-settings"
+          summary={settingsSummary(props.setup.options)}
+        >
+          {settings()}
+        </Details>
+      </Show>
     </>
   );
 }
 
 export function useBotSettings(props: { readonly session: FramePlaceProps }) {
-  const [level, setLevel] = createSignal<BotDifficulty>('medium');
+  const [level, setLevel] = createSignal<BotDifficulty>('easy');
   const levels = () => props.session.entry?.levels ?? [];
   const selected = () => (levels().includes(level()) ? level() : levels()[0]);
   const fallback = () => (
     <Show when={levels().length > 1 && selected()}>
       {(value) => (
-        <SetupChoice
+        <Choice
+          purpose="preference"
           dataSet={{ testid: 'play-bots-difficulty' }}
-          label={t`Difficulty`}
+          accessibleName={t`Difficulty`}
           value={value()}
           change={setLevel}
           options={levels().map((key) => ({

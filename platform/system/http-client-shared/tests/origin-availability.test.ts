@@ -291,3 +291,45 @@ test('non-ok HTTP responses such as 404 or 503 do not promote origin availabilit
   expect(availability.getSnapshot().phase).toBe('available');
   availability.stop();
 });
+
+test('zero backoff is refused: a zero backoff never grows and probes in a tight loop', () => {
+  const fetchFn: HttpFetch = async () => jsonOk();
+  const { timers } = createManualTimers();
+  expect(() =>
+    createHealthOriginAvailability({
+      healthUrl: HEALTH,
+      fetch: fetchFn,
+      timers,
+      clock: createClock(),
+      initialBackoffMs: 0,
+    })
+  ).toThrow('origin availability initialBackoffMs must be positive');
+  expect(() =>
+    createHealthOriginAvailability({
+      healthUrl: HEALTH,
+      fetch: fetchFn,
+      timers,
+      clock: createClock(),
+      maxBackoffMs: 0,
+    })
+  ).toThrow('origin availability maxBackoffMs must be positive');
+});
+
+test('waitUntilAvailable rejects for an already-aborted signal even when available', async () => {
+  const fetchFn: HttpFetch = async () => jsonOk();
+  const { timers } = createManualTimers();
+  const availability = createHealthOriginAvailability({
+    healthUrl: HEALTH,
+    fetch: fetchFn,
+    timers,
+    clock: createClock(),
+  });
+  availability.noteSuccess();
+  expect(availability.getSnapshot().phase).toBe('available');
+  const controller = new AbortController();
+  controller.abort();
+  await expect(
+    availability.waitUntilAvailable(controller.signal)
+  ).rejects.toBeDefined();
+  availability.stop();
+});

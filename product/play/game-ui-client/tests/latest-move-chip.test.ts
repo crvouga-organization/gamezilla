@@ -4,15 +4,16 @@ import { join } from 'node:path';
 const read = (...path: string[]) =>
   Bun.file(join(import.meta.dir, '..', 'src', ...path)).text();
 
-const [stage, rail, moves, bar, dialog] = await Promise.all([
+const [stage, rail, moves, bar, dialog, layout] = await Promise.all([
   read('game-session-layout', 'fixed-stage.module.css'),
   read('game-session-layout', 'side-rail.module.css'),
   read('game-move-list', 'game-move-list.module.css'),
   read('game-session-layout', 'command-bar.module.css'),
   read('game-session-layout', 'game-result-dialog.module.css'),
+  read('game-session-layout', 'game-session-layout.module.css'),
 ]);
 
-test('a phone reserves the same room for every turn pill beside the latest move', () => {
+test('phone turn pills reserve a stable width per mode beside the latest move', () => {
   for (const css of [stage, rail]) {
     const status =
       /\[data-has-history="true"\][^{]*\{[\s\S]*?& > \.status \{([^}]*)\}/.exec(
@@ -22,7 +23,10 @@ test('a phone reserves the same room for every turn pill beside the latest move'
     expect(status?.[1]).toContain('max-width: 50%');
   }
   expect(stage).toMatch(
-    /& > \.status:has\(\[data-turn-pill\]\) \{\s*width: 50%;/
+    /& > \.status:has\(\[data-turn-pill\]\) \{\s*width: var\(--turn-width, 50%\);/
+  );
+  expect(layout).toMatch(
+    /&\[data-component="PlayBotsContent"\] \{\s*--turn-width: 36%;\s*\}/
   );
 });
 

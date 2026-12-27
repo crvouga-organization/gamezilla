@@ -8,6 +8,7 @@ import {
 } from '@product/game-session-shared/game-session-state';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
+import type { BotSettingsMemory } from './use-bot-settings-memory';
 import type { FriendSettings } from './use-game-session-choices';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
@@ -83,13 +84,36 @@ function dismissFinishedBotGame(
   return true;
 }
 
+function useDraftDefaults(
+  model: GameSessionScreenModel,
+  mode: PlayMode,
+  memory: BotSettingsMemory
+) {
+  return createMemo((): readonly GameSessionInput[] => {
+    if (mode !== 'vs-bot') return [];
+    const saved = memory.last();
+    if (saved !== undefined) return saved;
+    if (!model.entry().levels.includes('easy')) return [];
+    return model
+      .sides()
+      .filter((side) => side !== 'white')
+      .map((side) => ({
+        operation: 'difficulty',
+        side,
+        difficulty: 'easy',
+      }));
+  });
+}
+
 export function useBotDraft(
   model: GameSessionScreenModel,
   mode: PlayMode,
-  remember: (settings: readonly GameSessionInput[]) => void = () => undefined
+  memory: BotSettingsMemory
 ) {
   const rules = useTurnGames();
-  const [changes, setChanges] = createSignal<readonly GameSessionInput[]>([]);
+  const defaults = useDraftDefaults(model, mode, memory);
+  const [changes, setChanges] =
+    createSignal<readonly GameSessionInput[]>(defaults);
   const editing = () => model.canCreate() && !model.current();
   const current = createMemo(() =>
     editing()
@@ -112,7 +136,7 @@ export function useBotDraft(
     },
     choose: async (input: GameSessionInput) => {
       if (dismissFinishedBotGame(model, mode, input)) {
-        setChanges([]);
+        setChanges(defaults());
         return;
       }
       if (!editing()) return model.choose(input);
@@ -120,9 +144,9 @@ export function useBotDraft(
     },
     start: async (level?: Parameters<typeof model.startBots>[0]) => {
       const chosen = editing() ? changes() : undefined;
-      if (chosen !== undefined && mode === 'vs-bot') remember(chosen);
       await model.startBots(level, chosen);
-      if (model.current()) setChanges([]);
+      if (chosen !== undefined && mode === 'vs-bot') memory.remember(chosen);
+      if (model.current()) setChanges(defaults());
     },
     challenge: async (person?: string, settings?: FriendSettings) => {
       if (!editing()) return;

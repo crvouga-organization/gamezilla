@@ -296,6 +296,18 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
+  [data-game-column]
+    .compactFixed:is([data-component="PlayBotsContent"], [data-bot-result]) {
+    --rail-min: 13.5rem;
+    --rail-share: 38cqb;
+    &[data-component="PlayBotsContent"] {
+      --turn-width: 36%;
+    }
+    & > [data-game-slot="controls"] {
+      background: var(--ui-color-surface);
+      border-block-start: var(--ui-space-hairline) solid var(--ui-color-border);
+    }
+  }
   .compactFixed[data-game-fixed] {
     --controls-room: calc(4.5rem + env(safe-area-inset-bottom, 0px));
     --status-room: 2.75rem;
@@ -320,7 +332,7 @@
       --rail-limit: 8rem;
     }
     --rail-room: clamp(
-      min(35cqb, var(--rail-min, 8rem)),
+      min(var(--rail-share, 35cqb), var(--rail-min, 8rem)),
       100cqb -
       100cqi -
       var(--controls-room) -

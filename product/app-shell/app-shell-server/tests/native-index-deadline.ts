@@ -5,7 +5,7 @@ import { wallClock } from '@platform/clock-shared/wall';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { openPgClient } from '@platform/sql-client-postgres-server/connect';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { type Sql } from '@platform/sql-shared/sql';
+import sql, { ident, type Sql } from '@platform/sql-shared/sql';
 import { declaredIndexClient } from '@product/app-shell-server/index-deadline';
 import {
   RETIRED_DECLARED_INDEX_NAMES,
@@ -117,6 +117,9 @@ async function catalog(client: SqlClient) {
 async function verifyApplication(client: SqlClient) {
   await client.run(sql`SET lock_timeout = '250ms'`);
   await client.run(sql`SET statement_timeout = '2min'`);
+  for (const name of RETIRED_DECLARED_INDEX_NAMES) {
+    await client.run(sql`CREATE INDEX ${ident(name)} ON index_probe(payload)`);
+  }
   const before = await session(client);
   const run = client.run.bind(client);
   const counts = { declared: 0, workload: 0, retired: 0 };

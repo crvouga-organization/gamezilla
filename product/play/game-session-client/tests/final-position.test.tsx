@@ -7,7 +7,7 @@ import { over, shown, stage } from './frame-place-fixture';
 afterEach(cleanup);
 
 test.each(['vs-human', 'vs-bot'] as const)(
-  '%s shows the last position before opening the result',
+  '%s shows the last position before revealing the result',
   (mode) => {
     const [finished, setFinished] = createSignal(false);
     const view = mountFrame(
@@ -25,8 +25,13 @@ test.each(['vs-human', 'vs-bot'] as const)(
     expect(shown('game-result-close')).toBe(false);
     view.clock.advance(1);
     flush();
-    expect(shown('game-result-close')).toBe(true);
-    fireEvent.click(screen.getByTestId('game-result-close'));
+    if (mode === 'vs-human') {
+      expect(shown('game-result-close')).toBe(true);
+      fireEvent.click(screen.getByTestId('game-result-close'));
+    } else {
+      expect(shown('game-result-close')).toBe(false);
+      expect(shown('play-bots-outcome')).toBe(true);
+    }
     fireEvent.click(screen.getByTestId('game-show-result'));
     expect(shown('game-result-close')).toBe(true);
   }

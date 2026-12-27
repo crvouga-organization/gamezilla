@@ -115,13 +115,13 @@ class HealthOriginAvailability implements OriginAvailability {
     const initialBackoffMs =
       args.initialBackoffMs ?? DEFAULT_INITIAL_BACKOFF_MS;
     const maxBackoffMs = args.maxBackoffMs ?? DEFAULT_MAX_BACKOFF_MS;
-    assert.nonNegative(
+    assert.positive(
       initialBackoffMs,
-      'origin availability initialBackoffMs must be non-negative'
+      'origin availability initialBackoffMs must be positive'
     );
-    assert.nonNegative(
+    assert.positive(
       maxBackoffMs,
-      'origin availability maxBackoffMs must be non-negative'
+      'origin availability maxBackoffMs must be positive'
     );
     this.healthUrl = args.healthUrl;
     this.fetchFn = createDeadlineFetch({
@@ -197,11 +197,11 @@ class HealthOriginAvailability implements OriginAvailability {
   }
 
   waitUntilAvailable(signal?: AbortSignal | null): Promise<void> {
-    if (this.phase === 'available') return Promise.resolve();
     const abort = signal ?? undefined;
     if (abort?.aborted === true) {
       return Promise.reject(new HttpAbortError());
     }
+    if (this.phase === 'available') return Promise.resolve();
     return this.enqueueWaiter(abort);
   }
 
