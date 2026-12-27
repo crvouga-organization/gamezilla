@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { databasePerformanceRequest } from './database-performance';
+import {
+  databasePerformanceRequest,
+  encodeStatementStatsSnapshot,
+  parseStatementStatsSnapshot,
+} from './database-performance';
 import { isJsonRecord } from './json-shape';
 
 test('a database-performance check is one synthetic check sample named runtime.database-performance', () => {
@@ -14,4 +18,20 @@ test('a database-performance check is one synthetic check sample named runtime.d
   expect(text).toContain('runtime.database-performance');
   expect(text).toContain('deployment.environment.name');
   expect(text).toContain('"prd"');
+});
+
+test('statement stats snapshots round-trip query counters', () => {
+  const statements = [
+    {
+      query_id: '329',
+      query: 'DELETE FROM outbox_events WHERE id = $1',
+      calls: 2923,
+      total_exec_ms: 30984,
+      mean_exec_ms: 10.6,
+      rows: 2923,
+    },
+  ];
+  expect(
+    parseStatementStatsSnapshot(encodeStatementStatsSnapshot(statements))
+  ).toEqual(statements);
 });
