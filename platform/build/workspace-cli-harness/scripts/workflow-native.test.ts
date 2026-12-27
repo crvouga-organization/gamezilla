@@ -45,6 +45,7 @@ test('a two-core Verification runner never starts twenty concurrent test process
 const EXPECTED_WORKFLOW_FILES = [
   'browser-contracts.yml',
   'ci-failure-issues.yml',
+  'code-scanning.yml',
   'deploy.yml',
   'exploratory-testing.yml',
   'factory-scope.yml',

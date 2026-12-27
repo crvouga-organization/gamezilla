@@ -66,6 +66,7 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     jobs: 'regression-testing',
   },
   'ui-quality.yml': { name: 'UI Quality', jobs: 'ui-quality' },
+  'code-scanning.yml': { name: 'Code Scanning', jobs: 'code-scanning' },
   'walkthroughs.yml': { name: 'Experience Walkthroughs', jobs: 'walkthroughs' },
 };
 
