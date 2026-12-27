@@ -59,13 +59,13 @@ async function runPlacedRound(
   env: ApiWorkerEnv,
   ctx: ExecutionContext
 ): Promise<Response> {
+  await warmReadinessModules();
   const product = await import('./product-server');
   await product.default.scheduled(
     { cron: '* * * * *', scheduledTime: wallClock.now(), noRetry: true },
     env,
     ctx
   );
-  await warmReadinessModules();
   return new Response(null, { status: PLACED_ROUND_STATUS });
 }
 
@@ -136,8 +136,8 @@ export default {
     ctx: ExecutionContext
   ): Promise<void> {
     if (env.SELF !== undefined) return runRoundInPlacedFetch(env.SELF);
+    await warmReadinessModules();
     const product = await import('./product-server');
     await product.default.scheduled(controller, env, ctx);
-    await warmReadinessModules();
   },
 } satisfies ExportedHandler<ApiWorkerEnv>;

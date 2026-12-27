@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health failed sign-in, opening, and matchmaking journeys with MainThreadFreezeError when afterNextPaint and afterPaint both ran in the same frame. Each continuation was under 100 ms, but together they froze the main thread. A paint now admits one post-paint turn, so those schedulers cannot share a frame.",
+  "regressionTest": "product/app-shell/app-root-client/tests/after-next-paint.test.ts"
+}

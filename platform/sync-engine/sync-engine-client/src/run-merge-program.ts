@@ -26,17 +26,20 @@ import {
   denyScope,
   reapplyPendingAfterWipe,
 } from './merge';
-import {
-  type MergeProgramInput,
-  type MergeTablesPrepareInput,
-  markWorkerTransactionDb,
+import type {
+  MergeProgramInput,
+  MergeTablesPrepareInput,
 } from './merge-preparation';
 import { bindTxToDb, invalidateTableColumnsCache } from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
   isOptimisticPeerCacheKnownEmpty,
 } from './optimistic-peer-rows';
-import { applyResultSnapshotTx, SNAPSHOT_TABLES } from './result-merge';
+import {
+  applyResultSnapshotTx,
+  markWorkerTransactionDb,
+  SNAPSHOT_TABLES,
+} from './result-merge';
 import { createTableChangeBus } from './table-change-bus';
 
 type ReplayContext = {
@@ -92,6 +95,13 @@ function takePreparedTables(
   const tables = cache?.get(id);
   if (tables !== undefined) cache?.delete(id);
   return tables;
+}
+
+function peekPreparedTables(
+  load: ReplayLoader,
+  id: string
+): EntityTables | undefined {
+  return preparedTablesByLoader.get(load)?.get(id);
 }
 
 function replaySlotFor(
@@ -244,9 +254,11 @@ async function executeMergeWork(args: {
   switch (work.kind) {
     case 'full': {
       const prepared =
-        input.prepareId !== undefined
-          ? takePreparedTables(load, input.prepareId)
-          : undefined;
+        input.prepareId === undefined
+          ? undefined
+          : work.input.mergePhase === 'apply'
+            ? peekPreparedTables(load, input.prepareId)
+            : takePreparedTables(load, input.prepareId);
       return applyFullMerge(deps, {
         ...work.input,
         ...(prepared !== undefined ? { tables: prepared } : {}),

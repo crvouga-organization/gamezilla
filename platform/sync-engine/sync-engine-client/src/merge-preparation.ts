@@ -1,4 +1,3 @@
-import { type ActorRef, openRemoteActor } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
 import type {
   ProgramResult,
@@ -15,121 +14,37 @@ import {
 import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import {
-  MAX_SQLITE_VARS,
-  type MergeBatch,
-  type MergeGroup,
-  mergePlan,
-} from '@platform/sync-engine-wire-client/merge-plan';
-import {
   type EntityTables,
   isPackedTables,
   type MergeTables,
+  tableCounts,
+  unpackTables,
 } from '@platform/sync-engine-wire-client/query-wire-response';
-import type {
-  denyScope,
-  MergeApplierDeps,
-  MergeFullInput,
-  ResultMergeInput,
-} from './merge';
-import {
-  invalidateTableColumnsCache,
-  prefetchTableColumns,
-  resolveDbCacheKey,
-} from './merge-upsert';
+import type { denyScope, ResultMergeInput } from './merge';
+import type { MergeApplierDeps, MergeFullInput } from './merge-upsert';
+import { invalidateTableColumnsCache, resolveDbCacheKey } from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
   peerEmptyProbe,
 } from './optimistic-peer-rows';
+import { assertMergeRowIds, MERGE_WRITE_CHUNK_ROWS } from './result-merge';
 import type { RowPush } from './scope-progress';
+
+function mergeRowCount(tables: MergeTables): number {
+  return isPackedTables(tables)
+    ? tables.rowCount
+    : tableCounts(tables).rowCount;
+}
 
 export type { ProgramPrepareInput };
 
-const BULK_ROWS = 512;
-type Planner = ActorRef<MergeBatch, MergeGroup[]>;
-const planners = new WeakMap<SqlClient, Planner>();
-const workerTransactionDbs = new WeakSet<object>();
 const prepareSeqs = new WeakMap<object, number>();
-
-export function markWorkerTransactionDb(db: object): void {
-  workerTransactionDbs.add(db);
-}
 
 function nextPrepareIdFor(db: object, clientId: string | undefined): string {
   const key = resolveDbCacheKey(db);
   const next = (prepareSeqs.get(key) ?? 0) + 1;
   prepareSeqs.set(key, next);
   return `${clientId ?? ''}:${next}`;
-}
-
-export function stopMergePreparation(db: SqlClient) {
-  planners.get(db)?.stop();
-  planners.delete(db);
-}
-
-type Prepared = {
-  readonly columns: readonly string[];
-  readonly groups: MergeGroup[];
-};
-export type PreparedTables = ReadonlyMap<string, Prepared>;
-
-function matchesPlan(
-  groups: readonly MergeGroup[],
-  columns: readonly string[],
-  expected: number
-): boolean {
-  let count = 0;
-  for (const { cols, chunks } of groups) {
-    if (!cols.includes('id') || !cols.every((name) => columns.includes(name)))
-      return false;
-    for (const chunk of chunks) {
-      if (
-        !chunk.length ||
-        chunk.length > MAX_SQLITE_VARS ||
-        chunk.length % cols.length !== 0
-      )
-        return false;
-      count += chunk.length / cols.length;
-    }
-  }
-  return count === expected;
-}
-
-export async function prepareBulkMerge(
-  db: SqlClient,
-  tables: EntityTables,
-  now: () => Date
-): Promise<PreparedTables | undefined> {
-  if (workerTransactionDbs.has(db)) return undefined;
-  const large = Object.keys(tables).filter(
-    (name) => (tables[name]?.length ?? 0) >= BULK_ROWS
-  );
-  if (!large.length) return;
-  try {
-    const planner = planners.get(db) ?? openRemoteActor(mergePlan);
-    if (!planner) return;
-    planners.set(db, planner);
-    const columns = await prefetchTableColumns(db, large);
-    const prepared = new Map<string, Prepared>();
-    for (const table of large) {
-      const localCols = columns.get(table);
-      const rows = tables[table];
-      if (!localCols?.length || !rows) continue;
-      const groups = await planner.ask({
-        table,
-        rows,
-        localCols,
-        nowIso: now().toISOString(),
-        skipInvalidIds: false,
-      });
-      if (!matchesPlan(groups, localCols, rows.length))
-        throw new Error('Invalid merge plan');
-      prepared.set(table, { columns: localCols, groups });
-    }
-    return prepared;
-  } catch {
-    stopMergePreparation(db);
-    return undefined;
-  }
 }
 
 type MergeGate = { chain: Promise<void> };
@@ -374,6 +289,130 @@ function runMergeProgramTx(args: {
   });
 }
 
+async function runPreparedMergeProgram(args: {
+  readonly deps: Pick<MergeApplierDeps, 'env' | 'bus' | 'db'> &
+    Partial<Pick<MergeApplierDeps, 'clientId'>>;
+  readonly registration: {
+    readonly module: string;
+    readonly gamesLoaded: boolean;
+  };
+  readonly work: RequestedWork;
+  readonly fence: MergeFullInput | undefined;
+  readonly prepareId: string | undefined;
+  readonly emit?: boolean;
+  readonly collectChanged?: Set<string>;
+}): Promise<'applied' | 'stale'> {
+  const { deps, registration, work, fence, prepareId } = args;
+  const isCurrent =
+    work.kind === 'result' ? work.input.isCurrent : fence?.isCurrent;
+  const commitEmpty = peerEmptyProbe(deps.db);
+  const result = await runMergeProgramTx({
+    deps,
+    registration,
+    work,
+    isCurrent,
+    prepareId,
+  });
+  if (work.kind === 'schema') {
+    invalidateTableColumnsCache(deps.db);
+    invalidateOptimisticPeerCache(deps.db);
+  } else if (result.peerEmpty) commitEmpty();
+  if (result.rebased) fence?.onRebasedPending?.();
+  for (const table of result.changed) args.collectChanged?.add(table);
+  if (args.emit !== false && result.changed.length)
+    deps.bus.emit(result.changed);
+  return 'applied';
+}
+
+async function applyChunkedFullMergeProgram(args: {
+  readonly deps: Pick<MergeApplierDeps, 'env' | 'bus' | 'db'> &
+    Partial<Pick<MergeApplierDeps, 'clientId'>>;
+  readonly registration: {
+    readonly module: string;
+    readonly gamesLoaded: boolean;
+  };
+  readonly input: Omit<MergeFullInput, 'onRebasedPending' | 'isCurrent'>;
+  readonly fence: MergeFullInput | undefined;
+  readonly prepareId: string | undefined;
+  readonly changed: Set<string>;
+}): Promise<'applied' | 'stale'> {
+  const { deps, registration, input, fence, prepareId, changed } = args;
+  const rowCount = mergeRowCount(input.tables);
+  const chunkCount = Math.ceil(rowCount / MERGE_WRITE_CHUNK_ROWS);
+  for (let chunk = 0; chunk < chunkCount; chunk += 1) {
+    if (fence?.isCurrent?.() === false) return 'stale';
+    await runPreparedMergeProgram({
+      deps,
+      registration,
+      work: {
+        kind: 'full',
+        input: {
+          ...input,
+          mergePhase: 'apply',
+          rowOffset: chunk * MERGE_WRITE_CHUNK_ROWS,
+          rowLimit: MERGE_WRITE_CHUNK_ROWS,
+        },
+      },
+      fence,
+      prepareId,
+      emit: false,
+      collectChanged: changed,
+    });
+  }
+  if (fence?.isCurrent?.() === false) return 'stale';
+  return runPreparedMergeProgram({
+    deps,
+    registration,
+    work: {
+      kind: 'full',
+      input: { ...input, mergePhase: 'finish' },
+    },
+    fence,
+    prepareId,
+    emit: false,
+    collectChanged: changed,
+  });
+}
+
+async function tryChunkedFullMergeProgram(args: {
+  readonly deps: Pick<MergeApplierDeps, 'env' | 'bus' | 'db'> &
+    Partial<Pick<MergeApplierDeps, 'clientId'>>;
+  readonly registration: {
+    readonly module: string;
+    readonly gamesLoaded: boolean;
+  };
+  readonly input: Omit<MergeFullInput, 'onRebasedPending' | 'isCurrent'>;
+  readonly fence: MergeFullInput | undefined;
+}): Promise<'applied' | 'stale'> {
+  const { deps, registration, input, fence } = args;
+  if (fence?.isCurrent?.() === false) return 'stale';
+  const tables = isPackedTables(input.tables)
+    ? await unpackTables(input.tables, input)
+    : input.tables;
+  assertMergeRowIds(tables);
+  const prepareId = await prepareMergeProgramOutsideTx(deps, registration, {
+    kind: 'full',
+    input,
+  });
+  const changed = new Set<string>(Object.keys(tables));
+  try {
+    const finished = await applyChunkedFullMergeProgram({
+      deps,
+      registration,
+      input,
+      fence,
+      prepareId,
+      changed,
+    });
+    if (finished === 'applied') deps.bus.emit([...changed]);
+    return finished;
+  } catch (error) {
+    if (error instanceof ProgramRollback && error.outcome !== undefined)
+      return error.outcome;
+    throw error;
+  }
+}
+
 export async function tryMergeProgram(
   deps: Pick<MergeApplierDeps, 'env' | 'bus' | 'db'> &
     Partial<Pick<MergeApplierDeps, 'clientId'>>,
@@ -382,29 +421,36 @@ export async function tryMergeProgram(
 ): Promise<'applied' | 'stale' | undefined> {
   const registration = registered.get(deps.env);
   if (!registration) return;
+  if (
+    work.kind === 'full' &&
+    work.input.mergePhase === undefined &&
+    mergeRowCount(work.input.tables) > MERGE_WRITE_CHUNK_ROWS
+  ) {
+    try {
+      return await tryChunkedFullMergeProgram({
+        deps,
+        registration,
+        input: work.input,
+        fence,
+      });
+    } catch (error) {
+      if (error instanceof ProgramRollback) return error.outcome;
+      throw error;
+    }
+  }
   const prepareId = await prepareMergeProgramOutsideTx(
     deps,
     registration,
     work
   );
-  const isCurrent =
-    work.kind === 'result' ? work.input.isCurrent : fence?.isCurrent;
-  const commitEmpty = peerEmptyProbe(deps.db);
   try {
-    const result = await runMergeProgramTx({
+    return await runPreparedMergeProgram({
       deps,
       registration,
       work,
-      isCurrent,
+      fence,
       prepareId,
     });
-    if (work.kind === 'schema') {
-      invalidateTableColumnsCache(deps.db);
-      invalidateOptimisticPeerCache(deps.db);
-    } else if (result.peerEmpty) commitEmpty();
-    if (result.rebased) fence?.onRebasedPending?.();
-    if (result.changed.length) deps.bus.emit(result.changed);
-    return 'applied';
   } catch (error) {
     if (error instanceof ProgramRollback) return error.outcome;
     throw error;

@@ -1,7 +1,4 @@
-import {
-  transactionProgramPreparers,
-  transactionPrograms,
-} from '@platform/sql-client-shared/statements';
+import { transactionProgramPreparers } from '@platform/sql-client-shared/statements';
 // @io-wall-ok random
 
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
@@ -10,7 +7,6 @@ import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
 import {
-  attachPipelinedCommit,
   attachQueryProjector,
   type PreparedStatement,
   type RunResult,
@@ -42,6 +38,7 @@ import {
   canUseSharedWorker,
   DEFAULT_DB_HOST_SHARED_WORKER_URL,
 } from './warm-web-sql-client';
+import { runWebSqlTransaction } from './web-sql-transaction';
 
 export { warmWebSqlClient } from './warm-web-sql-client';
 
@@ -240,15 +237,27 @@ function parseStmtId(value: unknown): string {
   throw new Error('prepare returned no statement id');
 }
 
-function parseTxId(value: unknown): string {
-  const { txId } = recordOf(value);
-  if (typeof txId === 'string') return txId;
-  throw new Error('beginTx returned no transaction id');
-}
-
 function parseBytes(value: unknown): Uint8Array {
   if (value instanceof Uint8Array) return value;
   throw new Error('exportBytes returned no byte image');
+}
+
+function createBackgroundWriteChain(): <T>(fn: () => Promise<T>) => Promise<T> {
+  let tail = Promise.resolve();
+  let pending = 0;
+  return <T>(fn: () => Promise<T>): Promise<T> => {
+    const run = pending === 0 ? fn() : tail.then(fn, fn);
+    pending += 1;
+    tail = run.then(
+      () => {
+        pending -= 1;
+      },
+      () => {
+        pending -= 1;
+      }
+    );
+    return run;
+  };
 }
 
 function buildPrepared<T extends Record<string, unknown>>(args: {
@@ -293,118 +302,6 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
       );
     },
   };
-}
-
-function openWebTx(
-  transport: WebSqlTransport,
-  prepare: SqlClient['prepare'],
-  txId: string,
-  begin: unknown
-): SqlClient {
-  const tx: SqlClient = {
-    connect: () => Promise.resolve(),
-    disconnect: () => Promise.resolve(),
-    query: async <R extends Record<string, unknown>>(q: Sql<R>) =>
-      parseRows<R>(
-        await transport.request('txQuery', {
-          txId,
-          sql: serializeSql(q),
-        }),
-        'txQuery'
-      ),
-    run: async (q) =>
-      parseRunResult(
-        await transport.request('txRun', {
-          txId,
-          sql: serializeSql(q),
-        }),
-        'txRun'
-      ),
-    prepare,
-    transaction: async (innerFn) => innerFn(tx),
-  };
-  if (recordOf(begin)['supportsProgram'] === true) {
-    transactionPrograms.set(tx, async (program) => {
-      const result = await transport.request('txProgram', { txId, program });
-      return result === null ? null : recordOf(result);
-    });
-  }
-  if (recordOf(begin)['supportsRunBatch'] === true) {
-    tx.runBatch = async (statements) => {
-      await transport.request('txRunBatch', {
-        txId,
-        statements: statements.map(serializeSql),
-      });
-    };
-  }
-  return tx;
-}
-
-function armPipelinedCommit(
-  transport: WebSqlTransport,
-  tx: SqlClient,
-  txId: string
-): () => Promise<unknown> | undefined {
-  let commitPromise: Promise<unknown> | undefined;
-  attachPipelinedCommit(tx, () => {
-    if (commitPromise !== undefined) return;
-    const pending = transport.request('commitTx', { txId });
-    commitPromise = pending;
-    void pending.catch(() => undefined);
-  });
-  return () => commitPromise;
-}
-
-async function rollbackWebTx(
-  transport: WebSqlTransport,
-  txId: string,
-  commitPromise: Promise<unknown> | undefined,
-  logger: Logger
-): Promise<void> {
-  if (commitPromise !== undefined) {
-    await commitPromise.catch(() => undefined);
-    return;
-  }
-  await transport
-    .request('rollbackTx', { txId })
-    .catch((rollbackError: unknown) => {
-      logger.warn('rollback after a failed transaction failed', {
-        txId,
-        error: rollbackError,
-      });
-    });
-}
-
-async function runTransaction<T>(args: {
-  readonly gate: ConnectionGate;
-  readonly transport: WebSqlTransport;
-  readonly prepare: SqlClient['prepare'];
-  readonly logger: Logger;
-  readonly fn: (tx: SqlClient) => Promise<T>;
-  readonly mode?: SqlTransactionMode | undefined;
-}): Promise<T> {
-  const { gate, transport, prepare, fn, logger, mode } = args;
-  return gate.use(async () => {
-    const begin = await transport.request(
-      'beginTx',
-      mode === 'foreground-local-write'
-        ? { priority: 'foreground' }
-        : mode === 'read-only-snapshot'
-          ? { priority: 'read' }
-          : {}
-    );
-    const txId = parseTxId(begin);
-    const tx = openWebTx(transport, prepare, txId, begin);
-    const scheduledCommit = armPipelinedCommit(transport, tx, txId);
-    try {
-      const result = await fn(tx);
-      await (scheduledCommit() ?? transport.request('commitTx', { txId }));
-      return result;
-    } catch (error: unknown) {
-      await rollbackWebTx(transport, txId, scheduledCommit(), logger);
-      throw error;
-    }
-  });
 }
 
 type DatabaseFileOps = Pick<
@@ -483,11 +380,40 @@ export function createWebSqlClient(
     onReturned: changes.notifyReturned,
   });
   const nextPreparedKey = createRpcIdFactory('prep');
+  const enqueueBackgroundWrite = createBackgroundWriteChain();
   const client: WebSqlClient = {
     dbName,
     isOwner: () => transport.isOwner(),
     onChanged: changes.onChanged,
     ...createDatabaseFileOps(transport, gate),
+    ...createSqlClientOps({
+      gate,
+      transport,
+      prepared,
+      nextPreparedKey,
+      enqueueBackgroundWrite,
+      logger: options.logger,
+    }),
+  };
+  attachWebProjections(client, transport, gate);
+  attachLifecycle(client, transport, options, gate);
+  return client;
+}
+
+function createSqlClientOps(args: {
+  readonly gate: ConnectionGate;
+  readonly transport: WebSqlTransport;
+  readonly prepared: PreparedCache;
+  readonly nextPreparedKey: () => string;
+  readonly enqueueBackgroundWrite: <T>(fn: () => Promise<T>) => Promise<T>;
+  readonly logger: Logger;
+}): Pick<
+  WebSqlClient,
+  'connect' | 'disconnect' | 'query' | 'run' | 'prepare' | 'transaction'
+> {
+  const { gate, transport, prepared, nextPreparedKey, enqueueBackgroundWrite } =
+    args;
+  const ops = {
     connect: () => gate.use(() => Promise.resolve()),
     disconnect: () => gate.disconnect(),
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
@@ -512,17 +438,23 @@ export function createWebSqlClient(
         cache: prepared,
         key: nextPreparedKey(),
       }),
-    transaction: (fn, mode) =>
-      runTransaction({
-        gate,
-        transport,
-        prepare: client.prepare,
-        logger: options.logger,
-        fn,
-        mode,
-      }),
+    transaction: <T>(
+      fn: (tx: SqlClient) => Promise<T>,
+      mode?: SqlTransactionMode
+    ) => {
+      const run = () =>
+        runWebSqlTransaction({
+          gate,
+          transport,
+          prepare: ops.prepare,
+          logger: args.logger,
+          fn,
+          mode,
+        });
+      return mode === 'foreground-local-write'
+        ? run()
+        : enqueueBackgroundWrite(run);
+    },
   };
-  attachWebProjections(client, transport, gate);
-  attachLifecycle(client, transport, options, gate);
-  return client;
+  return ops;
 }
