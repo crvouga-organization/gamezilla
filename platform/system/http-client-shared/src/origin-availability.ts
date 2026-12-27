@@ -15,6 +15,7 @@ export type OriginAvailabilitySnapshot = {
   readonly phase: OriginAvailabilityPhase;
   readonly lastLatencyMs: number | null;
   readonly healthUrl: string;
+  readonly notAskedYet?: boolean;
 };
 
 export type OriginAvailability = {
@@ -40,6 +41,7 @@ export type CreateHealthOriginAvailabilityArgs = {
   readonly initialBackoffMs?: number;
   readonly maxBackoffMs?: number;
   readonly onDeviceReturn?: (returned: () => void) => void;
+  readonly startAfter?: Promise<void>;
 };
 
 type Waiter = {
@@ -102,6 +104,7 @@ class HealthOriginAvailability implements OriginAvailability {
   private lastCheckFailed = false;
   private snapshot: OriginAvailabilitySnapshot;
   private started = false;
+  private held: boolean;
   private inFlight = false;
   private backoffMs: number;
   private timerHandle: unknown = null;
@@ -124,6 +127,12 @@ class HealthOriginAvailability implements OriginAvailability {
       'origin availability maxBackoffMs must be positive'
     );
     this.healthUrl = args.healthUrl;
+    this.held = args.startAfter !== undefined;
+    void args.startAfter?.then(() => {
+      this.held = false;
+      this.notify();
+      this.scheduleProbe(0);
+    });
     this.fetchFn = createDeadlineFetch({
       fetch: args.fetch,
       timers: args.timers,
@@ -179,9 +188,9 @@ class HealthOriginAvailability implements OriginAvailability {
       'origin availability backoff must be non-negative at start'
     );
     this.started = true;
-    if (this.phase !== 'available') {
-      this.scheduleProbe(0);
-    }
+    if (this.phase === 'available') return;
+    if (this.held) this.setPhase('probing');
+    else this.scheduleProbe(0);
   }
 
   stop(): void {
@@ -268,6 +277,7 @@ class HealthOriginAvailability implements OriginAvailability {
       phase: this.phase,
       lastLatencyMs: this.lastLatencyMs,
       healthUrl: this.healthUrl,
+      notAskedYet: this.held,
     };
     assert.equals(
       this.snapshot.phase,
@@ -316,7 +326,7 @@ class HealthOriginAvailability implements OriginAvailability {
   private scheduleProbe(delayMs: number): void {
     assert.nonNegative(delayMs, 'probe schedule delay must be non-negative');
     this.clearTimer();
-    if (!this.started || this.phase === 'available') return;
+    if (!this.started || this.held || this.phase === 'available') return;
     if (delayMs <= 0) {
       if (this.inFlight) return;
       this.onTimer();
@@ -327,7 +337,7 @@ class HealthOriginAvailability implements OriginAvailability {
 
   private async runProbe(args: { readonly silent: boolean }): Promise<void> {
     assert.boolean(args.silent, 'runProbe silent flag must be boolean');
-    if (!this.started || this.inFlight) return;
+    if (!this.started || this.held || this.inFlight) return;
     this.inFlight = true;
     if (!args.silent) this.setPhase('probing');
     this.probeAbort = new AbortController();

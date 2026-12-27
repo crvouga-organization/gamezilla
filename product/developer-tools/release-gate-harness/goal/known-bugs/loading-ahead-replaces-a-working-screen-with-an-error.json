@@ -1,0 +1,4 @@
+{
+  "summary": "While the app was loaded ahead of the first tap, one dropped download replaced a working opening screen with the connection error, for a visitor who had asked for nothing. Found by Lighthouse before release. Fixed in createColdRuntimeBridge: an app loaded ahead is shown only once its core has arrived, and a failure keeps the opening screen and is tried again when the app is needed.",
+  "regressionTest": "apps/stack/tests/cold-runtime-bridge.test.ts"
+}

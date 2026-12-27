@@ -333,3 +333,32 @@ test('waitUntilAvailable rejects for an already-aborted signal even when availab
   ).rejects.toBeDefined();
   availability.stop();
 });
+
+test('the first health check waits until server contact is allowed', async () => {
+  const allowed = Promise.withResolvers<void>();
+  const manual = createManualTimers();
+  let probes = 0;
+  const availability = createHealthOriginAvailability({
+    healthUrl: HEALTH,
+    fetch: () => {
+      probes += 1;
+      return Promise.resolve(jsonOk());
+    },
+    timers: manual.timers,
+    clock: createClock(),
+    startAfter: allowed.promise,
+  });
+  availability.start();
+  await availability.refresh();
+  expect(probes).toBe(0);
+  expect(availability.getSnapshot()).toMatchObject({
+    phase: 'probing',
+    notAskedYet: true,
+  });
+  expect(availability.isKnownUnreachable()).toBe(false);
+  allowed.resolve();
+  await availability.waitUntilAvailable();
+  expect(probes).toBe(1);
+  expect(availability.getSnapshot().notAskedYet).toBe(false);
+  availability.stop();
+});
