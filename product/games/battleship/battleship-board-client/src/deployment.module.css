@@ -40,6 +40,9 @@
   min-width: 0;
   margin-inline: auto;
 }
+.feedback {
+  min-block-size: calc(2 * var(--ui-text-caption-leading, 1.25rem));
+}
 @media (min-width: 640px) {
   .columns > [data-scrolls="true"] {
     min-inline-size: min(100%, 18rem);

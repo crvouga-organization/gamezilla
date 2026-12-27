@@ -96,11 +96,7 @@ async function rebasePending(
   return true;
 }
 
-export type {
-  LocalMergeInput,
-  MergeApplierDeps,
-  MergeFullInput,
-} from './merge-upsert';
+export type { MergeApplierDeps, MergeFullInput } from './merge-upsert';
 
 export { touchScopeMeta } from './scope-progress';
 

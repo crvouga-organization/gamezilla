@@ -455,7 +455,7 @@ export async function runSubscriptionSweep(
   }
 }
 
-export async function stampScopesConfirmed(
+async function stampScopesConfirmed(
   db: SqlTx,
   scopeHashes: readonly string[],
   now: Date

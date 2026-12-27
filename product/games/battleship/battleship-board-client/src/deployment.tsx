@@ -81,28 +81,30 @@ function SetupFeedback(props: {
 }): JSX.Element {
   return (
     <Show when={!props.locked}>
-      <Show
-        when={props.setup.refusal()}
-        fallback={
-          <Show when={props.setup.instruction().text}>
-            <Narrative
-              purpose="annotation"
-              update="event"
-              testId={`${props.testId}-guidance`}
-              liveValue
-            >
-              {props.setup.instruction().text}
-            </Narrative>
-          </Show>
-        }
-      >
-        {(reason) => (
-          <BoardRefusal
-            reason={reason()}
-            dataSet={{ testid: `${props.testId}-refusal` }}
-          />
-        )}
-      </Show>
+      <div class={styles['feedback']}>
+        <Show
+          when={props.setup.refusal()}
+          fallback={
+            <Show when={props.setup.instruction().text}>
+              <Narrative
+                purpose="annotation"
+                update="event"
+                testId={`${props.testId}-guidance`}
+                liveValue
+              >
+                {props.setup.instruction().text}
+              </Narrative>
+            </Show>
+          }
+        >
+          {(reason) => (
+            <BoardRefusal
+              reason={reason()}
+              dataSet={{ testid: `${props.testId}-refusal` }}
+            />
+          )}
+        </Show>
+      </div>
     </Show>
   );
 }

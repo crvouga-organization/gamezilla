@@ -13,6 +13,7 @@ import {
   createScreenSlot,
   useStageReady,
 } from '@platform/ui-client/screen-slot';
+import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { useThemeLayout } from '@platform/ui-client/theme-context';
 import { ToastStack } from '@platform/ui-client/toast-stack';
@@ -263,10 +264,13 @@ function StageCompanion(props: {
   readonly children?: JSX.Element;
 }): JSX.Element {
   const companion = createScreenSlot(() => props.children);
+  const scroll = createScrollStop();
   return (
     <Show when={companion.present()}>
       <div
         class={styles['companion']}
+        ref={scroll.ref}
+        tabindex={scroll.tabIndex()}
         data-game-slot="companion"
         data-component="GameStageCompanion"
       >

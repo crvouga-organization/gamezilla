@@ -1,5 +1,7 @@
-import { BottomActionBar } from '@platform/ui-client/bottom-action-bar';
-import type { BottomActionBarItem } from '@platform/ui-client/bottom-action-bar-types';
+import {
+  BottomActionBar,
+  type BottomActionBarProps,
+} from '@platform/ui-client/bottom-action-bar';
 import {
   ChevronRightIcon,
   LightbulbIcon,
@@ -12,7 +14,7 @@ import { ExampleRoot } from '../../storybook/fixtures/example-root';
 
 const noop = (): void => undefined;
 
-const ACTIONS_ONLY: readonly BottomActionBarItem[] = [
+const ACTIONS_ONLY: BottomActionBarProps['items'] = [
   {
     type: 'action',
     id: 'hint',
@@ -44,7 +46,7 @@ const ACTIONS_ONLY: readonly BottomActionBarItem[] = [
   },
 ];
 
-function mixedItems(): readonly BottomActionBarItem[] {
+function mixedItems(): BottomActionBarProps['items'] {
   return [
     {
       type: 'action',
@@ -70,7 +72,7 @@ function mixedItems(): readonly BottomActionBarItem[] {
   ];
 }
 
-const BUTTONS_ONLY: readonly BottomActionBarItem[] = [
+const BUTTONS_ONLY: BottomActionBarProps['items'] = [
   {
     type: 'button',
     id: 'cancel',

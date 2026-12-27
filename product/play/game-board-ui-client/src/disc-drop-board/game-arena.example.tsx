@@ -131,11 +131,10 @@ type GameArenaExampleProps = {
   boardInteractive?: boolean;
   searching?: boolean;
   onSearchingChange?: (searching: boolean) => void;
+  transitions?: 'square' | 'rectangular';
 };
 
-export default function GameArenaExample(
-  props: GameArenaExampleProps = {}
-): JSX.Element {
+function ArenaStage(props: GameArenaExampleProps): JSX.Element {
   const clock = useClock();
   const [pace, setPace] = createSignal('medium');
   const [localSearching, setLocalSearching] = createSignal(false);
@@ -289,7 +288,7 @@ function TransitionSurface(props: {
   );
 }
 
-export function BoardTransitions(props: { square: boolean }): JSX.Element {
+function BoardTransitions(props: { square: boolean }): JSX.Element {
   const [step, setStep] = createSignal(0);
   const [ply, setPly] = createSignal(30);
   const reviewing = () => step() === 4;
@@ -346,5 +345,15 @@ export function BoardTransitions(props: { square: boolean }): JSX.Element {
         </GameBoardTemplate>
       </GameScreen>
     </ExampleRoot>
+  );
+}
+
+export default function GameArenaExample(
+  props: GameArenaExampleProps = {}
+): JSX.Element {
+  return (
+    <Show when={props.transitions} fallback={<ArenaStage {...props} />}>
+      {(mode) => <BoardTransitions square={mode() === 'square'} />}
+    </Show>
   );
 }

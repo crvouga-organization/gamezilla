@@ -72,7 +72,7 @@ test('Back from bot setup or a finished solo game goes to the menu', async () =>
   await leaveAndReturn(s, 'vs-bot');
   await resignBotGame(s);
   expect(await screenBecomes(s, 'play')).toBe('play');
-  await ui.get('game-session-result-headline').expect.visible();
+  await ui.get('play-bots-outcome').expect.visible();
   await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);

@@ -1,5 +1,6 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { PlayableGame } from '@product/game-session-harness/harness-game';
+import { withBoardMoves } from './game-session-move-list';
 import type { PublicGameSession } from './game-session-party-journey';
 import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
@@ -143,9 +144,11 @@ async function playOnSettledBoard(
     try {
       await performObservedMove(ui, game, view, action);
       performed = true;
-      await accepted.expect.visible({
-        timeoutMs: last ? JOURNEY_WAIT_MS : MOVE_SETTLE_MS,
-      });
+      await withBoardMoves(ui, () =>
+        accepted.expect.visible({
+          timeoutMs: last ? JOURNEY_WAIT_MS : MOVE_SETTLE_MS,
+        })
+      );
       return;
     } catch (error) {
       await failRejectedMove(ui, view, action, error);
@@ -157,7 +160,9 @@ async function playOnSettledBoard(
       if (!performed) throw error;
       if (last) throw await moveFailure(ui, view, action, error);
       try {
-        await accepted.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+        await withBoardMoves(ui, () =>
+          accepted.expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+        );
       } catch (cause) {
         throw await moveFailure(ui, view, action, cause);
       }
@@ -174,9 +179,11 @@ export async function playGameSessionPartyTurn(
 ): Promise<number> {
   progress.attempted = null;
   if (expected.ply > 0)
-    await ui
-      .get(`game-session-review-move-${expected.ply}`)
-      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+    await withBoardMoves(ui, () =>
+      ui
+        .get(`game-session-review-move-${expected.ply}`)
+        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+    );
   let view = await readPublicGameSession(ui);
   if (view.status === 'completed' || view.turn !== expected.turn)
     return view.ply;
