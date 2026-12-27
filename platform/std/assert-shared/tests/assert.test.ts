@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  Assert,
-  type AssertErrorMode,
-} from '@platform/assert-shared/assert';
+import { Assert, type AssertErrorMode } from '@platform/assert-shared/assert';
 import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
 import { getCrashCount } from '@platform/assert-shared/crash';
 import { assert } from '@platform/assert-shared/singleton';
