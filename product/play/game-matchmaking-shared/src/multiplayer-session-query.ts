@@ -72,17 +72,17 @@ function queryUserGames(
   actor: string
 ): Promise<readonly Row[]> {
   const statement = sql`
-      WITH user_games AS (
-        SELECT * FROM chess_multiplayer_games WHERE white_id = ${actor}
-        UNION
-        SELECT * FROM chess_multiplayer_games WHERE black_id = ${actor}
-        UNION
-        SELECT * FROM chess_multiplayer_games WHERE red_id = ${actor}
-        UNION
-        SELECT * FROM chess_multiplayer_games WHERE blue_id = ${actor}
-      )
-      SELECT * FROM user_games
-      ORDER BY created_at DESC NULLS LAST, id ASC`;
+WITH user_games AS (
+  SELECT * FROM chess_multiplayer_games WHERE white_id = ${actor}
+  UNION
+  SELECT * FROM chess_multiplayer_games WHERE black_id = ${actor}
+  UNION
+  SELECT * FROM chess_multiplayer_games WHERE red_id = ${actor}
+  UNION
+  SELECT * FROM chess_multiplayer_games WHERE blue_id = ${actor}
+)
+SELECT * FROM user_games
+ORDER BY created_at DESC NULLS LAST, id ASC`;
   const scope = getRequestReadScope(db);
   if (scope === undefined) return db.query(statement);
   const byUser = userGamesBucketFor(
@@ -108,60 +108,60 @@ function queryUserGames(
 
 function ownedSessionTablesSql(actor: string) {
   return sql`
-    WITH pl AS (
-      SELECT id, created_at, updated_at, deleted_at, owner_id, game_id
-      FROM chess_multiplayer_players WHERE owner_id = ${actor}
-    ),
-    os AS (
-      SELECT id, created_at, updated_at, deleted_at, owner_id,
-        search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control
-      FROM chess_opponent_searches WHERE owner_id = ${actor}
-    ),
-    rt AS (
-      SELECT id, created_at, updated_at, deleted_at, owner_id,
-        speed, rating, rating_deviation, volatility_micros, games
-      FROM chess_multiplayer_ratings WHERE owner_id = ${actor}
-    ),
-    st AS (
-      SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, setup
-      FROM chess_multiplayer_setups WHERE owner_id = ${actor}
-    ),
-    hn AS (
-      SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, hand
-      FROM chess_multiplayer_hands WHERE owner_id = ${actor}
-    ),
-    payload AS (
-      SELECT id, 'player' AS row_kind FROM pl
-      UNION ALL
-      SELECT id, 'search' FROM os
-      UNION ALL
-      SELECT id, 'rating' FROM rt
-      UNION ALL
-      SELECT id, 'setup' FROM st
-      UNION ALL
-      SELECT id, 'hand' FROM hn
-    )
-    SELECT
-      payload.row_kind,
-      payload.id,
-      COALESCE(pl.created_at, os.created_at, rt.created_at, st.created_at, hn.created_at) AS created_at,
-      COALESCE(pl.updated_at, os.updated_at, rt.updated_at, st.updated_at, hn.updated_at) AS updated_at,
-      COALESCE(pl.deleted_at, os.deleted_at, rt.deleted_at, st.deleted_at, hn.deleted_at) AS deleted_at,
-      COALESCE(pl.owner_id, os.owner_id, rt.owner_id, st.owner_id, hn.owner_id) AS owner_id,
-      COALESCE(pl.game_id, st.game_id, hn.game_id) AS game_id,
-      COALESCE(st.side, hn.side) AS side,
-      os.search_id, os.standing, os.match_id, os.joined_at_ms, os.observed_at_ms, os.formulas, os.time_control,
-      rt.speed, rt.rating, rt.rating_deviation, rt.volatility_micros, rt.games,
-      st.setup,
-      hn.hand
-    FROM payload
-    LEFT JOIN pl ON payload.row_kind = 'player' AND pl.id = payload.id
-    LEFT JOIN os ON payload.row_kind = 'search' AND os.id = payload.id
-    LEFT JOIN rt ON payload.row_kind = 'rating' AND rt.id = payload.id
-    LEFT JOIN st ON payload.row_kind = 'setup' AND st.id = payload.id
-    LEFT JOIN hn ON payload.row_kind = 'hand' AND hn.id = payload.id
-    ORDER BY payload.row_kind, payload.id
-  `;
+WITH pl AS (
+  SELECT id, created_at, updated_at, deleted_at, owner_id, game_id
+  FROM chess_multiplayer_players WHERE owner_id = ${actor}
+),
+os AS (
+  SELECT id, created_at, updated_at, deleted_at, owner_id,
+    search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control
+  FROM chess_opponent_searches WHERE owner_id = ${actor}
+),
+rt AS (
+  SELECT id, created_at, updated_at, deleted_at, owner_id,
+    speed, rating, rating_deviation, volatility_micros, games
+  FROM chess_multiplayer_ratings WHERE owner_id = ${actor}
+),
+st AS (
+  SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, setup
+  FROM chess_multiplayer_setups WHERE owner_id = ${actor}
+),
+hn AS (
+  SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, hand
+  FROM chess_multiplayer_hands WHERE owner_id = ${actor}
+),
+payload AS (
+  SELECT id, 'player' AS row_kind FROM pl
+  UNION ALL
+  SELECT id, 'search' FROM os
+  UNION ALL
+  SELECT id, 'rating' FROM rt
+  UNION ALL
+  SELECT id, 'setup' FROM st
+  UNION ALL
+  SELECT id, 'hand' FROM hn
+)
+SELECT
+  payload.row_kind,
+  payload.id,
+  COALESCE(pl.created_at, os.created_at, rt.created_at, st.created_at, hn.created_at) AS created_at,
+  COALESCE(pl.updated_at, os.updated_at, rt.updated_at, st.updated_at, hn.updated_at) AS updated_at,
+  COALESCE(pl.deleted_at, os.deleted_at, rt.deleted_at, st.deleted_at, hn.deleted_at) AS deleted_at,
+  COALESCE(pl.owner_id, os.owner_id, rt.owner_id, st.owner_id, hn.owner_id) AS owner_id,
+  COALESCE(pl.game_id, st.game_id, hn.game_id) AS game_id,
+  COALESCE(st.side, hn.side) AS side,
+  os.search_id, os.standing, os.match_id, os.joined_at_ms, os.observed_at_ms, os.formulas, os.time_control,
+  rt.speed, rt.rating, rt.rating_deviation, rt.volatility_micros, rt.games,
+  st.setup,
+  hn.hand
+FROM payload
+LEFT JOIN pl ON payload.row_kind = 'player' AND pl.id = payload.id
+LEFT JOIN os ON payload.row_kind = 'search' AND os.id = payload.id
+LEFT JOIN rt ON payload.row_kind = 'rating' AND rt.id = payload.id
+LEFT JOIN st ON payload.row_kind = 'setup' AND st.id = payload.id
+LEFT JOIN hn ON payload.row_kind = 'hand' AND hn.id = payload.id
+ORDER BY payload.row_kind, payload.id
+`;
 }
 
 type OwnedSessionTables = {
@@ -258,34 +258,34 @@ async function queryOwnedSessionTables(
 
 function participantProfilesSql(actor: string) {
   return sql`
-    WITH user_games AS (
-      SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor}
-      UNION ALL
-      SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor}
-      UNION ALL
-      SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor}
-      UNION ALL
-      SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor}
-    ),
-    participant_ids AS (
-      SELECT white_id AS id FROM user_games WHERE white_id IS NOT NULL AND white_id <> ''
-      UNION
-      SELECT black_id AS id FROM user_games WHERE black_id IS NOT NULL AND black_id <> ''
-      UNION
-      SELECT red_id AS id FROM user_games WHERE red_id IS NOT NULL AND red_id <> ''
-      UNION
-      SELECT blue_id AS id FROM user_games WHERE blue_id IS NOT NULL AND blue_id <> ''
-    )
-    SELECT p.id, p.created_at, p.updated_at,
-      CASE WHEN p.deleted_at IS NULL THEN p.username ELSE '' END AS username,
-      CASE WHEN p.deleted_at IS NULL THEN p.username_norm ELSE NULL END AS username_norm,
-      CASE WHEN p.deleted_at IS NULL THEN p.avatar_config ELSE NULL END AS avatar_config,
-      CASE WHEN p.deleted_at IS NULL THEN p.account_kind ELSE NULL END AS account_kind,
-      p.username_changed_at, p.deleted_at
-    FROM profile AS p
-    INNER JOIN participant_ids AS pid ON pid.id = p.id
-    ORDER BY p.id
-  `;
+WITH user_games AS (
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor}
+  UNION ALL
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor}
+  UNION ALL
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor}
+  UNION ALL
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor}
+),
+participant_ids AS (
+  SELECT white_id AS id FROM user_games WHERE white_id IS NOT NULL AND white_id <> ''
+  UNION
+  SELECT black_id AS id FROM user_games WHERE black_id IS NOT NULL AND black_id <> ''
+  UNION
+  SELECT red_id AS id FROM user_games WHERE red_id IS NOT NULL AND red_id <> ''
+  UNION
+  SELECT blue_id AS id FROM user_games WHERE blue_id IS NOT NULL AND blue_id <> ''
+)
+SELECT p.id, p.created_at, p.updated_at,
+  CASE WHEN p.deleted_at IS NULL THEN p.username ELSE '' END AS username,
+  CASE WHEN p.deleted_at IS NULL THEN p.username_norm ELSE NULL END AS username_norm,
+  CASE WHEN p.deleted_at IS NULL THEN p.avatar_config ELSE NULL END AS avatar_config,
+  CASE WHEN p.deleted_at IS NULL THEN p.account_kind ELSE NULL END AS account_kind,
+  p.username_changed_at, p.deleted_at
+FROM profile AS p
+INNER JOIN participant_ids AS pid ON pid.id = p.id
+ORDER BY p.id
+`;
 }
 
 const authorizeMatchmakingView = queryRequires(PERMISSION.matchmakingView);
