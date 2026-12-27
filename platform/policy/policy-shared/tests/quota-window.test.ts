@@ -96,11 +96,14 @@ describe('quotaWindowBounds in a user zone', () => {
 describe('quotaWindowBounds validation', () => {
   test('non-finite nowMs and unknown windows are refused', () => {
     expect(() =>
-      quotaWindowBounds({ grant: { limit: 1, window: 'day' }, nowMs: Number.NaN })
+      quotaWindowBounds({
+        grant: { limit: 1, window: 'day' },
+        nowMs: Number.NaN,
+      })
     ).toThrow('quota window needs a finite time');
     expect(() =>
       quotaWindowBounds({
-        grant: { limit: 1, window: 'fortnight' } as unknown as QuotaGrant,
+        grant: JSON.parse('{"limit":1,"window":"fortnight"}'),
         nowMs: 0,
       })
     ).toThrow('unknown quota window');
