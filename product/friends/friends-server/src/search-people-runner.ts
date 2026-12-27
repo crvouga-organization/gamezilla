@@ -300,7 +300,7 @@ function profileCandidateCtes(viewerId: string, patterns: SearchPatterns) {
     ),
     scanned_profiles AS (
       SELECT id, username_norm FROM profile
-      WHERE deleted_at IS NULL
+      WHERE id > '' AND deleted_at IS NULL
       ORDER BY id DESC
       LIMIT ${LOOSE_MATCH_PEOPLE}
     ),
@@ -338,7 +338,7 @@ function locationDetailCtes(
     scanned_details AS (
       SELECT owner_id, display_name, bio, city, region, country, play_style
       FROM profile_details
-      WHERE deleted_at IS NULL
+      WHERE owner_id > '' AND deleted_at IS NULL
       ORDER BY owner_id DESC
       LIMIT ${LOOSE_MATCH_PEOPLE}
     ),
