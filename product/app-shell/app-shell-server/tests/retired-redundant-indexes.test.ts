@@ -67,19 +67,13 @@ test('no declared non-unique index is prefix-covered by another declared index o
 
 test('retires the live-session heartbeat index that the wider partial index replaces', () => {
   const table = 'population_live_sessions';
-  const whereNull = ['deleted_at'];
   const { partialIndexes = [] } = appSchema.snapshot();
   expect(RETIRED_DECLARED_INDEX_NAMES).toContain(
-    indexFingerprintName(table, ['heartbeat_at'], false, whereNull)
+    indexFingerprintName(table, ['heartbeat_at'], false, ['deleted_at'])
   );
-  expect(partialIndexes).toContainEqual({
-    table,
-    columns: ['heartbeat_at', 'account_id'],
-    whereNull,
-  });
-  expect(partialIndexes).not.toContainEqual({
-    table,
-    columns: ['heartbeat_at'],
-    whereNull,
-  });
+  expect(
+    partialIndexes
+      .filter((index) => index.table === table)
+      .map((index) => index.columns.join())
+  ).toEqual(['heartbeat_at,account_id']);
 });
