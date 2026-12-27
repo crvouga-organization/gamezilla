@@ -36,6 +36,7 @@ import { encodeSpaceActionKey } from './space-home-actions';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import {
+  quickPlayHref,
   SPACE_GAME_PARAM,
   SPACE_PLAY_PARAM,
   spaceDetailHref,
@@ -221,12 +222,23 @@ function useSelectSpaceAction(chooseGame: (game: SelectedGameId) => void): {
   readonly onSelectAction: (gameId: string, screen: string) => void;
 } {
   const rooms = useSpaceOpenRooms();
+  const router = useRouter();
+  const session = useSpaceSessionUi();
+  const games = useGamesRegistry();
   const recentActionKeys = createDisplaySubscription(rooms.recentActions);
   const dispatch = useSpaceRoomDispatch();
   const onSelectAction = (gameId: string, screen: string): void => {
     const key = encodeSpaceActionKey(gameId, screen);
     if (rooms.recentActions.getSnapshot()[0] !== key) {
       rooms.recentActions.touch(key);
+    }
+    const game = games.find((item) => item.id === gameId);
+    if (
+      game?.actions?.some(
+        (action) => action.screen === screen && action.kind === 'vs-bot'
+      )
+    ) {
+      router.replace(quickPlayHref(session.spaceId, gameId, 'computer'));
     }
     chooseGame(gameId);
     dispatch(ShowGameScreen({ screen }));

@@ -73,7 +73,7 @@ test('a game answers its own name, one press from the computer or a person', () 
   const played = search('draughts');
   fireEvent.click(screen.getByTestId('game-found-draughts'));
   fireEvent.click(
-    screen.getByRole('button', { name: 'Find a person to play Draughts' })
+    screen.getByRole('button', { name: 'Find match · Draughts' })
   );
   expect(played).toEqual(['draughts:computer', 'draughts:person']);
   expect(screen.getByText('No people by that name.')).toBeVisible();
@@ -85,7 +85,7 @@ test('puzzles are found with their game', () => {
   fireEvent.click(screen.getByTestId('game-found-draughts'));
   expect(played).toEqual(['draughts:puzzle']);
   expect(
-    screen.queryByRole('button', { name: 'Find a person to play Draughts' })
+    screen.queryByRole('button', { name: 'Find match · Draughts' })
   ).toBeNull();
 });
 

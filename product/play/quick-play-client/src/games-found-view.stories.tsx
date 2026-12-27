@@ -27,12 +27,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The row plays the computer now; its button finds a person instead. */
+/** Players can choose a bot or find a match with another person. */
 export const GameByName: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Find a person to play Chess' })
+      await canvas.findByRole('button', { name: 'Find match · Chess' })
     );
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'person');
   },

@@ -463,7 +463,12 @@ export function PlayConditions(
   return (
     <GameModeCard
       title={props.name}
-      summary={props.phase === 'searching' ? props.goal : undefined}
+      summary={
+        props.phase === 'searching' ||
+        (props.play === 'bots' && props.phase === 'entry')
+          ? props.goal
+          : undefined
+      }
       help={
         props.help ?? (
           <Show when={props.phase !== 'searching' && props.goal}>
