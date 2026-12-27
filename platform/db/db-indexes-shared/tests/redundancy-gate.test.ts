@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
 import { planIndexes } from '@platform/db-indexes-shared/plan';
-import { applyRedundancyGate } from '@platform/db-indexes-shared/redundancy-gate';
+import { applyRedundancyGate } from '@platform/db-indexes-shared/redundancy';
 import type {
   Candidate,
   IndexInfo,

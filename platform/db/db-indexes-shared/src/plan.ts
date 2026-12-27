@@ -11,15 +11,13 @@ import { ingestManifest } from './ingest';
 import { assertWithinLimit, LIMITS } from './limits';
 import { assertIsOwnedName, isOwnedName } from './naming';
 import {
+  applyRedundancyGate,
+  filterSchemaCoveredCandidates,
   isOwnedRedundant,
   isReconcilable,
   leftoversInheriting,
   shadowsKeptIndex,
 } from './redundancy';
-import {
-  applyRedundancyGate,
-  filterSchemaCoveredCandidates,
-} from './redundancy-gate';
 import type {
   Candidate,
   DbPort,

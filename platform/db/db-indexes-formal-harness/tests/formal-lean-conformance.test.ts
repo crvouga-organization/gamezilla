@@ -13,12 +13,12 @@ import {
 import { generateCandidates } from '@platform/db-indexes-shared/candidates';
 import { resolveConfig } from '@platform/db-indexes-shared/config';
 import {
+  applyRedundancyGate,
   compareNarrowestFirst,
   isOwnedRedundant,
   prefixCovers,
   shadowsKeptIndex,
 } from '@platform/db-indexes-shared/redundancy';
-import { applyRedundancyGate } from '@platform/db-indexes-shared/redundancy-gate';
 import {
   keyServes,
   predicateServes,
