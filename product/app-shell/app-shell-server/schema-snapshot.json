@@ -1,5 +1,5 @@
 {
-  "release": 48,
+  "release": 49,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -734,7 +734,7 @@
     "partialIndexes": [
       {
         "table": "population_live_sessions",
-        "columns": ["heartbeat_at"],
+        "columns": ["heartbeat_at", "account_id"],
         "whereNull": ["deleted_at"]
       },
       {
