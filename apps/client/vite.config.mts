@@ -30,6 +30,7 @@ import { devFastReload } from '@product/app-shell-vite-server/dev-fast-reload';
 import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
 import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
+import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
 import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
@@ -83,6 +84,7 @@ function productPlugins(
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot }),
+    skipLoadedPreloads(),
     stageDynamicEntry('/src/main.tsx', bootEntries, CLIENT_STAGES),
     openingChunks({
       startup: '/src/root.ts',

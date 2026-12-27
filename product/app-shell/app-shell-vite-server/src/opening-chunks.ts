@@ -323,33 +323,43 @@ async function analyzeModuleDemands(args: {
   };
 }
 
+export type ChunkEntry =
+  | string
+  | { readonly name: string; readonly entries: readonly string[] };
+
+function chunkEntryGroup(entry: ChunkEntry) {
+  const { name, entries } =
+    typeof entry === 'string'
+      ? { name: entryGroupName(entry), entries: [entry] }
+      : entry;
+  return {
+    name,
+    test: (id: string) => entries.some((path) => id.endsWith(path)),
+    priority: 0,
+  };
+}
+
 function entryGroupName(entry: string): string {
   return entry.slice(entry.lastIndexOf('/') + 1).replace(/\.tsx?$/, '');
 }
 
 function buildEntryCodeSplittingGroups(args: {
-  readonly bootEntries?: readonly string[];
-  readonly deferredEntries?: readonly string[];
+  readonly bootEntries?: readonly ChunkEntry[];
+  readonly deferredEntries?: readonly ChunkEntry[];
 }) {
   const bootGroups = (args.bootEntries ?? []).map((entry) => ({
-    name: entryGroupName(entry),
-    test: (id: string) => id.endsWith(entry),
-    priority: 0,
+    ...chunkEntryGroup(entry),
     includeDependenciesRecursively: true,
   }));
-  const deferredGroups = (args.deferredEntries ?? []).map((entry) => ({
-    name: entryGroupName(entry),
-    test: (id: string) => id.endsWith(entry),
-    priority: 0,
-  }));
+  const deferredGroups = (args.deferredEntries ?? []).map(chunkEntryGroup);
   return [...bootGroups, ...deferredGroups];
 }
 
 export function openingChunks(args: {
   readonly startup: string;
   readonly opening: string;
-  readonly bootEntries?: readonly string[];
-  readonly deferredEntries?: readonly string[];
+  readonly bootEntries?: readonly ChunkEntry[];
+  readonly deferredEntries?: readonly ChunkEntry[];
   readonly openingGroups?: readonly OpeningSubgroup[];
 }): Plugin {
   let groups: OpeningGroupsState = {

@@ -1,0 +1,4 @@
+{
+  "summary": "Opening the database and preloading code after the first tap took the shared one-per-frame paint turns, so the tapped screen appeared 80 ms later. Fixed by behindNextPaint, which waits for the paint without taking its turn.",
+  "regressionTest": "product/app-shell/app-root-client/tests/after-first-screen-idle.test.tsx"
+}
