@@ -3,6 +3,7 @@ import sql from '@platform/sql-shared/sql';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import { hasPendingPlay } from '@product/game-puzzle-shared/derive';
 import { LINKED_PUZZLE_PARAM } from '@product/game-puzzle-shared/puzzle-link';
 import { spaceGameHref } from '@product/spaces-client/space-routes';
@@ -31,10 +32,15 @@ type PuzzleRow = { readonly id: string; readonly deleted_at: unknown };
 
 function linkedSpaceHref(
   spaceId: string,
-  gameId: string,
+  { gameId, dailyNumber }: LinkOpenPorts,
   puzzleId: string
 ): string {
-  return spaceGameHref(spaceId, gameId, { [LINKED_PUZZLE_PARAM]: puzzleId });
+  return spaceGameHref(spaceId, gameId, {
+    [LINKED_PUZZLE_PARAM]: puzzleId,
+    ...(dailyNumber === undefined
+      ? {}
+      : { [LINKED_DAILY_PARAM]: String(dailyNumber) }),
+  });
 }
 
 function usePuzzleLinkRefusal(): (
@@ -65,6 +71,7 @@ type LinkHold = (handle: { unsubscribe: () => void }) => void;
 
 type LinkOpenPorts = {
   readonly gameId: string;
+  readonly dailyNumber: number | undefined;
   readonly router: ReturnType<typeof useRouter>;
   readonly hosted: ReturnType<typeof useHostedSpaceId>;
   readonly attempts: ReturnType<typeof usePuzzleInteractions>;
@@ -79,11 +86,11 @@ async function openPuzzleLink(
   live: () => boolean,
   hold: LinkHold
 ): Promise<void> {
-  const { gameId, router, hosted, attempts, setOpening } = ports;
+  const { router, hosted, attempts, setOpening } = ports;
   setOpening({ kind: 'opening' });
   const spaceOnBoard = untrack(hosted.id);
   if (spaceOnBoard !== null && hasPendingPlay(untrack(attempts.rows), id)) {
-    router.replace(linkedSpaceHref(spaceOnBoard, gameId, id));
+    router.replace(linkedSpaceHref(spaceOnBoard, ports, id));
     return;
   }
   const refused = await ports.refusal(id, hold);
@@ -95,7 +102,7 @@ async function openPuzzleLink(
   const space = await ports.ownSpace();
   if (!live()) return;
   if (typeof space === 'string')
-    router.replace(linkedSpaceHref(space, gameId, id));
+    router.replace(linkedSpaceHref(space, ports, id));
   else setOpening(space);
 }
 
@@ -115,7 +122,8 @@ export function useOwnSpace(
 
 export function usePuzzleLinkOpening(
   puzzleId: Accessor<string>,
-  gameId: string
+  gameId: string,
+  dailyNumber?: number
 ): {
   readonly opening: Accessor<PuzzleLinkOpening>;
   readonly retry: () => void;
@@ -130,6 +138,7 @@ export function usePuzzleLinkOpening(
   const [tries, setTries] = createSignal(0);
   const ports: LinkOpenPorts = {
     gameId,
+    dailyNumber,
     router,
     hosted,
     attempts,

@@ -29,16 +29,21 @@ test.each(WIDTHS)(
     view.setStage('playing');
     const frame = screen.getByTestId('multiplayer-screen');
     expect(frame).toHaveAttribute('data-stage', 'playing');
-    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-cancel-search')).toBeNull();
     expect(screen.queryByTestId('multiplayer-find')).toBeNull();
     expect(screen.queryByTestId('slot-board')).toBeNull();
     const controls = () =>
       view.container.querySelector('[data-component="GameControls"]');
     expect(controls()).toBeNull();
+    expect(
+      view.container.querySelector('[data-game-column] > [data-game-fixed]')
+    ).not.toBeNull();
+    expect(screen.getByTestId('board-moves')).toBeTruthy();
     view.set({ boardPending: false });
     expect(screen.getByTestId('multiplayer-screen')).toBe(frame);
     expect(screen.getByTestId('slot-board')).toBeTruthy();
     expect(controls()).toBeTruthy();
+    expect(screen.getByTestId('board-moves')).toBeTruthy();
   }
 );
 
@@ -90,6 +95,7 @@ function mountSearchingSample(width: number) {
     width,
     props: {
       you: YOU,
+      onCancelSearch: () => {},
       searchBoard: {
         field: 'square-grid',
         board: <Observation testId="search-preview-board">board</Observation>,
@@ -111,7 +117,7 @@ function mountSearchingSample(width: number) {
   });
 }
 
-test('a search uses the play screen layout with loading board and only the space Back action for cancellation', () => {
+test('a search uses the play screen layout with loading board and a Cancel action', () => {
   for (const width of WIDTHS) {
     const { container } = mountSearchingSample(width);
     expect(
@@ -132,7 +138,9 @@ test('a search uses the play screen layout with loading board and only the space
     expect(
       container.querySelector('[data-game-slot="search-board-overlay"]')
     ).not.toBeNull();
-    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(screen.getByTestId('multiplayer-cancel-search')).toHaveTextContent(
+      'Cancel'
+    );
     expect(
       screen.getByTestId('multiplayer-search-stats').children
     ).toHaveLength(2);
@@ -149,9 +157,9 @@ test('a search shows seats, status timer, header facts, and live matchmaking sta
     container.querySelector('[data-component="GameSearchStatus"] h2')
       ?.textContent
   ).toBe('Searching…');
-  expect(screen.getByTestId('multiplayer-waiting').textContent).toContain(
-    'Looking for a 5+3 Chess opponent.'
-  );
+  expect(
+    screen.getByTestId('multiplayer-search-description').textContent
+  ).toContain('Looking for a 5+3 Chess opponent.');
   expect(screen.getByTestId('multiplayer-waiting-seconds').textContent).toBe(
     '9'
   );
@@ -346,11 +354,13 @@ test.each([true, false])(
         },
       },
     });
-    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-cancel-search')).toBeNull();
     expect(screen.queryByTestId('multiplayer-search-seat')).toBeNull();
     expect(
       screen.getByTestId(
-        online ? 'multiplayer-watching-search' : 'multiplayer-waiting-offline'
+        online
+          ? 'multiplayer-search-observer'
+          : 'multiplayer-search-disconnected'
       ).textContent
     ).toContain('host');
   }

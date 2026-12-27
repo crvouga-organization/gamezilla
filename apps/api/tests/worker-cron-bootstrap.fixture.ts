@@ -15,6 +15,7 @@ const counts = {
   readinessDbLoaded: 0,
   readinessDbOpened: 0,
   rootHealthBootLoaded: 0,
+  readinessLoadedBeforeScheduled: false,
 };
 const handoff = {
   active: false,
@@ -38,11 +39,16 @@ const db: SqlClient = {
 };
 await mock.module('@product/app-root-server/open-request-db-postgres', () => ({
   openRequestDb: async () => {
+    if (handoff.opened === 0) {
+      counts.readinessLoadedBeforeScheduled =
+        counts.readinessDbLoaded > 0 && counts.rootHealthBootLoaded > 0;
+    }
     handoff.opened++;
     if (!handoff.active) handoff.openedOutside++;
     return {
       kind: 'postgres',
       sqlClient: db,
+      ping: async () => {},
       pool: {
         end: async () => {
           counts.closed++;
@@ -222,5 +228,6 @@ process.stdout.write(
     readinessDbLoaded: counts.readinessDbLoaded,
     readinessDbOpened: counts.readinessDbOpened,
     rootHealthBootLoaded: counts.rootHealthBootLoaded,
+    readinessLoadedBeforeScheduled: counts.readinessLoadedBeforeScheduled,
   })
 );

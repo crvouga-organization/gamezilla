@@ -16,8 +16,13 @@ export const TTS_AUDIO_CACHE_LIMITS: TtsAudioCacheLimits = {
 };
 
 export const TTS_AUDIO_INDEX_KEY = 'index.json';
+export const TTS_AUDIO_KEYS_KEY = 'keys.json';
 const MAX_INDEX_WRITES = 64;
 const INDEX_DELAY_MS = 100;
+const RESERVED_KEYS: ReadonlySet<string> = new Set([
+  TTS_AUDIO_INDEX_KEY,
+  TTS_AUDIO_KEYS_KEY,
+]);
 
 type IndexEntry = readonly [key: string, bytes: number];
 
@@ -83,10 +88,35 @@ export class TtsAudioCache {
   }
 
   async contains(key: string): Promise<boolean> {
+    const bytes = await this.intactSize(key);
+    if (bytes === null) return false;
+    this.remember(key, bytes);
+    return true;
+  }
+
+  async intact(key: string): Promise<boolean> {
+    return (await this.intactSize(key)) !== null;
+  }
+
+  async saved(): Promise<ReadonlySet<string>> {
     await this.load();
-    if (this.unavailable(key)) return false;
+    await this.startSweep(true);
+    return new Set(this.entries.keys());
+  }
+
+  touch(keys: Iterable<string>): void {
+    for (const key of keys) {
+      const bytes = this.entries.get(key);
+      if (bytes !== undefined) this.place(key, bytes);
+    }
+    this.persist();
+  }
+
+  private async intactSize(key: string): Promise<number | null> {
+    await this.load();
+    if (this.unavailable(key)) return null;
     const bytes = await objectSize(this.store, key);
-    if (this.unavailable(key)) return false;
+    if (this.unavailable(key)) return null;
     const size = this.entries.get(key);
     if (
       bytes === null ||
@@ -96,10 +126,9 @@ export class TtsAudioCache {
       this.forget(key);
       if (bytes !== null && !this.writing.has(key))
         await this.store.delete(key);
-      return false;
+      return null;
     }
-    this.remember(key, bytes);
-    return true;
+    return bytes;
   }
 
   async write(key: string, bytes: Uint8Array, contentType: string) {
@@ -151,9 +180,30 @@ export class TtsAudioCache {
     );
     if (this.lifetime.signal.aborted) return Promise.resolve();
     this.loaded ??= this.readIndex().then((indexed) => {
-      this.sweeping = this.sweep(indexed).catch(() => undefined);
+      void this.startSweep(indexed);
     });
     return this.loaded;
+  }
+
+  private startSweep(indexed: boolean): Promise<void> {
+    assert.ok(
+      indexed || this.entries.size === 0,
+      'a sweep without an index starts from an empty cache'
+    );
+    this.sweeping ??= this.sweep(indexed)
+      .catch(() => undefined)
+      .finally(() => {
+        this.sweeping = undefined;
+      });
+    return this.sweeping;
+  }
+
+  private forgetMissing(
+    known: readonly string[],
+    listed: ReadonlySet<string>
+  ): void {
+    for (const key of known)
+      if (!listed.has(key) && !this.writing.has(key)) this.forget(key);
   }
 
   private async readIndex(): Promise<boolean> {
@@ -171,7 +221,10 @@ export class TtsAudioCache {
 
   private occupied(key: string): boolean {
     return (
-      this.entries.has(key) || this.writing.has(key) || this.removals.has(key)
+      RESERVED_KEYS.has(key) ||
+      this.entries.has(key) ||
+      this.writing.has(key) ||
+      this.removals.has(key)
     );
   }
 
@@ -179,23 +232,31 @@ export class TtsAudioCache {
     const { signal } = this.lifetime;
     await nextTurn(this.timers, signal);
     if (signal.aborted) return;
+    const known = this.keys();
     const keys = await this.store.listKeys('', signal);
+    if (signal.aborted) return;
+    this.forgetMissing(known, new Set(keys));
     let scanned = 0;
     try {
       for (const key of keys) {
+        if (this.occupied(key)) continue;
         if (scanned === AUDIO_BATCH) {
           await nextTurn(this.timers, signal);
           scanned = 0;
         }
         if (signal.aborted) return;
         scanned++;
-        if (key === TTS_AUDIO_INDEX_KEY || this.occupied(key)) continue;
-        if (indexed && !/^[0-9a-f]{32}$/.test(key)) this.removals.enqueue(key);
-        else await this.adopt(key);
+        await this.claim(key, indexed);
       }
     } finally {
       if (this.dirty) this.persist();
     }
+  }
+
+  private async claim(key: string, indexed: boolean): Promise<void> {
+    if (this.occupied(key)) return;
+    if (indexed && !/^[0-9a-f]{32}$/.test(key)) this.removals.enqueue(key);
+    else await this.adopt(key);
   }
 
   private async adopt(key: string): Promise<void> {

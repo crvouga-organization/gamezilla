@@ -389,6 +389,7 @@
         "entry": [
           "scripts/isolated-browser-stack.ts",
           "scripts/run-on-stack.ts",
+          "tests/openslo/*.binding.ts",
           "tests/steps/index.ts",
           "tests/steps/release-index.ts"
         ]

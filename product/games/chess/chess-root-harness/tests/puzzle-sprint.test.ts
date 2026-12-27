@@ -56,9 +56,7 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
   });
   await s.apply(leavePuzzleForGameChoices, actor);
   const ui = await s.read(actorUi, actor);
-  await ui.get(Handles.gameChoice('puzzle')).tap();
-  await ui.get(Handles.puzzleFeedSetup).expect.visible();
-  await s.apply(press, 'Puzzle Sprint');
+  await ui.get(Handles.gameChoice('puzzle-sprint')).tap();
   await s.apply(press, 'Start 60-second sprint');
   const board = new ChessBoardFlows(ui, 'puzzle-challenge-board');
   await ui.get('puzzle-challenge-board').layout();
@@ -76,7 +74,8 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
       ) === true,
     { maxMs: 3000 }
   );
-  await s.apply(press, 'Back to puzzles');
+  await s.apply(press, 'Game menu');
+  await ui.get(Handles.gameChoices).expect.visible();
   expect(await s.read(puzzleStarts, actor)).toEqual([id]);
   expect(await s.read(readRecordedPuzzleResult, actor, id)).toBe('CleanSolve');
 }, 120_000);

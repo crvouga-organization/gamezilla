@@ -1,4 +1,5 @@
 import {
+  defineOutboxConsumer,
   defineOutboxPassOn,
   type OutboxConsumerRegistry,
 } from '@platform/outbox-shared/define-consumer';
@@ -14,6 +15,7 @@ import {
   MultiplayerGameChanged,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
+import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
 import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
@@ -65,6 +67,22 @@ export async function openWaitingMatchRooms(
   await openMatchRooms(rooms, searchIds.map(matchIdForSearch));
 }
 
+const endSpaceSearchesConsumer = defineOutboxConsumer({
+  id: 'chess.end-space-searches',
+  on: spaceRoomMembershipChanged,
+  async handler(ctx, change) {
+    if (change.change === 'joined') return {};
+    return {
+      notifyUserIds: await endSpaceSearches(
+        ctx.tx,
+        change.spaceId,
+        change.change === 'left' ? change.memberId : null,
+        ctx.clock.now()
+      ),
+    };
+  },
+});
+
 export function registerMatchRoomConsumers(
   registry: OutboxConsumerRegistry,
   rooms: RoomServicePort
@@ -88,6 +106,7 @@ export function registerMatchRoomConsumers(
       },
     })
   );
+  registry.register(endSpaceSearchesConsumer);
   registry.register(
     defineOutboxPassOn({
       id: 'chess.match-room-membership',

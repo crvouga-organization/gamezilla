@@ -1,5 +1,6 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 import { DeferredFallback } from '@platform/async-client/deferred-component';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -9,6 +10,7 @@ import { MutationClientContext } from '@platform/sync-engine-client/mutation-cli
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { Observation } from '@platform/ui-evidence-client/testing';
+import { Failure } from '@platform/ui-semantic-client/semantic-state';
 import {
   NavigationSession,
   TaskContext,
@@ -16,14 +18,17 @@ import {
 import { IdProvider } from '@platform/uuid-client/solid';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { createDeferredSpacesClient } from '@product/spaces-client/deferred-sub-client';
+import type { GameRegistry } from '@product/spaces-client/game-registry-source';
 import { createDeferredGameRegistry } from '@product/spaces-client/games-provider';
 import * as leave from '@product/spaces-client/leave-space-modal-provider';
 import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
 import * as stop from '@product/spaces-client/stop-space-modal-provider';
 import { createSpacesClient } from '@product/spaces-client/sub-client';
 import { createRouter, memoryHistory } from '@solidjs/router';
-import { cleanup, render } from '@solidjs/testing-library';
+import { cleanup, fireEvent, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { Errored } from 'solid-js';
 import {
   answeredEmpty,
   syncEngineDouble,
@@ -159,7 +164,7 @@ test('spaces sub-client prefetch stays lightweight while /space/:id still preloa
     throw new Error('The space route must be preloadable');
   }
   await SpaceRoute.preload();
-  expect(loadGames).toHaveBeenCalledTimes(1);
+  expect(loadGames).not.toHaveBeenCalled();
 
   const fixture = stoppedSpaceFixture();
   const history = memoryHistory();
@@ -186,10 +191,83 @@ test('spaces sub-client prefetch stays lightweight while /space/:id still preloa
     view.getByRole('heading', { name: 'This space has stopped' })
   ).toBeTruthy();
   expect(view.container.textContent).toContain('Friday game night');
+  await waitFor(() => expect(loadGames).toHaveBeenCalledTimes(1));
   expect(fallback).not.toHaveBeenCalled();
   expect(fixture.subscribeQueries).toHaveBeenCalledWith([
     { name: 'spaceByLink', params: { spaceId: SPACE_ID } },
   ]);
   view.unmount();
   expect(fixture.unsubscribe).toHaveBeenCalledTimes(1);
+});
+
+function mountDeferredSpace(loadGames: () => Promise<GameRegistry>) {
+  const client = createDeferredSpacesClient({
+    registry: createDeferredGameRegistry(loadGames),
+  });
+  const route = client.routes.find((entry) => entry.path === '/space/:id');
+  if (route === undefined) throw new Error('The space route is missing');
+  const history = memoryHistory();
+  history.set({ value: `/space/${SPACE_ID}` });
+  const Router = createRouter({
+    history,
+    routes: [{ path: '/space/:id', component: route.component }],
+  });
+  return renderWithI18n(() => (
+    <RouteProviders engine={stoppedSpaceFixture().engine}>
+      <DeferredFallback value={() => <Observation testId="deferred-loading" />}>
+        <Router>
+          {(shown) => (
+            <NavigationSession history="memory">
+              <Errored
+                fallback={(_error, reset) => (
+                  <Failure
+                    scope="page"
+                    title="Couldn’t open the space"
+                    body="Connect to the internet, then try again."
+                    retry={{ label: 'Try again', onClick: reset }}
+                  />
+                )}
+              >
+                {shown.children}
+              </Errored>
+            </NavigationSession>
+          )}
+        </Router>
+      </DeferredFallback>
+    </RouteProviders>
+  ));
+}
+
+// regression: opening-a-space-waits-for-every-game
+test('a space shows while its games are still downloading', async () => {
+  const loadGames = mock(() => new Promise<GameRegistry>(() => undefined));
+  const view = mountDeferredSpace(loadGames);
+  expect(
+    await view.findByRole('heading', { name: 'This space has stopped' })
+  ).toBeTruthy();
+  await waitFor(() => expect(loadGames).toHaveBeenCalledTimes(1));
+  expect(view.queryByTestId('deferred-loading')).toBeNull();
+});
+
+test('a space whose games cannot be downloaded offers another try, which downloads them', async () => {
+  const loadGames = mock(async () => ({ games: [], clients: [] }));
+  loadGames.mockImplementationOnce(() =>
+    Promise.reject(new TypeError('Importing a module script failed.'))
+  );
+  const view = mountDeferredSpace(loadGames);
+  fireEvent.click(await view.findByRole('button', { name: 'Try again' }));
+  expect(
+    await view.findByRole('heading', { name: 'This space has stopped' })
+  ).toBeTruthy();
+  await waitFor(() => expect(loadGames).toHaveBeenCalledTimes(2));
+  expect(view.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
+
+test('loading every deferred part ahead of time includes the games of a space', async () => {
+  const loadGames = mock(async () => ({ games: [], clients: [] }));
+  createDeferredSpacesClient({
+    registry: createDeferredGameRegistry(loadGames),
+  });
+  void prefetchDeferred();
+  await waitFor(() => expect(loadGames).toHaveBeenCalledTimes(1));
 });

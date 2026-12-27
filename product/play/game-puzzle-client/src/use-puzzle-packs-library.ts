@@ -101,6 +101,16 @@ export function useBuiltInPacksReady(
     if (!ready() || packs.isLoading()) return false;
     if (editionIds().length > 0 && editions.isLoading()) return false;
     const { documents, revisions } = library();
+    if (
+      packs.rows().length === 0 &&
+      documents.some(
+        (row) =>
+          row.owner_id === BUNDLED_OWNER_ID &&
+          row.kind === 'pack' &&
+          row.deleted_at === null
+      )
+    )
+      return false;
     const published = new Set(
       documents.map((row) => row.published_revision_id)
     );

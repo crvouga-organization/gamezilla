@@ -61,6 +61,19 @@ export function PuzzlePackAttemptNextButton(props: {
   );
 }
 
+export function DailyPuzzleDone(): JSX.Element {
+  const { t } = useLingui();
+  const game = useContentGame();
+  return (
+    <Action
+      purpose="primary"
+      label={t`Done`}
+      run={() => game.open({ kind: 'library' })}
+      dataSet={{ testid: 'puzzle-pack-daily-done' }}
+    />
+  );
+}
+
 function NextPackButton(): JSX.Element {
   const { t } = useLingui();
   const game = useContentGame();

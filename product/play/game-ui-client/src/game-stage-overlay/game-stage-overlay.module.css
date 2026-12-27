@@ -241,3 +241,69 @@ button.scrim {
     line-height: var(--ui-line-height-tight, 1.25);
   }
 }
+
+.overlay:has(.versus) {
+  pointer-events: none;
+}
+.versus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 100%;
+  padding: var(--ui-space-5) var(--ui-space-3);
+  gap: var(--ui-space-2);
+  background: var(--ui-color-surface-elevated);
+  color: var(--ui-color-text);
+  box-shadow: var(--ui-elev-overlay);
+  font-size: var(--ui-font-size-xl);
+  font-weight: var(--ui-font-weight-bold);
+  text-align: center;
+  & > span {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  & > strong {
+    padding: var(--ui-space-2);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-color-tint);
+    color: var(--ui-color-background);
+    font-style: italic;
+  }
+  &[data-seats-3plus="true"] {
+    flex-direction: column;
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-2);
+    font-size: var(--ui-font-size-sm);
+    & > strong {
+      padding: 0 var(--ui-space-2);
+    }
+    & > span {
+      flex: none;
+      max-width: 100%;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .versus {
+    animation: meet calc(1.5 * var(--ui-duration-celebrate))
+      var(--ui-easing-standard) both;
+  }
+}
+@keyframes meet {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  16%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+  }
+}

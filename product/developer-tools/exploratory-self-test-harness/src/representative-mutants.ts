@@ -97,7 +97,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'sync/a-refresh-hides-waiting-writes',
     kind: 'lost acknowledged operation',
     file: 'platform/sync-engine/sync-engine-client/src/merge.ts',
-    find: "    const rebased = await observeSync('rebase', () =>\n      rebasePending(tx, deps, changed)\n    );\n",
+    find: "      const rebased = await observeSync('rebase', () =>\n        rebasePending(tx, deps, changed)\n      );\n",
     replace: '    const rebased = false;\n',
     breaks:
       'platform/sync-engine/specs/notes-offline.feature: a note written offline shows for its writer',

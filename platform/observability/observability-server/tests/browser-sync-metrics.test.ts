@@ -132,3 +132,31 @@ for (const [target, cohort] of [
     ).toThrow('Browser metrics cannot claim server performance');
   });
 }
+
+test('resize cadence evidence is kept with its bounded labels', () => {
+  const input = payload('read-fast');
+  const metric = present(
+    input.resourceMetrics[0]?.scopeMetrics[0]?.metrics[0],
+    'fixture metric'
+  );
+  metric.name = 'app.experience.resize.cadence';
+  const point = present(metric.sum.dataPoints[0], 'fixture point');
+  const labels = {
+    'app.display.cadence': '30',
+    'app.platform': 'ios',
+    'app.outcome': 'bad',
+  };
+  point.attributes = Object.entries(labels).map(([key, value]) => ({
+    key,
+    value: { stringValue: value },
+  }));
+  const ingress = { serviceName: 'client', environment: 'prd' };
+  const kept = JSON.stringify(sanitizeBrowserOtlp(input, 'metrics', ingress));
+  expect(kept).toContain('app.experience.resize.cadence');
+  expect(kept).toContain('"app.display.cadence","value":{"stringValue":"30"}');
+  expect(kept).toContain('00000000-0000-4000-8000-000000000001');
+  present(point.attributes[0], 'cadence').value.stringValue = '29.97';
+  expect(() => sanitizeBrowserOtlp(input, 'metrics', ingress)).toThrow(
+    'Invalid sync metric dimensions'
+  );
+});

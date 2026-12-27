@@ -135,10 +135,12 @@ test('phone horizontal GameMoveList takes leading earlier-moves out of flex flow
   const css = readPkgCss(
     '../../../play/game-ui-client/src/game-move-list/game-move-list.module.css'
   );
-  const narrow = css.slice(
-    css.indexOf('@container game-column (max-width: 879.98px)')
-  );
-  expect(narrow).toMatch(
+  const strip = css
+    .split(
+      '[data-game-fixed="true"] [data-game-slot="history"] .list[data-layout="table"] {'
+    )[1]
+    ?.split('\n}')[0];
+  expect(strip).toMatch(
     /& > :not\(\.turns,\s*\.heading\)\s*\{[^}]*position:\s*absolute;[^}]*clip-path:\s*inset\(50%\);/s
   );
 });
@@ -155,8 +157,11 @@ test('phone puzzle attempt facts line does not depend on dev-only data-component
     '../../../play/game-ui-client/src/game-session-layout/game-session-layout.module.css'
   );
   expect(layoutCss).not.toContain('[data-component="Text"]');
-  expect(layoutCss).toMatch(
-    /& > \[data-game-facts\]\s*\{[\s\S]*?& > span:global\(\.text\)\s*\{\s*flex-basis:\s*100%;/
+  const facts =
+    layoutCss.split('& > [data-game-facts] {')[1]?.split('\n}')[0] ?? '';
+  expect(facts).toContain('flex-wrap: nowrap;');
+  expect(facts).toMatch(
+    /& > span:global\(\.text\)\s*\{[^}]*min-width: 0;[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/
   );
   const railCss = readPkgCss(
     '../../../play/game-ui-client/src/game-session-layout/side-rail.module.css'

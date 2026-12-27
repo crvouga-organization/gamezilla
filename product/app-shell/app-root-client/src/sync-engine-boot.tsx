@@ -1,6 +1,7 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useTimers } from '@platform/clock-client/solid';
 import { warmWebSqlClient } from '@platform/sql-client-sqlite-web-client/warm-web-sql-client';
+import { useClientEnv } from '@product/app-env-client/client-env-context';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -11,7 +12,7 @@ import {
   Switch,
   untrack,
 } from 'solid-js';
-import { AfterFirstScreenIdle } from './after-first-screen-idle';
+import { AfterFirstScreenShown } from './after-first-screen-idle';
 import { BootLoadingShell } from './boot-loading-shell';
 import {
   createDeferredSyncEngine,
@@ -25,6 +26,7 @@ import {
   markLocalDatabaseReady,
 } from './local-db-boot-marker';
 import ReadyEngineTree from './sync-engine-ready-tree';
+import { behindNextPaint } from './turn-gap';
 import { useSyncEngineBootViews } from './use-sync-engine-boot-views';
 
 const LocalDatabaseBootErrorScreen = deferredComponent(
@@ -52,12 +54,21 @@ function wireDeferredSyncLifecycle(args: {
 
 function SyncEngineBootTrigger(props: {
   readonly active: boolean;
-  readonly onDue: () => void;
+  readonly onOpen: () => void;
 }): JSX.Element {
   const timers = useTimers();
+  const { frame } = useClientEnv();
+  const openInTurns = (): void => {
+    warmWebSqlClient();
+    void behindNextPaint(timers, frame).then(() => props.onOpen());
+  };
   return (
     <Show when={props.active}>
-      <AfterFirstScreenIdle timers={timers} onDue={props.onDue} />
+      <AfterFirstScreenShown
+        timers={timers}
+        frame={frame}
+        onDue={openInTurns}
+      />
     </Show>
   );
 }
@@ -94,10 +105,7 @@ function SyncEngineBootWithUser(props: {
     <>
       <SyncEngineBootTrigger
         active={deferred !== null && !bootEnabled()}
-        onDue={() => {
-          warmWebSqlClient();
-          setBootEnabled(true);
-        }}
+        onOpen={() => setBootEnabled(true)}
       />
       <Switch fallback={<BootLoadingShell />}>
         <Match when={views.bootError()} keyed>

@@ -216,6 +216,7 @@ const MUTATION_NAMES = [
   'removeFriend',
   'removeSpaceUser',
   'renameSpace',
+  'renewOpponentSearch',
   'requestPersonalDataExport',
   'resetGameLessonProgress',
   'resignMultiplayer',

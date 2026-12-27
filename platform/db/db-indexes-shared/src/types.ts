@@ -45,6 +45,7 @@ type SkipReason =
   | 'below_min_rows'
   | 'over_budget'
   | 'covered_by_schema'
+  | 'redundant_with_planned'
   | 'pk_only'
   | 'empty_key'
   | 'unsupported'

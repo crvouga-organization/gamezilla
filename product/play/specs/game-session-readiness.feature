@@ -2,11 +2,11 @@
 Feature: Become ready and start a game session
   When the participants have set up a game session, its creator wants to start it only after they agree, so nobody begins with a missing participant or a set-up they did not see.
 
-  Navigation follows Menu ↔ Setup ↔ Play. A mode has one setup screen.
+  Navigation follows the game's choices ↔ setup ↔ play. A mode has one setup view.
   Friends can choose settings, invite people, fill seats and become ready there.
-  Opening setup alone creates no session. Creating or joining a table keeps the
-  same setup visible until play begins. Back is the only pre-start exit. It clears
-  pending setup when authorized and returns directly to the menu, even if a cancelled update arrives first.
+  Opening setup alone creates no game session. Creating or joining a table keeps the
+  same setup visible until play begins. Back is the only way to leave before starting. It clears
+  pending setup when authorized and returns directly to the game's choices, even if a cancelled update arrives first.
   Failure leaves setup available for retry. Reopening starts in setup without
   showing the cancelled game. Leaving live play still requires its safeguards.
 
@@ -23,6 +23,21 @@ Feature: Become ready and start a game session
       And Carol is in Alice's space
       When Carol becomes ready for the game session
       Then Carol is told she is not a participant
+
+  Rule: Filling a waiting seat keeps everyone's agreement, and taking a seat gives it
+
+    Scenario: The game can start as soon as the invited person accepts
+      Given Alice is setting up a game session
+      And Alice is ready for the game session
+      And Alice has invited Bob to the second side
+      When Bob accepts the invitation to the second side
+      Then the game session can start
+
+    Scenario: A participant leaving asks everyone again
+      Given Alice is setting up a game session with Bob on the second side
+      And Alice and Bob are ready for the game session
+      When Bob releases the second side
+      Then neither person is ready for the game session
 
   Rule: After the set-up changes, every person must become ready again
 

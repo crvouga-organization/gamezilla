@@ -1,11 +1,29 @@
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
 import { EmbeddedScreen } from '@platform/ui-client/embedded-screen';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { ListIcon } from '@platform/ui-client/icons';
+import { Popover } from '@platform/ui-client/popover';
 import { ScreenIntro } from '@platform/ui-client/screen-intro';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createContext, createEffect, Show, useContext } from 'solid-js';
+import {
+  createContext,
+  createEffect,
+  createSignal,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
+import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
 import componentStyles from './game-screen.module.css';
 
@@ -24,6 +42,7 @@ export function GameColumn(props: { children: JSX.Element }): JSX.Element {
 
 export type GameScreenProps = {
   screenId: string;
+  boardMenu?: JSX.Element;
   headingComponent?: string;
   title: JSX.Element;
   subtitle?: JSX.Element | undefined;
@@ -50,10 +69,21 @@ export type GameScreenProps = {
   children: JSX.Element;
 };
 
+function HeadingTools(props: { menu: ScreenSlot }): JSX.Element {
+  return (
+    <Show when={props.menu.present()}>
+      <div class={componentStyles['tools']} data-board-menu="">
+        {props.menu.content()}
+      </div>
+    </Show>
+  );
+}
+
 /** Shows a game session with its title, match details, and play area. */
 export function GameScreen(props: GameScreenProps): JSX.Element {
   const scroll = createScrollStop();
   const facts = createScreenSlot(() => props.facts);
+  const menu = createScreenSlot(() => props.boardMenu);
   return (
     <EmbeddedScreen
       screenId={props.screenId}
@@ -64,7 +94,11 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     >
       <GameColumn>
         <Show
-          when={facts.present() || props.headingComponent !== undefined}
+          when={
+            menu.present() ||
+            facts.present() ||
+            props.headingComponent !== undefined
+          }
           fallback={
             <ScreenIntro
               title={props.title}
@@ -95,6 +129,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
             <div class={componentStyles['facts']} data-game-facts="">
               {facts.content()}
             </div>
+            <HeadingTools menu={menu} />
           </div>
         </Show>
         {props.children}
@@ -295,4 +330,155 @@ export function playPolicy(
     retain:
       activity === 'lesson' || activity === 'study' || activity === 'puzzle',
   } as const;
+}
+
+export type MoveMenuProps = {
+  count: number;
+  latest: string | undefined;
+  review: (() => void) | undefined;
+  testId: string;
+  history?: (() => void) | undefined;
+  children: JSX.Element;
+};
+function useMoveNotice(props: MoveMenuProps) {
+  const timers = useOptionalTimers();
+  const [open, setOpen] = createSignal(false);
+  const [notice, announce] = createSignal('');
+  let previous = untrack(() => props.count);
+  createEffect(
+    () => props.count,
+    (count) => {
+      const advanced = count > previous;
+      previous = count;
+      const move = untrack(() => props.latest);
+      if (!advanced || !move || !timers || untrack(open)) {
+        announce('');
+        return;
+      }
+      announce(move);
+      const handle = timers.setTimeout(() => announce(''), 2000);
+      return () => timers.clearTimeout(handle);
+    }
+  );
+  return { open, setOpen, notice, announce };
+}
+
+/** Show the move record and review actions on demand. Announce new moves only while the menu is closed. */
+export function BoardMoves(props: MoveMenuProps): JSX.Element {
+  const { t } = useLingui();
+  const { open, setOpen, notice, announce } = useMoveNotice(props);
+  return (
+    <div class={componentStyles['moves']}>
+      <span class={componentStyles['notice']} role="status" aria-atomic="true">
+        {notice()}
+      </span>
+      <Popover
+        label={props.history ? t`Game history` : t`Move history`}
+        placement="bottom-end"
+        open={open()}
+        onOpenChange={(value) => {
+          setOpen(value);
+          announce('');
+        }}
+        trigger={(trigger) => (
+          <IconButton
+            label={props.history ? t`Game history` : t`Move history`}
+            tooltipFloating
+            aria-haspopup={trigger['aria-haspopup']}
+            aria-expanded={trigger['aria-expanded']}
+            onClick={trigger.onPress}
+            dataSet={{ testid: 'board-moves' }}
+          >
+            <ListIcon size="md" tone="default" />
+          </IconButton>
+        )}
+      >
+        <div class={componentStyles['movePanel']}>
+          {props.children}
+          <MenuActions {...props} close={() => setOpen(false)} />
+        </div>
+      </Popover>
+    </div>
+  );
+}
+
+function MenuActions(
+  props: MoveMenuProps & { close: () => void }
+): JSX.Element {
+  const { t } = useLingui();
+  const run = (action: () => void) => {
+    props.close();
+    action();
+  };
+  return (
+    <>
+      <Show when={props.review}>
+        {(review) => (
+          <Button
+            title={t`Review moves`}
+            variant="outline"
+            onClick={() => run(review())}
+            dataSet={{ testid: props.testId }}
+          />
+        )}
+      </Show>
+      <Show when={props.history}>
+        {(history) => (
+          <Button
+            title={t`History and stats`}
+            variant="ghost"
+            onClick={() => run(history())}
+            dataSet={{ testid: 'game-session-history-stats' }}
+          />
+        )}
+      </Show>
+    </>
+  );
+}
+
+function useControls() {
+  const { t } = useLingui();
+  return {
+    checkered: () =>
+      t`Select a piece, then its destination. Use the arrow keys to move, Enter to select and Escape to cancel.`,
+    discs: () =>
+      t`Choose a column to drop a disc. Connect four horizontally, vertically or diagonally.`,
+    fleet: () =>
+      t`Choose a square on the targeting grid to fire. Switch to Your fleet to see incoming shots.`,
+    cards: () =>
+      t`Select cards to pass, then confirm. During a trick, follow the leading suit if you can.`,
+    walls: () =>
+      t`Select a reachable square to move. Select a gap to preview a wall, then confirm with Place wall.`,
+    letters: () =>
+      t`Choose a tile, then a square. Drag a tile to reposition it or select its rack slot to take it back.`,
+    crates: () =>
+      t`Tap a square to walk or a crate to push. Drag a crate to plan a push. Swipe or use the arrow keys to step.`,
+    paths: () =>
+      t`Drag from a number to trace a path. Tap a number to clear it. Use Enter to start or finish and the arrow keys to trace.`,
+    court: () =>
+      t`Drag up or down to move your paddle. On a shared court, use your half or use W and S on the left and the arrow keys on the right.`,
+    trails: () =>
+      t`Swipe to steer. On a keyboard, focus the arena and use the arrow keys or WASD. Select a rider to follow or release.`,
+  } satisfies Record<GameTileMotif, () => string>;
+}
+
+/** Show the current objective and game controls on request. Omit the trigger when neither is available. */
+export function BoardHelp(props: {
+  objective?: string | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  const motif = useGameMotif();
+  const controls = useControls();
+  return (
+    <Show when={Boolean(props.objective?.trim()) || motif() !== undefined}>
+      <Details purpose="help" title={t`How to play`} toggleTestId="board-help">
+        <Show when={props.objective?.trim()}>
+          {(goal) => <Narrative purpose="body">{goal()}</Narrative>}
+        </Show>
+        <Show when={motif()}>
+          {(game) => <Narrative purpose="body">{controls[game()]()}</Narrative>}
+        </Show>
+      </Details>
+    </Show>
+  );
 }

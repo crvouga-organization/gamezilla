@@ -49,7 +49,7 @@ test('storybook integration: battleship shot history keeps the own seat on a pho
     info
   );
   try {
-    await expect(page.getByTestId('game-session-record')).toBeVisible();
+    await expect(page.getByTestId('board-moves')).toBeVisible();
     for (const id of [
       'game-session-board-target-key',
       'game-session-seat-near',
@@ -62,6 +62,8 @@ test('storybook integration: battleship shot history keeps the own seat on a pho
     expect(
       await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)
     ).toBe(0);
+    await page.getByTestId('board-moves').click();
+    await expect(page.getByTestId('game-session-record')).toBeVisible();
   } finally {
     await captureBattleEvidence(page, info);
   }

@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { puzzleChallengeMove } from '@product/game-puzzle-client/puzzle-challenge';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { flush } from 'solid-js';
 import { mountSetup } from '../puzzle-practice/puzzle-feed/puzzle-feed-play-view-fixture';
 import { game, mountPuzzleChallenge } from './puzzle-challenge-fixture';
 
@@ -24,25 +24,11 @@ async function playing() {
   return run;
 }
 
-test('Puzzle Challenges are opt-in and a watcher cannot launch either one', () => {
-  const [stage, setStage] = createSignal<'waiting' | 'ready'>('waiting');
-  const started: string[] = [];
-  mountSetup({
-    get stage() {
-      return stage();
-    },
-    onPuzzleChallenge: (mode) => {
-      started.push(mode);
-    },
-  });
+test('Puzzle Feed setup leaves Sprint and Survival in the game menu', () => {
+  mountSetup({ stage: 'ready' });
   expect(screen.queryByText('Puzzle Sprint')).toBeNull();
   expect(screen.queryByText('Puzzle Survival')).toBeNull();
-  setStage('ready');
-  flush();
-  expect(started).toEqual([]);
-  click('Puzzle Sprint');
-  click('Puzzle Survival');
-  expect(started).toEqual(['sprint', 'survival']);
+  expect(screen.getByRole('heading', { name: 'Puzzle Feed' })).toBeVisible();
 });
 
 test('a game without a catalogue importer can replay distinct rated positions in Puzzle Sprint', async () => {
@@ -101,7 +87,7 @@ test('timeout excludes a partial line and late actions, best score survives for 
   expect(screen.getByText('1 solved · 0 wrong · 0 skipped')).toBeVisible();
   expect(screen.getByText('Time used 1:00')).toBeVisible();
   expect(screen.queryByTestId('puzzle-challenge-board')).toBeNull();
-  click('Back to puzzles');
+  click('Game menu');
   expect(exited()).toBe(true);
   cleanup();
   const other = mountPuzzleChallenge('carol', storage);
@@ -254,7 +240,7 @@ test('survival counts only full lines, replays the missed position and starts a 
   await screen.findByText('Best streak on this device: 4');
   expect(screen.getByText('Final streak: 4')).toBeVisible();
   expect(screen.queryByText('Retry missed puzzle')).toBeNull();
-  click('Back to puzzles');
+  click('Game menu');
   expect(exited()).toBe(true);
 });
 

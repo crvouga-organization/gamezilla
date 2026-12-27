@@ -1,12 +1,9 @@
 import { EXPERIENCE_TARGETS } from '@platform/observability-shared/experience-metrics';
-
-export type BundleFile = {
-  readonly path: string;
-  readonly bytes: number;
-  readonly imports?: readonly string[];
-  readonly actorBoot?: string | undefined;
-  readonly preloads?: Readonly<Record<string, readonly string[]>>;
-};
+import {
+  type BundleFile,
+  reachablePaths,
+  stagedDocumentPaths,
+} from './bundle-closure';
 
 export type BundleBudget = {
   readonly name: string;
@@ -28,18 +25,6 @@ const STARTUP_CODE_LIMIT =
 
 export function openingDocumentPaths(html: string): readonly string[] {
   return [...new Set([...html.matchAll(REFERENCE)].map((m) => m[1] ?? ''))];
-}
-
-function stagedDocumentPaths(html: string, name: string): readonly string[] {
-  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
-    if (/\sname\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] !== name) continue;
-    const content = /\scontent\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] ?? '';
-    return content
-      .split(/[,\s]+/)
-      .filter(Boolean)
-      .map((path) => path.replace(/^\//, ''));
-  }
-  return [];
 }
 
 const STATIC_CHUNK_IMPORT = /(?:\bfrom|\bimport)\s*"\.\/([^"]+\.js)"/g;
@@ -84,21 +69,6 @@ export function dynamicChunkPreloads(
     if (deps.length > 0) result[target] = [...new Set(deps)];
   }
   return result;
-}
-
-function reachablePaths(
-  files: readonly BundleFile[],
-  seeds: readonly string[]
-): ReadonlySet<string> {
-  const byPath = new Map(files.map((file) => [file.path, file]));
-  const reached = new Set<string>();
-  let layer = [...seeds];
-  for (let depth = 0; depth <= files.length && layer.length > 0; depth++) {
-    const fresh = [...new Set(layer)].filter((path) => !reached.has(path));
-    for (const path of fresh) reached.add(path);
-    layer = fresh.flatMap((path) => byPath.get(path)?.imports ?? []);
-  }
-  return reached;
 }
 
 function startupClosureBytes(files: readonly BundleFile[]): number {
@@ -218,7 +188,7 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   },
   {
     name: 'navigation code: additional decoded JS and CSS staged for the first interaction',
-    maxBytes: 1_450_000,
+    maxBytes: 950_000,
     measure: (files, html) =>
       additionalCodeBytes(
         files,

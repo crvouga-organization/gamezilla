@@ -1,4 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { BottomActionRow } from '@platform/ui-client/bottom-action-bar';
 import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import {
@@ -308,17 +309,19 @@ export function GameCommandBar(props: GameCommandBarProps): JSX.Element {
           </div>
         </Show>
         <Show when={row.present()}>
-          <div
+          <BottomActionRow
             ref={overflow.setRow}
-            class={styles['row']}
-            data-command-part="row"
-            data-expanded={overflow.open() ? 'true' : undefined}
+            presentation={props.layout}
+            dataSet={{
+              'command-part': 'row',
+              expanded: String(overflow.open()),
+            }}
           >
             {row.content()}
             <Show when={overflow.more()}>
               <MoreCommands open={overflow.open()} toggle={overflow.toggle} />
             </Show>
-          </div>
+          </BottomActionRow>
         </Show>
         <Show when={footer.present()}>
           <div class={styles['footer']} data-command-part="footer">
@@ -350,6 +353,7 @@ export type SessionFacts = {
   canFlip: boolean;
   observing: boolean;
   accompanied: boolean;
+  botPlayer?: boolean;
   record: 'none' | 'empty' | 'played';
   history: boolean;
   otherGame: boolean;
@@ -386,14 +390,19 @@ function reserved(facts: SessionFacts) {
 function cancelOffered(play: SessionFacts['play']) {
   return play.canCancel && !play.canResign && !play.heldResign;
 }
-export function sessionPlan(facts: SessionFacts, capacity: number) {
+function sessionChoices(facts: SessionFacts) {
   const play = facts.play;
-  const choices = [
+  return [
     ...(facts.record !== 'none' ? ['moves'] : []),
     ...(facts.history ? ['history'] : []),
     ...(play.canAnswerDraw && play.canResign ? ['resign'] : []),
     ...(cancelOffered(play) ? ['cancel'] : []),
   ];
+}
+export function sessionPlan(facts: SessionFacts, capacity: number) {
+  const play = facts.play;
+  if (facts.botPlayer && play.canResign) return { menu: true, direct: [] };
+  const choices = sessionChoices(facts);
   const room = capacity - reserved(facts);
   const menu =
     play.canTakeBack === true ||

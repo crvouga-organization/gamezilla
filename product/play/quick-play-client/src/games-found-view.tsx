@@ -4,6 +4,7 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { GamePicture } from '@product/collab-ui-client/game-picture';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -27,31 +28,49 @@ function GameFoundEntry(props: {
     props.found.starts === 'computer' &&
     props.found.game.kinds.includes('person');
   return (
-    <Entry
-      behavior="perform"
-      identity={<GamePicture game={props.found.game.id} />}
-      title={props.found.starts === 'puzzle' ? t`${name()} puzzle` : name()}
-      description={
-        props.found.starts === 'puzzle'
-          ? t`Open one and start solving`
-          : t`Play the computer now`
+    <Show
+      when={props.found.starts === 'computer'}
+      fallback={
+        <Entry
+          behavior="perform"
+          identity={<GamePicture game={props.found.game.id} />}
+          title={props.found.starts === 'puzzle' ? t`${name()} puzzle` : name()}
+          description={t`Open one and start solving`}
+          pressDataSet={{
+            testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}`,
+          }}
+          run={() => props.onPlay(props.found.game.id, props.found.starts)}
+        />
       }
-      pressDataSet={{
-        testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}`,
-      }}
-      run={() => props.onPlay(props.found.game.id, props.found.starts)}
-      secondaryAction={
-        <Show when={withPeople()}>
+    >
+      <Section purpose="queryResult">
+        <Entry
+          behavior="read"
+          identity={<GamePicture game={props.found.game.id} />}
+          title={name()}
+        />
+        <Section purpose="queryActions">
           <Action
             scope="item"
-            purpose="alternative"
-            label={t`Find a person`}
-            name={t`Find a person to play ${name()}`}
-            run={() => props.onPlay(props.found.game.id, 'person')}
+            purpose="primary"
+            label={t`Play bot`}
+            name={t`Play bot · ${name()}`}
+            dataSet={{ testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}` }}
+            run={() => props.onPlay(props.found.game.id, 'computer')}
           />
-        </Show>
-      }
-    />
+
+          <Show when={withPeople()}>
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={t`Find match`}
+              name={t`Find match · ${name()}`}
+              run={() => props.onPlay(props.found.game.id, 'person')}
+            />
+          </Show>
+        </Section>
+      </Section>
+    </Show>
   );
 }
 

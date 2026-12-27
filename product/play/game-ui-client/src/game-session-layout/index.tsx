@@ -12,7 +12,7 @@ export {
   FixedGameSession,
   GameBoardSurface,
   GameBoardTemplate,
-  type GameBoardTemplateProps,
+  useCompanionTurn,
 } from './fixed-game-session';
 
 export type GameSessionLayoutProps = {

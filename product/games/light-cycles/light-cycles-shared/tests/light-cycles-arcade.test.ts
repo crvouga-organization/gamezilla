@@ -50,6 +50,24 @@ test('boost and brake each spend energy once and respect the active round', () =
     expect(codec.decode(codec.encode(state))).toEqual(state);
   }
 });
+test('a drive input is a drive-only command: it sets the drive and does not queue a turn', () => {
+  const counting = { ...start, phase: 'countdown' as const, phaseTick: 0 };
+  const state = step(
+    counting,
+    [
+      {
+        playerId: 'white',
+        sequence: 1,
+        tick: 1,
+        value: { round: 1, heading: 'down' as const, drive: 'boost' as const },
+      },
+    ],
+    { tick: 1, elapsedMs: 0, deltaMs: 1000 / 30, random: () => 0 }
+  );
+  expect(state.riders[0]?.turns).toEqual([]);
+  expect(state.riders[0]?.drive?.command).toBe('boost');
+});
+
 test('phase jumps, shield absorbs and cut clears enemy trails', () => {
   for (const power of ['phase', 'shield', 'cut'] as const) {
     const state = {

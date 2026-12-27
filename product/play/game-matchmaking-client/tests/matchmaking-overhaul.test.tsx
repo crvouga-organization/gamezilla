@@ -191,7 +191,7 @@ describe('draw and rematch offered states and offline command safety', () => {
 
     view.set({ online: false, game: GAME });
     const offers = screen.getAllByRole('button', {
-      name: 'Offer a multiplayer draw',
+      name: 'Draw',
     });
     expect(offers).toHaveLength(2);
     for (const id of ['multiplayer-offer-draw', 'multiplayer-offer-draw-now']) {

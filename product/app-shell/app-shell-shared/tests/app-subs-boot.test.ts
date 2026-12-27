@@ -5,6 +5,7 @@ import { APP as FULL_APP } from '@product/app-shell-shared/app-subs';
 import {
   APP as BOOT_APP,
   GAME_SERVER_MUTATIONS_BEFORE_ACCEPT,
+  loadBootGamePlugins,
   SURFACED_MUTATION_NAMES,
   uploadCatalogueSource,
 } from '@product/app-shell-shared/app-subs-boot';
@@ -49,6 +50,20 @@ describe('app-subs-boot parity with app-subs', () => {
     expect(bootMutations[uploadCatalogueSource.name]).toBe(
       uploadCatalogueSource
     );
+  });
+
+  test('gains every game and puzzle catalog once the deferred games arrive', async () => {
+    const loaded = await loadBootGamePlugins();
+    const ids = (games: typeof FULL_APP.turnGames.games) =>
+      games.map((game) => game.rules.id);
+    expect(ids(BOOT_APP.turnGames.games)).toEqual(
+      ids(FULL_APP.turnGames.games)
+    );
+    for (const id of ids(FULL_APP.turnGames.games))
+      expect(BOOT_APP.puzzlePacksCatalog.byId(id)).toBe(
+        FULL_APP.puzzlePacksCatalog.byId(id)
+      );
+    expect(await loadBootGamePlugins()).toBe(loaded);
   });
 
   test('locks the saves that must load game servers before accept', () => {

@@ -17,10 +17,15 @@ export function utcDayOf(ms: number): number {
 }
 
 export function dailyNumberOf(day: number): number {
+  assert.ok(Number.isSafeInteger(day), 'a daily puzzle day must be whole');
   return day - FIRST_DAILY_DAY + 1;
 }
 
 export function dailyDayOf(number: number): number {
+  assert.ok(
+    Number.isSafeInteger(number),
+    'a daily puzzle number must be whole'
+  );
   return number + FIRST_DAILY_DAY - 1;
 }
 

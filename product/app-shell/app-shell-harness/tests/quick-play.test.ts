@@ -58,7 +58,6 @@ test('a newcomer meets an easy bot, and everyone else their own last settings', 
   expect((await underWay(s)).difficulty.black).toBe('easy');
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(tap, 'game-session-new');
-  await s.apply(tap, 'play-bots-black-difficulty');
   await s.apply(tap, 'play-bots-black-difficulty-hard');
   await s.apply(tap, 'game-session-start');
   await underWay(s);
@@ -66,6 +65,18 @@ test('a newcomer meets an easy bot, and everyone else their own last settings', 
 
   await playFound(s, 'chess');
   expect((await underWay(s)).difficulty.black).toBe('hard');
+}, 120_000);
+
+test('Play now opens an Easy board directly in the current space', async () => {
+  await using s = await openHarness();
+  await s.apply(startSpace, 'alice');
+  await s.apply(tap, 'space-quick-action-connect-four-vs-bot');
+  const game = await underWay(s);
+  expect(game.difficulty.black).toBe('easy');
+  await (await ui(s)).get('game-session-board-column-4').expect.visible(OPENS);
+  await (await ui(s)).get('game-session-start').expect.hidden();
+  await s.apply(openSpacesTab, 'alice');
+  expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
 }, 120_000);
 
 test('a game found by name is played in the space already hosted', async () => {

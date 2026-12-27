@@ -67,8 +67,13 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     await s.apply(pickGame, actor, gameId);
     const ui = await s.read(actorUi, actor);
     await ui.get(Handles.gameChoice('puzzle-library')).tap();
+    await ui.get('content-library-browse').expect.visible();
+    await ui.get('puzzle-pack-daily').expect.hidden();
+    await s.apply(goBackInGame, actor);
+    await ui.get(Handles.gameChoice('puzzle-daily')).tap();
     const daily = ui.get('puzzle-pack-daily-play');
     await daily.expect.text('Play daily puzzle');
+    await ui.get('content-library-browse').expect.hidden();
     await daily.wait('enabled');
     const card = await ui.get('puzzle-pack-daily').text();
     await daily.tap();
@@ -96,6 +101,8 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     expect(await board.attribute('data-attemptid')).toBe(id);
     if (gameId !== 'sokoban') return;
     await solveSokoban(ui, puzzle.witness);
+    await ui.get('puzzle-pack-daily-done').expect.visible();
+    await ui.get('content-board-next-puzzle').expect.hidden();
     await ui.get('game-result-close').tap();
     await s.apply(goBackInGame, actor);
     await daily.expect.text('Play again');

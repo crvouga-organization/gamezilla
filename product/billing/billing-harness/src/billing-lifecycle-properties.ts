@@ -1,7 +1,7 @@
 import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { readLastSyncedAtMs } from '@platform/sync-engine-client/last-synced';
+import { readLastSyncedAtMs } from '@platform/sync-engine-client/subscription-runtime-sweep';
 import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import type { CheckpointAction } from '@platform/test-runtime-shared/effect';
 import {

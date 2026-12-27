@@ -12,18 +12,10 @@ import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { MatchmakingStatsResult } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
-import type { PracticeStanding } from './waiting-practice';
 
 export const SLOW_SEARCH_SECONDS = 30;
 
 export type WaitingHelp = {
-  readonly practice?:
-    | {
-        readonly standing: PracticeStanding | null;
-        readonly start: () => void;
-        readonly stop: () => void;
-      }
-    | undefined;
   readonly otherClock?:
     | {
         readonly name: string;
@@ -103,71 +95,6 @@ function SlowSearchReason(props: {
   );
 }
 
-function PracticeLine(props: {
-  readonly standing: PracticeStanding;
-}): JSX.Element {
-  return (
-    <Switch>
-      <Match when={props.standing === 'mine'}>
-        <Trans>Practice game: your turn. Your search goes on.</Trans>
-      </Match>
-      <Match when={props.standing === 'theirs'}>
-        <Trans>Practice game: the computer is thinking.</Trans>
-      </Match>
-      <Match when={props.standing === 'won'}>
-        <Trans>You won the practice game. Your search goes on.</Trans>
-      </Match>
-      <Match when={props.standing === 'lost'}>
-        <Trans>The computer won the practice game. Your search goes on.</Trans>
-      </Match>
-      <Match when={props.standing === 'drawn'}>
-        <Trans>The practice game is a draw. Your search goes on.</Trans>
-      </Match>
-    </Switch>
-  );
-}
-
-function PracticeRows(props: {
-  readonly practice: NonNullable<WaitingHelp['practice']>;
-  readonly onDone: () => void;
-}): JSX.Element {
-  const then = (run: () => void) => () => {
-    run();
-    props.onDone();
-  };
-  return (
-    <>
-      <Entry
-        behavior="perform"
-        topic="practiceBot"
-        title={
-          <Show
-            when={props.practice.standing === null}
-            fallback={<Trans>Start a new practice game</Trans>}
-          >
-            <Trans>Practice against the computer</Trans>
-          </Show>
-        }
-        description={
-          <Trans>Play on this board. Nothing in it is saved or rated.</Trans>
-        }
-        run={then(() => props.practice.start())}
-        dataSet={{ testid: 'multiplayer-practice' }}
-      />
-      <Show when={props.practice.standing !== null}>
-        <Entry
-          behavior="perform"
-          topic="abortMatch"
-          title={<Trans>Stop practicing</Trans>}
-          description={<Trans>Your search goes on.</Trans>}
-          run={then(() => props.practice.stop())}
-          dataSet={{ testid: 'multiplayer-practice-stop' }}
-        />
-      </Show>
-    </>
-  );
-}
-
 function OtherClockRow(props: {
   readonly clock: NonNullable<WaitingHelp['otherClock']>;
   readonly onDone: () => void;
@@ -193,14 +120,6 @@ function OtherClockRow(props: {
   );
 }
 
-const helps = (help: WaitingHelp | undefined): help is WaitingHelp =>
-  help?.practice !== undefined || help?.otherClock !== undefined;
-
-/**
- * The one way from a search to what fills the wait. It stands beside Stop
- * from the first second, so nothing moves when a search turns out slow, and
- * opening it never ends the search.
- */
 export function WaitingHelpControl(props: {
   readonly help: WaitingHelp | undefined;
 }): JSX.Element {
@@ -209,13 +128,13 @@ export function WaitingHelpControl(props: {
     setOpen(false);
   };
   return (
-    <Show when={helps(props.help) ? props.help : null}>
+    <Show when={props.help?.otherClock ? props.help : null}>
       {(help) => (
         <>
           <Action
             purpose="alternative"
-            scope="step"
-            label={<Trans>While you wait</Trans>}
+            task="clock"
+            label={<Trans>Clocks</Trans>}
             run={() => setOpen(true)}
             dataSet={{ testid: 'multiplayer-while-waiting' }}
           />
@@ -223,16 +142,11 @@ export function WaitingHelpControl(props: {
             purpose="commands"
             visible={open()}
             onClose={close}
-            title={<Trans>While you wait</Trans>}
+            title={<Trans>Clocks</Trans>}
             closeDataSet={{ testid: 'multiplayer-while-waiting-close' }}
             dataSet={{ screen: 'matchmaking-while-waiting' }}
           >
             <Collection scope="topic">
-              <Show when={help().practice}>
-                {(practice) => (
-                  <PracticeRows practice={practice()} onDone={close} />
-                )}
-              </Show>
               <Show when={help().otherClock}>
                 {(clock) => <OtherClockRow clock={clock()} onDone={close} />}
               </Show>
@@ -254,20 +168,14 @@ function slowSearchKey(players: number, crowd: WaitingCrowd | null): string {
   return 'slow:generic';
 }
 
-/**
- * The line under a search: what happens next, why it is slow, or how the
- * practice game stands. Its room is held, so the board above keeps its size.
- */
 export function WaitingLine(props: {
   readonly slow: boolean;
   readonly players: number;
   readonly crowd: WaitingCrowd | null;
-  readonly practice: PracticeStanding | null;
   /** What a search says while it is young. */
   readonly children: JSX.Element;
 }): JSX.Element {
   const key = createMemo(() => {
-    if (props.practice !== null) return `practice:${props.practice}`;
     if (props.slow) return slowSearchKey(props.players, props.crowd);
     return 'young';
   });
@@ -281,9 +189,6 @@ export function WaitingLine(props: {
         {(_shown) => (
           <Phrase purpose="citation">
             <Switch fallback={props.children}>
-              <Match when={props.practice}>
-                {(standing) => <PracticeLine standing={standing()} />}
-              </Match>
               <Match when={props.slow}>
                 <SlowSearchReason players={props.players} crowd={props.crowd} />
               </Match>

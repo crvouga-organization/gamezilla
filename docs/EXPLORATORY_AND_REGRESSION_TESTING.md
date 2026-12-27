@@ -84,6 +84,8 @@ In-process targets with `elapse` share a search budget across faults, timers and
 
 Campaigns branch from in-process regressions at early or late cuts. Novel passing reorderings join the corpus. Mutations retain prefix decisions and resample the tail. In app journeys `faultProbeSteps` shortens only targeted probes with eligible sites in the prefix.
 
+Assert offline, open **Send feedback** and reconnect. Check for one automatic issue. On iOS, queue work after a failed `BEGIN`.
+
 ### Fidelities
 
 | Fidelity | What is real | Used for |
@@ -152,11 +154,11 @@ Not a fix: deleting or weakening an invariant, dropping a scenario, a command or
 
 ## Extending it
 
+- **Opponent searches** in `matches/search` cover lost replies, disconnects, late renewals and pairing at expiry. In `monitor-search.test.ts`, verify seat cleanup when a player leaves twice, leaves after pairing or stops or ends the space.
 - **A new game** joins table, match, live and puzzle exploration on registration. Add an independent referee in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`. Never use production rules to judge themselves.
 - **A new target** uses `systemTarget` for commands or `propertyTarget` for one input. Reuse harness actions and reads, export from `src/targets.ts` and run `scenario record`. Register new packages in `scenario-groups.ts` and pass their folder to `regressionSuite` in `regression.test.ts`.
 - Give each invariant a product contract, independent spec or test in `basis`, severity and timing (`step` or `settled`). Throw `BrokenContract(claim, evidence)`. Only the claim enters the fingerprint. Prove detection and corrected replay in `*-defects.ts`.
 - Cite the infrastructure contract permitting a fault, its boundary and level (`ordinary`, `harsh`, `extreme`).
-
 - **Randomness and time** come from the target's session. Anything else shows up as `nondeterminism`.
 
 ## Health

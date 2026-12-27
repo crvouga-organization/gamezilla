@@ -1,0 +1,4 @@
+{
+  "summary": "After #4027 simplified compact game controls, production Health failed across game sessions and matchmaking with layout shifts: plain .yours turn-pill padding overrode fixed-stage status padding and shifted status words 12px on every turn, auto-sized player-only status rows shifted the board when status height changed, BoardHelp unmounted when a match finished (shifting heading tools 44px), and pending private match boards omitted the fixed-stage wrapper and move menu (snapping GameColumn and heading tools on hydration). Fixed-stage CSS now keeps status padding and row height constant, heading tools stay mounted across pending and finished stages, and pending match stages hold the fixed-stage shell.",
+  "regressionTest": "product/play/game-ui-client/tests/game-stage-layout-stability.test.tsx"
+}

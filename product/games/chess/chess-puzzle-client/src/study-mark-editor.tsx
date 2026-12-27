@@ -1,6 +1,9 @@
 import { t } from '@lingui/core/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Choice,
@@ -182,9 +185,11 @@ export function StudyMarkEditor(props: Marks): JSX.Element {
         run={() => setOpen((value) => !value)}
       />
       <Show when={open()}>
-        <Narrative purpose="metadata">
-          {t`On the board, right-click to mark a square or drag with the right button to draw an arrow. Repeat to remove it. Hold Shift for red, Alt for blue, or Ctrl for yellow.`}
-        </Narrative>
+        <Details purpose="help" title={t`Marking shortcuts`}>
+          <Narrative purpose="body">
+            {t`On the board, right-click to mark a square or drag with the right button to draw an arrow. Repeat to remove it. Hold Shift for red, Alt for blue, or Ctrl for yellow.`}
+          </Narrative>
+        </Details>
         <MarkForm marks={props.marks} onChange={props.onChange} />
         <For each={props.marks}>
           {(mark) => (

@@ -47,7 +47,7 @@ const WIDE_SESSION_FACTS: SessionFacts = {
 
 function commandBarFullWidthSelectors(): string[] {
   const match =
-    /(\.row\s+\[data-component="GameActionBar"\][^\{]*)\{\s*grid-column:\s*1\s*\/\s*-1;\s*\}/.exec(
+    /(\[data-command-part="row"\]\s+\[data-component="GameActionBar"\][^\{]*)\{\s*grid-column:\s*1\s*\/\s*-1;\s*\}/.exec(
       COMMAND_BAR_CSS
     );
   if (!match?.[1]) {
@@ -55,12 +55,11 @@ function commandBarFullWidthSelectors(): string[] {
       'Expected full-width GameActionBar rule in command-bar CSS'
     );
   }
-  return match[1].split(',').map((selector) =>
-    selector
-      .trim()
-      .replace(/^\.row\b/, '[data-command-part="row"]')
-      .replace(/:global\(([^)]+(?:\([^)]*\)[^)]*)*)\)/g, '$1')
-  );
+  return match[1]
+    .split(',')
+    .map((selector) =>
+      selector.trim().replace(/:global\(([^)]+(?:\([^)]*\)[^)]*)*)\)/g, '$1')
+    );
 }
 
 test('renders nothing when primary, row, and footer are absent', () => {

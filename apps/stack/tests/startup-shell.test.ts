@@ -28,19 +28,25 @@ test('the full runtime is prepared across turns before it is painted', async () 
   const runtime = await Bun.file(
     join(import.meta.dir, '../src/full-browser-runtime.tsx')
   ).text();
-  const prepared = main.indexOf(
-    'await mod.prepareFullBrowserRuntime(http, args.frame)'
+  const bridge = await Bun.file(
+    join(import.meta.dir, '../src/cold-runtime-bridge.ts')
+  ).text();
+  expect(main).toMatch(
+    /prepare: \(mod\) =>\s*mod\.prepareFullBrowserRuntime\(http, args\.frame, args\.contact\.allowed\)/
   );
-  const painted = main.indexOf(
-    'args.onLoaded({ component: mod.FullBrowserApp })'
+  expect(main).toContain(
+    'show: (mod) => args.onLoaded({ component: mod.FullBrowserApp })'
   );
+  expect(main).toMatch(
+    /shown: \(acted\) => \{[^}]*if \(prefetchRequested \|\| acted\) dispatchPrefetchNow\(\);/
+  );
+  const prepared = bridge.indexOf('await ports.prepare(runtime)');
+  const painted = bridge.indexOf('ports.show(runtime)');
+  const replay = bridge.indexOf('ports.later(() => {');
   expect(prepared).toBeGreaterThan(-1);
   expect(painted).toBeGreaterThan(prepared);
-  const replay = main.indexOf('wallTimers.setTimeout(replay, 0)');
   expect(replay).toBeGreaterThan(painted);
-  expect(main.indexOf('dispatchPrefetchNow();', painted)).toBeGreaterThan(
-    replay
-  );
+  expect(bridge.indexOf('ports.shown(')).toBeGreaterThan(replay);
   expect(runtime.includes('stageFullRuntime')).toBe(true);
 });
 
@@ -58,6 +64,16 @@ test('the production browser mounts the app inside the web reward provider', asy
     /<ApplicationRewards platform=\{undefined\}>\s*<client\.App \/>\s*<\/ApplicationRewards>/
   );
 });
+
+test.each(['../src/full-browser-runtime.tsx', '../../client/src/main.tsx'])(
+  '%s never preloads code inside the task of a tap',
+  async (file) => {
+    const source = await Bun.file(join(import.meta.dir, file)).text();
+    expect(source).toContain('preloadAfterTap({');
+    expect(source).not.toMatch(/onDue=\{\(\) => \{\s*preloadNavigation\(\)/);
+    expect(source).not.toMatch(/clear\(\);\s*fn\(\);/);
+  }
+);
 
 test('every file a returning device preloads at once still exists', () => {
   const repoRoot = findWorkspaceRoot(import.meta.dir);

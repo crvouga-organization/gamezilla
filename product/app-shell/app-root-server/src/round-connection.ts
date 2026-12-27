@@ -90,59 +90,102 @@ async function openPinged(
   return connection;
 }
 
+type RoundConnectionState = {
+  readonly args: RoundConnectionArgs;
+  current: Promise<OpenConnection> | undefined;
+  closing: Promise<void> | undefined;
+  deliveries: number;
+  statements: number;
+  inFlight: number;
+};
+
+async function closeConnection(state: RoundConnectionState): Promise<void> {
+  const held = state.current;
+  if (held === undefined) return;
+  state.current = undefined;
+  state.deliveries = 0;
+  state.statements = 0;
+  const finishing = closeConnectionSafely(held, state.args.now);
+  state.closing = finishing;
+  try {
+    await finishing;
+  } finally {
+    if (state.closing === finishing) state.closing = undefined;
+  }
+}
+
+async function withRoundClient<R>(
+  state: RoundConnectionState,
+  work: (client: SqlClient) => Promise<R>
+): Promise<R> {
+  if (state.inFlight === 0 && state.statements >= CONNECTION_STATEMENT_BUDGET)
+    await closeConnection(state);
+  if (state.closing !== undefined) await state.closing;
+  state.inFlight += 1;
+  try {
+    const onStatement = (): void => {
+      state.statements += 1;
+    };
+    const attempt = (state.current ??= openPinged(state.args, onStatement));
+    let client: SqlClient;
+    try {
+      client = (await attempt).sqlClient;
+    } catch (error) {
+      if (state.current === attempt) state.current = undefined;
+      throw error;
+    }
+    return await work(client);
+  } finally {
+    state.inFlight -= 1;
+  }
+}
+
+async function pauseAfterWait(
+  state: RoundConnectionState,
+  ms: number
+): Promise<void> {
+  await state.args.wait(ms);
+  if (state.statements >= CONNECTION_STATEMENT_BUDGET)
+    await closeConnection(state);
+  else await pingOrClose(state.current, () => closeConnection(state));
+}
+
+async function afterBatch(
+  state: RoundConnectionState,
+  processed: number
+): Promise<void> {
+  state.deliveries += processed;
+  if (
+    state.deliveries >= ROUND_DELIVERY_BATCH_SIZE ||
+    state.statements >= CONNECTION_STATEMENT_BUDGET
+  )
+    await closeConnection(state);
+}
+
 export async function withRoundConnection<T>(
   args: RoundConnectionArgs,
   round: Round<T>
 ): Promise<T> {
-  let deliveries = 0;
-  let statements = 0;
-  let inFlight = 0;
-  let current: Promise<OpenConnection> | undefined;
-  let closing: Promise<void> | undefined;
-  const onStatement = (): void => {
-    statements += 1;
+  const state: RoundConnectionState = {
+    args,
+    current: undefined,
+    closing: undefined,
+    deliveries: 0,
+    statements: 0,
+    inFlight: 0,
   };
-  const close = async (): Promise<void> => {
-    const held = current;
-    if (held === undefined) return;
-    current = undefined;
-    deliveries = 0;
-    statements = 0;
-    const finishing = closeConnectionSafely(held, args.now);
-    closing = finishing;
-    try {
-      await finishing;
-    } finally {
-      if (closing === finishing) closing = undefined;
-    }
-  };
-  const withClient: RunWithClient = async (work) => {
-    if (inFlight === 0 && statements >= CONNECTION_STATEMENT_BUDGET)
-      await close();
-    if (closing !== undefined) await closing;
-    inFlight += 1;
-    try {
-      current ??= openPinged(args, onStatement);
-      return await work((await current).sqlClient);
-    } finally {
-      inFlight -= 1;
-    }
-  };
-  const db = roundClient(args.dbScope, withClient, close);
-  const pause = async (ms: number): Promise<void> => {
-    await args.wait(ms);
-    if (statements >= CONNECTION_STATEMENT_BUDGET) await close();
-    else await pingOrClose(current, close);
-  };
+  const close = (): Promise<void> => closeConnection(state);
+  const db = roundClient(
+    args.dbScope,
+    (work) => withRoundClient(state, work),
+    close
+  );
   try {
-    return await round(db, pause, async (processed) => {
-      deliveries += processed;
-      if (
-        deliveries >= ROUND_DELIVERY_BATCH_SIZE ||
-        statements >= CONNECTION_STATEMENT_BUDGET
-      )
-        await close();
-    });
+    return await round(
+      db,
+      (ms) => pauseAfterWait(state, ms),
+      (processed) => afterBatch(state, processed)
+    );
   } finally {
     await close();
   }

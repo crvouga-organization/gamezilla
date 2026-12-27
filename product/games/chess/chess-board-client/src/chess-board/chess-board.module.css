@@ -356,7 +356,9 @@
   white-space: nowrap;
 }
 
-.guidance:not(:has(:focus-visible)) {
+.guidance:not(:has(:focus-visible)),
+.guidance > :not(.guidanceRow),
+.guidanceRow > :not(:has(.keyboardTrigger)) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -370,9 +372,10 @@
 .guidance:has(:focus-visible) {
   position: absolute;
   z-index: 5;
-  inset-block-end: 0;
-  inset-inline: 0;
-  padding: var(--ui-space-2) var(--ui-space-3);
+  inset-inline-start: var(--ui-space-2);
+  inset-block-end: var(--ui-space-2);
+  max-width: calc(100% - var(--ui-space-4));
+  padding: var(--ui-space-1) var(--ui-space-3);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-surface);
   box-shadow: var(--ui-elev-overlay);

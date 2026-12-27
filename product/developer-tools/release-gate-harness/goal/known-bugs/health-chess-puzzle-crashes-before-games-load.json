@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health opened chess puzzle screens while the deferred game catalog was still empty. PuzzleGameProvider treated the missing puzzles capability as a crash (\"chess: the game offers no puzzles\"), so chess puzzle journeys timed out on the game menu. The provider now waits for the catalog and still fails closed once a loaded game offers no puzzles.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-game-provider-waits-for-games.test.tsx"
+}

@@ -20,6 +20,7 @@ for (const mode of ['vs-human', 'vs-bot'] as const) {
       390,
       mode
     );
+    fireEvent.click(screen.getByTestId('board-moves'));
     fireEvent.click(screen.getByTestId('game-session-review-move-1'));
     expect(ply()).toBe(1);
     fireEvent.click(screen.getByTestId('game-session-review-live'));
@@ -29,3 +30,26 @@ for (const mode of ['vs-human', 'vs-bot'] as const) {
     expect(reviewing()).toBe(false);
   });
 }
+
+test.each([true, false])(
+  'history opens from the header alone with turns set to %p',
+  (turns) => {
+    let opened = 0;
+    mountFrame(() =>
+      frameProps({
+        record: record(turns ? ['e4'] : [], { turns }),
+        onOpenHistory: () => {
+          opened++;
+        },
+      })
+    );
+    const trigger = screen.getByTestId('board-moves');
+    expect(trigger.closest('[data-game-heading]')).toBeTruthy();
+    expect(screen.queryByTestId('game-session-history-stats')).toBeNull();
+    fireEvent.click(trigger);
+    expect(Boolean(screen.queryByTestId('game-session-record'))).toBe(turns);
+    fireEvent.click(screen.getByTestId('game-session-history-stats'));
+    expect(opened).toBe(1);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  }
+);

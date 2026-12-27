@@ -54,9 +54,10 @@ async function expectTileBoards(canvasElement: HTMLElement): Promise<void> {
     await expect(tile).toHaveAttribute('aria-hidden', 'true');
     const board = tile?.querySelector('svg');
     const picture = tile?.querySelector('img');
-    await expect(
-      board?.querySelectorAll('rect, circle, path, line').length
-    ).toBeGreaterThan(1);
+    const shapes = board?.querySelectorAll('rect, circle, path, line').length;
+    await expect((picture?.naturalWidth ?? 0) > 0 || (shapes ?? 0) > 1).toBe(
+      true
+    );
     await expect(picture ?? board).toBeVisible();
   }
 }

@@ -178,11 +178,13 @@ export const EarlyGame: Story = {
   parameters: { table: { turn: 'white', moves: ITALIAN_MOVES } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByTestId('board-moves'));
+    const menu = within(canvasElement.ownerDocument.body);
     for (const [name, side, mark] of [
       ['Bc4', 'White', '○'],
       ['Bc5', 'Black', '●'],
     ] as const) {
-      const move = canvas.getByRole('button', {
+      const move = await menu.findByRole('button', {
         name: new RegExp(name + ', ' + side),
       });
       await expect(move.previousElementSibling).toHaveTextContent(mark);
@@ -203,6 +205,7 @@ export const EarlyGame: Story = {
         named.bottom <= ink.top;
       await expect(apart).toBe(true);
     }
+    await userEvent.keyboard('{Escape}');
   },
 };
 
@@ -230,6 +233,8 @@ export const InCheck: Story = {
     await expect(canvas.getByText('You are in check.')).toBeVisible();
     await userEvent.click(canvas.getByText('Keyboard controls'));
     await expect(canvas.getByText(/Escape to cancel/)).toBeVisible();
+    await userEvent.click(canvas.getByText('Keyboard controls'));
+    await userEvent.tab();
   },
 };
 

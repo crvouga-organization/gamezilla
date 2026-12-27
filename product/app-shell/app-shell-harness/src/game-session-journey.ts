@@ -2,6 +2,7 @@ import type { Driver } from '@platform/ui-testing-shared/driver';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { Handles } from '@product/test-ids-shared/handles';
 import { Chess } from 'chess.js';
+import { withBoardMoves } from './game-session-move-list';
 import { OWN_BLACK_SEAT, takeBlack } from './game-session-readiness-wait';
 import { attemptSucceeds } from './journey-attempt';
 import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
@@ -62,22 +63,30 @@ export async function playGameSessionE4(ui: Driver): Promise<void> {
     await board.tapAt({ xRatio: 4.5 / 8, yRatio: 4.5 / 8 });
     if (
       await attemptSucceeds(() =>
-        ui
-          .get('game-session-review-move-1')
-          .expect.text('e4', { exact: true, timeoutMs: MOVE_SETTLE_MS })
+        withBoardMoves(ui, () =>
+          ui
+            .get('game-session-review-move-1')
+            .expect.text('e4', { exact: true, timeoutMs: MOVE_SETTLE_MS })
+        )
       )
     )
       return;
   }
-  await ui
-    .get('game-session-review-move-1')
-    .expect.text('e4', { exact: true, timeoutMs: MOVE_SETTLE_MS });
+  await withBoardMoves(ui, () =>
+    ui
+      .get('game-session-review-move-1')
+      .expect.text('e4', { exact: true, timeoutMs: MOVE_SETTLE_MS })
+  );
 }
 
 export async function expectGameSessionBotReply(ui: Driver): Promise<void> {
-  await expectVisible(ui, 'game-session-review-move-2');
-  await ui.get('game-session-review-move-1').expect.text('e4', { exact: true });
-  const reply = await ui.get('game-session-review-move-2').text();
+  const reply = await withBoardMoves(ui, async () => {
+    await expectVisible(ui, 'game-session-review-move-2');
+    await ui
+      .get('game-session-review-move-1')
+      .expect.text('e4', { exact: true });
+    return ui.get('game-session-review-move-2').text();
+  });
   check(reply !== null && reply.trim() !== '', 'bot reply is missing');
   const chess = new Chess();
   chess.move('e4');
@@ -94,7 +103,17 @@ export async function resignGameSession(ui: Driver): Promise<void> {
     await tap(ui, 'game-session-commands');
   await tap(ui, 'game-session-resign');
   await tap(ui, 'game-session-resign-confirm');
-  await expectVisible(ui, 'game-result-close');
+  await ui.get('game-result-close').wait('visible', {
+    timeoutMs: JOURNEY_WAIT_MS,
+    visibleOr: ['play-bots-outcome', 'game-session-resign-done'],
+  });
+  if (await ui.get('game-session-resign-done').isVisible()) {
+    await tap(ui, 'game-session-resign-done');
+    await ui.get('game-result-close').wait('visible', {
+      timeoutMs: JOURNEY_WAIT_MS,
+      visibleOr: ['play-bots-outcome'],
+    });
+  }
 }
 
 export async function expectBlackWinsByResignation(ui: Driver): Promise<void> {
@@ -109,8 +128,12 @@ export async function expectBlackWinsByResignation(ui: Driver): Promise<void> {
 }
 export async function expectGameSessionResigned(ui: Driver): Promise<void> {
   await expectBlackWinsByResignation(ui);
-  await ui.get('game-session-review-move-1').expect.text('e4', { exact: true });
-  await expectVisible(ui, 'game-session-review-move-2');
+  await withBoardMoves(ui, async () => {
+    await ui
+      .get('game-session-review-move-1')
+      .expect.text('e4', { exact: true });
+    await expectVisible(ui, 'game-session-review-move-2');
+  });
 }
 
 const SCREEN_POLLS = 10;
@@ -196,11 +219,19 @@ export function expectBlackNamed(name: string): (ui: Driver) => Promise<void> {
     });
 }
 
+async function readinessGiven(ui: Driver): Promise<boolean> {
+  const readiness = ui.get('game-session-ready');
+  if (!(await readiness.isVisible()))
+    return ui.get('game-session-start').isVisible();
+  return (await readiness.text())?.includes("I'm not ready") === true;
+}
+
 export async function becomeReady(ui: Driver): Promise<void> {
   await openGameSessionJourney(ui);
   await ui.get('game-session-black-invited').expect.hidden({
     timeoutMs: JOURNEY_WAIT_MS,
   });
+  if (await readinessGiven(ui)) return;
   await tap(ui, 'game-session-ready');
   await ui.get('game-session-ready').expect.text("I'm not ready", {
     exact: false,
@@ -255,10 +286,12 @@ async function readCornerPosition(
 
 export function expectMoveListed(san: string): (ui: Driver) => Promise<void> {
   return async (ui) => {
-    await ui.get('game-session-review-move-1').expect.text(san, {
-      exact: true,
-      timeoutMs: JOURNEY_WAIT_MS,
-    });
+    await withBoardMoves(ui, () =>
+      ui.get('game-session-review-move-1').expect.text(san, {
+        exact: true,
+        timeoutMs: JOURNEY_WAIT_MS,
+      })
+    );
   };
 }
 

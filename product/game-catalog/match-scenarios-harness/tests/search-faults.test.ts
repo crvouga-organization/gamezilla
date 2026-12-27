@@ -227,3 +227,21 @@ test('a concurrent search can lose either commit answer, including the second', 
   expect(placements).toContainEqual([2]);
   expect(placements).toContainEqual([]);
 });
+
+test('a disconnected search expires, a connected seat renews, and reconnect cannot revive the missing player', async () => {
+  const choice = present(
+    games.find((game) => game.seats === 4),
+    'a four-seat game'
+  );
+  await using run = await waiting(choice.id);
+  await run.apply(faults.deviceGoesOffline, 'ann-phone');
+  await run.apply(timePasses, 60_000);
+  expect(
+    await run.read(({ ledger }) => [...ledger.known().searches.keys()].sort())
+  ).toEqual(['bob', 'cat']);
+  await run.apply(faults.deviceComesBack, 'ann-phone');
+  await run.apply(findChessOpponent, 'dan-phone', choice.id);
+  expect(await run.read(({ ledger }) => ledger.lives.all())).toHaveLength(0);
+  await run.apply(findChessOpponent, 'ann-phone', choice.id);
+  await expectOneMatch(run, choice.id, 4);
+});

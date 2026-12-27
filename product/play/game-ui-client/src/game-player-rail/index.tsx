@@ -67,6 +67,7 @@ export function GamePlayerRail(props: GamePlayerRailProps): JSX.Element {
       class={styles['playerRail']}
       role="list"
       aria-label={props['aria-label']}
+      data-paired={seatCount() === 2 ? 'true' : undefined}
       data-seats-3plus={seatCount() >= 3 ? 'true' : undefined}
       data-seats-4plus={seatCount() >= 4 ? 'true' : undefined}
       {...dataAttrs({ ...props.dataSet, component: 'GamePlayerRail' })}
@@ -210,6 +211,13 @@ function ChipFace(props: {
           ref={scroll.ref}
           tabindex={scroll.tabIndex()}
           data-has-state={props.chip.state != null ? 'true' : undefined}
+          data-has-facts={
+            props.chip.stat != null ||
+            props.chip.state != null ||
+            props.slots.tags.present()
+              ? 'true'
+              : undefined
+          }
         >
           <Show when={props.chip.stat}>
             {(stat) => (
@@ -264,6 +272,7 @@ function ChipFaceSlot(props: {
       </Show>
       <div
         id={faceId}
+        data-chip-frame=""
         class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}
       >
         <ChipFace chip={props.chip} slots={props.slots} />

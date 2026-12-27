@@ -1,0 +1,4 @@
+{
+  "summary": "After #3972 landed, Monitors run 52027989731 still recorded a 0.551 s api-ready probe 12 seconds after a release promoted (and 1 second into the first minute cron tick). runPlacedRound loaded root-health-boot and readiness-db only after the 31-second scheduled outbox sweep loop returned, leaving a freshly deployed isolate's readiness modules unloaded throughout the first 31 seconds while Postgres and PubSub readiness probes waited 50 ms before hedging despite warm medians of 12 ms and frequent 30-64 ms PubSub RPC tails. The placed cron now loads the readiness modules before importing product-server or starting the outbox round, and readiness Postgres/PubSub hedging tightens to 25 ms.",
+  "regressionTest": "apps/api/tests/worker-cron-bootstrap.test.ts"
+}

@@ -20,6 +20,7 @@ import {
   onCleanup,
   useContext,
 } from 'solid-js';
+import { focusedElement } from '../move-focus';
 import { flushPendingSettle } from '../observe-element-resize';
 import { FreezeThemeLayout } from '../theme-context/index';
 
@@ -138,14 +139,14 @@ export function ScreenFocusProvider(props: {
 }
 
 function keyboardLost(document: Document): boolean {
-  const active = document.activeElement;
+  const active = focusedElement(document);
   return active === null || active === document.body || !active.isConnected;
 }
 
 function keyboardStranded(document: Document): boolean {
   return (
     keyboardLost(document) ||
-    document.activeElement?.closest('[inert], [hidden]') != null
+    focusedElement(document)?.closest('[inert], [hidden]') != null
   );
 }
 

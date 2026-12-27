@@ -5,11 +5,12 @@ import { parseWithNodeSqlParser } from '@platform/db-indexes-shared/parse-node-s
 import type { DbPort } from '@platform/db-indexes-shared/types';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
-import sql from '@platform/sql-shared/sql';
+import sql, { ident } from '@platform/sql-shared/sql';
 import { migrationDeadline } from '@product/app-shell-server/index-deadline';
 import {
   RETIRED_DECLARED_INDEX_NAMES,
   reconcilePostgres,
+  reconcileWorkloadIndexesWhenDue,
 } from '@product/app-shell-server/reconcile-postgres';
 import { runMigrateIndexReconcile } from '@product/app-shell-server/run-migrate-index-reconcile';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
@@ -147,6 +148,12 @@ test('declared builds and retired drops run under bounded session timeouts and r
   try {
     await run(sql`SET lock_timeout = '250'`);
     await run(sql`SET statement_timeout = '60000'`);
+    await run(
+      sql`CREATE TABLE retire_probe (id integer PRIMARY KEY, x integer)`
+    );
+    for (const name of RETIRED_DECLARED_INDEX_NAMES) {
+      await run(sql`CREATE INDEX ${ident(name)} ON retire_probe (x)`);
+    }
     const original = await limits();
     sqlClient.run = async (statement) => {
       if (/INDEX CONCURRENTLY/.test(statement.sql)) {
@@ -170,6 +177,48 @@ test('declared builds and retired drops run under bounded session timeouts and r
     expect(creates).toBeGreaterThan(0);
     expect(drops).toBe(RETIRED_DECLARED_INDEX_NAMES.length);
     expect(await limits()).toEqual(original);
+  } finally {
+    await sqlClient.disconnect();
+  }
+}, 30_000);
+
+test('both release phases retire obsolete indexes even when their fingerprints are current', async () => {
+  const dbScope = appPostgresDbScope();
+  const { sqlClient } = createEmulatesPostgresSqlClient({ seed: 1, dbScope });
+  const deps = {
+    sqlClient,
+    dbScope,
+    logger,
+    clock: { now: () => 1_717_200_000_000 },
+    createId: () => 'split-index-reconcile',
+  };
+  const schema = () => reconcilePostgres({ ...deps, skipIndexReconcile: true });
+  const indexes = () => reconcileWorkloadIndexesWhenDue(deps);
+  const seed = () =>
+    sqlClient.run(
+      sql`CREATE INDEX ix_entity_store_4f779b6968bfb79a ON retire_probe (x)`
+    );
+  try {
+    await sqlClient.run(
+      sql`CREATE TABLE retire_probe (id integer PRIMARY KEY, x integer)`
+    );
+    await schema();
+    expect(await indexes()).toBe('reconciled');
+    const run = sqlClient.run.bind(sqlClient);
+    const drops: string[] = [];
+    sqlClient.run = async (statement) => {
+      if (statement.sql.startsWith('DROP INDEX')) drops.push(statement.sql);
+      return run(statement);
+    };
+    await seed();
+    await schema();
+    expect(drops).toHaveLength(1);
+    await seed();
+    expect(await indexes()).toBe('unchanged');
+    expect(drops).toHaveLength(2);
+    await schema();
+    expect(await indexes()).toBe('unchanged');
+    expect(drops).toHaveLength(2);
   } finally {
     await sqlClient.disconnect();
   }

@@ -7,6 +7,7 @@ import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multipla
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 function createWaveCountingCtx(options?: {
   readonly onQuery?: (db: QueryCtx['db'], q: Sql<unknown>) => void;
@@ -85,6 +86,7 @@ async function seedMultiplayerSessionDb() {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
+    ...SPACES_TABLES,
   ]);
   await db.run(sql`
     INSERT INTO profile (id, username, username_norm, created_at, updated_at)
@@ -163,6 +165,39 @@ test('chessMultiplayerSession returns all five owner tables from one combined st
     ]);
     expect(tables['chess_multiplayer_games']).toHaveLength(1);
     expect(tables['profile']).toHaveLength(2);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('only the waiting space sees a live search, but both spaces receive its tombstone', async () => {
+  const db = await seedMultiplayerSessionDb();
+  try {
+    await db.run(sql`INSERT INTO spaces (id, host_id, host_member_id)
+      VALUES ('first', 'alice', 'alice'), ('second', 'alice', 'alice')`);
+    await db.run(
+      sql`UPDATE chess_opponent_searches SET space_id = 'first' WHERE id = 'search-1'`
+    );
+    const ctx: QueryCtx = {
+      env: createWaveCountingCtx().ctx.env,
+      db: attachRequestReadScope({
+        query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
+      }),
+    };
+    const searches = async (spaceId: string) =>
+      (await multiplayerSpaceQuery.run(ctx, { spaceId }))[
+        'chess_opponent_searches'
+      ];
+    expect(await searches('first')).toMatchObject([{ id: 'search-1' }]);
+    expect(await searches('second')).toEqual([]);
+    await db.run(
+      sql`UPDATE chess_opponent_searches SET deleted_at = ${SESSION_STAMP} WHERE id = 'search-1'`
+    );
+    for (const spaceId of ['first', 'second']) {
+      expect(await searches(spaceId)).toMatchObject([
+        { id: 'search-1', deleted_at: SESSION_STAMP },
+      ]);
+    }
   } finally {
     await db.disconnect();
   }

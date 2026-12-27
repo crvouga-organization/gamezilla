@@ -308,7 +308,10 @@ function commanding(
     const sent: Command = {
       id,
       name,
-      args: wish.kind === 'dismiss' ? args : { requestId: request, ...args },
+      args:
+        wish.kind === 'dismiss' || wish.kind === 'renew'
+          ? args
+          : { requestId: request, ...args },
       person: device.person,
       device: device.id,
       seq: line.seq,

@@ -41,12 +41,22 @@ test.each(['vs-human', 'vs-bot'] as const)(
     );
     const id = 'play-bots-red-difficulty';
 
-    expect(screen.getByTestId(id)).toHaveAttribute('data-value', 'easy');
-    expect(screen.getByTestId('play-bots-blue-difficulty')).toHaveAttribute(
-      'data-value',
-      'hard'
-    );
-    fireEvent.click(screen.getByTestId(id));
+    if (mode === 'vs-bot') {
+      expect(screen.getByTestId(id + '-easy')).toHaveAttribute(
+        'aria-checked',
+        'true'
+      );
+      expect(
+        screen.getByTestId('play-bots-blue-difficulty-hard')
+      ).toHaveAttribute('aria-checked', 'true');
+    } else {
+      expect(screen.getByTestId(id)).toHaveAttribute('data-value', 'easy');
+      expect(screen.getByTestId('play-bots-blue-difficulty')).toHaveAttribute(
+        'data-value',
+        'hard'
+      );
+      fireEvent.click(screen.getByTestId(id));
+    }
     fireEvent.click(
       screen.getByTestId(id + (mode === 'vs-human' ? '-open' : '-medium'))
     );

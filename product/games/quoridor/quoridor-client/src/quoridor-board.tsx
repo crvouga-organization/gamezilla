@@ -260,9 +260,7 @@ function BoardNotes(props: BoardControls & { precise: boolean }): JSX.Element {
     if (props.selection.previewAction()) return props.selection.message();
     if (!props.board.state.game().remaining[props.board.state.game().turn])
       return props.selection.message();
-    return props.board.state.tool() === 'move'
-      ? t`Press a gap to preview a wall.`
-      : t`Tap the board where the wall should go.`;
+    return '';
   };
   return (
     <>

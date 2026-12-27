@@ -102,7 +102,7 @@ async function expectNoTakeback(s: OpenHarness) {
   );
   const ui = await s.read(actorUi, 'alice');
   await ui.get('game-session-commands').tap();
-  await ui.get('game-session-review-moves').expect.visible();
+  await ui.get('game-session-resume').expect.visible();
   await ui.get('game-session-takeback').expect.hidden();
   await ui.get('game-session-takeback-confirm').expect.hidden();
   await ui.get('game-session-resume').tap();

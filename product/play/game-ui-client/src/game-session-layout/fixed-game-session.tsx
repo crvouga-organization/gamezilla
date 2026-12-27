@@ -13,6 +13,7 @@ import {
   createScreenSlot,
   useStageReady,
 } from '@platform/ui-client/screen-slot';
+import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { useThemeLayout } from '@platform/ui-client/theme-context';
 import { ToastStack } from '@platform/ui-client/toast-stack';
@@ -20,6 +21,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
+  type Accessor,
   children,
   createContext,
   createMemo,
@@ -55,6 +57,8 @@ type GameSessionAllMoves = {
 
 export type FixedGameSessionProps = {
   readonly activity?: 'play' | 'match' | 'puzzle' | undefined;
+  /** Private setup must mount before the public board is ready. */
+  readonly preparing?: boolean | undefined;
 
   readonly children: (information: JSX.Element) => JSX.Element;
   readonly status?: JSX.Element;
@@ -79,10 +83,13 @@ export type FixedGameSessionProps = {
   readonly sheetActions?: JSX.Element;
   readonly dismissOnBackdrop?: boolean;
   readonly dialogLabel?: string | undefined;
+  readonly detailsOnly?: boolean | undefined;
   readonly initialResultDismissed?: boolean | undefined;
   readonly onResultDismissedChange?: ((dismissed: boolean) => void) | undefined;
   /** Another modal (e.g. a lesson completion dialog) covers the stage's controls. */
   readonly controlsCovered?: boolean | undefined;
+  /** The controls paint first: the whole stage mounts in a turn of its own. */
+  readonly deferStage?: boolean | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
 };
 
@@ -138,6 +145,12 @@ export function GameBoardTemplate(props: GameBoardTemplateProps): JSX.Element {
       )}
     </FixedGameSession>
   );
+}
+
+const CompanionTurn = createContext<Accessor<boolean>>(() => true);
+
+export function useCompanionTurn(): Accessor<boolean> {
+  return useContext(CompanionTurn);
 }
 
 export function useDeferredBoard(): boolean {
@@ -206,11 +219,15 @@ function StageInformation(props: StageInformationProps): JSX.Element {
     history.present() || props.source.allMoves !== undefined;
   return (
     <div
-      class={`${styles['information']} ${railStyles['band']} ${layoutStyles['band']}`}
+      class={`${styles['information']} ${layoutStyles['band']}`}
       data-game-information
       data-has-history={hasHistory() ? 'true' : undefined}
       data-has-status={showStatus() ? 'true' : undefined}
     >
+      <HistoryStrip
+        history={history.content()}
+        allMoves={props.source.allMoves}
+      />
       <Show when={props.source.statusSpokenOnly}>
         <div class="sr-only">{status.content()}</div>
       </Show>
@@ -218,6 +235,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
         <div
           class={`${styles['status']} ${railStyles['status']}`}
           data-stage-status=""
+          data-has-result={props.outcome.present() ? 'true' : undefined}
           data-component="GameStageStatus"
         >
           <ScrollView
@@ -238,10 +256,6 @@ function StageInformation(props: StageInformationProps): JSX.Element {
           </ScrollView>
         </div>
       </Show>
-      <HistoryStrip
-        history={history.content()}
-        allMoves={props.source.allMoves}
-      />
     </div>
   );
 }
@@ -250,10 +264,13 @@ function StageCompanion(props: {
   readonly children?: JSX.Element;
 }): JSX.Element {
   const companion = createScreenSlot(() => props.children);
+  const scroll = createScrollStop();
   return (
     <Show when={companion.present()}>
       <div
         class={styles['companion']}
+        ref={scroll.ref}
+        tabindex={scroll.tabIndex()}
         data-game-slot="companion"
         data-component="GameStageCompanion"
       >
@@ -272,12 +289,12 @@ type SheetSlots = {
 
 function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
   const primary = createScreenSlot(() =>
-    props.dialog.open() ? props.source.primaryAction : undefined
+    props.dialog.open() && !props.source.detailsOnly
+      ? props.source.primaryAction
+      : undefined
   );
   const sheetActions = createScreenSlot(() =>
-    props.dialog.open() && props.source.activity === 'puzzle'
-      ? props.source.sheetActions
-      : undefined
+    props.dialog.open() ? props.source.sheetActions : undefined
   );
   return (
     <Show when={props.outcome.present()}>
@@ -291,9 +308,11 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
           <Show when={primary.present()}>{primary.content()}</Show>
         }
         actions={
-          <Show when={props.dialog.open()}>
+          <Show when={props.dialog.open() && !props.source.detailsOnly}>
             <Show
-              when={props.source.activity === 'puzzle'}
+              when={
+                props.source.activity === 'puzzle' || sheetActions.present()
+              }
               fallback={<GameActions>{props.source.actions}</GameActions>}
             >
               <Show when={sheetActions.present()}>
@@ -323,7 +342,12 @@ function StageControls(props: StageControlsProps): JSX.Element {
       data-game-slot="controls"
       data-component="GameControls"
       data-bar=""
-      data-controls-covered={props.source.controlsCovered ? '' : undefined}
+      data-controls-covered={
+        props.source.controlsCovered ||
+        (props.source.detailsOnly && props.covered)
+          ? ''
+          : undefined
+      }
       inert={props.covered ? true : undefined}
       aria-hidden={props.covered ? 'true' : undefined}
     >
@@ -338,12 +362,26 @@ function StageControls(props: StageControlsProps): JSX.Element {
   );
 }
 
-/**
- * A game in play, never scrolled. On a wide screen the board takes all the
- * room it can and one sidebar beside it holds everything else: the companion,
- * the players, the status, the moves and the commands. On a phone they sit
- * over and under the board. The result is a dialog, and alerts float.
- */
+/** Holds the fixed-stage box geometry while private match data loads. */
+export function FixedStageShell(props: {
+  readonly pending?: JSX.Element | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Show when={props.pending} fallback={props.children}>
+      {(loading) => (
+        <div
+          class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']} ${layoutStyles['stage']}`}
+          data-game-fixed="true"
+        >
+          {loading()}
+        </div>
+      )}
+    </Show>
+  );
+}
+
+/** Players, moves and status precede the board. Commands sit below or beside it. */
 export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const stage = createMeasure('resize');
   const { layout } = useThemeLayout();
@@ -370,7 +408,11 @@ function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
 function SessionStage(props: StageInformationProps): JSX.Element {
   const activity = untrack(() => props.source.activity);
   const ready = useStageReady(
-    activity === 'play' || activity === 'match' || activity === 'puzzle'
+    !untrack(() => props.source.preparing) &&
+      (activity === 'play' ||
+        activity === 'match' ||
+        activity === 'puzzle' ||
+        untrack(() => props.source.deferStage) === true)
       ? 'after-controls'
       : 'immediate'
   );
@@ -404,6 +446,9 @@ function SessionContent(content: {
   const alerts = children(() => props.notices);
   const covered = (): boolean =>
     dialog.open() || props.controlsCovered === true;
+  const companionTurn = useStageReady(
+    untrack(() => props.activity) === 'play' ? 'after-board' : 'immediate'
+  );
   return (
     <div
       class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']} ${layoutStyles['stage']}`}
@@ -417,7 +462,9 @@ function SessionContent(content: {
       }
       {...dataAttrs({ component: 'GameSessionLayout', ...props.dataSet })}
     >
-      <StageCompanion>{props.companion}</StageCompanion>
+      <CompanionTurn value={companionTurn}>
+        <StageCompanion>{props.companion}</StageCompanion>
+      </CompanionTurn>
       <SessionStage source={props} outcome={outcome} dialog={dialog} />
       <StageControls
         source={props}

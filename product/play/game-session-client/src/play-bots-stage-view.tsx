@@ -78,7 +78,7 @@ function lessonItems(learn: Props['onLearn']): readonly TurnOperation[] {
   return [
     {
       id: 'learn',
-      label: t`How to play`,
+      label: t`Learn`,
       intent: 'learn',
       testId: 'play-bots-learn',
       run: learn,

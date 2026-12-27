@@ -246,8 +246,9 @@ test('the Pong player stream matches local rollback and correction without cloni
       value: { kind: 'direction', direction: 1 },
     });
     await deliver(relay);
+    const tickMs = 1000 / simulation.timing.tickRate;
     for (let i = 0; i < 12; i++) {
-      clock.advance(17);
+      clock.advance(tickMs);
       await Promise.resolve();
       await Promise.resolve();
       expect(latest()).toBe(simulation.codec.encode(local.sample()));

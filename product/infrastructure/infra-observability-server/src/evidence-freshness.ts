@@ -27,7 +27,7 @@ import {
   REPOSITORY_URL,
 } from './slo-alerts';
 import type { Matcher, MetricIndicator } from './slo-indicators';
-import { metricIndicators } from './slo-indicators';
+import { DATABASE_PERFORMANCE_CHECK, metricIndicators } from './slo-indicators';
 import {
   RESTORE_DRILL_CHECK,
   SYNTHETIC_CHECK_DIMENSION,
@@ -71,6 +71,20 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     firstLook:
       "the Health workflow's latest runs on main (`gh run list --workflow health.yml --branch main`): an Actions budget, a disabled schedule, a run that never reached its record step",
     investigate: 'bun obs last --window 2d --source prod',
+  },
+  {
+    key: 'database-performance',
+    what: "The Monitors workflow's hourly check that database queries answer quickly",
+    metric: SYNTHETIC_CHECK_METRIC.name,
+    alsoWrites: [],
+    scope: [is(SYNTHETIC_CHECK_DIMENSION, DATABASE_PERFORMANCE_CHECK)],
+    sliceBy: SYNTHETIC_CHECK_DIMENSION,
+    push: '2h',
+    page: '4h',
+    owner: 'runtime',
+    firstLook:
+      "the Monitors workflow's latest `monitors:database-performance` runs on main (`gh run list --workflow monitors.yml --branch main`): a disabled schedule, or a run that never reached its record step",
+    investigate: 'bun obs last --window 2h --source prod',
   },
   {
     key: 'restore-drills',

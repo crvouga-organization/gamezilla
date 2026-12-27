@@ -1,0 +1,4 @@
+{
+  "summary": "A tap made while the full app was being prepared was recorded but never carried out, and one whose finger was down when the screen was replaced lost its click. Fixed by createColdRuntimeBridge, which reads the tap last and waits for the finger to lift.",
+  "regressionTest": "apps/stack/tests/cold-runtime-bridge.test.ts"
+}

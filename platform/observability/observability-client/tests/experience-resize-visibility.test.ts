@@ -96,23 +96,39 @@ function createNativeLifecycle() {
   };
 }
 
-function resizeHarness(options?: { readonly nativeLifecycle?: boolean }) {
-  const fake = createFakeResizeWindow();
-  const native = options?.nativeLifecycle ? createNativeLifecycle() : undefined;
-  let now = 0;
+function countedExperience(now: () => number) {
   const counted: string[] = [];
-  const disposeExperience = installExperience(
+  const cadences: string[] = [];
+  const dispose = installExperience(
     createExperienceRecorder({
       os: 'ios',
-      now: () => now,
+      now,
       metric: (_value, dimensions) => {
         counted.push(
           `${dimensions['app.experience.target']}:${dimensions['app.outcome']}`
         );
         return true;
       },
+      cadenceMetric: (value, dimensions) => {
+        cadences.push(
+          `${dimensions['app.display.cadence']}:${dimensions['app.outcome']}:${value}`
+        );
+        return true;
+      },
     })
   );
+  return { counted, cadences, dispose };
+}
+
+function resizeHarness(options?: { readonly nativeLifecycle?: boolean }) {
+  const fake = createFakeResizeWindow();
+  const native = options?.nativeLifecycle ? createNativeLifecycle() : undefined;
+  let now = 0;
+  const {
+    counted,
+    cadences,
+    dispose: disposeExperience,
+  } = countedExperience(() => now);
   const disposeResize = installResizeExperience({
     window: fake.window,
     now: () => now,
@@ -120,6 +136,7 @@ function resizeHarness(options?: { readonly nativeLifecycle?: boolean }) {
   });
   return {
     counted,
+    cadences,
     setNow: (ms: number) => {
       now = ms;
     },
@@ -247,5 +264,57 @@ describe('resize frame timing across native foreground lifecycle', () => {
     harness.stepFrame(25_010);
     harness.stepFrame(25_026);
     expect(harness.counted).toEqual(['resize-frame:good']);
+  });
+});
+
+describe('display cadence evidence for resize frames', () => {
+  function burst(gaps: readonly number[]) {
+    const harness = resizeHarness();
+    cleanups.push(harness.dispose);
+    harness.setNow(1_000);
+    harness.resize();
+    let at = 1_000;
+    harness.stepFrame(at);
+    for (const gap of gaps) {
+      at += gap;
+      harness.stepFrame(at);
+    }
+    harness.stepFrame(2_100);
+    return harness;
+  }
+  const every = (gap: number, frames: number) =>
+    Array.from({ length: frames }, () => gap);
+
+  test.each([
+    ['30', 33.3, 'bad'],
+    ['60', 16.7, 'good'],
+    ['90', 11.1, 'good'],
+    ['120', 8.3, 'good'],
+  ] as const)(
+    'a %s Hz display is named and every frame stays judged',
+    (cadence, gap, outcome) => {
+      const harness = burst(every(gap, 10));
+      expect(harness.counted).toEqual(
+        Array.from({ length: 10 }, () => `resize-frame:${outcome}`)
+      );
+      expect(harness.cadences).toEqual([`${cadence}:${outcome}:10`]);
+    }
+  );
+
+  test('a slow page on a 60 Hz display is not taken for a 30 Hz display', () => {
+    const harness = burst([...every(33.4, 12), ...every(16.7, 3)]);
+    expect(harness.cadences).toEqual(['60:bad:12', '60:good:3']);
+  });
+
+  test('a burst too short to tell says so, and a hidden page still reports it', () => {
+    const harness = resizeHarness();
+    cleanups.push(harness.dispose);
+    harness.setNow(1_000);
+    harness.resize();
+    harness.stepFrame(1_010);
+    harness.stepFrame(1_043);
+    harness.hide();
+    harness.hide();
+    expect(harness.cadences).toEqual(['unknown:bad:1']);
   });
 });

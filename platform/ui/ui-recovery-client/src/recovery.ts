@@ -17,7 +17,16 @@ function serialize(context: Record<string, unknown> | undefined): string {
   }
 }
 
-function recoveryActions(error: string, timers: Timers): HTMLElement {
+type FailureFeedback = {
+  readonly capture: (error: Error) => void;
+  readonly open: () => void;
+};
+
+function recoveryActions(
+  error: string,
+  timers: Timers,
+  onReport?: () => void
+): HTMLElement {
   const actions = document.createElement('div');
   actions.className = 'assert-actions';
   const reload = document.createElement('button');
@@ -52,11 +61,25 @@ function recoveryActions(error: string, timers: Timers): HTMLElement {
   count.setAttribute('role', 'status');
   count.id = 'assert-suppressed-count';
   count.className = 'assert-suppressed';
-  actions.append(reload, copy, status, count);
+  actions.append(reload);
+  if (onReport) {
+    const report = document.createElement('button');
+    report.type = 'button';
+    report.className = 'assert-btn assert-btn-secondary';
+    report.textContent = 'Send feedback';
+    report.addEventListener('click', onReport);
+    actions.append(report);
+  }
+  actions.append(copy, status, count);
   return actions;
 }
 
-function presentFailure(message: string, details: string, timers: Timers) {
+function presentFailure(
+  message: string,
+  details: string,
+  timers: Timers,
+  feedback?: FailureFeedback
+) {
   const failure = document.createElement('dialog');
   failure.id = FAILURE;
   failure.setAttribute('data-feedback-private', '');
@@ -91,7 +114,17 @@ function presentFailure(message: string, details: string, timers: Timers) {
     card.append(context);
   }
   const text = details ? message + '\n\n' + details : message;
-  card.append(recoveryActions('Assertion failed: ' + text, timers));
+  card.append(
+    recoveryActions(
+      'Assertion failed: ' + text,
+      timers,
+      feedback &&
+        (() => {
+          failure.remove();
+          feedback.open();
+        })
+    )
+  );
   failure.append(style, card);
   failure.addEventListener('close', () => failure.remove(), { once: true });
   document.body.appendChild(failure);
@@ -99,7 +132,10 @@ function presentFailure(message: string, details: string, timers: Timers) {
   else failure.setAttribute('open', '');
 }
 
-export function createFailureHandler(timers: Timers): CrashHandler {
+export function createFailureHandler(
+  timers: Timers,
+  feedback?: FailureFeedback
+): CrashHandler {
   let suppressed = 0;
   return {
     priority: 10,
@@ -108,12 +144,9 @@ export function createFailureHandler(timers: Timers): CrashHandler {
       typeof document !== 'undefined' &&
       document.nodeType === Node.DOCUMENT_NODE,
     crash(message, context) {
-      console.error(
-        'Assertion failed:',
-        message,
-        context,
-        new Error('Assertion failed: ' + message).stack
-      );
+      const error = new Error(message);
+      error.name = 'AssertCrashError';
+      console.error('Assertion failed:', message, context, error.stack);
       const count = document.getElementById('assert-suppressed-count');
       if (count) {
         suppressed++;
@@ -121,7 +154,8 @@ export function createFailureHandler(timers: Timers): CrashHandler {
         return;
       }
       suppressed = 0;
-      presentFailure(message, serialize(context), timers);
+      presentFailure(message, serialize(context), timers, feedback);
+      feedback?.capture(error);
     },
   };
 }

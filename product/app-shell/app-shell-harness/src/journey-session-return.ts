@@ -36,6 +36,7 @@ import {
 import { Handles as H } from '@product/test-ids-shared/handles';
 import { partition } from '@product/test-world-harness/actions';
 import { chess, type Device, device, newSpace } from './journey-app';
+import { tap } from './journey-gestures';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';
 
@@ -171,7 +172,9 @@ export async function bot(w: AppWorld): Promise<Path> {
         'Reviews the Game Session’s moves',
         'Game Session: Reviewing',
         async () => {
-          await d.hit('game-result-close');
+          if (await d.ui.get('game-result-close').isVisible())
+            await d.hit('game-result-close');
+          await d.hit('board-moves');
           await d.hit('game-session-review-move-1');
           await d.see('game-session-back-to-live');
         }
@@ -230,6 +233,12 @@ function ready(d: Device): Transition[] {
       'A participant confirms readiness',
       'Game Session: Partly ready',
       async () => {
+        if ((await game(d)).ready.includes('black'))
+          await tap((await device(d.w, peer)).ui, 'game-session-ready');
+        await d.w.s.until((s) => gameSessionView(s, d.id), {
+          pred: (view) => view.current?.ready.includes('black') === false,
+          maxMs: 10000,
+        });
         await becomeReady(d.ui);
         expect((await game(d)).ready).toEqual(['white']);
       }

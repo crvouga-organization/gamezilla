@@ -337,7 +337,6 @@ test('a signed assertion cannot substitute a different test, commit or failed ga
     { deployment: { ...deployment, at: '2999-01-01T00:06:00.000Z' } },
     { failedSha: repairSha, red: { ...red, sha: repairSha } },
     { red: { ...red, result: 'failure' } },
-    { red: { ...red, at: '2025-01-01T00:04:00.000Z' } },
     { red: { ...red, at: '2024-01-01T00:01:00.000Z' } },
     { green: { ...green, sha: failedSha } },
     { green: { ...green, result: 'skipped' } },

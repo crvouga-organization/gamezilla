@@ -45,6 +45,7 @@ import { useOtherGame } from './game-session-other-game';
 import { GameSessionSetupBoard } from './game-session-private-setup';
 import { frameConnection, useFrameStatus } from './game-session-status';
 import { GameSessionTest } from './game-session-test';
+import { useHostClosedNotice } from './host-closed-notice';
 import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
@@ -265,6 +266,10 @@ function useFramePlaySetup(model: GameSessionScreenModel) {
 
 function useFrameExit(props: FrameProps) {
   const source = props.model;
+  const tellHostClosed = useHostClosedNotice({
+    game: source.current,
+    me: source.myId,
+  });
   const exit = useSetupReturn({
     phase: () => source.current()?.status ?? 'none',
     id: () => source.current()?.id,
@@ -272,8 +277,10 @@ function useFrameExit(props: FrameProps) {
     started: () => source.current()?.startedAt != null,
     choose: source.choose,
     menu(id, origin) {
-      if (origin === 'remote') props.onBackFromBoard(false);
-      else source.back();
+      if (origin === 'remote') {
+        tellHostClosed();
+        props.onBackFromBoard(false);
+      } else source.back();
       if (id !== undefined) source.dismiss(id);
     },
   });
@@ -303,7 +310,7 @@ function useFrameState(props: FrameProps) {
     review.live() ? live.pointed() : reviewed.pointed(review.boardPly())
   );
   const memory = useBotSettingsMemory(model.myId, props.gameId);
-  const draft = useBotDraft(model, props.mode, memory.remember);
+  const draft = useBotDraft(model, props.mode, memory);
   const setup = useFrameSetup(draft.model);
   const table = useFrameTable(model, board);
   const play = useFramePlay(model, board, review.live);

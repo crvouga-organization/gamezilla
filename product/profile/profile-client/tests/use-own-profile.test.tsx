@@ -239,3 +239,41 @@ test('useOwnProfile transitions to failed when bootstrap fails and firstSyncErro
     captured.some((err) => err.message === 'Profile bootstrap failed')
   ).toBe(true);
 });
+
+test('ProfileProvider skips bootstrap work and errors after unmount', async () => {
+  const store = memoryStore({ [LAST_LOCAL_ACCOUNT_ID_KEY]: PROFILE_ID });
+  await store.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
+  const { engine } = createProfileTestEngine(false);
+  let mutateCalls = 0;
+  const client: MutationClient = {
+    query: async () => [],
+    mutate: async () => {
+      mutateCalls += 1;
+      throw new Error('database closed');
+    },
+    drain: async () => undefined,
+  };
+  const captured: Error[] = [];
+
+  const view = renderWithI18n(() => (
+    <ModerationProvider rules={shippedModerationRules()}>
+      <SecureStorageStoreProvider value={store}>
+        <AuthClientProvider port={stubAuthClient()}>
+          <SyncEngineProvider value={engine}>
+            <MutationClientContext value={client}>
+              <ProfileProvider onBootstrapError={(err) => captured.push(err)}>
+                <OwnProfileProbe />
+              </ProfileProvider>
+            </MutationClientContext>
+          </SyncEngineProvider>
+        </AuthClientProvider>
+      </SecureStorageStoreProvider>
+    </ModerationProvider>
+  ));
+
+  view.unmount();
+  for (let i = 0; i < 8; i += 1) await Promise.resolve();
+
+  expect(mutateCalls).toBe(0);
+  expect(captured).toEqual([]);
+});

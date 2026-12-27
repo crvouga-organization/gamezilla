@@ -1,0 +1,4 @@
+{
+  "summary": "A new visitor's first tap opened and migrated the local database, so creating a space waited 225 to 355 ms. The database waited for that tap or 5.5 s, a delay meant for account creation, which does not depend on it. Fixed by AfterFirstScreenShown: the database opens soon after the first screen, after any tap has been painted.",
+  "regressionTest": "product/app-shell/app-root-client/tests/first-visit-database-open.test.tsx"
+}

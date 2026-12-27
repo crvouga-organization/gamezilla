@@ -40,8 +40,9 @@ function resultPlacePart1(): void {
         within(controls).getAllByTestId('game-session-rematch')
       ).toHaveLength(1);
       expect(
-        within(controls).getAllByTestId('game-session-history-stats')
-      ).toHaveLength(1);
+        within(controls).queryByTestId('game-session-history-stats')
+      ).toBeNull();
+      expect(screen.getByTestId('board-moves')).toBeTruthy();
       expect(
         controls.querySelectorAll('button[data-variant="solid"]')
       ).toHaveLength(1);

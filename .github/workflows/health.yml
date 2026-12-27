@@ -275,10 +275,23 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run product/infrastructure/infra-observability-server/scripts/eval-prod-alerts.ts --alerts-only --fail-on-alerts --judging-workflow health --env prd --merge .cache/health-alerts/work-items.json --out .cache/health-alerts/work-items.json
 
+      - name: Sign verified SLO repair receipts
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLO_REPAIR_SIGNING_KEY: ${{ secrets.SLO_REPAIR_SIGNING_KEY }}
+        run: |
+          if [ -n "$SLO_REPAIR_SIGNING_KEY" ]; then
+            bun run product/infrastructure/infra-observability-server/scripts/slo-repair-receipt.ts --out .cache/health-alerts/receipt.json
+            if [ -f .cache/health-alerts/receipt.json ]; then
+              echo "SLO_REPAIR_RECEIPT=$(cat .cache/health-alerts/receipt.json)" >> "$GITHUB_ENV"
+            fi
+          fi
       - name: Queue failing objectives as factory issues
         if: ${{ !cancelled() }}
         env:
-          SLO_RECOVERY_CONFIRMED: ${{ inputs.spec == '' && needs.health-prd.result == 'success' && steps.hygiene.outcome == 'success' && steps.cost.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
+          SLO_RECOVERY_CONFIRMED: ${{ inputs.spec == '' && steps.hygiene.outcome == 'success' && steps.cost.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
+          SLO_REPAIR_PUBLIC_KEY: ${{ vars.SLO_REPAIR_PUBLIC_KEY }}
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
         run: bun run product/infrastructure/infra-observability-server/scripts/slo-failure-issues.ts

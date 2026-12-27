@@ -10,6 +10,8 @@ import {
   evaluateStagedModulesOnWall,
   preloadStagedModulesOnWall,
 } from '@product/app-root-client/wall-startup';
+import { warmStagedModulesOnWall } from '@product/app-root-client/warm-staged-modules';
+import { warmGamesWith } from '@product/app-shell-shared/game-warmup';
 import { BILLING_CLIENT } from '@product/billing-client/sub-client';
 import { FRIENDS_CLIENT } from '@product/friends-client/sub-client';
 import { createMultiplayerLinkClient } from '@product/game-matchmaking-client/multiplayer-link-client';
@@ -30,11 +32,19 @@ import {
   DeferredLiveSessionReporter,
   prefetchLiveSessionReporter,
 } from './deferred-live-reporter';
-import { GAME_PLUGIN_STAGE, NAVIGATION_STAGE } from './game-chunks';
+import {
+  GAME_PLUGIN_STAGE,
+  GAME_RULES_STAGE,
+  NAVIGATION_STAGE,
+} from './game-chunks';
+import { GAME_OUTLINES } from './game-outlines';
 import { QuickPlayGames } from './quick-play-games';
 
 export function preloadNavigation(): void {
   preloadStagedModulesOnWall(NAVIGATION_STAGE);
+  void warmStagedModulesOnWall(NAVIGATION_STAGE).then(() =>
+    warmStagedModulesOnWall(GAME_RULES_STAGE)
+  );
 }
 
 const GAME_PLUGINS = deferredModule(() => import('./game-plugins-bundle'));
@@ -44,6 +54,11 @@ function loadBundledPlugins() {
     loaded.loadGamePluginsAcrossTurns(yieldMacrotask)
   );
 }
+
+warmGamesWith(async () => {
+  if (GAME_PLUGINS.peek() === undefined)
+    await evaluateStagedModulesOnWall(GAME_RULES_STAGE);
+});
 
 const loadedListeners: (() => void)[] = [];
 
@@ -80,6 +95,7 @@ async function loadGames() {
 
 const SPACES_CLIENT = createDeferredSpacesClient({
   registry: GAME_REGISTRY,
+  outlines: GAME_OUTLINES,
 });
 
 const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({

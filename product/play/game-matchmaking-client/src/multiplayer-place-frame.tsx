@@ -4,7 +4,6 @@ import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { GameActivity } from '@product/game-ui-client/game-activity';
 import { Preparation } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 import type { MultiplayerStage } from './use-multiplayer-stage';
 
 export type MultiplayerPlaceFrame = {
@@ -78,6 +77,7 @@ export function MultiplayerLobbyPlace(
  */
 export function MultiplayerStagePlace(
   props: Omit<MultiplayerPlaceFrame, 'notices'> & {
+    readonly boardMenu?: JSX.Element;
     readonly title: JSX.Element;
     readonly children: JSX.Element;
   }
@@ -85,15 +85,15 @@ export function MultiplayerStagePlace(
   return (
     <GameActivity
       activity="match"
+      boardMenu={props.boardMenu}
       stage={props.stage}
       clock={props.clock}
       target={props.target}
       stakes={props.stakes}
       name={props.title}
+      pending={props.boardPending ? <Loading scope="section" /> : undefined}
     >
-      <Show when={!props.boardPending} fallback={<Loading scope="section" />}>
-        {props.children}
-      </Show>
+      {props.children}
     </GameActivity>
   );
 }

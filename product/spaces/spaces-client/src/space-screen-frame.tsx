@@ -7,10 +7,12 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show, Loading as Suspense } from 'solid-js';
 import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
 
+type Change = { joined: readonly string[]; left: readonly string[] };
+
 type Roster = {
   room: string;
   names: Map<string, string>;
-  update?: { text: string } | undefined;
+  update?: Change | undefined;
 };
 
 function usePeopleChange(chrome: ReturnType<typeof useSpaceScreenChrome>) {
@@ -22,8 +24,11 @@ function usePeopleChange(chrome: ReturnType<typeof useSpaceScreenChrome>) {
     const joined = [...names.keys()].filter((id) => !previous.names.has(id));
     const left = [...previous.names.keys()].filter((id) => !names.has(id));
     if (!joined.length && !left.length) return previous.update;
+    return { joined, left: left.map((id) => nameOf(previous.names, id)) };
+  }
+  function words({ joined, left }: Change, names: Map<string, string>) {
     const arrival = nameOf(names, joined[0]);
-    const departure = nameOf(previous.names, left[0]);
+    const departure = left[0] ?? '';
     const changes = [];
     if (joined.length)
       changes.push(
@@ -35,7 +40,7 @@ function usePeopleChange(chrome: ReturnType<typeof useSpaceScreenChrome>) {
       changes.push(
         left.length === 1 ? t`${departure} left` : t`${left.length} people left`
       );
-    return { text: changes.join(' · ') };
+    return { change: joined, text: changes.join(' · ') };
   }
   const roster = createMemo<Roster | undefined>((previous) => {
     if (
@@ -52,7 +57,13 @@ function usePeopleChange(chrome: ReturnType<typeof useSpaceScreenChrome>) {
     if (!previous || previous.room !== room) return { room, names };
     return { room, names, update: describe(previous, names) };
   });
-  return () => roster()?.update;
+  return createMemo(
+    () => {
+      const current = roster();
+      return current?.update && words(current.update, current.names);
+    },
+    { equals: (a, b) => a?.change === b?.change && a?.text === b?.text }
+  );
 }
 
 export function SpaceScreenFrame(props: {

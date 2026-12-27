@@ -14,12 +14,12 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) a malformed setup/,
   },
   {
-    test,
-    file: 'product/games/chess/chess-match-shared/src/chess-position.ts',
+    test: '../chess-rules-shared/tests/phantom-castling.test.ts',
+    file: 'product/games/chess/chess-rules-shared/src/fen.ts',
     id: 'phantom-castle',
-    find: 'fenConsistencyError(fields) !== null',
-    replace: 'false',
-    evidence: /\(fail\) a malformed setup/,
+    find: 'const consistency = fenConsistencyError(fields);',
+    replace: 'const consistency: FenError | null = null;',
+    evidence: /\(fail\) castling rights without a rook/,
   },
   {
     test,

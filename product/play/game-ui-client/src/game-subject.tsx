@@ -40,13 +40,12 @@ import {
 import { Playfield, PlaySession } from './game-activity';
 import {
   GameSearchBoardOverlay,
-  GameSearchDetailsPanel,
   GameSearchFallbackBoard,
   GameSearchPreviewBoard,
   GameSearchStage,
   type GameSearchStageProps,
   type GameSearchStatItem,
-  GameSearchStatusPanel,
+  SearchSummary,
 } from './game-search-stage/index';
 
 export type { GameSearchStatItem };
@@ -72,7 +71,6 @@ type OpponentSearchStageProps = {
           | 'board-and-reserves'
           | undefined;
         readonly content: JSX.Element;
-        readonly live?: boolean | undefined;
       }
     | undefined;
 };
@@ -108,7 +106,7 @@ function PlaySearchBoard(props: {
       field={props.search.board?.field}
       players={props.search.players}
       overlay={
-        props.search.board && props.search.board.live !== true ? (
+        props.search.board ? (
           <GameSearchBoardOverlay
             motif={motif()}
             active={!props.offline}
@@ -130,9 +128,7 @@ function PlaySearchBoard(props: {
         }
       >
         {(preview) => (
-          <GameSearchPreviewBoard live={preview().live === true}>
-            {preview().content}
-          </GameSearchPreviewBoard>
+          <GameSearchPreviewBoard>{preview().content}</GameSearchPreviewBoard>
         )}
       </Show>
     </Playfield>
@@ -147,15 +143,10 @@ function PlaySearchView(props: OpponentSearchStageProps): JSX.Element {
       seats={props.seats}
       notices={props.notices}
       status={
-        <GameSearchStatusPanel
-          active={!offline()}
-          title={<SearchStageLabel offline={offline()} />}
+        <SearchSummary
+          offline={offline()}
           elapsed={props.elapsed}
-          detail={offline() ? undefined : props.detail}
-        />
-      }
-      history={
-        <GameSearchDetailsPanel
+          detail={props.detail}
           stats={props.stats}
           description={props.description}
           outlook={props.outlook}
@@ -293,14 +284,15 @@ function decisions(req: Decision): JSX.Element {
         <>
           <Action
             purpose="alternative"
-            label={<Trans>Random setup</Trans>}
+            task="shuffle"
+            label={<Trans>Shuffle</Trans>}
             dataSet={{ testid: `${prefix}-random` }}
             disabled={req.offline}
             run={() => req.randomize()}
           />
           <GameCommand
             intent="choose-setup"
-            label={<Trans>Choose this setup</Trans>}
+            label={<Trans>Ready</Trans>}
             dataSet={{ testid: `${prefix}-choose` }}
             disabled={!req.complete || req.offline}
             run={() => req.choose()}
@@ -463,7 +455,12 @@ export function PlayConditions(
   return (
     <GameModeCard
       title={props.name}
-      summary={props.phase === 'searching' ? props.goal : undefined}
+      summary={
+        props.phase === 'searching' ||
+        (props.play === 'bots' && props.phase === 'entry')
+          ? props.goal
+          : undefined
+      }
       help={
         props.help ?? (
           <Show when={props.phase !== 'searching' && props.goal}>

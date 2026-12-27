@@ -1,3 +1,4 @@
+import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -52,6 +53,7 @@ function requireBoardAspectRatio(value: number | undefined): number {
 
 /** A puzzle supplies the same companion, record, board and commands as any game. */
 export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
+  const infoScroll = createScrollStop();
   return (
     <GameScreen
       screenId={props.screenId}
@@ -67,7 +69,12 @@ export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
         history={
           <div class={styles['record']}>
             <Show when={props.info !== undefined}>
-              <div class={styles['info']} data-component="PuzzleInfo">
+              <div
+                class={styles['info']}
+                data-component="PuzzleInfo"
+                ref={infoScroll.ref}
+                tabindex={infoScroll.tabIndex()}
+              >
                 {props.info}
               </div>
             </Show>

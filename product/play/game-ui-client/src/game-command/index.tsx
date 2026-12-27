@@ -19,7 +19,7 @@ type Plan = { scope: Stage; primary: boolean; task?: ActionTask };
 const commands = {
   'find-rival': { scope: 'step', primary: true },
   'stop-search': { scope: 'step', primary: false },
-  'offer-draw': { scope: 'task', primary: false, task: 'exchange' },
+  'offer-draw': { scope: 'task', primary: false, task: 'draw' },
   'accept-draw': { scope: 'task', primary: true, task: 'accept' },
   'decline-draw': { scope: 'task', primary: false, task: 'cancel' },
   'choose-setup': { scope: 'task', primary: true },
@@ -39,9 +39,10 @@ const commands = {
 } as const satisfies Record<string, Plan>;
 
 type Request =
-  | { intent: keyof typeof commands }
+  | { intent: Exclude<keyof typeof commands, 'open-table'> }
   | { intent: 'find-opponent'; rematchOffered: boolean }
-  | { intent: 'readiness'; ready: boolean }
+  | { intent: 'readiness'; ready: boolean; quiet?: boolean | undefined }
+  | { intent: 'open-table'; quiet?: boolean | undefined }
   | { intent: 'rematch' | 'new-game'; cancelled: boolean };
 
 function gameCommandPolicy(request: Request): Plan {
@@ -53,7 +54,9 @@ function gameCommandPolicy(request: Request): Plan {
         task: 'opponent',
       };
     case 'readiness':
-      return { scope: 'lobby', primary: !request.ready };
+      return { scope: 'lobby', primary: !request.ready && !request.quiet };
+    case 'open-table':
+      return { scope: 'lobby', primary: !request.quiet };
     case 'rematch':
       return {
         scope: 'task',
@@ -404,7 +407,7 @@ export function GameResponse(props: {
         {(offer) => (
           <GameCommand
             intent="offer-draw"
-            label={<Trans>Offer draw</Trans>}
+            label={<Trans>Draw</Trans>}
             disabled={props.spent === true}
             dataSet={{
               testid: props.spent

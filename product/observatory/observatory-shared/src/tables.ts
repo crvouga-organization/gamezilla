@@ -14,6 +14,11 @@ export const observatoryLiveSessions = defineTable({
     frame_at: 'timestamp',
   },
   uniqueIndexes: [['account_id', 'device_id']],
-  indexes: ['heartbeat_at'],
+  partialIndexes: [
+    {
+      columns: ['heartbeat_at'],
+      whereNull: ['deleted_at'],
+    },
+  ],
 });
 export const OBSERVATORY_TABLES = [observatoryLiveSessions] as const;

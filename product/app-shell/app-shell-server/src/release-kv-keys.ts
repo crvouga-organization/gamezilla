@@ -11,6 +11,8 @@ const REGISTERED_RELEASE_KEYS: ReadonlySet<string> = new Set([
   'release/schema-reconcile',
   'release/schema-fingerprint',
   'release/schema-mode',
+  'release/pg-stat-statements-reset',
+  'release/pg-stat-statements-reset-done',
 ]);
 
 function isRegisteredReleaseKey(raw: string): raw is ReleaseKvKey {

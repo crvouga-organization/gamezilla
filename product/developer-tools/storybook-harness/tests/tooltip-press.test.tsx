@@ -2,7 +2,31 @@ import { expect, test } from 'bun:test';
 import { Tooltip } from '@platform/ui-client/tooltip';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
+import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
+
+test('a callout leaves on time even when its owner is read again meanwhile', () => {
+  const callout = { text: 'Jordan joined' };
+  const [owner, setOwner] = createSignal({ callout });
+  const mounted = renderUi(() => (
+    <Tooltip label="View players" callout={owner().callout}>
+      <button type="button">People</button>
+    </Tooltip>
+  ));
+  try {
+    flush();
+    const label = screen.getByRole('tooltip', { hidden: true });
+    expect(label.textContent).toBe('Jordan joined');
+    mounted.clock.advance(2000);
+    setOwner({ callout });
+    flush();
+    mounted.clock.advance(2000);
+    flush();
+    expect(label.getAttribute('aria-hidden')).toBe('true');
+  } finally {
+    mounted.unmount();
+  }
+});
 
 test('keyboard focus and Escape reuse the same accessible tooltip', async () => {
   const user = userEvent.setup();

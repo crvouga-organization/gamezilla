@@ -1,4 +1,4 @@
-import { useClock } from '@platform/clock-client/solid';
+import { useClock, useTimers } from '@platform/clock-client/solid';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
   useSyncEngine,
@@ -30,6 +30,10 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-rematch';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import {
+  renewOpponentSearchMutation,
+  SEARCH_LEASE_MS,
+} from '@product/game-matchmaking-shared/search-projection';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import {
@@ -46,7 +50,7 @@ import { useSpaceMutationControl } from '@product/spaces-client/use-space-mutati
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createSignal } from 'solid-js';
+import { createEffect, createSignal } from 'solid-js';
 import { createMultiplayerRefusals } from './multiplayer-refusals';
 import {
   type OptimisticCommandPort,
@@ -72,6 +76,52 @@ type GameCommandArgs = {
 };
 
 type Refusals = ReturnType<typeof createMultiplayerRefusals>;
+
+function useSearchLease(data: MultiplayerData) {
+  const timers = useTimers();
+  const client = useMutationClient();
+  const session = useSpaceSessionStatus();
+  const sync = useSyncEngine();
+  const capture = useSpaceMutationControl();
+  const current = () => {
+    const row = data.rawSearch();
+    const spaceId = data.spaceId();
+    return row?.standing === 'waiting' &&
+      data.seeksForSpace() &&
+      sync.status().online &&
+      !session?.readOnly &&
+      !session?.checking &&
+      spaceId
+      ? `${spaceId}\0${row.search_id}`
+      : null;
+  };
+  createEffect(current, (key) => {
+    if (!key) return;
+    const separator = key.indexOf('\0');
+    const spaceId = key.slice(0, separator);
+    const searchId = key.slice(separator + 1);
+    let active = true;
+    const renew = async () => {
+      const args = await capture({ spaceId, searchId }, true);
+      if (active && current() === key)
+        await client.mutate(renewOpponentSearchMutation, args);
+    };
+    let pending = false;
+    const timer = timers.setInterval(() => {
+      if (pending) return;
+      pending = true;
+      void renew()
+        .catch(() => undefined)
+        .finally(() => {
+          pending = false;
+        });
+    }, SEARCH_LEASE_MS / 3);
+    return () => {
+      active = false;
+      timers.clearInterval(timer);
+    };
+  });
+}
 
 function useCommands(
   data: MultiplayerData,
@@ -382,6 +432,7 @@ export function useMultiplayerControls(
       unfinished.decision().allowed &&
       allowance.decision().allowed
   );
+  useSearchLease(data);
   const commands = useCommands(data, refusals, optimistic);
   return {
     ...useMoves(data, commands),

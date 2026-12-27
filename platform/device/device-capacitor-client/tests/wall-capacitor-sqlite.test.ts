@@ -407,3 +407,111 @@ test('runs foreground-local-write ahead of queued read-only-snapshot transaction
   ]);
   await client.disconnect();
 });
+
+test('lets a foreground local-write finish without waiting for an in-flight background transaction', async () => {
+  const client = createNativeSqliteClient(
+    'fg-inflight-test',
+    createFakeNativePlugin()
+  );
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  const backgroundStarted = Promise.withResolvers<void>();
+  const releaseBackground = Promise.withResolvers<void>();
+  const background = client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'bg'})`);
+    backgroundStarted.resolve();
+    await releaseBackground.promise;
+  });
+  await backgroundStarted.promise;
+  let backgroundDone = false;
+  void background.then(() => {
+    backgroundDone = true;
+  });
+  await client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'fg'})`);
+  }, 'foreground-local-write');
+  expect(backgroundDone).toBe(false);
+  releaseBackground.resolve();
+  await background;
+  const rows = await client.query<{ id: string }>(
+    sql`SELECT id FROM moves ORDER BY rowid ASC`
+  );
+  expect(rows.map((row) => row.id)).toEqual(['fg', 'bg']);
+  await client.disconnect();
+});
+
+test('keeps later background writes behind a preempted transaction', async () => {
+  const client = createNativeSqliteClient(
+    'fg-order-test',
+    createFakeNativePlugin()
+  );
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  const backgroundStarted = Promise.withResolvers<void>();
+  const releaseBackground = Promise.withResolvers<void>();
+  const first = client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'bg-1'})`);
+    backgroundStarted.resolve();
+    await releaseBackground.promise;
+  });
+  await backgroundStarted.promise;
+  const second = client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'bg-2'})`);
+  });
+  await client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'fg'})`);
+  }, 'foreground-local-write');
+  releaseBackground.resolve();
+  await first;
+  await second;
+  const ids = (
+    await client.query<{ id: string }>(
+      sql`SELECT id FROM moves ORDER BY rowid ASC`
+    )
+  ).map((row) => row.id);
+  expect(ids.indexOf('bg-2')).toBeGreaterThan(ids.indexOf('bg-1'));
+  await client.disconnect();
+});
+
+test('a failed BEGIN releases the lane for the next queued transaction', async () => {
+  const plugin = createFakeNativePlugin();
+  let fail = true;
+  const statements: string[] = [];
+  const client = createNativeSqliteClient('failed-begin', {
+    ...plugin,
+    async execute(options) {
+      statements.push(options.sql);
+      if (fail && options.sql === 'BEGIN') {
+        fail = false;
+        throw new Error('database busy');
+      }
+      return plugin.execute(options);
+    },
+  });
+  await client.connect();
+  const first = client.transaction(async () => 'unexpected');
+  const second = client.transaction(async () => 'recovered');
+  await expect(first).rejects.toThrow('database busy');
+  expect(await second).toBe('recovered');
+  expect(statements).toEqual(['BEGIN', 'BEGIN', 'COMMIT']);
+  await client.disconnect();
+});
+
+test('clients for the same native database serialize transactions', async () => {
+  const factory = createResettableSqlFactory(createFakeNativePlugin());
+  const first = factory.createSqlClient('shared');
+  const second = factory.createSqlClient('shared');
+  await Promise.all([first.connect(), second.connect()]);
+  const order: string[] = [];
+  await Promise.all(
+    [first, second].map((client, index) =>
+      client.transaction(async (tx) => {
+        order.push('start' + index);
+        await tx.run(sql`CREATE TABLE IF NOT EXISTS moves (id TEXT)`);
+        order.push('end' + index);
+      })
+    )
+  );
+  expect(order).toEqual(['start0', 'end0', 'start1', 'end1']);
+  await first.disconnect();
+});

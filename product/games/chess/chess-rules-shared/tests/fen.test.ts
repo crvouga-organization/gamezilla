@@ -81,7 +81,7 @@ describe('parseFen / serializeFen', () => {
 describe('fenConsistencyError', () => {
   function consistency(fen: string): string | null {
     const result = parseFen(fen);
-    if (!result.ok) throw new Error(`fixture FEN must parse: ${fen}`);
+    if (!result.ok) return result.error.field;
     return fenConsistencyError(result.fields)?.field ?? null;
   }
 

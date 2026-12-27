@@ -3,6 +3,7 @@ import {
   composeSubs,
 } from '@product/app-module-shared/compose';
 import type { LOADED_GAME_PLUGINS } from './game-plugins-loader';
+import { loadAfterWarmup } from './game-warmup';
 
 type TurnGames = ComposedSubs['turnGames'];
 type PuzzlePacksCatalog = ComposedSubs['puzzlePacksCatalog'];
@@ -31,7 +32,9 @@ export function loadBootGamePlugins(): Promise<LoadedBootGames> {
   if (bootPluginsState.loaded !== null) {
     return Promise.resolve(bootPluginsState.loaded);
   }
-  bootPluginsState.pending ??= import('./game-plugins-loader').then(
+  bootPluginsState.pending ??= loadAfterWarmup(
+    () => import('./game-plugins-loader')
+  ).then(
     ({ LOADED_GAME_PLUGINS: loaded }) => {
       bootPluginsState.loaded = {
         turnGames: loaded.turnGames,

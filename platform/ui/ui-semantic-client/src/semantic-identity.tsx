@@ -327,6 +327,8 @@ export const topics = {
   notifications: art('NotificationsArt'),
   books: art('BooksArt'),
   puzzle: art('PuzzleArt'),
+  calendar: art('CalendarArt'),
+  fire: art('FireArt'),
   tournaments: art('TournamentsArt'),
   automation: art('AutomationArt'),
   rewards: art('RewardsArt'),

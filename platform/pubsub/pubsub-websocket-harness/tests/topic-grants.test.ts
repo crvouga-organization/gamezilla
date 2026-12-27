@@ -149,7 +149,9 @@ test('a topic never granted backs reconnects off instead of retrying at the shor
     clock.clock.advance(499);
     await settle();
     expect(attempts).toBe(2);
-    clock.clock.advance(60_000);
+    clock.clock.advance(25_000);
+    await settle();
+    clock.clock.advance(25_000);
     await settle();
     expect(attempts).toBe(2);
     expect(pubsub.status()).toBe('connected');

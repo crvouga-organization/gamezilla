@@ -11,7 +11,7 @@ import {
   type StorageHygieneRow,
 } from './db-physical-hygiene';
 
-type StatementHygieneRow = {
+export type StatementHygieneRow = {
   readonly query_id: string;
   readonly query: string;
   readonly calls: number | string;
@@ -109,6 +109,13 @@ const DEFAULT_DB_HYGIENE_THRESHOLDS: DbHygieneThresholds = {
   minSeqScans: 200,
   minSeqRowsPerScan: 1_000,
   maxSeqToIdxScanRatio: 2,
+};
+
+export const PERFORMANCE_DB_HYGIENE_THRESHOLDS: DbHygieneThresholds = {
+  ...DEFAULT_DB_HYGIENE_THRESHOLDS,
+  maxSingleQueryShare: 0.01,
+  maxDominantMeanMs: 10,
+  maxSevereMeanMs: 50,
 };
 
 const CATALOG_QUERY_RE =

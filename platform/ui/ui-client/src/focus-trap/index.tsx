@@ -13,7 +13,11 @@ import {
   flush,
   untrack,
 } from 'solid-js';
-import { moveFocus } from '../move-focus';
+import {
+  cancelFocusWithin,
+  focusedElement,
+  useMoveFocusAfterPaint,
+} from '../move-focus';
 
 const focusDialog = definePrimitive({
   name: 'dialog',
@@ -65,17 +69,20 @@ export type FocusTrapProps = {
 
 const COVER_HOST_CLASS = 'absolute inset-0 flex-1';
 
-function focusInto(host: HTMLElement): void {
-  if (host.contains(document.activeElement) && document.activeElement !== host)
-    return;
+function focusInto(
+  host: HTMLElement,
+  moveFocus: ReturnType<typeof useMoveFocusAfterPaint>
+): void {
+  const focused = focusedElement(document);
+  if (host.contains(focused) && focused !== host) return;
   const asked = host.querySelector('[autofocus]');
   if (asked instanceof HTMLElement) moveFocus(asked, { preventScroll: true });
-  if (!host.contains(document.activeElement))
+  if (!host.contains(focusedElement(document)))
     moveFocus(host, { preventScroll: true });
 }
 
 function focusIsLeftBehind(host: HTMLElement): boolean {
-  const focused = document.activeElement;
+  const focused = focusedElement(document);
   return (
     focused === null || focused === document.body || host.contains(focused)
   );
@@ -83,6 +90,7 @@ function focusIsLeftBehind(host: HTMLElement): boolean {
 
 function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
   const active = createMemo(() => props.active);
+  const moveFocus = useMoveFocusAfterPaint();
   let returnFocus = true;
   createRenderEffect(
     () => props.returnFocus ?? true,
@@ -95,11 +103,9 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
     (autoFocus) => {
       if (autoFocus === undefined) return undefined;
       const el = host();
-      const previous =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
-      if (autoFocus) focusInto(el);
+      const focused = focusedElement(document);
+      const previous = focused instanceof HTMLElement ? focused : null;
+      if (autoFocus) focusInto(el, moveFocus);
 
       const onKeyDown = (ev: KeyboardEvent) => {
         if (ev.key !== 'Tab' || ev.defaultPrevented) return;
@@ -117,6 +123,7 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
         el.removeEventListener('keydown', onKeyDown);
         if (returnFocus && focusIsLeftBehind(el))
           moveFocus(previous, { preventScroll: true });
+        cancelFocusWithin(el);
       };
     }
   );

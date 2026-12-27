@@ -29,6 +29,7 @@ import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner'
 import { sqlFromWire } from '@platform/sql-client-sqlite-web-shared/sql-wire';
 import { directWorkerSqlClient } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-client';
 import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
+import { createOriginHold } from './owner-origin-hold';
 import { openSqlOwnerWithRecovery } from './recover-in-process';
 import { spawnSqliteWorker } from './spawn-sqlite-worker';
 
@@ -162,6 +163,10 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   private readonly runExclusive = createOwnerQueue();
   private activeTx: ActiveTx | null = null;
   private txGate: Promise<void> | null = null;
+  private foregroundTxWaiting = 0;
+  private foregroundTxIdle: PromiseWithResolvers<void> | null = null;
+  private readonly abortErrors = new Map<string, Error>();
+  private readonly originHold = createOriginHold();
   private closed = false;
 
   constructor(args: CreateOwnerRuntimeArgs) {
@@ -215,6 +220,17 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       tx.idleTimerId = null;
     }
     this.activeTx = null;
+    this.abortErrors.set(tx.txId, error);
+    if (this.abortErrors.size > 128) {
+      const oldest = this.abortErrors.keys().next().value;
+      if (oldest !== undefined) this.abortErrors.delete(oldest);
+    }
+    if (
+      tx.origin !== undefined &&
+      'code' in error &&
+      error.code === 'E_TX_PREEMPTED'
+    )
+      this.originHold.hold(tx.origin);
     try {
       await tx.client.run(sqlFromWire({ sql: 'ROLLBACK', values: [] }));
     } catch (rollbackError: unknown) {
@@ -291,6 +307,35 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       resetDatabase: (origin) => this.resetDatabase(origin),
       exportBytes: () => this.exportBytes(),
       importBytes: (bytes) => this.importBytes(bytes),
+      abortActiveTx: (error) => this.abortActiveTx(error),
+      getForegroundTxWaiting: () => this.foregroundTxWaiting,
+      beginForegroundTxWait: () => {
+        assert.nonNegativeInteger(
+          this.foregroundTxWaiting,
+          'foreground transaction wait count must be a non-negative integer'
+        );
+        this.foregroundTxWaiting += 1;
+      },
+      endForegroundTxWait: () => {
+        this.foregroundTxWaiting -= 1;
+        assert.nonNegativeInteger(
+          this.foregroundTxWaiting,
+          'foreground transaction wait count must not underflow'
+        );
+        if (this.foregroundTxWaiting === 0 && this.foregroundTxIdle !== null) {
+          const idle = this.foregroundTxIdle;
+          this.foregroundTxIdle = null;
+          idle.resolve();
+        }
+      },
+      waitForForegroundTxIdle: () => {
+        if (this.foregroundTxWaiting === 0) return Promise.resolve();
+        this.foregroundTxIdle ??= Promise.withResolvers<void>();
+        return this.foregroundTxIdle.promise;
+      },
+      getAbortError: (txId) => this.abortErrors.get(txId) ?? null,
+      waitForHeldOrigin: (request) => this.originHold.wait(request),
+      releaseHeldOrigin: (origin) => this.originHold.release(origin),
       getActiveTx: () => this.activeTx,
       setActiveTx: (tx) => {
         this.activeTx = tx;
@@ -377,6 +422,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         txError(RPC_ERROR_TX_ABORTED, 'Transaction aborted by resetDatabase')
       );
     }
+    this.originHold.releaseAll();
     await this.runExclusive(async () => {
       await this.openPromise?.catch(() => undefined);
       if (this.closed) throw leaderLostError('Database owner closed');

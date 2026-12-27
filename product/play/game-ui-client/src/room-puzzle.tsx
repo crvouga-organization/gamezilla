@@ -26,7 +26,7 @@ import {
   Show,
 } from 'solid-js';
 import { GameBoardStage } from './game-board-stage/index';
-import { GameScreen } from './game-screen/index';
+import { BoardHelp, GameScreen } from './game-screen/index';
 import { FixedGameSession } from './game-session-layout/index';
 
 function EditorStartsAtSheetTop(): JSX.Element {
@@ -166,7 +166,13 @@ function RoomCompanion(props: RoomStageProps & { hint: string }): JSX.Element {
   const { t } = useLingui();
   const prompt = useRoomPrompt(props);
   return (
-    <Show when={props.pack.seat >= 0 && props.pack.vacant >= 0}>
+    <Show
+      when={
+        props.pack.seat >= 0 &&
+        props.pack.vacant >= 0 &&
+        (props.pack.complete || props.pack.activity?.blocked)
+      }
+    >
       <SpeakingAvatar
         prompt={prompt()}
         message={props.pack.complete ? t`Puzzle solved!` : props.hint}
@@ -200,6 +206,9 @@ export function RoomPuzzleStage(props: RoomStageProps): JSX.Element {
   return (
     <GameScreen
       screenId="puzzle-pack-stage"
+      boardMenu={
+        <BoardHelp objective={current()?.hint ?? props.pack.description} />
+      }
       title={current()?.title ?? props.pack.title}
       keepTitle
       facts={
@@ -393,7 +402,36 @@ function Stopwatch(): JSX.Element {
   );
 }
 
-function RunArt(props: { mode: 'sprint' | 'survival' }): JSX.Element {
+function Calendar(): JSX.Element {
+  return (
+    <g stroke-linecap="round">
+      <rect
+        x="92"
+        y="28"
+        width="96"
+        height="90"
+        rx="14"
+        fill="var(--ui-color-tint-active)"
+      />
+      <rect x="95" y="24" width="90" height="88" rx="12" fill={light} />
+      <path
+        d="M95 50V36Q95 24 107 24H173Q185 24 185 36V50Z"
+        fill="var(--ui-color-destructive)"
+      />
+      <path d="M116 16V33M164 16V33" stroke={tint} stroke-width="9" />
+      <path d="M116 16V29M164 16V29" stroke={light} stroke-width="5" />
+      <path
+        d="M140 55L148 70L165 73L153 85L155 102L140 94L125 102L127 85L115 73L132 70Z"
+        fill={gold}
+      />
+    </g>
+  );
+}
+
+const puzzleArt = { daily: Calendar, sprint: Stopwatch, survival: Streak };
+
+function PuzzleIntroArt(props: { mode: keyof typeof puzzleArt }): JSX.Element {
+  const Illustration = dynamicComponent(() => puzzleArt[props.mode]);
   return (
     <svg
       aria-hidden="true"
@@ -427,22 +465,20 @@ function RunArt(props: { mode: 'sprint' | 'survival' }): JSX.Element {
       />
       <circle cx="201" cy="77" r="4" fill={tint} />
       <circle cx="95" cy="33" r="3" fill={tint} />
-      <Show when={props.mode === 'survival'} fallback={<Stopwatch />}>
-        <Streak />
-      </Show>
+      <Illustration />
     </svg>
   );
 }
 
-/** Illustrates the selected run and displays its localized goal and guidance before play. */
+/** Illustrates the selected puzzle mode and displays its localized goal and guidance before play. */
 export function PuzzleChallengeIntro(props: {
-  mode: 'sprint' | 'survival';
+  mode: keyof typeof puzzleArt;
   goal: JSX.Element;
   guidance: JSX.Element;
 }): JSX.Element {
   return (
     <div class="box items-center text-center gap-2">
-      <RunArt mode={props.mode} />
+      <PuzzleIntroArt mode={props.mode} />
       <strong class="text textTitle">{props.goal}</strong>
       <span class="text textBody">{props.guidance}</span>
     </div>

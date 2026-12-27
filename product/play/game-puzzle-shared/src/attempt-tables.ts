@@ -18,6 +18,7 @@ const puzzleContentAttempts = defineTable({
   indexes: [
     ['owner_id', 'pack_revision_id'],
     ['owner_id', 'activity_order'],
+    ['owner_id', 'game_id', 'mode', 'pack_revision_id'],
   ],
 });
 

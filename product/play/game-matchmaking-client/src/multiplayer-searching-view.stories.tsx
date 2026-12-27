@@ -9,8 +9,6 @@ import {
   storyArgs,
 } from './matchmaking-screen-view.example';
 
-const PRACTICE = { standing: null, start: fn(), stop: fn() } as const;
-
 const meta = {
   id: 'screens-matchmaking-searching',
   title: 'Screens/Space/Matchmaking/Searching',
@@ -38,14 +36,13 @@ const meta = {
       activeGames: 9,
       typicalWaitSeconds: 18,
     },
-    waitingHelp: { practice: PRACTICE },
     waitingCrowd: { others: 3, here: 3 },
   },
 } satisfies Meta<typeof MatchmakingScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Search status, board preview and practice share a single column. */
+/** A read-only board carries the search indicator. */
 export const Searching: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -66,7 +63,7 @@ export const Searching: Story = {
     ).toHaveTextContent(
       'Others are looking too, but nobody close to your rating yet.'
     );
-    await expect(canvas.getByTestId('multiplayer-while-waiting')).toBeVisible();
+    await expect(canvas.queryByTestId('multiplayer-practice')).toBeNull();
   },
 };
 
@@ -112,7 +109,7 @@ export const StopRefused: Story = {
   args: { error: 'Multiplayer game could not accept that command.' },
 };
 
-/** Back is the only exit from a pending search. */
+/** Back and Cancel both exit a pending search. */
 export const Stop: Story = {
   args: { search: { ...meta.args.search, seconds: 1 } },
   play: async ({ canvasElement }) => {
@@ -157,12 +154,11 @@ export const NobodyElse: Story = {
   },
 };
 
-/** What fills the wait: practice here, or the clock where others wait. */
+/** A clock where others wait. */
 export const WhileYouWait: Story = {
   args: {
     waitingCrowd: { others: 2, here: 0 },
     waitingHelp: {
-      practice: PRACTICE,
       otherClock: {
         name: '10+0',
         searching: 2,
@@ -185,19 +181,6 @@ export const WhileYouWait: Story = {
       sheet.getByText('2 players are looking there now.')
     ).toBeVisible();
     await expect(canvas.getByTestId('multiplayer-waiting')).toBeVisible();
-  },
-};
-
-/** A practice game on the search's own board, while the search goes on. */
-export const Practicing: Story = {
-  render: (args) => renderStory({ practiced: [3, 3] })(args),
-  args: { waitingHelp: { practice: { ...PRACTICE, standing: 'mine' } } },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByTestId('multiplayer-waiting-outlook')
-    ).toHaveTextContent('Practice game: your turn. Your search goes on.');
-    await expect(canvas.getByTestId('multiplayer-while-waiting')).toBeVisible();
   },
 };
 

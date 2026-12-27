@@ -127,6 +127,7 @@ test('match-room-state consumer prepares room delivery outside any SQL transacti
     registry.all().map(({ id, writesNothing }) => ({ id, writesNothing }))
   ).toEqual([
     { id: 'chess.match-room-state', writesNothing: true },
+    { id: 'chess.end-space-searches', writesNothing: undefined },
     { id: 'chess.match-room-membership', writesNothing: true },
   ]);
 });
@@ -441,7 +442,7 @@ function createSoloSearchWaveTx() {
     query: async <T extends Record<string, unknown>>(query: {
       readonly sql: string;
     }) => {
-      const rows: unknown[] = query.sql.includes('chess_opponent_searches')
+      const rows: unknown[] = query.sql.includes('SELECT w.id, w.owner_id')
         ? [{ id: 'search-alice', owner_id: 'alice' }]
         : query.sql.includes('INSERT INTO outbox_deliveries')
           ? [{ id: 'del-1' }]
@@ -490,7 +491,7 @@ test('form-opponent-match pipelines waiting partition check and retry search loo
     entry.sql.includes('GROUP BY partition_signature, group_size')
   )?.wave;
   const waitingWave = tracked.statements.find((entry) =>
-    entry.sql.includes('JOIN chess_opponent_searches AS s')
+    entry.sql.includes('SELECT w.id, w.owner_id')
   )?.wave;
   expect(partitionsWave).toBe(1);
   expect(waitingWave).toBe(1);

@@ -278,7 +278,6 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
         setBoard(element);
         props.bindPointerInput?.(element);
       }}
-      title={props.inputDescription}
       aria-details={props.inputDescription ? instructionsId : undefined}
       class={styles['board']}
       data-game-surface="sokoban"

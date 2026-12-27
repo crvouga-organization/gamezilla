@@ -4,7 +4,10 @@ import { usernameText } from '@product/moderation-shared/display';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import { deviceMemberIdOf } from '@product/test-world-harness/identity';
+import {
+  actorLocalSql,
+  deviceMemberIdOf,
+} from '@product/test-world-harness/identity';
 import { bringToFront } from '@product/test-world-harness/observations';
 import { backToProfileTab, NAV_WAIT_MS, TOAST } from './profile-actions';
 
@@ -184,6 +187,20 @@ export async function nameEveryoneSeesOf(
   const rows = await s.harness.serverSql.sqlClient.query(sql<{
     readonly username: string;
   }>`
+    SELECT username FROM profile WHERE id = ${id} AND deleted_at IS NULL`);
+  const username = rows[0]?.username;
+  if (username === undefined) return null;
+  return usernameText(s.harness.teamRules.moderation.current(), username, id);
+}
+
+export async function localNameOf(
+  s: ProductHarness,
+  actorId: string
+): Promise<string | null> {
+  const id = await profileIdOf(s, actorId);
+  const local = actorLocalSql(s, actorId);
+  if (id === null || local === null) return null;
+  const rows = await local.query(sql<{ readonly username: string }>`
     SELECT username FROM profile WHERE id = ${id} AND deleted_at IS NULL`);
   const username = rows[0]?.username;
   if (username === undefined) return null;

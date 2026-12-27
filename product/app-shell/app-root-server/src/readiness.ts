@@ -6,9 +6,9 @@ import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 
 export const READINESS_CHECK_TIMEOUT_MS = 3_000;
 
-export const READINESS_HEDGE_AFTER_MS = 50;
+export const READINESS_HEDGE_AFTER_MS = 25;
 
-export const READINESS_PUBSUB_HEDGE_AFTER_MS = 50;
+export const READINESS_PUBSUB_HEDGE_AFTER_MS = 25;
 
 export const HEALTH_HEADERS = {
   'content-type': 'application/health+json',

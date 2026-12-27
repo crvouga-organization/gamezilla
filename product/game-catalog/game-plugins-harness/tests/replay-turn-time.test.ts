@@ -34,7 +34,7 @@ async function resignAndReplay(s: OpenHarness) {
   await s.advanceTime(5_000);
   await ui.get('game-session-resign-now').tap();
   await ui.get('game-session-resign-confirm').tap();
-  await ui.get('game-session-resign-done').tap();
+  await ui.get('game-session-resign-confirm').expect.hidden();
   const game = present(
     (await s.read(gameSessionView, 'alice')).current,
     'result'

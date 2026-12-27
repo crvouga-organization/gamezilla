@@ -73,6 +73,11 @@ export function bootProductApp(
   getPendingClick: () => FreshLandingClick | null = () => null
 ): void {
   if (hasAnyPriorLocalDatabase()) warmLocalDatabase();
+  else {
+    document.addEventListener('app:warm-local-database', warmLocalDatabase, {
+      once: true,
+    });
+  }
   replayClickAfterReveal(getPendingClick);
 
   const offline = wallOfflineNetworkController();
@@ -121,6 +126,7 @@ export function bootProductApp(
       ? '/api/bug-reports'
       : bugReportEndpoint(import.meta.env.VITE_API_URL || location.origin),
     applicationErrorEvent: 'product-crash',
+    automaticCrashes: import.meta.env.PROD,
     http: startupHttp,
     startApplication,
   });

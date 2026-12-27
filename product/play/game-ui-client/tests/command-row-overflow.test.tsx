@@ -10,7 +10,7 @@ import {
   GameCommandBar,
 } from '@product/game-ui-client/game-action-bar';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, For, flush } from 'solid-js';
 
 const rowCss = readFileSync(
   join(import.meta.dir, '../src/game-session-layout/command-bar.module.css'),
@@ -97,8 +97,10 @@ test('a phone row that cannot hold every command puts the rest behind More, the 
   expect(rowCss).not.toMatch(/overflow(-x)?:\s*(auto|scroll)/);
 });
 
-test('a full-width command shares a phone row instead of pushing the next one off the screen', () => {
-  expect(rowCss).toMatch(/flex: 1 0 auto;\s*width: auto;/);
+test('the measured command row uses the design system bottom actions', () => {
+  commandRow();
+  const row = document.querySelector('[data-command-part="row"]');
+  expect(row?.getAttribute('data-component')).toBe('BottomActionRow');
 });
 
 test('More lifts the other commands, a press on one runs it and puts them away', async () => {
@@ -359,6 +361,82 @@ test('caches natural widths across multiple layout keys without re-measuring whe
     env.resize();
     env.flushFrames(64);
     expect(reads).toBe(12);
+  } finally {
+    env.restore();
+  }
+});
+
+function countWidthReads(row: HTMLElement, onRead: () => void): void {
+  for (const command of row.querySelectorAll('.btn')) {
+    Object.defineProperty(command, 'offsetWidth', {
+      configurable: true,
+      get() {
+        onRead();
+        return 70;
+      },
+    });
+  }
+}
+
+function redrawnCommandRow() {
+  const [drawn, setDrawn] = createSignal([{ hint: 'Hint' }]);
+  renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <GameCommandBar>
+        <For each={drawn()}>
+          {(row) => (
+            <>
+              <Button title={row.hint} />
+              <Button title="Undo" />
+              <Button title="Resign" intent="danger" />
+            </>
+          )}
+        </For>
+      </GameCommandBar>
+    </ThemeProvider>
+  ));
+  const row = document.querySelector<HTMLElement>('[data-command-part="row"]');
+  if (row === null) throw new Error('Expected a command row');
+  row.style.flexWrap = 'nowrap';
+  row.style.columnGap = '4px';
+  Object.defineProperty(row, 'clientWidth', { configurable: true, value: 150 });
+  return {
+    row,
+    redraw: (hint: string): void => {
+      setDrawn([{ hint }]);
+      flush();
+    },
+  };
+}
+
+// regression: turning-the-phone-remeasures-the-command-row
+test('a turn of the phone that draws the same commands anew measures nothing again', () => {
+  const env = createManualResizeEnv();
+  let reads = 0;
+  const count = (): void => {
+    reads += 1;
+  };
+  try {
+    const { row, redraw } = redrawnCommandRow();
+    countWidthReads(row, count);
+    env.flushFrames(16);
+    expect(reads).toBe(3);
+    expect(behindMore()).toEqual(['Undo', 'Resign']);
+
+    const before = row.querySelector('.btn');
+    redraw('Hint');
+    countWidthReads(row, count);
+    env.resize();
+    env.flushFrames(32);
+    expect(row.querySelector('.btn')).not.toBe(before);
+    expect(reads).toBe(3);
+    expect(behindMore()).toEqual(['Undo', 'Resign']);
+
+    redraw('Show a hint');
+    countWidthReads(row, count);
+    env.resize();
+    env.flushFrames(48);
+    expect(reads).toBe(6);
   } finally {
     env.restore();
   }

@@ -5,6 +5,7 @@ import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
 import { installBrowserActors } from '@product/app-actors-client/actor-host';
 import type { AnimationFramePort } from '@product/app-env-client/client-env';
+import { preloadAfterTap } from '@product/app-root-client/after-first-screen-idle';
 import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
 import {
   createClient,
@@ -51,6 +52,10 @@ const appSubs = deferredModule(() =>
   })
 );
 
+export function loadAppAhead(): Promise<void> {
+  return appSubs.load().then(() => undefined);
+}
+
 onAppGamePluginsLoaded(() => {
   void appSubs.peek()?.loadBootGamePlugins();
 });
@@ -67,17 +72,23 @@ const runtimeHolder: {
 
 export function prepareFullBrowserRuntime(
   http: BrowserHttpTransport,
-  frame?: AnimationFramePort | undefined
+  frame?: AnimationFramePort | undefined,
+  serverAllowed?: Promise<void> | undefined
 ): Promise<void> {
   if (runtimeHolder.current !== undefined) return Promise.resolve();
-  return (runtimeHolder.preparing ??= startRuntime(http, frame).finally(() => {
+  return (runtimeHolder.preparing ??= startRuntime(
+    http,
+    frame,
+    serverAllowed
+  ).finally(() => {
     delete runtimeHolder.preparing;
   }));
 }
 
 async function startRuntime(
   http: BrowserHttpTransport,
-  frame?: AnimationFramePort
+  frame?: AnimationFramePort,
+  serverAllowed?: Promise<void>
 ) {
   let offline: ReturnType<typeof wallOfflineNetworkController> | undefined;
   const sync = browserSyncFetch(http.fetch);
@@ -90,6 +101,7 @@ async function startRuntime(
         room: wallSpaceRoomTransport(http.fetch),
         offline: created,
         ...(frame === undefined ? {} : { frame }),
+        ...(serverAllowed === undefined ? {} : { serverAllowed }),
       });
     },
     createClient: (env) => {
@@ -150,7 +162,9 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
     startWhen: (start) => setObsTrigger({ start }),
   });
   const stopListening = webPageLifecycle().onLeave(() => void client.close());
+  let cancelPreload: (() => void) | undefined;
   onCleanup(() => {
+    cancelPreload?.();
     stopListening();
     props.onDisposeAgent();
     void client.close();
@@ -161,7 +175,11 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
         timers={wallTimers}
         delayMs={POST_REVEAL_IDLE_MS}
         onDue={() => {
-          preloadNavigation();
+          cancelPreload = preloadAfterTap({
+            timers: wallTimers,
+            frame: env.frame,
+            preload: preloadNavigation,
+          });
         }}
       />
       <AfterReveal
