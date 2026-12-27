@@ -242,6 +242,32 @@ test('the same spinner and space bar stay visible until a game with its own shel
   expect(view.container.querySelector('[data-space-row="stage"]')).toBeNull();
 });
 
+// regression: joined-callout-keeps-placeholder-name
+test('an arrival is announced by name once the name is known, then goes away', () => {
+  const time = createHarnessClock();
+  const me = chrome('ready').people;
+  const jordan = { id: 'j', kind: 'person' as const, name: '' };
+  const [people, setPeople] = createSignal([...me]);
+  const view = renderFrame('ready', () => null, people, time);
+  const shown = () =>
+    [...document.querySelectorAll('[role="tooltip"]:not([aria-hidden])')].map(
+      (el) => el.textContent
+    );
+  flush();
+  setPeople([...me, jordan]);
+  flush();
+  setPeople([...me, { ...jordan, name: 'Jordan' }]);
+  flush();
+  expect(shown()).toEqual(['Jordan joined']);
+  time.clock.advance(2000);
+  setPeople([...me, { ...jordan, name: 'Jordan' }]);
+  flush();
+  time.clock.advance(2000);
+  flush();
+  expect(shown()).toEqual([]);
+  view.unmount();
+});
+
 test('People announces actual arrivals and departures once without stealing focus', () => {
   const time = createHarnessClock();
   const me = chrome('ready').people;

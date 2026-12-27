@@ -10,7 +10,7 @@ import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 import { FOOLS_MATE, openChessSpace } from './tournament-chess';
-import { openTournament } from './tournament-ui';
+import { confirmReady, openTournament } from './tournament-ui';
 
 const host = 'alice';
 const guests = ['bob', 'carol', 'dave'];
@@ -76,16 +76,9 @@ async function playPair(s: OpenHarness, actors: ReadonlyMap<string, string>) {
     const ui = await s.read(actorUi, actor);
     await ui.get(`game-session-${side}-accept`).tap();
   }
-  for (const actor of [white, black]) {
-    if (actor === host) continue;
-    await s.read(bringToFront, actor);
-    const ui = await s.read(actorUi, actor);
-    await ui.get('game-session-ready').tap();
-  }
-  await s.read(bringToFront, host);
-  if (white === host || black === host)
-    await alice.get('game-session-ready').tap();
-  else await alice.get('game-session-host-starts').expect.hidden();
+  await confirmReady(s, host);
+  if (white !== host && black !== host)
+    await alice.get('game-session-host-starts').expect.hidden();
   await alice.get('game-session-start').tap();
   await alice.get('game-session-board').expect.visible();
   for (const [ply, action] of FOOLS_MATE.entries()) {

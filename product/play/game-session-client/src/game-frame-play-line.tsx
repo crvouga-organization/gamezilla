@@ -13,11 +13,17 @@ import { FrameUndoRequestLine } from './game-frame-undo-view';
 import type { FrameTable } from './game-frame-view-types';
 import type { FramePlayProps } from './game-session-screen-view';
 
+const LONGEST_NAME_ON_A_PHONE_LINE = 14;
+
 export function moverName(table: FrameTable): string | null {
   const deciding = [table.near, ...table.others].filter(
     (seat) => seat?.deciding
   );
-  return deciding.length === 1 ? (deciding[0]?.plainName ?? null) : null;
+  const [seat] = deciding;
+  if (deciding.length !== 1 || !seat) return null;
+  return seat.plainName.length > LONGEST_NAME_ON_A_PHONE_LINE
+    ? seat.sideLabel
+    : seat.plainName;
 }
 
 function sharesBoard(session: FramePlayProps): boolean {

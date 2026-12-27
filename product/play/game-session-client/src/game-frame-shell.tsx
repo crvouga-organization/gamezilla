@@ -114,6 +114,11 @@ function ConfirmModal(props: {
   readonly drawnByResigning: boolean | undefined;
 }): JSX.Element {
   const cancelling = (): boolean => props.asked.operation === 'cancel';
+  const finish = async (): Promise<void> => {
+    const request = props.asked;
+    await props.onChoose({ operation: request.operation });
+    if (props.confirm.asked() === request) props.confirm.close();
+  };
   return (
     <Change
       consequence="destructive"
@@ -140,7 +145,7 @@ function ConfirmModal(props: {
           <Trans>Keep the game</Trans>
         </Show>
       }
-      operation={() => props.onChoose({ operation: props.asked.operation })}
+      operation={finish}
       submitLabel={<ConfirmTitle operation={props.asked.operation} />}
       successTitle={<Trans>Game finished</Trans>}
       errorTitle={<ConfirmFailure cancelling={cancelling()} />}

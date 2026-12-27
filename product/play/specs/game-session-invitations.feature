@@ -43,7 +43,7 @@ Feature: Invite someone to a side of a game session
       And Alice has invited Bob to the second side
       When Bob accepts the invitation to the second side
       Then the second side is Bob
-      And Bob is not ready for the game session
+      And Bob is ready to play the game session
 
     Scenario: Another person cannot accept the invitation
       Given Alice is setting up a game session
@@ -59,6 +59,7 @@ Feature: Invite someone to a side of a game session
       And Alice has invited Bob to the second side
       When Bob declines the invitation to the second side
       Then the second side is open
+      And Alice is told Bob declined the invitation
 
     Scenario: Declining cannot remove an accepted participant
       Given Alice is setting up a game session with Bob on the second side

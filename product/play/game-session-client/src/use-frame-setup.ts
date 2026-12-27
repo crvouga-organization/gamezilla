@@ -1,4 +1,6 @@
 import { expiredArenaPairingAt } from '@product/game-session-shared/arena-fixture';
+import { declinedGameInvitations } from '@product/game-session-shared/game-session-feed';
+import { useSpaceFeed } from '@product/spaces-client/use-space-feed';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import {
   useGamePresentation,
@@ -110,10 +112,34 @@ export function useExpiredArenaSetup(
   });
 }
 
+function useDeclinedInvitations(
+  model: GameSessionScreenModel,
+  role: ReturnType<typeof useFrameViewer>['role']
+): Accessor<FrameSetup['declined']> {
+  const feed = useSpaceFeed();
+  return createMemo(() => {
+    const game = model.current();
+    if (
+      role() !== 'host' ||
+      game?.status !== 'configuring' ||
+      !game.sides.some((side) => game[side].kind === 'open')
+    )
+      return [];
+    const present = model.members();
+    return declinedGameInvitations(feed().map((item) => item.event))
+      .filter((person) => present.includes(person))
+      .map((person) => ({
+        person,
+        plainName: model.inviteeNames().get(person) ?? '',
+      }));
+  });
+}
+
 export function useFrameSetup(
   model: GameSessionScreenModel
 ): Accessor<FrameSetup | null> {
   const viewer = useFrameViewer(model);
+  const declined = useDeclinedInvitations(model, viewer.role);
   const seats = useFrameSetupSeats(model);
   const expiredSetup = useExpiredArenaSetup(model.current, seats);
   const options = useFrameOptions(model);
@@ -126,8 +152,10 @@ export function useFrameSetup(
       viewerNotice: frameViewerNotice(
         viewer.role(),
         viewer.openSides().length,
-        !!game.tournamentSeats
+        !!game.tournamentSeats,
+        game.sides.filter((side) => game[side].kind === 'invitation').length
       ),
+      declined: declined(),
       takeSeat:
         viewer.role() === 'member' ? (viewer.openSides()[0] ?? null) : null,
       seats: seats(),

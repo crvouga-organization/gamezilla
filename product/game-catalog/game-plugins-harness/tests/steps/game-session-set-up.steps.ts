@@ -176,6 +176,9 @@ Then(
 Then('neither person is ready for the game session', async (w) => {
   expect((await current(w)).ready).toEqual([]);
 });
+Then('{actor} is ready to play the game session', async (w, actor: string) => {
+  expect(await readySidesOf(w, actor)).toHaveLength(1);
+});
 Then('{actor} is not ready for the game session', async (w, actor: string) => {
   expect(await readySidesOf(w, actor)).toEqual([]);
 });

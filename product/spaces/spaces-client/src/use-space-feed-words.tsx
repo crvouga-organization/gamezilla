@@ -78,8 +78,38 @@ function useSpaceChangeWords(
   };
 }
 
+type Invitation = Extract<
+  SpaceFeedItem['event'],
+  { kind: 'game-invited' | 'game-invitation-declined' }
+>;
+
+function useInvitationWords(who: Who): (event: Invitation) => SpaceFeedLine {
+  const { t } = useLingui();
+  return (event) => {
+    const name = who(event.personId);
+    if (event.kind === 'game-invitation-declined')
+      return line(t`${name} declined the invitation`, 'declined-invitation');
+    const by = who(event.byId);
+    return line(t`${by} invited ${name} to the game`, 'invited');
+  };
+}
+
+type Readiness = Extract<SpaceFeedItem['event'], { kind: 'game-ready' }>;
+
+function useReadinessWords(who: Who): (event: Readiness) => SpaceFeedLine {
+  const { t } = useLingui();
+  return (event) => {
+    const name = who(event.personId);
+    return event.ready
+      ? line(t`${name} is ready`, 'ready')
+      : line(t`${name} is not ready`, 'unready');
+  };
+}
+
 function useGameSetupWords(who: Who): Words {
   const { t } = useLingui();
+  const invitation = useInvitationWords(who);
+  const readiness = useReadinessWords(who);
   return ({ event }) => {
     switch (event.kind) {
       case 'game-created': {
@@ -91,22 +121,15 @@ function useGameSetupWords(who: Who): Words {
           event.bot ? 'bot-game' : 'created'
         );
       }
-      case 'game-invited': {
-        const name = who(event.personId);
-        const by = who(event.byId);
-        return line(t`${by} invited ${name} to the game`, 'invited');
-      }
+      case 'game-invited':
+      case 'game-invitation-declined':
+        return invitation(event);
       case 'game-seated': {
         const name = who(event.personId);
         return line(t`${name} took a seat`, 'seated');
       }
-      case 'game-ready': {
-        const name = who(event.personId);
-        return line(
-          event.ready ? t`${name} is ready` : t`${name} is not ready`,
-          event.ready ? 'ready' : 'unready'
-        );
-      }
+      case 'game-ready':
+        return readiness(event);
       case 'game-started':
         return line(t`The game started`, 'started');
       default:

@@ -23,6 +23,7 @@ type StartProps = {
    * stays in view after the notice is dismissed.
    */
   readonly offline?: boolean | undefined;
+  readonly inviting?: boolean | undefined;
 };
 
 function mustGetReady(start: FrameStart): boolean {
@@ -51,6 +52,7 @@ function FrameReadinessButton(
         <GameCommand
           intent="readiness"
           ready={readiness().ready}
+          quiet={props.inviting}
           label={readiness().ready ? t`I'm not ready` : t`I'm ready`}
           dataSet={{ testid: 'game-session-ready' }}
           describedBy={
@@ -202,6 +204,7 @@ export function FrameStartView(
             onChoose={props.onChoose}
             onReady={props.onReady}
             onStart={props.onStart}
+            inviting={props.inviting}
           />
         </Show>
       }

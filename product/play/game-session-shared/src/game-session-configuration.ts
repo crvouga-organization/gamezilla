@@ -19,6 +19,21 @@ import {
   rotatedGameSessionSide,
 } from './game-session-state';
 
+function readyAfterSeatChange(
+  game: GameSession,
+  side: GameSessionSide,
+  participant: GameSessionParticipant
+): GameSessionSide[] {
+  const waiting = ({ kind }: GameSessionParticipant) =>
+    kind === 'open' || kind === 'invitation';
+  const settingsStillAgreed =
+    waiting(game[side]) &&
+    (waiting(participant) || participant.kind === 'person');
+  return settingsStillAgreed
+    ? game.ready.filter((ready) => ready !== side)
+    : [];
+}
+
 export function replaceGameSessionSide(
   game: GameSession,
   side: GameSessionSide,
@@ -32,7 +47,7 @@ export function replaceGameSessionSide(
   return {
     ...game,
     [side]: participant,
-    ready: [],
+    ready: readyAfterSeatChange(game, side, participant),
     revision: game.revision + 1,
   };
 }
@@ -93,9 +108,12 @@ function configureGameSeat(
 ): GameSession {
   if (!('side' in choice)) return game;
   const participant = seatParticipant(choice, actor);
-  return participant === undefined
-    ? game
-    : replaceGameSessionSide(game, choice.side, participant);
+  if (participant === undefined) return game;
+  const seated = replaceGameSessionSide(game, choice.side, participant);
+  return seated !== game &&
+    (choice.operation === 'accept' || choice.operation === 'claim')
+    ? setGameSessionReady(seated, actor, true)
+    : seated;
 }
 
 function swapGameSessionSides(game: GameSession): GameSession {
