@@ -572,7 +572,7 @@ export const BotGameStopped: Story = {
 /** A game played for points: each seat's score reads at a glance beside its name. */
 export const Scores: Story = { args: SCORES };
 
-/** Moves written as words: the latest move beside the turn line on a phone stays whole; its number drops before its words clip. */
+/** The latest move stays fully readable when the player opens the header menu. */
 export const WordyMoves: Story = {
   args: WORDY_MOVES,
   render: (args) => onBoard(MID_GAME_MOVES.slice(0, 6))(args),
