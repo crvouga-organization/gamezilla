@@ -1,8 +1,14 @@
 import { unsafe } from '@platform/sql-shared/sql';
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
-import { prepareClientsForInSync, resetClockSkews } from './pool-support';
+import { HarnessProcessDied } from './harness-process-died';
+import {
+  oweRestart,
+  prepareClientsForInSync,
+  resetClockSkews,
+} from './pool-support';
 import { pumpInSync } from './pump';
+import { queuedMutations } from './queued-mutations';
 import type { PostRows } from './regression-support';
 import {
   driveToSettled,
@@ -33,9 +39,22 @@ async function submit(
   args: unknown
 ): Promise<void> {
   const mutation = resolveMutation(s, named);
-  const result = await requireClient(s, clientId).mutate(mutation, args);
+  const client = requireClient(s, clientId);
+  const { savedMutations } = s.runtime;
+  const { dbBundle } = client;
+  const result = await client
+    .mutate(mutation, args)
+    .catch(async (error: unknown) => {
+      if (error instanceof HarnessProcessDied) {
+        const queued = await queuedMutations(dbBundle);
+        const known = new Set(savedMutations.map((saved) => saved.mutationId));
+        for (const { id } of queued)
+          if (!known.has(id)) savedMutations.push({ clientId, mutationId: id });
+      }
+      throw error;
+    });
   if (result.ok)
-    s.runtime.savedMutations.push({ clientId, mutationId: result.mutationId });
+    savedMutations.push({ clientId, mutationId: result.mutationId });
   s.runtime.lastMutation.set(
     clientId,
     result.ok
@@ -78,7 +97,10 @@ export const startMutate = defineAction({
     args: unknown
   ) => {
     s.runtime.lastMutation.delete(clientId);
-    void submit(s, clientId, named, args);
+    void submit(s, clientId, named, args).catch((error: unknown) => {
+      if (!(error instanceof HarnessProcessDied)) throw error;
+      if (!s.clients.has(clientId)) oweRestart(s, clientId);
+    });
   },
 });
 

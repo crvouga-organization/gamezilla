@@ -101,9 +101,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the people who are out and still connected as members",
-      "basis": "product/spaces/specs/space-disconnect-reconnect.feature",
+      "basis": "product/spaces/space-scenarios-harness/tests/room-delivery.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "space-membership.departure-is-told-once": {
       "contract": "The room tells of a departure at most once, however often it is delivered.",
@@ -113,9 +113,9 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the people, how often they left and how often it was told",
-      "basis": "product/spaces/spaces-harness/tests/space-membership-delivery.test.ts",
+      "basis": "product/spaces/space-scenarios-harness/tests/room-delivery.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "space-membership.every-change-arrives": {
       "contract": "Once the room can be reached and workers run again, every change is delivered within a bounded time, and none is delivered for ever.",
@@ -125,9 +125,9 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the changes that still wait",
-      "basis": "product/app-shell/specs/background-work.openslo.yaml",
+      "basis": "product/spaces/space-scenarios-harness/tests/room-delivery.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "space-membership.host-keeps-the-seat": {
       "contract": "From its founding until it is stopped, the room of a space seats its host, whoever else comes, goes or is removed.",

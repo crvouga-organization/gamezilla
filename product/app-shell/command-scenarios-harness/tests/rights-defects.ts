@@ -1,7 +1,9 @@
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
+import sql from '@platform/sql-shared/sql';
 import { rightsTarget } from '../src/targets';
 import type { Rights } from './broken-rights';
 import { withBrokenRights } from './broken-rights';
+import { withTampering } from './tampered-connection';
 
 const CORRECT = rightsTarget();
 
@@ -35,4 +37,16 @@ export const RIGHTS_DEFECTS: readonly KnownDefect[] = [
     'commands.private-requests-need-a-recent-proof',
     { requestPersonalDataExport: 'billing:manage' }
   ),
+  {
+    name: 'saving refusal notices for the wrong device',
+    breaks: 'commands.refusals-reach-the-sender',
+    faulty: rightsTarget({
+      parts: withTampering({
+        on: 'INSERT INTO sync_engine_write_rejections',
+        then: ([id]) => sql`UPDATE sync_engine_write_rejections
+          SET client_id = ${'another-device'} WHERE id = ${String(id)}`,
+      }),
+    }),
+    correct: CORRECT,
+  },
 ];

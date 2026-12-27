@@ -194,6 +194,11 @@ const CHESS: readonly Mistake<ChessJudge>[] = [
     },
   ],
   [
+    'a chess record that rejects a complete solution',
+    'chess-puzzle.the-same-answers-solve-it-again',
+    { solves: () => false },
+  ],
+  [
     'a chess record that is solved by its first answer',
     'chess-puzzle.the-same-answers-solve-it-again',
     { solves: ({ actions }) => actions.length > 0 },

@@ -5,10 +5,10 @@ import fc from 'fast-check';
 import {
   AUTH_STATUSES,
   CORRUPTION_VARIANTS,
-  HARNESS_PBT_CRASH_EVENTS,
+  CRASH_EVENTS,
   HOLD_TRAFFIC,
   HTTP_FAULTS,
-  MILD_NET_FAULTS,
+  type NetworkProfile,
   pubsubFaults,
   SCHEMA_VARIANTS,
   SKEW_MS_VALUES,
@@ -18,7 +18,6 @@ import {
 import type { HarnessAuthStatus } from './client-factory-parts';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import type { HarnessCrashEvent, HarnessHttpFault } from './edge-faults';
-import { DST_FAULTS, RELIABLE_FAULTS } from './faults';
 import type { HarnessSessionQuery } from './harness-domain-pack';
 import { otherTabsSignedIn } from './lifecycle';
 import {
@@ -157,7 +156,7 @@ const pauseNetwork = definePoolAction<[string, HarnessTraffic]>({
   name: 'pauseNetwork',
   sample: pickClientAndTraffic,
   act: (s, nodeId, traffic) => {
-    s.net(nodeId, traffic).set('hold');
+    s.kit.network.hold(nodeId, traffic, 'pauseNetwork');
   },
 });
 
@@ -169,19 +168,11 @@ const resumeNetwork = definePoolAction<[string, HarnessTraffic]>({
   },
 });
 
-export const NETWORK_PROFILES = {
-  mild: MILD_NET_FAULTS,
-  slow: { ...RELIABLE_FAULTS, latencyMeanMs: 60, latencyJitterMs: 40 },
-  unreliable: DST_FAULTS,
-};
-
-const setFaults = definePoolAction<
-  [string, HarnessTraffic, (keyof typeof NETWORK_PROFILES)?]
->({
+const setFaults = definePoolAction<[string, HarnessTraffic, NetworkProfile?]>({
   name: 'setFaults',
   sample: pickClientAndTraffic,
-  act: (s, nodeId, traffic, profile = 'mild') => {
-    s.net(nodeId, traffic).set(NETWORK_PROFILES[profile]);
+  act: (s, nodeId, traffic, profile) => {
+    s.kit.network.setProfile(nodeId, traffic, profile);
   },
 });
 
@@ -196,7 +187,7 @@ const freeze = definePoolAction<[string]>({
   name: 'freeze',
   sample: drawClient,
   act: (s, clientId) => {
-    s.net(clientId, 'sync').set('hold');
+    s.kit.network.hold(clientId, 'sync', 'freeze');
   },
 });
 
@@ -219,8 +210,7 @@ const armHttpFault = definePoolAction<[string, HarnessHttpFault]>({
 
 const armCrashAt = definePoolAction<[string, HarnessCrashEvent]>({
   name: 'armCrashAt',
-  sample: (s) =>
-    gen(fc.tuple(pickClient(s), fc.constantFrom(...HARNESS_PBT_CRASH_EVENTS))),
+  sample: (s) => gen(fc.tuple(pickClient(s), fc.constantFrom(...CRASH_EVENTS))),
   act: (s, clientId, event) => {
     s.node(clientId).crash({ at: event });
   },
@@ -385,13 +375,15 @@ const tamperLocalStorage = definePoolAction<[string, LocalStorageTamper]>({
   },
 });
 
-const armStoragePressure = definePoolAction<[string, StoragePressureKind]>({
+const armStoragePressure = definePoolAction<
+  [string, StoragePressureKind, number?]
+>({
   name: 'armStoragePressure',
   sample: (s) =>
     gen(fc.tuple(pickClient(s), fc.constantFrom(...STORAGE_PRESSURES))),
-  act: (s, clientId, pressure) => {
+  act: (s, clientId, pressure, after) => {
     if (!s.clients.has(clientId)) return;
-    s.armStoragePressure(clientId, pressure);
+    s.armStoragePressure(clientId, pressure, after);
   },
 });
 

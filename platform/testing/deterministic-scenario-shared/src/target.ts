@@ -67,11 +67,15 @@ export type FidelityGaps = {
 export type GapsByFidelity = Partial<Readonly<Record<Fidelity, FidelityGaps>>>;
 
 export type ScenarioSession = {
+  readonly resumeSampling: () => void;
   readonly propose: (
     names: readonly string[],
     rng: Rng
   ) => Promise<ScenarioStep | null>;
-  readonly perform: (step: ScenarioStep) => Promise<boolean>;
+  readonly perform: (
+    step: ScenarioStep,
+    options?: { readonly seededNetwork?: boolean }
+  ) => Promise<boolean>;
   readonly skip: () => void;
 };
 

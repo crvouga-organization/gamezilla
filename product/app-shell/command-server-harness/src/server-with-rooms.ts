@@ -3,6 +3,10 @@ import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
 import { createBackgroundWork } from '@platform/test-runtime-shared/background-work';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import { restingTimers } from '@platform/test-runtime-shared/resting-timers';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
@@ -22,6 +26,7 @@ import { createTravel } from './travel';
 export type ServerWithRooms<Parts extends CommandServerParts> = {
   readonly session: Session;
   readonly travel: Travel;
+  readonly faults: FaultRecorder;
   readonly background: BackgroundWork;
   readonly db: SqlClient;
   readonly saves: ServerSaves;
@@ -64,12 +69,14 @@ export async function openServerWithRooms<
   const { session, databases, witness, partsWith } = args;
   const timers = restingTimers(session);
   const travel = createTravel(timers);
+  const faults = createFaultRecorder();
   const background = createBackgroundWork();
   const db = await databases.open(session);
   const outgoing: { rounds: OutboxRounds | null } = { rounds: null };
   const saves = createServerSaves({
     db,
     travel,
+    faults,
     witness,
     saved: () => outgoing.rounds?.lookAgain(),
   });
@@ -77,6 +84,7 @@ export async function openServerWithRooms<
   const calls = createRoomCalls({
     rooms: rooms.port,
     travel,
+    faults,
     mayBeLate: () => !saves.isOpen(),
   });
   const parts = partsWith(calls.rooms);
@@ -88,6 +96,7 @@ export async function openServerWithRooms<
     session,
     timers,
     travel,
+    faults,
     saves,
     background,
     parts,
@@ -96,6 +105,7 @@ export async function openServerWithRooms<
   return {
     session,
     travel,
+    faults,
     background,
     db,
     saves,

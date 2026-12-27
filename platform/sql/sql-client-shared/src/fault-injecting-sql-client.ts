@@ -1,5 +1,162 @@
-import type { Sql } from '@platform/sql-shared/sql';
-import type { PreparedStatement, SqlClient } from './interface';
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from './interface';
+import {
+  attachSnapshotCompanion,
+  copyPipelinedCommit,
+  getSnapshotCompanion,
+} from './interface';
+
+type Statement = { readonly sql: string };
+type StatementGate = <T>(
+  statements: readonly Statement[],
+  run: () => Promise<T>,
+  operation: 'query' | 'run' | 'connect' | 'transaction'
+) => Promise<T>;
+
+class InterceptedSqlClient implements SqlClient {
+  readonly connect: SqlClient['connect'];
+  readonly disconnect: SqlClient['disconnect'];
+  readonly query: SqlClient['query'];
+  readonly run: SqlClient['run'];
+  readonly prepare: SqlClient['prepare'];
+  readonly transaction: SqlClient['transaction'];
+  runBatch?: NonNullable<SqlClient['runBatch']>;
+
+  constructor(inner: SqlClient, gate: StatementGate, afterCommit?: () => void) {
+    assert.ok(
+      typeof gate === 'function',
+      'SQL operations require a fault gate'
+    );
+    this.connect = () => gate([], () => inner.connect(), 'connect');
+    this.disconnect = () => inner.disconnect();
+    this.query = (query) => gate([query], () => inner.query(query), 'query');
+    this.run = (query) => gate([query], () => inner.run(query), 'run');
+    this.prepare = (query) => {
+      const statement = inner.prepare(query);
+      return {
+        query: (params) =>
+          gate([query], () => statement.query(params), 'query'),
+        run: (params) => gate([query], () => statement.run(params), 'run'),
+      };
+    };
+    this.transaction = (body, mode) =>
+      gate(
+        [],
+        async () => {
+          const result = await inner.transaction(
+            (tx) => body(new InterceptedSqlClient(tx, gate)),
+            mode
+          );
+          afterCommit?.();
+          return result;
+        },
+        'transaction'
+      );
+    const batch = inner.runBatch?.bind(inner);
+    if (batch !== undefined)
+      this.runBatch = (queries) => gate(queries, () => batch(queries), 'run');
+    copyPipelinedCommit(inner, this);
+    const read = getSnapshotCompanion(inner);
+    if (read !== undefined)
+      attachSnapshotCompanion(this, (query, companion) =>
+        gate([query, companion], () => read(query, companion), 'query')
+      );
+  }
+}
+
+export function interceptSql(
+  inner: SqlClient,
+  gate: StatementGate,
+  afterCommit?: () => void
+): SqlClient {
+  return new InterceptedSqlClient(inner, gate, afterCommit);
+}
+
+export type Fault =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'fail'; readonly at: number }
+  | { readonly kind: 'lose-connection'; readonly at: number }
+  | { readonly kind: 'ambiguous-commit'; readonly at?: number };
+
+export type FaultController = {
+  arm(fault: Fault): void;
+  readonly statements: readonly string[];
+  readonly committed: boolean;
+  readonly commits: number;
+  readonly injected: boolean;
+  isInjected(error: unknown): boolean;
+  disarm(): void;
+};
+
+export function createFaultController(): FaultController & {
+  readonly before: (sql: string) => void;
+  readonly afterCommit: () => void;
+} {
+  let fault: Fault = { kind: 'none' };
+  const statements: string[] = [];
+  let commits = 0;
+  let injected: Error | null = null;
+  return {
+    arm(next) {
+      fault = next;
+      statements.length = 0;
+      commits = 0;
+      injected = null;
+    },
+    disarm() {
+      fault = { kind: 'none' };
+    },
+    get statements() {
+      return statements;
+    },
+    get committed() {
+      return commits > 0;
+    },
+    get commits() {
+      return commits;
+    },
+    get injected() {
+      return injected !== null;
+    },
+    isInjected(error) {
+      return injected !== null && error === injected;
+    },
+    before(sql) {
+      const count = statements.push(sql);
+      if (
+        (fault.kind === 'fail' || fault.kind === 'lose-connection') &&
+        count === fault.at
+      ) {
+        injected = new Error(
+          fault.kind === 'fail'
+            ? `injected failure at statement ${String(count)}`
+            : `connection terminated at statement ${String(count)}`
+        );
+        throw injected;
+      }
+    },
+    afterCommit() {
+      commits += 1;
+      if (fault.kind === 'ambiguous-commit' && commits === (fault.at ?? 1)) {
+        injected = new Error('connection lost after COMMIT was sent');
+        throw injected;
+      }
+    },
+  };
+}
+
+type Hooks = ReturnType<typeof createFaultController>;
+
+export function faultyClient(inner: SqlClient, hooks: Hooks): SqlClient {
+  return interceptSql(
+    inner,
+    async (statements, run) => {
+      for (const statement of statements) hooks.before(statement.sql);
+      return run();
+    },
+    hooks.afterCommit
+  );
+}
 
 export type FaultInjectingSqlClient = {
   readonly client: SqlClient & {
@@ -45,54 +202,26 @@ function createGate(state: FaultState): Gate {
   };
 }
 
-function wrapPrepared<T extends Record<string, unknown>>(
-  gate: Gate,
-  statement: PreparedStatement<T>
-): PreparedStatement<T> {
-  return {
-    query: (params) => gate(() => statement.query(params)),
-    run: (params) => gate(() => statement.run(params)),
-  };
-}
-
-function wrapTx(gate: Gate, tx: SqlClient): SqlClient {
-  const wrapped: SqlClient = {
-    connect: () => tx.connect(),
-    disconnect: () => tx.disconnect(),
-    query: (query) => gate(() => tx.query(query)),
-    run: (query) => gate(() => tx.run(query)),
-    prepare: (query) => wrapPrepared(gate, tx.prepare(query)),
-    transaction: (body) => body(wrapped),
-  };
-  return wrapped;
-}
-
 function createFaultClient(
   inner: SqlClient,
   state: FaultState,
   gate: Gate
 ): FaultInjectingSqlClient['client'] {
-  return {
-    connect: () => gate(() => inner.connect()),
+  const client = interceptSql(inner, (_, run) => gate(run));
+  return Object.assign(client, {
     disconnect: () => {
       state.disconnects += 1;
       return inner.disconnect();
     },
-    query: <T extends Record<string, unknown>>(query: Sql<T>) =>
-      gate(() => inner.query(query)),
-    run: (query) => gate(() => inner.run(query)),
-    prepare: (query) => wrapPrepared(gate, inner.prepare(query)),
-    transaction: (body, mode) =>
-      gate(() => inner.transaction((tx) => body(wrapTx(gate, tx)), mode)),
     resetDatabase: () => {
       state.resets += 1;
       return gate(() => Promise.resolve());
     },
-    onChanged: (listener) => {
+    onChanged: (listener: () => void) => {
       state.listeners.add(listener);
       return () => state.listeners.delete(listener);
     },
-  };
+  });
 }
 
 export function createFaultInjectingSqlClient(

@@ -1,5 +1,10 @@
 import { expect, test } from 'bun:test';
-import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import {
+  catalogProblems,
+  type ScenarioTarget,
+} from '@platform/deterministic-scenario-shared/target';
 import { begun, createBelief } from '../src/belief';
 import type { SpaceFacts } from '../src/journey-model';
 import {
@@ -15,7 +20,108 @@ import {
   LEFT_OUT_GAMES,
   PLAYABLE_GAMES,
 } from '../src/playable-games';
-import { JOURNEY_TARGETS, PERSONAL_COMMANDS } from '../src/targets';
+import {
+  appTarget,
+  JOURNEY_TARGETS,
+  PEOPLE_TARGET,
+  PERSONAL_COMMANDS,
+  SPACES_TARGET,
+} from '../src/targets';
+import { INNOCENT } from './app-defects';
+
+async function journeySites(
+  target: ScenarioTarget,
+  steps: readonly ScenarioStep[]
+) {
+  const setup = target === SPACES_TARGET ? INNOCENT.space : INNOCENT.friends;
+  const result = await replayScenario(
+    target,
+    { ...setup, target: target.id, steps },
+    null
+  );
+  expect(result.failure).toBeNull();
+  expect(result.timeline).toHaveLength(steps.length);
+  const bindings = target.actions
+    .filter(({ fault }) => fault !== null)
+    .map(({ name }) => name)
+    .sort();
+  const sites = result.timeline.map((entry) => entry.sites);
+  for (const step of sites)
+    expect(Object.keys(step ?? {}).sort()).toEqual(bindings);
+  return sites;
+}
+
+const REMOVE = { action: 'removeFriend', args: ['alice', 'bob'] };
+
+test('journeys offer faults only on eligible device requests and database trips', async () => {
+  const [step] = await journeySites(appTarget(), [REMOVE]);
+  for (const name of [
+    'requestsFail',
+    'requestsWait',
+    'answersGetLost',
+    'phoneGetsSlow',
+    'phoneGetsVerySlow',
+  ]) {
+    expect(step?.[name]).toContainEqual({
+      args: ['alice'],
+      placement: 'before',
+      fired: false,
+      ...(name === 'answersGetLost' && { phase: 'before-ack' }),
+    });
+  }
+  expect(
+    step?.['loseConnection']
+      ?.filter((site) => site.placement === 'initial')
+      .map((site) => site.args)
+  ).toEqual([['alice'], ['bob']]);
+});
+
+test.each([
+  'requestsFail',
+  'requestsWait',
+  'answersGetLost',
+  'phoneGetsSlow',
+  'phoneGetsVerySlow',
+])(
+  '%s fires only on the affected device when the app uses it',
+  async (action) => {
+    const target = action === 'phoneGetsVerySlow' ? appTarget() : PEOPLE_TARGET;
+    const phone = action.startsWith('phone');
+    const args = [phone ? 'carol' : 'alice'];
+    const [arm, work] = await journeySites(target, [
+      { action, args },
+      phone ? { action: 'signIn', args: ['carol', 'carol'] } : REMOVE,
+    ]);
+    expect(arm?.[action]?.filter((site) => site.fired)).toEqual([]);
+    expect(work?.[action]?.filter((site) => site.fired)).toEqual([
+      {
+        args,
+        fired: true,
+        placement: 'before',
+        ...(action === 'answersGetLost' && { phase: 'before-ack' }),
+      },
+    ]);
+  }
+);
+
+test('space outages record only new partitions and the loss of a running server', async () => {
+  const [first, repeated, second, server] = await journeySites(SPACES_TARGET, [
+    { action: 'loseRoomConnection', args: ['alice'] },
+    { action: 'loseConnection', args: ['alice'] },
+    { action: 'loseConnection', args: ['bob'] },
+    { action: 'loseServer', args: [] },
+  ]);
+  expect(first?.['loseRoomConnection']).toContainEqual({
+    args: ['alice'],
+    fired: true,
+  });
+  expect(repeated?.['loseConnection']).toEqual([
+    { args: ['bob'], placement: 'after' },
+  ]);
+  expect(second?.['loseConnection']).toEqual([{ args: ['bob'], fired: true }]);
+  expect(second?.['loseRoomConnection']).toEqual([]);
+  expect(server?.['loseServer']).toEqual([{ args: [], fired: true }]);
+});
 
 test.each(JOURNEY_TARGETS.map((target) => [target.id, target] as const))(
   '%s is described completely',

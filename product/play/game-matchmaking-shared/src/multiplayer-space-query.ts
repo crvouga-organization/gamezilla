@@ -55,47 +55,47 @@ export const multiplayerSpaceQuery = defineQuery({
     const hostJoin = sql`INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND p.owner_id = s.host_member_id`;
     const [players, games, searches, profiles] = await Promise.all([
       ctx.db.query(sql`
-        SELECT p.* FROM chess_multiplayer_players AS p
-        ${hostJoin}
-        ORDER BY p.id
-      `),
+SELECT p.* FROM chess_multiplayer_players AS p
+${hostJoin}
+ORDER BY p.id
+`),
       ctx.db.query(sql`
-        SELECT g.* FROM chess_multiplayer_games AS g
-        INNER JOIN chess_multiplayer_players AS p ON p.game_id = g.id
-        ${hostJoin}
-        ORDER BY g.id
-      `),
+SELECT g.* FROM chess_multiplayer_games AS g
+INNER JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+${hostJoin}
+ORDER BY g.id
+`),
       ctx.db.query(sql`
-        SELECT p.* FROM chess_opponent_searches AS p
-        ${hostJoin}
-        ORDER BY p.id
-      `),
+SELECT p.* FROM chess_opponent_searches AS p
+${hostJoin}
+ORDER BY p.id
+`),
       ctx.db.query(sql`
-        WITH space_games AS (
-          SELECT g.white_id, g.black_id, g.red_id, g.blue_id
-          FROM chess_multiplayer_games AS g
-          INNER JOIN chess_multiplayer_players AS p ON p.game_id = g.id
-          ${hostJoin}
-        ),
-        participant_ids AS (
-          SELECT white_id AS id FROM space_games WHERE white_id IS NOT NULL AND white_id <> ''
-          UNION
-          SELECT black_id AS id FROM space_games WHERE black_id IS NOT NULL AND black_id <> ''
-          UNION
-          SELECT red_id AS id FROM space_games WHERE red_id IS NOT NULL AND red_id <> ''
-          UNION
-          SELECT blue_id AS id FROM space_games WHERE blue_id IS NOT NULL AND blue_id <> ''
-        )
-        SELECT p.id, p.created_at, p.updated_at,
-          CASE WHEN p.deleted_at IS NULL THEN p.username ELSE '' END AS username,
-          CASE WHEN p.deleted_at IS NULL THEN p.username_norm ELSE NULL END AS username_norm,
-          CASE WHEN p.deleted_at IS NULL THEN p.avatar_config ELSE NULL END AS avatar_config,
-          CASE WHEN p.deleted_at IS NULL THEN p.account_kind ELSE NULL END AS account_kind,
-          p.username_changed_at, p.deleted_at
-        FROM profile AS p
-        INNER JOIN participant_ids AS pid ON pid.id = p.id
-        ORDER BY p.id
-      `),
+WITH space_games AS (
+  SELECT g.white_id, g.black_id, g.red_id, g.blue_id
+  FROM chess_multiplayer_games AS g
+  INNER JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+  ${hostJoin}
+),
+participant_ids AS (
+  SELECT white_id AS id FROM space_games WHERE white_id IS NOT NULL AND white_id <> ''
+  UNION
+  SELECT black_id AS id FROM space_games WHERE black_id IS NOT NULL AND black_id <> ''
+  UNION
+  SELECT red_id AS id FROM space_games WHERE red_id IS NOT NULL AND red_id <> ''
+  UNION
+  SELECT blue_id AS id FROM space_games WHERE blue_id IS NOT NULL AND blue_id <> ''
+)
+SELECT p.id, p.created_at, p.updated_at,
+  CASE WHEN p.deleted_at IS NULL THEN p.username ELSE '' END AS username,
+  CASE WHEN p.deleted_at IS NULL THEN p.username_norm ELSE NULL END AS username_norm,
+  CASE WHEN p.deleted_at IS NULL THEN p.avatar_config ELSE NULL END AS avatar_config,
+  CASE WHEN p.deleted_at IS NULL THEN p.account_kind ELSE NULL END AS account_kind,
+  p.username_changed_at, p.deleted_at
+FROM profile AS p
+INNER JOIN participant_ids AS pid ON pid.id = p.id
+ORDER BY p.id
+`),
     ]);
     return {
       profile: profiles,

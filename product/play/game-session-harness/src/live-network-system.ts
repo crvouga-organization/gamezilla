@@ -3,6 +3,7 @@ import { systemTarget } from '@platform/deterministic-scenario-shared/system-tar
 import type { Message } from '@platform/message-shared/message';
 import type { OpenRoomHarnessArgs } from '@platform/room-harness/api';
 import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
+import { watchRoomInjections } from '@platform/room-harness/connection-faults';
 import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
@@ -24,7 +25,12 @@ import {
   restartRace,
   retrySnapshots,
 } from './delivery-actions';
-import { DELIVERY_WINDOW, type NetworkWindow } from './delivery-window';
+import {
+  DELIVERY_WINDOW,
+  IMPAIRMENTS,
+  type NetworkWindow,
+  watchDelivery,
+} from './delivery-window';
 import { checkDelivery } from './network-observations';
 import { decode, networkRace } from './network-race';
 import { simulationDeviceRoom } from './simulation-device-room';
@@ -197,12 +203,14 @@ export const impairNetwork = defineAction({
   name: 'impairNetwork',
   sample: () => gen(DELIVERY_WINDOW),
   act: async (s: NetworkSurface, window: NetworkWindow) => {
+    const affected = watchDelivery(s, window);
     const effects = RACE_VIEWERS.map((id) => s.kit.net(id).set(window.faults));
     const hold = window.hold
       ? s.kit.net('eve').set({ toClient: 'hold' })
       : null;
     try {
       await playRace(s);
+      if (affected()) s.kit.faultFired('impairNetwork', [window]);
     } finally {
       hold?.restore();
       for (const effect of effects) effect.restore();
@@ -253,6 +261,12 @@ export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
       retrySnapshots,
     ],
   }),
+  watchFaults: watchRoomInjections<Delivery>(
+    {
+      impairNetwork: () => IMPAIRMENTS.map((window) => [window]),
+    },
+    { seededNetwork: ['impairNetwork'] }
+  ),
   faults: {
     impairNetwork: {
       fault: 'message-reordering',

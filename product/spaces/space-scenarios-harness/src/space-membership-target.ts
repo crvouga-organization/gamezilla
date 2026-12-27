@@ -9,7 +9,12 @@ import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-r
 import { CounterRoomAttr } from '@product/spaces-shared/counter';
 import { oneOf } from './one-of';
 import { AT_THE_SAME_TIME, SPACE_ACTIONS } from './space-actions';
-import { acceptsWait, FAULT_ACTIONS, SPACE_FAULTS } from './space-faults';
+import {
+  acceptsWait,
+  FAULT_ACTIONS,
+  SPACE_FAULTS,
+  watchSpaceFaults,
+} from './space-faults';
 import { SPACE_INVARIANTS } from './space-invariants';
 import { roomState } from './space-look';
 import { GUESTS } from './space-people';
@@ -109,6 +114,7 @@ export function spaceMembershipTarget(
     }),
     overlapping: AT_THE_SAME_TIME,
     faults: SPACE_FAULTS,
+    watchFaults: watchSpaceFaults,
     invariants: SPACE_INVARIANTS,
     accepts: acceptsWait,
     observe: observeSpace,

@@ -24,6 +24,8 @@ function newDevice(world: SignInWorld): ActorState {
     storage: createInMemoryAuthClientStorage(),
     link: createLinkTrouble({
       turnstile: world.turnstile,
+      device: 'a-new-device',
+      faults: world.faults,
       struck: () => undefined,
     }),
     clock: { aheadMs: 0 },

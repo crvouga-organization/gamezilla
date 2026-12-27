@@ -286,3 +286,22 @@ describe('Scheduler sleep', () => {
     expect(fired.at(-1)).toBe(`tick@${DAY_MS + 1_000}`);
   });
 });
+
+test('live deadlines omit cancelled work and follow interval rescheduling', async () => {
+  const scheduler = createVirtualScheduler({ clock: createVirtualClock(100) });
+  const { underlying } = scheduler;
+  const timers = createTimers(underlying);
+  timers.clearTimeout(timers.setTimeout(noop, 4));
+  timers.clearInterval(timers.setInterval(noop, 7));
+  scheduler.schedule(noop, 109).dispose();
+  scheduler.schedule(noop);
+  timers.setInterval(noop, 10);
+  timers.setTimeout(noop, 10);
+  scheduler.schedule(noop, 111);
+  expect(underlying.futureDelays(10)).toEqual([10]);
+  expect(underlying.futureDelays(11)).toEqual([10, 11]);
+  await scheduler.advance(10);
+  expect(underlying.futureDelays(11)).toEqual([1, 10]);
+  underlying.reset(100);
+  expect(underlying.futureDelays(11)).toEqual([]);
+});

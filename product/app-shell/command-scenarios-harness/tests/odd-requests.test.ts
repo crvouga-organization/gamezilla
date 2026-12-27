@@ -121,11 +121,9 @@ test('changed request fields replay on the same server without joining the rando
     null
   );
   expect(replay.failure).toBeNull();
-  for (const { id, trust } of EVERYBODY_TARGET.invariants) {
+  for (const { id } of EVERYBODY_TARGET.invariants) {
     expect(replay.checks[id]).toBeGreaterThan(0);
-    expect(original.checks[id]).toBe(
-      trust === 'provisional' ? 0 : replay.checks[id]
-    );
+    expect(original.checks[id]).toBe(replay.checks[id]);
   }
   expect(executionDigest(replay)).toBe(executionDigest(original));
 });

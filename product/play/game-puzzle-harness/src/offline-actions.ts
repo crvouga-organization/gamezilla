@@ -1,9 +1,34 @@
+import {
+  directFaults,
+  type SystemDefinition,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { closeBuilder } from './builder-session';
 import { contentClient } from './content-actions';
 import { selectContentDocument } from './content-selection';
 import type { ContentHarness } from './content-system';
+
+export const watchContentFaults: NonNullable<
+  SystemDefinition<ContentHarness>['watchFaults']
+> = (surface, step, initial) => {
+  const [id] = step.args;
+  return directFaults<ContentHarness>(({ clients, offline, builders }) => {
+    const devices = [...clients.keys()];
+    return {
+      contentDeviceOffline: {
+        choices: devices.filter((key) => !offline.has(key)).map((key) => [key]),
+        evidence: offline.size,
+      },
+      reopenContentDevice: {
+        choices: devices
+          .filter((key) => !builders.has(key))
+          .map((key) => [key]),
+        evidence: typeof id === 'string' ? clients.get(id) : undefined,
+      },
+    };
+  })(surface, step, initial);
+};
 
 export function disconnectContentDevice(
   s: ContentHarness,

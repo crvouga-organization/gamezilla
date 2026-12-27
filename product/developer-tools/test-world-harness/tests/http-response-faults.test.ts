@@ -105,9 +105,13 @@ test('a fully admitted write may finish after the client closes and loses its pa
   controller.abort();
   expect(await request).toMatchObject({ name: 'HttpAbortError' });
   net.partition('alice', 'server');
-  barrier.acceptWithoutAnswer();
+  let held = 0;
+  barrier.acceptWithoutAnswer(() => {
+    held++;
+  });
   await flush();
   expect(accepted).toEqual({ spaceId: 'evening-chess' });
+  expect(held).toBe(0);
   net.releaseHttp('alice', '/api/mutations');
 });
 
@@ -185,7 +189,11 @@ test('an admitted write releases its held response when the caller aborts', asyn
       )
   );
   const barrier = net.holdHttp('alice', '/api/mutations', { admitted: true });
-  barrier.acceptWithoutAnswer();
+  let held = 0;
+  barrier.acceptWithoutAnswer(() => {
+    held++;
+  });
+  expect(held).toBe(0);
   const controller = new AbortController();
   const request = fetch('https://app.example/api/mutations', {
     method: 'POST',
@@ -193,6 +201,7 @@ test('an admitted write releases its held response when the caller aborts', asyn
     signal: controller.signal,
   }).catch((error: unknown) => error);
   await flush();
+  expect(held).toBe(1);
   controller.abort();
   expect(await request).toMatchObject({ name: 'HttpAbortError' });
   await flush();

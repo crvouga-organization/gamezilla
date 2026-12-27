@@ -63,7 +63,16 @@ function defect(
   };
 }
 
+export const INPUT_QUEUE_RECOVERY_DEFECT = defect(
+  'a queue that restores the game without remembering which inputs counted',
+  'drained-inputs-are-acknowledged',
+  (server) => ({
+    restore: (saved) => server.restore({ ...saved, acknowledged: {} }),
+  })
+);
+
 export const INPUT_QUEUE_DEFECTS: readonly KnownDefect[] = [
+  INPUT_QUEUE_RECOVERY_DEFECT,
   defect(
     'says yes to a number that was used before',
     'inputs-are-taken-by-the-rules',

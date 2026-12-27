@@ -46,14 +46,6 @@ type MutationsResponseFaults = {
   readonly failAfterCommit: boolean;
 };
 
-function httpFaultRoute(
-  fault: HarnessHttpFault | undefined
-): Route | undefined {
-  if (fault === undefined) return undefined;
-  if ('route' in fault) return fault.route;
-  return undefined;
-}
-
 function clientNodeFromReplyTo(replyTo: string): string | undefined {
   return classifyEndpoint(replyTo)?.nodeId;
 }
@@ -84,24 +76,7 @@ function takeMatchingRouteFault(
   route: Route
 ): HarnessHttpFault | undefined {
   if (clientNode === undefined || faults === undefined) return undefined;
-  const fault = faults.peekHttpFault(clientNode, kind);
-  if (fault === undefined) return undefined;
-  if ('route' in fault && fault.route !== route) return undefined;
-  return faults.takeHttpFault(clientNode, kind);
-}
-
-function takeServerErrorOnNext(
-  faults: EdgeFaultController | undefined,
-  clientNode: string | undefined,
-  route: Route
-): boolean {
-  if (!clientNode) return false;
-  const fault = faults?.peekHttpFault(clientNode, 'serverErrorOnNext');
-  if (fault?.kind !== 'serverErrorOnNext' || fault.route !== route) {
-    return false;
-  }
-  faults?.takeHttpFault(clientNode, 'serverErrorOnNext');
-  return true;
+  return faults.takeHttpFault(clientNode, kind, route);
 }
 
 function takeRouteRejection(args: PreRouteArgs): RouteRejection | undefined {
@@ -194,7 +169,9 @@ async function dispatchQuery(args: {
   ) {
     return;
   }
-  if (takeServerErrorOnNext(faults, clientNode, 'query')) {
+  if (
+    takeMatchingRouteFault(faults, clientNode, 'serverErrorOnNext', 'query')
+  ) {
     throw new Error('harness http: injected server error on query');
   }
   if (
@@ -206,11 +183,11 @@ async function dispatchQuery(args: {
   }
   const abortBody =
     clientNode !== undefined &&
-    httpFaultRoute(faults?.peekHttpFault(clientNode, 'abortResponseBody')) ===
-      'query';
+    faults?.peekHttpFault(clientNode, 'abortResponseBody', 'query') !==
+      undefined;
   const body = await handlers.handleQuery(payload.requests, clientNode);
   if (abortBody && clientNode !== undefined) {
-    faults?.takeHttpFault(clientNode, 'abortResponseBody');
+    faults?.takeHttpFault(clientNode, 'abortResponseBody', 'query');
     return;
   }
   network.send(serverId, replyTo, {
@@ -241,7 +218,9 @@ function applyMutationsPreHandlerFaults(args: {
   ) {
     return 'done';
   }
-  if (takeServerErrorOnNext(faults, clientNode, 'mutations')) {
+  if (
+    takeMatchingRouteFault(faults, clientNode, 'serverErrorOnNext', 'mutations')
+  ) {
     throw new Error('harness http: injected server error on mutations');
   }
   if (
@@ -282,8 +261,8 @@ function peekMutationsResponseFaults(
     dropResponse:
       faults?.peekHttpFault(clientNode, 'dropMutationsResponse') !== undefined,
     abortBody:
-      httpFaultRoute(faults?.peekHttpFault(clientNode, 'abortResponseBody')) ===
-      'mutations',
+      faults?.peekHttpFault(clientNode, 'abortResponseBody', 'mutations') !==
+      undefined,
     failAfterCommit:
       faults?.peekHttpFault(clientNode, 'failMutationsAfterCommit') !==
       undefined,
@@ -316,7 +295,7 @@ function applyPostCommitFaults(
     return 'done';
   }
   if (responseFaults.abortBody) {
-    faults?.takeHttpFault(clientNode, 'abortResponseBody');
+    faults?.takeHttpFault(clientNode, 'abortResponseBody', 'mutations');
     return 'done';
   }
   if (responseFaults.failAfterCommit) {
@@ -370,6 +349,13 @@ async function dispatchMutations(args: {
     return;
   }
 
+  if (clientNode !== undefined && faults?.recorder.active())
+    for (const after of payload.mutations.keys())
+      faults.recorder.visit(
+        'armHttpFault',
+        [clientNode, { kind: 'failMutationsInsideTxnAfter', after }],
+        false
+      );
   const responseFaults = peekMutationsResponseFaults(faults, clientNode);
   const body = await handlers.handleMutations(
     payload.mutations,

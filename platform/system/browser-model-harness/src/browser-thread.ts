@@ -38,6 +38,7 @@ export type BrowserThread = {
   readonly freeze: (what?: 'timers' | 'everything') => void;
   readonly thaw: (first?: () => void) => void;
   readonly keepBusy: (ms: number) => void;
+  readonly busyFor: () => number;
   readonly touch: () => void;
   readonly untilItTouches: (run: () => void) => void;
   readonly keep: () => void;
@@ -231,6 +232,7 @@ export function startThread(
       turns.wakeAll();
       for (const child of children) child.thaw();
     },
+    busyFor: () => Math.max(0, state.busyUntil - clock.now()),
     keepBusy: (ms) => {
       state.busyUntil = Math.max(state.busyUntil, clock.now() + ms);
       turns.wakeAll();

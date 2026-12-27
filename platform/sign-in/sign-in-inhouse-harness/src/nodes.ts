@@ -7,6 +7,7 @@ import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-ser
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
 import type {
   Ports,
   Session,
@@ -92,6 +93,7 @@ type Serve = (url: string, init?: RequestInit) => Promise<Response>;
 
 export type StoreOptions = {
   readonly fabric: AuthFabric;
+  readonly faults?: FaultRecorder;
   readonly servedSql?: (sql: SqlClient) => SqlClient;
   readonly arriving?: (serve: Serve) => Serve;
 };
@@ -114,6 +116,7 @@ export async function startStore(
   const toApp = opts.arriving?.(serve) ?? serve;
   const idps = await startIdpNodes({
     ports,
+    faults: opts.faults,
     egress: {
       fetch: (input, init) => toApp(String(input), init),
     },

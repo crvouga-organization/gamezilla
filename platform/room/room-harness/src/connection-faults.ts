@@ -1,4 +1,8 @@
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import {
+  directFaults,
+  type SystemDefinition,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import type { RoomHarness } from '@platform/room-harness/harness';
 import {
@@ -7,9 +11,18 @@ import {
   crashedIds,
   downClients,
   heldClients,
+  linkUpClients,
   partitioned,
   serverCrashed,
 } from '@platform/room-harness/observations';
+import type { FaultSite } from '@platform/test-runtime-shared/fault-sites';
+import {
+  canonicalJsonStringify,
+  type JsonValue,
+} from '@platform/test-runtime-shared/json';
+import { NET_FAULT_PROFILES } from './faults';
+import { roomNetKey, toKernelFaults } from './network';
+import { openLinks, reachingTheServer, runningClients } from './room-actions';
 
 export const NEARBY = {
   latencyMeanMs: 20,
@@ -95,4 +108,105 @@ export function observeConnections(room: RoomHarness): Observation {
     cutOff: partitioned(room).length,
     serverDown: serverCrashed(room),
   };
+}
+
+const PROFILES = NET_FAULT_PROFILES.map((faults) => ({
+  faults,
+  key: canonicalJsonStringify(toKernelFaults(faults)),
+}));
+
+function linkProfiles(room: RoomHarness) {
+  const links = linkUpClients(room).map((clientId) => ({
+    clientId,
+    key: canonicalJsonStringify(
+      room.session.network.faults(roomNetKey(clientId, 'toServer'))
+    ),
+  }));
+  return {
+    choices: links.flatMap(({ clientId, key }) =>
+      PROFILES.filter((profile) => profile.key !== key).map(({ faults }) => [
+        { clientId, faults },
+      ])
+    ),
+    evidence: JSON.stringify(links),
+  };
+}
+
+function byClient(ids: readonly string[]) {
+  return { choices: ids.map((id) => [id]), evidence: JSON.stringify(ids) };
+}
+
+export const watchConnectionFaults = directFaults((room: RoomHarness) => {
+  const open = byClient(openLinks(room));
+  const running = !serverCrashed(room);
+  return {
+    pauseNetwork: open,
+    asymmetricLink: open,
+    down: byClient(linkUpClients(room)),
+    disconnect: byClient(connected(room)),
+    partition: byClient(reachingTheServer(room)),
+    setFaults: linkProfiles(room),
+    serverCrash: { choices: running, evidence: running },
+    serverKill: { choices: running, evidence: running },
+  };
+});
+
+export const DEVICE_INJECTIONS = {
+  armCrashAt: () => [],
+  crash: (room: RoomHarness) => runningClients(room).map((id) => [id]),
+  clearLocalData: (room: RoomHarness) => clientIds(room).map((id) => [id]),
+};
+
+type InjectionChoices<S> = Readonly<
+  Record<string, (room: S) => readonly (readonly JsonValue[])[]>
+>;
+
+export function watchRoomInjections<S extends Pick<RoomHarness, 'kit'>>(
+  choices: InjectionChoices<S>,
+  { seededNetwork = [] }: { readonly seededNetwork?: readonly string[] } = {}
+): NonNullable<SystemDefinition<S>['watchFaults']> {
+  const actions = Object.entries(choices);
+  const names = Object.keys(choices);
+  return (room, step, initial) => {
+    const offers = actions.map(([name, list]) => {
+      const options = seededNetwork.includes(name)
+        ? { seededNetwork: true as const }
+        : {};
+      const at = (placement: 'initial' | 'after'): FaultSite[] =>
+        list(room).map((args) => ({ args, placement, ...options }));
+      const before = initial ? at('initial') : [];
+      return { name, sites: () => [...before, ...at('after')] };
+    });
+    const finish = room.kit.watchFaults(...names, step.action);
+    return () => {
+      const visits = finish();
+      const sites: Record<string, readonly FaultSite[]> = {};
+      for (const offer of offers)
+        sites[offer.name] = [...offer.sites(), ...(visits[offer.name] ?? [])];
+      const scripted = visits[step.action];
+      if (scripted?.length && !Object.hasOwn(choices, step.action))
+        sites[step.action] = scripted;
+      return sites;
+    };
+  };
+}
+
+export function sendingClients(room: RoomHarness): readonly string[] {
+  const reachable = new Set(reachingTheServer(room));
+  return connected(room).filter(
+    (id) =>
+      reachable.has(id) &&
+      !room.session.network.isHeld(roomNetKey(id, 'toServer'))
+  );
+}
+
+export function injectFrame(
+  { session, kit }: RoomHarness,
+  action: string,
+  frame: JsonValue,
+  send: () => void
+): void {
+  const pending = session.network.inFlight();
+  send();
+  if (session.network.inFlight() > pending) kit.faultFired(action, [frame]);
 }

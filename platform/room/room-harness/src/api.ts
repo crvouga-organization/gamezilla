@@ -18,7 +18,7 @@ import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-share
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
 
-import type { RoomCrashEvent } from './edge-faults';
+import type { RoomCrashEvent, RoomEdgeFaultController } from './edge-faults';
 import type { RoomHarnessClient, RoomHarnessNode } from './handles';
 import type { RoomInvariantViolation } from './invariants';
 import type { RoomDelivery, RoomHarnessNet } from './network';
@@ -73,6 +73,8 @@ export type RoomHarnessRuntime<
   readonly undisturbedClientsConverged: () => Promise<boolean>;
   readonly checkInvariants: () => Promise<RoomInvariantViolation | null>;
   readonly armCrashAt: (clientId: string, event: RoomCrashEvent) => void;
+  readonly watchFaults: RoomEdgeFaultController['watchFaults'];
+  readonly faultFired: RoomEdgeFaultController['faultFired'];
   readonly clearEdgeFaults: () => void;
   readonly serverCrash: () => Promise<void>;
   readonly serverKill: () => Promise<void>;

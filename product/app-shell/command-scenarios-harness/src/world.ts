@@ -1,10 +1,15 @@
 // @io-wall-ok process
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { type Fields, fieldsIn } from './commands';
 import type { Contents, Trace, Trouble } from './database';
+import { NO_TROUBLE } from './database';
 import type { Moment } from './moments';
 import type { Device, People } from './people';
 import { peopleAmong } from './people';
@@ -36,7 +41,29 @@ type Ending = {
   readonly farewell: Farewell | null;
 };
 
-export type NextTrouble = Trouble | { readonly kind: 'arrives twice' };
+export type NextTrouble =
+  | (Trouble & { readonly stopOnRetry?: boolean })
+  | { readonly kind: 'arrives twice' };
+
+type RetryableFault = Exclude<Trouble, { kind: 'none' }> & {
+  readonly stopOnRetry?: false;
+};
+
+export function canStopRetry(next: NextTrouble): next is RetryableFault {
+  return (
+    next.kind !== 'none' && next.kind !== 'arrives twice' && !next.stopOnRetry
+  );
+}
+
+export function troubleFor(
+  { memory }: World,
+  deliveries: readonly Delivery[]
+): NextTrouble {
+  if (deliveries.length > 1) return NO_TROUBLE;
+  const { next } = memory;
+  memory.next = NO_TROUBLE;
+  return next;
+}
 
 type Memory = {
   contents: Contents;
@@ -53,6 +80,7 @@ export type World = Setting & {
   readonly signIns: Map<string, SignIn>;
   readonly offline: Map<string, Envelope[]>;
   readonly moments: Moment[];
+  readonly faults: FaultRecorder;
   readonly answered: Map<string, Verdict>;
   readonly unheard: string[];
   readonly people: People;
@@ -93,6 +121,7 @@ export async function openWorld(
     signIns: new Map(),
     offline: new Map(),
     moments: [],
+    faults: createFaultRecorder(),
     answered: new Map(),
     unheard: rejectionsNobodyHears(session),
     people: peopleAmong(point.devices),

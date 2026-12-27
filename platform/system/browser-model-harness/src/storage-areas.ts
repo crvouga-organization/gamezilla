@@ -1,3 +1,5 @@
+import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
+import { createQuota } from './browser-faults';
 import type { BrowserThread } from './browser-thread';
 
 const ON_THE_WAY_MS = 1;
@@ -29,7 +31,7 @@ type Values = Map<string, string>;
 export type AreaStore = {
   readonly openFor: (reader: AreaReader) => SimulatedArea;
   readonly values: () => ReadonlyMap<string, string>;
-  readonly limitTo: (spareCharacters: number | null) => void;
+  readonly limitTo: (spareCharacters: number | null, thenMs?: number) => void;
   readonly evict: () => void;
   readonly saveNow: () => void;
   readonly loseUnsaved: () => boolean;
@@ -114,15 +116,22 @@ function savedCopy(
 
 export function createAreaStore({
   saveLater,
+  recorder,
   tellsKeptPages = true,
 }: {
   readonly saveLater: (save: () => void) => void;
+  readonly recorder?: FaultRecorder;
   readonly tellsKeptPages?: boolean;
 }): AreaStore {
   const values: Values = new Map();
   const readers = new Map<AreaReader, SimulatedArea>();
   const saved = savedCopy(values, saveLater);
-  const state = { limit: AREA_LIMIT };
+  const quota = createQuota(
+    'areaIsFull',
+    () => sizeOf(values),
+    AREA_LIMIT,
+    recorder
+  );
   const changed = ({ by, key, newValue }: Change, oldValue: string | null) => {
     saved.saveSoon();
     for (const [reader, storageArea] of readers)
@@ -137,7 +146,7 @@ export function createAreaStore({
     if (oldValue === value) return;
     const growth =
       value.length - (oldValue === null ? -key.length : oldValue.length);
-    if (growth > 0 && sizeOf(values) + growth > state.limit)
+    if (quota.refuses(growth))
       throw new DOMException('the area is full', 'QuotaExceededError');
     values.set(key, value);
     changed({ by, key, newValue: value }, oldValue);
@@ -150,12 +159,7 @@ export function createAreaStore({
       return area;
     },
     values: () => values,
-    limitTo: (spareCharacters) => {
-      state.limit =
-        spareCharacters === null
-          ? AREA_LIMIT
-          : sizeOf(values) + spareCharacters;
-    },
+    limitTo: quota.limitTo,
     evict: () => {
       values.clear();
       saved.saveNow();

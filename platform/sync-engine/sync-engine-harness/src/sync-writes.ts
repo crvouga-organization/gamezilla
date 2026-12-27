@@ -14,9 +14,11 @@ import {
   observeAbstractState,
   remember,
 } from './abstract-state';
+import { HarnessProcessDied } from './harness-process-died';
 import { peerClientIdsSharingRawDb } from './lifecycle';
 import { appendNote, serverRejectNote, setNote } from './mutations';
 import { isToleratedPoolError, oweRestart } from './pool-support';
+import { queuedMutations } from './queued-mutations';
 import { liveNotes } from './reads';
 import type { SyncHarness } from './scenario-system';
 import type { NotesShown, ShownBefore } from './shown-notes';
@@ -51,7 +53,6 @@ type WriteRecord = {
 
 export type SyncWorld = SyncHarness & {
   readonly record: WriteRecord;
-  readonly stopped: WeakSet<object>;
 };
 
 export function openRecord(): WriteRecord {
@@ -97,13 +98,21 @@ async function saveText(
   record.asked += 1;
   const number = String(record.asked);
   const text = { ...name(number), piece: `<${by}#${number}>` };
-  const saved = await save(writer, text);
-  if (saved.ok)
-    record.writes.push({
-      clientId: by,
-      mutationId: saved.mutationId,
-      ...text,
-    });
+  const keep = (mutationId: string) =>
+    record.writes.push({ clientId: by, mutationId, ...text });
+  const { dbBundle } = writer;
+  try {
+    const saved = await save(writer, text);
+    if (saved.ok) keep(saved.mutationId);
+  } catch (error) {
+    if (error instanceof HarnessProcessDied) {
+      const committed = (await queuedMutations(dbBundle)).find(({ args }) =>
+        args.includes(text.piece)
+      );
+      if (committed !== undefined) keep(committed.id);
+    }
+    throw error;
+  }
 }
 
 const addToSharedNote = (
@@ -164,10 +173,12 @@ type Damage = 'corruptQueuedArgs' | 'flipDomainRow';
 
 function devicesTampered(
   world: SyncWorld,
-  { action, args }: TimelineEntry
+  { action, args, sites }: TimelineEntry
 ): readonly string[] {
   const [device] = args;
-  return action === 'tamperLocalStorage' && typeof device === 'string'
+  return action === 'tamperLocalStorage' &&
+    typeof device === 'string' &&
+    sites?.[action]?.some((site) => site.fired)
     ? [device, ...peerClientIdsSharingRawDb(world.clients, device)]
     : [];
 }

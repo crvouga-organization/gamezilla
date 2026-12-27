@@ -3,6 +3,10 @@ import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer'
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
 import { createBackgroundWork } from '@platform/test-runtime-shared/background-work';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { Timers } from '@platform/test-runtime-shared/resting-timers';
 import { restingTimers } from '@platform/test-runtime-shared/resting-timers';
@@ -61,6 +65,8 @@ export const PRODUCTION_PARTS: SpaceParts = {
 };
 
 export type SpaceWorld = {
+  readonly faults: FaultRecorder;
+  restarts: number;
   readonly session: Session;
   readonly db: SpaceDatabase;
   readonly node: RoomServerApp;
@@ -134,16 +140,18 @@ function openRooms(args: {
   return node;
 }
 
-export async function openSpaceWorld(
-  session: Session,
-  { guests, foundingWaits, firstRoundInMs }: SpaceArgs,
-  parts: SpaceParts
-): Promise<SpaceWorld> {
+async function openServices(session: Session, parts: SpaceParts) {
   const { clock } = session.ports;
   const timers = restingTimers(session);
   const db = await openSpaceDatabase(session);
   const record = createSpaceRecord();
-  const door = createSpaceDoor({ timers, record, lookAgain: parts.lookAgain });
+  const faults = createFaultRecorder();
+  const door = createSpaceDoor({
+    timers,
+    record,
+    faults,
+    lookAgain: parts.lookAgain,
+  });
   const node = openRooms({
     session,
     timers,
@@ -152,11 +160,17 @@ export async function openSpaceWorld(
     admitted: parts.admitted,
     door,
   });
-  const calls = createRoomCalls({ rooms: node.services, clock, timers });
+  const calls = createRoomCalls({
+    rooms: node.services,
+    clock,
+    timers,
+    faults,
+  });
   const registry = new OutboxConsumerRegistry();
   parts.register(registry, calls.rooms);
   const background = createBackgroundWork();
   const server = createSpaceServer({
+    faults,
     session,
     timers,
     db,
@@ -164,6 +178,27 @@ export async function openSpaceWorld(
     record,
     background,
   });
+  return {
+    faults,
+    session,
+    db,
+    node,
+    calls,
+    door,
+    record,
+    server,
+    background,
+    timers,
+  };
+}
+
+export async function openSpaceWorld(
+  session: Session,
+  { guests, foundingWaits, firstRoundInMs }: SpaceArgs,
+  parts: SpaceParts
+): Promise<SpaceWorld> {
+  const { timers, ...services } = await openServices(session, parts);
+  const { server, node, door, background } = services;
   if (foundingWaits) server.stopAfterSaving();
   const founding = await server.save(HOST, [
     { person: HOST, deed: 'joined', run: parts.changes.start },
@@ -178,16 +213,10 @@ export async function openSpaceWorld(
     phones.reopen(person);
   }
   return {
-    session,
-    db,
-    node,
-    calls,
-    door,
-    record,
-    server,
+    ...services,
+    restarts: 0,
     phones,
     changes: parts.changes,
-    background,
     founding,
     games: [],
     intrusions: [],

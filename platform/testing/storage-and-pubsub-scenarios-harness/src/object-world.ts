@@ -180,8 +180,9 @@ export function use<T>(
 export function trouble(
   world: ObjectWorld,
   user: number,
-  kind: ObjectTrouble
+  kind: ObjectTrouble,
+  at?: number
 ): void {
   world.tally.troubles += 1;
-  world.network.arm(user, kind);
+  world.network.arm(user, kind, at);
 }

@@ -4,6 +4,6 @@ import { GROUP_DEFECTS } from './match-defects';
 
 knownDefectSuite(GROUP_DEFECTS, {
   ...DEFECT_SEARCH,
-  seed: 'group-2',
+  seed: 'group-1',
   minimizingReplays: 40,
 });

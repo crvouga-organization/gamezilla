@@ -1,11 +1,13 @@
+import { interceptSql } from '@platform/sql-client-shared/fault-injecting-sql-client';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-
 import { SqliteStorageFullError } from '@platform/sync-engine-shared/storage-full-error';
+import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
 
 export type StoragePressureKind = 'sqliteFull' | 'tornTxnAfterStatement';
 
 type ArmState = {
   readonly kind: StoragePressureKind;
+  readonly at: number;
   remaining: number;
 };
 
@@ -19,86 +21,50 @@ export type StoragePressureController = {
   readonly wrap: (clientId: string, inner: SqlClient) => SqlClient;
 };
 
-function wrapTx(tx: SqlClient, onStatement: () => void): SqlClient {
-  return {
-    connect: () => tx.connect(),
-    disconnect: () => tx.disconnect(),
-    query: (q) => tx.query(q),
-    run: async (q) => {
-      onStatement();
-      return tx.run(q);
-    },
-    prepare: (query) => {
-      const prepared = tx.prepare(query);
-      return {
-        query: (params) => prepared.query(params),
-        run: async (params) => {
-          onStatement();
-          return prepared.run(params);
-        },
-      };
-    },
-    transaction: (fn) => tx.transaction(fn),
-  };
-}
-
-export function createStoragePressureController(): StoragePressureController {
+export function createStoragePressureController(
+  recorder?: FaultRecorder
+): StoragePressureController {
   const arms = new Map<string, ArmState>();
-
-  const onStatement = (clientId: string): void => {
+  function beforeWrite(clientId: string): void {
     const state = arms.get(clientId);
-    if (state === undefined) return;
-    if (state.kind === 'sqliteFull') {
-      arms.delete(clientId);
-      throw new SqliteStorageFullError('harness: storage quota');
+    const at = recorder?.count(clientId);
+    if (at !== undefined) {
+      if (at === 1)
+        recorder?.visit('armStoragePressure', [clientId, 'sqliteFull'], false);
+      recorder?.visit(
+        'armStoragePressure',
+        [clientId, 'tornTxnAfterStatement', at],
+        false
+      );
     }
-    if (state.kind === 'tornTxnAfterStatement') {
-      state.remaining -= 1;
-      if (state.remaining <= 0) {
-        arms.delete(clientId);
-        throw new SqliteStorageFullError('harness: torn transaction');
-      }
-    }
-  };
+    if (state === undefined || --state.remaining > 0) return;
+    arms.delete(clientId);
+    const full = state.kind === 'sqliteFull';
+    recorder?.visit(
+      'armStoragePressure',
+      full ? [clientId, state.kind] : [clientId, state.kind, state.at],
+      true
+    );
+    throw new SqliteStorageFullError(
+      full ? 'harness: storage quota' : 'harness: torn transaction'
+    );
+  }
 
   return {
     arm(clientId, kind, afterStatements = 1) {
-      arms.set(clientId, {
-        kind,
-        remaining:
-          kind === 'tornTxnAfterStatement' ? Math.max(1, afterStatements) : 0,
-      });
+      const at = kind === 'sqliteFull' ? 1 : Math.max(1, afterStatements);
+      arms.set(clientId, { kind, at, remaining: at });
     },
     clear(clientId) {
-      if (clientId === undefined) {
-        arms.clear();
-        return;
-      }
-      arms.delete(clientId);
+      if (clientId === undefined) arms.clear();
+      else arms.delete(clientId);
     },
     wrap(clientId, inner) {
-      const stmt = () => onStatement(clientId);
-      return {
-        connect: () => inner.connect(),
-        disconnect: () => inner.disconnect(),
-        query: (q) => inner.query(q),
-        run: async (q) => {
-          stmt();
-          return inner.run(q);
-        },
-        prepare: (query) => {
-          const prepared = inner.prepare(query);
-          return {
-            query: (params) => prepared.query(params),
-            run: async (params) => {
-              stmt();
-              return prepared.run(params);
-            },
-          };
-        },
-        transaction: async (fn) =>
-          inner.transaction(async (tx) => fn(wrapTx(tx, stmt))),
-      };
+      return interceptSql(inner, async (statements, run, operation) => {
+        if (operation === 'run')
+          for (const _statement of statements) beforeWrite(clientId);
+        return run();
+      });
     },
   };
 }

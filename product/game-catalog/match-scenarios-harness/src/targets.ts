@@ -13,7 +13,13 @@ import { anyOf, anyPick } from '@product/game-scenarios-harness/draws';
 import { atTheSameTime, matchActions, SEARCH_ACTIONS } from './actions';
 import type { Choice, Opening } from './choices';
 import { CHOICES, farPositions, USUAL_OPENING, WINNING_LINES } from './choices';
-import { acceptsStep, FAULT_ACTIONS, MATCH_FAULTS } from './faults';
+import {
+  acceptsStep,
+  eligibleFault,
+  FAULT_ACTIONS,
+  MATCH_FAULTS,
+  watchMatchFaults,
+} from './faults';
 import { matchInvariants, SEARCH_INVARIANTS } from './invariants';
 import type { MatchParts } from './parts';
 import { PRODUCTION_PARTS } from './parts';
@@ -190,8 +196,11 @@ export function matchTarget(
     }),
     overlapping: atTheSameTime(actions),
     faults: MATCH_FAULTS,
+    watchFaults: (world, _step, initial) =>
+      watchMatchFaults(world, initial ? 'initial' : undefined),
     invariants: searching ? SEARCH_INVARIANTS : matchInvariants(choices),
     accepts: acceptsStep,
+    enabled: eligibleFault,
     observe: observeMatches,
     settle: recover,
     elapse: { minMs: 1, maxMs: 8_000 },

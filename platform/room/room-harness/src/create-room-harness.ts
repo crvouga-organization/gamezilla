@@ -57,7 +57,7 @@ function tripScheduleWakeCrashes<
   E extends RoomEvent,
 >(k: RoomKernel<S, C, E>): void {
   for (const slot of k.slots.values()) {
-    if (k.boundary.takeCrash(slot.key, 'onNextScheduleWake')) {
+    if (!slot.crashed && k.boundary.takeCrash(slot.key, 'onNextScheduleWake')) {
       k.onBoundaryCrash?.(slot.key);
     }
   }

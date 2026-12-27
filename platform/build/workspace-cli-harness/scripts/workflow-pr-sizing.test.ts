@@ -152,8 +152,8 @@ const PR_SIZING_CASES = [
   ],
   [1, { filename: 'product/play/game-ui-client/src/game-tile/index.tsx' }, 10],
   [101, { filename: 'README.md' }, 12],
-  [499, { filename: 'apps/stack/src/main.tsx' }, 12],
-  [500, { filename: 'apps/stack/src/main.tsx' }, 16],
+  [399, { filename: 'apps/stack/src/main.tsx' }, 12],
+  [400, { filename: 'apps/stack/src/main.tsx' }, 16],
   [1, { filename: 'README.md', previous_filename: 'docs/guide.md' }, 12],
   [1, { filename: 'SECURITY.md', previous_filename: 'README.md' }, 1, true],
 ] as const;

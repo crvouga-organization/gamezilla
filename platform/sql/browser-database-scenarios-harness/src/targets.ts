@@ -30,6 +30,7 @@ import {
 import { BROWSER_INVARIANTS } from './browser-invariants';
 import { DATABASE } from './browser-page';
 import { settleBrowser } from './browser-recovery';
+import { watchDatabaseFaults } from './browser-troubles';
 import type { World } from './browser-world';
 import { TABS } from './browser-world';
 import { databasePrograms } from './database-programs';
@@ -59,7 +60,7 @@ export type BrowserParts = {
   readonly tampering?: () => Partial<Tampering>;
 };
 
-function startWorld(
+export function startWorld(
   session: Session,
   { scripts, tampering = () => ({}) }: BrowserParts,
   { tabs, kind }: { readonly tabs: number; readonly kind: BrowserKind }
@@ -153,6 +154,7 @@ export function browserTarget(
       announcesClosing: fc.boolean(),
     }),
     faults: faultsOf(actions),
+    watchFaults: watchDatabaseFaults,
     invariants: BROWSER_INVARIANTS,
     observe: observeWorld,
     settle: settleBrowser,

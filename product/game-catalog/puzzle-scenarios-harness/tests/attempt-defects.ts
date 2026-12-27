@@ -101,6 +101,21 @@ const forgetsHints = desk(({ advance }) => ({
   },
 }));
 
+const changesSavedMove = desk(({ reopen }) => ({
+  reopen: (text) => {
+    const history = reopen(text);
+    if (history === null) return null;
+    return {
+      ...history,
+      entries: history.entries.map((entry, at) =>
+        at === history.cursor && at > 0
+          ? { ...entry, action: 'another move' }
+          : entry
+      ),
+    };
+  },
+}));
+
 const replaysAllButTheLast = desk(({ replay }) => ({
   replay: (rules, definition, actions) =>
     replay(rules, definition, actions.slice(0, -1)),
@@ -212,6 +227,24 @@ const SOKOBAN: readonly Mistake[] = [
     forgetsThePlace,
   ],
   [
+    'silently starts over on an incomplete save',
+    'puzzle.incomplete-history-is-refused',
+    desk(({ reopen }) => ({
+      reopen: (text) =>
+        reopen(text) ?? { cursor: 0, entries: [{ action: null, state: '' }] },
+    })),
+  ],
+  [
+    'forgets hints when reopening an attempt',
+    'puzzle.counts-moves-and-hints-truly',
+    desk(({ reopen }) => ({
+      reopen: (text) => {
+        const history = reopen(text);
+        return history === null ? null : { ...history, hintsUsed: 0 };
+      },
+    })),
+  ],
+  [
     'forgets the last action when it is checked again',
     'puzzle.same-actions-give-the-same-position',
     replaysAllButTheLast,
@@ -252,6 +285,21 @@ const SOKOBAN: readonly Mistake[] = [
     saysTheWrongReason,
   ],
   ['gives no hints', 'puzzle.hints-lead-to-the-solution', givesNoHints],
+  [
+    'suggests an impossible action',
+    'puzzle.hints-lead-to-the-solution',
+    content(() => ({ hint: () => 'invalid' })),
+  ],
+  [
+    'counts every move twice',
+    'puzzle.counts-moves-and-hints-truly',
+    content(({ moveTarget }) => ({
+      moveTarget: (definition, state) => {
+        const target = moveTarget?.(definition, state) ?? null;
+        return target === null ? null : { ...target, moves: target.moves * 2 };
+      },
+    })),
+  ],
   [
     'forgets the hints it gave',
     'puzzle.counts-moves-and-hints-truly',
@@ -305,6 +353,15 @@ function mistakesIn(
 }
 
 export const ATTEMPT_DEFECTS: readonly KnownDefect[] = [
+  ...['numberlink', 'sokoban', 'word-tiles'].flatMap((id) =>
+    mistakesIn(id, [
+      [
+        'recovers the same board with a different last move after a partial read',
+        'puzzle.complete-history-recovers-after-partial-read',
+        changesSavedMove,
+      ],
+    ])
+  ),
   ...mistakesIn('sokoban', SOKOBAN),
   ...mistakesIn('numberlink', NUMBERLINK),
   ...mistakesIn('word-tiles', WORD_TILES),

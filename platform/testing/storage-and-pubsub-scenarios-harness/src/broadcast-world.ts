@@ -41,21 +41,27 @@ function openPerson(
   at: number
 ): Person {
   const { timers, random } = session.ports;
-  const ticket = { isValid: true, isReachable: true };
+  const ticket = { isValid: true, isReachable: true, isFresh: false };
   const topics = parts.guestsOf?.(at) ?? guestTopics(at);
   const pubsub = createWebSocketPubSub({
     url: 'wss://app.example/api/pubsub',
     credentials: (fresh) => {
       const answer = Promise.withResolvers<Readonly<Record<string, string>>>();
       schedule(() => {
+        ticket.isFresh = fresh;
         if (fresh) ticket.isValid = true;
+        hub.faults.visit('ticketIsNotSent', [at], !ticket.isReachable);
         if (ticket.isReachable) answer.resolve({ ticket: String(at) });
         else answer.reject(new TypeError('fetch failed'));
         ticket.isReachable = true;
       });
       return answer.promise;
     },
-    openSocket: hub.openSocketFor(at, () => (ticket.isValid ? topics : null)),
+    openSocket: hub.openSocketFor(at, () => {
+      if (!ticket.isFresh || !ticket.isValid)
+        hub.faults.visit('ticketExpires', [at], !ticket.isValid);
+      return ticket.isValid ? topics : null;
+    }),
     timers,
     random,
     logger: createNoopLogger(),
@@ -231,5 +237,5 @@ export function intrude(
 }
 
 export function stall(world: BroadcastWorld, at: number, ms: number): void {
-  world.timers.setTimeout(world.hub.hold(at), ms);
+  world.timers.setTimeout(world.hub.hold(at, ms), ms);
 }

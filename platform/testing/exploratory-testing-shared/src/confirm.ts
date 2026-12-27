@@ -22,27 +22,34 @@ export async function confirm(args: {
   readonly scenario: Scenario;
   readonly fingerprint: string | null;
   readonly attempts: number;
+  readonly original?: ScenarioOutcome;
   readonly limits: ExecutionLimits | null;
 }): Promise<Confirmation> {
-  const outcomes: ScenarioOutcome[] = [];
-  for (let attempt = 0; attempt < args.attempts; attempt++)
-    outcomes.push(
-      await replayScenario(args.target, args.scenario, args.limits)
+  let reference = args.original;
+  let digest = reference && executionDigest(reference);
+  let reproduced = 0;
+  let divergence: string | null = null;
+  for (let attempt = 0; attempt < args.attempts; attempt++) {
+    const outcome = await replayScenario(
+      args.target,
+      args.scenario,
+      args.limits
     );
-  const [first] = outcomes;
-  const different = outcomes.find(
-    (outcome) =>
-      first !== undefined && executionDigest(outcome) !== executionDigest(first)
-  );
+    if ((outcome.failure?.fingerprint ?? null) === args.fingerprint)
+      reproduced++;
+    if (divergence !== null) continue;
+    const actual = executionDigest(outcome);
+    if (reference === undefined) {
+      reference = outcome;
+      digest = actual;
+    } else if (actual !== digest) {
+      divergence = firstDivergence(reference, outcome);
+    }
+  }
   return {
     attempts: args.attempts,
-    reproduced: outcomes.filter(
-      ({ failure }) => (failure?.fingerprint ?? null) === args.fingerprint
-    ).length,
-    identical: different === undefined,
-    divergence:
-      first === undefined || different === undefined
-        ? null
-        : firstDivergence(first, different),
+    reproduced,
+    identical: divergence === null,
+    divergence,
   };
 }

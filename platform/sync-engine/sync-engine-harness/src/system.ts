@@ -5,9 +5,11 @@ import type {
   SystemDefinition,
   SystemInvariant,
 } from '@platform/deterministic-scenario-shared/system-definition';
+import { combineFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { observeTroubles } from './device-actions';
+import { watchDeviceFaults } from './device-faults';
 import { devicesBehind, RECOVERY, settleSync } from './device-recovery';
 import type { SyncParts } from './example-app-system';
 import { syncSystem } from './example-app-system';
@@ -238,7 +240,8 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     fault: 'process-restart',
     boundary: 'device process, right after a protocol step',
     level: 'harsh',
-    contract: 'A tab can close between saving, sending and hearing the answer.',
+    contract:
+      'A tab can close just before or after a local write commits, or between sending it and hearing the answer.',
   },
   restart: {
     fault: 'memory-loss',
@@ -332,6 +335,12 @@ export function syncDefinition(
     system: syncSystem(id, parts),
     overlapping: ['write', 'domain', 'server'],
     faults: FAULTS,
+    watchFaults: combineFaults<SyncWorld>(
+      watchDeviceFaults,
+      ({ runtime }) => runtime.kernel.faults.watchFaults(),
+      (world) =>
+        world.kit.network.watchFaults(clientIds(world), world.session.decisions)
+    ),
     invariants: [...FRAMEWORK, ...WRITES, ...RECOVERY],
     observe: observeSync,
     settle: settleSync,

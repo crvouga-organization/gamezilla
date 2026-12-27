@@ -1,5 +1,6 @@
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { readReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import type {
   ExecutionLimits,
   ScenarioTarget,
@@ -18,12 +19,13 @@ import type { ExplorationInput } from './exploration-input';
 import type { ExplorationProfile } from './exploration-profiles';
 import { EXPLORATION_PROFILES } from './exploration-profiles';
 import type { LaneReport, TargetReport } from './exploration-report';
-import { usableCorpus } from './usable-corpus';
+import { usableCorpus, usableRegressions } from './usable-corpus';
 
 export type LaneAssignment = {
   readonly lane: string;
   readonly group: string;
   readonly targets: readonly ScenarioTarget[];
+  readonly regressions?: readonly Scenario[];
   readonly candidates: readonly unknown[];
   readonly input: ExplorationInput;
   readonly runtime: string;
@@ -51,6 +53,8 @@ function targetReport(tally: TargetTally): TargetReport {
     idle: tally.idle,
     virtualMs: tally.virtualMs,
     elapsedMs: tally.elapsedMs,
+    searchMs: tally.searchMs,
+    faultSearch: { ...tally.faultSearch },
     schedules: tally.schedules,
     independentSchedules: tally.independentSchedules,
     determinismAudits: tally.determinismAudits,
@@ -180,6 +184,7 @@ export async function exploreLane(
     auditShare: profile.auditShare,
     schedulesPerBase: profile.schedulesPerBase,
     corpus: carried,
+    regressions: usableRegressions(assignment.regressions ?? [], targets),
     coverage: coverageOf(input),
     known: new Set([...input.known, ...fingerprintsOf(rechecked)]),
     budget: {

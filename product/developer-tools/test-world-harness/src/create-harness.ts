@@ -110,6 +110,7 @@ export type Harness = {
   readonly appBuilds: HarnessAppBuilds;
   setAccountReadyDelay(id: string, delayMs: number): void;
   setDeviceDataDelay(id: string, delayMs: number): void;
+  readonly onDeviceData: HarnessDeviceDataDelays['onRoundTrip'];
   damageDeviceData(id: string): void;
   unansweredServerRequests(): readonly string[];
   crash(id: string): void;

@@ -139,8 +139,9 @@ export async function restartClientImpl(
   if (k.clients.has(id)) {
     await crashClientImpl(k, id, { keepDb: preserve });
   }
-  if (k.failNextOpenClients.has(id)) {
-    k.failNextOpenClients.delete(id);
+  const failed = k.failNextOpenClients.delete(id);
+  k.faults.recorder.visit('failNextOpen', [id], failed);
+  if (failed) {
     throw new Error('harness: fail next open');
   }
   k.storagePressure.clear(id);

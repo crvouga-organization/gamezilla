@@ -1,5 +1,8 @@
 import type { ScenarioCatalog } from '@platform/regression-testing-harness/scenario-catalog';
-import { catalogConflicts } from '@platform/regression-testing-harness/scenario-catalog';
+import {
+  catalogConflicts,
+  faultsFor,
+} from '@platform/regression-testing-harness/scenario-catalog';
 import { committedParticipation } from './catalog-decisions';
 import { committedCatalog, committedCatalogs } from './catalog-files';
 import { participationProblems } from './participation';
@@ -46,6 +49,53 @@ export function brokenReferences(
   return [...new Set(missing)];
 }
 
+function ruleGaps(
+  id: string,
+  target: ScenarioCatalog['targets'][string],
+  invariants: ScenarioCatalog['invariants'],
+  injects: boolean
+) {
+  const problems: string[] = [];
+  for (const name of target.invariants)
+    if (invariants[name] === undefined)
+      problems.push(`${id} has no definition for ${name}`);
+  const proven = target.invariants.filter(
+    (name) => invariants[name]?.trust === 'proven'
+  );
+  if (proven.length === 0) problems.push(`${id} has no proven invariant`);
+  else if (
+    injects &&
+    !proven.some((name) => invariants[name]?.timing === 'settled')
+  )
+    problems.push(`${id} needs a proven settled invariant after faults`);
+  return problems;
+}
+
+export function targetGaps({
+  targets,
+  faults,
+  invariants,
+}: ScenarioCatalog): readonly string[] {
+  return Object.entries(targets).flatMap(([id, target]) => {
+    const problems: string[] = [];
+    const specs = faultsFor(id, target.faults, faults);
+    const injects = target.faults.length > 0 || target.networks.length > 0;
+    if (target.mechanisms.includes('fault-injection') !== injects)
+      problems.push(
+        `${id} fault-injection must match its declared faults and networks`
+      );
+    for (const name of target.faults) {
+      if (
+        !target.actions.includes(name) ||
+        specs.filter(({ action }) => action === name).length !== 1
+      )
+        problems.push(`${id} needs one fault definition for action ${name}`);
+    }
+    problems.push(...ruleGaps(id, target, invariants, injects));
+    return problems;
+  });
+}
+
 function missingCatalogs(): readonly string[] {
   const homes = new Set(SCENARIO_GROUPS.map(({ home }) => home));
   return [
@@ -65,6 +115,7 @@ export function catalogGaps(): readonly string[] {
   return [
     ...missingCatalogs(),
     ...catalogConflicts(catalogs),
+    ...catalogs.flatMap(targetGaps),
     ...brokenReferences(catalogs, facts.exists),
     ...participationProblems(committedParticipation(), facts, catalogs),
   ];

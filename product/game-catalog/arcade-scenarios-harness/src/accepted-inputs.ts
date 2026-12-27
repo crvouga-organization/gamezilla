@@ -5,6 +5,16 @@ import type {
 
 export type QueuedInput = SimulationInput<number>;
 
+export function acknowledgesEveryPlayer(
+  acknowledged: Readonly<Record<string, number>>,
+  expected: ReadonlyMap<string, number>
+): boolean {
+  if (Object.keys(acknowledged).length !== expected.size) return false;
+  for (const [player, sequence] of expected)
+    if (acknowledged[player] !== sequence) return false;
+  return true;
+}
+
 export type Refusal = Extract<
   SimulationInputResult,
   { readonly accepted: false }

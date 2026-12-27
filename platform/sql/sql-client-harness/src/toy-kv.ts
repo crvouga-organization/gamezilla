@@ -34,11 +34,9 @@ export async function migrateToyKv(
   const previous = await readUserVersion(client);
   if (Math.floor(previous / VERSION_STRIDE) < epoch) {
     await client.run(raw('DROP TABLE IF EXISTS toy_kv'));
-    state.expected.clear();
   }
   await reconcileSqliteSchema(client, toyKvSchema);
   await client.run(raw(`PRAGMA user_version = ${epoch * VERSION_STRIDE + 1}`));
-  state.appliedEpoch = epoch;
 }
 
 export async function readToyRows(

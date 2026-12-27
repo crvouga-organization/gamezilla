@@ -1,18 +1,29 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { assert } from '@platform/assert-shared/singleton';
 import { scheduleOn } from '@platform/storage-scenarios-harness/postgres-cluster';
+import {
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { createRuntime } from 'emulates/s3';
+import {
+  createRequestRecorder,
+  REQUEST_LOSSES,
+  type RequestRecorder,
+  requestChoice,
+} from './request-faults';
 
 export const BUCKET = 'shop-bucket';
 export const CREDENTIAL = 'fixture';
 
-export type ObjectTrouble =
-  | 'request-lost'
-  | 'answer-lost'
-  | 'busy'
-  | 'short-page'
-  | 'body-breaks-off';
+const REQUEST_FAULTS = [...REQUEST_LOSSES, 'storeIsBusy'] as const;
+export const OBJECT_TROUBLES = [
+  ...REQUEST_FAULTS,
+  'pageIsShort',
+  'bodyBreaksOff',
+] as const;
+export type ObjectTrouble = (typeof OBJECT_TROUBLES)[number];
 
 export type Call = { readonly user: number; troubles: number };
 
@@ -24,19 +35,14 @@ type Fetch = (
 export type ObjectNetwork = {
   readonly perform: (call: Call, body: () => Promise<void>) => void;
   readonly fetch: Fetch;
-  readonly arm: (user: number, trouble: ObjectTrouble) => void;
+  readonly arm: (user: number, trouble: ObjectTrouble, at?: number) => void;
+  readonly watchFaults: () => ReturnType<FaultRecorder['watch']>;
   readonly calm: () => void;
 };
 
-function isListing(request: Request): boolean {
-  return new URL(request.url).searchParams.has('list-type');
-}
-
-function canHit(trouble: ObjectTrouble, request: Request): boolean {
-  if (trouble === 'short-page') return isListing(request);
-  if (trouble === 'body-breaks-off')
-    return request.method === 'GET' && !isListing(request);
-  return true;
+function responseFault(request: Request) {
+  if (new URL(request.url).searchParams.has('list-type')) return 'pageIsShort';
+  return request.method === 'GET' ? 'bodyBreaksOff' : null;
 }
 
 function shortened(request: Request): Request {
@@ -45,7 +51,10 @@ function shortened(request: Request): Request {
   return new Request(url, { method: request.method, headers: request.headers });
 }
 
-async function brokenOff(response: Response): Promise<Response> {
+async function brokenOff(
+  response: Response,
+  fire: () => void
+): Promise<Response> {
   const bytes = await response.bytes();
   const arrived = bytes.slice(0, Math.floor(bytes.byteLength / 2));
   const parts = [arrived];
@@ -53,8 +62,11 @@ async function brokenOff(response: Response): Promise<Response> {
     new ReadableStream<Uint8Array>({
       pull: (controller) => {
         const part = parts.pop();
-        if (part === undefined) controller.error(new TypeError('terminated'));
-        else controller.enqueue(part);
+        if (part !== undefined) controller.enqueue(part);
+        else {
+          fire();
+          controller.error(new TypeError('terminated'));
+        }
       },
     }),
     { status: response.status, headers: response.headers }
@@ -66,26 +78,97 @@ const BUSY =
 
 type Service = (request: Request) => Promise<Response>;
 
+type Slot = ReturnType<typeof createFaultSlot<ObjectTrouble>>;
+
+async function hasMoreKeys(response: Response, limited: boolean) {
+  const page = await response.clone().text();
+  if (limited) return page.includes('<IsTruncated>true</IsTruncated>');
+  return Number(/<KeyCount>(\d+)<\/KeyCount>/.exec(page)?.[1] ?? 0) > 1;
+}
+
+function intercept(
+  recorder: RequestRecorder,
+  slot: Slot,
+  call: Call,
+  request: Request
+) {
+  const { user } = call;
+  const extra = responseFault(request);
+  const pending = slot.pending();
+  const available = recorder.visitCaller(user, pending !== null);
+  if (available)
+    slot.offer(
+      `request-${String(user)}`,
+      REQUEST_FAULTS.map((action) => ({
+        ...requestChoice(action),
+        args: [user],
+      }))
+    );
+  const position =
+    available && extra ? recorder.count(`${extra}-${String(user)}`) : undefined;
+  const taken = slot.take(
+    pending === extra ||
+      (pending !== 'pageIsShort' && pending !== 'bodyBreaksOff')
+  );
+  return {
+    trouble: taken?.value,
+    fire() {
+      if (taken && taken.value !== 'pageIsShort') call.troubles++;
+      taken?.fire();
+    },
+    async inspect(response: Response) {
+      if (!response.ok || !extra || !recorder.active()) return;
+      if (extra === 'pageIsShort') {
+        const limited = taken?.value === extra;
+        if (!(await hasMoreKeys(response, limited))) return;
+        if (limited) taken.fire();
+      }
+      if (position !== undefined)
+        recorder.visit(
+          extra,
+          position === 1 ? [user] : [user, position],
+          false
+        );
+    },
+  };
+}
+
 async function answerOf(
   service: Service,
   request: Request,
-  trouble: ObjectTrouble | null
+  { trouble, fire, inspect }: ReturnType<typeof intercept>
 ): Promise<Response | null> {
-  if (trouble === 'request-lost') return null;
-  if (trouble === 'busy') return new Response(BUSY, { status: 503 });
+  if (trouble === 'requestIsLost' || trouble === 'storeIsBusy') {
+    fire();
+    return trouble === 'storeIsBusy'
+      ? new Response(BUSY, { status: 503 })
+      : null;
+  }
   const response = await service(
-    trouble === 'short-page' ? shortened(request) : request
+    trouble === 'pageIsShort' ? shortened(request) : request
   );
-  if (trouble === 'answer-lost') return null;
-  return trouble === 'body-breaks-off' && response.ok
-    ? brokenOff(response)
+  if (trouble === 'answerIsLost') {
+    fire();
+    return null;
+  }
+  await inspect(response);
+  return trouble === 'bodyBreaksOff' && response.ok
+    ? brokenOff(response, fire)
     : response;
 }
 
 export function createObjectNetwork(session: Session): ObjectNetwork {
   const schedule = scheduleOn(session);
   const calls = new AsyncLocalStorage<Call>();
-  const armed = new Map<number, ObjectTrouble>();
+  const recorder = createRequestRecorder();
+  const slots = new Map<number, Slot>();
+  const forUser = (user: number): Slot => {
+    const current = slots.get(user);
+    if (current) return current;
+    const slot = createFaultSlot<ObjectTrouble>(recorder);
+    slots.set(user, slot);
+    return slot;
+  };
   const { now } = session.ports.clock;
   const runtime = createRuntime({
     clock: { now },
@@ -93,13 +176,6 @@ export function createObjectNetwork(session: Session): ObjectNetwork {
     buckets: [BUCKET],
     credentials: { [CREDENTIAL]: CREDENTIAL },
   });
-  const take = (call: Call, request: Request): ObjectTrouble | null => {
-    const trouble = armed.get(call.user);
-    if (trouble === undefined || !canHit(trouble, request)) return null;
-    armed.delete(call.user);
-    if (trouble !== 'short-page') call.troubles += 1;
-    return trouble;
-  };
   return {
     perform: (call, body) =>
       schedule(() => {
@@ -115,15 +191,21 @@ export function createObjectNetwork(session: Session): ObjectNetwork {
         else answer.resolve(response);
       };
       schedule(() => {
-        void answerOf(runtime.fetch, request, take(call, request)).then(
-          (response) => schedule(() => deliver(response))
-        );
+        void answerOf(
+          runtime.fetch,
+          request,
+          intercept(recorder, forUser(call.user), call, request)
+        ).then((response) => schedule(() => deliver(response)));
       });
       return answer.promise;
     },
-    arm: (user, trouble) => {
-      armed.set(user, trouble);
-    },
-    calm: () => armed.clear(),
+    arm: (user, action, at) =>
+      forUser(user).expect(
+        action,
+        { ...requestChoice(action), args: [user] },
+        at
+      ),
+    watchFaults: () => recorder.watch(...OBJECT_TROUBLES),
+    calm: () => slots.clear(),
   };
 }

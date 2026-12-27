@@ -1,7 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { CreateId, Random } from '@platform/uuid-shared/create-id';
-import type { DecisionLog, DecisionPlan } from './decisions';
+import type { DecisionLog, DecisionPlan, Decisions } from './decisions';
 import type {
   Deliver,
   EndpointId,
@@ -50,6 +50,8 @@ export type Session<P extends Ports = Ports> = {
   readonly trace?: TraceRecorder;
   readonly caps: ReadonlySet<Capability>;
   readonly decisions: () => DecisionLog;
+  readonly resumeSampling?: Decisions['resumeSampling'];
+  readonly withSeededNetwork?: Decisions['withSeededNetwork'];
   readonly fork: (name: string) => Session<P>;
   readonly dispose: () => Promise<void>;
   readonly waitForIdle: () => Promise<void>;

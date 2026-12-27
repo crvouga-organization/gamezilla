@@ -36,7 +36,7 @@ const onArea =
     };
   };
 
-const onLocks =
+export const onLocks =
   (change: Change) =>
   (globals: BrowserGlobals): BrowserGlobals => {
     const { navigator } = globals;
@@ -99,7 +99,7 @@ const deafOnceLeft = (globals: BrowserGlobals): BrowserGlobals => {
   )(globals);
 };
 
-const forDeviceLocks =
+export const forDeviceLocks =
   (instead: Change): Change =>
   (request) => {
     const other = instead(request);

@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { asKeyword } from '@platform/keyword-shared/keyword';
 import type { Message } from '@platform/message-shared/message';
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import type {
@@ -76,4 +77,13 @@ export function openRoom(
       state,
     audience: (event) => (fault.audience ?? module.audience)?.(event) ?? null,
   };
+}
+
+export function reread(state: RoomState): RoomState {
+  const stored = JSON.stringify(state);
+  const read: unknown = JSON.parse(stored);
+  const next: RoomState = {};
+  for (const [key, value] of Object.entries(read ?? {}))
+    next[asKeyword(key)] = value;
+  return next;
 }

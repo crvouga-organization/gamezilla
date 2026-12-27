@@ -1,4 +1,6 @@
 import { present } from '@platform/assert-shared/present';
+import { createFaultSlot } from '@platform/test-runtime-shared/fault-sites';
+import { LATE_BY_MS } from '@product/command-server-harness/command-faults';
 import type {
   Command,
   Reply,
@@ -37,7 +39,11 @@ export type Devices = {
       readonly action: string;
     }
   ) => void;
-  readonly expect: (device: Device, trouble: RequestTrouble) => void;
+  readonly expect: (
+    device: Device,
+    trouble: RequestTrouble,
+    at?: number
+  ) => void;
   readonly expected: (device: Device) => RequestTrouble['kind'] | null;
   readonly isOnline: (device: Device) => boolean;
   readonly disconnect: (device: Device) => void;
@@ -49,7 +55,7 @@ type Line = {
   readonly device: Device;
   online: boolean;
   connections: number;
-  trouble: RequestTrouble | null;
+  readonly trouble: ReturnType<typeof createFaultSlot<RequestTrouble>>;
   tail: Promise<void>;
   seq: number;
   back: (() => void)[];
@@ -57,7 +63,14 @@ type Line = {
 
 type Ports = Pick<
   ServerWithRooms<MatchServices>,
-  'session' | 'travel' | 'background' | 'db' | 'server' | 'rooms' | 'parts'
+  | 'session'
+  | 'faults'
+  | 'travel'
+  | 'background'
+  | 'db'
+  | 'server'
+  | 'rooms'
+  | 'parts'
 > & { readonly ledger: MatchLedger };
 
 const MOST_ATTEMPTS = 40;
@@ -97,27 +110,71 @@ async function arriveAgain(
     ledger.answered(id, reply);
 }
 
+const REQUEST_ACTIONS = {
+  'request is lost': 'nextRequestIsLost',
+  'answer is lost': 'nextAnswerIsLost',
+  'connection breaks after the answer': 'connectionBreaksAfterNextAnswer',
+  'request is late': 'nextRequestIsLate',
+  'request arrives again': 'nextRequestArrivesAgain',
+} as const;
+
+function choiceFor(device: string, trouble: RequestTrouble) {
+  return {
+    action: REQUEST_ACTIONS[trouble.kind],
+    args: 'ms' in trouble ? [device, trouble.ms] : [device],
+    ...(trouble.kind === 'answer is lost' && { phase: 'before-ack' as const }),
+  };
+}
+
+function requestFault({ device: { id }, trouble }: Line) {
+  if (!trouble.pending())
+    trouble.offer(id, [
+      choiceFor(id, { kind: 'request is lost' }),
+      choiceFor(id, { kind: 'answer is lost' }),
+      choiceFor(id, { kind: 'connection breaks after the answer' }),
+      ...LATE_BY_MS.flatMap((ms) => [
+        choiceFor(id, { kind: 'request is late', ms }),
+        choiceFor(id, { kind: 'request arrives again', ms }),
+      ]),
+    ]);
+  return trouble.take();
+}
+
 async function attempt(
   ports: Ports,
   line: Line,
   sending: Sending
 ): Promise<Reply> {
   const { travel, background } = ports;
-  const { trouble, connections } = line;
-  line.trouble = null;
+  const { connections } = line;
+  const trouble = requestFault(line);
   await travel.turn();
-  if (trouble?.kind === 'request is lost') return LOST;
-  if (trouble?.kind === 'request is late') await travel.wait(trouble.ms);
-  if (trouble?.kind === 'request arrives again')
-    background.start(arriveAgain(ports, sending, trouble.ms));
+  if (trouble?.value.kind === 'request is lost') {
+    trouble.fire();
+    return LOST;
+  }
+  if (trouble?.value.kind === 'request is late') {
+    trouble.fire();
+    await travel.wait(trouble.value.ms);
+  }
+  if (trouble?.value.kind === 'request arrives again') {
+    background.start(arriveAgain(ports, sending, trouble.value.ms));
+    trouble.fire();
+  }
   const reply = await sending.arrive();
   await travel.turn();
-  if (!line.online || trouble?.kind === 'answer is lost') return LOST;
+  if (!line.online) return LOST;
+  if (trouble?.value.kind === 'answer is lost') {
+    trouble.fire();
+    return LOST;
+  }
   if (
-    trouble?.kind === 'connection breaks after the answer' &&
+    trouble?.value.kind === 'connection breaks after the answer' &&
     line.connections === connections
-  )
+  ) {
     line.online = false;
+    trouble.fire();
+  }
   return reply;
 }
 
@@ -190,7 +247,7 @@ async function arriveInRoom(
   return replies[0] ?? { kind: 'failed', error: 'the room does not answer' };
 }
 
-function openLines(): ReadonlyMap<string, Line> {
+function openLines(faults: Ports['faults']): ReadonlyMap<string, Line> {
   return new Map(
     DEVICES.map((device) => [
       device.id,
@@ -198,7 +255,7 @@ function openLines(): ReadonlyMap<string, Line> {
         device,
         online: true,
         connections: 0,
-        trouble: null,
+        trouble: createFaultSlot<RequestTrouble>(faults),
         tail: Promise.resolve(),
         seq: 0,
         back: [],
@@ -313,17 +370,17 @@ function movingInRoom(
 }
 
 export function createDevices(ports: Ports): Devices {
-  const lines = openLines();
+  const lines = openLines(ports.faults);
   const lineOf: LineOf = ({ id }) => present(lines.get(id), id);
   const ask = asker(ports);
   const command = commanding(ports, lineOf, ask);
   return {
     command,
     moveInRoom: movingInRoom(ports, lineOf, { ask, command }),
-    expect: (device, trouble) => {
-      lineOf(device).trouble = trouble;
+    expect: (device, trouble, at) => {
+      lineOf(device).trouble.expect(trouble, choiceFor(device.id, trouble), at);
     },
-    expected: (device) => lineOf(device).trouble?.kind ?? null,
+    expected: (device) => lineOf(device).trouble.pending()?.kind ?? null,
     isOnline: (device) => lineOf(device).online,
     disconnect: (device) => {
       lineOf(device).online = false;
@@ -335,7 +392,7 @@ export function createDevices(ports: Ports): Devices {
       for (const resolve of line.back.splice(0)) resolve();
     },
     calm: () => {
-      for (const line of lines.values()) line.trouble = null;
+      for (const line of lines.values()) line.trouble.calm();
     },
   };
 }

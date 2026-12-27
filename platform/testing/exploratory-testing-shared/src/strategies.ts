@@ -1,8 +1,12 @@
+import type { FaultSearch } from '@platform/deterministic-scenario-shared/fault-exploration';
 import { performedFeature } from '@platform/deterministic-scenario-shared/features';
+import { deliveryChanges } from '@platform/deterministic-scenario-shared/network-exploration';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
 import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { FaultLevel } from '@platform/deterministic-scenario-shared/taxonomy';
 import { FAULT_LEVELS } from '@platform/deterministic-scenario-shared/taxonomy';
+import { FAULT_PHASES } from '@platform/test-runtime-shared/fault-sites';
 import type { Rng } from '@platform/test-runtime-shared/rng';
 
 export const EXPLORATION_STRATEGIES = [
@@ -30,6 +34,7 @@ export type ExplorationPlan = {
   readonly schedule: 'seeded' | 'first';
   readonly boundary: boolean;
   readonly base: Scenario | null;
+  readonly regression?: boolean;
 };
 
 export type ExplorationInputs = {
@@ -41,7 +46,7 @@ export type ExplorationInputs = {
 
 type Shape = Omit<
   ExplorationPlan,
-  'strategy' | 'maxSteps' | 'weights' | 'base'
+  'strategy' | 'maxSteps' | 'weights' | 'base' | 'regression'
 > & {
   readonly length: number;
   readonly muted: number;
@@ -95,7 +100,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
   },
   faults: {
     length: 1,
-    muted: 0.3,
+    muted: 0,
     guided: 0.6,
     together: 0.1,
     faults: 'extreme',
@@ -192,4 +197,110 @@ export function planExploration(
     weights: actionWeights(strategy, SHAPES[strategy], inputs),
     base: strategy === 'mutation' ? corpusCase(inputs) : null,
   };
+}
+
+type Actions = {
+  readonly actions: readonly string[];
+  readonly faults: readonly string[];
+  readonly networks: readonly string[];
+};
+
+export function faultCoverage(
+  { actions, faults, networks }: Actions,
+  has: (feature: string) => boolean
+) {
+  const work = actions.filter((name) => !faults.includes(name));
+  const missing: string[] = [];
+  const withoutWork: string[] = [];
+  let pairs = 0;
+  for (const fault of faults) {
+    if (!has(performedFeature(fault))) {
+      missing.push(fault);
+      continue;
+    }
+    const reached = work.filter((name) => has(`pair:${fault}>${name}`));
+    if (reached.length === 0) withoutWork.push(fault);
+    pairs += reached.length;
+  }
+  const phases = faults
+    .flatMap((name) => FAULT_PHASES.map((phase) => `${name}@${phase}`))
+    .filter((key) => has(`site:${key}`));
+  const monitored = faults.filter((name) => has(`watch:${name}`));
+  const reached = monitored.filter((name) => has(`site:${name}`));
+  const delivery = networks.length ? ['network'] : [];
+  const fired = reached.filter((name) => has(`fired:${name}`));
+  return {
+    missing,
+    withoutWork,
+    pairs,
+    phases,
+    unsweptPhases: phases.filter((key) => !has(`swept:${key}`)),
+    uncheckedRecovery: [...reached, ...phases, ...delivery].filter(
+      (key) => has(`swept:${key}`) && !has(`recovered:${key}`)
+    ),
+    unmonitored: faults.filter((name) => !monitored.includes(name)),
+    unreached: monitored.filter((name) => !reached.includes(name)),
+    notFired: reached.filter((name) => !has(`fired:${name}`)),
+    unswept: [...fired, ...delivery].filter((name) => !has(`swept:${name}`)),
+    fired,
+  };
+}
+
+export type SearchBase = {
+  readonly base: ScenarioOutcome;
+  readonly only?: string;
+  readonly phase?: FaultSearch['phase'];
+};
+
+function* offeredBy(
+  base: ScenarioOutcome,
+  faults: ReadonlySet<string>,
+  network: ScenarioTarget | undefined
+) {
+  for (const entry of base.timeline) {
+    for (const [only, sites] of Object.entries(entry.sites ?? {})) {
+      if (!faults.has(only)) continue;
+      for (const { phase } of sites.filter((site) => !site.fired))
+        yield { base, only, phase };
+    }
+  }
+  if (network && deliveryChanges(network, base).length)
+    yield { base, only: 'network', phase: undefined };
+}
+
+export function targetOffers(
+  bases: readonly ScenarioOutcome[],
+  faults: ReadonlySet<string>,
+  covered: ReadonlyMap<string, number>,
+  {
+    perBase,
+    maxBases,
+    network,
+  }: {
+    perBase: number;
+    maxBases: number;
+    network?: ScenarioTarget;
+  }
+) {
+  const pending: SearchBase[] = [];
+  const selected = new Set<string>();
+  const seen = (key: string) => covered.has(key) || selected.has(key);
+  let used = 0;
+  for (const base of bases.toSorted(
+    (a, b) => a.timeline.length - b.timeline.length
+  )) {
+    if (used >= maxBases) break;
+    let attempts = 0;
+    const delivery = seen('swept:network') ? undefined : network;
+    for (const offer of offeredBy(base, faults, delivery)) {
+      const { only, phase } = offer;
+      const key = phase ? `swept:${only}@${phase}` : `swept:${only}`;
+      if (seen(key)) continue;
+      pending.push(offer);
+      selected.add(key);
+      if (++attempts >= perBase) break;
+    }
+    if (attempts) used++;
+  }
+  return pending;
 }

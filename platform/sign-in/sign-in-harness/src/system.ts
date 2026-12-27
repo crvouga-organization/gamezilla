@@ -4,16 +4,23 @@ import type {
   ScenarioStep,
 } from '@platform/deterministic-scenario-shared/scenario';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
-import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import {
+  combineFaults,
+  directFaults,
+  type SystemDefinition,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { isServerStop } from '@platform/sql-client-harness/server-trouble';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { OVERLAPPING_SIGN_IN, SIGN_IN_ACTIONS } from './sign-in-actions';
+import { CLOCK_OFFSETS } from './sign-in-events';
 import { SIGN_IN_INVARIANTS } from './sign-in-invariants';
+import { appleIsUsed, hasStarted } from './sign-in-moments';
 import { recover } from './sign-in-recovery';
 import type { SignInArgs, SignInParts, SignInWorld } from './sign-in-world';
 import { lookAround, startSignIn } from './sign-in-world';
@@ -82,9 +89,61 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     boundary: 'the server, between any two database statements',
     level: 'harsh',
     contract:
-      'A worker can be stopped at any await; its open transaction is rolled back and its memory is gone.',
+      'A stop rolls back an open transaction. A committed transaction survives even if the worker stops before it answers.',
   },
 };
+
+const watchFaults = combineFaults<SignInWorld>(
+  directFaults((world) => {
+    const { clients, devices, notices, store, trouble } = world;
+    const actors = [...clients.values()];
+    const started = hasStarted(world);
+    const clocks = [...devices].map(([device, { clock }]) => ({
+      device,
+      aheadMs: clock.aheadMs,
+    }));
+    return {
+      setOnline: {
+        choices: actors.map(({ id, online }) => [
+          { clientId: id, online: !online },
+        ]),
+        evidence: actors.filter(({ online }) => online).length,
+      },
+      appRestarts: {
+        choices: started ? actors.map(({ id }) => [id]) : [],
+        evidence: trouble.restarts,
+      },
+      wrongClock: {
+        choices: started
+          ? clocks.flatMap(({ device, aheadMs: current }) =>
+              CLOCK_OFFSETS.filter((offset) => offset !== current).map(
+                (aheadMs) => [{ device, aheadMs }]
+              )
+            )
+          : [],
+        evidence: clocks.map(({ aheadMs }) => aheadMs).join(','),
+      },
+      appleHoldsNotices: {
+        choices: appleIsUsed(world) ? [[!notices.holds()]] : [],
+        evidence: notices.holds(),
+      },
+      appleDeliversLate: {
+        choices: notices.waiting.length,
+        evidence: notices.deliveries(),
+      },
+      appleRepeats: {
+        choices: notices.sent.length,
+        evidence: notices.deliveries(),
+      },
+      mailWorks: {
+        choices: [[!store.mail.available]],
+        evidence: store.mail.available,
+      },
+    };
+  }),
+  ({ faults }) =>
+    faults.watch('requestTrouble', 'serverStops', 'setProviderFault')
+);
 
 const START_MS = 1_700_000_000_000;
 
@@ -136,7 +195,6 @@ function isWholeFrom(least: number): (value: unknown) => boolean {
 const RANGES: Readonly<Record<string, (value: unknown) => boolean>> = {
   timePasses: isWholeFrom(1),
   answersLater: isWholeFrom(1),
-  serverStops: isWholeFrom(1),
   appleDeliversLate: isWholeFrom(0),
   appleRepeats: isWholeFrom(0),
   requestTrouble: (value) =>
@@ -147,6 +205,7 @@ const RANGES: Readonly<Record<string, (value: unknown) => boolean>> = {
 };
 
 function isSignInStep({ action, args }: ScenarioStep): boolean {
+  if (action === 'serverStops') return isServerStop(args);
   return RANGES[action]?.(args[0]) ?? true;
 }
 
@@ -193,6 +252,7 @@ export function signInDefinition(
       'The real server routes and the real client run against emulated Google, Apple and mail. The database runs transactions one after another, so conflicts between two overlapping PostgreSQL transactions are left out, and so are browsers and the link from a sign-in to a player account.',
     system,
     accepts: isSignInStep,
+    watchFaults,
     overlapping: OVERLAPPING_SIGN_IN.filter(happens),
     faults: Object.fromEntries(
       Object.entries(FAULTS).filter(([name]) => happens(name))

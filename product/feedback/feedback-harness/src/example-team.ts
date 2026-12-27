@@ -1,6 +1,7 @@
 import type { Clock } from '@platform/clock-shared/types';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { FaultSites } from '@platform/test-runtime-shared/fault-sites';
 import { createBugReportHttpApp } from '@product/feedback-server/bug-report-http-app';
 import { GitHubBugReportRecords } from '@product/feedback-server/github-bug-report-records';
 import { objectStoreBugReportAttachments } from '@product/feedback-server/object-store-bug-reports';
@@ -136,15 +137,56 @@ function createServer(clock: Clock, records: BugReportRecords) {
   });
 }
 
+function createIssueTracker(clock: Clock) {
+  let issuePosts = 0;
+  const gitHub = createRuntime({ clock: serviceClock(clock), seed: 1 });
+  const listOfWork: HttpClient = {
+    fetch: (input, init) => {
+      const request = new Request(input, init);
+      if (
+        request.method === 'POST' &&
+        request.url === `${GITHUB}/repos/${REPOSITORY}/issues`
+      )
+        issuePosts++;
+      return gitHub.fetch(request);
+    },
+  };
+  return {
+    listOfWork,
+    watchRefusals() {
+      const before = gitHub.faults.get(OUTAGE)?.hits;
+      const posts = issuePosts;
+      return (): FaultSites => {
+        const hits = gitHub.faults.get(OUTAGE)?.hits;
+        const fired = (hits ?? 0) > (before ?? 0);
+        const eligible =
+          before === undefined && hits === undefined && issuePosts > posts;
+        return {
+          teamStopsReceiving:
+            fired || eligible ? [{ args: [], fired, placement: 'before' }] : [],
+        };
+      };
+    },
+    setReceiving(next: boolean): void {
+      if (next) gitHub.faults.remove(OUTAGE);
+      else
+        gitHub.faults.add({
+          id: OUTAGE,
+          method: 'POST',
+          status: 503,
+          body: 'Unavailable',
+        });
+    },
+  };
+}
+
 export type ConfigureRecords = (records: BugReportRecords) => BugReportRecords;
 
 export function createExampleTeam(clock: Clock, configure?: ConfigureRecords) {
   const reports = new Map<string, BugReport>();
   let lastSent: (() => Promise<Response>) | null = null;
-  const gitHub = createRuntime({ clock: serviceClock(clock), seed: 1 });
-  const listOfWork: HttpClient = {
-    fetch: (input, init) => gitHub.fetch(new Request(input, init)),
-  };
+  let retries = 0;
+  const { listOfWork, watchRefusals, setReceiving } = createIssueTracker(clock);
   const repositoryMade = makeRepository(listOfWork);
   const records = createRecords(
     createWriter(listOfWork),
@@ -161,6 +203,10 @@ export function createExampleTeam(clock: Clock, configure?: ConfigureRecords) {
   };
   return {
     http,
+    canRetry: () => lastSent !== null,
+    retries: () => retries,
+    watchRefusals,
+    setReceiving,
     async received(): Promise<readonly ReceivedBugReport[]> {
       await repositoryMade;
       return (await listAllIssues(listOfWork)).map((issue) => ({
@@ -171,17 +217,9 @@ export function createExampleTeam(clock: Clock, configure?: ConfigureRecords) {
       }));
     },
     async receiveAgain(): Promise<void> {
-      await lastSent?.();
-    },
-    setReceiving(next: boolean): void {
-      if (next) gitHub.faults.remove(OUTAGE);
-      else
-        gitHub.faults.add({
-          id: OUTAGE,
-          method: 'POST',
-          status: 503,
-          body: 'Unavailable',
-        });
+      if (!lastSent) return;
+      await lastSent();
+      retries++;
     },
   };
 }

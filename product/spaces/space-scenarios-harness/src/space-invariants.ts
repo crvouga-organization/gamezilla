@@ -179,8 +179,8 @@ const DEPARTURES: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the connections people opened while they were members',
     severity: 'high',
     evidence: 'the people who are out and still connected as members',
-    basis: 'product/spaces/specs/space-disconnect-reconnect.feature',
-    trust: 'provisional',
+    basis: 'product/spaces/space-scenarios-harness/tests/room-delivery.test.ts',
+    trust: 'proven',
     ...holds('somebody who is out is still connected', ({ record }, now) =>
       peopleWho(
         (person) =>
@@ -198,9 +198,8 @@ const DEPARTURES: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the departures in the log of the room',
     severity: 'medium',
     evidence: 'the people, how often they left and how often it was told',
-    basis:
-      'product/spaces/spaces-harness/tests/space-membership-delivery.test.ts',
-    trust: 'provisional',
+    basis: 'product/spaces/space-scenarios-harness/tests/room-delivery.test.ts',
+    trust: 'proven',
     ...holds('a departure was told again', ({ record }, { departuresTold }) =>
       peopleWho(
         (person) => (departuresTold[person] ?? 0) > record.departuresOf(person),
@@ -244,8 +243,8 @@ const RECOVERY: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'the changes that still wait after recovery',
     severity: 'critical',
     evidence: 'the changes that still wait',
-    basis: 'product/app-shell/specs/background-work.openslo.yaml',
-    trust: 'provisional',
+    basis: 'product/spaces/space-scenarios-harness/tests/room-delivery.test.ts',
+    trust: 'proven',
     ...holds('a change never arrives', (_world, { undelivered }) =>
       undelivered.size === 0 ? null : [...undelivered].join(', ')
     ),

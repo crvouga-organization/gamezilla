@@ -19,7 +19,7 @@ import {
   performedFeature,
   stepFeatures,
 } from './features';
-import type { TimelineEntry } from './outcome';
+import type { Deadlines, TimelineEntry } from './outcome';
 import type { ScenarioSetup, ScenarioStep } from './scenario';
 import type { ScenarioProbe, SystemCatalog } from './system-definition';
 import { commandsOf, ELAPSE, overlapping, TOGETHER } from './system-definition';
@@ -33,6 +33,7 @@ export type SystemSession<S> = {
   readonly probe: ScenarioProbe<S>;
   readonly steps: ScenarioStep[];
   readonly timeline: TimelineEntry[];
+  readonly deadlines: Deadlines[];
   readonly features: Set<string>;
   readonly checks: Map<string, number>;
   readonly unsupported: ReadonlyMap<string, string>;
@@ -117,7 +118,8 @@ async function initializeSession<S>(
   const timeline: TimelineEntry[] = [];
   const { clock } = handle.internal.session.ports;
   const openedAt = clock.now();
-  return {
+  const session: SystemSession<S> = {
+    deadlines: [],
     catalog,
     setup,
     handle,
@@ -136,6 +138,23 @@ async function initializeSession<S>(
     tally: { skipped: 0, idle: 0 },
     memory: { state: abstractState(observed), observed },
   };
+  noteDeadlines(session);
+  return session;
+}
+
+function noteDeadlines<S>({
+  catalog,
+  handle,
+  setup,
+  timeline,
+  deadlines,
+}: SystemSession<S>) {
+  const { elapse } = catalog.definition;
+  if (!elapse || setup.fidelity !== 'in-process') return;
+  const delaysMs = handle.internal.session.scheduler.underlying.futureDelays(
+    elapse.maxMs
+  );
+  if (delaysMs.length) deadlines.push({ at: timeline.length, delaysMs });
 }
 
 async function isEnabled<S>(
@@ -211,7 +230,13 @@ function branchesEnabled<S>(
   return generating(`checking ${step.action}`, async () => {
     if (step.action === ELAPSE) return true;
     const steps = commandsOf(step);
-    for (const { action: name } of steps) {
+    for (const command of steps) {
+      const { action: name } = command;
+      if (
+        session.catalog.definition.enabled?.(session.probe.surface, command) ===
+        false
+      )
+        return false;
       const action = session.catalog.actions.get(name);
       if (action === undefined)
         throw new Error(`${session.catalog.definition.id} has no ${name}`);
@@ -292,12 +317,19 @@ export async function takeStep<S>(
   const started = progressOf(decisions());
   const previous = session.steps.at(-1)?.action ?? null;
   session.steps.push(step);
+  const finish = session.catalog.definition.watchFaults?.(
+    session.probe.surface,
+    step,
+    session.steps.length === 1
+  );
   await performStep(session, step);
+  const sites = finish?.();
   const observed = await observeSystem(session);
   const after = abstractState(observed);
   const before = session.memory.state;
   const changed = changedKeys(before, after);
   session.timeline.push({
+    ...(sites === undefined ? {} : { sites }),
     step: session.timeline.length,
     action: step.action,
     args: step.args,
@@ -319,5 +351,6 @@ export async function takeStep<S>(
   session.memory.state = after;
   session.memory.observed = observed;
   await checkInvariants(session, 'step');
+  noteDeadlines(session);
   return true;
 }

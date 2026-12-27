@@ -1,6 +1,7 @@
-import type {
-  ScenarioProbe,
-  SystemInvariant,
+import {
+  directFaults,
+  type ScenarioProbe,
+  type SystemInvariant,
 } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
@@ -132,6 +133,9 @@ export function tallyTarget(defect: Defect | null): ScenarioTarget {
     overlapping: ['add'],
     accepts: ({ action, args: [, by] }) =>
       action !== 'add' || (typeof by === 'number' && by >= 1 && by <= 3),
+    watchFaults: directFaults((tally: Tally) => ({
+      restartServer: { choices: true, evidence: tally.server.log },
+    })),
     faults: {
       restartServer: {
         fault: 'process-restart',

@@ -107,6 +107,27 @@ const storesAnything: Change = ({ codec }) => ({
   },
 });
 
+const readsOnlyCachedCountdowns: Change = ({ codec }) => {
+  let cached: string | undefined;
+  return {
+    codec: {
+      encode: (state) => {
+        cached = codec.encode(state);
+        return cached;
+      },
+      decode: (text) => {
+        const state = codec.decode(text);
+        return text !== cached &&
+          pongState(state) &&
+          state.countdown > 0 &&
+          state.countdown < 180
+          ? null
+          : state;
+      },
+    },
+  };
+};
+
 function steps(change: (correct: RegisteredSimulation) => Change): Change {
   return (correct) => change(correct)(correct);
 }
@@ -232,6 +253,11 @@ const KNOWN: readonly Known[] = [
     leavesTheCourt,
   ],
   [
+    'only reads a running countdown from its cache',
+    'arcade.every-moment-can-be-stored',
+    readsOnlyCachedCountdowns,
+  ],
+  [
     'counts its own steps',
     'arcade.same-inputs-give-the-same-game',
     steps(countsItsOwnSteps),
@@ -318,6 +344,21 @@ const KNOWN: readonly Known[] = [
     'light-cycles',
   ],
 ];
+
+export const MATCH_RECOVERY_DEFECTS: readonly KnownDefect[] =
+  REAL_TIME_GAMES.map((game) => {
+    const laws = lawsOf(game);
+    return {
+      name: `a resumed ${game.label} server that forgot the input numbers in its snapshot`,
+      breaks: 'arcade.accepted-controls-confirmed',
+      faulty: arcadeTarget(game, {
+        laws,
+        suffix: '@defect',
+        fault: { resume: (saved) => ({ ...saved, acknowledged: {} }) },
+      }),
+      correct: arcadeTarget(game, { laws }),
+    };
+  });
 
 export const ARCADE_DEFECTS: readonly KnownDefect[] = KNOWN.map(
   ([name, breaks, change, id = 'pong']) => {

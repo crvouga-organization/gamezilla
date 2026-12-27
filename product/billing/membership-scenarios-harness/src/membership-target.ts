@@ -1,15 +1,25 @@
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import {
+  combineFaults,
+  directFaults,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
   ScenarioTarget,
 } from '@platform/deterministic-scenario-shared/target';
+import { isServerStop } from '@platform/sql-client-harness/server-trouble';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { PEOPLE_ACTIONS } from './membership-actions';
-import { AT_PROVIDER_ACTIONS, EVENTS, TROUBLE } from './membership-events';
+import {
+  AT_PROVIDER_ACTIONS,
+  EVENTS,
+  outages,
+  TROUBLE,
+} from './membership-events';
 import { MEMBERSHIP_INVARIANTS } from './membership-invariants';
 import { recover } from './membership-recovery';
 import type { MembershipParts, MembershipWorld } from './membership-world';
@@ -46,9 +56,37 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     boundary: 'the server, between any two database statements',
     level: 'harsh',
     contract:
-      'A worker can be stopped at any await; its open transaction is rolled back and its memory is gone.',
+      'A stop rolls back an open transaction. A committed transaction survives even if the worker stops before it answers.',
   },
 };
+
+const watchFaults = combineFaults<MembershipWorld>(
+  directFaults((world) => ({
+    noticesHeld: {
+      choices: [[!world.notices.held]],
+      evidence: world.notices.held,
+    },
+    providerUnreachable: {
+      choices: outages(world).map((change) => [change]),
+      evidence: world.calls.down.size,
+    },
+  })),
+  ({ faults, notices }) => {
+    const finish = faults.watch('callTrouble', 'serverStops', 'noticeRepeats');
+    return () => {
+      const sites = finish();
+      const picks = notices.handled.length;
+      if (picks === 0) return sites;
+      return {
+        ...sites,
+        noticeRepeats: [
+          ...(sites['noticeRepeats'] ?? []),
+          { args: [], placement: 'after', picks },
+        ],
+      };
+    };
+  }
+);
 
 const START_MS = 1_700_000_000_000;
 
@@ -93,14 +131,10 @@ const OVERLAPPING: readonly string[] = [
   'noticeRepeats',
 ];
 
-const COUNTED = new Set([
-  'noticeArrives',
-  'noticeRepeats',
-  'serverStops',
-  'daysPass',
-]);
+const COUNTED = new Set(['noticeArrives', 'noticeRepeats', 'daysPass']);
 
 function isMembershipStep({ action, args }: ScenarioStep): boolean {
+  if (action === 'serverStops') return isServerStop(args);
   if (!COUNTED.has(action)) return true;
   const least =
     action === 'noticeArrives' || action === 'noticeRepeats' ? 0 : 1;
@@ -137,6 +171,7 @@ export function membershipTarget(
       actions: ACTIONS.filter(({ name }) => happens(name)),
     }),
     accepts: isMembershipStep,
+    watchFaults,
     overlapping: OVERLAPPING.filter(happens),
     faults: Object.fromEntries(
       Object.entries(FAULTS).filter(([name]) => happens(name))

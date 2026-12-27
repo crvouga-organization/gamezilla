@@ -25,7 +25,8 @@ import {
   trouble,
   USERS,
 } from './object-world';
-import type { ObjectTrouble } from './s3-network';
+import { acceptsRequestPosition } from './request-faults';
+import { OBJECT_TROUBLES, type ObjectTrouble } from './s3-network';
 import {
   changeWhileReading,
   erase,
@@ -49,11 +50,11 @@ const hasRoom = ({ tally }: ObjectWorld): boolean =>
 const byUser = () => gen(fc.tuple(user));
 const onObject = () => gen(fc.tuple(user, object));
 
-const troubleOf = (name: string, kind: ObjectTrouble) =>
-  defineAction({
+const troubleOf = (name: ObjectTrouble) =>
+  defineAction<ObjectWorld, [number, number?]>({
     name,
     sample: byUser,
-    act: (world: ObjectWorld, whose: number) => trouble(world, whose, kind),
+    act: (world, whose, at) => trouble(world, whose, name, at),
   });
 
 const OBJECT_ACTIONS = [
@@ -120,11 +121,7 @@ const OBJECT_ACTIONS = [
       ),
     act: changeWhileReading,
   }),
-  troubleOf('requestIsLost', 'request-lost'),
-  troubleOf('answerIsLost', 'answer-lost'),
-  troubleOf('storeIsBusy', 'busy'),
-  troubleOf('pageIsShort', 'short-page'),
-  troubleOf('bodyBreaksOff', 'body-breaks-off'),
+  ...OBJECT_TROUBLES.map(troubleOf),
 ];
 
 const FAULTS: Readonly<Record<string, FaultSpec>> = {
@@ -326,6 +323,16 @@ const PLACES: Readonly<Record<string, readonly number[]>> = {
 };
 
 function isObjectStep({ action, args }: ScenarioStep): boolean {
+  if (Object.hasOwn(FAULTS, action)) {
+    const [user, ...position] = args;
+    return (
+      typeof user === 'number' &&
+      Number.isInteger(user) &&
+      user >= 0 &&
+      user < USERS.length &&
+      acceptsRequestPosition(position)
+    );
+  }
   const most = PLACES[action] ?? [USERS.length];
   return args.every(
     (value, at) =>
@@ -376,6 +383,7 @@ export function objectTarget(id: string, parts: ObjectParts): ScenarioTarget {
       'changeWhileReading',
     ],
     faults: FAULTS,
+    watchFaults: ({ network }) => network.watchFaults(),
     invariants: OBJECT_INVARIANTS,
     observe: observeObjects,
     settle: settleObjects,

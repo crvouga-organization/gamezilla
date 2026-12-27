@@ -221,3 +221,29 @@ test('a retirement with a reason and evidence is accepted', () => {
     readRetirements([{ ...retirements[0], reason: 'flaky' }])
   ).toThrow();
 });
+
+test('a proven invariant cannot silently become provisional', () => {
+  const downgraded = catalog({
+    invariants: FULL.invariants.map((claim) => ({
+      ...claim,
+      trust: 'provisional',
+    })),
+  });
+  expect(losses([downgraded])).toEqual(['invariant dice.in-range is proven']);
+  expect(
+    coverageLosses([readEarlierCatalog(downgraded)], [EARLIER], [])
+  ).toEqual([]);
+});
+
+test('keeping the name of a fault does not protect a lost failure mode', () => {
+  const changed = catalog({
+    actions: FULL.actions.map((action) =>
+      action.fault === null
+        ? action
+        : { ...action, fault: { ...action.fault, fault: 'memory-loss' } }
+    ),
+  });
+  expect(losses([changed])).toEqual([
+    'target test/dice injects restart as process-restart at server (ordinary)',
+  ]);
+});

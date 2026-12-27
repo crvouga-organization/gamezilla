@@ -120,6 +120,15 @@ const defect = (
   correct: TRANSACTION_TARGET,
 });
 
+export const ISOLATION_DEFECTS: readonly KnownDefect[] = [
+  defect('isolates-too-little', 'work-is-applied-once', isolatesTooLittle),
+  defect(
+    'checks-a-rule-without-isolation',
+    'a-rule-over-several-rows-holds',
+    isolatesTooLittle
+  ),
+];
+
 export const TRANSACTION_DEFECTS: readonly KnownDefect[] = [
   defect(
     'ignores-failed-statements',
@@ -135,12 +144,6 @@ export const TRANSACTION_DEFECTS: readonly KnownDefect[] = [
     'commits-what-failed',
     'refused-work-leaves-nothing',
     commitsWhatFailed
-  ),
-  defect('isolates-too-little', 'work-is-applied-once', isolatesTooLittle),
-  defect(
-    'checks-a-rule-without-isolation',
-    'a-rule-over-several-rows-holds',
-    isolatesTooLittle
   ),
   defect(
     'reads-without-a-snapshot',

@@ -220,6 +220,38 @@ test('every contract about rights has a controlled defect', () => {
   );
 });
 
+test('a future sign-in must leave its refusal on the right device after recovery', async () => {
+  const { faulty, correct, breaks } = present(
+    RIGHTS_DEFECTS.find(
+      (defect) => defect.breaks === 'commands.refusals-reach-the-sender'
+    ),
+    'the misdirected refusal'
+  );
+  const broken = await replayScenario(
+    faulty,
+    {
+      target: faulty.id,
+      fidelity: 'in-process',
+      seed: 314,
+      input: null,
+      network: null,
+      decisions: null,
+      steps: [
+        {
+          action: 'asksWithASignInFromTheFuture',
+          args: ['ada', 'requestPersonalDataExport', -1],
+        },
+      ],
+    },
+    null
+  );
+  expect(broken.failure).toMatchObject({ invariant: breaks, phase: 'settle' });
+  const repaired = await replayScenario(correct, broken.scenario, null);
+  expect(repaired.failure).toBeNull();
+  expect(repaired.features).toContain('fired:asksWithASignInFromTheFuture');
+  expect(repaired.checks[breaks]).toBe(1);
+});
+
 knownDefectSuite(RIGHTS_DEFECTS, {
   ...DEFECT_SEARCH,
   scenariosPerBatch: 10,

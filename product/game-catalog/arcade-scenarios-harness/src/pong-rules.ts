@@ -192,12 +192,15 @@ function pongLaw(
     readonly id: string;
     readonly contract: string;
     readonly basis: string;
-    readonly trust: 'proven' | 'provisional';
   },
   ...checks: readonly PongCheck[]
 ): ArcadeLaw {
   return arcadeLaw(
-    { ...claim, evidence: 'the tick with the court before and after it' },
+    {
+      ...claim,
+      trust: 'proven',
+      evidence: 'the tick with the court before and after it',
+    },
     (moment: Moment, simulation) => {
       const seen = pongMoment(moment);
       for (const check of checks) {
@@ -218,7 +221,6 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       contract:
         'Each player guides their own paddle within the court, never faster than a paddle can go, and a paddle without guidance stops.',
       basis: 'product/games/pong/specs/pong-shared-control.feature',
-      trust: 'proven',
     },
     paddlesFollowTheirPlayers
   ),
@@ -228,8 +230,7 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       contract:
         'The ball flies straight between contacts, passes a paddle that does not reach it and comes back faster from one that does. A smash, a return at 85 % of the top speed or more, first holds it for two ticks.',
       basis:
-        'product/games/pong/pong-shared/src/pong-config.ts and product/games/pong/pong-shared/tests/pong-return-reference.test.ts',
-      trust: 'provisional',
+        'product/game-catalog/arcade-scenarios-harness/tests/pong-flight.test.ts and product/games/pong/pong-shared/tests/pong-return-reference.test.ts',
     },
     theBallKeepsItsCourse
   ),
@@ -239,7 +240,6 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       contract:
         'A ball passing a paddle gives the other player the point, and nothing else does.',
       basis: SCORING,
-      trust: 'proven',
     },
     pointsFollowAMissedBall
   ),
@@ -249,7 +249,6 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       contract:
         'A match ends exactly when the target score is reached, for the player who reached it.',
       basis: SCORING,
-      trust: 'proven',
     },
     theTargetEndsTheMatch
   ),
@@ -259,7 +258,6 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       contract:
         'Every countdown runs down one tick at a time and ends with a serve from the middle.',
       basis: SCORING,
-      trust: 'proven',
     },
     playStartsWithAServe
   ),
@@ -268,8 +266,8 @@ export const PONG_LAWS: readonly ArcadeLaw[] = [
       id: 'pong.mirrored-play-mirrors-the-result',
       contract:
         'Turning the classic court upside down or swapping its sides turns the course of the match in the same way.',
-      basis: 'product/games/pong/pong-shared/src/pong-config.ts',
-      trust: 'provisional',
+      basis:
+        'product/game-catalog/arcade-scenarios-harness/tests/pong-flight.test.ts',
     },
     mirrorsAgree
   ),

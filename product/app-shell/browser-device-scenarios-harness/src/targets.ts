@@ -21,7 +21,12 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
-import { DEVICE_ACTIONS, DEVICE_FAULTS, isDeviceStep } from './device-actions';
+import {
+  DEVICE_ACTIONS,
+  DEVICE_FAULTS,
+  isDeviceStep,
+  watchDeviceFaults,
+} from './device-actions';
 import { DEVICE_INVARIANTS } from './device-invariants';
 import { settleDevice } from './device-recovery';
 import { loadDevice } from './device-work';
@@ -60,7 +65,7 @@ function isPageScript(
   );
 }
 
-function startWorld(
+export function startWorld(
   session: Session,
   { tamper = (globals) => globals }: DeviceParts,
   { tabs, engine, refusesStorage }: Start
@@ -146,6 +151,7 @@ export function deviceTarget(parts: DeviceParts = {}): ScenarioTarget {
       ),
     }),
     faults: DEVICE_FAULTS,
+    watchFaults: watchDeviceFaults,
     invariants: DEVICE_INVARIANTS,
     observe: observeWorld,
     settle: settleDevice,

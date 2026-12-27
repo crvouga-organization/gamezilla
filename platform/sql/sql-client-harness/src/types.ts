@@ -1,6 +1,10 @@
 import type { OwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import type { BrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
 import type { HarnessOpfsStore } from '@platform/sql-client-sqlite-web-shared/harness-opfs-sql-owner';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 export const HARNESS_DB_NAME = 'kv';
@@ -14,6 +18,7 @@ export type SqlWebTab = {
 };
 
 export type SqlClientWebState = {
+  readonly faults: FaultRecorder;
   backend: SqlClientWebBackend;
   store: HarnessOpfsStore | null;
   broker: BrokerCore | null;
@@ -30,10 +35,15 @@ export type SqlClientWebSurface = {
   readonly session: Session;
   readonly board: SqlClientWebState;
   readonly tabIds: readonly string[];
+  recovery?: {
+    readonly ownerIssue: string | null;
+    readonly rowIssue: string | null;
+  };
 };
 
 export function createSqlClientWebState(): SqlClientWebState {
   return {
+    faults: createFaultRecorder(),
     backend: 'web-harness-opfs',
     store: null,
     broker: null,

@@ -1,4 +1,8 @@
-import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import {
+  combineFaults,
+  directFaults,
+  type SystemDefinition,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { SyncApp } from '@platform/sync-engine-harness/scenario-app';
@@ -18,6 +22,7 @@ import type {
 import type { PuzzlePacksClient } from '@product/game-puzzle-client/puzzle-packs-client';
 import type { ContentBody } from '@product/game-puzzle-shared/content-types';
 import { SeedBuiltInPacks } from '@product/puzzle-catalogue-server/seed-built-in-packs';
+import { fireEvent } from '@solidjs/testing-library';
 import { ATTEMPT_ACTIONS } from './attempt-actions';
 import { observeAttemptAdoption } from './attempt-adoption-actions';
 import { ATTEMPT_FIXTURES } from './attempt-fixtures';
@@ -47,8 +52,16 @@ import {
 } from './example-app-rules';
 import { saveMetadataThroughScreen } from './metadata-screen-actions';
 import { NAMED_PACK_ACTIONS } from './named-pack-actions';
-import { OFFLINE_ACTIONS } from './offline-actions';
+import { OFFLINE_ACTIONS, watchContentFaults } from './offline-actions';
 import { OFFLINE_FIXTURES } from './offline-fixtures';
+import {
+  canRetryPosition,
+  type PositionExample,
+  RECOVERED_POSITION,
+  type RetriedPosition,
+  retryFailedPositionOffline,
+  settlePositionSave,
+} from './position-save-recovery';
 import { PUBLICATION_RECOVERY_ACTIONS } from './publication-recovery-actions';
 import {
   publishThroughScreen,
@@ -74,6 +87,7 @@ export type PlaySelection = {
 };
 
 export type ContentHarnessGame = {
+  readonly positionExample: PositionExample;
   readonly id: string;
   readonly title: string;
   readonly client: PuzzlePacksClient;
@@ -84,6 +98,16 @@ export type ContentHarnessGame = {
 };
 
 const COUNTING_GAME: ContentHarnessGame = {
+  positionExample: {
+    definition: 'target:2',
+    initial: 'count:0',
+    action: 'step1',
+    state: 'count:1',
+    control: 'counting-step-one',
+    play: (_s, view) => {
+      fireEvent.click(view.getByTestId('counting-step-one'));
+    },
+  },
   id: 'counting',
   title: 'Counting',
   client: countingContentClient,
@@ -92,6 +116,7 @@ const COUNTING_GAME: ContentHarnessGame = {
 };
 
 export type ContentHarness = SyncHarness & {
+  retriedPosition: RetriedPosition | null;
   readonly game: ContentHarnessGame;
   readonly screens: Set<() => void>;
   readonly rules: ExampleRules;
@@ -117,6 +142,50 @@ export type ContentHarness = SyncHarness & {
   >;
 };
 
+const contentEnabled: NonNullable<
+  SystemDefinition<ContentHarness>['enabled']
+> = (s, { action, args: [id] }) => {
+  switch (action) {
+    case 'changeContentAttempt':
+    case 'restartContentAttempt':
+      return typeof id === 'string' && s.playSelections.has(id);
+    case 'openOtherAttempt':
+      return s.playSelections.has('bob:phone');
+    case 'renameContentDraft':
+      return typeof id === 'string' && s.editors.has(id);
+    case 'renameOtherContentDraft':
+      return s.editors.has('alice:phone');
+    case 'publishContentDraft':
+      return typeof id === 'string' && s.selectedPuzzles.has(id);
+    default:
+      return true;
+  }
+};
+
+const CONTENT_FAULTS = {
+  retryFailedPositionOffline: {
+    fault: 'persistence-failure',
+    level: 'harsh',
+    boundary: 'puzzle player to the local position table',
+    contract:
+      'A device may refuse to save a move, then accept a retry while still disconnected from the server.',
+  },
+  contentDeviceOffline: {
+    fault: 'disconnect',
+    level: 'ordinary',
+    boundary: 'device to sync server',
+    contract:
+      'A device can lose connectivity while keeping local drafts and positions.',
+  },
+  reopenContentDevice: {
+    fault: 'process-restart',
+    level: 'ordinary',
+    boundary: 'app on one device',
+    contract:
+      'The app can restart with its saved database and no in-memory editor.',
+  },
+} as const;
+
 export function contentDefinition(
   game: ContentHarnessGame,
   actions: readonly CatalogAction<ContentHarness>[],
@@ -135,7 +204,7 @@ export function contentDefinition(
     system: defineSystem<ContentHarness, { initialContent: boolean }>({
       name,
       args: { initialContent: true },
-      actions: [...actions, ...OFFLINE_ACTIONS],
+      actions: [...actions, ...OFFLINE_ACTIONS, retryFailedPositionOffline],
       runtimes: [
         defineRuntime({
           name: 'virtual',
@@ -145,29 +214,27 @@ export function contentDefinition(
       ],
       create: (session, args) => createContentWorld(session, args, game),
     }),
-    faults: {
-      contentDeviceOffline: {
-        fault: 'disconnect',
-        level: 'ordinary',
-        boundary: 'device to sync server',
-        contract:
-          'A device can lose connectivity while keeping local drafts and positions.',
-      },
-      reopenContentDevice: {
-        fault: 'process-restart',
-        level: 'ordinary',
-        boundary: 'app on one device',
-        contract:
-          'The app can restart with its saved database and no in-memory editor.',
-      },
-    },
-    invariants: [PRIVATE_CONTENT],
+    watchFaults: combineFaults(
+      watchContentFaults,
+      directFaults((s: ContentHarness) => ({
+        retryFailedPositionOffline: {
+          phase: 'before-commit',
+          choices: canRetryPosition(s),
+          evidence: s.retriedPosition,
+        },
+      }))
+    ),
+    faults: CONTENT_FAULTS,
+    enabled: contentEnabled,
+    settle: ({ surface }) => settlePositionSave(surface),
+    invariants: [PRIVATE_CONTENT, RECOVERED_POSITION],
     observe: (s) => ({
       notices: Object.fromEntries(s.notices),
       drafts: s.editors.size,
       attempts: s.playSelections.size,
       packs: s.selectedPacks.size,
       offline: s.offline.size,
+      retried: s.retriedPosition !== null,
       rejected: [...s.lastResult.values()].filter((result) => !result.ok)
         .length,
       rules: s.rules.version,
@@ -290,6 +357,7 @@ async function createContentWorld(
     });
   const harness: ContentHarness = {
     ...sync,
+    retriedPosition: null,
     screens,
     game,
     rules,
