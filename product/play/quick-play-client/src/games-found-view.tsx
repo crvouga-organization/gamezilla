@@ -64,7 +64,7 @@ function GameFoundEntry(props: {
               scope="item"
               purpose="alternative"
               label={t`Find match`}
-              name={t`Find a person to play ${name()}`}
+              name={t`Find match · ${name()}`}
               run={() => props.onPlay(props.found.game.id, 'person')}
             />
           </Show>
