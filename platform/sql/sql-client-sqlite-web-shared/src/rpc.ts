@@ -22,6 +22,7 @@ export type SerializedError = {
 const RPC_ERROR_LEADER_LOST = 'E_LEADER_LOST';
 export const RPC_ERROR_TX_TIMEOUT = 'E_TX_TIMEOUT';
 export const RPC_ERROR_TX_ABORTED = 'E_TX_ABORTED';
+export const RPC_ERROR_TX_PREEMPTED = 'E_TX_PREEMPTED';
 export const RPC_ERROR_TIMEOUT = 'E_TIMEOUT';
 
 const DEFAULT_RPC_TIMEOUT_MS = 30_000;
@@ -224,6 +225,21 @@ function rpcTimeoutError(op: string): Error {
 
 export function isRpcTimeoutError(error: unknown): boolean {
   return error instanceof Error && errorCode(error) === RPC_ERROR_TIMEOUT;
+}
+
+export function isRetryableTxAbort(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null || !('code' in error))
+    return false;
+  const code = error.code;
+  return code === RPC_ERROR_TX_PREEMPTED || code === RPC_ERROR_TX_ABORTED;
+}
+
+export function txPreemptedError(
+  message = 'Transaction preempted by a foreground write'
+): Error {
+  const error = new Error(message);
+  error.name = 'TxPreemptedError';
+  return withErrorCode(error, RPC_ERROR_TX_PREEMPTED);
 }
 
 export type PendingRpc = {

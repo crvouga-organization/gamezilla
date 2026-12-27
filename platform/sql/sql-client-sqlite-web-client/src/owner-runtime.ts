@@ -162,6 +162,8 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   private readonly runExclusive = createOwnerQueue();
   private activeTx: ActiveTx | null = null;
   private txGate: Promise<void> | null = null;
+  private foregroundTxWaiting = 0;
+  private foregroundTxIdle: PromiseWithResolvers<void> | null = null;
   private closed = false;
 
   constructor(args: CreateOwnerRuntimeArgs) {
@@ -291,6 +293,32 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       resetDatabase: (origin) => this.resetDatabase(origin),
       exportBytes: () => this.exportBytes(),
       importBytes: (bytes) => this.importBytes(bytes),
+      abortActiveTx: (error) => this.abortActiveTx(error),
+      getForegroundTxWaiting: () => this.foregroundTxWaiting,
+      beginForegroundTxWait: () => {
+        assert.nonNegativeInteger(
+          this.foregroundTxWaiting,
+          'foreground transaction wait count must be a non-negative integer'
+        );
+        this.foregroundTxWaiting += 1;
+      },
+      endForegroundTxWait: () => {
+        this.foregroundTxWaiting -= 1;
+        assert.nonNegativeInteger(
+          this.foregroundTxWaiting,
+          'foreground transaction wait count must not underflow'
+        );
+        if (this.foregroundTxWaiting === 0 && this.foregroundTxIdle !== null) {
+          const idle = this.foregroundTxIdle;
+          this.foregroundTxIdle = null;
+          idle.resolve();
+        }
+      },
+      waitForForegroundTxIdle: () => {
+        if (this.foregroundTxWaiting === 0) return Promise.resolve();
+        this.foregroundTxIdle ??= Promise.withResolvers<void>();
+        return this.foregroundTxIdle.promise;
+      },
       getActiveTx: () => this.activeTx,
       setActiveTx: (tx) => {
         this.activeTx = tx;

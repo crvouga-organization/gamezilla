@@ -71,6 +71,44 @@ function createStubClient(): SqlClient & {
   return client;
 }
 
+function createTxState() {
+  let activeTx: ActiveTx | null = null;
+  let txGate: Promise<void> | null = null;
+  let foregroundTxWaiting = 0;
+  return {
+    abort(error: Error) {
+      if (activeTx === null) return;
+      activeTx.rejectGate(error);
+      activeTx = null;
+      txGate = null;
+    },
+    deps: {
+      abortActiveTx: async (error: Error) => {
+        if (activeTx === null) return;
+        activeTx.rejectGate(error);
+        activeTx = null;
+        txGate = null;
+      },
+      getForegroundTxWaiting: () => foregroundTxWaiting,
+      beginForegroundTxWait: () => {
+        foregroundTxWaiting += 1;
+      },
+      endForegroundTxWait: () => {
+        foregroundTxWaiting -= 1;
+      },
+      waitForForegroundTxIdle: async () => undefined,
+      getActiveTx: () => activeTx,
+      setActiveTx: (next: ActiveTx | null) => {
+        activeTx = next;
+      },
+      getTxGate: () => txGate,
+      setTxGate: (gate: Promise<void> | null) => {
+        txGate = gate;
+      },
+    },
+  };
+}
+
 function createDeps(
   overrides?: Partial<OwnerHandlerDeps> & { resetCalls?: string[] }
 ): OwnerHandlerDeps {
@@ -80,8 +118,7 @@ function createDeps(
   const stmts = new Map<string, PreparedStatement<Record<string, unknown>>>();
   let stmtN = 0;
   let txN = 0;
-  let activeTx: ActiveTx | null = null;
-  let txGate: Promise<void> | null = null;
+  const tx = createTxState();
   const resetCalls = overrides?.resetCalls ?? [];
 
   const deps: OwnerHandlerDeps = {
@@ -99,22 +136,11 @@ function createDeps(
     createBypassClient: (owner) => owner,
     resetDatabase: async () => {
       resetCalls.push('reset');
-      if (activeTx !== null) {
-        activeTx.rejectGate(new Error('aborted by reset'));
-        activeTx = null;
-        txGate = null;
-      }
+      tx.abort(new Error('aborted by reset'));
     },
     exportBytes: async () => new Uint8Array([1, 2, 3]),
     importBytes: async () => undefined,
-    getActiveTx: () => activeTx,
-    setActiveTx: (tx) => {
-      activeTx = tx;
-    },
-    getTxGate: () => txGate,
-    setTxGate: (gate) => {
-      txGate = gate;
-    },
+    ...tx.deps,
     ...overrides,
   };
   return deps;

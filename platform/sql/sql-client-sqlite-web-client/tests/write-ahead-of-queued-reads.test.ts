@@ -10,8 +10,10 @@ import type {
   RpcRequest,
   RpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
+import { isRetryableTxAbort } from '@platform/sql-client-sqlite-web-shared/rpc';
 import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import type { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import { insertRow, openBatchFixture } from './sqlite-worker.fixture';
 
 const parkedTimers: Timers = {
@@ -56,17 +58,11 @@ function recordingOwner(log: string[]): SqlOwner {
   return { ...owner, open: async () => recording(await owner.open(), log) };
 }
 
-async function openRuntime() {
-  const log: string[] = [];
-  const runtime = createOwnerRuntime({
-    dbName: 'queue',
-    timers: parkedTimers,
-    logger: createNoopLogger(),
-    createOwner: () => recordingOwner(log),
-  });
-  await runtime.open();
+function runtimeSend(runtime: {
+  handleRequest: (request: RpcRequest) => Promise<RpcResponse>;
+}) {
   let nextId = 0;
-  const send = async <O extends RpcOp>(
+  return async <O extends RpcOp>(
     op: O,
     payload: RpcRequest<O>['payload']
   ): Promise<RpcResponse> => {
@@ -76,35 +72,74 @@ async function openRuntime() {
       op,
       payload,
     });
-    if (!response.ok) throw new Error(response.error.message);
+    if (!response.ok) {
+      const error = new Error(response.error.message);
+      if (response.error.code !== undefined)
+        Object.assign(error, { code: response.error.code });
+      throw error;
+    }
     return response;
   };
+}
+
+function txIdOf(begun: RpcResponse): string {
+  if (!begun.ok) throw new Error(begun.error.message);
+  if (
+    typeof begun.result !== 'object' ||
+    begun.result === null ||
+    !('txId' in begun.result) ||
+    typeof begun.result.txId !== 'string'
+  )
+    throw new Error('beginTx returned no transaction id');
+  return begun.result.txId;
+}
+
+async function writeMove(
+  send: ReturnType<typeof runtimeSend>,
+  name: string,
+  priority?: 'foreground'
+): Promise<void> {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    try {
+      const txId = txIdOf(
+        await send(
+          'beginTx',
+          priority === 'foreground' ? { priority: 'foreground' } : {}
+        )
+      );
+      await send('txRun', {
+        txId,
+        sql: { sql: `INSERT INTO moves VALUES ('${name}')`, values: [] },
+      });
+      await send('commitTx', { txId });
+      return;
+    } catch (error: unknown) {
+      if (!isRetryableTxAbort(error) || attempt === 7) throw error;
+    }
+  }
+}
+
+async function openRuntime() {
+  const log: string[] = [];
+  const runtime = createOwnerRuntime({
+    dbName: 'queue',
+    timers: parkedTimers,
+    logger: createNoopLogger(),
+    createOwner: () => recordingOwner(log),
+  });
+  await runtime.open();
+  const send = runtimeSend(runtime);
   await send('run', { sql: 'CREATE TABLE moves (id TEXT)', values: [] });
   log.length = 0;
-  const read = (name: string) =>
-    send('query', { sql: `SELECT '${name}' AS name`, values: [] });
-  const write = async (name: string, priority?: 'foreground') => {
-    const begun = await send(
-      'beginTx',
-      priority === 'foreground' ? { priority: 'foreground' } : {}
-    );
-    if (!begun.ok) return;
-    const { result } = begun;
-    if (
-      typeof result !== 'object' ||
-      result === null ||
-      !('txId' in result) ||
-      typeof result.txId !== 'string'
-    )
-      throw new Error('beginTx returned no transaction id');
-    const { txId } = result;
-    await send('txRun', {
-      txId,
-      sql: { sql: `INSERT INTO moves VALUES ('${name}')`, values: [] },
-    });
-    await send('commitTx', { txId });
+  return {
+    log,
+    send,
+    read: (name: string) =>
+      send('query', { sql: `SELECT '${name}' AS name`, values: [] }),
+    write: (name: string, priority?: 'foreground') =>
+      writeMove(send, name, priority),
+    close: () => runtime.close(),
   };
-  return { log, send, read, write, close: () => runtime.close() };
 }
 
 function statementsOf(log: readonly string[]): string[] {
@@ -305,22 +340,31 @@ describe('a foreground local-write during read-only snapshots and staged blobs',
     });
     db.log.length = 0;
 
-    const readSnapshot = async (name: string) => {
+    const readSnapshotOnce = async (name: string) => {
       const begun = await db.send('beginTx', { priority: 'read' });
-      if (!begun.ok) return;
-      const { result } = begun;
+      if (!begun.ok) throw new Error(begun.error.message);
       if (
-        typeof result !== 'object' ||
-        result === null ||
-        !('txId' in result) ||
-        typeof result.txId !== 'string'
+        typeof begun.result !== 'object' ||
+        begun.result === null ||
+        !('txId' in begun.result) ||
+        typeof begun.result.txId !== 'string'
       )
         throw new Error('beginTx returned no transaction id');
       await db.send('txQuery', {
-        txId: result.txId,
+        txId: begun.result.txId,
         sql: { sql: `SELECT '${name}' AS name`, values: [] },
       });
-      await db.send('commitTx', { txId: result.txId });
+      await db.send('commitTx', { txId: begun.result.txId });
+    };
+    const readSnapshot = async (name: string) => {
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        try {
+          await readSnapshotOnce(name);
+          return;
+        } catch (error: unknown) {
+          if (!isRetryableTxAbort(error) || attempt === 7) throw error;
+        }
+      }
     };
 
     await Promise.all([
@@ -338,6 +382,37 @@ describe('a foreground local-write during read-only snapshots and staged blobs',
       'staged-blob',
     ]);
     await db.close();
+  });
+});
+
+describe('a foreground local-write during an in-flight background transaction', () => {
+  test('does not wait for the background transaction to finish', async () => {
+    await using fixture = await openBatchFixture();
+    const backgroundStarted = Promise.withResolvers<void>();
+    const releaseBackground = Promise.withResolvers<void>();
+    const background = fixture.client.transaction(async (tx) => {
+      await tx.run(insertRow(1));
+      backgroundStarted.resolve();
+      await releaseBackground.promise;
+      await tx.run(insertRow(2));
+    });
+    await backgroundStarted.promise;
+    let backgroundDone = false;
+    void background.then(() => {
+      backgroundDone = true;
+    });
+
+    await fixture.client.transaction(async (tx) => {
+      await tx.run(insertRow(3));
+    }, 'foreground-local-write');
+    expect(backgroundDone).toBe(false);
+
+    releaseBackground.resolve();
+    await background;
+    const rows = await fixture.client.query<{ id: number }>(
+      sql`SELECT id FROM batch_rows ORDER BY id ASC`
+    );
+    expect(rows.map((row) => row.id)).toEqual([1, 2, 3]);
   });
 });
 
