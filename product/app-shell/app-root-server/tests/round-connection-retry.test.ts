@@ -1,9 +1,23 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import sql from '@platform/sql-shared/sql';
 import { withRoundConnection } from '@product/app-root-server/round-connection';
 
-const fakeClient = (): SqlClient =>
-  ({ query: async () => [] } as unknown as SqlClient);
+function fakeClient(): SqlClient {
+  const client: SqlClient = {
+    connect: async () => undefined,
+    disconnect: async () => undefined,
+    query: async () => [],
+    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    transaction: async (fn) => fn(client),
+    prepare: () => ({
+      query: async () => [],
+      run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    }),
+  };
+  return client;
+}
 
 test('a rejected open is not latched for the rest of the round', async () => {
   let opens = 0;
@@ -18,13 +32,17 @@ test('a rejected open is not latched for the rest of the round', async () => {
           close: async () => undefined,
         };
       },
-      dbScope: {} as never,
+      dbScope: createPostgresDbScope('test'),
       wait: async () => undefined,
       now: () => 0,
     },
     async (db) => {
-      await expect(db.query({} as never)).rejects.toThrow('first open failed');
-      await expect(db.query({} as never)).resolves.toEqual([]);
+      await expect(
+        db.query(sql<Record<string, unknown>>`SELECT 1`)
+      ).rejects.toThrow('first open failed');
+      await expect(
+        db.query(sql<Record<string, unknown>>`SELECT 1`)
+      ).resolves.toEqual([]);
       return opens;
     }
   );
@@ -43,12 +61,14 @@ test('a failed work call does not clear a healthy connection', async () => {
           close: async () => undefined,
         };
       },
-      dbScope: {} as never,
+      dbScope: createPostgresDbScope('test'),
       wait: async () => undefined,
       now: () => 0,
     },
     async (db) => {
-      await expect(db.query({} as never)).resolves.toEqual([]);
+      await expect(
+        db.query(sql<Record<string, unknown>>`SELECT 1`)
+      ).resolves.toEqual([]);
       return opens;
     }
   );
