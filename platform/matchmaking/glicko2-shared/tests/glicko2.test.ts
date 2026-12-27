@@ -40,7 +40,10 @@ describe('glicko2 entry-point validation', () => {
 
   test('negative or non-finite RD is refused', () => {
     expect(() =>
-      glicko2ExpectedScore({ rating: 1500, rd: -350, volatility: 0.06 }, PAPER_PLAYER)
+      glicko2ExpectedScore(
+        { rating: 1500, rd: -350, volatility: 0.06 },
+        PAPER_PLAYER
+      )
     ).toThrow('glicko2 player rd must be a non-negative finite number');
     expect(() =>
       glicko2Update(PAPER_PLAYER, [
