@@ -1,10 +1,14 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
-import { recordExperience } from '@platform/observability-shared/experience-metrics';
+import {
+  recordExperience,
+  recordResizeBurst,
+} from '@platform/observability-shared/experience-metrics';
 import {
   busyShare,
   createHeartbeat,
   createIdleWatch,
   createOnScreenMinutes,
+  createResizeBurst,
   createResizeFrames,
 } from './experience-rules';
 
@@ -224,16 +228,26 @@ function createResizeDrawing(
   isHidden: () => boolean
 ) {
   let handle: number | null = null;
+  const burst = createResizeBurst();
+  const settle = (): void => {
+    const settled = burst.take();
+    if (settled !== null) recordResizeBurst(settled);
+  };
   const pump: { draw(at: number): void } = {
     draw: (at) => {
       handle = null;
       if (isHidden()) {
         frames.reset();
+        settle();
         return;
       }
       const spacing = frames.frame(at);
-      if (spacing !== null) recordExperience('resize-frame', spacing);
+      if (spacing !== null) {
+        recordExperience('resize-frame', spacing);
+        burst.frame(spacing);
+      }
       if (frames.active(at)) handle = window.requestAnimationFrame(pump.draw);
+      else settle();
     },
   };
   return {
@@ -241,6 +255,7 @@ function createResizeDrawing(
       handle ??= window.requestAnimationFrame(pump.draw);
     },
     cancel: (): void => {
+      settle();
       if (handle === null) return;
       window.cancelAnimationFrame(handle);
       handle = null;

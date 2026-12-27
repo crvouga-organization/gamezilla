@@ -1,0 +1,4 @@
+{
+  "summary": "The room a board may fill was an inherited custom property, so each fit restyled every square and piece. It is now registered as not inherited and handed only to the parts of the stage that read it.",
+  "regressionTest": "product/play/game-ui-client/tests/play-stage-turns.test.tsx"
+}

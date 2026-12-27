@@ -21,3 +21,6 @@ import indexproofs
 #print axioms indexproofs.drops_keep_every_lookup_served
 #print axioms indexproofs.drop_stays_safe
 #print axioms indexproofs.narrowest_first_visit_exists
+#print axioms indexproofs.gate_no_schema_cover
+#print axioms indexproofs.gate_no_planned_cover
+#print axioms indexproofs.gate_removed_covered

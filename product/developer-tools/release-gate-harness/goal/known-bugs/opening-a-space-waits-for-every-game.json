@@ -1,0 +1,4 @@
+{
+  "summary": "Tapping New space showed a full-screen spinner until all ten games were downloaded and evaluated, about half a second on a slow phone. The space now opens on a light list of its games, loads the games after its first paint, and holds an early pick until its game is ready.",
+  "regressionTest": "product/spaces/spaces-client/tests/end-space-modal-offline-preload.test.tsx"
+}

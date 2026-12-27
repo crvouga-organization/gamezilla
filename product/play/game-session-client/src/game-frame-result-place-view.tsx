@@ -1,6 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import {
   GameActivity,
@@ -244,16 +248,40 @@ function NextActions(props: { readonly session: Props }): JSX.Element {
   );
 }
 
-/**
- * The result place, once the game is over or called off: the whole final
- * position with the people around it, and beside it (under it on a phone)
- * a card that says what happened and every player's finish
- * (`FrameOutcomeCard`), then what to do next in the bar.
- */
+function ResultSummary(props: {
+  session: Props;
+  boardFirst: boolean;
+}): JSX.Element {
+  const session = useSpaceSessionStatus();
+  return (
+    <Show
+      when={!props.boardFirst}
+      fallback={
+        <>
+          <Heading purpose="destination" testId="play-bots-outcome">
+            {props.session.result?.headline}
+          </Heading>
+          <Narrative purpose="metadata">
+            {props.session.status?.description}
+          </Narrative>
+        </>
+      }
+    >
+      <Show when={!session?.paused && !session?.following}>
+        <SessionCompanion session={props.session} />
+      </Show>
+    </Show>
+  );
+}
+
+/** Solo players see the final board first and can open the full standings on demand. */
 export function FrameResultPlace(
   props: { readonly session: Props } & { readonly confirming: boolean }
 ): JSX.Element {
-  const session = useSpaceSessionStatus();
+  const boardFirst = () =>
+    soloBotReplay(props.session) &&
+    props.session.phase === 'completed' &&
+    props.session.result !== null;
   return (
     <GameActivity
       activity="result"
@@ -262,6 +290,7 @@ export function FrameResultPlace(
     >
       <PlaySession
         task="result"
+        boardFirst={boardFirst()}
         seats={
           props.session.table.others.length + (props.session.table.near ? 1 : 0)
         }
@@ -287,9 +316,7 @@ export function FrameResultPlace(
           />
         }
         companion={
-          <Show when={!session?.paused && !session?.following}>
-            <SessionCompanion session={props.session} />
-          </Show>
+          <ResultSummary session={props.session} boardFirst={boardFirst()} />
         }
         next={<ResultPrimaryAction session={props.session} />}
         commands={<NextActions session={props.session} />}

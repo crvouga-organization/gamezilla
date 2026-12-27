@@ -20,7 +20,12 @@ import {
 } from '@product/turn-game-client/screen-places';
 import fc from 'fast-check';
 
-const SECTIONS: readonly ContentSection[] = ['play', 'build', 'history'];
+const SECTIONS: readonly ContentSection[] = [
+  'play',
+  'daily',
+  'build',
+  'history',
+];
 const contentStageOf = (
   open: ContentSubject,
   section: ContentSection = 'play'
@@ -48,6 +53,7 @@ const subject = fc.oneof(
 const place = fc.oneof(
   fc.constantFrom<ContentPlace>(
     { screen: 'packs' },
+    { screen: 'daily' },
     { screen: 'creations' },
     { screen: 'playtests' },
     { screen: 'history' },

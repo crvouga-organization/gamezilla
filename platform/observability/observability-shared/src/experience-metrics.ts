@@ -165,7 +165,7 @@ const EXPERIENCE_OS_FAMILIES = ['desktop', 'ios', 'android'] as const;
 export type ExperienceOsFamily = (typeof EXPERIENCE_OS_FAMILIES)[number];
 
 const OUTCOMES = ['good', 'bad', 'unknown'] as const;
-type Outcome = (typeof OUTCOMES)[number];
+export type Outcome = (typeof OUTCOMES)[number];
 
 export const EXPERIENCE_TARGET_DIMENSION = 'app.experience.target';
 export const EXPERIENCE_OS_DIMENSION = 'app.platform';
@@ -198,6 +198,23 @@ export const SERVICE_TARGET_METRIC: MetricContract = {
   },
 };
 
+export const DISPLAY_CADENCES = ['30', '60', '90', '120', 'unknown'] as const;
+export type DisplayCadence = (typeof DISPLAY_CADENCES)[number];
+
+export const RESIZE_CADENCE_METRIC: MetricContract = {
+  name: 'app.experience.resize.cadence',
+  description:
+    'Frames judged while resizing, by the fastest cadence the display kept in that burst',
+  type: 'counter',
+  unit: '{frame}',
+  environmentScoped: true,
+  dimensions: {
+    'app.display.cadence': DISPLAY_CADENCES,
+    [EXPERIENCE_OS_DIMENSION]: EXPERIENCE_OS_FAMILIES,
+    'app.outcome': OUTCOMES,
+  },
+};
+
 export function judge(
   target: { readonly limit: number; readonly unit: ExperienceUnit },
   value: number | boolean | null
@@ -206,6 +223,14 @@ export function judge(
   if (typeof value === 'boolean') return value ? 'good' : 'bad';
   if (!Number.isFinite(value) || value < 0) return 'unknown';
   return value <= target.limit ? 'good' : 'bad';
+}
+
+const RESIZE_TARGETS = EXPERIENCE_TARGETS.filter(
+  (target) => target.stage === 'resize-frame'
+);
+
+export function resizeFrameOutcomes(spacingMs: number): readonly Outcome[] {
+  return RESIZE_TARGETS.map((target) => judge(target, spacingMs));
 }
 
 type Record = (
@@ -230,7 +255,13 @@ function indexTargets<T extends { readonly stage: string }>(
   return (stage: string): readonly T[] => grouped.get(stage) ?? [];
 }
 
+export type ResizeBurst = {
+  readonly cadence: DisplayCadence;
+  readonly frames: ReadonlyMap<Outcome, number>;
+};
+
 type ExperienceRecorder = {
+  readonly resizeBurst: (burst: ResizeBurst) => void;
   readonly record: (
     stage: ExperienceStage,
     value: number | boolean | null
@@ -302,9 +333,12 @@ export function createExperienceRecorder(args: {
   readonly now: () => number;
   readonly timers?: Timers;
   readonly metric?: Record;
+  readonly cadenceMetric?: Record;
 }): ExperienceRecorder {
   const metric = args.metric ?? createMetric(EXPERIENCE_TARGET_METRIC);
-  return createTimedRecorder<ExperienceStage>({
+  const cadenceMetric =
+    args.cadenceMetric ?? createMetric(RESIZE_CADENCE_METRIC);
+  const timed = createTimedRecorder<ExperienceStage>({
     targets: EXPERIENCE_TARGETS,
     now: args.now,
     ...(args.timers === undefined ? {} : { timers: args.timers }),
@@ -315,6 +349,17 @@ export function createExperienceRecorder(args: {
         'app.outcome': outcome,
       }),
   });
+  return {
+    ...timed,
+    resizeBurst: ({ cadence, frames }) => {
+      for (const [outcome, count] of frames)
+        cadenceMetric(count, {
+          'app.display.cadence': cadence,
+          [EXPERIENCE_OS_DIMENSION]: args.os,
+          'app.outcome': outcome,
+        });
+    },
+  };
 }
 
 export function installExperience(recorder: ExperienceRecorder): () => void {
@@ -331,6 +376,10 @@ export function recordExperience(
   value: number | boolean | null
 ): void {
   installedExperience.recorder?.record(stage, value);
+}
+
+export function recordResizeBurst(burst: ResizeBurst): void {
+  installedExperience.recorder?.resizeBurst(burst);
 }
 
 export function beginExperience(

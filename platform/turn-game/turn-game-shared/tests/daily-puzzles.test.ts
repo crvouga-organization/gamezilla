@@ -67,6 +67,17 @@ test('shelves are dealt one puzzle at a time so neighbouring days differ', () =>
   ]);
 });
 
+test('dailyNumberOf and dailyDayOf refuse non-whole days', () => {
+  for (const bad of [Number.NaN, 1.5, Number.POSITIVE_INFINITY]) {
+    expect(() => dailyNumberOf(bad)).toThrow(
+      'a daily puzzle day must be whole'
+    );
+    expect(() => dailyDayOf(bad)).toThrow(
+      'a daily puzzle number must be whole'
+    );
+  }
+});
+
 test('registration refuses a calendar that could change or repeat a day', () => {
   expect(() => assertDailyPuzzles('g', DAILY)).not.toThrow();
   const refused: readonly DailyPuzzles[] = [

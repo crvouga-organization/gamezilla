@@ -12,6 +12,7 @@ import type {
 } from '@product/game-puzzle-shared/content-types';
 import type {
   ContentBuildPlace,
+  ContentDailyPlace,
   ContentHistoryPlace,
   ContentPlayPlace,
 } from '@product/puzzle-draft-client/content-places';
@@ -19,6 +20,7 @@ import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
+import { PuzzlePackDailyView } from './puzzle-pack-practice-choices';
 import type { PuzzlePacksLibraryProgress } from './puzzle-packs-library-card';
 import { ContentPlayPacksView } from './puzzle-packs-library-hub-view';
 import {
@@ -74,6 +76,7 @@ type PuzzlePacksLibraryMore = {
 
 type PuzzlePacksLibraryPlace =
   | ContentPlayPlace
+  | ContentDailyPlace
   | ContentBuildPlace
   | ContentHistoryPlace;
 
@@ -140,6 +143,7 @@ function usePlaceTitle(props: PuzzlePacksHomeScreenViewProps): () => string {
   return () =>
     ({
       packs: modeLabel('puzzle-packs'),
+      daily: t`Daily Puzzle`,
       creations: t`Build puzzles`,
       playtests: t`Playtests`,
       history: t`History and stats`,
@@ -152,7 +156,7 @@ function usePlaceSubtitle(
   const { t } = useLingui();
   return () => {
     const screen = props.place.screen;
-    return screen === 'packs'
+    return screen === 'packs' || screen === 'daily'
       ? undefined
       : {
           creations: t`Make your own puzzles and packs.`,
@@ -209,6 +213,9 @@ function LibraryPlace(props: {
       <Match when={props.collection.place.screen === 'packs'}>
         <ContentPlayPacksView view={props.collection} />
       </Match>
+      <Match when={props.collection.place.screen === 'daily'}>
+        <PuzzlePackDailyView renderPreview={props.collection.renderPreview} />
+      </Match>
       <Match when={props.collection.place.screen === 'creations'}>
         <ContentCreationsView view={props.collection} />
       </Match>
@@ -225,7 +232,7 @@ function LibraryPlace(props: {
 /**
  * A game's puzzle sections' own lists, presentational. `packs` (Play
  * puzzles) is the named packs, the game's own first, then what others
- * published; `creations` (Build puzzles) is making a puzzle or a pack and
+ * published. `daily` holds today's puzzle. `creations` (Build puzzles) is making a puzzle or a pack and
  * the person's drafts, with `playtests` behind it; `history` (History and
  * stats) is the person's figures, what they left unfinished and what they
  * solved. Each list loads more on its own. A draft that could not be created

@@ -4,8 +4,12 @@ import type {
   RoomCommandPayload,
   RoomState,
 } from '@platform/room-shared/types';
-import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
 import {
+  DAILY_PUZZLE_SCREEN,
+  PuzzlePlayAttr,
+} from '@product/game-puzzle-shared/play-attr';
+import {
+  ClearPuzzlePlay,
   ResetPuzzlePlay,
   StartPuzzlePlay,
   StepBackPuzzlePlay,
@@ -17,6 +21,7 @@ import {
 } from '@product/game-puzzle-shared/play-reducer';
 import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
 import { createPuzzlePlayCommandRouter } from '@product/game-puzzle-shared/play-router';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
 import { SOLO_PILE_GAME as GAME } from './solver-only-game';
 
 const commands = createPuzzlePlayCommandRouter((position) =>
@@ -55,9 +60,9 @@ function apply(
   }, state);
 }
 
-function started(): RoomState {
+function started(state: RoomState = puzzlePlayInitialAttrs()): RoomState {
   return apply(
-    puzzlePlayInitialAttrs(),
+    state,
     StartPuzzlePlay({
       puzzleId: 'pile/solo-four',
       fen: 'pile:4:white',
@@ -66,6 +71,22 @@ function started(): RoomState {
     'start'
   );
 }
+
+test('only a daily attempt carries the daily marker until cleared', () => {
+  const initial = {
+    ...puzzlePlayInitialAttrs(),
+    ...GamesRoomAttr.screen(DAILY_PUZZLE_SCREEN),
+  };
+  const daily = started(initial);
+  expect(PuzzlePlayAttr.daily.from(daily)).toBe(true);
+  const retry = apply(daily, ResetPuzzlePlay({}), 'retry');
+  expect(PuzzlePlayAttr.daily.from(retry)).toBe(true);
+  const cleared = apply(retry, ClearPuzzlePlay({}), 'clear');
+  expect(cleared).toEqual(initial);
+  const feed = started({ ...cleared, ...GamesRoomAttr.screen('puzzle') });
+  expect(PuzzlePlayAttr.daily.from(feed)).toBe(false);
+  expect(PuzzlePlayAttr.daily.key in feed).toBe(false);
+});
 
 test('the shared room waits for both solo solver moves and records one clean solve', () => {
   let state = started();

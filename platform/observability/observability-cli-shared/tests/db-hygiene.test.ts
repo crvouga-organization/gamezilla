@@ -4,6 +4,7 @@ import {
   evaluateDbHygiene,
   formatDbHygieneReport,
   indexHygieneQuery,
+  PERFORMANCE_DB_HYGIENE_THRESHOLDS,
   resolvePgStatStatementsRelation,
   statementHygieneQuery,
 } from '@platform/observability-cli-shared/db-hygiene';
@@ -101,6 +102,72 @@ test('healthy database snapshot passes with zero findings', () => {
   expect(report.ok).toBe(true);
   expect(report.findings).toEqual([]);
   expect(formatDbHygieneReport(report)).toContain('Status: PASS');
+});
+
+test('performance thresholds catch a 15ms query eating 1.25% of DB time that daily hygiene tolerates', () => {
+  const snapshot: DbHygieneSnapshot = {
+    ...healthySnapshot(),
+    statements: [
+      {
+        query_id: '200',
+        query: 'SELECT * FROM puzzle_content_attempts WHERE owner_id = $1',
+        calls: 1_000,
+        total_exec_ms: 15_000,
+        mean_exec_ms: 15,
+        rows: 1_000,
+      },
+      {
+        query_id: '201',
+        query: 'SELECT id FROM spaces WHERE id = $1',
+        calls: 1_000_000,
+        total_exec_ms: 1_200_000,
+        mean_exec_ms: 1.2,
+        rows: 1_000_000,
+      },
+    ],
+  };
+  expect(evaluateDbHygiene(snapshot).ok).toBe(true);
+  const report = evaluateDbHygiene(snapshot, PERFORMANCE_DB_HYGIENE_THRESHOLDS);
+  expect(report.ok).toBe(false);
+  expect(report.findings.map((finding) => finding.kind)).toContain(
+    'dominant_slow_query'
+  );
+});
+
+test('performance thresholds catch a 60ms-average query the daily severe bar misses', () => {
+  const snapshot: DbHygieneSnapshot = {
+    ...healthySnapshot(),
+    statements: [
+      {
+        query_id: '202',
+        query: 'SELECT * FROM outbox_events WHERE created_at > $1',
+        calls: 500,
+        total_exec_ms: 30_000,
+        mean_exec_ms: 60,
+        rows: 500,
+      },
+      {
+        query_id: '203',
+        query: 'SELECT id FROM spaces WHERE id = $1',
+        calls: 2_500_000,
+        total_exec_ms: 3_000_000,
+        mean_exec_ms: 1.2,
+        rows: 2_500_000,
+      },
+    ],
+  };
+  expect(evaluateDbHygiene(snapshot).ok).toBe(true);
+  const report = evaluateDbHygiene(snapshot, PERFORMANCE_DB_HYGIENE_THRESHOLDS);
+  expect(report.ok).toBe(false);
+  expect(report.findings.map((finding) => finding.kind)).toContain(
+    'severe_mean_latency'
+  );
+});
+
+test('performance thresholds still pass a healthy database', () => {
+  expect(
+    evaluateDbHygiene(healthySnapshot(), PERFORMANCE_DB_HYGIENE_THRESHOLDS).ok
+  ).toBe(true);
 });
 
 test('growth is reported at half the plan, and an unreadable size is not a pass', () => {

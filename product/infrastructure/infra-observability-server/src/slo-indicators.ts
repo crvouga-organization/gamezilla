@@ -34,6 +34,8 @@ import {
 } from './synthetic-checks';
 
 export const DATABASE_HYGIENE_CHECK: RecordedCheck = 'runtime.database-hygiene';
+export const DATABASE_PERFORMANCE_CHECK: RecordedCheck =
+  'runtime.database-performance';
 export const COST_EFFICIENCY_CHECK: RecordedCheck = 'runtime.cost-efficiency';
 
 export type Matcher = MetricMatcher;
@@ -419,6 +421,11 @@ export const INDICATORS: readonly Indicator[] = [
     sli: 'database-hygiene-passing',
     owner: 'runtime',
     checks: [DATABASE_HYGIENE_CHECK],
+  }),
+  healthChecks({
+    sli: 'database-performance-passing',
+    owner: 'runtime',
+    checks: [DATABASE_PERFORMANCE_CHECK],
   }),
   healthChecks({
     sli: 'cost-efficiency-slos-passing',

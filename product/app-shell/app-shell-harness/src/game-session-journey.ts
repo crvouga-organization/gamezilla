@@ -94,6 +94,12 @@ export async function resignGameSession(ui: Driver): Promise<void> {
     await tap(ui, 'game-session-commands');
   await tap(ui, 'game-session-resign');
   await tap(ui, 'game-session-resign-confirm');
+  await ui.get('game-result-close').wait('visible', {
+    timeoutMs: JOURNEY_WAIT_MS,
+    visibleOr: ['play-bots-outcome'],
+  });
+  if (await ui.get('play-bots-outcome').isVisible())
+    await tap(ui, 'game-show-result');
   await expectVisible(ui, 'game-result-close');
 }
 

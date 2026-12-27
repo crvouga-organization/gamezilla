@@ -248,3 +248,50 @@ test('the drag canvas composites the worker layer and falls back at the paint de
   }
   expect(actor.stopped()).toBe(true);
 });
+
+// regression: numberlink-cleared-endpoints-stay-connected
+test('ending a drag leaves each endpoint as the board has it, not as the drag found it', () => {
+  const canvas = document.createElement('canvas');
+  const root = document.createElement('div');
+  const endpoint = document.createElement('div');
+  endpoint.setAttribute('data-cell', '0');
+  endpoint.setAttribute('data-connected', 'true');
+  root.append(endpoint);
+  const port: LiveStroke = { pointer: true };
+  drawing(canvas);
+  let connected = true;
+  const detach = attachCanvasStroke(
+    () => ({
+      columns: 20,
+      rows: 20,
+      label: 'Board',
+      testId: 'board',
+      lines: [],
+      endpoints: [{ cell: 0, label: '1', tone: 'red', connected }],
+      cellLabel: String,
+    }),
+    () => root,
+    canvas,
+    port
+  );
+  const press = {
+    ...frame,
+    severed: [],
+    connected: new Set<string>(),
+    styles: new Map([
+      ['one', { tone: 'red' as const, stitch: 1, endpoints: [0] }],
+    ]),
+  };
+  port.paintFrame?.(press);
+  expect(endpoint.getAttribute('data-connected')).toBe('false');
+  connected = false;
+  port.clearFrame?.();
+  expect(endpoint.getAttribute('data-connected')).toBe('false');
+
+  connected = true;
+  endpoint.setAttribute('data-connected', 'true');
+  port.paintFrame?.(press);
+  port.clearFrame?.();
+  expect(endpoint.getAttribute('data-connected')).toBe('true');
+  detach();
+});

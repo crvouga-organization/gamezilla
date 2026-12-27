@@ -47,11 +47,13 @@ export function PuzzleLinkScreen(props: {
 
 export function PuzzleLinkOpener(props: {
   readonly puzzleId: () => string;
+  readonly dailyNumber?: number;
   readonly gameId: string;
 }): JSX.Element {
   const opening = usePuzzleLinkOpening(
     props.puzzleId,
-    untrack(() => props.gameId)
+    untrack(() => props.gameId),
+    untrack(() => props.dailyNumber)
   );
   return <PuzzleLinkOutcome opening={opening.opening} retry={opening.retry} />;
 }

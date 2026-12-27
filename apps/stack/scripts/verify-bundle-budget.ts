@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+import { GAME_RULE_ENTRIES } from '@product/app-shell-client/game-chunks';
 import {
   actorBootReference,
   actorBundleViolations,
@@ -12,6 +13,7 @@ import {
   dynamicChunkPreloads,
   staticChunkImports,
 } from './bundle-budget';
+import { gameRuleViolations } from './game-rule-chunks';
 import { stylesheetViolations } from './stylesheet-budget';
 
 const dist = join(import.meta.dirname, '..', 'dist');
@@ -46,6 +48,11 @@ const violations = [
   ...bundleBudgetViolations(files, html, budgets),
   ...actorBundleViolations(files, html),
   ...chunkImportCycles(files),
+  ...gameRuleViolations(
+    files,
+    html,
+    GAME_RULE_ENTRIES.map((entry) => basename(entry, '.ts'))
+  ),
   ...stylesheetViolations(stylesheets),
 ];
 if (violations.length > 0) {

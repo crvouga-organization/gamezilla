@@ -180,11 +180,32 @@ function commandRank(command: HTMLElement, at: number): number {
     : RANK.command + at;
 }
 
-function naturalWidths(row: HTMLElement, commands: readonly HTMLElement[]) {
+function measureNaturalWidths(
+  row: HTMLElement,
+  commands: readonly HTMLElement[]
+): ReadonlyMap<HTMLElement, number> {
   row.dataset['measuring'] = 'true';
   const widths = new Map(commands.map((each) => [each, each.offsetWidth]));
   row.removeAttribute('data-measuring');
   return widths;
+}
+
+const PAINT_ONLY_ATTRIBUTES = new Set([
+  'id',
+  'disabled',
+  'data-bar-overflow',
+  'data-disabled',
+  'data-face',
+  'data-pressed',
+]);
+
+function commandLook(command: HTMLElement): string {
+  const look: string[] = [];
+  for (const { name, value } of command.attributes) {
+    if (PAINT_ONLY_ATTRIBUTES.has(name) || name.startsWith('aria-')) continue;
+    look.push(`${name}=${value}`);
+  }
+  return `${look.sort().join('|')}>${command.innerHTML}`;
 }
 
 function commandList(row: HTMLElement): readonly HTMLElement[] {
@@ -193,22 +214,30 @@ function commandList(row: HTMLElement): readonly HTMLElement[] {
   );
 }
 
-type CommandWidthsCache = {
-  readonly commands: readonly HTMLElement[];
-  readonly widths: ReadonlyMap<HTMLElement, number>;
-};
+type CommandWidthsCache = Map<string, Map<string, number>>;
 
 const MAX_WIDTH_CACHE_KEYS = 8;
+const MAX_CACHED_LOOKS = 64;
 
-function sameCommands(
-  a: readonly HTMLElement[],
-  b: readonly HTMLElement[]
-): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return false;
-  }
-  return true;
+function loadedFonts(view: Window | null): number {
+  if (view === null || !('fonts' in view.document)) return 0;
+  let loaded = 0;
+  for (const face of view.document.fonts)
+    if (face.status === 'loaded') loaded += 1;
+  return loaded;
+}
+
+function createFontWatch(
+  view: Window | null,
+  cache: CommandWidthsCache
+): () => void {
+  let mostLoaded = 0;
+  return () => {
+    const loaded = loadedFonts(view);
+    if (loaded <= mostLoaded) return;
+    mostLoaded = loaded;
+    cache.clear();
+  };
 }
 
 function widthCacheKey(
@@ -221,15 +250,34 @@ function widthCacheKey(
 }
 
 function rememberWidths(
-  cache: Map<string, CommandWidthsCache>,
+  cache: CommandWidthsCache,
   key: string,
-  entry: CommandWidthsCache
+  widths: ReadonlyMap<HTMLElement, number>
 ): void {
   if (!cache.has(key) && cache.size >= MAX_WIDTH_CACHE_KEYS) {
     const oldest = cache.keys().next().value;
     if (oldest !== undefined) cache.delete(oldest);
   }
-  cache.set(key, entry);
+  const known = cache.get(key) ?? new Map<string, number>();
+  if (known.size + widths.size > MAX_CACHED_LOOKS) known.clear();
+  for (const [command, width] of widths) known.set(commandLook(command), width);
+  cache.set(key, known);
+}
+
+function rememberedWidths(
+  cache: CommandWidthsCache,
+  key: string,
+  commands: readonly HTMLElement[]
+): ReadonlyMap<HTMLElement, number> | undefined {
+  const known = cache.get(key);
+  if (known === undefined) return undefined;
+  const widths = new Map<HTMLElement, number>();
+  for (const command of commands) {
+    const width = known.get(commandLook(command));
+    if (width === undefined) return undefined;
+    widths.set(command, width);
+  }
+  return widths;
 }
 
 function computeOverflow(
@@ -292,20 +340,15 @@ type RowOverflowPlan =
 
 function planRowOverflow(
   row: HTMLElement,
-  cache: Map<string, CommandWidthsCache>,
+  cache: CommandWidthsCache,
   view: Window | null
 ): RowOverflowPlan {
   const commands = commandList(row);
   const metrics = readRowMetrics(row, commands, view);
   if (metrics === undefined) return { kind: 'apply', commands, more: [] };
-  const existing = cache.get(metrics.key);
-  if (existing !== undefined && sameCommands(existing.commands, commands)) {
-    const more = computeOverflow(
-      commands,
-      metrics.width,
-      metrics.gap,
-      existing.widths
-    );
+  const widths = rememberedWidths(cache, metrics.key, commands);
+  if (widths !== undefined) {
+    const more = computeOverflow(commands, metrics.width, metrics.gap, widths);
     return { kind: 'apply', commands, more };
   }
   return { kind: 'measure', commands, metrics };
@@ -314,15 +357,12 @@ function planRowOverflow(
 function commitRowOverflow(
   row: HTMLElement,
   plan: RowOverflowPlan,
-  cache: Map<string, CommandWidthsCache>,
+  cache: CommandWidthsCache,
   onMore: (hasMore: boolean) => void
 ): void {
   if (plan.kind === 'measure') {
-    const widths = naturalWidths(row, plan.commands);
-    rememberWidths(cache, plan.metrics.key, {
-      commands: plan.commands,
-      widths,
-    });
+    const widths = measureNaturalWidths(row, plan.commands);
+    rememberWidths(cache, plan.metrics.key, widths);
     const more = computeOverflow(
       plan.commands,
       plan.metrics.width,
@@ -382,7 +422,8 @@ export function observeRowOverflow(
   onMore: (hasMore: boolean) => void
 ): () => void {
   const view = element.ownerDocument.defaultView;
-  const widthCache = new Map<string, CommandWidthsCache>();
+  const widthCache: CommandWidthsCache = new Map();
+  const forgetOnNewFonts = createFontWatch(view, widthCache);
   let pendingWrite: RowOverflowPlan | undefined;
   const runWrite = (): void => {
     const work = pendingWrite;
@@ -392,6 +433,7 @@ export function observeRowOverflow(
   };
   const runRead = (): void => {
     if (!element.isConnected || view === null) return;
+    forgetOnNewFonts();
     pendingWrite = planRowOverflow(element, widthCache, view);
     scheduleFrameBatch(view, runWrite, 'write');
   };
@@ -413,10 +455,7 @@ export function observeRowOverflow(
       ? undefined
       : new ResizeObserver(scheduleFit);
   const changed = new MutationObserver((records) => {
-    if (!onlyMoreButtonMutations(records)) {
-      widthCache.clear();
-      scheduleFit();
-    }
+    if (!onlyMoreButtonMutations(records)) scheduleFit();
   });
   resized?.observe(element);
   changed.observe(element, {

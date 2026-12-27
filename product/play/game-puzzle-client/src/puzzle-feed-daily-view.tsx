@@ -4,20 +4,28 @@ import {
   Action,
   changeDestination,
 } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { dailyPuzzleArchivePath } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import { PuzzleChallengeIntro } from '@product/game-ui-client/game-activity';
+import { Preparation } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { dailyScoreText, dailyStreakText } from './daily-result-text';
-import { type PuzzleFeedDaily, useTodaysPuzzle } from './puzzle-feed-daily';
+import { type PuzzleFeedDaily, useDailyPuzzle } from './puzzle-feed-daily';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import { usePuzzleEntityAndInteractions } from './puzzle-feed-play-queries';
 import { useDailyShare } from './use-daily-share';
 import { useGameTitle } from './use-game-title';
 
 type PuzzleFeedDailyProps = {
+  blocked: boolean;
   pendingPuzzle: string | null;
   onStart: (id: string) => void;
 };
@@ -57,33 +65,31 @@ function PuzzleFeedDailyExtras(
 export function PuzzleFeedDailyAction(
   props: PuzzleFeedDailyActionProps
 ): JSX.Element {
-  const blocked = () =>
-    props.pendingPuzzle !== null && props.pendingPuzzle !== props.daily.id;
   const score = () => props.daily.standing.score;
   const label = () => {
-    if (props.pendingPuzzle === props.daily.id) return t`Resume daily puzzle`;
+    if (!props.blocked && props.pendingPuzzle === props.daily.id)
+      return t`Resume daily puzzle`;
     const played = score();
     if (played === null) return t`Play daily puzzle`;
     return played.counts ? t`Replay daily puzzle` : t`Retry daily puzzle`;
   };
   return (
-    <Section purpose="actions">
-      <Action
-        scope="item"
-        purpose="alternative"
-        label={label()}
-        disabled={blocked() || !props.available}
-        run={() => props.onStart(props.daily.id)}
-        dataSet={{ testid: 'puzzle-feed-daily' }}
+    <Section purpose="directory">
+      <PuzzleChallengeIntro
+        mode="daily"
+        goal={<Trans>Daily Puzzle No. {props.daily.standing.number}</Trans>}
+        guidance={
+          <Phrase
+            purpose="metadata"
+            update="event"
+            testId="puzzle-feed-daily-result"
+          >
+            {dailyScoreText(score())}
+          </Phrase>
+        }
       />
-      <Narrative purpose="guidance" testId="puzzle-feed-daily-result" liveValue>
-        <Trans>
-          Daily Puzzle No. {props.daily.standing.number} ·{' '}
-          {dailyScoreText(score())}
-        </Trans>
-      </Narrative>
       <Narrative purpose="guidance" testId="puzzle-feed-daily-streak" liveValue>
-        {blocked() ? (
+        {props.blocked ? (
           <Trans>Finish your current puzzle first.</Trans>
         ) : !props.available ? (
           <Trans>Waiting for the daily puzzle to sync.</Trans>
@@ -91,34 +97,57 @@ export function PuzzleFeedDailyAction(
           dailyStreakText(props.daily.standing.game)
         )}
       </Narrative>
-      <PuzzleFeedDailyExtras
-        daily={props.daily}
-        onShare={props.onShare}
-        onArchive={props.onArchive}
+      <Action
+        scope="step"
+        purpose="primary"
+        task="play"
+        label={label()}
+        disabled={props.blocked || !props.available}
+        run={() => props.onStart(props.daily.id)}
+        dataSet={{ testid: 'puzzle-feed-daily' }}
       />
+      <Section purpose="setup">
+        <PuzzleFeedDailyExtras
+          daily={props.daily}
+          onShare={props.onShare}
+          onArchive={props.onArchive}
+        />
+      </Section>
     </Section>
   );
 }
 
-export function PuzzleFeedDailyView(props: PuzzleFeedDailyProps): JSX.Element {
-  const daily = useTodaysPuzzle();
+function DailyPuzzleDetails(props: PuzzleFeedDailyProps): JSX.Element {
   const { gameId } = usePuzzleGame();
   const title = useGameTitle();
   const router = useRouter();
   const share = useDailyShare();
+  const daily = useDailyPuzzle(() =>
+    props.blocked ? null : props.pendingPuzzle
+  );
   const puzzle = usePuzzleEntityAndInteractions(() => daily()?.id ?? '');
   return (
-    <Show when={daily()}>
+    <Show
+      when={daily()}
+      fallback={
+        <Narrative purpose="guidance">
+          <Trans>Waiting for the daily puzzle to sync.</Trans>
+        </Narrative>
+      }
+    >
       {(today) => (
         <PuzzleFeedDailyAction
           daily={today()}
+          blocked={props.blocked}
           pendingPuzzle={props.pendingPuzzle}
           onStart={props.onStart}
           onShare={() =>
             share({ id: gameId, title: title(gameId) }, today().standing)
           }
           onArchive={() =>
-            changeDestination(router, { visit: dailyPuzzleArchivePath(gameId) })
+            changeDestination(router, {
+              visit: dailyPuzzleArchivePath(gameId),
+            })
           }
           available={
             puzzle.interactionsReady &&
@@ -129,5 +158,40 @@ export function PuzzleFeedDailyView(props: PuzzleFeedDailyProps): JSX.Element {
         />
       )}
     </Show>
+  );
+}
+
+export function PuzzleFeedDailyView(
+  props: PuzzleFeedDailyProps & {
+    waiting: boolean;
+  }
+): JSX.Element {
+  return (
+    <Preparation activity="table" id="puzzle-daily-setup">
+      <Collection
+        scope="directory"
+        title={t`Daily Puzzle`}
+        dataSet={{ testid: 'puzzle-daily-setup' }}
+      >
+        <Show
+          when={!props.waiting}
+          fallback={
+            <Empty
+              scope="page"
+              subject="time-control"
+              title={t`Waiting for the host`}
+              body={t`The host hasn't started a puzzle yet.`}
+              dataSet={{ testid: 'puzzle-feed-waiting-for-host' }}
+            />
+          }
+        >
+          <DailyPuzzleDetails
+            blocked={props.blocked}
+            pendingPuzzle={props.pendingPuzzle}
+            onStart={props.onStart}
+          />
+        </Show>
+      </Collection>
+    </Preparation>
   );
 }

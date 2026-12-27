@@ -44,12 +44,39 @@ function useVisibleTurn(schedule: Queue): Accessor<boolean> {
   return ready;
 }
 
-export function useStageReady(priority: 'immediate' | 'after-controls') {
+const PAINTS_BEFORE = {
+  immediate: 0,
+  'after-controls': 1,
+  'after-board': 3,
+} as const;
+
+function afterPaints(
+  frame: FramePort,
+  timers: Timers,
+  paints: number,
+  start: () => void
+): () => void {
+  let cancel = (): void => undefined;
+  let turn = start;
+  for (let paint = 0; paint < paints; paint += 1) {
+    const next = turn;
+    turn = () => {
+      cancel = afterPaint(frame, timers, next);
+    };
+  }
+  turn();
+  return () => cancel();
+}
+
+export function useStageReady(
+  priority: keyof typeof PAINTS_BEFORE
+): Accessor<boolean> {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
-  if (priority === 'immediate' || !frame?.synchronizedWithPaint || !timers)
+  const paints = PAINTS_BEFORE[priority];
+  if (paints === 0 || !frame?.synchronizedWithPaint || !timers)
     return () => true;
-  return useVisibleTurn((start) => afterPaint(frame, timers, start));
+  return useVisibleTurn((start) => afterPaints(frame, timers, paints, start));
 }
 
 const DRAWING_SPACING_MS = 40;

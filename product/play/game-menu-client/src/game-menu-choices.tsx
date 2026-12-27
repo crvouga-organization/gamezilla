@@ -2,10 +2,18 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameCapability } from '@platform/turn-game-shared/game-rules';
-import type { PuzzlePracticeMode } from '@platform/turn-game-shared/puzzle-modes';
+import {
+  PUZZLE_MODES,
+  type PuzzleMode,
+} from '@platform/turn-game-shared/puzzle-modes';
 import { FindOpponentOffer } from '@product/game-matchmaking-client/find-opponent-offer';
 import type { ContentSection } from '@product/game-puzzle-client/content-places';
-import { PuzzleFeedPlayScreen } from '@product/game-puzzle-client/puzzle-feed-play-screen';
+import { PuzzleChallengeScreen } from '@product/game-puzzle-client/puzzle-challenge-screen';
+import {
+  DailyPuzzlePlayScreen,
+  PuzzleFeedPlayScreen,
+} from '@product/game-puzzle-client/puzzle-feed-play-screen';
+import { dailyPuzzleGameOf } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import { PlayBotsScreen } from '@product/game-session-client/play-bots-screen';
 import { PlayFriendScreen } from '@product/game-session-client/play-friend-screen';
 import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
@@ -74,7 +82,7 @@ export function sharedScreens(
     ...puzzlePacksScreens(game, navigation),
     ...(game.puzzleFeed === undefined
       ? []
-      : puzzleFeedScreens(historyHub(game, offers), toHub)),
+      : puzzleScreens(game, historyHub(game, offers), toHub, back)),
     ...(offersTournaments(offers)
       ? [
           {
@@ -196,6 +204,9 @@ function puzzlePackSections(
 ): readonly { screen: string; section: ContentSection }[] {
   return [
     { screen: SHARED_GAME_SCREEN.puzzlePacksHome, section: 'play' },
+    ...(dailyPuzzleGameOf(game.shared)?.source === 'puzzle-packs'
+      ? [{ screen: SHARED_GAME_SCREEN.puzzleDaily, section: 'daily' as const }]
+      : []),
     { screen: SHARED_GAME_SCREEN.puzzleBuildHome, section: 'build' },
     ...(hasPuzzlePacksHistory(game)
       ? [
@@ -282,12 +293,34 @@ function settingsScreen(
   ];
 }
 
-function puzzleFeedScreens(hub: boolean, toHub: () => void): SharedScreen[] {
+const challengeScreen = {
+  sprint: SHARED_GAME_SCREEN.puzzleSprint,
+  survival: SHARED_GAME_SCREEN.puzzleSurvival,
+};
+
+function puzzleScreens(
+  game: GameClient,
+  hub: boolean,
+  toHub: () => void,
+  back: () => void
+): SharedScreen[] {
   return [
     {
       screen: SHARED_GAME_SCREEN.puzzleFeedHome,
       Screen: PuzzleFeedPlayScreen,
     },
+    ...(dailyPuzzleGameOf(game.shared)?.source === 'puzzle-feed'
+      ? [
+          {
+            screen: SHARED_GAME_SCREEN.puzzleDaily,
+            Screen: DailyPuzzlePlayScreen,
+          },
+        ]
+      : []),
+    ...PUZZLE_MODES.challenges.map((mode) => ({
+      screen: challengeScreen[mode],
+      Screen: () => <PuzzleChallengeScreen mode={mode} onExit={back} />,
+    })),
     {
       screen: SHARED_GAME_SCREEN.puzzleStats,
       Screen: () =>
@@ -375,19 +408,19 @@ function playChoices(offers: Offers): GameChoiceItem[] {
   ];
 }
 
-function PuzzlePracticeTitle(props: { mode: PuzzlePracticeMode }): JSX.Element {
+function PuzzleModeTitle(props: { mode: PuzzleMode }): JSX.Element {
   const label = usePuzzleModeLabel();
   return <>{label(props.mode)}</>;
 }
 
-function puzzlePracticeChoices(game: GameClient): GameChoiceItem[] {
+function puzzleChoices(game: GameClient): GameChoiceItem[] {
   return [
     ...(game.puzzlePacks === undefined
       ? []
       : [
           {
             screen: SHARED_GAME_SCREEN.puzzlePacksHome,
-            title: () => <PuzzlePracticeTitle mode="puzzle-packs" />,
+            title: () => <PuzzleModeTitle mode="puzzle-packs" />,
           },
           {
             screen: SHARED_GAME_SCREEN.puzzleBuildHome,
@@ -399,16 +432,30 @@ function puzzlePracticeChoices(game: GameClient): GameChoiceItem[] {
       : [
           {
             screen: SHARED_GAME_SCREEN.puzzleFeedHome,
-            title: () => <PuzzlePracticeTitle mode="puzzle-feed" />,
+            title: () => <PuzzleModeTitle mode="puzzle-feed" />,
           },
         ]),
+    ...(dailyPuzzleGameOf(game.shared) === null
+      ? []
+      : [
+          {
+            screen: SHARED_GAME_SCREEN.puzzleDaily,
+            title: () => <Trans>Daily Puzzle</Trans>,
+          },
+        ]),
+    ...(game.puzzleFeed === undefined
+      ? []
+      : PUZZLE_MODES.challenges.map((mode) => ({
+          screen: challengeScreen[mode],
+          title: () => <PuzzleModeTitle mode={mode} />,
+        }))),
   ];
 }
 
 function sharedChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
     ...playChoices(offers),
-    ...puzzlePracticeChoices(game),
+    ...puzzleChoices(game),
     ...historyChoice(game, offers),
   ];
 }

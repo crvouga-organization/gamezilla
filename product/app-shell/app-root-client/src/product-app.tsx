@@ -56,6 +56,7 @@ import { ScreenExperience } from './screen-experience';
 import { SyncStatusRoot } from './sync-status-context';
 import { PersistentTabDeck } from './tabs-layout';
 import { stageTabImports, yieldForPrewarm } from './turn-gap';
+import { warmModeration } from './warm-moderation';
 import { WorkOfflineStatus } from './work-offline-status';
 
 export type ProductAppProps = {
@@ -171,6 +172,7 @@ function PrefetchAfterOpening(props: {
       if (disposed) return;
       reportAppPrefetched();
       props.onPrefetched();
+      void warmModeration({ rules: env.moderation, signal: lifetime.signal });
     });
   };
   onSettled(() => {

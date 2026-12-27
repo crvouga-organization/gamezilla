@@ -38,6 +38,50 @@ export const GLICKO2_DEFAULT: Glicko2Rating = {
   volatility: GLICKO2_DEFAULT_VOLATILITY,
 };
 
+function assertRating(rating: Glicko2Rating, label: string): void {
+  assert.ok(
+    Number.isFinite(rating.rating),
+    `glicko2 ${label} rating must be a finite number`
+  );
+  assert.ok(
+    Number.isFinite(rating.rd) && rating.rd >= 0,
+    `glicko2 ${label} rd must be a non-negative finite number`
+  );
+  assert.ok(
+    Number.isFinite(rating.volatility) && rating.volatility >= 0,
+    `glicko2 ${label} volatility must be a non-negative finite number`
+  );
+}
+
+function assertResult(result: Glicko2Result): void {
+  assert.ok(
+    Number.isFinite(result.opponentRating),
+    'glicko2 opponent rating must be a finite number'
+  );
+  assert.ok(
+    Number.isFinite(result.opponentRd) && result.opponentRd >= 0,
+    'glicko2 opponent rd must be a non-negative finite number'
+  );
+  assert.ok(
+    result.score === 0 || result.score === 0.5 || result.score === 1,
+    'glicko2 score must be 0, 0.5, or 1',
+    { score: result.score }
+  );
+}
+
+function assertOptions(options: Glicko2Options | undefined): void {
+  if (options?.tau !== undefined)
+    assert.positive(options.tau, 'glicko2 tau must be positive');
+  if (options?.epsilon !== undefined)
+    assert.positive(options.epsilon, 'glicko2 epsilon must be positive');
+  if (
+    options?.minRd !== undefined &&
+    options?.maxRd !== undefined &&
+    options.minRd > options.maxRd
+  )
+    assert.fail('glicko2 minRd must not exceed maxRd');
+}
+
 type Scaled = { readonly mu: number; readonly phi: number };
 
 function toScaled(rating: Glicko2Rating): Scaled {
@@ -61,6 +105,8 @@ export function glicko2ExpectedScore(
   player: Glicko2Rating,
   opponent: Glicko2Rating
 ): number {
+  assertRating(player, 'player');
+  assertRating(opponent, 'opponent');
   return expectedScore(toScaled(player).mu, toScaled(opponent));
 }
 
@@ -160,6 +206,8 @@ export function glicko2Decay(
   player: Glicko2Rating,
   options?: Glicko2Options
 ): Glicko2Rating {
+  assertRating(player, 'player');
+  assertOptions(options);
   const { phi } = toScaled(player);
   const phiStar = Math.sqrt(phi * phi + player.volatility * player.volatility);
   return {
@@ -178,6 +226,9 @@ export function glicko2Update(
   results: readonly Glicko2Result[],
   options?: Glicko2Options
 ): Glicko2Rating {
+  assertRating(player, 'player');
+  assertOptions(options);
+  for (const result of results) assertResult(result);
   if (results.length === 0) return glicko2Decay(player, options);
   const tau = options?.tau ?? GLICKO2_DEFAULT_TAU;
   const epsilon = options?.epsilon ?? GLICKO2_DEFAULT_EPSILON;

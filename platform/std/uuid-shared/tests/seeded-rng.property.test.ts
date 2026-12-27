@@ -107,6 +107,18 @@ describe('createSeededRng draws and bounds', () => {
   });
 });
 
+test('seeds differing only in the high 32 bits produce different streams', () => {
+  expect(draws(createSeededRng(1n), 8)).not.toEqual(
+    draws(createSeededRng(1n + (1n << 32n)), 8)
+  );
+  expect(draws(createSeededRng(1), 8)).not.toEqual(
+    draws(createSeededRng(2 ** 32 + 1), 8)
+  );
+  expect(draws(createSeededRng(0x123456789abcdefn), 8)).not.toEqual(
+    draws(createSeededRng(0x123456789abcdeffn), 8)
+  );
+});
+
 describe('createSeededRng forks', () => {
   test('fork depends only on the root seed and label, not on draws taken', () => {
     assertProperty(

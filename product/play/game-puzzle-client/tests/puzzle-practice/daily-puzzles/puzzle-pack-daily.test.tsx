@@ -12,6 +12,7 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   LibraryPlayerProvider,
   type PuzzlePackDailyActions,
+  PuzzlePackDailyView,
   PuzzlePackPracticeChoices,
 } from '@product/game-puzzle-client/puzzle-pack-practice-choices';
 import { ContentPlayPacksView } from '@product/game-puzzle-client/puzzle-packs-library-hub-view';
@@ -128,11 +129,15 @@ function mountDaily(
   options: {
     readonly visibility?: ReturnType<typeof dailyVisibility>;
     readonly startMs?: number;
+    readonly practice?: boolean;
     readonly daily?: ReturnType<typeof libraryDaily>;
     readonly shipped?: Pick<typeof editions, 'documents' | 'revisions'>;
   } = {}
 ) {
   const { visibility, daily = libraryDaily(), shipped = editions } = options;
+  const Screen = options.practice
+    ? PuzzlePackPracticeChoices
+    : PuzzlePackDailyView;
   const { clock, timers } = createHarnessClock({
     startMs: options.startMs ?? day(1) - 1,
   });
@@ -159,7 +164,7 @@ function mountDaily(
                     }),
                 }}
               >
-                <PuzzlePackPracticeChoices
+                <Screen
                   renderPreview={(definition) => (
                     <Observation testId="preview">{definition}</Observation>
                   )}
@@ -383,7 +388,8 @@ test('practice opens a lower scoring puzzle in its pack, resumes a replay and up
       retry: () => undefined,
       play: (puzzle, packId) => opened.push([puzzle, packId]),
     },
-    play
+    play,
+    { practice: true }
   );
   const card = () => screen.queryByTestId('content-pack-practice');
   expect(card()).toBeNull();
@@ -424,7 +430,7 @@ test('a perfect score comes back for review after a week, only when allowed and 
       play: () => undefined,
     },
     () => practiceHistory('done', 3),
-    { visibility, startMs: day(5) }
+    { visibility, startMs: day(5), practice: true }
   );
   const card = () => screen.queryByTestId('content-pack-practice');
   expect(card()).toBeNull();
@@ -490,12 +496,12 @@ function mountPlayPacksWithChallenges() {
   flush();
 }
 
-test('Puzzle Packs leads with one Continue card, groups daily and practice into one compact panel, and keeps Packs right below', () => {
+test('Puzzle Packs keeps practice between Continue and Packs, with Daily Puzzle on its own screen', () => {
   mountPlayPacksWithChallenges();
 
   const resume = screen.getByTestId('content-pack-continue-card');
   const panel = screen.getByTestId('puzzle-pack-practice-choices');
-  const daily = screen.getByTestId('puzzle-pack-daily');
+  expect(screen.queryByTestId('puzzle-pack-daily')).toBeNull();
   const practice = screen.getByTestId('content-pack-practice');
   const packs = screen.getByTestId('content-starter-packs');
 
@@ -505,20 +511,14 @@ test('Puzzle Packs leads with one Continue card, groups daily and practice into 
   expect(
     panel.compareDocumentPosition(packs) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
-  expect(panel.contains(daily)).toBe(true);
   expect(panel.contains(practice)).toBe(true);
-  expect(panel.querySelectorAll('.panelItem')).toHaveLength(2);
+  expect(panel.querySelectorAll('.panelItem')).toHaveLength(1);
   expect(
     Array.from(document.querySelectorAll('[data-component="Card"]'))
   ).toEqual([resume]);
-  expect(daily.closest('[data-component="Card"]')).toBeNull();
   expect(practice.closest('[data-component="Card"]')).toBeNull();
 
-  for (const id of [
-    'content-pack-continue',
-    'puzzle-pack-daily-play',
-    'content-practice-play',
-  ]) {
+  for (const id of ['content-pack-continue', 'content-practice-play']) {
     const button = screen.getByTestId(id);
     expect(button.classList.contains('w-full')).toBe(false);
     expect(button.classList.contains('self-stretch')).toBe(false);

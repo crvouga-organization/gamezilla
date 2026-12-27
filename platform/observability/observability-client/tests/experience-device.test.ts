@@ -443,6 +443,7 @@ describe('an app that became usable before telemetry started', () => {
       installExperience({
         record: (stage, value) => recorded.push({ stage, value }),
         begin: () => () => undefined,
+        resizeBurst: () => undefined,
         dispose: () => undefined,
       })
     );

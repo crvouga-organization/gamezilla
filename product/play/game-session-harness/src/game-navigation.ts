@@ -80,7 +80,13 @@ export const goBackFromBoard = scenarioAction({
   },
 });
 
-const PUZZLE_GAME_CHOICES = ['puzzle', 'stats'] as const;
+const PUZZLE_GAME_CHOICES = [
+  'puzzle',
+  'puzzle-daily',
+  'puzzle-sprint',
+  'puzzle-survival',
+  'stats',
+] as const;
 
 export type GameChoiceScreen =
   | SharedGameScreen

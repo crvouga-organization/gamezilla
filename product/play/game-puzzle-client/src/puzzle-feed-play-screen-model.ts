@@ -14,7 +14,6 @@ import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
 import type { PuzzleStatusKind } from '@product/game-puzzle-shared/status-kind';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
-import type { PuzzleChallengeMode } from './puzzle-challenge';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
 type PuzzlePlayCompanion = {
@@ -76,16 +75,13 @@ export type PuzzleResultModel = {
 
 export type PuzzleFeedSetupViewProps = {
   readonly stage: PuzzlePickState;
+  readonly dailyOnHold?: boolean | undefined;
   readonly feed: PuzzleFeedSettingsModel;
   /** Rated puzzles left today; empty when unlimited. */
   readonly allowanceLabel: string;
   readonly onStart: () => void;
   /** Drop history and theme filters so every synced puzzle is eligible. */
   readonly onIncludeAllPuzzles: () => void;
-  readonly daily?: JSX.Element;
-  readonly onPuzzleChallenge?:
-    | ((mode: PuzzleChallengeMode) => void)
-    | undefined;
   readonly notices?: JSX.Element;
   /** Test-only pick probe (hidden). */
   readonly probe?: JSX.Element;
@@ -130,6 +126,7 @@ export type PuzzleFeedStageScreenViewProps = {
   readonly onRetry: () => void;
   readonly onSkip: () => void;
   readonly onNext: () => void;
+  readonly nextLabel?: string | undefined;
   readonly themeLabel?: ((theme: string) => string) | undefined;
   readonly result: PuzzleResultModel;
   /** Null while there is no puzzle to share. */

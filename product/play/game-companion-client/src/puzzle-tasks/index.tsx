@@ -35,6 +35,7 @@ export { PuzzleFinish } from '../puzzle-finish';
 type Review = {
   status: ActionBarSolveStatus;
   failed: boolean;
+  nextLabel?: string | undefined;
   onNext: () => void;
   onRetry: () => void;
 };
@@ -249,7 +250,7 @@ export function PuzzleTasks(props: Attempt): JSX.Element {
 }
 
 function ReviewAction(props: {
-  attempt: Pick<Review, 'onNext' | 'onRetry'>;
+  attempt: Pick<Review, 'onNext' | 'onRetry' | 'nextLabel'>;
   retry: boolean;
   lead: boolean;
 }): JSX.Element {
@@ -260,7 +261,10 @@ function ReviewAction(props: {
       purpose={props.lead ? 'primary' : 'alternative'}
       name={props.retry ? words(props.lead).name : undefined}
       label={
-        <Show when={props.retry} fallback={<Trans>Next puzzle</Trans>}>
+        <Show
+          when={props.retry}
+          fallback={props.attempt.nextLabel ?? <Trans>Next puzzle</Trans>}
+        >
           {words(props.lead).label}
         </Show>
       }
@@ -283,7 +287,10 @@ function ReviewCommand(props: {
   done: () => void;
   review: Review & RecordActions;
 }): JSX.Element {
-  const attempt: Pick<Review, 'onNext' | 'onRetry'> = {
+  const attempt: Pick<Review, 'onNext' | 'onRetry' | 'nextLabel'> = {
+    get nextLabel() {
+      return props.review.nextLabel;
+    },
     onNext: () => {
       props.done();
       props.review.onNext();

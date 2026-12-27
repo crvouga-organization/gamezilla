@@ -22,6 +22,38 @@ async function expectArtwork(row: Locator, name: string) {
   expect(Buffer.from(actual.bytes).equals(expected)).toBe(true);
 }
 
+async function expectMenuLayout(list: Locator) {
+  const rows = await list.getByRole('button').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const box = button.getBoundingClientRect();
+      const icon = button.querySelector('img');
+      const title = button.querySelector('.textHeading');
+      if (!icon || !title) throw new Error('Missing menu icon or title');
+      const gap = Number.parseFloat(getComputedStyle(button).columnGap);
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const label = range.getBoundingClientRect();
+      return {
+        top: box.top,
+        bottom: box.bottom,
+        height: box.height,
+        dx: label.left - icon.getBoundingClientRect().right - gap,
+        dy: label.y + label.height / 2 - (box.y + box.height / 2),
+      };
+    })
+  );
+  for (const row of rows) {
+    expect(Math.abs(row.dx)).toBeLessThanOrEqual(1);
+    expect(Math.abs(row.dy)).toBeLessThanOrEqual(2);
+  }
+  const [first, second, lastPlay, support] = rows;
+  if (!first || !second || !lastPlay || !support)
+    throw new Error('Missing play or support buttons');
+  expect(support.height).toBeLessThan(lastPlay.height);
+  expect(support.height).toBeGreaterThanOrEqual(44);
+  expect(support.top - lastPlay.bottom).toBe(second.top - first.bottom);
+}
+
 async function verifyMenu(page: Page, info: TestInfo, width: number) {
   await verifyStoryScenario(page, 'screens-game-home--shared-choices', {
     width,
@@ -37,6 +69,7 @@ async function verifyMenu(page: Page, info: TestInfo, width: number) {
     'Play against bots',
     'History and stats',
     'How to play',
+    'Settings',
   ];
   await expect(list.locator('[data-component="GameMenuChoice"]')).toHaveText(
     choices
@@ -44,6 +77,7 @@ async function verifyMenu(page: Page, info: TestInfo, width: number) {
   for (const name of choices)
     await expect(list.getByRole('button', { name, exact: true })).toBeVisible();
   await expect(list.getByRole('button')).toHaveCount(choices.length);
+  await expectMenuLayout(list);
   await expect(
     menu.getByRole('button', { name: 'More', exact: true })
   ).toHaveCount(0);

@@ -34,9 +34,8 @@ function hashLabel(seed: bigint, label: string): bigint {
   return h === 0n ? 1n : h;
 }
 
-export function createSeededRng(seed: number | bigint | string): SeededRng {
-  const root = toSeedBigInt(seed);
-  let state = Number(root & 0xffffffffn) >>> 0;
+function buildRng(root: bigint, initialState: number): SeededRng {
+  let state = initialState >>> 0;
   if (state === 0) state = 1;
 
   const random = (): number => {
@@ -69,7 +68,22 @@ export function createSeededRng(seed: number | bigint | string): SeededRng {
       );
     },
     fork(label: string): SeededRng {
-      return createSeededRng(hashLabel(root, label));
+      const hashed = hashLabel(root, label);
+      return buildRng(hashed, Number(hashed & 0xffffffffn));
     },
   };
+}
+
+export function createSeededRng(seed: number | bigint | string): SeededRng {
+  const root = toSeedBigInt(seed);
+  const low = Number(root & 0xffffffffn) >>> 0;
+  const high = Number((root >> 32n) & 0xffffffffn) >>> 0;
+  let state = low;
+  if (high !== 0) {
+    state ^= Math.imul(high ^ (high >>> 16), 0x85ebca6b) >>> 0;
+    state ^= state >>> 13;
+    state = Math.imul(state, 0xc2b2ae35) >>> 0;
+    state ^= state >>> 16;
+  }
+  return buildRng(root, state);
 }

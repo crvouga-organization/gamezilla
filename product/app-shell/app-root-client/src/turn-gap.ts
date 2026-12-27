@@ -21,7 +21,11 @@ function delayTurn(timers: Timers): Promise<void> {
   });
 }
 
-function paintOnce(timers: Timers, frame: FrameRequester): Promise<boolean> {
+function paintOnce(
+  timers: Timers,
+  frame: FrameRequester,
+  onFrame: () => void
+): Promise<boolean> {
   return new Promise((resolve) => {
     let done = false;
     let fallback: unknown;
@@ -33,10 +37,18 @@ function paintOnce(timers: Timers, frame: FrameRequester): Promise<boolean> {
     };
     fallback = timers.setTimeout(() => finish(false), PAINT_FALLBACK_MS);
     frame.request(() => {
-      beginPostPaintFrame(frame, timers);
+      onFrame();
       finish(true);
     });
   });
+}
+
+export async function behindNextPaint(
+  timers: Timers,
+  frame: FrameRequester
+): Promise<void> {
+  await paintOnce(timers, frame, () => undefined);
+  await delayTurn(timers);
 }
 
 type PaintTurnState = {
@@ -64,7 +76,9 @@ async function waitForPaint(
   frame: FrameRequester
 ): Promise<void> {
   for (let attempt = 0; attempt < POST_PAINT_RETRY_LIMIT; attempt += 1) {
-    const painted = await paintOnce(timers, frame);
+    const painted = await paintOnce(timers, frame, () =>
+      beginPostPaintFrame(frame, timers)
+    );
     await delayTurn(timers);
     if (!painted) return;
     if (!tryClaimPostPaintTurn(frame, timers)) continue;

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
+import { openGameChoice } from '@product/game-session-harness/game-navigation';
 import {
   knownPuzzle,
   knownPuzzlesOf,
@@ -19,11 +20,12 @@ import {
   openPuzzleFeed,
 } from '@product/game-session-harness/puzzle-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorPage } from '@product/test-world-harness/actor-page';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
-import { openChessPuzzleFeedSetup } from './chess-puzzles/open-chess-puzzle-feed-setup';
+import { openChessPuzzleChallenge } from './chess-puzzles/open-chess-puzzle-challenge';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 
@@ -75,7 +77,7 @@ const single = '1 completed run on this device';
 const sprints = 'Last 2 sprints · Average solved 0.5 · Latest vs previous -1';
 
 async function runSprints(s: OpenHarness, first: string, latest: string) {
-  await s.apply(press, 'Puzzle Sprint');
+  await s.apply(openGameChoice, actor, 'puzzle-sprint');
   await shown(s, 'Puzzles ready: 2');
   await s.apply(press, 'Start 60-second sprint');
   await play(s, latest);
@@ -90,7 +92,7 @@ async function runSprints(s: OpenHarness, first: string, latest: string) {
   await s.apply(press, 'Skip puzzle');
   await s.apply(press, 'Skip puzzle');
   await shown(s, sprints);
-  await s.apply(press, 'Back to puzzles');
+  await s.apply(press, 'Game menu');
 }
 
 async function practiceHistory(s: OpenHarness, first: string, latest: string) {
@@ -131,9 +133,8 @@ test('Chess sprint and survival keep separate records across an app restart', as
   expect(latest).not.toBe(first);
   await s.apply(leavePuzzleForGameChoices, actor);
 
-  await openChessPuzzleFeedSetup(s, actor);
   await runSprints(s, first, latest);
-  await s.apply(press, 'Puzzle Survival');
+  await s.apply(openGameChoice, actor, 'puzzle-survival');
   await shown(s, 'Puzzles ready: 2');
   expect((await s.read(actorPage, actor)).textContent).not.toContain(
     'Run history'
@@ -143,20 +144,21 @@ test('Chess sprint and survival keep separate records across an app restart', as
   await play(s, first);
   await shown(s, 'Final streak: 2');
   await shown(s, single);
-  await s.apply(press, 'Back to puzzles');
+  await s.apply(press, 'Game menu');
 
-  await s.apply(leavePuzzleForGameChoices, actor);
+  await (await s.read(actorUi, actor))
+    .get(Handles.gameChoices)
+    .expect.visible();
   await s.apply(closePuzzleApp, actor);
   await s.apply(reopenPuzzleApp, actor, true);
-  await openChessPuzzleFeedSetup(s, actor);
-  await s.apply(press, 'Puzzle Survival');
+  await openChessPuzzleChallenge(s, actor, 'puzzle-survival');
   await shown(s, 'Best streak on this device: 2');
   await shown(s, single);
   await s.apply(press, 'Run history');
   await shown(s, 'Streak 2');
   await shown(s, 'All puzzles played');
-  await s.apply(press, 'Back to puzzles');
-  await s.apply(press, 'Puzzle Sprint');
+  await s.apply(press, 'Game menu');
+  await s.apply(openGameChoice, actor, 'puzzle-sprint');
   await shown(s, 'Best on this device: 1 solved');
   await shown(s, sprints);
   await s.apply(press, 'Run history');

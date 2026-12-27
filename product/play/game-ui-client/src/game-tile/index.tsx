@@ -1,5 +1,12 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
 import { Gamepad2Icon } from '@platform/ui-client/icons';
+import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
+import type { ColorScheme } from '@platform/ui-shared/colors-types';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
@@ -21,10 +28,11 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
+  createEffect,
+  createMemo,
   createSignal,
-  onCleanup,
-  onSettled,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
 
@@ -96,125 +104,6 @@ export type GameTileProps = {
   size?: GameTileSize | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
-
-function TileArtwork(props: { readonly motif: GameTileMotif }): JSX.Element {
-  const [picture, setPicture] = createSignal<string>();
-  let svg: SVGSVGElement | undefined;
-  const cachePicture = (): void => {
-    const node = svg;
-    if (node === undefined) return;
-    void rasterizePaintedSvg(node).then(
-      (next) => {
-        if (next !== undefined) setPicture(next);
-      },
-      () => undefined
-    );
-  };
-  onSettled(cachePicture);
-  if (typeof MutationObserver !== 'undefined') {
-    const observer = new MutationObserver(cachePicture);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    onCleanup(() => observer.disconnect());
-  }
-  return (
-    <>
-      <svg
-        ref={(node) => {
-          svg = node;
-        }}
-        role="img"
-        aria-hidden="true"
-        viewBox="0 0 40 40"
-        class={styles['art']}
-      >
-        <Show when={artwork[props.motif]} keyed>
-          {(Draw) => <Draw />}
-        </Show>
-      </svg>
-      <Show when={picture()}>
-        {(src) => (
-          <img
-            alt=""
-            class={styles['picture']}
-            src={src()}
-            width={40}
-            height={40}
-            draggable="false"
-          />
-        )}
-      </Show>
-    </>
-  );
-}
-
-/**
- * `GameTile` -- a game's small square picture, beside its name wherever a
- * game is picked: a miniature of its playing surface in that surface's own
- * colors, so a list of games reads at a glance. A rounded square; decorative
- * (the name beside it says which game), so hidden from assistive
- * technology. The registered game identifies its artwork.
- *
- * @example
- * ```tsx
- * <GameTile motif="discs" />
- * ```
- */
-export function GameTile(props: GameTileProps): JSX.Element {
-  const size = (): GameTileSize => props.size ?? 'md';
-  return (
-    <span
-      class={styles['tile']}
-      data-motif={props.motif ?? 'game'}
-      data-size={size()}
-      aria-hidden="true"
-      {...dataAttrs({ component: 'GameTile', ...props.dataSet })}
-    >
-      <span class={styles['miniature']}>
-        <Show
-          when={props.motif}
-          keyed
-          fallback={
-            <span class={styles['fallback']}>
-              <Gamepad2Icon size="lg" color="icon" />
-            </span>
-          }
-        >
-          {(motif) => <TileArtwork motif={motif} />}
-        </Show>
-      </span>
-    </span>
-  );
-}
-
-/**
- * `GameTitleLockup` -- a game's name with its `GameTile` before it, for the
- * title that opens the game's own menu. Lives inside the heading, so the
- * heading still reads as the game's name alone (the tile is decorative).
- */
-export function GameTitleLockup(props: {
-  /** A `GameTile` (`size="lg"` beside a screen title). */
-  tile: JSX.Element;
-  children: JSX.Element;
-}): JSX.Element {
-  return (
-    <span
-      class={styles['lockup']}
-      {...dataAttrs({ component: 'GameTitleLockup' })}
-    >
-      {props.tile}
-      <span class={styles['lockupName']}>{props.children}</span>
-    </span>
-  );
-}
-
-export const CurrentGame = createContext<Accessor<string> | null>(null);
-export function useGameMotif() {
-  const game = useContext(CurrentGame);
-  return () => (game ? gameMotif(game()) : undefined);
-}
 
 const PAINT_PROPERTIES = [
   'fill',
@@ -296,22 +185,300 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-async function rasterizePaintedSvg(
-  svg: SVGSVGElement
-): Promise<string | undefined> {
-  const box = svg.getBoundingClientRect();
-  const cssWidth = Math.max(1, Math.round(box.width));
-  const cssHeight = Math.max(1, Math.round(box.height));
-  if (box.width <= 0 || box.height <= 0) return undefined;
+function encodePng(canvas: HTMLCanvasElement): Promise<string> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob === null) {
+        reject(new Error('game tile picture failed to encode'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') resolve(reader.result);
+        else reject(new Error('game tile picture has no address'));
+      };
+      reader.onerror = () =>
+        reject(new Error('game tile picture failed to read'));
+      reader.readAsDataURL(blob);
+    }, 'image/png');
+  });
+}
+
+async function rasterize(
+  svg: SVGSVGElement,
+  pixels: number
+): Promise<HTMLImageElement> {
   const markup = serializePaintedSvg(svg);
-  const image = await loadImage(
+  const drawing = await loadImage(
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
   );
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(cssWidth, 128);
-  canvas.height = Math.max(cssHeight, 128);
+  canvas.width = pixels;
+  canvas.height = pixels;
   const context = canvas.getContext('2d');
-  if (context === null) return undefined;
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL('image/png');
+  if (context === null) throw new Error('game tile picture has no canvas');
+  context.drawImage(drawing, 0, 0, pixels, pixels);
+  return loadImage(await encodePng(canvas));
+}
+
+const PICTURE_PIXELS = [128, 256, 512, 1024] as const;
+type PicturePixels = (typeof PICTURE_PIXELS)[number];
+
+function picturePixels(cssPixels: number): PicturePixels {
+  return PICTURE_PIXELS.find((pixels) => pixels >= cssPixels) ?? 1024;
+}
+
+type PictureKind = {
+  readonly motif: string;
+  readonly scheme: ColorScheme;
+};
+
+type PageArtwork = {
+  readonly finished: Map<string, HTMLImageElement>;
+  readonly drawing: Map<string, Promise<void>>;
+};
+
+const artworkByPage = new WeakMap<Document, PageArtwork>();
+
+function pageArtwork(): PageArtwork {
+  const existing = artworkByPage.get(document);
+  if (existing !== undefined) return existing;
+  const created: PageArtwork = { finished: new Map(), drawing: new Map() };
+  artworkByPage.set(document, created);
+  return created;
+}
+
+function pictureKey(kind: PictureKind, pixels: PicturePixels): string {
+  return `${kind.motif}/${kind.scheme}/${pixels}`;
+}
+
+function finishedPicture(
+  kind: PictureKind,
+  atLeast: PicturePixels | 'largest'
+): { readonly src: string; readonly sharp: boolean } | undefined {
+  const { finished } = pageArtwork();
+  let largest: string | undefined;
+  for (const pixels of PICTURE_PIXELS) {
+    const src = finished.get(pictureKey(kind, pixels))?.src;
+    if (src === undefined) continue;
+    if (atLeast !== 'largest' && pixels >= atLeast) return { src, sharp: true };
+    largest = src;
+  }
+  return largest === undefined ? undefined : { src: largest, sharp: false };
+}
+
+function drawPicture(
+  svg: SVGSVGElement,
+  kind: PictureKind,
+  pixels: PicturePixels
+): Promise<void> {
+  const { finished, drawing } = pageArtwork();
+  const key = pictureKey(kind, pixels);
+  const running = drawing.get(key);
+  if (running !== undefined) return running;
+  const job = rasterize(svg, pixels)
+    .then((image) => {
+      finished.set(key, image);
+    })
+    .finally(() => drawing.delete(key));
+  drawing.set(key, job);
+  return job;
+}
+
+type TilePictureArgs = {
+  readonly motif: GameTileMotif;
+  readonly sizeVaries: boolean;
+  readonly box: () => HTMLElement | undefined;
+  readonly art: () => SVGSVGElement | undefined;
+};
+
+function useAfterPaint(): (run: () => void) => () => void {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  return (run) => {
+    if (timers !== undefined) return afterPaint(frame, timers, run);
+    run();
+    return () => undefined;
+  };
+}
+
+function createTilePicture(args: TilePictureArgs) {
+  const { motif, sizeVaries, box, art } = args;
+  const scheme = useOptionalColorScheme();
+  const whenPainted = useAfterPaint();
+  const [pixels, setPixels] = createSignal(
+    sizeVaries ? undefined : picturePixels(0)
+  );
+  const [finished, setFinished] = createSignal(0);
+  const picture = createMemo(() => {
+    finished();
+    const colors = scheme?.();
+    if (colors === undefined) return undefined;
+    return finishedPicture({ motif, scheme: colors }, pixels() ?? 'largest');
+  });
+  const needsArt = createMemo<boolean>(
+    (drawn) =>
+      drawn === true ||
+      picture() === undefined ||
+      (pixels() !== undefined && picture()?.sharp === false)
+  );
+  createEffect(
+    () => {
+      const colors = scheme?.();
+      if (colors === undefined || picture()?.sharp === true) return undefined;
+      return { kind: { motif, scheme: colors }, pixels: pixels() };
+    },
+    (wanted) => {
+      if (wanted === undefined) return undefined;
+      let current = true;
+      const run = (): void => {
+        const width = box()?.getBoundingClientRect().width ?? 0;
+        const svg = art();
+        if (width <= 0) return;
+        if (wanted.pixels === undefined) {
+          setPixels(picturePixels(width));
+          return;
+        }
+        if (svg === undefined) return;
+        void drawPicture(svg, wanted.kind, wanted.pixels).then(
+          () => {
+            if (current) setFinished((count) => count + 1);
+          },
+          () => undefined
+        );
+      };
+      const stop = whenPainted(run);
+      return () => {
+        current = false;
+        stop();
+      };
+    }
+  );
+  return { src: () => picture()?.src, needsArt };
+}
+
+function TileArtwork(props: {
+  readonly motif: GameTileMotif;
+  readonly sizeVaries: boolean;
+  readonly box: () => HTMLElement | undefined;
+}): JSX.Element {
+  let svg: SVGSVGElement | undefined;
+  const picture = createTilePicture(
+    untrack(() => ({
+      motif: props.motif,
+      sizeVaries: props.sizeVaries,
+      box: props.box,
+      art: () => svg,
+    }))
+  );
+  return (
+    <>
+      <Show when={picture.needsArt()}>
+        <svg
+          ref={(node) => {
+            svg = node;
+          }}
+          role="img"
+          aria-hidden="true"
+          viewBox="0 0 40 40"
+          class={styles['art']}
+        >
+          <Show when={artwork[props.motif]} keyed>
+            {(Draw) => <Draw />}
+          </Show>
+        </svg>
+      </Show>
+      <Show when={picture.src()}>
+        {(src) => (
+          <img
+            alt=""
+            class={styles['picture']}
+            src={src()}
+            width={40}
+            height={40}
+            decoding="sync"
+            draggable="false"
+          />
+        )}
+      </Show>
+    </>
+  );
+}
+
+/**
+ * `GameTile` -- a game's small square picture, beside its name wherever a
+ * game is picked: a miniature of its playing surface in that surface's own
+ * colors, so a list of games reads at a glance. A rounded square; decorative
+ * (the name beside it says which game), so hidden from assistive
+ * technology. The registered game identifies its artwork.
+ *
+ * @example
+ * ```tsx
+ * <GameTile motif="discs" />
+ * ```
+ */
+export function GameTile(props: GameTileProps): JSX.Element {
+  const size = (): GameTileSize => props.size ?? 'md';
+  let miniature: HTMLElement | undefined;
+  return (
+    <span
+      class={styles['tile']}
+      data-motif={props.motif ?? 'game'}
+      data-size={size()}
+      aria-hidden="true"
+      {...dataAttrs({ component: 'GameTile', ...props.dataSet })}
+    >
+      <span
+        class={styles['miniature']}
+        ref={(node) => {
+          miniature = node;
+        }}
+      >
+        <Show
+          when={props.motif}
+          keyed
+          fallback={
+            <span class={styles['fallback']}>
+              <Gamepad2Icon size="lg" color="icon" />
+            </span>
+          }
+        >
+          {(motif) => (
+            <TileArtwork
+              motif={motif}
+              sizeVaries={size() === 'cover'}
+              box={() => miniature}
+            />
+          )}
+        </Show>
+      </span>
+    </span>
+  );
+}
+
+/**
+ * `GameTitleLockup` -- a game's name with its `GameTile` before it, for the
+ * title that opens the game's own menu. Lives inside the heading, so the
+ * heading still reads as the game's name alone (the tile is decorative).
+ */
+export function GameTitleLockup(props: {
+  /** A `GameTile` (`size="lg"` beside a screen title). */
+  tile: JSX.Element;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <span
+      class={styles['lockup']}
+      {...dataAttrs({ component: 'GameTitleLockup' })}
+    >
+      {props.tile}
+      <span class={styles['lockupName']}>{props.children}</span>
+    </span>
+  );
+}
+
+export const CurrentGame = createContext<Accessor<string> | null>(null);
+export function useGameMotif() {
+  const game = useContext(CurrentGame);
+  return () => (game ? gameMotif(game()) : undefined);
 }

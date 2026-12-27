@@ -67,6 +67,7 @@ export const YouWin: Story = {};
 export const BotOpponent: Story = {
   render: (args) => onBoard(WON_MOVES, 'vs-bot')(args),
   args: {
+    next: next({ rematch: { state: 'offer', by: '', agreed: 0, total: 1 } }),
     table: { shape: 'strip', near: playSeat(AVERY), others: [playSeat(BOT)] },
     result: {
       headline: 'You won',
@@ -84,7 +85,10 @@ export const BotGameReviewed: Story = {
   render: (args) => onBoard(WON_MOVES, 'vs-bot')(args),
   args: { ...BotOpponent.args, companionReview: botGameReview(WON_MOVES) },
   play: async ({ canvasElement }) => {
-    const dialog = await within(canvasElement).findByRole('dialog', {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('play-bots-outcome')).toBeVisible();
+    await userEvent.click(canvas.getByTestId('game-show-result'));
+    const dialog = await canvas.findByRole('dialog', {
       name: 'Game over',
     });
     await expect(
