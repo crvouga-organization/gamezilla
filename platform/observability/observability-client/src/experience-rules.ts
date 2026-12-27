@@ -1,7 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type {
-  ExperienceOsFamily,
-  ExperienceStage,
+import {
+  type DisplayCadence,
+  type ExperienceOsFamily,
+  type ExperienceStage,
+  type Outcome,
+  type ResizeBurst,
+  resizeFrameOutcomes,
 } from '@platform/observability-shared/experience-metrics';
 
 export type RequestResult =
@@ -147,6 +151,43 @@ export function createResizeFrames(windowMs = 1_000) {
       const last = previous;
       previous = atMs;
       return last === null ? null : Math.max(0, atMs - last);
+    },
+  };
+}
+
+const CADENCE_FRAMES = 6;
+
+function cadenceOf(gapMs: number): DisplayCadence {
+  if (gapMs < 9.8) return '120';
+  if (gapMs < 13.5) return '90';
+  return gapMs < 25 ? '60' : '30';
+}
+
+export function createResizeBurst() {
+  let shortest: number[] = [];
+  let frames = new Map<Outcome, number>();
+  let count = 0;
+  return {
+    frame(spacingMs: number): void {
+      for (const outcome of resizeFrameOutcomes(spacingMs))
+        frames.set(outcome, (frames.get(outcome) ?? 0) + 1);
+      count++;
+      shortest = [...shortest, spacingMs].sort((a, b) => a - b).slice(0, 3);
+    },
+    take(): ResizeBurst | null {
+      const gap = shortest[2];
+      if (count === 0) return null;
+      const burst: ResizeBurst = {
+        cadence:
+          gap === undefined || count < CADENCE_FRAMES
+            ? 'unknown'
+            : cadenceOf(gap),
+        frames,
+      };
+      shortest = [];
+      frames = new Map();
+      count = 0;
+      return burst;
     },
   };
 }

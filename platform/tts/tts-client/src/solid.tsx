@@ -35,10 +35,11 @@ import {
 } from 'solid-js';
 import {
   type CompanionDownload,
+  type CompanionGates,
   createCompanionDownload,
 } from './companion-download';
 import type { playSynthesized } from './play-synthesized';
-import type { RecordingRequest } from './tts-client';
+import type { TtsClient } from './tts-client';
 import type {
   TtsPlayerController,
   TtsPlayerSnapshot,
@@ -55,13 +56,10 @@ const IDLE_SNAPSHOT: TtsPlayerSnapshot = {
   durationMs: null,
 };
 
-type OpenRecording = () => Promise<TtsSynthesizeResponse>;
-
-type TtsRuntime = {
-  readonly localRecordings: (
-    signal: AbortSignal
-  ) => Promise<ReadonlySet<string> | undefined>;
-  readonly preloadRecording: (args: RecordingRequest) => Promise<OpenRecording>;
+type TtsRuntime = Pick<
+  TtsClient,
+  'localRecordings' | 'preloadRecording' | 'savedRecordings'
+> & {
   readonly loadRecording: (args: TtsArgs) => Promise<TtsSynthesizeResponse>;
   readonly readEnvelope: (hash: string) => Promise<readonly number[] | null>;
   readonly player: TtsPlayerController;
@@ -77,7 +75,7 @@ type LazyTtsOptions = {
   readonly audio: AudioPlaybackPort;
   readonly volume: () => number;
   readonly initialProgress?: CompanionDownload | null | undefined;
-  readonly opened: () => Promise<void>;
+  readonly gates: CompanionGates;
   readonly setSnapshot: (snapshot: TtsPlayerSnapshot) => void;
   readonly setCurrentText: (text: string) => void;
   readonly setEnvelope: (envelope: readonly number[] | null) => void;
@@ -112,6 +110,7 @@ async function buildTtsRuntime(options: {
   });
   return {
     localRecordings: (signal) => client.localRecordings(signal),
+    savedRecordings: (...args) => client.savedRecordings(...args),
     preloadRecording: (args) => client.preloadRecording(args),
     loadRecording: (args) => client.loadRecording(args),
     readEnvelope: (hash) => client.readEnvelope(hash),
@@ -177,8 +176,7 @@ function createLazyTtsController(options: LazyTtsOptions) {
   let preloadOnly = false;
   let active: AbortSignal | undefined;
   const runtime = createRuntimeLoader(options);
-  const loadRuntime = runtime.load;
-  const download = createCompanionDownload(loadRuntime, report, options.opened);
+  const download = createCompanionDownload(runtime.load, report, options.gates);
   return {
     progress,
     hasRecording: (text: string) =>
@@ -188,13 +186,17 @@ function createLazyTtsController(options: LazyTtsOptions) {
       void download.refresh(online);
     },
     loadRecording: (args: TtsArgs): Promise<TtsSynthesizeResponse> =>
-      loadRuntime().then((rt) => rt.loadRecording(args)),
+      runtime.load().then((rt) => rt.loadRecording(args)),
     play: async (args: TtsArgs): Promise<void> => {
       const normalized = normalizeTextForTts(args.text);
-      const ready = download.ready.get(normalized);
-      if (preloadOnly && (!ready || runtime.playing())) return;
+      let ready = download.ready.get(normalized);
+      if (preloadOnly && !ready) {
+        ready = await download.find(normalized, args.signal);
+        if (!ready || args.signal.aborted) return;
+      }
+      if (preloadOnly && runtime.playing()) return;
       active = args.signal;
-      const rt = await loadRuntime();
+      const rt = await runtime.load();
       if (active !== args.signal || args.signal.aborted) return;
       await rt.runPlay(args, ready ?? rt.loadRecording, async (result) => {
         if (active !== args.signal) return;
@@ -260,6 +262,8 @@ export type TtsProviderProps = ParentProps<{
    * voice library is large, so it is fetched once this calls `start`.
    */
   readonly preloadCompanionAfter?: (start: () => void) => void;
+  /** Check which cues are saved once this calls `start`. Defaults to at once. */
+  readonly checkCompanionAfter?: (start: () => void) => void;
   /** Optional transport for static recordings. */
   readonly fetch?: FetchFn;
 }>;
@@ -278,7 +282,7 @@ function computeSpeechVolume(
 }
 
 function whenStarted(
-  after: TtsProviderProps['preloadCompanionAfter']
+  after: ((start: () => void) => void) | undefined
 ): () => Promise<void> {
   const started = new Promise<void>((resolve) => {
     if (after === undefined) resolve();
@@ -347,7 +351,10 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   const [currentText, setCurrentText] = createSignal<string | null>(null);
   const [envelope, setEnvelope] = createSignal<readonly number[] | null>(null);
   const preloads = untrack(() => props.preloadCompanionAfter !== undefined);
-  const opened = whenStarted(untrack(() => props.preloadCompanionAfter));
+  const gates = {
+    started: whenStarted(untrack(() => props.checkCompanionAfter)),
+    opened: whenStarted(untrack(() => props.preloadCompanionAfter)),
+  };
   const controller = untrack(() =>
     createLazyTtsController({
       apiUrl: props.apiUrl,
@@ -356,7 +363,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
       fetch: props.fetch ?? http.fetch.bind(http),
       audio,
       volume: () => untrack(speechVolume),
-      opened,
+      gates,
       initialProgress: preloads ? { saved: 0, total: 0, busy: true } : null,
       setSnapshot,
       setCurrentText,

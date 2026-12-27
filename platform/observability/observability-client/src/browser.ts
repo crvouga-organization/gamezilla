@@ -1,9 +1,7 @@
+// @io-wall-ok network
+
 import { context, propagation } from '@opentelemetry/api';
-import { registerInstrumentations } from '@opentelemetry/instrumentation';
-import {
-  FetchInstrumentation,
-  type FetchInstrumentationConfig,
-} from '@opentelemetry/instrumentation-fetch';
+import type { FetchInstrumentationConfig } from '@opentelemetry/instrumentation-fetch';
 import { WebTracerProvider } from '@opentelemetry/sdk-trace-web';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import type {
@@ -18,6 +16,11 @@ import {
   LAYOUT_STABILITY_EVENT,
   WEB_VITAL_EVENT,
 } from '@platform/observability-shared/web-vital';
+import {
+  type BrowserFetch,
+  type FetchSlot,
+  installFetchTracing,
+} from './fetch-tracing';
 
 const BROWSER_EVENTS = [WEB_VITAL_EVENT, LAYOUT_STABILITY_EVENT] as const;
 
@@ -33,10 +36,12 @@ export type BrowserTelemetry = TelemetryRuntime & {
   readonly provider: WebTracerProvider;
 };
 
-type BrowserFetch = (
-  input: RequestInfo | URL,
-  init?: RequestInit
-) => Promise<Response>;
+const PAGE_FETCH: FetchSlot = {
+  current: () => globalThis.fetch,
+  replace: (next) => {
+    globalThis.fetch = Object.assign(next, globalThis.fetch);
+  },
+};
 
 export function instrumentFetch(fetchFn: BrowserFetch): BrowserFetch {
   return (input, init) =>
@@ -88,18 +93,15 @@ export function createBrowserTelemetry(
   const unregisterFetch =
     options.instrumentFetch === false
       ? undefined
-      : registerInstrumentations({
-          tracerProvider: provider,
-          instrumentations: [
-            new FetchInstrumentation({
-              ...(options.propagateTraceHeaderCorsUrls === undefined
-                ? {}
-                : {
-                    propagateTraceHeaderCorsUrls:
-                      options.propagateTraceHeaderCorsUrls,
-                  }),
-            }),
-          ],
+      : installFetchTracing({
+          slot: PAGE_FETCH,
+          provider,
+          ...(options.propagateTraceHeaderCorsUrls === undefined
+            ? {}
+            : {
+                propagateTraceHeaderCorsUrls:
+                  options.propagateTraceHeaderCorsUrls,
+              }),
         });
   const flushOnHidden = () => {
     void Promise.allSettled([provider.forceFlush(), signals.forceFlush()]);
