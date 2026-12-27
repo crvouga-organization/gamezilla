@@ -283,7 +283,10 @@
       }
     }
     &:not(:has([data-game-slot="companion"])):has([data-game-players]) {
-      --status-room: 3rem;
+      --status-room: var(--ui-space-10);
+      @container game-column (height < 440px) {
+        --status-room: 2.25rem;
+      }
       grid-template-rows: 0 minmax(0, auto) var(--status-room) minmax(0, 1fr) var(
           --controls-room
         );
