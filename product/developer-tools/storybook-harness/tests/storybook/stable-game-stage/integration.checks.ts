@@ -298,6 +298,25 @@ for (const viewport of [
   });
 }
 
+test('storybook integration: puzzle status takes keyboard focus only when it overflows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, 'screens-puzzle-challenges--survival-retry');
+  const info = page.locator('[data-component="PuzzleInfo"]');
+  await expect(info).toHaveAttribute('tabindex', '0');
+  await info.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect
+    .poll(() => info.evaluate((node) => node.scrollLeft))
+    .toBeGreaterThan(0);
+  await page.keyboard.press('Tab');
+  await expect(info).not.toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(info).toBeVisible();
+  await expect(info).not.toHaveAttribute('tabindex', '0');
+});
+
 test.describe('game menu and puzzle stage evidence', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   for (const [story, selector] of [
