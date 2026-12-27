@@ -114,6 +114,8 @@
     min-width: 0;
   }
   & > [data-component="GameTurnPill"]:only-child {
+    flex: 1 1 auto;
+    width: 100%;
     max-width: 100%;
     margin-inline: auto;
   }
@@ -124,6 +126,7 @@
   align-self: stretch;
   & > [data-turn-pill-surface] {
     align-self: stretch;
+    width: 100%;
   }
   & [data-turn-pill-words] > [data-turn-pill-line]:only-child {
     flex: 1 1 auto;

@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone chess game the status line centered a turn pill that sized to its words. After a move the wording changed from a longer line to \"Your turn.\", so the pill shrank from 111 px to 88 px and slid sideways, failing production Health layout-shift checks. The only pill on that line now keeps the line's full width, so a new wording cannot resize or recenter it.",
+  "regressionTest": "product/play/game-ui-client/tests/game-turn-pill-stable-width.test.ts"
+}
