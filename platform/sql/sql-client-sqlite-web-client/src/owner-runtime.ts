@@ -165,7 +165,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   private txGate: Promise<void> | null = null;
   private foregroundTxWaiting = 0;
   private foregroundTxIdle: PromiseWithResolvers<void> | null = null;
-  private lastAbort: { txId: string; error: Error } | null = null;
+  private readonly abortErrors = new Map<string, Error>();
   private readonly originHold = createOriginHold();
   private closed = false;
 
@@ -220,7 +220,11 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       tx.idleTimerId = null;
     }
     this.activeTx = null;
-    this.lastAbort = { txId: tx.txId, error };
+    this.abortErrors.set(tx.txId, error);
+    if (this.abortErrors.size > 128) {
+      const oldest = this.abortErrors.keys().next().value;
+      if (oldest !== undefined) this.abortErrors.delete(oldest);
+    }
     if (
       tx.origin !== undefined &&
       'code' in error &&
@@ -329,8 +333,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         this.foregroundTxIdle ??= Promise.withResolvers<void>();
         return this.foregroundTxIdle.promise;
       },
-      getAbortError: (txId) =>
-        this.lastAbort?.txId === txId ? this.lastAbort.error : null,
+      getAbortError: (txId) => this.abortErrors.get(txId) ?? null,
       waitForHeldOrigin: (request) => this.originHold.wait(request),
       releaseHeldOrigin: (origin) => this.originHold.release(origin),
       getActiveTx: () => this.activeTx,
