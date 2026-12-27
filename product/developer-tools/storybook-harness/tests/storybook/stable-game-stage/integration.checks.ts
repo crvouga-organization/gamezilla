@@ -302,6 +302,26 @@ test.describe('game menu and puzzle stage evidence', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   for (const [story, selector] of [
     ['screens-game-home--with-puzzles-and-settings', '[data-layout="hero"]'],
+    [
+      'screens-puzzle-feed-in-a-space--host-setup',
+      '[data-testid="puzzle-feed-start"]',
+    ],
+    [
+      'screens-puzzle-feed-in-a-space--daily-puzzle',
+      '[data-testid="puzzle-feed-daily"]',
+    ],
+    [
+      'screens-puzzle-challenges--first-sprint',
+      '[data-testid="puzzle-challenge-rules"]',
+    ],
+    [
+      'screens-puzzle-challenges--first-survival',
+      '[data-testid="puzzle-challenge-rules"]',
+    ],
+    [
+      'screens-puzzle-packs-pack-practice--daily-not-started',
+      '[data-testid="puzzle-pack-daily-play"]',
+    ],
     ['screens-matchmaking-home--choose-time-control', '[aria-pressed="true"]'],
     [
       'screens-matchmaking-searching--searching',

@@ -18,11 +18,12 @@ import {
   openPuzzleFeed,
 } from '@product/game-session-harness/puzzle-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorPage } from '@product/test-world-harness/actor-page';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
-import { openChessPuzzleFeedSetup } from './chess-puzzles/open-chess-puzzle-feed-setup';
+import { openChessPuzzleChallenge } from './chess-puzzles/open-chess-puzzle-challenge';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 
@@ -53,8 +54,7 @@ async function shown(s: OpenHarness, label: string) {
 }
 
 async function openSurvival(s: OpenHarness) {
-  await openChessPuzzleFeedSetup(s, actor);
-  await s.apply(press, 'Puzzle Survival');
+  await openChessPuzzleChallenge(s, actor, 'puzzle-survival');
   await shown(s, 'Start survival');
 }
 
@@ -102,8 +102,10 @@ test('Chess survival keeps its best streak across a restart and leaves the rated
   await shown(s, 'Missed puzzle solved');
   await shown(s, 'Final streak: 0');
   await unchanged(s);
-  await s.apply(press, 'Back to puzzles');
-  await s.apply(leavePuzzleForGameChoices, actor);
+  await s.apply(press, 'Game menu');
+  await (await s.read(actorUi, actor))
+    .get(Handles.gameChoices)
+    .expect.visible();
   await s.apply(closePuzzleApp, actor);
   await s.apply(reopenPuzzleApp, actor, true);
   await openSurvival(s);

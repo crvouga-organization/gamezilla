@@ -10,19 +10,9 @@ import {
   ModeScreens,
   usePuzzleModeLabel,
 } from '@product/spaces-client/mode-screens';
-import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  dynamicComponent,
-  Show,
-} from 'solid-js';
-import type { PuzzleChallengeMode } from './puzzle-challenge';
-import { PuzzleChallenge } from './puzzle-challenge-view';
+import { type Accessor, dynamicComponent, Show } from 'solid-js';
 import { PuzzleFeedDailyView } from './puzzle-feed-daily-view';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import type { PuzzleShownRatingChange } from './puzzle-feed-play-screen-model';
@@ -39,6 +29,7 @@ import {
 } from './puzzle-readiness-timing';
 import { PuzzleRecommendationLegend } from './puzzle-recommendation-legend';
 import { PuzzleResultAnnouncement } from './puzzle-result-announcement';
+import { PUZZLE_SCREEN, type PuzzlePlayMode } from './puzzle-screens';
 import { PuzzleTestLoadingStatus } from './puzzle-test-loading-status';
 import { PuzzleTestProbes } from './puzzle-test-probes';
 import { usePuzzleAllowance } from './use-puzzle-allowance';
@@ -216,6 +207,7 @@ function PuzzleOverlay(props: { p: PuzzleFeedPlayerChromeModel }): JSX.Element {
 
 function PuzzleFeedPlayerChrome(props: {
   model: PuzzleFeedPlayerChromeModel;
+  daily: boolean;
   timing: PuzzleReadinessTiming | undefined;
   probe: JSX.Element;
 }): JSX.Element {
@@ -255,7 +247,12 @@ function PuzzleFeedPlayerChrome(props: {
       onSolution={p.onSolution}
       onRetry={p.onRetry}
       onSkip={p.onSkip}
-      onNext={timeNextPuzzle(props.timing, p.puzzleId, p.onNext)}
+      onNext={
+        props.daily
+          ? p.onNext
+          : timeNextPuzzle(props.timing, p.puzzleId, p.onNext)
+      }
+      nextLabel={props.daily ? t`Done` : undefined}
       themeLabel={themes?.label}
       result={result.model()}
       share={share()}
@@ -266,6 +263,7 @@ function PuzzleFeedPlayerChrome(props: {
 }
 
 type PuzzleFeedPlayerProps = {
+  daily: boolean;
   timing: PuzzleReadinessTiming | undefined;
   puzzleId: string;
   playGeneration: number;
@@ -282,83 +280,29 @@ function PuzzleFeedPlayer(props: PuzzleFeedPlayerProps): JSX.Element {
     readyGeneration: () => props.readyGeneration,
     startNonce: () => props.startNonce,
     onRequestNext: props.onRequestNext,
+    autoAdvance: !props.daily,
   });
   return (
     <PuzzleFeedPlayerChrome
       model={p}
+      daily={props.daily}
       timing={props.timing}
       probe={props.probe}
     />
   );
 }
 
-function PuzzleModeSetup(props: {
-  state: PuzzleFeedPlayScreenModel;
-  probe: JSX.Element;
-}): JSX.Element {
-  const label = usePuzzleModeLabel();
-  const owner = useMyId();
-  const [puzzleChallenge, setPuzzleChallenge] = createSignal<{
-    owner: string;
-    mode: PuzzleChallengeMode;
-  } | null>(null);
-  const eligible = createMemo(() =>
-    props.state.pickState() !== 'waiting' &&
-    props.state.pendingPuzzle() === null
-      ? owner()
-      : ''
-  );
-  const exit = () => {
-    setPuzzleChallenge(null);
-  };
-  createEffect(eligible, exit);
-  return (
-    <Show
-      when={puzzleChallenge()?.owner === eligible() && puzzleChallenge()}
-      keyed
-      fallback={
-        <PuzzleFeedSetup
-          state={props.state}
-          probe={props.probe}
-          onPuzzleChallenge={
-            eligible()
-              ? (mode) => setPuzzleChallenge({ owner: eligible(), mode })
-              : undefined
-          }
-        />
-      }
-    >
-      {({ owner, mode }) => (
-        <>
-          <DefineBackButton onPress={exit} label={label('puzzle-feed')} />
-          <PuzzleChallenge mode={mode} owner={owner} onExit={exit} />
-        </>
-      )}
-    </Show>
-  );
-}
-
 function PuzzleFeedSetup(props: {
-  onPuzzleChallenge: ((mode: PuzzleChallengeMode) => void) | undefined;
   state: PuzzleFeedPlayScreenModel;
   probe: JSX.Element;
 }): JSX.Element {
   const allowance = usePuzzleAllowance();
   const feed = usePuzzleFeedSettings();
-  const { game } = usePuzzleGame();
   return (
     <PuzzleFeedSetupView
       stage={props.state.pickState()}
-      onPuzzleChallenge={props.onPuzzleChallenge}
+      dailyOnHold={props.state.pendingElsewhere()}
       feed={feed()}
-      daily={
-        game.puzzles.daily !== undefined && (
-          <PuzzleFeedDailyView
-            pendingPuzzle={props.state.pendingPuzzle()}
-            onStart={props.state.startDaily}
-          />
-        )
-      }
       allowanceLabel={allowance.label()}
       onStart={props.state.start}
       onIncludeAllPuzzles={props.state.includeAllPuzzles}
@@ -368,10 +312,18 @@ function PuzzleFeedSetup(props: {
   );
 }
 
-/** Playing one puzzle: the board, the move to find, hints and the result. */
 export function PuzzleFeedPlayScreen(): JSX.Element {
+  return <PuzzlePlayScreen mode={PUZZLE_SCREEN.puzzleFeed} />;
+}
+
+export function DailyPuzzlePlayScreen(): JSX.Element {
+  return <PuzzlePlayScreen mode={PUZZLE_SCREEN.daily} />;
+}
+
+function PuzzlePlayScreen(props: { mode: PuzzlePlayMode }): JSX.Element {
   const label = usePuzzleModeLabel();
-  const state = usePuzzleFeedPlayScreenState();
+  const daily = props.mode === PUZZLE_SCREEN.daily;
+  const state = usePuzzleFeedPlayScreenState(props.mode);
   const timing = usePuzzleReadinessTiming();
   const moveOn = (): void => {
     const from = state.activePuzzleId();
@@ -388,16 +340,28 @@ export function PuzzleFeedPlayScreen(): JSX.Element {
     <>
       <ModeScreens
         navigation={state.navigation}
-        playBackLabel={label('puzzle-feed')}
-        setup={() => <PuzzleModeSetup state={state} probe={probe} />}
+        playBackLabel={daily ? t`Daily Puzzle` : label('puzzle-feed')}
+        setup={() =>
+          daily ? (
+            <PuzzleFeedDailyView
+              blocked={state.pendingElsewhere()}
+              waiting={state.pickState() === 'waiting'}
+              pendingPuzzle={state.pendingPuzzle()}
+              onStart={state.startDaily}
+            />
+          ) : (
+            <PuzzleFeedSetup state={state} probe={probe} />
+          )
+        }
         play={() => (
           <PuzzleFeedPlayer
+            daily={daily}
             timing={timing}
             puzzleId={present(state.activePuzzleId(), 'activePuzzleId()')}
             playGeneration={state.attemptSeed()}
             readyGeneration={state.readyGeneration()}
             startNonce={state.startNonce()}
-            onRequestNext={moveOn}
+            onRequestNext={daily ? state.onRequestNext : moveOn}
             probe={probe}
           />
         )}

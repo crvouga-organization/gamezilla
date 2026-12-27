@@ -14,6 +14,7 @@ import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-sele
 import type { Accessor } from 'solid-js';
 import { createMemo } from 'solid-js';
 import { usePuzzleFeedState } from './puzzle-feed-context';
+import { PUZZLE_SCREEN, type PuzzlePlayMode } from './puzzle-screens';
 import type { PuzzleTestLoadingStatusProps } from './puzzle-test-loading-status';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
 import { isUnfinishedPuzzleStatus } from './use-puzzle-feed-player-handlers';
@@ -35,6 +36,7 @@ export type PuzzleFeedPlayScreenModel = {
   start: () => void;
   startDaily: (id: string) => void;
   pendingPuzzle: Accessor<string | null>;
+  pendingElsewhere: Accessor<boolean>;
   navigation: ReturnType<typeof usePlayNavigation>;
   includeAllPuzzles: () => void;
   testLoadingStatus: Accessor<PuzzleTestLoadingStatusProps>;
@@ -119,17 +121,32 @@ function useFeedNavigation(
   );
 }
 
-export function usePuzzleFeedPlayScreenState(): PuzzleFeedPlayScreenModel {
+function useRoomAttempt(mode: PuzzlePlayMode) {
+  const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
+  const status = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
+  const pendingPuzzle = () =>
+    isUnfinishedPuzzleStatus(status()) ? roomPuzzleId() : null;
+  const sourceScreen = useSpaceRoomSelector(PuzzlePlayAttr.sourceScreen.from);
+  const inMode = () =>
+    mode ===
+    (sourceScreen() === PUZZLE_SCREEN.daily
+      ? PUZZLE_SCREEN.daily
+      : PUZZLE_SCREEN.puzzleFeed);
+  const pendingElsewhere = () => pendingPuzzle() !== null && !inMode();
+  return { roomPuzzleId, pendingPuzzle, inMode, pendingElsewhere };
+}
+
+export function usePuzzleFeedPlayScreenState(
+  mode: PuzzlePlayMode
+): PuzzleFeedPlayScreenModel {
   const myId = useMyId();
   const { status: syncStatus } = useSyncEngine();
   const { poolReady } = usePuzzleFeedState();
   const [feedConfig, setFeedConfig] = usePuzzleFeedConfig();
   const feed = () => puzzleFeedSelectionKey(feedConfig());
-  const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
-  const status = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
-  const pendingPuzzle = () =>
-    isUnfinishedPuzzleStatus(status()) ? roomPuzzleId() : null;
-  const driver = useDriverPlacement(myId, poolReady);
+  const { roomPuzzleId, pendingPuzzle, inMode, pendingElsewhere } =
+    useRoomAttempt(mode);
+  const driver = useDriverPlacement(myId, poolReady, inMode);
   const { canPick, gate, placement, clearRoomPuzzle } = driver;
   useLinkedPuzzles({ canPick, placement, denial: gate.denial });
 
@@ -142,6 +159,7 @@ export function usePuzzleFeedPlayScreenState(): PuzzleFeedPlayScreenModel {
   });
 
   const start = (): void => {
+    if (pendingElsewhere()) return;
     if (placement.isWaiting(feed())) return placement.pickUp();
     if (roomPuzzleId() !== null) clearRoomPuzzle();
     placement.onRequestNext();
@@ -158,11 +176,13 @@ export function usePuzzleFeedPlayScreenState(): PuzzleFeedPlayScreenModel {
     attemptSeed: placement.attemptSeed,
     readyGeneration: placement.readyGeneration,
     startNonce: placement.startNonce,
-    onRequestNext: placement.onRequestNext,
+    onRequestNext:
+      mode === PUZZLE_SCREEN.daily ? placement.stop : placement.onRequestNext,
     start,
     pendingPuzzle,
+    pendingElsewhere,
     startDaily: (id) => {
-      if (!canPick()) return;
+      if (!canPick() || pendingElsewhere()) return;
       if (pendingPuzzle() === id) placement.pickUp();
       else if (pendingPuzzle() === null) placement.requestLinked(id, true);
     },

@@ -20,6 +20,10 @@ import { GameLobbyScreen, GameModeCard } from '../game-lobby/index';
 
 const destinations = {
   puzzles: { subject: 'puzzle', activity: 'play' },
+  puzzlePacks: { subject: 'archive', activity: 'play' },
+  dailyPuzzle: { subject: 'calendar', activity: 'play' },
+  puzzleSprint: { subject: 'time-control', activity: 'play' },
+  puzzleSurvival: { subject: 'fire', activity: 'play' },
   statistics: { subject: 'stats', activity: 'support' },
   study: { subject: 'theme', activity: 'support' },
   tournaments: { subject: 'tournaments', activity: 'play' },

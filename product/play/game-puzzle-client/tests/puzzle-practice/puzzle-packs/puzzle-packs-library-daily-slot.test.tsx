@@ -16,6 +16,7 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   LibraryPlayerProvider,
   type PuzzlePackDailyActions,
+  PuzzlePackDailyView,
 } from '@product/game-puzzle-client/puzzle-pack-practice-choices';
 import { ContentPlayPacksView } from '@product/game-puzzle-client/puzzle-packs-library-hub-view';
 import type { ContentPlay } from '@product/game-puzzle-client/use-content-play';
@@ -96,7 +97,7 @@ function hangingRules(prepare: () => Promise<void>) {
   return createTurnGames([{ rules, capabilities: {} }]);
 }
 
-function mountPlayPacks(prepare: () => Promise<void>) {
+function mountPlayPacks(prepare: () => Promise<void>, dailyOnly = false) {
   const { clock, timers } = createHarnessClock({ startMs: day(1) });
   const play = () => ({ attempts: [], positions: [], completions: [] });
   const { data, context } = packFixture(gameId, game, play, () => ({
@@ -127,17 +128,21 @@ function mountPlayPacks(prepare: () => Promise<void>) {
                           }),
                       }}
                     >
-                      <ContentPlayPacksView
-                        view={{
-                          ...VIEW,
-                          published: VIEW.published,
-                          renderPreview: (definition) => (
-                            <Observation testId="preview">
-                              {definition}
-                            </Observation>
-                          ),
-                        }}
-                      />
+                      {dailyOnly ? (
+                        <PuzzlePackDailyView />
+                      ) : (
+                        <ContentPlayPacksView
+                          view={{
+                            ...VIEW,
+                            published: VIEW.published,
+                            renderPreview: (definition) => (
+                              <Observation testId="preview">
+                                {definition}
+                              </Observation>
+                            ),
+                          }}
+                        />
+                      )}
                     </LibraryPlayerProvider>
                   </PuzzlePacksLibraryProvider>
                 </ContentGameProvider>
@@ -152,7 +157,7 @@ function mountPlayPacks(prepare: () => Promise<void>) {
 }
 
 // regression: health-daily-challenge-pushes-published-packs
-test('published packs stay mounted while the daily card takes its reserved place', async () => {
+test('published packs stay mounted without a daily card while game rules load', async () => {
   let release: (() => void) | undefined;
   const prepared = new Promise<void>((resolve) => {
     release = resolve;
@@ -162,10 +167,7 @@ test('published packs stay mounted while the daily card takes its reserved place
   const published = screen.getByTestId('content-published-revision-1');
   const browse = screen.getByTestId('content-library-browse');
   expect(browse.contains(published)).toBe(true);
-  expect(screen.getByTestId('puzzle-pack-daily')).toBeTruthy();
-  expect(
-    screen.getByTestId('puzzle-pack-daily-play').hasAttribute('disabled')
-  ).toBe(true);
+  expect(screen.queryByTestId('puzzle-pack-daily')).toBeNull();
 
   release?.();
   await prepared;
@@ -173,18 +175,26 @@ test('published packs stay mounted while the daily card takes its reserved place
 
   expect(screen.getByTestId('content-published-revision-1')).toBe(published);
   expect(screen.getByTestId('content-library-browse')).toBe(browse);
-  expect(
-    screen.getByTestId('puzzle-pack-daily-play').hasAttribute('disabled')
-  ).toBe(false);
-  expect(
-    screen.getByTestId('puzzle-pack-daily').compareDocumentPosition(browse) &
-      Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
+  expect(screen.queryByTestId('puzzle-pack-daily')).toBeNull();
+});
+
+test('the daily action becomes available when rules finish loading', async () => {
+  let release: (() => void) | undefined;
+  const prepared = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  mountPlayPacks(() => prepared, true);
+  const button = () => screen.getByTestId('puzzle-pack-daily-play');
+  expect(button().hasAttribute('disabled')).toBe(true);
+  release?.();
+  await prepared;
+  flush();
+  expect(button().hasAttribute('disabled')).toBe(false);
 });
 
 // regression: health-daily-details-fill-in-after-reserve
 test('the reserved daily card keeps its details line before the puzzle is known', async () => {
-  mountPlayPacks(() => new Promise(() => undefined));
+  mountPlayPacks(() => new Promise(() => undefined), true);
   const daily = screen.getByTestId('puzzle-pack-daily');
   const details = daily.querySelector(
     '[data-testid="puzzle-pack-daily-details"]'

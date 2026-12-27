@@ -1,5 +1,6 @@
 import { createMessageRouter } from '@platform/message-shared/router';
 import type { RoomState } from '@platform/room-shared/types';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import {
   PuzzleHintRevealed,
@@ -35,6 +36,7 @@ export const puzzlePlayEventReducer = createMessageRouter<
       ...state,
       ...startPuzzleResult(p.hostIdentity, p.attemptId),
       ...PuzzlePlayAttr.puzzleId(p.puzzleId),
+      ...PuzzlePlayAttr.sourceScreen(GamesRoomAttr.screen.from(state)),
       ...PuzzlePlayAttr.position(p.fen),
       ...PuzzlePlayAttr.line(p.moves),
       ...PuzzlePlayAttr.driverIdentity(p.hostIdentity),
@@ -196,6 +198,7 @@ export const puzzlePlayEventReducer = createMessageRouter<
     ...state,
     ...startPuzzleResult(null, null),
     ...PuzzlePlayAttr.puzzleId(null),
+    ...PuzzlePlayAttr.sourceScreen(null),
     ...PuzzlePlayAttr.position(''),
     ...PuzzlePlayAttr.line(''),
     ...PuzzlePlayAttr.driverIdentity(null),
@@ -219,6 +222,7 @@ export function puzzlePlayInitialAttrs(): RoomState {
   return {
     ...startPuzzleResult(null, null),
     ...PuzzlePlayAttr.puzzleId(null),
+    ...PuzzlePlayAttr.sourceScreen(null),
     ...PuzzlePlayAttr.position(''),
     ...PuzzlePlayAttr.line(''),
     ...PuzzlePlayAttr.driverIdentity(null),

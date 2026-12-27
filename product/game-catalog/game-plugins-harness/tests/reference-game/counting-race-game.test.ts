@@ -41,5 +41,7 @@ test('a game registered only through the public contracts is offered, played and
     'vs-bot',
     'history',
     'puzzle',
+    'puzzle-sprint',
+    'puzzle-survival',
   ]);
 }, 120_000);

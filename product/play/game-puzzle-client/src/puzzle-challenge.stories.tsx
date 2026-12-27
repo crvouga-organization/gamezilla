@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { StoryTables } from './content-story-engine.example';
 import { STORY_ME } from './content-story-engine.example';
 import type { PuzzleChallengeMode } from './puzzle-challenge';
+import { PuzzleChallengeScreen } from './puzzle-challenge-screen';
 import { PuzzleChallenge } from './puzzle-challenge-view';
 import {
   brokenKv,
@@ -78,6 +79,19 @@ function pageOf(canvasElement: HTMLElement): Page {
 
 /** Before the first sprint: the rules, the puzzles ready, and no runs yet. */
 export const FirstSprint: Story = {};
+
+export const Spectator: Story = {
+  render: (args) => (
+    <StoryPuzzleModes role="guest">
+      {() => <PuzzleChallengeScreen mode={args.mode} onExit={args.onExit} />}
+    </StoryPuzzleModes>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Waiting for the host')).toBeVisible();
+    await expect(canvas.queryByTestId('puzzle-challenge-rules')).toBeNull();
+  },
+};
 
 /** The person's played puzzles are still being read. */
 export const ReadingPuzzles: Story = {

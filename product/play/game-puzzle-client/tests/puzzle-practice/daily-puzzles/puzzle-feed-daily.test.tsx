@@ -19,7 +19,7 @@ import {
 } from '@product/game-puzzle-daily-shared/daily-results';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { mountSetup } from '../puzzle-feed/puzzle-feed-play-view-fixture';
+import { mount } from '../puzzle-feed/puzzle-feed-play-view-fixture';
 
 afterEach(cleanup);
 
@@ -81,25 +81,25 @@ test('setup protects pending play and routes resume, retry and replay to the sam
   let shared = 0;
   const [pending, setPending] = createSignal<string | null>('b');
   const [rows, setRows] = createSignal<readonly DailyResultRow[]>([]);
-  mountSetup({
-    get daily() {
-      return (
-        <PuzzleFeedDailyAction
-          daily={{
-            id: 'a',
-            standing: dailyStanding(rows(), GAME, dailyDayOf(1), dailyDayOf(1)),
-          }}
-          pendingPuzzle={pending()}
-          available
-          onStart={(id) => starts.push(id)}
-          onShare={() => {
-            shared += 1;
-          }}
-          onArchive={() => undefined}
-        />
-      );
-    },
-  });
+  mount(
+    () => (
+      <PuzzleFeedDailyAction
+        daily={{
+          id: 'a',
+          standing: dailyStanding(rows(), GAME, dailyDayOf(1), dailyDayOf(1)),
+        }}
+        blocked={pending() !== null && pending() !== 'a'}
+        pendingPuzzle={pending()}
+        available
+        onStart={(id) => starts.push(id)}
+        onShare={() => {
+          shared += 1;
+        }}
+        onArchive={() => undefined}
+      />
+    ),
+    390
+  );
   const button = () => screen.getByTestId('puzzle-feed-daily');
   const share = () => screen.getByTestId('puzzle-feed-daily-share');
   const result = () => screen.getByTestId('puzzle-feed-daily-result');
@@ -111,12 +111,13 @@ test('setup protects pending play and routes resume, retry and replay to the sam
   setPending(null);
   flush();
   expect(button().textContent).toContain('Play daily puzzle');
-  expect(result().textContent).toBe('Daily Puzzle No. 1 · Not played yet');
+  expect(screen.getByText('Daily Puzzle No. 1')).toBeTruthy();
+  expect(result().textContent).toBe('Not played yet');
   expect(share().hasAttribute('disabled')).toBe(true);
   setRows([resultOf(1, { outcome: 'missed', stars: null, solved_at: null })]);
   flush();
   expect(button().textContent).toContain('Retry daily puzzle');
-  expect(result().textContent).toBe('Daily Puzzle No. 1 · Not solved yet');
+  expect(result().textContent).toBe('Not solved yet');
   setRows([resultOf(1)]);
   flush();
   expect(button().textContent).toContain('Replay daily puzzle');
@@ -127,25 +128,25 @@ test('setup protects pending play and routes resume, retry and replay to the sam
 });
 
 test('a missing board cannot spend a start', () => {
-  mountSetup({
-    get daily() {
-      return (
-        <PuzzleFeedDailyAction
-          daily={{
-            id: 'a',
-            standing: dailyStanding([], GAME, dailyDayOf(1), dailyDayOf(1)),
-          }}
-          pendingPuzzle={null}
-          available={false}
-          onStart={() => {
-            throw new Error('missing board');
-          }}
-          onShare={() => undefined}
-          onArchive={() => undefined}
-        />
-      );
-    },
-  });
+  mount(
+    () => (
+      <PuzzleFeedDailyAction
+        daily={{
+          id: 'a',
+          standing: dailyStanding([], GAME, dailyDayOf(1), dailyDayOf(1)),
+        }}
+        blocked={false}
+        pendingPuzzle={null}
+        available={false}
+        onStart={() => {
+          throw new Error('missing board');
+        }}
+        onShare={() => undefined}
+        onArchive={() => undefined}
+      />
+    ),
+    390
+  );
   const button = screen.getByTestId('puzzle-feed-daily');
   expect(button.hasAttribute('disabled')).toBe(true);
   fireEvent.click(button);
@@ -229,23 +230,23 @@ test('a solved daily says its run on its day and practice on any other', () => {
 test('daily puzzle guidance replaces its inner text element when availability changes so centered copy never shifts in place', () => {
   const [available, setAvailable] = createSignal(false);
   const [pending, setPending] = createSignal<string | null>(null);
-  mountSetup({
-    get daily() {
-      return (
-        <PuzzleFeedDailyAction
-          daily={{
-            id: 'a',
-            standing: dailyStanding([], GAME, dailyDayOf(1), dailyDayOf(1)),
-          }}
-          pendingPuzzle={pending()}
-          available={available()}
-          onStart={() => undefined}
-          onShare={() => undefined}
-          onArchive={() => undefined}
-        />
-      );
-    },
-  });
+  mount(
+    () => (
+      <PuzzleFeedDailyAction
+        daily={{
+          id: 'a',
+          standing: dailyStanding([], GAME, dailyDayOf(1), dailyDayOf(1)),
+        }}
+        blocked={pending() !== null && pending() !== 'a'}
+        pendingPuzzle={pending()}
+        available={available()}
+        onStart={() => undefined}
+        onShare={() => undefined}
+        onArchive={() => undefined}
+      />
+    ),
+    390
+  );
   const waiting = screen.getByText('Waiting for the daily puzzle to sync.');
   setAvailable(true);
   flush();

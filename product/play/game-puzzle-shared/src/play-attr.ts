@@ -53,6 +53,7 @@ const playNs = createAttrNamespace(GAME_PLATFORM_NAMESPACE, 'puzzle', 'play');
 
 export const PuzzlePlayAttr = {
   puzzleId: playNs.textOrNull('puzzle-id', readNullableNonEmptyString),
+  sourceScreen: playNs.textOrNull('source-screen', readNullableNonEmptyString),
   driverIdentity: playNs.textOrNull(
     'host-identity',
     readNullableNonEmptyString
