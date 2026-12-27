@@ -35,54 +35,18 @@ function isHeldInput(input: unknown): input is HeldTopicInput {
   );
 }
 
-type BridgeWork = {
-  uiRows: number;
-  programs: number;
-  replies: unknown[];
-  unavailable: boolean;
-  afterRead: () => void;
-  gatePromise: Promise<void> | undefined;
-  failProgram: boolean;
-  order: string[];
-};
-
-function heldProgramHandler(
-  work: BridgeWork,
-  topicMap: TopicMap,
-  tx: SqlClient
-) {
-  return async (args: { input: unknown; module: string }) => {
-    const { input, module } = args;
-    if (module !== 'program-test.js' || !isHeldInput(input))
-      return unexpectedCall();
-    work.programs++;
-    work.order.push('program-started');
-    if (work.failProgram) throw new Error('Transaction tx_test is not active');
-    const gate = work.gatePromise;
-    if (gate !== undefined) await gate;
-    if (work.unavailable) return null;
-    const reply = await runHeldTopicProgram(tx, structuredClone(input), {
-      topicMap,
-      dependencies: { grants: ['places'], independent: [] },
-      canSubscribe: () => true,
-    });
-    work.replies.push(reply);
-    work.order.push('program-resolved');
-    work.afterRead();
-    return structuredClone(reply);
-  };
-}
-
 function ownerBridge(rawDb: SqlClient, topicMap: TopicMap) {
-  const work: BridgeWork = {
+  const replies: unknown[] = [];
+  const order: string[] = [];
+  const work = {
+    order,
+    gate: Promise.resolve(),
+    invalidReply: false,
     uiRows: 0,
     programs: 0,
-    replies: [],
+    replies,
     unavailable: false,
     afterRead: () => {},
-    gatePromise: undefined,
-    failProgram: false,
-    order: [],
   };
   const db: SqlClient = {
     connect: () => rawDb.connect(),
@@ -96,9 +60,26 @@ function ownerBridge(rawDb: SqlClient, topicMap: TopicMap) {
     },
     transaction: (fn) =>
       rawDb.transaction(async (tx) => {
-        transactionPrograms.set(tx, heldProgramHandler(work, topicMap, tx));
+        transactionPrograms.set(tx, async ({ input, module }) => {
+          if (module !== 'program-test.js' || !isHeldInput(input))
+            return unexpectedCall();
+          work.programs++;
+          order.push('program-started');
+          await work.gate;
+          if (work.invalidReply) return { pending: false, updates: [] };
+          if (work.unavailable) return null;
+          const reply = await runHeldTopicProgram(tx, structuredClone(input), {
+            topicMap,
+            dependencies: { grants: ['places'], independent: [] },
+            canSubscribe: () => true,
+          });
+          work.replies.push(reply);
+          work.afterRead();
+          order.push('program-resolved');
+          return structuredClone(reply);
+        });
         attachPipelinedCommit(tx, () => {
-          work.order.push('commit-scheduled');
+          order.push('commit-scheduled');
         });
         return fn(tx);
       }),
@@ -357,49 +338,75 @@ test('an unregistered map and an unavailable program use local callbacks and lat
   }
 });
 
-test('the pipelined commit is scheduled only after the owner program resolves', async () => {
+// regression: health-held-topic-pipelined-commit-races-program
+test('held topics keep the transaction open until the owner program resolves', async () => {
   const app = await attach();
+  const gate = Promise.withResolvers<void>();
   try {
-    let release: (() => void) | undefined;
-    app.work.gatePromise = new Promise<void>((resolve) => {
-      release = resolve;
-    });
+    app.work.gate = gate.promise;
     const mark = app.work.order.length;
     await app.db.run(sql`UPDATE places SET id = 'second'`);
     app.bus.emit(['places']);
     await settle();
     expect(app.work.order.slice(mark)).toEqual(['program-started']);
-    if (release === undefined) throw new Error('program gate was not armed');
-    release();
-    app.work.gatePromise = undefined;
+    gate.resolve();
     await settle();
-    const order = app.work.order.slice(mark);
-    expect(order.indexOf('commit-scheduled')).toBeGreaterThan(
-      order.indexOf('program-resolved')
-    );
+    expect(app.work.order.slice(mark)).toEqual([
+      'program-started',
+      'program-resolved',
+      'commit-scheduled',
+    ]);
+    expect(app.work.uiRows).toBe(0);
     expect([...app.topics].sort()).toEqual([
       'room:independent',
       'room:reader-second',
+    ]);
+  } finally {
+    gate.resolve();
+    await app.close();
+  }
+});
+
+test('an aborted owner transaction falls back to the local held-row read', async () => {
+  const app = await attach();
+  try {
+    app.work.afterRead = () => {
+      throw Object.assign(new Error('Transaction tx_test is not active'), {
+        code: 'E_TX_ABORTED',
+      });
+    };
+    await app.db.run(sql`UPDATE places SET id = 'third'`);
+    app.bus.emit(['places']);
+    await settle();
+    expect(app.work.uiRows).toBe(1026);
+    expect([...app.topics].sort()).toEqual([
+      'room:independent',
+      'room:reader-third',
     ]);
   } finally {
     await app.close();
   }
 });
 
-test('a throwing owner program falls back to the local held-row read', async () => {
+test('a malformed owner reply reports the error and preserves the last subscriptions', async () => {
   const app = await attach();
+  const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
   try {
-    expect(app.work.uiRows).toBe(0);
-    app.work.failProgram = true;
+    app.work.invalidReply = true;
     await app.db.run(sql`UPDATE places SET id = 'third'`);
     app.bus.emit(['places']);
     await settle();
-    expect(app.work.uiRows).toBeGreaterThan(0);
+    expect(warn).toHaveBeenCalledWith(
+      '[push] held-row topic refresh failed',
+      new Error('Invalid held topic update count')
+    );
+    expect(app.work.uiRows).toBe(0);
     expect([...app.topics].sort()).toEqual([
       'room:independent',
-      'room:reader-third',
+      'room:reader-first',
     ]);
   } finally {
+    warn.mockRestore();
     await app.close();
   }
 });
