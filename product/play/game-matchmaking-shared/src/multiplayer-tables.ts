@@ -89,6 +89,7 @@ export const opponentSearches = defineTable({
     stakes: 'text',
   },
   uniqueIndexes: ['owner_id'],
+  indexes: ['space_id'],
 });
 
 const multiplayerCommands = defineTable({
