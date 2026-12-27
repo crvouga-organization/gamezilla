@@ -29,6 +29,7 @@ import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner'
 import { sqlFromWire } from '@platform/sql-client-sqlite-web-shared/sql-wire';
 import { directWorkerSqlClient } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-client';
 import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
+import { createOriginHold } from './owner-origin-hold';
 import { openSqlOwnerWithRecovery } from './recover-in-process';
 import { spawnSqliteWorker } from './spawn-sqlite-worker';
 
@@ -164,6 +165,8 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   private txGate: Promise<void> | null = null;
   private foregroundTxWaiting = 0;
   private foregroundTxIdle: PromiseWithResolvers<void> | null = null;
+  private lastAbort: { txId: string; error: Error } | null = null;
+  private readonly originHold = createOriginHold();
   private closed = false;
 
   constructor(args: CreateOwnerRuntimeArgs) {
@@ -217,6 +220,13 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       tx.idleTimerId = null;
     }
     this.activeTx = null;
+    this.lastAbort = { txId: tx.txId, error };
+    if (
+      tx.origin !== undefined &&
+      'code' in error &&
+      error.code === 'E_TX_PREEMPTED'
+    )
+      this.originHold.hold(tx.origin);
     try {
       await tx.client.run(sqlFromWire({ sql: 'ROLLBACK', values: [] }));
     } catch (rollbackError: unknown) {
@@ -319,6 +329,10 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         this.foregroundTxIdle ??= Promise.withResolvers<void>();
         return this.foregroundTxIdle.promise;
       },
+      getAbortError: (txId) =>
+        this.lastAbort?.txId === txId ? this.lastAbort.error : null,
+      waitForHeldOrigin: (request) => this.originHold.wait(request),
+      releaseHeldOrigin: (origin) => this.originHold.release(origin),
       getActiveTx: () => this.activeTx,
       setActiveTx: (tx) => {
         this.activeTx = tx;
@@ -405,6 +419,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         txError(RPC_ERROR_TX_ABORTED, 'Transaction aborted by resetDatabase')
       );
     }
+    this.originHold.releaseAll();
     await this.runExclusive(async () => {
       await this.openPromise?.catch(() => undefined);
       if (this.closed) throw leaderLostError('Database owner closed');

@@ -414,6 +414,35 @@ describe('a foreground local-write during an in-flight background transaction', 
     );
     expect(rows.map((row) => row.id)).toEqual([1, 2, 3]);
   });
+
+  test('keeps later background writes behind the preempted transaction', async () => {
+    await using fixture = await openBatchFixture();
+    const backgroundStarted = Promise.withResolvers<void>();
+    const releaseBackground = Promise.withResolvers<void>();
+    const first = fixture.client.transaction(async (tx) => {
+      await tx.run(insertRow(1));
+      backgroundStarted.resolve();
+      await releaseBackground.promise;
+      await tx.run(insertRow(2));
+    });
+    await backgroundStarted.promise;
+    const second = fixture.client.transaction(async (tx) => {
+      await tx.run(insertRow(4));
+    });
+    await fixture.client.transaction(async (tx) => {
+      await tx.run(insertRow(3));
+    }, 'foreground-local-write');
+    releaseBackground.resolve();
+    await first;
+    await second;
+    const ids = (
+      await fixture.client.query<{ id: number }>(
+        sql`SELECT id FROM batch_rows ORDER BY rowid ASC`
+      )
+    ).map((row) => row.id);
+    expect(ids.indexOf(2)).toBeGreaterThan(ids.indexOf(1));
+    expect(ids.indexOf(4)).toBeGreaterThan(ids.indexOf(2));
+  });
 });
 
 describe('a foreground local-write during out-of-band worker program preparation', () => {

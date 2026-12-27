@@ -11,6 +11,7 @@ import {
   type PreparedStatement,
   type RunResult,
   type SqlClient,
+  type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
 import type {
   CreateOwnerRuntimeArgs,
@@ -241,6 +242,24 @@ function parseBytes(value: unknown): Uint8Array {
   throw new Error('exportBytes returned no byte image');
 }
 
+function createBackgroundWriteChain(): <T>(fn: () => Promise<T>) => Promise<T> {
+  let tail = Promise.resolve();
+  let pending = 0;
+  return <T>(fn: () => Promise<T>): Promise<T> => {
+    const run = pending === 0 ? fn() : tail.then(fn, fn);
+    pending += 1;
+    tail = run.then(
+      () => {
+        pending -= 1;
+      },
+      () => {
+        pending -= 1;
+      }
+    );
+    return run;
+  };
+}
+
 function buildPrepared<T extends Record<string, unknown>>(args: {
   readonly transport: WebSqlTransport;
   readonly ensureConnected: () => Promise<void>;
@@ -361,11 +380,40 @@ export function createWebSqlClient(
     onReturned: changes.notifyReturned,
   });
   const nextPreparedKey = createRpcIdFactory('prep');
+  const enqueueBackgroundWrite = createBackgroundWriteChain();
   const client: WebSqlClient = {
     dbName,
     isOwner: () => transport.isOwner(),
     onChanged: changes.onChanged,
     ...createDatabaseFileOps(transport, gate),
+    ...createSqlClientOps({
+      gate,
+      transport,
+      prepared,
+      nextPreparedKey,
+      enqueueBackgroundWrite,
+      logger: options.logger,
+    }),
+  };
+  attachWebProjections(client, transport, gate);
+  attachLifecycle(client, transport, options, gate);
+  return client;
+}
+
+function createSqlClientOps(args: {
+  readonly gate: ConnectionGate;
+  readonly transport: WebSqlTransport;
+  readonly prepared: PreparedCache;
+  readonly nextPreparedKey: () => string;
+  readonly enqueueBackgroundWrite: <T>(fn: () => Promise<T>) => Promise<T>;
+  readonly logger: Logger;
+}): Pick<
+  WebSqlClient,
+  'connect' | 'disconnect' | 'query' | 'run' | 'prepare' | 'transaction'
+> {
+  const { gate, transport, prepared, nextPreparedKey, enqueueBackgroundWrite } =
+    args;
+  const ops = {
     connect: () => gate.use(() => Promise.resolve()),
     disconnect: () => gate.disconnect(),
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
@@ -390,17 +438,23 @@ export function createWebSqlClient(
         cache: prepared,
         key: nextPreparedKey(),
       }),
-    transaction: (fn, mode) =>
-      runWebSqlTransaction({
-        gate,
-        transport,
-        prepare: client.prepare,
-        logger: options.logger,
-        fn,
-        mode,
-      }),
+    transaction: <T>(
+      fn: (tx: SqlClient) => Promise<T>,
+      mode?: SqlTransactionMode
+    ) => {
+      const run = () =>
+        runWebSqlTransaction({
+          gate,
+          transport,
+          prepare: ops.prepare,
+          logger: args.logger,
+          fn,
+          mode,
+        });
+      return mode === 'foreground-local-write'
+        ? run()
+        : enqueueBackgroundWrite(run);
+    },
   };
-  attachWebProjections(client, transport, gate);
-  attachLifecycle(client, transport, options, gate);
-  return client;
+  return ops;
 }

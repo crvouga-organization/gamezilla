@@ -90,8 +90,9 @@ export async function handleBeginTx(
   if (lane === 'foreground-transaction') {
     deps.beginForegroundTxWait();
     try {
+      const pending = queueBeginTx(deps, request, lane);
       if (backgroundTxActive(deps)) await preemptBackgroundTx(deps);
-      const result = await queueBeginTx(deps, request, lane);
+      const result = await pending;
       return { id: request.id, ok: true, result };
     } finally {
       deps.endForegroundTxWait();

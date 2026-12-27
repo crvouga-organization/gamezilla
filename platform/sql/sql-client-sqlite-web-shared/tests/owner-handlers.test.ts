@@ -75,6 +75,7 @@ function createTxState() {
   let activeTx: ActiveTx | null = null;
   let txGate: Promise<void> | null = null;
   let foregroundTxWaiting = 0;
+  let lastAbort: { readonly txId: string; readonly error: Error } | null = null;
   return {
     abort(error: Error) {
       if (activeTx === null) return;
@@ -85,6 +86,7 @@ function createTxState() {
     deps: {
       abortActiveTx: async (error: Error) => {
         if (activeTx === null) return;
+        lastAbort = { txId: activeTx.txId, error };
         activeTx.rejectGate(error);
         activeTx = null;
         txGate = null;
@@ -97,6 +99,10 @@ function createTxState() {
         foregroundTxWaiting -= 1;
       },
       waitForForegroundTxIdle: async () => undefined,
+      getAbortError: (txId: string) =>
+        lastAbort?.txId === txId ? lastAbort.error : null,
+      waitForHeldOrigin: async () => undefined,
+      releaseHeldOrigin: () => undefined,
       getActiveTx: () => activeTx,
       setActiveTx: (next: ActiveTx | null) => {
         activeTx = next;

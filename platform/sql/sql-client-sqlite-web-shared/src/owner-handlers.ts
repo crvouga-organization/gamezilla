@@ -111,6 +111,9 @@ export type OwnerHandlerDeps = {
   readonly beginForegroundTxWait: () => void;
   readonly endForegroundTxWait: () => void;
   readonly waitForForegroundTxIdle: () => Promise<void>;
+  readonly getAbortError: (txId: string) => Error | null;
+  readonly waitForHeldOrigin: (request: RpcRequest) => Promise<void>;
+  readonly releaseHeldOrigin: (origin: string | undefined) => void;
   getActiveTx: () => ActiveTx | null;
   setActiveTx: (tx: ActiveTx | null) => void;
   getTxGate: () => Promise<void> | null;
@@ -138,6 +141,8 @@ async function querySql<T extends Record<string, unknown>>(
 function requireTx(deps: OwnerHandlerDeps, txId: string): ActiveTx {
   const activeTx = deps.getActiveTx();
   if (activeTx === null || activeTx.txId !== txId) {
+    const aborted = deps.getAbortError(txId);
+    if (aborted !== null) throw aborted;
     const error = new Error(`Transaction ${txId} is not active`);
     error.name = 'TxAbortedError';
     throw withErrorCode(error, RPC_ERROR_TX_ABORTED);
@@ -278,6 +283,7 @@ export async function handleOwnerRequest(
   request: RpcRequest
 ): Promise<RpcResponse> {
   try {
+    await deps.waitForHeldOrigin(request);
     return await dispatchOwnerRequest(deps, request);
   } catch (error: unknown) {
     return {
@@ -435,6 +441,7 @@ async function finishTx(
     }
     tx.resolveGate();
     deps.setTxGate(null);
+    deps.releaseHeldOrigin(tx.origin);
   }
   if (emit) deps.emitChanged(txId, requestOrigin(request) ?? tx.origin);
   return { id: request.id, ok: true, result: null };

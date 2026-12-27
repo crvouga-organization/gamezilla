@@ -230,8 +230,7 @@ export function isRpcTimeoutError(error: unknown): boolean {
 export function isRetryableTxAbort(error: unknown): boolean {
   if (typeof error !== 'object' || error === null || !('code' in error))
     return false;
-  const code = error.code;
-  return code === RPC_ERROR_TX_PREEMPTED || code === RPC_ERROR_TX_ABORTED;
+  return error.code === RPC_ERROR_TX_PREEMPTED;
 }
 
 export function txPreemptedError(
