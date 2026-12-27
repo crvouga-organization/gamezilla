@@ -394,7 +394,7 @@ export function WordTilesBoardView(
 
 function LexiconRecovery(props: { draft: WordTilesDraft }): JSX.Element {
   return (
-    <Alerts scope="play" lifetime="condition">
+    <Alerts scope="turn" lifetime="condition">
       <Show when={props.draft.lexicon.state().status === 'unavailable'}>
         <Alert severity="warning">
           <Narrative

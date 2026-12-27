@@ -267,6 +267,9 @@
   cursor: pointer;
   padding-block: var(--ui-space-2);
 }
+.info:not([open]) > .panel {
+  display: none;
+}
 .info[open] {
   width: 100%;
 }
