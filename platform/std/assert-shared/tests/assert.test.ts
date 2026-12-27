@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { Assert } from '@platform/assert-shared/assert';
+import {
+  Assert,
+  type AssertErrorMode,
+} from '@platform/assert-shared/assert';
 import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
 import { getCrashCount } from '@platform/assert-shared/crash';
 import { assert } from '@platform/assert-shared/singleton';
@@ -222,5 +225,20 @@ test('guards against re-entrant crashes without infinite recursion', () => {
     expect(() => a.ok(false, 'outer crash')).toThrow(AssertCrashError);
   } finally {
     dispose();
+  }
+});
+
+test('a disabled assert reports nothing through fail, never, or ok', () => {
+  const mode: AssertErrorMode = 'noop';
+  const disabled = Assert.withErrorMode(mode);
+  expect(disabled.isEnabled()).toBe(false);
+  expect(() => disabled.fail('x')).not.toThrow();
+  expect(() => disabled.ok(false, 'x')).not.toThrow();
+  const kind: 'a' = 'a';
+  switch (kind) {
+    case 'a':
+      break;
+    default:
+      expect(() => disabled.never(kind, 'x')).not.toThrow();
   }
 });
