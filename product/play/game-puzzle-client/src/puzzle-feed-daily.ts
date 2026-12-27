@@ -55,9 +55,18 @@ function useDailySource(): Accessor<DailySource> {
   });
 }
 
-export function useTodaysPuzzle(): Accessor<PuzzleFeedDaily | null> {
+export function useDailyPuzzle(
+  resume: Accessor<string | null>
+): Accessor<PuzzleFeedDaily | null> {
   const source = useDailySource();
-  return createMemo(() => todaysPuzzle(source()));
+  return createMemo(() => {
+    const id = resume();
+    if (id !== null) {
+      const standing = dailyPuzzleStanding(source(), id);
+      if (standing) return { id, standing };
+    }
+    return todaysPuzzle(source());
+  });
 }
 
 export function useDailyPuzzleStanding(

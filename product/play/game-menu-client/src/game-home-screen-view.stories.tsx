@@ -21,12 +21,24 @@ const CHOICES: readonly GameMenuChoiceView[] = [
   SETTINGS,
 ];
 
-const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
-  ...CHOICES.slice(0, 2),
+const PUZZLE_MODES: readonly GameMenuChoiceView[] = [
   {
     screen: 'puzzle',
     title: 'Puzzle Feed',
   },
+  { screen: 'puzzle-daily', title: 'Daily Puzzle' },
+  {
+    screen: 'puzzle-sprint',
+    title: 'Puzzle Sprint',
+  },
+  {
+    screen: 'puzzle-survival',
+    title: 'Puzzle Survival',
+  },
+];
+const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
+  ...CHOICES.slice(0, 2),
+  ...PUZZLE_MODES,
   {
     screen: 'history',
     title: 'History and stats',
@@ -109,6 +121,14 @@ export const WithPuzzlesAndSettings: Story = {
     gameId: games.chess,
     subtitle: 'The classic game of kings',
     choices: PUZZLE_CHOICES,
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const choice of PUZZLE_MODES) {
+      const button = await canvas.findByTestId(`game-choice-${choice.screen}`);
+      await userEvent.click(button);
+      await expect(args.onChoose).toHaveBeenLastCalledWith(choice.screen);
+    }
   },
 };
 

@@ -1,27 +1,25 @@
-import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
-import { LINKED_PUZZLE_PARAM } from '@product/game-puzzle-shared/puzzle-link';
 import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import type { JSX } from '@solidjs/web';
 import { createEffect, untrack } from 'solid-js';
 import type { PuzzleFeedClient } from './puzzle-feed-client';
 import { PuzzleGameProvider } from './puzzle-feed-game-context';
 import { PuzzleFeedProvider } from './puzzle-feed-provider';
-import { PUZZLE_SCREEN } from './puzzle-screens';
 import { PuzzleStatsReturnContext } from './puzzle-stats-return';
 import { ReconcilePuzzleResult } from './reconcile-puzzle-result';
+import { useLinkedPuzzle } from './use-linked-puzzle';
 import { useIsPuzzleDriver } from './use-puzzle-space-role';
 
 function LinkedPuzzle(): JSX.Element {
-  const params = useLocalSearchParams<{ puzzle?: string | undefined }>();
+  const linked = useLinkedPuzzle();
   const isDriver = useIsPuzzleDriver();
   const gameScreen = useGameScreen();
   createEffect(
-    () =>
-      params()[LINKED_PUZZLE_PARAM] !== undefined &&
-      isDriver() &&
-      gameScreen.screen() !== PUZZLE_SCREEN.puzzleFeed,
-    (elsewhere) => {
-      if (elsewhere) untrack(() => gameScreen.show(PUZZLE_SCREEN.puzzleFeed));
+    () => {
+      const target = linked()?.screen;
+      return isDriver() && gameScreen.screen() !== target ? target : undefined;
+    },
+    (target) => {
+      if (target) untrack(() => gameScreen.show(target));
     }
   );
   return null;

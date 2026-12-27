@@ -161,7 +161,7 @@ type PuzzlePacksExperienceProps = {
   title: string;
   content: PuzzlePacks;
   client: PuzzlePacksClient;
-  /** Which of the game's puzzle choices this is: play, build, or history. */
+  /** The menu choice owns the trail back from a puzzle. */
   section: ContentSection;
   onOpenPacks?: (() => void) | undefined;
   onBack: () => void;
@@ -263,7 +263,7 @@ function EditablePuzzlePacksExperience(
             onPress={back}
             atLibrary={!current() && nav.subject().kind === 'library'}
           />
-          <Show when={props.section === 'play' && linkedDay() !== null}>
+          <Show when={props.section === 'daily' && linkedDay() !== null}>
             <LinkedDailyPuzzle day={linkedDay()} />
           </Show>
           <ContentConnectionStatus>

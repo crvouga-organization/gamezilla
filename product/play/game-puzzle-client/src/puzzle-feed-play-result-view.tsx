@@ -167,6 +167,7 @@ export function PuzzleResultSummary(props: {
         status={props.attempt.status}
         failed={finishedAfterFailing(props.attempt)}
         onNext={props.attempt.onNext}
+        nextLabel={props.attempt.nextLabel}
         onRetry={props.attempt.onRetry}
         navigation={
           props.attempt.line.plies.length > 0

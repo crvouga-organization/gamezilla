@@ -38,6 +38,7 @@ import { PuzzlePackAttemptControls } from './puzzle-pack-attempt-controls';
 import { attemptFigures } from './puzzle-pack-attempt-figures';
 import { usePuzzlePackAttemptHint } from './puzzle-pack-attempt-hint';
 import {
+  DailyPuzzleDone,
   PuzzlePackAttemptNext,
   PuzzlePackAttemptNextButton,
 } from './puzzle-pack-attempt-next';
@@ -163,7 +164,7 @@ function useAttemptStanding(props: ActiveAttempt) {
     read: () => shown().read,
     figures,
     moveTarget,
-    pack: useAttemptPack(attempt, complete),
+    pack: useAttemptPack(attempt, () => game.section !== 'daily' && complete()),
   };
 }
 
@@ -399,14 +400,16 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       unopenable={standing.read() && standing.progress() === null}
       unreadable={standing.unreadable()}
       next={
-        standing.pack().next ? (
+        game.section === 'daily' ? (
+          <DailyPuzzleDone />
+        ) : standing.pack().next ? (
           <PuzzlePackAttemptNextButton item={standing.pack().next} />
         ) : undefined
       }
       player={activity.player}
       replay={activity.replay}
       support={activity.support}
-      wayOn={activity.wayOn}
+      wayOn={game.section === 'daily' ? undefined : activity.wayOn}
       controls={decisions.controls}
       report={<AttemptReport attempt={props.attempt} />}
       keptPositions={decisions.keptPositions}

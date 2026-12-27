@@ -262,8 +262,8 @@ function useOpenLinkedPuzzlePackDaily(
     ({ day, screen }) => {
       if (day === undefined || opened === day) return;
       opened = day;
-      if (screen !== SHARED_GAME_SCREEN.puzzlePacksHome)
-        navigation.show(SHARED_GAME_SCREEN.puzzlePacksHome);
+      if (screen !== SHARED_GAME_SCREEN.puzzleDaily)
+        navigation.show(SHARED_GAME_SCREEN.puzzleDaily);
     }
   );
 }
