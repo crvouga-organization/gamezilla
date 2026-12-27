@@ -132,8 +132,8 @@ async function tryHeldTopicProgram(
     const run = transactionPrograms.get(tx);
     if (!run) return undefined;
     const pending = run({ module, input });
-    schedulePipelinedCommit(tx);
     const reply = await pending;
+    schedulePipelinedCommit(tx);
     if (reply === null) return undefined;
     if (reply['pending'] === true) return null;
     if (reply['pending'] !== false)
@@ -173,7 +173,7 @@ export async function refreshHeldTopics(
         filter: heldTopicProgram.filter,
       },
       previous
-    );
+    ).catch(() => undefined);
     if (result !== undefined) return result;
   }
   if (await hasPendingMutations(db)) return null;

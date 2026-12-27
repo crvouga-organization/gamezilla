@@ -1,0 +1,4 @@
+{
+  "summary": "Production Health flooded with TxAbortedError from held-row topic refresh and multiplayer journeys timed out waiting for room topics. The held-topic program scheduled the pipelined commit before awaiting the owner program, so the commit cleared the active transaction and the program aborted; the refresh then never fell back to the local read. The commit is now scheduled after the program resolves, and a throwing program falls back to the local held-row read.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/held-topic-program.test.ts"
+}
