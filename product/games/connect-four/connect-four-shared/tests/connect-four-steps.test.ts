@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { parseRulesAction } from '@product/connect-four-shared/connect-four-steps';
 import type { ConnectFourConfig } from '@product/connect-four-shared/connect-four-config';
+import { parseRulesAction } from '@product/connect-four-shared/connect-four-steps';
 
 test('parseRulesAction returns null for an unknown board preset', () => {
   const bogus = {
