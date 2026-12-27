@@ -1,5 +1,5 @@
 {
-  "release": 46,
+  "release": 48,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -651,7 +651,6 @@
       ["population_commands", "user_id"],
       ["population_events", "created_at"],
       ["population_events", "user_id", "created_at"],
-      ["population_live_sessions", "heartbeat_at"],
       ["population_sign_in_mail", "email", "created_at"],
       ["population_users", "lease_until"],
       ["population_users", "worker_id"],
@@ -659,6 +658,13 @@
       ["profile_activity_posts", "author_id", "created_at"],
       ["profile_activity_reactions", "target_owner_id", "target_key"],
       ["puzzle_content_attempts", "owner_id", "activity_order"],
+      [
+        "puzzle_content_attempts",
+        "owner_id",
+        "game_id",
+        "mode",
+        "pack_revision_id"
+      ],
       ["puzzle_content_attempts", "owner_id", "pack_revision_id"],
       ["puzzle_content_completions", "puzzle_revision_id"],
       ["puzzle_content_documents", "game_id", "status"],
@@ -726,6 +732,11 @@
       ["spaces_users", "space_id", "user_id"]
     ],
     "partialIndexes": [
+      {
+        "table": "population_live_sessions",
+        "columns": ["heartbeat_at"],
+        "whereNull": ["deleted_at"]
+      },
       {
         "table": "spaces",
         "columns": ["updated_at"],
