@@ -1,3 +1,7 @@
+import {
+  type FaultCounts,
+  faultCounts,
+} from '@platform/deterministic-scenario-shared/fault-exploration';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { Rng } from '@platform/test-runtime-shared/rng';
 import type { ExplorationBatchReport } from './exploration-batch';
@@ -11,10 +15,12 @@ export type TargetTally = {
   scenarios: number;
   shrinkScenarios: number;
   applied: number;
+  sweptSteps: number;
   skipped: number;
   idle: number;
   virtualMs: number;
   elapsedMs: number;
+  readonly faultSearch: FaultCounts;
   schedules: number;
   independentSchedules: number;
   determinismAudits: number;
@@ -69,10 +75,12 @@ export function tallyOf(
     scenarios: 0,
     shrinkScenarios: 0,
     applied: 0,
+    sweptSteps: 0,
     skipped: 0,
     idle: 0,
     virtualMs: 0,
     elapsedMs: 0,
+    faultSearch: faultCounts(),
     schedules: 0,
     independentSchedules: 0,
     determinismAudits: 0,
@@ -164,7 +172,10 @@ function suits(
   if (target.actions.length === 0) return name === 'broad';
   if (name === 'mutation') return hasCorpus;
   if (name === 'faults')
-    return target.actions.some(({ fault }) => fault !== null);
+    return (
+      target.actions.some(({ fault }) => fault !== null) ||
+      Object.values(target.networks).some((profiles) => profiles.length > 0)
+    );
   return true;
 }
 
@@ -173,12 +184,26 @@ export function chooseStrategy(args: {
   readonly tally: TargetTally;
   readonly allowed: readonly ExplorationStrategy[];
   readonly hasCorpus: boolean;
+  readonly hasRegressions: boolean;
   readonly rng: Rng;
 }): ExplorationStrategy {
   const { target, tally, allowed } = args;
   const usable = EXPLORATION_STRATEGIES.filter(
-    (name) => allowed.includes(name) && suits(target, name, args.hasCorpus)
+    (name) =>
+      allowed.includes(name) &&
+      suits(target, name, args.hasCorpus || args.hasRegressions)
   );
+  if (usable.includes('faults')) {
+    if (tally.batches === 0) return 'faults';
+    if (tally.batches === 1 && usable.includes('systematic'))
+      return 'systematic';
+  }
+  if (
+    args.hasRegressions &&
+    usable.includes('mutation') &&
+    !tally.strategies['mutation']
+  )
+    return 'mutation';
   return (
     weighted(
       usable,

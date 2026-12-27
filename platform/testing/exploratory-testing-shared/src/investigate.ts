@@ -45,7 +45,11 @@ export async function investigate(args: {
     attempts: budget.confirmations,
     limits: budget.limits,
   };
-  const first = await confirm({ ...replays, scenario: original.scenario });
+  const first = await confirm({
+    ...replays,
+    original,
+    scenario: original.scenario,
+  });
   const reproducible = first.reproduced > 0;
   const deadlineMs = budget.now() + budget.minimizeMs;
   const reduced = reproducible
@@ -58,7 +62,11 @@ export async function investigate(args: {
       })
     : { outcome: original, replays: 0, exhausted: false };
   const confirmation: Confirmation = reproducible
-    ? await confirm({ ...replays, scenario: reduced.outcome.scenario })
+    ? await confirm({
+        ...replays,
+        original: reduced.outcome,
+        scenario: reduced.outcome.scenario,
+      })
     : first;
   return {
     target,
@@ -87,6 +95,7 @@ export async function auditDeterminism(args: {
   const confirmation = await confirm({
     target,
     scenario: outcome.scenario,
+    original: outcome,
     fingerprint: outcome.failure?.fingerprint ?? null,
     attempts: 2,
     limits: budget.limits,

@@ -1,4 +1,10 @@
 import type { Message } from '@platform/message-shared/message';
+import {
+  DEVICE_INJECTIONS,
+  injectFrame,
+  sendingClients,
+  watchRoomInjections,
+} from '@platform/room-harness/connection-faults';
 import { connected } from '@platform/room-harness/observations';
 import type { RoomState } from '@platform/room-shared/types';
 import { WIRE_VERSION } from '@platform/room-shared/wire';
@@ -262,6 +268,7 @@ const redeliverMembership = defineAction<SpaceWorld, [string]>({
     if (change === undefined || world.kit.isServerCrashed()) return;
     world.traffic.someoneActed();
     await applyMembershipChange(world, change);
+    world.kit.faultFired('redeliverMembership', [changeId]);
   },
 });
 
@@ -314,21 +321,34 @@ const forgeCommand = defineAction<SpaceWorld, [Forgery]>({
         forgery: fc.constantFrom(...FORGERIES),
       })
     ),
-  act: (world, { device, forgery }) => {
+  act: (world, frame) => {
+    const { device, forgery } = frame;
     const client = world.kit.clients.get(device);
-    if (client?.isCrashed() !== false) return;
+    if (!client?.isConnected()) return;
     const moment = momentOn(world, device);
     const id = world.session.ports.createId();
     world.traffic.someoneActed();
     world.traffic.chosen(id);
-    client.injectToServer({
-      v: WIRE_VERSION,
-      kind: 'command',
-      id,
-      ts: moment.now,
-      payload: forgedPayload(moment, forgery),
-    });
+    injectFrame(world, 'forgeCommand', frame, () =>
+      client.injectToServer({
+        v: WIRE_VERSION,
+        kind: 'command',
+        id,
+        ts: moment.now,
+        payload: forgedPayload(moment, forgery),
+      })
+    );
   },
+});
+
+export const watchSpaceFaults = watchRoomInjections<SpaceWorld>({
+  ...DEVICE_INJECTIONS,
+  redeliverMembership: ({ kit, membership }) =>
+    kit.isServerCrashed() ? [] : membership.delivered().map(({ id }) => [id]),
+  forgeCommand: (world) =>
+    sendingClients(world).flatMap((device) =>
+      FORGERIES.map((forgery) => [{ device, forgery }])
+    ),
 });
 
 export const SPACE_ACTIONS = [

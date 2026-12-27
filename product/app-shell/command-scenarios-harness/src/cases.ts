@@ -116,13 +116,6 @@ function kindOf({ before, after }: Change): string {
 export const toldOf = (effects: readonly Change[]): string =>
   effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
 
-export function effectOf(cause: string, effects: readonly Change[]): Breach {
-  const [first] = effects;
-  return first === undefined
-    ? null
-    : { place: toldOf([first]), text: `${cause}: ${toldOf(effects)}` };
-}
-
 export type Case = {
   readonly moment: Moment;
   readonly device: Device;
@@ -193,4 +186,38 @@ export function firstProblem(
       };
   }
   return null;
+}
+
+function receiptRows({ moment, envelope }: Case, table: string) {
+  return [...(moment.after.get(table)?.values() ?? [])].filter(
+    (row) => row['mutation_id'] === envelope.id && row['deleted_at'] === null
+  );
+}
+
+export function receiptProblem(found: Case): Evidence {
+  const { envelope, verdict } = found;
+  if (verdict === null) return null;
+  const receipts = receiptRows(found, 'sync_engine_mutations_applied');
+  const [receipt] = receipts;
+  if (receipts.length !== 1 || receipt === undefined)
+    return `answered ${verdict.status} with ${String(receipts.length)} receipts`;
+  if (
+    receipt['status'] !== verdict.status ||
+    receipt['client_id'] !== envelope.clientId ||
+    String(receipt['seq']) !== String(envelope.seq)
+  )
+    return 'the stored status, device or sequence differs from the answer';
+  return refusalProblem(found, verdict);
+}
+
+function refusalProblem(found: Case, verdict: Verdict): Evidence {
+  const refusals = receiptRows(found, 'sync_engine_write_rejections');
+  if (verdict.status === 'applied')
+    return refusals.length === 0 ? null : 'an applied command has a refusal';
+  const [refusal] = refusals;
+  return refusals.length === 1 &&
+    refusal?.['code'] === verdict.code &&
+    refusal['message'] === verdict.message
+    ? null
+    : 'the stored refusal differs from the answer';
 }

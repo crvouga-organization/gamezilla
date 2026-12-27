@@ -240,22 +240,24 @@ export const ready = defineAction({
   },
 });
 
-const LAST_STATEMENT = 12;
+const RANDOM_STATEMENTS = 12;
 
-export const statementFails = defineAction({
-  name: 'statementFails',
-  enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
-  sample: () => gen(fc.tuple(fc.integer({ min: 1, max: LAST_STATEMENT }))),
-  act: ({ database }: MatchmakingWorld, at: number) => {
-    database.expect({ kind: 'statement-fails', at });
-  },
-});
+export const statementFails = defineAction<MatchmakingWorld, [number, number?]>(
+  {
+    name: 'statementFails',
+    enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
+    sample: () => gen(fc.tuple(fc.integer({ min: 1, max: RANDOM_STATEMENTS }))),
+    act: ({ database }, at, round = 1) => {
+      database.expect({ kind: 'statement-fails', at, round });
+    },
+  }
+);
 
-export const answerIsLost = defineAction({
+export const answerIsLost = defineAction<MatchmakingWorld, [number?, number?]>({
   name: 'answerIsLost',
   enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
-  act: ({ database }: MatchmakingWorld) => {
-    database.expect({ kind: 'answer-is-lost' });
+  act: ({ database }, at = 1, round = 1) => {
+    database.expect({ kind: 'answer-is-lost', at, round });
   },
 });
 
@@ -279,9 +281,17 @@ function hasDeclaredValues(value: JsonValue): boolean {
 }
 
 export function isMatchmakingStep({ action, args }: ScenarioStep): boolean {
-  const [first] = args;
-  if (action === 'statementFails')
-    return typeof first === 'number' && first >= 1 && first <= LAST_STATEMENT;
+  if (action === 'statementFails' || action === 'answerIsLost')
+    return (
+      (action === 'answerIsLost' || args.length > 0) &&
+      args.length <= 2 &&
+      args.every(
+        (position) =>
+          typeof position === 'number' &&
+          Number.isSafeInteger(position) &&
+          position > 0
+      )
+    );
   return args.every(hasDeclaredValues);
 }
 

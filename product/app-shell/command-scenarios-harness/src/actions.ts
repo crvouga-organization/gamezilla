@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
-import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
+import { directFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
   Action,
@@ -332,6 +332,20 @@ function next(name: string, trouble: NextTrouble): Action<World> {
   });
 }
 
+function nextCommit(
+  name: string,
+  kind: 'commit refused' | 'commit answer lost'
+) {
+  return defineAction<World, [number?]>({
+    name,
+    weight: FAULT_WEIGHT,
+    enabled: isCalm,
+    act: ({ memory }, at = 1) => {
+      memory.next = { kind, at };
+    },
+  });
+}
+
 function nextAt(
   name: string,
   kind: 'statement refused' | 'worker stops'
@@ -347,7 +361,7 @@ function nextAt(
   });
 }
 
-const savesOf = ({ moments }: World): readonly Delivery[] =>
+export const savesOf = ({ moments }: World): readonly Delivery[] =>
   moments.flatMap(({ kind, reactions }) =>
     kind === 'saves' ? reactions.map(({ delivery }) => delivery) : []
   );
@@ -361,6 +375,7 @@ const arrivesAgain = defineAction<World, [number]>({
     const saves = savesOf(world);
     const { length } = saves;
     assert.positive(length, 'something was saved before');
+    world.faults.visit('arrivesAgain', [index], true);
     return sendAgain(world, [present(saves[index % length], 'a save')]);
   },
 });
@@ -380,69 +395,26 @@ export const COMMAND_STEPS = {
   modifiedClientSends,
   sendsChangedFields,
   nextWorkerStops,
+  nextRequestArrivesTwice: next('nextRequestArrivesTwice', {
+    kind: 'arrives twice',
+  }),
+  nextAnswerIsLost: nextCommit('nextAnswerIsLost', 'commit answer lost'),
+  nextCommitIsRefused: nextCommit('nextCommitIsRefused', 'commit refused'),
+  nextStatementMeetsDeadlock: nextAt(
+    'nextStatementMeetsDeadlock',
+    'statement refused'
+  ),
 };
 
 export const FAULT_ACTIONS: readonly CatalogAction<World>[] = [
   arrivesAgain,
-  next('nextRequestArrivesTwice', { kind: 'arrives twice' }),
-  next('nextAnswerIsLost', { kind: 'commit answer lost' }),
-  next('nextCommitIsRefused', { kind: 'commit refused' }),
-  nextAt('nextStatementMeetsDeadlock', 'statement refused'),
+  COMMAND_STEPS.nextRequestArrivesTwice,
+  COMMAND_STEPS.nextAnswerIsLost,
+  COMMAND_STEPS.nextCommitIsRefused,
+  COMMAND_STEPS.nextStatementMeetsDeadlock,
   nextWorkerStops,
   backgroundRoundStops,
 ];
-
-export const COMMAND_FAULTS: Readonly<Record<string, FaultSpec>> = {
-  arrivesAgain: {
-    fault: 'message-reordering',
-    boundary: 'app to server',
-    level: 'ordinary',
-    contract:
-      'A request that the app gave up on can still arrive, after later requests of the same and of other devices.',
-  },
-  nextRequestArrivesTwice: {
-    fault: 'message-duplication',
-    boundary: 'app to server',
-    level: 'ordinary',
-    contract:
-      'The app sends a request again while the first one is still being handled.',
-  },
-  nextAnswerIsLost: {
-    fault: 'delayed-acknowledgement',
-    boundary: 'server to database',
-    level: 'ordinary',
-    contract:
-      'The connection to the database can break after a commit and before its answer.',
-  },
-  nextCommitIsRefused: {
-    fault: 'transaction-failure',
-    boundary: 'server to database',
-    level: 'ordinary',
-    contract:
-      'The database can refuse a commit because of another transaction, which has to be repeated.',
-  },
-  nextStatementMeetsDeadlock: {
-    fault: 'transaction-failure',
-    boundary: 'server to database',
-    level: 'harsh',
-    contract:
-      'The database can end a transaction at any statement to resolve a deadlock.',
-  },
-  nextWorkerStops: {
-    fault: 'process-restart',
-    boundary: 'server',
-    level: 'harsh',
-    contract:
-      'The platform can stop a worker whenever it waits for the database, and the app sends the request again.',
-  },
-  backgroundRoundStops: {
-    fault: 'process-restart',
-    boundary: 'server',
-    level: 'harsh',
-    contract:
-      'The platform can stop a background round whenever it waits for the database, and a later round goes on.',
-  },
-};
 
 const PROOF_AGES_MS = [0, 1, 599_999, 600_000, 600_001, 3_600_000] as const;
 const CLOCKS_AHEAD_BY_MS = [1, 60_000] as const;
@@ -473,6 +445,23 @@ function asksAfterSigningIn(
   });
 }
 
+function futureSignIns(person: string) {
+  return PRIVATE_COMMANDS.flatMap((command) =>
+    CLOCKS_AHEAD_BY_MS.map((ms) => [person, command, -ms])
+  );
+}
+
+export const watchProofs = directFaults((world: World) => ({
+  asksWithASignInFromTheFuture: {
+    choices: peopleInUse(world).flatMap(futureSignIns),
+    evidence: world.moments.filter(({ fromMs, reactions }) =>
+      reactions.some(
+        ({ delivery }) => (delivery.signIn?.atMs ?? fromMs) > fromMs
+      )
+    ).length,
+  },
+}));
+
 export const PROOF_ACTIONS: readonly CatalogAction<World>[] = [
   asksAfterSigningIn('asksAfterSigningIn', PROOF_AGES_MS),
   asksAfterSigningIn(
@@ -480,16 +469,6 @@ export const PROOF_ACTIONS: readonly CatalogAction<World>[] = [
     CLOCKS_AHEAD_BY_MS.map((ms) => -ms)
   ),
 ];
-
-export const PROOF_FAULTS: Readonly<Record<string, FaultSpec>> = {
-  asksWithASignInFromTheFuture: {
-    fault: 'clock-skew',
-    boundary: 'sign-in to server',
-    level: 'extreme',
-    contract:
-      'The clock that dates a sign-in can run ahead of the clock that checks it.',
-  },
-};
 
 const isDevice = (name: JsonValue | undefined): boolean =>
   DEVICE_NAMES.some((known) => known === name);
@@ -528,6 +507,8 @@ const ACCEPTS: ReadonlyMap<string, Accepts> = new Map([
   ['goesOffline', isDeviceNamed],
   ['comesBack', isDeviceNamed],
   ['signsInAgain', isPerson],
+  ['nextAnswerIsLost', (args) => args.length === 0 || isPlace(args)],
+  ['nextCommitIsRefused', (args) => args.length === 0 || isPlace(args)],
   ['nextStatementMeetsDeadlock', isPlace],
   ['nextWorkerStops', isPlace],
   ['backgroundRoundStops', isPlace],

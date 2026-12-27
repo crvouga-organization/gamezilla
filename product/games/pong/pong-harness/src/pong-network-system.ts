@@ -1,6 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
+import { watchRoomInjections } from '@platform/room-harness/connection-faults';
 import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
@@ -8,7 +9,9 @@ import { gen } from '@platform/test-runtime-shared/fast-check';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import {
   DELIVERY_WINDOW,
+  IMPAIRMENTS,
   type NetworkWindow,
+  watchDelivery,
 } from '@product/game-session-harness/delivery-window';
 import { simulationDeviceRoom } from '@product/game-session-harness/simulation-device-room';
 import {
@@ -179,12 +182,15 @@ function guidePlayers(s: PongNetwork): void {
 export const impairPongDelivery = defineAction({
   name: 'impairPongDelivery',
   sample: () => gen(DELIVERY_WINDOW),
-  act: async (s: PongNetwork, { faults, hold }: NetworkWindow) => {
+  act: async (s: PongNetwork, window: NetworkWindow) => {
+    const { faults, hold } = window;
+    const affected = watchDelivery(s, window);
     const effects = PEERS.map((id) => s.kit.net(id).set(faults));
     const held = hold ? s.kit.net('carol').set({ toClient: 'hold' }) : null;
     try {
       guidePlayers(s);
       for (let frame = 0; frame < 12; frame++) await s.kit.scheduler.runFor(25);
+      if (affected()) s.kit.faultFired('impairPongDelivery', [window]);
     } finally {
       held?.restore();
       for (const effect of effects) effect.restore();
@@ -203,7 +209,11 @@ export const interruptPongConnection = defineAction({
   ],
   act: async (s: PongNetwork, id: Peer) => {
     const before = present(s.views.get(id), 's.views.get(id)').position;
+    const client = present(s.kit.clients.get(id), 'a Pong device');
+    const connected = client.isConnected();
     await s.kit.node(id).disconnect();
+    if (connected && !client.isConnected())
+      s.kit.faultFired('interruptPongConnection', [id]);
     await s.kit.runFor(80);
     s.interruption = {
       id,
@@ -294,6 +304,16 @@ export const PONG_NETWORK_TARGET = systemTarget<PongNetwork>({
     create: createNetworkPong,
     actions: [impairPongDelivery, interruptPongConnection, challengePongInput],
   }),
+  watchFaults: watchRoomInjections<PongNetwork>(
+    {
+      interruptPongConnection: ({ kit }) =>
+        PEERS.filter((id) => kit.clients.get(id)?.isConnected()).map((id) => [
+          id,
+        ]),
+      impairPongDelivery: () => IMPAIRMENTS.map((window) => [window]),
+    },
+    { seededNetwork: ['impairPongDelivery'] }
+  ),
   faults: {
     interruptPongConnection: {
       fault: 'disconnect',

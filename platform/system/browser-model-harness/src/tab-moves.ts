@@ -102,10 +102,12 @@ export function freezeTab<App extends LoadedPage>(
     what = 'everything',
     hiddenMs = 0,
     lastMessagesMs = 0,
+    onFrozen,
   }: {
     readonly what?: 'timers' | 'everything';
     readonly hiddenMs?: number;
     readonly lastMessagesMs?: number;
+    readonly onFrozen?: () => void;
   } = {}
 ): void {
   hideTab(host, at);
@@ -116,7 +118,7 @@ export function freezeTab<App extends LoadedPage>(
   const move = nextMove(tab);
   const { page } = app;
   const freeze = (): void => {
-    if (isSameMove(tab, app, move)) page.freeze(what, lastMessagesMs);
+    if (isSameMove(tab, app, move)) page.freeze(what, lastMessagesMs, onFrozen);
   };
   if (hiddenMs === 0) page.thread.later(freeze);
   else page.thread.later(() => page.thread.later(freeze, hiddenMs));

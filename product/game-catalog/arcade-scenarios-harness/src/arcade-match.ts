@@ -74,6 +74,7 @@ export type ArcadeMatch = {
   readonly rules: readonly TickRule[];
   applied: readonly SimulationInput<unknown>[];
   outcome: Outcome | null;
+  duplicateInputs: number;
   note: string;
 };
 
@@ -141,6 +142,7 @@ export function openMatch(
     applied: [],
     outcome: null,
     note: 'open',
+    duplicateInputs: 0,
   };
   match.authority.subscribeTicks((_tick, inputs) => {
     match.applied = inputs;

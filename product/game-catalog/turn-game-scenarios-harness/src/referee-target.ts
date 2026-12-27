@@ -1,5 +1,6 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { directFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
@@ -12,7 +13,7 @@ import type { GameRules } from '@platform/turn-game-shared/game-rules';
 import { anyPick, nextPick } from '@product/game-scenarios-harness/draws';
 import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
 import fc from 'fast-check';
-import { prepare, reread } from './records';
+import { prepare, replayTruncated, reread } from './records';
 import type { Doubt, Playout, PlayoutInput, Referee } from './referee';
 import {
   advance,
@@ -118,12 +119,26 @@ function rereading<M>() {
   });
 }
 
+function truncatedRecord<M>() {
+  return defineAction<Playout<M>, [number]>({
+    name: 'replayTruncated',
+    enabled: (playout) =>
+      judging(playout) && playout.remembers && playout.actions.length > 0,
+    sample: () => (rng) => [anyPick(rng)],
+    act: (playout, pick) => {
+      if (playout.over) playout.tried += 1;
+      replayTruncated(playout, pick);
+    },
+  });
+}
+
 function actionsOf<M>(referee: Referee<M>) {
   return [
     ...sittingOut(referee),
     ...preparing(referee),
     attempting<M>(),
     rereading<M>(),
+    truncatedRecord<M>(),
     defineAction<Playout<M>, [number]>({
       name: 'move',
       enabled: going,
@@ -208,7 +223,8 @@ const ASPECTS: Readonly<
     contract:
       'Playing the mirrored move in the mirrored position gives the mirrored position and result.',
     evidence: 'the move, the position and both results',
-    trust: 'provisional',
+    trust: 'proven',
+    laws: 'product/game-catalog/turn-game-scenarios-harness/tests/mirrored-moves.test.ts',
   },
   records: {
     claim: 'refuses-records-that-break-the-rules',
@@ -260,9 +276,26 @@ function invariantFor<M>(
 
 const FIRST: PlayoutInput = { options: [], start: 0 };
 
+const RECORD_FAULTS = {
+  replayTruncated: {
+    fault: 'partial-completion',
+    level: 'harsh',
+    boundary: 'recorded moves to game replay',
+    contract:
+      'A read can return only a prefix of the moves needed for the requested position.',
+  },
+} as const;
+
 function isPlayoutInput(value: unknown): value is PlayoutInput {
   return typeof value === 'object' && value !== null && 'start' in value;
 }
+
+const recordFaults = <M>(playout: Playout<M>) => ({
+  replayTruncated: {
+    choices: judging(playout) && playout.remembers ? playout.actions.length : 0,
+    evidence: playout.truncatedReads,
+  },
+});
 
 export function refereeTarget<M>(
   game: RefereedGame<M>,
@@ -288,7 +321,9 @@ export function refereeTarget<M>(
     title: `${game.name}: the rules of play against an independent referee`,
     domain: 'gameplay',
     sources: rulesPackages(rules),
-    mechanisms: ['model-based', 'invariant', 'metamorphic'],
+    mechanisms: ['model-based', 'invariant', 'metamorphic', 'fault-injection'],
+    faults: RECORD_FAULTS,
+    watchFaults: directFaults(recordFaults<M>),
     simulation:
       'Only the rules of the game run. Rooms, devices and storage are left out.',
     system: defineSystem<Playout<M>, unknown>({

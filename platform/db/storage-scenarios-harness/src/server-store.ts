@@ -9,11 +9,18 @@ import type {
   SqlClient,
 } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+  type FaultSites,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import { watchCatalogFaults } from './catalog-store';
 import type { PostgresCluster, Schedule } from './postgres-cluster';
-import { createPostgresCluster } from './postgres-cluster';
+import { createCommitFaults, createPostgresCluster } from './postgres-cluster';
 import type { Prepare } from './sqlite-device';
 import { createSqliteDevice } from './sqlite-device';
+import { STORE_FAULTS } from './store-faults';
 
 export const ENGINES = ['postgres', 'postgres-pooler', 'sqlite'] as const;
 export type Engine = (typeof ENGINES)[number];
@@ -34,10 +41,13 @@ export type Store = {
     query: Sql<Row>
   ) => Promise<readonly Row[]>;
   readonly isLocked: () => Promise<boolean>;
-  readonly loseNextCommitAnswerOf: ((caller: number) => void) | null;
-  readonly refuseNextCommit: (() => void) | null;
+  readonly loseNextCommitAnswerOf:
+    | ((caller: number, at?: number) => void)
+    | null;
+  readonly refuseNextCommit: ((at?: number) => void) | null;
   readonly breakConnection: ((caller: number) => void) | null;
-  readonly failStatement: ((at: number) => void) | null;
+  readonly watchFaults: (initial?: boolean) => () => FaultSites;
+  readonly failStatement: ((at: number, timing?: 'immediate') => void) | null;
   readonly restart: () => Promise<void>;
   readonly calm: () => void;
   readonly close: () => Promise<void>;
@@ -50,7 +60,10 @@ type HowToOpen = {
   readonly parts: StoreParts;
 };
 
-type LinkedClient = Connected & { readonly cut: () => void };
+type LinkedClient = Connected & {
+  readonly cut: () => void;
+  readonly hasOpenLink: () => boolean;
+};
 
 const READ_CONNECTIONS = 2;
 const sameConnection = (connection: PostgresSqlClient): PostgresSqlClient =>
@@ -67,7 +80,7 @@ function connectTo(
   { connectionOf = sameConnection, clientOf = sameClient }: StoreParts,
   how: { readonly name: string; readonly pooled: boolean }
 ): LinkedClient {
-  const { client, isOpen, cut } = cluster.connect({
+  const { client, isOpen, hasOpenLink, cut } = cluster.connect({
     ...how,
     connections: READ_CONNECTIONS,
     connectionOf,
@@ -81,7 +94,35 @@ function connectTo(
       clientOf(retryingConflicts(opened, backoff))
     ),
     isReachable: isOpen,
+    hasOpenLink,
     cut,
+  };
+}
+
+function monitorStore(
+  recorder: FaultRecorder,
+  restart: Store['restart'],
+  connections?: ReadonlyMap<number, LinkedClient>
+): Pick<Store, 'restart' | 'watchFaults'> {
+  return {
+    restart: async () => {
+      await restart();
+      recorder.visit('databaseRestarts', [], true);
+    },
+    watchFaults: (initial) => {
+      const finish = watchCatalogFaults(
+        recorder,
+        initial ?? false,
+        Object.keys(STORE_FAULTS)
+      );
+      return () => {
+        if (connections)
+          for (const [caller, link] of connections)
+            if (link.hasOpenLink())
+              recorder.visit('connectionBreaks', [caller], false, 'after');
+        return finish();
+      };
+    },
   };
 }
 
@@ -94,26 +135,49 @@ async function openPostgresStore(
     installSqliteCompat: false,
   });
   await prepare(setup);
-  const cluster = createPostgresCluster(setup.rawDb, schedule);
+  const recorder = createFaultRecorder();
+  const callers = new Map<string, number>();
+  const cluster = createPostgresCluster(
+    setup.rawDb,
+    schedule,
+    (name, result) => {
+      const caller = callers.get(name);
+      assert.defined(caller, 'a store connection has a caller');
+      commits.observe(caller, result);
+    }
+  );
+  const commits = createCommitFaults(recorder, cluster, nameOf);
   const connected = new Map<number, LinkedClient>();
   return {
     connectionOf: (caller) => {
       const existing = connected.get(caller);
       if (existing?.isReachable() === true) return existing;
       const name = nameOf(caller);
+      callers.set(name, caller);
       const opened = connectTo(cluster, session, parts, { name, pooled });
       connected.set(caller, opened);
       return opened;
     },
     committed: (query) => Promise.resolve(cluster.committed(query)),
     isLocked: () => Promise.resolve(false),
-    loseNextCommitAnswerOf: (caller) =>
-      cluster.loseNextCommitAnswerOf(nameOf(caller)),
-    refuseNextCommit: cluster.refuseNextCommit,
-    breakConnection: (caller) => connected.get(caller)?.cut(),
+    loseNextCommitAnswerOf: commits.loseNextCommitAnswerOf,
+    refuseNextCommit: commits.refuseNextCommit,
+    breakConnection: (caller) => {
+      const connection = connected.get(caller);
+      if (!connection?.hasOpenLink()) return;
+      connection.cut();
+      recorder.visit('connectionBreaks', [caller], true);
+    },
     failStatement: null,
-    restart: async () => cluster.restart(),
-    calm: cluster.calm,
+    ...monitorStore(
+      recorder,
+      async () => {
+        commits.calm();
+        cluster.restart();
+      },
+      connected
+    ),
+    calm: commits.calm,
     close: cluster.close,
   };
 }
@@ -122,7 +186,8 @@ function openSqliteStore(
   { prepare, parts: { clientOf = sameClient } }: HowToOpen,
   schedule: Schedule
 ): Store {
-  const device = createSqliteDevice(prepare, schedule);
+  const recorder = createFaultRecorder();
+  const device = createSqliteDevice(prepare, schedule, recorder);
   return {
     connectionOf: () => {
       const { client, isOn } = device.current();
@@ -133,8 +198,8 @@ function openSqliteStore(
     loseNextCommitAnswerOf: null,
     refuseNextCommit: null,
     breakConnection: null,
+    ...monitorStore(recorder, device.restart),
     failStatement: device.failStatement,
-    restart: device.restart,
     calm: device.calm,
     close: device.close,
   };

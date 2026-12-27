@@ -1,6 +1,6 @@
 # Exploratory and regression testing
 
-**A feature illustrates a rule, exploration searches for counterexamples and regression replays them. All three use the same deterministic simulation for a given system.**
+**Examples illustrate rules, exploration finds counterexamples and regression replays them in the same deterministic simulation.**
 
 | | Exploratory testing | Regression testing |
 |---|---|---|
@@ -38,41 +38,57 @@ flowchart TB
   corpus -->|evidence from main| findings
 ```
 
-A target owns commands, invariants, faults and starting points. A scenario records the seed, commands and scheduling decisions. Exploration audits replay. Only `exploratory-findings-server` writes findings to GitHub. It never loads a target.
+A target owns commands, invariants, faults and starting points. Scenarios record seeds, commands and decisions. Only `exploratory-findings-server` files issues. It never loads targets.
 
 ### Examples
 
 Open the same target for examples, exploration and regression. Use [scriptLifecycle](../platform/testing/deterministic-scenario-shared/src/script-lifecycle.ts), `apply` for changes and `read` for observations. Polls record time advances. Use `pool: false` for commands requiring authored setup. They replay but aren't sampled.
 
-[Feedback](../product/feedback/feedback-harness/src/feedback-target.ts) checks for duplicate deliveries after every action. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
+[Feedback](../product/feedback/feedback-harness/src/feedback-target.ts) checks for duplicates after every action. After recovery it matches all accepted descriptions against received issues, including repeated text. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
 
 Replay failure JSON with `scenario replay`. The [sign-in tests](../platform/sign-in/sign-in-harness/tests/sign-in-execution.test.ts) also seed exploration from examples. Live features still require their hosts.
 
 ## Commands
 
 ```sh
-bun run --silent scenario list                      # every target
-bun run --silent scenario show services/room        # its commands, faults, invariants and what they rest on
-bun run --silent scenario replay file.json          # play a recording and print the timeline
-bun run --silent exploratory run --changed          # explore what this branch touches
-bun run --silent exploratory replay --issue 123     # play a finding; --original plays it where it was found
-bun run --silent exploratory report                 # what was found, what was fixed, what it costs
-bun run --silent exploratory detection --target services/room  # plant known defects, count how many it finds
-bun run --silent regression run                     # replay every known defect
-bun run --silent on-stack <command>                 # the same command with a real local stack
+bun run --silent scenario list
+bun run --silent scenario inventory            # JSON of rules, evidence, targets, faults and gaps
+bun run --silent scenario show services/room   # commands, faults, invariants and evidence
+bun run --silent scenario losses --since HEAD
+bun run --silent scenario replay file.json     # recording and timeline
+bun run --silent exploratory run --changed
+bun run --silent exploratory sweep --replay file.json [--limit 500] [--fault action|network] [--pairs] [--races] [--require-fired]
+bun run --silent exploratory replay --issue 123 # --original uses the discovery revision
+bun run --silent exploratory report
+bun run --silent exploratory detection --target services/room
+bun run --silent regression run
+bun run --silent on-stack <command>            # use a real local stack
+bun run --cwd product/app-shell/command-scenarios-harness test:exploratory
 ```
 
-Exit codes: 0 holds, 1 fails, 2 cannot say (another format, a missing target, no stack). An old recording that no longer fits is reported as such. It never counts as fixed.
+Exit codes are 0 for pass, 1 for failure and 2 for incompatibility or a missing target or stack. Incompatible replays never count as fixed.
 
 ## What is explored
 
-Every scenario package keeps a `catalog.json`: its targets with their commands, invariants, faults and regression cases. `product/developer-tools/scenario-catalog-harness` checks that together they cover the product. A pull request cannot shrink them by accident:
+Register packages in `scenario-groups.ts`. Keep `catalog.json` in sync with `bun run --silent scenario record [group]`.
 
-- A catalog must equal the code (`bun run --silent scenario record [group]` writes it).
-- A command, fault, invariant, target or fidelity that disappears needs an entry in `retired.json` with a reason.
-- Every game rules package, every test system, every command of the product (`defineMutation`) and every infrastructure boundary (`"scenarioBoundary": true`) needs a target that explores it or a line in `participation.json`: which target does, or why none can and which test checks it instead.
-- Every scenario package must be registered in `scenario-groups.ts`.
-- Every invariant names the file that states its contract. `trust` says whether a test or specification already proves it (`proven`) or it was derived for this purpose (`provisional`). A provisional invariant alone never makes a finding a product bug.
+- Record removals, proof downgrades and changes to fault kind, boundary or level in `retired.json`. Shared actions use `appliesTo` for variants.
+- Cover game rules, test systems, mutations (`defineMutation`) and boundaries (`"scenarioBoundary": true`). In `participation.json`, cite a reason and test for exclusions, including targets with neither faults nor network profiles (`withoutFaults`).
+- Each target needs a proven invariant. To promote a rule, cite an independent test or spec in `basis` and check a planted defect and its corrected replay. Provisional rules alone cannot establish a product bug.
+
+### Exercising faults
+
+Bounded tests and daily checks require a confirmed sweep and ordinary work after each fault. Injections and systematic search share a replay budget. Search rotates across commands, including late races, and interleaves single and paired reorderings.
+
+Campaign lanes branch from compatible in-process regressions near the last command or at an earlier cut. Novel passing reorderings join the corpus. Mutations replay saved task and network decisions through the retained commands, then sample and record new decisions.
+
+In app journeys, `faultProbeSteps` shortens only targeted probes with eligible sites in the prefix. Walks, recovery checks and systematic sweeps run in full.
+
+`sweep` varies one observed action or delivery. `--pairs` adds a later fault, including on a retry. `--races` changes one contested task order after injection. See `confirmedPairs` and `confirmedRaces` for retained effects. Exit 1 reports failures. Exit 2 means no candidates or a truncated search. With `--require-fired`, skips, unconfirmed effects and empty requested modes also exit 2. Exit 0 covers only this recording.
+
+Register each fault via `watchFaults`. Use `directFaults` for observable state changes and `createFaultSlot` for deferred failures. Count eligible calls and confirm the arguments at consumption. Coverage tracks the monitor (`watch`), site (`site`), effect (`fired`) and targeted replay (`swept`). Arming alone earns no effect credit.
+
+The [command matrix](../product/app-shell/command-scenarios-harness/tests/fault-matrix.ts) checks every mutation under duplicates, lost commit answers, refused commits, deadlocks and worker stops. Other targets cover truncated saves and logs, restarts, races and SQL failures.
 
 ### Fidelities
 
@@ -81,7 +97,7 @@ Every scenario package keeps a `catalog.json`: its targets with their commands, 
 | `in-process` | The production code of clients, servers, rooms and storage adapters. Time, order, network and databases are simulated. | All exploration, almost all regression cases |
 | `localhost` | A real browser, real processes, sockets and HTTP on a local stack with emulated cloud services | Comparing the simulation with reality, confirming findings |
 
-What a fidelity cannot do is part of the target (`gaps`): commands it cannot perform, invariants it cannot observe, errors that say more about the machine than about the scenario. A scenario that needs such a command is `unsupported` there, never passed. A comparison ends in one of five verdicts:
+Targets declare unsupported actions, observations and environmental noise in `gaps`. A missing capability makes a scenario unsupported.
 
 | Verdict | Meaning |
 |---|---|
@@ -100,19 +116,19 @@ What a fidelity cannot do is part of the target (`gaps`): commands it cannot per
 | `monitors.yml` (`exploratory-health`) | Every 2 hours | Checks the limits below from outside and restarts a stopped chain |
 | `monitors.yml` (`ci-reconcile`) | Every Monitors run | Starts Exploratory Testing again when GitHub missed the schedule and none has started for 3 hours |
 
-- **Seeds**: every generation draws a campaign seed; a shard and a lane derive their own from it, so no two do the same work. `seed` in a manual run repeats a generation.
-- **Effort** goes where it pays: to targets that changed, that found something new lately or that waited longest. Strategies are random, scheduled (few preemptions first), fault-heavy, corpus mutation and boundary values.
-- **State** (compact corpus, coverage, statistics) is one artifact that each generation replaces. It lasts three days. Losing it costs speed, not correctness.
-- **Room for others**: when many jobs wait on GitHub, the next generation uses fewer runners, and a running one stops early.
-- **Rights**: exploring runs read-only and in a process without any token. Only the last job may write issues, and only from a validated file. Nothing here can reach production.
+- Use `seed` to repeat a generation, including shard and lane seeds.
+- Prioritize changed, novel or neglected targets.
+- Each generation replaces the corpus, coverage and statistics artifact. It expires after three days.
+- Long GitHub queues reduce runner use and stop active generations early.
+- Exploration runs read-only without tokens or production access. Only the last job can write issues, from a validated file.
 - **Pause**: set the repository variable `EXPLORATORY_TESTING` to `paused`. `EXPLORATORY_TESTING_SHARDS` changes the number of runners.
 
-A pull request runs, for every scenario package it reaches, `regression.test.ts` and a bounded exploration: `exploratory*.test.ts`, with a fixed seed and a fixed number of scenarios. Both belong in the `test` script, because a pull request runs nothing else of a package (lint enforces it), and a failure blocks the merge. The limit that moves other slow tasks to the nightly run does not apply to them. `test:contract:<n>` holds the planted defects and runs every night.
+Each affected package must run `regression.test.ts` and fixed-seed, bounded `exploratory*.test.ts` in its pull-request `test` script. Both block merging regardless of runtime. Planted defects run nightly in `test:contract:<n>`.
 
 ## A finding, from discovery to proof
 
-1. A failure is replayed until it is certain, then minimized: fewer commands, a simpler order, fewer faults. The original stays in the artifact.
-2. Its fingerprint is built from the target, the broken invariant and the claim, not from the seed. A known fingerprint updates its issue and creates none.
+1. Replay and minimize the failure. Compare scheduler choices and network sends with the recording. Keep the original in the artifact.
+2. The target, invariant and claim identify the failure. A known fingerprint updates its existing issue.
 3. Evidence decides its kind. A product bug needs a repeatable failure of a proven invariant.
 4. A new issue gets `source:exploratory-testing`. That label is never removed.
 5. The factory fixes it. Regression testing then replays the recorded scenario on `main`. Only that proof sets `resolution:fixed`. If the defect comes back, the issue is opened again with `regression:returned`.
@@ -131,7 +147,7 @@ The issue also holds a versioned record as data: replay, history of classificati
 
 ## Fixing a finding
 
-1. **Reproduce it**: `bun run --silent exploratory replay --issue <N>`. It prints the timeline and the broken contract. A scenario that passes in a fresh process is played a second time in the same process, because parts that load on first use can hide a failure. If it passes on `main`, try `--original`.
+1. **Reproduce it**: `bun run --silent exploratory replay --issue <N>`. It prints the timeline and the broken contract. A passing replay runs again in the same process to catch first-use differences. If it passes on `main`, try `--original`.
 2. **Decide whose defect it is.** Read the contract and the file it rests on. When the invariant, the generator or the simulation is wrong, say so with evidence: `bun run --silent exploratory classify --issue <N> --finding <kind> --reason "<why>" --basis <file>`. Then fix that part.
 3. **Fix the cause** in the smallest way, with a normal test near the code.
 4. **Keep the scenario**: `bun run --silent regression promote --issue <N> --id <short-name>`. It writes the case and the catalog; the case registers itself as a known bug. The case must fail without the fix.
@@ -142,22 +158,22 @@ Not a fix: deleting or weakening an invariant, dropping a scenario, a command or
 
 ## Extending it
 
-- **A new game** takes part as soon as it is registered: table rules, matched play, live play and puzzles get their targets from the registry. Add an independent referee for its rules next to the others in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`; never call the production rules to judge themselves.
-- **A new target**: `systemTarget` (commands on a running system) or `propertyTarget` (one generated input) in the scenario package of its area, exported from `src/targets.ts`. Reuse the actions and reads of the harness package. Then `scenario record`. A new scenario package also needs its line in `scenario-groups.ts` and a `regression.test.ts` that hands its own folder to `regressionSuite`.
+- **A new game** joins table, match, live and puzzle exploration on registration. Add an independent referee in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`. Never use production rules to judge themselves.
+- **A new target** uses `systemTarget` for commands or `propertyTarget` for one input. Reuse harness actions and reads, export from `src/targets.ts` and run `scenario record`. Register new packages in `scenario-groups.ts` and pass their folder to `regressionSuite` in `regression.test.ts`.
 - **An invariant**: `contract` in the words of the product, `basis`, `severity`, and `timing`: `step` for always, `settled` for after recovery. Throw `BrokenContract(claim, evidence)`; only the claim enters the fingerprint. Prove that it can fail: add a planted defect to the package's `*-defects.ts`.
 - **A fault**: name the contract of the real infrastructure that allows it, its boundary and its level (`ordinary`, `harsh`, `extreme`). A fault that production cannot have finds defects that do not exist.
 - **Randomness and time** come from the target's session. Anything else shows up as `nondeterminism`.
 
 ## Health
 
-The health workflow fails, and a red run becomes an issue for the factory, when one of these is broken:
+Breaching a limit fails the health workflow and opens a factory issue.
 
 | Sign | Limit |
 |---|---|
 | Last successful exploration, regression run, comparison with real browsers | 5 hours, 6 hours, 48 hours |
 | Failed runs, lost lanes, lost runners | 2 of 6 runs, 20 %, 1 in 5 generations |
 | Speed | 30 % of the median of the last generations |
-| Every target and invariant exercised | Within 24 hours |
+| Every target and invariant exercised, every fault swept and followed by work | Within 24 hours |
 | Findings not filed, not confirmed, not fixed, not verified after closing | 12 runs, 72 hours, 7 days, 24 hours |
 | Judged findings that were noise | 30 % |
 | Conclusive comparisons with the real stack | One in 48 hours, at most 80 % inconclusive |
@@ -166,7 +182,7 @@ At most 5 new issues per run, 2 per target and 20 open ones. More findings wait 
 
 ## Measuring it
 
-`bun run --silent exploratory report` prints it, `--out <file>` writes it as JSON, and every health run shows it in its summary: what was found and how sure that is, product bugs per million scenarios and per runner-hour, the time from discovery to a verified fix, what was reached, how much of the time runners explore and whether other work had to wait. Findings without a classification are listed on their own and count in no rate. The same on GitHub:
+Health summaries and `bun run --silent exploratory report` show coverage, confidence, bugs per million scenarios and runner-hour, time to verified fix and runner use. Unclassified findings are listed separately and excluded from rates. Add `--out <file>` for JSON with all fault gaps.
 
 | Question | Search |
 |---|---|

@@ -9,9 +9,11 @@ import {
 } from '@platform/storage-scenarios-harness/kept-contracts';
 import { ENGINES } from '@platform/storage-scenarios-harness/server-store';
 import {
+  acceptsStoreFault,
   LAST_STATEMENT,
   STORE_FAULTS,
   storeFaultActions,
+  watchStoreFaults,
 } from '@platform/storage-scenarios-harness/store-faults';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
@@ -88,7 +90,7 @@ const SHELF_ACTIONS = [
     sample: (world: ShelfWorld) => gen(fc.tuple(callerOf(world))),
     act: append,
   }),
-  ...storeFaultActions<ShelfWorld>(),
+  ...storeFaultActions<ShelfWorld>(({ args }) => args.callers, LAST_STATEMENT),
 ];
 
 function isIndex(value: unknown): boolean {
@@ -100,10 +102,8 @@ function isPlace(value: unknown): boolean {
   return value.length === 2 && value[0] !== value[1] && value.every(isIndex);
 }
 
-function isShelfStep({ action, args }: ScenarioStep): boolean {
-  if (action === 'statementFails')
-    return Number(args[0]) >= 1 && Number(args[0]) <= LAST_STATEMENT;
-  return args.every(isPlace);
+function isShelfStep(step: ScenarioStep): boolean {
+  return acceptsStoreFault(step, 3) ?? step.args.every(isPlace);
 }
 
 const CONTRACT = 'platform/kv/kv-shared/src/kv-contract.ts';
@@ -296,6 +296,7 @@ export function keyValueTarget(id: string, parts: ShelfParts): ScenarioTarget {
       'databaseRestarts',
     ],
     faults: STORE_FAULTS,
+    watchFaults: watchStoreFaults,
     invariants: SHELF_INVARIANTS,
     observe: observeShelf,
     settle: settleShelf,

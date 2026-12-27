@@ -1,7 +1,11 @@
 import { auditTree } from '@platform/a11y-shared/audit';
 import { present } from '@platform/assert-shared/present';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
-import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import {
+  directFaults,
+  type SystemDefinition,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { defineProperty } from '@platform/test-runtime-shared/define-property';
@@ -242,11 +246,86 @@ export const CHESS_BOARD: SystemDefinition<BoardWorld> = {
     'product/games/chess/chess-board-shared',
     'product/games/chess/chess-board-core-shared',
   ],
-  mechanisms: ['invariant', 'differential'],
+  mechanisms: ['invariant', 'differential', 'fault-injection'],
+  watchFaults: directFaults(({ app }: BoardWorld) => {
+    const board = app.closed() ? null : app.probe();
+    const offered =
+      board !== null &&
+      board.lastMove !== null &&
+      board.fen !== app.config().fen;
+    return {
+      finishEarlierAnimation: {
+        choices: app.motion.hasEarlierCompletion(),
+        evidence: app.motion.earlierCompletion.callback,
+      },
+      refuseOfferedMove: { choices: offered, evidence: offered },
+    };
+  }),
+  faults: {
+    finishEarlierAnimation: {
+      fault: 'lifecycle-race',
+      level: 'ordinary',
+      boundary: 'animation completion to chessboard',
+      contract:
+        'A cancelled animation can deliver its completion after a replacement.',
+    },
+    refuseOfferedMove: {
+      fault: 'failed-request',
+      level: 'ordinary',
+      boundary: 'activity to chessboard',
+      contract:
+        'The activity can refuse a local move and restore the starting position.',
+    },
+  },
   simulation:
     'The Solid component runs in a DOM with virtual time, supplied layout measurements, recorded sound and simulated animations. Browser layout and compositor timing have separate contracts.',
   system: boardSystem,
   invariants: [
+    {
+      id: 'chess-board.superseded-arrivals',
+      contract:
+        'A cancelled animation cannot change the current board, finish a newer arrival or emit a move.',
+      domain: 'ui',
+      guarantee: 'safety',
+      scope: 'the board receiving a late animation callback',
+      timing: 'step',
+      severity: 'high',
+      trust: 'proven',
+      needs: [],
+      basis: 'product/games/chess/specs/board-motion.feature',
+      evidence:
+        'the mounted board, position, active arrivals and moves before and after the callback',
+      check: ({ surface }) => {
+        if (surface.changedByEarlierArrival !== undefined)
+          throw new BrokenContract(
+            'an earlier animation changed the board',
+            surface.changedByEarlierArrival
+          );
+      },
+    },
+    {
+      id: 'chess-board.refusal-restores-position',
+      contract:
+        'When the activity refuses a move, the board returns to the supplied starting position without a last move.',
+      domain: 'ui',
+      guarantee: 'recovery',
+      scope: 'the board after a move refusal',
+      timing: 'step',
+      severity: 'high',
+      trust: 'proven',
+      needs: [],
+      basis: 'product/games/chess/specs/board-authority.feature',
+      evidence: 'the displayed position and last move',
+      check: ({ surface, timeline }) => {
+        if (timeline.at(-1)?.action !== 'refuseOfferedMove') return;
+        const { fen, lastMove } = surface.app.probe();
+        if (fen !== INITIAL || lastMove !== null)
+          throw new BrokenContract(
+            'a refused move stayed on the board',
+            JSON.stringify({ fen, lastMove })
+          );
+      },
+    },
     {
       id: 'chess-board.paint',
       property: 'board-render-conformance',

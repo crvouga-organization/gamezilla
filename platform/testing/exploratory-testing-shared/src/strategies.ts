@@ -30,6 +30,7 @@ export type ExplorationPlan = {
   readonly schedule: 'seeded' | 'first';
   readonly boundary: boolean;
   readonly base: Scenario | null;
+  readonly regression?: boolean;
 };
 
 export type ExplorationInputs = {
@@ -41,7 +42,7 @@ export type ExplorationInputs = {
 
 type Shape = Omit<
   ExplorationPlan,
-  'strategy' | 'maxSteps' | 'weights' | 'base'
+  'strategy' | 'maxSteps' | 'weights' | 'base' | 'regression'
 > & {
   readonly length: number;
   readonly muted: number;
@@ -95,7 +96,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
   },
   faults: {
     length: 1,
-    muted: 0.3,
+    muted: 0,
     guided: 0.6,
     together: 0.1,
     faults: 'extreme',
@@ -191,5 +192,43 @@ export function planExploration(
     maxSteps: Math.max(1, Math.round(inputs.target.maxSteps * length)),
     weights: actionWeights(strategy, SHAPES[strategy], inputs),
     base: strategy === 'mutation' ? corpusCase(inputs) : null,
+  };
+}
+
+type Actions = {
+  readonly actions: readonly string[];
+  readonly faults: readonly string[];
+};
+
+export function faultCoverage(
+  { actions, faults }: Actions,
+  has: (feature: string) => boolean
+) {
+  const work = actions.filter((name) => !faults.includes(name));
+  const missing: string[] = [];
+  const withoutWork: string[] = [];
+  let pairs = 0;
+  for (const fault of faults) {
+    if (!has(performedFeature(fault))) {
+      missing.push(fault);
+      continue;
+    }
+    const reached = work.filter((name) => has(`pair:${fault}>${name}`));
+    if (reached.length === 0) withoutWork.push(fault);
+    pairs += reached.length;
+  }
+  const monitored = faults.filter((name) => has(`watch:${name}`));
+  const reached = monitored.filter((name) => has(`site:${name}`));
+  return {
+    missing,
+    withoutWork,
+    pairs,
+    unmonitored: faults.filter((name) => !monitored.includes(name)),
+    unreached: monitored.filter((name) => !reached.includes(name)),
+    notFired: reached.filter((name) => !has(`fired:${name}`)),
+    unswept: reached.filter(
+      (name) => has(`fired:${name}`) && !has(`swept:${name}`)
+    ),
+    fired: reached.filter((name) => has(`fired:${name}`)),
   };
 }

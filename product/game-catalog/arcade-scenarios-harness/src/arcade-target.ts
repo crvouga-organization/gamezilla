@@ -1,3 +1,4 @@
+import { directFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
@@ -7,7 +8,7 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
 import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
-import { ARCADE_ACTIONS } from './arcade-actions';
+import { ARCADE_ACTIONS, going } from './arcade-actions';
 import type { ArcadeLaw } from './arcade-invariants';
 import { ARCADE_INVARIANTS } from './arcade-invariants';
 import type { ArcadeFault, ArcadeMatch } from './arcade-match';
@@ -19,6 +20,36 @@ export type ArcadeVariation = {
   readonly suffix?: string;
   readonly laws?: readonly ArcadeLaw[];
 };
+
+const MATCH_FAULTS = {
+  duplicateInput: {
+    fault: 'message-duplication',
+    level: 'ordinary',
+    boundary: 'player to simulation server',
+    contract:
+      'A second copy of a pending input can arrive before the next tick.',
+  },
+  resume: {
+    fault: 'process-restart',
+    level: 'ordinary',
+    boundary: 'simulation server',
+    contract:
+      'A server can restart from a saved snapshot with inputs still pending.',
+  },
+} as const;
+
+function observeMatch(match: ArcadeMatch) {
+  return {
+    tick: match.authority.committedTick(),
+    phase: match.simulation.phase?.(match.authority.current()) ?? 'running',
+    note: match.note,
+    waiting: match.devices.reduce(
+      (sum, { waiting }) => sum + waiting.length,
+      0
+    ),
+    finished: match.outcome !== null,
+  };
+}
 
 export function arcadeTarget(
   game: SimulationHarnessGame,
@@ -36,7 +67,21 @@ export function arcadeTarget(
       'platform/turn-game/turn-game-shared',
       ...rulesPackages(game.shared.registration.rules),
     ],
-    mechanisms: ['invariant', 'model-based', 'metamorphic', 'differential'],
+    mechanisms: [
+      'invariant',
+      'model-based',
+      'metamorphic',
+      'differential',
+      'fault-injection',
+    ],
+    faults: MATCH_FAULTS,
+    watchFaults: directFaults((match: ArcadeMatch) => ({
+      duplicateInput: {
+        choices: going(match) ? match.pending.length : 0,
+        evidence: match.duplicateInputs,
+      },
+      resume: { choices: going(match), evidence: match.twin },
+    })),
     simulation:
       'Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.',
     system: defineSystem<ArcadeMatch, unknown>({
@@ -62,16 +107,7 @@ export function arcadeTarget(
       ...laws.map(({ invariant }) => invariant),
     ],
     inputs: MATCH_INPUTS,
-    observe: (match) => ({
-      tick: match.authority.committedTick(),
-      phase: match.simulation.phase?.(match.authority.current()) ?? 'running',
-      note: match.note,
-      waiting: match.devices.reduce(
-        (sum, { waiting }) => sum + waiting.length,
-        0
-      ),
-      finished: match.outcome !== null,
-    }),
+    observe: observeMatch,
     maxSteps: 20,
   });
 }

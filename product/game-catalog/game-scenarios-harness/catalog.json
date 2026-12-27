@@ -12,7 +12,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/battleship/battleship-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -27,9 +33,10 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -58,7 +65,7 @@
         "product/games/chess/chess-board-shared",
         "product/games/chess/chess-board-core-shared"
       ],
-      "mechanisms": ["invariant", "differential"],
+      "mechanisms": ["invariant", "differential", "fault-injection"],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "The Solid component runs in a DOM with virtual time, supplied layout measurements, recorded sound and simulated animations. Browser layout and compositor timing have separate contracts.",
@@ -68,6 +75,7 @@
         "configureBoard",
         "confirmOfferedPosition",
         "finishAnimation",
+        "finishEarlierAnimation",
         "movePiece",
         "moveSeparatePiece",
         "preparePair",
@@ -80,8 +88,13 @@
         "setupPendingPromotion",
         "supplyActivityArrows"
       ],
-      "faults": [],
-      "invariants": ["chess-board.independence", "chess-board.paint"]
+      "faults": ["finishEarlierAnimation", "refuseOfferedMove"],
+      "invariants": [
+        "chess-board.independence",
+        "chess-board.paint",
+        "chess-board.refusal-restores-position",
+        "chess-board.superseded-arrivals"
+      ]
     },
     "games/chess/table": {
       "title": "chess: everyone at one table keeps to the rules of play",
@@ -95,7 +108,13 @@
         "product/games/chess/chess-match-shared",
         "product/games/chess/chess-rules-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -110,10 +129,11 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick",
         "undo"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -143,7 +163,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/connect-four/connect-four-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -158,10 +184,11 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick",
         "undo"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -191,7 +218,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/hearts/hearts-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -206,9 +239,10 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -218,6 +252,7 @@
         "game.offered-moves-are-accepted",
         "game.only-offered-moves-are-accepted",
         "game.only-the-side-to-move-plays",
+        "game.players-see-their-current-hand",
         "game.positions-belong-to-one-game",
         "game.prediction-equals-authority",
         "game.readers-agree",
@@ -238,7 +273,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/quoridor/quoridor-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -253,10 +294,11 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick",
         "undo"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -286,7 +328,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/quoridor/quoridor-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -301,10 +349,11 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick",
         "undo"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -334,7 +383,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/quoridor/quoridor-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -349,10 +404,11 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick",
         "undo"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -382,7 +438,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/word-tiles/word-tiles-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -397,9 +459,10 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -409,6 +472,7 @@
         "game.offered-moves-are-accepted",
         "game.only-offered-moves-are-accepted",
         "game.only-the-side-to-move-plays",
+        "game.players-see-their-current-hand",
         "game.positions-belong-to-one-game",
         "game.prediction-equals-authority",
         "game.readers-agree",
@@ -429,7 +493,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/word-tiles/word-tiles-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -444,9 +514,10 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -456,6 +527,7 @@
         "game.offered-moves-are-accepted",
         "game.only-offered-moves-are-accepted",
         "game.only-the-side-to-move-plays",
+        "game.players-see-their-current-hand",
         "game.positions-belong-to-one-game",
         "game.prediction-equals-authority",
         "game.readers-agree",
@@ -476,7 +548,13 @@
         "platform/turn-game/turn-game-shared",
         "product/games/word-tiles/word-tiles-shared"
       ],
-      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "mechanisms": [
+        "invariant",
+        "model-based",
+        "metamorphic",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Commands reach the real session rules directly and in one order. The network, storage and clocks of a room are left out.",
@@ -491,9 +569,10 @@
         "rematch",
         "resign",
         "restart",
+        "retryMove",
         "trick"
       ],
-      "faults": [],
+      "faults": ["restart", "retryMove"],
       "invariants": [
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
@@ -503,6 +582,7 @@
         "game.offered-moves-are-accepted",
         "game.only-offered-moves-are-accepted",
         "game.only-the-side-to-move-plays",
+        "game.players-see-their-current-hand",
         "game.positions-belong-to-one-game",
         "game.prediction-equals-authority",
         "game.readers-agree",
@@ -536,6 +616,30 @@
       "severity": "high",
       "evidence": "the current position, painted squares and accessibility violations",
       "basis": "product/games/chess/specs/board-accessibility.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess-board.refusal-restores-position": {
+      "contract": "When the activity refuses a move, the board returns to the supplied starting position without a last move.",
+      "domain": "ui",
+      "guarantee": "recovery",
+      "scope": "the board after a move refusal",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the displayed position and last move",
+      "basis": "product/games/chess/specs/board-authority.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess-board.superseded-arrivals": {
+      "contract": "A cancelled animation cannot change the current board, finish a newer arrival or emit a move.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "the board receiving a late animation callback",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the mounted board, position, active arrivals and moves before and after the callback",
+      "basis": "product/games/chess/specs/board-motion.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -635,6 +739,18 @@
       "needs": [],
       "trust": "proven"
     },
+    "game.players-see-their-current-hand": {
+      "contract": "During play each player sees the hand the room has dealt to their side, including after a move or restart.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game, everyone seated at it and one person watching",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the side whose displayed hand differs from the current deal",
+      "basis": "product/play/game-session-shared/tests/dealt-hands.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "game.positions-belong-to-one-game": {
       "contract": "Every position belongs to one registered game: its own rules recognize it and the rules of no other game do.",
       "domain": "gameplay",
@@ -643,9 +759,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position and the game that claims it, or that does not",
-      "basis": "platform/turn-game/turn-game-shared/src/game-rules.ts: a stored game is found by its position",
+      "basis": "product/game-catalog/game-scenarios-harness/tests/table-contracts.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "game.prediction-equals-authority": {
       "contract": "What a device shows before the server answers is what the server then decides, and it refuses nothing the server accepts.",
@@ -655,9 +771,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the predicted game and the decided one",
-      "basis": "product/play/game-session-shared/src/game-session-play.ts: the device and the server decide a move with the same rules",
+      "basis": "product/game-catalog/game-scenarios-harness/tests/table-contracts.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "game.readers-agree": {
       "contract": "Everyone at the table and everyone watching is shown the same position, turn, move list and result.",
@@ -703,9 +819,9 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the move and both answers",
-      "basis": "platform/turn-game/turn-game-shared/src/game-rules.ts: play is a function of the position, the action and the history",
+      "basis": "product/game-catalog/game-scenarios-harness/tests/table-contracts.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "game.secrets-stay-with-their-owner": {
       "contract": "A hand, a private setup or a secret choice reaches only the person it belongs to.",
@@ -739,12 +855,41 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position before the move and after taking it back",
-      "basis": "product/game-catalog/game-plugins-harness/tests/friend-undo.test.ts",
+      "basis": "product/game-catalog/game-scenarios-harness/tests/table-contracts.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     }
   },
-  "faults": [],
+  "faults": [
+    {
+      "action": "finishEarlierAnimation",
+      "fault": "lifecycle-race",
+      "boundary": "animation completion to chessboard",
+      "level": "ordinary",
+      "contract": "A cancelled animation can deliver its completion after a replacement."
+    },
+    {
+      "action": "refuseOfferedMove",
+      "fault": "failed-request",
+      "boundary": "activity to chessboard",
+      "level": "ordinary",
+      "contract": "The activity can refuse a local move and restore the starting position."
+    },
+    {
+      "action": "restart",
+      "fault": "process-restart",
+      "boundary": "room or device state",
+      "level": "ordinary",
+      "contract": "The server or one device reopens the table from its serialized state."
+    },
+    {
+      "action": "retryMove",
+      "fault": "retry",
+      "boundary": "player to game session",
+      "level": "ordinary",
+      "contract": "A player can retry the last accepted move or secret choice at its original ply."
+    }
+  ],
   "regressions": {
     "quoridor-options-lost-on-replay": {
       "target": "games/quoridor/table",

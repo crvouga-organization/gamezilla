@@ -1,5 +1,8 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
-import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import {
+  directFaults,
+  type SystemInvariant,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
@@ -70,6 +73,22 @@ const QUEUE_INVARIANTS: readonly SystemInvariant<InputQueue>[] = [
   }),
 ];
 
+const QUEUE_FAULTS = {
+  duplicateInput: {
+    fault: 'message-duplication',
+    level: 'ordinary',
+    boundary: 'player to simulation input queue',
+    contract: 'An accepted input can arrive again before or after it counts.',
+  },
+  startAgain: {
+    fault: 'process-restart',
+    level: 'ordinary',
+    boundary: 'simulation input queue',
+    contract:
+      'After restoring the last snapshot, the server can receive pending inputs in reverse order.',
+  },
+} as const;
+
 export function inputQueueTarget({
   fault,
 }: {
@@ -84,7 +103,15 @@ export function inputQueueTarget({
       'product/play/game-simulation-shared/src/simulation-inputs.ts',
       'platform/turn-game/turn-game-shared/src/simulation.ts',
     ],
-    mechanisms: ['invariant', 'model-based'],
+    mechanisms: ['invariant', 'model-based', 'fault-injection'],
+    faults: QUEUE_FAULTS,
+    watchFaults: directFaults((queue: InputQueue) => ({
+      duplicateInput: {
+        choices: queue.accepted.inputs.length,
+        evidence: queue.duplicates,
+      },
+      startAgain: { choices: true, evidence: queue.server },
+    })),
     simulation:
       'The production engine runs a game that only lists the inputs it gets. Room and lead are small, so that every limit is reached.',
     system: defineSystem<InputQueue, unknown>({

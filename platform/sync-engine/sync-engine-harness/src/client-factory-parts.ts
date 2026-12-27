@@ -45,6 +45,7 @@ export type HarnessAuthStatus =
 
 export type HarnessAuthControl = {
   readonly getStatus: () => HarnessAuthStatus;
+  readonly onRequest?: (status: HarnessAuthStatus) => void;
   readonly refreshExpired: () => void;
 };
 
@@ -110,6 +111,7 @@ function withHarnessAuthRetry<T>(
   if (auth === undefined) return fn();
   const run = async (): Promise<T> => {
     const status = auth.getStatus();
+    auth.onRequest?.(status);
     if (status === 'revoked') {
       throw new SyncApiAuthError('revoked');
     }

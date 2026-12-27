@@ -85,6 +85,12 @@ export function faultFeatures(
   let previous = 'start';
   let active: string | null = null;
   for (const entry of timeline) {
+    for (const [name, sites] of Object.entries(entry.sites ?? {})) {
+      if (!actions.get(name)?.fault) continue;
+      features.push(`watch:${name}`);
+      if (sites.length > 0) features.push(`site:${name}`);
+      if (sites.some((site) => site.fired)) features.push(`fired:${name}`);
+    }
     const fault = actions.get(entry.action)?.fault ?? null;
     if (fault !== null) {
       features.push(

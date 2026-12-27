@@ -76,7 +76,7 @@ function isDirectional(v: RoomNetSetArg): v is RoomNetDirectionalState {
   );
 }
 
-function toKernelFaults(f: RoomFaultProfile): NetworkFaults {
+export function toKernelFaults(f: RoomFaultProfile): NetworkFaults {
   const reorderP = f.reorderProbability ?? 0;
   return {
     latencyMeanMs: f.latencyMeanMs,

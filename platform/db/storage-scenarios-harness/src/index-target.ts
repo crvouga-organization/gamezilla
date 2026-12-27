@@ -12,6 +12,7 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
+import { acceptsCatalogFault } from './catalog-store';
 import type { IndexArgs, IndexParts, IndexWorld, Lookup } from './index-world';
 import {
   finishIndexes,
@@ -84,17 +85,17 @@ const serverCrashes = defineAction({
   name: 'serverCrashes',
   weight: 2,
   sample: () => gen(fc.tuple(server, fc.nat({ max: LAST_BURST }))),
-  act: ({ crashes, tally }: IndexWorld, index: number, after: number) => {
+  act: ({ cluster, tally }: IndexWorld, index: number, after: number) => {
     tally.faults += 1;
-    crashes.set(index, after);
+    cluster.crash(index, after);
   },
 });
 
-const indexBuildIsInterrupted = defineAction({
+const indexBuildIsInterrupted = defineAction<IndexWorld, [number?]>({
   name: 'indexBuildIsInterrupted',
-  act: ({ cluster, tally }: IndexWorld) => {
+  act: ({ cluster, tally }, at) => {
     tally.faults += 1;
-    cluster.interruptNextIndexBuild();
+    cluster.interruptNextIndexBuild(at);
   },
 });
 
@@ -221,8 +222,8 @@ const INDEX_INVARIANTS = keptContracts(
       severity: 'medium',
       scope: 'every run whose connection stayed open',
       evidence: 'the error of the run',
-      basis: `${SPECS}/execution.feature`,
-      trust: 'provisional',
+      basis: `${SPECS}/execution.feature and platform/db/db-indexes-postgres-harness/tests/reconcile-safety.contract.test.ts`,
+      trust: 'proven',
     },
     {
       id: 'indexes.an-interrupted-run-can-be-finished',
@@ -269,11 +270,14 @@ function observeIndexes(world: IndexWorld): Observation {
 const isLookup = (arg: unknown): arg is Lookup =>
   LOOKUPS.some((lookup) => lookup === arg);
 
-function isIndexStep({ args }: ScenarioStep): boolean {
-  return args.every(
-    (arg) =>
-      isLookup(arg) ||
-      (typeof arg === 'number' && arg >= 0 && arg <= LAST_BURST)
+function isIndexStep(step: ScenarioStep): boolean {
+  return (
+    acceptsCatalogFault(step, SERVERS) ??
+    step.args.every(
+      (arg) =>
+        isLookup(arg) ||
+        (typeof arg === 'number' && arg >= 0 && arg <= LAST_BURST)
+    )
   );
 }
 
@@ -313,11 +317,12 @@ export function indexTarget(id: string, parts: IndexParts): ScenarioTarget {
     accepts: isIndexStep,
     overlapping: ['reconcile', 'databaseRestarts'],
     faults: FAULTS,
+    watchFaults: ({ cluster }, _step, initial) =>
+      cluster.watchFaults(initial, Object.keys(FAULTS)),
     invariants: INDEX_INVARIANTS,
     observe: observeIndexes,
     settle: async ({ run, surface }) => {
       surface.cluster.calm();
-      surface.crashes.clear();
       await run.advanceTime(0);
       await finishIndexes(surface, () => run.advanceTime(0));
     },

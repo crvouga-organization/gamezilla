@@ -1,5 +1,9 @@
 import { AWAKE, tabAt } from '@platform/browser-model-harness/browser-tabs';
 import {
+  tabFaults,
+  watchBrowserEffects,
+} from '@platform/browser-model-harness/lifecycle-faults';
+import {
   browserAction,
   LONGEST_PAUSE_MS,
   pause,
@@ -10,6 +14,10 @@ import {
 } from '@platform/browser-model-harness/tab-actions';
 import { killTab } from '@platform/browser-model-harness/tab-moves';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import {
+  combineFaults,
+  directFaults,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { CatalogAction } from '@platform/test-runtime-shared/effect';
@@ -21,6 +29,7 @@ import { forgetEverything, forgetUnsaved, TABS } from './device-world';
 
 const INNER_PAUSES_MS = [0, 0, 1, 5, 60, 12_000];
 const SPARE_CHARACTERS = [0, 3, 40];
+const GENTLY = { hiddenMs: 1_000, lastMessagesMs: 2 };
 const onTab = tabAction<DeviceApp, DeviceWorld>;
 
 const isEverythingClosed = ({ tabs }: DeviceWorld): boolean =>
@@ -53,10 +62,7 @@ export const DEVICE_ACTIONS: readonly CatalogAction<DeviceWorld>[] = [
   }),
   onTab({ name: 'signIn', on: AWAKE, weight: 3, act: signing('in') }),
   onTab({ name: 'signOut', on: AWAKE, weight: 2, act: signing('out') }),
-  ...tabTroubles<DeviceApp, DeviceWorld>({
-    hiddenMs: 1_000,
-    lastMessagesMs: 2,
-  }),
+  ...tabTroubles<DeviceApp, DeviceWorld>(GENTLY),
   browserAction<DeviceWorld>({
     name: 'endBrowser',
     enabled: (world) => !isEverythingClosed(world),
@@ -69,7 +75,7 @@ export const DEVICE_ACTIONS: readonly CatalogAction<DeviceWorld>[] = [
     name: 'areaIsFull',
     sample: () => gen(fc.tuple(pause, fc.constantFrom(...SPARE_CHARACTERS))),
     act: async ({ browser, session }, thenMs, spare) => {
-      browser.deviceArea.limitTo(spare);
+      browser.deviceArea.limitTo(spare, thenMs);
       await session.advanceTime(thenMs);
     },
   }),
@@ -84,6 +90,20 @@ export const DEVICE_ACTIONS: readonly CatalogAction<DeviceWorld>[] = [
     act: forgetEverything,
   }),
 ];
+
+export const watchDeviceFaults = combineFaults<DeviceWorld>(
+  watchBrowserEffects(() => ['areaIsFull'], GENTLY),
+  directFaults<DeviceWorld>((world) => {
+    const count = world.browser.deviceArea.values().size;
+    return {
+      ...tabFaults(world),
+      areaIsEvicted: {
+        choices: isEverythingClosed(world) && count > 0 ? [[0]] : [],
+        evidence: count,
+      },
+    };
+  })
+);
 
 const PAGE_LIFECYCLE = 'https://wicg.github.io/page-lifecycle/';
 const STORAGE = 'https://html.spec.whatwg.org/multipage/webstorage.html';

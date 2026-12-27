@@ -2,12 +2,12 @@ import type { Breach, Case, CommandInvariant, Evidence } from './cases';
 import {
   atEveryMoment,
   casesIn,
-  effectOf,
   effectsIn,
   firstOf,
   firstProblem,
   inTheEnd,
   isOwnNote,
+  receiptProblem,
   toldOf,
 } from './cases';
 import type { Change } from './database';
@@ -219,6 +219,13 @@ const namesIn = ({ reactions }: Moment): string =>
     .flatMap(({ delivery }) => delivery.envelopes.map(({ name }) => name))
     .join(', ');
 
+function effectOf(cause: string, effects: readonly Change[]): Breach {
+  const [first] = effects;
+  return first === undefined
+    ? null
+    : { place: toldOf([first]), text: `${cause}: ${toldOf(effects)}` };
+}
+
 function secondEffect(moment: Moment): Breach {
   const { kind, reactions, answeredBefore, changes } = moment;
   const isRepeated = reactions.every(({ delivery }) =>
@@ -267,6 +274,22 @@ function strangersRow(moment: Moment, { people }: World): Breach {
 const SAVES: readonly CommandInvariant[] = [
   {
     ...STEP,
+    id: 'commands.verdict-matches-receipt',
+    contract:
+      'Every verdict has exactly one committed receipt for the same command, device and sequence. A refusal keeps its code and message, and an applied command has no refusal.',
+    guarantee: 'transaction',
+    scope: 'each verdict in the response, including batches and redelivery',
+    severity: 'critical',
+    evidence: 'the answer and the committed receipt and refusal rows',
+    basis:
+      'platform/sync-engine/sync-engine-harness/tests/mixed-batch-rollback.test.ts',
+    trust: 'proven',
+    ...atEveryMoment('a verdict differs from the committed receipt', (moment) =>
+      firstProblem(moment, receiptProblem)
+    ),
+  },
+  {
+    ...STEP,
     id: 'commands.every-save-gets-a-declared-answer',
     contract:
       'Every command that the app can send is accepted or refused with a code and a sentence for the person, never with an unexpected error or without an answer.',
@@ -287,8 +310,9 @@ const SAVES: readonly CommandInvariant[] = [
     scope: 'every command with arguments the app never sends',
     severity: 'medium',
     evidence: 'the answer after four tries and what changed',
-    basis: 'platform/sync-engine/specs/note-refused-edits.feature',
-    trust: 'provisional',
+    basis:
+      'product/app-shell/command-scenarios-harness/tests/command-outcomes.test.ts',
+    trust: 'proven',
     ...atEveryMoment('an odd request did harm', (moment) =>
       firstProblem(moment, harmOfAnOddRequest, causeOf)
     ),
@@ -332,8 +356,9 @@ const SAVES: readonly CommandInvariant[] = [
     scope: 'every accepted command',
     severity: 'critical',
     evidence: 'the changed rows and the people they name',
-    basis: 'product/profile/specs/personal-data-export.feature',
-    trust: 'provisional',
+    basis:
+      'product/app-shell/command-scenarios-harness/tests/command-outcomes.test.ts',
+    trust: 'proven',
     ...atEveryMoment('a command changed what belongs to others', strangersRow),
   },
 ];
@@ -365,8 +390,8 @@ const COURSE: readonly CommandInvariant[] = [
     severity: 'high',
     evidence: 'the differences from the closest order',
     basis:
-      'platform/sync-engine/sync-engine-server/src/retry-mutation-transaction.ts',
-    trust: 'provisional',
+      'product/app-shell/command-scenarios-harness/tests/command-outcomes.test.ts',
+    trust: 'proven',
     ...atEveryMoment(
       'saves at the same moment had an effect that no order has',
       ({ unlike, trouble }) => (trouble === 'none' ? firstOf(unlike) : null)
@@ -413,8 +438,9 @@ const COURSE: readonly CommandInvariant[] = [
     scope: 'everything the server does',
     severity: 'low',
     evidence: 'the failures nobody waited for',
-    basis: 'product/app-shell/specs/request-success.openslo.yaml',
-    trust: 'provisional',
+    basis:
+      'product/app-shell/command-scenarios-harness/tests/command-outcomes.test.ts',
+    trust: 'proven',
     ...inTheEnd('a failure had nobody who waited for it', unheardFailure),
   },
 ];
@@ -444,8 +470,9 @@ const END: readonly CommandInvariant[] = [
     scope: 'every person whom no command concerned',
     severity: 'critical',
     evidence: 'the part of the export that differs',
-    basis: 'product/profile/specs/personal-data-export.feature',
-    trust: 'provisional',
+    basis:
+      'product/app-shell/command-scenarios-harness/tests/command-outcomes.test.ts',
+    trust: 'proven',
     ...inTheEnd('the data of a bystander changed', ({ memory }) =>
       firstOf(memory.ending.altered)
     ),

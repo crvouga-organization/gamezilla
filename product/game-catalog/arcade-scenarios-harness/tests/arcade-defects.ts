@@ -107,6 +107,27 @@ const storesAnything: Change = ({ codec }) => ({
   },
 });
 
+const readsOnlyCachedCountdowns: Change = ({ codec }) => {
+  let cached: string | undefined;
+  return {
+    codec: {
+      encode: (state) => {
+        cached = codec.encode(state);
+        return cached;
+      },
+      decode: (text) => {
+        const state = codec.decode(text);
+        return text !== cached &&
+          pongState(state) &&
+          state.countdown > 0 &&
+          state.countdown < 180
+          ? null
+          : state;
+      },
+    },
+  };
+};
+
 function steps(change: (correct: RegisteredSimulation) => Change): Change {
   return (correct) => change(correct)(correct);
 }
@@ -230,6 +251,11 @@ const KNOWN: readonly Known[] = [
     'lets the ball leave the court',
     'arcade.every-moment-can-be-stored',
     leavesTheCourt,
+  ],
+  [
+    'only reads a running countdown from its cache',
+    'arcade.every-moment-can-be-stored',
+    readsOnlyCachedCountdowns,
   ],
   [
     'counts its own steps',

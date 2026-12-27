@@ -207,6 +207,37 @@ function firstFound<M>(
   }
 }
 
+export function replayTruncated<M>(playout: Playout<M>, pick: number): void {
+  const { rules, actions, position, doubts } = playout;
+  const kept = actions.slice(0, pickBelow(actions.length, pick));
+  try {
+    const shown = rules.replay(kept, actions.length, position);
+    doubts.push({
+      about: 'records',
+      claim: 'a missing move was replayed from an incomplete record',
+      evidence: `got ${shown} at ply ${String(actions.length)} from ${told(kept, position)}`,
+    });
+  } catch (error) {
+    if (
+      !(
+        error instanceof Error &&
+        /^Invalid .+ replay position$/.test(error.message)
+      )
+    )
+      throw error;
+  }
+  const restored = rules.replay(actions, actions.length, position);
+  if (restored !== position)
+    doubts.push({
+      about: 'records',
+      claim:
+        'the complete record no longer restores the game after a failed read',
+      evidence: `${told(actions, position)} gave ${restored}`,
+    });
+  playout.truncatedReads++;
+  playout.note = 'retried a truncated record';
+}
+
 export function reread<M>(playout: Playout<M>, pick: number): void {
   const { actions, remembers } = playout;
   firstFound(

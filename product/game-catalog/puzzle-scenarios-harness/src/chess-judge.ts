@@ -105,8 +105,8 @@ const CONTRACTS: readonly Contract<JudgeAspect>[] = [
       'The answers that solved a puzzle solve it when they are checked again, and unfinished ones do not.',
     evidence: 'the answers and both results',
     basis:
-      'product/play/game-puzzle-shared/src/rate-puzzle-attempt-mutation.ts: a solved puzzle is checked again from its answers',
-    trust: 'provisional',
+      'product/game-catalog/puzzle-scenarios-harness/tests/chess-answers.test.ts',
+    trust: 'proven',
   },
 ];
 

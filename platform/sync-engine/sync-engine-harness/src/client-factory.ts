@@ -37,6 +37,7 @@ import type { HarnessHttpClient } from './http-bridge';
 import { createSerialSqlClient } from './serial-sql';
 import type { HarnessServer } from './server';
 import type { HarnessServerAuth } from './server-handlers';
+import { tamperTargets } from './storage-faults';
 import { UNRESTRICTED_CONTENT } from './unrestricted-content';
 
 export type BuildHarnessClientArgs = {
@@ -78,17 +79,21 @@ export type BuildHarnessClientArgs = {
   readonly faults?: EdgeFaultController;
   readonly storagePressure?: import('./storage-pressure').StoragePressureController;
   readonly durableCrashPoints?: DurableCrashPointController<HarnessClientDbBundle>;
-  readonly existingDb?: {
-    readonly raw: SqlClient;
-    readonly serial: SqlClient;
-  };
+  readonly existingDb?: HarnessClientDbBundle;
 };
 
-async function openMemoryDb(): Promise<SqlClient> {
+async function openMemoryDb(
+  args: BuildHarnessClientArgs
+): Promise<HarnessClientDbBundle> {
   const raw = new Database(':memory:');
   const db = new SqlClientImplBunSqlite(raw);
   await db.connect();
-  return db;
+  const serial = createSerialSqlClient(db);
+  return {
+    raw: db,
+    serial: args.storagePressure?.wrap(args.id, serial) ?? serial,
+    tamperTargets: (domain) => tamperTargets(raw, domain),
+  };
 }
 
 function wireHttp(
@@ -190,22 +195,12 @@ async function connectEngine(
 export async function buildHarnessClient(
   args: BuildHarnessClientArgs
 ): Promise<HarnessClient> {
-  const rawDb = args.existingDb?.raw ?? (await openMemoryDb());
-  let db: SqlClient;
-  if (args.existingDb !== undefined) {
-    db = args.existingDb.serial;
-  } else {
-    let serialInner = createSerialSqlClient(rawDb);
-    if (args.storagePressure !== undefined) {
-      serialInner = args.storagePressure.wrap(args.id, serialInner);
-    }
-    db = serialInner;
-  }
-  const bundleSerial = db;
+  const dbBundle = args.existingDb ?? (await openMemoryDb(args));
+  let db = dbBundle.serial;
   const crashPoints = args.durableCrashPoints;
   if (crashPoints?.tracks(args.id) === true) {
     db = createSerialSqlClient(
-      crashPoints.wrap(args.id, rawDb, { raw: rawDb, serial: bundleSerial })
+      crashPoints.wrap(args.id, dbBundle.raw, dbBundle)
     );
   }
   const lifecycle = createControllableLifecycle({
@@ -224,7 +219,7 @@ export async function buildHarnessClient(
     actorId: args.actorId,
     deviceId: args.deviceId,
     db,
-    dbBundle: { raw: rawDb, serial: bundleSerial },
+    dbBundle,
     engine,
     lifecycle,
     mutationClient,
@@ -236,7 +231,7 @@ export async function buildHarnessClient(
       http.dispose();
       await engine.disconnect();
       if (opts?.keepDb === true) return;
-      await rawDb.disconnect();
+      await dbBundle.raw.disconnect();
     },
   };
   return decorateHarnessClient(base);

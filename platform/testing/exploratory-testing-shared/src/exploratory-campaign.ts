@@ -1,4 +1,11 @@
+import { present } from '@platform/assert-shared/present';
+import {
+  exploreFaults,
+  type FaultReport,
+  type FaultSearch,
+} from '@platform/deterministic-scenario-shared/fault-exploration';
 import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
+import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { Rng } from '@platform/test-runtime-shared/rng';
 import { createRng } from '@platform/test-runtime-shared/rng';
@@ -28,6 +35,7 @@ import type { ExploratoryFinding } from './exploratory-finding';
 import type { InvestigationBudget } from './investigate';
 import { auditDeterminism, investigate, timeIsUp } from './investigate';
 import { exploreSchedules } from './schedule-exploration';
+import { keepingSteps } from './step-removal';
 import type { ExplorationPlan, ExplorationStrategy } from './strategies';
 import { planExploration } from './strategies';
 
@@ -59,7 +67,9 @@ export type ExploratoryCampaignRequest = {
   readonly maxShrinks: number;
   readonly auditShare: number;
   readonly schedulesPerBase: number;
+  readonly faultProbeSteps?: number | undefined;
   readonly corpus: readonly ExplorationCorpusEntry[];
+  readonly regressions?: ReadonlyMap<string, readonly Scenario[]>;
   readonly coverage: StoredCoverage;
   readonly known: ReadonlySet<string>;
   readonly budget: InvestigationBudget;
@@ -114,20 +124,32 @@ function planBatch(
   const corpus = state.corpus.flatMap(({ scenario }) =>
     scenario.target === target.id ? [scenario] : []
   );
+  const regressions = request.regressions?.get(target.id) ?? [];
   const strategy = chooseStrategy({
     target,
     tally,
     allowed: request.strategies,
     hasCorpus: corpus.length > 0,
+    hasRegressions: regressions.length > 0,
     rng: rng.fork('strategy'),
   });
+  const regression =
+    strategy === 'mutation' &&
+    regressions.length > 0 &&
+    (!tally.strategies['mutation'] ||
+      !corpus.length ||
+      rng.fork('regression').next() < 0.5);
   const plan = planExploration(strategy, {
     target,
-    corpus,
+    corpus: regression ? regressions : corpus,
     rng: rng.fork('plan'),
     seen: tally.everSeen,
   });
-  return avoiding(plan, tally, rng.fork('avoid'));
+  return avoiding(
+    regression ? { ...plan, regression } : plan,
+    tally,
+    rng.fork('avoid')
+  );
 }
 
 async function record(
@@ -199,35 +221,195 @@ async function auditSome(
   }
 }
 
+function rememberReplay(
+  state: ExploratoryCampaignState,
+  tally: TargetTally,
+  outcome: ScenarioOutcome,
+  kind: 'fault' | 'schedule'
+): void {
+  if (kind === 'fault') tally.sweptSteps += outcome.commands.applied;
+  const novel = outcome.features.some((name) => !tally.everSeen.has(name));
+  for (const feature of outcome.features) {
+    tally.features.set(feature, (tally.features.get(feature) ?? 0) + 1);
+    tally.everSeen.set(feature, (tally.everSeen.get(feature) ?? 0) + 1);
+  }
+  for (const [id, count] of Object.entries(outcome.checks))
+    tally.checks[id] = (tally.checks[id] ?? 0) + count;
+  if (novel && outcome.failure === null)
+    growExplorationCorpus(state.corpus, outcome.scenario.target, [
+      explorationCorpusEntry(outcome),
+    ]);
+}
+
+function countFaults(tally: TargetTally, report: FaultReport) {
+  for (const key of [
+    'candidates',
+    'explored',
+    'skipped',
+    'fired',
+    'unconfirmed',
+  ] as const)
+    tally.faultSearch[key] += report[key];
+  for (const [feature, count] of [
+    ['race:after-fault', report.confirmedRaces],
+    ['sweep:fault-pair', report.confirmedPairs],
+  ] as const)
+    if (count > 0)
+      tally.features.set(feature, (tally.features.get(feature) ?? 0) + count);
+  for (const [name, counts] of Object.entries(report.byFault)) {
+    if (!counts.fired || name === 'network') continue;
+    const feature = `swept:${name}`;
+    tally.features.set(
+      feature,
+      (tally.features.get(feature) ?? 0) + counts.fired
+    );
+  }
+}
+
+type SearchBase = { readonly base: ScenarioOutcome; readonly only?: string };
+
+function searches(
+  request: ExploratoryCampaignRequest,
+  tally: TargetTally,
+  target: ScenarioTarget,
+  report: ExplorationBatchReport
+): SearchBase[] {
+  const bases = worthRepeating(report);
+  if (report.plan.strategy === 'systematic')
+    return bases.slice(0, SCHEDULE_BASES).map((base) => ({ base }));
+  if (
+    !request.strategies.includes('faults') ||
+    request.schedulesPerBase <= 0 ||
+    target.maxSteps < 2
+  )
+    return [];
+  const needed = new Set(
+    target.actions.flatMap(({ name, fault }) =>
+      fault && !tally.features.has(`swept:${name}`) ? [name] : []
+    )
+  );
+  return targetOffers(bases, needed, request.schedulesPerBase);
+}
+
+function targetOffers(
+  bases: readonly ScenarioOutcome[],
+  needed: Set<string>,
+  limit: number
+) {
+  const pending: SearchBase[] = [];
+  let used = 0;
+  for (const base of bases.toSorted(
+    (a, b) => a.timeline.length - b.timeline.length
+  )) {
+    if (needed.size === 0 || used >= SCHEDULE_BASES) break;
+    let attempts = 0;
+    for (const name of needed) {
+      if (
+        !base.timeline.some((entry) =>
+          entry.sites?.[name]?.some((site) => !site.fired)
+        )
+      )
+        continue;
+      pending.push({ base, only: name });
+      needed.delete(name);
+      if (++attempts >= limit) break;
+    }
+    if (attempts > 0) used++;
+  }
+  return pending;
+}
+
+async function probeFault(
+  search: FaultSearch,
+  steps: number | undefined
+): Promise<FaultReport> {
+  const { base } = search;
+  if (steps === undefined || base.timeline.length <= steps)
+    return exploreFaults(search);
+  const timeline = base.timeline.slice(0, steps);
+  const kept = keepingSteps(base, [...timeline.keys()]);
+  const scenario = present(kept[0], 'fault probe prefix');
+  const report = await exploreFaults({
+    ...search,
+    base: { ...base, scenario, timeline },
+  });
+  return report.candidates === 0 ? exploreFaults(search) : report;
+}
+
+async function searchBase(
+  request: ExploratoryCampaignRequest,
+  state: ExploratoryCampaignState,
+  target: ScenarioTarget,
+  { base, only }: SearchBase
+): Promise<readonly ScenarioOutcome[]> {
+  const tally = tallyOf(state, target);
+  const start = request.budget.now();
+  const deadline = Math.min(request.deadlineMs, start + request.batchMs);
+  const options = {
+    target,
+    expired: () => timeIsUp(request.budget, deadline),
+    limits: request.budget.limits,
+  };
+  if (only !== undefined) {
+    const report = await probeFault(
+      {
+        ...options,
+        base,
+        only,
+        maxReplays: 1,
+        observe: (outcome) => rememberReplay(state, tally, outcome, 'fault'),
+      },
+      request.faultProbeSteps
+    );
+    countFaults(tally, report);
+    tally.elapsedMs += request.budget.now() - start;
+    return report.failures;
+  }
+  const total = request.schedulesPerBase;
+  const faults =
+    request.strategies.includes('faults') && base.scenario.steps.length > 0;
+  const schedules = await exploreSchedules({
+    ...options,
+    scenario: base.scenario,
+    deviations: 2,
+    maxSchedules: faults ? Math.ceil(total / 2) : total,
+    observe: (outcome) => rememberReplay(state, tally, outcome, 'schedule'),
+  });
+  tally.schedules += schedules.explored;
+  tally.independentSchedules += schedules.skippedAsIndependent;
+  const failures = [...schedules.failures];
+  if (faults && schedules.explored < total && !options.expired()) {
+    const report = await exploreFaults({
+      ...options,
+      base,
+      maxReplays: total - schedules.explored,
+      pairs: total >= 6,
+      races: total >= 6 && request.strategies.includes('races'),
+      observe: (outcome) => rememberReplay(state, tally, outcome, 'fault'),
+    });
+    countFaults(tally, report);
+    failures.push(...report.failures);
+  }
+  tally.elapsedMs += request.budget.now() - start;
+  return failures;
+}
+
 async function searchAround(
   request: ExploratoryCampaignRequest,
   state: ExploratoryCampaignState,
   target: ScenarioTarget,
   report: ExplorationBatchReport
 ): Promise<void> {
-  const tally = tallyOf(state, target);
-  const bases = worthRepeating(report).slice(0, SCHEDULE_BASES);
+  const bases = searches(request, tallyOf(state, target), target, report);
   for (const base of bases) {
-    const startedAt = request.budget.now();
-    const deadlineMs = Math.min(
-      request.deadlineMs,
-      startedAt + request.batchMs
-    );
-    const search = await exploreSchedules({
-      target,
-      scenario: base.scenario,
-      deviations: 2,
-      maxSchedules: request.schedulesPerBase,
-      expired: () => timeIsUp(request.budget, deadlineMs),
-      limits: request.budget.limits,
-    });
-    tally.schedules += search.explored;
-    tally.independentSchedules += search.skippedAsIndependent;
-    tally.elapsedMs += request.budget.now() - startedAt;
-    for (const outcome of search.failures)
+    if (timeIsUp(request.budget, request.deadlineMs)) break;
+    const failures = await searchBase(request, state, target, base);
+    for (const outcome of failures)
       if (outcome.failure !== null)
         await record(request, state, target, {
-          plan: report.plan,
+          plan: base.only
+            ? { ...report.plan, strategy: 'faults' }
+            : report.plan,
           seed: report.seed,
           observed: {
             fingerprint: outcome.failure.fingerprint,
@@ -280,8 +462,7 @@ async function runBatch(
   for (const observed of report.discoveries)
     await record(request, state, target, { plan, seed: report.seed, observed });
   await auditSome(request, state, target, { report, rng: rng.fork('audit') });
-  if (plan.strategy === 'systematic')
-    await searchAround(request, state, target, report);
+  await searchAround(request, state, target, report);
 }
 
 export async function runExploratoryCampaign(

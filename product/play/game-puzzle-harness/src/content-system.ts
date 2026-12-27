@@ -47,7 +47,7 @@ import {
 } from './example-app-rules';
 import { saveMetadataThroughScreen } from './metadata-screen-actions';
 import { NAMED_PACK_ACTIONS } from './named-pack-actions';
-import { OFFLINE_ACTIONS } from './offline-actions';
+import { OFFLINE_ACTIONS, watchContentFaults } from './offline-actions';
 import { OFFLINE_FIXTURES } from './offline-fixtures';
 import { PUBLICATION_RECOVERY_ACTIONS } from './publication-recovery-actions';
 import {
@@ -117,6 +117,26 @@ export type ContentHarness = SyncHarness & {
   >;
 };
 
+const contentEnabled: NonNullable<
+  SystemDefinition<ContentHarness>['enabled']
+> = (s, { action, args: [id] }) => {
+  switch (action) {
+    case 'changeContentAttempt':
+    case 'restartContentAttempt':
+      return typeof id === 'string' && s.playSelections.has(id);
+    case 'openOtherAttempt':
+      return s.playSelections.has('bob:phone');
+    case 'renameContentDraft':
+      return typeof id === 'string' && s.editors.has(id);
+    case 'renameOtherContentDraft':
+      return s.editors.has('alice:phone');
+    case 'publishContentDraft':
+      return typeof id === 'string' && s.selectedPuzzles.has(id);
+    default:
+      return true;
+  }
+};
+
 export function contentDefinition(
   game: ContentHarnessGame,
   actions: readonly CatalogAction<ContentHarness>[],
@@ -145,6 +165,7 @@ export function contentDefinition(
       ],
       create: (session, args) => createContentWorld(session, args, game),
     }),
+    watchFaults: watchContentFaults,
     faults: {
       contentDeviceOffline: {
         fault: 'disconnect',
@@ -161,6 +182,7 @@ export function contentDefinition(
           'The app can restart with its saved database and no in-memory editor.',
       },
     },
+    enabled: contentEnabled,
     invariants: [PRIVATE_CONTENT],
     observe: (s) => ({
       notices: Object.fromEntries(s.notices),

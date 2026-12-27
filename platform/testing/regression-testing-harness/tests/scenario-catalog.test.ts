@@ -98,6 +98,25 @@ describe('targets that contradict each other are reported', () => {
     ]);
   });
 
+  test('one target cannot supply proof for a provisional rule on another', () => {
+    const other = scenarioCatalog(
+      [
+        {
+          ...TILL,
+          id: 'test/other-till',
+          invariants: TILL.invariants.map((rule) => ({
+            ...rule,
+            trust: 'provisional',
+          })),
+        },
+      ],
+      []
+    );
+    expect(catalogConflicts([scenarioCatalog([TILL], []), other])).toEqual([
+      'invariant till.never-negative means different things on different targets',
+    ]);
+  });
+
   test('one name for two targets is not', () => {
     const same = scenarioCatalog([TILL], []);
     expect(catalogConflicts([same, same])).toEqual([

@@ -1,32 +1,15 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { Action } from '@platform/test-runtime-shared/effect';
-import type { HarnessAuthStatus } from './client-factory-parts';
+import { AUTH_STATUSES, CRASH_EVENTS, HOLD_TRAFFIC } from './catalog';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
-import type { HarnessCrashEvent, HarnessHttpFault } from './edge-faults';
+import type { HarnessHttpFault } from './edge-faults';
 import type { RestartClientOpts } from './lifecycle';
 import type { NetState } from './net-effect';
 import { requireClient } from './regression-support';
 import type { SyncHarness } from './scenario-system';
 import type { StoragePressureKind } from './storage-pressure';
-import type { HarnessTraffic } from './traffic';
 
-const HARNESS_TRAFFICS: readonly HarnessTraffic[] = ['live', 'sync', 'all'];
-
-const HARNESS_CRASH_EVENTS: readonly HarnessCrashEvent[] = [
-  'afterNextSyncResponseDelivered',
-  'afterNextMutateResolved',
-  'afterNextMutationsPostAccepted',
-  'onNextTimerTickWhileSyncUndelivered',
-  'onNextEngineOpenAfterCacheWipe',
-];
-
-const HARNESS_AUTH_STATUSES: readonly HarnessAuthStatus[] = [
-  'valid',
-  'expired',
-  'refreshUnavailable',
-  'revoked',
-  'upgrade_required',
-];
+const HARNESS_AUTH_STATUSES = [...AUTH_STATUSES, 'upgrade_required'] as const;
 
 function narrowTo<T extends string>(
   allowed: readonly T[],
@@ -43,7 +26,7 @@ function narrowTo<T extends string>(
 export const netSet = defineAction({
   name: 'netSet',
   act: (s: SyncHarness, nodeId: string, traffic: string, state: NetState) => {
-    s.net(nodeId, narrowTo(HARNESS_TRAFFICS, traffic, 'traffic')).set(state);
+    s.net(nodeId, narrowTo(HOLD_TRAFFIC, traffic, 'traffic')).set(state);
   },
 });
 
@@ -56,7 +39,7 @@ function netStatePin(
   return defineAction({
     name,
     act: (s: SyncHarness, nodeId: string, traffic: string) => {
-      s.net(nodeId, narrowTo(HARNESS_TRAFFICS, traffic, 'traffic')).set(state);
+      s.net(nodeId, narrowTo(HOLD_TRAFFIC, traffic, 'traffic')).set(state);
     },
   });
 }
@@ -83,7 +66,7 @@ export const crashAt = defineAction({
   name: 'crashAt',
   act: (s: SyncHarness, clientId: string, event: string) => {
     void s.node(clientId).crash({
-      at: narrowTo(HARNESS_CRASH_EVENTS, event, 'crash event'),
+      at: narrowTo(CRASH_EVENTS, event, 'crash event'),
     });
   },
 });

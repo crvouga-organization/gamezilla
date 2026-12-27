@@ -22,9 +22,9 @@ type Probe = ScenarioProbe<World>;
 function endTroubles(world: World): void {
   const { browser, tabs } = world;
   const { troubles, files } = browser;
-  troubles.failingWorkers = 0;
-  troubles.failingSharedWorkers = 0;
-  troubles.handlesLingerMs = 0;
+  troubles.databaseLoad.calm();
+  troubles.sharedLoad.calm();
+  troubles.linger = null;
   troubles.areOver = true;
   files.limitTo(null);
   for (const { at } of tabs) showTab(world, at);

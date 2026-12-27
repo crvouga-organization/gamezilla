@@ -74,6 +74,9 @@ const content = contentDefinition(SOKOBAN_GAME, SOKOBAN_ACTIONS, {
 });
 export const SOKOBAN = {
   ...content,
+  prepare: async () => {
+    await sokobanGameClient.preloadMenu();
+  },
   invariants: [...content.invariants, SAVED_SOKOBAN],
 };
 export const SOKOBAN_TARGET = systemTarget(SOKOBAN);

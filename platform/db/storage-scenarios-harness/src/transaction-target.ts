@@ -18,6 +18,7 @@ import {
   BANK_ACTIONS,
   isBankStep,
   OVERLAPPING_BANK_ACTIONS,
+  watchBankFaults,
 } from './transaction-actions';
 import type { Answer } from './transaction-ledger';
 import { ACCOUNTS, reportBroken } from './transaction-ledger';
@@ -25,6 +26,13 @@ import type { BankArgs, BankWorld } from './transaction-world';
 import { ask, judgeStore, nextWorkId, startBank } from './transaction-world';
 
 const FAULTS: Readonly<Record<string, FaultSpec>> = {
+  duplicateDeposit: {
+    fault: 'message-duplication',
+    boundary: 'device to two servers',
+    level: 'ordinary',
+    contract:
+      'Two servers can receive the same request before either commits it.',
+  },
   sendAgain: {
     fault: 'retry',
     boundary: 'device to server, over HTTP',
@@ -128,8 +136,9 @@ const BANK_INVARIANTS = keptContracts(
       scope: 'every failed request on a working connection',
       severity: 'high',
       evidence: 'the error that the caller got',
-      basis: 'platform/sql/sql-client-shared/src/interface.ts',
-      trust: 'provisional',
+      basis:
+        'platform/db/storage-scenarios-harness/tests/working-connections.test.ts',
+      trust: 'proven',
     },
     {
       rule: 'next-one-runs',
@@ -257,6 +266,7 @@ export function transactionTarget(
     accepts: isBankStep,
     overlapping: OVERLAPPING_BANK_ACTIONS,
     faults: FAULTS,
+    watchFaults: watchBankFaults,
     invariants: BANK_INVARIANTS,
     observe: observeBank,
     settle: settleBank,

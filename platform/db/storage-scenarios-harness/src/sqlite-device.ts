@@ -1,6 +1,11 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
+import {
+  createFaultRecorder,
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { Schedule } from './postgres-cluster';
 
@@ -18,7 +23,8 @@ type SqliteDevice = {
     read: (client: SqlClient) => Promise<T>
   ) => Promise<T>;
   readonly isLocked: () => Promise<boolean>;
-  readonly failStatement: (at: number) => void;
+  readonly watchFaults: () => ReturnType<FaultRecorder['watch']>;
+  readonly failStatement: (at: number, timing?: 'immediate') => void;
   readonly calm: () => void;
   readonly restart: () => Promise<void>;
   readonly close: () => Promise<void>;
@@ -101,7 +107,12 @@ type Boot = {
 
 type Hardware = {
   readonly schedule: Schedule;
-  readonly trouble: { failIn: number };
+  readonly trouble: ReturnType<typeof createFaultSlot<true>>;
+};
+
+const statement = {
+  action: 'statementFails',
+  args: (at: number) => [at, 'immediate'],
 };
 
 function bootFrom(
@@ -112,12 +123,13 @@ function bootFrom(
   const takeTurn = async (): Promise<void> => {
     await new Promise<void>(schedule);
     if (!power.on) throw new Error('the device was switched off');
-    if (trouble.failIn === 0) return;
-    trouble.failIn -= 1;
-    if (trouble.failIn === 0)
-      throw Object.assign(new Error('disk I/O error'), {
-        code: 'SQLITE_IOERR',
-      });
+    if (!trouble.pending()) trouble.offer('statementFails', [statement]);
+    const failure = trouble.take();
+    if (!failure) return;
+    failure.fire();
+    throw Object.assign(new Error('disk I/O error'), {
+      code: 'SQLITE_IOERR',
+    });
   };
   const client = stored.then((opened) => pacedDevice(opened, takeTurn));
   return { power, stored, client };
@@ -142,9 +154,10 @@ function isStuck({ stored }: Boot): Promise<boolean> {
 
 export function createSqliteDevice(
   prepare: Prepare,
-  schedule: Schedule
+  schedule: Schedule,
+  recorder = createFaultRecorder()
 ): SqliteDevice {
-  const trouble = { failIn: 0 };
+  const trouble = createFaultSlot<true>(recorder);
   const hardware = { schedule, trouble };
   const live = { boot: bootFrom(hardware, openStorage(prepare)) };
   return {
@@ -154,12 +167,18 @@ export function createSqliteDevice(
     },
     committed: async (read) => read(await live.boot.stored),
     isLocked: () => isStuck(live.boot),
-    failStatement: (at) => {
-      trouble.failIn = at;
+    watchFaults: () => recorder.watch('statementFails'),
+    failStatement: (at, timing) => {
+      const choice =
+        timing === 'immediate'
+          ? statement
+          : {
+              action: 'statementFails',
+              args: (position: number) => [position],
+            };
+      trouble.expect(true, choice, at);
     },
-    calm: () => {
-      trouble.failIn = 0;
-    },
+    calm: trouble.calm,
     restart: async () => {
       const crashed = live.boot;
       crashed.power.on = false;

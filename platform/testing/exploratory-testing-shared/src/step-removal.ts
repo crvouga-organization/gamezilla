@@ -14,7 +14,7 @@ import type {
 } from '@platform/test-runtime-shared/decisions';
 
 type Removed = {
-  readonly sent: readonly string[];
+  readonly sent: ScenarioOutcome['decisions']['sent'];
   readonly entries: readonly TimelineEntry[];
 };
 
@@ -37,7 +37,9 @@ function movedMessages(
   { sent, entries }: Removed
 ): readonly NetworkPick[] {
   return picks.flatMap((pick) => {
-    const own = sent.flatMap((link, at) => (link === pick.link ? [at] : []));
+    const own = sent.flatMap(({ link }, at) =>
+      link === pick.link ? [at] : []
+    );
     const at = own[pick.nth] ?? sent.length;
     if (entries.some(({ messages }) => at >= messages.from && at < messages.to))
       return [];

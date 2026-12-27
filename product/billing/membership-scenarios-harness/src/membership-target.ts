@@ -1,5 +1,9 @@
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import {
+  combineFaults,
+  directFaults,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
@@ -9,7 +13,12 @@ import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { PEOPLE_ACTIONS } from './membership-actions';
-import { AT_PROVIDER_ACTIONS, EVENTS, TROUBLE } from './membership-events';
+import {
+  AT_PROVIDER_ACTIONS,
+  EVENTS,
+  outages,
+  TROUBLE,
+} from './membership-events';
 import { MEMBERSHIP_INVARIANTS } from './membership-invariants';
 import { recover } from './membership-recovery';
 import type { MembershipParts, MembershipWorld } from './membership-world';
@@ -49,6 +58,34 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
       'A worker can be stopped at any await; its open transaction is rolled back and its memory is gone.',
   },
 };
+
+const watchFaults = combineFaults<MembershipWorld>(
+  directFaults((world) => ({
+    noticesHeld: {
+      choices: [[!world.notices.held]],
+      evidence: world.notices.held,
+    },
+    providerUnreachable: {
+      choices: outages(world).map((change) => [change]),
+      evidence: world.calls.down.size,
+    },
+  })),
+  ({ faults, notices }) => {
+    const finish = faults.watch('callTrouble', 'serverStops', 'noticeRepeats');
+    return () => {
+      const sites = finish();
+      const picks = notices.handled.length;
+      if (picks === 0) return sites;
+      return {
+        ...sites,
+        noticeRepeats: [
+          ...(sites['noticeRepeats'] ?? []),
+          { args: [], placement: 'after', picks },
+        ],
+      };
+    };
+  }
+);
 
 const START_MS = 1_700_000_000_000;
 
@@ -137,6 +174,7 @@ export function membershipTarget(
       actions: ACTIONS.filter(({ name }) => happens(name)),
     }),
     accepts: isMembershipStep,
+    watchFaults,
     overlapping: OVERLAPPING.filter(happens),
     faults: Object.fromEntries(
       Object.entries(FAULTS).filter(([name]) => happens(name))

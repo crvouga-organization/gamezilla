@@ -115,6 +115,20 @@ function reread(state: RoomState): RoomState {
   return next;
 }
 
+const retryMove = defineAction<Table>({
+  name: 'retryMove',
+  enabled: (table) => table.latest !== null,
+  act: (table) => {
+    clearNotes(table);
+    tryOn(table, {
+      ...present(table.latest, 'a previously accepted move or commitment'),
+      kind: 'again',
+      side: null,
+      expected: 'refused',
+    });
+  },
+});
+
 const restart = defineAction<Table, [number]>({
   name: 'restart',
   weight: 0.8,
@@ -173,8 +187,7 @@ const undo = defineAction<Table>({
     const undone = table.plies.pop();
     table.undone.push({
       expected: present(undone, 'an undone move'),
-      shown: { fen: game.fen, turn: game.turn },
-      moves: game.moves.map(({ uci }) => uci),
+      shown: { fen: game.fen, turn: game.turn, moves: game.moves },
     });
     table.latest = null;
     table.note = 'undone';
@@ -285,6 +298,7 @@ export const TABLE_ACTIONS = [
   hurry,
   botMove,
   trick,
+  retryMove,
   restart,
   undo,
   resign,

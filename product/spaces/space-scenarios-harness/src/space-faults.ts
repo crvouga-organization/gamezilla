@@ -1,4 +1,8 @@
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import {
+  combineFaults,
+  directFaults,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
@@ -6,22 +10,24 @@ import type {
   CatalogAction,
 } from '@platform/test-runtime-shared/effect';
 import { oneOf } from './one-of';
-import type { CallTrouble } from './room-calls';
+import { type CallTrouble, LATE_BY_MS } from './room-calls';
 import { SPACE_TOPIC } from './space-people';
 import type { SpaceWorld } from './space-world';
 
-const LATE_BY_MS = [50, 800, 4_000, 20_000] as const;
 const UNREACHABLE_FOR_MS = [2_000, 20_000, 90_000] as const;
 
 function isUndisturbed({ calls }: SpaceWorld): boolean {
   return calls.expected() === null && !calls.isClosed();
 }
 
-function nextCall(name: string, trouble: CallTrouble): Action<SpaceWorld> {
-  return defineAction<SpaceWorld>({
+function nextCall(
+  name: string,
+  trouble: CallTrouble
+): Action<SpaceWorld, [number?]> {
+  return defineAction<SpaceWorld, [number?]>({
     name,
     enabled: isUndisturbed,
-    act: ({ calls }) => calls.expect(trouble),
+    act: ({ calls }, at) => calls.expect(trouble, at),
   });
 }
 
@@ -31,11 +37,11 @@ const nextAnswerIsLost = nextCall('nextAnswerIsLost', {
   kind: 'loses its answer',
 });
 
-const nextCallIsLate = defineAction<SpaceWorld, [number]>({
+const nextCallIsLate = defineAction<SpaceWorld, [number, number?]>({
   name: 'nextCallIsLate',
   enabled: isUndisturbed,
-  sample: () => oneOf(LATE_BY_MS),
-  act: ({ calls }, ms) => calls.expect({ kind: 'arrives late', ms }),
+  sample: () => (rng) => [oneOf(LATE_BY_MS)(rng)],
+  act: ({ calls }, ms, at) => calls.expect({ kind: 'arrives late', ms }, at),
 });
 
 const roomIsUnreachable = defineAction<SpaceWorld, [number]>({
@@ -46,34 +52,38 @@ const roomIsUnreachable = defineAction<SpaceWorld, [number]>({
   act: ({ calls }, ms) => calls.closeFor(ms),
 });
 
-const workerStopsAfterSaving = defineAction<SpaceWorld>({
+const workerStopsAfterSaving = defineAction<SpaceWorld, [number?]>({
   name: 'workerStopsAfterSaving',
   enabled: ({ server }) => !server.willStop(),
-  act: ({ server }) => server.stopAfterSaving(),
+  act: ({ server }, at) => server.stopAfterSaving(at),
 });
 
-const workerStopsDuringTheCall = defineAction<SpaceWorld, [boolean]>({
+const workerStopsDuringTheCall = defineAction<SpaceWorld, [boolean, number?]>({
   name: 'workerStopsDuringTheCall',
   weight: 0.5,
   enabled: isUndisturbed,
-  sample: () => oneOf([true, false]),
-  act: ({ calls }, arrives) =>
-    calls.expect({ kind: 'outlives the worker', arrives }),
+  sample: () => (rng) => [oneOf([true, false])(rng)],
+  act: ({ calls }, arrives, at) =>
+    calls.expect({ kind: 'outlives the worker', arrives }, at),
 });
 
-const nextAdmissionIsLate = defineAction<SpaceWorld, [number]>({
+const nextAdmissionIsLate = defineAction<SpaceWorld, [number, number?]>({
   name: 'nextAdmissionIsLate',
   enabled: ({ door }) => !door.willDelay(),
-  sample: () => oneOf(LATE_BY_MS),
-  act: ({ door }, ms) => door.delayNext(ms),
+  sample: () => (rng) => [oneOf(LATE_BY_MS)(rng)],
+  act: ({ door }, ms, at) => door.delayNext(ms, at),
 });
+
+function canRestart({ node, door }: SpaceWorld) {
+  return node.inspect(SPACE_TOPIC) !== null && door.onTheWay() === 0;
+}
 
 const roomRestarts = defineAction<SpaceWorld>({
   name: 'roomRestarts',
   weight: 0.5,
-  enabled: ({ node, door }) =>
-    node.inspect(SPACE_TOPIC) !== null && door.onTheWay() === 0,
-  act: async ({ node }) => {
+  enabled: canRestart,
+  act: async (world) => {
+    const { node } = world;
     const saved = node.exportTopic(SPACE_TOPIC);
     if (saved === null) return;
     await node.services.disconnect(SPACE_TOPIC, null);
@@ -82,8 +92,28 @@ const roomRestarts = defineAction<SpaceWorld>({
       ...saved,
       dedup: saved.dedup ?? {},
     });
+    world.restarts++;
   },
 });
+
+export const watchSpaceFaults = combineFaults<SpaceWorld>(
+  ({ faults }) =>
+    faults.watch(
+      nextCallFails.name,
+      nextCallIsLate.name,
+      nextAnswerIsLost.name,
+      workerStopsAfterSaving.name,
+      workerStopsDuringTheCall.name,
+      nextAdmissionIsLate.name
+    ),
+  directFaults((world: SpaceWorld) => ({
+    roomRestarts: { choices: canRestart(world), evidence: world.restarts },
+    roomIsUnreachable: {
+      choices: isUndisturbed(world) ? UNREACHABLE_FOR_MS.map((ms) => [ms]) : [],
+      evidence: world.calls.isClosed(),
+    },
+  }))
+);
 
 export const FAULT_ACTIONS: readonly CatalogAction<SpaceWorld>[] = [
   nextCallFails,

@@ -1,7 +1,7 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
-import type { Contents, Database, Image, Trouble } from './database';
+import type { Contents, Database, Image, Probe, Trouble } from './database';
 import { connectionTo, copyOf, rowsOf } from './database';
 import type { Service } from './product-server';
 import { inVirtualTime, openService } from './product-server';
@@ -172,12 +172,20 @@ export type Outcome<T> = {
 
 export function onStage<T>(
   setting: Setting,
-  { stage, trouble }: { readonly stage: Stage; readonly trouble: Trouble },
+  {
+    stage,
+    trouble,
+    probe,
+  }: {
+    readonly stage: Stage;
+    readonly trouble: Trouble;
+    readonly probe?: Probe;
+  },
   work: (service: Service) => Promise<T>
 ): Promise<Outcome<T>> {
   const { session, place, server } = stage;
   const { database, rooms, files } = place;
-  const { client, stopped, struck } = connectionTo(database, trouble);
+  const { client, stopped, struck } = connectionTo(database, trouble, probe);
   const connect = () => setting.parts.connection(client);
   return inVirtualTime(session, async () => {
     const { service } = server;

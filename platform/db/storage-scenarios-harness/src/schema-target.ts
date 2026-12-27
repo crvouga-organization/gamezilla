@@ -13,6 +13,7 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
+import { acceptsCatalogFault } from './catalog-store';
 import { keptContracts } from './kept-contracts';
 import type { SchemaArgs, SchemaParts, SchemaWorld } from './schema-world';
 import {
@@ -84,19 +85,19 @@ const serverCrashes = defineAction({
     strike(world, () => world.store.crash(index, after)),
 });
 
-const commitAnswerIsLost = defineAction({
+const commitAnswerIsLost = defineAction<SchemaWorld, [number, number?]>({
   name: 'commitAnswerIsLost',
   enabled: ({ store }: SchemaWorld) => store.loseNextCommitAnswerOf !== null,
   sample: () => gen(fc.tuple(server)),
-  act: (world: SchemaWorld, index: number) =>
-    strike(world, () => world.store.loseNextCommitAnswerOf?.(index)),
+  act: (world, index, at) =>
+    strike(world, () => world.store.loseNextCommitAnswerOf?.(index, at)),
 });
 
-const indexBuildIsInterrupted = defineAction({
+const indexBuildIsInterrupted = defineAction<SchemaWorld, [number?]>({
   name: 'indexBuildIsInterrupted',
   enabled: ({ store }: SchemaWorld) => store.interruptNextIndexBuild !== null,
-  act: (world: SchemaWorld) =>
-    strike(world, () => world.store.interruptNextIndexBuild?.()),
+  act: (world, at) =>
+    strike(world, () => world.store.interruptNextIndexBuild?.(at)),
 });
 
 const databaseRestarts = defineAction({
@@ -226,8 +227,9 @@ const SCHEMA_INVARIANTS = keptContracts(
       severity: 'high',
       scope: 'every start whose connection stayed open',
       evidence: 'the error of the start',
-      basis: CASE,
-      trust: 'provisional',
+      basis:
+        'platform/db/storage-scenarios-harness/tests/working-connections.test.ts',
+      trust: 'proven',
     },
     {
       id: 'schema.a-second-start-changes-nothing',
@@ -276,9 +278,12 @@ const VIRTUAL_RUNTIME = defineRuntime({
   create: () => virtualTimeRuntime(),
 });
 
-function isSchemaStep({ args }: ScenarioStep): boolean {
-  return args.every(
-    (arg) => typeof arg === 'number' && arg >= 0 && arg <= LAST_BURST
+function isSchemaStep(step: ScenarioStep): boolean {
+  return (
+    acceptsCatalogFault(step, SERVERS) ??
+    step.args.every(
+      (arg) => typeof arg === 'number' && arg >= 0 && arg <= LAST_BURST
+    )
   );
 }
 
@@ -318,6 +323,8 @@ export function schemaTarget(id: string, parts: SchemaParts): ScenarioTarget {
     accepts: isSchemaStep,
     overlapping: ['serverStarts', 'write', 'read', 'databaseRestarts'],
     faults: FAULTS,
+    watchFaults: ({ store }, _step, initial) =>
+      store.watchFaults(initial, Object.keys(FAULTS)),
     invariants: SCHEMA_INVARIANTS,
     observe: observeSchema,
     settle: async ({ run, surface }) => {

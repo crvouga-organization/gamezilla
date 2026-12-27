@@ -1,3 +1,4 @@
+import { directFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
@@ -17,6 +18,8 @@ type AttemptInput = {
   readonly shape: readonly number[];
 };
 
+const KEPT_ACTIONS =
+  'product/game-catalog/puzzle-scenarios-harness/tests/kept-actions.test.ts';
 const KEEP_ATTEMPTS = 'product/puzzles/specs/keep-attempts.feature';
 const PUZZLE_CONTENT =
   'platform/turn-game/turn-game-shared/src/game-puzzle-packs.ts';
@@ -59,22 +62,31 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
     trust: 'proven',
   },
   {
+    about: 'incomplete',
+    id: 'puzzle.incomplete-history-is-refused',
+    contract:
+      'A truncated attempt or one missing the current position or a required keyframe cannot be reopened.',
+    evidence: 'the incomplete history that was accepted',
+    basis:
+      'product/play/game-puzzle-shared/tests/attempt-history-compaction.property.test.ts',
+    trust: 'proven',
+  },
+  {
     about: 'replay',
     id: 'puzzle.same-actions-give-the-same-position',
     contract:
       'Playing the kept actions again from the start gives the position on the board.',
     evidence: 'the actions and both positions',
-    basis: `${PUZZLE_CONTENT}: a record of actions is replayed to prove a solution`,
-    trust: 'provisional',
+    basis: KEPT_ACTIONS,
+    trust: 'proven',
   },
   {
     about: 'validity',
     id: 'puzzle.every-reached-position-is-valid',
     contract: 'Every position reached by accepted actions is a valid one.',
     evidence: 'the actions and the position',
-    basis:
-      'product/play/game-puzzle-shared/src/attempt-library.ts: a kept position is checked again whenever it is opened',
-    trust: 'provisional',
+    basis: KEPT_ACTIONS,
+    trust: 'proven',
   },
   {
     about: 'solution',
@@ -91,9 +103,8 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
     contract:
       'While a puzzle can be solved there is a hint, it can be played, and the hints finish the puzzle.',
     evidence: 'the position and the hint',
-    basis:
-      'product/play/specs/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved',
-    trust: 'provisional',
+    basis: KEPT_ACTIONS,
+    trust: 'proven',
   },
   {
     about: 'counting',
@@ -101,9 +112,8 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
     contract:
       'The number of moves is the number of actions taken, hints are counted, and nobody needs fewer moves than the best possible number.',
     evidence: 'the actions and both numbers',
-    basis:
-      'product/games/sokoban/specs/move-and-push.feature: every move counts one move; the move target of a puzzle',
-    trust: 'provisional',
+    basis: KEPT_ACTIONS,
+    trust: 'proven',
   },
 ];
 
@@ -153,6 +163,7 @@ function begun(game: PuzzleGame, input: unknown): Attempt {
     puzzle: selected,
     doubts: [],
     note: 'opened',
+    incompleteReads: 0,
   };
 }
 
@@ -160,6 +171,13 @@ const SHAPES = fc.oneof(
   fc.constant<number[]>([]),
   fc.array(fc.nat({ max: 999 }), { minLength: 8, maxLength: 60 })
 );
+
+const attemptFaults = directFaults((attempt: Attempt) => ({
+  openIncompleteSave: {
+    choices: attempt.doubts.length === 0 ? 4 : 0,
+    evidence: attempt.incompleteReads,
+  },
+}));
 
 export function attemptTarget(game: PuzzleGame, suffix = ''): ScenarioTarget {
   const { id, guide } = game;
@@ -172,7 +190,17 @@ export function attemptTarget(game: PuzzleGame, suffix = ''): ScenarioTarget {
       'product/play/game-puzzle-shared',
       'product/game-catalog/puzzle-models-harness',
     ],
-    mechanisms: ['model-based', 'invariant', 'differential'],
+    mechanisms: ['model-based', 'invariant', 'differential', 'fault-injection'],
+    watchFaults: attemptFaults,
+    faults: {
+      openIncompleteSave: {
+        fault: 'partial-completion',
+        level: 'harsh',
+        boundary: 'saved puzzle history to attempt decoder',
+        contract:
+          'A partial save can lose the end of the record or a required position.',
+      },
+    },
     simulation:
       'Only the rules of the puzzle and the history of the attempt run. Accounts, publication and storage are left out.',
     system: defineSystem<Attempt, unknown>({

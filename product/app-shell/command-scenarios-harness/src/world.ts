@@ -1,6 +1,10 @@
 // @io-wall-ok process
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { type Fields, fieldsIn } from './commands';
@@ -53,6 +57,7 @@ export type World = Setting & {
   readonly signIns: Map<string, SignIn>;
   readonly offline: Map<string, Envelope[]>;
   readonly moments: Moment[];
+  readonly faults: FaultRecorder;
   readonly answered: Map<string, Verdict>;
   readonly unheard: string[];
   readonly people: People;
@@ -93,6 +98,7 @@ export async function openWorld(
     signIns: new Map(),
     offline: new Map(),
     moments: [],
+    faults: createFaultRecorder(),
     answered: new Map(),
     unheard: rejectionsNobodyHears(session),
     people: peopleAmong(point.devices),

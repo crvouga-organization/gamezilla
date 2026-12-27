@@ -12,7 +12,7 @@ import { peopleInvolved, peopleLinkedWith, peopleNamedIn } from './people';
 import type { Answer, Verdict, Verdicts } from './product-server';
 import { APPLIED, inVirtualTime, verdictsIn } from './product-server';
 import { LEAVING } from './rights';
-import type { Snapshot } from './stage';
+import type { Outcome, Snapshot } from './stage';
 import {
   imageOf,
   nowOn,
@@ -40,6 +40,7 @@ export type Reaction = {
 export type Moment = {
   readonly kind: 'saves' | 'background' | 'again';
   readonly trouble: NextTrouble['kind'];
+  readonly struck: boolean;
   readonly fromMs: number;
   readonly untilMs: number;
   readonly reactions: readonly Reaction[];
@@ -66,13 +67,18 @@ const NOBODY_ANSWERED: Answer = {
 async function sendAlone(
   world: World,
   delivery: Delivery,
-  trouble: Trouble = NO_TROUBLE
-): Promise<Reply> {
+  trouble?: Trouble
+): Promise<Outcome<Answer>> {
   const { stage } = world;
-  const { value } = await onStage(world, { stage, trouble }, (service) =>
-    service.ask(requestFor(world, delivery))
+  const probe =
+    trouble === undefined
+      ? {}
+      : { probe: { recorder: world.faults, background: false } };
+  return onStage(
+    world,
+    { stage, trouble: trouble ?? NO_TROUBLE, ...probe },
+    (service) => service.ask(requestFor(world, delivery))
   );
-  return value;
 }
 
 function trackingLeaf(inner: SqlClient, written: Set<string>): SqlClient {
@@ -168,7 +174,7 @@ async function repeatUntilAnswered(
 ): Promise<Reaction> {
   let reply = first;
   for (let tries = 1; tries < MOST_TRIES && !isFinal(reply); tries += 1)
-    reply = await sendAlone(world, delivery);
+    reply = (await sendAlone(world, delivery)).value;
   const answer = reply ?? NOBODY_ANSWERED;
   return { delivery, answer, verdicts: verdictsIn(answer) };
 }
@@ -333,7 +339,10 @@ function rememberAnswers(
   return { goneBefore, goneAfter: new Set(gone), answeredBefore };
 }
 
-type Happened = Pick<Moment, 'kind' | 'reactions' | 'trouble' | 'fromMs'> & {
+type Happened = Pick<
+  Moment,
+  'kind' | 'reactions' | 'trouble' | 'struck' | 'fromMs'
+> & {
   readonly failures?: readonly string[];
   readonly start: Start | null;
 };
@@ -389,11 +398,25 @@ async function repliesTo(
   world: World,
   sent: readonly Delivery[],
   trouble: NextTrouble
-): Promise<readonly Reply[]> {
+): Promise<{ readonly replies: readonly Reply[]; readonly struck: boolean }> {
   const [first, ...others] = sent;
-  return others.length > 0 || trouble.kind === 'arrives twice'
-    ? sendAtOnce(world, sent)
-    : [await sendAlone(world, present(first, 'a delivery'), trouble)];
+  if (others.length === 0 || trouble.kind === 'arrives twice')
+    world.faults.visit(
+      'nextRequestArrivesTwice',
+      [],
+      trouble.kind === 'arrives twice'
+    );
+  if (others.length > 0 || trouble.kind === 'arrives twice')
+    return {
+      replies: await sendAtOnce(world, sent),
+      struck: trouble.kind === 'arrives twice',
+    };
+  const { value, struck } = await sendAlone(
+    world,
+    present(first, 'a delivery'),
+    trouble
+  );
+  return { replies: [value], struck };
 }
 
 export async function send(
@@ -410,7 +433,7 @@ export async function send(
     trouble.kind === 'arrives twice'
       ? [...deliveries, ...deliveries]
       : deliveries;
-  const replies = await repliesTo(world, sent, trouble);
+  const { replies, struck } = await repliesTo(world, sent, trouble);
   const reactions: Reaction[] = [];
   for (const [index, delivery] of sent.entries())
     reactions.push(
@@ -419,6 +442,7 @@ export async function send(
   await remember(world, {
     kind: 'saves',
     trouble: trouble.kind,
+    struck,
     fromMs,
     reactions,
     start,
@@ -444,6 +468,7 @@ export async function sendAgain(
   await remember(world, {
     kind: 'again',
     trouble: 'none',
+    struck: false,
     fromMs,
     reactions,
     start: null,
@@ -457,12 +482,15 @@ export async function workInBackground(
   const { stage } = world;
   const fromMs = nowOn(stage);
   const start = trouble.kind === 'none' ? null : startOf(world, []);
-  const { value } = await onStage(world, { stage, trouble }, (service) =>
-    service.background()
+  const { value, struck } = await onStage(
+    world,
+    { stage, trouble, probe: { recorder: world.faults, background: true } },
+    (service) => service.background()
   );
   await remember(world, {
     kind: 'background',
     trouble: trouble.kind,
+    struck,
     fromMs,
     reactions: [],
     failures: value ?? [],

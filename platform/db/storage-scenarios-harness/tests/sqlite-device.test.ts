@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
+import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import sql from '@platform/sql-shared/sql';
 import { createSqliteDevice } from '../src/sqlite-device';
+import { TRANSACTION_TARGET } from '../src/transaction-target';
 
 const NAMES = sql<{ name: string }>`SELECT name FROM notes ORDER BY name`;
 
@@ -92,4 +95,41 @@ test('a transaction that never ends is reported instead of waited for', async ()
     setImmediate(done);
   });
   expect(await device.isLocked()).toBe(true);
+});
+
+test('three queued deposits expose every SQLite operation beyond the random draw range', async () => {
+  const target = TRANSACTION_TARGET;
+  const base = await replayScenario(
+    target,
+    {
+      target: target.id,
+      seed: 38,
+      input: { engine: 'sqlite', callers: 2 },
+      network: null,
+      fidelity: 'in-process',
+      decisions: null,
+      steps: [
+        ...[0, 1, 0].map((caller) => ({
+          action: 'deposit',
+          args: [
+            { caller, source: null, target: 'amber', amount: 4, how: 'plain' },
+          ],
+        })),
+        { action: 'elapse', args: [100] },
+      ],
+    },
+    null
+  );
+  expect(base.failure).toBeNull();
+  const report = await exploreFaults({
+    target,
+    base,
+    only: 'statementFails',
+    maxReplays: 100,
+    expired: () => false,
+    limits: null,
+  });
+  expect(report.failures.map((o) => o.failure)).toEqual([]);
+  expect(report.candidates).toBeGreaterThan(8);
+  expect(report.fired).toBe(report.candidates);
 });

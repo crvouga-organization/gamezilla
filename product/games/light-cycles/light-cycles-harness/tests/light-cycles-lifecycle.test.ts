@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import {
+  interruptScreens,
   LIGHT_CYCLES_LIFECYCLE_TARGET,
   playRoomLifecycle,
 } from '@product/light-cycles-harness/light-cycles-lifecycle-system';
@@ -43,6 +45,21 @@ test('rooms created, played to the end, rematched and disposed leave no timers, 
   expect(records.map((record) => record.games.length)).toEqual([
     3, 3, 3, 3, 3, 3,
   ]);
+}, 60_000);
+
+test('replacing screens mid-game leaves one set of resources through the rematch and none after disposal', async () => {
+  await using run = await LIGHT_CYCLES_LIFECYCLE_TARGET.open({
+    seed: 11,
+    fidelity: 'in-process',
+    input: null,
+    network: null,
+    decisions: null,
+  });
+  for (const mode of ['duel-practice', 'quad-shared'] as const) {
+    await run.apply(interruptScreens, 100);
+    await run.apply(playRoomLifecycle, mode, 2);
+    expect(await run.read(({ remountAfterMs }) => remountAfterMs)).toBeNull();
+  }
 }, 60_000);
 
 test('tick subscription counting is scoped per room and ignores unrelated simulations', async () => {
@@ -121,4 +138,42 @@ test('unrelated FixedStepSimulation tick subscriptions do not pollute room-lifec
       0, 0,
     ]);
   }
+}, 60_000);
+
+test('interrupting screens fires on a remount and never on an empty lifecycle', async () => {
+  const play = (games: number) => ({
+    action: playRoomLifecycle.name,
+    args: ['duel-practice', games],
+  });
+  const result = await replayScenario(
+    LIGHT_CYCLES_LIFECYCLE_TARGET,
+    {
+      target: LIGHT_CYCLES_LIFECYCLE_TARGET.id,
+      fidelity: 'in-process',
+      seed: 11,
+      input: null,
+      network: null,
+      decisions: null,
+      steps: [
+        play(1),
+        { action: interruptScreens.name, args: [57] },
+        play(0),
+        play(2),
+      ],
+    },
+    null
+  );
+  expect(result.failure).toBeNull();
+  expect(
+    result.timeline.map((entry) => entry.sites?.[interruptScreens.name])
+  ).toEqual([
+    [0, 1, 100, 499].map((ms) => ({
+      args: [ms],
+      fired: false,
+      placement: 'before',
+    })),
+    [],
+    [],
+    [{ args: [57], fired: true, placement: 'before' }],
+  ]);
 }, 60_000);

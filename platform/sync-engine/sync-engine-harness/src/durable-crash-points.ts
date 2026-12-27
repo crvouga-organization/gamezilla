@@ -1,8 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { interceptSql } from '@platform/sql-client-shared/fault-injecting-sql-client';
 import type {
   PreparedStatement,
-  RunResult,
   SqlClient,
+  SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import { HarnessProcessDied } from './harness-process-died';
@@ -79,58 +80,20 @@ function noteWrite(writes: string[], text: string): boolean {
   return true;
 }
 
-class TransactionScope implements SqlClient {
-  private readonly gen: Generation;
-  private readonly tx: SqlClient;
-  private readonly writes: string[];
-
-  constructor(gen: Generation, tx: SqlClient, writes: string[]) {
-    assert.nonEmptyString(
-      gen.clientId,
-      'transaction scope clientId must be non-empty'
-    );
-    this.gen = gen;
-    this.tx = tx;
-    this.writes = writes;
-  }
-
-  connect(): Promise<void> {
-    return this.tx.connect();
-  }
-
-  disconnect(): Promise<void> {
-    return this.tx.disconnect();
-  }
-
-  query<T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> {
-    return this.guard(query.sql, () => this.tx.query(query));
-  }
-
-  run(query: Sql<unknown>): Promise<RunResult> {
-    return this.guard(query.sql, () => this.tx.run(query));
-  }
-
-  prepare<T extends Record<string, unknown>>(
-    query: Sql<T>
-  ): PreparedStatement<T> {
-    const prepared = this.tx.prepare(query);
-    return {
-      query: (params) => this.guard(query.sql, () => prepared.query(params)),
-      run: (params) => this.guard(query.sql, () => prepared.run(params)),
-    };
-  }
-
-  transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
-    return this.tx.transaction((inner) =>
-      fn(new TransactionScope(this.gen, inner, this.writes))
-    );
-  }
-
-  private guard<T>(text: string, call: () => Promise<T>): Promise<T> {
-    alive(this.gen);
-    noteWrite(this.writes, text);
-    return call();
-  }
+function transactionScope(
+  gen: Generation,
+  tx: SqlClient,
+  writes: string[]
+): SqlClient {
+  assert.nonEmptyString(
+    gen.clientId,
+    'transaction scope clientId must be non-empty'
+  );
+  return interceptSql(tx, (statements, run) => {
+    alive(gen);
+    for (const statement of statements) noteWrite(writes, statement.sql);
+    return run();
+  });
 }
 
 type Engine = {
@@ -142,7 +105,8 @@ type Engine = {
 async function durableTransaction<T>(
   on: Engine,
   kind: DurableBoundary['kind'],
-  fn: (tx: SqlClient) => Promise<T>
+  fn: (tx: SqlClient) => Promise<T>,
+  mode?: SqlTransactionMode
 ): Promise<T> {
   const { ctx, gen, inner } = on;
   alive(gen);
@@ -150,7 +114,7 @@ async function durableTransaction<T>(
   const result = await inner.transaction(async (tx) => {
     alive(gen);
     const writes: string[] = [];
-    const value = await fn(new TransactionScope(gen, tx, writes));
+    const value = await fn(transactionScope(gen, tx, writes));
     if (writes.length === 0) return value;
     const s = ctx.state(gen.clientId);
     const entry: DurableBoundary = {
@@ -169,7 +133,7 @@ async function durableTransaction<T>(
       killAfter = entry;
     }
     return value;
-  });
+  }, mode);
   if (killAfter !== null) {
     ctx.kill(gen, killAfter, 'afterCommit');
     throw new HarnessProcessDied(gen.clientId);
@@ -222,7 +186,7 @@ function wrapClient(ctx: Ctx, gen: Generation, inner: SqlClient): SqlClient {
           ),
       };
     },
-    transaction: (fn) => durableTransaction(on, 'transaction', fn),
+    transaction: (fn, mode) => durableTransaction(on, 'transaction', fn, mode),
   };
 }
 

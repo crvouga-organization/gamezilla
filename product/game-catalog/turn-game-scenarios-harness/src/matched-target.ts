@@ -1,5 +1,6 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import { directFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import {
   type SystemTarget,
   systemTarget,
@@ -18,7 +19,13 @@ import {
 import { rulesPackages } from '@product/game-scenarios-harness/rules-packages';
 import fc from 'fast-check';
 import type { Match, MatchDoubt } from './matched-play';
-import { going, newMatch, playMatched, tryMatched } from './matched-play';
+import {
+  going,
+  newMatch,
+  playMatched,
+  retryMatched,
+  tryMatched,
+} from './matched-play';
 import type { Playout, Referee } from './referee';
 import { legalAction, openPlayout } from './referee';
 import type { RefereedGame } from './referee-target';
@@ -85,6 +92,13 @@ function actionsOf<M>({ idle, longRun = LONG_RUN }: Referee<M>) {
       act: (match, count, pick) => playSome(match, count, pick, eagerAction),
     }),
     defineAction<Match<M>, [number]>({
+      name: 'retryMove',
+      enabled: (match) =>
+        match.orders.length > 0 && match.tried < AFTER_THE_END,
+      sample: () => (rng) => [anyPick(rng)],
+      act: retryMatched,
+    }),
+    defineAction<Match<M>, [number]>({
       name: 'tryWrongMove',
       enabled: (match) =>
         going(match) || (match.playout.over && match.tried < AFTER_THE_END),
@@ -103,6 +117,14 @@ const ASPECTS: Readonly<
     }
   >
 > = {
+  revision: {
+    id: 'matched-play.one-revision-per-move',
+    contract:
+      'Every accepted move advances the revision once. Refused moves and retries leave the stored game unchanged.',
+    evidence:
+      'the revision and move count or the game before and after a refusal',
+    basis: 'product/play/specs/matched-game-turns.feature',
+  },
   accepts: {
     id: 'matched-play.accepts-every-legal-move',
     contract:
@@ -153,10 +175,21 @@ function startOf(value: unknown): number {
   return typeof value === 'number' ? value : 0;
 }
 
+const MATCHED_FAULTS = {
+  retryMove: {
+    fault: 'retry',
+    level: 'ordinary',
+    boundary: 'device to matched game',
+    contract:
+      'A second device can repeat a previously accepted move at its original revision.',
+  },
+} as const;
+
 export function matchedTarget<M>(
   game: RefereedGame<M>,
   registered: RegisteredGame,
-  suffix = ''
+  suffix = '',
+  play?: Match<M>['play']
 ): SystemTarget<Match<M>> {
   const { rules } = game;
   const referee = {
@@ -173,7 +206,14 @@ export function matchedTarget<M>(
     title: `${game.name}: a matched game from the first move to its result`,
     domain: 'matchmaking',
     sources: ['product/play/game-matchmaking-shared', ...rulesPackages(rules)],
-    mechanisms: ['model-based', 'invariant'],
+    mechanisms: ['model-based', 'invariant', 'fault-injection'],
+    faults: MATCHED_FAULTS,
+    watchFaults: directFaults((match: Match<M>) => ({
+      retryMove: {
+        choices: match.tried < AFTER_THE_END ? match.orders.length : 0,
+        evidence: match.retries,
+      },
+    })),
     simulation:
       'The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.',
     system: defineSystem<Match<M>, unknown>({
@@ -181,7 +221,8 @@ export function matchedTarget<M>(
       create: (_session, args) =>
         newMatch(
           openPlayout(rules, referee, { options: [], start: startOf(args) }),
-          games
+          games,
+          play
         ),
       runtimes: [
         defineRuntime({
@@ -192,8 +233,8 @@ export function matchedTarget<M>(
       ],
       actions: actionsOf(referee),
     }),
-    invariants: (['accepts', 'shows', 'refuses'] as const).map((about) =>
-      invariantFor<M>(about)
+    invariants: (['accepts', 'shows', 'refuses', 'revision'] as const).map(
+      (about) => invariantFor<M>(about)
     ),
     inputs: fc.nat({ max: 1_000 }),
     observe: ({ game: { outcome, revision }, note }) => ({

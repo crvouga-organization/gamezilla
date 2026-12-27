@@ -14,6 +14,10 @@ import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
+import {
+  createFaultRecorder,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
@@ -40,6 +44,7 @@ import {
 
 export type IndexSafety = {
   readonly session: Session;
+  readonly sites: FaultRecorder;
   name: string | null;
   tuning: Tuning | null;
   clock: Session['ports']['clock'];
@@ -72,13 +77,32 @@ async function interruptedWrite<T>(
   s: IndexSafety,
   fn: () => Promise<T>
 ): Promise<T> {
-  const interrupt = s.interruptAt === s.writes.length;
-  if (interrupt && !s.interruptAfter)
-    throw new HarnessCrashError('before persisted write');
+  const position = s.writes.length;
+  const boundary = (after: boolean) => {
+    if (s.name !== MIXED || position > LAST_WRITE) return;
+    const fired = s.interruptAt === position && s.interruptAfter === after;
+    s.sites.visit(setWriteInterruption.name, [position, after], fired);
+    if (fired)
+      throw new HarnessCrashError(
+        after ? 'after persisted write' : 'before persisted write'
+      );
+  };
+  boundary(false);
   const result = await fn();
-  if (interrupt && s.interruptAfter)
-    throw new HarnessCrashError('after persisted write');
+  boundary(true);
   return result;
+}
+
+function takeBuildFault(s: IndexSafety) {
+  if (s.faultConsumed) return 'none';
+  if (canArmBuild(s))
+    for (const name of FAULT_FIXTURES)
+      s.sites.visit(selectBuildFault.name, [name], false);
+  const { fault } = s.fixture;
+  s.faultConsumed = true;
+  if (fault === 'before' || fault === 'deferred' || fault === 'failed')
+    s.sites.visit(selectBuildFault.name, [s.name], true);
+  return fault;
 }
 
 async function executeSafetyAction(
@@ -87,8 +111,7 @@ async function executeSafetyAction(
   deadline: number
 ) {
   s.writes.push({ kind: action.kind, name: action.name });
-  const fault = s.faultConsumed ? 'none' : s.fixture.fault;
-  s.faultConsumed = true;
+  const fault = takeBuildFault(s);
   if (fault === 'before')
     return { status: 'crashed' as const, reason: 'before commit' };
   if (fault === 'deferred')
@@ -102,8 +125,10 @@ async function executeSafetyAction(
     return { status: 'crashed' as const, reason: error.message };
   });
   if (fault === 'invalid') s.db.markInvalid(action.name);
-  if (fault === 'after' || fault === 'invalid')
+  if (fault === 'after' || fault === 'invalid') {
+    s.sites.visit(selectBuildFault.name, [s.name], true);
     return { status: 'crashed' as const, reason: 'after commit' };
+  }
   return result;
 }
 
@@ -130,6 +155,7 @@ function safetyPort(s: IndexSafety): DbPort {
 const RUN_BUDGET = 60_000;
 const CHANGING = 'changing workload';
 const MIXED = 'mixed reconciliation';
+const LAST_WRITE = 5;
 const FIXTURES = [CHANGING, MIXED, ...SAFETY_FIXTURES, ...PLANNING_FIXTURES];
 
 function fixtureFor(name: string): SafetyFixture {
@@ -138,7 +164,11 @@ function fixtureFor(name: string): SafetyFixture {
   return planningFixture(name) ?? safetyFixture(name);
 }
 
-function initial(session: Session, name: string | null): IndexSafety {
+function initial(
+  session: Session,
+  name: string | null,
+  sites = createFaultRecorder()
+): IndexSafety {
   const fixture = fixtureFor(name ?? 'new build');
   const atRetirement =
     name === 'retirement begins' || name === 'shadowing leftover';
@@ -146,6 +176,7 @@ function initial(session: Session, name: string | null): IndexSafety {
   const clock = { now: () => session.ports.clock.now() + offset };
   return {
     session,
+    sites,
     name,
     tuning: null,
     fixture,
@@ -165,7 +196,7 @@ function initial(session: Session, name: string | null): IndexSafety {
 }
 
 async function select(s: IndexSafety, name: string): Promise<void> {
-  Object.assign(s, initial(s.session, name));
+  Object.assign(s, initial(s.session, name, s.sites));
   if (name === CHANGING)
     s.tuning = {
       indexes: new Map(),
@@ -186,6 +217,7 @@ export const selectSafetyFixture = defineAction({
         fc.oneof(
           fc.constant(CHANGING),
           fc.constant(MIXED),
+          fc.constant('new build'),
           fc.constantFrom(...FIXTURES)
         )
       )
@@ -193,11 +225,19 @@ export const selectSafetyFixture = defineAction({
   act: select,
 });
 
+function canArmBuild(s: IndexSafety): boolean {
+  return s.name === 'new build' && !s.faultConsumed;
+}
+
 export const selectBuildFault = defineAction({
   name: 'select-build-fault',
-  enabled: (s: IndexSafety) => s.name === null,
+  enabled: (s: IndexSafety) => s.name === null || canArmBuild(s),
   sample: () => gen(fc.tuple(fc.constantFrom(...FAULT_FIXTURES))),
-  act: select,
+  act: async (s: IndexSafety, name: string) => {
+    if (!canArmBuild(s)) return select(s, name);
+    s.name = name;
+    s.fixture = { ...s.fixture, fault: safetyFixture(name).fault };
+  },
 });
 
 export const setRunBudget = defineAction<IndexSafety, [number]>({
@@ -212,7 +252,8 @@ export const setRunBudget = defineAction<IndexSafety, [number]>({
 export const setWriteInterruption = defineAction({
   name: 'set-write-interruption',
   enabled: (s: IndexSafety) => s.name === MIXED,
-  sample: () => gen(fc.tuple(fc.integer({ min: 1, max: 5 }), fc.boolean())),
+  sample: () =>
+    gen(fc.tuple(fc.integer({ min: 1, max: LAST_WRITE }), fc.boolean())),
   act: (s: IndexSafety, position: number, after: boolean) => {
     s.interruptAt = position;
     s.interruptAfter = after;
@@ -305,7 +346,9 @@ function accepts({ action, args }: ScenarioStep): boolean {
   const [first, second] = args;
   if (action === setWriteInterruption.name)
     return (
-      args.length === 2 && whole(first, 1, 5) && typeof second === 'boolean'
+      args.length === 2 &&
+      whole(first, 1, LAST_WRITE) &&
+      typeof second === 'boolean'
     );
   const valid = ARGUMENTS[action];
   return valid === undefined
@@ -345,6 +388,13 @@ export const INDEX_SAFETY: SystemDefinition<IndexSafety> = {
     'The production planner and reconciler run against a catalog in memory with controlled costs, usage and write outcomes. PostgreSQL statements and concurrent servers are exercised separately by storage/indexes.',
   system,
   accepts,
+  watchFaults: ({ sites }, step) =>
+    step.action === runSafetyReconcile.name
+      ? sites.watch(selectBuildFault.name, setWriteInterruption.name)
+      : () => ({
+          [selectBuildFault.name]: [],
+          [setWriteInterruption.name]: [],
+        }),
   faults: {
     'select-build-fault': {
       fault: 'persistence-failure',

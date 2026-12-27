@@ -4,12 +4,8 @@ import type {
   SystemInvariant,
 } from '@platform/deterministic-scenario-shared/system-definition';
 import sql from '@platform/sql-shared/sql';
-import {
-  isDown,
-  syncCommands,
-  thePushService,
-  theServer,
-} from './device-actions';
+import { syncCommands } from './device-actions';
+import { isDown, thePushService, theServer } from './device-faults';
 import { insertCatalogNote } from './insert-catalog-note';
 import { SPACE_MEMBERSHIP_SESSION } from './membership-query';
 import { setNote } from './mutations';
@@ -171,7 +167,10 @@ async function endTheTrouble(world: SyncWorld): Promise<void> {
   if (isDown(world, theServer))
     await world.node('server').restart({ preserveLocalDb: true });
   if (isDown(world, thePushService)) await world.brokerRestart();
+  const { authStatusByDevice } = world.runtime.kernel;
   for (const client of world.clients.values()) {
+    if (authStatusByDevice.get(client.deviceId) === 'refreshUnavailable')
+      authStatusByDevice.set(client.deviceId, 'valid');
     client.online(true);
     client.foreground(true);
   }

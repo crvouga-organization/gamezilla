@@ -211,7 +211,13 @@ function branchesEnabled<S>(
   return generating(`checking ${step.action}`, async () => {
     if (step.action === ELAPSE) return true;
     const steps = commandsOf(step);
-    for (const { action: name } of steps) {
+    for (const command of steps) {
+      const { action: name } = command;
+      if (
+        session.catalog.definition.enabled?.(session.probe.surface, command) ===
+        false
+      )
+        return false;
       const action = session.catalog.actions.get(name);
       if (action === undefined)
         throw new Error(`${session.catalog.definition.id} has no ${name}`);
@@ -292,12 +298,19 @@ export async function takeStep<S>(
   const started = progressOf(decisions());
   const previous = session.steps.at(-1)?.action ?? null;
   session.steps.push(step);
+  const finish = session.catalog.definition.watchFaults?.(
+    session.probe.surface,
+    step,
+    session.steps.length === 1
+  );
   await performStep(session, step);
+  const sites = finish?.();
   const observed = await observeSystem(session);
   const after = abstractState(observed);
   const before = session.memory.state;
   const changed = changedKeys(before, after);
   session.timeline.push({
+    ...(sites === undefined ? {} : { sites }),
     step: session.timeline.length,
     action: step.action,
     args: step.args,

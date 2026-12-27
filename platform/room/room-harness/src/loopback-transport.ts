@@ -180,7 +180,7 @@ export class HarnessLoopbackRoomTransport<
   }
 
   private maybeTripBoundary(payload: unknown): void {
-    if (this.boundary === undefined) return;
+    if (this.boundary === undefined || !this.isConnected) return;
     const kind = wireKind(payload);
     if (kind === ROOM_WIRE_KIND.welcome) {
       if (this.boundary.takeCrash(this.clientKey, 'afterNextWelcome')) {
@@ -189,7 +189,9 @@ export class HarnessLoopbackRoomTransport<
     }
     if (kind === ROOM_WIRE_KIND.committed) {
       if (this.boundary.takeCrash(this.clientKey, 'afterNextCommitted')) {
+        this.boundary.cancelCrash(this.clientKey, 'afterNextCommandAck');
         this.onBoundaryCrash?.(this.clientKey);
+        return;
       }
       if (this.boundary.takeCrash(this.clientKey, 'afterNextCommandAck')) {
         this.onBoundaryCrash?.(this.clientKey);

@@ -8,7 +8,7 @@ import { committedGroupOf } from '@product/scenario-catalog-harness/catalog-file
 import type { ScenarioGroup } from '@product/scenario-catalog-harness/scenario-groups';
 import { EXAMPLES, exampleGroupOf } from './example-group';
 import { whyNoStack } from './plain-environment';
-import { startPlayer } from './player-process';
+import { type PlayerStart, startPlayer } from './player-process';
 import type { Replayed, RequestedReplay } from './replay-request';
 import { readReplayed } from './replay-request';
 
@@ -97,4 +97,11 @@ export async function playReplays(
   for (const together of placed.values())
     results.push(...(await playTogether(together, folder)));
   return results;
+}
+
+export function startSweep(options: Omit<PlayerStart, 'entry' | 'fidelity'>) {
+  return startPlayer({
+    ...options,
+    entry: join(import.meta.dir, '../scripts/sweep-player.ts'),
+  });
 }

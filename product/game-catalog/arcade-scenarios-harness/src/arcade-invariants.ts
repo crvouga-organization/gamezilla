@@ -89,8 +89,11 @@ function deviceAgrees(match: ArcadeMatch, device: ArcadeDevice): void {
 function storedAndBack(match: ArcadeMatch): void {
   const { simulation, authority } = match;
   const text = simulation.codec.encode(authority.current());
-  decoded(simulation, match.start);
-  const back = simulation.codec.encode(decoded(simulation, text));
+  simulation.codec.encode(decoded(simulation, match.start));
+  const restored = simulation.codec.decode(text);
+  if (restored === null)
+    throw new BrokenContract('a stored moment cannot be read back', text);
+  const back = simulation.codec.encode(restored);
   if (back !== text)
     throw new BrokenContract(
       'a stored moment reads back as another moment',
@@ -98,10 +101,13 @@ function storedAndBack(match: ArcadeMatch): void {
     );
 }
 
+const ARCADE_PLAY =
+  'product/game-catalog/arcade-scenarios-harness/tests/arcade-play.test.ts';
+
 const STEP = {
   timing: 'step',
   domain: 'gameplay',
-  trust: 'provisional',
+  trust: 'proven',
 } as const;
 
 export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
@@ -113,8 +119,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'critical',
     evidence: 'the moment that is refused or changed',
-    basis:
-      'platform/turn-game/turn-game-shared/src/game-simulation.ts: a simulation stores its state through its codec',
+    basis: ARCADE_PLAY,
     check: (match) => {
       if (match.problems.length === 0) storedAndBack(match);
     },
@@ -127,8 +132,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'critical',
     evidence: 'the first tick that differs and both states',
-    basis:
-      'platform/turn-game/turn-game-shared/src/simulation.ts: a step is a function of the state, the inputs and the tick',
+    basis: ARCADE_PLAY,
   }),
   arcadeInvariant({
     ...STEP,
@@ -139,7 +143,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'critical',
     evidence: 'the device, the tick and both states',
-    basis: 'product/play/game-simulation-shared/src/rollback-timeline.ts',
+    basis: ARCADE_PLAY,
     check: (match) => {
       if (match.problems.length === 0)
         for (const device of match.devices) deviceAgrees(match, device);
@@ -153,7 +157,6 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'critical',
     evidence: 'the first result and the later one',
-    trust: 'proven',
     basis: 'product/play/specs/matched-game-over.feature',
     check: ({ outcome, simulation, authority }) => {
       if (outcome === null) return;
@@ -173,7 +176,7 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'high',
     evidence: 'the input that was accepted',
-    basis: 'platform/turn-game/turn-game-shared/src/simulation.ts',
+    basis: ARCADE_PLAY,
   }),
   arcadeInvariant({
     ...STEP,
@@ -182,6 +185,6 @@ export const ARCADE_INVARIANTS: readonly SystemInvariant<ArcadeMatch>[] = [
     guarantee: 'safety',
     severity: 'high',
     evidence: 'the input the game does not know',
-    basis: 'platform/turn-game/turn-game-shared/src/game-simulation.ts',
+    basis: ARCADE_PLAY,
   }),
 ];

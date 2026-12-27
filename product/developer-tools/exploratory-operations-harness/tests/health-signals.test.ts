@@ -252,3 +252,35 @@ test('exploration restarts only when none is active and none started lately', ()
     )
   ).toBe(false);
 });
+
+test('an old fault and a recent command only count together when adjacent in a recent scenario', () => {
+  const targets = HEALTHY.targets.map((target) => ({
+    ...target,
+    actions: ['pay', 'lost'],
+    faults: ['lost'],
+  }));
+  const signals = (when: number, fired = 20, swept = 20) =>
+    unhealthy({
+      ...HEALTHY,
+      targets,
+      state: state(RECENT_GENERATIONS, {
+        coverage: {
+          'services/purse': {
+            'act:pay': [1, 20],
+            'inv:purse.keeps-coins': [1, 20],
+            'act:lost': [1, 20],
+            'watch:lost': [1, 20],
+            'site:lost': [1, 20],
+            'fired:lost': [1, fired],
+            'swept:lost': [1, swept],
+            'pair:lost>pay': [1, when],
+          },
+        },
+      }),
+    });
+  const gap = ['Every fault fires and is followed by a command daily'];
+  expect(signals(0)).toEqual(gap);
+  expect(signals(20, 0)).toEqual(gap);
+  expect(signals(20, 20, 0)).toEqual(gap);
+  expect(signals(20)).toEqual([]);
+});

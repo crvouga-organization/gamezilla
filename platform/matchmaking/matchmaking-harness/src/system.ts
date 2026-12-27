@@ -1,7 +1,11 @@
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type { ScenarioSetup } from '@platform/deterministic-scenario-shared/scenario';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
-import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
+import {
+  combineFaults,
+  directFaults,
+  type SystemDefinition,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
@@ -10,6 +14,7 @@ import { gen } from '@platform/test-runtime-shared/fast-check';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
+import { deviceConnected } from './devices';
 import {
   isMatchmakingStep,
   MATCHMAKING_ACTIONS,
@@ -18,6 +23,7 @@ import {
 import { MATCHMAKING_INVARIANTS } from './matchmaking-invariants';
 import { compatiblePairs } from './matchmaking-judge';
 import { openWaits } from './matchmaking-ledger';
+import { PEOPLE, PLACES } from './matchmaking-people';
 import type {
   MatchmakingArgs,
   MatchmakingParts,
@@ -85,6 +91,43 @@ function observeMatchmaking({
   };
 }
 
+function retryRoutes(world: MatchmakingWorld) {
+  const requests = [...world.ledger.answers.keys()].reverse();
+  return requests.flatMap((id, back) => {
+    const request = world.ledger.asked.get(id);
+    if (!request) return [];
+    const online = PLACES.filter((place) =>
+      deviceConnected(world, { person: request.person, place })
+    );
+    return world.replicas.flatMap((_, server) => [
+      [back, server],
+      ...online.map((place) => [back, server, place]),
+    ]);
+  });
+}
+
+const watchLinks = directFaults((world: MatchmakingWorld) => {
+  const choices = PEOPLE.flatMap((person) =>
+    PLACES.map((place) => [
+      {
+        person,
+        place,
+        connected: !deviceConnected(world, { person, place }),
+      },
+    ])
+  );
+  return {
+    connection: {
+      choices,
+      evidence: choices.filter(([link]) => link?.connected).length,
+    },
+    requestArrivesAgain: {
+      choices: retryRoutes(world),
+      evidence: world.last.redelivered,
+    },
+  };
+});
+
 const START_MS = 1_700_000_000_000;
 
 const VIRTUAL_RUNTIME = defineRuntime({
@@ -125,6 +168,10 @@ export function matchmakingDefinition(
     accepts: isMatchmakingStep,
     overlapping: OVERLAPPING_ACTIONS,
     faults: FAULTS,
+    watchFaults: combineFaults<MatchmakingWorld>(
+      ({ database }) => database.watchFaults(),
+      watchLinks
+    ),
     invariants: MATCHMAKING_INVARIANTS,
     observe: observeMatchmaking,
     settle: async ({ surface }) => {

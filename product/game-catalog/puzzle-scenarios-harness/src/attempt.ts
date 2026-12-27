@@ -43,6 +43,7 @@ export type AttemptAspect =
   | 'choices'
   | 'refusals'
   | 'reopening'
+  | 'incomplete'
   | 'replay'
   | 'validity'
   | 'solution'
@@ -66,6 +67,7 @@ export type Attempt = {
   kept: readonly Kept[];
   cursor: number;
   hints: number;
+  incompleteReads: number;
   note: string;
 };
 
@@ -177,7 +179,7 @@ function refuse(
 }
 
 function comparePosition(attempt: Attempt, kind: AttemptCommand['kind']): void {
-  const { history, kept, cursor, hints } = attempt;
+  const { history, kept, cursor } = attempt;
   const shown = currentAttemptState(history);
   if (shown !== here(attempt).state)
     doubt(
@@ -195,6 +197,11 @@ function comparePosition(attempt: Attempt, kind: AttemptCommand['kind']): void {
       'the choices to undo and redo are wrong',
       `${String(history.cursor)} of ${String(history.entries.length)} instead of ${String(cursor)} of ${String(kept.length)}`
     );
+  compareHints(attempt);
+}
+
+function compareHints(attempt: Attempt): void {
+  const { history, hints } = attempt;
   if ((history.hintsUsed ?? 0) !== hints)
     doubt(
       attempt,
@@ -429,13 +436,17 @@ export function reopen(attempt: Attempt): void {
       'a saved attempt has other positions when it is opened again',
       `position ${String(wrong)} of ${String(kept.length)}`
     );
-  if (currentAttemptState(history) !== here(attempt).state)
+  if (
+    history.cursor !== cursor ||
+    currentAttemptState(history) !== here(attempt).state
+  )
     doubt(
       attempt,
       'reopening',
       'a saved attempt opens at another position',
       `position ${String(history.cursor)} instead of ${String(cursor)}`
     );
+  compareHints(attempt);
   const actions = kept.slice(1, cursor + 1).map(({ action }) => action);
   const replay = game.desk.replay(game.content.rules, definition, actions);
   if (!replay.valid || replay.evidence.state !== here(attempt).state)

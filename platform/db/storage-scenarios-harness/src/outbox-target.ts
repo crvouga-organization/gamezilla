@@ -1,5 +1,6 @@
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
+import { combineFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
@@ -25,6 +26,12 @@ import {
   TAKEOVERS,
 } from './outbox-world';
 import { ENGINES } from './server-store';
+import {
+  acceptsStoreFault,
+  STORE_FAULTS,
+  storeFaultActions,
+  watchStoreFaults,
+} from './store-faults';
 
 const WORKERS = 2;
 const MOST_RUNNING = 4;
@@ -59,7 +66,21 @@ const round = defineAction({
   enabled: hasRoom,
   weight: 5,
   sample: () => gen(fc.tuple(worker)),
-  act: runRound,
+  act: (world: OutboxWorld, index: number) => {
+    const eligible = canStandStill(world);
+    runRound(world, index, {
+      beforeDelivery: async () => {
+        if (eligible)
+          for (const takeover of TAKEOVERS)
+            world.faults.visit(
+              'workerStandsStill',
+              [index, takeover],
+              false,
+              'replace'
+            );
+      },
+    });
+  },
 });
 
 const sendAgain = defineAction({
@@ -71,62 +92,22 @@ const sendAgain = defineAction({
     gen(fc.tuple(worker, fc.nat({ max: repeatable(world).length - 1 }))),
   act: (world: OutboxWorld, index: number, at: number) => {
     const order = repeatable(world)[at];
-    if (order !== undefined) sendOrder(world, index, order, 'commit');
+    if (order === undefined) return;
+    sendOrder(world, index, order, 'commit');
+    world.faults.visit('sendAgain', [index, at], true);
   },
 });
 
-function strike(world: OutboxWorld, fault: () => void): void {
-  world.tally.faults += 1;
-  world.schedule(fault);
+function canStandStill(world: OutboxWorld) {
+  return (
+    hasRoom(world) &&
+    [...world.orders.keys()].some((id) => !world.mailed.has(id))
+  );
 }
-
-const commitAnswerIsLost = defineAction({
-  name: 'commitAnswerIsLost',
-  enabled: ({ store }: OutboxWorld) => store.loseNextCommitAnswerOf !== null,
-  sample: () => gen(fc.tuple(worker)),
-  act: (world: OutboxWorld, index: number) =>
-    strike(world, () => world.store.loseNextCommitAnswerOf?.(index)),
-});
-
-const commitIsRefused = defineAction({
-  name: 'commitIsRefused',
-  enabled: ({ store }: OutboxWorld) => store.refuseNextCommit !== null,
-  act: (world: OutboxWorld) =>
-    strike(world, () => world.store.refuseNextCommit?.()),
-});
-
-const connectionBreaks = defineAction({
-  name: 'connectionBreaks',
-  enabled: ({ store }: OutboxWorld) => store.breakConnection !== null,
-  sample: () => gen(fc.tuple(worker)),
-  act: (world: OutboxWorld, index: number) =>
-    strike(world, () => world.store.breakConnection?.(index)),
-});
-
-const statementFails = defineAction({
-  name: 'statementFails',
-  enabled: ({ store }: OutboxWorld) => store.failStatement !== null,
-  sample: () => gen(fc.tuple(fc.integer({ min: 1, max: LAST_STATEMENT }))),
-  act: (world: OutboxWorld, at: number) =>
-    strike(world, () => world.store.failStatement?.(at)),
-});
-
-const databaseRestarts = defineAction({
-  name: 'databaseRestarts',
-  act: (world: OutboxWorld) =>
-    strike(world, () => {
-      world.tally.running += 1;
-      void world.store.restart().finally(() => {
-        world.tally.running -= 1;
-      });
-    }),
-});
 
 const workerStandsStill = defineAction({
   name: 'workerStandsStill',
-  enabled: (world: OutboxWorld) =>
-    hasRoom(world) &&
-    [...world.orders.keys()].some((id) => !world.mailed.has(id)),
+  enabled: canStandStill,
   weight: 4,
   sample: () => gen(fc.tuple(worker, fc.constantFrom(...TAKEOVERS))),
   act: (
@@ -136,19 +117,54 @@ const workerStandsStill = defineAction({
   ) => standStill(world, index, (index + 1) % WORKERS, takeover),
 });
 
+function offerOutboxFaults(world: OutboxWorld) {
+  if (!hasRoom(world)) return;
+  const { orders, ports, mailed, tally, faults } = world;
+  const ready =
+    tally.running === 0 &&
+    [...orders.values()].some(
+      ({ id, dueAt, confirmed }) =>
+        confirmed && !mailed.has(id) && dueAt <= ports.clock.now()
+    );
+  const repeats = repeatable(world);
+  for (let index = 0; index < WORKERS; index++) {
+    for (const at of repeats.keys())
+      faults.visit('sendAgain', [index, at], false, 'after');
+    if (ready)
+      for (const takeover of TAKEOVERS)
+        faults.visit('workerStandsStill', [index, takeover], false, 'after');
+  }
+}
+
+const watchOutboxFaults = combineFaults<OutboxWorld>(
+  watchStoreFaults,
+  (world, step) => {
+    const finish = world.faults.watch('sendAgain', 'workerStandsStill');
+    return () => {
+      offerOutboxFaults(world);
+      const sites = finish();
+      if (step.action === 'runRound') return sites;
+      return {
+        ...sites,
+        workerStandsStill:
+          sites['workerStandsStill']?.filter(
+            (site) => site.fired || site.placement !== 'replace'
+          ) ?? [],
+      };
+    };
+  }
+);
+
 const ACTIONS = [
   place,
   round,
   sendAgain,
-  commitAnswerIsLost,
-  commitIsRefused,
-  connectionBreaks,
-  statementFails,
-  databaseRestarts,
+  ...storeFaultActions<OutboxWorld>(() => WORKERS, LAST_STATEMENT),
   workerStandsStill,
 ];
 
 const FAULTS: Readonly<Record<string, FaultSpec>> = {
+  ...STORE_FAULTS,
   sendAgain: {
     fault: 'retry',
     boundary: 'device to server, over HTTP',
@@ -163,33 +179,12 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     contract:
       'A TCP connection can break after PostgreSQL committed and before the worker read the answer to COMMIT.',
   },
-  commitIsRefused: {
-    fault: 'transaction-failure',
-    boundary: 'PostgreSQL, at the commit',
-    level: 'ordinary',
-    contract:
-      'PostgreSQL can refuse any SERIALIZABLE transaction at COMMIT with SQLSTATE 40001 and expects the client to repeat it.',
-  },
   connectionBreaks: {
     fault: 'disconnect',
     boundary: 'worker to PostgreSQL, at any statement',
     level: 'harsh',
     contract:
       'A worker can stop, or lose its connection, between two statements; PostgreSQL then rolls the open transaction back.',
-  },
-  statementFails: {
-    fault: 'persistence-failure',
-    boundary: 'SQLite to the storage of the device',
-    level: 'harsh',
-    contract:
-      'SQLite reports SQLITE_IOERR when the storage of the device fails; the transaction can then be rolled back.',
-  },
-  databaseRestarts: {
-    fault: 'process-restart',
-    boundary: 'the database process, or the app on the device',
-    level: 'harsh',
-    contract:
-      'A database process or an app can stop at any moment; what was committed is still there when it starts again.',
   },
   workerStandsStill: {
     fault: 'latency',
@@ -281,8 +276,8 @@ const OUTBOX_INVARIANTS = keptContracts(
       severity: 'high',
       scope: 'every pass on a working connection',
       evidence: 'the error of the pass',
-      basis: `${TESTS}/consumer-failure.test.ts`,
-      trust: 'provisional',
+      basis: `${TESTS}/consumer-failure.test.ts and platform/db/storage-scenarios-harness/tests/working-connections.test.ts`,
+      trust: 'proven',
     },
     {
       id: 'outbox.every-event-is-delivered',
@@ -330,7 +325,10 @@ function observeOutbox(world: OutboxWorld): Observation {
 
 const WORDS: readonly unknown[] = [...KINDS, ...HOW, ...TAKEOVERS];
 
-function isOutboxStep({ args }: ScenarioStep): boolean {
+function isOutboxStep(step: ScenarioStep): boolean {
+  const valid = acceptsStoreFault(step, WORKERS);
+  if (valid !== undefined) return valid;
+  const { args } = step;
   return args.every(
     (arg) =>
       WORDS.includes(arg) ||
@@ -374,6 +372,7 @@ export function outboxTarget(id: string, parts: OutboxParts): ScenarioTarget {
       'databaseRestarts',
     ],
     faults: FAULTS,
+    watchFaults: watchOutboxFaults,
     invariants: OUTBOX_INVARIANTS,
     observe: observeOutbox,
     settle: async ({ run, surface }) => {

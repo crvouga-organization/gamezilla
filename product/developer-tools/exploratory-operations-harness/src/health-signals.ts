@@ -1,4 +1,5 @@
 import type { ComparisonVerdict } from '@platform/exploratory-testing-shared/compare-fidelities';
+import { faultCoverage } from '@platform/exploratory-testing-shared/strategies';
 import { measureFindings } from '@product/exploratory-findings-server/effectiveness';
 import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
 import {
@@ -171,6 +172,26 @@ function listed(names: readonly string[]): string {
     : shown;
 }
 
+function faultGaps(
+  targets: readonly KnownTarget[],
+  lately: (target: string, feature: string) => boolean
+): readonly string[] {
+  return targets.flatMap((target) => {
+    const { missing, withoutWork, unmonitored, unreached, notFired, unswept } =
+      faultCoverage(target, (feature) => lately(target.id, feature));
+    return [
+      ...missing.map((name) => `${target.id} ${name} (unused)`),
+      ...unmonitored.map((name) => `${target.id} ${name} (no monitor)`),
+      ...unreached.map((name) => `${target.id} ${name} (no site reached)`),
+      ...notFired.map((name) => `${target.id} ${name} (never fired)`),
+      ...unswept.map((name) => `${target.id} ${name} (no confirmed sweep)`),
+      ...withoutWork.map(
+        (name) => `${target.id} ${name} (no following command)`
+      ),
+    ];
+  });
+}
+
 function coverage(
   { targets, now }: HealthFacts,
   state: ExplorationState,
@@ -180,11 +201,11 @@ function coverage(
     .filter(({ endedAt }) => hoursSince(endedAt, now) <= LIMITS.coverageHours)
     .at(0)?.generation;
   const lately = (target: string, feature: string | null): boolean => {
-    const seen = Object.entries(state.coverage[target] ?? {});
-    return seen.some(
-      ([name, [, generation]]) =>
-        (feature === null || name === feature) && generation >= (oldest ?? 1)
-    );
+    const book = state.coverage[target];
+    if (oldest === undefined || book === undefined) return false;
+    return feature === null
+      ? Object.values(book).some(([, generation]) => generation >= oldest)
+      : (book[feature]?.[1] ?? 0) >= oldest;
   };
   const idle = targets.flatMap(({ id }) => (lately(id, null) ? [] : [id]));
   const unchecked = targets.flatMap(({ id, invariants }) =>
@@ -192,6 +213,7 @@ function coverage(
       lately(id, `inv:${invariant}`) ? [] : [`${id} ${invariant}`]
     )
   );
+  const gaps = faultGaps(targets, lately);
   const audits = recent.reduce(
     (sum, { volume }) => sum + volume.determinismAudits,
     0
@@ -212,6 +234,11 @@ function coverage(
         unchecked.length === 0
           ? 'all of them'
           : `never evaluated: ${listed(unchecked)}`,
+    },
+    {
+      name: 'Every fault fires and is followed by a command daily',
+      healthy: gaps.length === 0,
+      detail: gaps.length === 0 ? 'all of them' : listed(gaps),
     },
     {
       name: 'Replays are checked for determinism',

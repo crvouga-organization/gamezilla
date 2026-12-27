@@ -1,5 +1,6 @@
 import type { Clock } from '@platform/clock-shared/types';
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import { combineFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   FaultSpec,
@@ -10,6 +11,7 @@ import {
   CONNECTION_FAULTS,
   FAR_AWAY,
   observeConnections,
+  watchConnectionFaults,
 } from '@platform/room-harness/connection-faults';
 import { EFFECTIVE_ACTIONS } from '@platform/room-harness/effective-actions';
 import { invariants } from '@platform/room-harness/observations';
@@ -20,7 +22,11 @@ import { CounterRoomAttr } from '@product/spaces-shared/counter';
 import { GamesRoomAttr } from '@product/spaces-shared/games';
 import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import fc from 'fast-check';
-import { devicesInTheSpace, SPACE_ACTIONS } from './space-actions';
+import {
+  devicesInTheSpace,
+  SPACE_ACTIONS,
+  watchSpaceFaults,
+} from './space-actions';
 import { SPACE_INVARIANTS } from './space-invariants';
 import { GUESTS, HOST, SPACE_DEVICES } from './space-people';
 import { gameIn } from './space-play';
@@ -165,6 +171,10 @@ export function spaceTarget(
       'forgeCommand',
     ],
     faults: FAULTS,
+    watchFaults: combineFaults<SpaceWorld>(
+      watchConnectionFaults,
+      watchSpaceFaults
+    ),
     invariants: SPACE_INVARIANTS,
     networks: { ordinary: [FAR_AWAY] },
     observe: observeSpace,

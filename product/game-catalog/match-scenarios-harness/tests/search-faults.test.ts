@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import {
@@ -8,7 +10,7 @@ import {
   timePasses,
 } from '../src/actions';
 import { CHOICES, USUAL_OPENING } from '../src/choices';
-import { SEARCH_FAULTS as faults } from '../src/faults';
+import { SEARCH_FAULTS as faults, MATCH_FAULTS } from '../src/faults';
 import { truthOf } from '../src/game-ledger';
 import { deviceNamed, PEOPLE } from '../src/people';
 import { MATCHES } from '../src/targets';
@@ -133,3 +135,79 @@ for (const { id, game, seats } of games) {
     await expectOneMatch(run, id, seats);
   });
 }
+
+test('sweep reaches the request, commit, each outbox delivery and the room for the last seat', async () => {
+  const { id } = present(
+    CHOICES.find((choice) => choice.game === 'chess'),
+    'chess'
+  );
+  await using run = await waiting(id);
+  await run.apply(findChessOpponent, 'bob-phone', id);
+  const base = await run.finish();
+  expect(base.failure).toBeNull();
+  const result = await exploreFaults({
+    target: MATCHES.search,
+    base,
+    maxReplays: 200,
+    expired: () => false,
+    limits: null,
+  });
+  expect(result.failures.map((outcome) => outcome.failure)).toEqual([]);
+  expect(result.byFault).toMatchObject({
+    nextRequestArrivesAgain: { fired: 4 },
+    nextRequestIsLate: { fired: 4 },
+    nextAnswerIsLost: { fired: 1 },
+    nextSaveFails: { fired: 1 },
+    nextSavesConflict: { fired: 3 },
+    serverStopsAfterSaving: { fired: 1 },
+    nextRoomCallFails: { fired: 1 },
+    matchRoomRestarts: { fired: 1 },
+  });
+  expect(Object.keys(result.byFault).sort()).toEqual(
+    Object.keys(MATCH_FAULTS).sort()
+  );
+  expect(result.byFault['nextDeliveryFails']?.fired).toBe(1);
+  expect(result.complete).toBe(true);
+  expect(result.fired).toBe(result.candidates);
+});
+
+test('a concurrent search can lose either commit answer, including the second', async () => {
+  const { id } = present(
+    CHOICES.find((choice) => choice.game === 'chess'),
+    'chess'
+  );
+  const target = MATCHES.pairs;
+  const searches = ['ann-phone', 'bob-phone'].map((phone) => ({
+    action: 'findChessOpponent',
+    args: [phone, id],
+  }));
+  const base = await replayScenario(
+    target,
+    {
+      ...exampleSetup('concurrent searches', {
+        choices: [id],
+        opening: USUAL_OPENING,
+        begins: 'apart',
+      }),
+      target: target.id,
+      steps: [{ action: 'together', args: [searches] }],
+    },
+    null
+  );
+  expect(base.failure).toBeNull();
+  const action = 'nextSaveLosesItsAnswer';
+  const placements: unknown[] = [];
+  const result = await exploreFaults({
+    target,
+    base,
+    only: action,
+    observe: (outcome) => placements.push(outcome.scenario.steps[0]?.args),
+    maxReplays: 5,
+    expired: () => false,
+    limits: null,
+  });
+  expect(result.failures.map((outcome) => outcome.failure)).toEqual([]);
+  expect(result).toMatchObject({ complete: true, candidates: 2, fired: 2 });
+  expect(placements).toContainEqual([2]);
+  expect(placements).toContainEqual([]);
+});

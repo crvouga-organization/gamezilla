@@ -9,19 +9,29 @@ import fc from 'fast-check';
 import {
   AUTH_STATUSES,
   HOLD_TRAFFIC,
-  HTTP_FAULTS,
   SCHEMA_VARIANTS,
   SKEW_MS_VALUES,
   STORAGE_TAMPERS,
 } from './catalog';
 import { deviceCommands } from './device-commands';
+import {
+  isConnected,
+  isCut,
+  isDown,
+  isOnline,
+  keepsItsDatabase,
+  nodes,
+  type Process,
+  signInOf,
+  thePushService,
+  theServer,
+} from './device-faults';
 import { oweRestart, prepareRestart } from './pool-support';
 import { pool } from './sync-actions';
 import { clientIds } from './sync-observations';
 import type { SyncWorld } from './sync-writes';
 import { write } from './sync-writes';
 import type { HarnessTraffic } from './traffic';
-import type { BootedHarnessKernel } from './types';
 
 export type SyncAction = CatalogAction<SyncWorld>;
 
@@ -29,23 +39,10 @@ type Refinement<A extends unknown[]> = (
   action: Action<SyncWorld, A>
 ) => Action<SyncWorld, A>;
 
-const SERVER = 'server';
-
 const REQUESTS: readonly HarnessTraffic[] = ['sync'];
-
-const nodes = (world: SyncWorld): readonly string[] => [
-  ...clientIds(world),
-  SERVER,
-];
-
-const isOnline = ({ clients }: SyncWorld, device: string): boolean =>
-  clients.get(device)?.lifecycle.lifecycle.isOnline() === true;
 
 const isVisible = ({ clients }: SyncWorld, device: string): boolean =>
   clients.get(device)?.lifecycle.lifecycle.isForeground() === true;
-
-const isConnected = ({ clients }: SyncWorld, device: string): boolean =>
-  clients.get(device)?.connection() !== 'disconnected';
 
 const isPaused = (
   { runtime }: SyncWorld,
@@ -54,25 +51,18 @@ const isPaused = (
 ): boolean =>
   runtime.kernel.network.heldSummary().includes(`${device}:${traffic}`);
 
-const isCut = ({ session }: SyncWorld, device: string): boolean =>
-  session.network
-    .partitions()
-    .some((ends) => ends.some((end) => end.includes(device)));
+function canPause(
+  world: SyncWorld,
+  device: string,
+  traffic: HarnessTraffic
+): boolean {
+  const network = world.kit.network;
+  if (traffic !== 'all') return !network.isHeld(device, traffic);
+  return !network.isHeld(device, 'sync') || !network.isHeld(device, 'live');
+}
 
 const isLossy = ({ runtime }: SyncWorld, device: string): boolean =>
   runtime.kernel.network.getNodeFaults(device, 'sync') !== undefined;
-
-const keepsItsDatabase = ({ runtime }: SyncWorld, device: string): boolean =>
-  !runtime.owed.fresh.has(device);
-
-const signInOf = (
-  { clients, runtime: { kernel } }: SyncWorld,
-  device: string
-): string =>
-  kernel.outdatedTabs.has(device)
-    ? 'upgrade_required'
-    : (kernel.authStatusByDevice.get(clients.get(device)?.deviceId ?? '') ??
-      'valid');
 
 const onDevicesThat =
   (fits: (world: SyncWorld, device: string) => boolean): Refinement<[string]> =>
@@ -141,25 +131,11 @@ const deletesTheDatabase =
     },
   });
 
-type Process = (kernel: BootedHarnessKernel) => object;
-
-export const theServer: Process = ({ server }) => server;
-export const thePushService: Process = ({ broker }) => broker;
-
-export const isDown = (
-  { stopped, runtime }: SyncWorld,
-  process: Process
-): boolean => stopped.has(process(runtime.kernel));
-
 const stops =
   (process: Process): Refinement<[]> =>
   (action) => ({
     ...action,
     enabled: (world) => !isDown(world, process),
-    act: async (world, ...args) => {
-      await action.act(world, ...args);
-      world.stopped.add(process(world.runtime.kernel));
-    },
   });
 
 const REPAIR_WEIGHT = 5;
@@ -232,7 +208,7 @@ export const syncCommands = {
         !isConnected(world, device) || world.runtime.owed.restart.has(device)
     )
   )(pool.connect),
-  freeze: onDevicesThat((world, device) => !isPaused(world, device, 'sync'))(
+  freeze: onDevicesThat((world, device) => canPause(world, device, 'sync'))(
     pool.freeze
   ),
   thaw: repairs(
@@ -260,7 +236,7 @@ export const syncCommands = {
   pauseNetwork: withValuesThat(
     clientIds,
     HOLD_TRAFFIC,
-    (world, device, traffic) => !isPaused(world, device, traffic)
+    canPause
   )(pool.pauseNetwork),
   resumeNetwork: repairs(
     withValuesThat(
@@ -303,8 +279,6 @@ export const syncCommands = {
 export const SYNC_TARGET_ACTIONS: readonly SyncAction[] =
   Object.values(syncCommands);
 
-const REQUEST_FAULTS = [...new Set(HTTP_FAULTS.map(({ kind }) => kind))];
-
 export function observeTroubles(world: SyncWorld): Observation {
   const { kernel } = world.runtime;
   const devices = clientIds(world);
@@ -317,11 +291,7 @@ export function observeTroubles(world: SyncWorld): Observation {
     paused: kernel.network.heldSummary().length,
     signedOut: count((device) => signInOf(world, device) !== 'valid'),
     failingOpens: kernel.failNextOpenClients.size,
-    failingRequests: count((device) =>
-      REQUEST_FAULTS.some(
-        (kind) => kernel.faults.peekHttpFault(device, kind) !== undefined
-      )
-    ),
+    failingRequests: count(kernel.faults.hasHttpFault),
     wrongClocks: nodes(world).filter((node) => kernel.clockSkew.get(node) !== 0)
       .length,
     serverIsDown: isDown(world, theServer),

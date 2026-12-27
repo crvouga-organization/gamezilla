@@ -23,23 +23,24 @@ const setup = {
   decisions: null,
 } as const;
 
-describe('sql-client web multi-tab system PBT', () => {
-  test('check explores tabs, pool exhaustion, corruption, epochs', async () => {
-    const { problems, tally } = await exploreWithinBounds(
-      SQL_CLIENT_WEB_TARGET,
-      {
-        seed: '1',
-        batches: 4,
-        scenariosPerBatch: 8,
-        strategies: ['rare'],
-      }
-    );
-    expect(problems).toEqual([]);
-    expect(tally.applied).toBeGreaterThanOrEqual(40);
-    expect(tally.checks['sql-client.in-sync']).toBe(tally.applied);
-    expect(tally.virtualMs).toBeGreaterThan(0);
-  }, 180_000);
+test('web SQL explores tabs, pool exhaustion, corruption and epochs', async () => {
+  const { problems, tally } = await exploreWithinBounds(SQL_CLIENT_WEB_TARGET, {
+    seed: '1',
+    batches: 5,
+    scenariosPerBatch: 8,
+    strategies: ['rare', 'faults'],
+  });
+  expect(problems).toEqual([]);
+  expect(tally.strategies['rare']).toBeGreaterThan(0);
+  expect(tally.sweptSteps).toBeGreaterThan(0);
+  expect(tally.applied).toBeGreaterThanOrEqual(40);
+  expect(tally.checks['sql-client.in-sync']).toBe(
+    tally.applied + tally.sweptSteps
+  );
+  expect(tally.virtualMs).toBeGreaterThan(0);
+}, 180_000);
 
+describe('sql-client web multi-tab system PBT', () => {
   test('named fault pins recover to a usable cache', async () => {
     await using s1 = await SQL_CLIENT_WEB_TARGET.open({ ...setup, seed: 1 });
     await s1.apply(connect, 't0');

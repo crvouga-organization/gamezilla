@@ -5,9 +5,11 @@ import type {
   SystemDefinition,
   SystemInvariant,
 } from '@platform/deterministic-scenario-shared/system-definition';
+import { combineFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { observeTroubles } from './device-actions';
+import { watchDeviceFaults } from './device-faults';
 import { devicesBehind, RECOVERY, settleSync } from './device-recovery';
 import type { SyncParts } from './example-app-system';
 import { syncSystem } from './example-app-system';
@@ -332,6 +334,12 @@ export function syncDefinition(
     system: syncSystem(id, parts),
     overlapping: ['write', 'domain', 'server'],
     faults: FAULTS,
+    watchFaults: combineFaults<SyncWorld>(
+      watchDeviceFaults,
+      ({ runtime }) => runtime.kernel.faults.watchFaults(),
+      (world) =>
+        world.kit.network.watchFaults(clientIds(world), world.session.decisions)
+    ),
     invariants: [...FRAMEWORK, ...WRITES, ...RECOVERY],
     observe: observeSync,
     settle: settleSync,

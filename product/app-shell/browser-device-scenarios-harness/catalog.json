@@ -122,9 +122,9 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "what still waits",
-      "basis": "platform/kv/kv-client/tests/device-transaction.test.ts",
+      "basis": "product/app-shell/browser-device-scenarios-harness/tests/device-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-device.every-tab-knows-who-is-signed-in": {
       "contract": "Every shown page knows who is signed in, also when that changed in another tab while the page was away.",
@@ -146,9 +146,9 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "how much is unsaved",
-      "basis": "platform/kv/kv-client/tests/device-transaction.test.ts",
+      "basis": "product/app-shell/browser-device-scenarios-harness/tests/device-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-device.no-failure-is-left-alone": {
       "contract": "No error of the browser escapes: every refused read, write or lock is answered to whoever asked.",
@@ -158,9 +158,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error",
-      "basis": "platform/secrets/secure-storage-web-client/tests/return-to-a-page.test.ts",
+      "basis": "product/app-shell/browser-device-scenarios-harness/tests/device-contracts.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "browser-device.the-last-sign-in-counts": {
       "contract": "Whoever signed in last stays signed in, and after a sign-out nobody is, whichever tab it happened in.",

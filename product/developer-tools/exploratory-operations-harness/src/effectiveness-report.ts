@@ -1,3 +1,4 @@
+import { faultCoverage } from '@platform/exploratory-testing-shared/strategies';
 import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
 import type {
   FindingsEffectiveness,
@@ -42,6 +43,14 @@ export type EffectivenessFacts = {
 };
 
 type Reached = {
+  readonly faultPairs: number;
+  readonly unmonitored: readonly string[];
+  readonly unreached: readonly string[];
+  readonly unswept: readonly string[];
+  readonly notFired: readonly string[];
+  readonly fired: readonly string[];
+  readonly unusedFaults: readonly string[];
+  readonly faultsWithoutWork: readonly string[];
   readonly behaviours: Readonly<Record<string, number>>;
   readonly targets: number;
   readonly invariants: number;
@@ -56,7 +65,11 @@ export type Effectiveness = {
     readonly all: number;
     readonly fromFindings: number;
   };
-  readonly known: { readonly targets: number; readonly invariants: number };
+  readonly known: {
+    readonly faults: number;
+    readonly targets: number;
+    readonly invariants: number;
+  };
   readonly explored: {
     readonly since: string;
     readonly yield: ProductBugYield;
@@ -73,7 +86,35 @@ function sharesOf(
   targets: readonly KnownTarget[]
 ): Reached {
   const features = Object.values(coverage).flatMap((book) => Object.keys(book));
+  const faults = targets.map((target) => ({
+    id: target.id,
+    ...faultCoverage(
+      target,
+      (feature) => coverage[target.id]?.[feature] !== undefined
+    ),
+  }));
+  const bindings = (
+    key:
+      | 'unmonitored'
+      | 'unreached'
+      | 'unswept'
+      | 'notFired'
+      | 'fired'
+      | 'missing'
+      | 'withoutWork'
+  ) =>
+    faults.flatMap((target) =>
+      target[key].map((name) => `${target.id} ${name}`)
+    );
   return {
+    unmonitored: bindings('unmonitored'),
+    unreached: bindings('unreached'),
+    unswept: bindings('unswept'),
+    notFired: bindings('notFired'),
+    fired: bindings('fired'),
+    faultPairs: faults.reduce((sum, { pairs }) => sum + pairs, 0),
+    unusedFaults: bindings('missing'),
+    faultsWithoutWork: bindings('withoutWork'),
     behaviours: coverageCounts(features),
     targets: targets.filter(({ id }) => coverage[id] !== undefined).length,
     invariants: targets.reduce(
@@ -130,6 +171,7 @@ export function measureEffectiveness(facts: EffectivenessFacts): Effectiveness {
       fromFindings: regressions.filter(({ issue }) => issue !== null).length,
     },
     known: {
+      faults: targets.reduce((sum, { faults }) => sum + faults.length, 0),
       targets: targets.length,
       invariants: targets.reduce(
         (sum, { invariants }) => sum + invariants.length,
@@ -272,6 +314,14 @@ const VOLUME_HEADS = [
   'Commands per second',
 ] as const;
 
+function faultGaps(label: string, gaps: readonly string[]): readonly string[] {
+  if (gaps.length === 0) return [];
+  const limit = 8;
+  const extra =
+    gaps.length > limit ? ` and ${String(gaps.length - limit)} more` : '';
+  return [`- ${label} include ${gaps.slice(0, limit).join(', ')}${extra}`];
+}
+
 function explorationLines({
   explored: known,
   known: all,
@@ -281,6 +331,19 @@ function explorationLines({
   return [
     `- Product bugs found since ${known.since}: ${String(bugs.found)}; per million scenarios: ${rate(bugs.perMillionScenarios)}; per runner-hour: ${rate(bugs.perRunnerHour)}`,
     `- Reached so far: ${String(reached.targets)} of ${String(all.targets)} targets and ${String(reached.invariants)} of ${String(all.invariants)} invariants`,
+    `- A regular command followed ${String(all.faults - reached.unusedFaults.length - reached.faultsWithoutWork.length)} of ${String(all.faults)} fault actions across ${String(reached.faultPairs)} distinct pairs`,
+    `- Confirmed injections for ${String(reached.fired.length)} of ${String(all.faults - reached.unmonitored.length)} monitored fault actions. ${String(reached.unmonitored.length)} lack monitoring evidence.`,
+    ...faultGaps(
+      'Faults that fired without a confirmed sweep',
+      reached.unswept
+    ),
+    ...faultGaps('Reached faults that never fired', reached.notFired),
+    ...faultGaps('Monitored faults never reached', reached.unreached),
+    ...faultGaps('Unused faults', reached.unusedFaults),
+    ...faultGaps(
+      'Faults without a following command',
+      reached.faultsWithoutWork
+    ),
     reachedLine(reached.behaviours),
     comparisonLine(known.comparisons),
     ...efficiencyLines(known.efficiency),

@@ -1,21 +1,12 @@
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { unsafe } from '@platform/sql-shared/sql';
 import { checkAllClientsConverged } from './converge';
 import type { HarnessDomainPack } from './harness-domain-pack';
 import { exampleLocalSchema } from './local-schema';
 import { createHarnessMembershipChannels } from './membership-channels';
 import { exampleMutationRegistry, exampleQueryRegistry } from './registries';
 import { exampleResultRunners } from './result-runners';
+import { storageChange } from './storage-faults';
 import { exampleDefaultEntryChannel, exampleTopicMap } from './topic-map';
 import { NOTES_ALL_TOPIC } from './topics';
-
-async function tamperDomainRow(db: SqlClient): Promise<void> {
-  await db.run(
-    unsafe(
-      `UPDATE notes SET body = 'harness-tampered' WHERE deleted_at IS NULL LIMIT 1`
-    )
-  );
-}
 
 export const exampleDomainPack: HarnessDomainPack = {
   localSchema: exampleLocalSchema,
@@ -27,6 +18,10 @@ export const exampleDomainPack: HarnessDomainPack = {
   createPushChannels: createHarnessMembershipChannels,
   topicMap: exampleTopicMap,
   defaultEntryChannel: exampleDefaultEntryChannel,
-  tamperDomainRow,
+  tamperDomainRow: storageChange(
+    'notes',
+    "body = 'harness-tampered'",
+    "body IS NOT 'harness-tampered' AND id IN (SELECT id FROM notes WHERE deleted_at IS NULL LIMIT 1)"
+  ),
   fuzzDropTopic: NOTES_ALL_TOPIC,
 };

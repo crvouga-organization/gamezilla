@@ -1,8 +1,8 @@
 import { signInMethodsOffered } from '@platform/sign-in-inhouse-harness/email-link-reads';
 import { identityKey } from '@platform/sign-in-inhouse-harness/model';
 import { migrateAuthSchema } from '@platform/sign-in-inhouse-harness/nodes';
+import { AUTH_FAULTS } from '@platform/sign-in-inhouse-harness/oauth-faults';
 import { grantOf } from '@platform/sign-in-inhouse-harness/provider-grants';
-import type { ProviderFaults } from '@platform/sign-in-inhouse-harness/providers';
 import {
   accountAt,
   NO_PROVIDER_FAULTS,
@@ -42,9 +42,12 @@ import type { Notice, RequestTrouble } from './sign-in-trouble';
 import type { SignInWorld } from './sign-in-world';
 import { undertake } from './sign-in-world';
 
+export { AUTH_FAULTS };
+
 const CHANGING_A_SETTING_MS = 2_000;
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
+export const CLOCK_OFFSETS = [-DAY_MS, -20 * MINUTE_MS, 0, DAY_MS] as const;
 
 function sample<T>(arbitrary: (world: SignInWorld) => fc.Arbitrary<T>) {
   return (world: SignInWorld) => gen(arbitrary(world));
@@ -170,57 +173,6 @@ const whileHeld =
   (held: number, otherwise: number) =>
   ({ notices }: SignInWorld): number =>
     notices.holds() ? held : otherwise;
-
-export const AUTH_FAULTS: Readonly<
-  Record<string, { provider: OauthProviderId; patch: Partial<ProviderFaults> }>
-> = {
-  'google.token-500': {
-    provider: 'google',
-    patch: { tokenEndpoint: 'server_error' },
-  },
-  'google.invalid-client': {
-    provider: 'google',
-    patch: { tokenEndpoint: 'invalid_client' },
-  },
-  'google.userinfo-500': {
-    provider: 'google',
-    patch: { userinfoEndpoint: 'server_error' },
-  },
-  'google.userinfo-401': {
-    provider: 'google',
-    patch: { userinfoEndpoint: 'unauthorized' },
-  },
-  'google.deny': { provider: 'google', patch: { denyConsent: true } },
-  'google.no-refresh-token': {
-    provider: 'google',
-    patch: { withholdRefreshToken: true },
-  },
-  'apple.token-500': {
-    provider: 'apple',
-    patch: { tokenEndpoint: 'server_error' },
-  },
-  'apple.deny': { provider: 'apple', patch: { denyConsent: true } },
-  'apple.string-booleans': {
-    provider: 'apple',
-    patch: { stringBooleanClaims: true },
-  },
-  'apple.clock-ahead-2m': {
-    provider: 'apple',
-    patch: { idTokenClockSkewSeconds: 120 },
-  },
-  'apple.clock-ahead-10m': {
-    provider: 'apple',
-    patch: { idTokenClockSkewSeconds: 600 },
-  },
-  'apple.token-stale-2h': {
-    provider: 'apple',
-    patch: { idTokenClockSkewSeconds: -7200 },
-  },
-  'apple.unknown-key': {
-    provider: 'apple',
-    patch: { idTokenSignedWithUnknownKey: true },
-  },
-};
 
 function outsideAction<A>(
   name: string,
@@ -465,6 +417,7 @@ export const SIGN_IN_TROUBLE = [
       reopened.online = online;
       reopened.bearer = bearer;
       world.clients.set(id, reopened);
+      world.trouble.restarts++;
       world.trouble.unseen = true;
     },
   }),
@@ -478,7 +431,7 @@ export const SIGN_IN_TROUBLE = [
     sample: sample((world) =>
       fc.record({
         device: anyDevice(world),
-        aheadMs: fc.constantFrom(-DAY_MS, -20 * MINUTE_MS, 0, DAY_MS),
+        aheadMs: fc.constantFrom(...CLOCK_OFFSETS),
       })
     ),
     act: ({ devices }, { device, aheadMs }) => {

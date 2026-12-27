@@ -1,6 +1,7 @@
-import { assert } from '@platform/assert-shared/singleton';
 import type { Serve } from '@platform/sql-client-harness/server-trouble';
+import { createRequestTrouble } from '@platform/sql-client-harness/server-trouble';
 import type { Turnstile } from '@platform/sql-client-harness/turnstile';
+import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
 import type { Act } from './sign-in-record';
 import { NO_ACT } from './sign-in-record';
 
@@ -19,54 +20,27 @@ export type LinkTrouble = {
 
 export function createLinkTrouble(args: {
   readonly turnstile: Turnstile;
+  readonly faults: FaultRecorder;
+  readonly device: string;
   readonly struck: () => void;
 }): LinkTrouble {
-  const state: {
-    armed: RequestTrouble | null;
-    seen: number;
-    underWay: number;
-  } = { armed: null, seen: 0, underWay: 0 };
-  const strikes = (kind: RequestTrouble['kind']): boolean => {
-    const { armed, seen } = state;
-    if (armed === null || armed.kind !== kind || seen !== armed.at)
-      return false;
-    state.armed = null;
-    args.struck();
-    return true;
-  };
-  const send = async (
-    serve: Serve,
-    url: string,
-    init?: RequestInit
-  ): Promise<Response> => {
-    await args.turnstile.pause();
-    state.seen += 1;
-    if (strikes('never-arrives'))
-      throw new TypeError('the request never arrived');
-    const lost = strikes('answer-is-lost');
-    const answer = await serve(url, init);
-    if (lost) throw new TypeError('the answer was lost');
-    return answer;
-  };
+  const { send, ...requests } = createRequestTrouble({
+    ...args,
+    action: 'requestTrouble',
+  });
+  let underWay = 0;
   return {
+    ...requests,
     over: (serve) => async (url, init) => {
-      state.underWay += 1;
+      underWay += 1;
       try {
-        return await send(serve, url, init);
+        await args.turnstile.pause();
+        return await send(() => serve(url, init));
       } finally {
-        state.underWay -= 1;
+        underWay -= 1;
       }
     },
-    expect: (trouble) => {
-      assert.positiveInteger(trouble.at, 'requests are counted from one');
-      state.armed = trouble;
-      state.seen = 0;
-    },
-    calm: () => {
-      state.armed = null;
-    },
-    isExpected: () => state.armed !== null,
-    isBusy: () => state.underWay > 0,
+    isBusy: () => underWay > 0,
   };
 }
 
@@ -80,6 +54,7 @@ export type NoticeBox = {
   readonly over: (serve: Serve) => Serve;
   readonly concerning: (about: Act) => void;
   readonly sent: readonly Notice[];
+  readonly deliveries: () => number;
   readonly handled: ReadonlySet<Notice>;
   readonly waiting: Notice[];
   readonly hold: (held: boolean) => void;
@@ -91,6 +66,7 @@ const NOTICE_PATH = '/auth/apple/notifications';
 
 export function createNoticeBox(): NoticeBox {
   const sent: Notice[] = [];
+  let deliveries = 0;
   const handled = new Set<Notice>();
   const waiting: Notice[] = [];
   const state: { held: boolean; about: Act; server: Serve | null } = {
@@ -103,6 +79,7 @@ export function createNoticeBox(): NoticeBox {
     if (server === null) throw new Error('the server never started');
     if (!sent.includes(notice)) sent.push(notice);
     try {
+      deliveries++;
       const answer = await server(notice.url, notice.init);
       if (answer.ok) handled.add(notice);
       else waiting.push(notice);
@@ -125,6 +102,7 @@ export function createNoticeBox(): NoticeBox {
       state.about = about;
     },
     sent,
+    deliveries: () => deliveries,
     handled,
     waiting,
     hold: (held) => {

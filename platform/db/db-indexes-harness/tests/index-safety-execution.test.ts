@@ -6,9 +6,12 @@ import {
   resumeSafetyReconcile,
   runSafetyPlan,
   runSafetyReconcile,
+  selectBuildFault,
   selectSafetyFixture,
+  setRunBudget,
   setWriteInterruption,
 } from '@platform/db-indexes-harness/index-safety-system';
+import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
 import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
 import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
 import {
@@ -192,6 +195,64 @@ test('maintenance can replan after interruption and start a new cycle', async ()
       await replayScenario(INDEX_SAFETY_TARGET, first.scenario, null)
     )
   ).toBe(executionDigest(first));
+});
+
+test('every offered build outcome and persisted write boundary fires on replay', async () => {
+  for (const [fixture, count] of [
+    ['new build', 5],
+    ['mixed reconciliation', 10],
+  ] as const) {
+    await using script = await INDEX_SAFETY_TARGET.open(exampleSetup(fixture));
+    await script.apply(selectSafetyFixture, fixture);
+    await script.apply(runSafetyReconcile);
+    await script.apply(resumeSafetyReconcile);
+    const base = await script.finish();
+    expect(base.failure).toBeNull();
+    const report = await exploreFaults({
+      target: INDEX_SAFETY_TARGET,
+      base,
+      maxReplays: count,
+      expired: () => false,
+      limits: null,
+    });
+    expect(report.failures.map((o) => o.failure)).toEqual([]);
+    expect(report).toMatchObject({ candidates: count, fired: count });
+  }
+});
+
+test('a build fault waits for a funded build and fires only once', async () => {
+  await using script = await INDEX_SAFETY_TARGET.open(exampleSetup('delayed'));
+  await script.apply(selectBuildFault, 'crash invalid build');
+  await script.apply(runSafetyPlan);
+  await script.apply(setRunBudget, 1);
+  await script.apply(runSafetyReconcile);
+  await script.apply(setRunBudget, 60_000);
+  await script.apply(runSafetyReconcile);
+  await script.apply(resumeSafetyReconcile);
+  const result = await script.finish();
+  expect(result.failure).toBeNull();
+  const empty = { 'select-build-fault': [], 'set-write-interruption': [] };
+  for (const [i, entry] of result.timeline.entries()) {
+    if (i === 5)
+      expect(entry.sites?.[selectBuildFault.name]).toMatchObject([
+        { args: ['crash invalid build'], fired: true },
+      ]);
+    else expect(entry.sites).toEqual(empty);
+  }
+});
+
+test('planning and recovery never fire an armed write interruption', async () => {
+  await using script = await INDEX_SAFETY_TARGET.open(
+    exampleSetup('no writes')
+  );
+  await script.apply(selectSafetyFixture, 'mixed reconciliation');
+  await script.apply(setWriteInterruption, 5, true);
+  await script.apply(runSafetyPlan);
+  await script.apply(resumeSafetyReconcile);
+  const result = await script.finish();
+  expect(result.failure).toBeNull();
+  for (const { sites } of result.timeline)
+    expect(sites?.[setWriteInterruption.name]).toEqual([]);
 });
 
 test('a failed Then carries the replay from before recovery', async () => {

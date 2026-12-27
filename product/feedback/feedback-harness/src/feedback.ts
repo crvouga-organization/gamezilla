@@ -3,6 +3,7 @@ import { accessibleName } from '@platform/a11y-shared/accessible-name';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { MAX_RETRY_MS } from '@product/feedback-client/controller';
+import { DAILY_BUG_REPORT_LIMIT } from '@product/feedback-shared/bug-report';
 import {
   type ApplicationCondition,
   EXAMPLE_ACCOUNT,
@@ -243,6 +244,18 @@ export const teamReceivesAgain = defineAction({
     return world.alice.wait(MAX_RETRY_MS);
   },
 });
+
+export async function restoreDelivery({ app, alice }: World): Promise<void> {
+  const sent = alice.submitted().length;
+  if (!sent) return;
+  app.team.setReceiving(true);
+  app.phone.setOnline(true);
+  await app.settle();
+  await alice.wait(MAX_RETRY_MS);
+  const days = Math.floor((sent - 1) / DAILY_BUG_REPORT_LIMIT);
+  for (let day = 0; day < days; day++) await alice.wait(DAY_MS);
+}
+
 const deviceSendsAgain = defineAction({
   name: 'deviceSendsAgain',
   act: async (world: World) => {

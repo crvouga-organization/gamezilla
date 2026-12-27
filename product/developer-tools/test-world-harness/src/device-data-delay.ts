@@ -11,9 +11,13 @@ type Device = {
   delayMs: number;
   underWay: number;
   readonly waiting: Map<unknown, () => void>;
+  readonly observe: (delayMs: number) => void;
 };
 
+type RoundTrip = (clientId: string, delayMs: number) => void;
+
 export type HarnessDeviceDataDelays = {
+  readonly onRoundTrip: (listener: RoundTrip) => () => void;
   readonly set: (clientId: string, delayMs: number) => void;
   readonly suspend: (clientId: string) => () => void;
   readonly stop: () => void;
@@ -21,7 +25,7 @@ export type HarnessDeviceDataDelays = {
 };
 
 function roundTrip(
-  { delayMs, waiting }: Device,
+  { delayMs, waiting, observe }: Device,
   timers: Timers
 ): Promise<void> {
   if (delayMs === 0) return Promise.resolve();
@@ -31,6 +35,7 @@ function roundTrip(
       resolve();
     }, delayMs);
     waiting.set(timer, resolve);
+    observe(delayMs);
   });
 }
 
@@ -41,7 +46,10 @@ function slowClient(
 ): SqlClient {
   const inTurn = createTransactionChain();
   const ask = <T>(call: () => Promise<T>): Promise<T> => {
-    if (device.delayMs === 0 && device.underWay === 0) return call();
+    if (device.delayMs === 0 && device.underWay === 0) {
+      device.observe(0);
+      return call();
+    }
     device.underWay += 1;
     return inTurn(async () => {
       try {
@@ -74,10 +82,18 @@ export function createHarnessDeviceDataDelays(
   timers: Timers
 ): HarnessDeviceDataDelays {
   const devices = new Map<string, Device>();
+  const listeners = new Set<RoundTrip>();
   const deviceOf = (clientId: string): Device => {
     const known = devices.get(clientId);
     if (known !== undefined) return known;
-    const device: Device = { delayMs: 0, underWay: 0, waiting: new Map() };
+    const device: Device = {
+      delayMs: 0,
+      underWay: 0,
+      waiting: new Map(),
+      observe: (delayMs) => {
+        for (const listener of listeners) listener(clientId, delayMs);
+      },
+    };
     devices.set(clientId, device);
     return device;
   };
@@ -97,6 +113,10 @@ export function createHarnessDeviceDataDelays(
     device.waiting.clear();
   };
   return {
+    onRoundTrip(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     set,
     suspend: (clientId) => {
       const { delayMs } = deviceOf(clientId);

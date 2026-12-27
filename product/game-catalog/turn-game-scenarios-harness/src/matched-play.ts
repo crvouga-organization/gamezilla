@@ -11,7 +11,7 @@ import type { Playout, Verdict } from './referee';
 import { advance, legalAction } from './referee';
 
 export type MatchDoubt = {
-  readonly about: 'accepts' | 'shows' | 'refuses';
+  readonly about: 'accepts' | 'shows' | 'refuses' | 'revision';
   readonly claim: string;
   readonly evidence: string;
 };
@@ -20,23 +20,33 @@ export type Match<M> = {
   readonly playout: Playout<M>;
   readonly games: TurnGames;
   readonly doubts: MatchDoubt[];
+  readonly orders: Order[];
+  readonly play: typeof playMultiplayerMove;
   game: MultiplayerGame;
   tried: number;
+  retries: number;
   note: string;
 };
 
 const PEOPLE = { white: 'ann', black: 'bob', red: 'cat', blue: 'dan' } as const;
 const STRANGER = 'eve';
 
-export function newMatch<M>(playout: Playout<M>, games: TurnGames): Match<M> {
+export function newMatch<M>(
+  playout: Playout<M>,
+  games: TurnGames,
+  play = playMultiplayerMove
+): Match<M> {
   const sides = gameSides(playout.rules);
   const seated = (side: GameSide): string | null =>
     sides.includes(side) ? PEOPLE[side] : null;
   return {
     playout,
     games,
+    play,
+    orders: [],
     doubts: [],
     tried: 0,
+    retries: 0,
     note: 'open',
     game: {
       id: 'match',
@@ -79,11 +89,11 @@ type Reply =
   | { readonly kind: 'refused' | 'crashed'; readonly text: string };
 
 function send<M>(
-  { game, games, playout: { secret } }: Match<M>,
+  { game, games, play, playout: { secret } }: Match<M>,
   { person, proposal, revision }: Order
 ): Reply {
   try {
-    const moved = playMultiplayerMove(
+    const moved = play(
       game,
       {
         actorId: person,
@@ -153,15 +163,23 @@ export function going<M>({ playout, doubts }: Match<M>): boolean {
 
 export function playMatched<M>(match: Match<M>, action: string): void {
   const { playout, game } = match;
-  const reply = send(match, {
+  const order = {
     person: PEOPLE[playout.referee.turn(playout.model)],
     proposal: action,
     revision: game.revision,
-  });
+  };
+  const reply = send(match, order);
   const before = playout.position;
   advance(playout, action);
   if (reply.kind === 'played') {
+    match.orders.push(order);
     match.game = reply.game;
+    if (reply.game.revision !== match.orders.length)
+      match.doubts.push({
+        about: 'revision',
+        claim: 'the revision disagrees with the number of accepted moves',
+        evidence: `revision ${String(reply.game.revision)} after ${String(match.orders.length)} moves`,
+      });
     return compare(match);
   }
   match.doubts.push({
@@ -208,8 +226,25 @@ export function tryMatched<M>(match: Match<M>, pick: number): void {
   if (match.playout.over) match.tried += 1;
   match.note = 'nothing wrong to try';
   if (order === null) return;
+  expectRefusal(match, order);
+}
+
+export function retryMatched<M>(match: Match<M>, pick: number): void {
+  if (match.playout.over) match.tried += 1;
+  expectRefusal(match, chosen(match.orders, pick));
+  match.retries++;
+}
+
+function expectRefusal<M>(match: Match<M>, order: Order): void {
+  const before = JSON.stringify(match.game);
   const reply = send(match, order);
   match.note = reply.kind;
+  if (JSON.stringify(match.game) !== before)
+    match.doubts.push({
+      about: 'revision',
+      claim: 'a refused move changed the stored game',
+      evidence: `${JSON.stringify(order)} changed ${before} to ${JSON.stringify(match.game)}`,
+    });
   if (reply.kind !== 'refused')
     match.doubts.push({
       about: 'refuses',

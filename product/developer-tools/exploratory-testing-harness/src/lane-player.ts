@@ -3,6 +3,7 @@ import { test } from 'bun:test';
 import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { PlannedBatch } from '@platform/exploratory-testing-shared/exploratory-campaign';
+import { regressionStarts } from '@product/scenario-catalog-harness/catalog-files';
 import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
 import { refuseOutsideNetwork } from '@product/scenario-player-harness/outside-network';
 import { playerRequest } from '@product/scenario-player-harness/player-process';
@@ -66,6 +67,7 @@ async function explore(request: LaneRequest): Promise<void> {
       lane: request.lane,
       group: request.group.name,
       targets,
+      regressions: regressionStarts(request.group),
       candidates: request.rechecks ? input.candidates : [],
       input: { ...input, minutes: request.minutes },
       runtime: `bun ${Bun.version} ${process.platform}-${process.arch}`,

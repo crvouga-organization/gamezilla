@@ -143,8 +143,21 @@
       "gaps": {},
       "simulation": "The production reconcilers run sequentially on in-memory SQLite or emulated PostgreSQL with statement failures, lost connections and ambiguous commits.",
       "networks": [],
-      "actions": ["deploy", "read", "reconcile", "rollback", "write"],
-      "faults": [],
+      "actions": [
+        "deploy",
+        "dropReconcileConnection",
+        "failReconcileStatement",
+        "loseReconcileCommitAnswer",
+        "read",
+        "reconcile",
+        "rollback",
+        "write"
+      ],
+      "faults": [
+        "dropReconcileConnection",
+        "failReconcileStatement",
+        "loseReconcileCommitAnswer"
+      ],
       "invariants": [
         "reconcile.acknowledgedRowsSurvive",
         "reconcile.catalogOnlyGrows",
@@ -229,9 +242,11 @@
         "connectionBreaks",
         "databaseRestarts",
         "deposit",
+        "duplicateDeposit",
         "readPlainly",
         "readSnapshot",
         "reserve",
+        "reserveTogether",
         "sendAgain",
         "statementFails",
         "transfer"
@@ -241,6 +256,7 @@
         "commitIsRefused",
         "connectionBreaks",
         "databaseRestarts",
+        "duplicateDeposit",
         "sendAgain",
         "statementFails"
       ],
@@ -349,9 +365,9 @@
       "timing": "step",
       "severity": "medium",
       "evidence": "the error of the run",
-      "basis": "platform/db/specs/execution.feature",
+      "basis": "platform/db/specs/execution.feature and platform/db/db-indexes-postgres-harness/tests/reconcile-safety.contract.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "indexes.a-run-keeps-its-build-limit": {
       "contract": "One run builds at most as many indexes as its settings allow.",
@@ -445,9 +461,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error of the pass",
-      "basis": "platform/outbox/outbox-harness/tests/consumer-failure.test.ts",
+      "basis": "platform/outbox/outbox-harness/tests/consumer-failure.test.ts and platform/db/storage-scenarios-harness/tests/working-connections.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "outbox.an-effect-happens-once": {
       "contract": "What a consumer writes in the transaction of its delivery is there once per event, however often workers crash or take over.",
@@ -697,9 +713,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error of the start",
-      "basis": "platform/db/db-schema-harness/formal/assurance-case.json",
+      "basis": "platform/db/storage-scenarios-harness/tests/working-connections.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "transactions.a-failure-blocks-nothing": {
       "contract": "After the last fault every request is answered, and every server can commit again.",
@@ -721,9 +737,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the error that the caller got",
-      "basis": "platform/sql/sql-client-shared/src/interface.ts",
+      "basis": "platform/db/storage-scenarios-harness/tests/working-connections.test.ts",
       "needs": ["virtualTime"],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "transactions.a-rule-over-several-rows-holds": {
       "contract": "A rule that one transaction checks over several rows holds, although other servers change those rows at the same time.",
@@ -804,14 +820,16 @@
       "fault": "delayed-acknowledgement",
       "boundary": "server to PostgreSQL, after the commit",
       "level": "harsh",
-      "contract": "A TCP connection can break after PostgreSQL committed and before the server read the answer to COMMIT."
+      "contract": "A TCP connection can break after PostgreSQL committed and before the server read the answer to COMMIT.",
+      "appliesTo": ["storage/schema", "storage/transactions"]
     },
     {
       "action": "commitAnswerIsLost",
       "fault": "delayed-acknowledgement",
       "boundary": "worker to PostgreSQL, after the commit",
       "level": "harsh",
-      "contract": "A TCP connection can break after PostgreSQL committed and before the worker read the answer to COMMIT."
+      "contract": "A TCP connection can break after PostgreSQL committed and before the worker read the answer to COMMIT.",
+      "appliesTo": ["storage/outbox"]
     },
     {
       "action": "commitIsRefused",
@@ -825,28 +843,53 @@
       "fault": "disconnect",
       "boundary": "server to PostgreSQL, at any statement",
       "level": "harsh",
-      "contract": "A TCP connection to the database can break at any moment; PostgreSQL then rolls the open transaction back."
+      "contract": "A TCP connection to the database can break at any moment; PostgreSQL then rolls the open transaction back.",
+      "appliesTo": ["storage/transactions"]
     },
     {
       "action": "connectionBreaks",
       "fault": "disconnect",
       "boundary": "worker to PostgreSQL, at any statement",
       "level": "harsh",
-      "contract": "A worker can stop, or lose its connection, between two statements; PostgreSQL then rolls the open transaction back."
+      "contract": "A worker can stop, or lose its connection, between two statements; PostgreSQL then rolls the open transaction back.",
+      "appliesTo": ["storage/outbox"]
     },
     {
       "action": "databaseRestarts",
       "fault": "process-restart",
       "boundary": "the database process",
       "level": "harsh",
-      "contract": "After a crash PostgreSQL recovers what was committed and starts its usage statistics again from zero."
+      "contract": "After a crash PostgreSQL recovers what was committed and starts its usage statistics again from zero.",
+      "appliesTo": ["storage/indexes"]
     },
     {
       "action": "databaseRestarts",
       "fault": "process-restart",
       "boundary": "the database process, or the app on the device",
       "level": "harsh",
-      "contract": "A database process or an app can stop at any moment; what was committed is still there when it starts again."
+      "contract": "A database process or an app can stop at any moment; what was committed is still there when it starts again.",
+      "appliesTo": ["storage/outbox", "storage/schema", "storage/transactions"]
+    },
+    {
+      "action": "dropReconcileConnection",
+      "fault": "disconnect",
+      "boundary": "schema reconciliation",
+      "level": "ordinary",
+      "contract": "The connection can disappear before a statement completes."
+    },
+    {
+      "action": "duplicateDeposit",
+      "fault": "message-duplication",
+      "boundary": "device to two servers",
+      "level": "ordinary",
+      "contract": "Two servers can receive the same request before either commits it."
+    },
+    {
+      "action": "failReconcileStatement",
+      "fault": "transaction-failure",
+      "boundary": "schema reconciliation",
+      "level": "ordinary",
+      "contract": "A database can refuse a statement during reconciliation."
     },
     {
       "action": "indexBuildIsInterrupted",
@@ -854,6 +897,13 @@
       "boundary": "PostgreSQL, while it builds an index beside running writes",
       "level": "harsh",
       "contract": "PostgreSQL leaves an invalid index behind when a concurrent index build is cancelled or fails."
+    },
+    {
+      "action": "loseReconcileCommitAnswer",
+      "fault": "delayed-acknowledgement",
+      "boundary": "schema reconciliation",
+      "level": "ordinary",
+      "contract": "The database can commit without the caller receiving the answer."
     },
     {
       "action": "select-build-fault",
@@ -867,28 +917,32 @@
       "fault": "retry",
       "boundary": "device to server, over HTTP",
       "level": "ordinary",
-      "contract": "A device repeats a request whose answer it did not get, and any server can receive the repeat."
+      "contract": "A device repeats a request whose answer it did not get, and any server can receive the repeat.",
+      "appliesTo": ["storage/transactions"]
     },
     {
       "action": "sendAgain",
       "fault": "retry",
       "boundary": "device to server, over HTTP",
       "level": "ordinary",
-      "contract": "A device repeats a request whose answer it did not get, so the same event can be sent twice."
+      "contract": "A device repeats a request whose answer it did not get, so the same event can be sent twice.",
+      "appliesTo": ["storage/outbox"]
     },
     {
       "action": "serverCrashes",
       "fault": "process-restart",
       "boundary": "the server that changes the indexes, at any statement",
       "level": "harsh",
-      "contract": "A process can be stopped after any statement; what PostgreSQL committed until then stays, and the lease of the process stays until it expires."
+      "contract": "A process can be stopped after any statement; what PostgreSQL committed until then stays, and the lease of the process stays until it expires.",
+      "appliesTo": ["storage/indexes"]
     },
     {
       "action": "serverCrashes",
       "fault": "process-restart",
       "boundary": "the server that changes the schema, at any statement",
       "level": "harsh",
-      "contract": "A process that changes the schema can be stopped after any statement; PostgreSQL then rolls its open transaction back."
+      "contract": "A process that changes the schema can be stopped after any statement; PostgreSQL then rolls its open transaction back.",
+      "appliesTo": ["storage/schema"]
     },
     {
       "action": "set-write-interruption",

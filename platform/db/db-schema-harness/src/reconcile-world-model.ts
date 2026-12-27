@@ -26,6 +26,7 @@ export type Outcome = {
   readonly fault: Fault;
   readonly failed: boolean;
   readonly committed: boolean;
+  readonly commits: number;
   readonly before: CatalogFacts;
   readonly after: CatalogFacts;
   readonly statements: readonly string[];

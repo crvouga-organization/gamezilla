@@ -1,4 +1,8 @@
 import { present } from '@platform/assert-shared/present';
+import {
+  combineFaults,
+  directFaults,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import type { Run } from '@platform/test-runtime-shared/run-types';
 import {
@@ -10,9 +14,13 @@ import {
   restoreActorConnection,
   restoreNetwork,
 } from '@product/test-world-harness/actions';
-import type { ProductHarness } from '@product/test-world-harness/harness';
+import {
+  type ProductHarness,
+  productExtra,
+} from '@product/test-world-harness/harness';
+import { HARNESS_ROOM_HOST_ID } from '@product/test-world-harness/server-nodes';
 import type { Device } from './cast';
-import { DEVICES } from './cast';
+import { DEVICES, isDevice } from './cast';
 import type { JourneyCommand } from './commands';
 import { defineCommand, perform } from './commands';
 import { reopenApp } from './device-commands';
@@ -25,13 +33,18 @@ const RECOVERED_WITHIN_MS = 20_000;
 const SENT_AGAIN_WITHIN_MS = 75_000;
 const SERVER_LOST_FOR_MS = 15_000;
 const OUTAGES_AT_ONCE = 2;
-const ANY_REQUEST = '/api/*';
+const API = '/api/';
+const ANY_REQUEST = `${API}*`;
 const CHANGES = '/api/mutations';
 
 type OutageSpec = FaultSpec & {
   readonly name: string;
   readonly kind: OutageKind;
-  readonly begin: (s: ProductHarness, device: Device) => Promise<void>;
+  readonly begin: (
+    s: ProductHarness,
+    device: Device,
+    fired: () => void
+  ) => Promise<void>;
   readonly lift: (s: ProductHarness, device: Device) => Promise<void>;
 };
 
@@ -72,9 +85,12 @@ const OUTAGES: readonly OutageSpec[] = [
     boundary: 'device and API',
     level: 'ordinary',
     contract: 'The API answers 503 for a while before a request takes effect.',
-    begin: (s, device) => {
+    begin: (s, device, fired) => {
       const { requests } = s.harness.loadBalancer;
-      requests.set(device, 'POST', ANY_REQUEST, 'fail');
+      requests.set(device, 'POST', ANY_REQUEST, {
+        outcome: 'fail',
+        applied: fired,
+      });
       return Promise.resolve();
     },
     lift: (s, device) => {
@@ -91,8 +107,11 @@ const OUTAGES: readonly OutageSpec[] = [
     level: 'ordinary',
     contract:
       'A change sent over a slow connection arrives late, perhaps after the app gave up on it and sent it again.',
-    begin: (s, device) => {
-      s.harness.loadBalancer.requests.set(device, 'POST', CHANGES, 'hold');
+    begin: (s, device, fired) => {
+      s.harness.loadBalancer.requests.set(device, 'POST', CHANGES, {
+        outcome: 'hold',
+        applied: fired,
+      });
       return Promise.resolve();
     },
     lift: (s, device) => {
@@ -108,10 +127,10 @@ const OUTAGES: readonly OutageSpec[] = [
     level: 'ordinary',
     contract:
       'A change takes effect on the server and its answer never arrives, so the app sends it again.',
-    begin: (s, device) => {
+    begin: (s, device, fired) => {
       s.harness.net
         .holdHttp(device, CHANGES, { admitted: true })
-        .acceptWithoutAnswer();
+        .acceptWithoutAnswer(fired);
       return Promise.resolve();
     },
     lift: (s, device) => {
@@ -155,6 +174,14 @@ const HOLDS_UP_REQUESTS: ReadonlySet<OutageKind> = new Set<OutageKind>([
   'answers get lost',
 ]);
 
+function outageOptions(world: JourneyWorld): [Device][] {
+  if (world.outages.size >= OUTAGES_AT_ONCE) return [];
+  return DEVICES.filter(
+    (device) =>
+      world.model.devices[device].app === 'open' && !isDisturbed(world, device)
+  ).map((device): [Device] => [device]);
+}
+
 function outageCommand({
   name,
   kind,
@@ -164,14 +191,7 @@ function outageCommand({
   return defineCommand<[Device]>({
     name,
     leadsTo: ['connectionRecovers'],
-    options: (world) =>
-      world.outages.size >= OUTAGES_AT_ONCE
-        ? []
-        : DEVICES.filter(
-            (device) =>
-              world.model.devices[device].app === 'open' &&
-              !isDisturbed(world, device)
-          ).map((device): [Device] => [device]),
+    options: outageOptions,
     act: async (s, world, device) => {
       world.outages.set(`${kind} on ${device}`, {
         device,
@@ -179,7 +199,7 @@ function outageCommand({
         lift: () => lift(s, device),
       });
       if (HOLDS_UP_REQUESTS.has(kind)) bePatient(world, SENT_AGAIN_WITHIN_MS);
-      await begin(s, device);
+      await begin(s, device, () => world.faults.visit(name, [device], true));
     },
   });
 }
@@ -258,6 +278,93 @@ export const APP_FAULTS: Readonly<Record<string, FaultSpec>> = {
       'One of two servers goes away for a release. It finishes what it was answering, and the next request reaches the other, which remembers none of it.',
   },
 };
+
+function connectionFaults(s: ProductHarness) {
+  const choices = outageOptions(worldOf(s));
+  const simulated = productExtra(s).ui.kind !== 'bun-webview';
+  const servers = s.harness.serverIds();
+  const offline = (device: Device) =>
+    s.actors.get(device)?.network.isOffline() ??
+    servers.every((server) => s.harness.net.isPartitioned(server, device));
+  const cut = (device: Device) =>
+    s.harness.net.isPartitioned(HARNESS_ROOM_HOST_ID, device);
+  return {
+    loseConnection: {
+      choices: choices.filter(([device]) => !offline(device)),
+      evidence: DEVICES.filter(offline).join(','),
+    },
+    loseRoomConnection: {
+      choices: simulated ? choices.filter(([device]) => !cut(device)) : [],
+      evidence: DEVICES.filter(cut).join(','),
+    },
+    loseServer: {
+      choices: simulated && servers.length > 1,
+      evidence: servers.length,
+    },
+  };
+}
+
+function watchRequests(s: ProductHarness, world: JourneyWorld) {
+  const available = new Set(outageOptions(world).map(([device]) => device));
+  return s.harness.loadBalancer.onRoute(({ from, to, method, path }) => {
+    if (
+      to === null ||
+      method !== 'POST' ||
+      !isDevice(from) ||
+      !available.has(from)
+    )
+      return;
+    if (path.startsWith(API)) world.faults.visit('requestsFail', [from], false);
+    if (path === CHANGES) {
+      world.faults.visit('requestsWait', [from], false);
+      world.faults.visit('answersGetLost', [from], false);
+    }
+  });
+}
+
+function watchPhones(s: ProductHarness, world: JourneyWorld) {
+  const alreadySlow = new Set(world.slowPhones);
+  return s.harness.onDeviceData((id, delayMs) => {
+    if (!isDevice(id)) return;
+    for (const { name, answersAfterMs } of SLOW_PHONES) {
+      if (delayMs === answersAfterMs && world.slowPhones.has(id))
+        world.faults.visit(name, [id], true);
+      else if (delayMs === 0 && !alreadySlow.has(id))
+        world.faults.visit(name, [id], false);
+    }
+  });
+}
+
+export function watchOutages(names: readonly string[]) {
+  const deferred = names.filter(
+    (name) =>
+      SLOW_PHONES.some((phone) => phone.name === name) ||
+      OUTAGES.some(
+        (outage) => outage.name === name && HOLDS_UP_REQUESTS.has(outage.kind)
+      )
+  );
+  return combineFaults<ProductHarness>(
+    directFaults((s) =>
+      Object.fromEntries(
+        Object.entries(connectionFaults(s)).filter(([name]) =>
+          names.includes(name)
+        )
+      )
+    ),
+    (s) => {
+      const world = worldOf(s);
+      const finish = world.faults.watch(...deferred);
+      if (productExtra(s).ui.kind === 'bun-webview') return finish;
+      const stopRequests = watchRequests(s, world);
+      const stopPhones = watchPhones(s, world);
+      return () => {
+        stopRequests();
+        stopPhones();
+        return finish();
+      };
+    }
+  );
+}
 
 export type Look = (s: ProductHarness) => Promise<Survey>;
 

@@ -114,3 +114,44 @@ describe('the report about what exploratory testing achieves', () => {
     expect(empty).not.toMatch(/undefined|NaN|Infinity/);
   });
 });
+
+test('the report distinguishes missing faults from faults with no following work', () => {
+  const targets = FACTS.targets.map((target) => ({
+    ...target,
+    actions: ['pay', 'lost', 'crash', 'full'],
+    faults: ['lost', 'crash', 'full'],
+  }));
+  const summary = reported({
+    targets,
+    state: state(RECENT_GENERATIONS, {
+      coverage: {
+        'services/purse': {
+          'watch:crash': [1, 20],
+          'site:crash': [1, 20],
+          'watch:lost': [1, 20],
+          'site:lost': [1, 20],
+          'fired:lost': [1, 20],
+          'act:crash': [1, 20],
+          'act:lost': [1, 20],
+          'pair:lost>pay': [8, 20],
+          'pair:crash>lost': [1, 20],
+          'pair:crash>elapse': [1, 20],
+        },
+      },
+    }),
+  });
+  expect(summary).toContain('1 of 3 fault actions across 1 distinct pairs');
+  expect(summary).toContain(
+    'Confirmed injections for 1 of 2 monitored fault actions'
+  );
+  expect(summary).toContain(
+    'Reached faults that never fired include services/purse crash'
+  );
+  expect(summary).toContain(
+    'Faults that fired without a confirmed sweep include services/purse lost'
+  );
+  expect(summary).toContain('Unused faults include services/purse full');
+  expect(summary).toContain(
+    'Faults without a following command include services/purse crash'
+  );
+});

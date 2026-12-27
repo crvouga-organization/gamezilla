@@ -88,7 +88,12 @@
         "product/play/game-puzzle-shared",
         "product/game-catalog/puzzle-models-harness"
       ],
-      "mechanisms": ["model-based", "invariant", "differential"],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Only the rules of the puzzle and the history of the attempt run. Accounts, publication and storage are left out.",
@@ -96,13 +101,14 @@
       "actions": [
         "followHints",
         "followSolution",
+        "openIncompleteSave",
         "redo",
         "reopen",
         "startAgain",
         "undo",
         "wander"
       ],
-      "faults": [],
+      "faults": ["openIncompleteSave"],
       "invariants": [
         "numberlink.actions-follow-the-rules-of-the-puzzle",
         "numberlink.is-complete-exactly-when-the-rules-say",
@@ -110,6 +116,7 @@
         "puzzle.counts-moves-and-hints-truly",
         "puzzle.every-reached-position-is-valid",
         "puzzle.hints-lead-to-the-solution",
+        "puzzle.incomplete-history-is-refused",
         "puzzle.refused-commands-change-nothing",
         "puzzle.reopening-keeps-the-attempt",
         "puzzle.same-actions-give-the-same-position",
@@ -150,7 +157,12 @@
         "product/play/game-puzzle-shared",
         "product/game-catalog/puzzle-models-harness"
       ],
-      "mechanisms": ["model-based", "invariant", "differential"],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Only the rules of the puzzle and the history of the attempt run. Accounts, publication and storage are left out.",
@@ -158,18 +170,20 @@
       "actions": [
         "followHints",
         "followSolution",
+        "openIncompleteSave",
         "redo",
         "reopen",
         "startAgain",
         "undo",
         "wander"
       ],
-      "faults": [],
+      "faults": ["openIncompleteSave"],
       "invariants": [
         "puzzle.a-new-action-replaces-the-redo-choice",
         "puzzle.counts-moves-and-hints-truly",
         "puzzle.every-reached-position-is-valid",
         "puzzle.hints-lead-to-the-solution",
+        "puzzle.incomplete-history-is-refused",
         "puzzle.refused-commands-change-nothing",
         "puzzle.reopening-keeps-the-attempt",
         "puzzle.same-actions-give-the-same-position",
@@ -278,7 +292,12 @@
         "product/play/game-puzzle-shared",
         "product/game-catalog/puzzle-models-harness"
       ],
-      "mechanisms": ["model-based", "invariant", "differential"],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "differential",
+        "fault-injection"
+      ],
       "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "Only the rules of the puzzle and the history of the attempt run. Accounts, publication and storage are left out.",
@@ -286,18 +305,20 @@
       "actions": [
         "followHints",
         "followSolution",
+        "openIncompleteSave",
         "redo",
         "reopen",
         "startAgain",
         "undo",
         "wander"
       ],
-      "faults": [],
+      "faults": ["openIncompleteSave"],
       "invariants": [
         "puzzle.a-new-action-replaces-the-redo-choice",
         "puzzle.counts-moves-and-hints-truly",
         "puzzle.every-reached-position-is-valid",
         "puzzle.hints-lead-to-the-solution",
+        "puzzle.incomplete-history-is-refused",
         "puzzle.refused-commands-change-nothing",
         "puzzle.reopening-keeps-the-attempt",
         "puzzle.same-actions-give-the-same-position",
@@ -373,9 +394,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the answers and both results",
-      "basis": "product/play/game-puzzle-shared/src/rate-puzzle-attempt-mutation.ts: a solved puzzle is checked again from its answers",
+      "basis": "product/game-catalog/puzzle-scenarios-harness/tests/chess-answers.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "numberlink.actions-follow-the-rules-of-the-puzzle": {
       "contract": "An action is accepted exactly when the rules allow it, leads to the position they give, and is otherwise refused with the rule it breaks.",
@@ -505,9 +526,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and both numbers",
-      "basis": "product/games/sokoban/specs/move-and-push.feature: every move counts one move; the move target of a puzzle",
+      "basis": "product/game-catalog/puzzle-scenarios-harness/tests/kept-actions.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "puzzle.every-reached-position-is-valid": {
       "contract": "Every position reached by accepted actions is a valid one.",
@@ -517,9 +538,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and the position",
-      "basis": "product/play/game-puzzle-shared/src/attempt-library.ts: a kept position is checked again whenever it is opened",
+      "basis": "product/game-catalog/puzzle-scenarios-harness/tests/kept-actions.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "puzzle.hints-lead-to-the-solution": {
       "contract": "While a puzzle can be solved there is a hint, it can be played, and the hints finish the puzzle.",
@@ -529,9 +550,21 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position and the hint",
-      "basis": "product/play/specs/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved",
+      "basis": "product/game-catalog/puzzle-scenarios-harness/tests/kept-actions.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
+    },
+    "puzzle.incomplete-history-is-refused": {
+      "contract": "A truncated attempt or one missing the current position or a required keyframe cannot be reopened.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one attempt at one puzzle",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the incomplete history that was accepted",
+      "basis": "product/play/game-puzzle-shared/tests/attempt-history-compaction.property.test.ts",
+      "needs": [],
+      "trust": "proven"
     },
     "puzzle.kept-work-is-private-and-readable": {
       "contract": "Each device keeps only its owner’s drafts and play records, saved positions can be reopened, and playtests earn no ordinary progress.",
@@ -577,9 +610,9 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the actions and both positions",
-      "basis": "platform/turn-game/turn-game-shared/src/game-puzzle-packs.ts: a record of actions is replayed to prove a solution",
+      "basis": "product/game-catalog/puzzle-scenarios-harness/tests/kept-actions.test.ts",
       "needs": [],
-      "trust": "provisional"
+      "trust": "proven"
     },
     "puzzle.the-known-solution-completes-the-puzzle": {
       "contract": "The solution bundled with a puzzle can be played and completes it.",
@@ -781,6 +814,13 @@
       "boundary": "device to sync server",
       "level": "ordinary",
       "contract": "A device can lose connectivity while keeping local drafts and positions."
+    },
+    {
+      "action": "openIncompleteSave",
+      "fault": "partial-completion",
+      "boundary": "saved puzzle history to attempt decoder",
+      "level": "harsh",
+      "contract": "A partial save can lose the end of the record or a required position."
     },
     {
       "action": "reopenContentDevice",

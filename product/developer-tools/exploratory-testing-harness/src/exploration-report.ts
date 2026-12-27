@@ -19,6 +19,15 @@ const TARGET_REPORT = z.object({
   idle: AMOUNT,
   virtualMs: AMOUNT,
   elapsedMs: AMOUNT,
+  faultSearch: z
+    .object({
+      candidates: AMOUNT,
+      explored: AMOUNT,
+      skipped: AMOUNT,
+      fired: AMOUNT,
+      unconfirmed: AMOUNT,
+    })
+    .optional(),
   schedules: AMOUNT,
   independentSchedules: AMOUNT,
   determinismAudits: AMOUNT,

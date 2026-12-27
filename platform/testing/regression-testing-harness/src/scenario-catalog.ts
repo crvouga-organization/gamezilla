@@ -1,6 +1,5 @@
 import { scenarioId } from '@platform/deterministic-scenario-shared/scenario';
 import type {
-  FaultSpec,
   GapsByFidelity,
   InvariantSpec,
   ScenarioTarget,
@@ -41,6 +40,7 @@ type CatalogedInvariant = {
 };
 
 type CatalogedFault = {
+  readonly appliesTo?: readonly string[] | undefined;
   readonly action: string;
   readonly fault: string;
   readonly boundary: string;
@@ -120,19 +120,39 @@ function describeInvariant({
 function describeFaults(
   targets: readonly ScenarioTarget[]
 ): readonly CatalogedFault[] {
-  const known = new Map<string, CatalogedFault>();
-  const specs = targets.flatMap(({ actions }) =>
-    actions.flatMap(({ name, fault }): readonly [string, FaultSpec][] =>
-      fault === null ? [] : [[name, fault]]
-    )
-  );
-  for (const [action, { fault, boundary, level, contract }] of specs) {
-    const entry = { action, fault, boundary, level, contract };
-    known.set(JSON.stringify(entry), entry);
+  const known = new Map<string, { entry: CatalogedFault; ids: string[] }>();
+  for (const { id, actions } of targets) {
+    for (const { name: action, fault: spec } of actions) {
+      if (spec === null) continue;
+      const { fault, boundary, level, contract } = spec;
+      const entry = { action, fault, boundary, level, contract };
+      const key = JSON.stringify(entry);
+      const group = known.get(key);
+      if (group === undefined) known.set(key, { entry, ids: [id] });
+      else group.ids.push(id);
+    }
   }
+  const variants = Map.groupBy(known.values(), ({ entry }) => entry.action);
   return [...known]
     .toSorted(([left], [right]) => (left < right ? -1 : 1))
-    .map(([, entry]) => entry);
+    .map(([, { entry, ids }]) =>
+      variants.get(entry.action)?.length === 1
+        ? entry
+        : { ...entry, appliesTo: ids.sort() }
+    );
+}
+
+export function faultsFor(
+  id: string,
+  names: readonly string[],
+  faults: readonly CatalogedFault[]
+): readonly CatalogedFault[] {
+  const variants = Map.groupBy(faults, ({ action }) => action);
+  return faults.filter(
+    ({ action, appliesTo }) =>
+      names.includes(action) &&
+      (appliesTo?.includes(id) ?? variants.get(action)?.length === 1)
+  );
 }
 
 export function catalogedRegressions(
@@ -189,8 +209,7 @@ export function catalogConflicts(
       same.length > 1 ? [`${id} names ${String(same.length)} targets`] : []
     ),
     ...[...claims].flatMap(([id, same]) =>
-      new Set(same.map(([, { contract, timing }]) => `${timing} ${contract}`))
-        .size > 1
+      new Set(same.map(([, claim]) => JSON.stringify(claim))).size > 1
         ? [`invariant ${id} means different things on different targets`]
         : []
     ),

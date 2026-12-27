@@ -212,6 +212,24 @@ const SOKOBAN: readonly Mistake[] = [
     forgetsThePlace,
   ],
   [
+    'silently starts over on an incomplete save',
+    'puzzle.incomplete-history-is-refused',
+    desk(({ reopen }) => ({
+      reopen: (text) =>
+        reopen(text) ?? { cursor: 0, entries: [{ action: null, state: '' }] },
+    })),
+  ],
+  [
+    'forgets hints when reopening an attempt',
+    'puzzle.counts-moves-and-hints-truly',
+    desk(({ reopen }) => ({
+      reopen: (text) => {
+        const history = reopen(text);
+        return history === null ? null : { ...history, hintsUsed: 0 };
+      },
+    })),
+  ],
+  [
     'forgets the last action when it is checked again',
     'puzzle.same-actions-give-the-same-position',
     replaysAllButTheLast,
@@ -252,6 +270,21 @@ const SOKOBAN: readonly Mistake[] = [
     saysTheWrongReason,
   ],
   ['gives no hints', 'puzzle.hints-lead-to-the-solution', givesNoHints],
+  [
+    'suggests an impossible action',
+    'puzzle.hints-lead-to-the-solution',
+    content(() => ({ hint: () => 'invalid' })),
+  ],
+  [
+    'counts every move twice',
+    'puzzle.counts-moves-and-hints-truly',
+    content(({ moveTarget }) => ({
+      moveTarget: (definition, state) => {
+        const target = moveTarget?.(definition, state) ?? null;
+        return target === null ? null : { ...target, moves: target.moves * 2 };
+      },
+    })),
+  ],
   [
     'forgets the hints it gave',
     'puzzle.counts-moves-and-hints-truly',

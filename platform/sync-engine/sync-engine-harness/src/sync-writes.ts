@@ -51,7 +51,6 @@ type WriteRecord = {
 
 export type SyncWorld = SyncHarness & {
   readonly record: WriteRecord;
-  readonly stopped: WeakSet<object>;
 };
 
 export function openRecord(): WriteRecord {
@@ -164,10 +163,12 @@ type Damage = 'corruptQueuedArgs' | 'flipDomainRow';
 
 function devicesTampered(
   world: SyncWorld,
-  { action, args }: TimelineEntry
+  { action, args, sites }: TimelineEntry
 ): readonly string[] {
   const [device] = args;
-  return action === 'tamperLocalStorage' && typeof device === 'string'
+  return action === 'tamperLocalStorage' &&
+    typeof device === 'string' &&
+    sites?.[action]?.some((site) => site.fired)
     ? [device, ...peerClientIdsSharingRawDb(world.clients, device)]
     : [];
 }

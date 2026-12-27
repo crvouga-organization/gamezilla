@@ -33,6 +33,7 @@ export type InputQueue = {
   server: QueueServer;
   accepted: AcceptedInputs;
   sent: number;
+  duplicates: number;
   note: string;
 };
 
@@ -81,6 +82,7 @@ export function openInputQueue(
     server: open(),
     accepted: { limits: { room, lead }, inputs: [], now: 0 },
     sent: 0,
+    duplicates: 0,
     note: 'open',
   };
 }
@@ -218,6 +220,17 @@ const run = defineAction<InputQueue, [number]>({
   },
 });
 
+const duplicateInput = defineAction<InputQueue, [number]>({
+  name: 'duplicateInput',
+  enabled: (queue) => going(queue) && queue.accepted.inputs.length > 0,
+  sample: () => (rng) => [anyPick(rng)],
+  act: (queue, pick) => {
+    offer(queue, chosen(queue.accepted.inputs, pick));
+    queue.duplicates++;
+    compareWithTheRules(queue);
+  },
+});
+
 const startAgain = defineAction<InputQueue>({
   name: 'startAgain',
   enabled: going,
@@ -240,4 +253,10 @@ const startAgain = defineAction<InputQueue>({
   },
 });
 
-export const QUEUE_ACTIONS = [send, sendImpossible, run, startAgain] as const;
+export const QUEUE_ACTIONS = [
+  send,
+  sendImpossible,
+  run,
+  duplicateInput,
+  startAgain,
+] as const;

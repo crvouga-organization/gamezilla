@@ -1,4 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  combineFaults,
+  directFaults,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import {
   corruptHarnessOpfsStore,
@@ -22,7 +26,7 @@ import {
 } from './ownership';
 import { readToyRow, readToyRows, writeToyRow } from './toy-kv';
 import type { SqlClientWebBackend, SqlClientWebSurface } from './types';
-import { boardOf, requireStore } from './types';
+import { boardOf, HARNESS_DB_NAME, requireBroker, requireStore } from './types';
 
 function range(n: number): number[] {
   assert.inRange(
@@ -262,6 +266,14 @@ export const SQL_CLIENT_WEB_TARGET = systemTarget<SqlClientWebSurface>({
   simulation:
     'Tabs use the real broker and owner runtime with simulated browser storage or an in-memory SQLite database.',
   system: sqlClientWeb,
+  watchFaults: combineFaults<SqlClientWebSurface>(
+    directFaults(({ board }) => {
+      const connected = requireBroker(board).getSlot(HARNESS_DB_NAME)?.portIds;
+      const choices = Array.from(connected ?? [], (id) => [id]);
+      return { killTab: { choices, evidence: choices.length } };
+    }),
+    ({ board }) => board.faults.watch('fillPool', 'corruptStore')
+  ),
   invariants: [
     {
       id: 'sql-client.in-sync',

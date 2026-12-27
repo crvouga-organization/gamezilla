@@ -4,6 +4,10 @@ import type { HarnessOpfsStore } from '@platform/sql-client-sqlite-web-shared/ha
 import { createHarnessOpfsSqlOwner } from '@platform/sql-client-sqlite-web-shared/harness-opfs-sql-owner';
 import { createMemorySqlOwner } from '@platform/sql-client-sqlite-web-shared/memory-sql-owner';
 import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
+import {
+  isSqlOwnerCapacityError,
+  isSqlOwnerWipeWorthyError,
+} from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import type { SqlClientWebState } from './types';
 import { HARNESS_DB_NAME, requireStore } from './types';
 
@@ -58,6 +62,32 @@ function memoryBackedOwner(store: HarnessOpfsStore, logger: Logger): SqlOwner {
   };
 }
 
+function needsAnotherHandle({ paths, capacity }: HarnessOpfsStore): boolean {
+  return !paths.has(HARNESS_DB_NAME) && paths.size >= capacity;
+}
+
+async function openOpfs(
+  state: SqlClientWebState,
+  owner: SqlOwner
+): Promise<SqlClient> {
+  const store = requireStore(state);
+  const full = needsAnotherHandle(store);
+  const { faults } = state;
+  if (faults.count('openOpfs') === 1 && !store.corrupt) {
+    faults.visit('corruptStore', [], false);
+    if (!full) faults.visit('fillPool', [], false);
+  }
+  try {
+    return await owner.open();
+  } catch (error: unknown) {
+    if (store.corrupt && isSqlOwnerWipeWorthyError(error))
+      faults.visit('corruptStore', [], true);
+    else if (full && store.capacity > 0 && isSqlOwnerCapacityError(error))
+      faults.visit('fillPool', [], true);
+    throw error;
+  }
+}
+
 export function createTabOwner(
   state: SqlClientWebState,
   logger: Logger
@@ -68,7 +98,10 @@ export function createTabOwner(
       ? memoryBackedOwner(store, logger)
       : createHarnessOpfsSqlOwner({ dbName: HARNESS_DB_NAME, store, logger });
   return {
-    open: () => inner.open(),
+    open: () =>
+      state.backend === 'emulates-sqlite'
+        ? inner.open()
+        : openOpfs(state, inner),
     close: () => inner.close(),
     release: () => inner.release(),
     resetStore: async () => {

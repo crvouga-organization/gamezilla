@@ -1,4 +1,26 @@
 {
+  "withoutFaults": {
+    "games/chess/puzzle": {
+      "excluded": "The line judge compares moves locally. Its tests plant scoring and continuation errors. The chess board target handles late events and refusals.",
+      "checkedBy": "product/game-catalog/puzzle-scenarios-harness/tests/solver-defects.test.ts"
+    },
+    "games/numberlink/drawing": {
+      "excluded": "This target applies strokes directly to the board. The puzzle target exercises incomplete saved attempts and the library target covers storage.",
+      "checkedBy": "product/games/numberlink/numberlink-harness/tests/numberlink-refused-stroke.test.ts"
+    },
+    "games/numberlink/solvers": {
+      "excluded": "Generated boards go directly into a pure solver. Independent search and planted solver errors check the answers.",
+      "checkedBy": "product/game-catalog/puzzle-scenarios-harness/tests/solver-defects.test.ts"
+    },
+    "games/sokoban/solvers": {
+      "excluded": "Generated boards exercise pure search and hint calculations. The workspace target covers device failures.",
+      "checkedBy": "product/game-catalog/puzzle-scenarios-harness/tests/solver-defects.test.ts"
+    },
+    "games/word-tiles/challenges": {
+      "excluded": "Challenge scoring runs over supplied deals and a local lexicon. The table and puzzle targets cover retries, restarts and incomplete saves.",
+      "checkedBy": "product/games/word-tiles/word-tiles-harness/tests/feature-replay.test.ts"
+    }
+  },
   "rules": {
     "product/games/chess/chess-companion-shared": {
       "excluded": "Gives advice about a position. Advice has no single right answer to compare with, and no rule of play depends on it.",
@@ -153,8 +175,8 @@
       ]
     },
     "product/games/chess/chess-board-shared": {
-      "excluded": "Draws a board inside one page. It crosses no boundary, so no fault of the outside world can reach it.",
-      "checkedBy": "product/games/chess/chess-board-harness/tests/move-emission.contract.test.tsx"
+      "exploredBy": ["games/chess/board"],
+      "faults": ["lifecycle-race", "failed-request"]
     },
     "platform/room/collab-shared": {
       "excluded": "Pure functions that turn an event log into a list for display. They cross no boundary and keep no state.",
@@ -165,11 +187,13 @@
       "faults": ["process-restart", "partial-completion", "persistence-failure"]
     },
     "platform/db/db-schema-shared": {
-      "exploredBy": ["storage/schema"],
+      "exploredBy": ["storage/schema", "storage/reconcile"],
       "faults": [
         "process-restart",
         "delayed-acknowledgement",
-        "partial-completion"
+        "partial-completion",
+        "transaction-failure",
+        "disconnect"
       ]
     },
     "platform/std/response-rules-shared": {
@@ -230,6 +254,7 @@
       "exploredBy": [
         "services/room",
         "services/space-rooms",
+        "services/space-membership",
         "services/live-games"
       ],
       "faults": [
@@ -244,8 +269,14 @@
       ]
     },
     "platform/secrets/secure-storage-shared": {
-      "excluded": "Keeps one value in the key store of a phone. The store exists only on a device; its order of reads and writes is tested against the in-memory one.",
-      "checkedBy": "platform/secrets/secure-storage-shared/tests/storage-ordering.test.ts"
+      "exploredBy": ["browser-device/kept-values"],
+      "faults": [
+        "memory-loss",
+        "resource-exhaustion",
+        "process-restart",
+        "lifecycle-race",
+        "latency"
+      ]
     },
     "platform/sql/sql-client-shared": {
       "exploredBy": [
@@ -255,6 +286,7 @@
       ],
       "faults": [
         "retry",
+        "message-duplication",
         "delayed-acknowledgement",
         "transaction-failure",
         "disconnect",

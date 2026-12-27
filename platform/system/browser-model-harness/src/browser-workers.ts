@@ -81,11 +81,9 @@ export function workerConstructorFor(browser: Browser, page: BrowserThread) {
     outside.onmessage = (event) => worker.onmessage?.(event);
     outside.start();
     if (isSpinning(browser)) return worker;
-    const isBroken = troubles.failingWorkers > 0;
-    if (isBroken) troubles.failingWorkers -= 1;
-    const program = isBroken ? undefined : programs.worker(String(url));
+    const program = programs.worker(String(url));
     thread.later(() => {
-      if (program === undefined) {
+      if (program === undefined || troubles.databaseLoad.fails()) {
         page.later(() => worker.onerror?.(LOAD_ERROR));
         thread.end();
         return;
@@ -136,15 +134,13 @@ function launch(
     broken: [],
     scope: null,
   };
-  const isBroken = troubles.failingSharedWorkers > 0;
-  if (isBroken) troubles.failingSharedWorkers -= 1;
-  const program = isBroken ? undefined : programs.sharedWorker(url);
+  const program = programs.sharedWorker(url);
   running.set(key, worker);
   thread.onEnd(() => {
     if (running.get(key) === worker) running.delete(key);
   });
   thread.later(() => {
-    if (program === undefined) {
+    if (program === undefined || troubles.sharedLoad.fails()) {
       for (const tell of worker.broken) tell();
       thread.end();
     } else

@@ -8,6 +8,8 @@ import {
   GameSessionProgressed,
   GameSessionsChanged,
 } from '@product/game-session-shared/game-session-commands';
+import { GameSessionHandShown } from '@product/game-session-shared/game-session-hands';
+import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import { currentGame, PEOPLE } from '../src/table';
 import type { TableFault } from '../src/table-room';
@@ -68,49 +70,55 @@ const LISTS_TWICE: TableFault = {
   },
 };
 
-const KEEPS_THE_TURN: TableFault = {
-  decide: (decide) => (state, context, command) => {
-    const result = decide(state, context, command);
-    const undoing =
-      ChangeGameSession.is(command) &&
-      command.payload.operation === 'approveUndo';
-    if (!result.ok || !undoing) return result;
-    const { turn } = currentGame(state);
-    return {
-      ...result,
-      events: result.events.map((event) =>
-        GameSessionsChanged.is(event)
-          ? GameSessionsChanged({
-              ...event.payload,
-              games: {
-                ...event.payload.games,
-                current:
-                  event.payload.games.current === null
-                    ? null
-                    : { ...event.payload.games.current, turn },
-              },
-            })
-          : event
-      ),
-    };
-  },
-};
+function wrongUndo(
+  change: (restored: GameSession, previous: GameSession) => GameSession
+): TableFault {
+  return {
+    decide: (decide) => (state, context, command) => {
+      const result = decide(state, context, command);
+      const undoing =
+        ChangeGameSession.is(command) &&
+        command.payload.operation === 'approveUndo';
+      if (!result.ok || !undoing) return result;
+      const previous = currentGame(state);
+      return {
+        ...result,
+        events: result.events.map((event) =>
+          GameSessionsChanged.is(event)
+            ? GameSessionsChanged({
+                ...event.payload,
+                games: {
+                  ...event.payload.games,
+                  current:
+                    event.payload.games.current === null
+                      ? null
+                      : change(event.payload.games.current, previous),
+                },
+              })
+            : event
+        ),
+      };
+    },
+  };
+}
 
-const SURPRISES_THE_DEVICE: TableFault = {
-  decide: (decide) => (state, context, command) =>
-    decide(
-      state,
-      context,
-      !context.authority && ChangeGameSession.is(command) && isMove(command)
-        ? ChangeGameSession({
-            ...command.payload,
-            operation: 'move',
-            uci: '3',
-            ply: currentGame(state).moves.length,
-          })
-        : command
-    ),
-};
+function devicePlays(uci: string): TableFault {
+  return {
+    decide: (decide) => (state, context, command) =>
+      decide(
+        state,
+        context,
+        !context.authority && ChangeGameSession.is(command) && isMove(command)
+          ? ChangeGameSession({
+              ...command.payload,
+              operation: 'move',
+              uci,
+              ply: currentGame(state).moves.length,
+            })
+          : command
+      ),
+  };
+}
 
 function isAgreement(command: Message): boolean {
   return ChangeGameSession.is(command) && command.payload.operation === 'agree';
@@ -133,7 +141,10 @@ function rules(change: (rules: GameRules) => Partial<GameRules>): TableFault {
   return { rules: (correct) => ({ ...correct, ...change(correct) }) };
 }
 
-function forgetful(correct: GameRules): Partial<GameRules> {
+function forgetful(
+  correct: GameRules,
+  changeWinner = false
+): Partial<GameRules> {
   const asked = new Map<string, number>();
   return {
     play: (position, action, history, actions) => {
@@ -141,9 +152,10 @@ function forgetful(correct: GameRules): Partial<GameRules> {
       const times = (asked.get(question) ?? 0) + 1;
       asked.set(question, times);
       const played = correct.play(position, action, history, actions);
-      return played === null || times < 3
-        ? played
-        : { ...played, label: `${played.label}?` };
+      if (played === null || times < 3) return played;
+      if (changeWinner)
+        return played.winner === null ? played : { ...played, winner: 'draw' };
+      return { ...played, label: `${played.label}?` };
     },
   };
 }
@@ -158,6 +170,24 @@ type Known = readonly [
 const LONG_POSITION = 12;
 
 const KNOWN: readonly Known[] = [
+  [
+    'loses a private hand during delivery',
+    'game.players-see-their-current-hand',
+    {
+      decide: (decide) => (state, context, command) => {
+        const result = decide(state, context, command);
+        return result.ok
+          ? {
+              ...result,
+              events: result.events.filter(
+                (event) => !GameSessionHandShown.is(event)
+              ),
+            }
+          : result;
+      },
+    },
+    gameNamed('hearts'),
+  ],
   ['lets anyone move', 'game.only-the-side-to-move-plays', ANYONE_MOVES],
   [
     'accepts a misspelled action',
@@ -218,6 +248,11 @@ const KNOWN: readonly Known[] = [
     rules(forgetful),
   ],
   [
+    'calls a win a draw when asked again',
+    'game.same-history-same-answer',
+    rules((correct) => forgetful(correct, true)),
+  ],
+  [
     'lets anyone agree to a draw',
     'game.draw-offers-follow-the-rules',
     ANYONE_AGREES,
@@ -241,12 +276,25 @@ const KNOWN: readonly Known[] = [
   [
     'shows another move on the device',
     'game.prediction-equals-authority',
-    SURPRISES_THE_DEVICE,
+    devicePlays('3'),
+  ],
+  [
+    'refuses a legal move on the device',
+    'game.prediction-equals-authority',
+    devicePlays('7'),
   ],
   [
     'keeps the turn when a move is taken back',
     'game.undo-restores-the-position',
-    KEEPS_THE_TURN,
+    wrongUndo((restored, previous) => ({ ...restored, turn: previous.turn })),
+  ],
+  [
+    'rewrites a retained move label on undo',
+    'game.undo-restores-the-position',
+    wrongUndo((restored) => ({
+      ...restored,
+      moves: restored.moves.map((move) => ({ ...move, san: '?' })),
+    })),
   ],
   [
     'sends every secret to everyone',
