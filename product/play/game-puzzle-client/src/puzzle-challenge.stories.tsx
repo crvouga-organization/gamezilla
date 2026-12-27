@@ -2,10 +2,8 @@ import type { Kv } from '@platform/kv-shared/interface';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { StoryTables } from './content-story-engine.example';
-import { STORY_ME } from './content-story-engine.example';
 import type { PuzzleChallengeMode } from './puzzle-challenge';
 import { PuzzleChallengeScreen } from './puzzle-challenge-screen';
-import { PuzzleChallenge } from './puzzle-challenge-view';
 import {
   brokenKv,
   createStorySolver,
@@ -17,6 +15,7 @@ import {
 
 type PuzzleChallengeStoryProps = {
   readonly mode: PuzzleChallengeMode;
+  readonly role?: 'host' | 'guest';
   readonly tables: StoryTables;
   readonly kv?: (() => Kv) | undefined;
   readonly onExit: () => void;
@@ -24,35 +23,19 @@ type PuzzleChallengeStoryProps = {
 
 const solver = createStorySolver();
 
-function PuzzleChallengeStory(props: PuzzleChallengeStoryProps) {
-  return (
-    <StoryPuzzleModes
-      tables={props.tables}
-      kv={props.kv}
-      client={{ Board: solver.Board }}
-    >
-      {() => (
-        <PuzzleChallenge
-          mode={props.mode}
-          owner={STORY_ME}
-          onExit={props.onExit}
-        />
-      )}
-    </StoryPuzzleModes>
-  );
-}
-
 const meta = {
   id: 'screens-puzzle-challenges',
   title: 'Screens/Space/Puzzle Challenges',
-  component: PuzzleChallenge,
+  component: PuzzleChallengeScreen,
   render: (args) => (
-    <PuzzleChallengeStory
-      mode={args.mode}
+    <StoryPuzzleModes
+      role={args.role}
       tables={args.tables}
       kv={args.kv}
-      onExit={args.onExit}
-    />
+      client={{ Board: solver.Board }}
+    >
+      {() => <PuzzleChallengeScreen mode={args.mode} onExit={args.onExit} />}
+    </StoryPuzzleModes>
   ),
   parameters: {
     appRouter: true,
@@ -81,11 +64,7 @@ function pageOf(canvasElement: HTMLElement): Page {
 export const FirstSprint: Story = {};
 
 export const Spectator: Story = {
-  render: (args) => (
-    <StoryPuzzleModes role="guest">
-      {() => <PuzzleChallengeScreen mode={args.mode} onExit={args.onExit} />}
-    </StoryPuzzleModes>
-  ),
+  args: { role: 'guest' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('Waiting for the host')).toBeVisible();
