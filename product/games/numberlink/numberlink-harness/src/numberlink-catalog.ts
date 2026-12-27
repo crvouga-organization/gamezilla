@@ -238,7 +238,7 @@ export const openNewPack = defineAction({
 });
 
 async function openDaily(s: ContentHarness, view: View, label: string) {
-  await click(s, view, 'game-choice-puzzle-library');
+  await click(s, view, 'game-choice-puzzle-daily');
   await waitForContent(
     s,
     async () =>

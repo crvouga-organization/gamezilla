@@ -1,28 +1,22 @@
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { canonicalJson } from '@platform/sync-engine-shared/canonical';
+import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
 import type {
   QueryContract,
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
-import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { confirmSnapshots } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
 import type {
   PostQueries,
   SyncQueryResponse,
 } from '@platform/sync-engine-wire-client/query-wire-response';
-import {
-  askedFor,
-  isHttpNetworkError,
-  markFirstOnNetworkError,
-  markSweepFirst,
-  mustAskAgain,
-} from './first-answers';
-import { saveStamps, stampScopesConfirmed } from './last-synced';
 import type { MergeApplierDeps } from './merge';
-import { applyFullMerge, applyResultSnapshot, denyScope } from './merge';
+import { denyScope } from './merge';
+import { applyMergeBatch } from './merge-batch';
 import { isOptimisticPeerCacheKnownEmpty } from './optimistic-peer-rows';
 import { postQueryBatch } from './post-query-batch';
 import { type Held, readHeld, readHeldOf } from './scope-progress';
@@ -38,8 +32,16 @@ import {
   currentScopeVersion,
   type PendingEntry,
 } from './subscription-pending';
-
-const PERIOD_RETRY_MS = 1000;
+import {
+  type AnswerBatch,
+  answerOf,
+  askedFor,
+  createAnswerBatch,
+  isHttpNetworkError,
+  markFirstOnNetworkError,
+  markSweepFirst,
+  type Settlement,
+} from './sweep-answers';
 
 export type SweepEntry = PendingEntry;
 
@@ -76,17 +78,11 @@ function contractOf(
   return ctx.queryRegistry?.[entry.spec.name];
 }
 
-type Settlement = {
-  readonly isCurrent: () => boolean;
-  readonly heldWhenAsked?: Held | undefined;
-  readonly keepHeldRows?: boolean;
-};
-
 async function settleDenied(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
   settlement: Settlement
-): Promise<boolean> {
+): Promise<void> {
   const contract = contractOf(ctx, entry);
   const kind =
     contract !== undefined && isResultQuery(contract) ? 'result' : 'entities';
@@ -100,7 +96,6 @@ async function settleDenied(
     markSweepFirst(entry);
     ctx.onScopeSettled?.(entry.scope);
   }
-  return false;
 }
 
 type DeferredNotModified = {
@@ -191,123 +186,27 @@ async function flushConfirmedNotModified(
   }
 }
 
-async function fitsContract(
-  contract: Extract<QueryContract, { readonly maxBytes: number }>,
-  value: unknown
-): Promise<boolean> {
-  const parsed = await parseStandardSchema(contract.result, value);
-  const size = new TextEncoder().encode(canonicalJson(value)).byteLength;
-  return parsed.ok && size <= contract.maxBytes;
-}
-
-async function settleResultSnapshot(
+async function settleRefusal(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
-  response: Extract<SyncQueryResponse, { status: 'ok'; result: unknown }>,
+  response: Exclude<SyncQueryResponse, { status: 'not_modified' | 'ok' }>,
   settlement: Settlement
-): Promise<boolean> {
-  const contract = ctx.queryRegistry?.[entry.spec.name];
-  if (contract === undefined || !isResultQuery(contract)) {
-    ctx.activity.fail(entry.scope, 'invalid');
-    return false;
-  }
-  if ((entry.spec.period ?? null) !== response.result.period) {
-    ctx.onQueryNotice?.(entry.scope, {
-      code: 'period_mismatch',
-      retryAfterMs: PERIOD_RETRY_MS,
-    });
-    return false;
-  }
-  if (!(await fitsContract(contract, response.result.value))) {
-    ctx.activity.fail(entry.scope, 'invalid');
-    markSweepFirst(entry);
-    return false;
-  }
-  if (!settlement.isCurrent()) return false;
-  const outcome = await applyResultSnapshot(ctx.getMergeDeps(), {
-    scopeHash: entry.scope,
-    queryName: entry.spec.name,
-    retention: contract.retention,
-    checkpoint: response.checkpoint,
-    heldWhenAsked: settlement.heldWhenAsked,
-    hash: response.hash,
-    result: response.result,
-    isCurrent: settlement.isCurrent,
-    pinned: ctx.pinnedScopes,
-    limits: ctx.retention,
-  });
-  if (!settlement.isCurrent()) return false;
-  if (mustAskAgain(ctx, entry, outcome, settlement)) return false;
-  if (outcome === 'applied') {
-    ctx.recordSources(entry.scope, response.result.sources);
-    ctx.activity.succeeded(entry.scope);
-  }
-  markSweepFirst(entry);
-  ctx.onSynced();
-  ctx.onScopeSettled?.(entry.scope);
-  return outcome === 'applied';
-}
-
-async function settleEntitySnapshot(
-  ctx: SubscriptionSweepContext,
-  entry: SweepEntry,
-  response: Extract<SyncQueryResponse, { status: 'ok'; tables: unknown }>,
-  settlement: Settlement
-): Promise<boolean> {
-  let rebasedPending = false;
-  const outcome = await applyFullMerge(ctx.getMergeDeps(), {
-    scopeHash: entry.scope,
-    queryName: entry.spec.name,
-    checkpoint: response.checkpoint,
-    heldWhenAsked: settlement.heldWhenAsked,
-    ...(settlement.keepHeldRows === true ? { keepHeldRows: true } : {}),
-    hash: response.hash,
-    stamp: response.stamp,
-    tables: response.tables,
-    isCurrent: settlement.isCurrent,
-    onRebasedPending: () => {
-      rebasedPending = true;
-    },
-  });
-  if (!settlement.isCurrent()) return false;
-  if (mustAskAgain(ctx, entry, outcome, settlement)) return false;
-  ctx.activity.succeeded(entry.scope);
-  markSweepFirst(entry);
-  ctx.onSynced();
-  ctx.onScopeSettled?.(entry.scope);
-  return (
-    outcome === 'applied' &&
-    !rebasedPending &&
-    isOptimisticPeerCacheKnownEmpty(ctx.db)
-  );
-}
-
-async function handleNonNotModifiedResponse(
-  ctx: SubscriptionSweepContext,
-  entry: SweepEntry,
-  response: Exclude<SyncQueryResponse, { status: 'not_modified' }>,
-  settlement: Settlement
-): Promise<boolean> {
+): Promise<void> {
   if (response.status === 'retry_later') {
     ctx.onQueryNotice?.(entry.scope, {
       code: response.code,
       retryAfterMs: response.retryAfterMs,
     });
-    return false;
+    return;
   }
   ctx.onQueryNotice?.(entry.scope, null);
   if (response.status === 'denied') {
-    if (ctx.rereadIfReadBeforeAck?.(entry.scope) === true) return false;
-    return settleDenied(ctx, entry, settlement);
+    if (ctx.rereadIfReadBeforeAck?.(entry.scope) === true) return;
+    await settleDenied(ctx, entry, settlement);
+    return;
   }
-  if (response.status === 'unsupported') {
-    ctx.activity.fail(entry.scope, 'incompatible');
-    markSweepFirst(entry);
-    return false;
-  }
-  if ('result' in response)
-    return settleResultSnapshot(ctx, entry, response, settlement);
-  return settleEntitySnapshot(ctx, entry, response, settlement);
+  ctx.activity.fail(entry.scope, 'incompatible');
+  markSweepFirst(entry);
 }
 
 type HealOutcome = 'none' | 'clean' | 'dirty';
@@ -341,10 +240,17 @@ async function refetchInFull(
   ]);
   if (full === undefined || full.status !== 'ok' || !settlement.isCurrent())
     return 'none';
-  const clean =
-    'result' in full
-      ? await settleResultSnapshot(ctx, entry, full, asked)
-      : await settleEntitySnapshot(ctx, entry, full, asked);
+  const answer = await answerOf(ctx, entry, full, asked);
+  let clean = false;
+  if (answer !== null)
+    await applyMergeBatch(ctx.getMergeDeps(), [
+      {
+        work: answer.work,
+        settle: (outcome) => {
+          clean = answer.settle(outcome);
+        },
+      },
+    ]);
   return clean ? 'clean' : 'dirty';
 }
 
@@ -362,8 +268,9 @@ async function applyEntryResponse(input: {
   readonly response: SyncQueryResponse;
   readonly deferred: DeferredNotModified[];
   readonly newlyClean: CleanCandidate[];
+  readonly answers: AnswerBatch;
 }): Promise<void> {
-  const { args, entry, response, deferred, newlyClean } = input;
+  const { args, entry, response, deferred, newlyClean, answers } = input;
   const capturedGen = args.gens.get(entry.scope);
   if (capturedGen !== entry.generation) return;
   if (!args.ctx.isRunning() || entry.stopped) return;
@@ -375,6 +282,20 @@ async function applyEntryResponse(input: {
       !entry.stopped,
   };
   args.ctx.onAnswered?.(entry.scope, response);
+  if (response.status === 'ok') {
+    args.ctx.onQueryNotice?.(entry.scope, null);
+    const answer = await answerOf(args.ctx, entry, response, settlement);
+    if (answer === null) return;
+    await answers.add({
+      work: answer.work,
+      settle: (outcome) => {
+        if (answer.settle(outcome))
+          recordClean(args.ctx, newlyClean, entry.scope);
+      },
+    });
+    return;
+  }
+  await answers.save();
   if (response.status === 'not_modified') {
     await collectNotModified({
       args,
@@ -386,8 +307,7 @@ async function applyEntryResponse(input: {
     });
     return;
   }
-  if (await handleNonNotModifiedResponse(args.ctx, entry, response, settlement))
-    recordClean(args.ctx, newlyClean, entry.scope);
+  await settleRefusal(args.ctx, entry, response, settlement);
 }
 
 export async function applySweepResponses(args: {
@@ -408,10 +328,22 @@ export async function applySweepResponses(args: {
   }
   const newlyClean: CleanCandidate[] = [];
   const deferred: DeferredNotModified[] = [];
-  for (const [i, entry] of args.active.entries()) {
-    const response = args.responses[i];
-    if (response !== undefined)
-      await applyEntryResponse({ args, entry, response, deferred, newlyClean });
+  const answers = createAnswerBatch(args.ctx);
+  try {
+    for (const [i, entry] of args.active.entries()) {
+      const response = args.responses[i];
+      if (response !== undefined)
+        await applyEntryResponse({
+          args,
+          entry,
+          response,
+          deferred,
+          newlyClean,
+          answers,
+        });
+    }
+  } finally {
+    await answers.save();
   }
   await flushConfirmedNotModified(args.ctx, deferred, newlyClean, {
     startScopeVersions: args.startScopeVersions,
@@ -498,4 +430,65 @@ export async function runSubscriptionSweep(
     }
     throw error;
   }
+}
+
+export async function stampScopesConfirmed(
+  db: SqlTx,
+  scopeHashes: readonly string[],
+  now: Date
+): Promise<void> {
+  if (scopeHashes.length === 0) return;
+  const nowIso = now.toISOString();
+  await runSqlChunks(scopeHashes, 900, async (chunk) => {
+    await db.run(sql`
+      UPDATE sync_engine_scope_meta
+      SET last_active_at = ${nowIso}
+      WHERE scope_hash IN (${join(chunk)})
+        AND deleted_at IS NULL
+    `);
+  });
+  await confirmSnapshots(db, scopeHashes, nowIso);
+}
+
+export async function saveStamps(
+  db: SqlTx,
+  stamps: readonly { readonly scope: string; readonly stamp: string }[]
+): Promise<void> {
+  await runSqlChunks(stamps, 300, async (chunk) => {
+    const cases = chunk.map(
+      (item) => sql`WHEN ${item.scope} THEN ${item.stamp}`
+    );
+    await db.run(sql`
+      UPDATE sync_engine_scope_meta
+      SET last_stamp = CASE scope_hash ${join(cases, ' ')} END
+      WHERE scope_hash IN (${join(chunk.map((item) => item.scope))})
+        AND deleted_at IS NULL
+    `);
+  });
+}
+
+export async function readLastSyncedAtMs(
+  db: Pick<SqlClient, 'query'>
+): Promise<number | null> {
+  const rows = await db.query(sql<{ readonly at: string | null }>`
+    SELECT MAX(last_active_at) AS "at"
+    FROM sync_engine_scope_meta
+    WHERE deleted_at IS NULL
+  `);
+  const at = rows[0]?.at ?? null;
+  if (at === null) return null;
+  const ms = Date.parse(at);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+export async function seedLastSyncedAt(args: {
+  readonly db: Pick<SqlClient, 'query'>;
+  readonly known: () => number | null;
+  readonly apply: (lastSyncedAtMs: number) => void;
+}): Promise<void> {
+  const stored = await readLastSyncedAtMs(args.db).catch(() => null);
+  if (stored === null) return;
+  const known = args.known();
+  if (known !== null && known >= stored) return;
+  args.apply(stored);
 }

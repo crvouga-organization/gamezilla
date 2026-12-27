@@ -51,16 +51,22 @@ export class Assert {
     this.abort(message, context);
   }
 
-  fail(message: string, context?: Record<string, unknown>): never {
-    this.abort(message, context);
+  fail(message: string, context?: Record<string, unknown>): never;
+  fail(message: string, context?: Record<string, unknown>): void {
+    if (this.errorMode !== 'noop') this.abort(message, context);
   }
 
   never(
     value: never,
     message: string,
     context?: Record<string, unknown>
-  ): never {
-    this.abort(message, { ...context, value });
+  ): never;
+  never(
+    value: never,
+    message: string,
+    context?: Record<string, unknown>
+  ): void {
+    if (this.errorMode !== 'noop') this.abort(message, { ...context, value });
   }
 
   enum<T extends string>(

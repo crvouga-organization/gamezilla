@@ -13,6 +13,7 @@ import {
 } from '@platform/observability-server/metrics-aggregate-handler';
 import {
   EXPERIENCE_TARGET_METRIC,
+  RESIZE_CADENCE_METRIC,
   SERVICE_TARGET_METRIC,
 } from '@platform/observability-shared/experience-metrics';
 import {
@@ -140,7 +141,11 @@ test('a promise first counted after every device and speed series is still sent,
   const { start, stored, sent, warned } = harness();
   const first = start();
   for (const service of ['web', 'server']) {
-    for (const contract of [EXPERIENCE_TARGET_METRIC, SYNC_TARGET_METRIC])
+    for (const contract of [
+      EXPERIENCE_TARGET_METRIC,
+      RESIZE_CADENCE_METRIC,
+      SYNC_TARGET_METRIC,
+    ])
       await first.ingest(payload(service, contract, everySeries(contract)));
   }
   await first.ingest(payload('server', SERVICE_TARGET_METRIC, [lateNotice]));

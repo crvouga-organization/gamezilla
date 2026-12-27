@@ -1,5 +1,9 @@
 // @io-wall-ok timers
 
+import {
+  beginPostPaintFrame,
+  tryClaimPostPaintTurn,
+} from '@platform/clock-client/post-paint-turn';
 import { whenForegroundIdle } from '@platform/clock-shared/foreground-work';
 import type { Timers } from '@platform/clock-shared/types';
 
@@ -9,6 +13,43 @@ type FrameRequester = {
 };
 
 const PAINT_FALLBACK_MS = 50;
+const POST_PAINT_RETRY_LIMIT = 120;
+
+function delayTurn(timers: Timers): Promise<void> {
+  return new Promise((resolve) => {
+    timers.setTimeout(() => resolve(), 0);
+  });
+}
+
+function paintOnce(
+  timers: Timers,
+  frame: FrameRequester,
+  onFrame: () => void
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    let done = false;
+    let fallback: unknown;
+    const finish = (painted: boolean): void => {
+      if (done) return;
+      done = true;
+      timers.clearTimeout(fallback);
+      resolve(painted);
+    };
+    fallback = timers.setTimeout(() => finish(false), PAINT_FALLBACK_MS);
+    frame.request(() => {
+      onFrame();
+      finish(true);
+    });
+  });
+}
+
+export async function behindNextPaint(
+  timers: Timers,
+  frame: FrameRequester
+): Promise<void> {
+  await paintOnce(timers, frame, () => undefined);
+  await delayTurn(timers);
+}
 
 type PaintTurnState = {
   tail: Promise<void>;
@@ -30,22 +71,21 @@ function paintTurnState(timers: Timers): PaintTurnState {
   return created;
 }
 
-function waitForPaint(timers: Timers, frame: FrameRequester): Promise<void> {
-  return new Promise((resolve) => {
-    let done = false;
-    let fallback: unknown;
-    const finish = (painted: boolean): void => {
-      if (done) return;
-      done = true;
-      timers.clearTimeout(fallback);
-      timers.setTimeout(() => {
-        if (painted) frame.beforePostPaint?.();
-        resolve();
-      }, 0);
-    };
-    fallback = timers.setTimeout(() => finish(false), PAINT_FALLBACK_MS);
-    frame.request(() => finish(true));
-  });
+async function waitForPaint(
+  timers: Timers,
+  frame: FrameRequester
+): Promise<void> {
+  for (let attempt = 0; attempt < POST_PAINT_RETRY_LIMIT; attempt += 1) {
+    const painted = await paintOnce(timers, frame, () =>
+      beginPostPaintFrame(frame, timers)
+    );
+    await delayTurn(timers);
+    if (!painted) return;
+    if (!tryClaimPostPaintTurn(frame, timers)) continue;
+    frame.beforePostPaint?.();
+    return;
+  }
+  frame.beforePostPaint?.();
 }
 
 function startPaintTurn(

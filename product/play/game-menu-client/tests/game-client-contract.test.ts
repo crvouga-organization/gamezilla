@@ -79,8 +79,71 @@ test("a game's settings are rows it declares; the menu offers them last", () => 
     SHARED_GAME_SCREEN.vsBot,
     SHARED_GAME_SCREEN.tournaments,
     SHARED_GAME_SCREEN.puzzleFeedHome,
+    SHARED_GAME_SCREEN.puzzleSprint,
+    SHARED_GAME_SCREEN.puzzleSurvival,
     SHARED_GAME_SCREEN.historyHome,
     SHARED_GAME_SCREEN.settings,
+  ]);
+});
+
+test('only games with a puzzle feed offer Feed, Sprint and Survival as peer choices', () => {
+  const game: GameClient = {
+    ...parts,
+    shared: withPuzzles,
+    puzzleFeed: puzzleFeedPart,
+  };
+  const screens = (game: GameClient) =>
+    gameChoices(game, () => false).map((choice) => choice.screen);
+  expect(screens(game)).toEqual([
+    'puzzle',
+    'puzzle-sprint',
+    'puzzle-survival',
+    'stats',
+  ]);
+  expect(screens(client)).toEqual([]);
+});
+
+test('only a game with a daily schedule offers Daily Puzzle, once beside its puzzle modes', () => {
+  const daily = [{ firstNumber: 1, puzzleIds: ['race/one', 'race/two'] }];
+  const feed: GameClient = {
+    ...parts,
+    shared: defineGame({
+      rules,
+      turnAutomation,
+      capabilities: {
+        history,
+        puzzles: {
+          ...present(withPuzzles.turnGame.capabilities.puzzles, 'puzzles'),
+          daily,
+        },
+      },
+    }),
+    puzzleFeed: puzzleFeedPart,
+  };
+  const packs: GameClient = {
+    title: parts.title,
+    caption: parts.caption,
+    subtitle: parts.subtitle,
+    shared: defineGame({
+      id: 'race-puzzle',
+      puzzlePacks: { ...content, daily },
+    }),
+    puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
+  };
+  const screens = (game: GameClient) =>
+    gameChoices(game, () => false).map((choice) => choice.screen);
+  expect(screens(feed)).toEqual([
+    'puzzle',
+    'puzzle-daily',
+    'puzzle-sprint',
+    'puzzle-survival',
+    'stats',
+  ]);
+  expect(screens(packs)).toEqual([
+    'puzzle-library',
+    'puzzle-build',
+    'puzzle-daily',
+    'puzzle-history',
   ]);
 });
 

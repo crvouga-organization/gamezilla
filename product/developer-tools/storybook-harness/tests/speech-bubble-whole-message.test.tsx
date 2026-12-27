@@ -51,6 +51,22 @@ test('words a fixed-height bubble cuts short can be opened and read in full', ()
   expect(words.parentElement?.className).not.toContain('absolute');
 });
 
+// regression: speech-bubble-cut-restyles-the-session
+test('finding words cut short shows the toggle without adding or removing an element', () => {
+  const view = renderUi(
+    () => <SpeakingAvatar message={WRONG_MOVE} numberOfLines={1} fixedHeight />,
+    { width: 390, height: 844 }
+  );
+  const words = screen.getByText(WRONG_MOVE);
+  const elements = [...view.container.querySelectorAll('*')];
+  layOut(words, 72);
+  expect(screen.getByRole('button', WHOLE)).toBeVisible();
+  expect([...view.container.querySelectorAll('*')]).toEqual(elements);
+  layOut(words, 24);
+  expect(screen.queryByRole('button')).toBeNull();
+  expect([...view.container.querySelectorAll('*')]).toEqual(elements);
+});
+
 test('words that fit a fixed-height bubble offer nothing to open', () => {
   renderUi(
     () => <SpeakingAvatar message="Your move." numberOfLines={1} fixedHeight />,

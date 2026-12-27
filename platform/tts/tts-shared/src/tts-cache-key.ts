@@ -35,6 +35,10 @@ function canonicalJson(input: TtsCacheKeyInput): string {
   return JSON.stringify(ordered);
 }
 
+export function ttsCacheScope(input: Omit<TtsCacheKeyInput, 'text'>): string {
+  return canonicalJson({ ...input, text: '' });
+}
+
 function bytesToHex(bytes: Uint8Array): string {
   let hex = '';
   for (const byte of bytes) {

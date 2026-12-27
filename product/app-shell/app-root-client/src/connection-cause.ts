@@ -23,6 +23,10 @@ export function resolveConnectionCause(args: {
   return 'unreachable';
 }
 
+export function causeBeforeAsking(cause: ConnectionCause): ConnectionCause {
+  return cause === 'checking' ? 'connected' : cause;
+}
+
 export function connectionStateOf(cause: ConnectionCause): ConnectionState {
   if (cause === 'connected') return 'connected';
   if (cause === 'checking') return 'checking';

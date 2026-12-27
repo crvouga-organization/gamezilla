@@ -8,29 +8,24 @@ import {
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   deniedSnapshotWrite,
-  entitySnapshotWrite,
   readSnapshotRow,
   type SnapshotKind,
   upsertSnapshot,
 } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import {
-  type EntityTables,
   isPackedTables,
-  type MergeTables,
   tableCounts,
   unpackTables,
 } from '@platform/sync-engine-wire-client/query-wire-response';
-import type { MutationRegistrySource } from './framework-options';
-import {
-  mergeGateFor,
-  type PreparedTables,
-  prepareBulkMerge,
-  tryMergeProgram,
-} from './merge-preparation';
+import { mergeGateFor, tryMergeProgram } from './merge-preparation';
+import type {
+  LocalMergeInput,
+  MergeApplierDeps,
+  MergeFullInput,
+} from './merge-upsert';
 import {
   assertCompleteNewRowImages,
   bindTxToDb,
@@ -38,11 +33,7 @@ import {
   prefetchTableColumns,
   startMergeTables,
 } from './merge-upsert';
-import {
-  clearOptimisticPeerRows,
-  hasActivePeerMarkers,
-  healOptimisticPeerOrphans,
-} from './optimistic-peer-rows';
+import { clearOptimisticPeerRows } from './optimistic-peer-rows';
 import {
   consumePreloadedPending,
   prepareRebaseDeps,
@@ -51,46 +42,21 @@ import {
   setPreloadedPending,
 } from './replay-savepoint';
 import {
+  applyFullMergeTx,
   applyResultSnapshotTx,
+  assertMergeRowIds,
+  chunkEntityTables,
+  MERGE_WRITE_CHUNK_ROWS,
+  prepareBulkMerge,
   type ResultMergeInput,
   SNAPSHOT_TABLES,
+  sliceEntityTables,
 } from './result-merge';
 import {
-  type Held,
-  isOutdated,
-  movedPast,
   type RowPush,
-  readHeldOf,
   readPushTarget,
   startOutdateAnswersBefore,
-  touchScopeMeta,
 } from './scope-progress';
-import type { TableChangeBus } from './table-change-bus';
-
-export type MergeFullInput = {
-  readonly scopeHash: string;
-  readonly queryName?: string;
-  readonly checkpoint: string;
-  readonly heldWhenAsked?: Held | undefined;
-  readonly keepHeldRows?: boolean;
-  readonly hash: string;
-  readonly stamp?: string | undefined;
-  readonly tables: MergeTables;
-  readonly isCurrent?: () => boolean;
-  readonly onRebasedPending?: () => void;
-};
-
-type LocalMergeInput = Omit<MergeFullInput, 'tables'> & {
-  readonly tables: EntityTables;
-};
-
-export type MergeApplierDeps = {
-  readonly db: SqlClient;
-  readonly registry: MutationRegistrySource;
-  readonly env: MutationEnv;
-  readonly bus: TableChangeBus;
-  readonly clientId: string;
-};
 
 export async function withMergeSingleFlight<T>(
   db: object,
@@ -107,8 +73,6 @@ export async function withMergeSingleFlight<T>(
   );
   return run;
 }
-
-export { touchScopeMeta } from './scope-progress';
 
 async function rebasePending(
   tx: SqlClient,
@@ -132,6 +96,14 @@ async function rebasePending(
   return true;
 }
 
+export type {
+  LocalMergeInput,
+  MergeApplierDeps,
+  MergeFullInput,
+} from './merge-upsert';
+
+export { touchScopeMeta } from './scope-progress';
+
 export async function reapplyPendingAfterWipe(
   deps: MergeApplierDeps,
   replay: 'all' | 'marked' = 'all'
@@ -149,96 +121,6 @@ export async function reapplyPendingAfterWipe(
     if (changed.size > 0)
       observeSyncNow('notify', () => deps.bus.emit([...changed]));
   });
-}
-
-function startFullMergeWrites(args: {
-  readonly prepared: PreparedTables | undefined;
-  readonly tx: SqlClient;
-  readonly deps: MergeApplierDeps;
-  readonly input: LocalMergeInput;
-  readonly checkpoint: string;
-  readonly nowIso: string;
-  readonly changed: Set<string>;
-  readonly tableCols: ReadonlyMap<string, readonly string[]>;
-}): Promise<unknown> {
-  const { tx, deps, input, checkpoint, nowIso, changed, tableCols } = args;
-  const writes: Promise<unknown>[] = [
-    ...startMergeTables({
-      tx,
-      env: deps.env,
-      tables: input.tables,
-      prepared: args.prepared,
-      changed,
-      tableCols,
-      ...(input.keepHeldRows === true ? { keepHeldRows: true } : {}),
-    }),
-    touchScopeMeta(tx, { ...input, checkpoint }, deps.env.now),
-  ];
-  if (input.queryName !== undefined) {
-    writes.push(
-      upsertSnapshot(
-        tx,
-        entitySnapshotWrite({
-          scope: input.scopeHash,
-          queryName: input.queryName,
-          checkpoint,
-          hash: input.hash,
-          validatedAt: nowIso,
-        }),
-        nowIso
-      ).then(() => {
-        changed.add('sync_engine_query_snapshots');
-      })
-    );
-  }
-  return Promise.all(writes);
-}
-
-async function applyFullMergeTx(args: {
-  readonly prepared: PreparedTables | undefined;
-  readonly tx: SqlClient;
-  readonly deps: MergeApplierDeps;
-  readonly input: LocalMergeInput;
-  readonly nonEmptyTables: readonly string[];
-  readonly changed: Set<string>;
-}): Promise<boolean> {
-  const { tx, deps, input, nonEmptyTables, changed } = args;
-  bindTxToDb(tx, deps.db);
-  if (input.isCurrent?.() === false) return false;
-  const [held, tableCols, hasMarkers, pending] = await Promise.all([
-    readHeldOf(tx, input.scopeHash, input.queryName),
-    prefetchTableColumns(tx, nonEmptyTables),
-    hasActivePeerMarkers(tx),
-    readPendingMutations(tx, deps.clientId),
-  ]);
-  if (isOutdated(input, held)) return false;
-  const checkpoint = movedPast(input.checkpoint, held.checkpoint);
-  if (input.isCurrent?.() === false) return false;
-  setPreloadedPending(tx, pending);
-  const nowIso = deps.env.now().toISOString();
-  const writes = startFullMergeWrites({
-    prepared: args.prepared,
-    tx,
-    deps,
-    input,
-    checkpoint,
-    nowIso,
-    changed,
-    tableCols,
-  });
-  if (!hasMarkers && pending.length === 0) schedulePipelinedCommit(tx);
-  await writes;
-  if (hasMarkers) {
-    for (const table of await healOptimisticPeerOrphans(
-      tx,
-      input.tables,
-      nowIso,
-      { hasMarkers: true }
-    )) {
-      changed.add(table);
-    }
-  }
-  return true;
 }
 
 async function runMerge(
@@ -260,24 +142,32 @@ async function runMerge(
     input
   );
   if (remote) return remote;
-  const tables = isPackedTables(input.tables)
+  const unpacked = isPackedTables(input.tables)
     ? await unpackTables(input.tables, input)
     : input.tables;
+  if (input.mergePhase === undefined) assertMergeRowIds(unpacked);
+  const tables =
+    input.mergePhase === 'apply' &&
+    input.rowOffset !== undefined &&
+    input.rowLimit !== undefined
+      ? sliceEntityTables(unpacked, input.rowOffset, input.rowLimit)
+      : unpacked;
   return mergeLocal(deps, { ...input, tables });
 }
 
-async function mergeLocal(
+async function applyLocalMerge(
   deps: MergeApplierDeps,
-  input: LocalMergeInput
+  input: LocalMergeInput,
+  accumulated?: Set<string>
 ): Promise<'applied' | 'stale'> {
   let applied = false;
-  const changed = new Set<string>();
+  const changed = accumulated ?? new Set<string>();
   const nonEmptyTables = Object.entries(input.tables)
     .filter(([, rows]) => rows.length > 0)
     .map(([table]) => table);
-  await prepareRebaseDeps(deps);
+  if (input.mergePhase !== 'apply') await prepareRebaseDeps(deps);
   const prepared =
-    input.isCurrent?.() === false
+    input.mergePhase === 'finish' || input.isCurrent?.() === false
       ? undefined
       : await prepareBulkMerge(deps.db, input.tables, deps.env.now);
   await deps.db.transaction(async (tx) => {
@@ -290,15 +180,63 @@ async function mergeLocal(
       changed,
     });
     if (!wrote) return;
-    const rebased = await observeSync('rebase', () =>
-      rebasePending(tx, deps, changed)
-    );
-    if (rebased) input.onRebasedPending?.();
+    if (input.mergePhase !== 'apply') {
+      const rebased = await observeSync('rebase', () =>
+        rebasePending(tx, deps, changed)
+      );
+      if (rebased) input.onRebasedPending?.();
+    }
     applied = true;
   });
   if (!applied) return 'stale';
-  observeSyncNow('notify', () => deps.bus.emit([...changed]));
+  if (input.mergePhase === undefined) {
+    observeSyncNow('notify', () => deps.bus.emit([...changed]));
+  }
   return 'applied';
+}
+
+async function mergeChunkedLocal(
+  deps: MergeApplierDeps,
+  input: LocalMergeInput
+): Promise<'applied' | 'stale'> {
+  if (input.isCurrent?.() === false) return 'stale';
+  assertMergeRowIds(input.tables);
+  await prepareBulkMerge(deps.db, input.tables, deps.env.now);
+  const changed = new Set<string>();
+  for (const tables of chunkEntityTables(
+    input.tables,
+    MERGE_WRITE_CHUNK_ROWS
+  )) {
+    const applied = await applyLocalMerge(
+      deps,
+      { ...input, tables, mergePhase: 'apply' },
+      changed
+    );
+    if (applied === 'stale') return 'stale';
+  }
+  const finished = await applyLocalMerge(
+    deps,
+    { ...input, mergePhase: 'finish' },
+    changed
+  );
+  if (finished === 'applied') {
+    for (const table of Object.keys(input.tables)) changed.add(table);
+    observeSyncNow('notify', () => deps.bus.emit([...changed]));
+  }
+  return finished;
+}
+
+async function mergeLocal(
+  deps: MergeApplierDeps,
+  input: LocalMergeInput
+): Promise<'applied' | 'stale'> {
+  if (
+    input.mergePhase === undefined &&
+    tableCounts(input.tables).rowCount > MERGE_WRITE_CHUNK_ROWS
+  ) {
+    return mergeChunkedLocal(deps, input);
+  }
+  return applyLocalMerge(deps, input);
 }
 
 export async function applyFullMerge(

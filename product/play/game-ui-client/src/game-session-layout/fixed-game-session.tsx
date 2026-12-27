@@ -20,6 +20,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
+  type Accessor,
   children,
   createContext,
   createMemo,
@@ -79,10 +80,13 @@ export type FixedGameSessionProps = {
   readonly sheetActions?: JSX.Element;
   readonly dismissOnBackdrop?: boolean;
   readonly dialogLabel?: string | undefined;
+  readonly detailsOnly?: boolean | undefined;
   readonly initialResultDismissed?: boolean | undefined;
   readonly onResultDismissedChange?: ((dismissed: boolean) => void) | undefined;
   /** Another modal (e.g. a lesson completion dialog) covers the stage's controls. */
   readonly controlsCovered?: boolean | undefined;
+  /** The controls paint first: the whole stage mounts in a turn of its own. */
+  readonly deferStage?: boolean | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
 };
 
@@ -138,6 +142,12 @@ export function GameBoardTemplate(props: GameBoardTemplateProps): JSX.Element {
       )}
     </FixedGameSession>
   );
+}
+
+const CompanionTurn = createContext<Accessor<boolean>>(() => true);
+
+export function useCompanionTurn(): Accessor<boolean> {
+  return useContext(CompanionTurn);
 }
 
 export function useDeferredBoard(): boolean {
@@ -272,7 +282,9 @@ type SheetSlots = {
 
 function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
   const primary = createScreenSlot(() =>
-    props.dialog.open() ? props.source.primaryAction : undefined
+    props.dialog.open() && !props.source.detailsOnly
+      ? props.source.primaryAction
+      : undefined
   );
   const sheetActions = createScreenSlot(() =>
     props.dialog.open() && props.source.activity === 'puzzle'
@@ -291,7 +303,7 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
           <Show when={primary.present()}>{primary.content()}</Show>
         }
         actions={
-          <Show when={props.dialog.open()}>
+          <Show when={props.dialog.open() && !props.source.detailsOnly}>
             <Show
               when={props.source.activity === 'puzzle'}
               fallback={<GameActions>{props.source.actions}</GameActions>}
@@ -323,7 +335,12 @@ function StageControls(props: StageControlsProps): JSX.Element {
       data-game-slot="controls"
       data-component="GameControls"
       data-bar=""
-      data-controls-covered={props.source.controlsCovered ? '' : undefined}
+      data-controls-covered={
+        props.source.controlsCovered ||
+        (props.source.detailsOnly && props.covered)
+          ? ''
+          : undefined
+      }
       inert={props.covered ? true : undefined}
       aria-hidden={props.covered ? 'true' : undefined}
     >
@@ -370,7 +387,10 @@ function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
 function SessionStage(props: StageInformationProps): JSX.Element {
   const activity = untrack(() => props.source.activity);
   const ready = useStageReady(
-    activity === 'play' || activity === 'match' || activity === 'puzzle'
+    activity === 'play' ||
+      activity === 'match' ||
+      activity === 'puzzle' ||
+      untrack(() => props.source.deferStage) === true
       ? 'after-controls'
       : 'immediate'
   );
@@ -404,6 +424,9 @@ function SessionContent(content: {
   const alerts = children(() => props.notices);
   const covered = (): boolean =>
     dialog.open() || props.controlsCovered === true;
+  const companionTurn = useStageReady(
+    untrack(() => props.activity) === 'play' ? 'after-board' : 'immediate'
+  );
   return (
     <div
       class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']} ${layoutStyles['stage']}`}
@@ -417,7 +440,9 @@ function SessionContent(content: {
       }
       {...dataAttrs({ component: 'GameSessionLayout', ...props.dataSet })}
     >
-      <StageCompanion>{props.companion}</StageCompanion>
+      <CompanionTurn value={companionTurn}>
+        <StageCompanion>{props.companion}</StageCompanion>
+      </CompanionTurn>
       <SessionStage source={props} outcome={outcome} dialog={dialog} />
       <StageControls
         source={props}

@@ -20,7 +20,19 @@ import {
   type MergeGroup,
   planGroups,
 } from '@platform/sync-engine-wire-client/merge-plan';
-import type { PreparedTables } from './merge-preparation';
+import type {
+  EntityTables,
+  MergeTables,
+} from '@platform/sync-engine-wire-client/query-wire-response';
+import type { MutationRegistrySource } from './framework-options';
+import type { Held } from './scope-progress';
+import type { TableChangeBus } from './table-change-bus';
+
+type Prepared = {
+  readonly columns: readonly string[];
+  readonly groups: MergeGroup[];
+};
+export type PreparedTables = ReadonlyMap<string, Prepared>;
 
 const TABLE_NAME_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 
@@ -331,3 +343,31 @@ export function startMergeTables(args: {
     ];
   });
 }
+
+export type MergeFullInput = {
+  readonly scopeHash: string;
+  readonly queryName?: string;
+  readonly checkpoint: string;
+  readonly heldWhenAsked?: Held | undefined;
+  readonly keepHeldRows?: boolean;
+  readonly hash: string;
+  readonly stamp?: string | undefined;
+  readonly tables: MergeTables;
+  readonly isCurrent?: () => boolean;
+  readonly onRebasedPending?: () => void;
+  readonly mergePhase?: 'apply' | 'finish';
+  readonly rowOffset?: number;
+  readonly rowLimit?: number;
+};
+
+export type LocalMergeInput = Omit<MergeFullInput, 'tables'> & {
+  readonly tables: EntityTables;
+};
+
+export type MergeApplierDeps = {
+  readonly db: SqlClient;
+  readonly registry: MutationRegistrySource;
+  readonly env: MutationEnv;
+  readonly bus: TableChangeBus;
+  readonly clientId: string;
+};

@@ -26,12 +26,12 @@ import {
   denyScope,
   reapplyPendingAfterWipe,
 } from './merge';
-import {
-  type MergeProgramInput,
-  type MergeTablesPrepareInput,
-  markWorkerTransactionDb,
+import { transactionView } from './merge-batch';
+import type {
+  MergeProgramInput,
+  MergeTablesPrepareInput,
 } from './merge-preparation';
-import { bindTxToDb, invalidateTableColumnsCache } from './merge-upsert';
+import { invalidateTableColumnsCache } from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
   isOptimisticPeerCacheKnownEmpty,
@@ -92,6 +92,13 @@ function takePreparedTables(
   const tables = cache?.get(id);
   if (tables !== undefined) cache?.delete(id);
   return tables;
+}
+
+function peekPreparedTables(
+  load: ReplayLoader,
+  id: string
+): EntityTables | undefined {
+  return preparedTablesByLoader.get(load)?.get(id);
 }
 
 function replaySlotFor(
@@ -161,24 +168,6 @@ export async function prepareMergeTables(
   rememberPreparedTables(load, input.prepareId, unpacked);
 }
 
-function transactionView(tx: SqlClient): SqlClient {
-  const runBatch = tx.runBatch;
-  const view: SqlClient = {
-    connect: async () => {},
-    disconnect: async () => {},
-    prepare: (q) => tx.prepare(q),
-    run: (q) => tx.run(q),
-    query: (q) => tx.query(q),
-    ...(runBatch === undefined
-      ? {}
-      : { runBatch: (statements) => runBatch.call(tx, statements) }),
-    transaction: async (fn) => fn(view),
-  };
-  bindTxToDb(view, tx);
-  markWorkerTransactionDb(view);
-  return view;
-}
-
 async function runResult(
   tx: SqlClient,
   work: Extract<MergeProgramInput['work'], { kind: 'result' }>,
@@ -244,9 +233,11 @@ async function executeMergeWork(args: {
   switch (work.kind) {
     case 'full': {
       const prepared =
-        input.prepareId !== undefined
-          ? takePreparedTables(load, input.prepareId)
-          : undefined;
+        input.prepareId === undefined
+          ? undefined
+          : work.input.mergePhase === 'apply'
+            ? peekPreparedTables(load, input.prepareId)
+            : takePreparedTables(load, input.prepareId);
       return applyFullMerge(deps, {
         ...work.input,
         ...(prepared !== undefined ? { tables: prepared } : {}),

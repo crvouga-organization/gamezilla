@@ -31,24 +31,23 @@
     border-color var(--ui-duration-fast) var(--ui-easing-standard),
     box-shadow var(--ui-duration-fast) var(--ui-easing-standard);
 }
-.item[data-activity="play"]:has(+ [data-activity="support"]) {
-  margin-block-end: var(--ui-space-2);
-}
 .item[data-activity="support"] {
   flex-basis: 15rem;
 }
 :where(.item[data-activity="support"]) .tile {
   min-height: 3rem;
+  padding-block: 0;
   gap: var(--ui-space-2);
   background-image: none;
   box-shadow: none;
 }
 .item[data-activity="support"] .tile > img {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--ui-icon-size-lg);
+  height: var(--ui-icon-size-lg);
 }
 .item[data-activity="support"] .words > :global(.textHeading) {
-  font-size: var(--ui-text-body-strong-size);
+  font-size: var(--ui-text-caption-size);
+  line-height: var(--ui-text-caption-leading);
 }
 @media (prefers-reduced-motion: reduce) {
   .tile {
@@ -87,8 +86,7 @@
   overflow-wrap: anywhere;
 }
 .statusSlot {
-  min-height: var(--ui-text-caption-leading, 1.25rem);
-  height: var(--ui-text-caption-leading, 1.25rem);
+  max-height: var(--ui-text-caption-leading, 1.25rem);
   overflow: hidden;
 }
 .status {
@@ -118,8 +116,8 @@
 }
 @container (width < 19rem) {
   .tile > img {
-    width: 2rem;
-    height: 2rem;
+    width: var(--ui-icon-size-xl);
+    height: var(--ui-icon-size-xl);
   }
   .words > :global(.textHeading) {
     font-size: var(--ui-text-body-strong-size);

@@ -25,7 +25,6 @@ import {
   puzzlePackDailyResumes,
 } from './puzzle-pack-daily';
 import {
-  type PackPracticeReview,
   PuzzlePackPracticeRow,
   usePackPractice,
 } from './puzzle-pack-practice-view';
@@ -53,44 +52,6 @@ type DailySlot = {
   readonly pick: PuzzlePackDaily | null;
 };
 
-function PackPracticeRows(
-  props: Preview & {
-    readonly daily: DailySlot | null;
-    readonly practice: PackPracticeReview | null;
-    readonly minutesLeft: number | null;
-    readonly player: Player;
-  }
-): JSX.Element {
-  return (
-    <Show when={props.daily !== null || props.practice !== null}>
-      <Collection
-        scope="sequence"
-        dataSet={{ testid: 'puzzle-pack-practice-choices' }}
-      >
-        <Show when={props.daily}>
-          {(slot) => (
-            <DailyCard
-              slot={slot()}
-              minutesLeft={props.minutesLeft}
-              player={props.player}
-              renderPreview={props.renderPreview}
-            />
-          )}
-        </Show>
-        <Show when={props.practice}>
-          {(review) => (
-            <PuzzlePackPracticeRow
-              review={review()}
-              player={props.player}
-              renderPreview={props.renderPreview}
-            />
-          )}
-        </Show>
-      </Collection>
-    </Show>
-  );
-}
-
 function DailyRulesFailed(props: {
   readonly onRetry: () => void;
 }): JSX.Element {
@@ -112,11 +73,7 @@ function DailyRulesFailed(props: {
   );
 }
 
-export function PuzzlePackPracticeChoices(
-  props: Preview & { children?: JSX.Element; packs?: JSX.Element }
-): JSX.Element {
-  const player = LibraryPlayer.useOptional();
-  if (!player) return [props.children, props.packs];
+function usePracticeDay(player: Player) {
   const game = useContentGame();
   const data = usePuzzlePacksLibraryState();
   const { day, minutesLeft } = useDailyCountdown();
@@ -133,13 +90,52 @@ export function PuzzlePackPracticeChoices(
       pick: puzzlePackDailyPick(data.content(), game.id, game.content, today),
     };
   });
+  return { day, minutesLeft, rules, readyDay, daily };
+}
+
+export function PuzzlePackDailyView(props: Preview): JSX.Element {
+  const player = LibraryPlayer.use();
+  const { day, minutesLeft, rules, daily } = usePracticeDay(player);
   const reservedDaily = createMemo((): DailySlot | null => {
-    if (!player.allowed() || game.content.daily === undefined) return null;
-    if (rules.status() === 'failed') return null;
+    if (!player.allowed()) return null;
     const today = day();
     if (today !== null && dailyNumberOf(today) < 1) return null;
     return daily() ?? { day: today ?? FIRST_DAILY_DAY, pick: null };
   });
+  return (
+    <Show
+      when={rules.status() !== 'failed'}
+      fallback={<DailyRulesFailed onRetry={rules.retry} />}
+    >
+      <Show
+        when={reservedDaily()}
+        fallback={
+          <Alert severity="info">
+            <Trans>Daily puzzle unavailable.</Trans>
+          </Alert>
+        }
+      >
+        {(slot) => (
+          <Collection scope="sequence">
+            <DailyCard
+              slot={slot()}
+              minutesLeft={minutesLeft()}
+              player={player}
+              renderPreview={props.renderPreview}
+            />
+          </Collection>
+        )}
+      </Show>
+    </Show>
+  );
+}
+
+export function PuzzlePackPracticeChoices(
+  props: Preview & { children?: JSX.Element; packs?: JSX.Element }
+): JSX.Element {
+  const player = LibraryPlayer.useOptional();
+  if (!player) return [props.children, props.packs];
+  const { readyDay, daily } = usePracticeDay(player);
   const practice = usePackPractice({
     player,
     get day() {
@@ -152,16 +148,20 @@ export function PuzzlePackPracticeChoices(
   return (
     <>
       {props.children}
-      <Show when={rules.status() === 'failed'}>
-        <DailyRulesFailed onRetry={rules.retry} />
+      <Show when={practice()}>
+        {(review) => (
+          <Collection
+            scope="sequence"
+            dataSet={{ testid: 'puzzle-pack-practice-choices' }}
+          >
+            <PuzzlePackPracticeRow
+              review={review()}
+              player={player}
+              renderPreview={props.renderPreview}
+            />
+          </Collection>
+        )}
       </Show>
-      <PackPracticeRows
-        daily={reservedDaily()}
-        practice={practice()}
-        minutesLeft={minutesLeft()}
-        player={player}
-        renderPreview={props.renderPreview}
-      />
       {props.packs}
     </>
   );
@@ -236,8 +236,8 @@ function DailyActions(props: {
   return (
     <Section purpose="tools">
       <Action
-        scope="item"
-        purpose="alternative"
+        scope="step"
+        purpose="primary"
         task="play"
         disabled={props.slot.pick === null || props.player.starting() !== null}
         label={label()}

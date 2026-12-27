@@ -27,6 +27,44 @@ const PAPER_RESULTS: readonly Glicko2Result[] = [
   { opponentRating: 1700, opponentRd: 300, score: 0 },
 ];
 
+describe('glicko2 entry-point validation', () => {
+  test('scores outside {0, 0.5, 1} are refused', () => {
+    for (const score of [2, -1, 0.25, Number.NaN]) {
+      expect(() =>
+        glicko2Update(PAPER_PLAYER, [
+          { opponentRating: 1500, opponentRd: 350, score },
+        ])
+      ).toThrow('glicko2 score must be 0, 0.5, or 1');
+    }
+  });
+
+  test('negative or non-finite RD is refused', () => {
+    expect(() =>
+      glicko2ExpectedScore(
+        { rating: 1500, rd: -350, volatility: 0.06 },
+        PAPER_PLAYER
+      )
+    ).toThrow('glicko2 player rd must be a non-negative finite number');
+    expect(() =>
+      glicko2Update(PAPER_PLAYER, [
+        { opponentRating: 1500, opponentRd: Number.NaN, score: 1 },
+      ])
+    ).toThrow('glicko2 opponent rd must be a non-negative finite number');
+  });
+
+  test('tau and epsilon must be positive; minRd must not exceed maxRd', () => {
+    expect(() =>
+      glicko2Update(PAPER_PLAYER, PAPER_RESULTS, { tau: 0 })
+    ).toThrow('glicko2 tau must be positive');
+    expect(() =>
+      glicko2Update(PAPER_PLAYER, PAPER_RESULTS, { epsilon: 0 })
+    ).toThrow('glicko2 epsilon must be positive');
+    expect(() =>
+      glicko2Decay(PAPER_PLAYER, { minRd: 500, maxRd: 100 })
+    ).toThrow('glicko2 minRd must not exceed maxRd');
+  });
+});
+
 describe('glicko2 worked example', () => {
   test('reproduces the published rating period', () => {
     const next = glicko2Update(PAPER_PLAYER, PAPER_RESULTS, { tau: 0.5 });

@@ -6,6 +6,7 @@ import {
 } from '@platform/ui-client/speaking-avatar';
 import { P } from '@platform/ui-client/text';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { useCompanionTurn } from '@product/game-ui-client/game-session-layout';
 import {
   MoveGradeMark,
   useMoveGradeLabel,
@@ -91,31 +92,39 @@ function CompanionLineHeader(props: {
  * ```
  */
 export function CompanionLine(props: CompanionLineProps): JSX.Element {
+  const turn = useCompanionTurn();
   return (
-    <div class={styles['line']} data-component="CompanionLine">
-      <SpeakingAvatar
-        prompt={props.prompt}
-        message={props.message}
-        contextKey={props.contextKey}
-        speaker={props.speaker}
-        speak={props.speak}
-        bubbleResolving={props.thinking}
-        avatarSize={PORTRAIT}
-        mood={
-          props.mood ?? (props.move ? GRADE_MOODS[props.move.grade] : undefined)
-        }
-        hushed={props.hushed}
-        numberOfLines={props.numberOfLines ?? 3}
-        fixedHeight={props.fixedHeight ?? props.about !== 'game'}
-        dataSet={{ testid: 'companion-line', ...props.dataSet }}
-        header={
-          props.about === 'game' ? undefined : props.move ? (
-            <div class={styles['header']}>
-              <CompanionLineHeader move={props.move} />
-            </div>
-          ) : props.fixedHeight === false ? undefined : null
-        }
-      />
+    <div
+      class={styles['line']}
+      data-component="CompanionLine"
+      aria-busy={turn() ? undefined : 'true'}
+    >
+      <Show when={turn()}>
+        <SpeakingAvatar
+          prompt={props.prompt}
+          message={props.message}
+          contextKey={props.contextKey}
+          speaker={props.speaker}
+          speak={props.speak}
+          bubbleResolving={props.thinking}
+          avatarSize={PORTRAIT}
+          mood={
+            props.mood ??
+            (props.move ? GRADE_MOODS[props.move.grade] : undefined)
+          }
+          hushed={props.hushed}
+          numberOfLines={props.numberOfLines ?? 3}
+          fixedHeight={props.fixedHeight ?? props.about !== 'game'}
+          dataSet={{ testid: 'companion-line', ...props.dataSet }}
+          header={
+            props.about === 'game' ? undefined : props.move ? (
+              <div class={styles['header']}>
+                <CompanionLineHeader move={props.move} />
+              </div>
+            ) : props.fixedHeight === false ? undefined : null
+          }
+        />
+      </Show>
     </div>
   );
 }

@@ -350,6 +350,7 @@ export type SessionFacts = {
   canFlip: boolean;
   observing: boolean;
   accompanied: boolean;
+  botPlayer?: boolean;
   record: 'none' | 'empty' | 'played';
   history: boolean;
   otherGame: boolean;
@@ -386,14 +387,19 @@ function reserved(facts: SessionFacts) {
 function cancelOffered(play: SessionFacts['play']) {
   return play.canCancel && !play.canResign && !play.heldResign;
 }
-export function sessionPlan(facts: SessionFacts, capacity: number) {
+function sessionChoices(facts: SessionFacts) {
   const play = facts.play;
-  const choices = [
+  return [
     ...(facts.record !== 'none' ? ['moves'] : []),
     ...(facts.history ? ['history'] : []),
     ...(play.canAnswerDraw && play.canResign ? ['resign'] : []),
     ...(cancelOffered(play) ? ['cancel'] : []),
   ];
+}
+export function sessionPlan(facts: SessionFacts, capacity: number) {
+  const play = facts.play;
+  if (facts.botPlayer && play.canResign) return { menu: true, direct: [] };
+  const choices = sessionChoices(facts);
   const room = capacity - reserved(facts);
   const menu =
     play.canTakeBack === true ||

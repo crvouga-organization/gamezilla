@@ -384,6 +384,7 @@
         "@product/infra-server": "workspace:*",
         "@product/infra-shared": "workspace:*",
         "@product/infra-storage-shared": "workspace:*",
+        "@product/observability-cli-server": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/quoridor-harness": "workspace:*",
         "@product/test-ids-shared": "workspace:*",
@@ -10242,6 +10243,7 @@
       "devDependencies": {
         "@lingui/core": "catalog:",
         "@platform/actor-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/keyword-shared": "workspace:*",

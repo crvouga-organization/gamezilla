@@ -1,0 +1,4 @@
+{
+  "summary": "Finding a companion's words cut short inserted the toggle into the game stage, which restyled the whole stage. The toggle now stays mounted and is only shown.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/speech-bubble-whole-message.test.tsx"
+}

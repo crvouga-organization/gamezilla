@@ -6,11 +6,13 @@ import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
 import { normalizeTextForTts } from '@platform/tts-shared/normalize-text-for-tts';
 import { ttsCacheKey } from '@platform/tts-shared/tts-cache-key';
 import type {
+  TtsAudioFormat,
   TtsSynthesizeRequest,
   TtsSynthesizeResponse,
 } from '@platform/tts-shared/tts-types';
 import { ttsContentTypeFor } from '@platform/tts-shared/tts-types';
 import { ttsProviderIdForVoice } from '@platform/tts-shared/tts-voice';
+import { type RecordingKind, recordingKeys } from './recording-keys';
 import { extractSpeechEnvelope } from './speech-envelope';
 import { TtsAudioCache, type TtsAudioCacheLimits } from './tts-audio-cache';
 import { TtsClientError } from './tts-client-error';
@@ -33,6 +35,8 @@ export type RecordingRequest = TtsSynthesizeRequest & {
   readonly localOnly?: boolean;
   readonly available?: ReadonlySet<string> | undefined;
 };
+
+export type OpenRecording = () => Promise<TtsSynthesizeResponse>;
 
 function trimBaseUrl(url: string): string {
   let end = url.length;
@@ -170,14 +174,63 @@ export class TtsClient {
     return new Set(files);
   }
 
-  async preloadRecording(req: RecordingRequest) {
+  async savedRecordings(
+    texts: ReadonlySet<string>,
+    kind: RecordingKind,
+    pause: () => Promise<void>,
+    signal: AbortSignal
+  ): Promise<ReadonlyMap<string, OpenRecording>> {
+    const found = new Map<string, OpenRecording>();
+    const onDevice = await this.cache.saved();
+    if (onDevice.size === 0 || signal.aborted) return found;
+    const keys = await recordingKeys({
+      store: this.cache.store,
+      texts,
+      kind,
+      pause,
+      signal,
+    });
+    if (signal.aborted) return found;
+    const used: string[] = [];
+    for (const [text, key] of keys) {
+      if (!onDevice.has(key)) continue;
+      used.push(key);
+      found.set(text, () => this.openSaved(key, kind.format));
+    }
+    this.cache.touch(used);
+    return found;
+  }
+
+  private async openSaved(
+    hash: string,
+    format: TtsAudioFormat
+  ): Promise<TtsSynthesizeResponse> {
+    const intact = await this.cache.intact(hash);
+    if (this.disposed) throw new TtsClientError('Audio client disposed', 0);
+    if (!intact) throw new TtsClientError('Recording unavailable locally', 0);
+    return this.open(hash, format, true);
+  }
+
+  private async open(
+    hash: string,
+    format: TtsAudioFormat,
+    cached: boolean
+  ): Promise<TtsSynthesizeResponse> {
+    const url = await this.issueUri(hash);
+    if (!url) {
+      this.cache.forget(hash);
+      throw new TtsClientError('Recording unavailable locally', 0);
+    }
+    return { url, hash, contentType: ttsContentTypeFor(format), cached };
+  }
+
+  async preloadRecording(req: RecordingRequest): Promise<OpenRecording> {
     const hash = await ttsCacheKey({
       providerId: ttsProviderIdForVoice(req.voice),
       voice: req.voice,
       text: normalizeTextForTts(req.text),
       format: req.format,
     });
-    const contentType = ttsContentTypeFor(req.format);
     const cached = await this.cache.contains(hash);
     if (this.disposed) throw new TtsClientError('Audio client disposed', 0);
     if (
@@ -186,14 +239,7 @@ export class TtsClient {
     )
       throw new TtsClientError('Recording not downloaded', 0);
     if (!cached) await this.download(hash, req);
-    return async (): Promise<TtsSynthesizeResponse> => {
-      const url = await this.issueUri(hash);
-      if (!url) {
-        this.cache.forget(hash);
-        throw new TtsClientError('Recording unavailable locally', 0);
-      }
-      return { url, hash, contentType, cached };
-    };
+    return () => this.open(hash, req.format, cached);
   }
 
   private async download(key: string, req: RecordingRequest) {

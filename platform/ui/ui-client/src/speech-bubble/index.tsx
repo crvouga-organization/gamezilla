@@ -104,10 +104,15 @@ function WholeMessageToggle(props: {
   const { t } = useLingui();
   const cue = useUiCue();
   return (
-    <Show when={props.cut}>
+    <>
       <div
-        class="box w-6 self-stretch items-center justify-center"
+        class={
+          props.cut
+            ? 'box w-6 self-stretch items-center justify-center'
+            : undefined
+        }
         aria-hidden="true"
+        style={{ display: props.cut ? undefined : 'none' }}
       >
         <Show
           when={props.open}
@@ -123,6 +128,7 @@ function WholeMessageToggle(props: {
             : 'clickable absolute -inset-x-3 top-0 bottom-0 min-h-6 rounded-b-card'
         }
         type="button"
+        style={{ display: props.cut ? undefined : 'none' }}
         onClick={() => {
           cue(props.open ? 'collapse' : 'expand');
           props.onToggle();
@@ -132,7 +138,7 @@ function WholeMessageToggle(props: {
           props.open ? t`Show less of the message` : t`Show the whole message`
         }
       />
-    </Show>
+    </>
   );
 }
 

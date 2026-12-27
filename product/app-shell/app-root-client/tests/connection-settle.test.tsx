@@ -6,7 +6,10 @@ import {
   CONNECTION_SETTLE_MS,
   TaskContext,
 } from '@platform/ui-semantic-client/testing';
-import type { ConnectionCause } from '@product/app-root-client/connection-cause';
+import {
+  type ConnectionCause,
+  causeBeforeAsking,
+} from '@product/app-root-client/connection-cause';
 import { useConnectionNoticeLabel } from '@product/app-root-client/connection-copy';
 import { Handles } from '@product/test-ids-shared/handles';
 import { ConnectionHealth } from '@product/ui-shell-client/tasks';
@@ -110,5 +113,18 @@ test('coming back hides the notice at once and a later loss settles again', () =
 test('working offline is the person’s own choice and shows at once', () => {
   const view = mountSettled('connected');
   view.setCause('workingOffline');
+  expect(view.shown()).toBe(true);
+});
+
+test('a service nobody has asked yet is not reported missing, but a lost device is', () => {
+  const view = mountSettled(causeBeforeAsking('checking'));
+  view.time.clock.advance(CONNECTION_SETTLE_MS * 2);
+  expect(view.shown()).toBe(false);
+  view.setCause(causeBeforeAsking('deviceOffline'));
+  view.time.clock.advance(CONNECTION_SETTLE_MS);
+  expect(view.shown()).toBe(true);
+  view.setCause('connected');
+  view.setCause('checking');
+  view.time.clock.advance(CONNECTION_SETTLE_MS);
   expect(view.shown()).toBe(true);
 });

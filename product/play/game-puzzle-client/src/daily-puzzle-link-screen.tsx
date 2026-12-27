@@ -98,7 +98,11 @@ export function DailyPuzzleLinkScreen(props: {
     >
       {({ game, number, puzzleId }) =>
         game.source === 'puzzle-feed' ? (
-          <PuzzleLinkOpener puzzleId={() => puzzleId} gameId={game.id} />
+          <PuzzleLinkOpener
+            puzzleId={() => puzzleId}
+            gameId={game.id}
+            dailyNumber={number}
+          />
         ) : (
           <PuzzlePackDailyOpener gameId={game.id} number={number} />
         )

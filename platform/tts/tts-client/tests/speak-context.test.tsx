@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { HttpClientProvider } from '@platform/http-context-client/solid';
 import { ObjectStoreProvider } from '@platform/object-store-client/solid';
@@ -415,4 +415,44 @@ test('leaving before the first screen downloads no voice lines', async () => {
   app.unmount();
   await app.openFirstScreen();
   expect(app.requests()).toBe(0);
+});
+
+test('a saved line plays before the check for saved lines has started', async () => {
+  const store = new ObjectStoreImplInMemory();
+  await cacheCue(store, SPOKEN);
+  const listed = spyOn(store, 'listKeys');
+  const audio = createInMemoryAudioPlaybackPort();
+  const played = Promise.withResolvers<void>();
+  const port = withPlayers(audio, (player) => {
+    const play = player.play.bind(player);
+    player.play = () => {
+      play();
+      played.resolve();
+    };
+  });
+  let requests = 0;
+  const fetch = async () => {
+    requests += 1;
+    return new Response(null, { status: 404 });
+  };
+  const mounted = render(() => (
+    <HttpClientProvider value={{ fetch }}>
+      <ObjectStoreProvider value={store}>
+        <AudioPlaybackProvider value={port}>
+          <TtsProvider
+            apiUrl={ORIGIN}
+            checkCompanionAfter={() => undefined}
+            preloadCompanionAfter={() => undefined}
+          >
+            <Companion args={() => ({ text: SPOKEN, contextKey: 'early' })} />
+          </TtsProvider>
+        </AudioPlaybackProvider>
+      </ObjectStoreProvider>
+    </HttpClientProvider>
+  ));
+  await played.promise;
+  expect(firstPlayerIsPlaying(audio)).toBe(true);
+  expect(listed.mock.calls.length).toBeLessThanOrEqual(1);
+  expect(requests).toBe(0);
+  mounted.unmount();
 });

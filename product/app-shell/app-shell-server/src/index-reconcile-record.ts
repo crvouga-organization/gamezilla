@@ -16,7 +16,7 @@ export function indexReconcileFingerprint(
   return createHash('sha256')
     .update(
       JSON.stringify({
-        version: 3,
+        version: 4,
         schemaFingerprint,
         config: resolveConfig(MIGRATE_RECONCILE_CONFIG),
         manifest,

@@ -260,7 +260,7 @@ function PuzzleChallengeStart(props: {
       <Action
         scope="item"
         purpose="support"
-        label={t`Back to puzzles`}
+        label={t`Game menu`}
         run={props.onExit}
       />
       <Show when={props.runs === null || props.runs?.length}>

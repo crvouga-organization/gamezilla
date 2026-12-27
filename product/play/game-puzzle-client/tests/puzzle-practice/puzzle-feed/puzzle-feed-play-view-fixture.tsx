@@ -115,7 +115,7 @@ const SETUP: PuzzleFeedSetupViewProps = {
   onIncludeAllPuzzles: none,
 };
 
-function mount(
+export function mount(
   view: () => ReturnType<typeof PuzzleFeedSetupView>,
   width: number
 ) {
@@ -160,6 +160,7 @@ export function mountPlay(
         onRetry={state.onRetry}
         onSkip={state.onSkip}
         onNext={state.onNext}
+        nextLabel={state.nextLabel}
         themeLabel={state.themeLabel}
         result={state.result}
         share={state.share}
@@ -179,12 +180,11 @@ export function mountSetup(
     () => (
       <PuzzleFeedSetupView
         stage={state.stage}
+        dailyOnHold={state.dailyOnHold}
         feed={state.feed}
         allowanceLabel={state.allowanceLabel}
         onStart={state.onStart}
         onIncludeAllPuzzles={state.onIncludeAllPuzzles}
-        daily={state.daily}
-        onPuzzleChallenge={state.onPuzzleChallenge}
         notices={state.notices}
         probe={state.probe}
       />

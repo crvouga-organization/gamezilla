@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a chess study mounted the board, players and controls in one task. A study now paints its controls and mounts the board in the next turn.",
+  "regressionTest": "product/play/game-ui-client/tests/play-stage-turns.test.tsx"
+}

@@ -123,7 +123,7 @@ test('support choices keep their activity and reserved status line when a choice
   expect(howToPlay.getBoundingClientRect().height).toBe(reserved);
 });
 
-test('a title with no status is centred in the reserved title + status height', () => {
+test('menu titles start beside the artwork and stay vertically centered without a status', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
@@ -137,12 +137,17 @@ test('a title with no status is centred in the reserved title + status height', 
   expect(words.replace(/\s+/g, ' ')).toContain(
     'var(--ui-text-title-leading, 1.5rem) + var(--ui-text-caption-leading, 1.25rem)'
   );
-  expect(css).not.toContain('.statusSlot:empty');
+  const tileStart = css.indexOf('.tile {');
+  expect(css.slice(tileStart, css.indexOf('}', tileStart))).toContain(
+    'text-align: start;'
+  );
   const slotStart = css.indexOf('.statusSlot {');
   expect(slotStart).toBeGreaterThan(-1);
-  expect(css.slice(slotStart, css.indexOf('}', slotStart))).toContain(
-    'min-height: var(--ui-text-caption-leading, 1.25rem);'
+  const slot = css.slice(slotStart, css.indexOf('}', slotStart));
+  expect(slot).toContain(
+    'max-height: var(--ui-text-caption-leading, 1.25rem);'
   );
+  expect(slot).not.toMatch(/\s(?:min-)?height:/);
 });
 
 const SUPPORT_TILES = [

@@ -1,7 +1,10 @@
+// @io-wall-ok timers
 import { expect, test } from 'bun:test';
+import { installForegroundWork } from '@platform/clock-shared/foreground-work';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { preloadOpening } from '@platform/ui-recovery-client/opening';
 import { evaluateOpeningStages } from '@product/app-root-client/evaluate-opening-stages';
+import { evaluateStagesWhenQuiet } from '@product/app-root-client/warm-staged-modules';
 
 async function drain(): Promise<void> {
   for (let step = 0; step < 4; step++) await Promise.resolve();
@@ -145,4 +148,42 @@ test('refuses cross-origin resource bases before inserting preload links', () =>
   page.head.append(base);
   expect(() => preloadOpening(page)).toThrow();
   expect(page.querySelector('link')).toBeNull();
+});
+
+async function settle(): Promise<void> {
+  for (let turn = 0; turn < 3; turn += 1) await Bun.sleep(1);
+}
+
+test('code warmed for later waits while someone is using the app, and stops again when they return', async () => {
+  const page = documentNaming('/chess.js /pong.js /hearts.js');
+  const { clock, timers } = createHarnessClock();
+  const foreground = installForegroundWork(clock, timers, () => undefined);
+  const evaluated: string[] = [];
+  const pass = async (ms: number): Promise<void> => {
+    clock.advance(ms);
+    await settle();
+  };
+  try {
+    const release = foreground.hold();
+    const done = evaluateStagesWhenQuiet(page, 'opening-stages', async (url) =>
+      evaluated.push(url)
+    );
+    await settle();
+    await pass(5_000);
+    expect(evaluated).toEqual([]);
+    release();
+    await pass(40);
+    expect(evaluated.length).toBeGreaterThan(0);
+    const releaseAgain = foreground.hold();
+    await settle();
+    const soFar = evaluated.length;
+    await pass(5_000);
+    expect(evaluated.length).toBeLessThanOrEqual(soFar);
+    releaseAgain();
+    for (let turn = 0; turn < 6; turn += 1) await pass(40);
+    await done;
+    expect(evaluated).toEqual(['/chess.js', '/pong.js', '/hearts.js']);
+  } finally {
+    foreground.dispose();
+  }
 });

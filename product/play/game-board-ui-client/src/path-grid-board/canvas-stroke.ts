@@ -26,7 +26,7 @@ type CanvasState = {
   lastRows: number;
   lastDirty: DirtyRect | null;
   lastConnectedRef: ReadonlySet<string> | null;
-  readonly overridden: Map<HTMLElement, string>;
+  readonly overridden: Map<HTMLElement, number>;
 };
 
 function buildEndpointButtons(
@@ -46,7 +46,7 @@ function buildEndpointButtons(
 function syncEndpointConnected(
   buttons: ReadonlyMap<number, HTMLElement>,
   frame: LiveStrokeFrame,
-  overridden: Map<HTMLElement, string>
+  overridden: Map<HTMLElement, number>
 ): void {
   for (const [pairId, style] of frame.styles) {
     const want = frame.connected.has(pairId) ? 'true' : 'false';
@@ -55,16 +55,22 @@ function syncEndpointConnected(
       if (!btn) continue;
       const current = btn.getAttribute('data-connected');
       if (current === want) continue;
-      if (!overridden.has(btn)) overridden.set(btn, current ?? 'false');
+      overridden.set(btn, cell);
       btn.setAttribute('data-connected', want);
     }
   }
 }
 
-function restoreEndpointConnected(overridden: Map<HTMLElement, string>): void {
+function restoreEndpointConnected(
+  overridden: Map<HTMLElement, number>,
+  board: PathGridBoardProps
+): void {
   if (overridden.size === 0) return;
-  for (const [btn, original] of overridden) {
-    btn.setAttribute('data-connected', original);
+  const connected = new Set(
+    board.endpoints.filter((item) => item.connected).map((item) => item.cell)
+  );
+  for (const [btn, cell] of overridden) {
+    btn.setAttribute('data-connected', String(connected.has(cell)));
   }
   overridden.clear();
 }
@@ -247,8 +253,12 @@ function resetCanvas(
   canvas: HTMLCanvasElement,
   ctx: CanvasRenderingContext2D,
   state: CanvasState,
-  root: HTMLElement | undefined
+  source: {
+    readonly root: HTMLElement | undefined;
+    readonly grid: PathGridBoardProps;
+  }
 ): void {
+  const { root, grid } = source;
   if (state.rafId) {
     root?.ownerDocument.defaultView?.cancelAnimationFrame(state.rafId);
     state.rafId = 0;
@@ -265,7 +275,7 @@ function resetCanvas(
     ctx.clearRect(0, 0, state.lastCols * 100, state.lastRows * 100);
   canvas.style.display = 'none';
   if (root) {
-    restoreEndpointConnected(state.overridden);
+    restoreEndpointConnected(state.overridden, grid);
     root.removeAttribute('data-canvas-drag');
   }
 }
@@ -340,7 +350,8 @@ export function attachCanvasStroke(
     return true;
   }
 
-  const clearFrame = () => resetCanvas(canvas, context, state, host());
+  const clearFrame = () =>
+    resetCanvas(canvas, context, state, { root: host(), grid: board() });
   port.paintFrame = paintFrame;
   port.clearFrame = clearFrame;
   return () => {

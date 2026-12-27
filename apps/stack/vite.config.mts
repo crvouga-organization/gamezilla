@@ -32,6 +32,7 @@ import { freshLandingHtml } from '@product/app-shell-vite-server/fresh-landing';
 import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
 import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
+import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
 import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
@@ -87,6 +88,10 @@ const BOOT_LEAF_ENTRIES: readonly string[] = [
   '/app-root-client/src/wall-startup.ts',
 ];
 
+const DEFERRED_ENTRIES = DEFERRED_SCREEN_ENTRIES.filter(
+  (entry) => typeof entry !== 'string' || !BOOT_LEAF_ENTRIES.includes(entry)
+);
+
 function publicDocumentsDev(): Plugin {
   return {
     name: 'public-documents-dev',
@@ -130,6 +135,7 @@ function devPlugins(): PluginOption[] {
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot }),
+    skipLoadedPreloads(),
     stageDynamicEntry('/src/main.tsx', [], CLIENT_STAGES),
     openingChunks({
       bootEntries: [
@@ -140,9 +146,7 @@ function devPlugins(): PluginOption[] {
         '/src/full-browser-runtime.tsx',
         ...CLIENT_BOOT_ENTRIES,
       ],
-      deferredEntries: DEFERRED_SCREEN_ENTRIES.filter(
-        (entry) => !BOOT_LEAF_ENTRIES.includes(entry)
-      ),
+      deferredEntries: DEFERRED_ENTRIES,
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       openingGroups,

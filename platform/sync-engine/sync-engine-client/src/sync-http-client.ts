@@ -434,7 +434,7 @@ function primeRoute(
     options.auth.getAccountId() === null
       ? null
       : options.auth.getSessionToken();
-  return Promise.resolve()
+  const preflight = Promise.resolve()
     .then(() =>
       postJson({
         options,
@@ -448,8 +448,8 @@ function primeRoute(
     .then(
       () => undefined,
       () => undefined
-    )
-    .then(() => warmSyncWireReady());
+    );
+  return Promise.all([preflight, warmSyncWireReady()]).then(() => undefined);
 }
 
 export function createSyncHttpClient(

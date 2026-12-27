@@ -26,6 +26,7 @@ Codex · 2026-12-25 · Local Bun measurements exclude paint unless stated. [Earl
 - [x] **W140.** Coalesce drag previews. Refresh bounds on scroll.
 - [x] **W141.** Reuse dense grid bitmaps across active strokes.
 - [x] **W142.** Retire idle workers after 2 s under pressure.
+- [x] **W143.** [Check saved voice lines](../platform/tts/tts-client/tests/companion-check.test.ts) after startup in a quiet foreground. For 583 lines, one listing and stored keys replace 583 hashes and file lookups. Progress reports fell from 585 to 2. Main-thread time in Chromium at 4× CPU fell from 131–290 to 46–74 ms saved and 111–195 to 11–27 ms empty. No worker needed.
 
 ### Shared frame budget
 

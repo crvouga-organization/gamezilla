@@ -11,6 +11,11 @@
   max-width: var(--ui-max-width-prose);
   align-self: center;
 }
+@media (min-width: 48rem) {
+  .screen[data-screen="vs-bot"]:has([data-phase="none"]) > :global(.scroll) {
+    flex: 0 1 auto;
+  }
+}
 .mode {
   display: flex;
   flex-direction: column;

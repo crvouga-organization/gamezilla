@@ -111,6 +111,16 @@ const COMMON_TEXT_CHECKS: readonly StaticModerationCheck[] = [
   englishProfanity,
 ];
 
+const WARM_SAMPLE = 'Quiet Rook 12';
+
+export const MODERATION_WARM_STEPS: readonly (() => void)[] = [
+  unicodeSafety,
+  ...COMMON_TEXT_CHECKS,
+  reservedNameCheck,
+].map((check) => () => {
+  check.inspect(WARM_SAMPLE);
+});
+
 function textKindChecks(
   unicodeCheck: StaticModerationCheck,
   rules: readonly TeamRule[],

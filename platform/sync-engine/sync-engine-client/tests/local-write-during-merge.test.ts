@@ -1,0 +1,186 @@
+// @io-wall-ok clock
+import { expect, test } from 'bun:test';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import {
+  createMutationClient,
+  prefetchMutationCapture,
+} from '@platform/sync-engine-client/create-mutation-client';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import { applyFullMerge } from '@platform/sync-engine-client/merge';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+
+const notes = defineTable({
+  domain: 'budget',
+  name: 'budget_notes',
+  columns: { body: 'text' },
+});
+const tags = defineTable({
+  domain: 'budget',
+  name: 'budget_tags',
+  columns: { label: 'text' },
+});
+const schema = registerTables([notes, tags]);
+
+function noteArgsSchema() {
+  return {
+    '~standard': {
+      version: 1 as const,
+      vendor: 'test',
+      validate: (value: unknown) => {
+        if (
+          typeof value === 'object' &&
+          value !== null &&
+          'id' in value &&
+          'body' in value &&
+          typeof value.id === 'string' &&
+          typeof value.body === 'string'
+        ) {
+          return { value: { id: value.id, body: value.body } };
+        }
+        return { issues: [{ message: 'invalid note args' }] };
+      },
+    },
+  };
+}
+
+const saveNote = defineMutation({
+  name: 'saveNoteDuringMerge',
+  args: noteArgsSchema(),
+  async run({ tx }, args) {
+    await tx.run(sql`
+      INSERT INTO budget_notes (id, body)
+      VALUES (${args.id}, ${args.body})
+      ON CONFLICT (id) DO UPDATE SET body = excluded.body
+    `);
+  },
+});
+
+function mergeRows(count: number, prefix: string) {
+  return {
+    budget_notes: Array.from({ length: count }, (_, index) => ({
+      id: `${prefix}-n${index}`,
+      body: `body-${index}`,
+      deleted_at: null,
+    })),
+    budget_tags: Array.from({ length: count }, (_, index) => ({
+      id: `${prefix}-t${index}`,
+      label: `label-${index}`,
+      deleted_at: null,
+    })),
+  };
+}
+
+async function openMergeFixture() {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  await ensureFrameworkSchema(db);
+  await reconcileSqliteSchema(db, schema);
+  await prefetchMutationCapture();
+  let seq = 0;
+  const createId = () =>
+    `00000000-0000-4000-8000-${(++seq).toString(16).padStart(12, '0')}`;
+  const env = {
+    actorId: 'alice',
+    accountId: 'alice',
+    deviceId: 'device-1',
+    isAnon: false,
+    now: () => new Date('2026-12-26T00:00:00.000Z'),
+    createId,
+  };
+  const client = createMutationClient({
+    db,
+    env,
+    ids: { clientId: 'device-1' },
+    connectivity: { isOnline: () => true },
+    createId,
+  });
+  return {
+    db,
+    client,
+    deps: {
+      db,
+      registry: { [saveNote.name]: saveNote },
+      env,
+      bus: createTableChangeBus(),
+      clientId: 'device-1',
+    },
+  };
+}
+
+function startWriteDuringMerge(
+  db: SqlClientImplEmulatesSqlite,
+  client: ReturnType<typeof createMutationClient>
+) {
+  const original = db.transaction.bind(db);
+  const timing: {
+    write: Promise<{ ok: boolean }> | undefined;
+    startedAt: number;
+    endedAt: number;
+  } = {
+    write: undefined,
+    startedAt: 0,
+    endedAt: 0,
+  };
+  const wrapped: SqlClient['transaction'] = (fn, mode) =>
+    original(async (tx: SqlClient) => {
+      if (mode !== 'foreground-local-write' && timing.write === undefined) {
+        timing.startedAt = performance.now();
+        timing.write = client
+          .mutate(saveNote, { id: 'person-note', body: 'mine' })
+          .then((result) => {
+            timing.endedAt = performance.now();
+            return result;
+          });
+      }
+      return fn(tx);
+    }, mode);
+  db.transaction = wrapped;
+  return timing;
+}
+
+test('a foreground write that starts during a large merge finishes within 50 ms', async () => {
+  const { db, client, deps } = await openMergeFixture();
+  try {
+    expect(
+      await applyFullMerge(deps, {
+        scopeHash: 'scope-seed',
+        queryName: 'notesAndTags',
+        checkpoint: '1',
+        hash: 'hash-seed',
+        tables: mergeRows(4, 'seed'),
+      })
+    ).toBe('applied');
+    const timing = startWriteDuringMerge(db, client);
+    expect(
+      await applyFullMerge(deps, {
+        scopeHash: 'scope-large',
+        queryName: 'notesAndTags',
+        checkpoint: '2',
+        hash: 'hash-large',
+        tables: mergeRows(4000, 'large'),
+      })
+    ).toBe('applied');
+    expect(timing.write).toBeDefined();
+    const result = await timing.write;
+    expect(result?.ok).toBe(true);
+    expect(timing.endedAt - timing.startedAt).toBeLessThan(50);
+    expect(
+      await db.query(sql<{ n: number }>`
+        SELECT COUNT(*) AS n FROM budget_notes WHERE id LIKE ${'large-%'}
+      `)
+    ).toEqual([{ n: 4000 }]);
+    expect(
+      await db.query(sql<{ body: string }>`
+        SELECT body FROM budget_notes WHERE id = ${'person-note'}
+      `)
+    ).toEqual([{ body: 'mine' }]);
+  } finally {
+    await db.disconnect();
+  }
+});
