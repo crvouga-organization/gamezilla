@@ -7,6 +7,7 @@ import { systemTarget } from '@platform/deterministic-scenario-shared/system-tar
 import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import sql from '@platform/sql-shared/sql';
 import { HTTP_FAULTS } from '@platform/sync-engine-harness/catalog';
+import { queuedMutations } from '@platform/sync-engine-harness/queued-mutations';
 import { liveNote } from '@platform/sync-engine-harness/reads';
 import {
   SYNC,
@@ -148,12 +149,11 @@ test('losing an app save that committed before the crash is caught', async () =>
     settle: async (probe) => {
       const { kernel } = probe.surface.runtime;
       const db = present(kernel.metas.get('c0')?.lastDbBundle, 'saved device');
-      await db.serial.run(sql`
-        DELETE FROM sync_engine_mutations
-        WHERE id = (
-          SELECT q.id FROM sync_engine_mutations q ORDER BY q.seq DESC LIMIT 1
-        )
-      `);
+      const queued = await queuedMutations(db);
+      const { id } = present(queued.at(-1), 'the crashed save');
+      await db.serial.run(
+        sql`DELETE FROM sync_engine_mutations WHERE sync_engine_mutations.id = ${id}`
+      );
       await SYNC.settle?.(probe);
     },
   });
