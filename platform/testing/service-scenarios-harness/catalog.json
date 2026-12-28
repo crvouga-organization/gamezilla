@@ -1018,6 +1018,12 @@
       "replays": "8edddb3d379d3267",
       "minimumSteps": 7
     },
+    "refusal-of-another-tab-leaves-the-screen": {
+      "target": "services/sync",
+      "invariant": "sync.devices-recover-by-themselves",
+      "replays": "8ed9f099e827526e",
+      "minimumSteps": 4
+    },
     "revoked-device-database-closed": {
       "target": "services/sync",
       "invariant": null,
