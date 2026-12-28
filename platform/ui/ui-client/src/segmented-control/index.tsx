@@ -161,11 +161,11 @@ export function SegmentedControl<K extends string = string>(
           />
         </div>
       </Show>
-      <For each={props.segments} keyed={(segment) => segment.key}>
-        {(segment) => (
+      <For each={props.segments}>
+        {(seg) => (
           <SegmentButton
-            segment={segment()}
-            isActive={segment().key === props.selected}
+            segment={seg}
+            isActive={seg.key === props.selected}
             disabled={props.disabled === true}
             groupTestId={props.dataSet?.['testid']}
           />
