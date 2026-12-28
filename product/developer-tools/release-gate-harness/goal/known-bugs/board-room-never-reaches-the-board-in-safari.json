@@ -1,0 +1,4 @@
+{
+  "summary": "Safari never updates a registered property that does not inherit where a child asks for it with `inherit`, so the room a board may fill never reached the board: on every iPhone a board taller than its place stayed too big and was cut off.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/registered-properties.test.ts"
+}
