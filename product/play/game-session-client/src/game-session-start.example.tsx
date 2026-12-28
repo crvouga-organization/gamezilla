@@ -24,7 +24,7 @@ import {
   setupSeat,
   status,
 } from './game-frame-story.example';
-import type { FrameTable } from './game-frame-view-types';
+import type { FrameSetupSeat, FrameTable } from './game-frame-view-types';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
 
 export function GameSessionStartExample(props: {
@@ -94,11 +94,26 @@ function navigationStage(page: Page) {
   return FRAME_CONFIGURING;
 }
 
+const sitting = (
+  who: FrameSetupSeat,
+  { side, sideLabel, participant }: FrameSetupSeat
+): FrameSetupSeat => ({ ...who, side, sideLabel, participant });
+
 export function BotDifficultyExample(props: {
   session: GameSessionScreenViewProps;
 }): JSX.Element {
   const [clock, setClock] = createSignal({ minutes: 0, increment: 0 });
   const [difficulty, setDifficulty] = createSignal(BOT_CHOICES.difficulty);
+  const [second, setSecond] = createSignal(false);
+  const seats = () => {
+    const bot = {
+      ...BOT_SEAT,
+      choices: { ...BOT_CHOICES, difficulty: difficulty() },
+    };
+    return second()
+      ? [sitting(bot, HOST_SEAT), sitting(HOST_SEAT, BOT_SEAT)]
+      : [HOST_SEAT, bot];
+  };
   const [started, setStarted] = createSignal(false);
   return (
     <FrameStory
@@ -107,16 +122,9 @@ export function BotDifficultyExample(props: {
       stage={started() ? FRAME_PLAYING : draft}
       changes={{
         get setup() {
-          return setup(
-            [
-              HOST_SEAT,
-              {
-                ...BOT_SEAT,
-                choices: { ...BOT_CHOICES, difficulty: difficulty() },
-              },
-            ],
-            { options: { ...HOST_CLOCK_ONLY, clock: clock() } }
-          );
+          return setup(seats(), {
+            options: { ...HOST_CLOCK_ONLY, clock: clock() },
+          });
         },
         onChoose: async (input) => {
           if (input.operation === 'clock')
@@ -124,6 +132,7 @@ export function BotDifficultyExample(props: {
           if (input.operation === 'untimed')
             setClock({ minutes: 0, increment: 0 });
           if (input.operation === 'difficulty') setDifficulty(input.difficulty);
+          if (input.operation === 'swap') setSecond((before) => !before);
         },
         onStartBots: async () => {
           setStarted(true);

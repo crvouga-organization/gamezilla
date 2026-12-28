@@ -1,0 +1,99 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-rematch-offer-was-credited-to-a-delivery",
+  "summary": "The save of a rematch offer was credited to news that was passed on beside it, so a delivery seemed to have offered the rematch",
+  "invariant": "matched-rematch.needs-everybody-and-passes-the-sides-on",
+  "issue": 3503,
+  "failedAt": "8f576db2d4a5c6e19b00e9ad9dae6e2515530f69",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "d3e5190ee27a13c7",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 336442089,
+      "input": {
+        "begins": "paired",
+        "choices": ["pong/play"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "declineMultiplayerRematch",
+                "args": ["ann-phone"]
+              },
+              {
+                "action": "offerMultiplayerRematch",
+                "args": ["bob-laptop"]
+              },
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["bob-phone"]
+              },
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["ann-laptop"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 11,
+              "index": 3
+            },
+            {
+              "at": 12,
+              "index": 3
+            },
+            {
+              "at": 13,
+              "index": 1
+            },
+            {
+              "at": 14,
+              "index": 2
+            },
+            {
+              "at": 15,
+              "index": 3
+            },
+            {
+              "at": 16,
+              "index": 3
+            },
+            {
+              "at": 17,
+              "index": 2
+            },
+            {
+              "at": 23,
+              "index": 2
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

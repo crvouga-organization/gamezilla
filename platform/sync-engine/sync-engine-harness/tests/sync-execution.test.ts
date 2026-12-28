@@ -20,7 +20,11 @@ import { regressionCase } from '@platform/regression-testing-harness/regression-
 import { replayRegressionCase } from '@platform/regression-testing-harness/regression-replay';
 import sql from '@platform/sql-shared/sql';
 import type { SyncWorld } from '@platform/sync-engine-harness/sync-writes';
-import { SYNC, SYNC_TARGET } from '@platform/sync-engine-harness/system';
+import {
+  SYNC,
+  SYNC_TARGET,
+  syncSetup,
+} from '@platform/sync-engine-harness/system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import './steps/index';
@@ -138,6 +142,38 @@ test('a membership change schedules the same requests before and after replay', 
   expect(first.failure).toBeNull();
   const replayed = await replayScenario(SYNC_TARGET, first.scenario, null);
   expect(executionDigest(replayed)).toBe(executionDigest(first));
+}, 30000);
+
+test('losses recorded for other messages never fall on the recovery', async () => {
+  const undisturbed = await replayScenario(
+    SYNC_TARGET,
+    {
+      ...syncSetup(),
+      target: SYNC_TARGET.id,
+      input: { clientCount: 2, atAppPace: false },
+      steps: [{ action: 'elapse', args: [10] }],
+    },
+    null
+  );
+  const work = present(undisturbed.timeline[0], 'the wait').messages;
+  const picks = undisturbed.decisions.sent
+    .slice(work.to)
+    .map(({ link, nth }) => ({ link, nth, deliveries: [] }));
+  expect(picks.length).toBeGreaterThan(20);
+  const { scenario } = undisturbed;
+  const shifted = await replayScenario(
+    SYNC_TARGET,
+    {
+      ...scenario,
+      decisions: {
+        ...scenario.decisions,
+        network: { rest: 'reliable', picks },
+      },
+    },
+    null
+  );
+  expect(shifted.failure).toBeNull();
+  expect(executionDigest(shifted)).toBe(executionDigest(undisturbed));
 }, 30000);
 
 test('authored devices replay without entering the generator and invalid recordings are refused', () => {

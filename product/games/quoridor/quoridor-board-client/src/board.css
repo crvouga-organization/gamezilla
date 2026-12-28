@@ -245,10 +245,6 @@
     & > [data-quoridor-tools] {
       grid-area: 2 / 1;
       flex-wrap: nowrap;
-      & [role="tooltip"] {
-        inset: auto auto calc(100% + var(--ui-space-2)) 0;
-        transform: none;
-      }
     }
     & > [data-quoridor-coordinates] {
       grid-area: 2 / 2;

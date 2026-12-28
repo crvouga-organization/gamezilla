@@ -136,11 +136,10 @@ function claimRefusal(
   if (choice.operation !== 'claim') return '';
   if (room.restricted(game.creator, actor)) return 'side not available';
   const participant = game[choice.side];
-  if (participant.kind !== 'open')
-    return participant.kind === 'person' && participant.person === actor
-      ? ''
-      : 'not an open place';
-  return reservedFor(game, actor) ? 'one side per person' : '';
+  return participant.kind === 'open' ||
+    (participant.kind === 'person' && participant.person === actor)
+    ? ''
+    : 'not an open place';
 }
 
 function invitationRefusal(
@@ -156,17 +155,6 @@ function invitationRefusal(
     participant?.person !== choice.person
     ? 'one side per person'
     : '';
-}
-
-function takeRefusal(
-  game: GameSession,
-  choice: GameSessionChoice,
-  actor: string
-): string {
-  if (choice.operation !== 'take' || !reservedFor(game, actor)) return '';
-  return choiceParticipant(game, choice)?.person === actor
-    ? ''
-    : 'one side per person';
 }
 
 function invitationResponseRefusal(
@@ -215,7 +203,6 @@ function relationshipRefusal(
   room: GameSessionRoom
 ): string {
   return (
-    takeRefusal(game, choice, actor) ||
     invitationRefusal(game, choice, room) ||
     invitationResponseRefusal(game, choice, actor) ||
     claimRefusal(game, choice, actor, room) ||

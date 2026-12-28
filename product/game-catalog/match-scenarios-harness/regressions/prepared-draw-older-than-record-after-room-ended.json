@@ -7,7 +7,7 @@
   "issue": 3743,
   "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
   "minimumSteps": 1,
-  "supersededBy": null,
+  "supersededBy": "draw-offers-around-a-move-took-the-record-back",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

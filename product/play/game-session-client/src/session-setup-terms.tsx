@@ -10,6 +10,9 @@ export function SetupTerms(props: { readonly session: Props }): JSX.Element {
   return (
     <FrameAgreedSections
       options={props.session.setup.options}
+      unlistedSeats={
+        props.session.mode === 'vs-bot' ? props.session.setup.seats : undefined
+      }
       onChoose={props.session.onChoose}
     />
   );

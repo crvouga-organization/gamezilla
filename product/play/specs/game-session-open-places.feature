@@ -16,6 +16,22 @@ Feature: Claim and release an open side
       When Carol claims the second side
       Then Carol is told that side is not open
 
+  Rule: Someone who already has a side moves when they claim an open one
+
+    Scenario: The creator moves to the open side
+      Given Alice is setting up a game session
+      When Alice claims the second side
+      Then the second side is Alice
+      And the first side is open
+
+    Scenario: Someone invited to one side claims the other instead
+      Given Alice is setting up a game session
+      And Alice has invited Bob to the second side
+      And Alice has opened the first side
+      When Bob claims the first side
+      Then the first side is Bob
+      And the second side is open
+
   Rule: Releasing a side is the participant's own choice
 
     Scenario: A participant releases the second side before the game session starts

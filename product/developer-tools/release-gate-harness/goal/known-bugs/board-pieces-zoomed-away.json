@@ -1,0 +1,4 @@
+{
+  "summary": "A board that zooming could not make fit was zoomed out a little more in every frame, until the chess pieces, which follow the zoom, had shrunk to nothing on a board that was still cut off.",
+  "regressionTest": "product/play/game-ui-client/tests/composite-zoom-limit.test.ts"
+}

@@ -19,6 +19,7 @@ import {
 } from '../screen-base-primary-action/index';
 import type { ScreenBaseProps } from '../screen-base-types';
 import { ScreenBreadcrumbTrail } from '../screen-breadcrumb-trail/index';
+import { ScreenFooter } from '../screen-column/index';
 import { useScreenFocus } from '../screen-focus/index';
 import { ScreenTitleProvider } from '../screen-title-context/index';
 import { ScrollView } from '../scroll-view/index';
@@ -106,37 +107,15 @@ function WidePageHeader(
   );
 }
 
-function WidePinnedFooter(props: {
-  children: JSX.Element;
-  measure: ScreenBaseProps['measure'];
-}): JSX.Element {
-  const measure = useScreenMeasure(() => props.measure);
-  return (
-    <div
-      class={[
-        'box pt-3 mt-3',
-        {
-          'w-full': props.measure !== undefined,
-          'mx-auto': measure().centered,
-        },
-      ]}
-      style={{ 'max-width': measure().maxWidth }}
-      data-component="ScreenFooter"
-    >
-      {props.children}
-    </div>
-  );
-}
-
 function WideBodyContent(props: BodyProps): JSX.Element {
   return (
     <>
       {props.content(buildBodyContentProps(props.scroll, undefined))}
       <Show when={props.footer}>
         {(footer) => (
-          <WidePinnedFooter measure={props.measure}>
+          <ScreenFooter measure={props.measure} safeBottom={false}>
             {footer()}
-          </WidePinnedFooter>
+          </ScreenFooter>
         )}
       </Show>
       <Show when={props.bottomBar}>

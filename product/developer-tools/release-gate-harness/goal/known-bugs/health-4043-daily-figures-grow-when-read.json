@@ -1,0 +1,4 @@
+{
+  "summary": "The figures at the top of a records screen such as /daily were 8px shorter while they were being read than afterwards, so the screen below moved down when they arrived. A figure's value now holds one full line of its text size at all times.",
+  "regressionTest": "product/app-shell/ui-records-client/tests/summary.test.tsx"
+}

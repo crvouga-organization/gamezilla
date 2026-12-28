@@ -1,7 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { FramePhase } from '@product/game-session-client/game-frame-view-types';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
-import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {
   HOST_CHOICES,
@@ -67,10 +73,11 @@ function settingsShown() {
     .sort((a, b) => text.indexOf(a) - text.indexOf(b));
 }
 
-function timeOptions(control: string) {
-  fireEvent.click(screen.getByTestId(control));
-  flush();
-  return screen.getAllByRole('option').map((option) => option.textContent);
+function timeOptions() {
+  const times = screen.getByRole('radiogroup', { name: 'Time control' });
+  return within(times)
+    .getAllByRole('radio')
+    .map((option) => option.textContent);
 }
 
 // regression: friend-setup-changes-when-opened
@@ -85,22 +92,22 @@ test('opening the table keeps the same settings in the same order', () => {
   expect(settingsShown()).toEqual(SETTINGS);
 });
 
-test('the time menu offers the same choices before and after the table opens', () => {
+test('the same times are in view before and after the table opens', () => {
   friendSetup('none');
-  const before = timeOptions('friend-time');
+  const before = timeOptions();
   cleanup();
   friendSetup('configuring');
-  expect(timeOptions('game-session-time')).toEqual(before);
+  expect(timeOptions()).toEqual(before);
   expect(before).toEqual(['Untimed', '3 + 2', '5 min', '10 min', 'Custom']);
 });
 
 test('choosing a time at an open table sends it once', async () => {
   const { sent } = friendSetup('configuring');
-  fireEvent.click(screen.getByTestId('game-session-time'));
   fireEvent.click(screen.getByTestId('game-session-time-3+2'));
   await waitFor(() =>
-    expect(screen.getByTestId('game-session-time').textContent).toContain(
-      '3 + 2'
+    expect(screen.getByTestId('game-session-time')).toHaveAttribute(
+      'data-value',
+      '3+2'
     )
   );
   expect(screen.queryByTestId('game-session-minutes')).toBeNull();

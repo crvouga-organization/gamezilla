@@ -13,7 +13,6 @@ import {
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
-import { TournamentSetup } from '@product/game-ui-client/game-menu-screen';
 import {
   GameListPage,
   GameListRow,
@@ -35,13 +34,13 @@ import {
   ArenaWithdrawal,
   useArenaExpired,
 } from './tournament-arena';
+import { TournamentLobby } from './tournament-lobby';
 import { Registration } from './tournament-registration';
 import {
   formatName,
   TournamentRules,
   TournamentSummary,
 } from './tournament-rules';
-import { CreateTournament } from './tournament-setup';
 import { Names, TournamentTable } from './tournament-table';
 import { useStandingsReplay } from './use-standings-replay';
 import { type Actions, useTournamentActions } from './use-tournament-actions';
@@ -59,7 +58,7 @@ function CloseConfirmation(props: {
   cancel: () => void;
 }) {
   return (
-    <Section purpose="workflow">
+    <Section purpose="confirmation">
       <DefineBackButton label={t`Tournaments`} onPress={props.cancel} />
       <Narrative purpose="metadata">
         {props.entry.first === null
@@ -284,11 +283,7 @@ function ActiveCompetition(props: {
           />
         }
       >
-        <Registration
-          entry={props.entry}
-          actions={props.actions}
-          me={props.me}
-        />
+        <Registration entry={props.entry} me={props.me} />
       </Show>
       <CloseTournament
         entry={props.entry}
@@ -296,36 +291,6 @@ function ActiveCompetition(props: {
         actions={props.actions}
       />
     </>
-  );
-}
-
-function Competition(props: {
-  model: Model;
-  actions: Actions;
-  me: string;
-  modeControl?: (() => JSX.Element) | undefined;
-}) {
-  const model = props.model;
-  return (
-    <Show
-      when={model.entry()}
-      fallback={
-        <CreateTournament
-          model={model}
-          actions={props.actions}
-          modeControl={props.modeControl}
-        />
-      }
-    >
-      {(entry) => (
-        <ActiveCompetition
-          entry={entry()}
-          model={model}
-          actions={props.actions}
-          me={props.me}
-        />
-      )}
-    </Show>
   );
 }
 
@@ -428,16 +393,12 @@ function TournamentBack(page: { route: StandingsProps }) {
   );
 }
 
-/** A tournament page: its rounds, standings and the way to join or play on. */
-export function TournamentView(page: {
+function TournamentStage(page: {
   route: StandingsProps;
+  model: Model;
   actions: Actions;
 }) {
-  const props = page.route;
-  const model = useTournament(props);
-  const content = () => (
-    <TournamentContent model={model} route={props} actions={page.actions} />
-  );
+  const { route: props, model, actions } = page;
   const rules = () => (
     <TournamentRules
       swiss={model.selected() === 'swiss'}
@@ -446,6 +407,50 @@ export function TournamentView(page: {
     />
   );
   return (
+    <Show
+      when={model.scores() && model.entry()}
+      fallback={
+        <TournamentLobby
+          model={model}
+          actions={actions}
+          me={props.myId}
+          rules={rules()}
+          modeControl={props.modeControl}
+        >
+          {(setup) => (
+            <TournamentContent
+              model={model}
+              route={props}
+              actions={actions}
+              setup={setup()}
+            />
+          )}
+        </TournamentLobby>
+      }
+    >
+      {(entry) => (
+        <GameListPage
+          kind="tournaments"
+          scope={entry().id}
+          title={model.name(entry().game)}
+          description={formatName(entry().format)}
+          actions={rules()}
+        >
+          <TournamentContent model={model} route={props} actions={actions} />
+        </GameListPage>
+      )}
+    </Show>
+  );
+}
+
+/** A tournament page: its rounds, standings and the way to join or play on. */
+export function TournamentView(page: {
+  route: StandingsProps;
+  actions: Actions;
+}) {
+  const props = page.route;
+  const model = useTournament(props);
+  return (
     <>
       <DefineSpaceTitle title={t`Tournaments`} />
       <TournamentBack route={props} />
@@ -453,38 +458,7 @@ export function TournamentView(page: {
         when={!props.view.tournament || model.entry()}
         fallback={<MissingTournament route={props} />}
       >
-        <Show
-          when={model.scores() && model.entry()}
-          fallback={
-            <TournamentSetup
-              gameId={model.game()}
-              title={model.name(model.game())}
-              format={
-                <>
-                  {formatName(model.selected())} ·{' '}
-                  {model.size().min === model.size().max
-                    ? t`${model.size().min} players`
-                    : t`${model.size().min}–${model.size().max} players`}
-                </>
-              }
-              help={rules()}
-            >
-              {content()}
-            </TournamentSetup>
-          }
-        >
-          {(entry) => (
-            <GameListPage
-              kind="tournaments"
-              scope={entry().id}
-              title={model.name(entry().game)}
-              description={formatName(entry().format)}
-              actions={rules()}
-            >
-              {content()}
-            </GameListPage>
-          )}
-        </Show>
+        <TournamentStage route={props} model={model} actions={page.actions} />
       </Show>
     </>
   );
@@ -510,6 +484,7 @@ function TournamentContent(page: {
   model: Model;
   route: StandingsProps;
   actions: Actions;
+  setup?: JSX.Element;
 }) {
   const { model, route: props, actions } = page;
   return (
@@ -519,12 +494,16 @@ function TournamentContent(page: {
       </Show>
       <Feedback actions={actions} />
       <LiveFixture route={props} model={model} actions={actions} />
-      <Competition
-        model={model}
-        actions={actions}
-        me={props.myId}
-        modeControl={props.modeControl}
-      />
+      <Show when={model.entry()} fallback={page.setup}>
+        {(entry) => (
+          <ActiveCompetition
+            entry={entry()}
+            model={model}
+            actions={actions}
+            me={props.myId}
+          />
+        )}
+      </Show>
       <History model={model} route={props} />
     </>
   );

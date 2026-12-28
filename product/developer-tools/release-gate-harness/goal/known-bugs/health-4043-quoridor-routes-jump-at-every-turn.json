@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the choice between moving and placing a wall left the row under the Quoridor board during the opponent's turn, so the Routes switch next to it jumped 91px to the side and back at every turn. The choice now stays in its place, switched off, while a seated player waits.",
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/quoridor-board-regressions.test.tsx"
+}

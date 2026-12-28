@@ -7,6 +7,7 @@ import {
   ColdSpacesShell,
   coldActionTarget,
   coldFocusTarget,
+  coldSpacesTab,
   prepareColdAction,
 } from '@product/app-root-client/cold-spaces-shell';
 import { createTimerAnimationFramePort } from '@product/app-root-client/in-memory-client-ports';
@@ -77,7 +78,7 @@ test('the latest filter selected before the lobby opens wins', async () => {
   expect(intent).toHaveBeenLastCalledWith({ kind: 'discover' });
 });
 
-test('cold actions target the same control after replacement and leave route changes to history', () => {
+test('cold actions target the same control after replacement', () => {
   expect(coldActionTarget({ kind: 'start-space' })).toBe(Handles.spaceStart);
   expect(coldActionTarget({ kind: 'account-menu' })).toBe(
     Handles.statusCurrentUser
@@ -87,7 +88,14 @@ test('cold actions target the same control after replacement and leave route cha
   );
   expect(coldActionTarget({ kind: 'stopped' })).toBe(Handles.spacesStoppedTab);
   expect(coldActionTarget({ kind: 'active' })).toBe(Handles.spacesActiveTab);
-  expect(coldActionTarget({ kind: 'tab', href: '/search' })).toBeUndefined();
+  expect(
+    coldActionTarget({
+      kind: 'tab',
+      href: '/search',
+      target: Handles.tabSearch,
+    })
+  ).toBe(Handles.tabSearch);
+  expect(coldActionTarget(coldSpacesTab)).toBe(Handles.tabSpaces);
 });
 
 async function mountCold(reducedMotion?: boolean, width = 390) {
@@ -291,7 +299,51 @@ test('reselecting Spaces during startup leaves history alone and other tabs stil
   fireEvent.click(screen.getByTestId(Handles.tabSpaces));
   expect(intent).not.toHaveBeenCalled();
   fireEvent.click(screen.getByTestId(Handles.tabSearch));
-  expect(intent).toHaveBeenCalledWith({ kind: 'tab', href: '/search' });
+  expect(intent).toHaveBeenCalledWith({
+    kind: 'tab',
+    href: '/search',
+    target: Handles.tabSearch,
+  });
+});
+
+test.each([
+  ['/search', Handles.tabSearch],
+  ['/notifications', Handles.tabNotifications],
+  ['/profile', Handles.tabProfile],
+] as const)(
+  'a tap on the tab for %s that comes after the app opened elsewhere presses it there once',
+  async (href, id) => {
+    const intent = await mountCold();
+    const current = screen.getByTestId(id);
+    fireEvent.click(current);
+    const pressed = { kind: 'tab', href, target: id } as const;
+    expect(intent).toHaveBeenLastCalledWith(pressed);
+    const replay = prepareColdAction(pressed, current);
+    cleanup();
+    renderWithI18n(() => (
+      <FreshLandingHome viewport={{ width: 390, height: 844 }} />
+    ));
+    const replacement = await screen.findByTestId(coldActionTarget(pressed));
+    const click = mock();
+    replacement.addEventListener('click', click);
+    replay(replacement);
+    expect(click).toHaveBeenCalledTimes(1);
+  }
+);
+
+test('the first screen follows the colours of the document and leaves them to the app', async () => {
+  const page = document.documentElement;
+  const before = page.getAttribute('data-theme');
+  page.setAttribute('data-theme', 'light');
+  try {
+    await mountCold();
+    page.setAttribute('data-theme', 'dark');
+    cleanup();
+    expect(page.getAttribute('data-theme')).toBe('dark');
+  } finally {
+    if (before === null) page.removeAttribute('data-theme');
+    else page.setAttribute('data-theme', before);
+  }
 });
 
 test.each([

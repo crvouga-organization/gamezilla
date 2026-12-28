@@ -18,7 +18,11 @@ import { SecureStorageStore } from '@platform/secure-storage-shared/secure-stora
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import {
+  INITIAL_SYNC_STATUS,
+  type SyncEngineStatus,
+  type SyncStatusListener,
+} from '@platform/sync-engine-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
@@ -53,6 +57,7 @@ import {
 } from '@product/spaces-client/space-reachability';
 import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import type { GameDefinition } from '@product/spaces-shared/game';
+import { ROOM_ENDED } from '@product/spaces-shared/space-room-topic';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, flush } from 'solid-js';
@@ -118,12 +123,23 @@ const PENDING_JOIN_FEEDBACK = [
   },
 ];
 
+const REACHABLE_STATUS: SyncEngineStatus = {
+  ...INITIAL_SYNC_STATUS,
+  hasEverSynced: true,
+  online: true,
+};
+
 function makeSpaceEngine(options: {
   readonly hostMemberId: string;
   readonly joinPending: boolean;
+  readonly status?: SyncEngine['status'];
+  readonly refreshQueries?: SyncEngine['refreshQueries'];
 }): SyncEngine {
   const base = syncEngineDouble();
   return syncEngineDouble({
+    ...(options.refreshQueries === undefined
+      ? {}
+      : { refreshQueries: options.refreshQueries }),
     db: { ...base.db, query: async () => [] },
     watch: watchRows((query: Sql<unknown>) => {
       let rows: readonly Record<string, unknown>[] = [];
@@ -159,18 +175,17 @@ function makeSpaceEngine(options: {
           }
         : answeredEmpty(),
     subscribeQuery: settledQuerySubscription,
-    status: {
-      getSnapshot: () => ({
-        ...INITIAL_SYNC_STATUS,
-        hasEverSynced: true,
-        online: true,
-      }),
+    status: options.status ?? {
+      getSnapshot: () => REACHABLE_STATUS,
       subscribe: () => () => undefined,
     },
   });
 }
 
-function makeStubHttp(admissionStatus: () => number): HttpClient {
+function makeStubHttp(
+  admissionStatus: () => number,
+  refusal = 'not in the space'
+): HttpClient {
   return {
     fetch: async (input) => {
       const url = typeof input === 'string' ? input : input.toString();
@@ -179,7 +194,7 @@ function makeStubHttp(admissionStatus: () => number): HttpClient {
       }
       const status = admissionStatus();
       if (status === 403) {
-        return Response.json({ error: 'not in the space' }, { status: 403 });
+        return Response.json({ error: refusal }, { status: 403 });
       }
       return new Response(null, { status });
     },
@@ -235,9 +250,11 @@ function TestShell(props: {
   );
 }
 
-test('useSpaceReach nudges room reconnect on admitted 204 while unsynced and on tryAgain', async () => {
+async function renderReach(options: {
+  readonly http: HttpClient;
+  readonly engine?: Partial<Parameters<typeof makeSpaceEngine>[0]>;
+}) {
   const time = createHarnessClock();
-  let status = 204;
   let reconnectCalls = 0;
   const room = await openSpaceRoom(SPACE_ID, {
     reconnect: () => {
@@ -268,8 +285,12 @@ test('useSpaceReach nudges room reconnect on admitted 204 while unsynced and on 
   const view = render(() => (
     <TestShell
       time={time}
-      engine={makeSpaceEngine({ hostMemberId: USER_ID, joinPending: false })}
-      http={makeStubHttp(() => status)}
+      engine={makeSpaceEngine({
+        hostMemberId: USER_ID,
+        joinPending: false,
+        ...options.engine,
+      })}
+      http={options.http}
       registry={{ games: [], clients: [] }}
     >
       <SpaceOpenRoomsStoreProvider>
@@ -280,23 +301,91 @@ test('useSpaceReach nudges room reconnect on admitted 204 while unsynced and on 
     </TestShell>
   ));
 
-  try {
-    time.clock.advance(SPACE_REACH_WAIT_MS);
-    await waitFor(() => expect(reconnectCalls).toBe(1));
-    expect(reachRef.current?.unreachable()).toBe(false);
+  return {
+    time,
+    refusal: () => reachRef.current?.refusal(),
+    tryAgain: () => reachRef.current?.tryAgain(),
+    reconnectCalls: () => reconnectCalls,
+    [Symbol.dispose]: () => {
+      view.unmount();
+      room.close();
+    },
+  };
+}
 
-    status = 403;
-    time.clock.advance(SPACE_REACH_RECHECK_MS);
-    await waitFor(() => expect(reachRef.current?.unreachable()).toBe(true));
+test('useSpaceReach nudges room reconnect on admitted 204 while unsynced and on tryAgain', async () => {
+  let status = 204;
+  using reach = await renderReach({ http: makeStubHttp(() => status) });
 
-    reachRef.current?.tryAgain();
+  reach.time.clock.advance(SPACE_REACH_WAIT_MS);
+  await waitFor(() => expect(reach.reconnectCalls()).toBe(1));
+  expect(reach.refusal()).toBeNull();
+
+  status = 403;
+  reach.time.clock.advance(SPACE_REACH_RECHECK_MS);
+  await waitFor(() =>
+    expect(reach.refusal()).toEqual({
+      reason: 'not in the space',
+      ended: false,
+      asks: 2,
+      waitedMs: SPACE_REACH_WAIT_MS + SPACE_REACH_RECHECK_MS,
+    })
+  );
+
+  reach.tryAgain();
+  flush();
+  expect(reach.reconnectCalls()).toBe(2);
+  expect(reach.refusal()).toBeNull();
+});
+
+test('a room that ended is told as ended, and this device fetches the news it missed', async () => {
+  let refreshes = 0;
+  using reach = await renderReach({
+    http: makeStubHttp(() => 403, ROOM_ENDED),
+    engine: {
+      refreshQueries: async () => {
+        refreshes += 1;
+      },
+    },
+  });
+
+  reach.time.clock.advance(SPACE_REACH_WAIT_MS);
+  await waitFor(() => expect(reach.refusal()?.ended).toBe(true));
+  expect(refreshes).toBe(1);
+});
+
+// regression: space-reach-wait-starts-over
+test('news about syncing does not start the wait for the space over again', async () => {
+  let questions = 0;
+  const listeners = new Set<SyncStatusListener>();
+  let status = REACHABLE_STATUS;
+  using reach = await renderReach({
+    http: makeStubHttp(() => {
+      questions += 1;
+      return 403;
+    }),
+    engine: {
+      status: {
+        getSnapshot: () => status,
+        subscribe: (listener) => {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
+        },
+      },
+    },
+  });
+
+  const stepMs = SPACE_REACH_WAIT_MS / 4;
+  for (const step of [1, 2, 3]) {
+    reach.time.clock.advance(stepMs);
+    status = { ...status, lastSyncedAtMs: step * stepMs };
+    for (const listener of listeners) listener(status);
     flush();
-    expect(reconnectCalls).toBe(2);
-    expect(reachRef.current?.unreachable()).toBe(false);
-  } finally {
-    view.unmount();
-    room.close();
   }
+  expect(questions).toBe(0);
+  reach.time.clock.advance(stepMs);
+  await waitFor(() => expect(reach.refusal()?.asks).toBe(1));
+  expect(questions).toBe(1);
 });
 
 test('SpaceOpenRoomsProvider admits host matched by host_account_id even when joinSpace feedback is pending', async () => {

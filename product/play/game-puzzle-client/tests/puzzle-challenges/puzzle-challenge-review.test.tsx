@@ -25,7 +25,7 @@ async function play(mode: PuzzleChallengeMode) {
   const run = mountPuzzleChallenge('alice', undefined, mode);
   run.local.answer();
   const start = mode === 'sprint' ? 'Start 60-second sprint' : 'Start survival';
-  await screen.findByText(start);
+  await screen.findByText(/^Puzzles ready/);
   click(start);
   function move(action: string) {
     run.board().onAction(action);

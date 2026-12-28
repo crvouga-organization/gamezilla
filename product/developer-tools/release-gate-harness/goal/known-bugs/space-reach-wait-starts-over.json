@@ -1,0 +1,4 @@
+{
+  "summary": "Every sync status change started the ten seconds a device waits before it asks about a silent space over again. A device with a shaky connection might never ask, and waited on the space without end.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-loading-recovery.test.tsx"
+}

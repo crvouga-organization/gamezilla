@@ -53,6 +53,23 @@ describe('composeSubServers', () => {
     expect(await withSibling.roomGrants(ctx)).toContain('sibling-grant');
   });
 
+  test('a room has ended when any server that knows it says so', async () => {
+    const ending = (name: string, ended: boolean): SubServer =>
+      defineSubServer({ name, roomEnded: () => Promise.resolve(ended) });
+    const silent = server('silent', 'grant');
+    expect(await composeSubServers([silent]).roomEnded(ctx)).toBe(false);
+    expect(
+      await composeSubServers([silent, ending('live', false)]).roomEnded(ctx)
+    ).toBe(false);
+    const parent = defineSubServer({
+      name: 'parent',
+      subs: [ending('stopped', true)],
+    });
+    expect(
+      await composeSubServers([ending('live', false), parent]).roomEnded(ctx)
+    ).toBe(true);
+  });
+
   test('a repeated name fails and a walk that re-enters a node fails', () => {
     expect(() =>
       composeSubServers([server('twin', 'a'), server('twin', 'b')])

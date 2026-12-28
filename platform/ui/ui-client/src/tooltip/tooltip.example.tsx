@@ -35,12 +35,7 @@ export default function TooltipExample(): JSX.Element {
             </IconButton>
           )}
         </For>
-        <IconButton
-          label="Account"
-          tooltip="default"
-          tooltipFloating
-          onClick={() => undefined}
-        >
+        <IconButton label="Account" tooltip="default" onClick={() => undefined}>
           <UserIcon size="lg" />
         </IconButton>
         <Tooltip label="A longer label wraps onto a second line before it clamps.">

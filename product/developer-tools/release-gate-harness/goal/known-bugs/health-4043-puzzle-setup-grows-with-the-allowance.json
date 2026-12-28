@@ -1,0 +1,4 @@
+{
+  "summary": "The puzzle start screen showed how many puzzles are left today only after the number had been read, which made its footer grow from 76 to 104px and pushed the choices up. The line now holds its room from the first frame.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-feed/puzzle-feed-setup-view.test.tsx"
+}

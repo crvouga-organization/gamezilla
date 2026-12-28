@@ -12,6 +12,7 @@ Feature: Checked notes
     No counter-example: allowed writing always shows while saving and is then saved; refusal is covered separately.
 
     Scenario: A checked note shows at once and is saving
+      Given Alice and Bob have slow connections
       When Alice writes the checked note "Groceries" saying "milk"
       Then Alice sees the note "Groceries" at once
       And Alice's app says the note "Groceries" is still saving
@@ -43,3 +44,11 @@ Feature: Checked notes
       When Alice writes the checked note "Groceries" saying "refused"
       Then the moment Alice's app says the note "Groceries" was refused, it shows the note saying "milk"
       And Bob sees the note "Groceries" saying "milk"
+
+    Scenario: Writing refused while its writer was away is gone as soon as they come back
+      Given Alice and Bob have slow connections
+      And Alice has written the checked note "Groceries" saying "milk"
+      And a minute has passed
+      And Alice has written the checked note "Groceries" saying "refused" and left the app at once
+      When Alice comes back to the app after the refusal
+      Then Alice sees the note "Groceries" saying "milk" within a second

@@ -468,10 +468,7 @@ function buildRoomLinkApi(
       );
     },
     restoreAllNetwork() {
-      kernel.releaseAll();
-      kernel.healAll();
-      kernel.clearFaults();
-      kernel.setFaults(ctx.healthy);
+      kernel.restore(ctx.healthy);
       ctx.link.clear();
       ctx.dirToServer.clear();
       ctx.dirToClient.clear();

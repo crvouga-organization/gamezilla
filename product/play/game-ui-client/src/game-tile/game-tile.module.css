@@ -144,3 +144,8 @@ rect.wordSquare {
   --quoridor-pawn: var(--quoridor-rail);
   --quoridor-seal: inset(9% round 8%);
 }
+.pieceMark {
+  font-size: calc(var(--ui-space-5) * var(--game-seat-piece-scale, 1.9));
+  line-height: var(--ui-space-5);
+  font-weight: normal;
+}

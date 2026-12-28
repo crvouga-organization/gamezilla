@@ -31,7 +31,6 @@ import {
   ThemeProvider,
   useThemeLayout,
 } from '@platform/ui-client/theme-context';
-import { iconSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import { render } from '@solidjs/web';
 import {
@@ -49,6 +48,7 @@ import {
   type SurfacePurpose,
   surfacePolicy,
 } from './interaction-policy';
+import { ArtPlaceholder } from './semantic-identity';
 import { InteractionHost } from './semantic-page';
 import { Section } from './semantic-section';
 import type { DenialView } from './semantic-state';
@@ -272,14 +272,6 @@ export function Prompt(
 
 type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
 
-function IllustrationPlaceholder(props: IllustrationProps): JSX.Element {
-  const edge = (): number =>
-    typeof props.size === 'number' ? props.size : iconSize[props.size ?? 'xl'];
-  return (
-    <svg width={edge()} height={edge()} class="shrink-0" aria-hidden="true" />
-  );
-}
-
 const illustrationCache: {
   victory?: Component<IllustrationProps>;
   rewards?: Component<IllustrationProps>;
@@ -311,9 +303,7 @@ function DeferredIllustration(
       });
     });
   }
-  const Mark = dynamicComponent(
-    () => loaded()?.component ?? IllustrationPlaceholder
-  );
+  const Mark = dynamicComponent(() => loaded()?.component ?? ArtPlaceholder);
   return <Mark size={props.size} dataSet={props.dataSet} />;
 }
 
@@ -468,7 +458,6 @@ export function SessionOptions(props: {
             aria-expanded={trigger['aria-expanded']}
             dataSet={{ testid: 'game-session-commands' }}
             tooltip="default"
-            tooltipFloating
           >
             <EllipsisIcon size="md" tone="default" />
           </IconButton>

@@ -397,7 +397,7 @@ test('Semantic Directory and Profile pull to refresh via ScreenRefreshProvider',
   prof.unmount();
 });
 
-test('Semantic Page and Activity respect purpose policy and explicit opt-outs', () => {
+test('Semantic Page respects purpose policy and explicit opt-outs', () => {
   const ambient = mock(() => Promise.resolve());
 
   const editor = renderUi(
@@ -432,6 +432,10 @@ test('Semantic Page and Activity respect purpose policy and explicit opt-outs', 
   pullDown(screen.getByTestId('about-body'), 180);
   expect(ambient).not.toHaveBeenCalled();
   optedOut.unmount();
+});
+
+test('Semantic Activity respects purpose policy', () => {
+  const ambient = mock(() => Promise.resolve());
 
   const cat = renderUi(
     () => (
@@ -450,7 +454,12 @@ test('Semantic Page and Activity respect purpose policy and explicit opt-outs', 
   const task = renderUi(
     () => (
       <ScreenRefreshProvider value={ambient}>
-        <Activity route="game-settings" purpose="task" title="Settings">
+        <Activity
+          route="game-settings"
+          purpose="task"
+          title="Settings"
+          decision={null}
+        >
           <div data-testid="task-body">{'Options'}</div>
         </Activity>
       </ScreenRefreshProvider>

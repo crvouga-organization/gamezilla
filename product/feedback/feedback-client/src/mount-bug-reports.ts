@@ -16,6 +16,7 @@ import {
   type SubjectActions,
 } from '@product/ui-shell-client/subject';
 import { createCrashReporter } from './automatic-crashes';
+import { activeScreens } from './browser-details';
 import type { renderBugReportSurface } from './bug-report-surface';
 import { BugReportController } from './controller';
 import { installDebugRecording } from './debug-recording';
@@ -246,6 +247,7 @@ function installRuntime(args: {
         ? {
             onCrash: createCrashReporter({
               ...options.automaticCrashes,
+              screens: () => activeScreens(document),
               storage,
               clock: options.clock,
               flush: controller.flush,

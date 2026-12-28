@@ -507,11 +507,10 @@ test('a prepared decision never takes the record back behind a result that the r
   expect(row).toMatchObject({ outcome: 'draw', revision: 1 });
 });
 
-test('a prepared decision keeps its own state when the room has moved past its revision', async () => {
-  const { row } = await recordedAfterRoomMoved('r-ahead', (moved, by) => ({
-    ...moved,
-    revision: 2,
-    draw_offer_by: by,
-  }));
-  expect(row?.revision).toBe(1);
+test('a prepared decision never takes the record back behind a later offer when the room has already moved on', async () => {
+  const { row, actorId } = await recordedAfterRoomMoved(
+    'r-ahead',
+    (moved, by) => ({ ...moved, revision: 2, draw_offer_by: by })
+  );
+  expect(row).toMatchObject({ draw_offer_by: actorId, revision: 2 });
 });

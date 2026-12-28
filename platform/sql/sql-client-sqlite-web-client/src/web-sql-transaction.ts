@@ -52,6 +52,8 @@ function recordOf(value: unknown): Record<string, unknown> {
   return isObjectValue(value) ? value : {};
 }
 
+type Statement = Parameters<typeof serializeSql>[0];
+
 function parseTxId(value: unknown): string {
   const { txId } = recordOf(value);
   if (typeof txId === 'string') return txId;
@@ -60,30 +62,30 @@ function parseTxId(value: unknown): string {
 
 function openWebTx(
   transport: WebSqlTransport,
-  prepare: SqlClient['prepare'],
   txId: string,
   begin: unknown
 ): SqlClient {
+  const query = async <R extends Record<string, unknown>>(
+    q: Statement
+  ): Promise<R[]> =>
+    parseRows<R>(
+      await transport.request('txQuery', { txId, sql: serializeSql(q) }),
+      'txQuery'
+    );
+  const run = async (q: Statement): Promise<RunResult> =>
+    parseRunResult(
+      await transport.request('txRun', { txId, sql: serializeSql(q) }),
+      'txRun'
+    );
   const tx: SqlClient = {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
-    query: async <R extends Record<string, unknown>>(q: Sql<R>) =>
-      parseRows<R>(
-        await transport.request('txQuery', {
-          txId,
-          sql: serializeSql(q),
-        }),
-        'txQuery'
-      ),
-    run: async (q) =>
-      parseRunResult(
-        await transport.request('txRun', {
-          txId,
-          sql: serializeSql(q),
-        }),
-        'txRun'
-      ),
-    prepare,
+    query: <R extends Record<string, unknown>>(q: Sql<R>) => query<R>(q),
+    run,
+    prepare: <R extends Record<string, unknown>>({ sql, values }: Sql<R>) => ({
+      query: (params) => query<R>({ sql, values: params ?? values }),
+      run: (params) => run({ sql, values: params ?? values }),
+    }),
     transaction: async (innerFn) => innerFn(tx),
   };
   if (recordOf(begin)['supportsProgram'] === true) {
@@ -141,12 +143,11 @@ async function rollbackWebTx(
 async function runTransactionOnce<T>(args: {
   readonly gate: ConnectionGate;
   readonly transport: WebSqlTransport;
-  readonly prepare: SqlClient['prepare'];
   readonly logger: Logger;
   readonly fn: (tx: SqlClient) => Promise<T>;
   readonly mode?: SqlTransactionMode | undefined;
 }): Promise<T> {
-  const { gate, transport, prepare, fn, logger, mode } = args;
+  const { gate, transport, fn, logger, mode } = args;
   return gate.use(async () => {
     const begin = await transport.request(
       'beginTx',
@@ -157,7 +158,7 @@ async function runTransactionOnce<T>(args: {
           : {}
     );
     const txId = parseTxId(begin);
-    const tx = openWebTx(transport, prepare, txId, begin);
+    const tx = openWebTx(transport, txId, begin);
     const scheduledCommit = armPipelinedCommit(transport, tx, txId);
     try {
       const result = await fn(tx);
@@ -173,7 +174,6 @@ async function runTransactionOnce<T>(args: {
 export async function runWebSqlTransaction<T>(args: {
   readonly gate: ConnectionGate;
   readonly transport: WebSqlTransport;
-  readonly prepare: SqlClient['prepare'];
   readonly logger: Logger;
   readonly fn: (tx: SqlClient) => Promise<T>;
   readonly mode?: SqlTransactionMode | undefined;

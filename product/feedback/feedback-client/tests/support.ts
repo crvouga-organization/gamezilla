@@ -1,3 +1,4 @@
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { createDebugBuffer } from '@product/feedback-shared/debug-buffer';
@@ -20,6 +21,31 @@ import { BugReportStorage } from '../src/storage';
 export const PNG = new Uint8Array([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
 ]);
+
+export function usePageEvents(): () => void {
+  const PageEvent = eventConstructor(window);
+  class PageErrorEvent extends PageEvent {
+    readonly message: string;
+    readonly filename: string;
+    readonly lineno: number;
+    readonly colno: number;
+    readonly error: unknown;
+    constructor(type: string, init: ErrorEventInit = {}) {
+      super(type, init);
+      this.message = init.message ?? '';
+      this.filename = init.filename ?? '';
+      this.lineno = init.lineno ?? 0;
+      this.colno = init.colno ?? 0;
+      this.error = init.error ?? null;
+    }
+  }
+  const before = {
+    Event: globalThis.Event,
+    ErrorEvent: globalThis.ErrorEvent,
+  };
+  Object.assign(globalThis, { Event: PageEvent, ErrorEvent: PageErrorEvent });
+  return () => void Object.assign(globalThis, before);
+}
 
 export function settle(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));

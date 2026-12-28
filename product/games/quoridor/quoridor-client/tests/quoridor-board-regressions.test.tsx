@@ -306,6 +306,71 @@ test('zero inventory disables both wall tools even when pawn moves remain', () =
   view.unmount();
 });
 
+// regression: health-4043-quoridor-routes-jump-at-every-turn
+test('a seated player who waits keeps the turn choice in its place, and a watcher never gets one', () => {
+  const opening = newQuoridor('hill');
+  const [position, setPosition] = createSignal(encodeQuoridor(opening));
+  const [interactive, setInteractive] = createSignal(true);
+  const [viewer, setViewer] = createSignal<'white' | 'black' | null>('white');
+  const { clock, timers } = createHarnessClock();
+  const view = render(() => {
+    const session = createQuoridorBoard({
+      ...BOARD,
+      get position() {
+        return position();
+      },
+      get interactive() {
+        return interactive();
+      },
+      get viewer() {
+        return viewer();
+      },
+      testId: 'waiting',
+      onAction: () => undefined,
+    });
+    return (
+      <ClockProvider clock={clock} timers={timers}>
+        <TaskContext scope="content">{session.Board()}</TaskContext>
+      </ClockProvider>
+    );
+  });
+  const choices = () =>
+    [...view.container.querySelectorAll('[data-quoridor-turn] button')].map(
+      (choice) => [choice.textContent, choice.hasAttribute('disabled')]
+    );
+  expect(choices()).toEqual([
+    ['Move pawn', false],
+    ['Place wall', false],
+  ]);
+
+  setPosition(encodeQuoridor(replayQuoridor('hill', ['e2'])));
+  setInteractive(false);
+  flush();
+  expect(choices()).toEqual([
+    ['Move pawn', true],
+    ['Place wall', true],
+  ]);
+
+  const outOfWalls = replayQuoridor('hill', [
+    ...FORCED_PASS.slice(0, 30),
+    'd4',
+    'i4',
+  ]);
+  expect(outOfWalls.remaining.slice(0, 2)).toEqual([0, 3]);
+  setPosition(encodeQuoridor(outOfWalls));
+  setViewer('black');
+  flush();
+  expect(choices()).toEqual([
+    ['Move pawn', true],
+    ['Place wall', true],
+  ]);
+
+  setViewer(null);
+  flush();
+  expect(choices()).toEqual([]);
+  view.unmount();
+});
+
 test('a finished Quoridor board keeps the turn footer slot mounted without buttons so the board does not resize on game end', () => {
   const won = replayQuoridor('classic', [
     'e2',

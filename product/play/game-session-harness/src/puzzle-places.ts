@@ -43,6 +43,18 @@ export async function showMorePuzzleSettings(
     await ui.get('puzzle-more-settings').tap({ timeoutMs: WAIT_MS });
 }
 
+export async function choosePuzzleSetting(
+  s: ProductHarness,
+  actorId: string,
+  setting: { readonly field: string; readonly answer: string }
+): Promise<void> {
+  const ui = await actorUi(s, actorId);
+  const answer = ui.get(setting.answer);
+  if (!(await answer.isVisible()))
+    await ui.get(setting.field).tap({ timeoutMs: WAIT_MS });
+  await answer.tap({ timeoutMs: WAIT_MS });
+}
+
 export async function requestPuzzleStart(
   s: ProductHarness,
   actorId: string

@@ -17,10 +17,15 @@ import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
-import type { CommandServerParts, Reply } from '../src/command-server';
+import type {
+  CommandServerParts,
+  Consumer,
+  Reply,
+} from '../src/command-server';
 import { consumersFrom } from '../src/command-server';
 import { serverDatabases } from '../src/server-database';
 import type { RoomFailure } from '../src/server-rooms';
+import type { Saver } from '../src/server-saves';
 import type { ServerWithRooms } from '../src/server-with-rooms';
 import { comeToRest, openServerWithRooms } from '../src/server-with-rooms';
 
@@ -40,18 +45,22 @@ function namesABell(value: unknown): value is { readonly bell: string } {
 const BellRung = bellMessage('bell-rung', namesABell);
 const BellHeard = bellMessage('bell-heard', namesABell);
 
-const ringBell = defineMutation<{ readonly bell: string }>({
-  name: 'ringBell',
-  args: {
-    '~standard': {
-      version: 1,
-      vendor: 'bells',
-      validate: (value) =>
-        BellRung.validatePayload(value)
-          ? { value }
-          : { issues: [{ message: 'which bell?' }] },
-    },
+type Bell = { readonly bell: string };
+
+const bellArgs: Parameters<typeof defineMutation<Bell>>[0]['args'] = {
+  '~standard': {
+    version: 1,
+    vendor: 'bells',
+    validate: (value) =>
+      BellRung.validatePayload(value)
+        ? { value }
+        : { issues: [{ message: 'which bell?' }] },
   },
+};
+
+const ringBell = defineMutation<Bell>({
+  name: 'ringBell',
+  args: bellArgs,
   run: async (ctx, { bell }) => {
     const rung = await ctx.tx.query(sql<{ id: string }>`
       UPDATE bells SET rung = rung + 1 WHERE id = ${bell} RETURNING id`);
@@ -111,7 +120,19 @@ const databases = serverDatabases(async (db) => {
     VALUES (${BELL}, ${0}, ${0}), (${CRACKED_BELL}, ${0}, ${0})`);
 });
 
-async function openTower(failures: RoomFailure[] = []): Promise<Tower> {
+type Furnishing = {
+  readonly failures?: RoomFailure[];
+  readonly makers?: Saver[];
+  readonly mutations?: Parameters<typeof mutationRegistry>[0];
+  readonly consumers?: readonly Consumer[];
+};
+
+async function openTower({
+  failures = [],
+  makers = [],
+  mutations = [],
+  consumers = [],
+}: Furnishing = {}): Promise<Tower> {
   const runtime = virtualTimeRuntime({ startTime: 1_700_000_000_000 });
   const tower = await openServerWithRooms({
     session: await runtime.open(7),
@@ -124,13 +145,17 @@ async function openTower(failures: RoomFailure[] = []): Promise<Tower> {
         failures.push(failure);
       },
     },
-    witness: async () => () => undefined,
+    witness: async (_tx, saver) => {
+      makers.push(saver);
+      return () => undefined;
+    },
     partsWith: (rooms) => ({
-      mutations: mutationRegistry([ringBell]),
+      mutations: mutationRegistry([ringBell, ...mutations]),
       rooms,
       consumers: consumersFrom((registry) => {
         registry.register(hears);
         registry.register(tellsTheSquare(rooms));
+        registry.registerAll(consumers);
       }),
     }),
   });
@@ -138,10 +163,15 @@ async function openTower(failures: RoomFailure[] = []): Promise<Tower> {
   return tower;
 }
 
-async function ring(tower: Tower, id: string, bell = BELL): Promise<Reply> {
+async function ring(
+  tower: Tower,
+  id: string,
+  bell = BELL,
+  { name } = ringBell
+): Promise<Reply> {
   const reply = tower.server.post({
     id,
-    name: ringBell.name,
+    name,
     args: { bell },
     person: 'ann',
     device: 'ann-phone',
@@ -230,6 +260,56 @@ test('a delivery that conflicts is done later and only once', async () => {
   await tower.session.dispose();
 });
 
+test('a command makes its own save while news is passed on beside it', async () => {
+  const opened = Promise.withResolvers<void>();
+  const passedOn = Promise.withResolvers<void>();
+  const makers: Saver[] = [];
+  const polishBell = defineMutation<Bell>({
+    name: 'polishBell',
+    args: bellArgs,
+    run: async ({ tx }, { bell }) => {
+      opened.resolve();
+      await passedOn.promise;
+      await tx.run(sql`UPDATE bells SET rung = rung WHERE id = ${bell}`);
+    },
+  });
+  const passesOn: Consumer = {
+    id: 'bells.passes-on',
+    on: BellHeard,
+    writesNothing: true,
+    prepareAndBind: async () => {
+      await opened.promise;
+      return async () => passedOn.resolve();
+    },
+    handler: async () => undefined,
+  };
+  const tower = await openTower({
+    makers,
+    mutations: [polishBell],
+    consumers: [passesOn],
+  });
+  tower.server.stopAfterSaving();
+  await ring(tower, 'command-1');
+  await pass(tower, MINUTE_MS);
+  expect(await ring(tower, 'command-2', BELL, polishBell)).toEqual({
+    kind: 'applied',
+  });
+  expect(makers).toEqual([
+    { kind: 'command', id: 'command-1' },
+    { kind: 'delivery', consumer: hears.id, event: expect.any(String) },
+    { kind: 'command', id: 'command-2' },
+  ]);
+  await tower.session.dispose();
+});
+
+test('only an open save has a maker', async () => {
+  const tower = await openTower();
+  expect(() =>
+    tower.saves.madeBy({ kind: 'command', id: 'command-1' })
+  ).toThrow('only an open save has a maker');
+  await tower.session.dispose();
+});
+
 test('a room that restarts still knows what it decided', async () => {
   const tower = await openTower();
   await ring(tower, 'command-1');
@@ -240,7 +320,7 @@ test('a room that restarts still knows what it decided', async () => {
 
 test('a room that fails by itself is reported, and its news is brought again', async () => {
   const failures: RoomFailure[] = [];
-  const tower = await openTower(failures);
+  const tower = await openTower({ failures });
   expect(await ring(tower, 'command-1', CRACKED_BELL)).toEqual({
     kind: 'applied',
   });
