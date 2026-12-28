@@ -241,7 +241,7 @@ export const BROWSER_INVARIANTS = keptContracts(
       guarantee: 'resource',
       id: 'browser-database.nothing-stays-behind',
       contract:
-        'Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left.',
+        'Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left, also when work still waited.',
       scope: 'every page that let go',
       severity: 'medium',
       evidence: 'what is left and whose it is',

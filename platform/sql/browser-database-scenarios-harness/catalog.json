@@ -338,7 +338,7 @@
       "trust": "proven"
     },
     "browser-database.nothing-stays-behind": {
-      "contract": "Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left.",
+      "contract": "Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left, also when work still waited.",
       "domain": "persistence",
       "guarantee": "resource",
       "scope": "every page that let go",
@@ -686,6 +686,12 @@
       "invariant": "browser-database.saved-work-stays",
       "replays": "333489a539f19d2e",
       "minimumSteps": 6
+    },
+    "waiting-work-reopened-a-database-that-was-let-go": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.nothing-stays-behind",
+      "replays": "f06f1bd4e8abffaa",
+      "minimumSteps": 0
     }
   }
 }

@@ -2,16 +2,24 @@ import { assert } from '@platform/assert-shared/singleton';
 
 export type WriteKind = 'transaction' | 'urgent' | 'save' | 'bookkeeping';
 
-export type WriteOrder = <T>(
-  kind: WriteKind,
-  run: () => Promise<T>
-) => Promise<T>;
+export type WriteOrder = {
+  readonly inOrder: <T>(
+    kind: WriteKind,
+    run: (letGo: AbortSignal) => Promise<T>
+  ) => Promise<T>;
+  readonly letGo: (reason: Error) => void;
+};
 
-type Waiting = { readonly kind: WriteKind; readonly start: () => void };
+type Waiting = {
+  readonly kind: WriteKind;
+  readonly start: () => void;
+  readonly refuse: (reason: Error) => void;
+};
 
 export function createWriteOrder(): WriteOrder {
   const waiting: Waiting[] = [];
   let isTransactionRunning = false;
+  let visit = new AbortController();
 
   const nextToStart = (): Waiting | undefined => {
     const save = waiting.findIndex(({ kind }) => kind === 'save');
@@ -44,14 +52,29 @@ export function createWriteOrder(): WriteOrder {
     return work;
   };
 
-  return <T>(kind: WriteKind, run: () => Promise<T>): Promise<T> => {
-    const asked = Promise.withResolvers<T>();
-    waiting.push({
-      kind,
-      start: () =>
-        asked.resolve(kind === 'transaction' ? runTransaction(run) : run()),
-    });
-    startWaiting();
-    return asked.promise;
+  return {
+    inOrder: <T>(
+      kind: WriteKind,
+      run: (letGo: AbortSignal) => Promise<T>
+    ): Promise<T> => {
+      const { signal } = visit;
+      const asked = Promise.withResolvers<T>();
+      const start = (): Promise<T> => run(signal);
+      waiting.push({
+        kind,
+        start: () =>
+          asked.resolve(
+            kind === 'transaction' ? runTransaction(start) : start()
+          ),
+        refuse: asked.reject,
+      });
+      startWaiting();
+      return asked.promise;
+    },
+    letGo: (reason) => {
+      visit.abort(reason);
+      visit = new AbortController();
+      for (const { refuse } of waiting.splice(0)) refuse(reason);
+    },
   };
 }

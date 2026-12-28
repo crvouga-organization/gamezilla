@@ -1,0 +1,4 @@
+{
+  "summary": "A page let go of its database while a save still waited for a transaction. The save then opened the database again, so a page that had been left kept the file, its lock and its worker, and an emptied database received old data.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/letting-go-of-the-database.test.ts"
+}

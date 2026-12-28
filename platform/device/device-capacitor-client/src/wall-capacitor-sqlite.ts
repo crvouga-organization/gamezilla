@@ -152,7 +152,7 @@ function writeKindOf(q: Sql<unknown>): WriteKind {
 
 class NativeSqliteClient implements ResettableCapacitorSqlClient {
   private readonly runExclusive = createNativeSqlQueue();
-  private readonly inOrder = createWriteOrder();
+  private readonly order = createWriteOrder();
   private readonly statements: NativeStatements;
   private activeTxLane: NativeSqlLane | undefined;
   private running: NativeTransaction | null = null;
@@ -210,12 +210,14 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   }
 
   disconnect(): Promise<void> {
+    this.order.letGo(new Error('Native SQLite database closed'));
     return this.runExclusive(async () => {
       await this.plugin.close({ dbName: this.dbName });
     });
   }
 
   resetDatabase(): Promise<void> {
+    this.order.letGo(new Error('Native SQLite database reset'));
     return this.runExclusive(async () => {
       await this.plugin.reset({ dbName: this.dbName });
     });
@@ -247,7 +249,7 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   }
 
   private save(q: Sql<unknown>, values: readonly Value[]): Promise<RunResult> {
-    return this.inOrder(writeKindOf(q), () =>
+    return this.order.inOrder(writeKindOf(q), () =>
       this.runExclusive(() => this.execRun(q.sql, values), laneOfSql(q.sql))
     );
   }
@@ -278,10 +280,12 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
     mode?: SqlTransactionMode
   ): Promise<T> {
     if (mode === 'foreground-local-write')
-      return this.inOrder('urgent', () => this.runForegroundTransaction(fn));
+      return this.order.inOrder('urgent', () =>
+        this.runForegroundTransaction(fn)
+      );
     const lane = mode === 'read-only-snapshot' ? 'read' : 'transaction';
-    return this.inOrder('transaction', () =>
-      this.runBackgroundTransaction(fn, lane)
+    return this.order.inOrder('transaction', (letGo) =>
+      this.runBackgroundTransaction(fn, lane, letGo)
     );
   }
 
@@ -295,7 +299,8 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
 
   private async runBackgroundTransaction<T>(
     fn: (tx: SqlClient) => Promise<T>,
-    lane: NativeSqlLane
+    lane: NativeSqlLane,
+    letGo: AbortSignal
   ): Promise<T> {
     assert.ok(
       lane !== 'foreground-transaction',
@@ -307,6 +312,7 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
       } catch (error: unknown) {
         if (!isRetryableTxAbort(error) || attempt === TX_ABORT_RETRY_LIMIT - 1)
           throw error;
+        letGo.throwIfAborted();
       }
     }
     throw new Error('SQLite transaction retry exhausted');
