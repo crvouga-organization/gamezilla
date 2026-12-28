@@ -44,7 +44,9 @@ async function expectWholeWords(page: Page, story: string, screen: Screen) {
 }
 
 async function expectCommandsOnScreen(page: Page, [, height]: Screen) {
-  const commands = page.locator('[data-command-part] button:visible');
+  const commands = page.locator(
+    ':is([data-command-part], [data-board-input]) button:visible'
+  );
   await expect(commands.first()).toBeVisible();
   for (const command of await commands.all()) {
     const box = await boxOf(command);
