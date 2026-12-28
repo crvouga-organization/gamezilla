@@ -47,7 +47,7 @@
   {
     "retired": "regression a-stopped-round-left-the-last-follow-up-undelivered",
     "reason": "The corpus keeps one active case per fingerprint, and the case a-round-kept-house-where-only-follow-ups-had-run (issue 3575) has the same fingerprint (bbb02987f61ddfd5) and the same broken contract (commands.overlapping-saves-act-in-turn). It begins with the complete history of the older case and adds a second history that still failed.",
-    "evidence": "product/app-shell/command-scenarios-harness/regressions/a-stopped-round-left-the-last-follow-up-undelivered.json is marked superseded by a-round-kept-house-where-only-follow-ups-had-run. The new case fails at its second step when the lease of the stopped round is not freed (freeDrainRoundHeldByStoppedRound in product/app-shell/command-scenarios-harness/src/follow-ups.ts), the defect that the older case was recorded for, and at its last step when only the reference runs a background round."
+    "evidence": "product/app-shell/command-scenarios-harness/regressions/a-stopped-round-left-the-last-follow-up-undelivered.json is marked superseded by a-round-kept-house-where-only-follow-ups-had-run. The new case fails at its second step when the lease of the stopped round is not freed (freeDrainRoundHeldByStoppedRound in product/app-shell/command-scenarios-harness/src/undisturbed.ts), the defect that the older case was recorded for, and at its last step when only the reference runs a background round."
   },
   {
     "retired": "target commands/everybody performs commandAllSyntheticUsers",
