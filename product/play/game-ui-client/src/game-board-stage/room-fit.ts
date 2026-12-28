@@ -30,11 +30,13 @@ export {
   createBoardRoomFitter,
 } from '../board-fit/index';
 
+function pixels(length: string): number {
+  return Number.parseFloat(length) || 0;
+}
+
 function smallestIn(style: CSSStyleDeclaration): number | undefined {
-  const set = Number.parseFloat(
-    style.getPropertyValue('--game-board-smallest')
-  );
-  return Number.isFinite(set) && set > 0 ? set : undefined;
+  const set = pixels(style.getPropertyValue('--game-board-smallest'));
+  return set > 0 ? set : undefined;
 }
 
 const PRE_PAINT_FIT_TRIES = 2;
@@ -51,6 +53,20 @@ function boardContentHeight(surface: HTMLElement): number {
   if (scroll > offset) return scroll;
   if (surface.style.zoom !== '') return offset;
   return surface.getBoundingClientRect().height || offset;
+}
+
+function boardDrawing(surface: HTMLElement): HTMLElement | undefined {
+  const board =
+    surface.querySelector('[data-board-drawing]') ??
+    (surface.childElementCount === 1 ? surface.firstElementChild : null);
+  return board instanceof HTMLElement ? board : undefined;
+}
+
+function heightAroundDrawing(surface: HTMLElement, whole: number): number {
+  const drawing = boardDrawing(surface);
+  const exact =
+    surface.style.zoom === '' && drawing?.getBoundingClientRect().height;
+  return Math.max(0, whole - (exact || drawing?.offsetHeight || whole));
 }
 
 function createRoomProbe(
@@ -73,6 +89,7 @@ function createRoomProbe(
       }
       return lastHeight;
     },
+    aroundDrawing: (): number => heightAroundDrawing(surface, lastHeight),
     lastHeight: (): number | undefined =>
       applied === undefined ? undefined : lastHeight,
     finish(limit: number | undefined): void {
@@ -96,14 +113,8 @@ function roomFitMutationAffectsStage(
   )
     return false;
   if (record.type === 'childList') return true;
-  if (
-    record.type === 'attributes' &&
-    record.attributeName === 'data-board-fits'
-  )
-    return true;
-  if (surface.querySelector('[data-board-fits="itself"]') !== null)
-    return false;
-  return true;
+  if (record.attributeName === 'data-board-fits') return true;
+  return surface.querySelector('[data-board-fits="itself"]') === null;
 }
 
 export type StageRoomFitCallbacks =
@@ -183,18 +194,8 @@ type RoomFitParts = {
 };
 
 function drawnBoardWidth(surface: HTMLElement): number {
-  const board =
-    surface.querySelector('[data-board-drawing]') ??
-    (surface.childElementCount === 1 ? surface.firstElementChild : null);
-  if (board instanceof HTMLElement) {
-    const width = board.offsetWidth;
-    if (width > 0) return Math.min(width, surface.offsetWidth);
-  }
-  return surface.offsetWidth;
-}
-
-function pixels(length: string): number {
-  return Number.parseFloat(length) || 0;
+  const width = boardDrawing(surface)?.offsetWidth ?? 0;
+  return width > 0 ? Math.min(width, surface.offsetWidth) : surface.offsetWidth;
 }
 
 function stageChrome(stage: HTMLElement, box: HTMLElement): number {
@@ -258,6 +259,7 @@ function probeRoomFit(args: {
       allowWrappedChrome: args.allowWrappedChrome,
       chrome: args.chrome,
       heightAt: probe.heightAt,
+      aroundDrawing: probe.aroundDrawing,
     },
     args.maxTries,
     args.resume

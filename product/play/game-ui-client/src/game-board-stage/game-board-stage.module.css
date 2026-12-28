@@ -72,6 +72,22 @@
     padding-inline: var(--ui-space-3);
   }
 }
+[data-game-fixed]
+  [data-game-board-stage]:not([data-board-workspace])
+  .content
+  :is(
+    [data-component="GameActionBar"],
+    [data-board-drawing] + [data-component="Button"]
+  ) {
+  --around-board: min(100cqi, max(100%, 24rem));
+  width: var(--around-board);
+  max-width: none;
+  margin-inline: calc((100% - var(--around-board)) / 2);
+  justify-content: center;
+  @container arena-room (width < 22rem) {
+    padding-inline: var(--ui-space-1);
+  }
+}
 
 .players,
 .tools {

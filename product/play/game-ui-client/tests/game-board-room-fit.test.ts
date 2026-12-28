@@ -106,8 +106,9 @@ test('a board a pixel narrower at the same height still narrows to fit', () => {
   };
   const measured = new Map([
     [336, 353],
-    [327, 345],
     [326, 345],
+    [325, 345],
+    [323, 341],
     [322, 341],
   ]);
   const heightAt = (width: number) => {
@@ -115,7 +116,31 @@ test('a board a pixel narrower at the same height still narrows to fit', () => {
     if (height === undefined) throw new Error(`unmeasured ${width}`);
     return height;
   };
-  expect(boardRoomFit({ ...room, heightAt })).toBe(322);
+  expect(boardRoomFit({ ...room, heightAt })).toBe(323);
+  const almost = { ...room, boardWidth: 327, boardHeight: 345 };
+  expect(boardRoomFit({ ...almost, heightAt })).toBe(322);
+});
+
+// regression: board-jumps-while-a-game-opens
+test('a board with fixed edges has its size after two tries, before it is first drawn', () => {
+  const tried: number[] = [];
+  const connectFour = {
+    width: 320,
+    height: 217,
+    chrome: 0,
+    boardWidth: 320,
+    boardHeight: 288.5,
+    smallest: 1,
+    heightAt: (width: number) => {
+      tried.push(width);
+      return 32.5 + 0.8 * width;
+    },
+  };
+  expect(createBoardRoomFitter()(connectFour, 2)).toEqual({
+    settled: true,
+    limit: 230,
+  });
+  expect(tried).toEqual([240, 230]);
 });
 
 // regression: square-board-a-pixel-short-is-clipped
@@ -354,5 +379,85 @@ test('a proportional board fit probes layout at most twice and does not re-probe
   } finally {
     dispose();
     board.fixed.remove();
+  }
+});
+
+function mountLessonBoard(around: (width: number) => number): {
+  readonly limit: () => number | undefined;
+  readonly tried: readonly number[];
+  readonly remove: () => void;
+} {
+  const { stage, box, surface, fixed } = attachFixedStage();
+  stage.parentElement?.style.setProperty('--game-board-smallest', '1px');
+  const drawing = document.createElement('div');
+  drawing.setAttribute('data-board-drawing', '');
+  surface.append(document.createElement('div'), drawing);
+  let width = 390;
+  const tried: number[] = [];
+  const setProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (name, value, priority) => {
+    const next = Number.parseFloat(value ?? '');
+    if (name === '--game-board-room' && Number.isFinite(next)) {
+      width = next;
+      tried.push(next);
+    }
+    setProperty(name, value, priority);
+  };
+  const drawn = () => 2.35 + 0.8567 * width;
+  const whole = () => drawn() + around(width);
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 279 },
+  });
+  for (const [element, height] of [
+    [drawing, drawn],
+    [surface, whole],
+  ] as const) {
+    Object.defineProperties(element, {
+      offsetWidth: { get: () => width },
+      offsetHeight: { get: () => Math.round(height()) },
+      scrollHeight: { get: () => Math.round(height()) },
+    });
+    element.getBoundingClientRect = () => new DOMRect(0, 0, width, height());
+  }
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface
+    ),
+    dispose: stop,
+  }));
+  return {
+    limit,
+    tried,
+    remove: () => {
+      dispose();
+      fixed.remove();
+    },
+  };
+}
+
+// regression: pop-out-lesson-loses-its-buttons
+test('only the board makes room for the buttons above and below it', () => {
+  for (const { around, limit, tried } of [
+    { around: () => 88, limit: 220, tried: [221, 220] },
+    {
+      around: (width: number) => (width < 321 ? 140 : 88),
+      limit: 159,
+      tried: [221, 159],
+    },
+  ]) {
+    const lesson = mountLessonBoard(around);
+    try {
+      const WindowEvent = eventConstructor(window);
+      flush();
+      window.dispatchEvent(new WindowEvent('resize'));
+      flush();
+      expect(lesson.limit()).toBe(limit);
+      expect(lesson.tried.slice(0, 2)).toEqual(tried);
+    } finally {
+      lesson.remove();
+    }
   }
 });

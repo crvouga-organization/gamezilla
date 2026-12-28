@@ -1,0 +1,4 @@
+{
+  "summary": "On short phones the Pop Out lesson of Connect Four could not be played: the buttons Drop disc and Pop bottom vanished and the bottom row to pop was cut off, because the search for a board size assumed that the rows of buttons shrink with the board.",
+  "regressionTest": "product/play/game-ui-client/tests/game-board-room-fit.test.ts"
+}
