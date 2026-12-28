@@ -7,7 +7,7 @@ import { Show } from 'solid-js';
 import { useUiCue } from '../theme-context/index';
 
 export const CHIP_CLASS =
-  'clickable clickableTint hitTarget chip max-w-full self-start flex-row items-center justify-center gap-2';
+  'clickable clickableTint hitTarget chip self-start flex-row items-center justify-center gap-2';
 
 export function ChipFace(props: {
   label: JSX.Element;
@@ -67,7 +67,7 @@ export function Chip(props: ChipProps): JSX.Element {
   const role = (): 'button' | 'radio' => props.role ?? 'button';
   return (
     <Toggle
-      class={CHIP_CLASS}
+      class={[CHIP_CLASS, 'max-w-full']}
       {...dataAttrs({ component: 'Chip', ...props.dataSet })}
       pressed={selected()}
       role={role()}

@@ -5,6 +5,7 @@ import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
 import { CLOCK_PRESETS, clockLabel } from './clock-choice';
@@ -97,9 +98,28 @@ function clockMode(clock: FrameClock, custom: boolean): ClockMode {
   );
 }
 
+function presetOf(mode: ClockMode) {
+  return CLOCK_PRESETS.find(({ key }) => key === mode);
+}
+
+function isClockMode(choice: string): boolean {
+  return (
+    choice === 'untimed' || choice === 'timed' || presetOf(choice) !== undefined
+  );
+}
+
+function clockChoice(mode: ClockMode): GameSessionInput {
+  if (mode === 'untimed') return { operation: 'untimed' };
+  const preset = presetOf(mode);
+  return {
+    operation: 'clock',
+    minutes: preset?.minutes ?? 5,
+    increment: preset?.increment ?? 0,
+  };
+}
+
 function ClockModeSection(props: {
   readonly mode: ClockMode;
-  readonly choices: FrameChoices;
   readonly change: (mode: ClockMode) => void;
 }): JSX.Element {
   return (
@@ -107,7 +127,6 @@ function ClockModeSection(props: {
       label={t`Time control`}
       dataSet={{ testid: 'game-session-time' }}
       value={props.mode}
-      disabled={props.choices.pending() !== null}
       options={[
         { key: 'untimed', label: t`Untimed`, testid: 'game-session-untimed' },
         ...CLOCK_PRESETS.filter((preset) => preset.minutes > 0).map(
@@ -160,35 +179,34 @@ function useClockEditing(props: {
     (Number(minutes()) !== props.clock.minutes ||
       Number(increment()) !== props.clock.increment);
   const [custom, setCustom] = createSignal(false);
-  const mode = () => clockMode(props.clock, custom());
+  const mode = (): ClockMode => {
+    const sent = choices.pending();
+    return sent !== null && isClockMode(sent)
+      ? sent
+      : clockMode(props.clock, custom());
+  };
   const show = (clock: { minutes: number; increment: number }) => {
     setMinutes(String(clock.minutes || 5));
     setIncrement(String(clock.increment));
   };
-  const change = (next: ClockMode): void => {
-    const preset = CLOCK_PRESETS.find((each) => each.key === next);
+  const send = async (next: ClockMode): Promise<void> => {
+    const preset = presetOf(next);
     setCustom(next === 'timed');
     if (preset) show(preset);
     else if (next === 'timed' || !validClock(minutes(), increment()))
       show(props.clock);
     if (next === 'timed' && props.clock.minutes > 0) return;
-    choices.choose(next, () =>
-      next === 'untimed'
-        ? props.onChoose({ operation: 'untimed' })
-        : props.onChoose({
-            operation: 'clock',
-            minutes: preset?.minutes ?? 5,
-            increment: preset?.increment ?? 0,
-          })
-    );
+    await props.onChoose(clockChoice(next));
   };
   const save = (): void => {
     if (!edited()) return;
-    void props.onChoose({
-      operation: 'clock',
+    const clock = {
       minutes: Number(minutes()),
       increment: Number(increment()),
-    });
+    };
+    choices.choose(`save ${clock.minutes}+${clock.increment}`, () =>
+      props.onChoose({ operation: 'clock', ...clock })
+    );
   };
   return {
     minutes,
@@ -197,7 +215,7 @@ function useClockEditing(props: {
     setIncrement,
     choices,
     mode,
-    change,
+    change: (next: ClockMode) => choices.choose(next, () => send(next)),
     save,
   };
 }
@@ -210,11 +228,7 @@ function FrameClockSection(props: {
   const edit = useClockEditing(props);
   return (
     <Section purpose="form" testId="game-session-setup-clock">
-      <ClockModeSection
-        mode={edit.mode()}
-        choices={edit.choices}
-        change={edit.change}
-      />
+      <ClockModeSection mode={edit.mode()} change={edit.change} />
       <Show when={edit.mode() === 'timed'}>
         <ClockTimeFields
           minutes={edit.minutes()}

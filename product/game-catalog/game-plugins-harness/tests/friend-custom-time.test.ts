@@ -89,7 +89,6 @@ test('Chess rejects invalid custom clocks before creating a table or inviting an
   await s.read(bringToFront, 'alice');
   const alice = await s.read(actorUi, 'alice');
   const custom = alice.get('friend-time-custom');
-  await alice.get('friend-time').tap();
   await custom.expect.text('Custom');
   await custom.tap();
   await setClock(s, '0', '4');
@@ -141,15 +140,12 @@ test.each(
     await s.apply(openGameSessions, 'alice', gameId);
     const alice = await s.read(actorUi, 'alice');
     const create = alice.get('game-session-create');
-    await alice.get('friend-time').tap();
     await alice.get('friend-time-custom').tap();
     await setClock(s, '0', '4');
-    await alice.get('friend-time').tap();
     await alice.get('friend-time-5+0').tap();
     await alice.get('friend-custom-minutes').expect.hidden();
     await alice.get('friend-custom-increment').expect.hidden();
     await create.wait('enabled');
-    await alice.get('friend-time').tap();
     await alice.get('friend-time-custom').tap();
     await setClock(s, '7', '4');
     await create.tap();

@@ -37,6 +37,10 @@ type SeatProps = Pick<Props, 'onChoose' | 'people'> & {
   readonly choices: FrameChoices;
 };
 
+function moveCaption(from: string | undefined): string | undefined {
+  return from === undefined ? undefined : t`You move from ${from}`;
+}
+
 type SeatOperation = Exclude<
   Extract<GameSessionInput, { side: unknown }>['operation'],
   'invite' | 'difficulty'
@@ -49,7 +53,9 @@ function seatChoice(
   return () => props.onChoose({ operation, side: props.seat.side });
 }
 
-function OwnSeatRows(props: SeatProps): JSX.Element {
+function OwnSeatRows(
+  props: SeatProps & { readonly from: string | undefined }
+): JSX.Element {
   const side = () => props.seat.side;
   const invitation = () => props.seat.invitation;
   return (
@@ -68,6 +74,7 @@ function OwnSeatRows(props: SeatProps): JSX.Element {
             leading={<EntryOperation operation="claimSeat" />}
             subject="account"
             title={<Trans>Sit here</Trans>}
+            caption={moveCaption(props.from)}
             operation={seatChoice(props, 'claim')}
           />
         </Show>
@@ -193,6 +200,7 @@ function HolderRows(props: HolderProps): JSX.Element {
     <>
       <Show when={!props.seat.reserved}>
         <SetupChoice
+          purpose="assignment"
           label={title()}
           dataSet={{ testid: `${id()}-holder` }}
           value={current()}
@@ -239,6 +247,7 @@ export function FrameSeatSection(
   }
 ): JSX.Element {
   const choices = createFrameChoices(props.onClose);
+  const own = () => props.session.setup?.seats.find((seat) => seat.own);
   return (
     <Surface
       purpose="groupedForm"
@@ -262,6 +271,7 @@ export function FrameSeatSection(
       <Section purpose="directory">
         <OwnSeatRows
           seat={props.seat}
+          from={own()?.sideLabel}
           people={props.session.people}
           onChoose={props.session.onChoose}
           choices={choices}
