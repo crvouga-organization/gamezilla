@@ -247,14 +247,19 @@ export async function openObservatoryEngine(options: {
     workerId: 'observatory-test-worker',
     authorize: authorizeAppMutation,
   });
+  const askedForPlace: string[] = [];
   const live = new UserObservatory(db, {
     clock: time.clock,
     createId: ports.createId,
     presenceChanged: async () => undefined,
+    askForPlace: async (accountId) => {
+      askedForPlace.push(accountId);
+    },
   });
   return {
     db,
     live,
+    askedForPlace,
     clock: time.clock,
     submit: submitterOf(parts),
     ask: askerOf(parts),

@@ -133,7 +133,6 @@ function reservesSuiteSlot(task: DryRunTask): boolean {
 type RunnerSets = {
   readonly typeChecks: Set<number>;
   readonly clientChecks: Set<number>;
-  readonly longTests: Set<number>;
   readonly lints: Set<number>;
 };
 
@@ -142,13 +141,26 @@ function lintRunnerSet(
   runnerCount: number,
   sets: RunnerSets
 ): Set<number> | undefined {
-  if (cost >= 70) return sets.longTests;
   if (runnerCount >= 4 && (runnerCount < 8 || cost >= 20)) return sets.lints;
   return undefined;
 }
 
 function heavyTypeCheck(task: DryRunTask, cost: number): boolean {
   return task.taskId.endsWith('#tc') && cost >= 100;
+}
+
+function longSuite(
+  task: DryRunTask,
+  cost: number,
+  runnerCount: number
+): boolean {
+  if (task.taskId.endsWith('#lint')) return cost >= 70;
+  if (task.taskId.endsWith('#tc'))
+    return runnerCount >= 4 && heavyTypeCheck(task, cost);
+  return (
+    (task.taskId.endsWith('#test') || task.taskId.includes('#test:unit:')) &&
+    cost >= 30
+  );
 }
 
 function assignedRunnerSet(
@@ -159,30 +171,34 @@ function assignedRunnerSet(
 ): Set<number> | undefined {
   if (task.taskId.endsWith('#lint'))
     return lintRunnerSet(cost, runnerCount, sets);
-  if (runnerCount >= 4 && heavyTypeCheck(task, cost)) return sets.longTests;
   if (largeTypeCheck(task.taskId)) return sets.typeChecks;
   if (/-client(?:-ts)?#tc$/.test(task.taskId)) return sets.clientChecks;
-  if (
-    (task.taskId.endsWith('#test') || task.taskId.includes('#test:unit:')) &&
-    cost >= 30
-  )
-    return sets.longTests;
   return undefined;
+}
+
+function busierRunners(suiteLoads: readonly number[]): Set<number> {
+  const least = Math.min(...suiteLoads);
+  return new Set(
+    [...suiteLoads.keys()].filter((index) => suiteLoads[index] !== least)
+  );
 }
 
 function balancedRunner(loads: readonly number[]) {
   const sets: RunnerSets = {
     typeChecks: new Set<number>(),
     clientChecks: new Set<number>(),
-    longTests: new Set<number>(),
     lints: new Set<number>(),
   };
+  const suiteLoads = loads.map(() => 0);
   const chooseRunner = runnerForTask(loads);
   return (task: DryRunTask, cost: number): number => {
-    const assigned = assignedRunnerSet(task, cost, loads.length, sets);
+    const long = longSuite(task, cost, loads.length);
+    const assigned = long
+      ? busierRunners(suiteLoads)
+      : assignedRunnerSet(task, cost, loads.length, sets);
     const target = chooseRunner(task, assigned);
-    if (loads.length >= 4 && reservesSuiteSlot(task))
-      reserveRunner(sets.longTests, target, loads.length);
+    if (long || (loads.length >= 4 && reservesSuiteSlot(task)))
+      suiteLoads[target] = (suiteLoads[target] ?? 0) + cost;
     return target;
   };
 }
@@ -210,7 +226,7 @@ export function partitionPrTasks(
     usesWebBuild(task) ? buildCost : estimatedTaskCost(task.taskId, costs);
   const early = (task: DryRunTask) =>
     uiOrHarness(task.taskId) ||
-    heavyTypeCheck(task, priority(task)) ||
+    longSuite(task, priority(task), shard.total) ||
     (task.taskId.endsWith('#lint') && priority(task) >= 20);
   const ordered = tasks
     .filter((task) => !usesWebBuild(task) || task === web[0])

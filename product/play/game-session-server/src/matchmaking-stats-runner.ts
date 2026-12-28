@@ -3,9 +3,11 @@ import { wireCount } from '@platform/sync-engine-results-shared/result-values';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
+  MATCHMAKING_ONLINE_COUNT_LIMIT,
   type MatchmakingStatsResult,
   matchmakingStats,
 } from '@product/game-matchmaking-shared/profile-match-queries';
+import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-reporting';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
 import type {
@@ -13,10 +15,10 @@ import type {
   MatchControlCatalog,
 } from './match-control-catalog';
 
-const ONLINE_WINDOW_MS = 40_000;
 const RECENT_MATCH_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_SEARCH_SAMPLE = 200;
 const MAX_ACTIVE_GAMES_SAMPLE = 200;
+const MAX_ONLINE_SAMPLE = 2 * MATCHMAKING_ONLINE_COUNT_LIMIT;
 
 type StatsRow = Record<string, unknown>;
 
@@ -124,7 +126,9 @@ function summarizeStatsRows(
   for (const row of rows) {
     const kind = asText(row['row_kind']);
     if (kind === 'live') {
-      acc.onlinePlayers = wireCount(asInt(row['online_players']));
+      acc.onlinePlayers = wireCount(
+        Math.min(asInt(row['online_players']), MATCHMAKING_ONLINE_COUNT_LIMIT)
+      );
     } else if (kind === 'game') {
       const id =
         target.classifier.gameIdOfControl(asText(row['time_control'])) ??
@@ -182,29 +186,40 @@ function matchmakingStatsSql(onlineCutoff: string, recentSinceMs: number) {
   return sql<StatsRow>`
     WITH live AS (
       SELECT COUNT(DISTINCT account_id) AS online_players
-      FROM population_live_sessions
-      WHERE deleted_at IS NULL AND heartbeat_at > ${onlineCutoff}
+      FROM (
+        SELECT account_id
+        FROM population_live_sessions
+        WHERE deleted_at IS NULL AND heartbeat_at > ${onlineCutoff}
+        LIMIT ${MAX_ONLINE_SAMPLE}
+      ) AS recent
     ),
-    searches AS (
-      SELECT standing, time_control, joined_at_ms, observed_at_ms
+    waiting AS (
+      SELECT id, standing, time_control, joined_at_ms, observed_at_ms
+      FROM chess_opponent_searches
+      WHERE deleted_at IS NULL AND standing = ${'waiting'}
+      ORDER BY observed_at_ms DESC, id ASC
+      LIMIT ${MAX_SEARCH_SAMPLE}
+    ),
+    matched AS (
+      SELECT id, standing, time_control, joined_at_ms, observed_at_ms
       FROM chess_opponent_searches
       WHERE deleted_at IS NULL
-        AND (
-          standing = ${'waiting'}
-          OR (
-            standing = ${'matched'}
-            AND observed_at_ms >= ${recentSinceMs}
-            AND joined_at_ms IS NOT NULL
-          )
-        )
-      ORDER BY observed_at_ms DESC NULLS LAST, id ASC
+        AND standing = ${'matched'}
+        AND observed_at_ms >= ${recentSinceMs}
+        AND joined_at_ms IS NOT NULL
+      ORDER BY observed_at_ms DESC, id ASC
       LIMIT ${MAX_SEARCH_SAMPLE}
+    ),
+    searches AS (
+      SELECT id, standing, time_control, joined_at_ms, observed_at_ms FROM waiting
+      UNION
+      SELECT id, standing, time_control, joined_at_ms, observed_at_ms FROM matched
     ),
     active AS (
       SELECT time_control, fen
       FROM chess_multiplayer_games
       WHERE deleted_at IS NULL AND outcome = ${'ongoing'}
-      ORDER BY updated_at DESC NULLS LAST, id ASC
+      ORDER BY updated_at DESC, id ASC
       LIMIT ${MAX_ACTIVE_GAMES_SAMPLE}
     )
     SELECT 'live' AS row_kind, online_players, '' AS standing, '' AS time_control, 0 AS joined_at_ms, 0 AS observed_at_ms, '' AS fen FROM live
@@ -222,7 +237,9 @@ export function matchmakingStatsRunner(rules: TurnGames) {
     authorize: authorizeMatchmakingStats,
     async run({ db, env }, { gameId, timeControl }) {
       const nowMs = env.now().getTime();
-      const onlineCutoff = new Date(nowMs - ONLINE_WINDOW_MS).toISOString();
+      const onlineCutoff = new Date(
+        nowMs - LIVE_ONLINE_WINDOW_MS
+      ).toISOString();
       const recentSinceMs = nowMs - RECENT_MATCH_WINDOW_MS;
       const rows = await db.query(
         matchmakingStatsSql(onlineCutoff, recentSinceMs)
@@ -239,7 +256,9 @@ export function lazyMatchmakingStatsRunner(source: LazyMatchRulesSource) {
     authorize: authorizeMatchmakingStats,
     async run({ db, env }, { gameId, timeControl }) {
       const nowMs = env.now().getTime();
-      const onlineCutoff = new Date(nowMs - ONLINE_WINDOW_MS).toISOString();
+      const onlineCutoff = new Date(
+        nowMs - LIVE_ONLINE_WINDOW_MS
+      ).toISOString();
       const recentSinceMs = nowMs - RECENT_MATCH_WINDOW_MS;
       const rows = await db.query(
         matchmakingStatsSql(onlineCutoff, recentSinceMs)

@@ -4,67 +4,33 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 
 import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-columns';
+import {
+  ownerChangeIds,
+  type TopicChanges,
+} from '@platform/sync-engine-shared/owner-changes';
 import { topicRowId } from '@platform/sync-engine-shared/tables';
 
-export async function allocateTopicPushSeq(
-  db: SqlClient,
-  topic: Topic,
-  now: () => number
-): Promise<string> {
-  const ts = managedUpdatedAtIso(now);
-  const rows = await db.query(sql<{ n: number | string | bigint }>`
-    INSERT INTO sync_engine_topic_seq (
-      id, topic, n, created_at, updated_at, deleted_at
-    )
-    VALUES (
-      ${topicRowId(topic)},
-      ${topic},
-      1,
-      ${ts},
-      ${ts},
-      ${null}
-    )
-    ON CONFLICT (id) DO UPDATE
-      SET n = sync_engine_topic_seq.n + CAST(1 AS BIGINT),
-          updated_at = ${ts},
-          deleted_at = NULL
-    RETURNING n
-  `);
-  const n = rows[0]?.n;
-  if (n === undefined) {
-    throw new Error(`allocateTopicPushSeq: no row for topic=${topic}`);
+function numberedIds(changes: TopicChanges): string[] {
+  const ids = new Set<string>();
+  for (const [topic, tables] of changes) {
+    ids.add(topicRowId(topic));
+    for (const id of ownerChangeIds(topic, tables)) ids.add(id);
   }
-  return String(n);
-}
-
-function dedupeTopics(topics: readonly Topic[]): Topic[] {
-  return [...new Set(topics)].sort();
+  return [...ids].sort();
 }
 
 export async function allocateTopicPushSeqs(
   db: SqlClient,
-  topics: readonly Topic[],
+  changes: TopicChanges,
   now: () => number,
   onFinalQuerySent?: () => void
 ): Promise<ReadonlyMap<Topic, string>> {
-  const unique = dedupeTopics(topics);
-  const out = new Map<Topic, string>();
-  if (unique.length === 0) {
+  const ids = numberedIds(changes);
+  if (ids.length === 0) {
     onFinalQuerySent?.();
-    return out;
+    return new Map();
   }
-  if (unique.length === 1) {
-    const topic = present(unique[0], 'the only topic');
-    const pending = allocateTopicPushSeq(db, topic, now);
-    onFinalQuerySent?.();
-    out.set(topic, await pending);
-    return out;
-  }
-
   const ts = managedUpdatedAtIso(now);
-  const valueFrags = unique.map(
-    (topic) => sql`(${topicRowId(topic)}, ${topic}, 1, ${ts}, ${ts}, ${null})`
-  );
   const pending = db.query(sql<{
     topic: string;
     n: number | string | bigint;
@@ -72,7 +38,7 @@ export async function allocateTopicPushSeqs(
     INSERT INTO sync_engine_topic_seq (
       id, topic, n, created_at, updated_at, deleted_at
     )
-    VALUES ${join(valueFrags)}
+    VALUES ${join(ids.map((id) => sql`(${id}, ${id}, 1, ${ts}, ${ts}, ${null})`))}
     ON CONFLICT (id) DO UPDATE
       SET n = sync_engine_topic_seq.n + CAST(1 AS BIGINT),
           updated_at = ${ts},
@@ -80,13 +46,15 @@ export async function allocateTopicPushSeqs(
     RETURNING topic, n
   `);
   onFinalQuerySent?.();
-  const rows = await pending;
-  for (const row of rows) {
-    out.set(row.topic, String(row.n));
-  }
-  for (const topic of unique) {
-    if (out.has(topic)) continue;
-    out.set(topic, await allocateTopicPushSeq(db, topic, now));
-  }
-  return out;
+  const numbers = new Map(
+    (await pending).map((row) => [row.topic, String(row.n)])
+  );
+  return new Map(
+    [...changes.keys()]
+      .sort()
+      .map((topic) => [
+        topic,
+        present(numbers.get(topic), `the change number of ${topic}`),
+      ])
+  );
 }

@@ -17,6 +17,7 @@ import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { OpenExternalUrl } from '@platform/ui-semantic-client/semantic-navigation';
 import type { CreateId, Random } from '@platform/uuid-shared/create-id';
 import type { SessionIdentityPort } from '@platform/uuid-shared/session-identity';
+import type { DirectMessages } from '@product/app-module-shared/direct-messages';
 import type {
   ChannelsCtx,
   OpenSqlClient,
@@ -74,6 +75,7 @@ export type ClientEnv = {
   readonly seed: bigint;
   readonly server: ServerHttp;
   readonly events: PubSub;
+  readonly directMessages: DirectMessages;
   readonly createPubSub: (args: ClientPubSubArgs) => PubSub | null;
   readonly canSubscribe?: (topic: Topic, ctx: ChannelsCtx) => boolean;
   readonly openSqlClient: OpenSqlClient;

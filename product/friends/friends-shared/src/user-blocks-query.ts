@@ -4,6 +4,7 @@ import { readUserBlockRows } from './friends-batch-read';
 
 export const userBlocks = defineQuery({
   name: 'userBlocks',
+  changesWith: 'owner',
   limit: 500,
   async run(ctx) {
     const rows = await readUserBlockRows(ctx, () =>

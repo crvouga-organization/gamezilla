@@ -3,6 +3,7 @@ import {
   sanitizeBrowserOtlp,
   stampBrowserTraceResource,
 } from '@platform/observability-server/browser-otlp';
+import { TELEMETRY_SHARE_HEADER } from '@platform/observability-shared/telemetry-share';
 import type { ServerEnv } from '@product/app-root-shared/server-env';
 import { resolveWebClientOrigin } from '@product/app-root-shared/web-client-origin';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
@@ -105,7 +106,13 @@ async function forwardTelemetrySignal(input: {
   if (signal === 'metrics' && env.ingestBrowserMetrics !== undefined) {
     const ingested = await env.ingestBrowserMetrics(outgoingBody);
     await ingested.body?.cancel();
-    return new Response(null, { status: ingested.ok ? 200 : ingested.status });
+    const share = ingested.headers.get(TELEMETRY_SHARE_HEADER);
+    return new Response(null, {
+      status: ingested.ok ? 200 : ingested.status,
+      ...(share === null
+        ? {}
+        : { headers: { [TELEMETRY_SHARE_HEADER]: share } }),
+    });
   }
   const destination = env.telemetryExport;
   if (destination === undefined) return new Response(null, { status: 503 });

@@ -3,24 +3,16 @@ import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   getRequestReadScope,
-  propagateRequestMeta,
   requestReadSharing,
   withScopedRequestCache,
 } from '@platform/sql-client-shared/statement-cache';
-import type { Sql } from '@platform/sql-shared/sql';
 import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
-import type {
-  QueryContract,
-  QueryRegistry,
-} from '@platform/sync-engine-shared/queries-types';
-import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
-import { parseParamsSync } from '@platform/sync-engine-shared/standard-schema';
+import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import { MAX_QUERY_BODY_BYTES } from '@platform/sync-engine-shared/v2';
 import type { Context, Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
-import { toRowQuery } from './enforce-query-sql';
 import type { QueryBatchItem } from './parse-batch-body';
 import { parseQueryBatchBody, takeParsedQueryBatch } from './parse-batch-body';
 import {
@@ -39,13 +31,21 @@ import {
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
 import {
+  mayReadQuery,
   prefetchSharedTopicSeqs,
   type QueryTruncation,
   type SharedQueryCache,
 } from './run-query';
 import type { ComposedQueryEnv } from './run-result-query';
+import { startQueryPrefetches } from './start-query-prefetches';
 import type { SyncAppAuth } from './sync-app-auth';
 import { assertSyncProtocol } from './sync-protocol-gate';
+import {
+  answerWithStamps,
+  hasStamps,
+  type StampCheck,
+  startStampCheck,
+} from './unchanged-answers';
 
 export type QueryBatchDbWrapOptions = {
   readonly lanes?: number;
@@ -219,73 +219,6 @@ function startWave1TopicSeqPrefetch(
   return state;
 }
 
-function tryParsePrefetchParams(
-  def: QueryContract | undefined,
-  rawParams: unknown
-): { readonly ok: true; readonly value: unknown } | { readonly ok: false } {
-  if (def === undefined || isResultQuery(def) || def.prefetch === undefined) {
-    return { ok: false };
-  }
-  try {
-    return { ok: true, value: parseParamsSync(def, rawParams) };
-  } catch {
-    return { ok: false };
-  }
-}
-
-function collectPrefetchGroups(
-  queries: MountQueryRoutesDeps['queries'],
-  items: readonly QueryBatchItem[]
-): Map<string, unknown[]> {
-  const byName = new Map<string, unknown[]>();
-  for (const item of items) {
-    const parsed = tryParsePrefetchParams(queries[item.name], item.params);
-    if (!parsed.ok) continue;
-    const bucket = byName.get(item.name);
-    if (bucket === undefined) byName.set(item.name, [parsed.value]);
-    else bucket.push(parsed.value);
-  }
-  return byName;
-}
-
-function runOnePrefetch(
-  def: QueryContract | undefined,
-  authDb: SqlClient,
-  paramsList: readonly unknown[]
-): Promise<unknown> | undefined {
-  if (def === undefined || isResultQuery(def) || def.prefetch === undefined) {
-    return undefined;
-  }
-  const db = propagateRequestMeta(authDb, {
-    query: (query: Sql<unknown>) => authDb.query(toRowQuery(query)),
-  });
-  try {
-    const work = def.prefetch(db, paramsList);
-    return work === undefined
-      ? undefined
-      : Promise.resolve(work).catch(() => undefined);
-  } catch {
-    return undefined;
-  }
-}
-
-function startWave1QueryPrefetches(
-  deps: MountQueryRoutesDeps,
-  authDb: SqlClient,
-  parsed: ReturnType<typeof parseQueryBatchBody>
-): readonly Promise<unknown>[] {
-  if (parsed === null || parsed.queries.length === 0) return [];
-  const pending: Promise<unknown>[] = [];
-  for (const [name, paramsList] of collectPrefetchGroups(
-    deps.queries,
-    parsed.queries
-  )) {
-    const work = runOnePrefetch(deps.queries[name], authDb, paramsList);
-    if (work !== undefined) pending.push(work);
-  }
-  return pending;
-}
-
 function batchQueryNamesOf(
   parsed: ReturnType<typeof parseQueryBatchBody>
 ): ReadonlySet<string> | undefined {
@@ -344,6 +277,40 @@ async function finishSpeculativeBatch(args: {
   return speculative.responses;
 }
 
+type EarlyAnswer = {
+  readonly stamped: boolean;
+  readonly stampCheck?: Promise<StampCheck | null>;
+  readonly speculative?: SpeculativeBatch;
+};
+
+function startEarlyAnswer(args: {
+  readonly deps: MountQueryRoutesDeps;
+  readonly batchDb: SqlClient;
+  readonly authHint: SyncAppAuth | undefined;
+  readonly now: () => Date;
+  readonly topicSeqState: BatchTopicSeqState | undefined;
+  readonly items: readonly QueryBatchItem[];
+}): EarlyAnswer {
+  const { deps, batchDb, authHint, now, items } = args;
+  const stamped = hasStamps(deps.queries, items);
+  if (authHint === undefined) return { stamped };
+  if (!stamped)
+    return {
+      stamped,
+      speculative: startSpeculativeBatch({ ...args, authHint }),
+    };
+  return {
+    stamped,
+    stampCheck: startStampCheck({
+      db: batchDb,
+      registry: deps.queries,
+      auth: authHint,
+      nowMs: now().getTime(),
+      items,
+    }),
+  };
+}
+
 function startWave1Reads(args: {
   readonly request: Request;
   readonly deps: MountQueryRoutesDeps;
@@ -353,45 +320,40 @@ function startWave1Reads(args: {
   readonly now: () => Date;
 }) {
   const { request, deps, scopedDb, parsed, batchQueryNames, now } = args;
-  const items = parsed?.queries;
+  const items = parsed?.queries ?? [];
   const authHint =
-    items !== undefined && items.length > 0
-      ? deps.resolveAuthHint?.(request)
-      : undefined;
+    items.length > 0 ? deps.resolveAuthHint?.(request) : undefined;
   const wave1Db =
-    authHint !== undefined && items !== undefined
-      ? wrapBatchDb(deps, scopedDb, items)
-      : (deps.wrapQueryBatchDb?.(scopedDb, { lanes: 1 }) ?? scopedDb);
+    authHint === undefined
+      ? (deps.wrapQueryBatchDb?.(scopedDb, { lanes: 1 }) ?? scopedDb)
+      : wrapBatchDb(deps, scopedDb, items);
   const topicSeqState = startWave1TopicSeqPrefetch(
     deps,
     wave1Db,
     batchQueryNames,
     parsed
   );
-  const wave1Prefetches = startWave1QueryPrefetches(deps, wave1Db, parsed);
+  const wave1Prefetches = startQueryPrefetches(deps.queries, wave1Db, items);
   const authPromise = deps.resolveAuth(request, wave1Db);
-  const speculative =
-    authHint !== undefined && items !== undefined && items.length > 0
-      ? startSpeculativeBatch({
-          deps,
-          batchDb: wave1Db,
-          authHint,
-          now,
-          topicSeqState,
-          items,
-        })
-      : undefined;
+  const early = startEarlyAnswer({
+    deps,
+    batchDb: wave1Db,
+    authHint,
+    now,
+    topicSeqState,
+    items,
+  });
   return {
     authHint,
     wave1Db,
     topicSeqState,
     wave1Prefetches,
     authPromise,
-    speculative,
+    early,
   };
 }
 
-async function resolveQueryResponses(args: {
+type ResolveQueriesArgs = {
   readonly deps: MountQueryRoutesDeps;
   readonly scopedDb: SqlClient;
   readonly wave1Db: SqlClient;
@@ -399,43 +361,62 @@ async function resolveQueryResponses(args: {
   readonly authHint: SyncAppAuth | undefined;
   readonly now: () => Date;
   readonly topicSeqState: BatchTopicSeqState | undefined;
-  readonly speculative: SpeculativeBatch | undefined;
+  readonly early: EarlyAnswer;
   readonly items: readonly QueryBatchItem[];
-}): Promise<BatchResponse[]> {
-  const {
-    deps,
-    scopedDb,
-    wave1Db,
+};
+
+function runInFull(
+  args: ResolveQueriesArgs,
+  items: readonly QueryBatchItem[]
+): Promise<BatchResponse[]> {
+  const db = wrapBatchDb(args.deps, args.scopedDb, items);
+  return runQueryBatch(buildRunQueryDeps({ ...args, db }), items);
+}
+
+async function settledStampCheck(
+  args: ResolveQueriesArgs
+): Promise<StampCheck | null> {
+  const { deps, wave1Db, auth, now, early, items } = args;
+  if (!early.stamped) return null;
+  const check = await early.stampCheck;
+  if (check !== undefined && check !== null && sameQueryAuth(auth, check.auth))
+    return check;
+  return startStampCheck({
+    db: wave1Db,
+    registry: deps.queries,
     auth,
-    authHint,
-    now,
-    topicSeqState,
-    speculative,
+    nowMs: now().getTime(),
     items,
-  } = args;
+  });
+}
+
+async function resolveQueryResponses(
+  args: ResolveQueriesArgs
+): Promise<BatchResponse[]> {
+  const { scopedDb, wave1Db, auth, authHint, early, items } = args;
+  const { speculative } = early;
   if (
     speculative !== undefined &&
     authHint !== undefined &&
     sameQueryAuth(auth, authHint)
-  ) {
-    return finishSpeculativeBatch({
-      deps,
-      wave1Db,
-      auth,
-      now,
-      topicSeqState,
-      speculative,
-    });
-  }
+  )
+    return finishSpeculativeBatch({ ...args, speculative });
   if (speculative !== undefined) await speculative.done;
-  const runDeps = buildRunQueryDeps({
-    deps,
-    db: wrapBatchDb(deps, scopedDb, items),
-    auth,
-    now,
-    topicSeqState,
+  const check = await settledStampCheck(args);
+  if (check === null) return runInFull(args, items);
+  const readable = buildRunQueryDeps({ ...args, db: wave1Db });
+  return answerWithStamps({
+    check,
+    items,
+    mayRead: (def, item) => mayReadQuery(readable, def, item.params),
+    run: (changed) => {
+      requestReadSharing.setBatchQueryNames(
+        scopedDb,
+        new Set(changed.map((item) => item.name))
+      );
+      return runInFull(args, changed);
+    },
   });
-  return runQueryBatch(runDeps, items);
 }
 
 type QueryExecutionOutcome =
@@ -474,7 +455,7 @@ async function executeQueryPost(
     await settlePendingWave1(
       wave1.wave1Prefetches,
       wave1.topicSeqState,
-      wave1.speculative
+      wave1.early.speculative
     );
     return { kind: 'error', body: auth, status: 401 };
   }
@@ -489,7 +470,7 @@ async function executeQueryPost(
     authHint: wave1.authHint,
     now,
     topicSeqState: wave1.topicSeqState,
-    speculative: wave1.speculative,
+    early: wave1.early,
     items: parsed.queries,
   });
   return { kind: 'ok', responses };

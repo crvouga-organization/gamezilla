@@ -4,6 +4,7 @@ import { crash } from '@platform/assert-shared/crash';
 import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createLogger } from '@platform/logger-shared/logger';
+import type { createTelemetryBatcher } from '@platform/observability-archive-shared/archive-batcher';
 import type { createMetricsAggregator } from '@platform/observability-server/metrics-aggregate-handler';
 import { deploymentTelemetryEnvironment } from '@platform/observability-shared/deployment-environment';
 import type {
@@ -17,10 +18,12 @@ import { isRoomAuthorityPath } from '@product/room-app-server/room-authority-pat
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
 const METRICS_FLUSH_PATH = '/__metrics/flush';
+const TELEMETRY_BATCH_PATH = '/__telemetry/batch';
 
 const hubLog = createLogger({ name: 'pubsub-hub', now: wallClock.now });
 
 type MetricsAggregator = ReturnType<typeof createMetricsAggregator>;
+type TelemetryBatcher = ReturnType<typeof createTelemetryBatcher>;
 type RoomAuthorityStore = ReturnType<typeof createRoomAuthorityStore>;
 type HubHost = InstanceType<ReturnType<typeof createHubDurableObjectClass>>;
 
@@ -29,6 +32,7 @@ export class PubSubHub {
   private readonly env: ApiWorkerEnv;
   private hubHostPromise: Promise<HubHost> | undefined;
   private metricsAggregatorPromise: Promise<MetricsAggregator> | undefined;
+  private telemetryBatcherPromise: Promise<TelemetryBatcher> | undefined;
   private roomAuthorityPromise: Promise<RoomAuthorityStore> | undefined;
 
   constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
@@ -120,6 +124,40 @@ export class PubSubHub {
     return this.metricsAggregatorPromise;
   }
 
+  private getTelemetryBatcher(): Promise<TelemetryBatcher> {
+    crash(this.env !== null && this.env !== undefined, 'pubsub hub env');
+    this.telemetryBatcherPromise ??= Promise.all([
+      import('@platform/observability-archive-shared/archive-batcher'),
+      import('@platform/observability-archive-shared/otlp-archive-sink'),
+      import('./telemetry-config'),
+    ])
+      .then(([{ createTelemetryBatcher: build }, sink, config]) => {
+        const store = config.deployedTelemetryArchive(
+          this.env,
+          createGlobalHttpClient()
+        );
+        crash(store !== null, 'telemetry batches need the telemetry archive');
+        return build({
+          archive: sink.createOtlpArchiveHttp({
+            store,
+            environment: deploymentTelemetryEnvironment(
+              this.env.DEPLOYMENT_ENVIRONMENT
+            ),
+            now: wallClock.now,
+            id: () => crypto.randomUUID(),
+          }),
+          now: wallClock.now,
+          timers: wallTimers,
+          onWarn: (message, details) => hubLog.warn(message, details),
+        });
+      })
+      .catch((error: unknown) => {
+        this.telemetryBatcherPromise = undefined;
+        throw error;
+      });
+    return this.telemetryBatcherPromise;
+  }
+
   async fetch(request: Request): Promise<Response> {
     const path = new URL(request.url).pathname;
     if (isRoomAuthorityPath(path)) {
@@ -127,6 +165,9 @@ export class PubSubHub {
     }
     if (path === METRICS_INGEST_PATH || path === METRICS_FLUSH_PATH) {
       return (await this.getAggregator()).fetch(request);
+    }
+    if (path === TELEMETRY_BATCH_PATH) {
+      return (await this.getTelemetryBatcher()).fetch(request);
     }
     return (await this.getHubHost()).fetch(request);
   }

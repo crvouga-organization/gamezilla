@@ -283,7 +283,7 @@ function touchCache(text: string, node: AstNode): void {
   astCache.set(text, node);
 }
 
-export function parseSqlAst(query: Sql<unknown>): AstNode | undefined {
+export function parseSqlAst(query: SqlTextSource): AstNode | undefined {
   const text = sqlTextForAst(query);
   const hit = astCache.get(text);
   if (hit !== undefined) {
@@ -380,7 +380,7 @@ function touchSourceTablesCache(
 }
 
 export function selectSourceTables(
-  query: Sql<unknown>
+  query: SqlTextSource
 ): readonly string[] | null {
   const text = sqlTextForAst(query);
   if (sourceTablesCache.has(text)) {

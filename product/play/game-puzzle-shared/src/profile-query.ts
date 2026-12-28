@@ -116,6 +116,7 @@ export async function readChessPuzzleFeedSettingsRows(
 
 export const puzzleFeedProfileQuery = defineQuery({
   name: 'chessPuzzleProfile',
+  changesWith: 'owner',
   async run(ctx) {
     const rows = await readChessPuzzleProfileRows(ctx, () =>
       ctx.db.query(sql`

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@opentelemetry/api": "catalog:",
+    "@opentelemetry/api-logs": "catalog:",
     "@opentelemetry/otlp-transformer": "catalog:",
     "@opentelemetry/resources": "catalog:",
     "@opentelemetry/sdk-logs": "catalog:",
@@ -24,6 +25,8 @@
     "@platform/actor-shared": "workspace:*",
     "@platform/browser-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
     "@platform/observability-runtime-shared": "workspace:*"
   },
   "devDependencies": {

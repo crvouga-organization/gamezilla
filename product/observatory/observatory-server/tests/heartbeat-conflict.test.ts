@@ -82,6 +82,7 @@ test('a notification failure never replays a committed heartbeat', async () => {
     });
     const live = new UserObservatory(race.client, {
       ...f.ports,
+      askForPlace: async () => undefined,
       presenceChanged: async () => {
         throw failure;
       },

@@ -352,3 +352,80 @@ test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap 
       .sort()
   ).toEqual([...allIds].sort());
 });
+
+test('the shard holding the shared type check takes no long suite in any round', () => {
+  const sharedCheck = '@platform/a11y-shared#tc';
+  const suites = Array.from(
+    { length: 35 },
+    (_, i) => `@product/suite-${String(i)}-harness#test`
+  );
+  const lints = Array.from(
+    { length: 200 },
+    (_, i) => `@product/cheap-${String(i)}-shared#lint`
+  );
+  const allIds = [sharedCheck, ...suites, ...lints];
+  const tasks = allIds.map((taskId) => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+    directory: 'product/play/x',
+    dependencies: [],
+  }));
+  const costs = {
+    [sharedCheck]: 194,
+    ...Object.fromEntries(suites.map((taskId) => [taskId, 55])),
+  };
+  const shards = Array.from({ length: 12 }, (_, i) =>
+    partitionPrTasks(tasks, { index: i + 1, total: 12 }, costs)
+  );
+  const holder = shardWith(shards, sharedCheck);
+  expect(holder?.filter((task) => suites.includes(task.taskId))).toEqual([]);
+  for (const shard of shards)
+    expect(
+      shard.filter((task) => suites.includes(task.taskId)).length
+    ).toBeLessThanOrEqual(4);
+  expect(
+    shards
+      .flat()
+      .map((task) => task.taskId)
+      .sort()
+  ).toEqual([...allIds].sort());
+});
+
+test('long suites are shared out by time around the shared type check', () => {
+  const sharedCheck = '@platform/a11y-shared#tc';
+  const suiteSeconds = [
+    115, 105, 104, 96, 91, 90, 85, 85, 85, 81, 80, 80, 77, 77, 75, 73, 73, 73,
+    65, 64, 62, 56, 55, 55, 55, 55, 52, 48, 47, 47, 47, 45, 45, 44, 42, 41, 40,
+    40, 40, 38, 31, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+  ];
+  const suites = Object.fromEntries(
+    suiteSeconds.map((seconds, i) => [
+      `@product/suite-${String(i)}-${i % 14 === 0 ? 'server' : 'harness'}#test`,
+      seconds,
+    ])
+  );
+  const lints = Array.from(
+    { length: 300 },
+    (_, i) => `@product/cheap-${String(i)}-shared#lint`
+  );
+  const costs = { [sharedCheck]: 314, ...suites };
+  const tasks = [...Object.keys(costs), ...lints].map((taskId) => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+    directory: 'product/play/x',
+    dependencies: [],
+  }));
+  const suiteTotals = Array.from({ length: 12 }, (_, i) =>
+    partitionPrTasks(tasks, { index: i + 1, total: 12 }, costs)
+  )
+    .filter((shard) => !shard.some((task) => task.taskId === sharedCheck))
+    .map((shard) =>
+      shard.reduce((sum, task) => sum + (suites[task.taskId] ?? 0), 0)
+    );
+  expect(suiteTotals).toHaveLength(11);
+  expect(
+    Math.max(...suiteTotals) - Math.min(...suiteTotals)
+  ).toBeLessThanOrEqual(30);
+});

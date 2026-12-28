@@ -3,7 +3,6 @@ import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { resolveQueryHydrates } from '@platform/sync-engine-shared/define-query';
-import { withFrameworkTopicMap } from '@platform/sync-engine-shared/framework-topic-map';
 import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import type {
   QueryChannelsCtx,
@@ -11,6 +10,7 @@ import type {
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { withFrameworkTopicMap } from '@platform/sync-engine-shared/topic-map';
 import { attachPush } from './attach-push';
 import type { HeldTopicProgram } from './held-topic-program';
 import type { MergeApplierDeps } from './merge';

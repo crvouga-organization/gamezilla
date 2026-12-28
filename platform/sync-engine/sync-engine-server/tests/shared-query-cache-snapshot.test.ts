@@ -6,13 +6,14 @@ import {
 } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
-import { allocateTopicPushSeq } from '@platform/sync-engine-server/allocate-topic-push-seq';
+import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import {
   createSharedQueryCache,
   runGroupedQuery,
   runQuery,
 } from '@platform/sync-engine-server/run-query';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import * as z from 'zod';
@@ -104,7 +105,7 @@ async function openSnapshotFixture(options: {
   let now = 1_000;
   let cp = 0;
   let executions = 0;
-  await allocateTopicPushSeq(inner, TOPIC, () => now);
+  await allocateTopicPushSeqs(inner, changesTo([TOPIC]), () => now);
   await inner.run(sql`
     CREATE TABLE IF NOT EXISTS snapshot_items (
       id TEXT PRIMARY KEY,
@@ -127,7 +128,7 @@ async function openSnapshotFixture(options: {
     await inner.run(
       sql`UPDATE snapshot_items SET status = ${nextStatus} WHERE id = ${'doc-1'}`
     );
-    await allocateTopicPushSeq(inner, TOPIC, () => now);
+    await allocateTopicPushSeqs(inner, changesTo([TOPIC]), () => now);
   };
 
   const invoke = async (lastHash?: string) => {
@@ -234,7 +235,7 @@ async function openMultiPartFixture() {
   let now = 1_000;
   let executions = 0;
   let companionReads = 0;
-  await allocateTopicPushSeq(inner, TOPIC, () => now);
+  await allocateTopicPushSeqs(inner, changesTo([TOPIC]), () => now);
   await inner.run(
     sql`CREATE TABLE snapshot_parts (id TEXT PRIMARY KEY, deleted_at TEXT)`
   );
@@ -245,7 +246,7 @@ async function openMultiPartFixture() {
     companionReads += 1;
     if (companionReads === 2) {
       now += 1_000;
-      await allocateTopicPushSeq(inner, TOPIC, () => now);
+      await allocateTopicPushSeqs(inner, changesTo([TOPIC]), () => now);
     }
     return {
       rows: await inner.query(query),

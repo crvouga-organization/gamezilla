@@ -47,7 +47,8 @@ function buildSyncPoolOptions(args: {
     ...(env.reconcileIntervalMs !== undefined
       ? { reconcileIntervalMs: env.reconcileIntervalMs }
       : {}),
-    createPubSub: env.createPubSub,
+    createPubSub: (pubSubArgs: Parameters<typeof env.createPubSub>[0]) =>
+      env.directMessages.heardFrom(env.createPubSub(pubSubArgs)),
     ...(env.canSubscribe !== undefined
       ? { canSubscribe: env.canSubscribe }
       : {}),

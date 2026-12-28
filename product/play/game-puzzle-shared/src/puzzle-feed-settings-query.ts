@@ -4,6 +4,7 @@ import { readChessPuzzleFeedSettingsRows } from './profile-query';
 
 export const puzzleFeedSettingsQuery = defineQuery({
   name: 'chessPuzzleFeedSettings',
+  changesWith: 'owner',
   async run(ctx) {
     const rows = await readChessPuzzleFeedSettingsRows(ctx, () =>
       ctx.db.query(sql`

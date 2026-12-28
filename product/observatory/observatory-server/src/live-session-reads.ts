@@ -1,6 +1,6 @@
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { idents } from '@platform/sql-shared/sql';
-import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-session';
+import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-reporting';
 import { ONLINE_NOW_LIMIT } from '@product/observatory-shared/online-now-query';
 import { isoAt } from './ports';
 

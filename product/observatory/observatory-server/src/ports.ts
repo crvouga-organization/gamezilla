@@ -5,6 +5,7 @@ export type ObservatoryPorts = {
   readonly clock: Clock;
   readonly createId: CreateId;
   readonly presenceChanged: () => Promise<void>;
+  readonly askForPlace: (accountId: string) => Promise<void>;
 };
 
 export function isoAt(ms: number): string {

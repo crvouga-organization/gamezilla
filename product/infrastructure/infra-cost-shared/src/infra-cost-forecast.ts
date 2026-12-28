@@ -1,13 +1,25 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { LIVE_HEARTBEAT_MS } from '@product/observatory-shared/live-reporting';
+import { LIVE_SESSIONS_KEPT } from '@product/observatory-shared/live-session';
+import {
+  type AssumptionValues,
+  MEASURED_PRODUCTION_WEEK,
+  type ProductionUsage,
+  scenarioValues,
+} from './infra-cost-assumptions';
 import {
   compositeMauUsage,
   REPRESENTATIVE_MAU_MIX,
+  STANDARD_WORKLOAD_BENCHMARKS,
+  type WorkloadId,
 } from './infra-cost-benchmarks';
 import {
   estimateMonthlyInfrastructureCost,
   estimateVariableUnitCost,
+  type MonthlyInfrastructureCost,
   PLANETSCALE_TIERS,
   type PlanetScaleTierId,
+  PROVIDER_PRICING,
   scaleUsage,
   sumUsage,
   type WorkloadResourceUsage,
@@ -17,30 +29,17 @@ export const FORECAST_MAU_TIERS = [
   1_000, 10_000, 100_000, 1_000_000, 10_000_000,
 ] as const;
 
-const MONTHLY_BACKGROUND_OVERHEAD_AFTER: WorkloadResourceUsage = {
-  workerInvocations: 134_000,
-  workerCpuMs: 420_000,
-  doRequests: 43_200,
-  doWebSocketMessages: 0,
-  doActiveMs: 43_200 * 15,
-  doKvReads: 0,
-  doKvWrites: 0,
-  doKvDeletes: 0,
-  planetScaleQueries: 86_400,
-  planetScaleWrites: 0,
-  networkMessages: 134_000,
-  networkBytes: 32_000_000,
-  observabilityBytes: 180_000_000,
-};
-
 export type ScaleForecastRow = {
   readonly mau: number;
   readonly dau: number;
+  readonly requestsPerMau: number;
   readonly peakQps: number;
   readonly planetScaleTier: PlanetScaleTierId;
+  readonly databaseFits: boolean;
   readonly fixedCostUsd: number;
   readonly variableOverageUsd: number;
   readonly totalMonthlyUsd: number;
+  readonly breakdown: MonthlyInfrastructureCost['breakdown'];
   readonly costPerMauUsd: number;
   readonly costPerDauUsd: number;
   readonly costPerPlayerHourUsd: number;
@@ -74,91 +73,287 @@ export type CostAttributionWaterfall = {
 };
 
 const DAU_MAU_RATIO = 0.25;
-const PEAK_TO_AVG_FACTOR = 4.0;
-const SECONDS_PER_MONTH = 30 * 24 * 3_600;
-const PLAYER_HOURS_PER_MAU = 10;
+const DAYS_PER_MONTH = 30;
+const SECONDS_PER_MONTH = DAYS_PER_MONTH * 24 * 3_600;
+const MINUTES_PER_MONTH = SECONDS_PER_MONTH / 60;
+const HOUR_MS = 3_600_000;
+const BYTES_PER_GB = 1_000_000_000;
+const KB_PER_GB = 1_000_000;
 const CONSERVATIVE_NET_ARPU_USD = 0.5;
-const POSTGRES_KB_PER_MAU = 50;
-const DO_KB_PER_MAU = 20;
-const R2_KB_PER_MAU = 50;
+const ARCHIVE_WRITES_PER_SECOND_AT_MOST = 2;
+const METRIC_SAVES_PER_SECOND_AT_MOST = 1;
+const REQUESTS_PER_PAGE_REPORT = 2;
+const ROWS_PER_PAGE_REPORT = 2;
+const STATEMENTS_PER_REQUEST = 2;
+const HOURS_PER_MONTH = DAYS_PER_MONTH * 24;
+const READS_TO_TURN_SOMEONE_AWAY = 2;
+const WRITES_PER_PRESENCE_REPORT = 2;
 
-function selectPlanetScaleTier(peakQps: number): PlanetScaleTierId {
-  const ordered: readonly PlanetScaleTierId[] = [
-    'PS_DEV_AWS_ARM',
-    'PS_10',
-    'PS_40',
-    'PS_80',
-    'PS_160',
-  ];
-  for (const id of ordered) {
-    if (peakQps <= PLANETSCALE_TIERS[id].maxSustainedQps * 0.75) {
-      return id;
-    }
-  }
-  return 'PS_160';
+export const FORECAST_PAGE_REPORTS_PER_MINUTE = 120;
+
+const NO_USAGE = scaleUsage(compositeMauUsage('after'), 0);
+const ONLINE_GAMES_PER_MAU =
+  REPRESENTATIVE_MAU_MIX['ordinary-multiplayer-game'] +
+  REPRESENTATIVE_MAU_MIX['async-multiplayer-game'];
+const GAMES_PER_MAU =
+  REPRESENTATIVE_MAU_MIX['purely-local-game'] + ONLINE_GAMES_PER_MAU;
+
+function productionBase(production: ProductionUsage): WorkloadResourceUsage {
+  const memoryGb = PROVIDER_PRICING.cloudflare.doMemoryGbPerInstance;
+  assert.positive(memoryGb, 'Durable Object memory must be positive');
+  const { days } = production;
+  const monthly = (total: number) => {
+    assert.positive(days, 'measured production needs whole days');
+    return (total / days) * DAYS_PER_MONTH;
+  };
+  const requests = monthly(production.workerRequests);
+  return {
+    ...NO_USAGE,
+    workerInvocations: requests,
+    workerCpuMs: monthly(production.workerCpuMs),
+    doRequests: monthly(production.objectRequests),
+    doActiveMs: (monthly(production.objectGbSeconds) / memoryGb) * 1_000,
+    doKvReads: monthly(production.objectRowsRead),
+    doKvWrites: monthly(production.objectRowsWritten),
+    planetScaleQueries: requests * STATEMENTS_PER_REQUEST,
+    r2ClassAOps: monthly(production.r2ClassAOps),
+    r2ClassBOps: monthly(production.r2ClassBOps),
+  };
+}
+
+type PresenceUsage = {
+  readonly requests: number;
+  readonly queries: number;
+  readonly writes: number;
+};
+
+function presenceUsage(mau: number, values: AssumptionValues): PresenceUsage {
+  assert.positive(LIVE_HEARTBEAT_MS, 'the heartbeat interval must be positive');
+  const online = (mau * values.playerHours) / HOURS_PER_MONTH;
+  assert.positive(online, 'a forecast needs people online');
+  const listed = mau * Math.min(1, LIVE_SESSIONS_KEPT / online);
+  const reports =
+    listed *
+    (values.sessions * 2 +
+      values.playerHours * (HOUR_MS / LIVE_HEARTBEAT_MS) +
+      values.activityChanges);
+  const turnedAway = (mau - listed) * (values.sessions + values.playerHours);
+  return {
+    requests: reports + turnedAway,
+    queries:
+      reports +
+      listed * values.sessions +
+      turnedAway * READS_TO_TURN_SOMEONE_AWAY,
+    writes: reports * WRITES_PER_PRESENCE_REPORT,
+  };
+}
+
+function pageReports(mau: number, values: AssumptionValues): number {
+  return Math.min(
+    mau * values.sessions * values.pageReportsPerSession,
+    FORECAST_PAGE_REPORTS_PER_MINUTE * MINUTES_PER_MONTH
+  );
+}
+
+function benchmarkStatements(ids: readonly WorkloadId[]): number {
+  return STANDARD_WORKLOAD_BENCHMARKS.filter(({ id }) =>
+    ids.includes(id)
+  ).reduce(
+    (total, { id, after }) =>
+      total +
+      REPRESENTATIVE_MAU_MIX[id] *
+        (after.planetScaleQueries + after.planetScaleWrites),
+    0
+  );
+}
+
+const STATEMENTS_NOW_MEASURED = benchmarkStatements([
+  'warm-registered-bootstrap',
+  'ordinary-multiplayer-game',
+  'async-multiplayer-game',
+  'matchmaking-search',
+]);
+
+function statementsBeyondBenchmarks(
+  mau: number,
+  values: AssumptionValues
+): number {
+  const opens =
+    values.sessions * (values.statementsPerOpen + values.changedQueriesPerOpen);
+  const games =
+    values.playIntensity *
+    ONLINE_GAMES_PER_MAU *
+    values.statementsPerOnlineGame;
+  return mau * (opens + games - values.playIntensity * STATEMENTS_NOW_MEASURED);
+}
+
+function growthUsage(
+  mau: number,
+  values: AssumptionValues
+): WorkloadResourceUsage {
+  const play = scaleUsage(
+    compositeMauUsage('after'),
+    mau * values.playIntensity
+  );
+  const presence = presenceUsage(mau, values);
+  const pages = pageReports(mau, values);
+  const requests =
+    play.workerInvocations +
+    presence.requests +
+    pages * REQUESTS_PER_PAGE_REPORT;
+  assert.positive(
+    values.businessEventsPerWrite,
+    'a business event write must carry events'
+  );
+  const businessWrites =
+    (mau * values.businessEvents) / values.businessEventsPerWrite;
+  const archiveWrites =
+    Math.min(
+      requests * values.archiveWritesPerRequest,
+      ARCHIVE_WRITES_PER_SECOND_AT_MOST * SECONDS_PER_MONTH
+    ) + businessWrites;
+  const sharedAwakeMs =
+    Math.min(
+      requests * values.objectSecondsPerRequest,
+      values.sharedObjects * SECONDS_PER_MONTH
+    ) * 1_000;
+  return {
+    ...play,
+    workerInvocations: requests,
+    workerCpuMs: requests * values.cpuMsPerRequest,
+    doRequests: play.doRequests + requests * values.objectRequestsPerRequest,
+    doActiveMs: play.doActiveMs + sharedAwakeMs,
+    doKvWrites:
+      play.doKvWrites +
+      pages * ROWS_PER_PAGE_REPORT +
+      Math.min(
+        requests * values.rowsWrittenPerRequest,
+        METRIC_SAVES_PER_SECOND_AT_MOST * SECONDS_PER_MONTH * values.rowsPerSave
+      ),
+    planetScaleQueries:
+      play.planetScaleQueries +
+      presence.queries +
+      statementsBeyondBenchmarks(mau, values),
+    planetScaleWrites: play.planetScaleWrites + presence.writes,
+    observabilityBytes: requests * values.logBytesPerRequest,
+    r2ClassAOps: archiveWrites,
+    r2ClassBOps: archiveWrites * values.archiveReadsPerWrite,
+  };
+}
+
+const TIERS_BY_SIZE: readonly PlanetScaleTierId[] = [
+  'PS_DEV_AWS_ARM',
+  'PS_10',
+  'PS_20',
+  'PS_40',
+  'PS_80',
+  'PS_160',
+];
+
+function selectPlanetScaleTier(neededQps: number): {
+  readonly id: PlanetScaleTierId;
+  readonly fits: boolean;
+} {
+  const id = TIERS_BY_SIZE.find(
+    (tier) => neededQps <= PLANETSCALE_TIERS[tier].maxSustainedQps
+  );
+  return id === undefined ? { id: 'PS_160', fits: false } : { id, fits: true };
+}
+
+const COST_LINE_NAMES: Readonly<
+  Record<keyof MonthlyInfrastructureCost['breakdown'], string>
+> = {
+  cloudflareFixedUsd: 'Cloudflare base plan',
+  planetScaleFixedUsd: 'Database plan',
+  workersOverageUsd: 'Worker requests and processor time',
+  doRequestsOverageUsd: 'Durable Object calls',
+  doDurationOverageUsd: 'Durable Object awake time',
+  doStorageOverageUsd: 'Durable Object rows and storage',
+  r2OverageUsd: 'Telemetry archive and files',
+  planetScaleStorageOverageUsd: 'Database storage',
+  observabilityOverageUsd: 'Platform logs',
+};
+
+const COST_LINE_KEYS = [
+  'cloudflareFixedUsd',
+  'planetScaleFixedUsd',
+  'workersOverageUsd',
+  'doRequestsOverageUsd',
+  'doDurationOverageUsd',
+  'doStorageOverageUsd',
+  'r2OverageUsd',
+  'planetScaleStorageOverageUsd',
+  'observabilityOverageUsd',
+] as const;
+
+export type CostLine = { readonly name: string; readonly usd: number };
+
+export function costLines(
+  breakdown: MonthlyInfrastructureCost['breakdown']
+): readonly CostLine[] {
+  return COST_LINE_KEYS.map((key) => ({
+    name: COST_LINE_NAMES[key],
+    usd: breakdown[key],
+  })).toSorted((a, b) => b.usd - a.usd);
+}
+
+export function forecastAt(
+  mau: number,
+  values: AssumptionValues = scenarioValues('expected'),
+  production: ProductionUsage = MEASURED_PRODUCTION_WEEK
+): ScaleForecastRow {
+  assert.positive(mau, 'a forecast needs people');
+  const growth = growthUsage(mau, values);
+  const usage = sumUsage([productionBase(production), growth]);
+  const peakQps =
+    ((usage.planetScaleQueries + usage.planetScaleWrites) / SECONDS_PER_MONTH) *
+    values.peakToAverage;
+  const tier = selectPlanetScaleTier(peakQps * values.databaseHeadroom);
+  const monthly = estimateMonthlyInfrastructureCost({
+    usage,
+    planetScaleTier: tier.id,
+    planetScaleStorageGb: (mau * values.databaseKbPerPerson) / KB_PER_GB,
+    doStorageGb:
+      production.objectStoredBytes / BYTES_PER_GB +
+      (mau * values.objectKbPerPerson) / KB_PER_GB,
+    r2StorageGb:
+      production.r2StoredBytes / BYTES_PER_GB +
+      (mau * values.fileKbPerPerson) / KB_PER_GB,
+  });
+  const dau = Math.round(mau * DAU_MAU_RATIO);
+  const revenueUsd = mau * CONSERVATIVE_NET_ARPU_USD;
+  assert.positive(revenueUsd, 'forecast revenue must be positive');
+  const totalUsd = monthly.totalMonthlyUsd;
+  const dearest = costLines(monthly.breakdown)[0];
+  return {
+    mau,
+    dau,
+    requestsPerMau: growth.workerInvocations / mau,
+    peakQps,
+    planetScaleTier: tier.id,
+    databaseFits: tier.fits,
+    fixedCostUsd: monthly.fixedCostUsd,
+    variableOverageUsd: monthly.variableOverageUsd,
+    totalMonthlyUsd: totalUsd,
+    breakdown: monthly.breakdown,
+    costPerMauUsd: totalUsd / mau,
+    costPerDauUsd: totalUsd / Math.max(1, dau),
+    costPerPlayerHourUsd: totalUsd / (mau * values.playerHours),
+    costPerCompletedGameUsd: totalUsd / (mau * GAMES_PER_MAU),
+    grossMarginPctAtConservativeArpu:
+      ((revenueUsd - totalUsd) / revenueUsd) * 100,
+    primaryBottleneck: tier.fits
+      ? `${dearest?.name ?? 'Nothing'} ($${(dearest?.usd ?? 0).toFixed(2)})`
+      : `The database: ${String(Math.round(peakQps))} queries a second at peak needs more than ${tier.id}`,
+  };
 }
 
 export function buildScaleForecast(
-  phase: 'before' | 'after' = 'after',
-  mauTiers: readonly number[] = FORECAST_MAU_TIERS
+  mauTiers: readonly number[] = FORECAST_MAU_TIERS,
+  production: ProductionUsage = MEASURED_PRODUCTION_WEEK
 ): readonly ScaleForecastRow[] {
-  const perMau = compositeMauUsage(phase);
-  const gamesPerMau =
-    REPRESENTATIVE_MAU_MIX['purely-local-game'] +
-    REPRESENTATIVE_MAU_MIX['ordinary-multiplayer-game'] +
-    REPRESENTATIVE_MAU_MIX['async-multiplayer-game'];
-
-  return mauTiers.map((mau) => {
-    const dau = Math.round(mau * DAU_MAU_RATIO);
-    const totalUsage = sumUsage([
-      scaleUsage(perMau, mau),
-      MONTHLY_BACKGROUND_OVERHEAD_AFTER,
-    ]);
-    const peakQps =
-      (totalUsage.planetScaleQueries / SECONDS_PER_MONTH) * PEAK_TO_AVG_FACTOR;
-    const planetScaleTier = selectPlanetScaleTier(peakQps);
-
-    const monthly = estimateMonthlyInfrastructureCost({
-      usage: totalUsage,
-      planetScaleTier,
-      planetScaleStorageGb: Math.max(
-        1,
-        (mau * POSTGRES_KB_PER_MAU) / 1_000_000
-      ),
-      doStorageGb: Math.max(0.5, (mau * DO_KB_PER_MAU) / 1_000_000),
-      r2StorageGb: Math.max(1, (mau * R2_KB_PER_MAU) / 1_000_000),
-    });
-
-    const totalRevenueUsd = mau * CONSERVATIVE_NET_ARPU_USD;
-    const grossMarginPctAtConservativeArpu =
-      totalRevenueUsd > 0
-        ? ((totalRevenueUsd - monthly.totalMonthlyUsd) / totalRevenueUsd) * 100
-        : 0;
-
-    const primaryBottleneck =
-      planetScaleTier === 'PS_DEV_AWS_ARM'
-        ? 'Fixed base plans (well within included allowances)'
-        : monthly.breakdown.planetScaleFixedUsd >= monthly.variableOverageUsd
-          ? `PlanetScale ${planetScaleTier} capacity (${Math.round(peakQps)} peak QPS)`
-          : 'Cloudflare Workers + Durable Objects variable overage';
-
-    return {
-      mau,
-      dau,
-      peakQps,
-      planetScaleTier,
-      fixedCostUsd: monthly.fixedCostUsd,
-      variableOverageUsd: monthly.variableOverageUsd,
-      totalMonthlyUsd: monthly.totalMonthlyUsd,
-      costPerMauUsd: monthly.totalMonthlyUsd / mau,
-      costPerDauUsd: monthly.totalMonthlyUsd / Math.max(1, dau),
-      costPerPlayerHourUsd:
-        monthly.totalMonthlyUsd / (mau * PLAYER_HOURS_PER_MAU),
-      costPerCompletedGameUsd: monthly.totalMonthlyUsd / (mau * gamesPerMau),
-      grossMarginPctAtConservativeArpu,
-      primaryBottleneck,
-    };
-  });
+  const expected = scenarioValues('expected');
+  return mauTiers.map((mau) => forecastAt(mau, expected, production));
 }
 
 const STATIC_ATTRIBUTION_STEPS = [

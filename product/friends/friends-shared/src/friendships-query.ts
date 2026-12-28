@@ -4,6 +4,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 export const friendships = defineQuery({
   name: 'friendships',
+  changesWith: 'owner',
   async run(ctx) {
     const actor = ctx.env.actorId;
     const rows = await requestReadSharing.shareRows(

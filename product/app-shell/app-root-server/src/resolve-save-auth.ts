@@ -42,6 +42,18 @@ const NO_ACCESS_CONFIG_MUTATIONS: ReadonlySet<string> = new Set([
   'resetGameLessonProgress',
 ]);
 
+const ACCESS_QUERIES: ReadonlySet<string> = new Set([
+  'billingSummary',
+  'chessMultiplayerSpace',
+  'matchActivity',
+  'matchRecord',
+  'mySubscription',
+  'recommendedFriends',
+  'userActivityFeed',
+  'userFriendsList',
+  'userProfileView',
+]);
+
 const AUTH_HINT_TTL_MS = 5 * 60_000;
 const AUTH_HINT_MAX = 256;
 
@@ -142,6 +154,20 @@ function batchNeedsAccessConfig(
 ): boolean {
   if (mutationNames === undefined || mutationNames.length === 0) return true;
   return mutationNames.some((name) => !NO_ACCESS_CONFIG_MUTATIONS.has(name));
+}
+
+function requestNeedsAccess(
+  request: Request,
+  db: SqlClient | undefined,
+  mutationNames: readonly string[] | undefined
+): boolean {
+  if (isMutationsSaveRequest(request))
+    return batchNeedsAccessConfig(mutationNames);
+  const queries =
+    db === undefined || !isQueryRequest(request)
+      ? undefined
+      : requestReadSharing.getBatchQueryNames(db);
+  return queries === undefined || !queries.isDisjointFrom(ACCESS_QUERIES);
 }
 
 type DirectPrefetch<T = readonly Record<string, unknown>[]> = {
@@ -307,9 +333,7 @@ export async function resolveSaveAuth(
   options?: ResolveSaveAuthOptions
 ): Promise<SyncAppAuth | AuthErrorBody> {
   const authHint = options?.authHintCache?.read(request);
-  const needsConfig =
-    !isMutationsSaveRequest(request) ||
-    batchNeedsAccessConfig(options?.mutationNames);
+  const needsConfig = requestNeedsAccess(request, db, options?.mutationNames);
   const config =
     db === undefined || !needsConfig ? undefined : readAccessConfig(db);
   void config?.catch(() => undefined);

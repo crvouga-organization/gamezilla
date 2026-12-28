@@ -38,6 +38,7 @@ const DIRECT_MATCH_LIMIT = 50;
 const SUBSTRING_MATCH_LIMIT = 100;
 const FUZZY_MATCH_LIMIT = 150;
 const DETAIL_COLUMN_LIMIT = 60;
+export const LOOSE_MATCH_PEOPLE = 5_000;
 const MIN_ID_PREFIX_LEN = 6;
 const NO_MATCH_SENTINEL = '__search_no_match_sentinel_9f8e7d6c__';
 
@@ -256,6 +257,13 @@ function collectIdPrefixPattern(patterns: SearchPatterns): string {
   return `${escapeLikePattern(patterns.rawTrimmed.toLowerCase())}%`;
 }
 
+function idRangeClause(patterns: SearchPatterns) {
+  const range = usernamePrefixBounds(patterns.rawTrimmed);
+  if (range === null) return sql`p.id = ${NO_MATCH_SENTINEL}`;
+  if (range.upper === null) return sql`p.id >= ${range.lower}`;
+  return sql`p.id >= ${range.lower} AND p.id < ${range.upper}`;
+}
+
 function prefixRangeClause(patterns: SearchPatterns) {
   const range = usernamePrefixBounds(patterns.normalized);
   if (range === null) return sql`1 = 1`;
@@ -277,6 +285,7 @@ function profileCandidateCtes(viewerId: string, patterns: SearchPatterns) {
     c_id_prefix AS (
       SELECT p.id FROM profile AS p
       WHERE p.id <> ${viewerId} AND p.deleted_at IS NULL
+        AND ${idRangeClause(patterns)}
         AND p.id LIKE ${idPref} ESCAPE '!'
       ORDER BY p.id ASC
       LIMIT 25
@@ -289,9 +298,15 @@ function profileCandidateCtes(viewerId: string, patterns: SearchPatterns) {
       ORDER BY p.username_norm ASC
       LIMIT ${DIRECT_MATCH_LIMIT}
     ),
+    scanned_profiles AS (
+      SELECT id, username_norm FROM profile
+      WHERE id > '' AND deleted_at IS NULL
+      ORDER BY id DESC
+      LIMIT ${LOOSE_MATCH_PEOPLE}
+    ),
     c_user_sub AS (
-      SELECT p.id FROM profile AS p
-      WHERE p.id <> ${viewerId} AND p.deleted_at IS NULL
+      SELECT p.id FROM scanned_profiles AS p
+      WHERE p.id <> ${viewerId}
         AND (
           p.username_norm LIKE ${slot(sub, 0)} ESCAPE '!'
           OR p.username_norm LIKE ${slot(sub, 1)} ESCAPE '!'
@@ -302,8 +317,8 @@ function profileCandidateCtes(viewerId: string, patterns: SearchPatterns) {
       LIMIT ${SUBSTRING_MATCH_LIMIT}
     ),
     c_user_fuzzy AS (
-      SELECT p.id FROM profile AS p
-      WHERE p.id <> ${viewerId} AND p.deleted_at IS NULL
+      SELECT p.id FROM scanned_profiles AS p
+      WHERE p.id <> ${viewerId}
         AND (
           p.username_norm LIKE ${slot(fuz, 0)} ESCAPE '!'
           OR p.username_norm LIKE ${slot(fuz, 1)} ESCAPE '!'
@@ -320,9 +335,16 @@ function locationDetailCtes(
   pair: readonly string[]
 ) {
   return sql`
+    scanned_details AS (
+      SELECT owner_id, display_name, bio, city, region, country, play_style
+      FROM profile_details
+      WHERE owner_id > '' AND deleted_at IS NULL
+      ORDER BY owner_id DESC
+      LIMIT ${LOOSE_MATCH_PEOPLE}
+    ),
     c_det_city AS (
-      SELECT d.owner_id AS id FROM profile_details AS d
-      WHERE d.owner_id <> ${viewerId} AND d.deleted_at IS NULL
+      SELECT d.owner_id AS id FROM scanned_details AS d
+      WHERE d.owner_id <> ${viewerId}
         AND (
           d.city LIKE ${slot(triple, 0)} ESCAPE '!'
           OR d.city LIKE ${slot(triple, 1)} ESCAPE '!'
@@ -332,8 +354,8 @@ function locationDetailCtes(
       LIMIT ${DETAIL_COLUMN_LIMIT}
     ),
     c_det_region AS (
-      SELECT d.owner_id AS id FROM profile_details AS d
-      WHERE d.owner_id <> ${viewerId} AND d.deleted_at IS NULL
+      SELECT d.owner_id AS id FROM scanned_details AS d
+      WHERE d.owner_id <> ${viewerId}
         AND (
           d.region LIKE ${slot(pair, 0)} ESCAPE '!'
           OR d.region LIKE ${slot(pair, 1)} ESCAPE '!'
@@ -342,8 +364,8 @@ function locationDetailCtes(
       LIMIT ${DETAIL_COLUMN_LIMIT}
     ),
     c_det_country AS (
-      SELECT d.owner_id AS id FROM profile_details AS d
-      WHERE d.owner_id <> ${viewerId} AND d.deleted_at IS NULL
+      SELECT d.owner_id AS id FROM scanned_details AS d
+      WHERE d.owner_id <> ${viewerId}
         AND (
           d.country LIKE ${slot(pair, 0)} ESCAPE '!'
           OR d.country LIKE ${slot(pair, 1)} ESCAPE '!'
@@ -361,8 +383,8 @@ function textDetailCtes(
 ) {
   return sql`
     c_det_name AS (
-      SELECT d.owner_id AS id FROM profile_details AS d
-      WHERE d.owner_id <> ${viewerId} AND d.deleted_at IS NULL
+      SELECT d.owner_id AS id FROM scanned_details AS d
+      WHERE d.owner_id <> ${viewerId}
         AND (
           d.display_name LIKE ${slot(triple, 0)} ESCAPE '!'
           OR d.display_name LIKE ${slot(triple, 1)} ESCAPE '!'
@@ -372,8 +394,8 @@ function textDetailCtes(
       LIMIT ${DETAIL_COLUMN_LIMIT}
     ),
     c_det_bio AS (
-      SELECT d.owner_id AS id FROM profile_details AS d
-      WHERE d.owner_id <> ${viewerId} AND d.deleted_at IS NULL
+      SELECT d.owner_id AS id FROM scanned_details AS d
+      WHERE d.owner_id <> ${viewerId}
         AND (
           d.bio LIKE ${slot(pair, 0)} ESCAPE '!'
           OR d.bio LIKE ${slot(pair, 1)} ESCAPE '!'
@@ -382,8 +404,8 @@ function textDetailCtes(
       LIMIT ${DETAIL_COLUMN_LIMIT}
     ),
     c_det_style AS (
-      SELECT d.owner_id AS id FROM profile_details AS d
-      WHERE d.owner_id <> ${viewerId} AND d.deleted_at IS NULL
+      SELECT d.owner_id AS id FROM scanned_details AS d
+      WHERE d.owner_id <> ${viewerId}
         AND (
           d.play_style LIKE ${slot(sty, 0)} ESCAPE '!'
           OR d.play_style LIKE ${slot(sty, 1)} ESCAPE '!'
@@ -399,6 +421,7 @@ function candidatesUnionCte() {
       SELECT id FROM c_id_exact
       UNION SELECT id FROM c_id_prefix
       UNION SELECT id FROM c_user_prefix
+      UNION SELECT id FROM c_name_prefix
       UNION SELECT id FROM c_user_sub
       UNION SELECT id FROM c_user_fuzzy
       UNION SELECT id FROM c_det_name
@@ -410,6 +433,25 @@ function candidatesUnionCte() {
     )`;
 }
 
+function namePrefixClause(patterns: SearchPatterns) {
+  const range = usernamePrefixBounds(patterns.normalized);
+  if (range === null) return sql`d.display_name = ${NO_MATCH_SENTINEL}`;
+  const lower = titleCase(range.lower);
+  if (range.upper === null) return sql`d.display_name >= ${lower}`;
+  return sql`d.display_name >= ${lower} AND d.display_name < ${titleCase(range.upper)}`;
+}
+
+function namePrefixCte(viewerId: string, patterns: SearchPatterns) {
+  return sql`
+    c_name_prefix AS (
+      SELECT d.owner_id AS id FROM profile_details AS d
+      WHERE d.owner_id <> ${viewerId} AND d.deleted_at IS NULL
+        AND ${namePrefixClause(patterns)}
+      ORDER BY d.display_name ASC, d.owner_id ASC
+      LIMIT ${DIRECT_MATCH_LIMIT}
+    )`;
+}
+
 function buildCandidatesSql(viewerId: string, patterns: SearchPatterns) {
   const triple = collectDetailTriple(patterns);
   const pair = collectDetailPair(patterns);
@@ -417,6 +459,7 @@ function buildCandidatesSql(viewerId: string, patterns: SearchPatterns) {
   return sql`
     WITH
       ${profileCandidateCtes(viewerId, patterns)},
+      ${namePrefixCte(viewerId, patterns)},
       ${locationDetailCtes(viewerId, triple, pair)},
       ${textDetailCtes(viewerId, triple, pair, sty)},
       ${candidatesUnionCte()}

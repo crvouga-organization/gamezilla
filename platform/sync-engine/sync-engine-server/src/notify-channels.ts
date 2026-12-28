@@ -2,6 +2,7 @@ import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
+import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import type { PushMessage, QueryRow } from '@platform/sync-engine-shared/v2';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
 
@@ -28,7 +29,7 @@ export async function notifyChannels(
   try {
     const pushSeqs = await allocateTopicPushSeqs(
       options.sql,
-      options.topics,
+      changesTo(options.topics, options.tables),
       options.now
     );
     const pubsub = options.pubsub;

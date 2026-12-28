@@ -1,7 +1,7 @@
 import type { BugReportSubject } from '@product/feedback-shared/types';
 import type { SearchableTask } from '@product/ui-shell-client/tasks';
 import type { BugReportController } from './controller';
-import { isBugReportSubject } from './stored-guards';
+import { isBugReportSubject } from './subject-guard';
 
 export const BUG_REPORT_REQUEST_EVENT = 'bug-report:open';
 export const BUG_REPORT_PICK_EVENT = 'bug-report:pick';

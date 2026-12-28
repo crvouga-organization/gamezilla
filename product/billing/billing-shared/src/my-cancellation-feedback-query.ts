@@ -3,6 +3,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 export const myCancellationFeedback = defineQuery({
   name: 'myCancellationFeedback',
+  changesWith: 'owner',
   limit: 100,
   async run(ctx) {
     const rows = await ctx.db.query(sql`

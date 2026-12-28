@@ -18,22 +18,24 @@ import type {
 } from '@product/feedback-shared/types';
 import { readMediaBatch } from './media-bytes';
 import {
-  type Check,
-  hasFields,
   isBoolean,
   isBugReportAnnotation,
-  isBugReportSubject,
   isBugReportSubmission,
   isDebugEvent,
   isDebugEventList,
   isKeptAttachmentList,
-  isNumber,
   isStoredCategory,
+  optional,
+} from './stored-guards';
+import {
+  type Check,
+  hasFields,
+  isBugReportSubject,
+  isNumber,
   isText,
   listOf,
-  optional,
   orNull,
-} from './stored-guards';
+} from './subject-guard';
 
 export type DraftScreenshot = {
   readonly id: string;

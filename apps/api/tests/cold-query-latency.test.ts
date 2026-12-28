@@ -212,7 +212,7 @@ test('cold-isolate POST /api/query with ExecutionContext defers client_config ma
   await Promise.all(background);
 });
 
-test('warm signed-in POST /api/query prefetches billing_subscriptions directly by account_id', async () => {
+test('a warm signed-in read looks up the subscription by account id, and only for a query that needs it', async () => {
   const metrics: QueryMetrics = { statements: [], waves: 0 };
   const server = await bootServer(metrics);
   const background: Promise<unknown>[] = [];
@@ -225,7 +225,7 @@ test('warm signed-in POST /api/query prefetches billing_subscriptions directly b
     },
     props: {},
   };
-  const makeRequest = () =>
+  const makeRequest = (name = 'mySubscription') =>
     new Request('https://api.example.test/api/query', {
       method: 'POST',
       headers: {
@@ -234,7 +234,7 @@ test('warm signed-in POST /api/query prefetches billing_subscriptions directly b
         authorization: `Bearer ${SESSION_TOKEN}`,
         [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
       },
-      body: JSON.stringify({ queries: [{ name: 'ownUser', params: {} }] }),
+      body: JSON.stringify({ queries: [{ name, params: {} }] }),
     });
 
   expect((await server.fetch(makeRequest(), {}, executionCtx)).status).toBe(
@@ -263,5 +263,13 @@ test('warm signed-in POST /api/query prefetches billing_subscriptions directly b
       stmt.includes('FROM billing_subscriptions b\n    WHERE b.account_id = (')
     )
   ).toBe(false);
+  await Promise.all(background.splice(0));
+
+  metrics.statements.length = 0;
+  const plain = await server.fetch(makeRequest('ownUser'), {}, executionCtx);
+  expect(plain.status).toBe(200);
+  expect(
+    metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
+  ).toEqual([]);
   await Promise.all(background);
 });

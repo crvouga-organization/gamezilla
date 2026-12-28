@@ -1,5 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { liveWatchRequestSchema } from '@product/observatory-shared/live-reporting';
 import { liveHeartbeatSchema } from '@product/observatory-shared/live-session';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
@@ -24,6 +25,13 @@ export function createLiveReportRoutes(deps: LiveReportRouteDeps) {
       const app = await device(c.req.raw);
       if (app === null) return c.json({ error: 'Sign-in required' }, 401);
       return c.json(await live().heartbeat(app, c.req.valid('json')));
+    })
+    .post('/watch', zValidator('json', liveWatchRequestSchema), async (c) => {
+      const app = await device(c.req.raw);
+      if (app === null) return c.json({ error: 'Sign-in required' }, 401);
+      return (await live().watch(app, c.req.valid('json').sessionId))
+        ? c.json({ asked: true as const })
+        : c.json({ error: 'Permission required' }, 403);
     })
     .post('/end', async (c) => {
       const app = await device(c.req.raw);

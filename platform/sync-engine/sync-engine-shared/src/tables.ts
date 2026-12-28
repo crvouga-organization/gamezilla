@@ -268,6 +268,7 @@ const syncEngineScopeMeta = defineTable({
     last_active_at: 'timestamp',
     last_checkpoint: 'text',
     last_hash: 'text',
+    last_stamp: 'text',
   },
   uniqueIndexes: ['scope_hash'],
 });

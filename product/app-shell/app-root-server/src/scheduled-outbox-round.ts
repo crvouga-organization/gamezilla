@@ -8,6 +8,7 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { pruneObservabilityEvents } from '@platform/sync-engine-server/prune-observability-events';
 import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-reporting';
 import { reconcileConfirmedChanges } from './change-reconciliation';
 import {
   drainAndNotifyOutbox,
@@ -31,7 +32,6 @@ const SCHEDULED_DELIVERIES_PER_BATCH = 6;
 const SCHEDULED_DELIVERIES_PER_DRAIN = 240;
 const SCHEDULED_ROUND_BUDGET_MS = 40_000;
 const SCHEDULED_LATER_SWEEPS_AT_MS = [15_000, 30_000] as const;
-const LIVE_ONLINE_CUTOFF_MS = 40_000;
 const MINUTE_MS = 60_000;
 export const PRUNE_EVERY_MINUTES = 10;
 const PRUNE_BATCH = 25;
@@ -59,7 +59,7 @@ async function sweepQuietLiveSessions(
   nowMs: number
 ): Promise<void> {
   const nowIso = new Date(nowMs).toISOString();
-  const cutoffIso = new Date(nowMs - LIVE_ONLINE_CUTOFF_MS).toISOString();
+  const cutoffIso = new Date(nowMs - LIVE_ONLINE_WINDOW_MS).toISOString();
   try {
     await db.run(
       sql`UPDATE population_live_sessions SET deleted_at = ${nowIso}, updated_at = ${nowIso}, frame = NULL WHERE deleted_at IS NULL AND heartbeat_at <= ${cutoffIso}`

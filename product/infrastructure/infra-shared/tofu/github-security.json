@@ -1,0 +1,24 @@
+{
+  "repository": {
+    "code_scanning_default_setup": "not-configured"
+  },
+  "organization": {
+    "default_for_new_repos": "public",
+    "configuration": {
+      "name": "Recommended without CodeQL",
+      "description": "GitHub recommended settings without CodeQL default setup.",
+      "advanced_security": "enabled",
+      "dependency_graph": "enabled",
+      "dependency_graph_autosubmit_action": "not_set",
+      "dependabot_alerts": "enabled",
+      "dependabot_security_updates": "not_set",
+      "code_scanning_default_setup": "disabled",
+      "secret_scanning": "enabled",
+      "secret_scanning_push_protection": "enabled",
+      "secret_scanning_non_provider_patterns": "enabled",
+      "secret_scanning_validity_checks": "enabled",
+      "private_vulnerability_reporting": "enabled",
+      "enforcement": "unenforced"
+    }
+  }
+}

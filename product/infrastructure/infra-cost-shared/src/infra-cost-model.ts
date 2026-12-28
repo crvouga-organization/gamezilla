@@ -1,10 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
 
-export const COST_MODEL_VERSION = '2026-12-v3';
+export const COST_MODEL_VERSION = '2026-12-v8';
 
 export type PlanetScaleTierId =
   | 'PS_DEV_AWS_ARM'
   | 'PS_10'
+  | 'PS_20'
   | 'PS_40'
   | 'PS_80'
   | 'PS_160';
@@ -25,39 +26,47 @@ export const PLANETSCALE_TIERS: Record<PlanetScaleTierId, PlanetScaleTierSpec> =
       label: 'PlanetScale Postgres Dev ARM (Production Baseline)',
       monthlyFixedUsd: 5.0,
       includedStorageGb: 10,
-      maxSustainedQps: 150,
+      maxSustainedQps: 360,
       maxConnections: 10,
     },
     PS_10: {
       id: 'PS_10',
       label: 'PlanetScale Postgres PS-10 HA',
-      monthlyFixedUsd: 39.0,
+      monthlyFixedUsd: 30.0,
       includedStorageGb: 10,
-      maxSustainedQps: 1_000,
+      maxSustainedQps: 950,
+      maxConnections: 100,
+    },
+    PS_20: {
+      id: 'PS_20',
+      label: 'PlanetScale Postgres PS-20 HA',
+      monthlyFixedUsd: 50.0,
+      includedStorageGb: 10,
+      maxSustainedQps: 1_900,
       maxConnections: 100,
     },
     PS_40: {
       id: 'PS_40',
       label: 'PlanetScale Postgres PS-40 HA',
-      monthlyFixedUsd: 159.0,
-      includedStorageGb: 40,
-      maxSustainedQps: 4_000,
+      monthlyFixedUsd: 83.0,
+      includedStorageGb: 10,
+      maxSustainedQps: 3_800,
       maxConnections: 300,
     },
     PS_80: {
       id: 'PS_80',
       label: 'PlanetScale Postgres PS-80 HA',
-      monthlyFixedUsd: 319.0,
-      includedStorageGb: 80,
-      maxSustainedQps: 8_000,
+      monthlyFixedUsd: 148.0,
+      includedStorageGb: 10,
+      maxSustainedQps: 7_600,
       maxConnections: 600,
     },
     PS_160: {
       id: 'PS_160',
       label: 'PlanetScale Postgres PS-160 HA',
-      monthlyFixedUsd: 639.0,
-      includedStorageGb: 160,
-      maxSustainedQps: 16_000,
+      monthlyFixedUsd: 286.0,
+      includedStorageGb: 10,
+      maxSustainedQps: 15_200,
       maxConnections: 1_200,
     },
   };
@@ -95,8 +104,8 @@ export const PROVIDER_PRICING = {
     storageOveragePerGbMonthUsd: 0.25,
   },
   observability: {
-    includedTracesAndLogsGb: 100,
-    overagePerGbUsd: 0.5,
+    includedTracesAndLogsGb: 50,
+    overagePerGbUsd: 0.25,
   },
 } as const;
 

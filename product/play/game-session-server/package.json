@@ -31,6 +31,7 @@
     "@product/game-session-shared": "workspace:*",
     "@product/notifications-server": "workspace:*",
     "@product/notifications-shared": "workspace:*",
+    "@product/observatory-shared": "workspace:*",
     "@product/permissions-server": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/profile-shared": "workspace:*",

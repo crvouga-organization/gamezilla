@@ -6,7 +6,10 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import type { OpponentSearchRange } from '@product/game-matchmaking-search-shared/search-config';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
-import type { MatchmakingStatsResult } from '@product/game-matchmaking-shared/profile-match-queries';
+import {
+  MATCHMAKING_ONLINE_COUNT_LIMIT,
+  type MatchmakingStatsResult,
+} from '@product/game-matchmaking-shared/profile-match-queries';
 import type { GameSearchStatItem } from '@product/game-ui-client/game-subject';
 import { MatchSeeker } from '@product/game-ui-client/participants';
 
@@ -297,6 +300,12 @@ export function waitingSeatLabel(search: MultiplayerSearchView): string {
   return t`Finding opponent…`;
 }
 
+function onlinePlayersText(count: number): string {
+  return count >= MATCHMAKING_ONLINE_COUNT_LIMIT
+    ? `${MATCHMAKING_ONLINE_COUNT_LIMIT}+`
+    : String(count);
+}
+
 export function searchStatItems(
   stats: MultiplayerSearchStats | null | undefined
 ): readonly GameSearchStatItem[] | undefined {
@@ -304,7 +313,12 @@ export function searchStatItems(
   return [
     {
       label: <Trans>Players online</Trans>,
-      value: stats === null ? <Trans>—</Trans> : String(stats.onlinePlayers),
+      value:
+        stats === null ? (
+          <Trans>—</Trans>
+        ) : (
+          onlinePlayersText(stats.onlinePlayers)
+        ),
       testId: 'multiplayer-stats-online',
     },
     {

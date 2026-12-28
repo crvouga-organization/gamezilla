@@ -64,6 +64,7 @@ function ProfileEntityBootstrap(props: {
           .then(({ ProfileEnsurer }) => {
             if (!mounted) return;
             return new ProfileEnsurer(mutationClient, authClient).ensure(
+              id,
               typeof externalId === 'string' ? externalId : null
             );
           })

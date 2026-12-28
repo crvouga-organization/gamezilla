@@ -3,10 +3,7 @@ import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
-import {
-  allocateTopicPushSeq,
-  allocateTopicPushSeqs,
-} from '@platform/sync-engine-server/allocate-topic-push-seq';
+import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import {
   createSharedQueryCache,
   prefetchSharedTopicSeqs,
@@ -14,6 +11,7 @@ import {
   runQuery,
 } from '@platform/sync-engine-server/run-query';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import * as z from 'zod';
 
@@ -43,7 +41,7 @@ async function openSeededFixture() {
   let executions = 0;
   let status = 'published';
   let cp = 0;
-  await allocateTopicPushSeq(db, TOPIC, () => now);
+  await allocateTopicPushSeqs(db, changesTo([TOPIC]), () => now);
   const contentQuery = defineQuery({
     name: 'publicContent',
     params: z.object({ id: z.string() }).strict(),
@@ -86,7 +84,7 @@ async function openSeededFixture() {
     withdraw: async () => {
       status = 'withdrawn';
       now += 1_000;
-      await allocateTopicPushSeq(db, TOPIC, () => now);
+      await allocateTopicPushSeqs(db, changesTo([TOPIC]), () => now);
     },
   };
 }
@@ -205,12 +203,12 @@ test('multi-topic allocations lock the same rows in the same order regardless of
   try {
     const first = await allocateTopicPushSeqs(
       db,
-      ['user:b', 'user:a'],
+      changesTo(['user:b', 'user:a'], ['notes']),
       () => 1000
     );
     const second = await allocateTopicPushSeqs(
       db,
-      ['user:a', 'user:b'],
+      changesTo(['user:a', 'user:b'], ['notes']),
       () => 1000
     );
     expect(sqlParameters[0]).toEqual(sqlParameters[1]);
@@ -244,8 +242,8 @@ async function openTieredCacheFixture() {
   await sqlite(syncEngineServerSchema, inner).reconcile();
   let now = 1_000;
   let executions = 0;
-  await allocateTopicPushSeq(db, PLATFORM_TOPIC, () => now);
-  await allocateTopicPushSeq(db, USER_TOPIC, () => now);
+  await allocateTopicPushSeqs(db, changesTo([PLATFORM_TOPIC]), () => now);
+  await allocateTopicPushSeqs(db, changesTo([USER_TOPIC]), () => now);
   const query = makeTieredQuery(() => (executions += 1));
   const cache = createSharedQueryCache();
   const registry = { tieredContent: query };
@@ -278,7 +276,7 @@ async function openTieredCacheFixture() {
   };
   const bump = async (topic: typeof PLATFORM_TOPIC | typeof USER_TOPIC) => {
     now += 100;
-    await allocateTopicPushSeq(db, topic, () => now);
+    await allocateTopicPushSeqs(db, changesTo([topic]), () => now);
   };
   return {
     db,
@@ -380,7 +378,7 @@ async function openRaceFixture(mode: RaceMode) {
   let cp = 0;
   let now = 1_000;
   let change: (() => Promise<void>) | null = null;
-  await allocateTopicPushSeq(inner, TOPIC, () => now);
+  await allocateTopicPushSeqs(inner, changesTo([TOPIC]), () => now);
   const db: SqlClient = {
     connect: () => inner.connect(),
     disconnect: () => inner.disconnect(),
@@ -401,7 +399,7 @@ async function openRaceFixture(mode: RaceMode) {
   const commitStatus = async (nextStatus: string) => {
     status = nextStatus;
     now += 1_000;
-    await allocateTopicPushSeq(inner, TOPIC, () => now);
+    await allocateTopicPushSeqs(inner, changesTo([TOPIC]), () => now);
   };
   return {
     createCaller: () =>
