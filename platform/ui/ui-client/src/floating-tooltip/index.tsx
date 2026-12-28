@@ -71,14 +71,17 @@ function computeTooltipPosition(args: {
   };
 }
 
+const ANCHOR_MOVES = ['scroll', 'transitionend', 'animationend'] as const;
+
 function scheduleTooltipPosition(args: {
-  readonly view: Window | null;
-  readonly scrollTarget: ParentNode | undefined;
+  readonly anchor: HTMLElement | undefined;
+  readonly moves: ParentNode | undefined;
   readonly immediate: boolean;
   readonly bubble: HTMLElement | undefined;
   readonly update: () => void;
 }): () => void {
-  const { view, scrollTarget, immediate, update, bubble } = args;
+  const { anchor, moves, immediate, update, bubble } = args;
+  const view = anchor?.ownerDocument.defaultView ?? null;
   let scheduled = false;
   const flush = () => {
     scheduled = false;
@@ -95,13 +98,17 @@ function scheduleTooltipPosition(args: {
   };
   if (immediate) update();
   else schedule();
-  const stop = bubble ? observeElementResize(bubble, schedule) : undefined;
-  scrollTarget?.addEventListener('scroll', schedule, true);
+  const stops = [anchor, bubble].map((element) =>
+    element ? observeElementResize(element, schedule) : undefined
+  );
+  for (const move of ANCHOR_MOVES)
+    moves?.addEventListener(move, schedule, true);
   return () => {
-    stop?.();
+    for (const stop of stops) stop?.();
     if (scheduled && view !== null) cancelFrameBatch(view, flush);
     scheduled = false;
-    scrollTarget?.removeEventListener('scroll', schedule, true);
+    for (const move of ANCHOR_MOVES)
+      moves?.removeEventListener(move, schedule, true);
   };
 }
 
@@ -140,8 +147,8 @@ function useFloatingTooltipPosition(args: {
         ? frame.height
         : viewport.height;
     return scheduleTooltipPosition({
-      view: anchor?.ownerDocument.defaultView ?? null,
-      scrollTarget: contained?.parentElement ?? anchor?.ownerDocument,
+      anchor,
+      moves: contained?.parentElement ?? anchor?.ownerDocument,
       immediate: !positioned,
       bubble: args.bubble(),
       update: () => {
@@ -165,7 +172,7 @@ function useFloatingTooltipPosition(args: {
 }
 
 /**
- * Portal bubble anchored to a host element. Tooltip owns visibility and accessible association; position follows scrolling and layout changes and listeners are cleaned up on disposal.
+ * Portal bubble anchored to a host element. Tooltip owns visibility and accessible association; position follows scrolling, resizing and ended motion of the host, and listeners are cleaned up on disposal.
  */
 export function FloatingTooltip(props: {
   anchor: () => HTMLElement | undefined;

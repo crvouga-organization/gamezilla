@@ -195,12 +195,12 @@ function LoadFigures(props: { job: CatalogueLoadJob }): JSX.Element {
 /**
  * The latest load, at the top of the loader's hub: how it stands and how
  * far it is, what a running or stopped load means, why it failed; then
- * `children` (the hub's command, near the top); then its figures in
- * grouped digits and when it last moved.
+ * `children` (the hub's rows); then its figures in grouped digits and when
+ * it last moved.
  */
 export function CatalogueLoadResultView(props: {
   job: CatalogueLoadJob;
-  /** What follows how far it is and comes before its figures: the hub's command and rows. */
+  /** What follows how far it is and comes before its figures: the hub's rows. */
   children?: JSX.Element;
 }): JSX.Element {
   const { t } = useLingui();

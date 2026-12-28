@@ -80,6 +80,10 @@ type PageProps = {
   | { purpose: 'workbench' | 'missing'; decision?: never }
   | {
       purpose: Exclude<PagePurpose, 'workbench' | 'missing'>;
+      /**
+       * The page's main command. The frame places it: at the foot of a
+       * phone, directly after the content on wide layouts.
+       */
       decision?: JSX.Element;
     }
 );

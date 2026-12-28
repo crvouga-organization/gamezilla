@@ -98,9 +98,9 @@ export type ScreenBaseProps = {
    */
   leading?: JSX.Element | undefined;
   /**
-   * Optional actions area (typically a `FormActionsFooter`). Pinned to the
-   * bottom of the screen above the safe-area inset so it stays visible while
-   * scrolling.
+   * The screen's main command (typically a `FormActionsFooter`). Phones pin
+   * it to the bottom above the safe-area inset, so it stays visible while
+   * scrolling. Wide layouts show it directly after the content.
    */
   footer?: JSX.Element | undefined;
   /**

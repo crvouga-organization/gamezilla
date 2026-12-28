@@ -1,0 +1,4 @@
+{
+  "summary": "A browser reports with an error event that a resize observer asked for one more pass. The feedback reporter took each one for an uncaught error and filed an automatic crash with no cause. The notice stays in the trail of a report and is no longer filed or logged as a crash.",
+  "regressionTest": "product/feedback/feedback-client/tests/debug-recording.test.ts"
+}

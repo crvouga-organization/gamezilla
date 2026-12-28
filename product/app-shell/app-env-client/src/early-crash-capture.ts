@@ -1,3 +1,5 @@
+import { isResizeNotice } from '@platform/browser-client/resize-notice';
+
 export type BufferedCrash = {
   readonly error: unknown;
   readonly source: string;
@@ -50,11 +52,11 @@ export function installEarlyCrashCapture(args: {
   captureState.removeEarlyCapture?.();
   captureState.earlyWakeup = args.onEarlyCrash;
   const onError = (event: Event) => {
+    if (isResizeNotice(event)) return;
     const message =
       'message' in event && typeof event.message === 'string'
         ? event.message
         : undefined;
-    if (message?.startsWith('ResizeObserver loop')) return;
     const error: unknown =
       'error' in event ? Reflect.get(event, 'error') : message;
     bufferEarlyCrash(error ?? message, 'window.onerror.early');

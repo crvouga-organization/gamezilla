@@ -1,16 +1,47 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
-import {
-  Change,
-  type ChangeProps,
-} from '@platform/ui-semantic-client/semantic-surface';
+import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import {
+  type EndSpaceCopy,
+  StopSpaceTitle,
+  stopSpaceCopy,
+} from './stop-space-confirm-modal';
 import { useLeaveSpace } from './use-leave-space';
 import { useSpaceCan } from './use-space-can';
 import { useSpaceDisplayTitle } from './use-space-display-title';
+
+function LeaveSpaceTitle(props: {
+  readonly spaceName: string | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.spaceName} fallback={<Trans>Leave space?</Trans>}>
+      {(name) => <Trans>Leave {name()}?</Trans>}
+    </Show>
+  );
+}
+
+function leaveSpaceCopy(): EndSpaceCopy {
+  return {
+    message: (
+      <Trans>
+        You'll leave on all your devices. You can rejoin while it's live.
+      </Trans>
+    ),
+    submitLabel: <Trans>Leave</Trans>,
+    consequence: 'leave',
+    loadingLabel: <Trans>Leaving…</Trans>,
+    successTitle: <Trans>You left the space</Trans>,
+    successBody: <Trans>You can rejoin while it's live.</Trans>,
+    errorTitle: <Trans>Couldn't leave space</Trans>,
+    errorBody: (
+      <Trans>You're still in it. Check your connection and try again.</Trans>
+    ),
+  };
+}
 
 export type LeaveSpaceConfirmModalProps = {
   visible: boolean;
@@ -24,88 +55,6 @@ export type LeaveSpaceConfirmModalProps = {
   /** The space's name, so the question says which space it is about. */
   spaceName?: string | undefined;
 };
-
-type LeaveSpaceCopy = Pick<
-  ChangeProps,
-  | 'message'
-  | 'submitLabel'
-  | 'consequence'
-  | 'loadingLabel'
-  | 'successTitle'
-  | 'successBody'
-  | 'errorTitle'
-  | 'errorBody'
->;
-
-function LeaveSpaceTitle(props: {
-  readonly asHost: boolean;
-  readonly spaceName: string | undefined;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.asHost}
-      fallback={
-        <Show
-          when={props.spaceName}
-          fallback={<Trans>Leave this space?</Trans>}
-        >
-          {(name) => <Trans>Leave {name()}?</Trans>}
-        </Show>
-      }
-    >
-      <Show when={props.spaceName} fallback={<Trans>Stop this space?</Trans>}>
-        {(name) => <Trans>Stop {name()}?</Trans>}
-      </Show>
-    </Show>
-  );
-}
-
-function memberLeaveCopy(): LeaveSpaceCopy {
-  return {
-    message: (
-      <Trans>
-        The space keeps going for everyone else. You'll leave on all your
-        devices and can join again while it's live.
-      </Trans>
-    ),
-    submitLabel: <Trans>Leave space</Trans>,
-    consequence: 'leave',
-    loadingLabel: <Trans>Leaving…</Trans>,
-    successTitle: <Trans>You left the space</Trans>,
-    successBody: (
-      <Trans>You can join again from Spaces or the link while it's live.</Trans>
-    ),
-    errorTitle: <Trans>Couldn't leave space</Trans>,
-    errorBody: (
-      <Trans>
-        You're still in the space. Check your connection and try again.
-      </Trans>
-    ),
-  };
-}
-
-function hostEndCopy(): LeaveSpaceCopy {
-  return {
-    message: (
-      <Trans>
-        Everyone in it leaves and the space stops. It stays under Stopped
-        spaces, but nobody can join it again. To step away and keep it going,
-        minimize it instead.
-      </Trans>
-    ),
-    submitLabel: <Trans>Stop space</Trans>,
-    consequence: 'end-session',
-    loadingLabel: <Trans>Stopping space…</Trans>,
-    successTitle: <Trans>Space stopped</Trans>,
-    successBody: <Trans>Everyone in it is back in Spaces.</Trans>,
-    errorTitle: <Trans>Couldn't stop space</Trans>,
-    errorBody: (
-      <Trans>
-        The space is still going. Check your connection and try again.
-      </Trans>
-    ),
-  };
-}
 
 /** Confirm-leave shell (space-agnostic; action wiring lives at the call site). */
 export function LeaveSpaceConfirmModal(
@@ -126,15 +75,22 @@ export function LeaveSpaceConfirmModal(
     props.onSuccess?.();
   };
   const asHost = () => confirmedAsHost() ?? props.asHost ?? false;
-  const copy = createMemo(
-    (): LeaveSpaceCopy => (asHost() ? hostEndCopy() : memberLeaveCopy())
+  const copy = createMemo(() =>
+    asHost() ? stopSpaceCopy() : leaveSpaceCopy()
   );
   return (
     <Change
       consequence={copy().consequence}
       visible={props.visible}
       onClose={props.onClose}
-      title={<LeaveSpaceTitle asHost={asHost()} spaceName={props.spaceName} />}
+      title={
+        <Show
+          when={asHost()}
+          fallback={<LeaveSpaceTitle spaceName={props.spaceName} />}
+        >
+          <StopSpaceTitle spaceName={props.spaceName} />
+        </Show>
+      }
       message={copy().message}
       submitLabel={copy().submitLabel}
       operation={operation}

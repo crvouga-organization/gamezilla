@@ -1,0 +1,4 @@
+{
+  "summary": "A failure before the bug reporter had loaded was replayed as a new error made inside the reporter, so its report named the reporter as the place that failed. Early failures are replayed as what they were.",
+  "regressionTest": "product/feedback/feedback-client/tests/early-application-error.test.ts"
+}

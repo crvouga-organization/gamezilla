@@ -1,3 +1,4 @@
+import { isResizeNotice } from '@platform/browser-client/resize-notice';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import {
@@ -169,14 +170,6 @@ function observeInputs(window: BrowserWindow, timers: IntervalTimers) {
   };
 }
 
-function benign(event: Event): boolean {
-  return (
-    'message' in event &&
-    typeof event.message === 'string' &&
-    event.message.startsWith('ResizeObserver loop')
-  );
-}
-
 function observeInputsToPaint(args: {
   readonly window: BrowserWindow;
   readonly paint: PaintSchedulers;
@@ -309,7 +302,7 @@ export function installDeviceExperience(args: {
     launch.restored(atMs);
   };
   const failed = (event: Event): void => {
-    if (!benign(event) && visit.failed()) args.send();
+    if (!isResizeNotice(event) && visit.failed()) args.send();
   };
   const unbind = bindDeviceListeners(window, {
     visibility,

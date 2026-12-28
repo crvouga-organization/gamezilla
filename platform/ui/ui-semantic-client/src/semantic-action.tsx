@@ -327,7 +327,6 @@ export function Command(props: Command): JSX.Element {
       size={plan().size}
       background={plan().background}
       tooltip={plan().tooltip}
-      tooltipFloating={plan().tooltipFloating}
       aria-expanded={props.intent === 'more-moves' ? props.expanded : undefined}
       aria-pressed={
         props.intent === 'maximize-window' ? props.maximized : undefined

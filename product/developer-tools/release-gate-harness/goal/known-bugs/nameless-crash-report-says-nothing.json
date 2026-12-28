@@ -1,0 +1,4 @@
+{
+  "summary": "An automatic crash whose reason carried no stack arrived as only \"Application failure\". It now says how the failure surfaced, what kind of value was thrown, the script position the browser gives and which screens were mounted, still without any message text.",
+  "regressionTest": "product/feedback/feedback-client/tests/automatic-crashes.test.ts"
+}

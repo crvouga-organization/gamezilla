@@ -46,6 +46,7 @@ export function SessionDenial(props: {
         props.mode === 'vs-bot' ? 'play-bots-denied' : 'play-friend-denied'
       }
       title={props.title}
+      decision={null}
     >
       <Restriction denial={props.denial} />
     </Activity>
@@ -58,6 +59,7 @@ function SessionOpening(props: { readonly title: JSX.Element }): JSX.Element {
       purpose="task"
       route="play-bots-opening"
       title={props.title}
+      decision={null}
       dataSet={{ testid: 'game-session-opening' }}
     >
       <Loading scope="page" />

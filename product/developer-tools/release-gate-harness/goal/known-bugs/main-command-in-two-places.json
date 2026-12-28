@@ -1,0 +1,4 @@
+{
+  "summary": "A screen's main command stood at the foot of the window on some screens and directly after the content on others, on phones and on wide screens alike.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/main-command-place/integration.checks.ts"
+}

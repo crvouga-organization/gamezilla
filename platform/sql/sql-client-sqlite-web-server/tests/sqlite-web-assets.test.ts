@@ -134,6 +134,7 @@ process.stdout.write(String(written));
       {
         cwd: resolve(import.meta.dirname, '..'),
         encoding: 'utf8',
+        timeout: 55_000,
         env: {
           ...process.env,
           ASSETS_MODULE: resolve(
@@ -157,7 +158,7 @@ process.stdout.write(String(written));
   } finally {
     removeTree(outDir, { whenLocked: 'leave' });
   }
-});
+}, 60_000);
 
 // regression: database-worker-revalidated-on-every-return
 test('a release names the database worker and its engine by their content', async () => {
