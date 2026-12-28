@@ -14,8 +14,9 @@ import {
   FramePrimaryOption,
   primaryRuleOption,
 } from './game-frame-agreed-view';
-import type { FrameOptions } from './game-frame-view-types';
+import type { FrameSetup } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
+import { ownSeat } from './own-side-choice';
 import { BotTable } from './play-bots-setup-view';
 
 function EntryCommands(props: {
@@ -43,9 +44,10 @@ export function entryConnection(session: FramePlaceProps) {
     : session.connection;
 }
 
-function settingsSummary(options: FrameOptions | null) {
+function settingsSummary({ options, seats }: FrameSetup) {
   if (!options?.clock) return undefined;
-  const { minutes, increment } = options.clock;
+  const { minutes, increment, fixedSeats } = options.clock;
+  const side = fixedSeats ? undefined : ownSeat(seats)?.sideLabel;
   const labels = options.groups.flatMap((group) => {
     if (group.id === 'arena') return [];
     const value = group.read(options.position);
@@ -53,7 +55,11 @@ function settingsSummary(options: FrameOptions | null) {
     const selected = group.options.find((choice) => choice.value === value);
     return selected ? [selected.label()] : [];
   });
-  return [clockLabel(minutes, increment), ...labels].join(' · ');
+  return [
+    ...(side ? [side] : []),
+    clockLabel(minutes, increment),
+    ...labels,
+  ].join(' · ');
 }
 
 function BotEntryOptions(props: {
@@ -65,6 +71,7 @@ function BotEntryOptions(props: {
     <FrameAgreedSections
       options={props.setup.options}
       excludeOptionId={arena() ? 'arena' : undefined}
+      unlistedSeats={props.setup.seats}
       onChoose={props.session.onChoose}
     />
   );
@@ -88,7 +95,7 @@ function BotEntryOptions(props: {
           purpose="alternatives"
           title={t`Game settings`}
           toggleTestId="play-bots-settings"
-          summary={settingsSummary(props.setup.options)}
+          summary={settingsSummary(props.setup)}
         >
           {settings()}
         </Details>
