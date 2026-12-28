@@ -388,7 +388,7 @@
 
 [data-tab-viewport]:has(~ .tabBarLive [data-placement="dock"])
   [data-component="ScreenFooter"]
-  > div {
+  > :global(.box) {
   padding-bottom: var(--ui-space-xs);
 }
 

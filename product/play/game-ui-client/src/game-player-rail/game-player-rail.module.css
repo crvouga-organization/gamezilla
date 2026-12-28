@@ -36,7 +36,7 @@
       var(--ui-color-primary-strong);
   }
   &
-    .chipFrame:not(:has(.chipTrailing)):not(
+    .chipFrame:not([data-has-trailing]):not(
       :has(.chipFacts[data-has-facts="true"])
     )
     .chipNameLine {
@@ -183,12 +183,12 @@
   }
 }
 @container game-column (width < 550px) and (height < 36rem) {
-  .playerRail:has(.chipFrame .chipTrailing) {
+  .playerRail[data-has-trailing][role="list"] {
     padding-block: 0;
   }
 }
 @container game-column (width < 550px) {
-  .playerRail:not(:has(.chipTrailing)) .chipName:not(:last-child) {
+  .playerRail:not([data-has-trailing]) .chipName:not(:last-child) {
     position: absolute;
     inset-block-start: 100%;
     inset-inline-start: 0;
@@ -202,19 +202,19 @@
   .playerRail[data-seats-3plus="true"] .chipAvatar {
     display: none;
   }
-  .playerRail:has(.chipTrailing) .chipAvatar {
+  .playerRail[data-has-trailing] .chipAvatar {
     display: none;
   }
-  .playerRail:has(.chipTrailing) .chipName {
+  .playerRail[data-has-trailing] .chipName {
     font-size: var(--ui-text-caption-size);
   }
 }
 @container game-column (max-width: 879.98px) {
-  .playerRail:has(.chipTrailing) .chipAvatar {
+  .playerRail[data-has-trailing] .chipAvatar {
     display: none;
   }
   @container game-column (width < 550px) or (height >= 440px) {
-    .playerRail:has(.chipTrailing) .chipFrame {
+    .playerRail[data-has-trailing] .chipFrame {
       grid-template:
         minmax(var(--ui-space-6), auto) auto / auto auto auto minmax(0, 1fr)
         auto;
@@ -293,7 +293,7 @@
   height < 720px
 ) {
   .playerRail:not([data-seats-3plus="true"])
-    .chipFrame:not(:has(.chipTrailing)) {
+    .chipFrame:not([data-has-trailing]) {
     grid-template-rows: repeat(2, minmax(var(--ui-space-6), auto));
   }
 }
@@ -363,7 +363,7 @@
 @container game-column (550px <= width < 880px) and (height >= 440px) and (
   aspect-ratio > 0.58
 ) {
-  .playerRail:has(.chipTrailing):not([data-seats-3plus="true"]) .chipFrame {
+  .playerRail[data-has-trailing]:not([data-seats-3plus="true"]) .chipFrame {
     grid-template: auto / auto auto minmax(0, 1fr) auto auto auto;
     min-height: var(--ui-control-size-md);
     padding-block: 0;

@@ -7698,6 +7698,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",

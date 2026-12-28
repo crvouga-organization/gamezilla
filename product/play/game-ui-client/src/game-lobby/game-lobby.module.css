@@ -153,7 +153,7 @@
 .dockActions :global([data-component="MenuSection"]) > * {
   background: var(--ui-color-surface-elevated);
 }
-.screen[data-wide="true"]:not(:has(> .dock)) > :first-child {
+.screen[data-wide="true"]:not([data-docked]) > :first-child {
   flex: 0 1 auto;
 }
 
@@ -162,7 +162,7 @@
   padding-inline: var(--ui-space-4);
 }
 
-.screen:has(> .dock) [data-component="ScrollViewContent"] {
+.screen[data-docked] [data-component="ScrollViewContent"] {
   padding-bottom: var(--ui-space-4);
 }
 

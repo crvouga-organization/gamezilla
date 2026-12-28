@@ -65,7 +65,8 @@
   }
 }
 
-.surfaceScrollShell:has([data-setup-picker]) > * {
+.surfaceScrollShell:has([data-setup-picker])
+  > :where(.scroll, [data-component="ResponsiveSurfaceHeaderPad"]) {
   scrollbar-gutter: auto;
 }
 

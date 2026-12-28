@@ -1,10 +1,9 @@
+import { requestSokobanCrateRoute } from '@product/sokoban-shared/sokoban-game';
 import {
   applySokobanMove,
-  decodeSokobanAction,
   encodeSokobanAction,
   walkingRoute,
 } from '@product/sokoban-shared/sokoban-position';
-import { solveSokobanByPushes } from '@product/sokoban-shared/sokoban-push-solver';
 import type {
   SokobanBoard,
   SokobanDirection,
@@ -12,7 +11,13 @@ import type {
 } from '@product/sokoban-shared/sokoban-types';
 import { isStandable } from '@product/sokoban-shared/sokoban-types';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
-import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createSignal,
+  onCleanup,
+  untrack,
+} from 'solid-js';
 import { cellOf } from './sokoban-board-view';
 
 const QUEUE_LIMIT = 4;
@@ -134,20 +139,95 @@ export function createSokobanSteering(args: Steering) {
   };
 }
 
+function startCrateWalk(args: {
+  readonly steering: Steering;
+  readonly board: SokobanBoard;
+  readonly position: SokobanPosition;
+  readonly target: number;
+  readonly crate: number;
+  readonly apply: (moves: readonly SokobanDirection[]) => void;
+}) {
+  const originMoves = args.position.moves;
+  return requestSokobanCrateRoute(
+    {
+      board: args.board,
+      position: args.position,
+      target: args.target,
+      from: args.crate,
+      maxExpansions: 1600,
+    },
+    (moves) => {
+      if (
+        args.steering.disabled() ||
+        args.steering.readOnly?.() ||
+        args.steering.board() !== args.board ||
+        args.steering.position().moves !== originMoves
+      )
+        return;
+      args.apply(moves);
+    }
+  );
+}
+
 function createWalking(
   args: Steering,
   attempt: (direction: SokobanDirection) => void,
   onBlocked: () => void
 ) {
-  let walk: SokobanDirection[] = [];
-  let expected = 0;
-  let layout: SokobanBoard | undefined;
-  function continueWalk() {
-    const next = walk.shift();
+  const state: WalkState = {
+    walk: [],
+    expected: 0,
+    layout: undefined,
+    cancelCrateRoute: undefined,
+  };
+  const stopPendingRoute = () => {
+    state.cancelCrateRoute?.();
+    state.cancelCrateRoute = undefined;
+  };
+  onCleanup(stopPendingRoute);
+  const continueWalk = () => {
+    const next = state.walk.shift();
     if (!next) return;
-    expected = args.position().moves + 1;
+    state.expected = args.position().moves + 1;
     attempt(next);
-  }
+  };
+  watchWalkProgress(args, state, continueWalk);
+  const walkTo = (index: number, crate?: number) =>
+    beginWalk(args, state, {
+      index,
+      crate,
+      stopPendingRoute,
+      continueWalk,
+      onBlocked,
+    });
+  return {
+    walkTo,
+    drag: (from: number, to: number) => {
+      const width = args.board().width;
+      if (!args.position().crates.some((c) => c.y * width + c.x === from))
+        return false;
+      walkTo(to, from);
+      return true;
+    },
+    cancel: () => {
+      stopPendingRoute();
+      state.walk = [];
+    },
+  };
+}
+
+type WalkState = {
+  walk: SokobanDirection[];
+  expected: number;
+  layout: SokobanBoard | undefined;
+  cancelCrateRoute: (() => void) | undefined;
+};
+
+function watchWalkProgress(
+  args: Steering,
+  state: WalkState,
+  continueWalk: () => void
+) {
   createEffect(
     () =>
       [
@@ -157,73 +237,65 @@ function createWalking(
         args.board(),
       ] as const,
     ([position, disabled, readOnly, board]) => {
-      if (!walk.length || disabled) return;
-      if (readOnly || layout !== board || position.moves !== expected) {
-        walk = [];
-        return;
-      }
-      untrack(continueWalk);
+      if (!state.walk.length || disabled) return;
+      if (
+        readOnly ||
+        state.layout !== board ||
+        position.moves !== state.expected
+      )
+        state.walk = [];
+      else untrack(continueWalk);
     }
   );
-  function walkTo(index: number, crate?: number) {
-    if (args.disabled() || args.readOnly?.()) return;
-    const board = args.board();
-    layout = board;
-    const position = args.position();
-    const start = position.worker.y * board.width + position.worker.x;
-    walk = routeTo(board, position, index, crate);
-    if ((index !== start || crate !== undefined) && walk.length === 0) {
-      onBlocked();
-      return;
-    }
-    continueWalk();
-  }
-  return {
-    walkTo,
-    drag: (from: number, to: number) => {
-      const width = args.board().width;
-      const crates = args.position().crates;
-      if (!crates.some((c) => c.y * width + c.x === from)) return false;
-      walkTo(to, from);
-      return true;
-    },
-    cancel: () => {
-      walk = [];
-    },
-  };
 }
 
-function routeTo(
+function beginWalk(
+  args: Steering,
+  state: WalkState,
+  step: {
+    readonly index: number;
+    readonly crate: number | undefined;
+    readonly stopPendingRoute: () => void;
+    readonly continueWalk: () => void;
+    readonly onBlocked: () => void;
+  }
+) {
+  if (args.disabled() || args.readOnly?.()) return;
+  step.stopPendingRoute();
+  const board = args.board();
+  state.layout = board;
+  const position = args.position();
+  if (step.crate === undefined) {
+    state.walk = walkRoute(board, position, step.index);
+    const start = position.worker.y * board.width + position.worker.x;
+    if (step.index !== start && state.walk.length === 0) step.onBlocked();
+    else step.continueWalk();
+    return;
+  }
+  state.walk = [];
+  state.cancelCrateRoute = startCrateWalk({
+    steering: args,
+    board,
+    position,
+    target: step.index,
+    crate: step.crate,
+    apply(moves) {
+      state.cancelCrateRoute = undefined;
+      state.walk = [...moves];
+      if (state.walk.length === 0) step.onBlocked();
+      else step.continueWalk();
+    },
+  });
+}
+
+function walkRoute(
   board: SokobanBoard,
   position: SokobanPosition,
-  target: number,
-  from?: number
+  target: number
 ): SokobanDirection[] {
   const at = (cell: SokobanPosition['worker']) => cell.y * board.width + cell.x;
   const boxes = new Set(position.crates.map(at));
   const open = (i: number) =>
     isStandable(board.squares[i] ?? null) && !boxes.has(i);
-  if (from === undefined)
-    return walkingRoute(board.width, at(position.worker), target, open);
-  if (!open(target)) return [];
-  boxes.delete(from);
-  const squares = board.squares.map((tile, i) => {
-    if (boxes.has(i)) return 'wall';
-    if (i === target) return 'goal';
-    return tile === 'goal' ? 'floor' : tile;
-  });
-  const result = solveSokobanByPushes(
-    {
-      ...board,
-      squares,
-      worker: position.worker,
-      crates: [cellOf(board, from)],
-    },
-    { maxExpansions: 1600 }
-  );
-  if (result.status !== 'solved') return [];
-  return result.moves.split('').flatMap((move) => {
-    const action = decodeSokobanAction(move);
-    return action.valid ? [action.value] : [];
-  });
+  return walkingRoute(board.width, at(position.worker), target, open);
 }

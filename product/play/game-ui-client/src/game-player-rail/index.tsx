@@ -6,7 +6,16 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { children, createMemo, createUniqueId, Show } from 'solid-js';
+import {
+  children,
+  createContext,
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  Show,
+  useContext,
+} from 'solid-js';
 import {
   type GamePlayerState,
   GamePlayerStateBadge,
@@ -17,6 +26,8 @@ import { type GameSeatLook, GameSeatSwatch } from '../game-seat-swatch/index';
 import styles from './game-player-rail.module.css';
 
 export const GAME_PLAYER_CHIP_AVATAR_SIZE = 'sm';
+
+const TrailingSeats = createContext<() => () => void>(() => () => undefined);
 
 export type GamePlayerRailProps = {
   /** Names the list of players (`Players`). */
@@ -50,6 +61,21 @@ export type GamePlayerRailProps = {
  * ```
  */
 export function GamePlayerRail(props: GamePlayerRailProps): JSX.Element {
+  const [trailing, setTrailing] = createSignal(0);
+  const addTrailing = (): (() => void) => {
+    setTrailing((count) => count + 1);
+    return () => setTrailing((count) => count - 1);
+  };
+  return (
+    <TrailingSeats value={addTrailing}>
+      <SeatList {...props} hasTrailing={trailing() > 0} />
+    </TrailingSeats>
+  );
+}
+
+function SeatList(
+  props: GamePlayerRailProps & { readonly hasTrailing: boolean }
+): JSX.Element {
   const items = children(() => props.children);
   const seatCount = createMemo(
     () =>
@@ -67,6 +93,7 @@ export function GamePlayerRail(props: GamePlayerRailProps): JSX.Element {
       class={styles['playerRail']}
       role="list"
       aria-label={props['aria-label']}
+      data-has-trailing={props.hasTrailing ? 'true' : undefined}
       data-paired={seatCount() === 2 ? 'true' : undefined}
       data-seats-3plus={seatCount() >= 3 ? 'true' : undefined}
       data-seats-4plus={seatCount() >= 4 ? 'true' : undefined}
@@ -273,6 +300,7 @@ function ChipFaceSlot(props: {
       <div
         id={faceId}
         data-chip-frame=""
+        data-has-trailing={props.slots.trailing.present() ? 'true' : undefined}
         class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}
       >
         <ChipFace chip={props.chip} slots={props.slots} />
@@ -283,6 +311,11 @@ function ChipFaceSlot(props: {
 
 export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   const slots = createChipSlots(props);
+  const addTrailing = useContext(TrailingSeats);
+  createEffect(
+    () => slots.trailing.present(),
+    (present) => (present ? addTrailing() : undefined)
+  );
   const active = (): boolean => props.active === true;
   const look = () => ({
     'bg-surface border-border': !active(),

@@ -187,7 +187,7 @@
     &
       [data-game-players]
       [data-component="GamePlayerRail"]:not([data-seats-3plus="true"])
-      > * {
+      > :where([data-seat-item]) {
       flex-basis: 0;
     }
   }

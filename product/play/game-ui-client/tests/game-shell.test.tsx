@@ -40,6 +40,39 @@ test('the paired rail follows the number of mounted seats', () => {
   expect(rail.getAttribute('data-paired')).toBe('true');
 });
 
+test('the rail says a seat has something at its far edge until the last one leaves', () => {
+  const [nearClock, showNear] = createSignal(false);
+  const [far, showFar] = createSignal(true);
+  renderWithI18n(() => (
+    <ThemeProvider>
+      <GamePlayerRail aria-label="Players">
+        <GamePlayerChip
+          name="Near"
+          trailing={nearClock() ? '5:00' : undefined}
+        />
+        <Show when={far()}>
+          <GamePlayerChip name="Far" trailing="4:00" />
+        </Show>
+      </GamePlayerRail>
+    </ThemeProvider>
+  ));
+  flush();
+  const rail = screen.getByRole('list', { name: 'Players' });
+  const marked = () => rail.querySelectorAll('[data-has-trailing]').length;
+  expect(rail.getAttribute('data-has-trailing')).toBe('true');
+  expect(marked()).toBe(1);
+  showNear(true);
+  flush();
+  expect(marked()).toBe(2);
+  showFar(false);
+  flush();
+  expect(rail.getAttribute('data-has-trailing')).toBe('true');
+  showNear(false);
+  flush();
+  expect(rail.hasAttribute('data-has-trailing')).toBe(false);
+  expect(marked()).toBe(0);
+});
+
 test('the current turn belongs to the list item even when the viewer has a named place', () => {
   const [active, setActive] = createSignal(true);
   renderWithI18n(() => (

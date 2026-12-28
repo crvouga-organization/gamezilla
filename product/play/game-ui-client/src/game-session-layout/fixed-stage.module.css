@@ -224,7 +224,7 @@
     padding-block: var(--ui-space-1);
   }
   @container stage-strip (max-width: 8rem) {
-    .strip:has(> button) > :not(button) {
+    .strip[data-has-all-moves="true"] > :not(button) {
       display: none;
     }
   }

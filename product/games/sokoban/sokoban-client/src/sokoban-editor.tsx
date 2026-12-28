@@ -7,17 +7,15 @@ import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import { WarehouseBuilder } from '@product/sokoban-board-client/warehouse';
 import { sokobanCorrections } from '@product/sokoban-shared/sokoban-definition';
-import {
-  checkSokobanBoardSolvability,
-  type SokobanBoardSolvability,
-} from '@product/sokoban-shared/sokoban-puzzle-packs';
+import { requestSokobanSolvability } from '@product/sokoban-shared/sokoban-game';
+import type { SokobanBoardSolvability } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import {
   type SokobanBoard,
   squareName,
 } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 
 import { SokobanSizeControls } from './sokoban-size-controls';
 import { SOKOBAN_TOOLS, useSokobanEditor } from './use-sokoban-editor';
@@ -69,14 +67,30 @@ function SolvabilityNotice(props: {
   );
 }
 
+function useBoardSolvability(
+  board: () => SokobanBoard,
+  issueCount: () => number
+) {
+  const [solvability, setSolvability] =
+    createSignal<SokobanBoardSolvability | null>(null);
+  createEffect(
+    () => [board(), issueCount()] as const,
+    ([currentBoard, count]) => {
+      setSolvability(null);
+      if (count > 0) return;
+      return requestSokobanSolvability(currentBoard, 2_000, setSolvability);
+    }
+  );
+  return solvability;
+}
+
 function Feedback(props: { editor: Editor; board: SokobanBoard }) {
   const { t } = useLingui();
   const words = useSokobanWords();
   const corrections = createMemo(() => sokobanCorrections(props.board));
-  const solvability = createMemo(() =>
-    corrections().length === 0
-      ? checkSokobanBoardSolvability(props.board, { maxExpansions: 2_000 })
-      : null
+  const solvability = useBoardSolvability(
+    () => props.board,
+    () => corrections().length
   );
   const removed = () =>
     props.editor
