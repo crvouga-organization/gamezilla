@@ -1,14 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   attemptReconcile,
   openWorld,
   RECONCILE_TARGET,
 } from '@platform/db-schema-harness/reconcile-world';
 import type { WorldArgs } from '@platform/db-schema-harness/reconcile-world-model';
+import { failedReconcileLeavesNoTrace } from '@platform/db-schema-harness/reconcile-world-properties';
 import { buildChain } from '@platform/db-schema-harness/schema-chain';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
 import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
+import { raw } from '@platform/sql-shared/sql';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import fc from 'fast-check';
 
@@ -85,6 +89,97 @@ test('an older PostgreSQL build may refuse columns left by an ambiguous commit',
     await world.dispose();
   }
 });
+
+test.each(['sqlite', 'postgres'] as const)(
+  'a refused %s reconcile that changed an index is reported',
+  async (engine) => {
+    const world = await openWorld({ engine, mutations: [] });
+    try {
+      await attemptReconcile(world, 0, { kind: 'none' });
+      const outcome = present(world.outcome, 'reconcile outcome');
+      const refused = { ...outcome, failed: true, committed: false };
+      const { after } = outcome;
+      const meddled = {
+        ...after,
+        indexes: new Set([...after.indexes, 'left_behind']),
+      };
+      const judge = (left: typeof outcome) =>
+        failedReconcileLeavesNoTrace.check(
+          { ...world, outcome: left },
+          undefined,
+          null
+        );
+      expect(() => judge({ ...refused, before: after })).not.toThrow();
+      expect(() =>
+        judge({ ...refused, before: after, after: meddled })
+      ).toThrow(`a failed ${engine} reconcile changed the catalog`);
+    } finally {
+      await world.dispose();
+    }
+  }
+);
+
+describe.each(['sqlite', 'postgres'] as const)(
+  'a unique key that the newest %s build retired',
+  (engine) => {
+    const args: WorldArgs = {
+      engine,
+      mutations: [
+        { kind: 'addTable', unique: true },
+        { kind: 'addColumn', table: 1, type: 'integer', backfilled: false },
+        { kind: 'retireColumn', table: 1, column: 0 },
+      ],
+    };
+
+    test('keeps an older build out of a table that never had it, and nothing changes', async () => {
+      const world = await openWorld(args);
+      try {
+        await attemptReconcile(world, 3, { kind: 'none' });
+        for (const older of [2, 1]) {
+          await attemptReconcile(world, older, { kind: 'ambiguous-commit' });
+          expect(world.outcome).toMatchObject({
+            version: older,
+            failed: true,
+            committed: false,
+            fault: { kind: 'none' },
+          });
+          expect(world.outcome?.after).toEqual(world.outcome?.before);
+        }
+        await attemptReconcile(world, 3, { kind: 'none' });
+        expect(world.outcome?.failed).toBe(false);
+      } finally {
+        await world.dispose();
+      }
+    });
+
+    test('stays for the older build that created the table with it', async () => {
+      const world = await openWorld(args);
+      try {
+        for (const version of [2, 3, 2]) {
+          await attemptReconcile(world, version, { kind: 'none' });
+          expect(world.outcome).toMatchObject({ version, failed: false });
+        }
+      } finally {
+        await world.dispose();
+      }
+    });
+
+    test('is still reported when it disappeared from a table that had it', async () => {
+      const world = await openWorld(args);
+      try {
+        await attemptReconcile(world, 2, { kind: 'none' });
+        await attemptReconcile(world, 3, { kind: 'none' });
+        const key = indexFingerprintName('w_1', ['c1'], true);
+        await world.client.run(raw(`DROP INDEX "${key}"`));
+        await expect(
+          attemptReconcile(world, 2, { kind: 'none' })
+        ).rejects.toThrow('w_1.c1: unique index is missing or invalid');
+      } finally {
+        await world.dispose();
+      }
+    });
+  }
+);
 
 test.each(['sqlite', 'postgres'] as const)(
   '%s checks recovery when a fault interrupts the last schema change',
