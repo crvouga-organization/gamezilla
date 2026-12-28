@@ -3,7 +3,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { dynamicComponent, Match, Show, Switch } from 'solid-js';
+import { createMemo, dynamicComponent, Match, Show, Switch } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import {
@@ -51,7 +51,8 @@ export type MenuRowProps = {
   iconTone?: MenuRowIconTone | undefined;
   /**
    * Secondary value shown right-aligned before the chevron (e.g. `Dark`,
-   * `1.2.0`). Use for key/value detail rows and current-choice rows.
+   * `1.2.0`). Use for key/value detail rows and current-choice rows. New
+   * words replace the old ones instead of moving their start.
    */
   value?: JSX.Element | undefined;
   /**
@@ -143,8 +144,11 @@ function MenuRowValue(props: {
   chevron: boolean;
 }): JSX.Element {
   const value = createScreenSlot(() => props.value);
+  const drawn = createMemo(
+    () => value.present() && (props.arrives || [value.content()])
+  );
   return (
-    <Show when={value.present()}>
+    <Show keyed when={drawn()}>
       <div
         class={[
           'box min-w-0 text-right',
