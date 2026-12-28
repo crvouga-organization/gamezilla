@@ -5,7 +5,7 @@ import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createContext, createEffect, Show, useContext } from 'solid-js';
 
 const EYE_SIZE = 'sm';
 
@@ -119,4 +119,23 @@ export function WatchingMatch() {
       dataSet={{ testid: 'game-session-watching' }}
     />
   );
+}
+
+export const OwnReview = createContext<{
+  readonly offer: (open: () => void) => () => void;
+  readonly begin: () => () => void;
+} | null>(null);
+
+export function useReviewOffer(review: () => (() => void) | undefined): void {
+  const own = useContext(OwnReview);
+  if (own) createEffect(review, (open) => (open ? own.offer(open) : undefined));
+}
+
+export function useOwnReview(): void {
+  const own = useContext(OwnReview);
+  if (own)
+    createEffect(
+      () => own,
+      (current) => current.begin()
+    );
 }

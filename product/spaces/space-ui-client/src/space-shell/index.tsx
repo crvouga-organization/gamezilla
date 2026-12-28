@@ -40,7 +40,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameCommandBar } from '@product/game-ui-client/game-action-bar';
 import { ReplayHost } from '@product/game-ui-client/game-screen';
-import { OwnReview } from '@product/game-ui-client/own-review';
+import { OwnReview } from '@product/game-ui-client/game-watching';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, useContext } from 'solid-js';
 import {
