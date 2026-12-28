@@ -138,15 +138,6 @@ export function mayBeInside(
   );
 }
 
-export function goInside(
-  { devices }: JourneyModel,
-  device: Device,
-  space: SpaceFacts
-): void {
-  devices[device].at = space;
-  space.openOn.add(device);
-}
-
 export function holderOf(model: JourneyModel, device: Device): Holder | null {
   return model.devices[device].holder.known();
 }

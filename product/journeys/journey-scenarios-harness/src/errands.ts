@@ -4,8 +4,8 @@ import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Begun } from './belief';
 import type { Device } from './cast';
-import type { SpaceFacts } from './journey-model';
-import { goInside, mayBeInside, memberHere } from './journey-model';
+import type { JourneyModel, SpaceFacts } from './journey-model';
+import { mayBeInside, memberHere } from './journey-model';
 import type { Answer, JourneyWorld, Outcome } from './journey-world';
 import { isDisturbed, worldOf } from './journey-world';
 
@@ -95,6 +95,15 @@ async function attempt(gesture: () => Promise<void>): Promise<{
       excused: error instanceof Refusal && error.excused,
     };
   }
+}
+
+export function goInside(
+  { devices }: JourneyModel,
+  device: Device,
+  space: SpaceFacts
+): void {
+  devices[device].at = space;
+  space.openOn.add(device);
 }
 
 async function isLetIn(

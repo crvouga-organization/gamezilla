@@ -29,15 +29,9 @@ import { begun, createBelief } from './belief';
 import type { Device, Member } from './cast';
 import { DEVICES } from './cast';
 import { could, defineChoice, is, perform } from './commands';
-import { carryOut, Refusal } from './errands';
+import { carryOut, goInside, Refusal } from './errands';
 import type { JourneyModel, SpaceFacts } from './journey-model';
-import {
-  devicesOf,
-  goInside,
-  isKnownOn,
-  memberHere,
-  visitorOf,
-} from './journey-model';
+import { devicesOf, isKnownOn, memberHere, visitorOf } from './journey-model';
 import type { JourneyWorld } from './journey-world';
 import { isDisturbed, isHosting, isOnline } from './journey-world';
 
