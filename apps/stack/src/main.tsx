@@ -192,6 +192,20 @@ function reportCrash(error: unknown): void {
   document.dispatchEvent(new CustomEvent('product-crash', { detail }));
 }
 
+function listenForStart(
+  onPrefetchNow: () => void,
+  onTouched: () => void
+): () => void {
+  const watching = new AbortController();
+  const { signal } = watching;
+  const touched = { capture: true, passive: true, once: true, signal };
+  window.addEventListener('app:prefetch-now', onPrefetchNow, { signal });
+  document.addEventListener('app:prefetch-now', onPrefetchNow, { signal });
+  window.addEventListener('pointerdown', onTouched, touched);
+  window.addEventListener('keydown', onTouched, touched);
+  return () => watching.abort();
+}
+
 function useFullRuntime(
   args: FullRuntimeArgs
 ): ColdRuntimeBridge<ColdSpacesIntent> {
@@ -231,13 +245,7 @@ function useFullRuntime(
     prefetchRequested = true;
     activate();
   };
-  const watching = new AbortController();
-  const { signal } = watching;
-  const touched = { capture: true, passive: true, once: true, signal };
-  window.addEventListener('app:prefetch-now', onPrefetchNow, { signal });
-  document.addEventListener('app:prefetch-now', onPrefetchNow, { signal });
-  window.addEventListener('pointerdown', contact.allow, touched);
-  window.addEventListener('keydown', contact.allow, touched);
+  const stopListening = listenForStart(onPrefetchNow, contact.allow);
   return {
     prepareAhead: () => {
       document.dispatchEvent(new Event('app:warm-local-database'));
@@ -251,7 +259,7 @@ function useFullRuntime(
     dispose: () => {
       pagePress.stop();
       bridge.dispose();
-      watching.abort();
+      stopListening();
     },
   };
 }
