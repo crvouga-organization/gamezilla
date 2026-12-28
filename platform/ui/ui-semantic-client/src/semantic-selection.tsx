@@ -211,8 +211,6 @@ type SetupAnswersProps<K extends string> = Alternatives<K, JSX.Element> &
     purpose?: 'assignment' | undefined;
   };
 
-// The rules for choices stay beside their only user: interaction-policy.ts is
-// startup code, and nothing at startup asks for a choice.
 const LETTER_WIDTH = 7.5;
 
 function textWidth(label: JSX.Element): number {
