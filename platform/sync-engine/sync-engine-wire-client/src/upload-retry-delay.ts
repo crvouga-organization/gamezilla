@@ -1,4 +1,4 @@
-import { parseRateLimitRetryMs } from '@platform/sync-engine-wire-client/sync-http-rate-limit-error';
+import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 
 const ERROR_DELAY_MS = 2_000;
 const MAX_ERROR_DELAY_MS = 10_000;
