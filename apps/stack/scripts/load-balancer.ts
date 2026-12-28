@@ -310,11 +310,28 @@ export function startLoadBalancer(args: {
       const forwarded = new Request(forwardUrl(backend, request), request);
       forwarded.headers.set('x-lb-backend', backend.id);
       await lag.after();
+      const gzStart = Date.now();
+      const gzNote = async (status: number | string, copy: Request | null) => {
+        const file = '/tmp/gz/lb.log' as string | undefined;
+        if (file === undefined) return;
+        const body = copy === null ? '' : await copy.text().catch(() => '');
+        const { appendFileSync } = await import('node:fs');
+        appendFileSync(
+          file,
+          `${JSON.stringify({ at: gzStart, ms: Date.now() - gzStart, method: request.method, path: url.pathname, status, dev: request.headers.get('x-anon-id'), auth: request.headers.has('authorization'), names: [...body.matchAll(/"name":"([A-Za-z]+)"/g)].map((m) => m[1]).slice(0, 12) })}\n`
+        );
+      };
+      const gzCopy =
+        url.pathname === '/api/mutations' || url.pathname === '/api/query'
+          ? request.clone()
+          : null;
       try {
         const response = await fetch(forwarded, { redirect: 'manual' });
         await lag.after();
+        void gzNote(response.status, gzCopy);
         return response;
-      } catch {
+      } catch (gzError) {
+        void gzNote(String(gzError), gzCopy);
         return new Response(null, {
           status: 502,
           headers: { 'x-lb-backend': backend.id },

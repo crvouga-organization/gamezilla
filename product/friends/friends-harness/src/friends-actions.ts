@@ -1,3 +1,4 @@
+import gzSql from '@platform/sql-shared/sql';
 import { searchUsername } from '@product/search-harness/search-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
@@ -36,8 +37,36 @@ export const acceptFriendRequest = scenarioAction({
     const accept = Handles.notificationsFriendRequestAccept(
       actorUsername(s, fromUsername)
     );
+    const gz = async (event: string) => {
+      const db = s.actors.get(actorId)?.localSql();
+      const q = async (text: ReturnType<typeof gzSql>) =>
+        db?.query(text).catch((e: unknown) => String(e));
+      console.error(
+        `[gz55] ${JSON.stringify({
+          event,
+          now: s.session.clock?.now?.(),
+          offline: s.actors.get(actorId)?.network.isOffline(),
+          mutations: await q(gzSql`SELECT id, name, args, seq, client_id, created_at, deleted_at FROM sync_engine_mutations ORDER BY seq DESC LIMIT 12`),
+          rejections: await q(gzSql`SELECT * FROM sync_engine_write_rejections LIMIT 8`),
+          requests: await q(gzSql`SELECT * FROM friends_requests LIMIT 8`),
+        })}`
+      );
+      const html = (await ui.snapshotHtml()) ?? '';
+      const at = html.indexOf('aria-modal');
+      console.error(`[gz55-html] ${event} ${html.slice(Math.max(0, at - 300), at + 6000)}`);
+    };
+    await gz('before');
     await ui.get(accept).tap({ timeoutMs: WAIT_MS });
-    await ui.get(accept).expect.hidden({ timeoutMs: HIDDEN_MS });
+    try {
+      await ui.get(accept).expect.hidden({ timeoutMs: HIDDEN_MS });
+    } catch (error) {
+      await gz('stuck');
+      await ui.get(accept).expect.hidden({ timeoutMs: 120_000 }).then(
+        () => gz('hidden-later'),
+        () => gz('never-hidden')
+      );
+      throw error;
+    }
     await ui.get(card).expect.hidden({ timeoutMs: HIDDEN_MS });
   },
 });

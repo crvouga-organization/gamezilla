@@ -1,3 +1,4 @@
+import gzSql from '@platform/sql-shared/sql';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { dismissDialogOutcome } from '@platform/ui-testing-shared/dismiss-dialog-outcome';
 import type { Driver } from '@platform/ui-testing-shared/driver';
@@ -140,8 +141,50 @@ export const claimActorUsername = scenarioAction({
     await input.expect.visible({ timeoutMs: WAIT_MS });
     await input.clear();
     await input.input(name);
+    const gzTyped = Date.now();
     await ui.get(Handles.profileUsernameSave).tap({ timeoutMs: WAIT_MS });
-    await ui.get(Handles.profileUsernameSaved).expect.text('Saved');
+    const gzTapped = Date.now();
+    const gz = (event: string, more: unknown = null) =>
+      console.error(
+        `[gz] ${JSON.stringify({ at: Date.now(), event, actorId, sinceTap: Date.now() - gzTapped, tapTook: gzTapped - gzTyped, more })}`
+      );
+    gz('tapped');
+    const gzLook = async (event: string) => {
+      const handle = s.actors.get(actorId);
+      const sqlClient = handle?.localSql();
+      const rows = await sqlClient
+        ?.query(
+          gzSql`SELECT id, name, args, seq, client_id, created_at, deleted_at, updated_at FROM sync_engine_mutations ORDER BY seq DESC LIMIT 8`
+        )
+        .catch((error: unknown) => String(error));
+      const ask = async (text: ReturnType<typeof gzSql>) =>
+        sqlClient?.query(text).catch((error: unknown) => String(error));
+      gz(event, {
+        rejections: await ask(gzSql`SELECT * FROM sync_engine_write_rejections LIMIT 6`),
+        profiles: await ask(gzSql`SELECT * FROM profile LIMIT 6`),
+        users: await ask(gzSql`SELECT * FROM users LIMIT 6`),
+        html: ((await ui.snapshotHtml()) ?? '').replace(/<svg.*?<\/svg>/gs, '').replace(/ (class|style)="[^"]*"/g, '').slice(-9000),
+        rows,
+        pending: await ui.get(Handles.profileUsernamePending).text().catch(() => null),
+        input: await input.text().catch(() => null),
+      });
+    };
+    try {
+      await ui.get(Handles.profileUsernameSaved).expect.text('Saved');
+      gz('saved');
+    } catch (gzError) {
+      gz('late', String(gzError));
+      await gzLook('after-5s').catch((e: unknown) => gz('look-failed', String(e)));
+      await ui
+        .get(Handles.profileUsernameSaved)
+        .expect.text('Saved', { timeoutMs: 60_000 })
+        .then(
+          () => gz('saved-late'),
+          (e: unknown) => gz('never-saved', String(e))
+        );
+      await gzLook('at-end').catch((e: unknown) => gz('look-failed', String(e)));
+      throw gzError;
+    }
     await leaveUsernameHandle(ui);
   },
 });
