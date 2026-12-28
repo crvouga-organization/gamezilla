@@ -10224,6 +10224,7 @@
         "@product/auth-client": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/collab-ui-client": "workspace:*",
+        "@product/feedback-shared": "workspace:*",
         "@product/friends-shared": "workspace:*",
         "@product/game-sensory-client": "workspace:*",
         "@product/game-ui-client": "workspace:*",

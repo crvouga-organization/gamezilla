@@ -5,7 +5,10 @@ import {
   useFreshAuthToken,
   useGetFreshAuthToken,
 } from '@product/auth-client/use-fresh-auth-token';
-import { SPACE_ROOM_MODULE_NAME } from '@product/spaces-shared/space-room-topic';
+import {
+  ROOM_ENDED,
+  SPACE_ROOM_MODULE_NAME,
+} from '@product/spaces-shared/space-room-topic';
 import {
   apiUrlToRoomAdmissionUrl,
   requestRoomTicket,
@@ -14,7 +17,11 @@ import { type Accessor, untrack } from 'solid-js';
 
 export type SpaceRoomAdmission =
   | { readonly verdict: 'admitted' }
-  | { readonly verdict: 'refused'; readonly reason: string }
+  | {
+      readonly verdict: 'refused';
+      readonly reason: string;
+      readonly ended: boolean;
+    }
   | { readonly verdict: 'unknown'; readonly reason: string };
 
 function errorTextOf(body: unknown): string {
@@ -36,8 +43,10 @@ export async function readSpaceRoomAdmission(
   response: Response
 ): Promise<SpaceRoomAdmission> {
   if (response.ok) return { verdict: 'admitted' };
-  if (response.status === 403)
-    return { verdict: 'refused', reason: await refusalReason(response) };
+  if (response.status === 403) {
+    const reason = await refusalReason(response);
+    return { verdict: 'refused', reason, ended: reason === ROOM_ENDED };
+  }
   return { verdict: 'unknown', reason: `status ${response.status}` };
 }
 

@@ -9,6 +9,7 @@ import { spaceInviteNoticeConsumer } from './space-invite-notice';
 import type { SpaceBlockRelation } from './space-restrictions';
 import { registerSpaceRestrictions } from './space-restrictions';
 import { tellRoomOfAdmittedSeat } from './space-room-admitted';
+import { spaceRoomEnded } from './space-room-ended';
 import { spaceRoomGrants } from './space-room-grants';
 import { registerSpaceWithdrawal } from './space-withdrawal-consumer';
 
@@ -34,6 +35,7 @@ export function createSpacesServer(
     },
     roomGrants: spaceRoomGrants,
     roomAdmitted: tellRoomOfAdmittedSeat(rooms),
+    roomEnded: spaceRoomEnded,
     registerOutbox: (registry) => {
       registerSpaceWithdrawal(registry, rooms, blocks);
       registry.register(spaceInviteNoticeConsumer);
