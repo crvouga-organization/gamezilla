@@ -9,18 +9,22 @@ import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
-import { Field } from '@platform/ui-semantic-client/semantic-field';
-import { Page } from '@platform/ui-semantic-client/semantic-page';
+import {
+  Edit,
+  Field,
+  FormFeedback,
+} from '@platform/ui-semantic-client/semantic-field';
 import {
   Related,
   Section,
   Task,
 } from '@platform/ui-semantic-client/semantic-section';
 import { PreferenceSelection } from '@platform/ui-semantic-client/semantic-selection';
+import { Alert, Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { PlayStyle } from '@product/profile-shared/social-types';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import {
   type LocationAudience,
   type LocationPrivacy,
@@ -146,6 +150,8 @@ function LocationGroup(props: {
 function NearbyActions(props: {
   readonly supported: boolean;
   readonly sharing: boolean;
+  readonly saving: boolean;
+  readonly capturing: boolean;
   readonly capture: Operation;
   readonly onStop: () => void;
 }): JSX.Element {
@@ -160,10 +166,15 @@ function NearbyActions(props: {
           dataSet={{ testid: 'profile-use-geolocation' }}
         />
       </Show>
-      <Show when={props.sharing}>
+      <Show when={props.sharing || props.capturing}>
         <Action
           purpose="support"
-          label={t`Stop using my location`}
+          label={
+            props.sharing
+              ? t`Stop using my location`
+              : t`Cancel location request`
+          }
+          disabled={props.saving}
           run={props.onStop}
           dataSet={{ testid: 'profile-stop-geolocation' }}
         />
@@ -175,8 +186,7 @@ function NearbyActions(props: {
 function NearbyGroup(props: {
   readonly sharing: boolean;
   readonly supported: boolean;
-  readonly capture: Operation;
-  readonly onStop: () => void;
+  readonly capture: ReturnType<typeof useCaptureButton>;
 }): JSX.Element {
   return (
     <Collection scope="directory" title={<Trans>Players near you</Trans>}>
@@ -216,9 +226,12 @@ function NearbyGroup(props: {
             <NearbyActions
               supported={props.supported}
               sharing={props.sharing}
-              capture={props.capture}
-              onStop={props.onStop}
+              saving={props.capture.saving()}
+              capturing={props.capture.capturing()}
+              capture={props.capture.operation}
+              onStop={props.capture.stop}
             />
+            <LocationFeedback capture={props.capture} />
           </Show>
         </Section>
       </Task>
@@ -298,14 +311,82 @@ export type ProfileDetailsScreenViewProps = {
     | Promise<'handled' | undefined>;
   /** Saves the draft; rejects when the save failed. */
   readonly onSave: () => Promise<void>;
+  readonly onCancel: () => void;
 };
 
-function useCaptureButton(props: ProfileDetailsScreenViewProps): Operation {
+function LocationFeedback(props: {
+  readonly capture: ReturnType<typeof useCaptureButton>;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.capture.operation.failureMessage()}>
+        {(message) => (
+          <FormFeedback>
+            <Alert
+              severity="error"
+              dataSet={{ testid: 'profile-location-feedback' }}
+            >
+              {message()}
+            </Alert>
+          </FormFeedback>
+        )}
+      </Show>
+      <Show when={props.capture.added()}>
+        <FormFeedback>
+          <Alert
+            severity="success"
+            dataSet={{ testid: 'profile-location-feedback' }}
+          >
+            <Trans>Location added. Save details to keep it.</Trans>
+          </Alert>
+        </FormFeedback>
+      </Show>
+    </>
+  );
+}
+
+function useLocationRequest(props: ProfileDetailsScreenViewProps) {
+  const [request, setRequest] = createSignal<
+    PromiseWithResolvers<'handled'> | undefined
+  >(undefined);
+  return {
+    pending: () => request() !== undefined,
+    cancel() {
+      request()?.resolve('handled');
+      setRequest(undefined);
+    },
+    async start() {
+      const pending = Promise.withResolvers<'handled'>();
+      setRequest(pending);
+      try {
+        return (
+          (await Promise.race([props.onCaptureLocation(), pending.promise])) ??
+          undefined
+        );
+      } finally {
+        setRequest(undefined);
+      }
+    },
+  };
+}
+
+function useCaptureButton(props: ProfileDetailsScreenViewProps) {
   const { t } = useLingui();
+  const [added, setAdded] = createSignal(false);
+  const [saving, setSaving] = createSignal(false);
+  const location = useLocationRequest(props);
   const sharing = () =>
     props.draft.latMicros !== null && props.draft.lngMicros !== null;
-  return useOperation({
-    operation: () => props.onCaptureLocation(),
+  const operation = useOperation({
+    inlineError: true,
+    get disabled() {
+      return saving();
+    },
+    operation: () => {
+      setAdded(false);
+      return location.start();
+    },
+    onSuccess: () => setAdded(true),
     labels: {
       get idle() {
         return sharing() ? t`Update location` : t`Use current location`;
@@ -313,71 +394,70 @@ function useCaptureButton(props: ProfileDetailsScreenViewProps): Operation {
       get loading() {
         return t`Detecting location…`;
       },
-      get success() {
-        return t`Location added. Save details to keep it.`;
-      },
       get error() {
-        return t`Could not access your location. Check location permissions.`;
+        return location.pending()
+          ? t`Still waiting for your location.`
+          : t`Could not access your location. Check location permissions.`;
       },
     },
   });
-}
-
-function useSaveButton(props: ProfileDetailsScreenViewProps): Operation {
-  const { t } = useLingui();
-  return useOperation({
-    operation: () => props.onSave(),
-    get disabled() {
-      return props.loading === true;
+  return {
+    operation,
+    added,
+    saving,
+    capturing: location.pending,
+    stop() {
+      props.onPatch({ latMicros: null, lngMicros: null });
+      location.cancel();
+      operation.reset();
+      setAdded(false);
     },
-    labels: {
-      get idle() {
-        return t`Save details`;
-      },
-      get loading() {
-        return t`Saving…`;
-      },
-      get success() {
-        return t`Profile details saved`;
-      },
-      get error() {
-        return t`Couldn't save your details`;
-      },
+    async save() {
+      setSaving(true);
+      try {
+        await props.onSave();
+        setAdded(false);
+      } finally {
+        setSaving(false);
+      }
     },
-  });
+  };
 }
 
 /**
  * `/profile/details`, presentational: where the person is (with who sees it
  * on their profile and the way to change that), whether this device's
  * location is used to match nearby players (with a plain off), and play
- * style; Save details tells its outcome in a toast.
+ * style. A failed save keeps the draft and its error beside the actions.
  * `ProfileDetailsScreen` wires the draft to the person's saved details.
  */
 export function ProfileDetailsScreenView(
   props: ProfileDetailsScreenViewProps
 ): JSX.Element {
+  const { t } = useLingui();
   const capture = useCaptureButton(props);
-  const save = useSaveButton(props);
-  const d = () => props.draft;
-  const fields = () => toLocationFields(d());
+  const fields = () => toLocationFields(props.draft);
   return (
-    <Page
-      purpose="editor"
+    <Edit
+      subject="profile-details"
       route="profile-details"
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Edit profile</Trans>, href: '/profile/edit' },
         { name: <Trans>Location & play style</Trans> },
       ]}
-      decision={
-        <Action
-          purpose="primary"
-          scope="step"
-          operation={save}
-          dataSet={{ testid: 'profile-details-save' }}
-        />
-      }
+      cancel={{ label: <Trans>Cancel</Trans>, run: props.onCancel }}
+      save={{
+        label: <Trans>Save details</Trans>,
+        pending: <Trans>Saving…</Trans>,
+        success: t`Profile details saved`,
+        failure: t`Couldn't save your details`,
+        run: capture.save,
+        get allowed() {
+          return !props.loading && !capture.capturing();
+        },
+        dataSet: { testid: 'profile-details-save' },
+      }}
     >
       <LocationGroup
         fields={fields()}
@@ -385,16 +465,26 @@ export function ProfileDetailsScreenView(
         privacy={props.privacy}
         onOpenPrivacy={props.onOpenPrivacy}
       />
-      <NearbyGroup
-        sharing={fields().hasCoords}
-        supported={props.geolocationSupported}
-        capture={capture}
-        onStop={() => props.onPatch({ latMicros: null, lngMicros: null })}
-      />
-      <PlayStyleGroup
-        playStyle={d().playStyle}
-        onPlayStyle={(playStyle) => props.onPatch({ playStyle })}
-      />
-    </Page>
+      <Show
+        when={!props.loading}
+        fallback={
+          <Loading
+            scope="section"
+            awaiting="list"
+            caption={<Trans>Loading your profile details…</Trans>}
+          />
+        }
+      >
+        <NearbyGroup
+          sharing={fields().hasCoords}
+          supported={props.geolocationSupported}
+          capture={capture}
+        />
+        <PlayStyleGroup
+          playStyle={props.draft.playStyle}
+          onPlayStyle={(playStyle) => props.onPatch({ playStyle })}
+        />
+      </Show>
+    </Edit>
   );
 }

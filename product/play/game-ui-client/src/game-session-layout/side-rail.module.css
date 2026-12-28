@@ -126,7 +126,10 @@
     align-items: flex-start;
     justify-content: center;
     gap: var(--ui-space-1);
-    inline-size: clamp(16rem, 32cqi, var(--ui-max-width-panel));
+    inline-size: var(
+      --game-side-width,
+      clamp(16rem, 32cqi, var(--ui-max-width-panel))
+    );
     block-size: 5.25rem;
     padding: var(--ui-space-2) var(--ui-space-4);
     border-block-end: 1px solid var(--ui-color-border);
@@ -137,10 +140,9 @@
     }
   }
   .railed[data-game-fixed] {
-    grid-template-columns: minmax(0, 1fr) clamp(
-        16rem,
-        32cqi,
-        var(--ui-max-width-panel)
+    grid-template-columns: minmax(0, 1fr) var(
+        --game-side-width,
+        clamp(16rem, 32cqi, var(--ui-max-width-panel))
       );
     grid-template-rows:
       var(--game-side-head, 0px) minmax(0, auto) minmax(0, auto)
@@ -163,14 +165,48 @@
       grid-area: 2 / 2;
       block-size: 8.5rem;
       &:has([data-companion-figures]) {
-        block-size: clamp(10rem, 43cqb, 26rem);
+        block-size: 31rem;
         max-block-size: 100%;
         justify-content: flex-start;
         overflow: auto;
+        padding: var(--ui-space-2) var(--ui-space-3);
+        gap: var(--ui-space-1);
+        &
+          [data-companion-figures]
+          > div:has(> [data-component="ReviewReport"]) {
+          gap: var(--ui-space-1);
+        }
+        @container game-column (height < 46rem) {
+          block-size: 20rem;
+          & [data-companion-figures] tbody {
+            display: none;
+          }
+        }
+        @container game-column (height < 34rem) {
+          block-size: 10rem;
+          padding: var(--ui-space-1);
+          & [data-companion-figures] {
+            display: none;
+          }
+          & [data-component="CompanionLine"] {
+            container: stage-companion / size;
+            block-size: 6.75rem;
+            flex: none;
+          }
+        }
       }
       scrollbar-width: thin;
       padding: var(--ui-space-3);
       gap: var(--ui-space-3);
+    }
+    @container game-column (34rem <= height < 55rem) {
+      &:has([data-game-players])
+        > [data-game-slot="companion"]:has([data-companion-figures]) {
+        block-size: 20rem;
+        & [data-companion-figures] tbody {
+          display: none;
+        }
+      }
     }
     & [data-game-players] {
       grid-area: 3 / 2;
@@ -232,7 +268,7 @@
       gap: var(--ui-space-2);
       & > :last-child:nth-child(odd),
       & > [data-move-steps],
-      & > [data-component="ArrowKeyGroup"] {
+      & [data-arrow-key-group] {
         grid-column: 1 / -1;
       }
     }
@@ -258,7 +294,7 @@
     & [data-command-part="row"] :global(.btn) {
       justify-content: flex-start;
     }
-    & :is([data-move-steps], [data-component="ArrowKeyGroup"]) {
+    & :is([data-move-steps], [data-arrow-key-group]) {
       --game-command-flex: 1 1 0;
       display: flex;
       flex-direction: row;
@@ -318,7 +354,8 @@
     & > [data-game-slot="companion"] {
       block-size: 5.5rem;
     }
-    &:has([data-game-players]) > [data-game-slot="companion"] {
+    &:has([data-game-players])
+      > [data-game-slot="companion"]:not(:has([data-companion-figures])) {
       block-size: clamp(
         3rem,
         100cqb -
@@ -335,11 +372,47 @@
     }
   }
 }
+@container game-column (width < 550px) and (height < 440px) {
+  .railed[data-game-fixed]:has([data-game-players]):is(
+    [data-component="PlayBotsContent"]:has([data-component="CompanionLine"]),
+    [data-game-replay]:has([data-companion-figures])
+  ) {
+    grid-template-columns: minmax(12.5rem, 58%) minmax(0, 1fr);
+    grid-template-rows: 5.5rem minmax(0, 1fr) var(--status-room) var(
+        --controls-room
+      );
+    &[data-game-replay] {
+      grid-template-rows: 7.5rem minmax(0, 1fr) var(--status-room) var(
+          --controls-room
+        );
+    }
+    & > [data-game-slot="companion"]:has([data-component="CompanionLine"]) {
+      grid-area: 1 / 1 / 2 / -1;
+      block-size: 100%;
+    }
+    & [data-game-board-stage] > [data-game-board] {
+      grid-area: 2 / 1 / 4;
+    }
+    & [data-game-players] {
+      grid-area: 2 / 2;
+      align-self: center;
+      & [data-component="GamePlayerRail"] > [data-seat-item] {
+        flex-basis: 100%;
+      }
+    }
+    & [data-game-information] {
+      grid-area: 3 / 2;
+    }
+    & > [data-game-slot="controls"] {
+      grid-area: 4 / 1 / -1 / -1;
+    }
+  }
+}
 @container game-column ((width >= 550px) and (height < 440px)) or (
   (width >= 880px) and (height < 540px)
 ) {
   [data-game-column] > * + .railed {
-    --game-side-head: 2.5rem;
+    --game-side-head: var(--ui-control-size-md);
   }
   [data-game-column]:has(
       > :is([data-game-heading], [data-screen-intro]) + .railed
@@ -379,12 +452,28 @@
       block-size: 5rem;
       padding: var(--ui-space-1);
     }
+    &:has([data-game-players])
+      > [data-game-slot="companion"]:has([data-component="CompanionLine"]):not(
+        :has([data-companion-figures])
+      ) {
+      block-size: 7.5rem;
+      max-block-size: 100%;
+      overflow: auto;
+    }
+    &:has([data-game-players])
+      > [data-game-slot="companion"]:has([data-companion-figures]) {
+      block-size: 8.25rem;
+      padding-block: 0;
+      & [data-component="CompanionLine"] {
+        block-size: 5.625rem;
+      }
+    }
     & :is([data-component="SpeakingAvatar"], [data-game-players]) {
       padding-block: 0;
     }
     & [data-game-slot="controls"][data-component="GameControls"] {
       padding: var(--ui-space-1);
-      & [data-command-part="row"] {
+      & [data-command-part="row"]:not([data-expanded="true"]) {
         display: flex;
         flex-flow: row nowrap;
         overflow: auto hidden;

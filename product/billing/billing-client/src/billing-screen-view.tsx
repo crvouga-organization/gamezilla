@@ -53,6 +53,8 @@ export type BillingScreenViewProps = {
   readonly onRefresh?: ScreenRefreshHandler | undefined;
   /** Store-localized display prices keyed by offer priceKey on native platforms. */
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
+  /** The store is still quoting these plans, including during a retry. */
+  readonly storePricesLoading?: boolean | undefined;
   /** True when native store prices failed to load. */
   readonly storePricesError?: boolean | undefined;
   /** Retry loading native store prices. */
@@ -88,9 +90,14 @@ function useBillingOffer(props: BillingScreenViewProps): BillingOffer {
     props.storePrices !== undefined
       ? undefined
       : currencyForLocale(props.locale, props.offer);
-  const prices = createMemo(() =>
-    summarizeOffer(props.offer, preferredCurrency())
-  );
+  const prices = createMemo(() => {
+    if (props.storePricesLoading || props.storePricesError) return [];
+    const catalog = summarizeOffer(props.offer, preferredCurrency());
+    const quotes = props.storePrices;
+    return quotes === undefined
+      ? catalog
+      : catalog.filter((price) => quotes[price.key]?.trim());
+  });
   const defaultPrice = () => props.offer.prices[props.offer.defaultPriceKey];
   const selectedSpec = () =>
     props.offer.prices[selectedPriceKey()] ?? defaultPrice();
@@ -114,14 +121,12 @@ function useBillingOffer(props: BillingScreenViewProps): BillingOffer {
             props.locale
           ),
     subscribePrice: () =>
-      props.storePricesError === true
-        ? null
-        : offeredPrice(
-            prices(),
-            selectedPriceKey(),
-            props.locale,
-            props.storePrices
-          ),
+      offeredPrice(
+        prices(),
+        selectedPriceKey(),
+        props.locale,
+        props.storePrices
+      ),
   };
 }
 
@@ -157,20 +162,36 @@ function BillingPlan(props: {
         storePricesError={props.billing.storePricesError}
       />
       <Show when={props.billing.view.showPricing}>
-        <BillingPricing
-          prices={props.offer.prices()}
-          locale={props.billing.locale}
-          currentPriceKey={props.billing.view.priceKey}
-          selectedPriceKey={
-            canChoosePlan() ? props.offer.selectedPriceKey() : undefined
+        <Show
+          when={!props.billing.storePricesLoading}
+          fallback={
+            <Loading
+              scope="section"
+              awaiting="list"
+              caption={<Trans>Loading store prices…</Trans>}
+            />
           }
-          onSelectPrice={canChoosePlan() ? props.offer.selectPrice : undefined}
-          trialDays={props.offer.trialDays()}
-          member={member()}
-          storePrices={props.billing.storePrices}
-          storePricesError={props.billing.storePricesError}
-          onRetryStorePrices={props.billing.onRetryStorePrices}
-        />
+        >
+          <BillingPricing
+            prices={props.offer.prices()}
+            locale={props.billing.locale}
+            currentPriceKey={member() ? props.billing.view.priceKey : null}
+            selectedPriceKey={
+              canChoosePlan() ? props.offer.selectedPriceKey() : undefined
+            }
+            onSelectPrice={
+              canChoosePlan() ? props.offer.selectPrice : undefined
+            }
+            trialDays={props.offer.trialDays()}
+            member={member()}
+            storePrices={props.billing.storePrices}
+            storePricesError={
+              props.billing.storePricesError ||
+              props.offer.prices().length === 0
+            }
+            onRetryStorePrices={props.billing.onRetryStorePrices}
+          />
+        </Show>
       </Show>
       <BillingManagement
         view={props.billing.view}
@@ -242,6 +263,7 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
         formatDate={props.formatDate}
         actions={props.actions}
         storePrices={props.storePrices}
+        storePricesLoading={props.storePricesLoading}
         storePricesError={props.storePricesError}
         onRetryStorePrices={props.onRetryStorePrices}
         cancellationFeedback={props.cancellationFeedback}

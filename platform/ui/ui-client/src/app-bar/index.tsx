@@ -9,6 +9,7 @@ import { createMemo, dynamicComponent, For, Show, untrack } from 'solid-js';
 import {
   ApplicationNavigation,
   Bar,
+  scrollActiveTabPaneToTop,
   useActivityLocation,
   useAppFrameBreadcrumbs,
   useAppFrameDockedPill,
@@ -24,7 +25,7 @@ import { iconPixels } from '../create-icon/index';
 import { Maximize2Icon } from '../icons';
 import type { ScreenBaseBreadcrumb } from '../screen-base-types';
 import { BreadcrumbPills } from '../screen-breadcrumb-trail/pills';
-import { useUiCue } from '../theme-context/index';
+import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 import styles from './bar-surface.module.css';
 
 export {
@@ -75,6 +76,7 @@ function trailKey(breadcrumbs: readonly ScreenBaseBreadcrumb[]): string {
 
 function NavItem(props: { item: AppNavItem }): JSX.Element {
   const cue = useUiCue();
+  const reduced = useOptionalReducedMotion();
   const Art = dynamicComponent(() => props.item.icon);
   const label = () => props.item.accessibleLabel ?? props.item.label;
   return (
@@ -84,8 +86,13 @@ function NavItem(props: { item: AppNavItem }): JSX.Element {
       aria-label={label()}
       title={label()}
       aria-current={props.item.active ? 'page' : undefined}
-      onClick={() => {
-        if (!props.item.active) cue('tab');
+      onClick={(event) => {
+        if (props.item.active)
+          scrollActiveTabPaneToTop(
+            event.currentTarget,
+            reduced?.() ? 'instant' : 'smooth'
+          );
+        else cue('tab');
         props.item.onClick();
       }}
       {...dataAttrs({ component: 'AppBarItem', ...props.item.dataSet })}

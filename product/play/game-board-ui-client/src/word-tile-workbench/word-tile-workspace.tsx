@@ -18,6 +18,7 @@ import {
   onSettled,
   Show,
 } from 'solid-js';
+import controls from './word-tile-controls.module.css';
 import styles from './word-tile-workbench.module.css';
 
 const WIDE_REM = 38;
@@ -275,6 +276,17 @@ function useBoardStageReady(
   return ready;
 }
 
+type WorkspaceProps = {
+  task?: 'match' | 'puzzle' | undefined;
+  notice?: JSX.Element;
+  rack: JSX.Element;
+  actions?: JSX.Element;
+  feedback?: JSX.Element;
+  board: JSX.Element;
+  /** A finished game: the board is for review, so it takes less room. */
+  finished?: boolean;
+};
+
 /**
  * One seat's word workspace, in reading order for its layout: the notice,
  * the board, then under it the feedback, the rack and the actions (when
@@ -288,16 +300,7 @@ function useBoardStageReady(
  * room is reserved whatever the seat holds, so a watcher's board is the
  * player's size.
  */
-export function WordTileWorkspace(props: {
-  task?: 'match' | 'puzzle' | undefined;
-  notice?: JSX.Element;
-  rack: JSX.Element;
-  actions?: JSX.Element;
-  feedback?: JSX.Element;
-  board: JSX.Element;
-  /** A finished game: the board is for review, so it takes less room. */
-  finished?: boolean;
-}): JSX.Element {
+export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
   let root: HTMLDivElement | undefined;
   const { wide, room } = createWorkspaceMeasure(() => root);
   const boardReady = useBoardStageReady(() => root);
@@ -310,7 +313,9 @@ export function WordTileWorkspace(props: {
     <div class={styles['rack']}>{rackSlot.content()}</div>
   ));
   const actions = children(() => (
-    <div class={styles['actions']}>{props.actions}</div>
+    <div class={`${styles['actions']} ${controls['commands']}`}>
+      {props.actions}
+    </div>
   ));
   const feedback = children(() => (
     <div class={styles['feedback']}>{props.feedback}</div>

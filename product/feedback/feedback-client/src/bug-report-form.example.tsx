@@ -83,6 +83,7 @@ export function EditableBugReport(props: BugReportFormViewProps) {
       attachments={props.attachments}
       annotations={props.annotations}
       adding={props.adding}
+      capturing={props.capturing}
       compressing={props.compressing}
       phase={props.phase}
       notice={props.notice}

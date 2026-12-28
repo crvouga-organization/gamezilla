@@ -7,6 +7,25 @@ afterEach(cleanup);
 
 const answer = { ...GAME, draw: 'answer' } as const;
 
+test('review keeps its board and replaces a stale turn with the connection status', () => {
+  const view = mountScreen({ stage: 'playing' });
+  screen.getByTestId('multiplayer-open-commands').click();
+  screen.getByTestId('multiplayer-open-moves').click();
+  flush();
+  const board = screen.getByTestId('slot-board');
+  const steps = screen.getByTestId('multiplayer-moves');
+  view.set({ online: false });
+  expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(
+    'Offline. Reconnect to continue playing.'
+  );
+  expect(screen.queryByTestId('slot-status')).toBeNull();
+  view.set({ online: true });
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  expect(screen.getByTestId('slot-status')).toBeVisible();
+  expect(screen.getByTestId('slot-board')).toBe(board);
+  expect(screen.getByTestId('multiplayer-moves')).toBe(steps);
+});
+
 test('an offline final board explains how to find another opponent', () => {
   const view = mountScreen({ stage: 'playing', props: { game: GAME } });
   const board = screen.getByTestId('slot-board');

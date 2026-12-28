@@ -2,6 +2,20 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+test('the short fleet layout overrides the shared player-only grid before moving the board to row two', () => {
+  const css = readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/battleship-target-layout/battleship-target-layout.module.css'
+    ),
+    'utf8'
+  );
+  const short = css.replace(/\s+/g, ' ').split('(height < 480px)')[1];
+  expect(short).toMatch(
+    /\[data-game-column\] > \[data-game-fixed\]:has\(\s*\[data-game-board-stage\] \[data-paired-panels\] \.whole\s*\) \{\s*grid-template-rows: max-content minmax\(370px, 1fr\)/
+  );
+});
+
 test('quoridor and word-tile boards size cells from one board container rather than per-cell CSS containers', () => {
   const quoridorCss = readFileSync(
     join(

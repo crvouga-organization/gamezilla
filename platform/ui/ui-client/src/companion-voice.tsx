@@ -3,9 +3,6 @@ import {
   useOptionalVisibilityPort,
   useTimers,
 } from '@platform/clock-client/solid';
-import { asKeyword } from '@platform/keyword-shared/keyword';
-import { createKvState } from '@platform/kv-client/solid';
-import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { defineContext } from '@platform/solid-context-client/define-context';
 import {
   type Accessor,
@@ -24,6 +21,10 @@ import {
   SILENCED_SCOPES,
   type Timer,
 } from './companion-director';
+import {
+  type CompanionSoundPreference,
+  useOptionalCompanionSound,
+} from './theme-context';
 
 export type { CompanionPrompt, CompanionQuery };
 
@@ -44,13 +45,11 @@ export type SpeakingAvatarSpeaker = (
   args: Accessor<SpeakingAvatarSpeechArgs>
 ) => SpeakingAvatarSpeech;
 
-function createPreference(onHydrated?: () => void) {
-  return createKvState<boolean>({
-    key: asKeyword('ui/speaking-avatar-muted'),
-    default: false,
-    codec: booleanKvCodec(asKeyword('ui/value')),
-    ...(onHydrated ? { onHydrated } : {}),
-  });
+function useCompanionPreference(): CompanionSoundPreference {
+  const provided = useOptionalCompanionSound();
+  if (provided) return provided;
+  const [muted, setMuted] = createSignal(false);
+  return { muted, setMuted, silenced: muted, ready: () => true };
 }
 
 type DeliveredLine = {
@@ -60,7 +59,7 @@ type DeliveredLine = {
 };
 
 const CompanionVoiceContext = defineContext<{
-  preference: ReturnType<typeof createPreference>;
+  preference: CompanionSoundPreference;
   speech: SpeakingAvatarSpeech;
   owner: Accessor<object | undefined>;
   busy: Accessor<boolean>;
@@ -176,10 +175,7 @@ function createPlayback(props: CompanionVoiceProps) {
   const clock = useClock();
   const timers = useTimers();
   const visibility = useOptionalVisibilityPort();
-  let ready = false;
-  const [muted, setMuted] = createPreference(() => {
-    ready = true;
-  });
+  const preference = useCompanionPreference();
   const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>(OFF);
   const [delivered, setDelivered] = createSignal<DeliveredLine | null>(null);
   const spot = createCompanionFocus(timers);
@@ -189,9 +185,10 @@ function createPlayback(props: CompanionVoiceProps) {
   const director = new CompanionDirector({
     now: () => clock.now(),
     timers,
-    available: () => !muted() && visibility?.isVisible() !== false,
+    available: () =>
+      !preference.silenced() && visibility?.isVisible() !== false,
     choose: (query, now, preferredText, exactOnly) =>
-      ready
+      preference.ready()
         ? choose(query, now, preferredText, exactOnly)
         : { text: null, pending: true },
     play: (text, about, prompt) => {
@@ -208,11 +205,13 @@ function createPlayback(props: CompanionVoiceProps) {
   });
   trackSpeechDirector(speech, director);
   silenceWhenHidden(visibility, director);
+  createEffect(preference.silenced, (silenced) => {
+    if (silenced) director.silence();
+  });
   return {
     timers,
     visibility,
-    muted,
-    setMuted,
+    preference,
     speech,
     busy,
     line,
@@ -255,7 +254,10 @@ function makeShowHandler(
     ) {
       playback.director.silence();
     }
-    if (!untrack(playback.muted) && playback.visibility?.isVisible() !== false)
+    if (
+      !untrack(playback.preference.silenced) &&
+      playback.visibility?.isVisible() !== false
+    )
       playback.director.show(prompt);
   };
 }
@@ -307,13 +309,7 @@ function createVoiceProviderContext(
     },
   };
   return {
-    preference: [
-      playback.muted,
-      (value) => {
-        playback.setMuted(value);
-        if (value) playback.director.silence();
-      },
-    ],
+    preference: playback.preference,
     speech: playback.speech,
     busy: playback.busy,
     owner,
@@ -346,7 +342,9 @@ export function useCompanionVoice() {
 }
 
 export function useCompanionMuted() {
-  return useCompanionVoice()?.preference ?? createPreference();
+  const { muted, setMuted, silenced } =
+    useCompanionVoice()?.preference ?? useCompanionPreference();
+  return [muted, setMuted, silenced] as const;
 }
 
 export function useCompanionBusy() {

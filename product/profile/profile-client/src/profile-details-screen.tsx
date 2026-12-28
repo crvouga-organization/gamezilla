@@ -10,6 +10,7 @@ import {
   type ProfileDetailsDraft,
   ProfileDetailsScreenView,
 } from './profile-details-screen-view';
+import { useLeaveProfileEditor } from './use-leave-profile-editor';
 import {
   useOwnPrivacySettings,
   useOwnProfileDetails,
@@ -129,17 +130,19 @@ export function ProfileDetailsEditor(props: {
 }): JSX.Element {
   const state = useProfileDetailsDraft(() => props.geolocation);
   const router = useRouter();
-  const { settings } = useOwnPrivacySettings();
+  const leave = useLeaveProfileEditor();
+  const privacy = useOwnPrivacySettings();
   return (
     <ProfileDetailsScreenView
       draft={state.draft()}
       geolocationSupported={props.geolocation !== undefined}
-      loading={state.isLoading()}
-      privacy={settings()}
+      loading={state.isLoading() || privacy.isLoading()}
+      privacy={privacy.isLoading() ? undefined : privacy.settings()}
       onOpenPrivacy={() => router.push('/profile/social-privacy')}
       onPatch={state.patch}
       onCaptureLocation={state.capture}
       onSave={state.save}
+      onCancel={leave}
     />
   );
 }

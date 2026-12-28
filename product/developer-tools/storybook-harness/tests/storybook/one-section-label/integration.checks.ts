@@ -9,7 +9,7 @@ const LABELS = [
   { story: 'screens-profile-dashboard--populated', name: 'Match stats' },
   { story: 'screens-space-home--host-choosing', name: 'Play now' },
   { story: 'screens-space-home--host-choosing', name: 'Games' },
-  { story: 'screens-matchmaking-home--find-opponent', name: 'Your ratings' },
+  { story: 'screens-matchmaking-home--ratings', name: 'Your ratings' },
   { story: 'screens-puzzle-packs-home--populated', name: 'Packs' },
 ] as const;
 
@@ -28,7 +28,7 @@ async function labelLook(
     'data-story-ready',
     'true'
   );
-  const label = page.getByRole('heading', { name }).first();
+  const label = page.getByRole('heading', { name, exact: true });
   await expect(label).toBeVisible();
   return label.evaluate((element) => {
     const style = getComputedStyle(element);

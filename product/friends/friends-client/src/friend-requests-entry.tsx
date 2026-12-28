@@ -7,9 +7,9 @@ import {
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import {
-  REQUESTS_SHOWN,
+  FriendRequestRows,
   useIncomingRequestRows,
 } from './friend-requests-aside';
 import { NoFriendRequests } from './no-friend-requests';
@@ -28,10 +28,24 @@ export function FriendRequestsEntryView(props: {
   /** One asker's row. */
   readonly request: (userId: string) => JSX.Element;
 }): JSX.Element {
+  return (
+    <Show when={props.incomingIds.length > 0} fallback={<NoFriendRequests />}>
+      <WaitingRequests
+        incomingIds={props.incomingIds}
+        request={props.request}
+      />
+    </Show>
+  );
+}
+
+function WaitingRequests(props: {
+  readonly incomingIds: readonly string[];
+  readonly request: (userId: string) => JSX.Element;
+}): JSX.Element {
   const [open, setOpen] = createSignal(false);
   const count = (): number => props.incomingIds.length;
   return (
-    <Show when={count() > 0} fallback={<NoFriendRequests />}>
+    <>
       <Collection scope="sequence">
         <Entry
           behavior="open"
@@ -49,12 +63,13 @@ export function FriendRequestsEntryView(props: {
         title={<Trans>Friend requests</Trans>}
       >
         <Collection scope="sequence">
-          <For each={props.incomingIds.slice(0, REQUESTS_SHOWN)}>
-            {(userId) => props.request(userId)}
-          </For>
+          <FriendRequestRows
+            incomingIds={props.incomingIds}
+            request={props.request}
+          />
         </Collection>
       </Surface>
-    </Show>
+    </>
   );
 }
 

@@ -11,7 +11,7 @@ import {
   type SpaceRecord,
 } from '@product/ui-records-client/history';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 
 export type SpaceActivityFilter = 'all' | 'people' | 'games';
 
@@ -26,23 +26,42 @@ export type SpaceActivitySheetViewProps = {
   readonly onClose: () => void;
 };
 
-type SpaceActivityTimelineProps = {
-  readonly days: readonly SpaceActivityDay[];
-  readonly earlier: number;
-  readonly onShowEarlier: () => void;
-};
+type SpaceActivityTimelineProps = Pick<
+  SpaceActivitySheetViewProps,
+  'filter' | 'days' | 'earlier' | 'onShowEarlier'
+>;
 
 function SpaceActivityTimeline(props: SpaceActivityTimelineProps): JSX.Element {
   const { t } = useLingui();
+  const words = createMemo(() => {
+    if (props.filter === 'games')
+      return {
+        label: t`Game activity`,
+        title: t`No game activity yet`,
+        body: t`Game choices, moves and results show up here.`,
+      };
+    if (props.filter === 'people')
+      return {
+        label: t`People and space changes`,
+        title: t`No updates about people yet`,
+        body: t`You’ll see when people join or leave this space.`,
+      };
+    return {
+      label: t`Everything that has happened in this space`,
+      title: t`Nothing here yet`,
+      body: t`What happens in this space shows up here.`,
+    };
+  });
   return (
     <Show
       when={props.days.length > 0}
       fallback={
         <Empty
           scope="section"
+          announce
           subject="history"
-          title={<Trans>Nothing here yet</Trans>}
-          body={<Trans>What happens in this space shows up here.</Trans>}
+          title={words().title}
+          body={words().body}
         />
       }
     >
@@ -50,7 +69,7 @@ function SpaceActivityTimeline(props: SpaceActivityTimelineProps): JSX.Element {
         <History
           source="space"
           days={props.days}
-          label={t`Everything that has happened in this space`}
+          label={words().label}
           testId={Handles.spaceActivityList}
         />
         <Show when={props.earlier > 0}>
@@ -81,7 +100,7 @@ export function SpaceActivitySheetView(
     >
       <Topics<SpaceActivityFilter>
         purpose="sections"
-        label={t`Show`}
+        label={t`Filter space activity`}
         testId={Handles.spaceActivityFilters}
         topics={[
           { value: 'all', label: t`All` },
@@ -91,9 +110,10 @@ export function SpaceActivitySheetView(
         current={props.filter}
         choose={props.onFilter}
       >
-        {() => (
+        {(filter) => (
           <Section purpose="members">
             <SpaceActivityTimeline
+              filter={filter}
               days={props.days}
               earlier={props.earlier}
               onShowEarlier={props.onShowEarlier}

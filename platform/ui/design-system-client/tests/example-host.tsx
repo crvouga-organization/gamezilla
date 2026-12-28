@@ -23,7 +23,7 @@ export function ExampleHost(props: {
   return (
     <DesignSystemProvider
       colorScheme={props.globals['theme'] === 'light' ? 'light' : 'dark'}
-      reducedMotion={storyReducedMotion(props.globals)}
+      reducedMotion={storyReducedMotion(props.globals) ? true : undefined}
       transparent={props.scope === 'component'}
       audio={props.audio}
     >

@@ -39,18 +39,20 @@ export function SpaceUnreachableScreenView(
         testId={Handles.spaceUnreachable}
       >
         <Action
-          scope="turn"
-          purpose="alternative"
-          label={<Trans>Back to Spaces</Trans>}
-          run={() => props.onBackToSpaces()}
-          dataSet={{ testid: Handles.spaceUnreachableBack }}
-        />
-        <Action
           purpose="primary"
           scope="turn"
+          cue="retry"
           label={<Trans>Try again</Trans>}
           run={() => props.onRetry()}
           dataSet={{ testid: Handles.spaceUnreachableRetry }}
+        />
+        <Action
+          scope="turn"
+          purpose="alternative"
+          cue="back"
+          label={<Trans>Back to Spaces</Trans>}
+          run={() => props.onBackToSpaces()}
+          dataSet={{ testid: Handles.spaceUnreachableBack }}
         />
       </Recovery>
     </Page>

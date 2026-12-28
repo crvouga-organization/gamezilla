@@ -16,7 +16,7 @@ function AddressCaption(props: {
     <Show
       when={props.identity.isPrivateEmail && !props.identity.emailForwarding}
       fallback={
-        <Narrative purpose="recordName">
+        <Narrative purpose="name">
           <Show
             when={props.identity.isPrivateEmail}
             fallback={<>{props.identity.email ?? ''}</>}

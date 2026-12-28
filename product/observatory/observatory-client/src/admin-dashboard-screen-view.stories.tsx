@@ -117,7 +117,7 @@ export const Dashboard: Story = {
     const canvas = within(canvasElement);
     const reports = await canvas.findByText('No open reports');
     await expect(reports).toBeVisible();
-    const online = await canvas.findByText(/^8 online now/);
+    const online = await canvas.findByText(/^8 people online now/);
     await expect(online).toBeVisible();
   },
 };

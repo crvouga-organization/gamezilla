@@ -122,6 +122,78 @@ export function GamesArt(
   return <NavArt {...props} src={videoGameImage} />;
 }
 
+function PlayingPiece(props: { x: number; color: string; shade: string }) {
+  return (
+    <g transform={`translate(${props.x} 94)`}>
+      <ellipse rx="19" ry="7" fill="var(--ui-color-shadow-soft)" />
+      <path fill={props.shade} d="M-16-8v5a16 6 0 0 0 32 0v-5z" />
+      <path
+        fill={props.color}
+        d="M-6-26c0 11-10 12-10 18a16 6 0 0 0 32 0c0-6-10-7-10-18z"
+      />
+      <circle cy="-31" r="12" fill={props.shade} />
+      <circle cy="-33" r="11" fill={props.color} />
+      <circle
+        cx="-4"
+        cy="-37"
+        r="3"
+        fill="var(--ui-color-on-primary)"
+        opacity=".75"
+      />
+    </g>
+  );
+}
+
+/** The opening and loaded directories share one illustration and its reserved space. */
+export function GameTableArt(
+  props: Pick<IconProps, 'size' | 'dataSet'>
+): JSX.Element {
+  return (
+    <>
+      <svg data-game-table="" aria-hidden="true" viewBox="0 0 264 164">
+        <path
+          fill="var(--ui-color-primary-lip)"
+          d="m12 90 120-54 120 54v8l-120 54L12 98z"
+        />
+        <g transform="matrix(30 13.5 -30 13.5 132 36)">
+          <path fill="var(--ui-color-primary-face)" d="M0 0h4v4H0z" />
+          <path
+            fill="var(--ui-color-on-primary)"
+            opacity=".45"
+            d="M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM3 1h1v1H3zM0 2h1v1H0zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3z"
+          />
+        </g>
+        <ellipse
+          cx="132"
+          cy="94"
+          rx="43"
+          ry="10"
+          fill="var(--ui-color-shadow-inner)"
+        />
+        <g fill="var(--ui-color-avatar-top)">
+          <path d="M66 12q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12M225 29q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" />
+          <circle cx="192" cy="19" r="3" />
+        </g>
+        <g fill="var(--ui-color-path-blue)">
+          <circle cx="35" cy="55" r="3" />
+          <path d="M204 9q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8" />
+        </g>
+        <PlayingPiece
+          x={70}
+          color="var(--ui-color-path-red)"
+          shade="var(--ui-color-coral-lip)"
+        />
+        <PlayingPiece
+          x={194}
+          color="var(--ui-color-path-green)"
+          shade="var(--ui-color-mint-lip)"
+        />
+      </svg>
+      <GamesArt {...props} />
+    </>
+  );
+}
+
 /** Decorative robot illustration for bot avatars and automation states. */
 export function AutomationArt(
   props: Pick<IconProps, 'size' | 'dataSet'>

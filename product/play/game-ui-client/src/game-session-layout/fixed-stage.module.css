@@ -211,11 +211,6 @@
       margin-inline-start: auto;
     }
   }
-  .fixed:has([data-game-players])
-    [data-game-board-stage]:not([data-board-workspace])
-    [data-game-board-content] {
-    margin-block: 0 auto;
-  }
   .information > .status {
     min-block-size: var(--ui-space-10);
     &[data-has-result] {
@@ -347,9 +342,14 @@
   }
   .fixed[data-puzzle-attempt] > .commands {
     block-size: min(7rem, 42cqb);
+    [data-screen="puzzle-stage"] & {
+      block-size: auto;
+    }
   }
   .fixed[data-puzzle-attempt] > .companion:has([data-has-heading="true"]) {
-    block-size: 7.5rem;
+    block-size: 10rem;
+    max-block-size: 100%;
+    overflow: auto;
     & [data-component="SpeakingAvatar"] {
       --speech-lines: 2;
       --speech-heading: 4rem;
@@ -476,17 +476,24 @@
     > .fixed[data-game-replay]
     > .companion {
     padding-inline-end: calc(var(--ui-space-12) + var(--ui-space-2));
+    @container game-column (width < 550px) {
+      &:has([data-companion-figures]) {
+        padding-inline-end: var(--ui-space-1);
+      }
+    }
   }
 }
 
-@container game-column (width < 880px) and (aspect-ratio > 0.58) {
+@container game-column (width < 880px) and (aspect-ratio > 0.58) and (
+  (width < 550px) or (height >= 440px)
+) {
   [data-game-column]:has(
       > .fixed > [data-game-slot="companion"],
       > .fixed[data-puzzle-attempt],
       > .fixed[data-seats-3plus="true"],
       > .fixed [data-component="GamePlayerRail"][data-seats-3plus="true"]
     )
-    > [data-game-heading]:first-child {
+    > [data-game-heading]:first-child:not(:has([data-board-menu])) {
     position: absolute;
     width: 1px;
     height: 1px;

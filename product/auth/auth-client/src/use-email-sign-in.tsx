@@ -56,6 +56,7 @@ function useLinkRequests(args: {
       pendingLink: args.pendingLink(),
     });
   const request = useOperation({
+    inlineError: true,
     get labels() {
       return {
         idle: t`Email me a link`,

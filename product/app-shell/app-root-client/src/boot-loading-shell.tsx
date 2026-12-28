@@ -1,6 +1,6 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
-import { Handles } from '@product/test-ids-shared/handles';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 
 import type { JSX } from '@solidjs/web';
 

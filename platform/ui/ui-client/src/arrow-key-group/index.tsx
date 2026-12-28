@@ -53,6 +53,7 @@ export function ArrowKeyGroup(props: ArrowKeyGroupProps): JSX.Element {
       aria-label={props['aria-label']}
       onKeyDown={onKeyDown}
       data-testid={props.testId}
+      data-arrow-key-group
       data-component={componentId('ArrowKeyGroup')}
     >
       {props.children}

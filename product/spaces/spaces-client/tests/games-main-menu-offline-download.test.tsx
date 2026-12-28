@@ -33,7 +33,9 @@ test('an offline game module download failure stays inside the space and returns
   expect(screen.queryByTestId('root-crash')).toBeNull();
   expect(screen.getByTestId(Handles.spaceClose)).toBeTruthy();
 
+  mounted.cues.length = 0;
   fireEvent.click(screen.getByRole('button', { name: 'Back to games' }));
+  expect(mounted.cues).toEqual(['back']);
   await waitFor(() =>
     expect(screen.getByTestId(Handles.gameMenu(GAME_ID))).toBeTruthy()
   );
@@ -63,7 +65,9 @@ test('retrying an offline module import failure opens the game once connected wi
 
   fail = false;
   mounted.setOriginPhase('available');
+  mounted.cues.length = 0;
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(mounted.cues).toEqual(['retry']);
 
   await waitFor(() => expect(screen.getByTestId('game-ready')).toBeTruthy());
   expect(mounted.outerErrors).toEqual([]);

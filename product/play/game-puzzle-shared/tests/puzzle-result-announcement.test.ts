@@ -34,6 +34,16 @@ describe("what someone listening hears of a puzzle's results, in any game", () =
     ).toEqual([{ kind: 'solved' }]);
   });
 
+  test('a known miss is heard before the rating arrives', () => {
+    expect(
+      puzzleResultAnnouncement({
+        status: 'solved',
+        failed: true,
+        completion: null,
+      })
+    ).toEqual([{ kind: 'finished' }, { kind: 'failed' }]);
+  });
+
   test('the shown solution and a skip are heard too', () => {
     expect(
       puzzleResultAnnouncement({ status: 'revealed', completion: null })

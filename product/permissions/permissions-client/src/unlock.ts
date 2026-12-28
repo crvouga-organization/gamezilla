@@ -9,7 +9,7 @@ export type Unlock = {
 
 export function useUnlock(): Unlock {
   const target = useUnlockTarget();
-  const run = useUnlockRun();
+  const run = useUnlockRun(target);
   return {
     label: (decision) => unlockCtaLabel(target(decision)),
     run,

@@ -256,29 +256,51 @@ for (const [width, height] of [
   });
 }
 
-test('storybook integration: phone review keeps the report beside the expandable message', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const observer = await observeBoard(
+for (const [width, height] of [
+  [352, 640],
+  [359, 640],
+  [390, 844],
+  [568, 320],
+  [599, 360],
+] as const) {
+  test(`storybook integration: phone review keeps the report beside the message at ${width}x${height}`, async ({
     page,
-    'screens-history-review--reviewed-move',
-    '[data-game-board-content]'
-  );
-  const message = page.getByRole('button', { name: 'Show the whole message' });
-  const report = page.getByTestId('companion-review-open');
-  await expect(message).toBeInViewport({ ratio: 1 });
-  await expect(report).toBeInViewport({ ratio: 1 });
-  const bubble = await message.boundingBox();
-  const action = await report.boundingBox();
-  if (!bubble || !action) throw new Error('Missing review controls');
-  expect(bubble.x + bubble.width).toBeLessThanOrEqual(action.x);
-  await report.press('Enter');
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(report).toBeVisible();
-  await expectStable(page, observer);
-});
+  }) => {
+    await page.setViewportSize({ width, height });
+    const observer = await observeBoard(
+      page,
+      'screens-history-review--reviewed-move',
+      '[data-game-board-content]'
+    );
+    const toggle = page.getByRole('button', {
+      name: 'Show the whole message',
+    });
+    const message =
+      width < height ? page.getByText(/^That builds along/) : toggle;
+    const panel = page.locator('[data-game-slot="companion"]');
+    await expect(
+      panel.locator('[data-component="SpeechBubble"]')
+    ).toBeInViewport({ ratio: 1 });
+    if (width < height) {
+      await expect(toggle).toHaveCount(0);
+      expect(
+        await message.evaluate((text) => text.scrollHeight <= text.clientHeight)
+      ).toBe(true);
+    }
+    const report = page.getByTestId('companion-review-open');
+    await expect(message).toBeInViewport({ ratio: 1 });
+    await expect(report).toBeInViewport({ ratio: 1 });
+    const bubble = await message.boundingBox();
+    const action = await report.boundingBox();
+    if (!bubble || !action) throw new Error('Missing review controls');
+    expect(bubble.x + bubble.width).toBeLessThanOrEqual(action.x);
+    await report.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(report).toBeVisible();
+    await expectStable(page, observer);
+  });
+}
 
 test('storybook integration: short lesson keeps hinted moves tappable', async ({
   page,

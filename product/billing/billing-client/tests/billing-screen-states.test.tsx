@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, mock, test } from 'bun:test';
 import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -27,6 +27,7 @@ import {
   screen,
   waitFor,
 } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { DAY, inputFor, NOW, PERIOD_END, row } from './billing-matrix';
 
 const GRACE_MS = 7 * DAY;
@@ -38,18 +39,19 @@ const NO_ACTIONS: BillingActions = {
   checkAgain: () => undefined,
 };
 
-function renderView(view: BillingView, actions: BillingActions = NO_ACTIONS) {
+function renderView(
+  view: BillingView | (() => BillingView),
+  actions: BillingActions = NO_ACTIONS,
+  viewport = { width: 1024, height: 768 }
+) {
   const harness = createHarnessClock();
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   return render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <TaskContext
-          scope="conversation"
-          viewport={{ width: 1024, height: 768 }}
-        >
+        <TaskContext scope="conversation" viewport={viewport}>
           <BillingScreenView
-            view={view}
+            view={typeof view === 'function' ? view() : view}
             offer={PLUS_MEMBERSHIP_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
@@ -68,6 +70,20 @@ function account(patch: Partial<BillingViewInput>): BillingViewInput {
 function statusText(): string {
   return screen.getByTestId(Handles.billingStatus).textContent ?? '';
 }
+
+const PHONE = { width: 390, height: 844 };
+
+test('the offline warning stays with the disabled checkout on a phone', () => {
+  renderView(buildBillingView(account({ online: false })), NO_ACTIONS, PHONE);
+  const notice = screen.getByTestId(Handles.billingNotice);
+  const subscribe = screen.getByTestId(Handles.billingSubscribe);
+  expect(subscribe).toBeDisabled();
+  expect(notice.getAttribute('data-tone')).toBe('warning');
+  expect(subscribe.closest('[data-component="Card"]')?.contains(notice)).toBe(
+    true
+  );
+  cleanup();
+});
 
 describe('billing screen: before the membership is known', () => {
   // regression: billing-free-plan-flash-before-membership-loads
@@ -103,6 +119,65 @@ describe('billing screen: before the membership is known', () => {
   });
 });
 
+function expectCheckBeforeCheckout(): void {
+  const check = screen.getByTestId(Handles.billingCheckAgain);
+  const subscribe = screen.getByTestId(Handles.billingSubscribe);
+  const plan = subscribe.closest('[data-component="Card"]');
+  expect(plan?.contains(check)).toBe(true);
+  expect(plan?.contains(screen.getByTestId(Handles.billingNotice))).toBe(true);
+  expect(
+    check.compareDocumentPosition(subscribe) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+}
+
+test('an offline checkout return keeps the warning until checking is possible again', () => {
+  const [online, setOnline] = createSignal(false);
+  const [returnedAt, setReturnedAt] = createSignal(NOW);
+  const checkAgain = mock(() => setReturnedAt(NOW));
+  const view = () =>
+    buildBillingView(
+      account({ online: online(), checkoutReturnedAtMs: returnedAt() })
+    );
+  renderView(
+    view,
+    { ...NO_ACTIONS, checkAgain, restore: async () => undefined },
+    PHONE
+  );
+  try {
+    expect(view().notice).toBe('confirming');
+    expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    expect(screen.queryByTestId(Handles.billingCheckAgain)).toBeNull();
+    setReturnedAt(NOW - CHECKOUT_CONFIRMING_MS);
+    flush();
+    expect(view().notice).toBe('unconfirmed');
+    expect(view().checkAgain).toBe(false);
+    expect(view().askProvider).toBe(false);
+    expect(statusText()).toBe('Payment not confirmed yet');
+    const notice = screen.getByTestId(Handles.billingNotice);
+    expect(notice.getAttribute('data-tone')).toBe('warning');
+    expect(notice).toHaveTextContent('may have gone through');
+    expect(notice).toHaveTextContent('Reconnect to check before paying again');
+    expect(screen.queryByTestId(Handles.billingCheckAgain)).toBeNull();
+    expect(screen.getByTestId(Handles.billingSubscribe)).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Restore purchases' })
+    ).toBeDisabled();
+    expect(checkAgain).not.toHaveBeenCalled();
+    setOnline(true);
+    flush();
+    expect(view().askProvider).toBe(true);
+    expectCheckBeforeCheckout();
+    expect(screen.getByTestId(Handles.billingSubscribe)).toBeEnabled();
+    screen.getByTestId(Handles.billingCheckAgain).click();
+    flush();
+    expect(checkAgain).toHaveBeenCalledTimes(1);
+    expect(view().notice).toBe('confirming');
+    expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
+  } finally {
+    cleanup();
+  }
+});
+
 describe('billing screen: back from paying at checkout', () => {
   test('before the membership shows, the payment is being confirmed and no second checkout is offered', () => {
     const view = buildBillingView(account({ checkoutReturnedAtMs: NOW }));
@@ -129,11 +204,11 @@ describe('billing screen: back from paying at checkout', () => {
     expect(view.notice).toBe('unconfirmed');
     expect(view.checkAgain).toBe(true);
     expect(view.primary).toBe('subscribe');
-    renderView(view);
+    renderView(view, NO_ACTIONS, PHONE);
     expect(screen.getByTestId(Handles.billingNotice).textContent).toContain(
       'Check again before paying again'
     );
-    expect(screen.getByTestId(Handles.billingCheckAgain)).toBeTruthy();
+    expectCheckBeforeCheckout();
     cleanup();
   });
 
@@ -198,6 +273,26 @@ describe('billing screen: welcome to Plus', () => {
     cleanup();
   });
 });
+
+test.each([
+  ['trialing', false, 'Free trial · end date unavailable'],
+  ['active', false, 'Active · renewal date unavailable'],
+  ['active', true, 'Canceled · end date unavailable'],
+] as const)(
+  'missing membership date for %s, canceling=%s',
+  (status, cancel, words) => {
+    renderView(
+      buildBillingView(
+        account({
+          row: { ...row(status, cancel), current_period_end: null },
+        })
+      )
+    );
+    const shown = statusText();
+    cleanup();
+    expect(shown).toBe(words);
+  }
+);
 
 describe('billing screen: the free trial', () => {
   // regression: billing-trial-days-left-plural

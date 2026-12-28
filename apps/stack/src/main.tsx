@@ -14,7 +14,10 @@ import {
   type ColdSpacesIntent,
   ColdSpacesShell,
   type ColdSpacesShellProps,
+  coldActionTarget,
+  coldFocusTarget,
   deferredModule,
+  prepareColdAction,
 } from '@product/app-root-client/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
 import {
@@ -102,22 +105,30 @@ function createAfterRevealLoader() {
   return { flush: requestFlush, deferUiAgent, dispose };
 }
 
-function replayColdAction(selector: string): () => void {
+function replayColdAction(
+  intent: ColdSpacesIntent | null,
+  target: string
+): () => void {
   const find = (): HTMLElement | null =>
-    document.querySelector<HTMLElement>(selector);
+    document.querySelector<HTMLElement>(`[data-testid="${target}"]`);
   const cold = find();
+  const replay = prepareColdAction(intent, cold);
   return () =>
-    replayOnReplacement(cold, {
-      find,
-      watch: (changed) => {
-        const observer = new MutationObserver(changed);
-        observer.observe(document.body, { childList: true, subtree: true });
-        return () => observer.disconnect();
+    replayOnReplacement(
+      cold,
+      {
+        find,
+        watch: (changed) => {
+          const observer = new MutationObserver(changed);
+          observer.observe(document.body, { childList: true, subtree: true });
+          return () => observer.disconnect();
+        },
+        after: (ms, run) => {
+          wallTimers.setTimeout(run, ms);
+        },
       },
-      after: (ms, run) => {
-        wallTimers.setTimeout(run, ms);
-      },
-    });
+      replay
+    );
 }
 
 type FullRuntimeSlot = {
@@ -138,21 +149,6 @@ function dispatchPrefetchNow(): void {
   );
 }
 
-function coldIntentSelectors(
-  intent: ColdSpacesIntent | null
-): readonly string[] {
-  switch (intent?.kind) {
-    case 'start-space':
-      return ['[data-testid="space-start"]'];
-    case 'account-menu':
-      return ['[data-testid="status-current-user"]'];
-    case 'discover':
-      return ['[data-testid="spaces-list-ready"] [role="tab"]:nth-of-type(2)'];
-    default:
-      return [];
-  }
-}
-
 type FullRuntimeArgs = {
   readonly frame: ColdSpacesShellProps['frame'];
   readonly contact: ServerContact;
@@ -165,10 +161,15 @@ function inLaterTurn(run: () => void): void {
 
 function beginColdIntent(intent: ColdSpacesIntent): () => void {
   if (intent.kind === 'tab') window.history.pushState(null, '', intent.href);
-  const actions = coldIntentSelectors(intent).map(replayColdAction);
-  return () => {
-    for (const act of actions) act();
-  };
+  const target = coldActionTarget(intent);
+  return target === undefined
+    ? () => undefined
+    : replayColdAction(intent, target);
+}
+
+function beginColdFocus(): (() => void) | undefined {
+  const target = coldFocusTarget(document);
+  return target === undefined ? undefined : replayColdAction(null, target);
 }
 
 function reportCrash(error: unknown): void {
@@ -190,6 +191,7 @@ function useFullRuntime(
       mod.prepareFullBrowserRuntime(http, args.frame, args.contact.allowed),
     finishLoading: (mod) => mod.loadAppAhead(),
     beginIntent: beginColdIntent,
+    beginFocus: beginColdFocus,
     pressReleased: press.released,
     show: (mod) => args.onLoaded({ component: mod.FullBrowserApp }),
     shown: (acted) => {

@@ -1,3 +1,4 @@
+import { Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
 import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -36,6 +37,9 @@ type Story = StoryObj<typeof meta>;
 
 /** The saved avatar, unchanged: Save waits for an edit. */
 export const Pristine: Story = {};
+
+/** Change avatar on Profile opens the editor directly. */
+export const ProfileShortcut: Story = { args: { fromProfile: true } };
 
 /** The saved avatar is still reading: a placeholder holds the preview's place. */
 export const Loading: Story = { args: { status: 'loading' } };
@@ -90,10 +94,11 @@ export const ConfirmDiscard: Story = {
   },
 };
 
-/** A refused avatar change is told under the preview. */
+/** A refused avatar change appears in the page alerts. */
 export const RefusedChange: Story = {
   render: (args) => (
     <AvatarEditorScreenView
+      fromProfile={args.fromProfile}
       status={args.status}
       draft={args.draft}
       seedFallback={args.seedFallback}
@@ -107,16 +112,18 @@ export const RefusedChange: Story = {
       onKeepEditing={args.onKeepEditing}
       onSave={args.onSave}
       notice={
-        <RefusedChangeCard
-          refusal={{
-            mutationId: '3b9f0c2e-0000-4000-8000-000000000002',
-            mutationName: 'patchAvatar',
-            code: 'FORBIDDEN',
-            message: 'Forbidden',
-            meta: null,
-          }}
-          onDismiss={() => undefined}
-        />
+        <Alerts scope="page" lifetime="event">
+          <RefusedChangeCard
+            refusal={{
+              mutationId: '3b9f0c2e-0000-4000-8000-000000000002',
+              mutationName: 'patchAvatar',
+              code: 'FORBIDDEN',
+              message: 'Forbidden',
+              meta: null,
+            }}
+            onDismiss={() => undefined}
+          />
+        </Alerts>
       }
     />
   ),

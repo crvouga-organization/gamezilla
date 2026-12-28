@@ -133,6 +133,21 @@ export const OneOnline: Story = {
   },
 };
 
+const avery = onlineEntry(9, 'Avery', { place: 'sign-in-methods' });
+
+/** One person on two devices has a separate watch action for each place. */
+export const MultipleDevices: Story = {
+  args: {
+    entries: [
+      avery,
+      onlineEntry(10, avery.username, {
+        accountId: avery.accountId,
+        place: 'settings',
+      }),
+    ],
+  },
+};
+
 /** Who is online now is still being read. */
 export const Loading: Story = { args: { loading: true, entries: undefined } };
 

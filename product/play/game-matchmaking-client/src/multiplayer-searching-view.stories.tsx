@@ -168,9 +168,9 @@ export const WhileYouWait: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByTestId('multiplayer-while-waiting')
-    );
+    const offer = await canvas.findByRole('button', { name: 'Try 10+0' });
+    await expect(offer).toHaveAttribute('aria-haspopup', 'dialog');
+    await userEvent.click(offer);
     const sheet = within(
       await within(canvasElement.ownerDocument.body).findByRole('dialog')
     );

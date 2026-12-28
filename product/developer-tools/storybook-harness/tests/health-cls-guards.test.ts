@@ -135,11 +135,15 @@ test('phone horizontal GameMoveList takes leading earlier-moves out of flex flow
   const css = readPkgCss(
     '../../../play/game-ui-client/src/game-move-list/game-move-list.module.css'
   );
-  const strip = css
-    .split(
-      '[data-game-fixed="true"] [data-game-slot="history"] .list[data-layout="table"] {'
-    )[1]
+  const compact = css
+    .split('@container stage-strip (height < 7rem) {')[1]
     ?.split('\n}')[0];
+  const strip = compact
+    ?.split(
+      /\[data-game-fixed="true"\]\s+\[data-game-slot="history"\]\s+\.list\[data-layout="table"\]\s*\{/
+    )[1]
+    ?.split('\n  }')[0];
+  expect(strip).toContain('flex-direction: row;');
   expect(strip).toMatch(
     /& > :not\(\.turns,\s*\.heading\)\s*\{[^}]*position:\s*absolute;[^}]*clip-path:\s*inset\(50%\);/s
   );

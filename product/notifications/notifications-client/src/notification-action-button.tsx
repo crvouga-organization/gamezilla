@@ -11,6 +11,8 @@ import type {
 } from '@product/notifications-shared/notification-action';
 
 import type { JSX } from '@solidjs/web';
+import { useContext } from 'solid-js';
+import { InboxCards } from './inbox-card-display';
 import { inboxChoiceFailure } from './inbox-choice-failure';
 import { useInboxChoiceFailureText } from './inbox-choice-failure-notice';
 import { notificationOutcome } from './notification-outcome';
@@ -42,6 +44,7 @@ export function NotificationActionButton(
   props: NotificationActionButtonProps
 ): JSX.Element {
   const { t } = useLingui();
+  const inbox = useContext(InboxCards);
   const failureText = useInboxChoiceFailureText();
   const mutation: Operation = useOperation({
     operation: () =>
@@ -65,9 +68,18 @@ export function NotificationActionButton(
     },
   });
 
+  const name = () => {
+    const label = props.action.label;
+    const display = inbox?.();
+    if (!display || mutation.phase() === 'loading') return undefined;
+    if ((display.answers.get(label)?.length ?? 0) < 2) return undefined;
+    const target = display.cards.get(props.interaction.id)?.target;
+    return target && t`${label} — ${target}`;
+  };
   return (
     <Action
       scope="item"
+      name={name()}
       purpose={props.emphasis === 'primary' ? 'primary' : 'alternative'}
       operation={mutation}
       dataSet={

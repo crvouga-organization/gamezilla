@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
+import {
+  ClockProvider,
+  type VisibilityPort,
+} from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { useOptionalHaptics } from '@platform/device-client/solid';
 import { createRecordingHaptics } from '@platform/device-shared/haptics';
@@ -10,6 +13,7 @@ import { recordAudioPlayback } from '@platform/sounds-shared/recording-audio-pla
 import { soundUrlsForEvent } from '@platform/sounds-shared/sound-evidence';
 import { perceptualVolumeGain } from '@platform/sounds-shared/volume-curve';
 import { BottomTabBar } from '@platform/ui-client/bottom-tab-bar';
+import { Button } from '@platform/ui-client/button';
 import { HouseIcon, SearchIcon } from '@platform/ui-client/icons';
 import { MenuSection } from '@platform/ui-client/menu-section';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
@@ -19,6 +23,7 @@ import { Options } from '@platform/ui-semantic-client/semantic-collection';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
+import { DeviceFeedback } from '../src/application-host-runtime';
 import { usePreferenceTasks } from '../src/design-system-commands';
 import { DesignSystemProvider } from '../src/design-system-provider';
 import { useHapticsControlState } from '../src/haptics-preference';
@@ -48,13 +53,20 @@ function Controls(): JSX.Element {
 
 function mountDesignSystem(
   content: () => JSX.Element = Controls,
-  options: { readonly reducedMotion?: boolean } = {}
+  options: {
+    readonly reducedMotion?: boolean;
+    readonly visibility?: VisibilityPort;
+  } = {}
 ) {
   const audio = recordAudioPlayback(createInMemoryAudioPlaybackPort());
   const haptics = createRecordingHaptics();
   const { clock, timers } = createHarnessClock();
   renderWithI18n(() => (
-    <ClockProvider clock={clock} timers={timers}>
+    <ClockProvider
+      clock={clock}
+      timers={timers}
+      visibility={options.visibility}
+    >
       <DesignSystemProvider
         audio={audio}
         haptics={haptics}
@@ -343,6 +355,67 @@ describe('DesignSystemProvider controls', () => {
     const updatedText = screen.getByText('70%');
     expect(updatedText.parentElement).toBe(slot);
     expect(updatedText).not.toBe(initialText);
+  });
+});
+
+describe('Device feedback availability', () => {
+  test('hidden controls and child gameplay stay quiet until a new foreground gesture', async () => {
+    let visible = false;
+    const listeners = new Set<() => void>();
+    const visibility: VisibilityPort = {
+      isVisible: () => visible,
+      subscribe: (notify) => {
+        listeners.add(notify);
+        return () => listeners.delete(notify);
+      },
+    };
+    function Actions() {
+      const child = useOptionalHaptics();
+      return (
+        <>
+          <Button title="Act" onClick={() => undefined} />
+          <button type="button" onClick={child.heavy}>
+            Move
+          </button>
+        </>
+      );
+    }
+    const { haptics, audio, clock } = mountDesignSystem(Actions, {
+      visibility,
+    });
+    const gesture = async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Act' }));
+      await settle();
+      fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+    };
+    await gesture();
+    visible = true;
+    for (const notify of listeners) notify();
+    await settle();
+    expect(haptics.calls).toEqual([]);
+    expect(audio.playedSources()).toEqual([]);
+    clock.advance(400);
+    await gesture();
+    expect(haptics.calls).toEqual(['medium', 'heavy']);
+    expect(audio.playedSources()).toHaveLength(1);
+  });
+
+  test('the app can deliver a button pulse with no audio device', async () => {
+    const { clock, timers } = createHarnessClock();
+    const haptics = createRecordingHaptics();
+    renderWithI18n(() => (
+      <ClockProvider clock={clock} timers={timers}>
+        <DeviceFeedback opening={() => false} haptics={haptics}>
+          <Button title="Act" onClick={() => undefined} />
+        </DeviceFeedback>
+      </ClockProvider>
+    ));
+    flush();
+    await import('../src/device-feedback-runtime');
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Act' }));
+    await settle();
+    expect(haptics.calls).toEqual(['medium']);
   });
 });
 

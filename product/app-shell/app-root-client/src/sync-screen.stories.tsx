@@ -63,7 +63,25 @@ export const RefusedChanges: Story = {
     await waitFor(async () => {
       const cards = page.getAllByTestId(Handles.refusedChange);
       await expect(cards).toHaveLength(2);
-      for (const card of cards) await expect(card).toBeVisible();
+      await expect(page.getByTestId('sync-summary')).toHaveTextContent(
+        '2 changes weren’t saved'
+      );
+      await expect(
+        page.getByText('Some details weren’t accepted')
+      ).toBeVisible();
+      await expect(page.getByText('Permission needed')).toBeVisible();
+      await expect(
+        page.getByRole('button', {
+          name: 'Dismiss “Some details weren’t accepted”',
+        })
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Dismiss “Permission needed”' })
+      ).toBeVisible();
+      for (const card of cards) {
+        await expect(card).toBeVisible();
+        await expect(card).not.toHaveTextContent('server message');
+      }
     }, LOADED);
   },
 };

@@ -5,7 +5,6 @@ const SCREENS = [
   { story: 'screens-spaces-home--with-stopped-spaces', title: 'Spaces' },
   { story: 'screens-notifications-inbox--populated', title: 'Notifications' },
   { story: 'screens-profile-tab--social', title: undefined },
-  { story: 'screens-history-games--many', title: undefined },
 ] as const;
 
 const SIZES = [
@@ -27,20 +26,11 @@ async function open(page: Page, story: string): Promise<void> {
   );
 }
 
-async function tabRow(page: Page, story: string): Promise<TabRow> {
+async function tabRow(page: Page): Promise<TabRow> {
   const list = page.getByRole('tablist');
   await expect(list).toHaveCount(1);
   const filters = page.getByRole('radiogroup');
-  if (story === 'screens-history-games--many') {
-    await expect(list).toHaveAccessibleName('Show games by result');
-    await expect(filters).toHaveCount(1);
-    await expect(filters).toHaveAccessibleName('Filter by game type');
-    await expect(
-      filters.getByRole('radio', { name: 'All games' })
-    ).toBeChecked();
-  } else {
-    await expect(filters).toHaveCount(0);
-  }
+  await expect(filters).toHaveCount(0);
   await expect(page.locator('[data-component="SegmentedControl"]')).toHaveCount(
     0
   );
@@ -83,14 +73,39 @@ async function tabRow(page: Page, story: string): Promise<TabRow> {
 }
 
 for (const size of SIZES) {
-  test(`storybook integration: every top-level screen uses the one tab row on ${size.name}`, async ({
+  test(`storybook integration: history filters the archive in place on ${size.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await open(page, 'screens-history-games--many');
+    await expect(page.getByRole('tablist')).toHaveCount(0);
+    const results = page.getByRole('radiogroup', {
+      name: 'Show games by result',
+    });
+    await expect(
+      results.getByRole('radio', { name: 'All', exact: true })
+    ).toBeChecked();
+    await expect(results.getByRole('radio', { name: 'Won 10' })).toBeVisible();
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    const types = page.getByRole('radiogroup', { name: 'Filter by game type' });
+    await expect(types.getByRole('radio', { name: 'All games' })).toBeChecked();
+    await expect(page.getByTestId('history-game-type')).toHaveAttribute(
+      'data-component',
+      'ChipGroup'
+    );
+    await expect(
+      types.getByRole('radio', { name: 'All games' })
+    ).toHaveAttribute('data-component', 'Chip');
+    await expect(results).toHaveCount(1);
+  });
+  test(`storybook integration: top-level tabs use the same row on ${size.name}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     const rows: TabRow[] = [];
     for (const screen of SCREENS) {
       await open(page, screen.story);
-      rows.push(await tabRow(page, screen.story));
+      rows.push(await tabRow(page));
     }
     const [first, ...rest] = rows;
     if (!first) throw new Error('No tab row');
@@ -104,7 +119,7 @@ test('storybook integration: screen titles sit at one height on desktop', async 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const tops: number[] = [];
-  for (const screen of SCREENS.slice(0, 3)) {
+  for (const screen of SCREENS) {
     await open(page, screen.story);
     const heading = page.getByRole('heading', { level: 1 }).first();
     await expect(heading).toBeVisible();

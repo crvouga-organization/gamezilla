@@ -18,13 +18,13 @@ const router: AppRouter = {
   canGoBack: () => false,
 };
 
-function mountAccount(syncFailed = false): void {
+function mountAccount(syncFailed = false, signedIn = true): void {
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext viewport={{ width: 1440, height: 900 }} destination={router}>
         <AccountScreenView
-          signedIn
+          signedIn={signedIn}
           canExportData
           canDeleteAccount
           methods={{
@@ -64,6 +64,25 @@ function mountAccount(syncFailed = false): void {
 function rowText(testid: string): string {
   return screen.getByTestId(testid).textContent ?? '';
 }
+
+test('devices and the privacy review are destinations, sign-out is an action', () => {
+  mountAccount();
+  expect(screen.getByTestId(Handles.accountDevices)).toHaveAttribute(
+    'href',
+    '/more/account/devices'
+  );
+  for (const id of ['account-privacy', 'account-delete']) {
+    expect(screen.getByTestId(id)).toHaveAttribute('href', '/profile/privacy');
+  }
+  expect(screen.getByTestId(Handles.accountSignOut).tagName).toBe('BUTTON');
+});
+
+test('a guest opens a sign-in dialog from Devices and sees no private links', () => {
+  mountAccount(false, false);
+  expect(screen.getByTestId(Handles.accountDevices).tagName).toBe('BUTTON');
+  expect(screen.queryByTestId('account-privacy')).toBeNull();
+  expect(screen.queryByTestId('account-delete')).toBeNull();
+});
 
 // regression: account-danger-zone-outweighs-routine
 test('each danger zone choice is one line, with no caption under it', () => {

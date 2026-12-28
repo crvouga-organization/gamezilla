@@ -32,8 +32,9 @@ function validationMessage(draft: ContentDraft | undefined): string {
   }
 }
 
-function issueTarget(code: string | null): 'details' | 'board' | undefined {
+function issueTarget(code: string | null): FixPlace | undefined {
   if (code === null || code === 'PUZZLE_PLAYTEST_INCOMPLETE') return undefined;
+  if (code === 'PACK_DETAILS_INVALID') return 'copies';
   return code === 'PUZZLE_TITLE_REQUIRED' ? 'details' : 'board';
 }
 
@@ -64,6 +65,7 @@ export function ContentPublicationControls(props: {
   disabled: boolean;
   before?: ((next: Accessor<boolean>) => JSX.Element) | undefined;
   onWithdraw: () => void;
+  onReturnWithoutCopy: (() => void) | undefined;
   /** Opens the place that corrects what blocks publishing. */
   onFix: (where: FixPlace) => void;
 }): JSX.Element {
@@ -88,10 +90,14 @@ export function ContentPublicationControls(props: {
       proven={tools().proven()}
       waitingOn={props.publication.waitingOn()}
       packGap={props.publication.packGap()}
+      onReturnWithoutCopy={props.onReturnWithoutCopy}
       pending={props.publication.status.pending()}
       copyState={props.publication.copyState()}
       publishDenial={publishDenial()}
-      published={props.document.published_revision_id !== null}
+      published={
+        props.document.status === 'published' &&
+        props.document.published_revision_id !== null
+      }
       disabled={props.disabled}
       playable={props.publication.playable()}
       onValidate={tools().validate}

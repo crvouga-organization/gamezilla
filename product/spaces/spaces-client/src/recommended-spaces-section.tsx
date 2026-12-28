@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
@@ -15,7 +16,12 @@ import { Emblem } from '@platform/ui-semantic-client/semantic-identity';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
-import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import {
+  Alert,
+  Empty,
+  Failure,
+} from '@platform/ui-semantic-client/semantic-state';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import {
   spaceTitleText,
@@ -28,11 +34,11 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { ReportContent } from './report-content';
+import { useSpaceActionTargets } from './use-space-display-title';
 
-function useRecommendationReason(space: () => RecommendedSpace): () => string {
+function useRecommendationReason() {
   const { t } = useLingui();
-  return () => {
-    const { friendsInsideCount, participantCount } = space();
+  return ({ friendsInsideCount, participantCount }: RecommendedSpace) => {
     const joined = String(participantCount);
     if (friendsInsideCount > 0) {
       return friendsInsideCount === 1
@@ -43,90 +49,126 @@ function useRecommendationReason(space: () => RecommendedSpace): () => string {
   };
 }
 
-function useSpaceCaption(props: { readonly space: RecommendedSpace }) {
+type RecommendationSummary = {
+  readonly spaceId: string;
+  readonly hostId: string;
+  readonly title: string;
+  readonly caption: string;
+};
+
+function useRecommendationSummary() {
   const { t } = useLingui();
-  const reason = useRecommendationReason(() => props.space);
+  const reason = useRecommendationReason();
   const moderation = useModeration();
-  const title = (): string =>
-    spaceTitleText(moderation(), props.space.title, props.space.spaceId) ??
-    t`Space`;
-  const caption = (): string => {
-    const host = usernameText(
-      moderation(),
-      props.space.hostUsername,
-      props.space.hostId
-    );
-    if (props.space.reason === 'hosted_by_friend')
+  const caption = (space: RecommendedSpace, host: string): string => {
+    const joined = reason(space);
+    if (space.reason === 'hosted_by_friend')
       return host === ''
-        ? t`${reason()} · Hosted by a friend`
-        : t`${reason()} · Hosted by your friend ${host}`;
-    return host === '' ? reason() : t`${reason()} · ${host} hosts`;
+        ? t`${joined} · Hosted by a friend`
+        : t`${joined} · Hosted by your friend ${host}`;
+    return host === '' ? joined : t`${joined} · ${host} hosts`;
   };
-  return { title, caption };
+  return (space: RecommendedSpace): RecommendationSummary => {
+    const { spaceId, hostId } = space;
+    const custom = spaceTitleText(moderation(), space.title, spaceId);
+    const host = usernameText(moderation(), space.hostUsername, hostId);
+    return {
+      spaceId,
+      hostId,
+      title: custom ?? (host ? t`${host}’s space` : t`Space`),
+      caption: caption(space, custom === null ? '' : host),
+    };
+  };
 }
 
-function RecommendedSpaceRow(props: {
-  readonly space: RecommendedSpace;
-  readonly onJoin: () => void;
-  readonly onHost?: (() => void) | undefined;
-}): JSX.Element {
-  const { t } = useLingui();
-  const { title, caption } = useSpaceCaption(props);
+type SpaceEntryProps = {
+  readonly space: RecommendationSummary;
+  readonly onHost?: ((id: string) => void) | undefined;
+};
+
+export function RecommendedSpaceEntry(props: SpaceEntryProps): JSX.Element {
   const identity = () => (
-    <Emblem subject="space" spaceId={props.space.spaceId} title={title()} />
+    <Emblem
+      subject="space"
+      spaceId={props.space.spaceId}
+      title={props.space.title}
+    />
   );
-  const actions = () => (
-    <>
-      <Show when={props.onHost}>
-        <ReportContent
-          ownerId={props.space.hostId}
-          target={{ kind: 'space', contentId: props.space.spaceId }}
-        />
-      </Show>
-      <Action
-        scope="item"
-        purpose="alternative"
-        label={t`Join`}
-        name={t`Join space ${title()}`}
-        run={props.onJoin}
-        dataSet={{
-          testid: `recommended-space-join-${props.space.spaceId}`,
-        }}
-      />
-    </>
+  const caption = () => (
+    <Phrase purpose="metadata">{props.space.caption}</Phrase>
   );
-  const description = () => <Phrase purpose="description">{caption()}</Phrase>;
   return (
     <Show
-      when={props.onHost}
+      when={props.onHost && props.space.hostId}
       fallback={
         <Entry
           behavior="read"
           identity={identity()}
-          title={title()}
-          description={description()}
-          secondaryAction={actions()}
+          title={props.space.title}
+          description={caption()}
         />
       }
     >
-      {(host) => (
-        <Entry
-          behavior="perform"
-          run={host()}
-          identity={identity()}
-          title={title()}
-          description={description()}
-          secondaryAction={actions()}
-        />
-      )}
+      <Entry
+        behavior="visit"
+        href={`/profile/user/${props.space.hostId}`}
+        navigate={() => props.onHost?.(props.space.hostId)}
+        identity={identity()}
+        title={props.space.title}
+        description={
+          <>
+            {caption()}
+            <Supplement purpose="description">
+              {' '}
+              <Trans>View host profile</Trans>
+            </Supplement>
+          </>
+        }
+      />
     </Show>
   );
 }
+
+function RecommendedSpaceRow(
+  props: SpaceEntryProps & {
+    readonly target: string;
+    readonly onJoin: () => void;
+  }
+): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Section purpose="queryResult">
+      <RecommendedSpaceEntry space={props.space} onHost={props.onHost} />
+      <Section purpose="queryActions">
+        <Action
+          scope="task"
+          purpose="alternative"
+          label={t`Join`}
+          name={t`Join ${props.target}`}
+          run={props.onJoin}
+          dataSet={{ testid: `recommended-space-join-${props.space.spaceId}` }}
+        />
+        <Show when={props.onHost && props.space.hostId}>
+          <ReportContent
+            ownerId={props.space.hostId}
+            target={{ kind: 'space', contentId: props.space.spaceId }}
+            spaceName={props.target}
+          />
+        </Show>
+      </Section>
+    </Section>
+  );
+}
+
+type DiscoveryProblem =
+  | { readonly kind: 'denied' }
+  | { readonly kind: 'offline' | 'failed'; readonly retry: () => void };
 
 type Recommendations = {
   readonly spaces: readonly RecommendedSpace[];
   readonly onHost?: ((id: string) => void) | undefined;
   readonly loading?: boolean | undefined;
+  readonly problem?: DiscoveryProblem | undefined;
   readonly onJoinSpace: (spaceId: string) => void;
 };
 
@@ -134,12 +176,16 @@ function RecommendationRows(
   props: Recommendations & { readonly onShowAll: () => void }
 ): JSX.Element {
   const { t } = useLingui();
+  const summary = useRecommendationSummary();
+  const rows = createMemo(() => props.spaces.map(summary));
+  const targets = useSpaceActionTargets(rows);
   return (
     <Show
       when={props.spaces.length > 0}
       fallback={
         <Empty
           scope="section"
+          announce
           subject="search"
           title={<Trans>No spaces with friends</Trans>}
           body={<Trans>Your friends aren’t in a recommended space now.</Trans>}
@@ -168,14 +214,13 @@ function RecommendationRows(
           </Details>
         }
       >
-        <For each={props.spaces}>
+        <For each={rows()} keyed={(space) => space.spaceId}>
           {(space) => (
             <RecommendedSpaceRow
-              space={space}
-              onHost={
-                props.onHost ? () => props.onHost?.(space.hostId) : undefined
-              }
-              onJoin={() => props.onJoinSpace(space.spaceId)}
+              space={space()}
+              target={targets().get(space().spaceId) ?? space().title}
+              onHost={props.onHost}
+              onJoin={() => props.onJoinSpace(space().spaceId)}
             />
           )}
         </For>
@@ -230,30 +275,84 @@ function SpaceSuggestions(props: Recommendations): JSX.Element {
   );
 }
 
+function NoRecommendations(
+  props: Pick<Recommendations, 'problem' | 'loading'>
+): JSX.Element {
+  const failure = () => {
+    const problem = props.problem;
+    if (!problem || problem.kind === 'denied') return undefined;
+    return {
+      title: <Trans>Couldn’t load recommended spaces</Trans>,
+      offline: problem.kind === 'offline',
+      retry: problem.retry,
+    };
+  };
+  return (
+    <Empty
+      scope="page"
+      announce
+      read={{ pending: props.loading === true, failure: failure() }}
+      subject="search"
+      title={<Trans>Nothing to discover yet</Trans>}
+      body={
+        <Trans>A space shows up here when its host lets anyone find it.</Trans>
+      }
+    />
+  );
+}
+
+function SavedRecommendations(props: {
+  readonly problem: DiscoveryProblem;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.problem.kind === 'failed' ? props.problem.retry : undefined}
+      fallback={
+        <Alert cause="offline">
+          <Trans>Showing saved spaces. Connect to join.</Trans>
+        </Alert>
+      }
+    >
+      {(retry) => <Failure read="outdated" scope="section" retry={retry()} />}
+    </Show>
+  );
+}
+
 export function RecommendedSpacesView(props: Recommendations): JSX.Element {
   return (
     <Section purpose="directoryPanel" testId="recommended-spaces-section">
       <Show
-        when={props.spaces.length > 0}
+        when={props.problem?.kind !== 'denied'}
         fallback={
           <Empty
             scope="page"
-            read={{ pending: props.loading === true }}
+            announce
             subject="search"
-            title={<Trans>Nothing to discover yet</Trans>}
+            title={<Trans>Recommendations unavailable</Trans>}
             body={
-              <Trans>
-                A space shows up here when its host lets anyone find it.
-              </Trans>
+              <Trans>Open Active to see your spaces and invitations.</Trans>
             }
           />
         }
       >
-        <SpaceSuggestions
-          spaces={props.spaces}
-          onHost={props.onHost}
-          onJoinSpace={props.onJoinSpace}
-        />
+        <Show
+          when={props.spaces.length > 0}
+          fallback={
+            <NoRecommendations
+              loading={props.loading}
+              problem={props.problem}
+            />
+          }
+        >
+          <Show when={props.problem}>
+            {(problem) => <SavedRecommendations problem={problem()} />}
+          </Show>
+          <SpaceSuggestions
+            spaces={props.spaces}
+            onHost={props.onHost}
+            onJoinSpace={props.onJoinSpace}
+          />
+        </Show>
       </Show>
     </Section>
   );
@@ -263,8 +362,19 @@ export function RecommendedSpacesSection(props: {
   readonly onJoinSpace: (spaceId: string) => void;
 }): JSX.Element {
   const router = useRouter();
+  const engine = useSyncEngine();
   const query = createQuery(recommendedSpaces, () => ({ limit: 6 }));
   const region = createMemo(() => queryRegion(query(), (val) => val));
+  const retry = () => void engine.refreshQueries();
+  const problem = (): DiscoveryProblem | undefined => {
+    const current = region();
+    if (current.kind === 'denied') return current;
+    if (current.kind === 'ready' && current.notice)
+      return { kind: current.notice.kind, retry };
+    if (current.kind === 'not_downloaded' && current.sync !== 'downloading')
+      return { kind: current.sync, retry };
+    return undefined;
+  };
   const items = (): readonly RecommendedSpace[] => {
     const r = region();
     return r.kind === 'ready' ? r.values.spaces : [];
@@ -279,6 +389,7 @@ export function RecommendedSpacesSection(props: {
   return (
     <RecommendedSpacesView
       spaces={items()}
+      problem={problem()}
       onHost={(id) => router.push(`/profile/user/${id}`)}
       loading={isLoading()}
       onJoinSpace={props.onJoinSpace}

@@ -2,7 +2,7 @@ import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Recovery } from '@platform/ui-semantic-client/semantic-state';
-import { Handles } from '@product/test-ids-shared/handles';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

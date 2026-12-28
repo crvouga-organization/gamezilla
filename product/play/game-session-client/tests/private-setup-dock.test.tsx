@@ -10,6 +10,7 @@ afterEach(cleanup);
 function arranging(state: {
   complete: boolean;
   ready?: boolean;
+  manyPlayers?: boolean;
   onRandomSetup?: () => Promise<void>;
   onChooseSetup?: () => Promise<void>;
 }): GameSessionScreenViewProps {
@@ -25,7 +26,7 @@ function arranging(state: {
       ready,
       allReady: false,
       locked: ready,
-      manyPlayers: false,
+      manyPlayers: state.manyPlayers === true,
     },
     ...(state.onRandomSetup ? { onRandomSetup: state.onRandomSetup } : {}),
     ...(state.onChooseSetup ? { onChooseSetup: state.onChooseSetup } : {}),
@@ -76,7 +77,16 @@ test('once confirmed, setup commands hide and waiting status appears', () => {
   expect(screen.queryByTestId('game-session-setup-random')).toBeNull();
   expect(screen.queryByTestId('game-session-setup-choose')).toBeNull();
   expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
-    'You are ready. Waiting for the other player.'
+    'Ready. Waiting for your opponent.'
+  );
+});
+
+test('a ready player at a larger table waits for the other players', () => {
+  mountFrame(() =>
+    arranging({ complete: true, ready: true, manyPlayers: true })
+  );
+  expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
+    'Ready. Waiting for other players.'
   );
 });
 

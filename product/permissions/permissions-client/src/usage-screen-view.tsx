@@ -2,7 +2,6 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
-  CollectionContext,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
@@ -61,7 +60,7 @@ function QuotaStatus(props: { readonly row: UsageQuotaRow }): JSX.Element {
       <Status
         meaning={(props.row.remaining ?? 0) === 0 ? 'warning' : 'neutral'}
         subject="fact"
-        label={t`${props.row.remaining ?? 0} / ${props.row.limit ?? 0}`}
+        label={t`${props.row.remaining ?? 0} / ${props.row.limit ?? 0} left`}
       />
     </Show>
   );
@@ -71,6 +70,7 @@ function HostedSpacesStatus(props: {
   readonly row: UsageHostedSpacesRow;
 }): JSX.Element {
   const { t } = useLingui();
+  const unavailable = () => props.row.limit === 0 && props.row.active === 0;
   return (
     <Show
       when={props.row.limit !== null}
@@ -84,10 +84,16 @@ function HostedSpacesStatus(props: {
     >
       <Status
         meaning={
-          props.row.active >= (props.row.limit ?? 0) ? 'warning' : 'neutral'
+          !unavailable() && props.row.active >= (props.row.limit ?? 0)
+            ? 'warning'
+            : 'neutral'
         }
         subject="fact"
-        label={t`${props.row.active} / ${props.row.limit ?? 0}`}
+        label={
+          unavailable()
+            ? t`Not available`
+            : t`${props.row.active} / ${props.row.limit ?? 0} active`
+        }
       />
     </Show>
   );
@@ -103,21 +109,14 @@ type QuotaTopic =
 function QuotaUsageEntry(props: {
   readonly topic: QuotaTopic;
   readonly title: string;
-  readonly unlimitedText: string;
   readonly row: UsageQuotaRow;
   readonly testid: string;
 }): JSX.Element {
-  const { t } = useLingui();
   return (
     <Entry
       behavior="read"
       topic={props.topic}
       title={props.title}
-      description={
-        props.row.limit === null
-          ? props.unlimitedText
-          : t`Resets at midnight UTC`
-      }
       value={<QuotaStatus row={props.row} />}
       dataSet={{ testid: props.testid }}
     />
@@ -135,8 +134,8 @@ function HostedSpacesUsageEntry(props: {
       title={t`Hosted spaces`}
       description={
         props.row.limit === null
-          ? t`Host as many spaces as you like`
-          : t`Active spaces hosted at once`
+          ? t`${props.row.active} active`
+          : t`Active at the same time`
       }
       value={<HostedSpacesStatus row={props.row} />}
       dataSet={{ testid: 'usage-hosted-spaces' }}
@@ -150,51 +149,52 @@ function UsageSummarySection(props: {
   readonly puzzlesPlayed: UsageQuotaRow;
   readonly ratedPuzzles: UsageQuotaRow;
   readonly puzzleHints: UsageQuotaRow;
-  readonly hostedSpaces: UsageHostedSpacesRow;
 }): JSX.Element {
   const { t } = useLingui();
+  const hasDailyLimit = () =>
+    [
+      props.matchedGames,
+      props.onlineGames,
+      props.puzzlesPlayed,
+      props.ratedPuzzles,
+      props.puzzleHints,
+    ].some((row) => row.limit !== null);
   return (
     <Collection
       scope="topic"
       title={t`Daily usage`}
-      summary={t`Your limits and remaining allowance`}
+      summary={hasDailyLimit() ? t`Resets at midnight UTC` : undefined}
     >
       <QuotaUsageEntry
         topic="gameChoices"
         title={t`Matched games`}
-        unlimitedText={t`Included with Plus`}
         row={props.matchedGames}
         testid="usage-matched-games"
       />
       <QuotaUsageEntry
         topic="connected"
         title={t`Online games`}
-        unlimitedText={t`Included with Plus`}
         row={props.onlineGames}
         testid="usage-online-games"
       />
       <QuotaUsageEntry
         topic="puzzleCatalog"
         title={t`Puzzles played`}
-        unlimitedText={t`Unlimited daily puzzles`}
         row={props.puzzlesPlayed}
         testid="usage-puzzles-played"
       />
       <QuotaUsageEntry
         topic="ratedPlay"
         title={t`Rated puzzles`}
-        unlimitedText={t`Unlimited daily puzzles`}
         row={props.ratedPuzzles}
         testid="usage-rated-puzzles"
       />
       <QuotaUsageEntry
         topic="viewSettings"
         title={t`Puzzle hints`}
-        unlimitedText={t`Unlimited daily hints`}
         row={props.puzzleHints}
         testid="usage-puzzle-hints"
       />
-      <HostedSpacesUsageEntry row={props.hostedSpaces} />
     </Collection>
   );
 }
@@ -279,17 +279,27 @@ function UsageRechargeSection(props: {
   readonly onSignIn: () => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const hasActions = (): boolean =>
-    props.recharge !== null || props.canSubscribe || props.canSignIn;
+  const recharge = () =>
+    props.recharge !== null &&
+    (!props.online || props.recharge.available || props.recharge.failed);
+  const title = () => {
+    if (recharge())
+      return props.canSubscribe ? t`Recharge & plans` : t`Recharge`;
+    return props.canSubscribe ? t`Plus plans` : t`Your account`;
+  };
   return (
-    <Show when={hasActions()}>
+    <Show when={recharge() || props.canSubscribe || props.canSignIn}>
       <Collection
         scope="topic"
-        title={t`Recharge & plans`}
-        summary={t`Add more matched games today or unlock unlimited play`}
+        title={title()}
+        summary={
+          recharge() && props.canSubscribe
+            ? t`Add more matched games today or unlock unlimited play`
+            : undefined
+        }
       >
-        <CollectionContext>
-          <Section purpose="document">
+        <Section purpose="configuration">
+          <Section purpose="actions">
             <UsageRechargeAlerts
               online={props.online}
               recharge={props.recharge}
@@ -303,7 +313,7 @@ function UsageRechargeSection(props: {
               onSignIn={props.onSignIn}
             />
           </Section>
-        </CollectionContext>
+        </Section>
       </Collection>
     </Show>
   );
@@ -341,8 +351,10 @@ export function UsageScreenView(props: UsageScreenViewProps): JSX.Element {
           puzzlesPlayed={props.puzzlesPlayed}
           ratedPuzzles={props.ratedPuzzles}
           puzzleHints={props.puzzleHints}
-          hostedSpaces={props.hostedSpaces}
         />
+        <Collection scope="topic" title={<Trans>Spaces</Trans>}>
+          <HostedSpacesUsageEntry row={props.hostedSpaces} />
+        </Collection>
         <UsageRechargeSection
           online={props.online}
           recharge={props.recharge}

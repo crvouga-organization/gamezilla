@@ -40,6 +40,7 @@ type BoardProps = {
   readonly myId: string;
   readonly connected: boolean;
   readonly moving: boolean;
+  readonly reviewing?: boolean | undefined;
   readonly syncKey: number;
   readonly arrival: GameArrival | null;
   readonly view: OwnBoard;
@@ -229,6 +230,18 @@ function BoardStage(props: StageProps): JSX.Element {
   );
 }
 
+function canPlayTurn(props: BoardProps): boolean {
+  return (
+    !props.reviewing &&
+    props.connected &&
+    !props.moving &&
+    props.game.outcome === 'ongoing' &&
+    props.game.paused_at_ms === null &&
+    !awaitingSetups(props.game) &&
+    !computerPlays(props.game, props.myId)
+  );
+}
+
 /**
  * The matched game's stage: the seats around the board on the position
  * this device shows, under whatever lies over it. The stage is one element
@@ -261,12 +274,7 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
   );
   const canMove = () =>
     participant() &&
-    props.connected &&
-    !props.moving &&
-    props.game.outcome === 'ongoing' &&
-    props.game.paused_at_ms === null &&
-    !awaitingSetups(props.game) &&
-    !computerPlays(props.game, props.myId) &&
+    canPlayTurn(props) &&
     (simulation.active()
       ? !simulation.controls().paused && !simulation.controls().stale
       : props.game.turn === props.myId);

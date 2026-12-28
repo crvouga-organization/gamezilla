@@ -3,12 +3,21 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { QuickPlayGames } from '@product/app-shell-client/quick-play-games';
 import { useGamesNamed } from '@product/app-shell-client/search-with-games';
+import {
+  markWritten,
+  storedText,
+} from '@product/moderation-shared/user-written';
 import {
   type QuickPlayGame,
   QuickPlayGamesContext,
 } from '@product/quick-play-client/quick-play-games';
-import { SearchScreenView } from '@product/search-client/search-screen-view';
+import {
+  SearchScreenView,
+  type SearchScreenViewProps,
+} from '@product/search-client/search-screen-view';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
@@ -27,6 +36,7 @@ const PHONE = { width: 390, height: 844 };
 function Searched(props: {
   readonly query: string;
   readonly onPlay: (game: string, kind: string) => void;
+  readonly search?: Partial<SearchScreenViewProps['search']>;
 }): JSX.Element {
   const games = useGamesNamed(
     () => props.query,
@@ -42,8 +52,9 @@ function Searched(props: {
         needsConnection: false,
         failed: false,
         results: [],
+        ...props.search,
       }}
-      renderUserRow={() => null}
+      renderUserRow={(user) => storedText(user.username)}
       onQueryChange={() => undefined}
       onSelectRecent={() => undefined}
       onClearRecent={() => undefined}
@@ -92,5 +103,49 @@ test('puzzles are found with their game', () => {
 test('a search that names no game says nobody was found', () => {
   search('zzz');
   expect(screen.queryByTestId('game-found')).toBeNull();
-  expect(screen.getByText('No people found')).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('No people found');
+});
+
+test('on a short screen all four puzzle matches and saved people scroll together below the search field', async () => {
+  const time = createHarnessClock();
+  const size = { width: 844, height: 390 };
+  const { container } = renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={size} collection={size}>
+        <QuickPlayGames>
+          <Searched
+            query="puzzle"
+            onPlay={() => undefined}
+            search={{
+              needsConnection: true,
+              rateLimited: true,
+              results: [
+                {
+                  userId: 'u1',
+                  username: markWritten('username', 'puzzle_fan'),
+                  avatarConfig: null,
+                },
+              ],
+            }}
+          />
+        </QuickPlayGames>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const results = await screen.findByTestId(Handles.searchResults);
+  const body = results.closest('[data-component="ScreenBodyScrollView"]');
+  expect(body).not.toBeNull();
+  expect(
+    container.querySelectorAll('[data-component="ScreenBodyScrollView"]')
+  ).toHaveLength(1);
+  expect(body?.contains(screen.getByRole('searchbox'))).toBe(false);
+  expect(body?.contains(screen.getByTestId('game-found-numberlink'))).toBe(
+    true
+  );
+  expect(body?.contains(screen.getByText('puzzle_fan'))).toBe(true);
+  expect(body?.contains(screen.getByTestId(Handles.searchOfflineResults))).toBe(
+    true
+  );
+  expect(screen.queryByTestId('search-rate-limited')).toBeNull();
+  expect(screen.getByRole('heading', { name: 'People' })).toBeVisible();
 });

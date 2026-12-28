@@ -63,6 +63,7 @@ test('the kinds of sound wait behind one row that says how many are on', () => {
   flush();
 
   expect(kinds.getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByText('Allow music in games that support it')).toBeTruthy();
   for (const name of [
     'Interface sounds',
     'Gameplay effects',

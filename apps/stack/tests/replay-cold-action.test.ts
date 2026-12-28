@@ -52,3 +52,19 @@ test('a tap whose control never appears is dropped, not made later', () => {
   page.show(page.button('full'));
   expect(page.taps).toEqual([]);
 });
+
+test('restoring a tab waits for a replacement and does not add a second press', () => {
+  const page = screen();
+  const cold = page.button('cold');
+  const warm = page.button('warm');
+  page.show(cold);
+  const resumed: Array<{ click(): void }> = [];
+  replayOnReplacement(cold, page.ports, (target) => resumed.push(target));
+  page.show(cold);
+  page.show(null);
+  expect(resumed).toEqual([]);
+  page.show(warm);
+  page.show(page.button('another'));
+  expect(resumed).toEqual([warm]);
+  expect(page.taps).toEqual([]);
+});

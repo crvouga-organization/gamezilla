@@ -25,17 +25,12 @@ import {
   MutationModal,
   type MutationModalProps,
 } from '@platform/ui-client/mutation-modal';
-import {
-  OVERLAY_PORTAL_Z_INDEX,
-  OverlayPortalProvider,
-} from '@platform/ui-client/overlay-portal';
+import { OVERLAY_PORTAL_Z_INDEX } from '@platform/ui-client/overlay-portal';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
-import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   ThemeProvider,
   useThemeLayout,
 } from '@platform/ui-client/theme-context';
-import { ToastProvider } from '@platform/ui-client/toaster';
 import { iconSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import { render } from '@solidjs/web';
@@ -54,6 +49,7 @@ import {
   type SurfacePurpose,
   surfacePolicy,
 } from './interaction-policy';
+import { InteractionHost } from './semantic-page';
 import { Section } from './semantic-section';
 import type { DenialView } from './semantic-state';
 import type { Tracking } from './structure-policy';
@@ -433,11 +429,9 @@ export function renderReport(
           timers={services.time.timers}
         >
           <ThemeProvider transparent manageDocumentTheme={false}>
-            <OverlayPortalProvider>
-              <SurfaceStackProvider>
-                <ToastProvider>{content()}</ToastProvider>
-              </SurfaceStackProvider>
-            </OverlayPortalProvider>
+            <InteractionHost scope="report" document={host.ownerDocument}>
+              {content()}
+            </InteractionHost>
           </ThemeProvider>
         </ClockProvider>
       </I18nProvider>

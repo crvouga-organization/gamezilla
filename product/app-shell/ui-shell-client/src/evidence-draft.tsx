@@ -12,6 +12,7 @@ import {
   SquarePenIcon,
   XIcon,
 } from '@platform/ui-client/icons';
+import { useUiCue } from '@platform/ui-client/theme-context';
 import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -21,6 +22,8 @@ import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { EvidenceDraft } from './evidence';
 import styles from './evidence-studio.module.css';
+import { pinName } from './feedback-subject';
+import { submissionShortcuts } from './private-content-host';
 
 export {
   ElementPickerOverlay,
@@ -59,6 +62,7 @@ type EvidenceLabels = {
 };
 
 function CategoryBar(props: { readonly report: EvidenceDraft }): JSX.Element {
+  const cue = useUiCue();
   const select = () => props.report.onSelectCategory;
   const busy = () => props.report.phase === 'sending';
   return (
@@ -80,7 +84,10 @@ function CategoryBar(props: { readonly report: EvidenceDraft }): JSX.Element {
                   aria-pressed={selected() ? 'true' : 'false'}
                   disabled={busy()}
                   data-testid={`bug-report-category-${item.id}`}
-                  onClick={() => onSelect()(selected() ? null : item.id)}
+                  onClick={() => {
+                    cue('choose');
+                    onSelect()(selected() ? null : item.id);
+                  }}
                 >
                   <CategoryIcon id={item.id} />
                   <span>{item.label}</span>
@@ -94,20 +101,10 @@ function CategoryBar(props: { readonly report: EvidenceDraft }): JSX.Element {
   );
 }
 
-function shortPinLabel(
-  pin: NonNullable<EvidenceDraft['annotations']>[number]
-): string {
-  const name =
-    pin.subject.name ??
-    pin.subject.component ??
-    pin.subject.testIds[0] ??
-    'Element';
-  return `#${pin.index} ${name}`;
-}
-
 function PinnedElements(props: {
   readonly report: EvidenceDraft;
 }): JSX.Element {
+  const cue = useUiCue();
   const annotations = () => props.report.annotations ?? [];
   const busy = () => props.report.phase === 'sending';
   return (
@@ -119,7 +116,7 @@ function PinnedElements(props: {
               class={styles['pinChip']}
               data-testid={`bug-report-annotation-${pin.index}`}
             >
-              <span>{shortPinLabel(pin)}</span>
+              <span>{`#${pin.index} ${pinName(pin.subject)}`}</span>
               <Show when={props.report.onRemoveAnnotation}>
                 {(onRemove) => (
                   <button
@@ -127,7 +124,10 @@ function PinnedElements(props: {
                     class={styles['pinRemove']}
                     disabled={busy()}
                     aria-label={`Remove pinned element ${pin.index}`}
-                    onClick={() => onRemove()(pin.index)}
+                    onClick={() => {
+                      cue('press-destructive');
+                      onRemove()(pin.index);
+                    }}
                   >
                     <XIcon size="xs" />
                   </button>
@@ -163,27 +163,31 @@ function Attachments(props: { readonly report: EvidenceDraft }): JSX.Element {
   );
 }
 
-function ScreenshotCard(props: {
+type ScreenshotCardProps = {
   readonly screenshot: EvidenceDraft['screenshots'][number];
   readonly index: number;
   readonly busy: boolean;
   readonly onAnnotate?: ((id: string) => void) | undefined;
   readonly onRemove: (id: string) => void;
-}): JSX.Element {
+};
+
+function ScreenshotCard(props: ScreenshotCardProps): JSX.Element {
+  const cue = useUiCue();
+  const thumbnail = () => (
+    <img
+      class={styles['thumbImage']}
+      src={props.screenshot.url ?? ''}
+      alt={`Screenshot ${props.index + 1}`}
+      width={160}
+      height={120}
+    />
+  );
   return (
     <div class={styles['shotCard']} data-testid="bug-report-screenshot">
       <div class={styles['shotFrame']}>
         <Show
           when={props.onAnnotate && props.screenshot.url}
-          fallback={
-            <img
-              class={styles['thumbImage']}
-              src={props.screenshot.url ?? ''}
-              alt={`Screenshot ${props.index + 1}`}
-              width={160}
-              height={120}
-            />
-          }
+          fallback={thumbnail()}
         >
           <button
             type="button"
@@ -191,15 +195,12 @@ function ScreenshotCard(props: {
             disabled={props.busy}
             aria-label={`Mark up screenshot ${props.index + 1}`}
             data-testid="bug-report-annotate-screenshot"
-            onClick={() => props.onAnnotate?.(props.screenshot.id)}
+            onClick={() => {
+              cue('forward');
+              props.onAnnotate?.(props.screenshot.id);
+            }}
           >
-            <img
-              class={styles['thumbImage']}
-              src={props.screenshot.url ?? ''}
-              alt={`Screenshot ${props.index + 1}`}
-              width={160}
-              height={120}
-            />
+            {thumbnail()}
           </button>
         </Show>
         <span class={styles['shotBadge']} aria-hidden="true">
@@ -215,7 +216,10 @@ function ScreenshotCard(props: {
         disabled={props.busy}
         aria-label={`Remove screenshot ${props.index + 1}`}
         data-testid="bug-report-remove-screenshot"
-        onClick={() => props.onRemove(props.screenshot.id)}
+        onClick={() => {
+          cue('press-destructive');
+          props.onRemove(props.screenshot.id);
+        }}
       >
         <XIcon size="xs" />
       </button>
@@ -261,6 +265,7 @@ function MediaActions(props: {
             size="sm"
             icon={CompassIcon}
             title="Pinpoint"
+            cue="picker-open"
             aria-label="Pinpoint element"
             disabled={busy()}
             onClick={() => pick()()}
@@ -276,7 +281,11 @@ function MediaActions(props: {
             icon={ImageIcon}
             title="Snap"
             aria-label="Snap screen"
-            disabled={busy() || props.report.adding > 0}
+            disabled={
+              busy() ||
+              props.report.adding > 0 ||
+              props.report.capturing === true
+            }
             onClick={() => snap()()}
             dataSet={{ testid: 'bug-report-capture-screen' }}
           />
@@ -287,7 +296,7 @@ function MediaActions(props: {
         purpose="alternative"
         label={props.add}
         task="create"
-        disabled={busy()}
+        disabled={busy() || props.report.capturing === true}
         pending={props.report.adding > 0}
         run={props.open}
         dataSet={{ testid: 'bug-report-add-files' }}
@@ -320,13 +329,12 @@ function Files(props: {
           Compressing video…
         </Narrative>
       </Show>
-      <Show
-        when={
-          props.report.screenshots.length === 0 &&
-          props.report.adding > 0 &&
-          !props.report.compressing
-        }
-      >
+      <Show when={props.report.adding > 0 && !props.report.compressing}>
+        <Narrative purpose="metadata" update="event">
+          Adding files…
+        </Narrative>
+      </Show>
+      <Show when={props.report.capturing}>
         <Narrative
           purpose="metadata"
           update="event"
@@ -337,7 +345,9 @@ function Files(props: {
       </Show>
       <Show
         when={
-          props.report.screenshots.length === 0 && props.report.adding === 0
+          props.report.screenshots.length === 0 &&
+          !props.report.capturing &&
+          props.report.adding === 0
         }
       >
         <Narrative purpose="metadata">No screenshot will be sent.</Narrative>
@@ -372,10 +382,6 @@ type Submission = {
   readonly onAdd: (files: readonly File[]) => void;
 };
 
-function isSubmitShortcut(event: KeyboardEvent): boolean {
-  return (event.metaKey || event.ctrlKey) && event.key === 'Enter';
-}
-
 function handleDraftPaste(
   event: ClipboardEvent,
   busy: boolean,
@@ -390,15 +396,16 @@ function handleDraftPaste(
 
 /** Track a feedback draft through submission and recovery from failure. */
 export function EvidenceSubmission(props: Submission): JSX.Element {
+  const cue = useUiCue();
   const busy = () => props.draft.phase === 'sending';
   const onPaste = (event: ClipboardEvent): void =>
     handleDraftPaste(event, busy(), props.onAdd);
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (isSubmitShortcut(event) && !busy()) {
-      event.preventDefault();
-      props.draft.onSend();
-    }
+  const submit = () => {
+    if (busy()) return;
+    cue('press-primary');
+    props.draft.onSend();
   };
+  const onKeyDown = submissionShortcuts({ onSubmit: submit });
   return (
     <>
       <Supplement purpose="announcement" testId="bug-report-said">
@@ -419,9 +426,7 @@ export function EvidenceSubmission(props: Submission): JSX.Element {
               gap="md"
               aria-label={props.title}
               testId="bug-report-form"
-              onSubmit={() => {
-                if (!busy()) props.draft.onSend();
-              }}
+              onSubmit={submit}
             >
               {props.description}
               <CategoryBar report={props.draft} />
@@ -433,6 +438,7 @@ export function EvidenceSubmission(props: Submission): JSX.Element {
                 label={props.submit}
                 pendingLabel={props.submitting}
                 task="send"
+                cue="none"
                 submit
                 pending={busy()}
                 dataSet={{ testid: 'bug-report-send' }}

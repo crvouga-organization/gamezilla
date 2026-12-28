@@ -1,7 +1,7 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { defineSubClient } from '@product/app-module-client/client';
-import { Handles } from '@product/test-ids-shared/handles';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import { AppNotificationsProvider } from './notifications-provider';
 import {
   NotificationsUnreadCountRoot,

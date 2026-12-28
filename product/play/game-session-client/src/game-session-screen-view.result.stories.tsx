@@ -6,6 +6,7 @@ import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import {
   FrameStory,
   onBoard,
+  onReview,
   playAgainStory,
 } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
@@ -31,6 +32,7 @@ import {
   WON_MOVES,
 } from './game-frame-story.example';
 import type { FrameNext, FrameTable } from './game-frame-view-types';
+import { expectReviewControls } from './game-session-geometry.example';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
 const DRAWN_MOVES = '000000111111222222433333344444555555666666'
@@ -248,8 +250,9 @@ export const RematchRetry: Story = {
   },
 };
 
-/** Review moves opens the moves over the result, at the start of the game. */
+/** Review opens at the starting position and steps through the finished game. */
 export const OpenMoves: Story = {
+  render: (args) => onReview(WON_MOVES)(args),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const dialog = await canvas.findByRole('dialog', { name: 'Game over' });
@@ -257,9 +260,16 @@ export const OpenMoves: Story = {
       await within(dialog).findByTestId('game-session-review-start')
     );
     await expect(args.onSeek).toHaveBeenCalledWith(0);
+    await expectReviewControls(canvasElement);
     await expect(
-      await canvas.findByTestId('game-session-back-to-live')
-    ).toBeVisible();
+      canvas.getByTestId('game-session-review-first')
+    ).toBeDisabled();
+    for (const ply of [1, 2]) {
+      await userEvent.click(canvas.getByTestId('game-session-review-forward'));
+      await expect(
+        canvas.getByTestId(`game-session-review-move-${ply}`)
+      ).toHaveAttribute('aria-current', 'step');
+    }
   },
 };
 

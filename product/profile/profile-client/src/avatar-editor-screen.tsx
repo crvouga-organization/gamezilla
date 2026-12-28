@@ -8,6 +8,7 @@ export function AvatarEditorScreen(): JSX.Element {
   const editor = useAvatarEditor();
   return (
     <AvatarEditorScreenView
+      fromProfile={editor.fromProfile}
       status={editor.status}
       draft={editor.draft}
       seedFallback={editor.seedFallback}

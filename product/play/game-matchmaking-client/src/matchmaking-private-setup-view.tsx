@@ -1,3 +1,4 @@
+import { SpectatorBoardActions } from '@product/game-session-client/game-frame-commands-view';
 import { PlaySession } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -54,7 +55,11 @@ export function MatchmakingPrivateSetupView(
         notices={props.notices}
         status={props.setup?.status ?? props.status}
         seats={props.game.players}
-        commands={props.setup?.actions}
+        commands={
+          <Show when={props.setup?.watching} fallback={props.setup?.actions}>
+            <SpectatorBoardActions />
+          </Show>
+        }
       >
         {props.board({ setup: props.setup?.board })}
       </PlaySession>

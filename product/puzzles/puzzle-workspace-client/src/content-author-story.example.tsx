@@ -54,6 +54,7 @@ export const STORY_COPIES: readonly ContentAuthorCopy[] = [
 
 export function StoryCopies(props: {
   copies?: readonly ContentAuthorCopy[];
+  conflicted?: boolean;
   onSelect?: (draftId: string) => void;
 }): JSX.Element {
   const copies = () => props.copies ?? STORY_COPIES;
@@ -61,6 +62,7 @@ export function StoryCopies(props: {
     <ContentAuthorCopiesListView
       copies={copies()}
       currentId={copies()[0]?.id ?? ''}
+      conflicted={props.conflicted}
       disabled={false}
       onSelect={(id) => props.onSelect?.(id)}
     />
@@ -70,7 +72,6 @@ export type AuthorStoryOptions = {
   readonly publication?: Publication | undefined;
   readonly slots?: (() => Partial<Slots>) | undefined;
   readonly refused?: boolean | undefined;
-  readonly playtestStarted?: boolean | undefined;
   readonly confirms?: (() => JSX.Element) | undefined;
 };
 
@@ -121,9 +122,9 @@ function publicationProps(
 function StoryConfirms(props: {
   title: string;
   withdrawing: Accessor<boolean>;
-  copying: Accessor<boolean>;
+  copying: Accessor<string | null>;
   setWithdrawing: (value: boolean) => void;
-  setCopying: (value: boolean) => void;
+  setCopying: (value: string | null) => void;
 }): JSX.Element {
   return (
     <>
@@ -134,10 +135,12 @@ function StoryConfirms(props: {
         onWithdraw={fn(async () => undefined)}
       />
       <ContentCopyConfirm
-        visible={props.copying()}
-        title="Count to five"
+        visible={props.copying() !== null}
+        title={
+          STORY_COPIES.find((copy) => copy.id === props.copying())?.title ?? ''
+        }
         disabled={false}
-        onClose={() => props.setCopying(false)}
+        onClose={() => props.setCopying(null)}
         onChoose={fn(async () => undefined)}
       />
     </>
@@ -158,6 +161,9 @@ function storyPublication(
       proven={publication.proven}
       waitingOn={publication.waitingOn}
       packGap={publication.packGap}
+      onReturnWithoutCopy={
+        args.copies === 1 ? args.onReturnToLibrary : undefined
+      }
       pending={publication.pending}
       copyState={publication.copyState}
       publishDenial={publication.publishDenial}
@@ -173,15 +179,18 @@ function storyPublication(
           ? undefined
           : (next) => (
               <StoryPlaytest
-                disabled={args.disabled}
+                disabled={
+                  args.disabled ||
+                  args.conflicted ||
+                  publication.playable === false
+                }
                 next={next()}
                 again={publication.proven}
-                started={options.playtestStarted === true}
               />
             )
       }
       onWithdraw={onWithdraw}
-      onFix={fn()}
+      onFix={(screen) => args.onOpen({ screen })}
       refused={options.refused === true}
       refusalIssue={options.refused === true ? 'UNSOLVABLE' : null}
       fixTarget={options.refused === true ? 'board' : publication.fixTarget}
@@ -194,7 +203,7 @@ function authorState(
   options: AuthorStoryOptions
 ) {
   const [withdrawing, setWithdrawing] = createSignal(false);
-  const [copying, setCopying] = createSignal(false);
+  const [copying, setCopying] = createSignal<string | null>(null);
   const publication = publicationProps(args.kind, {
     disabled: args.disabled,
     ...options.publication,
@@ -217,14 +226,29 @@ function authorState(
       {options.confirms?.()}
     </>
   );
-  return { publication, slot, setCopying, setWithdrawing, confirms };
+  return {
+    publication,
+    slot,
+    setCopying,
+    setWithdrawing,
+    confirms,
+    get history() {
+      return (
+        slot('history') ?? (
+          <StoryDraftHistory
+            disabled={args.disabled || args.conflicted || args.save.dirty}
+          />
+        )
+      );
+    },
+  };
 }
 export function renderAuthorStory(
   args: ContentAuthorScreenViewProps,
   options: AuthorStoryOptions = {}
 ): JSX.Element {
-  const { publication, slot, setCopying, setWithdrawing, confirms } =
-    authorState(args, options);
+  const story = authorState(args, options);
+  const { publication, slot, setCopying, setWithdrawing, confirms } = story;
   return (
     <ContentAuthorScreenView
       status={args.status}
@@ -253,7 +277,7 @@ export function renderAuthorStory(
         waitingOn: publication.waitingOn ?? [],
         playable: args.playable,
       })}
-      history={slot('history') ?? <StoryDraftHistory />}
+      history={story.history}
       stage={
         slot('stage') ?? (
           <StoryCountingEditor target="7" disabled={args.disabled} />
@@ -261,7 +285,9 @@ export function renderAuthorStory(
       }
       preview={slot('preview') ?? <StoryCountingPlayer count={0} disabled />}
       keptCopies={
-        slot('keptCopies') ?? <StoryCopies onSelect={() => setCopying(true)} />
+        slot('keptCopies') ?? (
+          <StoryCopies conflicted={args.conflicted} onSelect={setCopying} />
+        )
       }
       refusal={options.refused === true ? <StoryRefusal /> : undefined}
       refused={options.refused === true}

@@ -1,3 +1,4 @@
+import { FLEET_STORY } from '@product/game-session-client/game-session-setup-board.example';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -13,16 +14,12 @@ const meta = {
   title: 'Screens/Space/Matchmaking/Private setup',
   component: MatchmakingScreenView,
   tags: ['autodocs'],
-  parameters: STORY_PARAMETERS,
-  render: (args) =>
-    renderStory({
-      shown: 0,
-      announcement: { title: 'Choose your private setup.' },
-      setup: { status: 'Your private setup is incomplete.', choosing: true },
-    })(args),
+  parameters: { ...STORY_PARAMETERS, ...FLEET_STORY.parameters },
+  render: (args) => renderStory({ shown: 0, setup: 'choosing' })(args),
   args: {
     ...storyArgs(),
-    title: 'Battleship',
+    title: FLEET_STORY.title,
+    goal: FLEET_STORY.goal,
     stage: 'setup',
     game: { ...STORY_GAME, leave: 'abort', flip: null, moves: null },
   },
@@ -31,34 +28,77 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Choosing: the person's own setup, its two commands and who is ready. */
-export const Choosing: Story = {};
+export const Choosing: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const board = await canvas.findByTestId('multiplayer-setup-grid');
+    await expect(board).toBeVisible();
+    await expect(board).toHaveAttribute('data-battleship-surface', 'fleet');
+    await expect(within(board).getAllByRole('button')).toHaveLength(100);
+    await expect(canvas.getByLabelText('B2: Carrier')).toBeVisible();
+    const cell = canvas
+      .getByLabelText('A1: open water')
+      .getBoundingClientRect();
+    await expect(Math.min(cell.width, cell.height)).toBeGreaterThanOrEqual(24);
+    await expect(canvas.getByTestId('multiplayer-setup-choose')).toBeDisabled();
+    await expect(canvas.queryByTestId('game-session-board')).toBeNull();
+    for (const side of ['white', 'black']) {
+      const chip = canvas.getByTestId(`multiplayer-setup-readiness-${side}`);
+      const label = chip.firstElementChild;
+      if (!label) throw new Error('Missing readiness label');
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    }
+  },
+};
 
 /** Chosen: waiting for the other player, with nothing left to arrange. */
 export const Waiting: Story = {
-  render: (args) =>
-    renderStory({
-      shown: 0,
-      announcement: { title: "Waiting for the other player's setup." },
-      setup: { status: 'You are ready. Waiting for the other player.' },
-    })(args),
+  render: (args) => renderStory({ shown: 0, setup: 'waiting' })(args),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByLabelText('F5: Destroyer')).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    await expect(canvas.queryByTestId('multiplayer-setup-choose')).toBeNull();
+  },
 };
 
 /** A watcher sees who is ready, never a setup. */
 export const Watching: Story = {
-  render: (args) =>
-    renderStory({
-      shown: 0,
-      watching: true,
-      announcement: { title: 'Watching multiplayer Battleship.' },
-      setup: { status: 'The players are choosing their private setups.' },
-    })(args),
+  render: (args) => renderStory({ shown: 0, setup: 'watching' })(args),
   args: {
     game: { ...STORY_GAME, leave: null, draw: 'none', flip: null, moves: null },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const board = await canvas.findByLabelText('Fleet positions hidden');
+    await expect(within(board).getAllByLabelText(/open water/)).toHaveLength(
+      100
+    );
+    await expect(canvas.queryByTestId('multiplayer-setup')).toBeNull();
+    await expect(canvas.queryByTestId('multiplayer-setup-random')).toBeNull();
+    await expect(canvas.queryByTestId('multiplayer-setup-choose')).toBeNull();
+    const focus = await canvas.findByTestId('space-focus-board');
+    await userEvent.click(focus);
+    await expect(focus).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(focus);
+    await expect(focus).toHaveAttribute('aria-pressed', 'false');
   },
 };
 
 /** Offline: the setup holds still until the connection returns. */
-export const Offline: Story = { args: { online: false } };
+export const Offline: Story = {
+  args: { online: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByLabelText('A1: open water')
+    ).toHaveAttribute('aria-disabled', 'true');
+    await expect(canvas.getByTestId('multiplayer-setup-random')).toBeDisabled();
+    await expect(canvas.getByTestId('multiplayer-setup-choose')).toBeDisabled();
+  },
+};
 
 /** The game's commands are one press away while setups are chosen. */
 export const OpenCommands: Story = {

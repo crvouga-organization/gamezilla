@@ -50,6 +50,7 @@ import {
   useSubscribe,
 } from './use-billing-operations';
 import { useMyMembershipRow } from './use-billing-summary';
+import { useNativeStorePrices } from './use-native-store-prices';
 import { useProviderMembershipCheck } from './use-provider-membership-check';
 
 function useBillingView(
@@ -276,9 +277,7 @@ function useCheckoutActions(
   const engine = useSyncEngine();
   const clock = useClock();
   const membership = useMyMembershipRow();
-  const refresh = (): void => {
-    void engine.refreshQueries();
-  };
+  const refresh = (): void => void engine.refreshQueries();
   const startCheckout = (
     allowDeparture: () => void,
     options?: SubscribeOptions
@@ -304,6 +303,7 @@ function useCheckoutActions(
       openPortal: () => hostedManage(allowDeparture),
     });
   const checkAgain = (): void => {
+    if (!engine.status().online) return;
     checkoutReturn.mark(clock.now());
     refresh();
     void checkWithProvider();
@@ -321,55 +321,22 @@ function useCheckoutActions(
   };
 }
 
-type NativeStorePrices = {
-  readonly prices: Accessor<Readonly<Record<string, string>> | undefined>;
-  readonly error: Accessor<boolean>;
-  readonly retry: () => void;
-};
-
-function useNativeStorePrices(
-  storeBilling: StoreBillingPort | undefined
-): NativeStorePrices {
-  const [prices, setPrices] = createSignal<
-    Readonly<Record<string, string>> | undefined
-  >(undefined);
-  const [error, setError] = createSignal(false);
-  const [attempt, setAttempt] = createSignal(0);
-  createEffect(
-    () => [storeBilling, attempt()] as const,
-    ([billing]) => {
-      if (billing === undefined) {
-        setPrices(undefined);
-        setError(false);
-        return;
-      }
-      let active = true;
-      setError(false);
-      void billing
-        .loadProducts(PLUS_MEMBERSHIP_OFFER.switchablePriceKeys)
-        .then((offers) => {
-          if (!active) return;
-          const map: Record<string, string> = {};
-          for (const item of offers) {
-            map[item.priceKey] = item.displayPrice;
-          }
-          setPrices(map);
-          setError(false);
-        })
-        .catch(() => {
-          if (!active) return;
-          setPrices(undefined);
-          setError(true);
-        });
-      return () => {
-        active = false;
-      };
-    }
-  );
-  return {
-    prices,
-    error,
-    retry: () => setAttempt((count) => count + 1),
+function useBillingRefresh(
+  view: Accessor<BillingView>,
+  checkWithProvider: ReturnType<typeof useProviderMembershipCheck>
+): () => Promise<void> {
+  const engine = useSyncEngine();
+  return async () => {
+    const current = view();
+    const shouldCheckProvider =
+      current.online &&
+      (current.askProvider || current.tier === 'paid' || current.manage);
+    await Promise.all([
+      engine.refreshQueries(),
+      shouldCheckProvider
+        ? checkWithProvider().catch(() => undefined)
+        : undefined,
+    ]);
   };
 }
 
@@ -390,18 +357,7 @@ export function BillingScreen(): JSX.Element {
     checkoutReturn,
     checkWithProvider
   );
-  const engine = useSyncEngine();
-  const refresh = async (): Promise<void> => {
-    const current = view();
-    const shouldCheckProvider =
-      current.askProvider || current.tier === 'paid' || current.manage;
-    await Promise.all([
-      engine.refreshQueries(),
-      shouldCheckProvider
-        ? checkWithProvider().catch(() => undefined)
-        : undefined,
-    ]);
-  };
+  const refresh = useBillingRefresh(view, checkWithProvider);
   useClearShownCheckoutReturn(view, checkoutReturn);
 
   return (
@@ -412,6 +368,7 @@ export function BillingScreen(): JSX.Element {
       locale={i18n().locale}
       formatDate={dateFormatterFor(() => i18n().locale)}
       storePrices={storePrices.prices()}
+      storePricesLoading={storePrices.loading()}
       storePricesError={storePrices.error()}
       onRetryStorePrices={storePrices.retry}
       onRefresh={refresh}

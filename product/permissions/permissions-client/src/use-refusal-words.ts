@@ -1,7 +1,6 @@
-import { isDecision, resolveUnlockRef } from '@platform/policy-shared/decision';
-import { useClientConfig } from '@product/app-config-client/use-client-config';
+import { isDecision } from '@platform/policy-shared/decision';
 import { denialReasonTitle, unlockCopy } from './unlock-copy';
-import { usePermissionPolicy } from './use-permission-policy';
+import { useUnlockEntry } from './use-permission-policy';
 
 export type Refusal = {
   readonly message: string;
@@ -11,14 +10,11 @@ export type Refusal = {
 export type RefusalWords = (refusal: Refusal | undefined) => string | undefined;
 
 export function useRefusalWords(): RefusalWords {
-  const policy = usePermissionPolicy(useClientConfig());
+  const unlock = useUnlockEntry();
   return (refusal) => {
     const decision: unknown = refusal?.meta?.['decision'];
     if (!isDecision(decision) || decision.allowed) return refusal?.message;
-    const entry =
-      decision.unlockRef === undefined
-        ? undefined
-        : resolveUnlockRef(policy(), decision.unlockRef);
+    const entry = unlock(decision);
     const title =
       unlockCopy(entry?.titleKey) ?? denialReasonTitle(decision.reason);
     const body = unlockCopy(entry?.bodyKey);

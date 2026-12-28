@@ -3,6 +3,20 @@ import { createInMemoryAudioPlaybackPort } from '../src/in-memory-audio-playback
 import { createSoundEngine } from '../src/sound-engine';
 import { perceptualVolumeGain } from '../src/volume-curve';
 
+test('a hidden or disposed engine never starts an effect that was seeking', async () => {
+  const audio = createInMemoryAudioPlaybackPort();
+  const engine = createSoundEngine({ audio });
+  engine.playEvent('game.move');
+  engine.setForeground(false);
+  engine.setForeground(true);
+  await flushAudioMicrotasks();
+  expect(audio.playedSources()).toEqual([]);
+  engine.play('ui.switch.soft');
+  engine.dispose();
+  await flushAudioMicrotasks();
+  expect(audio.playedSources()).toEqual([]);
+});
+
 test('a cold sound engine allocates only the cue requested by the first interaction', () => {
   const audio = createInMemoryAudioPlaybackPort();
   const engine = createSoundEngine({ audio });

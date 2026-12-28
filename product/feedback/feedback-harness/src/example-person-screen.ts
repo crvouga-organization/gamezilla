@@ -27,6 +27,7 @@ const NOTICES: readonly BugReportNotice[] = [
   'later',
   'limit',
   'failed',
+  'screenshot-refresh-failed',
   'too-many',
   'too-many-attachments',
   'too-large',
@@ -101,6 +102,18 @@ export const screen = {
   showsWhereToDrop: (): boolean =>
     find('bug-report-drop-zone')?.hasAttribute('data-dragging') === true,
   notice(): BugReportNotice | null {
+    const field = find('bug-report-description');
+    if (field?.getAttribute('aria-invalid') === 'true') {
+      const ids = field.getAttribute('aria-describedby')?.split(' ') ?? [];
+      for (const id of ids) {
+        const error = document.getElementById(id);
+        if (
+          error?.getAttribute('role') === 'alert' &&
+          error.textContent.trim() === noticeText('describe')
+        )
+          return 'describe';
+      }
+    }
     const text = find('bug-report-notice')?.textContent.trim();
     return NOTICES.find((notice) => noticeText(notice) === text) ?? null;
   },

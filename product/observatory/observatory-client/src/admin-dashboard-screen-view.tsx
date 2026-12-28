@@ -10,14 +10,13 @@ import {
   type DenialView,
   Failure,
   Restriction,
-  Subject,
 } from '@platform/ui-semantic-client/semantic-state';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import type { ReportRow } from '@product/friends-shared/report-queue-query';
 
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
-import type { OnlineNowGlance } from './live-labels';
+import { type OnlineNowGlance, useOnlineNowSummary } from './live-labels';
 
 type ReportDecision = 'remove' | 'restrict' | 'dismiss';
 
@@ -71,12 +70,16 @@ function useReportLabels() {
 }
 
 function ReportDecisions(props: {
+  position: number;
   row: ReportRow;
   onReview: (review: ReportReview) => void;
 }): JSX.Element {
   const labels = useReportLabels();
+  const { t } = useLingui();
   const title = (decision: ReportDecision) =>
     labels.decision({ row: props.row, decision });
+  const name = (decision: ReportDecision) =>
+    t`${title(decision)}, report ${props.position}, ${labels.heading(props.row)}`;
   const review = (decision: ReportDecision) =>
     props.onReview({ row: props.row, decision });
   return (
@@ -84,17 +87,20 @@ function ReportDecisions(props: {
       <Entry
         behavior="perform"
         title={title('dismiss')}
+        name={name('dismiss')}
         run={() => review('dismiss')}
       />
       <Entry
         behavior="perform"
         title={title('restrict')}
+        name={name('restrict')}
         run={() => review('restrict')}
       />
       <Entry
         behavior="perform"
         consequence="destructive"
         title={title('remove')}
+        name={name('remove')}
         run={() => review('remove')}
       />
     </>
@@ -102,6 +108,7 @@ function ReportDecisions(props: {
 }
 
 function ReportItem(props: {
+  position: number;
   row: ReportRow;
   onReview: (review: ReportReview) => void;
 }): JSX.Element {
@@ -117,9 +124,18 @@ function ReportItem(props: {
       <Entry
         behavior="read"
         title={props.row.evidence || t`Unnamed item`}
-        description={props.row.detail ?? props.row.target_id}
+        description={
+          props.row.detail ??
+          (props.row.target_id !== account()
+            ? t`Item ID ${props.row.target_id}`
+            : undefined)
+        }
       />
-      <ReportDecisions row={props.row} onReview={props.onReview} />
+      <ReportDecisions
+        position={props.position}
+        row={props.row}
+        onReview={props.onReview}
+      />
     </Collection>
   );
 }
@@ -179,7 +195,7 @@ function ReportConfirmation(props: {
         <Show when={props.review}>
           {(review) => (
             <>
-              {t`Reported account ${review().row.subject_id}`}{' '}
+              {t`Reported account ${review().row.subject_id}.`}{' '}
               <Trans>
                 This closes the report and clears its saved text. The player's
                 block stays in place.
@@ -188,7 +204,13 @@ function ReportConfirmation(props: {
           )}
         </Show>
       }
-      submitLabel={<Trans>Confirm decision</Trans>}
+      submitLabel={
+        props.review === null
+          ? ''
+          : props.review.decision === 'restrict'
+            ? t`Pause for 7 days`
+            : labels.decision(props.review)
+      }
       loadingLabel={<Trans>Saving decision…</Trans>}
       successTitle={<Trans>Report closed</Trans>}
       errorTitle={<Trans>Couldn't close this report</Trans>}
@@ -229,7 +251,13 @@ export function ReportQueueView(props: ReportQueueViewProps): JSX.Element {
         </Switch>
       </Collection>
       <For each={props.read.state === 'ready' ? props.read.reports : []}>
-        {(row) => <ReportItem row={row} onReview={props.onReview} />}
+        {(row, index) => (
+          <ReportItem
+            position={index() + 1}
+            row={row}
+            onReview={props.onReview}
+          />
+        )}
       </For>
       <ReportConfirmation
         review={props.review}
@@ -271,18 +299,17 @@ function ObservatoryEntry(props: {
   readonly open: () => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const description = () => {
-    if (props.online?.state !== 'ready')
-      return t`See who is online and watch a live session`;
-    const total = props.online.tally.total;
-    return t`${total} online now · See who and watch a live session`;
-  };
+  const summary = useOnlineNowSummary();
   return (
     <Entry
       behavior="open"
-      identity={<Subject subject="stats" />}
+      topic="connectivity"
       title={<Trans>User Observatory</Trans>}
-      description={description()}
+      description={
+        props.online?.state === 'ready'
+          ? summary.sentence(props.online.tally)
+          : t`See who is online and what they're doing`
+      }
       run={() => props.open()}
       dataSet={{ testid: 'administration-observatory' }}
     />
@@ -311,7 +338,7 @@ function ContentSection(props: { readonly open: () => void }): JSX.Element {
     <Collection scope="topic" title={<Trans>Game content</Trans>}>
       <Entry
         behavior="open"
-        identity={<Subject subject="puzzle" />}
+        topic="puzzleCatalog"
         title={<Trans>Puzzle catalogues</Trans>}
         description={
           <Trans>

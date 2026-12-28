@@ -42,6 +42,7 @@ const DIFFICULTY_TINT: Readonly<
   intermediate: 'warning',
   hard: 'destructive',
   expert: 'destructive',
+  master: 'destructive',
 };
 
 function difficultyTint(

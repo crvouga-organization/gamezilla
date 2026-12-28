@@ -5,30 +5,55 @@
 .header {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+  gap: 0 var(--ui-space-1);
   min-width: 0;
   min-height: var(--ui-space-6);
 }
 
 .header > p {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .score {
   margin-inline-start: auto;
-  padding: var(--ui-space-1) var(--ui-space-2);
+  padding-inline: var(--ui-space-2);
   border-radius: var(--ui-radius-full);
   background: var(--ui-color-review-second-seat);
   color: var(--ui-color-review-first-seat);
-  font-size: var(--ui-text-caption-size);
+  font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-bold);
   font-variant-numeric: tabular-nums;
-  line-height: var(--ui-line-height-tight);
-  white-space: nowrap;
+  line-height: var(--ui-space-5);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   flex: none;
+}
+
+@container stage-companion (width < 15rem) or (
+  (width < 16.5rem) and (height < 7.75rem)
+) or (height < 4.25rem) {
+  .line [data-component="SpeakingAvatar"] > :first-child,
+  .line [data-component="SpeechBubble"] > :first-child {
+    display: none;
+  }
+  .line [data-component="SpeechBubble"] > :last-child {
+    padding-inline: var(--ui-space-1);
+  }
+  .line [data-component="SpeechBubble"] [aria-expanded="false"] {
+    inset-inline: calc(-1 * var(--ui-space-1));
+  }
+}
+
+@container stage-companion (height < 4.25rem) {
+  .line .header > p {
+    font-size: var(--ui-font-size-xs);
+  }
+  .line .score {
+    padding-inline: var(--ui-space-1);
+  }
 }
 
 @container stage-companion (width < 21rem) and (height < 7.75rem) {
@@ -40,13 +65,7 @@
     }
   }
 
-  .header {
-    gap: var(--ui-space-1);
-
-    & p {
-      min-width: 0;
-      line-height: var(--speech-leading, var(--ui-line-height-tight));
-      overflow-wrap: anywhere;
-    }
+  .header > p {
+    line-height: var(--speech-leading, var(--ui-line-height-tight));
   }
 }

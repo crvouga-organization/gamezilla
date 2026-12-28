@@ -246,7 +246,8 @@ function widthCacheKey(
 ): string {
   const shortViewport =
     view !== null && view.innerHeight > 0 && view.innerHeight <= 560;
-  return `${style.fontSize}|${style.columnGap}|${shortViewport ? '1' : '0'}`;
+  const direction = style.getPropertyValue('--action-direction');
+  return `${style.fontSize}|${style.columnGap}|${direction}|${shortViewport ? '1' : '0'}`;
 }
 
 function rememberWidths(

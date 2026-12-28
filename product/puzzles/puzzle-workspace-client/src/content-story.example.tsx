@@ -10,6 +10,7 @@ import { CountingTrack } from '@product/game-board-ui-client/diagrams';
 import type { ContentBody } from '@product/game-puzzle-shared/content-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For } from 'solid-js';
+import { ContentPlaytestActions } from './content-playtest-actions';
 
 export const COUNTING_BODY: ContentBody = {
   title: 'Count to seven',
@@ -112,7 +113,7 @@ export function StoryDraftHistory(props: { disabled?: boolean }): JSX.Element {
     <Section purpose="commands">
       <Action
         scope="item"
-        purpose="alternative"
+        purpose="support"
         task="undo"
         run={() => undefined}
         label="Undo"
@@ -120,7 +121,7 @@ export function StoryDraftHistory(props: { disabled?: boolean }): JSX.Element {
       />
       <Action
         scope="item"
-        purpose="alternative"
+        purpose="support"
         task="redo"
         run={() => undefined}
         label="Redo"
@@ -134,29 +135,18 @@ export function StoryPlaytest(props: {
   disabled?: boolean;
   next?: boolean;
   again?: boolean;
-  started?: boolean;
 }): JSX.Element {
+  const [started, setStarted] = createSignal(false);
   return (
-    <Section purpose="description">
-      <Action
-        run={() => undefined}
-        label={
-          props.again === true && props.next !== true
-            ? 'Playtest again'
-            : 'Start playtest'
-        }
-        purpose={props.next ? 'primary' : 'alternative'}
-        scope={props.next ? 'step' : 'item'}
-        disabled={props.disabled}
-        dataSet={{ testid: 'content-start-playtest' }}
-      />
-      <Action
-        purpose="alternative"
-        run={() => undefined}
-        label="Open playtest"
-        disabled={!props.started}
-        dataSet={{ testid: 'content-open-playtest' }}
-      />
-    </Section>
+    <ContentPlaytestActions
+      next={props.next}
+      again={props.again}
+      attemptId={started() ? 'story-attempt' : null}
+      disabled={props.disabled === true}
+      onStart={async () => {
+        setStarted(true);
+      }}
+      onOpen={() => undefined}
+    />
   );
 }

@@ -243,7 +243,19 @@ type Story = StoryObj<typeof meta>;
  * While anything is unread, Mark all read ends the first heading's row, so
  * the page title is never cut short on a phone.
  */
-export const Populated: Story = {};
+export const Populated: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const item of NEEDS_YOU.filter((item) => item.actions.length === 0)) {
+      await expect(
+        await canvas.findByRole('button', { name: `Open ${item.title}` })
+      ).toHaveTextContent('Open');
+      await expect(
+        canvas.getByRole('button', { name: `More for ${item.title}` })
+      ).toBeVisible();
+    }
+  },
+};
 
 /** Everything has been read: no Mark all read. */
 export const AllRead: Story = { args: { sections: READ_SECTIONS } };
@@ -344,6 +356,15 @@ export const ActionNeeded: Story = {
       utcCalendarDay
     ),
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('heading', { name: /Needs you/ })
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Mark all read' })
+    ).toBeNull();
+  },
 };
 
 /** Under Archived: what was set aside, by day, all read. */
@@ -361,9 +382,11 @@ export const Archived: Story = {
 export const CardMenuOpen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const [first] = await canvas.findAllByRole('button', { name: 'More' });
-    if (first === undefined) throw new Error('No card menu');
-    await userEvent.click(first);
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: "More for You're low on time in your daily game against @sam",
+      })
+    );
     await expect(
       await within(canvasElement.ownerDocument.body).findByText('Archive')
     ).toBeVisible();

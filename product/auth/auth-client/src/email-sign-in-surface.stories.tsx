@@ -118,7 +118,7 @@ export const Sending: Story = {
   },
 };
 
-/** The request failed; the address remains available for retry. */
+/** A failed request is announced in the form and leaves the address ready to edit. */
 export const SendFailed: Story = {
   parameters: { emailRequest: 'failed' },
   play: async ({ canvasElement }) => {
@@ -127,6 +127,12 @@ export const SendFailed: Story = {
       "Couldn't send the link"
     );
     await waitFor(() => expect(failure).toBeVisible());
+    await expect(failure).toHaveAttribute('role', 'alert');
+    await expect(
+      within(canvasElement.ownerDocument.body).getByRole('textbox', {
+        name: 'Email address',
+      })
+    ).toHaveValue('avery@example.com');
   },
 };
 
@@ -134,23 +140,26 @@ export const SendFailed: Story = {
 export const CheckEmail: Story = {
   play: async ({ canvasElement }) => {
     await requestLink(canvasElement);
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByRole('textbox', {
-        name: 'Sign-in link',
-      })
-    ).toBeVisible();
+    const body = within(canvasElement.ownerDocument.body);
+    const link = await body.findByRole('textbox', { name: 'Sign-in link' });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveFocus();
   },
 };
 
-/** A pasted link enables Sign in. */
+/** Enter requests the link and typing can continue without another click. */
 export const LinkEntered: Story = {
   play: async ({ canvasElement }) => {
-    await requestLink(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.type(
-      await body.findByRole('textbox', { name: 'Sign-in link' }),
-      'https://example.com/auth/verify?token=storybook'
+      await body.findByRole('textbox', { name: 'Email address' }),
+      'avery@example.com{Enter}'
     );
+    const link = await body.findByRole('textbox', { name: 'Sign-in link' });
+    await expect(link).toHaveFocus();
+    const value = 'https://example.com/auth/verify?token=storybook';
+    await userEvent.keyboard(value);
+    await expect(link).toHaveValue(value);
     await expect(body.getByTestId(Handles.authEmailSignIn)).toBeEnabled();
   },
 };
@@ -163,9 +172,9 @@ export const ChangeAddress: Story = {
     await userEvent.click(
       await body.findByTestId(Handles.authEmailChangeAddress)
     );
-    await expect(
-      await body.findByRole('textbox', { name: 'Email address' })
-    ).toHaveValue('avery@example.com');
+    const address = await body.findByRole('textbox', { name: 'Email address' });
+    await expect(address).toHaveFocus();
+    await expect(address).toHaveValue('avery@example.com');
   },
 };
 

@@ -41,7 +41,7 @@ function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
     usernameLabel(moderation(), props.friend.username, props.friend.userId);
   return (
     <Entry
-      behavior="open"
+      behavior="visit"
       title={name() || props.friend.userId}
       description={props.friend.isMutual ? t`Mutual friend` : undefined}
       identity={
@@ -52,7 +52,8 @@ function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
           purpose="candidate"
         />
       }
-      run={() => router.push(`/profile/user/${props.friend.userId}`)}
+      href={`/profile/user/${props.friend.userId}`}
+      navigate={router.push}
     />
   );
 }

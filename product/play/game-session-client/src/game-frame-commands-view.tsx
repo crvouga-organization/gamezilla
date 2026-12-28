@@ -282,6 +282,10 @@ export function FrameGameMenu(props: {
   );
 }
 
+export function SpectatorBoardActions(): JSX.Element {
+  return <Perspective viewer="spectator" />;
+}
+
 /** Spectators keep their board view controls even when a menu is available. */
 export function FramePlayMenu(props: {
   readonly session: Props;
@@ -305,7 +309,7 @@ export function FramePlayMenu(props: {
           </Show>
         }
       >
-        <Perspective viewer="spectator" />
+        <SpectatorBoardActions />
       </Show>
     </>
   );

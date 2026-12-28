@@ -5,11 +5,7 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
-import {
-  Alert,
-  Alerts,
-  Subject,
-} from '@platform/ui-semantic-client/semantic-state';
+import { Alert, Subject } from '@platform/ui-semantic-client/semantic-state';
 import {
   Status,
   type StatusMeaning,
@@ -20,7 +16,7 @@ import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 
 import type { BillingActions } from './billing-plan-actions';
-import { BillingPlanActions, CheckAgainButton } from './billing-plan-actions';
+import { BillingPlanActions } from './billing-plan-actions';
 import { BillingStatusLine } from './billing-status-line';
 import type {
   BillingNotice,
@@ -103,84 +99,98 @@ function CreditLine(props: {
   );
 }
 
-const PASSING_NOTICES: ReadonlySet<BillingNotice | null> =
-  new Set<BillingNotice | null>(['offline', 'confirming', 'unconfirmed']);
-
-function passes(view: BillingView): boolean {
-  return PASSING_NOTICES.has(view.notice);
+function offlineNotice(view: BillingView): BillingNotice | null {
+  if (view.online) return null;
+  const { notice } = view;
+  if (notice === 'confirming' || notice === 'unconfirmed') return notice;
+  if (notice === 'unverified' || notice === 'offline') return notice;
+  return null;
 }
 
-function PassingNotice(props: {
-  readonly view: BillingView;
-  readonly actions: BillingActions;
-}): JSX.Element {
+function OfflineNotice(props: { readonly notice: BillingNotice }): JSX.Element {
   return (
-    <Alerts scope="page" lifetime="condition">
-      <Show when={passes(props.view)}>
-        <Section purpose="actions">
-          <PlanNotice view={props.view} />
-          <Show when={props.view.checkAgain}>
-            <CheckAgainButton actions={props.actions} />
-          </Show>
-        </Section>
-      </Show>
-    </Alerts>
+    <Alert
+      cause="offline"
+      dataSet={{ testid: Handles.billingNotice, notice: props.notice }}
+    >
+      <Switch
+        fallback={
+          <Trans>
+            Subscribing needs a connection. Connect to the internet to start
+            your membership.
+          </Trans>
+        }
+      >
+        <Match
+          when={props.notice === 'confirming' || props.notice === 'unconfirmed'}
+        >
+          <Trans>
+            Your payment may have gone through. Reconnect to check before paying
+            again.
+          </Trans>
+        </Match>
+        <Match when={props.notice === 'unverified'}>
+          <Trans>
+            Reconnect to confirm your membership with the payment provider.
+          </Trans>
+        </Match>
+      </Switch>
+    </Alert>
   );
 }
 
 function PlanNotice(props: { readonly view: BillingView }): JSX.Element {
   return (
-    <Show when={props.view.notice}>
-      {(notice) => (
-        <Alert
-          severity={notice() === 'delinquent' ? 'error' : 'info'}
-          dataSet={{ testid: Handles.billingNotice, notice: notice() }}
-        >
-          <Switch>
-            <Match when={notice() === 'offline'}>
-              <Trans>
-                Subscribing needs a connection. Connect to the internet to start
-                your membership.
-              </Trans>
-            </Match>
-            <Match when={notice() === 'delinquent'}>
-              <Trans>
-                Your last payment didn't go through. Update your payment method
-                to keep your membership.
-              </Trans>
-            </Match>
-            <Match when={notice() === 'incomplete'}>
-              <Trans>
-                Your checkout hasn't finished. Complete it to start your
-                membership.
-              </Trans>
-            </Match>
-            <Match when={notice() === 'unavailable'}>
-              <Trans>Memberships aren't available right now.</Trans>
-            </Match>
-            <Match when={notice() === 'confirming'}>
-              <Trans>
-                Confirming your payment… Your membership shows here as soon as
-                the payment provider confirms it.
-              </Trans>
-            </Match>
-            <Match when={notice() === 'unverified'}>
-              <Trans>
-                We couldn't confirm your membership with the payment provider
-                yet. We'll keep trying on our own. Your membership is kept, and
-                paid access comes back as soon as it's confirmed.
-              </Trans>
-            </Match>
-            <Match when={notice() === 'unconfirmed'}>
-              <Trans>
-                Your payment isn't confirmed yet, but it may have gone through.
-                Check again before paying again.
-              </Trans>
-            </Match>
-          </Switch>
-        </Alert>
-      )}
-    </Show>
+    <Switch>
+      <Match when={offlineNotice(props.view)}>
+        {(notice) => <OfflineNotice notice={notice()} />}
+      </Match>
+      <Match when={props.view.notice}>
+        {(notice) => (
+          <Alert
+            severity={notice() === 'delinquent' ? 'error' : 'info'}
+            dataSet={{ testid: Handles.billingNotice, notice: notice() }}
+          >
+            <Switch>
+              <Match when={notice() === 'delinquent'}>
+                <Trans>
+                  Your last payment didn't go through. Update your payment
+                  method to keep your membership.
+                </Trans>
+              </Match>
+              <Match when={notice() === 'incomplete'}>
+                <Trans>
+                  Your checkout hasn't finished. Complete it to start your
+                  membership.
+                </Trans>
+              </Match>
+              <Match when={notice() === 'unavailable'}>
+                <Trans>Memberships aren't available right now.</Trans>
+              </Match>
+              <Match when={notice() === 'confirming'}>
+                <Trans>
+                  Confirming your payment… Your membership shows here as soon as
+                  the payment provider confirms it.
+                </Trans>
+              </Match>
+              <Match when={notice() === 'unverified'}>
+                <Trans>
+                  We couldn't confirm your membership with the payment provider
+                  yet. We'll keep trying on our own. Your membership is kept,
+                  and paid access comes back as soon as it's confirmed.
+                </Trans>
+              </Match>
+              <Match when={notice() === 'unconfirmed'}>
+                <Trans>
+                  Your payment isn't confirmed yet, but it may have gone
+                  through. Check again before paying again.
+                </Trans>
+              </Match>
+            </Switch>
+          </Alert>
+        )}
+      </Match>
+    </Switch>
   );
 }
 
@@ -226,10 +236,7 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
         )}
       </Show>
       <DisputedNotice disputed={props.view.disputed} />
-      <Show when={!passes(props.view)}>
-        <PlanNotice view={props.view} />
-      </Show>
-      <PassingNotice view={props.view} actions={props.actions} />
+      <PlanNotice view={props.view} />
       <BillingPlanActions
         view={props.view}
         trialDays={props.trialDays}

@@ -6,6 +6,7 @@ import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { ScreenBodyScrollView } from '@platform/ui-client/screen-body-scroll-view';
 import { ScreenBodyVirtualList } from '@platform/ui-client/screen-body-virtual-list';
 import { ScrollView } from '@platform/ui-client/scroll-view';
+import { SpinnerProvider } from '@platform/ui-client/spinner-context';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { type UiCue, UiCueProvider } from '@platform/ui-client/theme-context';
 import { ToastProvider } from '@platform/ui-client/toaster';
@@ -80,6 +81,13 @@ function expectSpinningActivityMark(spinner: Element): void {
   expect(spinner.className).not.toContain('loadingReveal');
 }
 
+function expectRestingContent(content: Element): void {
+  expect(
+    document.querySelector('[data-component="PullToRefreshIndicator"]')
+  ).toBeNull();
+  expect(cssOf(content)).not.toContain('translate3d');
+}
+
 test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and settles cleanly', async () => {
   const cues: UiCue[] = [];
   let finishRefresh: (() => void) | undefined;
@@ -92,22 +100,21 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
 
   const { clock } = renderUi(
     () => (
-      <UiCueProvider value={(cue) => cues.push(cue)}>
-        <ScrollView onRefresh={onRefresh}>
-          <div>{'Row 1'}</div>
-          <div>{'Row 2'}</div>
-        </ScrollView>
-      </UiCueProvider>
+      <SpinnerProvider>
+        <UiCueProvider value={(cue) => cues.push(cue)}>
+          <ScrollView onRefresh={onRefresh}>
+            <div>{'Row 1'}</div>
+            <div>{'Row 2'}</div>
+          </ScrollView>
+        </UiCueProvider>
+      </SpinnerProvider>
     ),
     { width: 390, height: 844 }
   );
 
   const scroller = mustQuery('[data-component="ScrollView"]');
   const content = mustQuery('[data-component="ScrollViewContent"]');
-  expect(
-    document.querySelector('[data-component="PullToRefreshIndicator"]')
-  ).toBeNull();
-  expect(cssOf(content)).not.toContain('translate3d');
+  expectRestingContent(content);
 
   fireEvent.pointerDown(scroller, touchPointer(160, 100));
   fireEvent.pointerMove(scroller, touchPointer(160, 140));
@@ -123,6 +130,7 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
   ).toHaveAttribute('data-armed', 'true');
   expect(cues).toContain('tick');
 
+  clock.advance(300);
   fireEvent.pointerUp(scroller, touchPointer(160, 260));
   expect(onRefresh).toHaveBeenCalledTimes(1);
   expect(cues).toContain('retry');
@@ -134,6 +142,8 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
     screen.getByRole('status', { name: 'Refreshing…' })
   ).toBeInTheDocument();
 
+  const dial = mustQuery('[data-component="PullToRefreshSpinner"] svg');
+  expect(cssOf(dial)).toContain('animation-delay:-300ms');
   finishRefresh?.();
   clock.advance(850);
   await flushMicrotasks();
@@ -142,10 +152,7 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
 
   clock.advance(200);
   await flushMicrotasks();
-  expect(
-    document.querySelector('[data-component="PullToRefreshIndicator"]')
-  ).toBeNull();
-  expect(cssOf(content)).not.toContain('translate3d');
+  expectRestingContent(content);
 });
 
 test('ScrollView spins for the full minimum duration even when onRefresh resolves immediately', async () => {

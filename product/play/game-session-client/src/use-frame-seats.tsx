@@ -184,6 +184,7 @@ export function useFrameTable(
       stat: reading?.stat ?? null,
       state: seatState(model, reading?.out === true, participant),
       standIn: game.standIns.includes(side),
+      privateSetup: awaitingSetup,
       committed: awaitingSetup ? setupReady : game.committed.includes(side),
       choosing: awaitingSetup ? !setupReady : game.awaiting.includes(side),
       facts: reading?.facts ?? [],

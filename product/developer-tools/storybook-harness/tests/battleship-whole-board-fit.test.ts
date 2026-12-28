@@ -73,7 +73,7 @@ test('a whole board takes the height its fixed stage holds, so Fire stays in the
 });
 
 // regression: nightly-battleship-short-phone-replay-controls-hidden
-test('a short arena still shrinks the board when a nested stack hides the overflow', async () => {
+test('a short replay fits the board down to compact cells and lets the review stack scroll', async () => {
   const { cell, whole } = fixedStage(380, 320);
   const content = cell.querySelector('[data-game-board-content]');
   if (!(content instanceof HTMLElement)) throw new Error('Missing fixed stage');
@@ -92,6 +92,9 @@ test('a short arena still shrinks the board when a nested stack hides the overfl
     get: () => 784,
   });
   whole.getBoundingClientRect = () => box(320, 350);
+  const shot = whole.querySelector('[data-cell]');
+  if (!shot) throw new Error('Missing shot');
+  shot.getBoundingClientRect = () => box(30.8, 30.8);
   const owned = createRoot((dispose) => ({
     dispose,
     fit: createWholeBoardFit(() => whole),
@@ -99,7 +102,7 @@ test('a short arena still shrinks the board when a nested stack hides the overfl
   try {
     flush();
     await Promise.resolve();
-    expect(owned.fit()).toBe(160);
+    expect(owned.fit()).toBe(263);
   } finally {
     owned.dispose();
     cell.remove();

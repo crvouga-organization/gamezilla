@@ -122,6 +122,33 @@ test('the other clock is available without practice controls', () => {
   expect(screen.getByTestId('multiplayer-waiting')).toBeVisible();
 });
 
+test('a clock offer stays open through count updates but closes when replaced or withdrawn', () => {
+  const offer = (name: string, searching = 1) => ({
+    otherClock: { name, searching, choose: () => Promise.resolve() },
+  });
+  const view = mountScreen({
+    stage: 'searching',
+    props: { search: SEARCH, waitingHelp: offer('10+0') },
+  });
+  const clocks = () => screen.getByTestId('multiplayer-while-waiting');
+  clocks().click();
+  flush();
+  expect(screen.getByRole('dialog')).toBeVisible();
+  view.set({ waitingHelp: offer('10+0', 2) });
+  expect(screen.getByRole('dialog')).toHaveTextContent('2 players are looking');
+  view.set({ waitingHelp: offer('3+2') });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  clocks().click();
+  flush();
+  expect(screen.getByRole('dialog')).toBeVisible();
+  view.set({ waitingHelp: {} });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  view.set({ waitingHelp: offer('3+2') });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(clocks()).toHaveTextContent('3+2');
+  expect(clocks()).toHaveAttribute('aria-haspopup', 'dialog');
+});
+
 test('a search with nothing to offer has no extra actions', () => {
   mountScreen({
     stage: 'searching',

@@ -1,10 +1,7 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import {
-  GameCommandBar,
-  useCommandSpace,
-} from '@product/game-ui-client/game-action-bar';
+import { GameCommandBar } from '@product/game-ui-client/game-action-bar';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import {
@@ -28,6 +25,7 @@ import {
   ShareCommand,
   STEP_IDS,
   StepCommand,
+  useSeparatePuzzleMoves,
 } from './fitted-row';
 
 export { PuzzleFinish } from '../puzzle-finish';
@@ -51,9 +49,9 @@ export function PuzzleRecord(props: {
   moves: JSX.Element;
   playedLine: JSX.Element;
 }): JSX.Element {
-  const space = useCommandSpace();
+  const separateMoves = useSeparatePuzzleMoves();
   return (
-    <Show when={space.separated()} fallback={props.playedLine}>
+    <Show when={separateMoves()} fallback={props.playedLine}>
       {props.moves}
     </Show>
   );
@@ -105,9 +103,9 @@ function closingModel(
 function useRecordIds(
   props: RecordActions & { canGoForward?: boolean }
 ): () => BarCommandId[] {
-  const space = useCommandSpace();
+  const separateMoves = useSeparatePuzzleMoves();
   return () => [
-    ...(!space.separated() && props.navigation ? STEP_IDS : []),
+    ...(!separateMoves() && props.navigation ? STEP_IDS : []),
     ...(props.canGoForward && props.navigation ? (['latest'] as const) : []),
     ...(props.onShare ? (['share'] as const) : []),
   ];

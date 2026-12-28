@@ -1,13 +1,11 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   type DenialView,
+  Empty,
+  type EmptyStateAction,
   Failure,
-  Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 
 type WayBack = { readonly onReturnToLibrary: () => void };
 
@@ -47,30 +45,53 @@ export function ContentDenied(
   props: WayBack & { readonly denial: DenialView }
 ): JSX.Element {
   const { t } = useLingui();
+  const back = (): EmptyStateAction => ({
+    label: t`Return to puzzles`,
+    onClick: () => props.onReturnToLibrary(),
+  });
+  const forward = (): EmptyStateAction | undefined => {
+    const action = props.denial.action;
+    return action && { label: action.label, onClick: action.onPress };
+  };
   return (
-    <Show
-      when={props.denial.action === undefined}
-      fallback={
-        <Section purpose="denial">
-          <Restriction denial={props.denial} />
-          <Action
-            purpose="alternative"
-            label={t`Return to puzzles`}
-            run={() => props.onReturnToLibrary()}
-            dataSet={{ testid: 'content-return' }}
-          />
-        </Section>
+    <Empty
+      announce
+      scope="page"
+      subject={props.denial.subject}
+      title={props.denial.title}
+      body={props.denial.body}
+      action={forward() ?? back()}
+      secondaryAction={props.denial.action === undefined ? undefined : back()}
+      dataSet={props.denial.dataSet}
+    />
+  );
+}
+
+export function UnreadablePack(
+  props: WayBack & { readonly onChooseCopy?: (() => void) | undefined }
+): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Failure
+      scope="section"
+      title={t`This copy of the pack does not open`}
+      body={
+        props.onChooseCopy === undefined
+          ? t`No earlier copy is kept. Your puzzles themselves are not affected.`
+          : t`Your puzzles are not affected. Go back to an earlier copy to keep building.`
       }
-    >
-      <Restriction
-        denial={{
-          ...props.denial,
-          action: {
-            label: t`Return to puzzles`,
-            onPress: () => props.onReturnToLibrary(),
-          },
-        }}
-      />
-    </Show>
+      next={
+        props.onChooseCopy === undefined
+          ? {
+              label: t`Return to puzzles`,
+              onClick: () => props.onReturnToLibrary(),
+            }
+          : {
+              label: t`Choose a copy`,
+              onClick: props.onChooseCopy,
+              dataSet: { testid: 'content-pack-choose-copy' },
+            }
+      }
+    />
   );
 }

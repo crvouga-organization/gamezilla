@@ -11,20 +11,20 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
-import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
-import { workingContentDraft } from '@product/game-puzzle-shared/puzzle-packs-library';
+import type { ContentDocument } from '@product/game-puzzle-shared/content-types';
 import { useContentText } from '@product/moderation-client/use-content-text';
 import { ContentPreview } from '@product/puzzle-draft-client/content-preview';
-import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { ContentStatusChip } from '@product/puzzle-publication-client/content-chips';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import type { PackPuzzle } from './pack-contents';
 
 export type PuzzlePackPreviewItem = {
   readonly id: string;
   readonly title: string;
-  readonly published: boolean;
+  readonly status: ContentDocument['status'] | undefined;
+  readonly earlier?: boolean;
   readonly available: boolean;
 };
 
@@ -56,6 +56,15 @@ function PackPreviewList(props: {
   onAddPuzzles: () => void;
 }): JSX.Element {
   const { t } = useLingui();
+  const description = (item: PuzzlePackPreviewItem) => {
+    if (item.status === 'withdrawn')
+      return t`This puzzle must be published again or removed from the pack.`;
+    if (!item.available) return t`This copy is unavailable on this device.`;
+    if (item.earlier) return t`This pack keeps an earlier edition.`;
+    return item.status === 'draft'
+      ? t`Publish this puzzle before publishing the pack.`
+      : undefined;
+  };
   return (
     <Show
       when={props.items.length > 0}
@@ -83,15 +92,11 @@ function PackPreviewList(props: {
                 item.title ||
                 (item.available ? t`Untitled draft` : t`Unavailable puzzle`)
               }
-              description={
-                item.published || !item.available
-                  ? undefined
-                  : t`Draft, not yet in a published pack`
-              }
+              description={description(item)}
               value={
-                <ContentStatusChip
-                  status={item.published ? 'published' : 'draft'}
-                />
+                <Show when={item.status}>
+                  {(status) => <ContentStatusChip status={status()} />}
+                </Show>
               }
               whenAvailable={
                 item.available ? () => props.onSelect(item.id) : undefined
@@ -164,7 +169,7 @@ export function PuzzlePackPreviewView(props: {
  * its own preview (`puzzleId`); Back returns to the list.
  */
 export function PuzzlePackPreview(props: {
-  definition: string;
+  puzzles: readonly PackPuzzle[];
   /** The puzzle previewed; `null` shows the pack's list. */
   puzzleId: string | null;
   onSelect: (puzzleId: string) => void;
@@ -172,37 +177,24 @@ export function PuzzlePackPreview(props: {
   /** Returns to the pack's list. */
   onBack: () => void;
 }): JSX.Element {
-  const data = usePuzzlePacksLibraryState();
   const text = useContentText();
-  const pack = createMemo(() => decodePackDefinition(props.definition));
-  const entry = (id: string) => {
-    const item = pack()?.items.find((value) => value.puzzleId === id);
-    if (item === undefined) return null;
-    const doc = data.content().documents.find((value) => value.id === id);
-    const revision = data
-      .content()
-      .revisions.find(
-        (value) => value.id === (item.revisionId ?? doc?.published_revision_id)
-      );
-    return revision ?? workingContentDraft(data.content(), id);
-  };
   const items = createMemo((): PuzzlePackPreviewItem[] =>
-    (pack()?.items ?? []).map((item) => ({
-      id: item.puzzleId,
-      title: text.title(entry(item.puzzleId) ?? undefined),
-      available: entry(item.puzzleId) != null,
-      published:
-        data.content().documents.find((doc) => doc.id === item.puzzleId)
-          ?.status === 'published',
+    props.puzzles.map(({ id, source, document, earlier }) => ({
+      id,
+      title: text.title(source).trim(),
+      available: source !== undefined,
+      status: document?.status,
+      earlier,
     }))
   );
   const previewed = createMemo((): PuzzlePackPreviewed | null => {
-    const id = props.puzzleId;
-    const puzzle = id === null ? undefined : entry(id);
-    if (id === null || puzzle === undefined || puzzle === null) return null;
+    if (props.puzzleId === null) return null;
+    const index = props.puzzles.findIndex((item) => item.id === props.puzzleId);
+    const puzzle = props.puzzles[index]?.source;
+    if (!puzzle) return null;
     return {
-      title: text.title(puzzle),
-      position: items().findIndex((item) => item.id === id) + 1,
+      title: text.title(puzzle).trim(),
+      position: index + 1,
       board: <ContentPreview definition={puzzle.definition} />,
     };
   });

@@ -145,7 +145,7 @@ function BusToggleRows(props: {
       />
       <BusToggleRow
         title={t`Game music`}
-        caption={t`Ambient soundtrack during play`}
+        caption={t`Allow music in games that support it`}
         muted={props.prefs.musicMuted}
         onToggle={(on) => props.prefs.setMusicMuted(!on)}
         rowTestId="settings-music"

@@ -267,7 +267,7 @@ function AuthorTitle(props: { title: string }): JSX.Element {
   const { t } = useLingui();
   return (
     <Phrase purpose="citation" testId="content-author-title">
-      {props.title || t`Untitled draft`}
+      {props.title.trim() || t`Untitled draft`}
     </Phrase>
   );
 }

@@ -43,6 +43,22 @@ export const Loading: Story = { args: { state: { kind: 'loading' } } };
 /** The watch could not be read; try again is offered. */
 export const Failed: Story = { args: { state: { kind: 'failed' } } };
 
+/** A failed update keeps the last known public activity with a retry. */
+export const FailedKeepsActivity: Story = {
+  args: { state: { kind: 'watching', entry: NIGHTOWL, stale: true } },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('This may be out of date')
+    ).toBeVisible();
+    await expect(canvas.getByTestId('live-watch-place')).toHaveTextContent(
+      'Settings'
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};
+
 /** The one watched closed the app: watching stopped, and the way back. */
 export const UserWentOffline: Story = {
   args: { state: { kind: 'offline', username: 'nightowl_88' } },

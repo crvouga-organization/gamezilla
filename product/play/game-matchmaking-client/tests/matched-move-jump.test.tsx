@@ -44,10 +44,19 @@ function review(total: number) {
   screen.getByTestId('multiplayer-open-moves').click();
   flush();
   expect(screen.getByTestId('multiplayer-review-back')).toBeVisible();
+  if (total > 40) {
+    fireEvent.click(screen.getByTestId('multiplayer-open-jump'));
+    flush();
+  }
   return ply;
 }
 
 function jump(value: string, key?: 'Enter') {
+  const open = screen.getByTestId('multiplayer-open-jump');
+  if (open.getAttribute('aria-expanded') !== 'true') {
+    fireEvent.click(open);
+    flush();
+  }
   const field = within(screen.getByTestId(input)).getByLabelText(
     'Go to move number'
   );
@@ -57,6 +66,34 @@ function jump(value: string, key?: 'Enter') {
   flush();
 }
 
+test('review keeps the selected position, turn and navigation on one board', () => {
+  const ply = review(6);
+  fireEvent.click(screen.getByTestId('multiplayer-move-2'));
+  flush();
+  expect(ply()).toBe(2);
+  expect(screen.queryByRole('dialog', { name: 'Moves' })).toBeNull();
+  const board = screen.getByTestId('slot-board');
+  const stage = board.closest('[data-game-fixed]');
+  expect(stage).toContainElement(screen.getByTestId('slot-status'));
+  expect(stage).toContainElement(screen.getByTestId('multiplayer-move-2'));
+  expect(stage).toContainElement(screen.getByTestId('multiplayer-review-back'));
+  expect(screen.getByTestId('multiplayer-reviewing')).toHaveTextContent(
+    '1... e5'
+  );
+  fireEvent.click(screen.getByTestId('multiplayer-return-to-current'));
+  flush();
+  expect(ply()).toBe(6);
+  expect(screen.getByTestId('slot-board')).toBe(board);
+  fireEvent.click(screen.getByTestId('multiplayer-review-start'));
+  flush();
+  expect(ply()).toBe(0);
+  fireEvent.click(screen.getByTestId('multiplayer-moves-close'));
+  flush();
+  expect(ply()).toBe(6);
+  expect(screen.queryByTestId('multiplayer-moves-close')).toBeNull();
+  expect(screen.getByTestId('multiplayer-open-commands')).toBeVisible();
+});
+
 test('Go and Enter select absolute plies, including the start and the current position', () => {
   const ply = review(41);
   expect(
@@ -64,11 +101,19 @@ test('Go and Enter select absolute plies, including the start and the current po
   ).toBeVisible();
   jump('17');
   expect(ply()).toBe(17);
+  expect(screen.getByTestId('multiplayer-open-jump')).toHaveAttribute(
+    'aria-expanded',
+    'false'
+  );
   expect(screen.getByTestId('multiplayer-reviewing')).toHaveTextContent(
     '9. e4'
   );
   jump('4', 'Enter');
   expect(ply()).toBe(4);
+  expect(screen.getByTestId('multiplayer-open-jump')).toHaveAttribute(
+    'aria-expanded',
+    'false'
+  );
   expect(screen.getByTestId('multiplayer-reviewing')).toHaveTextContent(
     '2... e5'
   );
@@ -86,6 +131,10 @@ test('invalid jumps leave the selected move in place until corrected', () => {
   expect(ply()).toBe(46);
   for (const value of ['', '-1', '3.5', '64', '12x']) {
     jump(value, value === '64' ? 'Enter' : undefined);
+    expect(screen.getByTestId('multiplayer-open-jump')).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
     expect(screen.getByTestId(error)).toBeVisible();
     expect(screen.getByTestId(error)).toHaveTextContent(
       'Enter a whole number from 0 to 63.'

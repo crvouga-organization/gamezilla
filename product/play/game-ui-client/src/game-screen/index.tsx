@@ -369,7 +369,12 @@ export function BoardMoves(props: MoveMenuProps): JSX.Element {
   const { open, setOpen, notice, announce } = useMoveNotice(props);
   return (
     <div class={componentStyles['moves']}>
-      <span class={componentStyles['notice']} role="status" aria-atomic="true">
+      <span
+        class={componentStyles['notice']}
+        role="status"
+        aria-atomic="true"
+        data-announcing={notice() ? '' : undefined}
+      >
         {notice()}
       </span>
       <Popover

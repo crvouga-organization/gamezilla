@@ -250,4 +250,15 @@ export const SignInToEdit: Story = {
       dataSet: { testid: 'permission-denial', reason: 'requires_account' },
     },
   },
+  play: async ({ args, canvasElement }) => {
+    const notice = within(
+      await within(canvasElement).findByTestId('permission-denial')
+    );
+    const signIn = notice.getByRole('button', { name: 'Sign in' });
+    const back = notice.getByRole('button', { name: 'Return to puzzles' });
+    await expect(signIn).toHaveAttribute('data-variant', 'solid');
+    await expect(back).toHaveAttribute('data-variant', 'outline');
+    await userEvent.click(back);
+    await expect(args.onReturnToLibrary).toHaveBeenCalled();
+  },
 };

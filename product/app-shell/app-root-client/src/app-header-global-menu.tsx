@@ -10,7 +10,7 @@ import {
   type GlobalMenuIdentity,
   useGlobalMenuIdentity,
 } from '@product/app-env-client/global-menu-identity-context';
-import { Handles } from '@product/test-ids-shared/handles';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { useCanViewBilling } from './billing-access-context';

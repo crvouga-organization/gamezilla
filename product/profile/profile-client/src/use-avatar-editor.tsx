@@ -1,6 +1,7 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
 import { useRandom } from '@platform/uuid-client/solid';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import { useDeviceId } from '@product/auth-client/use-device-id';
@@ -12,12 +13,12 @@ import {
   serializeAvatarConfig,
 } from '@product/profile-shared/avatar-config';
 import { patchAvatarMutation } from '@product/profile-shared/patch-avatar-mutation';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import { createAvatarDraft } from './avatar-draft';
 import type { AvatarEditorScreenViewProps } from './avatar-editor-screen-view';
 import { useMyProfileId } from './public-use-my-profile-id';
 import { useProfileRow } from './public-use-profile-row';
-import { useLeaveProfileEditor } from './use-leave-profile-editor';
+import { useAvatarEditorNavigation } from './use-leave-profile-editor';
 
 function usePersistedConfig() {
   const profileId = useMyProfileId();
@@ -52,28 +53,6 @@ function useSeedCopy(seed: Accessor<string>) {
   };
 }
 
-function useDiscardActions(dirty: Accessor<boolean>) {
-  const leave = useLeaveProfileEditor();
-  const [confirming, setConfirming] = createSignal(false);
-  const onBack = () => {
-    if (dirty()) {
-      setConfirming(true);
-      return;
-    }
-    leave();
-  };
-  const onConfirmDiscard = () => {
-    setConfirming(false);
-    leave();
-  };
-  return {
-    confirming,
-    onBack,
-    onConfirmDiscard,
-    onKeepEditing: () => setConfirming(false),
-  };
-}
-
 export function useAvatarEditor(): Omit<AvatarEditorScreenViewProps, 'notice'> {
   const { seedFallback, profileId, persisted, ready } = usePersistedConfig();
   const mutationClient = useMutationClient();
@@ -91,9 +70,14 @@ export function useAvatarEditor(): Omit<AvatarEditorScreenViewProps, 'notice'> {
     resolveAvatarSeed(draft(), seedFallback())
   );
   const random = useRandom();
-  const discard = useDiscardActions(dirty);
+  const source = useNavigationState('from');
+  const fromProfile = () => source.value() === 'profile';
+  const discard = useAvatarEditorNavigation(dirty, fromProfile);
   const seedCopy = useSeedCopy(effectiveSeed);
   return {
+    get fromProfile() {
+      return fromProfile();
+    },
     get status() {
       return ready() ? 'ready' : 'loading';
     },

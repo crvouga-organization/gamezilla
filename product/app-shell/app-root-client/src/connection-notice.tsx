@@ -1,5 +1,5 @@
 import { createOriginAvailabilitySnapshot } from '@platform/http-context-client/solid';
-import { Handles } from '@product/test-ids-shared/handles';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import { ConnectionHealth } from '@product/ui-shell-client/tasks';
 import type { JSX } from '@solidjs/web';
 import { causeBeforeAsking } from './connection-cause';

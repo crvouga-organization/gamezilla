@@ -10,20 +10,11 @@ import { loadAvatarStyle } from '@product/profile-shared/dicebear-styles';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
+import { STILL_CLOCK } from './still-clock';
 
 afterEach(cleanup);
 
 const DESKTOP = { width: 1440, height: 900 };
-
-const STILL_CLOCK = {
-  clock: { now: () => Date.parse('2024-01-01T00:00:00.000Z') },
-  timers: {
-    setTimeout: () => 0,
-    clearTimeout: () => undefined,
-    setInterval: () => 0,
-    clearInterval: () => undefined,
-  },
-};
 
 function createI18n() {
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });

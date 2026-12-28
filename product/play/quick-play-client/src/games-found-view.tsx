@@ -32,10 +32,12 @@ function GameFoundEntry(props: {
       when={props.found.starts === 'computer'}
       fallback={
         <Entry
-          behavior="perform"
+          behavior="open"
           identity={<GamePicture game={props.found.game.id} />}
           title={props.found.starts === 'puzzle' ? t`${name()} puzzle` : name()}
-          description={t`Open one and start solving`}
+          description={
+            props.found.starts === 'person' ? t`Find a match` : undefined
+          }
           pressDataSet={{
             testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}`,
           }}
@@ -51,17 +53,17 @@ function GameFoundEntry(props: {
         />
         <Section purpose="queryActions">
           <Action
-            scope="item"
+            scope="task"
             purpose="primary"
-            label={t`Play bot`}
-            name={t`Play bot · ${name()}`}
+            label={t`Play a bot`}
+            name={t`Play a bot · ${name()}`}
             dataSet={{ testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}` }}
             run={() => props.onPlay(props.found.game.id, 'computer')}
           />
 
           <Show when={withPeople()}>
             <Action
-              scope="item"
+              scope="task"
               purpose="alternative"
               label={t`Find match`}
               name={t`Find match · ${name()}`}

@@ -64,6 +64,17 @@ test('a counted space whose card is still loading is never called no spaces', ()
   expect(screen.queryByText('No spaces yet')).toBeNull();
 });
 
+test('a first visit connects New space to choosing a game without requiring an account', () => {
+  mount(0, []);
+  expect(screen.getByText('No spaces yet')).toBeVisible();
+  expect(
+    screen.getByText(
+      'Choose New space to pick a game. Play solo or invite friends with a link.'
+    )
+  ).toBeVisible();
+  expect(screen.getByTestId(Handles.spaceStart)).toHaveTextContent('New space');
+});
+
 test('lobby account prompt stays inside the active panel below empty and listed content', async () => {
   const [canUseFriends, setCanUseFriends] = createSignal<boolean | null>(false);
   mount(0, [], () => (

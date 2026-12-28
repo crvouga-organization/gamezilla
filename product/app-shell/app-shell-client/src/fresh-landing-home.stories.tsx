@@ -17,6 +17,14 @@ export const Served: Story = {
     const canvas = within(canvasElement);
     const shown = await canvas.findByText('No spaces yet');
     await expect(shown).toBeVisible();
+    await expect(
+      canvas.getByText(
+        'Choose New space to pick a game. Play solo or invite friends with a link.'
+      )
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'New space' })
+    ).toBeVisible();
     await expect(canvas.queryByRole('button', { name: /^Play / })).toBeNull();
   },
 };

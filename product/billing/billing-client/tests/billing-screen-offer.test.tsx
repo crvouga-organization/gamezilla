@@ -3,6 +3,10 @@ import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import type {
+  StoreBillingPort,
+  StoreProductOffer,
+} from '@platform/payments-shared/store-billing-port';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { BillingActions } from '@product/billing-client/billing-plan-actions';
@@ -18,10 +22,12 @@ import {
   buildBillingView,
   CHECKOUT_CONFIRMING_MS,
 } from '@product/billing-client/billing-view-model';
+import { useNativeStorePrices } from '@product/billing-client/use-native-store-prices';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { DAY, inputFor, NOW, PAST_END, row } from './billing-matrix';
 
 const NO_ACTIONS: BillingActions = {
@@ -40,7 +46,8 @@ const STILL_ROUTER: AppRouter = {
 
 type Rendering = {
   readonly whole?: boolean;
-  readonly storePrices?: Readonly<Record<string, string>>;
+  readonly storePrices?: Readonly<Record<string, string>> | undefined;
+  readonly store?: Pick<StoreBillingPort, 'loadProducts'>;
 };
 
 function renderView(view: BillingView, rendering: Rendering = {}) {
@@ -48,25 +55,31 @@ function renderView(view: BillingView, rendering: Rendering = {}) {
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   const Screen =
     rendering.whole === false ? BillingScreenBody : BillingScreenView;
-  return render(() => (
-    <I18nProvider i18n={i18n}>
-      <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <TaskContext
-          viewport={{ width: 390, height: 844 }}
-          destination={STILL_ROUTER}
-        >
-          <Screen
-            view={view}
-            offer={PLUS_MEMBERSHIP_OFFER}
-            locale="en-US"
-            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-            actions={NO_ACTIONS}
-            storePrices={rendering.storePrices}
-          />
-        </TaskContext>
-      </ClockProvider>
-    </I18nProvider>
-  ));
+  return render(() => {
+    const native = useNativeStorePrices(rendering.store);
+    return (
+      <I18nProvider i18n={i18n}>
+        <ClockProvider clock={harness.clock} timers={harness.timers}>
+          <TaskContext
+            viewport={{ width: 390, height: 844 }}
+            destination={STILL_ROUTER}
+          >
+            <Screen
+              view={view}
+              offer={PLUS_MEMBERSHIP_OFFER}
+              locale="en-US"
+              formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+              actions={NO_ACTIONS}
+              storePrices={rendering.storePrices ?? native.prices()}
+              storePricesLoading={native.loading()}
+              storePricesError={native.error()}
+              onRetryStorePrices={native.retry}
+            />
+          </TaskContext>
+        </ClockProvider>
+      </I18nProvider>
+    );
+  });
 }
 
 function account(patch: Partial<BillingViewInput>): BillingViewInput {
@@ -101,8 +114,75 @@ describe('billing screen: what subscribing costs, beside the button', () => {
     expect(textOf(Handles.billingSubscribeTerms)).toBe(
       'Then £5.99 per month. Cancel anytime.'
     );
+    expect(textOf(Handles.billingPricing)).not.toContain('$');
+  });
+});
+
+function expectPendingStorePrices(): void {
+  expect(screen.getByText('Loading store prices…')).toBeTruthy();
+  expect(textOf(Handles.billingScreen)).not.toContain('$');
+  expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();
+  expect(screen.getByTestId(Handles.billingSubscribe)).toBeDisabled();
+}
+
+describe('billing screen: in-app store quotes', () => {
+  test('a store purchase waits for a real quote, including on retry', async () => {
+    const first = Promise.withResolvers<readonly StoreProductOffer[]>();
+    const second = Promise.withResolvers<readonly StoreProductOffer[]>();
+    let attempts = 0;
+    renderView(buildBillingView(account({})), {
+      store: {
+        loadProducts: () => (++attempts === 1 ? first : second).promise,
+      },
+    });
+    expectPendingStorePrices();
+    first.resolve([]);
+    await first.promise;
+    flush();
+    expect(screen.getByTestId(Handles.billingSubscribe)).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    flush();
+    expectPendingStorePrices();
+    expect(attempts).toBe(2);
+    second.resolve([
+      {
+        priceKey: 'subscription_monthly',
+        productId: 'monthly',
+        displayPrice: '£5.99',
+        currencyCode: 'GBP',
+      },
+    ]);
+    await second.promise;
+    flush();
+    expect(textOf(Handles.billingSubscribeTerms)).toContain('£5.99 per month');
+    expect(screen.getByTestId(Handles.billingSubscribe)).toBeEnabled();
   });
 
+  test('a missing default quote requires choosing an available plan before purchase', () => {
+    renderView(buildBillingView(account({})), {
+      storePrices: {
+        subscription_monthly: '  ',
+        subscription_yearly: '£50.99',
+      },
+    });
+    expect(screen.getByTestId(Handles.billingSubscribe)).toBeDisabled();
+    expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();
+    expect(
+      screen.queryByTestId(Handles.billingPrice('subscription_monthly'))
+    ).toBeNull();
+    expect(textOf(Handles.billingPricing)).toContain(
+      'Choose an available plan'
+    );
+    fireEvent.click(priceRow('subscription_yearly'));
+    expect(textOf(Handles.billingSubscribeTerms)).toContain('£50.99 per year');
+    expect(textOf(Handles.billingPricing)).not.toContain(
+      'Choose an available plan'
+    );
+    expect(screen.getByTestId(Handles.billingSubscribe)).toBeEnabled();
+  });
+});
+
+describe('billing screen: access and checkout confirmation', () => {
   test('someone who cannot subscribe here is not quoted a price', () => {
     renderView(buildBillingView(inputFor('guest', 'none', true, false)));
     expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();

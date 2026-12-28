@@ -33,46 +33,44 @@ for (const Bar of [AppBarView, AppTabBarView]) {
     fireEvent.click(search);
     expect(select).toHaveBeenCalledWith(STORY_LONG_APP_TABS[1]);
   });
-}
 
-test.each([true, false])(
-  'reselection respects reduced motion (%s) and preserves hidden scroll positions',
-  (reduced) => {
-    renderChrome(() => (
-      <DesignSystemProvider reducedMotion={reduced}>
-        <AppTabBarView
-          tabs={STORY_APP_TABS}
-          pathname="/"
-          onSelect={() => undefined}
-        />
-      </DesignSystemProvider>
-    ));
-    const nav = screen.getByRole('navigation');
-    const pane = document.createElement('div');
-    pane.dataset['tabActive'] = 'true';
-    pane.dataset['tabPane'] = '/';
-    nav.before(pane);
-    const visible = document.createElement('div');
-    visible.className = 'scroll';
-    const hidden = document.createElement('div');
-    hidden.dataset['tabActive'] = 'false';
-    hidden.hidden = true;
-    const saved = document.createElement('div');
-    saved.className = 'scroll';
-    hidden.append(saved);
-    pane.append(visible, hidden);
-    visible.scrollTop = 20;
-    saved.scrollTop = 40;
-    visible.scrollTo = mock();
-    saved.scrollTo = mock();
-    fireEvent.click(screen.getByRole('button', { name: 'Spaces' }));
-    expect(visible.scrollTo).toHaveBeenCalledWith({
-      top: 0,
-      behavior: reduced ? 'instant' : 'smooth',
-    });
-    expect(saved.scrollTo).not.toHaveBeenCalled();
-  }
-);
+  test.each([true, false])(
+    `${Bar.name} reselection respects reduced motion (%s) and preserves hidden scroll positions`,
+    (reduced) => {
+      renderChrome(() => (
+        <DesignSystemProvider reducedMotion={reduced}>
+          <Bar tabs={STORY_APP_TABS} pathname="/" onSelect={() => undefined} />
+        </DesignSystemProvider>
+      ));
+      const nav = screen.getByRole('navigation');
+      const pane = document.createElement('div');
+      pane.dataset['tabActive'] = 'true';
+      pane.dataset['tabPane'] = '/';
+      nav.before(pane);
+      const visible = document.createElement('div');
+      visible.className = 'scroll';
+      const hidden = document.createElement('div');
+      hidden.dataset['tabActive'] = 'false';
+      hidden.hidden = true;
+      const saved = document.createElement('div');
+      saved.className = 'scroll';
+      hidden.append(saved);
+      pane.append(visible, hidden);
+      visible.scrollTop = 20;
+      saved.scrollTop = 40;
+      visible.scrollTo = mock();
+      saved.scrollTo = mock();
+      fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+      expect(visible.scrollTo).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Spaces' }));
+      expect(visible.scrollTo).toHaveBeenCalledWith({
+        top: 0,
+        behavior: reduced ? 'instant' : 'smooth',
+      });
+      expect(saved.scrollTo).not.toHaveBeenCalled();
+    }
+  );
+}
 
 test.each([
   [1279, 800, 'unreachable'],

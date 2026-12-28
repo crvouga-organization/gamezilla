@@ -23,24 +23,23 @@ export function createUiCuePort(options: {
   readonly weight: (cue: UiCue) => number;
 }): UiCuePort {
   const lastAt = new Map<UiCue, number>();
-  let pending: UiCue | undefined;
+  let pending: { cue: UiCue; at: number } | undefined;
   const settleGesture = (): void => {
-    const cue = pending;
+    if (pending === undefined) return;
+    const { cue, at } = pending;
     pending = undefined;
-    if (cue !== undefined) {
-      options.play(cue, { volume: cuePlaybackVolume(cue) });
-    }
+    lastAt.set(cue, at);
+    options.play(cue, { volume: cuePlaybackVolume(cue) });
   };
   return (cue) => {
     const now = options.now();
     const last = lastAt.get(cue);
     if (last !== undefined && now - last < quietMsAfter(cue)) return;
-    lastAt.set(cue, now);
     if (pending === undefined) {
-      pending = cue;
+      pending = { cue, at: now };
       void Promise.resolve().then(settleGesture);
-    } else if (options.weight(cue) > options.weight(pending)) {
-      pending = cue;
+    } else if (options.weight(cue) > options.weight(pending.cue)) {
+      pending = { cue, at: now };
     }
   };
 }

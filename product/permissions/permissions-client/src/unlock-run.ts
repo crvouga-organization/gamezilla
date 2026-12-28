@@ -1,11 +1,7 @@
-import {
-  type Decision,
-  resolveUnlockRef,
-} from '@platform/policy-shared/decision';
+import type { Decision } from '@platform/policy-shared/decision';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { useClientConfig } from '@product/app-config-client/use-client-config';
 import { useSignInModal } from '@product/auth-client/auth-modals-context';
-import { usePermissionPolicy } from './use-permission-policy';
+import { useUnlockEntry } from './use-permission-policy';
 
 const CTA_ROUTE: Readonly<Record<string, string>> = {
   billing: '/more/billing',
@@ -17,16 +13,13 @@ export function unlockCtaRoute(target: string): string | undefined {
 }
 
 export function useUnlockTarget(): (decision: Decision) => string | undefined {
-  const config = useClientConfig();
-  const policy = usePermissionPolicy(config);
-  return (decision) =>
-    decision.unlockRef === undefined
-      ? undefined
-      : resolveUnlockRef(policy(), decision.unlockRef)?.ctaTarget;
+  const unlock = useUnlockEntry();
+  return (decision) => unlock(decision)?.ctaTarget;
 }
 
-export function useUnlockRun(): (decision: Decision) => void {
-  const target = useUnlockTarget();
+export function useUnlockRun(
+  target = useUnlockTarget()
+): (decision: Decision) => void {
   const signIn = useSignInModal();
   const router = useRouter();
   return (decision) => {

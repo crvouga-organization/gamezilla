@@ -43,6 +43,7 @@ test('new moves replace the timed notice without replaying the record on entry o
   advance(2);
   flush();
   expect(notice.textContent).toBe('e5');
+  expect(notice.hasAttribute('data-announcing')).toBe(true);
   advance(3);
   flush();
   expect(notice.textContent).toBe('Nf3');
@@ -51,6 +52,7 @@ test('new moves replace the timed notice without replaying the record on entry o
   pending.clear();
   flush();
   expect(notice.textContent).toBe('');
+  expect(notice.hasAttribute('data-announcing')).toBe(false);
   advance(2);
   flush();
   expect(notice.textContent).toBe('');

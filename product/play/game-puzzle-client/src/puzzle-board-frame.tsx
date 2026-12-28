@@ -5,7 +5,11 @@ import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import type { PuzzleFeedStageScreenViewProps } from './puzzle-feed-play-screen-model';
-import { PuzzleStatusLine, puzzleShowsResult } from './puzzle-status-line';
+import {
+  finishedAfterFailing,
+  PuzzleStatusLine,
+  puzzleShowsResult,
+} from './puzzle-status-line';
 
 export type PuzzleBoardFrameProps = {
   readonly screenId: string;
@@ -24,7 +28,10 @@ export type PuzzleBoardFrameProps = {
 export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
   const label = usePuzzleModeLabel();
   const settled = useResultReveal(() => props.view.status !== 'solving');
-  const flashing = () => props.view.status === 'solved' && !settled();
+  const flashing = () =>
+    props.view.status === 'solved' &&
+    !finishedAfterFailing(props.view) &&
+    !settled();
   return (
     <Attempt
       route={props.screenId}

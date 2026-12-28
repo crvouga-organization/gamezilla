@@ -112,6 +112,18 @@ export function useUiCue(): UiCuePort {
   return UiCueContext.useOptional() ?? silentCue;
 }
 
+export type CompanionSoundPreference = {
+  readonly muted: Accessor<boolean>;
+  readonly setMuted: (next: boolean | ((prev: boolean) => boolean)) => void;
+  readonly silenced: Accessor<boolean>;
+  readonly ready: Accessor<boolean>;
+};
+
+const CompanionSoundContext =
+  defineContext<CompanionSoundPreference>('CompanionSound');
+export const CompanionSoundProvider = CompanionSoundContext.Provider;
+export const useOptionalCompanionSound = CompanionSoundContext.useOptional;
+
 export function useValidationCue(invalid: Accessor<boolean>): void {
   const cue = useUiCue();
   createEffect(invalid, (now, was) => {

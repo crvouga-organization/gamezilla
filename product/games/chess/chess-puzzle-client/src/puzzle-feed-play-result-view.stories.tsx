@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import {
   PUZZLE_PLAY_STORY_ARGS,
   PUZZLE_PLAY_STORY_CONTROLS_EXCLUDE,
@@ -191,5 +192,37 @@ export const RetryAndShare: Story = {
 export const SolvedWithStars: Story = {
   args: {
     result: { ...STORY_RESULT, completion: { ...STORY_SOLVED, stars: 2 } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const mate = await canvas.findByTestId('puzzle-feed-move-ply-5');
+    await expect(mate).toHaveAttribute('aria-pressed', 'true');
+    const strip = canvas
+      .getByTestId('puzzle-feed-move-history')
+      .getBoundingClientRect();
+    const move = mate.getBoundingClientRect();
+    await expect(move.left).toBeGreaterThanOrEqual(strip.left - 1);
+    await expect(move.right).toBeLessThanOrEqual(strip.right + 1);
+
+    const delta = canvas.getByTestId('puzzle-feed-summary-delta');
+    const heading = present(
+      delta.closest('[data-game-heading]'),
+      'Puzzle result heading'
+    ).getBoundingClientRect();
+    const streak = present(
+      canvas.getByText('3 streak').parentElement,
+      'Puzzle streak'
+    ).getBoundingClientRect();
+    await expect(delta.getBoundingClientRect().right).toBeLessThanOrEqual(
+      streak.left
+    );
+    await expect(streak.right).toBeLessThanOrEqual(heading.right + 1);
+    await expect(streak.bottom).toBeLessThanOrEqual(heading.bottom + 1);
+
+    for (const more of canvas.queryAllByRole('button', { name: 'More' })) {
+      const label = canvasElement.ownerDocument.createRange();
+      label.selectNodeContents(within(more).getByText('More'));
+      await expect(label.getClientRects()).toHaveLength(1);
+    }
   },
 };

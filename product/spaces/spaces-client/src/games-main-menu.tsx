@@ -159,7 +159,7 @@ function OfflineGameDownloadFallback(props: {
         retry={{ label: t`Try again`, onClick: props.onRetry }}
         secondary={
           props.canSelectGame
-            ? { label: t`Back to games`, onClick: backToGames }
+            ? { label: t`Back to games`, cue: 'back', onClick: backToGames }
             : undefined
         }
       />

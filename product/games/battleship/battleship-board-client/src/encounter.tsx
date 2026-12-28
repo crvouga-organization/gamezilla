@@ -283,6 +283,7 @@ function SalvoControls(props: {
         purpose="guidance"
         update="event"
         testId={`${props.testId}-salvo-status`}
+        dataSet={{ 'battleship-rounds': 'salvo' }}
         liveValue
       >
         {salvoStatusText(props.salvo)}

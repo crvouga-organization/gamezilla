@@ -123,18 +123,23 @@ function OtherClockRow(props: {
 export function WaitingHelpControl(props: {
   readonly help: WaitingHelp | undefined;
 }): JSX.Element {
-  const [open, setOpen] = createSignal(false);
+  const offeredClock = createMemo(() => props.help?.otherClock?.name);
+  const [open, setOpen] = createSignal(() => {
+    offeredClock();
+    return false;
+  });
   const close = () => {
     setOpen(false);
   };
   return (
-    <Show when={props.help?.otherClock ? props.help : null}>
-      {(help) => (
+    <Show when={props.help?.otherClock}>
+      {(clock) => (
         <>
           <Action
             purpose="alternative"
             task="clock"
-            label={<Trans>Clocks</Trans>}
+            label={<Trans>Try {clock().name}</Trans>}
+            opens="dialog"
             run={() => setOpen(true)}
             dataSet={{ testid: 'multiplayer-while-waiting' }}
           />
@@ -142,14 +147,12 @@ export function WaitingHelpControl(props: {
             purpose="commands"
             visible={open()}
             onClose={close}
-            title={<Trans>Clocks</Trans>}
+            title={<Trans>Switch clock</Trans>}
             closeDataSet={{ testid: 'multiplayer-while-waiting-close' }}
             dataSet={{ screen: 'matchmaking-while-waiting' }}
           >
             <Collection scope="topic">
-              <Show when={help().otherClock}>
-                {(clock) => <OtherClockRow clock={clock()} onDone={close} />}
-              </Show>
+              <OtherClockRow clock={clock()} onDone={close} />
             </Collection>
           </Surface>
         </>

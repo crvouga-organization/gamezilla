@@ -78,6 +78,7 @@ function home(args: HomeArgs, { globals }: HomeContext, frame: HomeFrame = {}) {
         offline={args.offline ?? !viewpoint.online}
         games={args.games}
         roleKnown={args.roleKnown}
+        opening={args.opening}
         onSelectGame={args.onSelectGame}
         recentActionKeys={args.recentActionKeys}
         onSelectAction={args.onSelectAction}
@@ -223,6 +224,27 @@ export const OpenSettings: Story = {
 export const HostAlone: Story = {
   globals: HOST,
   render: (args, context) => home(args, context, { people: HOST_ONLY }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const shelf = await canvas.findByRole('region', { name: 'Play now' });
+    await expect(within(shelf).getAllByRole('button')).toHaveLength(4);
+    await expect(shelf).not.toHaveTextContent(/Find a match|With friends/);
+    await expect(canvas.queryByText('Needs 2')).toBeNull();
+  },
+};
+
+/** The game keeps its spot and name while its menu downloads. */
+export const OpeningGame: Story = {
+  globals: HOST,
+  args: { opening: launcherKey('Hearts') },
+  play: async ({ canvasElement }) => {
+    const tile = await within(canvasElement).findByTestId(
+      Handles.gameMenu(launcherKey('Hearts'))
+    );
+    await expect(tile).toHaveAttribute('aria-busy', 'true');
+    await expect(tile).toHaveAccessibleName(/Hearts/);
+    await expect(tile.querySelector('[data-activity-indicator]')).toBeVisible();
+  },
 };
 
 /** Alone, the host opens People in one press from the first screen. */

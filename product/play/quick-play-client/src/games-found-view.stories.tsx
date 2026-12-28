@@ -31,9 +31,18 @@ type Story = StoryObj<typeof meta>;
 export const GameByName: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Find match · Chess' })
-    );
+    const bot = await canvas.findByRole('button', {
+      name: 'Play a bot · Chess',
+    });
+    const match = canvas.getByRole('button', { name: 'Find match · Chess' });
+    for (const action of [bot, match]) {
+      await expect(
+        action.getBoundingClientRect().height
+      ).toBeGreaterThanOrEqual(44);
+    }
+    await userEvent.click(bot);
+    await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'computer');
+    await userEvent.click(match);
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'person');
   },
 };
@@ -46,8 +55,12 @@ export const Puzzles: Story = {
       { game: SOKOBAN, starts: 'puzzle' },
     ],
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('Sokoban puzzle')).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Sokoban puzzle/ })
+    );
+    await expect(args.onPlay).toHaveBeenCalledWith(games.sokoban, 'puzzle');
   },
 };

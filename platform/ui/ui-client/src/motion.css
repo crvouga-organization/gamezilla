@@ -320,28 +320,6 @@
   box-shadow: var(--ui-elev-inset);
 }
 
-.pullRefreshPetals {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.pullRefreshSpinning {
-  display: block;
-  width: 100%;
-  height: 100%;
-  animation: ui-pull-refresh-spin 800ms steps(8, end) infinite;
-}
-
-@keyframes ui-pull-refresh-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .pullRefreshContent[data-pulling] {
   transition: none;
   will-change: transform;

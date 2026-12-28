@@ -26,6 +26,15 @@
   width: min(400px, 100%);
   pointer-events: none;
 }
+:global(body):not(:has([data-modal-placement]))
+  .host[data-placement="bottom"]
+  > .stack[data-bottom-chrome="bar"] {
+  translate: 0
+    min(
+      0px,
+      calc(var(--toast-form-clearance, var(--ui-space-4)) - var(--ui-space-4))
+    );
+}
 @media (max-width: 767px) {
   .host {
     --toast-dock-lift: 0px;

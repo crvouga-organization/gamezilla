@@ -16,19 +16,19 @@ const PACK_ITEMS: readonly PuzzlePackPreviewItem[] = [
   {
     id: 'puzzle-count-to-five',
     title: 'Count to five',
-    published: true,
+    status: 'published',
     available: true,
   },
   {
     id: 'puzzle-count-to-seven',
     title: 'Count to seven',
-    published: true,
+    status: 'published',
     available: true,
   },
   {
     id: 'puzzle-count-to-nine',
     title: 'Count to nine',
-    published: false,
+    status: 'draft',
     available: true,
   },
 ];
@@ -141,7 +141,7 @@ export const UntitledPuzzle: Story = {
       {
         id: 'puzzle-untitled',
         title: '',
-        published: false,
+        status: 'draft',
         available: true,
       },
     ],
@@ -190,9 +190,41 @@ export const UnavailablePuzzle: Story = {
       {
         id: 'puzzle-unavailable',
         title: '',
-        published: false,
+        status: undefined,
         available: false,
       },
     ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = await canvas.findByTestId(
+      'content-preview-puzzle-puzzle-unavailable'
+    );
+    await expect(row).toHaveTextContent('Unavailable puzzle');
+    await expect(within(row).queryByTestId('content-chip-status')).toBeNull();
+    await expect(within(row).queryByRole('button')).toBeNull();
+  },
+};
+
+/** A copy can still be previewed after its author withdraws the puzzle. */
+export const WithdrawnPuzzle: Story = {
+  ...Pack,
+  args: {
+    items: [
+      {
+        id: 'seven',
+        title: 'Count to seven',
+        available: true,
+        status: 'withdrawn',
+      },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = await canvas.findByTestId('content-preview-puzzle-seven');
+    await expect(row).toHaveTextContent('Withdrawn');
+    await expect(row).not.toHaveTextContent('Draft');
+    await userEvent.click(row);
+    await expect(args.onSelect).toHaveBeenCalledWith('seven');
   },
 };

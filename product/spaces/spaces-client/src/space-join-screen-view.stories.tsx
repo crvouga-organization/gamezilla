@@ -60,6 +60,16 @@ export const LiveNoGuests: Story = {
 /** The host's connection is still being checked: no Join until it is known. */
 export const CheckingHost: Story = { args: { connection: 'loading' } };
 
+/** The live room has answered while the invitation details are still arriving. */
+export const LoadingInvitation: Story = {
+  args: { space: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Loading invitation…')).toBeVisible();
+    await expect(canvas.getByTestId(Handles.spaceJoin)).toBeEnabled();
+  },
+};
+
 /** An earlier join was not confirmed: Join offers to check again. */
 export const JoinNotConfirmed: Story = {
   args: { joinPending: true },
@@ -89,9 +99,8 @@ export const JoinNeedsConnection: Story = {
 };
 
 /**
- * The device has nothing on this space and cannot ask the server: Try again
- * asks it, filled on the right, as in every recovery pair, and neither
- * label wraps on a phone.
+ * When the device cannot look up the invitation, Try again comes first
+ * and Back to Spaces remains available.
  */
 export const Offline: Story = {
   args: {
@@ -105,9 +114,10 @@ export const Offline: Story = {
     const canvas = within(canvasElement);
     const back = await canvas.findByRole('button', { name: 'Back to Spaces' });
     await expect(back).toHaveAttribute('data-variant', 'outline');
-    await expect(canvas.getByTestId(Handles.spaceJoinRetry)).toHaveAttribute(
-      'data-variant',
-      'solid'
+    const retry = canvas.getByTestId(Handles.spaceJoinRetry);
+    await expect(retry).toHaveAttribute('data-variant', 'solid');
+    await expect(retry.getBoundingClientRect().right).toBeLessThanOrEqual(
+      back.getBoundingClientRect().left
     );
   },
 };

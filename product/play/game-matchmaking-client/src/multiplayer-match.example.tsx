@@ -6,6 +6,7 @@ import { IdProvider } from '@platform/uuid-client/solid';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
 import { connectFourAfter } from '@product/game-session-client/connect-four-story-game.example';
+import { READY_FLEET } from '@product/game-session-client/game-session-setup-board.example';
 import { GameSubject } from '@product/game-ui-client/game-subject';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -248,8 +249,18 @@ function useStoryMatch(match: LiveMatchArgs) {
 
 type StoryMatch = ReturnType<typeof useStoryMatch>;
 
+function ownStorySetup(model: StoryMatch): string | null {
+  const side = model.setup.side();
+  if (side === null) return null;
+  const saved = model.game().fen === FLEET_START && model.setup.ready(side);
+  return model.setup.own() ?? (saved ? READY_FLEET : null);
+}
+
 function matchSetup(model: StoryMatch): MatchmakingScreenViewProps['setup'] {
   return {
+    get watching() {
+      return model.setup.side() === null;
+    },
     get board() {
       return <MultiplayerSetupBoard game={model.game()} setup={model.setup} />;
     },
@@ -273,14 +284,15 @@ function LiveMatchScreen(props: { readonly match: LiveMatchArgs }) {
   const [boardLine, setBoardLine] = createSignal<string | null>(null);
   const args = storyArgs();
   const commands = { ...storyCommands(), ...model.view };
-  const title = () =>
-    MATCH_PRESENTATIONS.find((one) => one.id === model.gameId())?.name() ?? '';
+  const presentation = () =>
+    MATCH_PRESENTATIONS.find((one) => one.id === model.gameId());
   return (
     <GameSubject gameId={model.gameId()}>
       <StoryPlaces
         match={{
           ...args,
-          title: title(),
+          title: presentation()?.name() ?? '',
+          goal: presentation()?.goal?.() ?? args.goal,
           stage: model.stage(),
           online: match.online,
           game: model.shown(),
@@ -293,10 +305,11 @@ function LiveMatchScreen(props: { readonly match: LiveMatchArgs }) {
             myId={match.me}
             connected={match.online}
             moving={false}
+            reviewing={slots.reviewing}
             syncKey={0}
             arrival={null}
             view={model.view}
-            ownSetup={model.setup.own()}
+            ownSetup={ownStorySetup(model)}
             ownHand={
               model.game().red_id && match.me === AVERY.id ? 'dealt' : null
             }

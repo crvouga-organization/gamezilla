@@ -17,6 +17,7 @@ import type {
   ScreenshotFile,
 } from '@product/feedback-shared/types';
 import type { BugReportNotice } from './copy';
+import { draftAttachmentViews } from './draft-files';
 import { readMediaBatch } from './media-bytes';
 import type { ConnectionPort } from './ports';
 import type { SendBugReport, SendOutcome } from './sender';
@@ -45,6 +46,7 @@ export type BugReportState = {
     readonly size: number;
   }[];
   readonly adding: number;
+  readonly capturing: boolean;
   readonly compressing: boolean;
   readonly notice: BugReportNotice | null;
   readonly waiting: number;
@@ -75,6 +77,7 @@ export const INITIAL_BUG_REPORT_STATE: BugReportState = {
   screenshots: [],
   attachments: [],
   adding: 0,
+  capturing: false,
   compressing: false,
   notice: null,
   waiting: 0,
@@ -117,14 +120,17 @@ export function startScreenshotCapture(args: {
     return { promise: Promise.resolve(null), abort: () => undefined };
   }
   const promise = new Promise<ScreenshotFile | null>((resolve) => {
-    const handle = args.timers.setTimeout(() => {
-      controller.abort();
-      resolve(null);
-    }, args.deadlineMs);
+    const handle = args.timers.setTimeout(
+      () => controller.abort(),
+      args.deadlineMs
+    );
     const finish = (value: ScreenshotFile | null): void => {
       args.timers.clearTimeout(handle);
       resolve(value);
     };
+    controller.signal.addEventListener('abort', () => finish(null), {
+      once: true,
+    });
     taking.then(finish, () => finish(null));
   });
   return { promise, abort: () => controller.abort() };
@@ -288,7 +294,6 @@ type SendAttempt = {
 export function openDraftPatch(
   draft: Draft,
   screenshots: BugReportState['screenshots'],
-  attachments: BugReportState['attachments'],
   picking = false
 ): Partial<BugReportState> {
   return {
@@ -301,7 +306,7 @@ export function openDraftPatch(
     category: draft.category ?? null,
     annotations: draft.annotations ?? [],
     screenshots,
-    attachments,
+    attachments: draftAttachmentViews(draft),
   };
 }
 
@@ -312,6 +317,7 @@ export function resetFreshDraft(
 ): readonly string[] {
   const stale = draft.screenshots.map(({ id }) => id);
   draft.screenshots = [];
+  delete draft.descriptionEdited;
   draft.events = debug.snapshot();
   if (subject) draft.subject = subject;
   else delete draft.subject;

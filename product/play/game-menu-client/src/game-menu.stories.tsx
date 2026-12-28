@@ -62,7 +62,7 @@ const meta = {
   id: 'screens-app-game-home',
   title: 'Screens/App/Game home',
   component: GameMenu,
-  parameters: { catalogLesson: true, liveAudio: true },
+  parameters: { catalogLesson: true, liveAudio: true, appViewport: true },
   render: (_args, context) =>
     inSpace(storyGame(context.loaded, { id: games.connectFour }))(),
 } satisfies Meta<typeof GameMenu>;

@@ -1,9 +1,13 @@
-import { useClock, useTimers } from '@platform/clock-client/solid';
+import {
+  useClock,
+  useOptionalVisibilityPort,
+  useTimers,
+  type VisibilityPort,
+} from '@platform/clock-client/solid';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { useOptionalHaptics } from '@platform/device-client/solid';
 import {
   createGatedHaptics,
-  type HapticKind,
   type HapticsPort,
 } from '@platform/device-shared/haptics';
 import { useOptionalSoundEngine } from '@platform/sounds-client/solid';
@@ -25,6 +29,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { onCleanup, untrack } from 'solid-js';
 import { endingGap, withFinalImpact } from './ending-cues';
+import { GAME_CUE_HAPTICS } from './game-cue-haptics';
 import { createSuccessLadder } from './success-ladder';
 
 export function gameCueSoundFor(
@@ -118,82 +123,7 @@ export const GAME_CUE_SOUNDS: Readonly<Record<GameCue, SoundId | null>> = {
   'rating-loss': sounds.eventIdFor('game.rating-loss'),
 };
 
-export const GAME_CUE_HAPTICS: Readonly<Record<GameCue, HapticKind>> = {
-  searching: 'selection',
-  'search-stopped': 'selection',
-  'match-found': 'success',
-  'game-start': 'medium',
-  'your-turn': 'light',
-  'opponent-joined': 'selection',
-  'opponent-left': 'selection',
-  'spectator-joined': 'selection',
-  'countdown-tick': 'selection',
-  'countdown-final': 'warning',
-  'clock-tick': 'selection',
-  'low-on-time': 'warning',
-  'time-expired': 'error',
-  win: 'success',
-  lose: 'error',
-  draw: 'medium',
-  resign: 'warning',
-  'game-end': 'medium',
-  'draw-offer': 'warning',
-  rematch: 'light',
-  refused: 'error',
-  select: 'selection',
-  deselect: 'selection',
-  move: 'light',
-  capture: 'medium',
-  check: 'heavy',
-  checkmate: 'heavy',
-  stalemate: 'medium',
-  castle: 'medium',
-  promote: 'heavy',
-  place: 'medium',
-  push: 'medium',
-  drop: 'light',
-  land: 'medium',
-  'shot-fired': 'medium',
-  hit: 'medium',
-  miss: 'light',
-  sunk: 'heavy',
-  'sonar-ping': 'selection',
-  'ship-place': 'medium',
-  'ship-rotate': 'selection',
-  'fleet-ready': 'success',
-  'card-deal': 'selection',
-  'card-pass': 'light',
-  'card-play': 'light',
-  'trick-taken': 'medium',
-  'hearts-broken': 'heavy',
-  'queen-of-spades': 'heavy',
-  'shoot-the-moon': 'success',
-  'wall-placed': 'medium',
-  'pawn-jump': 'medium',
-  'path-extend': 'selection',
-  'pair-connected': 'heavy',
-  'path-cut': 'medium',
-  'tile-place': 'light',
-  'tile-remove': 'selection',
-  'word-accepted': 'success',
-  'word-rejected': 'error',
-  'crate-home': 'heavy',
-  serve: 'medium',
-  'bounce-paddle': 'medium',
-  'bounce-wall': 'light',
-  steer: 'light',
-  crash: 'heavy',
-  point: 'heavy',
-  danger: 'warning',
-  combo: 'heavy',
-  'puzzle-correct': 'medium',
-  'puzzle-wrong': 'error',
-  'puzzle-solved': 'success',
-  'pack-completed': 'success',
-  'puzzle-hint': 'light',
-  'rating-gain': 'light',
-  'rating-loss': 'warning',
-};
+export { GAME_CUE_HAPTICS };
 
 export const GAME_AMBIENCE_SOUNDS: Readonly<
   Record<GameAmbienceTheme, SoundId | null>
@@ -344,6 +274,7 @@ export function createGameCuePort(args: GameCuePortBaseArgs): GameCuePort {
   };
   const currentTheme = () => untrack(() => args.theme?.());
   const emitHaptic = (cue: GameCue): void => {
+    if (!shouldEmit(lastFelt, cue)) return;
     untrack(() => args.haptics?.[GAME_CUE_HAPTICS[cue]]());
   };
   return {
@@ -359,10 +290,7 @@ export function createGameCuePort(args: GameCuePortBaseArgs): GameCuePort {
       }
       emitHaptic(cue);
     },
-    feel: (cue) => {
-      if (!shouldEmit(lastFelt, cue)) return;
-      emitHaptic(cue);
-    },
+    feel: emitHaptic,
     ambience: (theme) => {
       const sound = gameAmbienceSoundFor(theme, currentTheme());
       if (sound === null) return () => undefined;
@@ -463,27 +391,47 @@ function createCueSequencer(
 }
 
 export function createArbitratedGameCuePort(
-  args: GameCuePortBaseArgs & { readonly timers?: Timers | undefined }
+  args: GameCuePortBaseArgs & {
+    readonly timers?: Timers | undefined;
+    readonly visibility?: VisibilityPort | undefined;
+  }
 ): ArbitratedGameCuePort {
   const base = createGameCuePort(args);
   const sequencer = createCueSequencer(base, args.timers);
-  let pending: GameCue[] = [];
+  let pending: GameCue[] | undefined;
+  let disposed = false;
+  const active = () => !disposed && args.visibility?.isVisible() !== false;
+  const cancel = () => {
+    pending = undefined;
+    sequencer.clear();
+  };
+  const unsubscribe = args.visibility?.subscribe(() => {
+    if (!active()) cancel();
+  });
   return {
+    ...base,
     play: (cue) => {
-      const start = pending.length === 0;
-      pending.push(cue);
-      if (!start) return;
+      if (!active()) return;
+      if (pending) {
+        pending.push(cue);
+        return;
+      }
+      const batch = [cue];
+      pending = batch;
       queueMicrotask(() => {
-        const chosen = selectCueArc(pending, args.timers, args.theme?.());
-        pending = [];
-        sequencer.dispatch(chosen);
+        if (batch !== pending) return;
+        pending = undefined;
+        sequencer.dispatch(selectCueArc(batch, args.timers, args.theme?.()));
       });
     },
-    ...(base.feel !== undefined ? { feel: base.feel } : {}),
-    ...(base.ambience !== undefined ? { ambience: base.ambience } : {}),
+    feel: (cue) => {
+      if (active()) base.feel?.(cue);
+    },
     dispose: () => {
-      pending = [];
-      sequencer.clear();
+      if (disposed) return;
+      disposed = true;
+      unsubscribe?.();
+      cancel();
     },
   };
 }
@@ -515,6 +463,7 @@ export function GameSensoryProvider(
   const port = createArbitratedGameCuePort({
     clock,
     timers,
+    visibility: useOptionalVisibilityPort(),
     theme: () => colorScheme?.(),
     play: (sound, variantSlot, playbackRate) =>
       engine?.().play(sound, { variantSlot, playbackRate }),

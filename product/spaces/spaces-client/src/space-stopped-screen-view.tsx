@@ -40,6 +40,7 @@ function SpaceStoppedActions(props: {
       <Action
         purpose="primary"
         scope="turn"
+        cue="back"
         label={<Trans>Back to Spaces</Trans>}
         run={() => props.onBackToSpaces()}
         dataSet={{ testid: Handles.spaceStoppedBack }}

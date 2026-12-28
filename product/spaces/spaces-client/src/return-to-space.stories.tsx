@@ -10,7 +10,7 @@ const meta = {
   id: 'screens-app-return-to-space',
   title: 'Screens/App/Return to space',
   component: ReturnToSpace,
-  parameters: { liveAudio: true },
+  parameters: { liveAudio: true, appViewport: true },
   args: { spaceId: MY_SPACE.id },
 } satisfies Meta<typeof ReturnToSpace>;
 export default meta;

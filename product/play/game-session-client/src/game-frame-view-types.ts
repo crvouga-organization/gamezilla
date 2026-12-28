@@ -57,6 +57,7 @@ export type FramePlaySeat = FrameSeat & {
   readonly stat: GameSeatStat | null;
   readonly state: GamePlayerState | null;
   readonly standIn: boolean;
+  readonly privateSetup?: boolean;
   readonly committed: boolean;
   readonly choosing: boolean;
   readonly facts: readonly string[];

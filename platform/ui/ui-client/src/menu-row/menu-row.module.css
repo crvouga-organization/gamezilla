@@ -1,6 +1,20 @@
 .split > .action > button:focus-visible,
 .split > .action > a:focus-visible {
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--ui-ring-edge));
+}
+@media (width < 22.5rem) {
+  .split:has(.leading [data-slot="avatar"]) {
+    & > .action > :is(button, a) > div {
+      padding-inline-start: var(--ui-space-2);
+    }
+    & .leading,
+    & .action :global(.panelRule) {
+      padding-inline-end: var(--ui-space-1);
+    }
+    & > :global(.panelRule) [data-slot="button"] {
+      padding-inline: var(--ui-space-2);
+    }
+  }
 }
 :global(.panelItem):first-child > .split > .action > * {
   border-start-start-radius: calc(
@@ -20,8 +34,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: var(--ui-control-size-md);
+  height: var(--ui-control-size-md);
   border: var(--ui-space-hairline) solid var(--ui-color-border);
   border-radius: var(--ui-radius-control);
   background: var(--ui-color-surface);
@@ -59,11 +73,13 @@
   --row-icon-tone: var(--ui-color-destructive);
   --row-icon-tile: var(--ui-color-destructive-surface);
 }
-.leading > [data-component="Icon"] {
+.leading > [data-icon-family="system"] {
   --ui-on-icon: var(--row-icon-tone);
-  width: 36px !important;
-  height: 36px !important;
-  border-radius: var(--ui-radius-md);
+}
+.leading > :is([data-icon-family="system"], [data-brand]) {
+  width: var(--ui-control-size-sm) !important;
+  height: var(--ui-control-size-sm) !important;
+  border-radius: var(--ui-radius-control);
   background: var(--row-icon-tile);
 }
 .arrives {

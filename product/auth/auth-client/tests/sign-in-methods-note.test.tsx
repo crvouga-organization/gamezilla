@@ -11,6 +11,44 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
+test('a narrow account row keeps the full sign-in address beside each removal action', () => {
+  const time = createHarnessClock();
+  const methods = (['google', 'email'] as const).map((provider) => ({
+    provider,
+    email: `a.long.address.for.this.${provider}.account@subdomain.example.com`,
+    emailVerified: true,
+    isPrivateEmail: false,
+    emailForwarding: true,
+  }));
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 320, height: 568 }}>
+        <SignInMethodsSection
+          methods={{
+            status: 'ready',
+            syncFailed: false,
+            identities: methods,
+            providers: ['google'],
+          }}
+          removing={null}
+          onConnect={() => Promise.resolve()}
+          onRemove={() => undefined}
+          onCancelRemove={() => undefined}
+          onConfirmRemove={() => Promise.resolve()}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  for (const method of methods) {
+    const address = screen.getByText(method.email);
+    expect(address).not.toHaveClass('truncate');
+    expect(address).toHaveClass('wrap-anywhere');
+    expect(
+      screen.getByTestId(Handles.accountUnlinkProvider(method.provider))
+    ).toBeEnabled();
+  }
+});
+
 // regression: account-sign-in-note-outside-card
 test('the only-method note is the methods card last row, on phone and desktop', () => {
   for (const width of [390, 1440]) {

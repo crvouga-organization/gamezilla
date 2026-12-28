@@ -2,20 +2,12 @@ import {
   deferredComponent,
   deferredModule,
 } from '@platform/async-client/deferred-component';
-import {
-  HapticsProvider,
-  useOptionalHaptics,
-} from '@platform/device-client/solid';
-import {
-  createGatedHaptics,
-  type HapticsPort,
-} from '@platform/device-shared/haptics';
+import { HapticsProvider } from '@platform/device-client/solid';
+import type { HapticsPort } from '@platform/device-shared/haptics';
 import {
   AudioPlaybackProvider,
   SoundEngineContext,
-  SoundsPreferenceProvider,
   useOptionalAudioPlaybackPort,
-  useOptionalSoundsPreference,
 } from '@platform/sounds-client/contexts';
 import type { FeedbackDecision } from '@platform/sounds-shared/feedback-decision';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
@@ -27,15 +19,16 @@ import {
   type UiCuePort,
   UiCueProvider,
   useOptionalColorScheme,
-  useOptionalReducedMotion,
 } from '@platform/ui-client/theme-context';
 import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import {
   HapticsPreferenceProvider,
+  useGuardedHaptics,
   useOptionalHapticsPreference,
 } from './haptics-preference';
+import { SoundPreferenceLayer } from './private-sounds';
 
 const EMPTY_DECISION: FeedbackDecision = {
   nextState: {
@@ -78,6 +71,7 @@ function createLazySoundEngineProxy(): {
     startAmbience: (event, options) =>
       active?.startAmbience(event, options) ?? (() => undefined),
     syncMusic: () => active?.syncMusic(),
+    syncEffects: () => active?.syncEffects(),
     setSpeechActive: (speaking) => {
       pendingSpeechActive = speaking;
       active?.setSpeechActive(speaking);
@@ -122,7 +116,6 @@ function useInteractionOrOpeningDone(opening: () => boolean): () => boolean {
 
 function DeferredEngineMount(props: {
   readonly audioAvailable: boolean;
-  readonly haptics?: HapticsPort | undefined;
   readonly active: () => boolean;
   readonly onCuePort: (port: UiCuePort) => void;
   readonly onSoundEngine: (engine: SoundEngine | undefined) => void;
@@ -150,22 +143,10 @@ function DeferredEngineMount(props: {
       {(Component) => (
         <Component
           audioAvailable={props.audioAvailable}
-          haptics={props.haptics}
           onCuePort={props.onCuePort}
           onSoundEngine={props.onSoundEngine}
         />
       )}
-    </Show>
-  );
-}
-
-function OptionalSoundsPrefs(props: {
-  readonly children: JSX.Element;
-}): JSX.Element {
-  const existing = useOptionalSoundsPreference();
-  return (
-    <Show when={existing === undefined} fallback={props.children}>
-      <SoundsPreferenceProvider>{props.children}</SoundsPreferenceProvider>
     </Show>
   );
 }
@@ -203,18 +184,12 @@ function FeedbackSurface(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const inheritedAudio = useOptionalAudioPlaybackPort();
-  const inheritedHaptics = useOptionalHaptics();
-  const reducedMotion = useOptionalReducedMotion();
-  const hapticsPref = useOptionalHapticsPreference();
+  const guardedHaptics = useGuardedHaptics(() => props.haptics);
   const audioAvailable = () =>
     props.audio !== undefined || inheritedAudio !== undefined;
   const active = useInteractionOrOpeningDone(() => props.opening());
   const proxy = createLazySoundEngineProxy();
   let currentCuePort: UiCuePort | undefined;
-  const guardedHaptics = createGatedHaptics(
-    () => props.haptics ?? inheritedHaptics,
-    () => reducedMotion?.() !== true && hapticsPref?.enabled() !== false
-  );
   const cuePort: UiCuePort = (cue) => currentCuePort?.(cue);
   return (
     <HapticsProvider value={guardedHaptics}>
@@ -223,7 +198,6 @@ function FeedbackSurface(props: {
           <SpinnerProvider quietActivity={props.opening}>
             <DeferredEngineMount
               audioAvailable={audioAvailable()}
-              haptics={props.haptics}
               active={active}
               onCuePort={(next) => {
                 currentCuePort = next;
@@ -249,7 +223,7 @@ export function DeviceFeedback(props: {
   const inner = (): JSX.Element => (
     <OptionalAudioProvider audio={props.audio}>
       <OptionalHapticsPrefs>
-        <OptionalSoundsPrefs>
+        <SoundPreferenceLayer>
           <FeedbackSurface
             audio={props.audio}
             haptics={props.haptics}
@@ -257,7 +231,7 @@ export function DeviceFeedback(props: {
           >
             {props.children}
           </FeedbackSurface>
-        </OptionalSoundsPrefs>
+        </SoundPreferenceLayer>
       </OptionalHapticsPrefs>
     </OptionalAudioProvider>
   );

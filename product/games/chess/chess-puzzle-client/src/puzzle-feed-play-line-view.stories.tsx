@@ -7,12 +7,14 @@ import {
   STORY_RESULT,
   withScreenFrame,
 } from '@product/game-puzzle-client/puzzle-screen-story.example';
+import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ChessPuzzleBoard } from './chess-puzzle-board';
 import {
   StoryChessPuzzleBoard,
   withChessPuzzleBoardContext,
 } from './chess-puzzle-story.example';
+import { SolutionShown as RevealedResult } from './puzzle-feed-play-result-view.stories';
 
 const meta = {
   id: 'screens-puzzle-feed-stage-line',
@@ -61,20 +63,22 @@ export const Solved: Story = {
     result: STORY_RESULT,
   },
   parameters: {
-    puzzleScene: { fen: STORY_LINE.mate, plies: 6, lastAction: 'c3d5' },
+    puzzleScene: {
+      fen: STORY_LINE.mate,
+      plies: 6,
+      selected: 6,
+      lastAction: 'c3d5',
+    },
   },
 };
 
 /** The solution shown, stepped back to the solver's first decision. */
 export const SolutionShown: Story = {
   args: {
-    ...Solved.args,
-    statusKind: 'failed',
-    status: 'revealed',
-    hintStage: 'solution',
+    ...RevealedResult.args,
+    correct: false,
+    elapsedMs: 41_000,
     canGoForward: true,
-    companion: { message: 'The knight had to take on e5 first.' },
-    ratingChange: -9,
   },
   parameters: {
     puzzleScene: {
@@ -83,5 +87,15 @@ export const SolutionShown: Story = {
       selected: 1,
       lastAction: 'g7g6',
     },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('puzzle-feed-summary-rating')
+    ).toHaveTextContent('1491');
+    await expect(
+      canvas.getByTestId('puzzle-feed-summary-delta')
+    ).toHaveTextContent('-9');
+    await expect(canvas.queryByText(/\d+ streak/)).toBeNull();
   },
 };

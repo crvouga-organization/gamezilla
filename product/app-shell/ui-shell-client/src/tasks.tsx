@@ -66,8 +66,7 @@ export function useFindTask(): () => void {
 import { present } from '@platform/assert-shared/present';
 import { ContextMenu } from '@platform/ui-client/context-menu';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
-import { sessions } from './context-menu';
-import { CONTEXT_MENU } from './context-menu-items';
+import { CONTEXT_MENU, sessions } from './context-menu';
 import type { SubjectActions } from './subject';
 
 export function SubjectTasks(props: { readonly actions: SubjectActions }) {

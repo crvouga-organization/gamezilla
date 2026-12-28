@@ -1,0 +1,131 @@
+import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import {
+  renderStory,
+  STORY_GAME,
+  storyArgs,
+} from '@product/game-matchmaking-client/matchmaking-screen-view.example';
+import {
+  LiveMatch,
+  MID_GAME,
+  matchAfter,
+  STORY_NOW,
+} from '@product/game-matchmaking-client/multiplayer-match.example';
+import { AVERY, CASEY } from '@product/spaces-client/spaces-story.example';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
+import { flush } from 'solid-js';
+import { FINISHED, mountScreen } from './matchmaking-screen-fixture';
+
+afterEach(cleanup);
+
+function mountBoard(board: () => JSX.Element) {
+  const time = createHarnessClock({ startMs: STORY_NOW });
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        {board()}
+      </TaskContext>
+    </ClockProvider>
+  ));
+  flush();
+}
+
+function press(id: string) {
+  fireEvent.click(screen.getByTestId(id));
+  flush();
+}
+
+for (const me of [AVERY, CASEY]) {
+  const playing = me === AVERY;
+  test(`a ${playing ? 'player' : 'spectator'} can inspect earlier boards and return to the live turn`, () => {
+    const game = matchAfter(MID_GAME);
+    mountBoard(() => <LiveMatch game={game} me={me.id} online />);
+    const board = () => screen.getByTestId('multiplayer-game');
+    const turn = () =>
+      screen.getByTestId('multiplayer-announcement').textContent;
+    const liveTurn = turn();
+    expect(board()).toHaveAttribute('data-can-move', String(playing));
+    press('board-moves');
+    press('multiplayer-move-2');
+    expect(board()).toHaveAttribute('data-fen', game.fen);
+    expect(board()).toHaveAttribute(
+      'data-shown-position',
+      matchAfter(MID_GAME.slice(0, 2)).fen
+    );
+    expect(board()).toHaveAttribute('data-can-move', 'false');
+    expect(turn()).toBe(liveTurn);
+    expect(screen.getByTestId('multiplayer-move-2')).toHaveAttribute(
+      'aria-current',
+      'step'
+    );
+    expect(screen.getByTestId('multiplayer-reviewing')).toHaveTextContent(
+      'After 1... Column 4'
+    );
+    fireEvent.keyDown(screen.getByTestId('multiplayer-moves'), {
+      key: 'ArrowLeft',
+    });
+    flush();
+    expect(board()).toHaveAttribute(
+      'data-shown-position',
+      matchAfter(MID_GAME.slice(0, 1)).fen
+    );
+    expect(
+      screen.getByTestId('multiplayer-return-to-current')
+    ).toHaveAccessibleName('End · Return to the current position');
+    press('multiplayer-return-to-current');
+    expect(board()).toHaveAttribute('data-shown-position', game.fen);
+    expect(board()).toHaveAttribute('data-can-move', 'false');
+    press('multiplayer-review-start');
+    expect(board()).toHaveAttribute('data-shown-position', matchAfter([]).fen);
+    press('multiplayer-moves-close');
+    expect(board()).toHaveAttribute('data-shown-position', game.fen);
+    expect(board()).toHaveAttribute('data-can-move', String(playing));
+    expect(turn()).toBe(liveTurn);
+  });
+}
+
+test('the stage example updates its board selection while reviewing moves', () => {
+  const story = renderStory({ announcement: { title: 'Your turn.' } });
+  mountBoard(() =>
+    story({ ...storyArgs(), stage: 'playing', game: STORY_GAME })
+  );
+  press('board-moves');
+  press('multiplayer-move-2');
+  expect(screen.getByTestId('multiplayer-move-2')).toHaveAttribute(
+    'aria-current',
+    'step'
+  );
+  expect(screen.getByTestId('multiplayer-reviewing')).toHaveTextContent(
+    'After 1... 4'
+  );
+  expect(screen.getByTestId('game-session-board')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Next move' })).toBeEnabled();
+  press('multiplayer-review-forward');
+  expect(screen.getByTestId('multiplayer-move-3')).toHaveAttribute(
+    'aria-current',
+    'step'
+  );
+});
+
+test('a finished game keeps its board and record available and returns to the result', () => {
+  const mounted = mountScreen({ stage: 'finished', props: { game: FINISHED } });
+  const review = () =>
+    within(screen.getByRole('dialog', { name: 'Game over' })).getByTestId(
+      'multiplayer-open-moves'
+    );
+  fireEvent.click(review());
+  flush();
+  expect(screen.getByTestId('slot-board')).toBeVisible();
+  press('multiplayer-open-record');
+  press('multiplayer-copy-game-record');
+  expect(mounted.props().commands.copy).toHaveBeenCalledWith(
+    FINISHED.record?.record
+  );
+  press('multiplayer-open-record-close');
+  press('multiplayer-moves-close');
+  expect(review()).toBeVisible();
+});

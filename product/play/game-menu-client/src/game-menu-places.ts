@@ -10,6 +10,15 @@ export type GameMenuPlace =
 
 const MENU: GameMenuPlace = { screen: 'home' };
 
+export function availableMenuPlace(
+  place: GameMenuPlace,
+  offers: { readonly study: boolean; readonly lessons: boolean }
+): GameMenuPlace {
+  if (place.screen === 'home') return place;
+  const available = place.screen === 'study' ? offers.study : offers.lessons;
+  return available ? place : MENU;
+}
+
 function isGameMenuPlace(value: unknown): value is GameMenuPlace {
   if (typeof value !== 'object' || value === null || !('screen' in value))
     return false;

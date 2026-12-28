@@ -19,7 +19,9 @@ test('puzzle and live boards have a single owner for column sizing', () => {
   expect(source('puzzle-screen/puzzle-screen.module.css')).not.toContain(
     'grid-template-columns'
   );
-  expect(source('game-session-layout/side-rail.module.css')).toMatch(
-    /grid-template-columns:\s*minmax\(0, 1fr\) clamp/
+  expect(
+    source('game-session-layout/side-rail.module.css').replace(/\s+/g, '')
+  ).toContain(
+    'grid-template-columns:minmax(0,1fr)var(--game-side-width,clamp(16rem,32cqi,var(--ui-max-width-panel)));'
   );
 });

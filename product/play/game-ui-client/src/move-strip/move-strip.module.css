@@ -1,3 +1,7 @@
+.strip[data-overflow="scroll"] [aria-pressed]:focus-visible {
+  outline-offset: calc(-1 * var(--ui-ring-edge));
+}
+
 .slot {
   display: inline-flex;
   align-items: center;

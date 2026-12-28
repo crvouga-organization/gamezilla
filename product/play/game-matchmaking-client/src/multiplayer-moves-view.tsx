@@ -1,19 +1,20 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Narrative,
-  Phrase,
-} from '@platform/ui-semantic-client/semantic-content';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Transfer } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
-import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { ReviewJump } from '@product/game-session-client/review-jump';
-import { TurnActions } from '@product/game-ui-client/game-command';
+import { PlaySession } from '@product/game-ui-client/game-activity';
+import {
+  StageDetails,
+  TurnActions,
+} from '@product/game-ui-client/game-command';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { onCleanup, Show, untrack } from 'solid-js';
+import type { MatchmakingScreenViewProps } from './matchmaking-screen-view';
 import type {
   MultiplayerGameCommands,
   MultiplayerGameView,
@@ -21,62 +22,45 @@ import type {
   MultiplayerRecordView,
 } from './multiplayer-game-view';
 import { MultiplayerMoveList } from './multiplayer-move-list';
+import { MultiplayerStagePlace } from './multiplayer-place-frame';
 
 type StepsProps = {
   readonly moves: MultiplayerMovesShown;
   readonly commands: MultiplayerGameCommands;
 };
 
-function Reviewing(props: StepsProps): JSX.Element {
+function ReviewTitle(props: { game: MultiplayerGameView }): JSX.Element {
   return (
-    <Show when={props.moves.reviewing}>
+    <Show when={props.game.moves?.reviewing} fallback={<Trans>Moves</Trans>}>
       {(reviewing) => (
-        <Section purpose="accessory" testId="multiplayer-reviewing">
-          <Narrative purpose="outcome" update="event">
-            <Supplement purpose="description">
-              <Show
-                when={reviewing().after}
-                fallback={
-                  <Trans>
-                    You are reviewing an earlier position, at the start of the
-                    game. No piece can be moved on it.
-                  </Trans>
-                }
-              >
-                {(move) => (
-                  <Trans>
-                    You are reviewing an earlier position, after {move()}. No
-                    piece can be moved on it.
-                  </Trans>
-                )}
-              </Show>
-            </Supplement>
-            <Phrase purpose="reference" repeated>
-              <Show
-                when={reviewing().after}
-                fallback={<Trans>At the start</Trans>}
-              >
-                {(move) => <Trans>After {move()}</Trans>}
-              </Show>
-            </Phrase>
-          </Narrative>
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={
-              <Trans>
-                Return
-                <Supplement purpose="description">
-                  {' '}
-                  to current position
-                </Supplement>
-              </Trans>
-            }
-            task="jump"
-            run={props.commands.returnToCurrent}
-            dataSet={{ testid: 'multiplayer-return-to-current' }}
-          />
-        </Section>
+        <Phrase purpose="outcome" update="event" testId="multiplayer-reviewing">
+          <Supplement purpose="description">
+            <Show
+              when={reviewing().after}
+              fallback={
+                <Trans>
+                  You are reviewing an earlier position, at the start of the
+                  game. No piece can be moved on it.
+                </Trans>
+              }
+            >
+              {(move) => (
+                <Trans>
+                  You are reviewing an earlier position, after {move()}. No
+                  piece can be moved on it.
+                </Trans>
+              )}
+            </Show>
+          </Supplement>
+          <Phrase purpose="reference" repeated>
+            <Show
+              when={reviewing().after}
+              fallback={<Trans>At the start</Trans>}
+            >
+              {(move) => <Trans>After {move()}</Trans>}
+            </Show>
+          </Phrase>
+        </Phrase>
       )}
     </Show>
   );
@@ -107,14 +91,17 @@ function ReviewCurrent(props: { readonly match: StepsProps }): JSX.Element {
       purpose="alternative"
       label={
         <Trans>
-          <Supplement purpose="description">Return to the </Supplement>Current
-          <Supplement purpose="description"> position</Supplement>
+          End
+          <Supplement purpose="description">
+            {' '}
+            · Return to the current position
+          </Supplement>
         </Trans>
       }
       task="jump"
       disabled={props.match.moves.reviewing === null}
       run={props.match.commands.returnToCurrent}
-      dataSet={{ testid: 'multiplayer-review-current' }}
+      dataSet={{ testid: 'multiplayer-return-to-current' }}
     />
   );
 }
@@ -140,7 +127,7 @@ function ReviewSteps(props: { readonly match: StepsProps }): JSX.Element {
         purpose="alternative"
         label={
           <Trans>
-            Forward<Supplement purpose="description"> one move</Supplement>
+            Next<Supplement purpose="description"> move</Supplement>
           </Trans>
         }
         task="next"
@@ -196,60 +183,104 @@ function MoveSteps(props: StepsProps): JSX.Element {
   );
 }
 
-/**
- * The matched game's moves, a sheet over the board: choose a move, step
- * back and forward, go to either end, and the board behind shows the
- * position chosen here. Closing it returns the board to the game as it
- * stands. Once the game is over, its record and final position can be
- * copied from here.
- */
-export function MultiplayerMovesView(props: {
+function ReviewHistory(props: {
   readonly game: MultiplayerGameView;
   readonly commands: MultiplayerGameCommands;
-  readonly onClose: () => void;
-  readonly visible?: boolean | undefined;
 }): JSX.Element {
-  const close = (): void => {
-    props.commands.returnToCurrent();
-    props.onClose();
-  };
   return (
-    <Surface
-      purpose="history"
-      visible={props.visible ?? true}
-      onClose={close}
-      title={<Trans>Moves</Trans>}
-      closeDataSet={{ testid: 'multiplayer-moves-close' }}
-      dataSet={{ screen: 'matchmaking-moves' }}
-    >
-      <Section purpose="workflow">
-        <Show when={props.game.moves}>
-          {(moves) => (
-            <>
-              <Reviewing moves={moves()} commands={props.commands} />
-              <Show when={moves().moves.length > 40}>
-                <ReviewJump
-                  prefix="multiplayer"
-                  current={moves().shownPly}
-                  total={moves().moves.length}
-                  onSeek={props.commands.chooseMove}
-                />
-              </Show>
-              <MultiplayerMoveList
-                moves={moves()}
-                perTurn={props.game.players}
-                onChoose={props.commands.chooseMove}
+    <>
+      <Show when={props.game.moves}>
+        {(moves) => (
+          <>
+            <MultiplayerMoveList
+              moves={moves()}
+              perTurn={props.game.players}
+              onChoose={props.commands.chooseMove}
+            />
+            <Show when={moves().moves.length > 40}>
+              <StageDetails
+                label={t`Go to move`}
+                task="seek"
+                testId="multiplayer-open-jump"
+                editor={(close) => (
+                  <ReviewJump
+                    prefix="multiplayer"
+                    current={moves().shownPly}
+                    total={moves().moves.length}
+                    onSeek={(ply) => {
+                      props.commands.chooseMove(ply);
+                      close();
+                    }}
+                  />
+                )}
               />
-              <MoveSteps moves={moves()} commands={props.commands} />
-            </>
-          )}
-        </Show>
-        <Show when={props.game.record}>
-          {(record) => (
+            </Show>
+          </>
+        )}
+      </Show>
+      <Show when={props.game.record}>
+        {(record) => (
+          <StageDetails label={t`Game record`} testId="multiplayer-open-record">
             <GameRecord record={record()} copy={props.commands.copy} />
-          )}
-        </Show>
-      </Section>
-    </Surface>
+          </StageDetails>
+        )}
+      </Show>
+    </>
+  );
+}
+
+export function MultiplayerMovesView(props: {
+  readonly match: MatchmakingScreenViewProps;
+  readonly game: MultiplayerGameView;
+  readonly notices: JSX.Element;
+  readonly status: JSX.Element;
+  readonly onClose: () => void;
+}): JSX.Element {
+  onCleanup(untrack(() => props.match.commands.returnToCurrent));
+  return (
+    <MultiplayerStagePlace
+      stage={props.match.stage}
+      boardPending={props.match.boardPending}
+      clock={props.game.timeControl}
+      target={props.game.target}
+      stakes={props.game.stakes}
+      title={<ReviewTitle game={props.game} />}
+    >
+      <PlaySession
+        task="match-review"
+        seats={props.game.players}
+        notices={props.notices}
+        status={props.status}
+        history={
+          <ReviewHistory game={props.game} commands={props.match.commands} />
+        }
+        next={
+          <Action
+            purpose="primary"
+            scope="choice"
+            label={
+              <Show
+                when={props.match.stage === 'finished'}
+                fallback={<Trans>Back to the game</Trans>}
+              >
+                <Trans>Back to the result</Trans>
+              </Show>
+            }
+            task="return"
+            run={props.onClose}
+            dataSet={{ testid: 'multiplayer-moves-close' }}
+          />
+        }
+        commands={
+          <Show when={props.game.moves}>
+            {(moves) => (
+              <MoveSteps moves={moves()} commands={props.match.commands} />
+            )}
+          </Show>
+        }
+      >
+        {props.match.board({ reviewing: true })}
+      </PlaySession>
+    </MultiplayerStagePlace>
   );
 }

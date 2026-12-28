@@ -26,16 +26,17 @@ import {
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
 import {
+  countOnlinePeople,
   tallyOnlineNow,
   useLiveLabels,
   useOnlineNowSummary,
+  useWatchLabel,
 } from './live-labels';
 import { ObservatoryDenial } from './observatory-denial';
 
 export type OnlineNowScreenViewProps = {
   /** Set when the person may not view the User Observatory; replaces the screen. */
   readonly denial?: DenialView | undefined;
-  /** Which of those online now are shown. */
   /** The name typed into the search; narrows the rows as typed. */
   readonly search: string;
   /**
@@ -49,20 +50,12 @@ export type OnlineNowScreenViewProps = {
   readonly failed: boolean;
   /** When the list on screen was last read; says how fresh it is. */
   readonly asOfMs?: number | undefined;
-  /** Rows open a live view of that app's screen. */
+  /** Rows open the session's public activity and place in the app. */
   readonly canWatch: boolean;
   readonly onSearchChange: (search: string) => void;
   readonly onWatch: (sessionId: string) => void;
   readonly onRetry: () => void;
 };
-
-function matches(entry: OnlineNowEntry, search: string): boolean {
-  return entry.username.toLowerCase().includes(search.trim().toLowerCase());
-}
-
-function rowKey(entry: OnlineNowEntry): string {
-  return entry.username || entry.sessionId;
-}
 
 function Face(props: { entry: OnlineNowEntry }): JSX.Element {
   return (
@@ -76,10 +69,10 @@ function Face(props: { entry: OnlineNowEntry }): JSX.Element {
 }
 
 function Name(props: { entry: OnlineNowEntry }): JSX.Element {
-  const { t } = useLingui();
+  const labels = useLiveLabels();
   return (
     <Narrative purpose="item">
-      <Phrase purpose="name">{props.entry.username || t`Unnamed`}</Phrase>
+      <Phrase purpose="name">{labels.name(props.entry)}</Phrase>
     </Narrative>
   );
 }
@@ -118,12 +111,12 @@ function useOnlineNowColumns(): Accessor<Schema<OnlineNowEntry>> {
       key: 'name',
       label: t`Name`,
       meaning: 'identity',
-      sortValue: (entry) => entry.username,
+      sortValue: labels.name,
       describe: (entry) => <NameCell entry={entry} />,
     },
     {
       key: 'doing',
-      label: t`Doing`,
+      label: t`Activity`,
       meaning: 'description',
       sortValue: (entry) => labels.activity(entry),
       describe: (entry) => labels.activity(entry),
@@ -163,12 +156,14 @@ function useCount(
   };
   return () => {
     const all = props.entries;
-    const matching = shown()?.length;
-    if (all === undefined || matching === undefined) return undefined;
+    const matches = shown();
+    if (all === undefined || matches === undefined) return undefined;
     const search = props.search.trim();
     if (search === '')
       return summary.sentence(tallyOnlineNow(all)) + freshness();
-    const total = all.length;
+    const total = countOnlinePeople(all);
+    const matching = countOnlinePeople(matches);
+    if (matching === 1) return t`1 of ${total} online now matches “${search}”`;
     return t`${matching} of ${total} online now match “${search}”`;
   };
 }
@@ -201,7 +196,7 @@ function useFailure(props: OnlineNowScreenViewProps) {
   return () =>
     props.failed
       ? {
-          title: t`Online now could not be loaded`,
+          title: t`Couldn't load the online list`,
           asOf: lastRead(),
           onRetry: () => props.onRetry(),
         }
@@ -212,13 +207,20 @@ function OnlineNowTable(props: {
   readonly administration: OnlineNowScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
+  const labels = useLiveLabels();
   const columns = useOnlineNowColumns();
   const search = useSearchField(props.administration);
-  const rows = () =>
-    props.administration.entries?.filter((entry) =>
-      matches(entry, props.administration.search)
-    );
+  const rows = createMemo(() => {
+    const query = props.administration.search.trim().toLowerCase();
+    const entries = props.administration.entries;
+    return query === ''
+      ? entries
+      : entries?.filter((entry) =>
+          labels.name(entry).toLowerCase().includes(query)
+        );
+  });
   const count = useCount(props.administration, rows);
+  const watchLabel = useWatchLabel(rows);
   const empty = useEmpty(props.administration);
   const failure = useFailure(props.administration);
   return (
@@ -227,19 +229,19 @@ function OnlineNowTable(props: {
       count={count()}
       schema={columns()}
       records={rows()}
-      identify={rowKey}
+      identify={(entry) => entry.sessionId}
       order={{ key: 'name', direction: 'ascending' }}
       inspect={
         props.administration.canWatch
           ? (entry) => props.administration.onWatch(entry.sessionId)
           : undefined
       }
-      inspectLabel={(entry) => t`Watch ${entry.username} live`}
+      inspectLabel={watchLabel}
       brief={(entry) => <OnlineNowBrief entry={entry} />}
       search={search()}
       read={retrieval({
         pending: props.administration.loading,
-        label: t`Reading who is online now…`,
+        label: t`Loading online activity…`,
         failure: failure(),
       })}
       empty={empty()}

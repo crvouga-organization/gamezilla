@@ -66,6 +66,17 @@ test('with nothing yet it says so', () => {
   expect(screen.queryByTestId(Handles.spaceActivityList)).toBeNull();
 });
 
+test('a filter with no entries names the missing activity and All still shows the history', () => {
+  open([item(1, { kind: 'joined', personId: 'a' })]);
+  fireEvent.click(screen.getByRole('tab', { name: 'Games' }));
+  flush();
+  expect(screen.getByRole('status')).toHaveTextContent('No game activity yet');
+  expect(screen.queryByText('Nothing here yet')).toBeNull();
+  fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+  flush();
+  expect(rows()).toHaveLength(1);
+});
+
 test('the history reads as a dense feed, not a spaced-out timeline', () => {
   open([item(1, { kind: 'game-started' })]);
   expect(

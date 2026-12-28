@@ -1,17 +1,13 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
-  Heading,
-  Narrative,
-  Phrase,
-} from '@platform/ui-semantic-client/semantic-content';
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import {
   Page,
   type PageAction,
 } from '@platform/ui-semantic-client/semantic-page';
-import {
-  Related,
-  Section,
-} from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Empty,
@@ -38,6 +34,7 @@ export type LiveWatchState =
   | {
       readonly kind: 'watching';
       readonly entry: OnlineNowEntry;
+      readonly stale?: true;
     }
   | { readonly kind: 'offline'; readonly username: string | null };
 
@@ -51,66 +48,39 @@ export type LiveWatchScreenViewProps = {
   readonly onBack: () => void;
 };
 
-function WatchedIdentity(props: { entry: OnlineNowEntry }): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Section purpose="item">
-      <DeviceAvatar
-        avatarConfig={parseAvatarConfig(props.entry.avatarConfig)}
-        seedFallback={props.entry.accountId}
-        name={props.entry.username}
-        purpose="result"
-      />
-      <Section purpose="details">
-        <Heading purpose="topic">
-          <Phrase purpose="name" testId="live-watch-name">
-            {props.entry.username || t`Unnamed`}
-          </Phrase>
-        </Heading>
-      </Section>
-    </Section>
-  );
-}
-
-function WatchedFact(props: {
-  label: JSX.Element;
-  testId: string;
-  children: JSX.Element;
-}): JSX.Element {
-  return (
-    <Narrative purpose="annotation">
-      <Phrase purpose="metadata">{props.label}</Phrase>{' '}
-      <Phrase purpose="annotation" testId={props.testId}>
-        {props.children}
-      </Phrase>
-    </Narrative>
-  );
-}
-
-function WatchedFacts(props: { entry: OnlineNowEntry }): JSX.Element {
+function Watching(props: { entry: OnlineNowEntry }): JSX.Element {
   const labels = useLiveLabels();
   return (
-    <Section purpose="summary">
-      <WatchedFact label={<Trans>Doing:</Trans>} testId="live-watch-activity">
-        {labels.activity(props.entry)}
-      </WatchedFact>
-      <WatchedFact label={<Trans>Place:</Trans>} testId="live-watch-place">
-        {labels.place(props.entry.place)}
-      </WatchedFact>
-    </Section>
-  );
-}
-
-function Watching(props: { entry: OnlineNowEntry }): JSX.Element {
-  return (
-    <Related relationship="observer">
-      <Section purpose="figures">
-        <Section purpose="process">
-          <WatchedIdentity entry={props.entry} />
-          <WatchedFacts entry={props.entry} />
-        </Section>
-      </Section>
-    </Related>
+    <Collection scope="topic" title={<Trans>Live activity</Trans>}>
+      <Entry
+        behavior="read"
+        identity={
+          <DeviceAvatar
+            avatarConfig={parseAvatarConfig(props.entry.avatarConfig)}
+            seedFallback={props.entry.accountId}
+            name={labels.name(props.entry)}
+            purpose="observer"
+          />
+        }
+        title={
+          <Phrase purpose="name" testId="live-watch-name">
+            {labels.name(props.entry)}
+          </Phrase>
+        }
+        description={
+          <>
+            <Phrase purpose="annotation" testId="live-watch-activity">
+              {labels.activity(props.entry)}
+            </Phrase>
+            {' · '}
+            <Phrase purpose="annotation" testId="live-watch-place">
+              {labels.place(props.entry.place)}
+            </Phrase>
+          </>
+        }
+        valueKind="progress"
+      />
+    </Collection>
   );
 }
 
@@ -121,16 +91,17 @@ function WatchEnded(props: {
   const { t } = useLingui();
   return (
     <Empty
-      scope="section"
+      scope="page"
+      announce
       subject="device"
       title={
-        props.username === null
-          ? t`They are no longer online now`
-          : t`${props.username} is no longer online now`
+        props.username?.trim()
+          ? t`${props.username} is offline`
+          : t`This session has ended`
       }
-      body={t`Watching live stopped. Pick someone else who is online now.`}
+      body={t`Choose another person from the online list.`}
       action={{
-        label: t`Back to online now`,
+        label: t`Back to Online now`,
         onClick: () => props.onBack(),
       }}
       dataSet={{ testid: 'live-watch-ended' }}
@@ -144,16 +115,13 @@ function LiveWatchBody(props: {
   return (
     <Switch>
       <Match when={props.administration.state.kind === 'loading'}>
-        <Loading
-          scope="section"
-          caption={<Trans>Opening their screen…</Trans>}
-        />
+        <Loading scope="page" caption={<Trans>Loading live activity…</Trans>} />
       </Match>
       <Match when={props.administration.state.kind === 'failed'}>
         <Failure
           read="absent"
-          scope="section"
-          title={<Trans>Their screen could not be loaded</Trans>}
+          scope="page"
+          title={<Trans>Couldn't load live activity</Trans>}
           retry={() => props.administration.onRetry()}
         />
       </Match>
@@ -163,9 +131,19 @@ function LiveWatchBody(props: {
             ? props.administration.state
             : null
         }
-        keyed
       >
-        {(state) => <Watching entry={state.entry} />}
+        {(state) => (
+          <>
+            <Show when={state().stale}>
+              <Failure
+                read="outdated"
+                scope="section"
+                retry={() => props.administration.onRetry()}
+              />
+            </Show>
+            <Watching entry={state().entry} />
+          </>
+        )}
       </Match>
       <Match
         when={
@@ -207,7 +185,7 @@ export function LiveWatchScreenView(
       when={props.denial}
       fallback={
         <Page
-          purpose="directory"
+          purpose="settings"
           route="live-watch"
           actions={stopWatching()}
           dataSet={{ testid: 'live-watch-page' }}

@@ -1,3 +1,4 @@
+import { Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
 import type { Friend } from '@product/friends-shared/friends-types';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
@@ -6,7 +7,6 @@ import {
   storedText,
 } from '@product/moderation-shared/user-written';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
-import { FriendLiveSpaceJoinView } from '@product/spaces-client/friend-live-space';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -19,6 +19,7 @@ import {
 import { FriendRequestsEntryView } from './friend-requests-entry';
 import { FriendsListScreenView } from './friends-list-screen-view';
 import {
+  FriendRoomJoinView,
   FriendRoomStatusView,
   liveFriendsFirst,
   type PlayingRoom,
@@ -109,8 +110,15 @@ const ASKERS: readonly Friend[] = [
   friend('17', 'dana_r', '2026-11-01T18:00:00.000Z'),
 ];
 
+const MANY_ASKERS = [
+  ...ASKERS,
+  friend('18', 'riley', '2026-10-31T18:00:00.000Z'),
+  friend('19', 'ren', '2026-10-30T18:00:00.000Z'),
+  friend('20', 'imani', '2026-10-29T18:00:00.000Z'),
+];
+
 function askerById(userId: string): Friend {
-  const found = ASKERS.find((entry) => entry.userId === userId);
+  const found = MANY_ASKERS.find((entry) => entry.userId === userId);
   if (found === undefined) throw new Error(`no story asker ${userId}`);
   return found;
 }
@@ -127,6 +135,7 @@ function askerRow(userId: string): JSX.Element {
       accept={
         <AcceptRequestPill
           username={name}
+          userId={asker.userId}
           onAccept={() => Promise.resolve(ACCEPT(name))}
         />
       }
@@ -192,14 +201,9 @@ export const Populated: Story = {
         )}
       </Show>
     ),
-    friendTrailing: (item) =>
-      LIVE.has(item.userId) ? (
-        <FriendLiveSpaceJoinView
-          action="join"
-          onPress={fn()}
-          hostAccountId={item.userId}
-        />
-      ) : undefined,
+    friendTrailing: (item) => (
+      <FriendRoomJoinView friend={item} room={LIVE.get(item.userId)?.room} />
+    ),
   },
   render: (args) => (
     <FriendsListScreenView
@@ -228,6 +232,22 @@ export const Populated: Story = {
       }
     />
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const username of [
+      'jordan_plays',
+      'robin_42',
+      'theo',
+      'sam',
+      'priya_k',
+      'morgan',
+    ]) {
+      const join = await canvas.findByRole('button', {
+        name: `Join @${username}`,
+      });
+      await expect(join).toHaveTextContent(/^Join$/);
+    }
+  },
 };
 
 /**
@@ -242,8 +262,11 @@ export const AcceptRequest: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByText('Friend requests'));
     const page = within(canvasElement.ownerDocument.body);
-    const answers = await page.findAllByRole('button', { name: 'Accept' });
-    await userEvent.click(answers[0] ?? canvasElement);
+    await userEvent.click(
+      await page.findByRole('button', {
+        name: 'Accept friend request from @quinn',
+      })
+    );
     await expect(ACCEPT).toHaveBeenCalledWith('quinn');
   },
 };
@@ -337,14 +360,14 @@ export const EmptyWithRequests: Story = {
       onRetry={args.onRetry}
       aside={
         <FriendRequestsAsideView
-          incomingIds={ASKERS.map((entry) => entry.userId)}
+          incomingIds={MANY_ASKERS.map((entry) => entry.userId)}
           outgoingCount={0}
           request={askerRow}
         />
       }
       requests={
         <FriendRequestsEntryView
-          incomingIds={ASKERS.map((entry) => entry.userId)}
+          incomingIds={MANY_ASKERS.map((entry) => entry.userId)}
           request={askerRow}
         />
       }
@@ -352,7 +375,29 @@ export const EmptyWithRequests: Story = {
   ),
 };
 
-/** A refused friend change (a removal, say) is told above the list. */
+/** People beyond the first four can be reached without answering newer requests. */
+export const OlderRequests: Story = {
+  ...EmptyWithRequests,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const phone = canvas.queryByRole('button', { name: /Friend requests/ });
+    if (phone) await userEvent.click(phone);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await page.findByRole('button', { name: /Show more requests/ })
+    );
+    await expect(
+      await page.findByRole('button', {
+        name: 'Accept friend request from @imani',
+      })
+    ).toBeVisible();
+    await expect(
+      page.queryByRole('button', { name: /Show more requests/ })
+    ).toBeNull();
+  },
+};
+
+/** A refused friend change (a removal, say) appears in the page alerts. */
 export const RefusedChange: Story = {
   render: (args) => (
     <FriendsListScreenView
@@ -368,16 +413,18 @@ export const RefusedChange: Story = {
       onFindFriends={args.onFindFriends}
       onRetry={args.onRetry}
       notice={
-        <RefusedChangeCard
-          refusal={{
-            mutationId: '3b9f0c2e-0000-4000-8000-000000000004',
-            mutationName: 'removeFriend',
-            code: 'FORBIDDEN',
-            message: 'Forbidden',
-            meta: null,
-          }}
-          onDismiss={() => undefined}
-        />
+        <Alerts scope="page" lifetime="event">
+          <RefusedChangeCard
+            refusal={{
+              mutationId: '3b9f0c2e-0000-4000-8000-000000000004',
+              mutationName: 'removeFriend',
+              code: 'FORBIDDEN',
+              message: 'Forbidden',
+              meta: null,
+            }}
+            onDismiss={() => undefined}
+          />
+        </Alerts>
       }
     />
   ),

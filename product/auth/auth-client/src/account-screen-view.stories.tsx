@@ -141,7 +141,7 @@ export const ConfirmSignOutEverywhere: Story = {
   args: { signingOutEverywhere: true },
 };
 
-/** A long address keeps to one line, so the row's action stays put. */
+/** A complete address wraps inside the text column beside the sign-in status. */
 export const LongEmail: Story = {
   args: {
     methods: methods({

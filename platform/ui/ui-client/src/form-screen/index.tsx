@@ -1,6 +1,6 @@
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createUniqueId } from 'solid-js';
+import { createUniqueId, onSettled } from 'solid-js';
 import { ContentScreen } from '../content-screen/index';
 import {
   type FormActionsFooterProps,
@@ -8,7 +8,11 @@ import {
   useFormActions,
 } from '../form-actions-footer/index';
 import type { ScreenBaseProps } from '../screen-base-types';
+import { useScreenActive } from '../screen-focus/index';
 import styles from '../screen-layouts.module.css';
+import { createScrollTarget } from '../scroll';
+import { StackVertical } from '../stack/index';
+import { useOptionalBreakpoint } from '../theme-context/index';
 
 export type FormScreenProps = Pick<
   ScreenBaseProps,
@@ -55,5 +59,23 @@ export function FormScreen(props: FormScreenProps): JSX.Element {
         {props.children}
       </ContentScreen>
     </form>
+  );
+}
+
+/** Reveal a local result without moving focus. Only wide forms scroll their actions with the content. */
+export function FormFeedback(props: { children: JSX.Element }): JSX.Element {
+  const reveal = createScrollTarget();
+  const active = useScreenActive();
+  const breakpoint = useOptionalBreakpoint();
+  onSettled(() => {
+    if (!active()) return;
+    reveal.scrollIntoView({
+      scope: 'scroller',
+      block: breakpoint?.() === 'desktop' ? 'center' : 'nearest',
+      behavior: 'instant',
+    });
+  });
+  return (
+    <StackVertical scrollTarget={reveal.target}>{props.children}</StackVertical>
   );
 }

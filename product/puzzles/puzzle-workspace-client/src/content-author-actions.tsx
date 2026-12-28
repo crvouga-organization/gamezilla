@@ -11,13 +11,20 @@ import type { ContentAuthorScreenViewProps } from './content-author-screen-view'
 
 type View = ContentAuthorScreenViewProps;
 
-type SettledKind = 'empty' | 'unreadable' | 'fix' | 'playtest' | 'publish';
+type SettledKind =
+  | 'empty'
+  | 'unreadable'
+  | 'withdrawn'
+  | 'fix'
+  | 'playtest'
+  | 'publish';
 
 function useStandingValue(): (standing: ContentBuilderStanding) => string {
   const { t } = useLingui();
   const settled: Readonly<Record<SettledKind, () => string>> = {
     empty: () => t`Add a puzzle to this pack first`,
     unreadable: () => t`Nothing to publish until the pack opens`,
+    withdrawn: () => t`A withdrawn puzzle needs attention before publishing`,
     fix: () => t`Fix the board, then playtest`,
     playtest: () => t`Playtest next, then validate`,
     publish: () => t`Ready to publish`,
@@ -48,7 +55,7 @@ function useStandingLine(): (view: View) => string {
       return t`Not saved yet. Your changes are still here.`;
     if (view.conflicted)
       return t`Two copies of this draft exist. Choose one to keep working from.`;
-    if (view.refused === true)
+    if (view.refused === true && view.standing.kind !== 'unreadable')
       return t`Did not go ahead. Correct the draft, then publish again.`;
     return standing(view.standing);
   };

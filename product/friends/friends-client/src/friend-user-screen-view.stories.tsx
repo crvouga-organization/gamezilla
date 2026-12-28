@@ -1,3 +1,4 @@
+import { Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
@@ -156,7 +157,7 @@ type Story = StoryObj<typeof meta>;
 /** A stranger: their face and name, and Add friend. Block is in the menu. */
 export const Stranger: Story = {};
 
-/** The person's row has not arrived yet: placeholders hold the identity's place. */
+/** A pending profile names what is loading. */
 export const Loading: Story = { args: { presence: 'loading' } };
 
 /** This device has never synced and the last attempt failed; retry asks again. */
@@ -193,23 +194,21 @@ export const Deleted: Story = {
   },
 };
 
-/** A request is out: one Cancel request control. */
-export const RequestSent: Story = { args: { status: 'pending_outgoing' } };
+function outgoing(requestOutcome: FriendUserArgs['requestOutcome']) {
+  return { status: 'pending_outgoing', requestOutcome } as const;
+}
+
+/** A confirmed request can still be cancelled. */
+export const RequestSent: Story = { args: outgoing({ status: 'confirmed' }) };
 
 /** The request is still being shared with the server. */
 export const RequestSharing: Story = {
-  args: {
-    status: 'pending_outgoing',
-    requestOutcome: { status: 'pending', online: true },
-  },
+  args: outgoing({ status: 'pending', online: true }),
 };
 
 /** Offline, the request waits for the connection to return. */
 export const RequestWaitingForConnection: Story = {
-  args: {
-    status: 'pending_outgoing',
-    requestOutcome: { status: 'pending', online: false },
-  },
+  args: outgoing({ status: 'pending', online: false }),
 };
 
 /** The server refused the request and says why. */
@@ -282,23 +281,25 @@ export const ConfirmReport: Story = {
   },
 };
 
-/** A refused friend change (an unblock, say) is told under the identity. */
+/** A refused friend change (an unblock, say) appears in the page alerts. */
 export const RefusedChange: Story = {
   render: (args) => (
     <SocialFriendUser
       args={args}
       view={MORGAN_VIEW}
       notice={
-        <RefusedChangeCard
-          refusal={{
-            mutationId: '3b9f0c2e-0000-4000-8000-000000000003',
-            mutationName: 'unblockUser',
-            code: 'FORBIDDEN',
-            message: 'Forbidden',
-            meta: null,
-          }}
-          onDismiss={() => undefined}
-        />
+        <Alerts scope="page" lifetime="event">
+          <RefusedChangeCard
+            refusal={{
+              mutationId: '3b9f0c2e-0000-4000-8000-000000000003',
+              mutationName: 'unblockUser',
+              code: 'FORBIDDEN',
+              message: 'Forbidden',
+              meta: null,
+            }}
+            onDismiss={() => undefined}
+          />
+        </Alerts>
       }
     />
   ),

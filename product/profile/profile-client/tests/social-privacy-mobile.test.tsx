@@ -10,6 +10,7 @@ import {
 } from '@product/profile-shared/social-types';
 
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -35,7 +36,8 @@ const STILL = {
 function mountSocialPrivacy(
   viewport = PHONE,
   onPatch: (partial: Partial<SocialPrivacySettings>) => Promise<void> = () =>
-    Promise.resolve()
+    Promise.resolve(),
+  loading: () => boolean = () => false
 ): HTMLElement {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
@@ -45,6 +47,7 @@ function mountSocialPrivacy(
         collection={viewport}
       >
         <SocialPrivacyScreenView
+          loading={loading()}
           settings={DEFAULT_SOCIAL_PRIVACY}
           onPatch={onPatch}
           onOpenAccountPrivacy={() => undefined}
@@ -55,6 +58,21 @@ function mountSocialPrivacy(
 
   return container;
 }
+
+test('privacy controls wait for the saved settings before allowing edits', () => {
+  const [loading, setLoading] = createSignal(true);
+  const onPatch = mock(() => Promise.resolve());
+  mountSocialPrivacy(PHONE, onPatch, loading);
+  expect(screen.queryAllByRole('switch')).toHaveLength(0);
+  expect(screen.getByText('Loading your privacy settings…')).toBeTruthy();
+  setLoading(false);
+  flush();
+  expect(
+    screen.getByRole('link', { name: /^Account privacy/ })
+  ).toHaveAttribute('href', '/profile/privacy');
+  screen.getByRole('switch', { name: 'Private account' }).click();
+  expect(onPatch).toHaveBeenCalledWith({ accountPrivate: true });
+});
 
 function textColumnOf(control: Element): Element | null | undefined {
   const row = control.closest('[data-component="MenuRow"]');

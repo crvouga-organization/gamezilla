@@ -5,6 +5,7 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { FriendsListScreenView } from '@product/friends-client/friends-list-screen-view';
+import { FriendRoomJoinView } from '@product/friends-client/friends-playing-now';
 import type { Friend } from '@product/friends-shared/friends-types';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -12,13 +13,10 @@ import {
   markWritten,
   storedText,
 } from '@product/moderation-shared/user-written';
-import {
-  FriendLiveSpaceJoinView,
-  FriendLiveSpaceStatusView,
-} from '@product/spaces-client/friend-live-space';
+import { FriendLiveSpaceStatusView } from '@product/spaces-client/friend-live-space';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
@@ -64,10 +62,15 @@ function renderList(
             }
             friendTrailing={(item) =>
               item === HOSTING ? (
-                <FriendLiveSpaceJoinView
-                  action="join"
-                  onPress={() => undefined}
-                  hostAccountId={item.userId}
+                <FriendRoomJoinView
+                  friend={item}
+                  room={{
+                    spaceId: 'host-space',
+                    title: null,
+                    friends: [{ friend: item, hosting: true }],
+                    action: 'join',
+                    onJoin: () => undefined,
+                  }}
                 />
               ) : undefined
             }
@@ -100,10 +103,17 @@ function rowEnd(container: HTMLElement, username: string) {
 // regression: friends-row-join-beside-chevron
 test('a friend in a live space stops in Join alone, with no chevron beside it', () => {
   const container = renderList();
+  expect(
+    screen.getByTestId(Handles.friendsListRow(storedText(HOSTING.username)))
+  ).toHaveAttribute('href', `/profile/user/${HOSTING.userId}`);
   expect(rowEnd(container, storedText(HOSTING.username))).toEqual({
     buttons: 1,
     chevrons: 0,
   });
+  const join = container.querySelector(
+    `[data-testid="${Handles.friendLiveSpace(HOSTING.userId)}"]`
+  );
+  expect(join?.getAttribute('aria-label')).toBe('Join @jordan_plays');
 });
 
 test('a friend with nothing to join ends in the chevron', () => {

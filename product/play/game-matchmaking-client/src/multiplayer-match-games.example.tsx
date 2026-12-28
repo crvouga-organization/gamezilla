@@ -16,22 +16,24 @@ import {
   CONNECT_FOUR_RULES,
 } from '@product/game-session-client/connect-four-story-game.example';
 import { StoryRoundTable } from '@product/game-session-client/game-session-round-table.example';
-import { StorySetupBoard } from '@product/game-session-client/game-session-setup-board.example';
+import {
+  acceptStoryFleet,
+  FLEET_STORY,
+  READY_FLEET,
+  StoryFleetBoard,
+} from '@product/game-session-client/game-session-setup-board.example';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 
 export const FLEET_START = 'battleship:start';
-const FLEET_SIZE = 7;
-
-const placed = (setup: string | null): number => Number(setup ?? '0');
 
 const FLEET_RULES: GameRules = {
   id: games.battleship,
   initial: () => FLEET_START,
   recognizes: (position) => position === FLEET_START,
   setup: {
-    accept: (setup) => (placed(setup) === FLEET_SIZE ? setup : null),
-    random: () => String(FLEET_SIZE),
+    accept: acceptStoryFleet,
+    random: () => READY_FLEET,
     resolve: () => null,
   },
   play: () => null,
@@ -41,14 +43,17 @@ const FLEET_RULES: GameRules = {
   moves: () => [],
 };
 
+const FleetBoard: GamePresentation<JSX.Element>['Board'] = (props) => (
+  <StoryFleetBoard testId={props.testId} setup={props.setup} locked />
+);
+
 const FLEET_PRESENTATION: GamePresentation<JSX.Element> = {
   id: games.battleship,
-  name: () => 'Battleship',
+  name: () => FLEET_STORY.title,
+  goal: () => FLEET_STORY.goal,
   canFlip: false,
-  Board: (props) => <StorySetupBoard placed={placed(props.setup)} locked />,
-  SetupBoard: (props) => (
-    <StorySetupBoard placed={placed(props.setup)} locked={props.locked} />
-  ),
+  Board: FleetBoard,
+  SetupBoard: StoryFleetBoard,
   sideLabel: (side) => (side === 'white' ? 'Blue' : 'Red'),
   endingDescription: () => undefined,
   endingLabel: String,
@@ -58,9 +63,7 @@ const FLEET_PRESENTATION: GamePresentation<JSX.Element> = {
     players: fixedPlayers(2),
     options: [],
     seats: standardSeats(),
-    createBoard: boardOnly((props) => (
-      <StorySetupBoard placed={placed(props.setup)} locked />
-    )),
+    createBoard: boardOnly(FleetBoard),
     turnStatus: () => null,
     result: (_position, winner) => ({
       scoreLabel: null,

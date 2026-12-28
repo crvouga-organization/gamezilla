@@ -3,16 +3,56 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { StudyPosition } from '@product/game-companion-client/review';
 import { PuzzleMoveHistory } from '@product/game-puzzle-client/puzzle-move-history';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {
+  mount,
   mountPlay,
   VIEW,
 } from './puzzle-practice/puzzle-feed/puzzle-feed-play-view-fixture';
 
 afterEach(cleanup);
+
+function expectCompactSteps() {
+  const back = screen.getByTestId('puzzle-feed-move-nav-back');
+  expect(back).toHaveTextContent('Back');
+  expect(back).toHaveAccessibleName('Back · Previous move');
+  expect(
+    screen.getByTestId('puzzle-feed-move-nav-forward')
+  ).toHaveAccessibleName('Next move');
+}
+
+test('compact replay steps include their visible labels in play and review', () => {
+  mountPlay();
+  expectCompactSteps();
+  cleanup();
+  mount(
+    () => (
+      <StudyPosition
+        ready
+        supportsMoveBrowsing
+        navigation={VIEW.line.nav}
+        scope="review"
+        testId="review"
+        moves={null}
+      >
+        {null}
+      </StudyPosition>
+    ),
+    390
+  );
+  expectCompactSteps();
+});
+
+test('icon-only replay steps keep their action names', () => {
+  mountPlay({}, 1440);
+  const back = screen.getByTestId('puzzle-feed-move-nav-back');
+  expect(back).toHaveAccessibleName('Previous move');
+  expect(back.textContent).toBe('');
+});
 
 test('revealing a solution keeps a single selectable move list on a phone', () => {
   const sought: number[] = [];

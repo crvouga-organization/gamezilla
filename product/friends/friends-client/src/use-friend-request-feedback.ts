@@ -1,3 +1,4 @@
+import type { MutationFeedbackScope } from '@platform/sync-engine-client/mutation-status';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
@@ -9,16 +10,22 @@ export function useFriendRequestFeedback(input: {
   readonly outgoingRequestId: Accessor<string | null>;
 }): Accessor<FriendRequestOutcome | null> {
   const engine = useSyncEngine();
-  const feedback = useMutationFeedback(sendFriendRequestMutation.name, () => ({
-    toUserId: input.userId(),
-  }));
+  const feedback = useMutationFeedback(
+    sendFriendRequestMutation.name,
+    (): MutationFeedbackScope => {
+      const requestId = input.outgoingRequestId();
+      return requestId === null ? { toUserId: input.userId() } : { requestId };
+    }
+  );
   return createMemo((): FriendRequestOutcome | null => {
     const current = feedback();
-    if (current?.status === 'pending' && input.outgoingRequestId() !== null) {
-      return { status: 'pending', online: engine.status().online };
-    }
     if (current?.status === 'rejected') {
       return { status: 'rejected', code: current.code ?? '' };
+    }
+    if (input.outgoingRequestId() === null) return null;
+    if (current?.status === 'confirmed') return { status: 'confirmed' };
+    if (current?.status === 'pending') {
+      return { status: 'pending', online: engine.status().online };
     }
     return null;
   });

@@ -52,14 +52,10 @@
   }
 }
 
-@container game-column (width < 880px) {
+@container game-column (width < 880px) or (height < 440px) {
   .info [data-puzzle-topics] {
     display: none;
   }
-}
-@container game-column (width < 550px) or (
-  (width < 880px) and (height >= 440px)
-) {
   .record {
     flex-direction: row;
     align-items: center;
@@ -74,22 +70,178 @@
       overflow: auto hidden;
       scrollbar-width: none;
     }
-    & > [data-component="PuzzleTimeline"]:empty {
-      display: block;
-    }
+    justify-content: safe center;
     & > .info {
       order: 1;
     }
     & > [data-component="PuzzleInfo"] {
       flex: 1 1 0;
       min-width: 0;
+      max-width: max-content;
+      justify-content: safe center;
+      white-space: normal;
+      & > * {
+        flex-shrink: 1;
+      }
     }
   }
   [data-game-fixed] [data-game-information]:has(.record) {
     align-items: start;
+    @container game-column (width >= 550px) and (height < 440px) {
+      align-items: stretch;
+    }
     & [data-game-slot="history"] {
       height: auto;
       min-width: 0;
+    }
+  }
+}
+
+[data-screen="puzzle-stage"]
+  [data-game-column]
+  > [data-component="PuzzleTitle"][data-game-heading][data-keep-title]:first-child:has(
+    > [data-game-facts]
+  ):has(+ [data-game-fixed][data-puzzle-attempt]) {
+  container: puzzle-title / inline-size;
+  @container game-column (width >= 550px) and (height < 440px) {
+    padding-inline: var(--ui-space-3);
+  }
+  @container puzzle-title (width < 21rem) {
+    & > [data-game-facts] {
+      display: contents;
+      & > [role="img"] {
+        grid-area: 1 / 2;
+        justify-self: end;
+      }
+      & > div {
+        grid-area: 2 / 1 / 3 / -1;
+        justify-self: stretch;
+        justify-content: space-between;
+        gap: var(--ui-space-1);
+        & > :first-child {
+          gap: var(--ui-space-1);
+        }
+      }
+    }
+  }
+  @container game-column (width < 880px) and (aspect-ratio > 0.58) and (
+    (width < 550px) or (height >= 440px)
+  ) {
+    position: relative;
+    clip-path: none;
+    width: 100%;
+    height: auto;
+    min-height: var(--ui-space-8);
+    padding-inline: var(--ui-space-3);
+    flex-basis: var(--ui-space-8);
+    & + [data-puzzle-attempt] {
+      --rail-share: 100cqb;
+      --rail-min: calc(5.5rem + var(--status-room) + var(--ui-space-8));
+    }
+    @container game-column (width >= 28rem) {
+      & > [data-game-facts] {
+        grid-area: 1 / 2;
+      }
+    }
+    @container game-column (width < 28rem) {
+      flex-basis: var(--ui-space-12);
+      & + [data-puzzle-attempt] {
+        --rail-min: calc(5.5rem + var(--status-room) + var(--ui-space-12));
+      }
+    }
+  }
+}
+@container game-column (width < 28rem) {
+  [data-screen="puzzle-stage"]
+    [data-command-part="primary"]
+    [data-button-icon] {
+    display: none;
+  }
+}
+@container game-column ((width >= 550px) and (height < 440px)) or (
+  (width >= 880px) and (height < 540px)
+) {
+  [data-screen="puzzle-stage"] [data-game-fixed][data-puzzle-attempt] {
+    & > [data-game-slot="companion"] {
+      block-size: auto;
+      container-type: inline-size;
+      &:has([data-speech-room] [aria-expanded="true"]) {
+        overflow: visible;
+        & [data-speech-room] > div {
+          max-height: min(10rem, 42cqb);
+          overflow-y: auto;
+        }
+      }
+      & [data-component="SpeakingAvatar"] {
+        --speech-heading: 1.5rem;
+        --speech-lines: 2;
+        padding: 0;
+      }
+      & [data-component="SpeakingAvatar"] > :first-child,
+      & [data-component="SpeechBubble"] > :first-child {
+        display: none;
+      }
+      & [data-component="SpeechBubble"] > :last-child {
+        padding: var(--ui-space-1) var(--ui-space-2);
+        gap: 0;
+      }
+      @container game-column (height < 310px) {
+        padding-block: 0;
+        & [data-component="SpeakingAvatar"] {
+          --speech-leading: 1.125rem;
+        }
+        & [data-component="SpeechBubble"] > :last-child {
+          padding-block: calc(var(--ui-space-1) / 2);
+        }
+        & [data-speech-room] p {
+          font-size: var(--ui-font-size-sm);
+        }
+      }
+    }
+    & [data-component="GameControls"][data-game-slot] {
+      max-height: none;
+      & [data-component="GameCommandBar"] {
+        gap: var(--ui-space-1);
+      }
+      & [data-command-part="row"] :global(.btn) {
+        min-height: var(--ui-control-size-md);
+      }
+    }
+  }
+  [data-screen="puzzle-stage"]
+    [data-game-fixed]
+    [data-game-slot="controls"]
+    [data-component="PuzzleActions"]
+    [data-command-part="row"]:has([data-companion-target="more"]) {
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+    --action-direction: column;
+    --action-gap: var(--ui-space-0);
+    & :global(.btn) {
+      min-width: var(--ui-control-size-md);
+      padding-inline: 0;
+    }
+  }
+}
+@container game-column (width < 880px) and (aspect-ratio > 0.58) and (
+  (width < 550px) or (height >= 440px)
+) {
+  @media (max-height: 560px) {
+    [data-screen="puzzle-stage"] [data-component="PuzzleActions"] {
+      align-self: center;
+      & [data-command-part="row"] {
+        --action-direction: column;
+        --action-gap: var(--ui-space-0);
+      }
+    }
+  }
+  :is([data-screen="puzzle-sprint"], [data-screen="puzzle-survival"])
+    [data-component="PuzzleActions"] {
+    align-self: center;
+    & > :only-child {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
     }
   }
 }

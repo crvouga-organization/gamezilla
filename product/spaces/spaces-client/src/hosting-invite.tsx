@@ -5,7 +5,7 @@ import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import type { Decision } from '@platform/policy-shared/decision';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import { useMyId } from '@product/auth-client/use-current-user';
-import { Handles } from '@product/test-ids-shared/handles';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

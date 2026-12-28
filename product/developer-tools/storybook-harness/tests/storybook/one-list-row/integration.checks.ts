@@ -152,6 +152,70 @@ async function settingsRow(
 }
 
 for (const size of SIZES) {
+  test(`storybook integration: sign-in methods share the account row grid on ${size.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await open(page, 'screens-account--signed-in');
+    const tiles = await page
+      .locator(
+        '[data-slot="row-leading"] > :is([data-component="Icon"], [data-component="BrandIcon"])'
+      )
+      .evaluateAll((icons) =>
+        icons.map((icon) => {
+          const rect = icon.getBoundingClientRect();
+          const title = icon
+            .closest('[data-component="MenuRow"]')
+            ?.querySelector('.textRowTitle');
+          return {
+            brand: icon.hasAttribute('data-brand'),
+            mark: icon.querySelector('svg, img')?.getBoundingClientRect().width,
+            width: rect.width,
+            height: rect.height,
+            radius: getComputedStyle(icon).borderRadius,
+            gap: (title?.getBoundingClientRect().left ?? 0) - rect.right,
+          };
+        })
+      );
+    expect(tiles.some((tile) => !tile.brand)).toBe(true);
+    expect(tiles.filter((tile) => tile.brand)).toHaveLength(2);
+    for (const tile of tiles) {
+      expect(tile).toMatchObject({
+        width: 36,
+        height: 36,
+        radius: '8px',
+        gap: 12,
+      });
+      if (tile.brand) expect(tile.mark).toBe(20);
+    }
+  });
+
+  test(`storybook integration: account and settings use the same section spacing on ${size.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    for (const story of ['screens-account--signed-in', ...SETTINGS_PAGES]) {
+      await open(page, story);
+      const gaps = await page
+        .locator(
+          '[data-component="ScreenColumn"] > [data-component="MenuSection"] + [data-component="MenuSection"]'
+        )
+        .evaluateAll((sections) =>
+          sections.map((section) =>
+            Math.round(
+              section.getBoundingClientRect().top -
+                (section.previousElementSibling?.getBoundingClientRect()
+                  .bottom ?? 0)
+            )
+          )
+        );
+      expect([story, ...new Set(gaps)]).toEqual([
+        story,
+        size.name === 'phone' ? 16 : 24,
+      ]);
+    }
+  });
+
   test(`storybook integration: lists of people use full-width settings rows with a 40px portrait on ${size.name}`, async ({
     page,
   }) => {
@@ -212,6 +276,28 @@ for (const size of SIZES) {
     }
   });
 }
+
+test('storybook integration: the Friends heading and live room fit on a narrow phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, 'screens-app-friends--some-friends-playing');
+  const room = page.getByText('Hosting Friday game night', { exact: true });
+  await expect(room).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const label of [
+    page.getByRole('heading', { name: 'Friends', exact: true }),
+    room,
+  ]) {
+    await expect(label).toBeVisible();
+    const fits = await label.evaluate(
+      (node) =>
+        node.scrollWidth <= node.clientWidth + 1 &&
+        node.scrollHeight <= node.clientHeight + 1
+    );
+    expect(fits).toBe(true);
+  }
+});
 
 test('storybook integration: a sub-page keeps its action beside its title in the bar, never alone on an empty row', async ({
   page,

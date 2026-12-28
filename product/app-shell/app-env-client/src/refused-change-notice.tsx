@@ -74,11 +74,15 @@ export function RefusedChangeNotice(props: {
   );
 }
 
-/** Every unheard refusal no screen tells in context, each dismissible. */
-export function OtherRefusedChanges(): JSX.Element {
-  const changes = useRefusedChanges(
-    (name) => !isRefusedChangeToldInContext(name)
-  );
+export function useOtherRefusedChanges(): RefusedChanges {
+  return useRefusedChanges((name) => !isRefusedChangeToldInContext(name));
+}
+
+/** Share the same dismissals with the Sync summary when it is present. */
+export function OtherRefusedChanges(
+  props: { readonly changes?: RefusedChanges } = {}
+): JSX.Element {
+  const changes = props.changes ?? useOtherRefusedChanges();
   return (
     <Alerts
       scope="page"

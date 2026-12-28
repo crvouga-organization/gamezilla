@@ -23,6 +23,18 @@ type Story = StoryObj<typeof meta>;
 /** Default privacy settings for discoverability, visibility, and invites. */
 export const Default: Story = {};
 
+/** A partial change must wait until the rest of the saved preferences are known. */
+export const Loading: Story = {
+  args: { loading: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('Loading your privacy settings…')
+    ).toBeInTheDocument();
+    await expect(canvas.queryAllByRole('switch')).toHaveLength(0);
+  },
+};
+
 /**
  * Everything locked down: a private account hidden from search and
  * suggestions, every section visible only to its owner, location hidden,

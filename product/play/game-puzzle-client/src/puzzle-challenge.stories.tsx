@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import type { Kv } from '@platform/kv-shared/interface';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -58,6 +59,15 @@ function pageOf(canvasElement: HTMLElement): Page {
       );
     },
   };
+}
+
+async function expectProgressToFit(canvasElement: HTMLElement, label: string) {
+  const progress = await within(canvasElement).findByText(label);
+  const row = present(
+    progress.closest('[data-component="PuzzleInfo"]'),
+    'Puzzle progress row'
+  );
+  await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
 }
 
 /** Before the first sprint: the rules, the puzzles ready, and no runs yet. */
@@ -138,9 +148,23 @@ export const RunHistory: Story = {
 export const Playing: Story = {
   play: async ({ canvasElement }) => {
     await pageOf(canvasElement).press('Start 60-second sprint');
-    await expect(
-      await within(canvasElement).findByRole('button', { name: 'Skip puzzle' })
-    ).toBeVisible();
+    await expectProgressToFit(
+      canvasElement,
+      'Unrated · Puzzle 1 of 3 · 0 solved'
+    );
+    const canvas = within(canvasElement);
+    const skip = await canvas.findByRole('button', { name: 'Skip puzzle' });
+    const end = await canvas.findByRole('button', { name: 'End sprint' });
+    const controls = present(
+      end.closest('[data-game-slot="controls"]'),
+      'Puzzle challenge commands'
+    ).getBoundingClientRect();
+    for (const button of [skip, end]) {
+      await expect(button).toBeVisible();
+      const bounds = button.getBoundingClientRect();
+      await expect(bounds.top).toBeGreaterThanOrEqual(controls.top - 1);
+      await expect(bounds.bottom).toBeLessThanOrEqual(controls.bottom + 1);
+    }
   },
 };
 
@@ -166,6 +190,10 @@ export const ResultsWithUnavailablePuzzle: Story = {
   play: async ({ canvasElement }) => {
     await pageOf(canvasElement).press('Start 60-second sprint');
     await solver.play('f3e5');
+    await expectProgressToFit(
+      canvasElement,
+      'Puzzle unavailable · Puzzle 2 of 2 · 0 solved'
+    );
     await solver.play('c3d5');
     await expect(
       await within(canvasElement).findByText('Unavailable puzzles excluded: 1')

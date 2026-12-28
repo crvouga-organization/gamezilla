@@ -50,6 +50,7 @@ export type StateBlockProps = {
 export function StateBlock(props: StateBlockProps): JSX.Element {
   const isFill = (): boolean => (props.variant ?? 'fill') === 'fill';
   const centered = (): boolean => (props.align ?? 'center') === 'center';
+  const centeredFill = (): boolean => isFill() && centered();
   return (
     <div
       class={[
@@ -58,8 +59,8 @@ export function StateBlock(props: StateBlockProps): JSX.Element {
           'items-center px-4': centered(),
           'justify-center': centered() && props.anchored !== true && !isFill(),
           'items-start justify-start': !centered(),
-          'flex-1 min-h-0 overflow-y-auto py-8': isFill() && centered(),
-          'py-4': !(isFill() && centered()),
+          'flex-1 min-h-0 overflow-y-auto py-8': centeredFill(),
+          'py-4': !centeredFill(),
         },
       ]}
       {...dataAttrs({
@@ -74,7 +75,8 @@ export function StateBlock(props: StateBlockProps): JSX.Element {
         class={[
           'box w-full max-w-ui-prose gap-2',
           {
-            'my-auto': isFill() && centered() && props.anchored !== true,
+            [styles['message'] ?? '']: centeredFill(),
+            'my-auto': centeredFill() && props.anchored !== true,
             'items-center justify-center text-center': centered(),
             'items-start text-left': !centered(),
           },
@@ -114,6 +116,7 @@ export function StateBlockIcon(props: StateBlockIconProps): JSX.Element {
         { 'size-20 mb-2': isFill(), 'size-12 mb-1': !isFill() },
       ]}
       data-component="StateBlockIcon"
+      data-tone={props.tone ?? 'neutral'}
     >
       <Icon
         size={iconPixels(isFill() ? iconSize['2xl'] : iconSize.xl)}

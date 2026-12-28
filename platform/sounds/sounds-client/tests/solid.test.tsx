@@ -15,6 +15,7 @@ import { resolveWebAudioSource } from '@platform/sounds-shared/web-audio-playbac
 import { SampleAction } from '@platform/ui-evidence-client/testing';
 import { render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { flush } from 'solid-js';
 
 function Shell(props: { readonly children: JSX.Element }): JSX.Element {
   const { clock, timers } = createHarnessClock();
@@ -51,8 +52,23 @@ function reflectsPortStatusChanges(): void {
   if (first !== undefined) expect(port.getStatus(first).isLoaded).toBe(false);
 }
 
-function honoursMutePreference(): void {
+function mountControls(Controls: () => JSX.Element) {
   const port = createInMemoryAudioPlaybackPort();
+  render(() => (
+    <Shell>
+      <AudioPlaybackProvider value={port}>
+        <SoundsPreferenceProvider>
+          <SoundEngineProvider>
+            <Controls />
+          </SoundEngineProvider>
+        </SoundsPreferenceProvider>
+      </AudioPlaybackProvider>
+    </Shell>
+  ));
+  return port;
+}
+
+async function honoursMutePreference(): Promise<void> {
   function Controls() {
     const prefs = useSoundsPreference();
     const engine = useSoundEngine();
@@ -65,23 +81,17 @@ function honoursMutePreference(): void {
       </>
     );
   }
-  render(() => (
-    <Shell>
-      <AudioPlaybackProvider value={port}>
-        <SoundsPreferenceProvider>
-          <SoundEngineProvider>
-            <Controls />
-          </SoundEngineProvider>
-        </SoundsPreferenceProvider>
-      </AudioPlaybackProvider>
-    </Shell>
-  ));
+  const port = mountControls(Controls);
   const play = screen.getByRole('button', { name: 'play' });
   const mute = screen.getByRole('button', { name: 'mute' });
   play.click();
   const playersBefore = port.players().length;
   expect(playersBefore).toBeGreaterThan(0);
   mute.click();
+  flush();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(port.playedSources()).toEqual([]);
   const created = port.players().length;
   play.click();
   expect(port.players().length).toBe(created);
@@ -92,8 +102,59 @@ describe('sounds solid bindings', () => {
     reflectsPortStatusChanges();
   });
 
-  test('sound engine honours the mute preference', () => {
-    honoursMutePreference();
+  test(
+    'muting cancels a pending effect and blocks later effects',
+    honoursMutePreference
+  );
+
+  test('per-channel mute and zero volume stop current sounds without replaying them', async () => {
+    function Controls() {
+      const prefs = useSoundsPreference();
+      const engine = useSoundEngine();
+      return (
+        <>
+          <SampleAction
+            run={() => {
+              engine.playEvent('ui.press');
+              engine.playEvent('game.move');
+            }}
+          >
+            play
+          </SampleAction>
+          <SampleAction run={() => prefs.setInterfaceMuted(true)}>
+            quiet UI
+          </SampleAction>
+          <SampleAction run={() => prefs.setMasterVolume(0)}>
+            quiet all
+          </SampleAction>
+          <SampleAction
+            run={() => {
+              prefs.setInterfaceMuted(false);
+              prefs.setMasterVolume(1);
+            }}
+          >
+            restore
+          </SampleAction>
+        </>
+      );
+    }
+    const port = mountControls(Controls);
+    const click = async (name: string) => {
+      screen.getByRole('button', { name }).click();
+      flush();
+      await Promise.resolve();
+      await Promise.resolve();
+    };
+    const playing = () => port.players().map((p) => port.getStatus(p).playing);
+    await click('play');
+    expect(playing()).toEqual([true, true]);
+    await click('quiet UI');
+    expect(playing()).toEqual([false, true]);
+    await click('quiet all');
+    expect(playing()).toEqual([false, false]);
+    await click('restore');
+    expect(playing()).toEqual([false, false]);
+    expect(port.playedSources()).toHaveLength(2);
   });
 });
 

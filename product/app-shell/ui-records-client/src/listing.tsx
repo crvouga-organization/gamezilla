@@ -73,7 +73,7 @@ export function Entries<T>(props: EntriesProps<T>): JSX.Element {
       );
     if (props.purpose === 'search')
       return (
-        <ScreenBodyVirtualList
+        <InlineVirtualList
           dataSet={{ testid: props.testId, sensitive: 'true' }}
           items={props.items}
           keyExtractor={props.identify}

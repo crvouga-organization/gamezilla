@@ -14,6 +14,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { Entries } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import { InboxCards, useInboxCards } from './inbox-card-display';
 import { NotificationsEmptyState } from './notifications-empty-state';
 
 export type MarkAllRead = {
@@ -227,6 +228,7 @@ function renderListRow(
 
 /** The inbox's day sections, a trailing loader while more load, or its empty state. */
 export function NotificationsList(props: NotificationsListProps): JSX.Element {
+  const cards = useInboxCards(() => props.sections);
   const noItems = createMemo(() =>
     props.sections.every((section) => section.items.length === 0)
   );
@@ -251,13 +253,15 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
         </Section>
       }
     >
-      <Entries
-        purpose="inbox"
-        items={rows()}
-        identify={(row) => row.key}
-        describe={(row) => renderListRow(row, props, row === rows()[0])}
-        isRecord={(row) => row.kind === 'item'}
-      />
+      <InboxCards value={cards}>
+        <Entries
+          purpose="inbox"
+          items={rows()}
+          identify={(row) => row.key}
+          describe={(row) => renderListRow(row, props, row === rows()[0])}
+          isRecord={(row) => row.kind === 'item'}
+        />
+      </InboxCards>
     </Show>
   );
 }

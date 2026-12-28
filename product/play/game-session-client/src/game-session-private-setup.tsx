@@ -84,11 +84,7 @@ export function GameSessionSetupStatus(props: {
     >
       <Show
         when={props.viewerSide !== null}
-        fallback={
-          <Trans>
-            You're watching. The players are choosing their private setups.
-          </Trans>
-        }
+        fallback={<Trans>Watching players set up.</Trans>}
       >
         <Show
           when={props.playSetup.ready}
@@ -97,7 +93,12 @@ export function GameSessionSetupStatus(props: {
           <Show
             when={props.playSetup.allReady}
             fallback={
-              <Trans>You are ready. Waiting for the other player.</Trans>
+              <Show
+                when={props.playSetup.manyPlayers}
+                fallback={<Trans>Ready. Waiting for your opponent.</Trans>}
+              >
+                <Trans>Ready. Waiting for other players.</Trans>
+              </Show>
             }
           >
             <Show

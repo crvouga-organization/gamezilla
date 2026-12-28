@@ -69,7 +69,7 @@ async function finishExits(): Promise<void> {
   flush();
 }
 
-async function sendFromSurface(answer: SendOutcome = 'sent') {
+async function openSurface(answer: SendOutcome = 'sent') {
   const device = createDevice();
   device.answer = answer;
   const host = document.createElement('div');
@@ -86,6 +86,11 @@ async function sendFromSurface(answer: SendOutcome = 'sent') {
   await device.controller.ready;
   await device.controller.open();
   flush();
+  return device;
+}
+
+async function sendFromSurface(answer: SendOutcome = 'sent') {
+  const device = await openSurface(answer);
   device.controller.describe('The board froze');
   await device.controller.send();
   flush();
@@ -113,6 +118,31 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
   mock.restore();
   document.body.innerHTML = '';
+});
+
+test('a missing description is announced at the field and clears as the person types', async () => {
+  const device = await openSurface();
+  await device.controller.send();
+  flush();
+  const field = queryTestId('bug-report-description');
+  if (!(field instanceof HTMLTextAreaElement))
+    throw new Error('Missing feedback field');
+  const error = field
+    .closest('[data-component="FormField"]')
+    ?.querySelector('[role="alert"]');
+  if (!error) throw new Error('Missing feedback validation message');
+  expect(error.textContent).toBe('Write your feedback before sending.');
+  expect(field.getAttribute('aria-describedby')).toBe(error.id);
+  expect(field.getAttribute('aria-invalid')).toBe('true');
+  field.focus();
+  field.value = 'The board froze';
+  field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  flush();
+  expect(document.activeElement).toBe(field);
+  expect(field.hasAttribute('aria-invalid')).toBe(false);
+  expect(field.hasAttribute('aria-describedby')).toBe(false);
+  expect(error.isConnected).toBe(false);
+  expect(device.controller.state().description).toBe('The board froze');
 });
 
 describe('a finished send closes the bug report and says so in a toast', () => {

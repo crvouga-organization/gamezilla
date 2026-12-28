@@ -1,11 +1,12 @@
 import { accessibleName } from '@platform/a11y-shared/accessible-name';
-import { roleOf } from '@platform/a11y-shared/roles';
+import { isTransparentRole, roleOf } from '@platform/a11y-shared/roles';
 import {
-  type AnnotationInk,
-  type AnnotationStroke,
-  type AnnotationTool,
-  normalizePointInBox,
-} from '@product/feedback-shared/annotation';
+  isHiddenFromAt,
+  unpainted,
+  withStableStyles,
+} from '@platform/a11y-shared/visibility';
+import type { UiCuePort } from '@platform/ui-client/theme-context';
+import { MAX_ANNOTATIONS } from '@product/feedback-shared/bug-report';
 import {
   MAX_SUBJECT_SELECTION,
   MAX_SUBJECT_TEST_IDS,
@@ -15,6 +16,7 @@ import type {
   BugReportSubject,
 } from '@product/feedback-shared/types';
 
+import { createSignal } from 'solid-js';
 import { PRIVATE_REGIONS as PRIVATE } from './private-content-host';
 
 const NATIVE_CONTEXT_MENU = '[data-native-context-menu]';
@@ -83,23 +85,24 @@ function pageSelection(document: Document): string | null {
   return text === '' ? null : text;
 }
 
-function imageSource(image: HTMLImageElement | null): string | null {
-  if (!image) return null;
-  return image.currentSrc || image.src || null;
+function menuSubject(target: Element): Element | null {
+  if (target.closest(PRIVATE) || target.closest(NATIVE_CONTEXT_MENU))
+    return null;
+  return target.closest(THING) ?? target.closest('[data-component]') ?? target;
 }
 
 export function readMenuTarget(target: Element): MenuTarget | null {
-  if (target.closest(PRIVATE) || target.closest(NATIVE_CONTEXT_MENU))
-    return null;
+  const subject = menuSubject(target);
+  if (!subject) return null;
   const field = fieldOf(target);
   const link = target.closest<HTMLAnchorElement>('a[href]');
+  const image = target.closest('img');
   return {
-    subject:
-      target.closest(THING) ?? target.closest('[data-component]') ?? target,
+    subject,
     field: field && { element: field, selected: fieldSelection(field) },
     selection: field ? null : pageSelection(target.ownerDocument),
     link: link && { element: link, href: link.href },
-    image: imageSource(target.closest('img')),
+    image: image?.currentSrc || image?.src || null,
   };
 }
 
@@ -114,11 +117,11 @@ function typedValues(element: Element): string[] {
 }
 
 function safeName(element: Element): string | null {
-  const name = accessibleName(element).slice(0, MAX_NAME);
+  const name = accessibleName(element);
   if (name === '') return null;
   return typedValues(element).some((typed) => name.includes(typed))
     ? null
-    : name;
+    : name.slice(0, MAX_NAME);
 }
 
 function testIdsOf(element: Element): string[] {
@@ -135,7 +138,7 @@ function testIdsOf(element: Element): string[] {
 const round = (value: number): number => Math.round(value);
 
 export function describeSubject(
-  target: MenuTarget,
+  target: Pick<MenuTarget, 'subject' | 'selection'>,
   pointer: { readonly x: number; readonly y: number } | null
 ): BugReportSubject {
   const { subject } = target;
@@ -163,6 +166,72 @@ export function describeSubject(
     pointer: pointer && { x: round(pointer.x), y: round(pointer.y) },
     selectedText: target.selection?.slice(0, MAX_SUBJECT_SELECTION) ?? null,
   };
+}
+
+function inViewport(element: Element): boolean {
+  const view = element.ownerDocument.defaultView;
+  if (!view) return false;
+  const box = element.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0 || box.bottom <= 0 || box.right <= 0)
+    return false;
+  return box.top < view.innerHeight && box.left < view.innerWidth;
+}
+
+function visiblePickerTarget(element: Element): boolean {
+  return (
+    menuSubject(element) === element &&
+    inViewport(element) &&
+    !element.querySelector(PRIVATE) &&
+    !isHiddenFromAt(element) &&
+    !unpainted(element) &&
+    element.checkVisibility?.({ opacityProperty: true }) !== false
+  );
+}
+
+function locationName(role: string | null, y: number, height: number) {
+  const where =
+    y < height / 3 ? 'top' : y > (height * 2) / 3 ? 'bottom' : 'middle';
+  const kinds: Readonly<Record<string, string>> = {
+    paragraph: 'Text',
+    textbox: 'Text field',
+    img: 'Image',
+  };
+  const kind =
+    role && !isTransparentRole(role) ? (kinds[role] ?? role) : 'Area';
+  return `${kind} near the ${where}`;
+}
+
+function pickerChoices(doc: Document) {
+  return withStableStyles(() => {
+    const height = doc.defaultView?.innerHeight ?? 0;
+    const named = [];
+    const other = [];
+    for (const target of doc.body.querySelectorAll('*')) {
+      if (!visiblePickerTarget(target)) continue;
+      const name = safeName(target);
+      const role = roleOf(target);
+      const semantic = !isTransparentRole(role);
+      if (name)
+        named.push({ target, label: semantic ? `${name} (${role})` : name });
+      else if (
+        semantic ||
+        target.matches('canvas, video, img') ||
+        [...target.childNodes].some(
+          (n) => n.nodeType === n.TEXT_NODE && n.textContent?.trim()
+        )
+      ) {
+        const { y } = target.getBoundingClientRect();
+        const label = locationName(role, y, height);
+        other.push({ target, label });
+      }
+    }
+    return [...named, ...other];
+  });
+}
+
+function inspectPickerChoice(subject: Element): BugReportSubject | null {
+  if (!visiblePickerTarget(subject)) return null;
+  return describeSubject({ subject, selection: null }, null);
 }
 
 export function subjectSummary(subject: BugReportSubject): string {
@@ -194,68 +263,68 @@ export function reindexAnnotations(
   return pins.map((pin, idx) => ({ ...pin, index: idx + 1 }));
 }
 
-export function bindStudioShortcuts(handlers: {
-  readonly onSubmit: () => void;
-  readonly onUndo?: (() => void) | undefined;
-  readonly onRedo?: (() => void) | undefined;
-}): () => void {
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.isComposing) return;
-    if (!event.metaKey && !event.ctrlKey) return;
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      handlers.onSubmit();
-    } else if (handlers.onUndo && event.key.toLowerCase() === 'z') {
-      event.preventDefault();
-      if (event.shiftKey) handlers.onRedo?.();
-      else handlers.onUndo();
-    }
-  };
-  window.addEventListener('keydown', onKeyDown);
-  return () => window.removeEventListener('keydown', onKeyDown);
+export function pinName(subject: BugReportSubject): string {
+  const { name, role, box, viewport } = subject;
+  return name ?? locationName(role, box.y, viewport.height);
 }
 
-export function bindCanvasPointer(args: {
-  readonly getCanvas: () => HTMLCanvasElement | undefined;
-  readonly isSaving: () => boolean;
-  readonly tool: () => AnnotationTool;
-  readonly ink: () => AnnotationInk;
-  readonly getActive: () => AnnotationStroke | null;
-  readonly setActive: (stroke: AnnotationStroke | null) => void;
-  readonly commit: (stroke: AnnotationStroke) => void;
-}) {
-  let pointerId: number | null = null;
-  const ptOf = (canvas: HTMLCanvasElement, e: PointerEvent) =>
-    normalizePointInBox(canvas.getBoundingClientRect(), e.clientX, e.clientY);
+function sameSubject(a: BugReportSubject, b: BugReportSubject): boolean {
+  const dimensions = ['x', 'y', 'width', 'height'] as const;
+  return dimensions.every((key) => a.box[key] === b.box[key]);
+}
+
+export function usePinList(
+  initial: readonly BugReportAnnotation[] | undefined,
+  cue: UiCuePort
+) {
+  const [pins, setPins] = createSignal(reindexAnnotations(initial ?? []));
+  const [selected, setSelected] = createSignal(initial?.length ?? 0);
+  const hint = 'Tap an item or choose from the list.';
+  const [status, setStatus] = createSignal(hint);
+  const select = (pin: BugReportAnnotation) => {
+    if (selected() !== pin.index) cue('pick');
+    setSelected(pin.index);
+    setStatus(`Pin ${pin.index} selected. ${pinName(pin.subject)}`);
+  };
   return {
-    onDown: (e: PointerEvent): void => {
-      const canvas = args.getCanvas();
-      if (!canvas || args.isSaving()) return;
-      pointerId = e.pointerId;
-      canvas.setPointerCapture?.(e.pointerId);
-      args.setActive({
-        tool: args.tool(),
-        ink: args.ink(),
-        points: [ptOf(canvas, e)],
-      });
+    choices: pickerChoices,
+    inspect: inspectPickerChoice,
+    pins,
+    selected,
+    status,
+    select,
+    add: (subject: BugReportSubject | null): boolean => {
+      if (!subject) {
+        cue('warning');
+        setStatus('That item is no longer available. Choose another.');
+        return false;
+      }
+      const existing = pins().find((pin) => sameSubject(pin.subject, subject));
+      if (existing) {
+        select(existing);
+        return true;
+      }
+      if (pins().length >= MAX_ANNOTATIONS) {
+        cue('warning');
+        setStatus(`Remove a pin to add another. Limit of ${MAX_ANNOTATIONS}.`);
+        return false;
+      }
+      cue('pick');
+      const next = pins().length + 1;
+      setPins([...pins(), { index: next, subject }]);
+      setSelected(next);
+      setStatus(`Pin ${next} added. ${pinName(subject)}`);
+      return true;
     },
-    onMove: (e: PointerEvent): void => {
-      const canvas = args.getCanvas();
-      const cur = args.getActive();
-      if (!canvas || !cur || pointerId !== e.pointerId) return;
-      const pt = ptOf(canvas, e);
-      const points =
-        cur.tool === 'pen' || cur.tool === 'highlight'
-          ? [...cur.points, pt]
-          : [cur.points[0] ?? pt, pt];
-      args.setActive({ ...cur, points });
+    remove: (index: number): void => {
+      cue('press-destructive');
+      const next = reindexAnnotations(pins().filter((p) => p.index !== index));
+      setPins(next);
+      setSelected(next.at(-1)?.index ?? 0);
+      setStatus(`Pin ${index} removed. ${next.length} remaining.`);
     },
-    onUp: (e: PointerEvent): void => {
-      const cur = args.getActive();
-      if (!cur || pointerId !== e.pointerId) return;
-      pointerId = null;
-      args.setActive(null);
-      args.commit(cur);
+    note: (index: number, note: string): void => {
+      setPins(pins().map((p) => (p.index === index ? { ...p, note } : p)));
     },
   };
 }

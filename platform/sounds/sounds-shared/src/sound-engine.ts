@@ -8,7 +8,8 @@ import {
   type FeedbackOrigin,
   type FeedbackState,
 } from './feedback-decision';
-import type { AudioPlaybackPort } from './ports';
+import { createPlayFromStart } from './play-from-start';
+import type { AudioPlaybackPort, AudioPlayerHandle } from './ports';
 import { playAudioOrIgnoreAutoplayBlock } from './safe-audio-play';
 import { SPEECH_DUCK_FACTOR } from './semantic-sound';
 import type { SoundBus, SoundThemeId } from './sound-presets';
@@ -52,45 +53,11 @@ const WARM_SOUND_IDS: readonly SoundId[] = [
   'ui.switch.error',
 ];
 
-type AudioPlayerLike = {
-  volume: number;
-  playbackRate?: number | undefined;
-  cue?: string | undefined;
-  seekTo: (seconds: number) => Promise<void>;
-  play: () => void;
-  pause?: () => void;
-  remove: () => void;
-};
-
-async function warmPlayer(player: AudioPlayerLike): Promise<void> {
-  try {
-    await player.seekTo(0);
-    player.pause?.();
-  } catch (error) {
-    recordAudioFailure('warm', error);
-  }
-}
-
-async function seekToStartForEngine(player: AudioPlayerLike): Promise<void> {
+async function seekToStartForEngine(player: AudioPlayerHandle): Promise<void> {
   try {
     await player.seekTo(0);
   } catch (error) {
     recordAudioFailure('seek to start', error);
-  }
-}
-
-async function playFromStart(
-  player: AudioPlayerLike,
-  cue?: string,
-  playbackRate?: number
-): Promise<void> {
-  try {
-    await seekToStartForEngine(player);
-    player.cue = cue;
-    player.playbackRate = playbackRate ?? 1;
-    playAudioOrIgnoreAutoplayBlock(() => player.play());
-  } catch (error) {
-    recordAudioFailure('play from start', error);
   }
 }
 
@@ -107,6 +74,7 @@ export type SoundEngine = {
     options?: PlaySoundOptions
   ) => () => void;
   readonly syncMusic: () => void;
+  readonly syncEffects: () => void;
   readonly setSpeechActive: (active: boolean) => void;
   readonly setForeground: (active: boolean) => void;
   readonly warm: (ids?: readonly SoundId[]) => void;
@@ -128,6 +96,7 @@ function createNoopSoundEngine(): SoundEngine {
     startMusic: () => () => undefined,
     startAmbience: () => () => undefined,
     syncMusic: () => undefined,
+    syncEffects: () => undefined,
     setSpeechActive: () => undefined,
     setForeground: () => undefined,
     warm: () => undefined,
@@ -155,7 +124,7 @@ type EngineAccessors = {
 };
 
 type MusicState = {
-  readonly players: Map<SoundId, AudioPlayerLike>;
+  readonly players: Map<SoundId, AudioPlayerHandle>;
   readonly stack: MusicTrack[];
   activeId: SoundId | null;
   playing: boolean;
@@ -190,7 +159,7 @@ function playerForMusic(
   state: MusicState,
   audio: AudioPlaybackPort,
   id: SoundId
-): AudioPlayerLike {
+): AudioPlayerHandle {
   const existing = state.players.get(id);
   if (existing) return existing;
   const url = sounds.get(id).variants[0].url;
@@ -236,7 +205,7 @@ function syncMusicState(accessors: EngineAccessors, state: MusicState): void {
 
 function createMusicController(accessors: EngineAccessors) {
   const state: MusicState = {
-    players: new Map<SoundId, AudioPlayerLike>(),
+    players: new Map<SoundId, AudioPlayerHandle>(),
     stack: [],
     activeId: null,
     playing: false,
@@ -337,23 +306,13 @@ function speechDuckForBus(bus: SoundBus): number {
   return SPEECH_DUCK_FACTOR[bus];
 }
 
-function getOrCreateEffectPlayer(
-  players: Map<string, AudioPlayerLike>,
-  audio: AudioPlaybackPort,
-  url: string
-): AudioPlayerLike {
-  const existing = players.get(url);
-  if (existing) return existing;
-  const player = audio.createPlayer(url, 'effect');
-  players.set(url, player);
-  return player;
-}
-
-function isDirectBlocked(accessors: EngineAccessors, bus: SoundBus): boolean {
+function isEffectBlocked(accessors: EngineAccessors, bus: SoundBus): boolean {
   if (
     accessors.isMuted() ||
     accessors.busMuted(bus) ||
-    !accessors.isForeground()
+    !accessors.isForeground() ||
+    clampUnitVolume(accessors.masterVolume()) === 0 ||
+    clampUnitVolume(accessors.busVolume(bus)) === 0
   ) {
     return true;
   }
@@ -365,16 +324,71 @@ function isDirectBlocked(accessors: EngineAccessors, bus: SoundBus): boolean {
   );
 }
 
+type EffectRequest = {
+  readonly bus: SoundBus;
+  readonly volume: number;
+  readonly event?: FeedbackEventId | undefined;
+  readonly playbackRate?: number | undefined;
+};
+
+function createEffectPlayer(accessors: EngineAccessors, url: string) {
+  const player = accessors.audio.createPlayer(url, 'effect');
+  let current: EffectRequest | undefined;
+  const transport = {
+    pause: () => player.pause(),
+    seekTo: (seconds: number) => player.seekTo(seconds),
+    play: () => {
+      if (!current || isEffectBlocked(accessors, current.bus)) return;
+      player.volume = current.volume;
+      player.cue = current.event;
+      player.playbackRate = current.playbackRate ?? 1;
+      return player.play();
+    },
+  };
+  const restart = createPlayFromStart(() => transport);
+  return {
+    play(request: EffectRequest) {
+      current = request;
+      restart.play();
+    },
+    sync() {
+      if (!current || !isEffectBlocked(accessors, current.bus)) return;
+      current = undefined;
+      restart.cancel();
+      player.pause();
+    },
+    warm: () => seekToStartForEngine(player),
+    remove() {
+      restart.cancel();
+      player.remove();
+    },
+  };
+}
+
+type EffectCache = Map<string, ReturnType<typeof createEffectPlayer>>;
+
+function getOrCreateEffectPlayer(
+  players: EffectCache,
+  accessors: EngineAccessors,
+  url: string
+) {
+  const existing = players.get(url);
+  if (existing) return existing;
+  const created = createEffectPlayer(accessors, url);
+  players.set(url, created);
+  return created;
+}
+
 function playDirectSound(args: {
   readonly id: SoundId;
   readonly playOptions: PlaySoundOptions | undefined;
   readonly accessors: EngineAccessors;
-  readonly players: Map<string, AudioPlayerLike>;
+  readonly players: EffectCache;
   readonly syncMusic: () => void;
 }): void {
   const { id, playOptions, accessors, players, syncMusic } = args;
   const family = sounds.get(id);
-  if (isDirectBlocked(accessors, family.bus)) return;
+  if (isEffectBlocked(accessors, family.bus)) return;
   const duck = accessors.isSpeechActive() ? speechDuckForBus(family.bus) : 1;
   const multiplier = clampUnitVolume(playOptions?.volume ?? 1);
   const volume = clampUnitVolume(
@@ -386,16 +400,19 @@ function playDirectSound(args: {
   );
   if (volume <= 0) return;
   const variant = pickDirectVariant(id, playOptions?.variantSlot);
-  const player = getOrCreateEffectPlayer(players, accessors.audio, variant.url);
-  player.volume = volume;
-  void playFromStart(player, undefined, playOptions?.playbackRate);
+  const player = getOrCreateEffectPlayer(players, accessors, variant.url);
+  player.play({
+    bus: family.bus,
+    volume,
+    playbackRate: playOptions?.playbackRate,
+  });
   syncMusic();
 }
 
 function createDispatcher(args: {
   readonly seed: number | undefined;
   readonly accessors: EngineAccessors;
-  readonly players: Map<string, AudioPlayerLike>;
+  readonly players: EffectCache;
   readonly syncMusic: () => void;
 }): (occurrence: FeedbackOccurrence) => FeedbackDecision {
   let decisionState: FeedbackState = createFeedbackState(args.seed);
@@ -408,13 +425,9 @@ function createDispatcher(args: {
     decisionState = decision.nextState;
     for (const command of decision.commands) {
       if (command.kind !== 'play') continue;
-      const player = getOrCreateEffectPlayer(
-        args.players,
-        args.accessors.audio,
-        command.url
+      getOrCreateEffectPlayer(args.players, args.accessors, command.url).play(
+        command
       );
-      player.volume = command.volume;
-      void playFromStart(player, command.event, command.playbackRate);
     }
     if (decision.commands.length > 0) args.syncMusic();
     return decision;
@@ -422,14 +435,16 @@ function createDispatcher(args: {
 }
 
 function warmEffectIds(
-  players: Map<string, AudioPlayerLike>,
-  audio: AudioPlaybackPort,
+  players: EffectCache,
+  accessors: EngineAccessors,
   ids: readonly SoundId[]
 ): void {
   void (async () => {
     for (const id of ids) {
       const variant = sounds.get(id).variants[0];
-      await warmPlayer(getOrCreateEffectPlayer(players, audio, variant.url));
+      if (players.has(variant.url)) continue;
+      await getOrCreateEffectPlayer(players, accessors, variant.url).warm();
+      if (!players.has(variant.url)) return;
     }
   })();
 }
@@ -459,7 +474,10 @@ export function createSoundEngine(options: SoundEngineOptions): SoundEngine {
   }
   const runtimeFlags = { speechActive: false, foreground: true };
   const accessors = createAccessors(options, runtimeFlags);
-  const players = new Map<string, AudioPlayerLike>();
+  const players: EffectCache = new Map();
+  const syncEffects = (): void => {
+    for (const player of players.values()) player.sync();
+  };
   const music = createMusicController(accessors);
   const dispatch = createDispatcher({
     seed: options.seed,
@@ -487,6 +505,7 @@ export function createSoundEngine(options: SoundEngineOptions): SoundEngine {
         : music.start(family.id, playOptions);
     },
     syncMusic: music.sync,
+    syncEffects,
     setSpeechActive: (active) => {
       if (runtimeFlags.speechActive === active) return;
       runtimeFlags.speechActive = active;
@@ -495,11 +514,11 @@ export function createSoundEngine(options: SoundEngineOptions): SoundEngine {
     setForeground: (active) => {
       if (runtimeFlags.foreground === active) return;
       runtimeFlags.foreground = active;
+      if (!active) syncEffects();
       accessors.audio.setForeground?.(active);
       music.sync();
     },
-    warm: (ids = WARM_SOUND_IDS) =>
-      warmEffectIds(players, accessors.audio, ids),
+    warm: (ids = WARM_SOUND_IDS) => warmEffectIds(players, accessors, ids),
     dispose: () => {
       music.dispose();
       for (const player of players.values()) player.remove();

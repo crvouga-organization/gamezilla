@@ -2,22 +2,21 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
-import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
 import { discoverContent } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { useContentText } from '@product/moderation-client/use-content-text';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import type { PuzzlePacksClient } from '@product/puzzle-draft-client/puzzle-packs-client';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
-import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
 import { Continuation } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
+import type { PackContents } from './pack-contents';
 import { PuzzlePackEditorView } from './puzzle-pack-editor-view';
 import { PuzzlePackItems } from './puzzle-pack-items';
 import type { usePuzzlePackEdit } from './use-content-pack-edit';
 
 type PackEditorProps = {
-  writer: ReturnType<typeof useContentDraftSave>;
+  contents: PackContents;
   disabled: boolean;
   tools: ReturnType<typeof usePuzzlePackEdit>;
   onChooseCopy: (() => void) | undefined;
@@ -35,22 +34,18 @@ function previewRenderer(
     : (definition: string) => <Preview definition={definition} />;
 }
 
-function usePackContents(writer: PackEditorProps['writer']) {
+function useCandidates(props: PackEditorProps) {
   const game = useContentGame();
   const data = usePuzzlePacksLibraryState();
-  const pack = createMemo(() => decodePackDefinition(writer.body().definition));
-  const available = createMemo(() =>
-    discoverContent(data.content(), game.id).filter(
+  return createMemo(() => {
+    const included = new Set(props.contents.puzzles.map((item) => item.id));
+    return discoverContent(data.content(), game.id).filter(
       (entry) =>
         entry.kind === 'puzzle' &&
         !isBundledContent(entry.document_id) &&
-        !pack()?.items.some((item) => item.puzzleId === entry.document_id)
-    )
-  );
-  const ids = createMemo(
-    () => pack()?.items.map((item) => item.puzzleId) ?? []
-  );
-  return { readable: () => pack() !== null, available, ids };
+        !included.has(entry.document_id)
+    );
+  });
 }
 
 export function PuzzlePackEditor(props: PackEditorProps): JSX.Element {
@@ -59,19 +54,17 @@ export function PuzzlePackEditor(props: PackEditorProps): JSX.Element {
   const data = usePuzzlePacksLibraryState();
   const text = useContentText();
   const tools = untrack(() => props.tools);
-  const { readable, available, ids } = usePackContents(
-    untrack(() => props.writer)
-  );
+  const available = useCandidates(props);
   const busy = (): boolean => props.disabled || tools.change.loading();
   return (
     <PuzzlePackEditorView
-      readable={readable()}
+      readable={props.contents.gap !== 'unreadable'}
       onChooseCopy={props.onChooseCopy}
       onReturnToLibrary={props.onReturnToLibrary}
-      count={ids().length}
+      count={props.contents.puzzles.length}
       order={
         <PuzzlePackItems
-          ids={ids()}
+          puzzles={props.contents.puzzles}
           tools={tools}
           disabled={props.disabled}
           onRemove={(id) => props.onRemove(id)}
@@ -84,6 +77,7 @@ export function PuzzlePackEditor(props: PackEditorProps): JSX.Element {
         preview: entry.definition,
       }))}
       renderPreview={previewRenderer(game.client)}
+      loadingCandidates={data.isFetching() || data.pages.published.hasMore()}
       addDisabled={busy()}
       onAdd={(id) => {
         const puzzleId = available().find(
@@ -95,14 +89,15 @@ export function PuzzlePackEditor(props: PackEditorProps): JSX.Element {
         <Continuation
           page={data.pages.published}
           loadedCount={data.pages.published.documents().length}
-          label={t`Load more published puzzles`}
+          syncing={data.isFetching()}
+          label={t`Loading published puzzles`}
         />
       }
       create={
         <CreateInPack
           tools={tools}
           disabled={busy()}
-          first={ids().length === 0}
+          first={props.contents.puzzles.length === 0}
         />
       }
     />

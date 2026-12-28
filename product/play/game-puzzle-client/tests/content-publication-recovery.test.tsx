@@ -12,6 +12,39 @@ import {
 
 afterEach(cleanup);
 
+test('an unreadable only copy offers a way back and keeps the refusal accurate', () => {
+  const [refused, setRefused] = createSignal(false);
+  mount(() =>
+    publication({
+      kind: 'pack',
+      packGap: 'unreadable',
+      validation: 'invalid',
+      validationMessage:
+        'The pack details cannot be read. Open a saved draft copy.',
+      fixTarget: 'copies',
+      get refused() {
+        return refused();
+      },
+      refusalIssue: 'PACK_DETAILS_INVALID',
+      onReturnWithoutCopy: () => undefined,
+      onFix: () => undefined,
+      published: true,
+    })
+  );
+  expect(screen.getByText(/No earlier copy is kept/)).toBeVisible();
+  expect(screen.queryByText(/Open a saved draft copy/)).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'Return to puzzles' })
+  ).toBeEnabled();
+  setRefused(true);
+  flush();
+  expect(screen.getByTestId('content-refusal-fixes')).toHaveTextContent(
+    'this pack could not be read'
+  );
+  expect(screen.queryByText(/Choose an earlier copy/)).toBeNull();
+  expect(screen.getByTestId('content-view-publication')).toBeEnabled();
+});
+
 // regression: builder-unopenable-draft-told-to-correct
 test('the next step for a draft the game cannot play does not promise corrections the editor may not list', () => {
   mount(() => publication({ playable: false }));

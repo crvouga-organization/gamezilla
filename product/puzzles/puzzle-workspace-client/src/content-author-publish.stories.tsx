@@ -1,5 +1,5 @@
 import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentAuthorScreenView } from './content-author-screen-view';
 import {
@@ -23,7 +23,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A new puzzle draft: its playtest is the one next step, then the rest. */
-export const Playtest: Story = {};
+export const Playtest: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('content-start-playtest')
+    ).toHaveAttribute('data-variant', 'solid');
+    await expect(canvas.queryByTestId('content-open-playtest')).toBeNull();
+  },
+};
 
 /** The board cannot be played yet: fixing it comes before the playtest. */
 export const FixFirst: Story = {
@@ -107,6 +115,28 @@ export const PublishDenied: Story = {
     }),
 };
 
+/** Validation can succeed even when account verification is still required. */
+export const ValidatedButDenied: Story = {
+  render: (args) =>
+    renderAuthorStory(args, {
+      publication: {
+        ...PUBLICATION_READY,
+        publishDenial: {
+          subject: 'permission',
+          title: 'Publishing needs a verified account',
+          action: { label: 'Verify account', onPress: fn() },
+          dataSet: { testid: 'permission-denial', reason: 'not_granted' },
+        },
+      },
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('permission-denial')).toBeVisible();
+    await expect(canvas.queryByTestId('content-publish')).toBeNull();
+    await expect(canvas.queryByText(/Ready: publish/)).toBeNull();
+  },
+};
+
 /** A pack waits on a draft puzzle: finishing it is the lead. */
 export const PackWaiting: Story = {
   args: AUTHOR_STORY_PACK,
@@ -183,9 +213,18 @@ export const PreviouslyPublishedCopy: Story = {
     }),
 };
 
-/** A playtest was started here: the way into it waits under its step. */
+/** Starting a playtest moves focus to the next action for that attempt. */
 export const PlaytestStarted: Story = {
-  render: (args) => renderAuthorStory(args, { playtestStarted: true }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const start = await canvas.findByTestId('content-start-playtest');
+    await userEvent.click(start);
+    const open = await canvas.findByTestId('content-open-playtest');
+    await waitFor(() => expect(open).toHaveFocus());
+    await expect(open).toHaveAttribute('data-variant', 'solid');
+    await expect(start).toHaveTextContent('Start a new playtest');
+    await expect(start).toHaveAttribute('data-variant', 'outline');
+  },
 };
 
 /**
@@ -283,11 +322,62 @@ export const EmptyPack: Story = {
     renderAuthorStory(args, { publication: { packGap: 'empty' } }),
 };
 
+/** A withdrawn puzzle sends the author back to the pack, even after validation. */
+export const WithdrawnPackPuzzle: Story = {
+  args: AUTHOR_STORY_PACK,
+  render: (args) =>
+    renderAuthorStory(args, {
+      publication: { validation: 'valid', packGap: 'withdrawn' },
+    }),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('content-publication-status')
+    ).toHaveTextContent('withdrawn');
+    await expect(
+      canvas.getByTestId('content-validation-step')
+    ).toHaveTextContent('Locked');
+    await expect(canvas.queryByTestId('content-open-waiting')).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit puzzles' }));
+    await expect(args.onOpen).toHaveBeenCalledWith({ screen: 'board' });
+  },
+};
+
 /** A pack that does not open: an earlier copy is the way back to building. */
 export const UnreadablePack: Story = {
   args: AUTHOR_STORY_PACK,
   render: (args) =>
     renderAuthorStory(args, { publication: { packGap: 'unreadable' } }),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Choose a copy' })
+    );
+    await expect(args.onOpen).toHaveBeenCalledWith({ screen: 'copies' });
+  },
+};
+
+/** The only working copy cannot open. An older publication stays accessible. */
+export const UnreadableOnlyCopy: Story = {
+  args: { ...AUTHOR_STORY_PACK, copies: 1 },
+  render: (args) =>
+    renderAuthorStory(args, {
+      publication: { packGap: 'unreadable', published: true },
+    }),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const back = await canvas.findByRole('button', {
+      name: 'Return to puzzles',
+    });
+    await expect(
+      canvas.queryByRole('button', { name: 'Choose a copy' })
+    ).toBeNull();
+    await expect(
+      canvas.getByRole('button', { name: 'View published edition' })
+    ).toBeEnabled();
+    await userEvent.click(back);
+    await expect(args.onReturnToLibrary).toHaveBeenCalled();
+  },
 };
 
 /** Published, but publishing again needs a verified account: why, where the next step was. */

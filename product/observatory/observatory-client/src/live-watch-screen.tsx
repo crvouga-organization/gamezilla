@@ -1,7 +1,5 @@
-import {
-  useLocalSearchParams,
-  useRouter,
-} from '@platform/ui-semantic-client/semantic-navigation';
+import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import { useReturn } from '@platform/ui-semantic-client/semantic-page';
 import { liveSessionIdSchema } from '@product/observatory-shared/live-session';
 import { ONLINE_NOW_PATH } from '@product/observatory-shared/observatory-routes';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
@@ -14,21 +12,21 @@ import { LiveWatchScreenView } from './live-watch-screen-view';
 import { useLiveWatch } from './use-live-watch';
 
 function WatchedSession(props: { readonly sessionId: string }): JSX.Element {
-  const router = useRouter();
+  const stopWatching = useReturn(ONLINE_NOW_PATH);
   const watch = useLiveWatch(() => props.sessionId);
   useWatchedPlace(untrack(() => props.sessionId));
   return (
     <LiveWatchScreenView
       state={watch.state()}
       onRetry={watch.retry}
-      onBack={() => router.push(ONLINE_NOW_PATH)}
+      onBack={stopWatching}
     />
   );
 }
 
 function LiveWatchContent(): JSX.Element {
   const params = useLocalSearchParams();
-  const router = useRouter();
+  const goBack = useReturn(ONLINE_NOW_PATH);
   const sessionId = () => params()['sessionId'] ?? '';
   return (
     <Show
@@ -40,7 +38,7 @@ function LiveWatchContent(): JSX.Element {
         <LiveWatchScreenView
           state={{ kind: 'offline', username: null }}
           onRetry={() => undefined}
-          onBack={() => router.push(ONLINE_NOW_PATH)}
+          onBack={goBack}
         />
       }
     >

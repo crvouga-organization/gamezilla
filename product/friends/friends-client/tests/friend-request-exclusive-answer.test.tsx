@@ -5,7 +5,9 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
 import { AcceptDeclinePills } from '@product/friends-client/friend-action-pill-buttons';
 import { FriendRequestDecisionModal } from '@product/friends-client/friend-request-decision-modal';
+import { FriendRequestNotificationCard } from '@product/friends-client/friend-request-notification-card';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { moderationAlias } from '@product/moderation-shared/alias';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { InboxChoiceRefused } from '@product/notifications-client/inbox-choice-failure';
 import type { Notification } from '@product/notifications-shared/notification';
@@ -40,6 +42,43 @@ const router = {
   back: () => {},
   canGoBack: () => false,
 };
+
+test('inbox answers identify the sender using the same moderated name as the card', () => {
+  const harness = createHarnessClock();
+  const fromUserId = '08ec5255-3ed5-4d8c-9ad9-bd183cb34448';
+  const alias = moderationAlias(fromUserId);
+  renderWithI18n(() => (
+    <ClockProvider clock={harness.clock} timers={harness.timers}>
+      <TaskContext
+        scope="content"
+        viewport={{ width: 390, height: 480 }}
+        destination={router}
+      >
+        <ModerationProvider rules={shippedModerationRules()}>
+          <FriendRequestNotificationCard
+            interaction={{
+              ...REQUEST,
+              title: '@support_staff sent a friend request',
+              payload: { fromUserId, fromUsername: 'support_staff' },
+            }}
+            actions={{
+              performAction: async () => {},
+              markRead: async () => {},
+              archive: async () => {},
+            }}
+          />
+        </ModerationProvider>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  for (const action of ['Accept', 'Decline']) {
+    const button = screen.getByRole('button', {
+      name: `${action} friend request from ${alias}`,
+    });
+    expect(button.textContent).toBe(action);
+  }
+});
+
 function renderAnswers(
   kind: 'pills' | 'modal',
   perform: (answer: string) => Promise<void>,

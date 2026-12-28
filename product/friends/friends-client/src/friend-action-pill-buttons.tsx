@@ -34,13 +34,34 @@ function useDecisionPill(options: {
   });
 }
 
-/**
- * A request's answer: Accept / Decline, the same two words the inbox and the
- * request modal use, so one decision reads alike everywhere.
- */
+function RequestAnswer(props: {
+  scope: 'item' | 'task';
+  purpose: 'primary' | 'alternative';
+  operation: Operation;
+  name: string | undefined;
+  testID: string | undefined;
+}): JSX.Element {
+  return (
+    <Section purpose="decision" scope={props.scope}>
+      <Action
+        purpose={props.purpose}
+        scope={props.scope}
+        operation={props.operation}
+        name={props.operation.phase() === 'loading' ? undefined : props.name}
+        dataSet={
+          props.testID !== undefined ? { testid: props.testID } : undefined
+        }
+      />
+    </Section>
+  );
+}
+
+/** A request's answer, with the sender's name when several requests appear together. */
 export function AcceptDeclinePills(props: {
   /** A row's trailing pair: small pills that keep to their labels. */
   compact?: boolean;
+  /** The displayed, moderated name when several requests can appear together. */
+  requester?: string | undefined;
   onAccept: () => Promise<void>;
   onDecline: () => Promise<void>;
   acceptTestID?: string | undefined;
@@ -68,33 +89,31 @@ export function AcceptDeclinePills(props: {
     }),
     outcome: 'friend-request-declined',
   });
-  const compact = (): boolean => props.compact === true;
+  const scope = () => (props.compact ? 'item' : 'task');
   return (
-    <Section purpose="decisions" scope={compact() ? 'item' : 'task'}>
-      <Section purpose="decision" scope={compact() ? 'item' : 'task'}>
-        <Action
-          purpose="primary"
-          scope={compact() ? 'item' : 'task'}
-          operation={accept}
-          dataSet={
-            props.acceptTestID !== undefined
-              ? { testid: props.acceptTestID }
-              : undefined
-          }
-        />
-      </Section>
-      <Section purpose="decision" scope={compact() ? 'item' : 'task'}>
-        <Action
-          scope={compact() ? 'item' : 'task'}
-          purpose="alternative"
-          operation={decline}
-          dataSet={
-            props.declineTestID !== undefined
-              ? { testid: props.declineTestID }
-              : undefined
-          }
-        />
-      </Section>
+    <Section purpose="decisions" scope={scope()}>
+      <RequestAnswer
+        scope={scope()}
+        purpose="primary"
+        operation={accept}
+        name={
+          props.requester
+            ? t`Accept friend request from ${props.requester}`
+            : undefined
+        }
+        testID={props.acceptTestID}
+      />
+      <RequestAnswer
+        scope={scope()}
+        purpose="alternative"
+        operation={decline}
+        name={
+          props.requester
+            ? t`Decline friend request from ${props.requester}`
+            : undefined
+        }
+        testID={props.declineTestID}
+      />
     </Section>
   );
 }
@@ -102,6 +121,7 @@ export function AcceptDeclinePills(props: {
 export function SingleActionPill(props: {
   operation: () => Promise<void>;
   idle: JSX.Element;
+  name?: string | undefined;
   loading: string;
   error: string;
   alternative?: boolean;
@@ -143,6 +163,7 @@ export function SingleActionPill(props: {
       purpose={small() || props.alternative ? 'alternative' : 'primary'}
       task={props.task}
       operation={mutation}
+      name={mutation.phase() === 'loading' ? undefined : props.name}
       dataSet={
         props.testID !== undefined ? { testid: props.testID } : undefined
       }

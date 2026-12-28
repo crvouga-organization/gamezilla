@@ -18,15 +18,27 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     appRouter: true,
-    controls: { exclude: ['status', 'refusedChanges'] },
+    controls: { exclude: ['status', 'refusedCount', 'refusedChanges'] },
   },
   args: { status: CONNECTED, onRetry: fn() },
 } satisfies Meta<typeof SyncScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Connected and caught up: the status reads "Up to date" and sync is a quiet action. */
-export const Connected: Story = {};
+/** Connection status makes no claim about individual edits. */
+export const Connected: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const summary = await canvas.findByTestId('sync-summary');
+    await expect(summary).toHaveTextContent('Connected');
+    await expect(
+      canvas.getByText('This device syncs automatically.')
+    ).toBeVisible();
+    await expect(canvas.getByTestId('sync-last-error')).toHaveTextContent(
+      'Last sync error'
+    );
+  },
+};
 
 /** Opening the connection: the dot is pending. */
 export const Connecting: Story = {
@@ -53,7 +65,7 @@ export const Disconnected: Story = {
   },
 };
 
-/** The last sync failed: the status says so in plain words; the raw error sits in Details, selectable. */
+/** A sync failure is explained without exposing the server response. */
 export const LastError: Story = {
   args: {
     status: {
@@ -71,7 +83,7 @@ export const NotSyncing: Story = {
   },
 };
 
-/** A long error from the server wraps inside its row and stays selectable. */
+/** A long error containing a request URL stays private. */
 export const LongError: Story = {
   args: {
     status: {
@@ -81,6 +93,11 @@ export const LongError: Story = {
       lastError:
         'POST https://api.example.test/api/query?cursor=01HZX4K9T2M7Q8R5V6W3Y1B0CD&limit=500 failed: 504 Gateway Timeout after 30000 ms (attempt 7 of 10, retrying in the background)',
     },
+  },
+  play: async ({ canvasElement }) => {
+    const row = await within(canvasElement).findByTestId('sync-last-error');
+    await expect(row).toHaveTextContent('Sync couldn’t finish');
+    await expect(canvasElement).not.toHaveTextContent('api.example.test');
   },
 };
 

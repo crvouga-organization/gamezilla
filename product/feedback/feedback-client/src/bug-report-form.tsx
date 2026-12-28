@@ -37,6 +37,7 @@ export type BugReportFormViewProps = {
   attachments: BugReportState['attachments'];
   /** Files chosen or dropped and still being saved. */
   adding: number;
+  capturing?: boolean | undefined;
   /** Whether an oversized video is currently being compressed to fit. */
   compressing?: boolean | undefined;
   phase: BugReportState['phase'];
@@ -49,7 +50,7 @@ export type BugReportFormViewProps = {
   onRemoveAnnotation?: ((index: number) => void) | undefined;
   onCaptureScreen?: (() => void) | undefined;
   onAnnotateScreenshot?: ((id: string) => void) | undefined;
-  onRetryWaiting?: (() => void) | undefined;
+  onRetryWaiting?: (() => void | Promise<void>) | undefined;
   /** Every file chosen or dropped; pictures become screenshots, the rest attachments. */
   onAddFiles: (files: readonly ChosenFile[]) => void;
   onRemoveScreenshot: (id: string) => void;
@@ -60,7 +61,6 @@ export type BugReportFormViewProps = {
   onClose: () => void;
 };
 
-const NOTICE_ID = 'bug-report-notice';
 const FULL_ID = 'bug-report-description-full';
 
 function chosen(file: File): ChosenFile {
@@ -120,25 +120,22 @@ function Description(props: {
   >;
 }) {
   const full = () => props.report.description.length >= MAX_DESCRIPTION_LENGTH;
-  const describedBy = () =>
-    [
-      full() ? FULL_ID : null,
-      props.report.notice === 'describe' ? NOTICE_ID : null,
-    ]
-      .filter((id) => id !== null)
-      .join(' ') || undefined;
   return (
     <>
       <ResponseField
         meaning="report"
         limit={MAX_DESCRIPTION_LENGTH}
         accessibleName={asLocalized(FORM.label)}
-        describedBy={describedBy()}
+        describedBy={full() ? FULL_ID : undefined}
         placeholder={asLocalized(FORM.placeholder)}
         value={props.report.description}
         onEdit={(description) => props.report.onDescribe(description)}
         disabled={props.report.phase === 'sending'}
-        invalid={props.report.notice === 'describe'}
+        error={
+          props.report.notice === 'describe'
+            ? asLocalized(noticeText('describe'))
+            : undefined
+        }
         testId="bug-report-description"
       />
       <Show when={full()}>
@@ -155,6 +152,50 @@ function Description(props: {
   );
 }
 
+function RetryWaiting(props: {
+  readonly sending: boolean;
+  readonly retry: () => void | Promise<void>;
+}) {
+  const [phase, setPhase] = createSignal<
+    'idle' | 'retrying' | 'waiting' | 'failed'
+  >('idle');
+  const retry = async () => {
+    if (phase() === 'retrying' || props.sending) return;
+    setPhase('retrying');
+    try {
+      await props.retry();
+      setPhase('waiting');
+    } catch {
+      setPhase('failed');
+    }
+  };
+  return (
+    <>
+      <Action
+        scope="item"
+        purpose="alternative"
+        label="Retry waiting feedback now"
+        pending={phase() === 'retrying'}
+        pendingLabel="Retrying…"
+        disabled={props.sending || phase() === 'retrying'}
+        run={() => void retry()}
+        dataSet={{ testid: 'bug-report-retry-waiting' }}
+      />
+      <Show when={phase() === 'waiting'}>
+        <Narrative purpose="annotation" update="event">
+          Your remaining feedback is saved on this device. We'll try again
+          automatically.
+        </Narrative>
+      </Show>
+      <Show when={phase() === 'failed'}>
+        <Alert severity="error">
+          Couldn't retry your feedback. Check your connection and try again.
+        </Alert>
+      </Show>
+    </>
+  );
+}
+
 function Notices(props: {
   readonly report: Pick<
     BugReportFormViewProps,
@@ -163,19 +204,15 @@ function Notices(props: {
 }) {
   return (
     <>
-      <Show when={props.report.notice === 'describe'}>
-        <Alert
-          severity="error"
-          id={NOTICE_ID}
-          dataSet={{ testid: 'bug-report-notice' }}
-        >
-          {noticeText('describe')}
-        </Alert>
-      </Show>
       <Alerts scope="task" lifetime="event">
         <Show when={refusalNotice(props.report.notice)}>
           {(notice) => (
-            <Alert severity="error" dataSet={{ testid: 'bug-report-notice' }}>
+            <Alert
+              severity={
+                notice() === 'screenshot-refresh-failed' ? 'warning' : 'error'
+              }
+              dataSet={{ testid: 'bug-report-notice' }}
+            >
               {noticeText(notice())}
             </Alert>
           )}
@@ -187,13 +224,9 @@ function Notices(props: {
         </Alert>
         <Show when={props.report.onRetryWaiting}>
           {(retry) => (
-            <Action
-              scope="item"
-              purpose="alternative"
-              label="Retry waiting feedback now"
-              disabled={props.report.phase === 'sending'}
-              run={() => retry()()}
-              dataSet={{ testid: 'bug-report-retry-waiting' }}
+            <RetryWaiting
+              sending={props.report.phase === 'sending'}
+              retry={retry()}
             />
           )}
         </Show>

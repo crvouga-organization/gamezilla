@@ -350,14 +350,14 @@ function useAvatarSpeech(props: SpeakingAvatarProps) {
 export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
   const rest = speakingAvatarRest(props);
   const { t } = useLingui();
-  const [muted, setMuted] = useCompanionMuted();
+  const [muted, setMuted, silenced] = useCompanionMuted();
   const [settings, setSettings] = createSignal(false);
   const { speech, caption, displayedText, expression } = useAvatarSpeech(props);
   return (
     <div
       class="box flex-row items-center px-1 py-2 gap-3 min-w-0"
       {...rest}
-      data-muted={String(muted())}
+      data-muted={String(silenced())}
       data-speaking={String(speech.isSpeaking())}
       data-loading={String(speech.isLoading())}
       {...dataAttrs({ component: 'SpeakingAvatar', ...props.dataSet })}
@@ -372,7 +372,7 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
         envelope={speech.envelope?.() ?? null}
         saying={expression().saying}
         hushed={expression().hushed}
-        indicator={resolveIndicatorState(muted(), speech.isSpeaking())}
+        indicator={resolveIndicatorState(silenced(), speech.isSpeaking())}
         label={t`Companion settings`}
         onPress={() => setSettings(true)}
         testId={settingsTestId(props.dataSet)}

@@ -1,3 +1,7 @@
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -52,8 +56,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Nothing typed and no history: an invitation to find people. */
-export const Idle: Story = {};
+/** New visitors can search for people, games and puzzles. */
+export const Idle: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('Play a game or find a friend')
+    ).toBeVisible();
+    await expect(canvas.getByText(/try “puzzle”/)).toBeVisible();
+  },
+};
 
 /** Nothing typed, with people the friends sub suggests under the invitation. */
 export const IdleWithSuggestions: Story = {
@@ -97,6 +109,13 @@ export const RecentWithSuggestions: Story = {
 /** Nothing typed: recent searches, each one tap from running again. */
 export const RecentSearches: Story = {
   args: { recentQueries: ['jordan', 'morgan', 'robin_42'] },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Clear recent searches' })
+    );
+    await expect(args.onClearRecent).toHaveBeenCalledOnce();
+  },
 };
 
 /** Typing, or waiting on the answer: one activity indicator. */
@@ -110,11 +129,10 @@ export const Searching: Story = {
  * (a profile not yet on this device shows its initials). Each row ends on
  * one shared edge: a Friends tag, Accept / Decline for one who asked to be
  * friends (an Asked you tag under the name), and Cancel request for
- * one that is out (a Request sent tag) as the same small outlined pill as
+ * one that is pending (a Request pending tag) as the same small outlined pill as
  * Add friend. The panel sits on the search field's inset. On a desktop a
- * column beside it holds the friend requests waiting (filled by the friends
- * sub) over how finding people works; a phone has them as a Friend requests
- * entry with their count under the field.
+ * column beside it shows how to find people, followed by pending friend
+ * requests. A phone has a Friend requests entry with a count under the field.
  */
 export const Results: Story = {
   args: { query: 'jor', search: { ...IDLE, results: RESULTS } },
@@ -162,6 +180,43 @@ export const NoResults: Story = { args: { query: 'zzz' } };
  */
 export const Offline: Story = {
   args: { query: 'jor', search: { ...IDLE, needsConnection: true } },
+  play: async ({ canvasElement }) => {
+    const heading = await within(canvasElement).findByText(
+      'Connect to search for people'
+    );
+    await expect(heading.closest('[role="status"]')).toBeVisible();
+  },
+};
+
+/** Only people search needs the network when the game is already here. */
+export const OfflineWithGame: Story = {
+  args: { query: 'puzzle', search: { ...IDLE, needsConnection: true } },
+  render: (args) => (
+    <SearchScreenView
+      query={args.query}
+      recentQueries={args.recentQueries}
+      search={args.search}
+      renderUserRow={args.renderUserRow}
+      onQueryChange={args.onQueryChange}
+      onSelectRecent={args.onSelectRecent}
+      onClearRecent={args.onClearRecent}
+      games={
+        <Collection scope="topic" title="Games">
+          <Entry behavior="open" title="Sokoban puzzle" run={fn()} />
+        </Collection>
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('button', { name: 'Sokoban puzzle' })
+    ).toBeVisible();
+    await expect(
+      canvas.getByText('Connect to search for people.')
+    ).toBeVisible();
+    await expect(canvas.queryByText('Connect to search for people')).toBeNull();
+  },
 };
 
 /** Offline, people already on this device are shown, with a caution. */
@@ -237,7 +292,7 @@ export const RateLimited: Story = {
     await expect(canvas.getByTestId('search-rate-limited')).toBeVisible();
     await expect(canvas.queryByText(/No people found/)).not.toBeInTheDocument();
     await expect(
-      canvas.queryByText('Search needs a connection')
+      canvas.queryByText(/Connect to search for people/)
     ).not.toBeInTheDocument();
   },
 };
@@ -252,7 +307,7 @@ export const RateLimitedWithLocalResults: Story = {
 
 /**
  * Nothing typed while people have asked to be friends: the requests waiting
- * sit in the desktop column over how finding people works (each with
+ * sit in the desktop column below how to find people (each with
  * Accept on its row), and as the Friend requests entry under the field on
  * a phone.
  */

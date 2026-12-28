@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { withChessPreferences } from '@product/chess-puzzle-client/chess-puzzle-story.example';
 import type { CompanionReviewStoryArgs as Args } from '@product/game-session-client/companion-review-story.example';
 import { expect, userEvent, within } from 'storybook/test';
@@ -46,7 +47,21 @@ export const BookMove: Story = {
 export const Slip: Story = { args: { ply: 10 } };
 
 /** A brilliant move. */
-export const Brilliant: Story = { args: { ply: 9 } };
+export const Brilliant: Story = {
+  args: { ply: 9 },
+  play: async ({ canvasElement }) => {
+    const speed = await within(canvasElement).findByTestId(
+      'game-history-review-speed'
+    );
+    const controls = present(
+      speed.closest('[data-game-slot="controls"]'),
+      'Review commands'
+    );
+    await expect(controls.scrollHeight).toBeLessThanOrEqual(
+      controls.clientHeight + 1
+    );
+  },
+};
 
 /** The last move of the game. */
 export const FinalMove: Story = { args: { ply: 13 } };

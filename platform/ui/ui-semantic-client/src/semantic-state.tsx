@@ -19,12 +19,12 @@ import {
   type ReadErrorProps,
 } from '@platform/ui-client/error-state';
 import { ClockIcon, WifiOffIcon, XIcon } from '@platform/ui-client/icons';
-import { GamesArt } from '@platform/ui-client/illustration-nav';
+import { GamesArt, GameTableArt } from '@platform/ui-client/illustration-nav';
 import { Main } from '@platform/ui-client/landmarks';
 import { LoadingState } from '@platform/ui-client/loading-state';
 import { MenuRow } from '@platform/ui-client/menu-row';
 import { MenuSection } from '@platform/ui-client/menu-section';
-import { Notice, type NoticeTone } from '@platform/ui-client/notice';
+import { Notice, type NoticeProps } from '@platform/ui-client/notice';
 import { PendingActivity } from '@platform/ui-client/spinner';
 import { StackVertical } from '@platform/ui-client/stack';
 import {
@@ -85,8 +85,7 @@ export function Alerts(props: AlertsProps): JSX.Element {
   );
 }
 
-type AlertProps = {
-  id?: string | undefined;
+type AlertProps = Pick<NoticeProps, 'id' | 'onDismiss' | 'dismissLabel'> & {
   dataSet?: Tracking | undefined;
   action?:
     | {
@@ -95,16 +94,15 @@ type AlertProps = {
         readonly dataSet?: Tracking | undefined;
       }
     | undefined;
-  onDismiss?: (() => void) | undefined;
   children: JSX.Element;
 } & (
-  | { severity: NoticeTone; cause?: never }
-  | {
-      /** A missing connection always reads as the same warning, wherever it stops something. */
-      cause: 'offline';
-      severity?: never;
-    }
-);
+    | { severity: NonNullable<NoticeProps['tone']>; cause?: never }
+    | {
+        /** A missing connection always reads as the same warning, wherever it stops something. */
+        cause: 'offline';
+        severity?: never;
+      }
+  );
 
 export function Alert(props: AlertProps): JSX.Element {
   return (
@@ -120,6 +118,7 @@ export function Alert(props: AlertProps): JSX.Element {
         }
       }
       onDismiss={props.onDismiss}
+      dismissLabel={props.dismissLabel}
       dataSet={props.dataSet}
     >
       {props.children}
@@ -265,14 +264,17 @@ type NothingHereProps = ScopedState &
     besideMainAction?: boolean | undefined;
   };
 
+const emptyPageArt = { ...topics, games: GameTableArt };
+
 function NothingHere(props: NothingHereProps): JSX.Element {
+  const art = () => (props.scope === 'page' ? emptyPageArt : topics);
   return (
     <EmptyState
       anchored={props.scope === 'page'}
       variant={statePolicy(props.scope).variant}
       align={statePolicy(props.scope).align}
       role={props.announce ? 'status' : undefined}
-      icon={props.subject === undefined ? undefined : topics[props.subject]}
+      icon={props.subject === undefined ? undefined : art()[props.subject]}
       title={props.title}
       body={props.body}
       action={props.action}
@@ -337,7 +339,7 @@ type FailureRecovery =
   | {
       retry?: never;
       /** The way out when retrying cannot help, drawn as the primary action. */
-      next: ErrorStateSecondary;
+      next: Omit<ErrorStateSecondary, 'cue'>;
       secondary?: ErrorStateSecondary | undefined;
     };
 

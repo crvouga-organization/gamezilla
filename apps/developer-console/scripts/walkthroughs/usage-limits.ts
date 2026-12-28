@@ -45,7 +45,7 @@ async function hitHintLimit(d: Director): Promise<void> {
       await a.attribute('puzzle-assistant', 'data-observation', 'idea');
       await a.hit(H.puzzleFeedActionHint);
       await a.see('puzzle-hint-limit', "You've used today's hints");
-      await a.see('puzzle-hint-limit-action', 'View usage & recharge');
+      await a.see('puzzle-hint-limit-action', 'View usage');
     }
   );
 }
@@ -83,7 +83,7 @@ async function hitPuzzleLimit(d: Director): Promise<void> {
       await a.see(H.puzzleFeedSetup);
       await a.hit(H.puzzleFeedStart);
       await a.see(H.puzzleFeedLimit, "You've reached today's puzzle limit");
-      await a.see('puzzle-feed-limit-action', 'View usage & recharge');
+      await a.see('puzzle-feed-limit-action', 'View usage');
     }
   );
 }
@@ -104,7 +104,7 @@ async function hitMatchedLimit(d: Director): Promise<void> {
         'multiplayer-command-denial',
         "You've used today's free games"
       );
-      await a.see('multiplayer-command-denial-action', 'View usage & recharge');
+      await a.see('multiplayer-command-denial-action', 'View usage');
     }
   );
 }

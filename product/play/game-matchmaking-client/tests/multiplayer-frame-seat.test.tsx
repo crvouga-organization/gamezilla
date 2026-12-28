@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { MultiplayerSeat } from '@product/game-matchmaking-client/multiplayer-seat';
 import fc from 'fast-check';
@@ -9,6 +11,48 @@ import {
   renderMatchFrame,
   VIEWER,
 } from './multiplayer-presentation-fixture';
+
+test('both timed seats show a short setup label until their own choice is confirmed', () => {
+  const time = createHarnessClock({ startMs: 1_700_000_000_000 });
+  const [ready, setReady] = createSignal('');
+  const game = () => ({
+    ...MATCH,
+    setup_ready: ready(),
+    time_control: '5+0',
+    white_ms: 300_000,
+    black_ms: 300_000,
+  });
+  const view = renderMatchFrame(frameFixture(), () => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <MultiplayerSeat
+        game={game()}
+        position={MATCH.fen}
+        side="white"
+        own
+        near
+        viewer={VIEWER}
+      />
+      <MultiplayerSeat
+        game={game()}
+        position={MATCH.fen}
+        side="black"
+        own={false}
+        near={false}
+        viewer={VIEWER}
+      />
+    </ClockProvider>
+  ));
+  const chip = (side: string) =>
+    view.getByTestId(`multiplayer-setup-readiness-${side}`);
+  for (const side of ['white', 'black']) {
+    expect(chip(side)).toHaveTextContent('Setup');
+    expect(chip(side)).toHaveTextContent('Getting ready');
+  }
+  setReady('white');
+  flush();
+  expect(chip('white')).toHaveTextContent(/^Ready$/);
+  expect(chip('black')).toHaveTextContent('Setup');
+});
 
 test('matched seats retain wall counts and sunk-ship facts in the displayed position', () => {
   // regression: matched-frame-seat-information-missing

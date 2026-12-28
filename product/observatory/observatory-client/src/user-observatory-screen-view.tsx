@@ -5,7 +5,6 @@ import {
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
-import { Subject } from '@platform/ui-semantic-client/semantic-state';
 import { ADMINISTRATION_PATH } from '@product/observatory-shared/observatory-routes';
 
 import type { JSX } from '@solidjs/web';
@@ -39,7 +38,7 @@ function UserObservatoryLinks(props: {
       <Collection scope="topic">
         <Entry
           behavior="open"
-          identity={<Subject subject="stats" />}
+          topic="connectivity"
           title={t`Online now`}
           description={summary.glance(props.administration.online)}
           run={() => props.administration.onOpenOnlineNow()}

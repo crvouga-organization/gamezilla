@@ -1,4 +1,6 @@
 import type { FriendActionPillsProps } from '@product/friends-shared/friend-action-types';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
 import type { JSX } from '@solidjs/web';
 import { FriendActionPillsForStatus } from './friend-action-pills-by-status';
 import { useFriendActionMutations } from './use-friend-action-mutations';
@@ -8,6 +10,7 @@ import { useFriendActionMutations } from './use-friend-action-mutations';
  * list row's compact trailing control.
  */
 export function FriendActionPills(props: FriendActionPillsProps): JSX.Element {
+  const moderation = useModeration();
   const actions = useFriendActionMutations({
     userId: () => props.userId,
     incomingRequestId: () => props.incomingRequestId,
@@ -21,6 +24,7 @@ export function FriendActionPills(props: FriendActionPillsProps): JSX.Element {
       onChanged={props.onChanged}
       compact
       username={props.username}
+      displayName={usernameLabel(moderation(), props.username, props.userId)}
     />
   );
 }

@@ -1,6 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import {
+  SpaceGameInvites,
+  useOfferGameInvites,
+} from '@product/spaces-client/space-management-context';
 import type { SpaceMemberRow } from '@product/spaces-client/space-member-roster-view';
 import { SpaceMemberRosterView } from '@product/spaces-client/space-member-roster-view';
 import type { SpacePerson } from '@product/spaces-client/space-person-view';
@@ -48,6 +52,42 @@ const ALICE_ROW: SpaceMemberRow = {
   idle: false,
   isHost: true,
 };
+
+test('the player filter announces no matches without losing search focus', () => {
+  const members = ['Bob', 'Carol', 'Dave', 'Erin', 'Finn'].map((name) =>
+    guestRow(personNamed(name, name), null)
+  );
+  function Roster() {
+    useOfferGameInvites(() => ({
+      players: members.map(({ actor }) => ({
+        person: actor.id,
+        disabled: false,
+      })),
+      disabled: false,
+      invite: async () => undefined,
+    }));
+    return (
+      <SpaceMemberRosterView members={members} onInvited={() => undefined} />
+    );
+  }
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <SpaceGameInvites>
+        <Roster />
+      </SpaceGameInvites>
+    </TaskContext>
+  ));
+  const field = screen.getByRole('searchbox', { name: 'Find a player' });
+  field.focus();
+  fireEvent.input(field, { target: { value: 'zzz' } });
+  flush();
+  expect(screen.getByRole('status')).toHaveTextContent('No matching players');
+  expect(field).toHaveFocus();
+  fireEvent.input(field, { target: { value: 'Finn' } });
+  flush();
+  expect(screen.queryByText('No matching players')).toBeNull();
+  expect(screen.getByText('Finn')).toBeVisible();
+});
 
 test('SpaceMemberRosterView keeps row remove buttons mounted when other members arrive or status updates', () => {
   const bob = personNamed('bob', 'Bob');

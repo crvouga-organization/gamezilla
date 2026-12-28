@@ -71,6 +71,8 @@ const COPY: Readonly<Record<string, () => string>> = {
   'unlock.matched.keep-playing.title': () => t`You've used today's free games`,
   'unlock.matched.keep-playing.body': () =>
     t`Sign in for 15 daily games and keep your rating, or come back at midnight UTC.`,
+  'unlock.usage.limit.body': () =>
+    t`Check your daily limits in Usage or come back at midnight UTC.`,
   'unlock.account.title': () => t`Sign in to continue`,
   'unlock.friends.title': () => t`Sign in to add friends`,
   'unlock.friends.body': () =>
@@ -90,7 +92,7 @@ const COPY: Readonly<Record<string, () => string>> = {
 const CTA: Readonly<Record<string, () => string>> = {
   billing: () => t`See plans`,
   signup: () => t`Sign in`,
-  usage: () => t`View usage & recharge`,
+  usage: () => t`View usage`,
 };
 
 const REASON_TITLE: Readonly<Record<DenialReason, () => string>> = {

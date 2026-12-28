@@ -11,7 +11,7 @@ import type {
 import type { ContentAuthorPublication } from '@product/puzzle-publication-client/author-publication';
 import { ContentPublicationControls } from '@product/puzzle-publication-client/content-publication-controls';
 import type { JSX } from '@solidjs/web';
-import type { Accessor } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import { ContentAuthorConfirms } from './content-author-confirms';
 import { ContentAuthorCopiesList } from './content-author-copies-list';
 import { ContentAuthorScreenView } from './content-author-screen-view';
@@ -28,11 +28,31 @@ type WorkspaceProps = BuilderInput & {
   confirms?: JSX.Element;
 };
 
+function useBuilderCopies(props: WorkspaceProps) {
+  const data = usePuzzlePacksLibraryState();
+  const copies = createMemo(() =>
+    data
+      .content()
+      .drafts.filter((draft) => draft.document_id === props.document.id)
+  );
+  return {
+    rows: copies,
+    get onReturnWithoutCopy() {
+      const current = props.workspace.writer.draftId();
+      return copies().some((draft) => draft.id !== current)
+        ? undefined
+        : props.onReturnToLibrary;
+    },
+  };
+}
+
 function workspaceSlots(props: WorkspaceProps, disabled: Accessor<boolean>) {
   const { workspace, publication } = props;
   const { writer } = workspace;
   const nav = useContentPlace();
+  const copies = useBuilderCopies(props);
   return {
+    copies,
     get history() {
       return (
         <ContentDraftHistory
@@ -49,6 +69,7 @@ function workspaceSlots(props: WorkspaceProps, disabled: Accessor<boolean>) {
           publication={publication}
           disabled={disabled() || workspace.conflicted()}
           before={props.playtest}
+          onReturnWithoutCopy={copies.onReturnWithoutCopy}
           onWithdraw={() => workspace.setWithdrawing(true)}
           onFix={(screen) => nav.open({ screen })}
         />
@@ -57,8 +78,10 @@ function workspaceSlots(props: WorkspaceProps, disabled: Accessor<boolean>) {
     get keptCopies() {
       return (
         <ContentAuthorCopiesList
-          document={props.document}
+          copies={copies.rows()}
+          workingId={props.document.working_draft_id}
           currentId={writer.draftId()}
+          conflicted={workspace.conflicted()}
           disabled={disabled() || writer.dirty()}
           onSelect={workspace.copyChoice.select}
         />
@@ -68,6 +91,7 @@ function workspaceSlots(props: WorkspaceProps, disabled: Accessor<boolean>) {
       return (
         <>
           <ContentAuthorConfirms
+            document={props.document}
             workspace={workspace}
             publication={publication}
             disabled={disabled()}
@@ -84,7 +108,6 @@ export function BuilderWorkspace(props: WorkspaceProps): JSX.Element {
   const { writer } = workspace;
   const game = useContentGame();
   const nav = useContentPlace();
-  const data = usePuzzlePacksLibraryState();
   const disabled = () => writer.saving() || props.editingLocked === true;
   const slots = workspaceSlots(props, disabled);
   return (
@@ -107,12 +130,7 @@ export function BuilderWorkspace(props: WorkspaceProps): JSX.Element {
       standing={publication.standing()}
       playable={publication.playable()}
       previewable={props.previewable}
-      copies={
-        data
-          .content()
-          .drafts.filter((draft) => draft.document_id === props.document.id)
-          .length
-      }
+      copies={slots.copies.rows().length}
       stage={props.stage}
       preview={props.preview}
       history={slots.history}

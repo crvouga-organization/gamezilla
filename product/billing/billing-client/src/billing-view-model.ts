@@ -61,6 +61,7 @@ export type BillingViewInput = {
 export type BillingView = {
   readonly tier: BillingTier;
   readonly state: MembershipState;
+  readonly online: boolean;
   readonly periodEndMs: number | null;
   readonly accessEndsMs: number | null;
   readonly daysLeft: number | null;
@@ -198,9 +199,8 @@ function noticeOf(
 ): BillingNotice | null {
   const { state, primary, checkout } = facts;
   if (!input.canView) return 'unavailable';
-  if (checkout === 'confirming') return 'confirming';
+  if (checkout !== null) return checkout;
   if (primary === 'subscribe' && !input.online) return 'offline';
-  if (checkout === 'unconfirmed') return 'unconfirmed';
   if (facts.unverified) return 'unverified';
   if (state === 'delinquent') return 'delinquent';
   if (state === 'incomplete') return 'incomplete';
@@ -281,9 +281,11 @@ export function buildBillingView(input: BillingViewInput): BillingView {
   const checkout = checkoutReturnOf(input, state);
   const primary = primaryOf(input, state, tier, checkout);
   const unverified = !loading && providerUnverified(input, row);
+  const askProvider = asksProvider(input, state, unverified);
   return {
     tier,
     state,
+    online: input.online,
     periodEndMs,
     accessEndsMs: accessEndsOf(input, state, periodEndMs),
     daysLeft: daysLeftOf(periodEndMs, input.nowMs),
@@ -293,8 +295,8 @@ export function buildBillingView(input: BillingViewInput): BillingView {
     primary,
     unlockLabel: primary === 'unlock' ? input.subscribeUnlockLabel : null,
     manage: manageOf(input, loading),
-    checkAgain: checkout === 'unconfirmed' || unverified,
-    askProvider: asksProvider(input, state, unverified),
+    checkAgain: askProvider && (checkout === 'unconfirmed' || unverified),
+    askProvider,
     notice: noticeOf(input, { state, primary, checkout, unverified }),
     showPricing: input.canView,
     trialOffered: !input.canManage || input.trialEligible,

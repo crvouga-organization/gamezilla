@@ -2,6 +2,22 @@
   inline-size: 56%;
 }
 
+[data-current-value="status"] {
+  inline-size: 40%;
+}
+
+[data-current-value="detail"] {
+  inline-size: 60%;
+  container-type: inline-size;
+}
+
+@container (inline-size < 12em) {
+  [data-current-value="detail"] > [data-current-value-label] {
+    min-block-size: 2lh;
+    align-content: center;
+  }
+}
+
 [data-current-value-label] {
   flex: 1;
   min-inline-size: 0;

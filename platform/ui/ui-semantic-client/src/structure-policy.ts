@@ -136,6 +136,7 @@ const workspaceSections = {
     align: 'center',
     gap: 'md',
     minHeight: 'row',
+    dataSet: { 'activity-switcher': '' },
   },
   switchActions: { direction: 'vertical', paddingEnd: 'lg' },
   sessionTitle: {

@@ -14,9 +14,11 @@ import {
 import {
   Details,
   Narrative,
+  Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Subject } from '@platform/ui-semantic-client/semantic-state';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import { ValueExplanation } from '@platform/ui-semantic-client/semantic-status';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -50,7 +52,7 @@ function AccountSection(props: {
     <Collection
       scope="topic"
       title={t`Your account`}
-      summary={t`Sign-in and devices`}
+      summary={t`Sign-in, billing, usage`}
     >
       <Entry
         behavior="visit"
@@ -61,7 +63,9 @@ function AccountSection(props: {
         navigate={props.settings.onNavigate}
         dataSet={{ testid: 'settings-account' }}
       />
-      <PrivacyChoices open={props.settings.onOpenAdPrivacy} />
+      <Show when={props.settings.onOpenAdPrivacy}>
+        {(open) => <PrivacyChoices open={open()} />}
+      </Show>
       <Entry
         behavior="visit"
         title={t`Billing`}
@@ -82,7 +86,7 @@ function AccountSection(props: {
       <Entry
         behavior="visit"
         title={t`Usage`}
-        description={t`Daily limits and recharge`}
+        description={t`Daily limits and resets`}
         topic="ratedPlay"
         href="/more/usage"
         navigate={props.settings.onNavigate}
@@ -314,28 +318,40 @@ export function SettingsScreenView(
 }
 
 function PrivacyChoices(props: {
-  open: SettingsScreenViewProps['onOpenAdPrivacy'];
-}) {
+  readonly open: () => Promise<void>;
+}): JSX.Element {
   const { t } = useLingui();
-  const [failed, setFailed] = createSignal(false);
+  const [state, setState] = createSignal<'idle' | 'opening' | 'failed'>('idle');
+  async function openChoices(): Promise<void> {
+    if (state() === 'opening') return;
+    setState('opening');
+    try {
+      await props.open();
+      setState('idle');
+    } catch {
+      setState('failed');
+    }
+  }
   return (
-    <Show when={props.open}>
-      {(open) => (
-        <Entry
-          behavior="open"
-          topic="account"
-          title={t`Ad privacy choices`}
-          description={
-            failed()
+    <Entry
+      behavior="open"
+      identity={<Subject subject="locked" />}
+      title={t`Ad privacy choices`}
+      description={
+        <Phrase
+          purpose="citation"
+          update="event"
+          meaning={state() === 'failed' ? 'failure' : undefined}
+        >
+          {state() === 'opening'
+            ? t`Opening your choices…`
+            : state() === 'failed'
               ? t`Could not open your choices. Try again.`
-              : t`Manage consent for Google ads`
-          }
-          run={() => {
-            setFailed(false);
-            void open()().catch(() => setFailed(true));
-          }}
-        />
-      )}
-    </Show>
+              : t`Manage consent for Google ads`}
+        </Phrase>
+      }
+      disabled={state() === 'opening'}
+      run={() => void openChoices()}
+    />
   );
 }

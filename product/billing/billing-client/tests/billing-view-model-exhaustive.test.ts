@@ -118,6 +118,27 @@ function assertDomainTypes(view: BillingView): void {
   }
 }
 
+function assertCheckoutInvariants(
+  input: BillingViewInput,
+  view: BillingView
+): void {
+  if (!input.online) {
+    expect(view.askProvider).toBe(false);
+    expect(view.checkAgain).toBe(false);
+  }
+  if (
+    input.canView &&
+    input.canManage &&
+    input.checkoutReturnedAtMs !== null &&
+    (view.state === 'none' || view.state === 'ended')
+  ) {
+    const pending =
+      input.nowMs < input.checkoutReturnedAtMs + CHECKOUT_CONFIRMING_MS;
+    expect(view.notice).toBe(pending ? 'confirming' : 'unconfirmed');
+    expect(view.checkAgain).toBe(!pending && input.online);
+  }
+}
+
 function assertActionInvariants(
   input: BillingViewInput,
   view: BillingView
@@ -187,6 +208,7 @@ describe('buildBillingView total state space', () => {
           const view = buildBillingView(input);
           assertDomainTypes(view);
           assertActionInvariants(input, view);
+          assertCheckoutInvariants(input, view);
           expect(
             formatMinorUnits(view.creditCents, view.currency ?? 'usd', 'en-US')
               .length

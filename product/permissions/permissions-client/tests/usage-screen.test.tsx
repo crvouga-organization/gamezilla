@@ -64,6 +64,66 @@ function renderUsage(props: Partial<UsageScreenViewProps> = {}) {
   ));
 }
 
+test('usage distinguishes remaining daily allowances from active hosted spaces', () => {
+  const screen = renderUsage({ hostedSpaces: { active: 1, limit: 2 } });
+  expect(screen.getAllByText('Resets at midnight UTC')).toHaveLength(1);
+  expect(screen.getByTestId('usage-matched-games').textContent).toContain(
+    '10 / 15 left'
+  );
+  expect(screen.getByTestId('usage-hosted-spaces').textContent).toContain(
+    '1 / 2 active'
+  );
+  expect(
+    screen.getByTestId('usage-hosted-spaces').closest('[role="group"]')
+  ).not.toBe(
+    screen.getByTestId('usage-matched-games').closest('[role="group"]')
+  );
+});
+
+test('a zero hosting allowance reads as unavailable, not an exhausted daily limit', () => {
+  const screen = renderUsage({ hostedSpaces: { active: 0, limit: 0 } });
+  const row = screen.getByTestId('usage-hosted-spaces');
+  expect(row.textContent).toContain('Not available');
+  expect(row.textContent).not.toContain('0 / 0');
+});
+
+test('no recharge offer or plan leaves no empty action group', () => {
+  const screen = renderUsage({
+    canSubscribe: false,
+    recharge: {
+      available: false,
+      busy: false,
+      failed: false,
+      onWatchAd: () => undefined,
+    },
+  });
+  expect(screen.queryByText('Recharge & plans')).toBeNull();
+  expect(screen.queryByText(/Add more matched games today/)).toBeNull();
+});
+
+test('recharge and plans share one action group without a second settings column', () => {
+  const screen = renderUsage({
+    recharge: {
+      available: true,
+      busy: false,
+      failed: false,
+      onWatchAd: () => undefined,
+    },
+  });
+  const watch = screen.getByTestId('usage-watch-ad');
+  const plans = screen.getByTestId('usage-see-plans');
+  expect(watch.parentElement).toBe(plans.parentElement);
+  expect(watch.closest('[data-component="MenuSectionContent"]')).toBeNull();
+});
+
+test('guests are directed to sign in without promising an ad or unlimited play', () => {
+  const screen = renderUsage({ canSubscribe: false, canSignIn: true });
+  expect(screen.queryByText(/Add more matched games today/)).toBeNull();
+  expect(screen.getByTestId('usage-sign-in').hasAttribute('disabled')).toBe(
+    false
+  );
+});
+
 test('free user with remaining usage sees all 6 rows, reset note, and Plus plans CTA', () => {
   let openedBilling = 0;
   const screen = renderUsage({
@@ -179,6 +239,7 @@ test('Plus user sees Unlimited across all 6 quotas and NO ad recharge option', (
   });
 
   expect(screen.getAllByText('Unlimited')).toHaveLength(6);
+  expect(screen.queryByText('Resets at midnight UTC')).toBeNull();
   expect(screen.queryByTestId('usage-watch-ad')).toBeNull();
   expect(screen.queryByTestId('usage-see-plans')).toBeNull();
   expect(screen.queryByTestId('usage-sign-in')).toBeNull();

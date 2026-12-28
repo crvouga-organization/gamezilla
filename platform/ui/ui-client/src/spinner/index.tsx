@@ -1,6 +1,7 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   ACTIVITY_PETAL_SHAPES,
+  ACTIVITY_PETALS,
   ACTIVITY_VIEWBOX,
   petalTransform,
 } from '@platform/ui-shared/activity-indicator';
@@ -15,6 +16,7 @@ import {
   useSharedSpinnerDelay,
 } from '../spinner-context/index';
 import { toneClass } from '../text-classes';
+
 import styles from './spinner.module.css';
 
 type SpinnerSize = 'sm' | 'md' | 'lg';
@@ -50,34 +52,6 @@ const SIZE: Readonly<Record<SpinnerSize, string>> = {
 
 function colorClass(color: SpinnerColor): string {
   return color === 'current' ? '' : toneClass(color);
-}
-
-function SpinnerPetals(): JSX.Element {
-  const delay = useSharedSpinnerDelay();
-  return (
-    <svg
-      class={`${styles['petals']} size-full`}
-      data-activity-motion=""
-      viewBox={ACTIVITY_VIEWBOX}
-      fill="currentColor"
-      aria-hidden="true"
-      style={delay === undefined ? undefined : { 'animation-delay': delay }}
-    >
-      <For each={ACTIVITY_PETAL_SHAPES}>
-        {(petal) => (
-          <rect
-            x={petal.x}
-            y={petal.y}
-            width={petal.width}
-            height={petal.height}
-            rx={petal.radius}
-            transform={petalTransform(petal)}
-            opacity={petal.opacity}
-          />
-        )}
-      </For>
-    </svg>
-  );
 }
 
 function spinnerClass(
@@ -186,5 +160,45 @@ export function PendingActivity(
       decorative={props.decorative}
       dataSet={props.dataSet}
     />
+  );
+}
+
+/** Renders a decorative spinner synchronized with the nearest shared animation clock. */
+export function SpinnerPetals(): JSX.Element {
+  const delay = useSharedSpinnerDelay();
+  return (
+    <svg
+      class={`${styles['petals']} size-full`}
+      data-activity-motion=""
+      viewBox={ACTIVITY_VIEWBOX}
+      fill="currentColor"
+      aria-hidden="true"
+      style={delay === undefined ? undefined : { 'animation-delay': delay }}
+    >
+      <ActivityPetals />
+    </svg>
+  );
+}
+
+/** Draws the indicator inside an SVG, dimming petals beyond the revealed count. */
+export function ActivityPetals(props: {
+  readonly revealed?: number;
+}): JSX.Element {
+  return (
+    <For each={ACTIVITY_PETAL_SHAPES}>
+      {(petal, index) => (
+        <rect
+          x={petal.x}
+          y={petal.y}
+          width={petal.width}
+          height={petal.height}
+          rx={petal.radius}
+          transform={petalTransform(petal)}
+          opacity={
+            index() < (props.revealed ?? ACTIVITY_PETALS) ? petal.opacity : 0.14
+          }
+        />
+      )}
+    </For>
   );
 }

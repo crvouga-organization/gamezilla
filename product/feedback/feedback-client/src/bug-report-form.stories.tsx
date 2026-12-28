@@ -115,7 +115,17 @@ export const AddingFiles: Story = {
 };
 
 /** Sending without a description is refused, and says why. */
-export const DescriptionNeeded: Story = { args: { notice: 'describe' } };
+export const DescriptionNeeded: Story = {
+  args: { notice: 'describe' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = await canvas.findByRole('textbox', { name: 'Your feedback' });
+    await expect(field).toBeInvalid();
+    await expect(field).toHaveAccessibleDescription(
+      'Write your feedback before sending.'
+    );
+  },
+};
 
 /** On its way to the team. */
 export const Sending: Story = {
@@ -136,7 +146,19 @@ export const KeptForLater: Story = {
 };
 
 /** Earlier bug reports are still waiting to be sent. */
-export const OthersWaiting: Story = { args: { waiting: 2 } };
+export const OthersWaiting: Story = {
+  args: { waiting: 2 },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('bug-report-retry-waiting')
+    );
+    await expect(args.onRetryWaiting).toHaveBeenCalledOnce();
+    await expect(
+      await canvas.findByText(/try again automatically/)
+    ).toBeVisible();
+  },
+};
 
 /** Ten bug reports today: this one is kept, and sent once the limit starts again. */
 export const DailyLimitReached: Story = {

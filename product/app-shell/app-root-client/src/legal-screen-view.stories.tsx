@@ -1,3 +1,4 @@
+import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { LegalScreenView } from './legal-screen-view';
 import { PRIVACY_POLICY } from './privacy-policy';
@@ -18,7 +19,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PrivacyPolicy: Story = {};
+export const PrivacyPolicy: Story = {
+  play: async ({ canvasElement }) => {
+    const paragraph = within(canvasElement).getByText(
+      /within 30 days of confirmed account deletion/
+    );
+    await expect(getComputedStyle(paragraph).userSelect).toBe('text');
+  },
+};
 export const TermsOfService: Story = {
   args: { document: 'terms', sections: TERMS_OF_SERVICE },
 };

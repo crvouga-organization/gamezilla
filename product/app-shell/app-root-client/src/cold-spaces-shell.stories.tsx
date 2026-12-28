@@ -43,6 +43,11 @@ export const Opening: Story = {
     const canvas = within(canvasElement);
     const shown = await canvas.findByText('No spaces yet');
     await expect(shown).toBeVisible();
+    await expect(
+      canvas.getByText(
+        'Choose New space to pick a game. Play solo or invite friends with a link.'
+      )
+    ).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'New space' }));
     await expect(args.onIntent).toHaveBeenCalledWith({ kind: 'start-space' });
   },

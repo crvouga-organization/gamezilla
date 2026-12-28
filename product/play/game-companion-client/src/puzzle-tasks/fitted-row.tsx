@@ -1,7 +1,11 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { SessionOptions } from '@platform/ui-semantic-client/semantic-surface';
-import { CommandSpace } from '@product/game-ui-client/game-action-bar';
+import {
+  CommandSpace,
+  CommandStageHeight,
+  useCommandSpace,
+} from '@product/game-ui-client/game-action-bar';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show, useContext } from 'solid-js';
 import {
@@ -11,7 +15,11 @@ import {
   rowSlotsBesidePrimary,
 } from '../companion-policy';
 import type { PuzzleMoveNavProps } from '../review';
-import { PUZZLE_NAV_INTENT, type PuzzleNavIntent } from '../review-policy';
+import {
+  compactPuzzleStepName,
+  PUZZLE_NAV_INTENT,
+  type PuzzleNavIntent,
+} from '../review-policy';
 
 export type Placement = 'bar' | 'menu';
 
@@ -22,6 +30,20 @@ export type RenderCommand = (
 ) => JSX.Element;
 
 const NOTHING_TO_CLOSE = (): void => undefined;
+
+const SHORT_RAIL_SLOTS = 4;
+
+function useShortRail() {
+  const width = useContext(CommandSpace);
+  const height = useContext(CommandStageHeight);
+  return () => width() >= 550 && height() > 0 && height() < 440;
+}
+
+export function useSeparatePuzzleMoves() {
+  const space = useCommandSpace();
+  const shortRail = useShortRail();
+  return () => space.separated() && !shortRail();
+}
 
 /**
  * The command row of a puzzle bar. It draws as many commands as fit beside
@@ -36,10 +58,15 @@ export function FittedRow(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const width = useContext(CommandSpace);
+  const shortRail = useShortRail();
   const fit = createMemo(() =>
     fitBarCommands(
       props.ids,
-      props.primary ? rowSlotsBesidePrimary(width()) : rowSlotsAlone(width())
+      shortRail()
+        ? SHORT_RAIL_SLOTS
+        : props.primary
+          ? rowSlotsBesidePrimary(width())
+          : rowSlotsAlone(width())
     )
   );
   return (
@@ -76,13 +103,13 @@ function useStepWords() {
   return (intent: PuzzleNavIntent) =>
     ({
       [PUZZLE_NAV_INTENT.start]: { short: t`Start`, long: t`Jump to start` },
-      [PUZZLE_NAV_INTENT.back]: { short: t`Previous`, long: t`Previous move` },
+      [PUZZLE_NAV_INTENT.back]: { short: t`Back`, long: t`Previous move` },
       [PUZZLE_NAV_INTENT.forward]: { short: t`Next`, long: t`Next move` },
       [PUZZLE_NAV_INTENT.end]: { short: t`End`, long: t`Jump to end` },
     })[intent];
 }
 
-/** One step through the played line: Start, Previous, Next or End. */
+/** One step through the played line: Start, Back, Next or End. */
 export function StepCommand(props: {
   id: BarCommandId;
   placement: Placement;
@@ -99,7 +126,15 @@ export function StepCommand(props: {
           label={
             props.placement === 'bar' ? words(intent).short : words(intent).long
           }
-          name={words(intent).long}
+          name={
+            props.placement === 'bar'
+              ? compactPuzzleStepName(
+                  intent,
+                  words(intent).short,
+                  words(intent).long
+                )
+              : words(intent).long
+          }
           task={intent}
           disabled={
             intent === PUZZLE_NAV_INTENT.start ||

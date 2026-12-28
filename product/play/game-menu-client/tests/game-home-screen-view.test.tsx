@@ -83,6 +83,21 @@ function menu(options: {
   ));
 }
 
+test.each([
+  { screen: 'how-to-play' },
+  { screen: 'lesson', id: 'drop-a-disc' },
+  { screen: 'study' },
+] as const)(
+  'a saved %p place with no matching course or study opens the game menu',
+  (place) => {
+    const onChoose = mock((_screen: string) => undefined);
+    const view = menu({ width: 320, lesson: undefined, place, onChoose });
+    view.getByRole('button', { name: 'Play with friends' }).click();
+    expect(onChoose).toHaveBeenCalledWith('vs-human');
+    view.unmount();
+  }
+);
+
 // regression: game-menu-tagline-repeats-rules
 test.each([390, 1440])(
   'at %ipx the menu keeps its subtitle in help, and how to play is a direct row',

@@ -2,6 +2,7 @@ import {
   ANNOTATION_INK_TOKENS,
   type AnnotationInk,
   type AnnotationStroke,
+  type AnnotationTool,
   arrowEndpoints,
   type CanvasSize,
   fitCanvasSize,
@@ -20,14 +21,22 @@ import type {
   BugReportAnnotation,
   BugReportSubject,
   FeedbackCategory,
-  ScreenBox,
   ScreenshotFile,
 } from '@product/feedback-shared/types';
-import { browserScreenshotPort, encodeCanvas } from './private-screenshot';
+import { createEffect, createSignal } from 'solid-js';
+import { useCanvasInput, type useStrokeHistory } from './annotation-input';
+import {
+  browserScreenshotPort,
+  drawMarkBox,
+  encodeCanvas,
+  loadCanvasImage,
+  paintBlurStroke,
+} from './private-screenshot';
 import { browserVideoCompressionPort } from './private-video';
 
 type HostWindow = Window & typeof globalThis;
 
+const MAX_CANVAS_EDGE = 1280;
 const DECODE_TIMEOUT_MS = 10_000;
 
 type DecodedImage = {
@@ -291,33 +300,6 @@ function traceFreehand(
   if (last) context.lineTo(last.x * size.width, last.y * size.height);
 }
 
-function paintBlurStroke(args: {
-  readonly document: Document;
-  readonly context: CanvasRenderingContext2D;
-  readonly stroke: AnnotationStroke;
-  readonly size: CanvasSize;
-}): void {
-  const { document, context, stroke, size } = args;
-  const rect = strokePixelRect(stroke, size);
-  if (!rect || rect.width < 4 || rect.height < 4) return;
-  const sx = Math.max(0, Math.floor(rect.x));
-  const sy = Math.max(0, Math.floor(rect.y));
-  const sw = Math.min(size.width - sx, Math.ceil(rect.width));
-  const sh = Math.min(size.height - sy, Math.ceil(rect.height));
-  if (sw < 2 || sh < 2) return;
-  const block = Math.max(6, Math.round(Math.min(size.width, size.height) / 45));
-  const tiny = document.createElement('canvas');
-  tiny.width = Math.max(1, Math.round(sw / block));
-  tiny.height = Math.max(1, Math.round(sh / block));
-  tiny
-    .getContext('2d')
-    ?.drawImage(context.canvas, sx, sy, sw, sh, 0, 0, tiny.width, tiny.height);
-  context.save();
-  context.imageSmoothingEnabled = false;
-  context.drawImage(tiny, 0, 0, tiny.width, tiny.height, sx, sy, sw, sh);
-  context.restore();
-}
-
 function paintShapeGeometry(
   context: CanvasRenderingContext2D,
   stroke: AnnotationStroke,
@@ -395,39 +377,7 @@ export function renderAnnotationCanvas(args: {
   }
 }
 
-function drawPickerBox(args: {
-  readonly context: CanvasRenderingContext2D;
-  readonly box: ScreenBox;
-  readonly color: string;
-  readonly contrast: string;
-  readonly badge?: string | undefined;
-}): void {
-  const { context, box, color, contrast, badge } = args;
-  context.save();
-  context.strokeStyle = contrast;
-  context.lineWidth = 4;
-  context.strokeRect(box.x, box.y, box.width, box.height);
-  context.strokeStyle = color;
-  context.lineWidth = 2;
-  context.strokeRect(box.x, box.y, box.width, box.height);
-  if (badge) {
-    const cx = Math.max(12, box.x);
-    const cy = Math.max(12, box.y);
-    context.beginPath();
-    context.arc(cx, cy, 11, 0, Math.PI * 2);
-    context.fillStyle = color;
-    context.fill();
-    context.lineWidth = 2;
-    context.strokeStyle = contrast;
-    context.stroke();
-    context.fillStyle = contrast;
-    context.font = '700 11px system-ui, -apple-system, sans-serif';
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText(badge, cx, cy + 0.5);
-  }
-  context.restore();
-}
+export { loadCanvasImage };
 
 export function renderPickerCanvas(
   canvas: HTMLCanvasElement,
@@ -445,24 +395,17 @@ export function renderPickerCanvas(
   if (!context) return;
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   context.clearRect(0, 0, width, height);
-  const palette = resolveAnnotatorPalette(view);
-  if (hovered) {
-    drawPickerBox({
+  const { contrast, red, sky } = resolveAnnotatorPalette(view);
+  const draw = (item: BugReportSubject, accent: string, label?: string) =>
+    drawMarkBox({
       context,
-      box: hovered.box,
-      color: palette.sky,
-      contrast: palette.contrast,
+      box: item.box,
+      scale: 1,
+      palette: { accent, contrast },
+      label,
     });
-  }
-  for (const pin of pins) {
-    drawPickerBox({
-      context,
-      box: pin.subject.box,
-      color: palette.red,
-      contrast: palette.contrast,
-      badge: String(pin.index),
-    });
-  }
+  if (hovered) draw(hovered, sky);
+  for (const pin of pins) draw(pin.subject, red, String(pin.index));
 }
 
 export function exportAnnotatedCanvas(
@@ -472,27 +415,82 @@ export function exportAnnotatedCanvas(
   return encodeCanvas(canvas, undefined, quality);
 }
 
-export function loadCanvasImage(
-  url: string,
-  maxEdge: number,
-  onLoaded: (image: HTMLImageElement, dims: CanvasSize) => void
-): () => void {
-  let cancelled = false;
-  const next = new Image();
-  next.crossOrigin = 'anonymous';
-  next.onload = () => {
-    if (cancelled) return;
-    const dims = fitCanvasSize(
-      next.naturalWidth || next.width || 640,
-      next.naturalHeight || next.height || 480,
-      maxEdge
-    );
-    onLoaded(next, dims);
+function paintCanvas(
+  canvas: HTMLCanvasElement | undefined,
+  img: HTMLImageElement | null,
+  strokes: readonly AnnotationStroke[],
+  cur: AnnotationStroke | null
+): void {
+  const view = canvas?.ownerDocument.defaultView;
+  if (!canvas || !img || !view) return;
+  renderAnnotationCanvas({
+    document: canvas.ownerDocument,
+    canvas,
+    image: img,
+    strokes: cur ? [...strokes, cur] : strokes,
+    palette: resolveAnnotatorPalette(view),
+  });
+}
+
+function canvasFrame(canvas: HTMLCanvasElement | undefined) {
+  if (!canvas || canvas.height === 0) return undefined;
+  return {
+    '--canvas-width': `${canvas.width}px`,
+    '--canvas-ratio': String(canvas.width / canvas.height),
   };
-  next.src = url;
-  return () => {
-    cancelled = true;
-    next.onload = null;
+}
+
+export function useCanvasSession(
+  props: {
+    readonly imageUrl: string;
+    readonly onSave: (file: ScreenshotFile) => void;
+  },
+  tool: () => AnnotationTool,
+  ink: () => AnnotationInk,
+  history: ReturnType<typeof useStrokeHistory>
+) {
+  const [saving, setSaving] = createSignal(false);
+  const [image, setImage] = createSignal<HTMLImageElement | null>(null);
+  let canvas: HTMLCanvasElement | undefined;
+  createEffect(
+    () => props.imageUrl,
+    (url) =>
+      loadCanvasImage(url, MAX_CANVAS_EDGE, (next, dims) => {
+        if (canvas) Object.assign(canvas, dims);
+        setImage(next);
+      })
+  );
+  createEffect(
+    () => [image(), history.strokes(), history.active()] as const,
+    ([img, strokes, cur]) => paintCanvas(canvas, img, strokes, cur)
+  );
+  const save = async (): Promise<void> => {
+    if (!canvas || !image() || saving() || history.active()) return;
+    setSaving(true);
+    try {
+      paintCanvas(canvas, image(), history.strokes(), null);
+      const exported = await exportAnnotatedCanvas(canvas);
+      if (exported) props.onSave(exported);
+    } finally {
+      setSaving(false);
+    }
+  };
+  const setCanvas = (el: HTMLCanvasElement): void => {
+    canvas = el;
+  };
+  const input = useCanvasInput({
+    getCanvas: () => (image() && !saving() ? canvas : undefined),
+    tool,
+    ink,
+    history,
+  });
+  return {
+    ready: () => image() !== null,
+    saving,
+    save,
+    frame: () => (image() ? canvasFrame(canvas) : undefined),
+    setCanvas,
+    ...input,
   };
 }
 
@@ -511,6 +509,7 @@ export type EvidenceDraft = {
     readonly size: number;
   }[];
   readonly adding: number;
+  readonly capturing?: boolean | undefined;
   readonly compressing?: boolean | undefined;
   readonly category?: FeedbackCategory | null | undefined;
   readonly annotations?: readonly BugReportAnnotation[] | undefined;

@@ -29,12 +29,12 @@ export const SPACE_EXAMPLE_LAUNCHER_GAMES: readonly SpaceLauncherGame[] = [
   {
     key: 'word-tiles',
     name: 'Word Tiles',
-    players: { counts: [2, 3, 4], bots: false },
+    players: { counts: [2, 3, 4], bots: true },
   },
   {
     key: 'light-cycles',
     name: 'Light Cycles',
-    players: { counts: [2, 3, 4], bots: false },
+    players: { counts: [2, 3, 4], bots: true },
   },
   {
     key: 'hearts',

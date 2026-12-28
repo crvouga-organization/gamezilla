@@ -1,4 +1,5 @@
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import { games as gameIds } from '@product/game-ui-client/testing/examples/game-ids';
 import { writtenText } from '@product/moderation-shared/user-written';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import { SPACE_EXAMPLE_LAUNCHER_GAMES } from '@product/space-ui-client/testing/examples/launcher-games';
@@ -265,7 +266,18 @@ export const LAUNCHER_GAMES: readonly SpaceHomeGame[] =
       title: name,
       players: count,
       bots: players.bots,
-      actions: GAMES.find((game) => game.title === name)?.actions,
+      actions:
+        GAMES.find((game) => game.title === name)?.actions ??
+        (players.bots
+          ? [
+              { kind: 'vs-human', screen: 'vs-human' },
+              {
+                kind: 'vs-bot',
+                screen: 'vs-bot',
+                requiresConnection: key === gameIds.battleship,
+              },
+            ]
+          : [{ kind: 'puzzle-packs', screen: 'puzzle-library' }]),
     }))
   );
 

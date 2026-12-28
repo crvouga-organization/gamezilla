@@ -3,6 +3,7 @@ import { Trans } from '@platform/lingui-solid-client/runtime';
 import { FormScreen } from '@platform/ui-client/form-screen';
 import { SCREEN_MAX_WIDTH } from '@platform/ui-client/screen-base-types';
 import { TextInput } from '@platform/ui-client/text-input';
+import { Edit } from '@platform/ui-semantic-client/semantic-field';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, flush, Show } from 'solid-js';
@@ -213,3 +214,48 @@ test('a failed second save clears the previous confirmation', async () => {
   expect(screen.queryByTestId('toast')).toBeNull();
   expect(screen.getByRole('alert')).toHaveTextContent('Save failed');
 });
+
+test.each([390, 1440])(
+  'editor actions update in place at width %d',
+  (width) => {
+    const [translated, translate] = createSignal(false);
+    const view = renderUi(
+      () => (
+        <Edit
+          subject="profile-details"
+          route="profile-details"
+          trail={[{ name: 'Profile' }]}
+          save={{
+            get label() {
+              return translated() ? 'Guardar' : 'Save';
+            },
+            pending: 'Saving',
+            allowed: true,
+            failure: 'Try again',
+            run: async () => {},
+          }}
+          cancel={{
+            get label() {
+              return translated() ? 'Cancelar' : 'Cancel';
+            },
+            run: () => {},
+          }}
+        >
+          <input aria-label="Location" />
+        </Edit>
+      ),
+      { width, height: 844 }
+    );
+    try {
+      flush();
+      const save = view.getByRole('button', { name: 'Save' });
+      const cancel = view.getByRole('button', { name: 'Cancel' });
+      translate(true);
+      flush();
+      expect(save.textContent).toContain('Guardar');
+      expect(cancel.textContent).toContain('Cancelar');
+    } finally {
+      view.unmount();
+    }
+  }
+);

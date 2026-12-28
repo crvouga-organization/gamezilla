@@ -1,22 +1,11 @@
-import {
-  useClock,
-  useOptionalVisibilityPort,
-} from '@platform/clock-client/solid';
-import {
-  HapticsProvider,
-  useOptionalHaptics,
-} from '@platform/device-client/solid';
-import {
-  createGatedHaptics,
-  type HapticsPort,
-} from '@platform/device-shared/haptics';
+import { useClock } from '@platform/clock-client/solid';
+import { HapticsProvider } from '@platform/device-client/solid';
+import type { HapticsPort } from '@platform/device-shared/haptics';
 import {
   AudioPlaybackProvider,
   SoundEngineProvider,
-  SoundsPreferenceProvider,
   useOptionalAudioPlaybackPort,
   useOptionalSoundEngine,
-  useOptionalSoundsPreference,
 } from '@platform/sounds-client/solid';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import {
@@ -27,12 +16,14 @@ import {
   useOptionalReducedMotion,
 } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
+import { useDeviceCues, useForegroundState } from './device-feedback-runtime';
 import {
   HapticsPreferenceProvider,
+  useGuardedHaptics,
   useOptionalHapticsPreference,
 } from './haptics-preference';
-import { createPolicedCuePort } from './ui-sound-theme';
+import { SoundPreferenceLayer } from './private-sounds';
 
 export type DesignSystemProviderProps = ThemeProviderProps & {
   /** Audio port for UI sound cues; when omitted, inherits ancestor audio or stays silent. */
@@ -46,42 +37,13 @@ function CueBridge(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const engine = useOptionalSoundEngine();
-  const clock = useClock();
-  const colorScheme = useOptionalColorScheme();
-  const inheritedHaptics = useOptionalHaptics();
-  const reducedMotion = useOptionalReducedMotion();
-  const hapticsPref = useOptionalHapticsPreference();
-  const guardedHaptics = createGatedHaptics(
-    () => props.haptics ?? inheritedHaptics,
-    () => reducedMotion?.() !== true && hapticsPref?.enabled() !== false
-  );
-  const port = createPolicedCuePort(
-    (sound, options, event) => {
-      if (event !== undefined) engine?.().playEvent(event);
-      else engine?.().play(sound, options);
-    },
-    clock,
-    guardedHaptics,
-    () => colorScheme?.()
-  );
+  const guardedHaptics = useGuardedHaptics(() => props.haptics);
+  const port = useDeviceCues(() => engine?.(), guardedHaptics);
   return (
     <HapticsProvider value={guardedHaptics}>
       <UiCueProvider value={port}>{props.children}</UiCueProvider>
     </HapticsProvider>
   );
-}
-
-function useForegroundState(): () => boolean {
-  const visibility = useOptionalVisibilityPort();
-  const [foreground, setForeground] = createSignal(
-    visibility?.isVisible() !== false
-  );
-  if (visibility !== undefined) {
-    onCleanup(
-      visibility.subscribe(() => setForeground(visibility.isVisible()))
-    );
-  }
-  return foreground;
 }
 
 function EngineLayer(props: {
@@ -126,29 +88,16 @@ function PreferenceLayer(props: {
   readonly haptics?: HapticsPort | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
-  const existing = useOptionalSoundsPreference();
   return (
     <HapticsPreferenceLayer>
-      <Show
-        when={existing === undefined}
-        fallback={
-          <EngineLayer
-            audioAvailable={props.audioAvailable}
-            haptics={props.haptics}
-          >
-            {props.children}
-          </EngineLayer>
-        }
-      >
-        <SoundsPreferenceProvider>
-          <EngineLayer
-            audioAvailable={props.audioAvailable}
-            haptics={props.haptics}
-          >
-            {props.children}
-          </EngineLayer>
-        </SoundsPreferenceProvider>
-      </Show>
+      <SoundPreferenceLayer>
+        <EngineLayer
+          audioAvailable={props.audioAvailable}
+          haptics={props.haptics}
+        >
+          {props.children}
+        </EngineLayer>
+      </SoundPreferenceLayer>
     </HapticsPreferenceLayer>
   );
 }

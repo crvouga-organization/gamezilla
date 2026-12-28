@@ -4,7 +4,6 @@ import { Portrait } from '@platform/ui-semantic-client/semantic-identity';
 import { InboxMessage } from '@platform/ui-semantic-client/semantic-profile';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
-import { useModeration } from '@product/moderation-client/moderation-context';
 import type { Notification } from '@product/notifications-shared/notification';
 import type {
   NotificationAction,
@@ -16,12 +15,12 @@ import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
+import { useInboxCard } from './inbox-card-display';
 import { InboxCardMenu } from './inbox-card-menu';
 import {
   NotificationActionButton,
   primaryNotificationActionId,
 } from './notification-action-button';
-import { displayNotification } from './notification-display';
 
 function DefaultLeading(props: {
   readonly interaction: Notification;
@@ -102,8 +101,10 @@ function CardAnswers(props: {
 
 function CardOpenAnswer(props: {
   readonly label: string | undefined;
+  readonly target: string | undefined;
   readonly onOpen: (() => void) | undefined;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
     <Show when={props.onOpen} keyed>
       {(open) => (
@@ -113,6 +114,7 @@ function CardOpenAnswer(props: {
               scope="item"
               purpose="alternative"
               label={label}
+              name={props.target && t`Open ${props.target}`}
               run={open}
             />
           )}
@@ -144,6 +146,7 @@ function CardResponse(props: {
 
 function CardMenu(props: {
   readonly interaction: Notification;
+  readonly target: string | undefined;
   readonly actions: NotificationCardActions;
   readonly cardTestID: string | undefined;
 }): JSX.Element {
@@ -153,6 +156,7 @@ function CardMenu(props: {
         <Section purpose="unit">
           <InboxCardMenu
             cardTestId={cardTestID}
+            target={props.target}
             onArchive={() => {
               void props.actions.archive(props.interaction.id);
             }}
@@ -196,10 +200,7 @@ export function NotificationCardDefault(
   props: NotificationCardDefaultProps
 ): JSX.Element {
   const { t } = useLingui();
-  const moderation = useModeration();
-  const shown = createMemo(() =>
-    displayNotification(moderation(), props.interaction)
-  );
+  const { shown, target } = useInboxCard(() => props.interaction);
   const choices = createMemo((): readonly NotificationAction[] =>
     (props.showInlineActions ?? true) ? props.interaction.actions : []
   );
@@ -235,12 +236,19 @@ export function NotificationCardDefault(
               actionTestID={props.actionTestID}
             />
           }
-          next={<CardOpenAnswer label={nextStep()} onOpen={open()} />}
+          next={
+            <CardOpenAnswer
+              label={nextStep()}
+              target={target()}
+              onOpen={open()}
+            />
+          }
         />
       }
       history={
         <CardMenu
           interaction={props.interaction}
+          target={target()}
           actions={props.actions}
           cardTestID={props.testID}
         />

@@ -312,6 +312,13 @@ export function createBufferBackend(args: BufferBackendArgs): PlayerBackend {
     pause: () => pauseBuffered(head),
     seekTo: (seconds) => seekBuffered(head, seconds),
     setVolume(value) {
+      if (head.playback === null) {
+        gain.gain.cancelScheduledValues?.(context.currentTime);
+        if (gain.gain.setValueAtTime) {
+          gain.gain.setValueAtTime(value, context.currentTime);
+        } else gain.gain.value = value;
+        return;
+      }
       rampGain(context, gain.gain, value, args.loop === true ? 0.04 : 0.015);
     },
     setPlaybackRate(value) {
