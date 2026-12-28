@@ -37,14 +37,19 @@
   }
 }
 
-@container arena-room (width < 31.5rem) and (height < 23rem) {
+@container arena-room (width < 31.5rem) and (height < 30rem) {
   [data-game-fixed="true"] [data-hearts-table] {
-    gap: var(--ui-space-1);
-    padding-block: 0;
-
+    & section:is([data-position="top"], [data-position="bottom"]) {
+      min-block-size: 0;
+      & > [data-seat-facts] {
+        min-block-size: 0;
+      }
+    }
     & > :nth-child(2) {
       min-height: 0;
-      gap: var(--ui-space-1);
+    }
+    & div:has(> p[aria-live] + button) > button {
+      padding-inline: var(--ui-space-2);
     }
     & [role="toolbar"] {
       --hand-gap: calc(var(--ui-space-1) / 2);
@@ -62,10 +67,21 @@
       }
       & > button[data-card] {
         --card-w: clamp(44px, (100cqw - 6 * var(--hand-gap)) / 7, 52px);
-        height: 44px;
+        height: clamp(44px, (100cqb - 19.5rem) / 2, 64px);
         top: 0;
         translate: none;
       }
+    }
+  }
+}
+
+@container arena-room (width < 31.5rem) and (height < 24.5rem) {
+  [data-game-fixed="true"] [data-hearts-table] {
+    gap: var(--ui-space-1);
+    padding-block: 0;
+
+    & > :nth-child(2) {
+      gap: var(--ui-space-1);
     }
     &
       [data-component="GameTableSeat"]
@@ -116,10 +132,10 @@
       }
       & > [data-seat-facts] {
         min-block-size: 0;
+        & > :nth-child(3):not(:last-child) {
+          display: none;
+        }
       }
-    }
-    & [data-component="GameTableSeat"] span:last-child:empty {
-      display: none;
     }
     & div:has(> p[aria-live] + button) {
       flex-direction: row;
@@ -131,6 +147,59 @@
         flex: 1;
         padding-inline: var(--ui-space-1);
       }
+    }
+  }
+}
+
+@container arena-room (width < 31.5rem) and (height < 19rem) {
+  [data-game-fixed="true"] [data-hearts-table]:has([data-pass-tray]) {
+    & section[data-position][data-player] {
+      gap: 0;
+    }
+    & [data-component="GameTableSeat"] span:last-child:empty {
+      display: none;
+    }
+    &
+      section[data-player]:not(:has([data-component="GameClock"])):has(
+        [data-seat-event][data-intent="success"]
+      ) {
+      & [data-component="GameTableSeat"] span:has(> [data-seat-event]) {
+        min-block-size: 0;
+        margin-block-start: calc(-1 * var(--ui-space-1));
+      }
+      & [data-seat-event] {
+        min-height: 0;
+        height: var(--ui-space-4);
+      }
+      & > [data-seat-facts] {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+    }
+  }
+  [data-game-fixed="true"] [data-hearts-table]:has([data-trick="true"]) {
+    & [data-table-felt][role="group"] {
+      --felt-edge: calc((100cqb - 17.25rem) / 2);
+      padding-block: clamp(0px, var(--felt-edge), var(--ui-space-1));
+    }
+    &
+      section:is([data-position="top"], [data-position="bottom"])
+      > [data-seat-facts] {
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--ui-space-2);
+    }
+    & section[data-position][data-winner="true"] > [data-seat-facts] {
+      & > span:nth-child(3) {
+        display: none;
+      }
+      & + span {
+        position: static;
+        translate: none;
+      }
+    }
+    &:has([data-trick-pile]) section[data-position="left"] {
+      align-self: end;
     }
   }
 }

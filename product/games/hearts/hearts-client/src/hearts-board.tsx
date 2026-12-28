@@ -475,6 +475,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
           : boardCenter(props, table.sending(), table.awaitingHand(), nameOf)
       }
       awaitingHand={!review.reviewing() && table.awaitingHand()}
+      watching={!props.interactive && props.hand === null}
       playingTricks={review.trickVisible()}
       pass={passShown(props, table)}
       hand={review.reviewing() ? review.winners() : table.hand()}

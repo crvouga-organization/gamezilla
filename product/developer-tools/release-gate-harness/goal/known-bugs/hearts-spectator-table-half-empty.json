@@ -1,0 +1,4 @@
+{
+  "summary": "Watching Hearts with the phone held sideways used only the left half of the room, because the right half was kept for a hand that spectators do not have.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

@@ -14,6 +14,7 @@ import {
 import { BoardContacts, type BoardInput } from './contacts';
 import { createSquareRenderer, type Square } from './square-policy';
 import './board.css';
+import './compact.css';
 import './board-lessons.css';
 import './board-motion.css';
 
