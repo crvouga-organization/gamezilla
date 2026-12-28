@@ -143,12 +143,19 @@ export function FormActionsFooterView(
   props: FormActionsFooterProps & {
     mutation: UseMutationButtonResult;
     submitMode: 'form' | 'command';
+    /** The form above is not complete yet. On wide layouts the row follows it, so until then it keeps its room without being offered. */
+    withheld?: boolean | undefined;
   }
 ): JSX.Element {
   const mode = useLayoutMode();
   const compact = (): boolean => mode() !== 'wide';
   return (
-    <div class="box gap-2">
+    <div
+      class={[
+        'box gap-2',
+        { invisible: !compact() && props.withheld === true },
+      ]}
+    >
       <FormSaveError submit={props.submit} mutation={props.mutation} />
       <div
         class={[

@@ -1,0 +1,4 @@
+{
+  "summary": "On a wide window Save and Cancel stand directly under the form. Location & play style showed them while the saved details were still being read, under a placeholder that is 82 pixels shorter than the form, so both buttons dropped by 82 pixels as soon as the form was complete. They now keep their room and appear once, in their final place.",
+  "regressionTest": "product/profile/profile-client/tests/profile-details-screen.test.tsx"
+}
