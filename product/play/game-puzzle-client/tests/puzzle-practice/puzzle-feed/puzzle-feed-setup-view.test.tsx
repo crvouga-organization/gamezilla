@@ -26,6 +26,24 @@ test('loading: Start waits for a puzzle to be picked', () => {
   expect(start().hasAttribute('disabled')).toBe(true);
 });
 
+// regression: health-4043-puzzle-setup-grows-with-the-allowance
+test('the line for the rated puzzles left today has its room before the number is known', () => {
+  const [allowanceLabel, setAllowanceLabel] = createSignal('');
+  mountSetup({
+    get allowanceLabel() {
+      return allowanceLabel();
+    },
+  });
+  const line = screen.getByTestId('puzzle-feed-remaining-today');
+  expect(line.textContent).toBe('');
+  expect(line.classList.contains('holdsLines1')).toBe(true);
+
+  setAllowanceLabel('5 rated puzzles remaining today');
+  flush();
+  expect(screen.getByTestId('puzzle-feed-remaining-today')).toBe(line);
+  expect(line.textContent).toBe('5 rated puzzles remaining today');
+});
+
 test('an empty rated feed explains the first download', () => {
   mountSetup({ stage: 'offline' });
   expect(screen.getByTestId('puzzle-feed-offline').textContent).toContain(

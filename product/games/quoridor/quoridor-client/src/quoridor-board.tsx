@@ -221,7 +221,7 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
       }
     >
       <Match when={reviewing(props.board)}>
-        <TurnChoice game={props} />
+        <QuoridorInteraction task="turn">{null}</QuoridorInteraction>
         <QuoridorInteraction task="access">{null}</QuoridorInteraction>
       </Match>
       <Match when={props.board.state.mustPass()}>
@@ -468,6 +468,7 @@ export function createQuoridorBoard(
         }
         reviewKey={reviewKey()}
         completedReplay={props.completedReplay}
+        viewer={props.viewer}
         state={state}
       />
     ),
