@@ -7,6 +7,7 @@ test.use({ hasTouch: true });
 type Screen = readonly [width: number, height: number];
 
 const NARROW: Screen = [320, 568];
+const STUDY = 'screens-games-chess-study--';
 const RELAY = 'screens-games-sokoban-relay--';
 const PUBLISH = 'screens-puzzle-packs-builder-publish--republish-denied';
 
@@ -36,11 +37,31 @@ test('storybook integration: the way out of a chess study says Done on phones an
   page,
 }) => {
   for (const screen of [NARROW, [390, 664], [768, 1024]] as const) {
-    await show(page, 'screens-games-chess-study--computer-game-moves', screen);
+    await show(page, `${STUDY}variation-with-hint`, screen);
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await expect(done).toBeInViewport({ ratio: 0.99 });
     expect(await done.evaluate(drawnWords)).toBe('Done');
   }
+});
+
+// regression: chess-study-panel-hides-its-last-lines
+test('storybook integration: the panel of a chess study shows all of its lines on phones', async ({
+  page,
+}) => {
+  for (const story of ['variation-with-hint', 'computer-reply-failed'])
+    for (const screen of [
+      [375, 629],
+      [390, 664],
+      [414, 714],
+    ] as const) {
+      await show(page, `${STUDY}${story}`, screen);
+      const panel = page.locator('[data-game-slot="companion"]');
+      await expect(panel).toBeVisible();
+      const hidden = await panel.evaluate(
+        (element) => element.scrollHeight - element.clientHeight
+      );
+      expect(hidden, `${story} at ${screen.join('x')}`).toBeLessThanOrEqual(1);
+    }
 });
 
 // regression: relay-companion-cut-in-half

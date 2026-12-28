@@ -315,3 +315,16 @@
     }
   }
 }
+
+@container game-column (width < 880px) and (aspect-ratio > 0.58) and (
+  (width < 550px) or (height >= 440px)
+) {
+  [data-screen="chess-study"]
+    [data-game-fixed]:not(
+      :has([data-has-status], [data-has-history], [data-game-players])
+    )
+    > [data-game-slot="companion"] {
+    grid-row: 1 / 4;
+    block-size: auto;
+  }
+}
