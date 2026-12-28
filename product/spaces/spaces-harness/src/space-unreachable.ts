@@ -52,12 +52,12 @@ export const restoreRoomConnection = scenarioAction({
   },
 });
 
-export const holdSpaceAnswers = scenarioAction({
-  name: 'holdSpaceAnswers',
+export const failSpaceAnswers = scenarioAction({
+  name: 'failSpaceAnswers',
   enabled: (s) => caps(s).includes('partition'),
   act: async (s, actorId: string) => {
     await Promise.resolve(partition.act(s, `${actorId}:events`));
-    s.harness.loadBalancer.requests.set(actorId, 'POST', '/api/query', 'hold');
+    s.harness.loadBalancer.requests.set(actorId, 'POST', '/api/query', 'fail');
   },
 });
 
