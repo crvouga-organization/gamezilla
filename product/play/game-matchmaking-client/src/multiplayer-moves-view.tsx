@@ -11,6 +11,7 @@ import {
   StageDetails,
   TurnActions,
 } from '@product/game-ui-client/game-command';
+import { useOwnReview } from '@product/game-ui-client/own-review';
 
 import type { JSX } from '@solidjs/web';
 import { onCleanup, Show, untrack } from 'solid-js';
@@ -237,6 +238,7 @@ export function MultiplayerMovesView(props: {
   readonly onClose: () => void;
 }): JSX.Element {
   onCleanup(untrack(() => props.match.commands.returnToCurrent));
+  useOwnReview();
   return (
     <MultiplayerStagePlace
       stage={props.match.stage}

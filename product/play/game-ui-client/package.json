@@ -56,6 +56,7 @@
     "./game-ui.module.css": "./src/game-ui.module.css",
     "./game-watching": "./src/game-watching/index.tsx",
     "./move-strip": "./src/move-strip/index.tsx",
+    "./own-review": "./src/own-review.ts",
     "./participants": "./src/participants.tsx",
     "./puzzle-screen": "./src/puzzle-screen/index.tsx",
     "./puzzle-screen/puzzle-screen.example": "./src/puzzle-screen/puzzle-screen.example.tsx",

@@ -8721,6 +8721,7 @@
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/ui-evidence-client": "workspace:*",
+        "@product/space-ui-client": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",

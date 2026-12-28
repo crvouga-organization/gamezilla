@@ -7,6 +7,7 @@ import {
   MoveRecord,
   type RecordedMove,
 } from '@product/game-ui-client/game-command';
+import { useReviewOffer } from '@product/game-ui-client/own-review';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type {
@@ -77,8 +78,13 @@ export function MatchMoveMenu(props: {
   };
 }): JSX.Element {
   const device = useSpaceSessionStatus();
+  const watching = () => device?.readOnly === true;
+  useReviewOffer(
+    () => watching() && props.match.game.moves !== null,
+    () => props.match.onMoves
+  );
   return (
-    <Show when={!device?.readOnly && props.match.game.moves}>
+    <Show when={!watching() && props.match.game.moves}>
       {(moves) => (
         <GameInformation
           topic="move-history"
