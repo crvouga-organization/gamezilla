@@ -277,7 +277,7 @@ function rosterRow({
           : 'present';
     },
     details: (
-      <Section purpose="summary">
+      <Section purpose="sequence">
         <Show when={!member().isYou && invites.players().has(id)}>
           <Action
             scope="item"
