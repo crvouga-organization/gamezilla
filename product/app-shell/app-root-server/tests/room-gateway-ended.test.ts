@@ -10,7 +10,7 @@ import {
   NO_BEARER_AUTH_SERVER,
   recordingRoomHost,
   requestStore,
-  unusedSqlClient,
+  strangersSqlClient,
 } from './room-gateway.fixture';
 
 const TOPIC = 'space:the-space';
@@ -30,7 +30,7 @@ async function askWith(
   return apiRequestAsyncLocalStorage.run(
     requestStore(
       time,
-      unusedSqlClient,
+      strangersSqlClient,
       new SessionAuth(NO_BEARER_AUTH_SERVER, time)
     ),
     async () =>
