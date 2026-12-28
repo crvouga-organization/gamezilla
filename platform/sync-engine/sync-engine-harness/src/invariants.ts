@@ -133,7 +133,10 @@ async function verify(
 export function checkClientFrameworkInvariants(
   db: SqlClient
 ): Promise<InvariantViolation | null> {
-  return db.transaction((tx) => verify(tx, db, 'checkpoint'));
+  return db.transaction(
+    (tx) => verify(tx, db, 'checkpoint'),
+    'read-only-snapshot'
+  );
 }
 
 export function checkPostInSyncInvariants(

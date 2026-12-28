@@ -60,8 +60,9 @@ export async function tamperClientLocalStorage(
   clientId: string,
   tamper: LocalStorageTamper
 ): Promise<void> {
-  const db =
-    k.clients.get(clientId)?.db ?? k.metas.get(clientId)?.lastDbBundle?.serial;
+  const db = (
+    k.clients.get(clientId)?.dbBundle ?? k.metas.get(clientId)?.lastDbBundle
+  )?.serial;
   if (db === undefined) {
     throw new Error(`no local db to tamper for client ${clientId}`);
   }

@@ -26,6 +26,7 @@ import {
   createEngineFromParts,
   createMutationSide,
 } from './client-factory-parts';
+import { createDatabaseTabs } from './database-tabs';
 import { decorateHarnessClient } from './decorate-harness-client';
 import type { DurableCrashPointController } from './durable-crash-points';
 import type { EdgeFaultController } from './edge-faults';
@@ -92,6 +93,7 @@ async function openMemoryDb(
   return {
     raw: db,
     serial: args.storagePressure?.wrap(args.id, serial) ?? serial,
+    tabs: createDatabaseTabs(args.timers),
     tamperTargets: (domain) => tamperTargets(raw, domain),
   };
 }
@@ -133,15 +135,35 @@ function topicParts(args: BuildHarnessClientArgs) {
   };
 }
 
+function openTab(
+  args: BuildHarnessClientArgs,
+  dbBundle: HarnessClientDbBundle
+) {
+  const { id, durableCrashPoints: crashPoints, faults } = args;
+  const { announcing, ...tab } = dbBundle.tabs.open();
+  if (crashPoints?.tracks(id) === true) {
+    const raw = announcing(dbBundle.raw);
+    const db = createSerialSqlClient(crashPoints.wrap(id, raw, dbBundle));
+    return { ...tab, db };
+  }
+  const serial = announcing(dbBundle.serial);
+  const db =
+    crashPoints && faults
+      ? crashPoints.wrap(id, serial, dbBundle, faults)
+      : serial;
+  return { ...tab, db };
+}
+
 async function connectEngine(
   args: BuildHarnessClientArgs,
-  db: SqlClient,
+  { db, onSavedByAnotherTab }: ReturnType<typeof openTab>,
   http: HarnessHttpClient,
   lifecycle: HarnessClientLifecycle
 ) {
   const getEnv = mutationEnvFromArgs(args);
   const engine = await createEngineFromParts({
     db,
+    onSavedByAnotherTab,
     tables: args.tableRegistry,
     mutations: args.mutationRegistry,
     queries: args.queryRegistry,
@@ -196,31 +218,25 @@ export async function buildHarnessClient(
   args: BuildHarnessClientArgs
 ): Promise<HarnessClient> {
   const dbBundle = args.existingDb ?? (await openMemoryDb(args));
-  let db = dbBundle.serial;
-  const crashPoints = args.durableCrashPoints;
-  if (crashPoints?.tracks(args.id) === true) {
-    db = createSerialSqlClient(
-      crashPoints.wrap(args.id, dbBundle.raw, dbBundle)
-    );
-  } else if (crashPoints && args.faults) {
-    db = crashPoints.wrap(args.id, dbBundle.serial, dbBundle, args.faults);
-  }
+  const tab = openTab(args, dbBundle);
   const lifecycle = createControllableLifecycle({
     foreground: true,
     online: true,
   });
   const http = wireHttp(args.http, args.server, args.auth);
-  const { engine, mutationClient } = await connectEngine(
-    args,
-    db,
-    http,
-    lifecycle
-  );
+  let connected: Awaited<ReturnType<typeof connectEngine>>;
+  try {
+    connected = await connectEngine(args, tab, http, lifecycle);
+  } catch (error) {
+    tab.close();
+    throw error;
+  }
+  const { engine, mutationClient } = connected;
   const base = {
     id: args.id,
     actorId: args.actorId,
     deviceId: args.deviceId,
-    db,
+    db: tab.db,
     dbBundle,
     engine,
     lifecycle,
@@ -230,6 +246,7 @@ export async function buildHarnessClient(
     pubsubRemakeCount: args.pubsubRemakeCount,
     subscribedTopics: args.subscribedTopics,
     dispose: async (opts?: { readonly keepDb?: boolean }) => {
+      tab.close();
       http.dispose();
       await engine.disconnect();
       if (opts?.keepDb === true) return;

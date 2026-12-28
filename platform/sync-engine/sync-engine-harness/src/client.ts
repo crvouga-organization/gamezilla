@@ -6,6 +6,7 @@ import type {
   MutateResult,
   Mutation,
 } from '@platform/sync-engine-shared/mutations-types';
+import type { DatabaseTabs } from './database-tabs';
 import type { HarnessHttpClient } from './http-bridge';
 import type { LocalStorageTamper, StorageChange } from './storage-faults';
 
@@ -16,6 +17,7 @@ export type HarnessClientLifecycle = ReturnType<
 export type HarnessClientDbBundle = {
   readonly raw: SqlClient;
   readonly serial: SqlClient;
+  readonly tabs: DatabaseTabs;
   readonly tamperTargets?: (
     domain?: StorageChange
   ) => readonly LocalStorageTamper[];

@@ -29,6 +29,7 @@ import type {
 } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import { recordBestEffortFailure } from './best-effort-failure';
+import type { DatabaseTab } from './database-tabs';
 import type {
   HarnessPushChannels,
   HarnessSessionQuery,
@@ -57,6 +58,7 @@ type HarnessClientLifecycle = {
 
 export type CreateEngineOptionsArgs = {
   readonly db: SqlClient;
+  readonly onSavedByAnotherTab: DatabaseTab['onSavedByAnotherTab'];
   readonly tables: LocalDomainSchema;
   readonly mutations: MutationRegistry;
   readonly queries: QueryRegistry;
@@ -145,6 +147,7 @@ export async function createEngineFromParts(
   const auth = args.authControl;
   return createLocalSyncEngine({
     db: args.db,
+    subscribeExternalDbChanged: args.onSavedByAnotherTab,
     localSchema: args.tables,
     mutationRegistry: args.mutations,
     getMutationEnv: args.getEnv,

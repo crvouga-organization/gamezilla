@@ -29,6 +29,6 @@ export function createSerialSqlClient(inner: SqlClient): SqlClient {
       };
       return serial;
     },
-    transaction: (fn) => enqueue(() => inner.transaction(fn)),
+    transaction: (fn, mode) => enqueue(() => inner.transaction(fn, mode)),
   };
 }

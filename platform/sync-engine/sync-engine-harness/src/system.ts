@@ -331,7 +331,7 @@ export function syncDefinition(
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:
-      'Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. Two servers answer in turn, and each of them numbers what it sends by a counter of its own. The tabs of a browser share one connection to their database, and each of them sends changes and listens for updates; in the app each tab has its own connection, and as a rule only one of them sends and listens.',
+      'Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. Two servers answer in turn, and each of them numbers what it sends by a counter of its own. The tabs of a browser share one connection to their database, hear at once when another tab saved something, and each of them sends changes and listens for updates; in the app each tab has its own connection, the news takes a moment, and as a rule only one of them sends and listens.',
     system: syncSystem(id, parts),
     overlapping: ['write', 'domain', 'server'],
     faults: FAULTS,
