@@ -1,0 +1,4 @@
+{
+  "summary": "After a commit that failed, the web database stayed inside the lost transaction. Later transactions failed, and plain saves reported success inside a transaction that was never committed.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/failed-commit.test.ts"
+}

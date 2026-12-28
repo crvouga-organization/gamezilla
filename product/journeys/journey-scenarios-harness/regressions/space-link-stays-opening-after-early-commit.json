@@ -1,0 +1,41 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "space-link-stays-opening-after-early-commit",
+  "summary": "Joining a space from its link stayed on the opening screen. The local database committed the answer to one query before the merge program for it had finished, so the sync round failed and the link never resolved.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 4004,
+  "failedAt": "399e8a7cbee08d646c17387573721349be77af2f",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "1d71520a5810d220",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "localhost",
+      "seed": 1,
+      "input": {
+        "game": 0,
+        "state": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "startSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 0]
+        }
+      ],
+      "decisions": null
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "A change that the server refused while the app was hidden stayed on the screen after coming back, for up to an hour, because no read was queued to take it back.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/refused-changes-leave-the-screen.test.ts"
+}

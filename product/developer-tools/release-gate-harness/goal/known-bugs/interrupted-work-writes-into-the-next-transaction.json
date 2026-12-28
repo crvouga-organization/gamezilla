@@ -1,0 +1,4 @@
+{
+  "summary": "In the iOS app all transactions shared one object. Background work that a person's change had interrupted went on writing into that change, could commit half of it, and could run twice.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/native-transactions.test.ts"
+}

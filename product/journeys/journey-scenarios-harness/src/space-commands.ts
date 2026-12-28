@@ -18,6 +18,7 @@ import {
   hostingLimitShown,
   readSpaceLink,
   serverKnowsSpace,
+  spaceHostOfflineShown,
 } from '@product/spaces-harness/spaces-ui-reads';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
@@ -28,7 +29,7 @@ import { begun, createBelief } from './belief';
 import type { Device, Member } from './cast';
 import { DEVICES } from './cast';
 import { could, defineChoice, is, perform } from './commands';
-import { carryOut, Refusal } from './errands';
+import { carryOut, goInside, Refusal } from './errands';
 import type { JourneyModel, SpaceFacts } from './journey-model';
 import { devicesOf, isKnownOn, memberHere, visitorOf } from './journey-model';
 import type { JourneyWorld } from './journey-world';
@@ -57,7 +58,7 @@ async function requireInside(
   );
 }
 
-function hosts(
+export function hosts(
   { spaces }: JourneyModel,
   member: Member
 ): readonly SpaceFacts[] {
@@ -81,7 +82,7 @@ function openedSpace(
 ): SpaceFacts {
   const space: SpaceFacts = {
     ...opened,
-    hostDevices: new Set([opened.hostDevice]),
+    openOn: new Set([opened.hostDevice]),
     server: { heardOfIt: false },
     status: createBelief<'open' | 'stopped', 'stop'>('open', () => ['stopped']),
     visitors: new Map(),
@@ -128,14 +129,12 @@ export async function openOwnSpaceOn(
       if (opened.link === null) throw new Error('the space has no link');
     },
     done: () => {
-      const facts = model.devices[device];
       const link = present(opened.link, 'the link of the space');
-      facts.app = 'open';
+      model.devices[device].app = 'open';
       opened.space =
         model.spaces.find((space) => space.link === link) ??
         openedSpace(model, { link, host, hostDevice: device });
-      opened.space.hostDevices.add(device);
-      facts.at = opened.space;
+      goInside(model, device, opened.space);
     },
   });
 }
@@ -166,7 +165,7 @@ const start = defineChoice<[Device]>({
   act: startSpaceOn,
 });
 
-async function spaceReachedServer(
+export async function spaceReachedServer(
   s: ProductHarness,
   world: JourneyWorld,
   space: SpaceFacts
@@ -174,24 +173,6 @@ async function spaceReachedServer(
   if (!space.server.heardOfIt) return false;
   if (!world.slowPhones.has(space.hostDevice)) return true;
   return serverKnowsSpace(s, space.link);
-}
-
-export async function knowsOwnSpaces(
-  s: ProductHarness,
-  world: JourneyWorld,
-  device: Device
-): Promise<boolean> {
-  const member = memberHere(world.model, device);
-  if (member === null) return false;
-  const known = await Promise.all(
-    hosts(world.model, member).map(
-      async (space) =>
-        is(space.status, 'open') &&
-        (device === space.hostDevice ||
-          (await spaceReachedServer(s, world, space)))
-    )
-  );
-  return known.every(Boolean);
 }
 
 const startAnother = defineChoice<[Device]>({
@@ -272,7 +253,7 @@ export async function joinSpaceOn(
     },
     done: () => {
       world.model.devices[device].app = 'open';
-      world.model.devices[device].at = space;
+      goInside(world.model, device, space);
     },
   });
 }
@@ -316,34 +297,55 @@ type Presence = {
   readonly space: SpaceFacts;
 };
 
-function presences(world: JourneyWorld): readonly Presence[] {
+function placed(
+  { model }: JourneyWorld,
+  place: 'at' | 'door'
+): readonly Presence[] {
   return DEVICES.flatMap((device) => {
-    const space = world.model.devices[device].at;
-    const member = memberHere(world.model, device);
+    const space = model.devices[device][place];
+    const member = memberHere(model, device);
     return space === null || member === null ? [] : [{ device, member, space }];
   });
 }
 
+function presences(world: JourneyWorld): readonly Presence[] {
+  return placed(world, 'at');
+}
+
+function insideOrAtTheDoor(world: JourneyWorld): readonly Presence[] {
+  return [...presences(world), ...placed(world, 'door')];
+}
+
 function wayOut(model: JourneyModel, space: SpaceFacts, member: Member): void {
-  for (const device of devicesOf(model, member))
-    if (model.devices[device].at === space) model.devices[device].at = null;
+  for (const device of devicesOf(model, member)) {
+    space.openOn.delete(device);
+    const facts = model.devices[device];
+    if (facts.at === space) facts.at = null;
+    if (facts.door === space) facts.door = null;
+  }
 }
 
 const leave = defineChoice<[Device]>({
   name: 'leaveSpace',
   weight: 2,
   options: (world) =>
-    presences(world)
+    insideOrAtTheDoor(world)
       .filter(({ member, space }) => member !== space.host)
       .map(({ device }): [Device] => [device]),
   act: async (s, world, device) => {
-    const here = presences(world).find((one) => one.device === device);
+    const here = insideOrAtTheDoor(world).find((one) => one.device === device);
     if (here === undefined) return;
     const { member, space } = here;
+    const showsTheWayOut =
+      world.model.devices[device].at === space ||
+      (!isHosting(world, space) && (await spaceHostOfflineShown(s, device)));
     await carryOut(s, {
       device,
       doing: `leaving the space of ${space.host}`,
-      offered: is(space.status, 'open') && is(visitorOf(space, member), 'in'),
+      offered:
+        showsTheWayOut &&
+        is(space.status, 'open') &&
+        is(visitorOf(space, member), 'in'),
       effects: [
         begun(visitorOf(space, member), 'leave'),
         ...gameEndsFor(space, member),
@@ -392,9 +394,10 @@ const stepOut = defineChoice<[Device]>({
   name: 'stepOutOfSpace',
   weight: 3,
   leadsTo: ['returnToSpace', 'startAnotherSpace'],
-  options: (world) => presences(world).map(({ device }): [Device] => [device]),
+  options: (world) =>
+    insideOrAtTheDoor(world).map(({ device }): [Device] => [device]),
   act: async (s, world, device) => {
-    const here = presences(world).find((one) => one.device === device);
+    const here = insideOrAtTheDoor(world).find((one) => one.device === device);
     if (here === undefined) return;
     await carryOut(s, {
       device,
@@ -441,8 +444,7 @@ const stepBack = defineChoice<[Device, number]>({
         await requireInside(s, device, space.link, Handles.spaceActive);
       },
       done: () => {
-        world.model.devices[device].at = space;
-        if (member === space.host) space.hostDevices.add(device);
+        goInside(world.model, device, space);
       },
     });
   },
@@ -458,14 +460,16 @@ const remove = defineChoice<[Device, Device]>({
           member === space.host && !isDisturbed(world, device)
       )
       .flatMap(({ device, space }) =>
-        presences(world)
+        insideOrAtTheDoor(world)
           .filter(
             (other) => other.space === space && other.member !== space.host
           )
           .map((other): [Device, Device] => [device, other.device])
       ),
   act: async (s, world, device, removed) => {
-    const guest = presences(world).find((one) => one.device === removed);
+    const guest = insideOrAtTheDoor(world).find(
+      (one) => one.device === removed
+    );
     if (guest === undefined) return;
     const { member, space } = guest;
     await carryOut(s, {

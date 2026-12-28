@@ -37,7 +37,7 @@ Then(
 );
 
 When(
-  '{actor} presses Back while setting up the game session',
+  '{actor} goes back while setting up the game session',
   (w, actor: string) => w.s.apply(goBackInGame, actor)
 );
 

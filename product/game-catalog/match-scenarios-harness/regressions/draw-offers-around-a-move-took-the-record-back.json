@@ -1,0 +1,114 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "draw-offers-around-a-move-took-the-record-back",
+  "summary": "Two draw offers around a move in a game of four were saved out of order and took the record back behind the move",
+  "invariant": "matched-game.record-keeps-what-the-room-decided",
+  "issue": 3743,
+  "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "747990d754383a7c",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 1365255582,
+      "input": {
+        "begins": "paired",
+        "choices": ["quoridor-four/1d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextDeliveriesConflict",
+          "args": [1]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["ann-laptop", "d5h", 0]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "playMultiplayerMove",
+                "args": ["cat-phone", "h3v", 0]
+              },
+              {
+                "action": "synchronizeLiveMatch",
+                "args": ["bob-phone"]
+              },
+              {
+                "action": "acceptMultiplayerRematch",
+                "args": ["dan-phone"]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["cat-laptop", "d1h", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["ann-phone"]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["bob-laptop", "h1h", 0]
+              },
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["cat-phone"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 1,
+              "index": 1
+            },
+            {
+              "at": 21,
+              "index": 1
+            },
+            {
+              "at": 22,
+              "index": 1
+            },
+            {
+              "at": 56,
+              "index": 2
+            },
+            {
+              "at": 58,
+              "index": 2
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

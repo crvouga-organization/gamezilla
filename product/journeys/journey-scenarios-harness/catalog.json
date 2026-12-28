@@ -739,6 +739,12 @@
       "replays": "faa507e7e4f2b0f7",
       "minimumSteps": 25
     },
+    "second-device-at-the-door-asked-to-leave": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "ce297fbda990ad52",
+      "minimumSteps": 29
+    },
     "sign-in-claim-username-waits-for-handle": {
       "target": "journeys/app",
       "invariant": "app.offered-actions-finish",
@@ -762,6 +768,12 @@
       "invariant": "app.offered-actions-finish",
       "replays": "842a5c62746f308a",
       "minimumSteps": 4
+    },
+    "space-link-stays-opening-after-early-commit": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "6a468d1ef9490d1f",
+      "minimumSteps": 3
     },
     "unblock-after-failed-block-upload": {
       "target": "journeys/people",

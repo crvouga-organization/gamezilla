@@ -19,13 +19,13 @@ import { begun } from './belief';
 import type { Device, Person } from './cast';
 import { DEVICES, PEOPLE } from './cast';
 import type { JourneyCommand } from './commands';
-import { could, defineChoice, perform } from './commands';
+import { could, defineChoice, is, perform } from './commands';
 import { carryOut } from './errands';
 import type { JourneyModel } from './journey-model';
-import { mayBeInside, personOn, tieBetween } from './journey-model';
+import { mayBeInside, memberHere, personOn, tieBetween } from './journey-model';
 import type { JourneyWorld } from './journey-world';
 import { isOnline } from './journey-world';
-import { knowsOwnSpaces, openOwnSpaceOn } from './space-commands';
+import { hosts, openOwnSpaceOn, spaceReachedServer } from './space-commands';
 import type { TieChoice, TieShown } from './tie-rules';
 import { tieShownTo } from './tie-rules';
 
@@ -237,6 +237,24 @@ function mayBeLive({ spaces }: JourneyModel, person: Person): boolean {
   return spaces.some(
     (space) => could(space.status, 'open') && mayBeInside(space, person)
   );
+}
+
+async function knowsOwnSpaces(
+  s: ProductHarness,
+  world: JourneyWorld,
+  device: Device
+): Promise<boolean> {
+  const member = memberHere(world.model, device);
+  if (member === null) return false;
+  const known = await Promise.all(
+    hosts(world.model, member).map(
+      async (space) =>
+        is(space.status, 'open') &&
+        (device === space.hostDevice ||
+          (await spaceReachedServer(s, world, space)))
+    )
+  );
+  return known.every(Boolean);
 }
 
 const play = defineChoice<[Device, Person]>({

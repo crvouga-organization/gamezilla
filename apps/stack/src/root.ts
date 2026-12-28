@@ -9,6 +9,7 @@ import { installLayoutStabilityMonitor } from '@platform/layout-stability-shared
 import type { FreshLandingClick } from './boot';
 import { handleBootImportFailure } from './boot-import-recovery';
 import { armIdleBoot } from './fresh-landing-idle-boot';
+import './page-press';
 
 const layoutStability = installLayoutStabilityMonitor(
   window,

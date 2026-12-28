@@ -1012,11 +1012,23 @@
       "replays": "ae1444f3d6ca5233",
       "minimumSteps": 11
     },
+    "half-cleared-local-copy": {
+      "target": "services/sync",
+      "invariant": null,
+      "replays": "a78f0c88257624a6",
+      "minimumSteps": 2
+    },
     "late-update-brought-an-older-note-back": {
       "target": "services/sync",
       "invariant": "sync.shown-text-never-goes-back",
       "replays": "8edddb3d379d3267",
       "minimumSteps": 7
+    },
+    "refusal-of-another-tab-leaves-the-screen": {
+      "target": "services/sync",
+      "invariant": "sync.devices-recover-by-themselves",
+      "replays": "8ed9f099e827526e",
+      "minimumSteps": 4
     },
     "revoked-device-database-closed": {
       "target": "services/sync",
