@@ -26,7 +26,7 @@ export function detectPlatform(
   return installed ? 'pwa' : 'web';
 }
 
-function activeScreens(document: Document): readonly string[] {
+export function activeScreens(document: Document): readonly string[] {
   try {
     const seen = new Set<string>();
     for (const node of document.querySelectorAll('[data-screen]')) {

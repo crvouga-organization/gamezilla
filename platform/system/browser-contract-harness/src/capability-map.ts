@@ -113,6 +113,7 @@ export const BROWSER_CAPABILITIES: readonly BrowserCapability[] = [
 export const SHARED_PARTS: readonly string[] = [
   `${ADAPTERS}/web-browser-ports.ts`,
   `${ADAPTERS}/maybe-missing.ts`,
+  `${ADAPTERS}/resize-notice.ts`,
 ];
 
 export function casesOf({ proves }: BrowserCapability): readonly string[] {

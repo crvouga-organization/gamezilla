@@ -2,17 +2,43 @@ import type { Clock } from '@platform/clock-shared/types';
 import type { BugReportStorage } from './storage';
 
 const MAX_INCIDENTS = 3;
+const MAX_SCREENS = 8;
+const STARTUP_FAILURE =
+  /^App startup failed\. Reference: (?:[a-f0-9]{7}|unknown)-[a-f0-9]{8}$/;
+const SCRIPT_POSITION = /\/([\w.-]{1,120}\.m?js:\d+:\d+)\)?$/;
+const ERROR_NAME = /^[A-Z][A-Za-z]{2,39}(?:Error|Exception)$/;
+const SCREEN_NAME = /^[a-z]{1,30}(?:-[a-z]{1,30}){0,8}$/;
 const SQLITE_OVERLAP =
   'native SQLite transactions must not overlap on one connection';
 
-function locations(error: Error | undefined): string[] {
+export type CrashOrigin = {
+  readonly where:
+    | 'An uncaught error'
+    | 'An unhandled rejection'
+    | 'A failure the app caught';
+  readonly script?: string | undefined;
+};
+
+function locations(text: string | undefined): string[] {
   const frames: string[] = [];
-  for (const line of (error?.stack ?? '').slice(0, 12000).split('\n')) {
-    const frame = /\/([\w.-]{1,120}\.m?js:\d+:\d+)\)?$/.exec(line)?.[1];
+  for (const line of (text ?? '').slice(0, 12000).split('\n')) {
+    const frame = SCRIPT_POSITION.exec(line)?.[1];
     if (frame) frames.push(frame);
     if (frames.length === 12) break;
   }
   return frames;
+}
+
+function failureWithoutItsWords(
+  reason: unknown,
+  { where }: CrashOrigin
+): string {
+  if (reason === undefined || reason === null)
+    return `${where} with no details`;
+  if (reason instanceof Error) return `${where} with no script position`;
+  if (typeof reason === 'string') return `${where} with only a message`;
+  const kind = Object.prototype.toString.call(reason).slice(8, -1);
+  return `${where} with ${/^[A-Z][A-Za-z]{1,39}$/.test(kind) ? kind : 'something'} instead of an error`;
 }
 
 function classification(error: Error | undefined): string {
@@ -24,7 +50,15 @@ function classification(error: Error | undefined): string {
   if (error instanceof RangeError) return 'RangeError';
   if (error instanceof ReferenceError) return 'ReferenceError';
   if (error instanceof SyntaxError) return 'SyntaxError';
-  return 'Application failure';
+  return error && ERROR_NAME.test(error.name)
+    ? error.name
+    : 'Application failure';
+}
+
+function screenNames(mounted: () => readonly string[]): readonly string[] {
+  return mounted()
+    .filter((name) => SCREEN_NAME.test(name))
+    .slice(0, MAX_SCREENS);
 }
 
 async function incidentId(signature: string): Promise<string> {
@@ -47,6 +81,7 @@ type CrashOptions = {
   readonly clock: Clock;
   readonly build: string;
   readonly platform: string;
+  readonly screens: () => readonly string[];
   readonly flush: () => Promise<void>;
 };
 
@@ -56,9 +91,10 @@ async function queueIncident(
     readonly signature: string;
     readonly createdAt: string;
     readonly evidence: readonly string[];
+    readonly screens: readonly string[];
   }
 ): Promise<void> {
-  const { signature, createdAt, evidence } = incident;
+  const { signature, createdAt, evidence, screens } = incident;
   const id = await incidentId(signature);
   const { storage, build, platform } = options;
   if ((await storage.waitingIds()).some((key) => key.endsWith(id))) return;
@@ -79,7 +115,11 @@ async function queueIncident(
           },
         ],
         details: [
-          { name: 'app', status: 'available', value: { version: build } },
+          {
+            name: 'app',
+            status: 'available',
+            value: { version: build, screens },
+          },
           { name: 'device', status: 'available', value: { platform } },
         ],
       },
@@ -89,36 +129,59 @@ async function queueIncident(
   void options.flush();
 }
 
+function readIncident(reason: unknown, origin: CrashOrigin) {
+  if (typeof reason === 'string' && STARTUP_FAILURE.test(reason))
+    return {
+      title: 'App startup failed',
+      evidence: [reason],
+      cause: undefined,
+    };
+  const error = reason instanceof Error ? reason : undefined;
+  const title = classification(error);
+  const stack = locations(error?.stack);
+  if (stack.length > 0)
+    return {
+      title,
+      evidence: [title, ...stack],
+      cause: error?.name === 'AssertCrashError' ? error.message : stack,
+    };
+  const nameless = [
+    failureWithoutItsWords(reason, origin),
+    ...locations(origin.script),
+  ];
+  return {
+    title,
+    evidence: [title, ...nameless],
+    cause: error?.message ?? nameless,
+  };
+}
+
 export function createCrashReporter(
   options: CrashOptions
-): (reason: unknown) => Promise<void> {
+): (reason: unknown, origin: CrashOrigin) => Promise<void> {
   const seen = new Set<string>();
   let pending = Promise.resolve();
-  return (reason) => {
+  return (reason, origin) => {
     if (seen.size >= MAX_INCIDENTS) return pending;
-    const error = reason instanceof Error ? reason : undefined;
-    const startup =
-      typeof reason === 'string' &&
-      /^App startup failed\. Reference: (?:[a-f0-9]{7}|unknown)-[a-f0-9]{8}$/.test(
-        reason
-      );
-    const title = startup ? 'App startup failed' : classification(error);
-    const frames = locations(error);
-    const evidence = startup ? [reason] : [title, ...frames];
+    const { title, evidence, cause } = readIncident(reason, origin);
     const signature = JSON.stringify([
       options.build,
       options.platform,
       title,
-      error?.name === 'AssertCrashError' || frames.length === 0
-        ? error?.message
-        : frames,
+      cause,
     ]);
     if (seen.has(signature)) return pending;
     seen.add(signature);
     const createdAt = new Date(options.clock.now()).toISOString();
+    const screens = screenNames(options.screens);
     pending = pending
       .then(async () => {
-        await queueIncident(options, { signature, createdAt, evidence });
+        await queueIncident(options, {
+          signature,
+          createdAt,
+          evidence,
+          screens,
+        });
       })
       .catch(() => {
         seen.delete(signature);

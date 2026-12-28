@@ -1,4 +1,5 @@
 import { context, SpanStatusCode, trace } from '@opentelemetry/api';
+import { isResizeNotice } from '@platform/browser-client/resize-notice';
 import { markAppUsable } from '@platform/observability-client/experience-launch';
 import { createScreenTiming } from '@platform/observability-client/experience-rules';
 import { installInteractionTiming } from '@platform/observability-client/interaction-timing';
@@ -251,6 +252,7 @@ export function installBrowserObservabilityBoundaries(args: {
     reportError(entry.error, entry.source);
   }
   const onError = (event: ErrorEvent) => {
+    if (isResizeNotice(event)) return;
     reportError(event.error ?? event.message, 'window.onerror');
   };
   const onUnhandledRejection = (event: PromiseRejectionEvent) => {
