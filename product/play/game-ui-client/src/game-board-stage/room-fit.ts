@@ -47,12 +47,14 @@ function cellHeight(element: HTMLElement): number {
   return exact > 0 ? Math.min(client, Math.floor(exact)) : client;
 }
 
+function exactHeight(part: HTMLElement, zoom: string): number {
+  const exact = zoom === '' && part.getBoundingClientRect().height;
+  return exact || part.offsetHeight;
+}
+
 function boardContentHeight(surface: HTMLElement): number {
-  const offset = surface.offsetHeight;
-  const scroll = surface.scrollHeight;
-  if (scroll > offset) return scroll;
-  if (surface.style.zoom !== '') return offset;
-  return surface.getBoundingClientRect().height || offset;
+  if (surface.scrollHeight > surface.offsetHeight) return surface.scrollHeight;
+  return exactHeight(surface, surface.style.zoom);
 }
 
 function boardDrawing(surface: HTMLElement): HTMLElement | undefined {
@@ -64,9 +66,8 @@ function boardDrawing(surface: HTMLElement): HTMLElement | undefined {
 
 function heightAroundDrawing(surface: HTMLElement, whole: number): number {
   const drawing = boardDrawing(surface);
-  const exact =
-    surface.style.zoom === '' && drawing?.getBoundingClientRect().height;
-  return Math.max(0, whole - (exact || drawing?.offsetHeight || whole));
+  const drawn = drawing ? exactHeight(drawing, surface.style.zoom) : 0;
+  return Math.max(0, whole - (drawn || whole));
 }
 
 function createRoomProbe(
