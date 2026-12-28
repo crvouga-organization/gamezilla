@@ -11,6 +11,8 @@ import {
   DELIVERY_WINDOW,
   IMPAIRMENTS,
   type NetworkWindow,
+  roomFallsQuiet,
+  SLOWEST_DELIVERY_MS,
   watchDelivery,
 } from '@product/game-session-harness/delivery-window';
 import { simulationDeviceRoom } from '@product/game-session-harness/simulation-device-room';
@@ -140,6 +142,7 @@ async function createNetworkPong(session: Session) {
       session.ports.random
     ),
     topic: 'space:pong-network',
+    carryOnAfterMs: SLOWEST_DELIVERY_MS,
   });
   Object.assign(session, { waitForIdle: kit.drain });
   const record: NetworkRecord = {
@@ -336,6 +339,7 @@ export const PONG_NETWORK_TARGET = systemTarget<PongNetwork>({
   }),
   settle: async ({ surface, run }) => {
     await settlePongDelivery(surface);
+    await roomFallsQuiet(surface);
     await run.until(({ views }) => [...views.values()], {
       pred: (views) =>
         views.length === PEERS.length &&
