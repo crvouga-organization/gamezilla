@@ -138,24 +138,22 @@ function FormSaveError(props: {
   );
 }
 
+type FormActionsFooterViewProps = FormActionsFooterProps & {
+  mutation: UseMutationButtonResult;
+  submitMode: 'form' | 'command';
+  /** The form above is not complete yet. On wide layouts the row follows it, so until then it keeps its room without being offered. */
+  withheld?: boolean | undefined;
+};
+
 /** Controlled footer: native forms submit through their owning form event. */
 export function FormActionsFooterView(
-  props: FormActionsFooterProps & {
-    mutation: UseMutationButtonResult;
-    submitMode: 'form' | 'command';
-    /** The form above is not complete yet. On wide layouts the row follows it, so until then it keeps its room without being offered. */
-    withheld?: boolean | undefined;
-  }
+  props: FormActionsFooterViewProps
 ): JSX.Element {
   const mode = useLayoutMode();
   const compact = (): boolean => mode() !== 'wide';
+  const withheld = (): boolean => !compact() && props.withheld === true;
   return (
-    <div
-      class={[
-        'box gap-2',
-        { invisible: !compact() && props.withheld === true },
-      ]}
-    >
+    <div class={['box gap-2', { invisible: withheld() }]}>
       <FormSaveError submit={props.submit} mutation={props.mutation} />
       <div
         class={[

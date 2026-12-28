@@ -70,6 +70,13 @@ function createStatus() {
   };
 }
 
+const storeOfVisitor = () =>
+  new SecureStorageStore({
+    getItem: () => Promise.resolve(VISITOR),
+    setItem: () => Promise.resolve(),
+    deleteItem: () => Promise.resolve(),
+  });
+
 async function openInvitation() {
   const status = createStatus();
   const hostAnswer = Promise.withResolvers<undefined>();
@@ -86,11 +93,7 @@ async function openInvitation() {
     }),
     status: status.port,
   });
-  const store = new SecureStorageStore({
-    getItem: () => Promise.resolve(VISITOR),
-    setItem: () => Promise.resolve(),
-    deleteItem: () => Promise.resolve(),
-  });
+  const store = storeOfVisitor();
   const time = createHarnessClock();
   let invitation: ReturnType<typeof useSpaceInvitation> | undefined;
   function Page() {
