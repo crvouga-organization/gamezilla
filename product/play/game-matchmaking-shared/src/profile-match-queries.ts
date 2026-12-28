@@ -57,6 +57,32 @@ export const matchActivity = defineQuery({
   }),
 });
 
+const headToHeadGame = z.object({
+  gameId: z.string().min(1).nullable(),
+  played: count,
+  won: count,
+  lost: count,
+  drawn: count,
+});
+
+const headToHeadResult = z.object({
+  countedUntil: z.iso.datetime().nullable(),
+  games: z.array(headToHeadGame),
+});
+
+export const headToHead = defineQuery({
+  name: 'headToHead',
+  params: ownParams,
+  sampleParams: { userId: 'player-sample' },
+  sources: ['chess_multiplayer_games', 'game_finished_sessions'],
+  entryChannel: (_params, ctx) => [`user:${ctx.actorId}`],
+  result: headToHeadResult,
+});
+
+export type HeadToHead = z.infer<typeof headToHeadResult>;
+export type HeadToHeadGame = z.infer<typeof headToHeadGame>;
+export type HeadToHeadScore = Omit<HeadToHeadGame, 'gameId'>;
+
 const speed = z.enum(MULTIPLAYER_SPEEDS);
 const speedFilter = z.object({ gameId: z.string().min(1).max(128), speed });
 const gameBoard = board.extend({
@@ -123,4 +149,5 @@ export const PROFILE_MATCH_QUERIES = [
   matchRecord,
   matchActivity,
   matchLeaderboard,
+  headToHead,
 ] as const;

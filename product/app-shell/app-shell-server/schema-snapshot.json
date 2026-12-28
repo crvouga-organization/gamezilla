@@ -1,5 +1,5 @@
 {
-  "release": 50,
+  "release": 51,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -282,6 +282,18 @@
         "responded_at": "timestamp",
         "status": "text",
         "to_user_id": "text"
+      },
+      "game_finished_sessions": {
+        "black_id": "text",
+        "blue_id": "text",
+        "ended_at": "timestamp",
+        "game_id": "text",
+        "outcome": "text",
+        "record": "text",
+        "red_id": "text",
+        "space_id": "text",
+        "white_id": "text",
+        "winners": "text"
       },
       "game_lesson_completions": {
         "game_id": "text",
@@ -650,6 +662,7 @@
       ["friends_reports", "subject_id", "created_at"],
       ["friends_requests", "from_user_id", "status"],
       ["friends_requests", "to_user_id", "status"],
+      ["game_finished_sessions", "space_id"],
       ["permissions_quota_ledger", "owner_id", "quota", "consumed_at"],
       ["population_commands", "user_id"],
       ["population_events", "created_at"],

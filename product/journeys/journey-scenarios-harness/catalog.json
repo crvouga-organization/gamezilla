@@ -52,6 +52,7 @@
         "acceptRequest",
         "answersGetLost",
         "askToBeFriends",
+        "askToPlay",
         "blockPerson",
         "cancelGame",
         "cancelRequest",

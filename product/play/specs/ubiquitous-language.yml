@@ -900,6 +900,8 @@ terms:
     definition: >-
       A game's finished game sessions and matched games, with their
       participants, moves and results, for people allowed to watch them.
+      The people who played a game session together keep it in every space,
+      even after the space they played it in has stopped.
 
   - term: review
     definition: >-

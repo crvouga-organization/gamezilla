@@ -3,19 +3,24 @@ import {
   type RequestReadScope,
   requestReadVersion,
 } from '@platform/sql-client-shared/statement-cache';
-import sql from '@platform/sql-shared/sql';
+import sql, { ident, join, type Sql } from '@platform/sql-shared/sql';
 import {
   wireCount,
   wireInstant,
 } from '@platform/sync-engine-results-shared/result-values';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
-import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import {
+  GAME_SIDES,
+  type TurnGames,
+} from '@platform/turn-game-shared/game-rules';
 import {
   MULTIPLAYER_SESSION_GAMES_LIMIT,
   readSharedUserMultiplayerGames,
 } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import {
+  type HeadToHeadGame,
+  headToHead,
   matchActivity,
   matchLeaderboard,
   matchRecord,
@@ -23,11 +28,13 @@ import {
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import {
   boardOf,
+  type FinishedMatch,
   finishedMatchOf,
   gameBoardsOf,
   matchGameIdOf,
   matchResultFor,
   matchSpeedOf,
+  withGameBetween,
 } from '@product/game-matchmaking-shared/profile-match-standings';
 import {
   type PersonScope,
@@ -281,8 +288,12 @@ function leaderboardRunner(rules: TurnGames) {
   });
 }
 
+type GameOf = (
+  match: Pick<FinishedMatch, 'time_control' | 'fen'>
+) => string | null;
+
 function needsProfileFenFallback(
-  matches: readonly ReturnType<typeof finishedMatchOf>[],
+  matches: readonly FinishedMatch[],
   catalog: MatchControlCatalog
 ): boolean {
   return matches.some(
@@ -290,6 +301,96 @@ function needsProfileFenFallback(
       catalog.offeredGameIdForControl(match.time_control) === null &&
       match.fen.length > 0
   );
+}
+
+async function lazyGameOf(
+  source: LazyMatchRulesSource,
+  matches: readonly FinishedMatch[]
+): Promise<GameOf> {
+  return needsProfileFenFallback(matches, source.catalog)
+    ? matchGameIdOf(await source.loadRules())
+    : (match) => source.catalog.offeredGameIdForControl(match.time_control);
+}
+
+function fromEachSeat(
+  select: (seat: Sql<unknown>) => Sql<unknown>
+): Sql<unknown> {
+  return join(
+    GAME_SIDES.map((side) => select(ident(`${side}_id`))),
+    ' UNION ALL '
+  );
+}
+
+function queryGamesTogether(
+  db: QueryCtx['db'],
+  one: string,
+  other: string
+): Promise<readonly FinishedGameRow[]> {
+  const together = (seat: Sql<unknown>) =>
+    sql`${seat} = ${one} AND ${other} IN (white_id, black_id, red_id, blue_id)`;
+  const inSpaces = fromEachSeat(
+    (seat) => sql`SELECT game_id, ended_at,
+        '' AS fen, NULL AS time_control, NULL AS stand_ins,
+        outcome, winners, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions WHERE ${together(seat)} AND deleted_at IS NULL`
+  );
+  const matched = fromEachSeat(
+    (seat) => sql`SELECT NULL AS game_id, updated_at AS ended_at,
+        fen, time_control, stand_ins,
+        outcome, winners, white_id, black_id, red_id, blue_id
+      FROM chess_multiplayer_games WHERE ${together(seat)} AND ${FINISHED}`
+  );
+  return db.query(sql`${inSpaces} UNION ALL ${matched}`);
+}
+
+function countedUntil(rows: readonly FinishedGameRow[]): string | null {
+  const ends = rows.flatMap((row) =>
+    row['game_id'] === null ? [] : [wireInstant(row['ended_at'])]
+  );
+  return ends.sort().at(-1) ?? null;
+}
+
+const NOTHING_PLAYED = { played: 0, won: 0, lost: 0, drawn: 0 } as const;
+
+function talliedGames(
+  rows: readonly FinishedGameRow[],
+  gameOf: GameOf,
+  one: string,
+  other: string
+): HeadToHeadGame[] {
+  const games = new Map<string | null, HeadToHeadGame>();
+  for (const row of rows) {
+    const match = finishedMatchOf(row);
+    const known = row['game_id'];
+    const gameId = typeof known === 'string' ? known : gameOf(match);
+    const score = games.get(gameId) ?? NOTHING_PLAYED;
+    games.set(gameId, {
+      gameId,
+      ...withGameBetween(score, match, one, other),
+    });
+  }
+  return [...games.values()].sort(
+    (a, b) =>
+      b.played - a.played ||
+      String(a.gameId).localeCompare(String(b.gameId), 'en')
+  );
+}
+
+function headToHeadRunner(
+  gamesOf: (matches: readonly FinishedMatch[]) => Promise<GameOf>
+) {
+  return implementQuery(headToHead, {
+    singleStatement: true,
+    async run({ db, env }, { userId }) {
+      if (userId === env.actorId) return { countedUntil: null, games: [] };
+      const rows = await queryGamesTogether(db, env.actorId, userId);
+      const gameOf = await gamesOf(rows.map(finishedMatchOf));
+      return {
+        countedUntil: countedUntil(rows),
+        games: talliedGames(rows, gameOf, env.actorId, userId),
+      };
+    },
+  });
 }
 
 function lazyActivityRunner(source: LazyMatchRulesSource) {
@@ -302,10 +403,7 @@ function lazyActivityRunner(source: LazyMatchRulesSource) {
         PROFILE_ACTIVITY_LIMIT
       );
       const matches = rows.map(finishedMatchOf);
-      const gameOf = needsProfileFenFallback(matches, source.catalog)
-        ? matchGameIdOf(await source.loadRules())
-        : (match: Pick<ReturnType<typeof finishedMatchOf>, 'time_control'>) =>
-            source.catalog.offeredGameIdForControl(match.time_control);
+      const gameOf = await lazyGameOf(source, matches);
       return {
         recent: rows.map((row, index) => {
           const match = matches[index] ?? finishedMatchOf(row);
@@ -361,6 +459,7 @@ export function profileMatchRunners(rules: TurnGames) {
     matchRecordRunner,
     activityRunner(rules),
     leaderboardRunner(rules),
+    headToHeadRunner(async () => matchGameIdOf(rules)),
   ] as const;
 }
 
@@ -369,5 +468,6 @@ export function lazyProfileMatchRunners(source: LazyMatchRulesSource) {
     matchRecordRunner,
     lazyActivityRunner(source),
     lazyLeaderboardRunner(source),
+    headToHeadRunner((matches) => lazyGameOf(source, matches)),
   ] as const;
 }

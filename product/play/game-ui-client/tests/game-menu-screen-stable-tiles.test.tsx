@@ -8,7 +8,7 @@ import {
   type GameMenuChoice,
   GameMenuScreen,
 } from '@product/game-ui-client/game-menu-screen';
-import { cleanup, fireEvent } from '@solidjs/testing-library';
+import { cleanup, fireEvent, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -235,4 +235,47 @@ test('support tiles keep their height when a neighbour status line fills in', ()
   expect(getByTestId('game-choice-how-to-play').textContent).toContain(
     '1 of 13 lessons complete'
   );
+});
+
+test('the artwork of a choice takes the same room while it is still downloading', async () => {
+  const css = readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/game-menu-screen/game-menu-screen.module.css'
+    ),
+    'utf8'
+  );
+  const sized = [
+    ...css.matchAll(/\.tile > ([^{]+) \{\s*width: var\(--ui-icon-size-/g),
+  ].map((rule) => present(rule[1], 'the artwork a size applies to'));
+  expect(sized).toHaveLength(2);
+  const { getByTestId } = renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <GameMenuScreen
+        screenId="game-home"
+        title="Chess"
+        gameId="chess"
+        choices={[
+          {
+            key: 'statistics',
+            title: 'Statistics',
+            destination: 'statistics',
+            dataSet: { testid: 'game-choice-statistics' },
+            onClick: () => undefined,
+          },
+        ]}
+      />
+    </ThemeProvider>
+  ));
+  const artwork = () =>
+    present(
+      getByTestId('game-choice-statistics').firstElementChild,
+      'the artwork of the choice'
+    );
+  const downloading = artwork();
+  await waitFor(() => expect(artwork()).not.toBe(downloading));
+  for (const artworks of sized)
+    expect(
+      [downloading, artwork()].map((each) => each.matches(artworks))
+    ).toEqual([true, true]);
 });

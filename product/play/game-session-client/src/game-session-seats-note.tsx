@@ -3,7 +3,6 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
-  gameSessionSeatedPeople,
   gameSessionSeatsNote,
   type NoteGameSessionSeats,
   noteGameSessionSeatsMutation,
@@ -11,6 +10,7 @@ import {
 import {
   type GameSessions,
   GameSessionsAttr,
+  gameSessionSeatedPeople,
 } from '@product/game-session-shared/game-session-state';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {

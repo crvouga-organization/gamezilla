@@ -167,6 +167,8 @@ function FriendLiveSpaceJoinFor(props: {
 export function FriendLiveSpaceJoin(props: {
   readonly hostAccountId: string;
   readonly fallback?: JSX.Element;
+  /** Drawn until it is known whether they are in one. */
+  readonly pending?: JSX.Element;
   /** See {@link FriendLiveSpaceJoinView}. */
   readonly prominent?: boolean | undefined;
 }): JSX.Element {
@@ -178,7 +180,7 @@ export function FriendLiveSpaceJoin(props: {
       fallback={
         <Show
           when={!friend.isLoading()}
-          fallback={<Loading scope="operation" />}
+          fallback={props.pending ?? <Loading scope="operation" />}
         >
           {props.fallback}
         </Show>

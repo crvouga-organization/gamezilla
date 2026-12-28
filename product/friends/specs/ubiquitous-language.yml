@@ -267,6 +267,8 @@ terms:
     from: spaces
   - term: open space
     from: spaces
+  - term: ask a friend to play
+    from: spaces
 
   - term: sounds
     from: app-shell

@@ -91,10 +91,17 @@ function openedSpace(
   return space;
 }
 
-export async function startSpaceOn(
+type WayIn = {
+  readonly doing: string;
+  readonly offered: boolean;
+  readonly gesture: () => Promise<void>;
+};
+
+export async function openOwnSpaceOn(
   s: ProductHarness,
   world: JourneyWorld,
-  device: Device
+  device: Device,
+  { doing, offered, gesture }: WayIn
 ): Promise<void> {
   const { model } = world;
   const host = present(memberHere(model, device), `the person on ${device}`);
@@ -104,8 +111,8 @@ export async function startSpaceOn(
   };
   await carryOut(s, {
     device,
-    doing: 'starting a space',
-    offered: true,
+    doing,
+    offered,
     effects: [
       {
         finish: () => {
@@ -116,20 +123,32 @@ export async function startSpaceOn(
       },
     ],
     gesture: async () => {
-      await perform(startSpace, s, device);
+      await gesture();
       opened.link = await readSpaceLink(s, device);
-      if (opened.link === null) throw new Error('the new space has no link');
+      if (opened.link === null) throw new Error('the space has no link');
     },
     done: () => {
       const facts = model.devices[device];
+      const link = present(opened.link, 'the link of the space');
       facts.app = 'open';
-      opened.space = openedSpace(model, {
-        link: present(opened.link, 'the link of a new space'),
-        host,
-        hostDevice: device,
-      });
+      opened.space =
+        model.spaces.find((space) => space.link === link) ??
+        openedSpace(model, { link, host, hostDevice: device });
+      opened.space.hostDevices.add(device);
       facts.at = opened.space;
     },
+  });
+}
+
+export function startSpaceOn(
+  s: ProductHarness,
+  world: JourneyWorld,
+  device: Device
+): Promise<void> {
+  return openOwnSpaceOn(s, world, device, {
+    doing: 'starting a space',
+    offered: true,
+    gesture: () => perform(startSpace, s, device),
   });
 }
 
@@ -155,6 +174,24 @@ async function spaceReachedServer(
   if (!space.server.heardOfIt) return false;
   if (!world.slowPhones.has(space.hostDevice)) return true;
   return serverKnowsSpace(s, space.link);
+}
+
+export async function knowsOwnSpaces(
+  s: ProductHarness,
+  world: JourneyWorld,
+  device: Device
+): Promise<boolean> {
+  const member = memberHere(world.model, device);
+  if (member === null) return false;
+  const known = await Promise.all(
+    hosts(world.model, member).map(
+      async (space) =>
+        is(space.status, 'open') &&
+        (device === space.hostDevice ||
+          (await spaceReachedServer(s, world, space)))
+    )
+  );
+  return known.every(Boolean);
 }
 
 const startAnother = defineChoice<[Device]>({

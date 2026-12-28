@@ -6,6 +6,7 @@ import { useMyId } from '@product/auth-client/use-current-user';
 import { GameListVisit } from '@product/game-ui-client/return-to-game';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
@@ -68,6 +69,9 @@ import type { WeeklyView } from './weekly-standings-view';
 
 const PEOPLE: FramePeople = {
   name: (person) => <UserUsername profileId={person} withAt={false} />,
+  avatar: (person, purpose) => (
+    <UserProfileAvatar profileId={person} purpose={purpose} />
+  ),
 };
 
 type GamePresentationAt = ReturnType<ReturnType<typeof useGamePresentation>>;

@@ -11,6 +11,8 @@ import { SpaceOfferProvider } from '@product/spaces-client/space-offer-context';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
+  HeadToHeadPending,
+  HeadToHeadSection,
   MatchActivityFallback,
   MatchLeaderboardFallback,
 } from './profile-match-fallbacks';
@@ -45,6 +47,12 @@ const GameReference = deferredComponent(
   {
     fallback: () => <MatchActivityFallback />,
   }
+);
+
+const ProfileHeadToHead = deferredComponent(
+  () => import('./profile-head-to-head'),
+  'ProfileHeadToHead',
+  { fallback: () => <HeadToHeadPending /> }
 );
 
 const MultiplayerLinkScreen = deferredComponent(
@@ -108,6 +116,11 @@ function createMatchProfileSlots(loadRules: () => Promise<TurnGames>) {
     ),
     leaderboard: (userId?: string) => (
       <ProfileMatchLeaderboard userId={userId} />
+    ),
+    headToHead: (userId: string, name: () => string) => (
+      <HeadToHeadSection name={name()}>
+        <ProfileHeadToHead userId={userId} />
+      </HeadToHeadSection>
     ),
     gameArt: (gameId: string) => <GameReference gameId={gameId} />,
   };

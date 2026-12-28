@@ -37,3 +37,29 @@ Feature: History and review of every game
       Given Alice has won a game session of another game
       When Alice opens the game's history
       Then Alice sees no victories
+
+  Rule: A finished game stays with the people who played it
+
+    Scenario: A victory outlives the space it was played in
+      Given Alice has won a game session
+      And Alice has stopped the space
+      When Alice opens the game's history in another space
+      Then Alice sees her victory and its participants
+
+    Scenario: A victory can be reviewed after its space has stopped
+      Given Alice has won a game session
+      And Alice has stopped the space
+      When Alice reviews her victory in another space
+      Then Alice sees the board as it was when she won
+
+    Scenario: A person who only watched keeps no game
+      Given Carol watched Alice's victory over Bob
+      And Carol has left the space
+      When Carol opens the game's history in another space
+      Then Carol sees an empty history
+
+    Scenario: A victory shows on the other person's profile from both sides
+      Given Alice has won a game session
+      When Alice and Bob open each other's profile after playing
+      Then Alice sees that she won 1 and Bob won 0 of their games
+      And Bob sees that he won 0 and Alice won 1 of their games

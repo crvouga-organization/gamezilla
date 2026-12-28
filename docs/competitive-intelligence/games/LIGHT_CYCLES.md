@@ -56,7 +56,7 @@ _Nothing recorded._
 | Casual or rated choice | unknown | [partial 2/5](../OURS.md#oursunrated-choice) |  | 0 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 0 |
 | Player-made tournaments | unknown | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 0 |
-| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
+| Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unknown | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 0 |
 | Teaching the rules | unknown | [partial 2/5](../OURS.md#oursrules-teachinglight-cycles) |  | 0 |
 | Lessons | unknown | [present 3/5](../OURS.md#oursstructured-lessonslight-cycles) |  | 0 |

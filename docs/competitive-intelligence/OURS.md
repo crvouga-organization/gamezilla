@@ -814,13 +814,15 @@ Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [so
 
 #### ours.game-history
 
-partial · 3/5
+present · 4/5
 
-Finished matched games are synced to the account in pages of 100 with search and filters by game, clock and result, and each can be opened again. Games with friends and bots are read from the current space only, so they are not in the lasting personal list.
+Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in.
 
-**Why.** Matched history is complete and easy to search, yet games with friends, the core of the product, are the ones that get lost.
+**Why.** One list per game holds matched games and games with friends, with search and review from every row. Solo games against bots still stay behind in their space, and no list covers all ten games at once.
 
-Proof: [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-game-records.ts), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+**Limits.** Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
+
+Proof: [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-game-records.ts), [source](../../product/play/game-session-client/src/use-kept-sessions.ts), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -1864,11 +1866,11 @@ Proof: [source](../../product/play/game-session-shared/src/space-tournament.ts),
 
 present · 4/5
 
-A profile shows the avatar, details, ratings per game and speed, finished matched games, activity and friends. The owner decides per section whether everyone, friends or nobody can see it.
+A profile shows the avatar, details, ratings per game and speed, finished matched games, activity and friends. It also shows the viewer’s own record against that person across all ten games, matched or in a space. A friend’s profile leads with Play: it opens the viewer’s space, started if needed, and puts an invitation in the friend’s inbox. A friend who is already in an open space can be joined instead. The owner decides per section whether everyone, friends or nobody can see it.
 
-**Why.** Ratings and games of ten titles in one place, with clear privacy per section, are better than most multi-game sites.
+**Why.** Ratings, a shared record across ten titles and a direct way to play that person, with clear privacy per section. A person’s own record and match list still leave out games with friends.
 
-Proof: [source](../../product/profile/profile-client/src/social-privacy-screen.tsx), [source](../../product/profile/profile-client/src/social-activity-feed-view.tsx), [source](../../product/profile/profile-shared/src/social-types.ts), [test](../../product/profile/profile-client/tests/social-profile-tabs-view.test.tsx), [test](../../product/play/game-matchmaking-client/tests/profile-match-activity-view.test.tsx), [spec](../../product/play/specs/matched-game-profile.feature), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile)
+Proof: [source](../../product/profile/profile-client/src/social-privacy-screen.tsx), [source](../../product/profile/profile-client/src/social-activity-feed-view.tsx), [source](../../product/profile/profile-shared/src/social-types.ts), [source](../../product/play/game-matchmaking-client/src/profile-head-to-head-view.tsx), [source](../../product/friends/friends-client/src/play-with-friend.tsx), [test](../../product/play/game-matchmaking-client/tests/profile-head-to-head-view.test.tsx), [test](../../product/friends/friends-client/tests/play-with-friend.test.tsx), [test](../../product/profile/profile-client/tests/social-profile-tabs-view.test.tsx), [test](../../product/play/game-matchmaking-client/tests/profile-match-activity-view.test.tsx), [spec](../../product/friends/specs/friend-profile.feature), [spec](../../product/play/specs/matched-game-profile.feature), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile)
 
 #### ours.premove-or-queue.battleship
 
@@ -2906,7 +2908,7 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-table-view.t
 
 absent · 1/5
 
-Turn, reminder and result notices for daily games appear only in the Notifications tab inside the app. An invitation to a space creates no notice at all: the space is only listed in the lobby of the invited person. No push message, email or system notification reaches a person who has closed it.
+Turn, reminder and result notices for daily games appear only in the Notifications tab inside the app. A friend who is added to a space gets a notice there as well; anyone else only finds the space listed in their lobby. No push message, email or system notification reaches a person who has closed it.
 
 **Why.** A daily game depends on the player remembering to look, so games will be lost on time by people who meant to play.
 
