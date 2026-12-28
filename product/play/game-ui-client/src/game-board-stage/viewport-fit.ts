@@ -14,15 +14,53 @@ import {
   createMemo,
   createSignal,
 } from 'solid-js';
-import {
-  compositeScale,
-  createRelaxations,
-  createZoomLimit,
-} from './composite-scale';
+import { compositeScale, createZoomLimit } from '../board-fit/index';
 
 type ElementRef = Accessor<HTMLElement | undefined>;
 
+const SMALLEST_RELAXATION = 0.01;
 const COMPOSITE_SETTLE_PASSES = 6;
+
+function drawnHeight(content: HTMLElement): number {
+  let top = Number.POSITIVE_INFINITY;
+  let bottom = 0;
+  for (const child of content.children) {
+    if (!(child instanceof HTMLElement)) continue;
+    const height = child.offsetHeight;
+    if (height === 0) continue;
+    const y = child.offsetTop;
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y + Math.max(height, child.scrollHeight));
+  }
+  return bottom > top ? bottom - top : content.scrollHeight;
+}
+
+function createRelaxations(content: HTMLElement) {
+  let refused = Number.POSITIVE_INFINITY;
+  let trying: number | null = null;
+  return {
+    roomierScale(width: number, height: number, scale: number): number {
+      trying = null;
+      if (scale === 1) return scale;
+      const drawn = drawnHeight(content);
+      if (drawn >= refused) return scale;
+      const next = compositeScale(width, height, 0, drawn);
+      if (next - scale <= SMALLEST_RELAXATION) return scale;
+      trying = drawn;
+      if (content.querySelector('[data-board-fits="itself"]') !== null)
+        refused = drawn;
+      return next;
+    },
+    overflowed: (): void => {
+      if (trying !== null) refused = trying;
+      trying = null;
+    },
+    forget: (): void => {
+      refused = Number.POSITIVE_INFINITY;
+      trying = null;
+    },
+  };
+}
 
 function pendingRoomUpdate(
   box: HTMLElement,
