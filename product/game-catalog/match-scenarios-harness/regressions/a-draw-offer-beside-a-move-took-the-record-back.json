@@ -1,0 +1,111 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-draw-offer-beside-a-move-took-the-record-back",
+  "summary": "A repeated draw offer that was saved after a move and an answer to the offer took the record back behind the move",
+  "invariant": "matched-game.record-keeps-what-the-room-decided",
+  "issue": 3742,
+  "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "09ed7645a819db73",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 1370032530,
+      "input": {
+        "begins": "paired",
+        "choices": ["quoridor/15+10"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "moveInMatchRoom",
+                "args": ["ann-phone", "f6v", 0]
+              },
+              {
+                "action": "declineMultiplayerDraw",
+                "args": ["bob-laptop"]
+              },
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["bob-phone"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 0,
+              "index": 1
+            },
+            {
+              "at": 1,
+              "index": 1
+            },
+            {
+              "at": 2,
+              "index": 2
+            },
+            {
+              "at": 3,
+              "index": 1
+            },
+            {
+              "at": 10,
+              "index": 2
+            },
+            {
+              "at": 11,
+              "index": 1
+            },
+            {
+              "at": 12,
+              "index": 2
+            },
+            {
+              "at": 13,
+              "index": 2
+            },
+            {
+              "at": 14,
+              "index": 1
+            },
+            {
+              "at": 15,
+              "index": 2
+            },
+            {
+              "at": 16,
+              "index": 2
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
