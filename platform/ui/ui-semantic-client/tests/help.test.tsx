@@ -58,3 +58,28 @@ for (const width of [390, 1280]) {
     }
   });
 }
+
+// regression: hint-cut-off-by-the-box-around-it
+test('the name of a question mark is drawn outside the box that would cut it off', () => {
+  const view = renderWithI18n(() => (
+    <TaskContext viewport={{ width: 1280, height: 800 }}>
+      <section aria-label="Column">
+        <Details purpose="help" title="How it works">
+          <Narrative purpose="body">Shown as a badge.</Narrative>
+        </Details>
+      </section>
+    </TaskContext>
+  ));
+  try {
+    flush();
+    const column = view.getByRole('region', { name: 'Column' });
+    const trigger = view.getByRole('button', { name: 'How it works' });
+    const hint = view.getByRole('tooltip', { hidden: true });
+    expect(column.contains(trigger)).toBe(true);
+    expect(trigger.getAttribute('aria-describedby')).toBe(hint.id);
+    expect(hint.textContent).toBe('How it works');
+    expect(column.contains(hint)).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});

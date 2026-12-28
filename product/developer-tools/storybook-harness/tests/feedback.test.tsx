@@ -398,7 +398,7 @@ describe('Tooltip', () => {
     ));
     const bubble = screen.getByRole('tooltip', { hidden: true });
     expect(bubble).toHaveAttribute('aria-hidden', 'true');
-    const anchor = mustParent(bubble);
+    const anchor = screen.getByRole('group', { name: 'Settings' });
     fireEvent.pointerEnter(anchor);
     fireEvent.mouseEnter(anchor);
     expect(bubble).not.toHaveAttribute('aria-hidden');
@@ -422,18 +422,6 @@ describe('Tooltip', () => {
     expect(bubble).not.toHaveAttribute('aria-hidden');
     fireEvent.focusOut(screen.getByRole('button', { name: '?' }));
     expect(bubble).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  test('pins horizontally via static placement (no JS shift)', () => {
-    renderUi(() => (
-      <Tooltip label="Account menu" placement="bottom-end">
-        <button type="button">me</button>
-      </Tooltip>
-    ));
-    const bubble = screen.getByRole('tooltip', { hidden: true });
-    expect(bubble.className).toMatch(/end/);
-    expect(bubble.className).toMatch(/bottom/);
-    expect(bubble.className).not.toMatch(/center/);
   });
 });
 

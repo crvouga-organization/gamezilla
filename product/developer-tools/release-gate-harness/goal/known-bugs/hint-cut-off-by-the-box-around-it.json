@@ -1,0 +1,4 @@
+{
+  "summary": "The hint of an icon button was drawn inside the box around the button, so a scrolling column cut off the end of \"How it works\" and the choices in a dialog covered the hint beside its title.",
+  "regressionTest": "platform/ui/ui-semantic-client/tests/help.test.tsx"
+}

@@ -1,18 +1,25 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { Tooltip } from '@platform/ui-client/tooltip';
+import { Tooltip, type TooltipPlacement } from '@platform/ui-client/tooltip';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { renderUi } from './render';
 
+const PLACEMENTS: readonly TooltipPlacement[] = [
+  'left',
+  'top-start',
+  'bottom',
+  'bottom-end',
+];
+
 function checkTooltip(input: {
   x: number;
   y: number;
-  placement: 'top-start' | 'bottom-end';
+  placement: TooltipPlacement;
 }) {
   const { x, y, placement } = input;
   const mounted = renderUi(() => (
-    <Tooltip floating placement={placement} label="Attach">
+    <Tooltip placement={placement} label="Attach">
       <button type="button">Attach</button>
     </Tooltip>
   ));
@@ -41,13 +48,13 @@ function checkTooltip(input: {
   }
 }
 
-test('floating tooltip labels stay within the viewport', () => {
+test('tooltip labels stay within the viewport', () => {
   assertProperty(
     'floating-tooltip',
     fc.property(
       fc.integer({ min: 0, max: 1100 }),
       fc.integer({ min: 0, max: 800 }),
-      fc.constantFrom('top-start' as const, 'bottom-end' as const),
+      fc.constantFrom<TooltipPlacement>(...PLACEMENTS),
       (x, y, placement) => {
         checkTooltip({ x, y, placement });
       }
