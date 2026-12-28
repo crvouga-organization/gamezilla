@@ -133,5 +133,20 @@
     "retired": "regression second-tab-was-ignored",
     "reason": "The corpus keeps one active case per fingerprint, and the case tab-could-not-save-after-an-interruption (issue 4002) has the same fingerprint (437ce46323ece0ce) and the same broken contract (browser-database.every-tab-works-again) on browser-database/leader-election, with a harder history: more tabs, a reset, and a transaction that a person interrupts.",
     "evidence": "platform/sql/browser-database-scenarios-harness/regressions/second-tab-was-ignored.json is marked superseded by tab-could-not-save-after-an-interruption. With the defect of the retired case put back (every tab without a shared worker has the same name) the new case fails with the same fingerprint, and it also fails without the fix for issue 4002."
+  },
+  {
+    "retired": "regression draw-offer-survives-reordered-move",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-draw-offer-beside-a-move-took-the-record-back (issue 3742) has the same fingerprint (09ed7645a819db73) and the same broken contract (matched-game.record-keeps-what-the-room-decided), with a harder history: the room has already moved on to the next revision when the older decision is saved.",
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/draw-offer-survives-reordered-move.json is marked superseded by a-draw-offer-beside-a-move-took-the-record-back, which also fails when the record does not follow the room at all, the defect the older case was recorded for. That history still passes when replayed and is still checked by 'a prepared decision never takes the record back behind a later offer in the same room revision' in product/play/game-matchmaking-shared/tests/game-command-prepare-edges.test.ts."
+  },
+  {
+    "retired": "regression prepared-draw-older-than-record-after-room-ended",
+    "reason": "The corpus keeps one active case per fingerprint, and the case draw-offers-around-a-move-took-the-record-back (issue 3743) has the same fingerprint (747990d754383a7c) and the same broken contract (matched-game.record-keeps-what-the-room-decided), with a harder history: a move separates the two draw offers, so the room is a revision ahead when the older decision is saved.",
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/prepared-draw-older-than-record-after-room-ended.json is marked superseded by draw-offers-around-a-move-took-the-record-back. Its history (the room ended the game within the same revision) still passes when replayed. 'a prepared decision never takes the record back behind a result that the room has reached in the same revision' in product/play/game-matchmaking-shared/tests/game-command-prepare-edges.test.ts still checks it and fails when the record follows only a room whose game goes on."
+  },
+  {
+    "retired": "regression a-late-resignation-took-back-a-rematch-offer",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-rematch-offer-was-credited-to-a-delivery (issue 3503) has the same fingerprint (d3e5190ee27a13c7) and the same broken contract (matched-rematch.needs-everybody-and-passes-the-sides-on). Since room decisions are prepared before the save, the older case no longer reaches a late decision: it passes even without the two guards for a finished game in prepare-game-command.ts, while the new case fails without the guard in resolveDecidedRoom.",
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/a-late-resignation-took-back-a-rematch-offer.json is marked superseded by a-rematch-offer-was-credited-to-a-delivery. A decision that is saved after the game has ended is checked by 'a prepared offer that is saved after the game has ended leaves the result and the rematch offer standing' in product/play/game-matchmaking-shared/tests/offer-publishes-after-room-decline.test.ts, which fails without that guard."
   }
 ]
