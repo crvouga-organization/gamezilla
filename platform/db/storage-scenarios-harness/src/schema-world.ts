@@ -199,6 +199,7 @@ export function writeRow(
 
 function reportUse(world: SchemaWorld, version: number, error: unknown): void {
   if (INJECTED.test(codeOf(error))) return;
+  if (!world.ledger.completed.has(version)) return;
   breakSchemaRule(
     world.ledger,
     'live-versions-work',
