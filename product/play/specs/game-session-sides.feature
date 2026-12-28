@@ -48,10 +48,18 @@ Feature: Choose each side of a game session
       When Alice takes the second side
       Then the second side is Alice
 
-    Scenario: The creator cannot take both sides
+    Scenario: The creator who takes the open side leaves her first side open
       Given Alice is setting up a game session
       When Alice takes the second side
-      Then Alice is told a person cannot take both sides
+      Then the second side is Alice
+      And the first side is open
+
+    Scenario: The creator who takes a person's side trades places with them
+      Given Alice is setting up a game session with Bob on the second side
+      And Alice and Bob are ready for the game session
+      When Alice takes the second side
+      Then the first side is Bob and the second side is Alice
+      And neither person is ready for the game session
 
   Rule: Swapping the sides requires people to become ready again
 

@@ -32,7 +32,7 @@ type ChipGroupCommonProps<K extends string> = {
 type ChipGroupSingleProps<K extends string = string> =
   ChipGroupCommonProps<K> & {
     selection?: 'single' | undefined;
-    /** Fit each label and icon first, then share the remaining row space. */
+    /** Share the row between the choices: two keep one row, more may fill a second, where a lone choice takes at most half. */
     inline?: boolean | undefined;
     selected: K;
     onSelect: (key: K) => void;
@@ -70,14 +70,24 @@ function optionDataSet<K extends string>(
   };
 }
 
+const CHIP_FIT = {
+  natural: 'max-w-full',
+  row: 'max-w-full min-w-0 flex-auto self-stretch min-h-11 px-3',
+  rows: 'max-w-1/2 min-w-fit flex-auto self-stretch min-h-11 px-3',
+} as const;
+
 function SingleChips<K extends string>(props: {
   group: ChipGroupSingleProps<K>;
   labelledBy: string | undefined;
 }): JSX.Element {
   const cue = useUiCue();
+  const fit = (): keyof typeof CHIP_FIT => {
+    if (!props.group.inline) return 'natural';
+    return props.group.options.length > 2 ? 'rows' : 'row';
+  };
   return (
     <RadioGroup
-      class={['box flex-row gap-2', { 'flex-wrap': !props.group.inline }]}
+      class={['box flex-row gap-2', { 'flex-wrap': fit() !== 'row' }]}
       aria-label={props.group['aria-label']}
       aria-labelledby={props.labelledBy}
       value={props.group.selected}
@@ -95,19 +105,13 @@ function SingleChips<K extends string>(props: {
         }
       }}
     >
-      <For each={props.group.options}>
+      <For each={props.group.options} keyed={(option) => option.key}>
         {(option) => (
           <Radio
-            value={option.key}
-            disabled={option.disabled === true}
-            class={[
-              CHIP_CLASS,
-              {
-                'flex-auto min-w-0 self-stretch min-h-11 px-3':
-                  props.group.inline,
-              },
-            ]}
-            {...dataAttrs({ component: 'Chip', ...optionDataSet(option) })}
+            value={option().key}
+            disabled={option().disabled === true}
+            class={[CHIP_CLASS, CHIP_FIT[fit()]]}
+            {...dataAttrs({ component: 'Chip', ...optionDataSet(option()) })}
             render={(part, state) => (
               <button
                 {...part}
@@ -118,7 +122,7 @@ function SingleChips<K extends string>(props: {
               />
             )}
           >
-            <ChipFace label={option.label} startIcon={option.icon} />
+            <ChipFace label={option().label} startIcon={option().icon} />
           </Radio>
         )}
       </For>

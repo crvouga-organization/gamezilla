@@ -1,0 +1,4 @@
+{
+  "summary": "Segments and chips were built anew whenever their options were computed again, for example after an answer was chosen, so the pressed answer left the page and the keyboard started over at the top of the screen. Each answer now keeps its element for as long as it is offered.",
+  "regressionTest": "platform/ui/ui-client/tests/choice-keeps-focus.test.tsx"
+}

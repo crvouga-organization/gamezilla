@@ -119,6 +119,70 @@ for (const width of [320, 1280]) {
   });
 }
 
+const CLOCKS = ['Untimed', '3 + 2', '5 min', '10 min', 'Custom'].map(
+  (label) => ({ key: label, label })
+);
+
+for (const width of [320, 1280]) {
+  test(`five short setup choices are all in view at ${width}px`, () => {
+    const changes: string[] = [];
+    const view = renderWithI18n(() => (
+      <TaskContext viewport={{ width, height: 720 }}>
+        <SetupChoice
+          label="Time control"
+          options={CLOCKS}
+          value="5 min"
+          change={(value) => changes.push(value)}
+          dataSet={{ testid: 'time' }}
+        />
+      </TaskContext>
+    ));
+    try {
+      flush();
+      const group = view.getByRole('radiogroup', { name: 'Time control' });
+      expect(view.getByTestId('time').getAttribute('data-value')).toBe('5 min');
+      expect(group.classList.contains('flex-wrap')).toBe(true);
+      expect(view.getAllByRole('radio').map((it) => it.textContent)).toEqual(
+        CLOCKS.map(({ label }) => label)
+      );
+      expect(
+        view.getByRole('radio', { name: '5 min' }).getAttribute('aria-checked')
+      ).toBe('true');
+      view.getByRole('radio', { name: 'Custom' }).click();
+      expect(changes).toEqual(['Custom']);
+    } finally {
+      view.unmount();
+    }
+  });
+}
+
+test('handing a seat to someone takes a press in a list, however few the answers', () => {
+  const view = renderWithI18n(() => (
+    <TaskContext viewport={{ width: 390, height: 844 }}>
+      <SetupChoice
+        purpose="assignment"
+        label="Who plays Black"
+        options={[
+          { key: 'me', label: 'Me' },
+          { key: 'open', label: 'Open seat' },
+        ]}
+        value="open"
+        change={() => {}}
+        dataSet={{ testid: 'holder' }}
+      />
+    </TaskContext>
+  ));
+  try {
+    flush();
+    expect(view.queryByRole('radiogroup')).toBeNull();
+    view.getByTestId('holder').click();
+    flush();
+    expect(view.getAllByRole('option')).toHaveLength(2);
+  } finally {
+    view.unmount();
+  }
+});
+
 for (const count of [2, 3, 7]) {
   for (const complete of [true, false]) {
     test(`setup artwork covers all or none of ${count} choices (complete: ${complete})`, () => {
@@ -146,17 +210,18 @@ for (const count of [2, 3, 7]) {
         const trigger = view.getByTestId('maps');
         const marks = (element: Element) =>
           element.querySelectorAll('[data-choice-art][aria-hidden="true"]');
-        if (count > 2) {
+        const listed = count > 6;
+        if (listed) {
           expect(marks(trigger)).toHaveLength(complete ? 1 : 0);
           trigger.click();
           flush();
         }
-        const items = view.getAllByRole(count === 2 ? 'radio' : 'option');
+        const items = view.getAllByRole(listed ? 'option' : 'radio');
         expect(items).toHaveLength(count);
         for (const item of items) {
           expect(marks(item)).toHaveLength(complete ? 1 : 0);
         }
-        if (count > 2) expect(marks(trigger)).toHaveLength(complete ? 1 : 0);
+        if (listed) expect(marks(trigger)).toHaveLength(complete ? 1 : 0);
       } finally {
         view.unmount();
       }

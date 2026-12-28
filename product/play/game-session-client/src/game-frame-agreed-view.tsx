@@ -15,8 +15,9 @@ import {
   type FrameChoices,
 } from './game-frame-choice';
 import { GameFrameOptions } from './game-frame-options';
-import type { FrameOptions } from './game-frame-view-types';
+import type { FrameOptions, FrameSetupSeat } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
+import { OwnSideChoice } from './own-side-choice';
 
 type Props = FramePlaceProps;
 
@@ -96,9 +97,16 @@ function clockMode(clock: FrameClock, custom: boolean): ClockMode {
   );
 }
 
+function isClockMode(choice: string): boolean {
+  return (
+    choice === 'untimed' ||
+    choice === 'timed' ||
+    CLOCK_PRESETS.some(({ key }) => key === choice)
+  );
+}
+
 function ClockModeSection(props: {
   readonly mode: ClockMode;
-  readonly choices: FrameChoices;
   readonly change: (mode: ClockMode) => void;
 }): JSX.Element {
   return (
@@ -106,7 +114,6 @@ function ClockModeSection(props: {
       label={t`Time control`}
       dataSet={{ testid: 'game-session-time' }}
       value={props.mode}
-      disabled={props.choices.pending() !== null}
       options={[
         { key: 'untimed', label: t`Untimed`, testid: 'game-session-untimed' },
         ...CLOCK_PRESETS.filter((preset) => preset.minutes > 0).map(
@@ -159,35 +166,42 @@ function useClockEditing(props: {
     (Number(minutes()) !== props.clock.minutes ||
       Number(increment()) !== props.clock.increment);
   const [custom, setCustom] = createSignal(false);
-  const mode = () => clockMode(props.clock, custom());
+  const mode = (): ClockMode => {
+    const sent = choices.pending();
+    return sent !== null && isClockMode(sent)
+      ? sent
+      : clockMode(props.clock, custom());
+  };
   const show = (clock: { minutes: number; increment: number }) => {
     setMinutes(String(clock.minutes || 5));
     setIncrement(String(clock.increment));
   };
-  const change = (next: ClockMode): void => {
+  const send = async (next: ClockMode): Promise<void> => {
     const preset = CLOCK_PRESETS.find((each) => each.key === next);
     setCustom(next === 'timed');
     if (preset) show(preset);
     else if (next === 'timed' || !validClock(minutes(), increment()))
       show(props.clock);
     if (next === 'timed' && props.clock.minutes > 0) return;
-    choices.choose(next, () =>
+    await props.onChoose(
       next === 'untimed'
-        ? props.onChoose({ operation: 'untimed' })
-        : props.onChoose({
+        ? { operation: 'untimed' }
+        : {
             operation: 'clock',
             minutes: preset?.minutes ?? 5,
             increment: preset?.increment ?? 0,
-          })
+          }
     );
   };
   const save = (): void => {
     if (!edited()) return;
-    void props.onChoose({
-      operation: 'clock',
+    const clock = {
       minutes: Number(minutes()),
       increment: Number(increment()),
-    });
+    };
+    choices.choose(`save ${clock.minutes}+${clock.increment}`, () =>
+      props.onChoose({ operation: 'clock', ...clock })
+    );
   };
   return {
     minutes,
@@ -196,23 +210,20 @@ function useClockEditing(props: {
     setIncrement,
     choices,
     mode,
-    change,
+    change: (next: ClockMode) => choices.choose(next, () => send(next)),
     save,
   };
 }
 
 function FrameClockSection(props: {
   readonly clock: FrameClock;
+  readonly unlistedSeats: readonly FrameSetupSeat[] | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   const edit = useClockEditing(props);
   return (
     <Section purpose="form" testId="game-session-setup-clock">
-      <ClockModeSection
-        mode={edit.mode()}
-        choices={edit.choices}
-        change={edit.change}
-      />
+      <ClockModeSection mode={edit.mode()} change={edit.change} />
       <Show when={edit.mode() === 'timed'}>
         <ClockTimeFields
           minutes={edit.minutes()}
@@ -223,7 +234,20 @@ function FrameClockSection(props: {
         />
       </Show>
       <Show when={!props.clock.fixedSeats}>
-        <SidesSection choices={edit.choices} onChoose={props.onChoose} />
+        <Show
+          when={props.unlistedSeats}
+          fallback={
+            <SidesSection choices={edit.choices} onChoose={props.onChoose} />
+          }
+        >
+          {(seats) => (
+            <OwnSideChoice
+              seats={seats()}
+              choices={edit.choices}
+              onChoose={props.onChoose}
+            />
+          )}
+        </Show>
       </Show>
     </Section>
   );
@@ -233,6 +257,8 @@ function FrameClockSection(props: {
 export function FrameAgreedSections(props: {
   readonly options: FrameOptions | null;
   readonly excludeOptionId?: string | undefined;
+  /** The seats, where the screen shows no list of them. */
+  readonly unlistedSeats?: readonly FrameSetupSeat[] | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   const groups = (): readonly GameOptionGroup<JSX.Element>[] => {
@@ -245,7 +271,11 @@ export function FrameAgreedSections(props: {
     <>
       <Show when={props.options?.clock}>
         {(clock) => (
-          <FrameClockSection clock={clock()} onChoose={props.onChoose} />
+          <FrameClockSection
+            clock={clock()}
+            unlistedSeats={props.unlistedSeats}
+            onChoose={props.onChoose}
+          />
         )}
       </Show>
       <Show when={groups().length > 0 ? props.options : null}>
