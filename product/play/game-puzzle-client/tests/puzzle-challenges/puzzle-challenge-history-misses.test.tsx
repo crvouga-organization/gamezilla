@@ -23,7 +23,7 @@ async function setup(
 ) {
   const run = mountPuzzleChallenge('alice', storage, mode);
   run.local.answer();
-  await screen.findByText(start[mode]);
+  await screen.findByText(/^Puzzles ready/);
   function move(action: string) {
     run.board().onAction(action);
     flush();

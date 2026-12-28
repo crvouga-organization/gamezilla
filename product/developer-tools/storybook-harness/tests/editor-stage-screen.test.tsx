@@ -158,7 +158,7 @@ describe('EditorStageScreen empty slots and phone', () => {
   test('on a phone nothing is pinned over the stage', () => {
     mount({}, { width: 390, height: 844 });
     expect(
-      document.querySelector('[data-component="EmbeddedScreenFooter"]')
+      document.querySelector('[data-component="ScreenFooter"]')
     ).toBeNull();
     const commands = mustQuery('[data-component="EditorStageCommands"]');
     expect(commands.parentElement?.getAttribute('data-component')).toBe(

@@ -15,11 +15,6 @@ export type PaneProps = {
   grow?: boolean | undefined;
   /** A hairline around the pane. */
   border?: boolean | undefined;
-  /**
-   * Clip the content to the pane. Default `true`; `false` for a chrome strip
-   * whose tooltips hang below it.
-   */
-  clip?: boolean | undefined;
   /** Draw the hairline in the tint color (implies `border`). */
   focused?: boolean | undefined;
   /** A pointer went down inside the pane. */
@@ -49,8 +44,7 @@ function borderClass(pane: PaneProps): string | undefined {
 
 function paneClass(pane: PaneProps): string {
   return spaced([
-    'box',
-    pane.clip === false ? undefined : 'overflow-hidden',
+    'box overflow-hidden',
     pane.grow === false ? undefined : 'flex-1',
     regionClass(pane.card === true ? 'panel' : pane.kind, undefined) ??
       'bg-transparent',
@@ -74,7 +68,6 @@ function paneClass(pane: PaneProps): string {
  * - `grow` (default `true`) shares the parent's room equally with the
  *   sibling panes; `false` keeps the pane at its content size (a chrome
  *   strip above the panes).
- * - `clip={false}` lets a chrome strip's tooltips hang below it.
  * - `radius` rounds a pane that sits in a list of panes (a notebook cell).
  * - `hidden` keeps a background pane mounted (its state, its scroll) while
  *   another one is shown.

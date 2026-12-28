@@ -59,6 +59,7 @@ export const recipes = {
   form: formPlan,
   description: descriptionPlan,
   workflow: formPlan,
+  confirmation: formPlan,
   chapter: { direction: 'vertical', gap: 'lg' },
   heading: headingPlan,
   bar: barPlan,

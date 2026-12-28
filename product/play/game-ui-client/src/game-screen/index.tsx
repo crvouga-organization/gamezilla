@@ -388,7 +388,6 @@ export function BoardMoves(props: MoveMenuProps): JSX.Element {
         trigger={(trigger) => (
           <IconButton
             label={props.history ? t`Game history` : t`Move history`}
-            tooltipFloating
             aria-haspopup={trigger['aria-haspopup']}
             aria-expanded={trigger['aria-expanded']}
             onClick={trigger.onPress}

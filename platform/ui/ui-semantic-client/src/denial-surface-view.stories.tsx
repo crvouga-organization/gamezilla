@@ -43,6 +43,7 @@ const meta = {
           route={task.route + '-task'}
           title={task.title}
           description={task.description}
+          decision={null}
         >
           <Restriction {...args} />
         </Activity>
