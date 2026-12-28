@@ -32,7 +32,8 @@ export async function queueWith(args: readonly string[]) {
 export async function drain(
   db: Awaited<ReturnType<typeof queueWith>>,
   postBatch: (rows: readonly MutationUploadRow[]) => Promise<unknown>,
-  requiresOnline?: (name: string) => Promise<boolean>
+  requiresOnline?: (name: string) => Promise<boolean>,
+  onAnswered?: () => void
 ) {
   const { clock, timers } = createHarnessClock({ startMs: 10_000 });
   const errors: unknown[] = [];
@@ -42,6 +43,7 @@ export async function drain(
     clientId: () => CLIENT,
     postBatch,
     requiresOnline,
+    onAnswered,
     onError: (error) => errors.push(error),
     timers,
     now: clock.now,

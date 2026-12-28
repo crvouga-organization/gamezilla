@@ -160,9 +160,9 @@ function createUploadQueue(
       return retainsLocalRowsOnRejection(registry[name]);
     },
     onRejected: () => readState(stateRef).runtime.wakeAllAndDrain(),
+    onAnswered: () => readState(stateRef).reachability.answered(),
     onCommitted: (ids, requiresRepair) => {
       const state = readState(stateRef);
-      state.reachability.answered();
       state.recovery.acknowledged(ids, requiresRepair);
       state.blobs
         .release(ids)
@@ -234,7 +234,7 @@ function activeScopes(state: LocalEngineState): readonly string[] {
 }
 
 function catchUpAfterOutage(state: LocalEngineState): void {
-  state.recovery.found();
+  if (!state.recovery.found()) startRecovery(state);
   state.runtime.wakeScopes(
     activeScopes(state).filter(
       (scope) => !state.runtime.activity.get(scope).refreshing
