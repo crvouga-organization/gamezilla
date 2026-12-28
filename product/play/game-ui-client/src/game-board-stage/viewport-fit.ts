@@ -79,6 +79,16 @@ function needsReflow(
   );
 }
 
+function roomDiffers(
+  box: HTMLElement,
+  content: HTMLElement,
+  previous: CompositeRoom | undefined
+): boolean {
+  const room = compositeRoom(box, content);
+  if (!room || !previous) return false;
+  return room.width !== previous.width || room.height !== previous.height;
+}
+
 function createTurnGuard() {
   let state: 'none' | 'unchanged' | 'changed' = 'none';
   let queued = false;
@@ -175,9 +185,7 @@ function createCompositeScaler(
     const reflow = reset || needsReflow(previousRoom, room);
     previousRoom = room;
     if (reflow) {
-      relaxations.forget();
-      tallLimit.forget();
-      wideLimit.forget();
+      for (const memory of [relaxations, tallLimit, wideLimit]) memory.forget();
       if (scale !== 1) {
         zoom(1);
         return undefined;
@@ -190,12 +198,7 @@ function createCompositeScaler(
       fit(room);
     return scale;
   };
-  const roomChanged = (): boolean => {
-    const room = compositeRoom(box, content);
-    if (!room || !previousRoom) return false;
-    const { width, height } = previousRoom;
-    return room.width !== width || room.height !== height;
-  };
+  const roomChanged = (): boolean => roomDiffers(box, content, previousRoom);
   return { read, roomChanged, scale: () => scale, clear: () => zoom(1) };
 }
 
