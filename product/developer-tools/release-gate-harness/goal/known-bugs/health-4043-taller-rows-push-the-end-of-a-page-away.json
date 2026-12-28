@@ -1,0 +1,4 @@
+{
+  "summary": "After a jump down a long list the newly drawn rows were painted at an estimated height and measured one frame later, and the scroll correction that followed was cut short until the next event. Whatever stands below the list, such as the puzzle packs other people published, moved while a person was about to press it, so the press missed. New rows are now measured before they are painted, and a correction is completed in the same step in which the page grows.",
+  "regressionTest": "platform/ui/ui-client/tests/virtual-list.test.tsx"
+}

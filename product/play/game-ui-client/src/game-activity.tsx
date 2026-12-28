@@ -191,11 +191,10 @@ export function GameActivity(
         <>
           <Show
             when={
-              (props.activity === 'play' && !props.preparing) ||
-              (props.activity === 'match' &&
-                MATCH_HELP_STAGES.has(props.stage)) ||
               props.activity === 'puzzle' ||
-              props.activity === 'practice'
+              props.activity === 'practice' ||
+              (props.activity === 'play' && !props.preparing) ||
+              (props.activity === 'match' && MATCH_HELP_STAGES.has(props.stage))
             }
           >
             <BoardHelp
@@ -209,6 +208,7 @@ export function GameActivity(
       }
       title={playTitle(props)}
       keepTitle={plan().retain}
+      headingRoom={plan().headingRoom}
       subtitle={
         props.activity === 'practice' ? (
           <Trans>From move {props.startMove} · Game unchanged</Trans>

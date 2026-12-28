@@ -107,7 +107,7 @@ function MetricTile(props: {
     >
       <dt class="text textCaption line-clamp-2">{metric().label}</dt>
       <dd
-        class="text textStat m-0 holdsLines1"
+        class="text textStat holdsLines1 m-0"
         data-testid={metric().valueTestId}
       >
         {metric().value}

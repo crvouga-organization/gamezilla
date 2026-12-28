@@ -212,3 +212,124 @@ test('a focused button survives scrolling until focus leaves its row', () => {
   expect(view.queryByText('row-0')).toBeNull();
   expect(document.activeElement).toBe(next);
 });
+
+function scrollsNoFurtherThanItsContent(element: HTMLElement): void {
+  let top = 0;
+  const content = () => {
+    const list = element.querySelector<HTMLElement>('[role="list"]');
+    return Number.parseFloat(list?.style.height ?? '0') + 100;
+  };
+  Object.defineProperties(element, {
+    clientHeight: { value: 200 },
+    clientWidth: { value: 300 },
+    scrollHeight: { get: content },
+    scrollTop: {
+      get: () => top,
+      set: (to: number) => {
+        top = Math.max(0, Math.min(to, content() - 200));
+      },
+    },
+    scrollTo: {
+      value: (to: ScrollToOptions) => {
+        element.scrollTop = to.top ?? 0;
+      },
+    },
+  });
+}
+
+function renderPageOfRows() {
+  const view = render(() => (
+    <VirtualList
+      ref={scrollsNoFurtherThanItsContent}
+      dataSet={{ testid: 'scroller' }}
+      items={Array.from({ length: 20 }, (_, i) => `row-${i}`)}
+      keyExtractor={(id) => id}
+      renderItem={(id) => id}
+      estimateSize={40}
+      overscan={6}
+      footer="What others published"
+    />
+  ));
+  const scroller = view.getByTestId('scroller');
+  return {
+    scroller,
+    rows: () => view.getAllByRole('listitem'),
+    list: view.getByRole('list'),
+    listHeight: () => view.getByRole('list').style.height,
+    jumpToEnd() {
+      scroller.scrollTop = 1_000_000;
+      scroller.dispatchEvent(new Event('scroll'));
+      flush();
+    },
+    placeOnScreen(text: string) {
+      const { transform } = view.getByText(text).style;
+      const start = Number.parseFloat(transform.slice('translateY('.length));
+      return start - scroller.scrollTop;
+    },
+  };
+}
+
+async function settle(): Promise<void> {
+  await Promise.resolve();
+  flush();
+}
+
+// regression: health-4043-taller-rows-push-the-end-of-a-page-away
+test('rows that turn out taller at the end of a page leave everything on screen where it was', async () => {
+  const { reportHeights, restore } = recordResizeTargets();
+  try {
+    const page = renderPageOfRows();
+    await settle();
+    page.jumpToEnd();
+    await settle();
+    expect(page.scroller.scrollTop).toBe(700);
+    expect(page.placeOnScreen('row-18')).toBe(20);
+
+    reportHeights(new Map(page.rows().map((row) => [row, 60])));
+    flush();
+
+    expect(page.listHeight()).toBe(`${11 * 40 + 9 * 60}px`);
+    expect(page.placeOnScreen('row-18')).toBe(20);
+    expect(page.scroller.scrollTop).toBe(840);
+  } finally {
+    restore();
+  }
+});
+
+function rowsArriveTaller(list: HTMLElement, height: number): void {
+  const append = list.appendChild.bind(list);
+  const insert = list.insertBefore.bind(list);
+  const taller = (node: Node): Node => {
+    if (node instanceof HTMLElement && node.dataset['index'] !== undefined)
+      Object.defineProperty(node, 'offsetHeight', {
+        configurable: true,
+        value: height,
+      });
+    return node;
+  };
+  Object.defineProperties(list, {
+    appendChild: { configurable: true, value: (n: Node) => append(taller(n)) },
+    insertBefore: {
+      configurable: true,
+      value: (n: Node, before: Node | null) => insert(taller(n), before),
+    },
+  });
+}
+
+test('rows a jump brings in count at their real height before a frame is drawn', async () => {
+  const { restore } = recordResizeTargets();
+  try {
+    const page = renderPageOfRows();
+    rowsArriveTaller(page.list, 60);
+    await settle();
+    expect(page.listHeight()).toBe(`${20 * 40}px`);
+
+    page.jumpToEnd();
+    await settle();
+
+    expect(page.listHeight()).toBe(`${11 * 40 + 9 * 60}px`);
+    expect(page.scroller.scrollTop).toBe(11 * 40 + 9 * 60 + 100 - 200);
+  } finally {
+    restore();
+  }
+});

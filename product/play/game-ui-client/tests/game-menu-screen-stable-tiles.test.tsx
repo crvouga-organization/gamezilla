@@ -2,13 +2,16 @@ import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
+import { compileCssModule } from '@platform/bun-test-solid-client/css-module';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { ArtPlaceholder } from '@platform/ui-semantic-client/semantic-identity';
 import {
   type GameMenuChoice,
   GameMenuScreen,
 } from '@product/game-ui-client/game-menu-screen';
 import { cleanup, fireEvent, waitFor } from '@solidjs/testing-library';
+import { render } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -237,45 +240,55 @@ test('support tiles keep their height when a neighbour status line fills in', ()
   );
 });
 
-test('the artwork of a choice takes the same room while it is still downloading', async () => {
-  const css = readFileSync(
-    join(
-      import.meta.dirname,
-      '../src/game-menu-screen/game-menu-screen.module.css'
-    ),
-    'utf8'
+// regression: health-4043-menu-picture-loads-at-another-size
+test('a support picture takes the same small room before and after it has loaded', async () => {
+  const path = join(
+    import.meta.dirname,
+    '../src/game-menu-screen/game-menu-screen.module.css'
   );
-  const sized = [
-    ...css.matchAll(/\.tile > ([^{]+) \{\s*width: var\(--ui-icon-size-/g),
-  ].map((rule) => present(rule[1], 'the artwork a size applies to'));
-  expect(sized).toHaveLength(2);
-  const { getByTestId } = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-      <GameMenuScreen
-        screenId="game-home"
-        title="Chess"
-        gameId="chess"
-        choices={[
-          {
-            key: 'statistics',
-            title: 'Statistics',
-            destination: 'statistics',
-            dataSet: { testid: 'game-choice-statistics' },
-            onClick: () => undefined,
-          },
-        ]}
-      />
-    </ThemeProvider>
-  ));
-  const artwork = () =>
-    present(
-      getByTestId('game-choice-statistics').firstElementChild,
-      'the artwork of the choice'
-    );
-  const downloading = artwork();
-  await waitFor(() => expect(artwork()).not.toBe(downloading));
-  for (const artworks of sized)
-    expect(
-      [downloading, artwork()].map((each) => each.matches(artworks))
-    ).toEqual([true, true]);
+  const style = document.createElement('style');
+  style.textContent = `:root { --ui-icon-size-lg: 24px; } ${compileCssModule(path, readFileSync(path, 'utf8')).css}`;
+  document.head.append(style);
+  try {
+    const { getByTestId } = renderWithI18n(() => (
+      <ThemeProvider fixedLayout={{ width: 390, height: 757 }}>
+        <GameMenuScreen
+          screenId="game-home"
+          title="Chess"
+          gameId="chess"
+          choices={supportChoices(undefined)}
+        />
+      </ThemeProvider>
+    ));
+    const picture = () =>
+      present(
+        getByTestId('game-choice-history').querySelector(
+          ':scope > svg, :scope > img'
+        ),
+        'the picture of the history tile'
+      );
+    const room = (element: Element) => {
+      const { width, height } = getComputedStyle(element);
+      return { width, height };
+    };
+
+    await waitFor(() => {
+      expect(picture().tagName.toLowerCase()).toBe('img');
+    });
+    expect(room(picture())).toEqual({ width: '24px', height: '24px' });
+
+    const tile = present(picture().parentElement, 'the body of the tile');
+    const dispose = render(() => <ArtPlaceholder size="xl" />, tile);
+    try {
+      const waiting = present(
+        tile.querySelector(':scope > svg'),
+        'the picture of the history tile before it has loaded'
+      );
+      expect(room(waiting)).toEqual(room(picture()));
+    } finally {
+      dispose();
+    }
+  } finally {
+    style.remove();
+  }
 });

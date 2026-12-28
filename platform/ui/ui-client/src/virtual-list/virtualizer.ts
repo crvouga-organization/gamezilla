@@ -82,6 +82,18 @@ function includeFocus(index: number | null) {
   };
 }
 
+function measureBeforePaint(
+  instance: Virtualizer<HTMLElement, HTMLDivElement>,
+  element: HTMLDivElement
+): void {
+  instance.measureElement(element);
+  if (!instance.isScrolling) return;
+  const index = instance.indexFromElement(element);
+  if (index < 0 || index >= instance.options.count) return;
+  if (instance.itemSizeCache.has(instance.options.getItemKey(index))) return;
+  instance.resizeItem(index, measureKeptRow(element, undefined, instance));
+}
+
 function useListMeasurements(
   instance: Virtualizer<HTMLElement, HTMLDivElement>,
   active: Accessor<boolean>,
@@ -109,7 +121,7 @@ function useListMeasurements(
   return (element) => {
     if (!element.isConnected) return;
     if (instance.scrollElement === null) pending.add(element);
-    else instance.measureElement(element);
+    else measureBeforePaint(instance, element);
   };
 }
 
@@ -146,7 +158,6 @@ export function createListVirtualizer(
       deriving = true;
       try {
         instance.setOptions(resolved());
-        if (instance.scrollElement !== null) instance._willUpdate();
         return instance.getVirtualItems();
       } finally {
         deriving = false;
@@ -158,6 +169,9 @@ export function createListVirtualizer(
     if (!active()) return previous ?? 0;
     items();
     return instance.getTotalSize();
+  });
+  createEffect(items, () => {
+    if (instance.scrollElement !== null) instance._willUpdate();
   });
   const measureElement = useListMeasurements(instance, active, report);
   return { items, totalSize, focus, measureElement };

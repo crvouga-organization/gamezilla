@@ -1,7 +1,7 @@
 import { deferredModule } from '@platform/async-shared/deferred';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
-import type { IconProps } from '@platform/ui-client/create-icon';
+import { type IconProps, iconEdge } from '@platform/ui-client/create-icon';
 import { PlacedHeading } from '@platform/ui-client/heading';
 import {
   CircleAlertIcon,
@@ -16,7 +16,6 @@ import { GamesArt } from '@platform/ui-client/illustration-nav';
 import { NameText } from '@platform/ui-client/name-text';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import { P, Text, type TextProps } from '@platform/ui-client/text';
-import { iconSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import {
   type Component,
@@ -264,11 +263,17 @@ export function Emblem(
 type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
 type IllustrationComponent = Component<IllustrationProps>;
 
-function IllustrationPlaceholder(props: IllustrationProps): JSX.Element {
-  const edge = (): number =>
-    typeof props.size === 'number' ? props.size : iconSize[props.size ?? 'xl'];
+/** Keeps a picture's room until its module has loaded. Style rules that size the picture size this too. */
+export function ArtPlaceholder(props: IllustrationProps): JSX.Element {
+  const edge = (): number => iconEdge(props.size ?? 'xl');
   return (
-    <svg width={edge()} height={edge()} class="shrink-0" aria-hidden="true" />
+    <svg
+      data-icon-family="artwork"
+      aria-hidden="true"
+      width={edge()}
+      height={edge()}
+      class="shrink-0"
+    />
   );
 }
 
@@ -290,9 +295,7 @@ function deferredArt(
         setLoaded({ component });
       });
     }
-    const Mark = dynamicComponent(
-      () => loaded()?.component ?? IllustrationPlaceholder
-    );
+    const Mark = dynamicComponent(() => loaded()?.component ?? ArtPlaceholder);
     return <Mark {...props} />;
   };
 }

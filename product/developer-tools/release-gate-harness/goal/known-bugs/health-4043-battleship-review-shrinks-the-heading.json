@@ -1,0 +1,4 @@
+{
+  "summary": "On a short phone the heading and the players above a Battleship board shrank from 56 to 44px in the moment the finished game's shot review appeared, so the whole screen moved up. Battleship now uses the short heading for the entire match, before any board is loaded.",
+  "regressionTest": "product/play/game-ui-client/tests/game-stage-layout-stability.test.tsx"
+}
