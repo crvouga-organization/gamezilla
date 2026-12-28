@@ -1,0 +1,4 @@
+{
+  "summary": "A tooltip was drawn inside the panel of its control, so the edge of a scroll area cut it off and the body of a dialog covered it: \"How it works\" lost its last letter beside the game's column and \"Time controls and ratings\" was hidden under the picker. Only callers who asked for it were spared. Every tooltip is now drawn above the app.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/floating-tooltip-place.test.tsx"
+}

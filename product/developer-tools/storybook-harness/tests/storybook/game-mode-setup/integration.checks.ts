@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { verifyStoryScenario } from '../verify-story-scenario';
 
@@ -214,6 +215,45 @@ test('preset help stays attached to the question inside the clock picker', async
   await page.keyboard.press('Escape');
   await expect(help).toHaveCount(0);
   await expect(trigger).toBeFocused();
+});
+
+async function hiddenEdges(label: Locator): Promise<readonly string[]> {
+  return label.evaluate((bubble) => {
+    const { left, top, right, bottom } = bubble.getBoundingClientRect();
+    const middle = [(left + right) / 2, (top + bottom) / 2] as const;
+    const edges = {
+      left: [left + 6, middle[1]],
+      right: [right - 6, middle[1]],
+      top: [middle[0], top + 6],
+      bottom: [middle[0], bottom - 6],
+    } as const;
+    bubble.style.pointerEvents = 'auto';
+    return Object.entries(edges).flatMap(([edge, [x, y]]) =>
+      bubble.contains(document.elementFromPoint(x, y)) ? [] : [edge]
+    );
+  });
+}
+
+test('help labels show whole beside their column and over an open picker', async ({
+  page,
+}) => {
+  await verifyStoryScenario(page, 'screens-matchmaking-home--find-timed', {
+    width: 1440,
+    height: 900,
+    globals: {},
+    suffix: '',
+  });
+  await page.getByTestId('multiplayer-guide').hover();
+  const guide = page.getByRole('tooltip', { name: 'How it works' });
+  await expect(guide).toBeVisible();
+  expect(await hiddenEdges(guide)).toEqual([]);
+  await page.getByTestId('multiplayer-clock-select').click();
+  await page.getByTestId('multiplayer-clock-guide').hover();
+  const clock = page.getByRole('tooltip', {
+    name: 'Time controls and ratings',
+  });
+  await expect(clock).toBeVisible();
+  expect(await hiddenEdges(clock)).toEqual([]);
 });
 
 test('a long guide centers and scrolls on a short screen', async ({ page }) => {
