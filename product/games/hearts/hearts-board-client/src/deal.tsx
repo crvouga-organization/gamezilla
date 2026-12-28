@@ -133,8 +133,12 @@ function MoonChoiceCard(props: {
   );
 }
 
-function dealData(deal: Pick<Deal, 'revision' | 'watching'>) {
-  return { position: deal.revision, watching: deal.watching ? '' : undefined };
+function dealData(
+  deal: Pick<Deal, 'revision' | 'watching'>
+): Record<string, string> {
+  return deal.watching
+    ? { position: deal.revision, watching: '' }
+    : { position: deal.revision };
 }
 
 /** Presents a deal from the viewer's seat, including passing, trick review and play confirmation. */
