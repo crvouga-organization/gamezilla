@@ -738,6 +738,12 @@
       "replays": "faa507e7e4f2b0f7",
       "minimumSteps": 25
     },
+    "second-device-at-the-door-asked-to-leave": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "ce297fbda990ad52",
+      "minimumSteps": 29
+    },
     "sign-in-claim-username-waits-for-handle": {
       "target": "journeys/app",
       "invariant": "app.offered-actions-finish",

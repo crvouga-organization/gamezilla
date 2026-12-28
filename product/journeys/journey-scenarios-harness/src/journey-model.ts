@@ -23,7 +23,7 @@ export type SpaceFacts = {
   readonly link: string;
   readonly host: Member;
   readonly hostDevice: Device;
-  readonly hostDevices: Set<Device>;
+  readonly openOn: Set<Device>;
   readonly server: { heardOfIt: boolean };
   readonly status: Belief<'open' | 'stopped', 'stop'>;
   readonly visitors: Map<Member, Belief<'in' | 'out', 'join' | 'leave'>>;
@@ -35,6 +35,7 @@ type DeviceFacts = {
   readonly earlier: Set<Person>;
   app: 'unopened' | 'open' | 'closed';
   at: SpaceFacts | null;
+  door: SpaceFacts | null;
 };
 
 export type TieFacts = {
@@ -62,6 +63,7 @@ function newDevice(): DeviceFacts {
     earlier: new Set(),
     app: 'unopened',
     at: null,
+    door: null,
   };
 }
 
@@ -134,6 +136,15 @@ export function mayBeInside(
   return (
     member === host || visitors.get(member)?.possible().includes('in') === true
   );
+}
+
+export function goInside(
+  { devices }: JourneyModel,
+  device: Device,
+  space: SpaceFacts
+): void {
+  devices[device].at = space;
+  space.openOn.add(device);
 }
 
 export function holderOf(model: JourneyModel, device: Device): Holder | null {
