@@ -9,6 +9,7 @@ import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
@@ -133,42 +134,53 @@ async function openOfferFixture() {
   return { db, env };
 }
 
-function roomsAfterDecline(actorId: string): RoomServicePort {
+function roomsThatMovedOn(
+  actorId: string,
+  since: Partial<MatchRoomGame>
+): RoomServicePort {
   const offered = roomGame(actorId, { draw_offer_by: actorId });
-  const declined = roomGame(actorId, { draw_offer_by: '' });
+  const now = roomGame(actorId, { draw_offer_by: '', ...since });
   return makeRooms({
     send: async (_topic, _id, payload) => ({
       ok: true,
       state: {
-        [MATCH_GAME_KEY]: MultiplayerGameChanged.is(payload)
-          ? declined
-          : offered,
+        [MATCH_GAME_KEY]: MultiplayerGameChanged.is(payload) ? now : offered,
       },
     }),
-    read: async () => ({ [MATCH_GAME_KEY]: declined }),
+    read: async () => ({ [MATCH_GAME_KEY]: now }),
   });
 }
 
-async function publishedOffers(db: SqlClient): Promise<readonly string[]> {
+async function publishedGames(
+  db: SqlClient
+): Promise<readonly MatchRoomGame[]> {
   const published = await db.query(
     sql<{
       payload: string;
     }>`SELECT payload FROM outbox_events WHERE type = ${MultiplayerGameChanged.type}`
   );
-  return published.map(
-    ({ payload }) =>
-      matchRoomGameSchema.parse(JSON.parse(payload)).draw_offer_by ?? ''
+  return published.map(({ payload }) =>
+    matchRoomGameSchema.parse(JSON.parse(payload))
   );
 }
 
-test('a prepared offer still publishes the offer after the room has already declined it', async () => {
+type SavedGame = Pick<
+  MultiplayerGame,
+  | 'draw_offer_by'
+  | 'outcome'
+  | 'revision'
+  | 'white_rating_diff'
+  | 'black_rating_diff'
+>;
+
+async function savedOffer(since: Partial<MatchRoomGame>) {
   const { db, env } = await openOfferFixture();
   try {
-    const liveEnv = { ...env, rooms: roomsAfterDecline(env.actorId) };
+    const liveEnv = { ...env, rooms: roomsThatMovedOn(env.actorId, since) };
     const args = {
       spaceId: 'space-1',
       gameId: 'game-1',
-      requestId: 'r-offer-then-decline',
+      requestId: 'r-offer-then-moved-on',
     };
     const prepared = await offerMultiplayerDrawMutation.prepare?.(
       { tx: db, env: liveEnv },
@@ -179,13 +191,49 @@ test('a prepared offer still publishes the offer after the room has already decl
       args
     );
     const [row] = await db.query(
-      sql<{
-        draw_offer_by: string | null;
-      }>`SELECT draw_offer_by FROM chess_multiplayer_games WHERE id = ${'game-1'}`
+      sql<SavedGame>`SELECT draw_offer_by, outcome, revision, white_rating_diff, black_rating_diff
+        FROM chess_multiplayer_games WHERE id = ${'game-1'}`
     );
-    expect(row?.draw_offer_by ?? '').toBe('');
-    expect(await publishedOffers(db)).toContain(env.actorId);
+    return { row, published: await publishedGames(db), actorId: env.actorId };
   } finally {
     await db.disconnect();
   }
+}
+
+test('a prepared offer still publishes the offer after the room has already declined it', async () => {
+  const { row, published, actorId } = await savedOffer({});
+  expect(row?.draw_offer_by ?? '').toBe('');
+  expect(published.map((game) => game.draw_offer_by)).toEqual([actorId]);
 });
+
+test.each([
+  { ended: 'by its answer', revision: 1, outcome: 'draw', reason: 'agreement' },
+  { ended: 'by a move', revision: 2, outcome: 'black', reason: 'checkmate' },
+] as const)(
+  'a prepared offer publishes the offer and the rated result after the room has already ended the game $ended',
+  async ({ revision, outcome, reason }) => {
+    const { row, published, actorId } = await savedOffer({
+      revision,
+      outcome,
+      reason,
+    });
+    expect(row).toMatchObject({ outcome, revision });
+    expect(row?.white_rating_diff).toBeNumber();
+    expect(published).toHaveLength(2);
+    expect(published).toContainEqual(
+      expect.objectContaining({
+        outcome: 'ongoing',
+        revision: 1,
+        draw_offer_by: actorId,
+      })
+    );
+    expect(published).toContainEqual(
+      expect.objectContaining({
+        outcome,
+        revision,
+        white_rating_diff: row?.white_rating_diff,
+        black_rating_diff: row?.black_rating_diff,
+      })
+    );
+  }
+);
