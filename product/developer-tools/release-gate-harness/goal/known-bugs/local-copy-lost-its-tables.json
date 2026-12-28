@@ -1,0 +1,4 @@
+{
+  "summary": "When storage failed halfway through clearing this device's copy, the tables were gone but not rebuilt, so every read failed until the app was started again.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/owner-schema.test.ts"
+}
