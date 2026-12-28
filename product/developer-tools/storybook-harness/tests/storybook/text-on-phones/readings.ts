@@ -27,15 +27,13 @@ export function splitWords(places: Element[]): string[] {
 }
 
 export function drawnWords(button: Element): string {
-  return [button, ...button.querySelectorAll('*')]
-    .filter((element) => {
-      let place: Element | null = element;
-      while (place !== null && place !== button) {
-        if (getComputedStyle(place).clipPath !== 'none') return false;
-        place = place.parentElement;
-      }
-      return element.checkVisibility({ checkVisibilityCSS: true });
-    })
+  const inside = [...button.querySelectorAll('*')];
+  const clipped = inside.filter(
+    (element) => getComputedStyle(element).clipPath !== 'none'
+  );
+  return [button, ...inside]
+    .filter((element) => element.checkVisibility({ checkVisibilityCSS: true }))
+    .filter((element) => !clipped.some((place) => place.contains(element)))
     .flatMap((element) => [...element.childNodes])
     .filter((node) => node instanceof Text)
     .map((text) => text.data)

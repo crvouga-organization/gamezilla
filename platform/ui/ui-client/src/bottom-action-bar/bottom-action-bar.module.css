@@ -108,7 +108,7 @@
       container-type: normal;
     }
     & [data-button-label] {
-      padding-inline-end: 1px;
+      padding-inline-end: var(--ui-space-hairline);
       font-size: var(--ui-font-size-xs);
       white-space: normal;
       overflow-wrap: normal;
