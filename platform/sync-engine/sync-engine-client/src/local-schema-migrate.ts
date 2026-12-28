@@ -42,7 +42,8 @@ import {
   SCHEMA_EPOCH,
   VERSION_STRIDE,
 } from './local-schema-version';
-import { invalidateTableColumnsCache } from './merge-upsert';
+import { transactionView } from './merge-batch';
+import { bindTxToDb, invalidateTableColumnsCache } from './merge-upsert';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
 
 export { getLocalSchemaTargetVersion } from './local-schema-version';
@@ -304,4 +305,14 @@ export async function clearLocalCache(
   await markPendingForCacheReplay(db);
   await dropSqliteTables(db, allCacheTableNames(schema), tables);
   await createCurrentSchema(db, schema, tables);
+}
+
+export async function clearLocalCacheAtOnce(
+  db: SqlClient,
+  schema: LocalDomainSchema
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    bindTxToDb(tx, db);
+    await clearLocalCache(transactionView(tx), schema);
+  });
 }

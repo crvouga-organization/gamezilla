@@ -21,6 +21,7 @@ import {
 } from '@platform/sync-engine-client/run-merge-program';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import { setNote } from '@platform/sync-engine-harness/mutations';
+import { createStoragePressureController } from '@platform/sync-engine-harness/storage-pressure';
 import { isWireRecord } from '@platform/sync-engine-harness/wire-record';
 
 function openOffline(db: SqlClient, options: MigrateLocalSchemaOptions = {}) {
@@ -347,4 +348,37 @@ test('signing out withdraws only this device’s uploads before rebuilding the c
   } finally {
     await raw.disconnect();
   }
+});
+
+// regression: local-copy-lost-its-tables
+test('storage that fails at any write of a clear leaves this device’s copy whole', async () => {
+  const clearFailingAt = async (write: number) => {
+    const raw = SqlClientImplBunSqlite.openMemory();
+    const storage = createStoragePressureController();
+    const engine = await openOffline(
+      storage.wrap('device', remote(raw, 'unavailable').db)
+    );
+    try {
+      await raw.run(
+        sql`INSERT INTO notes (id, body) VALUES ('cached', 'kept')`
+      );
+      storage.arm('device', 'tornTxnAfterStatement', write);
+      const outcome = await engine.clearLocalData({ reason: 'cache' }).then(
+        () => 'cleared',
+        () => 'failed'
+      );
+      return { outcome, notes: await notes(raw) };
+    } finally {
+      await engine.disconnect();
+      await raw.disconnect();
+    }
+  };
+  const kept = [{ id: 'cached', body: 'kept' }];
+  let writes = 0;
+  for (let write = 1; write <= 100 && writes === 0; write += 1) {
+    const { outcome, notes: left } = await clearFailingAt(write);
+    expect(left).toEqual(outcome === 'failed' ? kept : []);
+    if (outcome === 'cleared') writes = write;
+  }
+  expect(writes).toBeGreaterThan(exampleLocalSchema.cacheTableNames.length);
 });

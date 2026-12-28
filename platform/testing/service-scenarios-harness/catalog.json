@@ -1012,6 +1012,12 @@
       "replays": "ae1444f3d6ca5233",
       "minimumSteps": 11
     },
+    "half-cleared-local-copy": {
+      "target": "services/sync",
+      "invariant": null,
+      "replays": "a78f0c88257624a6",
+      "minimumSteps": 2
+    },
     "late-update-brought-an-older-note-back": {
       "target": "services/sync",
       "invariant": "sync.shown-text-never-goes-back",
