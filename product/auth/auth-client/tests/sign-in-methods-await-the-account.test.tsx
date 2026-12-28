@@ -36,7 +36,11 @@ type LocalData = {
 };
 
 const ALICE = '5a59aace-737d-4a8b-a4c4-b5ff90ca743e';
-const PRIMARY = { provider: 'better-auth', metadata: {} };
+const JUST_CREATED = { provider: 'better-auth', metadata: {} };
+const PRIMARY = {
+  provider: 'better-auth',
+  metadata: { email: 'alice@example.test' },
+};
 const GOOGLE = {
   provider: 'google',
   metadata: { email: 'alice@example.test', emailVerified: true },
@@ -146,6 +150,8 @@ const shown = () => screen.getByTestId('methods').textContent;
 test('an account that has not arrived on this device yet is still being checked', async () => {
   const device = aliceHasJustSignedIn();
   await waitFor(() => expect(shown()).toBe('checking'));
+  device.now({ accounts: [JUST_CREATED] });
+  expect(shown()).toBe('checking');
   device.now({ accounts: [PRIMARY, GOOGLE] });
   expect(shown()).toBe('connected: google');
 });

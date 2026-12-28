@@ -48,6 +48,13 @@ function toIdentity(row: Row): LinkedIdentity | null {
   };
 }
 
+function saysHowYouSignIn(row: Row): boolean {
+  return (
+    isSignInMethodId(row.provider) ||
+    typeof metadataOf(row.metadata)['email'] === 'string'
+  );
+}
+
 export type LinkedIdentities = {
   readonly identities: Accessor<readonly LinkedIdentity[]>;
   readonly isLoading: Accessor<boolean>;
@@ -78,6 +85,6 @@ export function useLinkedIdentities(): LinkedIdentities {
   return {
     identities,
     isLoading: rows.isLoading,
-    accountArrived: () => rows.rows().length > 0,
+    accountArrived: () => rows.rows().some(saysHowYouSignIn),
   };
 }
