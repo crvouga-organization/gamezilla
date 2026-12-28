@@ -254,11 +254,11 @@ export async function copyPicture(
   }
 }
 
-export type AnnotatorPalette = Readonly<Record<AnnotationInk, string>> & {
+type AnnotatorPalette = Readonly<Record<AnnotationInk, string>> & {
   readonly contrast: string;
 };
 
-export function resolveAnnotatorPalette(view: Window): AnnotatorPalette {
+function resolveAnnotatorPalette(view: Window): AnnotatorPalette {
   const root = view.getComputedStyle(view.document.documentElement);
   const body = view.getComputedStyle(view.document.body);
   const read = (token: string, fallback: string): string =>
@@ -357,7 +357,7 @@ function paintVectorStroke(args: {
   context.restore();
 }
 
-export function renderAnnotationCanvas(args: {
+function renderAnnotationCanvas(args: {
   readonly document: Document;
   readonly canvas: HTMLCanvasElement;
   readonly image: HTMLImageElement;
@@ -376,8 +376,6 @@ export function renderAnnotationCanvas(args: {
     else paintVectorStroke({ context, stroke, size, palette });
   }
 }
-
-export { loadCanvasImage };
 
 export function renderPickerCanvas(
   canvas: HTMLCanvasElement,
@@ -408,7 +406,7 @@ export function renderPickerCanvas(
   for (const pin of pins) draw(pin.subject, red, String(pin.index));
 }
 
-export function exportAnnotatedCanvas(
+function exportAnnotatedCanvas(
   canvas: HTMLCanvasElement,
   quality = 0.86
 ): Promise<ScreenshotFile | null> {

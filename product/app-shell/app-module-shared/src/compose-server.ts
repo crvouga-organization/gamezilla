@@ -55,7 +55,7 @@ export function composeRoomAdmitted(
   };
 }
 
-export function composeRoomEnded(
+function composeRoomEnded(
   servers: readonly SubServer[]
 ): (ctx: RoomGrantsCtx) => Promise<boolean> {
   const subs = flattenSubs(servers, 'composeRoomEnded');

@@ -3,10 +3,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { memoryBudget } from '@platform/os-server/memory-budget';
-import {
-  memoryWorkerCeiling,
-  testConcurrency,
-} from '@platform/os-server/test-concurrency';
+import { memoryWorkerCeiling } from '@platform/os-server/test-concurrency';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 
@@ -34,12 +31,11 @@ function criticalCapacity(
 
 export function workerBudget(
   cpus = availableParallelism(),
-  memory = memoryBudget(),
-  env = process.env
+  memory = memoryBudget()
 ) {
   if (!Number.isSafeInteger(cpus) || cpus < 1)
     throw new Error('Invalid critical worker budget');
-  return testConcurrency(env, Math.min(cpus, memoryWorkerCeiling(memory)));
+  return Math.min(cpus, memoryWorkerCeiling(memory));
 }
 
 function resolveSchedule(

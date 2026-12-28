@@ -1892,7 +1892,10 @@
       "passThroughEnv": ["*"]
     },
     "//#task:verify:coverage": {
-      "dependsOn": ["@product/storybook-harness#storybook:build"],
+      "dependsOn": [
+        "@product/release-gate-harness#generate:brand-artifacts",
+        "@product/storybook-harness#storybook:build"
+      ],
       "cache": false,
       "passThroughEnv": ["*"]
     },

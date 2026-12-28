@@ -85,7 +85,7 @@ type SweepBases = {
 const SCOPE_METADATA_PER_READ = 900;
 const RESULT_SNAPSHOTS_PER_READ = 8;
 
-export async function loadSweepBases(
+async function loadSweepBases(
   db: SqlClient,
   active: readonly ScopeCacheEntry[],
   registry: QueryRegistry | undefined
@@ -174,9 +174,7 @@ function heldKeys(
   };
 }
 
-export async function requestCacheKeys(
-  args: CacheKeyOptions
-): Promise<CacheKeys> {
+async function requestCacheKeys(args: CacheKeyOptions): Promise<CacheKeys> {
   const declared = args.queryRegistry?.[args.entry.spec.name];
   if (declared !== undefined && isResultQuery(declared)) {
     const basis =

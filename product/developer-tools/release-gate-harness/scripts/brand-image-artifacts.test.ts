@@ -103,9 +103,10 @@ test('the tests regenerate the artwork they compare under the current identity',
   expect(tasks['@product/release-gate-harness#test']?.dependsOn).toContain(
     'generate:brand-artifacts'
   );
-  expect(tasks['//#task:test:pbt:random']?.dependsOn).toContain(
-    '@product/release-gate-harness#generate:brand-artifacts'
-  );
+  for (const task of ['//#task:test:pbt:random', '//#task:verify:coverage'])
+    expect(tasks[task]?.dependsOn).toContain(
+      '@product/release-gate-harness#generate:brand-artifacts'
+    );
 });
 
 test('createBrandImageRenderer deduplicates identical image specs with byte-identical output', async () => {
