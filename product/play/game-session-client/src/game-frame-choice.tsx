@@ -15,18 +15,28 @@ export type FrameChoices = {
 
 export function createFrameChoices(accepted?: () => void): FrameChoices {
   const [pending, setPending] = createSignal<string | null>(null);
+  let newest: { readonly id: string } | null = null;
+  let sending: Promise<void> | null = null;
   return {
     pending,
     choose: (id, operation) => {
-      if (pending() !== null) return;
+      if (newest?.id === id) return;
+      const choice = { id };
+      newest = choice;
       setPending(id);
-      void operation().then(
-        () => {
-          setPending(null);
-          accepted?.();
-        },
-        () => setPending(null)
-      );
+      const settle = (arrived: boolean) => {
+        if (newest !== choice) return;
+        newest = null;
+        sending = null;
+        setPending(null);
+        if (arrived) accepted?.();
+      };
+      const send = () =>
+        operation().then(
+          () => settle(true),
+          () => settle(false)
+        );
+      sending = sending === null ? send() : sending.then(send);
     },
   };
 }

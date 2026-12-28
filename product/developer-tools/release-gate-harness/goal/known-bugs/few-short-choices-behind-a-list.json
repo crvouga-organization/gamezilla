@@ -1,0 +1,4 @@
+{
+  "summary": "A setup choice with three or more answers was always a field that opens a list, so three words such as the difficulty of a bot took two presses and hid the other answers. The shared setup choice now counts and measures its answers: up to six that fit two rows of a phone stand on the screen, and only longer sets open a list.",
+  "regressionTest": "platform/ui/ui-semantic-client/tests/semantic-policy.test.ts"
+}
