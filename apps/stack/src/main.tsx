@@ -16,28 +16,30 @@ import {
   type ColdSpacesShellProps,
   coldActionTarget,
   coldFocusTarget,
+  coldSpacesTab,
   deferredModule,
   prepareColdAction,
 } from '@product/app-root-client/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
-import {
-  createServerContact,
-  type ServerContact,
-} from '@product/app-root-client/server-contact';
+import { createServerContact } from '@product/app-root-client/server-contact';
 import { renderApplication } from '@product/ui-shell-client/browser-entry';
-import { AfterReveal, BrowserOpening } from '@product/ui-shell-client/opening';
+import {
+  AfterReveal,
+  BrowserOpening,
+  OpeningHandover,
+} from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onCleanup, Show } from 'solid-js';
 import { createBrowserFramePort } from './browser-frame-port';
 import {
   type ColdRuntimeBridge,
   createColdRuntimeBridge,
-  watchPress,
 } from './cold-runtime-bridge';
 import type {
   BrowserHttpTransport,
   FullBrowserAppProps,
 } from './full-browser-runtime';
+import { pagePress } from './page-press';
 import './polyfill-entry';
 import { replayOnReplacement } from './replay-cold-action';
 
@@ -133,6 +135,7 @@ function replayColdAction(
 
 type FullRuntimeSlot = {
   readonly component: Component<FullBrowserAppProps>;
+  readonly onComplete: () => void;
 };
 
 function dispatchPrefetchNow(): void {
@@ -151,20 +154,32 @@ function dispatchPrefetchNow(): void {
 
 type FullRuntimeArgs = {
   readonly frame: ColdSpacesShellProps['frame'];
-  readonly contact: ServerContact;
   readonly onLoaded: (slot: FullRuntimeSlot) => void;
+  readonly onLeave: () => void;
 };
 
 function inLaterTurn(run: () => void): void {
   wallTimers.setTimeout(run, 0);
 }
 
+function openAtColdTab(intent: ColdSpacesIntent): boolean {
+  if (intent.kind !== 'tab') return false;
+  window.history.pushState(null, '', intent.href);
+  return true;
+}
+
+function pressCold(intent: ColdSpacesIntent): () => void {
+  return replayColdAction(intent, coldActionTarget(intent));
+}
+
 function beginColdIntent(intent: ColdSpacesIntent): () => void {
-  if (intent.kind === 'tab') window.history.pushState(null, '', intent.href);
-  const target = coldActionTarget(intent);
-  return target === undefined
-    ? () => undefined
-    : replayColdAction(intent, target);
+  const act = pressCold(intent);
+  if (intent.kind === 'tab' || window.location.pathname === '/') return act;
+  const goToSpaces = pressCold(coldSpacesTab);
+  return () => {
+    goToSpaces();
+    act();
+  };
 }
 
 function beginColdFocus(): (() => void) | undefined {
@@ -180,51 +195,63 @@ function reportCrash(error: unknown): void {
 function useFullRuntime(
   args: FullRuntimeArgs
 ): ColdRuntimeBridge<ColdSpacesIntent> {
+  const contact = createServerContact();
   let prefetchRequested = false;
-  const press = watchPress(window, inLaterTurn);
   const bridge = createColdRuntimeBridge<
     ColdSpacesIntent,
     typeof import('./full-browser-runtime')
   >({
     load: () => fullRuntime.load(),
     prepare: (mod) =>
-      mod.prepareFullBrowserRuntime(http, args.frame, args.contact.allowed),
+      mod.prepareFullBrowserRuntime(http, args.frame, contact.allowed),
     finishLoading: (mod) => mod.loadAppAhead(),
+    openAt: openAtColdTab,
     beginIntent: beginColdIntent,
     beginFocus: beginColdFocus,
-    pressReleased: press.released,
-    show: (mod) => args.onLoaded({ component: mod.FullBrowserApp }),
+    pressReleased: pagePress.released,
+    show: (mod) =>
+      new Promise((onComplete) => {
+        args.onLoaded({ component: mod.FullBrowserApp, onComplete });
+      }),
     shown: (acted) => {
-      press.stop();
       if (prefetchRequested || acted) dispatchPrefetchNow();
+    },
+    leave: () => {
+      pagePress.stop();
+      args.onLeave();
     },
     later: inLaterTurn,
     onError: reportCrash,
   });
-  const onPrefetchNow = (): void => {
-    prefetchRequested = true;
-    args.contact.allow();
+  const activate = (): void => {
+    contact.allow();
     bridge.activate();
   };
-  const touched = { capture: true, passive: true, once: true };
-  window.addEventListener('app:prefetch-now', onPrefetchNow);
-  document.addEventListener('app:prefetch-now', onPrefetchNow);
-  window.addEventListener('pointerdown', args.contact.allow, touched);
-  window.addEventListener('keydown', args.contact.allow, touched);
+  const onPrefetchNow = (): void => {
+    prefetchRequested = true;
+    activate();
+  };
+  const watching = new AbortController();
+  const { signal } = watching;
+  const touched = { capture: true, passive: true, once: true, signal };
+  window.addEventListener('app:prefetch-now', onPrefetchNow, { signal });
+  document.addEventListener('app:prefetch-now', onPrefetchNow, { signal });
+  window.addEventListener('pointerdown', contact.allow, touched);
+  window.addEventListener('keydown', contact.allow, touched);
   return {
-    prepareAhead: bridge.prepareAhead,
-    activate: bridge.activate,
+    prepareAhead: () => {
+      document.dispatchEvent(new Event('app:warm-local-database'));
+      bridge.prepareAhead();
+    },
+    activate,
     setIntent: (intent) => {
-      args.contact.allow();
+      contact.allow();
       bridge.setIntent(intent);
     },
     dispose: () => {
-      press.stop();
+      pagePress.stop();
       bridge.dispose();
-      window.removeEventListener('app:prefetch-now', onPrefetchNow);
-      document.removeEventListener('app:prefetch-now', onPrefetchNow);
-      window.removeEventListener('pointerdown', args.contact.allow, true);
-      window.removeEventListener('keydown', args.contact.allow, true);
+      watching.abort();
     },
   };
 }
@@ -235,31 +262,25 @@ function handleColdUsable(): void {
 }
 
 function AppBoot(props: {
+  readonly root: HTMLElement;
   readonly onDisposeAgent: () => void;
   readonly frame: ColdSpacesShellProps['frame'];
 }): JSX.Element {
   const coldEntry =
     window.location.pathname === '/' && !hasAnyPriorLocalDatabase();
+  const [firstScreen, setFirstScreen] = createSignal(coldEntry);
   const [full, setFull] = createSignal<FullRuntimeSlot | null>(null);
-  const contact = createServerContact();
+  props.root.toggleAttribute('data-opening-behind', coldEntry);
   const bridge = useFullRuntime({
     frame: props.frame,
-    contact,
-    onLoaded: (slot) => setFull(slot),
+    onLoaded: setFull,
+    onLeave: () => {
+      props.root.removeAttribute('data-opening-behind');
+      setFirstScreen(false);
+    },
   });
-  const prepareAhead = (): void => {
-    document.dispatchEvent(new Event('app:warm-local-database'));
-    bridge.prepareAhead();
-  };
-  const startUntouched = (): void => {
-    contact.allow();
-    bridge.activate();
-  };
-  if (!coldEntry) {
-    contact.allow();
-    bridge.activate();
-  }
-  onCleanup(() => bridge.dispose());
+  if (!coldEntry) bridge.activate();
+  onCleanup(bridge.dispose);
 
   return (
     <>
@@ -267,27 +288,29 @@ function AppBoot(props: {
         <AfterFirstScreenShown
           timers={wallTimers}
           frame={props.frame}
-          onDue={prepareAhead}
+          onDue={bridge.prepareAhead}
         />
-        <AfterFirstScreenIdle timers={wallTimers} onDue={startUntouched} />
+        <AfterFirstScreenIdle timers={wallTimers} onDue={bridge.activate} />
       </Show>
-      <Show
-        when={full()}
-        keyed
-        fallback={
-          coldEntry ? (
-            <ColdSpacesShell
-              clock={wallClock}
-              timers={wallTimers}
-              frame={props.frame}
-              onUsable={handleColdUsable}
-              onIntent={bridge.setIntent}
-            />
-          ) : null
-        }
-      >
-        {(loaded) => (
-          <loaded.component http={http} onDisposeAgent={props.onDisposeAgent} />
+      <Show when={firstScreen()}>
+        <ColdSpacesShell
+          clock={wallClock}
+          timers={wallTimers}
+          frame={props.frame}
+          onUsable={handleColdUsable}
+          onIntent={bridge.setIntent}
+        />
+      </Show>
+      <Show when={full()} keyed>
+        {(slot) => (
+          <OpeningHandover
+            behind={coldEntry}
+            timers={wallTimers}
+            frames={props.frame}
+            onComplete={slot.onComplete}
+          >
+            <slot.component http={http} onDisposeAgent={props.onDisposeAgent} />
+          </OpeningHandover>
         )}
       </Show>
     </>
@@ -305,13 +328,22 @@ function renderAppBoot(container: HTMLElement): void {
   });
   const dispose = renderApplication(
     () => (
-      <BrowserOpening root={container} timers={wallTimers} frames={frames}>
+      <BrowserOpening
+        root={container}
+        timers={wallTimers}
+        frames={frames}
+        pressReleased={pagePress.released}
+      >
         <AfterReveal
           timers={wallTimers}
           delayMs={POST_REVEAL_IDLE_MS}
           onDue={uiAgent.flush}
         />
-        <AppBoot onDisposeAgent={uiAgent.dispose} frame={frames} />
+        <AppBoot
+          root={container}
+          onDisposeAgent={uiAgent.dispose}
+          frame={frames}
+        />
       </BrowserOpening>
     ),
     container,
