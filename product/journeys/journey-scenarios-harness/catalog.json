@@ -762,6 +762,12 @@
       "replays": "842a5c62746f308a",
       "minimumSteps": 4
     },
+    "space-link-stays-opening-after-early-commit": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "6a468d1ef9490d1f",
+      "minimumSteps": 3
+    },
     "unblock-after-failed-block-upload": {
       "target": "journeys/people",
       "invariant": "app.offered-actions-finish",
