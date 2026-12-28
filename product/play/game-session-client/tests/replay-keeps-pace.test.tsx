@@ -34,11 +34,11 @@ test('a playing replay moves on while the space keeps updating', () => {
   fireEvent.click(screen.getByTestId('game-history-review-play'));
   flush();
   const shown: number[] = [];
-  for (let second = 1; second <= 4; second++) {
-    time.clock.advance(1_000);
+  for (let updates = 0; updates < 6; updates++) {
+    time.clock.advance(600);
     update({ readOnly: false });
     flush();
     shown.push(ply());
   }
-  expect(shown).toEqual([0, 1, 2, 3]);
+  expect(shown).toEqual([0, 1, 1, 2, 2, 3]);
 });
