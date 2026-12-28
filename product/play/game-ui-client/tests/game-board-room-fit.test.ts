@@ -382,7 +382,11 @@ test('a proportional board fit probes layout at most twice and does not re-probe
   }
 });
 
-function mountLessonBoard(around: (width: number) => number): {
+function mountMeasuredBoard(board: {
+  readonly room: number;
+  readonly drawing: (width: number) => number;
+  readonly around: (width: number) => number;
+}): {
   readonly limit: () => number | undefined;
   readonly tried: readonly number[];
   readonly remove: () => void;
@@ -403,11 +407,11 @@ function mountLessonBoard(around: (width: number) => number): {
     }
     setProperty(name, value, priority);
   };
-  const drawn = () => 2.35 + 0.8567 * width;
-  const whole = () => drawn() + around(width);
+  const drawn = () => board.drawing(width);
+  const whole = () => drawn() + board.around(width);
   Object.defineProperties(box, {
     clientWidth: { value: 390 },
-    clientHeight: { value: 279 },
+    clientHeight: { value: board.room },
   });
   for (const [element, height] of [
     [drawing, drawn],
@@ -448,7 +452,11 @@ test('only the board makes room for the buttons above and below it', () => {
       tried: [221, 159],
     },
   ]) {
-    const lesson = mountLessonBoard(around);
+    const lesson = mountMeasuredBoard({
+      room: 279,
+      drawing: (width) => 2.35 + 0.8567 * width,
+      around,
+    });
     try {
       const WindowEvent = eventConstructor(window);
       flush();
@@ -458,6 +466,35 @@ test('only the board makes room for the buttons above and below it', () => {
       expect(lesson.tried.slice(0, 2)).toEqual(tried);
     } finally {
       lesson.remove();
+    }
+  }
+});
+
+test('a board that fits keeps its width when its room is measured again', () => {
+  for (const { full, fitted, height } of [
+    { full: 414, fitted: 324, height: 341 },
+    { full: 460, fitted: 291, height: 330 },
+  ]) {
+    const heightAt = (width: number) => {
+      if (width === 390) return full;
+      return width <= fitted ? height : 350;
+    };
+    const board = mountMeasuredBoard({
+      room: 344,
+      drawing: heightAt,
+      around: () => 0,
+    });
+    try {
+      const WindowEvent = eventConstructor(window);
+      for (let measured = 0; measured < 3; measured++) {
+        flush();
+        window.dispatchEvent(new WindowEvent('resize'));
+        flush();
+        expect(board.limit()).toBe(fitted);
+      }
+      expect(board.tried).toEqual([fitted]);
+    } finally {
+      board.remove();
     }
   }
 });

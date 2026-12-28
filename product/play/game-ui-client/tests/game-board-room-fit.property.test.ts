@@ -102,7 +102,7 @@ describe('boardRoomFit', () => {
   });
 });
 
-test('a board with fixed edges and rows around it settles in two tries, at most a pixel under its widest', () => {
+test('a board that is at most half fixed edges settles in two tries, whatever is around it, at most a pixel under its widest', () => {
   const board = fc.record({
     width: fc.integer({ min: 240, max: 1200 }),
     share: fc.double({ min: 0.35, max: 0.99, noNaN: true }),
@@ -118,6 +118,7 @@ test('a board with fixed edges and rows around it settles in two tries, at most 
       const height = Math.floor(fixed + slope * width * share);
       const widest = Math.floor((height - fixed) / slope);
       fc.pre(widest >= 1 && boardHeight > height + FILLED_WITHIN);
+      fc.pre(edge <= slope * widest);
       const fitted = createBoardRoomFitter()(
         {
           width,
