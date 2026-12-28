@@ -57,7 +57,7 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
     live.handle.onmessage = null;
     live.handle.onerror = null;
     live.handle.terminate();
-    live.rpc.abortAll(new Error('SQLite worker terminated'));
+    live.rpc.end(new Error('SQLite worker terminated'));
   }
 
   private assertGeneration(generation: number): void {

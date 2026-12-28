@@ -222,7 +222,8 @@ class LeaderTransportImpl implements WebSqlTransport {
     payload: RpcRequest<O>['payload']
   ): Promise<unknown> {
     assert.nonEmptyString(op, 'leader RPC operation must be non-empty');
-    if (this.pageReleased) throw new Error('SQLite page released');
+    if (this.pageReleased || this.joining === null)
+      throw new Error('SQLite page released');
     const { dbName, tabId, timers } = this.args;
     const id = this.nextId();
     const message = { id, dbName, op, payload, origin: tabId };
