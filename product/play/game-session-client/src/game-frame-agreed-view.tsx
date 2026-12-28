@@ -15,8 +15,9 @@ import {
   type FrameChoices,
 } from './game-frame-choice';
 import { GameFrameOptions } from './game-frame-options';
-import type { FrameOptions } from './game-frame-view-types';
+import type { FrameOptions, FrameSetupSeat } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
+import { OwnSideChoice } from './own-side-choice';
 
 type Props = FramePlaceProps;
 
@@ -203,6 +204,7 @@ function useClockEditing(props: {
 
 function FrameClockSection(props: {
   readonly clock: FrameClock;
+  readonly unlistedSeats: readonly FrameSetupSeat[] | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   const edit = useClockEditing(props);
@@ -223,7 +225,20 @@ function FrameClockSection(props: {
         />
       </Show>
       <Show when={!props.clock.fixedSeats}>
-        <SidesSection choices={edit.choices} onChoose={props.onChoose} />
+        <Show
+          when={props.unlistedSeats}
+          fallback={
+            <SidesSection choices={edit.choices} onChoose={props.onChoose} />
+          }
+        >
+          {(seats) => (
+            <OwnSideChoice
+              seats={seats()}
+              choices={edit.choices}
+              onChoose={props.onChoose}
+            />
+          )}
+        </Show>
       </Show>
     </Section>
   );
@@ -233,6 +248,8 @@ function FrameClockSection(props: {
 export function FrameAgreedSections(props: {
   readonly options: FrameOptions | null;
   readonly excludeOptionId?: string | undefined;
+  /** The seats, where the screen shows no list of them. */
+  readonly unlistedSeats?: readonly FrameSetupSeat[] | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   const groups = (): readonly GameOptionGroup<JSX.Element>[] => {
@@ -245,7 +262,11 @@ export function FrameAgreedSections(props: {
     <>
       <Show when={props.options?.clock}>
         {(clock) => (
-          <FrameClockSection clock={clock()} onChoose={props.onChoose} />
+          <FrameClockSection
+            clock={clock()}
+            unlistedSeats={props.unlistedSeats}
+            onChoose={props.onChoose}
+          />
         )}
       </Show>
       <Show when={groups().length > 0 ? props.options : null}>
