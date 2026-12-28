@@ -4,6 +4,7 @@ import { retouchNotes } from '@platform/sync-engine-harness/hardening-fixtures';
 import { setFolder, setNote } from '@platform/sync-engine-harness/mutations';
 import { liveFolders, liveNotes } from '@platform/sync-engine-harness/reads';
 import { SETTLE_MS } from './note-writes';
+import type { SyncWorld } from './world';
 import { app, ensureDevice, Given, Then, When } from './world';
 
 const pad = (i: number): string => String(i).padStart(3, '0');
@@ -77,16 +78,30 @@ Given(
   }
 );
 
+async function changeAll(
+  w: SyncWorld,
+  actor: string,
+  count: number,
+  body: string
+) {
+  const id = await ensureDevice(w, app(actor));
+  await w.s.apply(syncCommands.domain, {
+    clientId: id,
+    mutation: retouchNotes.name,
+    args: { ids: noteIds(count), body },
+  });
+}
+
+Given(
+  '{actor} has changed all {int} notes at once to say {string}',
+  (w, actor: string, count: number, body: string) =>
+    changeAll(w, actor, count, body)
+);
+
 When(
   '{actor} changes all {int} notes at once to say {string}',
-  async (w, actor: string, count: number, body: string) => {
-    const id = await ensureDevice(w, app(actor));
-    await w.s.apply(syncCommands.domain, {
-      clientId: id,
-      mutation: retouchNotes.name,
-      args: { ids: noteIds(count), body },
-    });
-  }
+  (w, actor: string, count: number, body: string) =>
+    changeAll(w, actor, count, body)
 );
 
 Then(
