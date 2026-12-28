@@ -1,5 +1,6 @@
 import sql from '@platform/sql-shared/sql';
 import { Handles } from '@product/test-ids-shared/handles';
+import { partition } from '@product/test-world-harness/actions';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { caps } from '@product/test-world-harness/observations';
 import { HARNESS_ROOM_HOST_ID } from '@product/test-world-harness/server-nodes';
@@ -48,6 +49,15 @@ export const restoreRoomConnection = scenarioAction({
   enabled: (s) => caps(s).includes('partition'),
   act: (s, actorId: string) => {
     s.harness.heal(HARNESS_ROOM_HOST_ID, actorId);
+  },
+});
+
+export const holdSpaceAnswers = scenarioAction({
+  name: 'holdSpaceAnswers',
+  enabled: (s) => caps(s).includes('partition'),
+  act: async (s, actorId: string) => {
+    await Promise.resolve(partition.act(s, `${actorId}:events`));
+    s.harness.loadBalancer.requests.set(actorId, 'POST', '/api/query', 'hold');
   },
 });
 

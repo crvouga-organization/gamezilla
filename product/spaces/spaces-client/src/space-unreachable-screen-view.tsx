@@ -14,9 +14,9 @@ export type SpaceUnreachableScreenViewProps = {
 };
 
 /**
- * `/space/:id` when the space has not answered for a while with a
- * connection, presentational: word of that, Try again, and the way back to
- * Spaces, so nobody waits on a space without end.
+ * `/space/:id` when the space's room turned this device away, presentational:
+ * word of that, Try again, and the way back to Spaces, so nobody waits on a
+ * space without end.
  */
 export function SpaceUnreachableScreenView(
   props: SpaceUnreachableScreenViewProps
@@ -35,7 +35,7 @@ export function SpaceUnreachableScreenView(
       <Recovery
         cause="unreachable"
         title={t`Can't reach this space right now`}
-        body={t`${props.title} didn't answer. Check your connection, then try again.`}
+        body={t`${props.title} may no longer exist. Try again, or go back to Spaces.`}
         testId={Handles.spaceUnreachable}
       >
         <Action
