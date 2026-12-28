@@ -1,0 +1,4 @@
+{
+  "summary": "Right after signing in, Account listed the way a person had just signed in as \"Not connected\" with a Connect button until the first sync brought their sign-in methods, and the rows below then jumped. The list now says it is checking until the methods arrive, and says they may be missing when they stay away.",
+  "regressionTest": "product/auth/auth-client/tests/sign-in-methods-await-linked-accounts.test.tsx"
+}

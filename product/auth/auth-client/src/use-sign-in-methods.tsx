@@ -1,3 +1,4 @@
+import { useTimers } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useLogger } from '@platform/logger-client/solid';
 import type {
@@ -18,8 +19,10 @@ import { useSignInCapabilities } from './sign-in-capabilities-context';
 import type { SignInMethodsView } from './sign-in-methods-section';
 import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
-import type { LinkedIdentity } from './use-linked-identities';
+import type { LinkedIdentities, LinkedIdentity } from './use-linked-identities';
 import { useLinkedIdentities } from './use-linked-identities';
+
+const METHODS_ANSWER_WAIT_MS = 10_000;
 
 function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
@@ -40,6 +43,34 @@ function signInProviderOptions(
   return [...enabled, ...extra];
 }
 
+type MethodsAnswer = 'known' | 'awaited' | 'overdue';
+
+function useMethodsAnswer(
+  signedIn: Accessor<boolean>,
+  linked: LinkedIdentities
+): Accessor<MethodsAnswer> {
+  const timers = useTimers();
+  const missing = createMemo(
+    () => signedIn() && !linked.isLoading() && linked.identities().length === 0
+  );
+  const [overdue, setOverdue] = createSignal(() => {
+    missing();
+    return false;
+  });
+  createEffect(missing, (isMissing) => {
+    if (!isMissing) return;
+    const timer = timers.setTimeout(
+      () => setOverdue(true),
+      METHODS_ANSWER_WAIT_MS
+    );
+    return () => timers.clearTimeout(timer);
+  });
+  return () => {
+    if (!missing()) return 'known';
+    return overdue() ? 'overdue' : 'awaited';
+  };
+}
+
 export type SignInMethods = {
   readonly view: Accessor<SignInMethodsView>;
   readonly removing: Accessor<SignInMethodId | null>;
@@ -55,7 +86,9 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const capabilities = useSignInCapabilities();
   const port = useAuthClientPort();
   const linked = useLinkedIdentities();
-  const syncFailed = useFirstSyncFailed();
+  const firstSyncFailed = useFirstSyncFailed();
+  const answer = useMethodsAnswer(signedIn, linked);
+  const syncFailed = () => firstSyncFailed() || answer() === 'overdue';
   const refresh = useIdentityRefresh();
   const log = useLogger('auth-unlink');
   const [removing, setRemoving] = createSignal<SignInMethodId | null>(null);
@@ -75,7 +108,8 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
     await refresh();
   };
   const arriving = () =>
-    linked.isLoading() || (!capabilities.ready && !syncFailed());
+    linked.isLoading() ||
+    ((!capabilities.ready || answer() === 'awaited') && !syncFailed());
   const view = createMemo(
     (): SignInMethodsView => ({
       status: arriving() ? 'loading' : 'ready',
