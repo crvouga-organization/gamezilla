@@ -1,19 +1,16 @@
 import { createHash } from 'node:crypto';
 import { present } from '@platform/assert-shared/present';
-import type { Change, Table, Trace } from './database';
-import { changesBetween, NO_TROUBLE, plain } from './database';
-import type { Circumstances, FollowUps } from './follow-ups';
-import {
-  catchUp,
-  FOLLOW_UPS,
-  runTheNextRound,
-  withholding,
-} from './follow-ups';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/scheduled-outbox-round';
+import type { Change, Contents, Table, Trace } from './database';
+import { changesBetween, NO_TROUBLE, plain, write } from './database';
+import type { Reaction } from './moments';
 import type { Verdict, Verdicts } from './product-server';
 import { verdictsIn } from './product-server';
-import type { PlaceImage, Snapshot, Stage } from './stage';
+import type { PlaceImage, Setting, Snapshot, Stage } from './stage';
 import { elsewhere, nowOn, onStage, snapshotOf } from './stage';
-import type { Files, Room, RoomImage } from './surroundings';
+import { tableOfFiles, tableOfRooms } from './surroundings';
 import type { Delivery, World } from './world';
 import { requestFor } from './world';
 
@@ -162,62 +159,6 @@ function relabelled(
   }));
 }
 
-export const NEWEST_ONE_IS_THE_STATE: ReadonlySet<string> = new Set([
-  'chess-match/game-changed',
-]);
-
-const NOTED_ANEW_AT_EVERY_START = 'joinedAt';
-
-const lastingPartOf = (state: unknown): string =>
-  JSON.stringify(state, (key, value) =>
-    key === NOTED_ANEW_AT_EVERY_START ? undefined : value
-  );
-
-function partsOf({
-  state,
-  entries,
-}: Room): readonly (readonly [string, unknown])[] {
-  const events = Map.groupBy(
-    entries.filter(({ event }) => !NEWEST_ONE_IS_THE_STATE.has(event.type)),
-    ({ event }) => event.type
-  );
-  return [
-    ...Object.entries(state).map(
-      ([key, value]) => [key, lastingPartOf(value)] as const
-    ),
-    ...[...events].map(
-      ([type, sent]) =>
-        [
-          type,
-          sent.map(({ actor, event, ts }) => [actor, event.payload, ts]),
-        ] as const
-    ),
-  ];
-}
-
-function tableOfRooms(rooms: RoomImage): Table {
-  return new Map(
-    [...rooms]
-      .filter(([, { entries }]) => entries.length > 0)
-      .flatMap(([topic, room]) =>
-        partsOf(room).map(([part, value]) => ({
-          id: `${topic} ${part}`,
-          value,
-        }))
-      )
-      .map((row) => [row.id, row])
-  );
-}
-
-function tableOfFiles(files: Files): Table {
-  return new Map(
-    [...files].map(([id, { bytes, contentType }]) => [
-      id,
-      { id, contentType, text: new TextDecoder().decode(bytes) },
-    ])
-  );
-}
-
 const ROOMS = 'rooms';
 
 function changesOf(before: Snapshot, after: Snapshot): readonly Change[] {
@@ -320,6 +261,7 @@ function differencesBetween(
   ];
 }
 
+const CATCHES_UP_AFTER_MS = [30_000, 65_000, 5.5 * 60_000, 60_000] as const;
 const TOLERATED_MS = 3_000;
 export const BETWEEN_SAVES_MS = 1;
 const TOLERATED_AFTER_A_DELAY_MS = 10 * 60_000;
@@ -336,6 +278,11 @@ export type Start = {
   readonly known: readonly string[];
 };
 
+type Circumstances = {
+  readonly isDisturbed: boolean;
+  readonly catchesUp: boolean;
+};
+
 type Course = Circumstances & {
   readonly found: Ran;
   readonly image: PlaceImage;
@@ -344,7 +291,68 @@ type Course = Circumstances & {
   readonly judgesRooms: boolean;
 };
 
-export function linesAfter(
+export function finishesOwnOldWork(
+  reactions: readonly Reaction[],
+  changes: readonly Change[],
+  before: Contents
+): boolean {
+  const events = before.get('outbox_events');
+  const sent = reactions.flatMap(({ delivery }) =>
+    delivery.envelopes.map(({ id }) => id)
+  );
+  return changes.some(({ table, before: old }) => {
+    if (table !== 'outbox_deliveries' || old?.['processed_at'] !== null)
+      return false;
+    const cause = events?.get(String(old['event_id']))?.['causation_id'];
+    return sent.some((id) => String(cause).includes(id));
+  });
+}
+
+const RETENTION_CADENCE_MS = PRUNE_EVERY_MINUTES * 60_000;
+
+function advanceToNextRetentionMinute(stage: Stage): Promise<void> {
+  return stage.session.advanceTime(
+    RETENTION_CADENCE_MS - (nowOn(stage) % RETENTION_CADENCE_MS)
+  );
+}
+
+async function runARound(world: World, stage: Stage): Promise<void> {
+  await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
+    service.background()
+  );
+}
+
+async function catchUp(world: World, stage: Stage): Promise<void> {
+  for (const passes of CATCHES_UP_AFTER_MS) {
+    await stage.session.advanceTime(passes);
+    await runARound(world, stage);
+  }
+  await advanceToNextRetentionMinute(stage);
+  await runARound(world, stage);
+}
+
+function freeDrainRoundHeldByStoppedRound({
+  place,
+  session,
+}: Stage): Promise<void> {
+  const nowIso = new Date(session.ports.clock.now()).toISOString();
+  return write(
+    place.database,
+    sql`UPDATE outbox_drain_rounds SET held_until = ${nowIso} WHERE id = 'scheduled'`
+  );
+}
+
+async function runTheNextRound(
+  world: World,
+  stage: Stage,
+  atMs: number
+): Promise<void> {
+  await stage.session.advanceTime(Math.max(0, atMs - nowOn(stage)));
+  await freeDrainRoundHeldByStoppedRound(stage);
+  await runARound(world, stage);
+}
+
+function linesAfter(
   world: World,
   { before, startMs, known }: Start,
   image: PlaceImage,
@@ -360,6 +368,67 @@ export function linesAfter(
       return linesOf({ before, after, startMs, known });
     }
   );
+}
+
+export const afterCatchingUp = (
+  world: World,
+  start: Start,
+  image: PlaceImage
+): Promise<readonly Line[]> =>
+  linesAfter(world, start, image, (stage) => catchUp(world, stage));
+
+const CLAIMS_DELIVERIES = /^\s*UPDATE outbox_deliveries\s+SET claimed_until/;
+const CLAIMS_ANY_FOLLOW_UP =
+  /^\s*UPDATE (?:outbox_deliveries\s+SET claimed_until|sync_engine_operations\s+SET status = \?, lease_owner)/;
+
+type FollowUps = {
+  readonly withheld: RegExp | null;
+  readonly needsARound: boolean;
+  readonly isTried: (saves: number, circumstances: Circumstances) => boolean;
+};
+
+const FOLLOW_UPS: Readonly<Record<string, FollowUps>> = {
+  'after each one': { withheld: null, needsARound: false, isTried: () => true },
+  'after the last one': {
+    withheld: CLAIMS_DELIVERIES,
+    needsARound: true,
+    isTried: (saves) => saves !== 1,
+  },
+  'in later rounds': {
+    withheld: CLAIMS_ANY_FOLLOW_UP,
+    needsARound: false,
+    isTried: (saves, { isDisturbed, catchesUp }) =>
+      saves > 0 && isDisturbed && catchesUp,
+  },
+};
+
+const claimingNone = (inner: SqlClient, claims: RegExp): SqlClient => ({
+  connect: () => inner.connect(),
+  disconnect: () => inner.disconnect(),
+  prepare: (query) => inner.prepare(query),
+  run: (query) => inner.run(query),
+  query: (query) =>
+    claims.test(query.strings.join('?'))
+      ? Promise.resolve([])
+      : inner.query(query),
+  transaction: (work, mode) => inner.transaction(work, mode),
+});
+
+const withoutFollowUps = (client: SqlClient, claims: RegExp): SqlClient => ({
+  ...claimingNone(client, claims),
+  transaction: (work, mode) =>
+    client.transaction((tx) => work(claimingNone(tx, claims)), mode),
+});
+
+function withholding({ point, parts }: Setting, claims: RegExp): Setting {
+  return {
+    point,
+    parts: {
+      ...parts,
+      connection: (client) =>
+        withoutFollowUps(parts.connection(client), claims),
+    },
+  };
 }
 
 function runInTurn(
@@ -379,7 +448,8 @@ function runInTurn(
     readonly gapMs: number;
   }
 ): Promise<Ran> {
-  const setting = withholding(world, followUps);
+  const { withheld, needsARound } = followUps;
+  const setting = withheld === null ? world : withholding(world, withheld);
   return elsewhere(world, { image, startMs }, async (stage) => {
     const verdicts: Verdicts[] = [];
     for (const delivery of deliveries) {
@@ -391,7 +461,7 @@ function runInTurn(
       verdicts.push(verdictsIn(present(value, 'an answer')));
       await stage.session.advanceTime(gapMs);
     }
-    if (followUps.needsARound) await runTheNextRound(world, stage, roundAtMs);
+    if (needsARound) await runTheNextRound(world, stage, roundAtMs);
     if (catchesUp) await catchUp(world, stage);
     const after = snapshotOf(stage.place, before.contents);
     return {
@@ -432,20 +502,21 @@ export async function unlikeEveryOrder(
     judgesRooms ? lines : lines.filter(({ table }) => table !== ROOMS);
   const mostSaves = Math.max(...orders.map(({ length }) => length));
   const roundAtMs = start.startMs + tookMs + mostSaves * BETWEEN_SAVES_MS;
+  const seenAfter = async (followUps: FollowUps): Promise<readonly Line[]> =>
+    followUps.needsARound && !catchesUp
+      ? linesAfter(world, start, image, (stage) =>
+          runTheNextRound(world, stage, roundAtMs)
+        )
+      : found.lines;
   let closest: readonly Trace[] | null = null;
-  for (const followUps of FOLLOW_UPS) {
+  for (const followUps of Object.values(FOLLOW_UPS)) {
     const courses = orders
       .filter(({ length }) => followUps.isTried(length, circumstances))
       .flatMap((deliveries) =>
         [BETWEEN_SAVES_MS, 0].map((gapMs) => ({ deliveries, gapMs }))
       );
     if (courses.length === 0) continue;
-    const seen =
-      followUps.needsARound && !catchesUp
-        ? await linesAfter(world, start, image, (stage) =>
-            runTheNextRound(world, stage, roundAtMs)
-          )
-        : found.lines;
+    const seen = await seenAfter(followUps);
     for (const course of courses) {
       const expected = await runInTurn(world, start, {
         ...course,

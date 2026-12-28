@@ -2,7 +2,6 @@ import type { Breach, Case, CommandInvariant, Evidence } from './cases';
 import {
   atEveryMoment,
   casesIn,
-  effectOf,
   effectsIn,
   firstOf,
   firstProblem,
@@ -10,7 +9,6 @@ import {
   isOwnNote,
   REFUSAL_NOTICES,
   receiptProblem,
-  toldOf,
 } from './cases';
 import type { Change } from './database';
 import type { Moment } from './moments';
@@ -29,6 +27,14 @@ const STEP = {
 } as const;
 const RIGHTS = { ...STEP, domain: 'auth' } as const;
 const SETTLED = { ...STEP, timing: 'settled' } as const;
+
+function kindOf({ before, after }: Change): string {
+  if (after === null) return 'removed';
+  return before === null ? 'added' : 'changed';
+}
+
+const toldOf = (effects: readonly Change[]): string =>
+  effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
 
 const effectsOfOne = (moment: Moment): readonly Change[] =>
   isAlone(moment) ? effectsIn(moment) : [];
@@ -222,6 +228,13 @@ const namesIn = ({ reactions }: Moment): string =>
     .flatMap(({ delivery }) => delivery.envelopes.map(({ name }) => name))
     .join(', ');
 
+function effectOf(cause: string, effects: readonly Change[]): Breach {
+  const [first] = effects;
+  return first === undefined
+    ? null
+    : { place: toldOf([first]), text: `${cause}: ${toldOf(effects)}` };
+}
+
 function secondEffect(moment: Moment): Breach {
   const { kind, reactions, answeredBefore, changes, unlike } = moment;
   const isRepeated = reactions.every(({ delivery }) =>
@@ -235,11 +248,8 @@ function secondEffect(moment: Moment): Breach {
   );
 }
 
-const isRefused = ({
-  isApplied,
-  isLeaving,
-  answer: { status },
-}: Case): boolean => !isApplied && !isLeaving && status !== 0 && status < 500;
+const isRefused = ({ isApplied, isLeaving, answer }: Case): boolean =>
+  !isApplied && !isLeaving && answer.status !== 0 && answer.status < 500;
 
 function traceOfARefusal(moment: Moment): Breach {
   const cases = moment.kind === 'background' ? [] : casesIn(moment);
@@ -392,7 +402,7 @@ const COURSE: readonly CommandInvariant[] = [
     ...atEveryMoment(
       'saves at the same moment had an effect that no order has',
       ({ kind, unlike, trouble }) =>
-        kind === 'saves' && trouble === 'none' ? firstOf(unlike ?? []) : null
+        kind === 'saves' && trouble === 'none' ? firstOf(unlike) : null
     ),
   },
   {
@@ -409,8 +419,7 @@ const COURSE: readonly CommandInvariant[] = [
     trust: 'proven',
     ...atEveryMoment(
       'trouble changed what a save or a background round does',
-      ({ unlike, trouble }) =>
-        trouble === 'none' ? null : firstOf(unlike ?? [])
+      ({ unlike, trouble }) => (trouble === 'none' ? null : firstOf(unlike))
     ),
   },
   {

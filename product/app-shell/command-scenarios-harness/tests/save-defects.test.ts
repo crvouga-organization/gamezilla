@@ -140,9 +140,16 @@ const timeOf = (ms: number) => new Date(START_MS + ms).toISOString();
 
 const ONLY_COUNTS_FOR_ONE_SECOND: Tampering = {
   on: 'UPDATE outbox_deliveries SET processed_at',
-  then: () => sql`
+  then: ([processedAt]) => sql`
     UPDATE spaces SET title = ${'in time'}
-    WHERE CURRENT_TIMESTAMP BETWEEN ${timeOf(LEASE_MS)} AND ${timeOf(LEASE_MS + 1_000)}`,
+    WHERE ${processedAt} BETWEEN ${timeOf(LEASE_MS)} AND ${timeOf(LEASE_MS + 1_000)}`,
+};
+
+const ONLY_SAYS_THAT_OLD_WORK_IS_DONE: Tampering = {
+  on: 'SELECT id FROM outbox_events WHERE causation_id IN',
+  then: () => sql`
+    UPDATE outbox_deliveries SET processed_at = claimed_until
+    WHERE processed_at IS NULL AND claimed_until >= ${timeOf(2 * LEASE_MS)}`,
 };
 
 const RENAMES_EVERY_SPACE = sql`UPDATE spaces SET title = title || ${'!'}`;
@@ -186,11 +193,7 @@ test('a command that arrives again may neither do more than that nor only say th
   expect(
     await breachIn(
       WORK_LEFT_BY_A_STOPPED_WORKER,
-      withTampering(
-        whenArrivingAgain(sql`
-          UPDATE outbox_deliveries SET processed_at = CURRENT_TIMESTAMP
-          WHERE claimed_until <= CURRENT_TIMESTAMP`)
-      )
+      withTampering(ONLY_SAYS_THAT_OLD_WORK_IS_DONE)
     )
   ).toContain('missing: chess_opponent_searches');
 });
@@ -202,7 +205,7 @@ test('work that follows a save whose answer was lost may wait for the next backg
       WORK_AFTER_A_LOST_ANSWER,
       withTampering(
         whenArrivingAgain(
-          sql`DELETE FROM sync_engine_operations WHERE status = ${'accepted'}`
+          sql`DELETE FROM sync_engine_operations WHERE sync_engine_operations.status = ${'accepted'}`
         )
       )
     )
