@@ -1,6 +1,7 @@
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 
 type DraftChanges = readonly GameSessionInput[];
+type SeatChange = Extract<GameSessionInput, { side: unknown }>;
 
 const KEEPS_SEATS: readonly GameSessionInput['operation'][] = [
   'swap',
@@ -10,7 +11,7 @@ const KEEPS_SEATS: readonly GameSessionInput['operation'][] = [
 
 function withClock(
   previous: DraftChanges,
-  input: Extract<GameSessionInput, { operation: 'clock' | 'untimed' }>
+  input: GameSessionInput
 ): DraftChanges {
   const rest = previous.filter(
     (change) => change.operation !== 'clock' && change.operation !== 'untimed'
@@ -18,10 +19,7 @@ function withClock(
   return input.operation === 'untimed' ? rest : [...rest, input];
 }
 
-function withSeat(
-  previous: DraftChanges,
-  input: Extract<GameSessionInput, { operation: 'difficulty' | 'open' }>
-): DraftChanges {
+function withSeat(previous: DraftChanges, input: SeatChange): DraftChanges {
   const swap = previous.findLastIndex((change) => change.operation === 'swap');
   const rest = previous.filter(
     (change, index) =>
@@ -34,7 +32,7 @@ function withSeat(
 
 function withSwap(
   previous: DraftChanges,
-  input: Extract<GameSessionInput, { operation: 'swap' }>,
+  input: GameSessionInput,
   sides: number
 ): DraftChanges {
   const settled = previous.findLastIndex(

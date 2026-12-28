@@ -95,7 +95,9 @@ test('a side further round the table is reached in one press', async () => {
   fireEvent.click(screen.getByTestId('game-session-own-side-blue'));
   await waitFor(() => expect(chosen()).toBe('East'));
   expect(sent).toHaveLength(3);
-  fireEvent.click(screen.getByTestId('game-session-own-side-black'));
+  const next = screen.getByTestId('game-session-own-side-black');
+  await waitFor(() => expect(next).toBeEnabled());
+  fireEvent.click(next);
   await waitFor(() => expect(chosen()).toBe('West'));
   expect(sent).toEqual(Array(5).fill({ operation: 'swap' }));
 });
