@@ -161,6 +161,7 @@ export function createStageRoomFit(
       const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
       const observer = createFitObserver(view, read.measure, {
         passes: 1,
+        roomChanged: read.roomChanged,
         mutationsFilter: (record) => {
           const affects = roomFitMutationAffectsStage(stage, surface, record);
           if (affects) read.invalidate();
@@ -279,10 +280,13 @@ function probeRoomFit(args: {
   return fitted;
 }
 
+type MeasuredRoom = Pick<PendingRoomSearch, 'sample' | 'fixedCell'>;
+
 type RoomFitContext = {
   readonly parts: RoomFitParts;
   readonly fit: ReturnType<typeof createBoardRoomFitter>;
   readonly proportional: ProportionalState;
+  measured?: MeasuredRoom | undefined;
 };
 
 function afterBoardPaint(parts: RoomFitParts, run: () => void): () => void {
@@ -354,21 +358,21 @@ function measureManagedRoom(
   style: CSSStyleDeclaration,
   maxTries: number
 ): ManagedRoomOutcome {
-  const { parts, fit, proportional } = ctx;
+  const { parts, proportional } = ctx;
   const fixedCell = parts.stage.closest('[data-game-fixed]') !== null;
   const sample = readRoomSample(parts, cell, style, fixedCell);
+  ctx.measured = { sample, fixedCell };
   const shortcut = fastManagedRoom(proportional, sample, fixedCell);
   if (shortcut !== undefined) return shortcut;
-  const chrome = fixedCell ? 0 : stageChrome(parts.stage, parts.box);
-  const allowWrappedChrome = parts.stage.dataset['viewportFit'] === 'square';
-  const fitted = probeRoomFit({
-    parts,
-    fit,
-    proportional,
+  const search = {
     sample,
     fixedCell,
-    chrome,
-    allowWrappedChrome,
+    chrome: fixedCell ? 0 : stageChrome(parts.stage, parts.box),
+    allowWrappedChrome: parts.stage.dataset['viewportFit'] === 'square',
+  };
+  const fitted = probeRoomFit({
+    ...ctx,
+    ...search,
     maxTries,
     commitUnsettled: false,
   });
@@ -380,27 +384,17 @@ function measureManagedRoom(
       width: sample.width,
     };
   }
-  return {
-    kind: 'pending',
-    pending: {
-      sample,
-      fixedCell,
-      chrome,
-      allowWrappedChrome,
-      step: fitted.state,
-    },
-  };
+  return { kind: 'pending', pending: { ...search, step: fitted.state } };
 }
 
 function roomBoxMatches(
   parts: RoomFitParts,
   cell: HTMLElement,
-  pending: PendingRoomSearch
+  room: MeasuredRoom
 ): boolean {
-  const height = pending.fixedCell ? parts.box.clientHeight : cellHeight(cell);
+  const height = room.fixedCell ? parts.box.clientHeight : cellHeight(cell);
   return (
-    parts.box.clientWidth === pending.sample.width &&
-    height === pending.sample.height
+    parts.box.clientWidth === room.sample.width && height === room.sample.height
   );
 }
 
@@ -422,6 +416,7 @@ function runFreshRoomFit(session: RoomFitSession): number | undefined {
   const { ctx } = session;
   const state = readRoomCellState(ctx.parts);
   if (state.kind !== 'managed') {
+    ctx.measured = undefined;
     session.remainingTries = 0;
     resetProportional(ctx.proportional);
     session.commit(undefined);
@@ -517,6 +512,11 @@ function createRoomFitRead(
   return {
     invalidate: () => {
       proportional.refusedHeight = undefined;
+    },
+    roomChanged: (): boolean => {
+      const { measured } = session.ctx;
+      const cell = parts.stage.parentElement;
+      return !!measured && !!cell && !roomBoxMatches(parts, cell, measured);
     },
     measure: () => {
       clearDeferred();

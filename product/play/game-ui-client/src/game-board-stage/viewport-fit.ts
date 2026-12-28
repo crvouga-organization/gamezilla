@@ -180,6 +180,7 @@ function fitContents(
       }
       return scaler.scale() === before;
     },
+    roomChanged: scaler.roomChanged,
     clear: scaler.clear,
   };
 }
@@ -231,7 +232,13 @@ function createCompositeScaler(
       fit(room);
     return scale;
   };
-  return { read, scale: () => scale, clear: () => zoom(1) };
+  const roomChanged = (): boolean => {
+    const room = compositeRoom(box, content);
+    if (!room || !previousRoom) return false;
+    const { width, height } = previousRoom;
+    return room.width !== width || room.height !== height;
+  };
+  return { read, roomChanged, scale: () => scale, clear: () => zoom(1) };
 }
 
 const COMPOSITE_FIT_ATTRIBUTES = [
@@ -325,13 +332,17 @@ export function createCompositeFit(
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
       let scheduleFollowUp = (): void => undefined;
-      const { read, step, clear } = fitContents(box, content, roomLimit, () =>
-        scheduleFollowUp()
+      const { read, step, clear, roomChanged } = fitContents(
+        box,
+        content,
+        roomLimit,
+        () => scheduleFollowUp()
       );
       const stop = settleBeforePaint(view, read, { passes: 1, after: true });
       const observer = createFitObserver(view, read, {
         passes: 1,
         after: true,
+        roomChanged,
       });
       for (const element of [box, content, ...content.children])
         observer?.observe(element, { mutations: false });

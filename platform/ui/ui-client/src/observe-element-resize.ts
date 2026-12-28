@@ -355,12 +355,19 @@ export type FitObserver = {
   disconnect(): void;
 };
 
+const MISSED_CHANGES_IN_A_ROW = 3;
+
 function createPausedResizeObserver(
   view: FrameScheduler,
   shared: Fitting,
   read: FitReader,
-  targets: ReadonlySet<Element>
+  watched: {
+    readonly targets: ReadonlySet<Element>;
+    readonly roomChanged: (() => boolean) | undefined;
+  }
 ) {
+  const { targets } = watched;
+  let missed = 0;
   let fit: number | undefined;
   let frame: number | null = null;
   let reobserving = false;
@@ -373,11 +380,16 @@ function createPausedResizeObserver(
       for (const target of targets) observer.observe(target);
     });
   };
+  const changedWhilePaused = (): boolean => {
+    const changed = watched.roomChanged?.() === true;
+    missed = changed ? missed + 1 : 0;
+    return changed && missed <= MISSED_CHANGES_IN_A_ROW;
+  };
   const observer = new ResizeObserver(() => {
     if (reobserving) {
       reobserving = false;
-      return;
-    }
+      if (!changedWhilePaused()) return;
+    } else missed = 0;
     if (frame !== null) return;
     const next = settleOnceInTurn(view, shared).get(read);
     if (next === fit) return;
@@ -411,6 +423,7 @@ export function createFitObserver(
     readonly mutationsFilter?: (record: MutationRecord) => boolean;
     readonly after?: boolean;
     readonly passes?: number | undefined;
+    readonly roomChanged?: () => boolean;
   }
 ): FitObserver | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
@@ -419,7 +432,10 @@ export function createFitObserver(
   const shared = fittingFor(view);
   shared.readers.set(read, options?.passes ?? fitSettle.passes);
   if (options?.after === true) shared.deferred.add(read);
-  const resized = createPausedResizeObserver(view, shared, read, targets);
+  const resized = createPausedResizeObserver(view, shared, read, {
+    targets,
+    roomChanged: options?.roomChanged,
+  });
   shared.pauses.add(resized.syncAfterPaint);
   const changes = watchChanges(view, shared, options?.mutationsFilter);
   if (changes !== undefined) shared.mutations.add(changes);
