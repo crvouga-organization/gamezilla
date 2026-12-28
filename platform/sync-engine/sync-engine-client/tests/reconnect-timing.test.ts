@@ -8,7 +8,9 @@ import {
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
 
@@ -45,18 +47,47 @@ function answering(app: App, time: ReturnType<typeof createHarnessClock>) {
   };
 }
 
+const UPLOAD_GIVEN_UP_MS = 10_000;
+
+function answeringUploads(
+  app: App,
+  time: ReturnType<typeof createHarnessClock>
+) {
+  return async (rows: readonly { readonly id: string }[]) => {
+    if (app.losesUploads) {
+      await new Promise<void>((resolve) =>
+        time.timers.setTimeout(resolve, UPLOAD_GIVEN_UP_MS)
+      );
+      throw new HttpNetworkError('net::ERR_FAILED');
+    }
+    const verdicts = rows.map((row) => ({
+      mutationId: row.id,
+      status: 'applied' as const,
+    }));
+    return { ok: true, serverTimeMs: 0, verdicts, ackSeq: 0 };
+  };
+}
+
+async function queueChange(db: SqlClient, id: string, atMs: number) {
+  const at = new Date(atMs).toISOString();
+  await db.run(sql`
+    INSERT INTO sync_engine_mutations (
+      id, name, args, client_id, seq, created_at, updated_at, deleted_at
+    ) VALUES (${id}, 'note', '{}', 'device', 1, ${at}, ${at}, ${null})
+  `);
+}
+
 async function openDevice(reconcileIntervalMs = 0) {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const time = createHarnessClock();
-  const asked: string[] = [];
-  const waiting: Array<() => void> = [];
-  const app = {
+  const app: App = {
     reachable: true,
+    losesUploads: false,
     answersAfterMs: 0,
-    asked,
+    asked: [],
     attempts: 0,
-    waiting,
+    waiting: [],
   };
   const stop = installSyncPerformance(time.clock.now, {
     timers: time.timers,
@@ -79,14 +110,9 @@ async function openDevice(reconcileIntervalMs = 0) {
     waitUntilAvailable: () =>
       app.reachable
         ? Promise.resolve()
-        : new Promise<void>((resolve) => waiting.push(resolve)),
+        : new Promise<void>((resolve) => app.waiting.push(resolve)),
     postQueries: answering(app, time),
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postMutations: answeringUploads(app, time),
     isAuthRevoked: () => false,
     deleteDatabase: async () => undefined,
     now: time.clock.now,
@@ -97,15 +123,23 @@ async function openDevice(reconcileIntervalMs = 0) {
   await engine.connect();
   await engine.waitForFirstSync();
   await settle();
-  return deviceHandle(app, engine, time, async () => {
-    await engine.disconnect();
-    await db.disconnect();
-    stop();
-  });
+  return {
+    ...deviceHandle(app, engine, time, async () => {
+      await engine.disconnect();
+      await db.disconnect();
+      stop();
+    }),
+    change: async (id: string) => {
+      await queueChange(db, id, time.clock.now());
+      engine.wakeUploads();
+      await settle();
+    },
+  };
 }
 
 type App = {
   reachable: boolean;
+  losesUploads: boolean;
   answersAfterMs: number;
   attempts: number;
   readonly asked: string[];
@@ -178,6 +212,28 @@ test('an app found again by one query is asked for the rest at once', async () =
     await settle();
 
     expect(device.app.asked).toEqual(['tasks', 'notes']);
+    expect(reconnects).toEqual(['reconnect-fast:good', 'reconnect-tail:good']);
+  } finally {
+    await device.close();
+  }
+});
+
+test('an app found again by an upload asks every query at once and is timed', async () => {
+  const reconnects = recordReconnects();
+  const device = await openDevice();
+  try {
+    device.app.losesUploads = true;
+    await device.change('draft');
+    await device.pass(UPLOAD_GIVEN_UP_MS);
+    await device.pass(UPLOAD_GIVEN_UP_MS);
+    expect(device.engine.status.getSnapshot().online).toBe(false);
+    expect(reconnects).toEqual([]);
+
+    device.app.asked.length = 0;
+    device.app.losesUploads = false;
+    await device.pass(UPLOAD_GIVEN_UP_MS);
+    expect(device.engine.status.getSnapshot().online).toBe(true);
+    expect(device.app.asked).toEqual(['notes']);
     expect(reconnects).toEqual(['reconnect-fast:good', 'reconnect-tail:good']);
   } finally {
     await device.close();
