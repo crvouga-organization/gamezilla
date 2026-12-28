@@ -24,12 +24,12 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import {
   type ChoicePurpose,
-  compareTogether,
   type Named,
   type SelectionPurpose,
   selectionPolicy,
   surfacePolicy,
   type Value,
+  type Viewport,
 } from './interaction-policy';
 import type { Tracking } from './structure-policy';
 
@@ -211,17 +211,78 @@ type SetupAnswersProps<K extends string> = Alternatives<K, JSX.Element> &
     purpose?: 'assignment' | undefined;
   };
 
-function setupPlacement<K extends string>(
-  view: { width: number; height: number },
-  { purpose, options }: Pick<SetupAnswersProps<K>, 'purpose' | 'options'>
-) {
-  if (purpose === 'assignment') return surfacePolicy.list(view, options.length);
-  const marked = fullyIllustrated(options);
-  return surfacePolicy.choice(
-    view,
-    options.map(({ label }) => ({ label, marked }))
+// The rules for choices stay beside their only user: interaction-policy.ts is
+// startup code, and nothing at startup asks for a choice.
+const LETTER_WIDTH = 7.5;
+
+function textWidth(label: JSX.Element): number {
+  return typeof label === 'string'
+    ? label.length * LETTER_WIDTH
+    : Number.POSITIVE_INFINITY;
+}
+
+const SEGMENTS = { most: 4, row: 246, gap: 4, padding: 8 } as const;
+
+function compareTogether(
+  purpose: ChoicePurpose,
+  labels: readonly string[]
+): boolean {
+  const count = labels.length;
+  if (purpose !== 'preference' && purpose !== 'sort') return false;
+  if (count === 0 || count > SEGMENTS.most) return false;
+  const room =
+    (SEGMENTS.row - SEGMENTS.gap * (count - 1)) / count - SEGMENTS.padding;
+  return labels.every((label) =>
+    label.split(' ').every((word) => textWidth(word) <= room)
   );
 }
+
+const CHIPS = {
+  most: 6,
+  rows: 2,
+  row: 288,
+  gap: 8,
+  frame: 26,
+  mark: 34,
+} as const;
+
+function chipRows(
+  options: readonly (Illustrated & { label: JSX.Element })[]
+): number {
+  const frame = CHIPS.frame + (fullyIllustrated(options) ? CHIPS.mark : 0);
+  let rows = 1;
+  let filled = 0;
+  for (const { label } of options) {
+    const width = frame + textWidth(label);
+    if (width > CHIPS.row) return Number.POSITIVE_INFINITY;
+    filled += (filled === 0 ? 0 : CHIPS.gap) + width;
+    if (filled > CHIPS.row) {
+      rows += 1;
+      filled = width;
+    }
+  }
+  return rows;
+}
+
+function setupPlacement<K extends string>(
+  view: Viewport,
+  { purpose, options }: Pick<SetupAnswersProps<K>, 'purpose' | 'options'>
+) {
+  const count = options.length;
+  const together =
+    count === 2 ||
+    (count > 2 && count <= CHIPS.most && chipRows(options) <= CHIPS.rows);
+  if (together && purpose !== 'assignment') return 'inline';
+  const listHeight = count * 48;
+  if (listHeight <= Math.min(288, view.height * 0.4)) return 'dropdown';
+  const fitsDialog = listHeight + 96 <= view.height * 0.85;
+  return surfacePolicy.panel(view, fitsDialog ? 'grouped' : 'directory');
+}
+
+export const choicePolicy = {
+  together: compareTogether,
+  setup: setupPlacement,
+};
 
 /**
  * One answer of a setup form. Two answers, and up to six short ones, stand
