@@ -468,7 +468,6 @@ export function SessionOptions(props: {
             aria-expanded={trigger['aria-expanded']}
             dataSet={{ testid: 'game-session-commands' }}
             tooltip="default"
-            tooltipFloating
           >
             <EllipsisIcon size="md" tone="default" />
           </IconButton>

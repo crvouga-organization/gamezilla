@@ -18,7 +18,7 @@ async function startSprint() {
   const run = mountPuzzleChallenge();
   run.local.answer();
   const start = 'Start 60-second sprint';
-  await screen.findByText(start);
+  await screen.findByText(/^Puzzles ready/);
   click(start);
   return run;
 }

@@ -337,7 +337,7 @@ describe('the confirmed stop', () => {
   });
 });
 
-test('a load reads its progress and command first, then grouped figures', () => {
+test('a load reads its progress first, then grouped figures, over the one command in the footer', () => {
   loader({
     stage: 'loading',
     pool: 1_246_610,
@@ -353,8 +353,13 @@ test('a load reads its progress and command first, then grouped figures', () => 
     (screen.getByTestId(a).compareDocumentPosition(screen.getByTestId(b)) &
       Node.DOCUMENT_POSITION_FOLLOWING) !==
     0;
-  expect(before('puzzle-load-status', 'puzzle-load-stop')).toBe(true);
-  expect(before('puzzle-load-stop', 'puzzle-load-added')).toBe(true);
+  expect(before('puzzle-load-status', 'puzzle-load-added')).toBe(true);
+  const footer = present(
+    document.querySelector('[data-component="ScreenFooter"]'),
+    'Missing screen footer'
+  );
+  expect(footer.contains(screen.getByTestId('puzzle-load-stop'))).toBe(true);
+  expect(footer.contains(screen.getByTestId('puzzle-load-added'))).toBe(false);
 });
 
 test('a failed load leads with loading again and offers replacing the file', () => {

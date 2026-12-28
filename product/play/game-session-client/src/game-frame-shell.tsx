@@ -292,8 +292,8 @@ function FramePageNoticesView(
 
 /**
  * The lobby's page: the same column as any place, its body opening with the
- * game's mode card, over a dock that keeps the lobby's one command at the
- * foot of the screen however long the roster grows.
+ * game's mode card, over a dock that keeps the lobby's one command in view
+ * however long the roster grows.
  */
 export function FrameLobbyPage(
   props: Pick<

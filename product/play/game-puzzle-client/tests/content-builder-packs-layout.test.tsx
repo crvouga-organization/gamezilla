@@ -157,7 +157,7 @@ for (const [size, name] of [
     expect(board?.parentElement?.children.length).toBe(1);
     expect(screen.queryByTestId('content-validate')).toBeNull();
     expect(
-      document.querySelector('[data-component="EmbeddedScreenFooter"]')
+      document.querySelector('[data-component="ScreenFooter"]')
     ).toBeNull();
     cleanup();
     mount(() => builder({ place: { screen: 'publish' } }), size);
@@ -169,7 +169,7 @@ for (const [size, name] of [
     ).toBe(true);
     expect(scroller?.parentElement?.children.length).toBe(1);
     expect(
-      document.querySelector('[data-component="EmbeddedScreenFooter"]')
+      document.querySelector('[data-component="ScreenFooter"]')
     ).toBeNull();
     expect(document.querySelector('[data-component="StepFooter"]')).toBeNull();
   });

@@ -1,0 +1,4 @@
+{
+  "summary": "In a game against a bot on a phone the companion's speech bubble lost its bottom edge. Its slot is 5rem high, and three lines were allowed there although the bubble also holds a line for the move it talks about, which needs 5.875rem. Such a bubble now shows two lines there.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/game-layout.checks.ts"
+}

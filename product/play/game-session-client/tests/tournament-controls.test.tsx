@@ -193,7 +193,7 @@ test('creation keeps its primary action and combines format and scoring in help'
   expect(create).toHaveAttribute('data-face', 'primary');
   expect(create).toHaveAttribute('data-size', 'lg');
   expect(create.closest('[data-component="Surface"]')).toBeNull();
-  expect(create.classList.contains('w-full')).toBe(true);
+  expectInLobbyFooter('tournament-create');
 
   const rulesToggle = screen.getByTestId('tournament-rules');
   expect(rulesToggle.tagName).toBe('BUTTON');
@@ -225,6 +225,12 @@ test('the host can fold away a scheduled start without losing the delay', () => 
   ]);
 });
 
+function expectInLobbyFooter(id: string) {
+  const command = screen.getByTestId(id);
+  expect(screen.getByRole('contentinfo').contains(command)).toBe(true);
+  expect(command.classList.contains('w-full')).toBe(true);
+}
+
 function expectFlatRegistrationLayout() {
   for (const id of [
     'tournament-registration',
@@ -236,12 +242,8 @@ function expectFlatRegistrationLayout() {
       screen.getByTestId(id).closest('[data-component="Surface"]')
     ).toBeNull();
   }
-  expect(
-    screen.getByTestId('tournament-start').classList.contains('flex-1')
-  ).toBe(true);
-  expect(
-    screen.getByTestId('tournament-leave').classList.contains('flex-1')
-  ).toBe(true);
+  expectInLobbyFooter('tournament-start');
+  expectInLobbyFooter('tournament-leave');
 }
 
 test('registration, close, and live fixture controls render as solid or outlined buttons rather than ghost text', () => {
@@ -351,9 +353,7 @@ test('guests joining open registration see Join tournament as a primary button',
     me: 'bob',
   });
 
-  expect(
-    screen.getByTestId('tournament-join').classList.contains('flex-1')
-  ).toBe(true);
+  expectInLobbyFooter('tournament-join');
   expect(screen.getByTestId('tournament-join')).toHaveAttribute(
     'data-face',
     'primary'
@@ -505,6 +505,20 @@ test('a host short of players can join before starting', () => {
   expect(join).toHaveAttribute('data-face', 'primary');
   fireEvent.click(join);
   expect(sent).toEqual([{ operation: 'join', id: 'cup' }]);
+});
+
+test('a cancelled registration offers no command the space would refuse', () => {
+  renderTournament({
+    entries: [{ ...waitingCup, limit: 0 }],
+    archive: 'cup',
+    me: 'bob',
+  });
+  expect(screen.getByTestId('tournament-registration')).toHaveTextContent(
+    'Registration closed'
+  );
+  expect(screen.queryByTestId('tournament-start')).toBeNull();
+  expect(screen.queryByTestId('tournament-join')).toBeNull();
+  expect(screen.queryByRole('contentinfo')).toBeNull();
 });
 
 test('registered guests know the host starts the game', () => {

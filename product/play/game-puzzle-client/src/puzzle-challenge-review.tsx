@@ -87,6 +87,8 @@ export function PuzzleChallengeSetup(props: {
   result: PuzzleChallengeResult | null;
   report: JSX.Element;
   help: JSX.Element;
+  /** Starts a run. Out of the way while misses are under review. */
+  next: JSX.Element;
   children: JSX.Element;
 }): JSX.Element {
   const label = usePuzzleModeLabel();
@@ -101,6 +103,7 @@ export function PuzzleChallengeSetup(props: {
           ? 'puzzle-sprint-setup'
           : 'puzzle-survival-setup'
       }
+      next={<Show when={!(reviewing() && misses())}>{props.next}</Show>}
     >
       <Collection scope="directory" title={label(props.mode)} help={props.help}>
         <Section purpose="directory">
