@@ -23,6 +23,7 @@ import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
+  type SyncStatusListener,
 } from '@platform/sync-engine-client/sync-status';
 import {
   NavigationSession,
@@ -115,7 +116,7 @@ async function hydratedStorage(): Promise<SecureStorageStore> {
 }
 
 function syncStatusFeed() {
-  const listeners = new Set<() => void>();
+  const listeners = new Set<SyncStatusListener>();
   let current: SyncEngineStatus = {
     ...INITIAL_SYNC_STATUS,
     hasEverSynced: true,
@@ -132,7 +133,7 @@ function syncStatusFeed() {
   };
   const update = (lastSyncedAtMs: number): void => {
     current = { ...current, lastSyncedAtMs };
-    for (const listener of listeners) listener();
+    for (const listener of listeners) listener(current);
     flush();
   };
   return { status, update };
