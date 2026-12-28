@@ -1,0 +1,4 @@
+{
+  "summary": "The small pictures on a game's menu (Lessons, History, Rules) were drawn as a 48px placeholder until the picture file had loaded and at 24px afterwards, so every tile below moved while the menu opened. The placeholder carried neither the picture's size nor the marker the tile's rule looks for. It is now marked and sized as the picture that replaces it.",
+  "regressionTest": "product/play/game-ui-client/tests/game-menu-screen-stable-tiles.test.tsx"
+}

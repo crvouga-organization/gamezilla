@@ -2,13 +2,16 @@ import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
+import { compileCssModule } from '@platform/bun-test-solid-client/css-module';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { ArtPlaceholder } from '@platform/ui-semantic-client/semantic-identity';
 import {
   type GameMenuChoice,
   GameMenuScreen,
 } from '@product/game-ui-client/game-menu-screen';
-import { cleanup, fireEvent } from '@solidjs/testing-library';
+import { cleanup, fireEvent, waitFor } from '@solidjs/testing-library';
+import { render } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -235,4 +238,57 @@ test('support tiles keep their height when a neighbour status line fills in', ()
   expect(getByTestId('game-choice-how-to-play').textContent).toContain(
     '1 of 13 lessons complete'
   );
+});
+
+// regression: health-4043-menu-picture-loads-at-another-size
+test('a support picture takes the same small room before and after it has loaded', async () => {
+  const path = join(
+    import.meta.dirname,
+    '../src/game-menu-screen/game-menu-screen.module.css'
+  );
+  const style = document.createElement('style');
+  style.textContent = `:root { --ui-icon-size-lg: 24px; } ${compileCssModule(path, readFileSync(path, 'utf8')).css}`;
+  document.head.append(style);
+  try {
+    const { getByTestId } = renderWithI18n(() => (
+      <ThemeProvider fixedLayout={{ width: 390, height: 757 }}>
+        <GameMenuScreen
+          screenId="game-home"
+          title="Chess"
+          gameId="chess"
+          choices={supportChoices(undefined)}
+        />
+      </ThemeProvider>
+    ));
+    const picture = () =>
+      present(
+        getByTestId('game-choice-history').querySelector(
+          ':scope > svg, :scope > img'
+        ),
+        'the picture of the history tile'
+      );
+    const room = (element: Element) => {
+      const { width, height } = getComputedStyle(element);
+      return { width, height };
+    };
+
+    await waitFor(() => {
+      expect(picture().tagName.toLowerCase()).toBe('img');
+    });
+    expect(room(picture())).toEqual({ width: '24px', height: '24px' });
+
+    const tile = present(picture().parentElement, 'the body of the tile');
+    const dispose = render(() => <ArtPlaceholder size="xl" />, tile);
+    try {
+      const waiting = present(
+        tile.querySelector(':scope > svg'),
+        'the picture of the history tile before it has loaded'
+      );
+      expect(room(waiting)).toEqual(room(picture()));
+    } finally {
+      dispose();
+    }
+  } finally {
+    style.remove();
+  }
 });

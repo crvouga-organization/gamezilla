@@ -23,23 +23,34 @@ const subjects = [
   'light-cycles',
   'light-cycles-3',
   'light-cycles-4',
+  'battleship',
 ];
+function atTheBoard(task: string): boolean {
+  return task === 'play' || task === 'record' || task === 'result';
+}
+function spacingFor(
+  task: string,
+  game: string | undefined
+): 'narrow' | 'narrowest' | undefined {
+  if (task === 'lesson') return 'narrow';
+  const compact =
+    game !== undefined && /^(connect-four|word-tiles|light-cycles)/.test(game);
+  return atTheBoard(task) && compact ? 'narrowest' : undefined;
+}
+function headingRoomFor(
+  task: string,
+  game: string | undefined
+): 'short' | undefined {
+  const contest = atTheBoard(task) || task === 'match';
+  return contest && game === 'battleship' ? 'short' : undefined;
+}
 for (const task of tasks) {
   test('game presentation for ' + task, () => {
     for (const game of subjects) {
       const plan = playPolicy(task, game);
       expect(plan.retain).toBe(['study', 'puzzle', 'lesson'].includes(task));
-      const session = task === 'play' || task === 'record' || task === 'result';
-      const compact =
-        game !== undefined &&
-        /^(connect-four|word-tiles|light-cycles)/.test(game);
-      const expected =
-        task === 'lesson'
-          ? 'narrow'
-          : session && compact
-            ? 'narrowest'
-            : undefined;
-      expect(plan.spacing).toBe(expected);
+      expect(plan.spacing).toBe(spacingFor(task, game));
+      expect(plan.headingRoom).toBe(headingRoomFor(task, game));
       expect(playPolicy(task, game)).toEqual(plan);
     }
   });
