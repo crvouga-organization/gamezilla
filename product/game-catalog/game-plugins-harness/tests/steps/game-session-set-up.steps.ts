@@ -199,10 +199,6 @@ Then(
   '{actor} is told the game session was cancelled',
   async (w, actor: string) => toldOf(w, actor, 'cancelled')
 );
-Then(
-  '{actor} is told a person cannot take both sides',
-  async (w, actor: string) => toldOf(w, actor, 'one side per person')
-);
 Then('{actor} is told that side is not open', async (w, actor: string) =>
   toldOf(w, actor, 'not an open place')
 );

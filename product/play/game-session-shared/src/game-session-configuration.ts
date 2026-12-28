@@ -101,13 +101,49 @@ function seatParticipant(
   return FIXED_SEAT_PARTICIPANTS[choice.operation];
 }
 
+type SeatChoice = Extract<GameSessionChoice, { side: GameSessionSide }>;
+
+function sideGivenUp(
+  game: GameSession,
+  choice: SeatChoice,
+  actor: string
+): GameSessionSide | null {
+  if (choice.operation !== 'take' && choice.operation !== 'claim') return null;
+  const held = game.sides.find((side) => game[side].person === actor);
+  return held === undefined || held === choice.side ? null : held;
+}
+
+function tradeGameSessionSides(
+  game: GameSession,
+  from: GameSessionSide,
+  { side: to }: SeatChoice,
+  participant: GameSessionParticipant
+): GameSession {
+  return {
+    ...game,
+    [from]: game[to],
+    [to]: participant,
+    difficulty: {
+      ...game.difficulty,
+      [from]: game.difficulty[to],
+      [to]: game.difficulty[from],
+    },
+    ready: [],
+    revision: game.revision + 1,
+  };
+}
+
 function seatGameParticipant(
   game: GameSession,
-  choice: Extract<GameSessionChoice, { side: GameSessionSide }>,
+  choice: SeatChoice,
   participant: GameSessionParticipant,
   actor: string
 ): GameSession {
-  const seated = replaceGameSessionSide(game, choice.side, participant);
+  const from = sideGivenUp(game, choice, actor);
+  const seated =
+    from === null
+      ? replaceGameSessionSide(game, choice.side, participant)
+      : tradeGameSessionSides(game, from, choice, participant);
   return seated !== game &&
     (choice.operation === 'accept' || choice.operation === 'claim')
     ? setGameSessionReady(seated, actor, true)

@@ -28,6 +28,7 @@ import type {
 import {
   EMPTY_GAME_SESSIONS,
   GameSessionsAttr,
+  gameSessionPersonSide,
   gameSessionTerminal,
 } from './game-session-state';
 import {
@@ -63,14 +64,28 @@ function seatChange(
     : null;
 }
 
+function onlyChangedPlaces(
+  before: GameSession,
+  after: GameSession,
+  side: GameSessionSide
+): boolean {
+  const now = after[side];
+  if (now.kind === 'open')
+    return gameSessionPersonSide(after, before[side].person) !== null;
+  return (
+    now.person !== '' &&
+    before.sides.some((each) => sameParticipant(before[each], now))
+  );
+}
+
 function seatChanges(
   before: GameSession | null,
   after: GameSession,
   actorId: string | null
 ): readonly SpaceFeedEvent[] {
   return after.sides.flatMap((side) => {
+    if (before !== null && onlyChangedPlaces(before, after, side)) return [];
     const previous = before?.[side] ?? null;
-    if (previous !== null && sameParticipant(previous, after[side])) return [];
     return (
       seatChange(previous, after[side], { creator: after.creator, actorId }) ??
       []
@@ -78,20 +93,29 @@ function seatChanges(
   });
 }
 
+function readyPeople(game: GameSession): readonly string[] {
+  return game.ready.flatMap((side) => personOf(game[side]) ?? []);
+}
+
 function readyChanges(
   before: GameSession,
   after: GameSession
 ): readonly SpaceFeedEvent[] {
-  const events: SpaceFeedEvent[] = [];
-  const toggled = (side: GameSessionSide, ready: boolean): void => {
-    const personId = personOf(after[side]);
-    if (personId !== null) events.push({ kind: 'game-ready', personId, ready });
-  };
-  for (const side of after.ready)
-    if (!before.ready.includes(side)) toggled(side, true);
-  for (const side of before.ready)
-    if (!after.ready.includes(side)) toggled(side, false);
-  return events;
+  const were = readyPeople(before);
+  const are = readyPeople(after);
+  const nowReady = are.filter((person) => !were.includes(person));
+  const nowWaiting = were.filter(
+    (person) =>
+      !are.includes(person) && gameSessionPersonSide(after, person) !== null
+  );
+  const told =
+    (ready: boolean) =>
+    (personId: string): SpaceFeedEvent => ({
+      kind: 'game-ready',
+      personId,
+      ready,
+    });
+  return [...nowReady.map(told(true)), ...nowWaiting.map(told(false))];
 }
 
 function endedBy(
