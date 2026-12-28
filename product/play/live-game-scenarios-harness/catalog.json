@@ -341,6 +341,12 @@
     }
   ],
   "regressions": {
+    "live-delivery-drain-carry-on-with-late-messages": {
+      "target": "services/live-delivery",
+      "invariant": null,
+      "replays": "2966c0d9278832cd",
+      "minimumSteps": 1
+    },
     "live-games-drain-carry-on-after-server-kill": {
       "target": "services/live-games",
       "invariant": null,

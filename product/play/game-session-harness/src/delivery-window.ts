@@ -1,4 +1,8 @@
-import type { RoomFaultProfile } from '@platform/room-harness/network';
+import type { RoomHarnessRuntime } from '@platform/room-harness/api';
+import {
+  type RoomFaultProfile,
+  toKernelFaults,
+} from '@platform/room-harness/network';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import fc from 'fast-check';
 
@@ -7,10 +11,20 @@ export type NetworkWindow = {
   readonly hold: boolean;
 };
 
+const SLOWEST = toKernelFaults({
+  latencyMeanMs: 80,
+  latencyJitterMs: 40,
+  dropProbability: 0,
+  reorderProbability: 1,
+});
+
+export const SLOWEST_DELIVERY_MS =
+  SLOWEST.latencyMeanMs + SLOWEST.latencyJitterMs + SLOWEST.reorderWindowMs;
+
 export const DELIVERY_WINDOW: fc.Arbitrary<NetworkWindow> = fc.record({
   faults: fc.record({
-    latencyMeanMs: fc.integer({ min: 0, max: 80 }),
-    latencyJitterMs: fc.integer({ min: 0, max: 40 }),
+    latencyMeanMs: fc.integer({ min: 0, max: SLOWEST.latencyMeanMs }),
+    latencyJitterMs: fc.integer({ min: 0, max: SLOWEST.latencyJitterMs }),
     dropProbability: fc.constantFrom(0, 0.1, 0.3),
     duplicateProbability: fc.constantFrom(0, 0.5, 1),
     reorderProbability: fc.constantFrom(0, 1),
@@ -65,4 +79,18 @@ export function watchDelivery(
       return true;
     return picks.some(({ deliveries }) => changedDelivery(faults, deliveries));
   };
+}
+
+const DELIVERIES_BEFORE_QUIET = 10;
+
+export async function roomFallsQuiet({
+  kit,
+  session,
+}: {
+  readonly kit: Pick<RoomHarnessRuntime, 'until'>;
+  readonly session: Pick<Session, 'network'>;
+}): Promise<void> {
+  await kit.until(() => session.network.inFlight() === 0, {
+    withinMs: DELIVERIES_BEFORE_QUIET * SLOWEST_DELIVERY_MS,
+  });
 }
