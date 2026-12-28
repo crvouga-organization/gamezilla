@@ -8,8 +8,8 @@ import {
   recordingRoomHost,
   requestStore,
   SESSION_BEARER,
+  strangersSqlClient,
   TrackingSessionAuth,
-  unusedSqlClient,
 } from './room-gateway.fixture';
 
 test.each([
@@ -19,7 +19,7 @@ test.each([
 ])('requires a room ticket for %s', async (authorization) => {
   const time = createHarnessAdapters({ seed: 1, startMs: 1_000 });
   const auth = new TrackingSessionAuth(NO_BEARER_AUTH_SERVER, time);
-  const store = requestStore(time, unusedSqlClient, auth);
+  const store = requestStore(time, strangersSqlClient, auth);
   const host = recordingRoomHost();
   const grants = ['spaces:participate'];
   const decideGrants = mock(() => Promise.resolve(grants));

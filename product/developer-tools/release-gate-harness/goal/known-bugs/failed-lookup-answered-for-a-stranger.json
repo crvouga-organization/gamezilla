@@ -1,0 +1,4 @@
+{
+  "summary": "When the server could not look up who a guest is, it went on as if they were a stranger. It told a member they may not enter their space, which the app takes as final, and connected them under the id of their device.",
+  "regressionTest": "product/app-shell/app-root-server/tests/room-gateway-failed-lookup.test.ts"
+}
