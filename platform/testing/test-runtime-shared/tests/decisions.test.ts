@@ -12,6 +12,26 @@ function digest(value: unknown): number {
   return Bun.hash.crc32(JSON.stringify(value));
 }
 
+const always = () => true;
+
+async function expectExactReplay(
+  seed: number,
+  recovering: boolean
+): Promise<void> {
+  const original = await gossip(seed, HARSH_NETWORK, undefined, recovering);
+  const replayed = await gossip(
+    seed + 1,
+    HARSH_NETWORK,
+    {
+      schedule: { rest: 'first', picks: original.log.schedule },
+      network: { rest: 'reliable', picks: original.log.network },
+    },
+    recovering
+  );
+  expect(replayed.heard).toEqual(original.heard);
+  expect(replayed.trace).toEqual(original.trace);
+}
+
 describe('explicit simulation decisions', () => {
   test.each(GOLDEN)(
     'seed $seed keeps the order it had before decisions were recorded',
@@ -26,15 +46,12 @@ describe('explicit simulation decisions', () => {
 
   test.each(GOLDEN)(
     'the decisions of seed $seed replay it exactly under another seed',
-    async ({ seed }) => {
-      const original = await gossip(seed, HARSH_NETWORK);
-      const replayed = await gossip(seed + 1, HARSH_NETWORK, {
-        schedule: { rest: 'first', picks: original.log.schedule },
-        network: { rest: 'reliable', picks: original.log.network },
-      });
-      expect(replayed.heard).toEqual(original.heard);
-      expect(replayed.trace).toEqual(original.trace);
-    }
+    ({ seed }) => expectExactReplay(seed, false)
+  );
+
+  test.each(GOLDEN)(
+    'the decisions of seed $seed replay it exactly on a restored network with the same faults',
+    ({ seed }) => expectExactReplay(seed, true)
   );
 
   test('an empty plan is first-come first-served on a reliable network', async () => {
@@ -78,7 +95,7 @@ test('an explicit impairment overrides only its own sends and replays under a re
     },
   });
   const send = () =>
-    plan.deliver('a', [1], () => ({ deliveries: [2, 3] })).deliveries;
+    plan.deliver('a', [1], () => ({ deliveries: [2, 3] }), always).deliveries;
   expect(send()).toEqual([1]);
   await expect(
     plan.withSeededNetwork(async () => {
@@ -98,7 +115,7 @@ test('an explicit impairment overrides only its own sends and replays under a re
     .log()
     .sent.map(
       ({ link }) =>
-        replay.deliver(link, [1], () => ({ deliveries: [] })).deliveries
+        replay.deliver(link, [1], () => ({ deliveries: [] }), always).deliveries
     );
   expect(actual).toEqual([[1], [2, 3], [2, 3], [9], [1]]);
 });
@@ -114,7 +131,12 @@ test('a branch samples new choices and sends without inheriting the discarded su
   const branch = createDecisions(original);
   function step(decisions: typeof branch) {
     const order = decisions.pickTask(['', '', ''], () => 2);
-    const send = decisions.deliver('a', [1], () => ({ deliveries: [3] }));
+    const send = decisions.deliver(
+      'a',
+      [1],
+      () => ({ deliveries: [3] }),
+      always
+    );
     return [order, send.deliveries];
   }
   expect(step(branch)).toEqual([1, []]);
@@ -137,4 +159,25 @@ test('a branch samples new choices and sends without inheriting the discarded su
     [1, []],
     [1, []],
   ]);
+});
+
+test('a pinned impairment outlives the work only where it can still happen', () => {
+  const plan = createDecisions({
+    network: {
+      rest: 'reliable',
+      picks: [0, 1, 2].map((nth) => ({ link: 'a', nth, deliveries: [] })),
+    },
+  });
+  const send = (possible: boolean) =>
+    plan.deliver(
+      'a',
+      [1],
+      () => ({ deliveries: [2] }),
+      () => possible
+    ).deliveries;
+  expect(send(false)).toEqual([]);
+  plan.startRecovery();
+  expect(send(true)).toEqual([]);
+  expect(send(false)).toEqual([1]);
+  expect(plan.log().network.map(({ nth }) => nth)).toEqual([0, 1]);
 });
