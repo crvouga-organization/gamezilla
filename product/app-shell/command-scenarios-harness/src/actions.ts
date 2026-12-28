@@ -411,6 +411,7 @@ const nextWorkerStops = defineAction<
 
 export const COMMAND_STEPS = {
   commands: commandActions(mostlyThoseWhoMay),
+  arrivesAgain,
   signsInAgain,
   modifiedClientSends,
   sendsChangedFields,
@@ -424,7 +425,7 @@ export const COMMAND_STEPS = {
 };
 
 export const FAULT_ACTIONS: readonly CatalogAction<World>[] = [
-  arrivesAgain,
+  COMMAND_STEPS.arrivesAgain,
   COMMAND_STEPS.nextRequestArrivesTwice,
   COMMAND_STEPS.nextAnswerIsLost,
   COMMAND_STEPS.nextCommitIsRefused,

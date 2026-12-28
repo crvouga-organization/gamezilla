@@ -382,27 +382,47 @@ export function afterCatchingUp(
   );
 }
 
-const CLAIMS_FOLLOW_UPS = /^\s*UPDATE outbox_deliveries\s+SET claimed_until/;
+const CLAIMS_DELIVERIES = /^\s*UPDATE outbox_deliveries\s+SET claimed_until/;
+const CLAIMS_ANY_FOLLOW_UP =
+  /^\s*UPDATE (?:outbox_deliveries\s+SET claimed_until|sync_engine_operations\s+SET status = \?, lease_owner)/;
 
-const claimingNone = (inner: SqlClient): SqlClient => ({
+const claimingNone = (inner: SqlClient, claims: RegExp): SqlClient => ({
   connect: () => inner.connect(),
   disconnect: () => inner.disconnect(),
   prepare: (query) => inner.prepare(query),
   run: (query) => inner.run(query),
   query: (query) =>
-    CLAIMS_FOLLOW_UPS.test(query.strings.join('?'))
+    claims.test(query.strings.join('?'))
       ? Promise.resolve([])
       : inner.query(query),
   transaction: (work, mode) => inner.transaction(work, mode),
 });
 
-const withoutFollowUps = (client: SqlClient): SqlClient => ({
-  ...claimingNone(client),
+const withoutFollowUps = (client: SqlClient, claims: RegExp): SqlClient => ({
+  ...claimingNone(client, claims),
   transaction: (work, mode) =>
-    client.transaction((tx) => work(claimingNone(tx)), mode),
+    client.transaction((tx) => work(claimingNone(tx, claims)), mode),
 });
 
-const FOLLOW_UPS = ['after each one', 'after the last one'] as const;
+type FollowUps = {
+  readonly come: 'after each one' | 'after the last one' | 'in the next rounds';
+  readonly withheld: RegExp | null;
+  readonly isTried: (saves: number, catchesUp: boolean) => boolean;
+};
+
+const FOLLOW_UPS: readonly FollowUps[] = [
+  { come: 'after each one', withheld: null, isTried: () => true },
+  {
+    come: 'after the last one',
+    withheld: CLAIMS_DELIVERIES,
+    isTried: (saves) => saves !== 1,
+  },
+  {
+    come: 'in the next rounds',
+    withheld: CLAIMS_ANY_FOLLOW_UP,
+    isTried: (saves, catchesUp) => saves > 0 && catchesUp,
+  },
+];
 
 function freeDrainRoundHeldByStoppedRound({
   place,
@@ -421,27 +441,27 @@ function runInTurn(
   {
     deliveries,
     catchesUp,
-    followsUp,
+    followUps: { come, withheld },
     gapMs,
   }: {
     readonly deliveries: readonly Delivery[];
     readonly catchesUp: boolean;
-    readonly followsUp: (typeof FOLLOW_UPS)[number];
+    readonly followUps: FollowUps;
     readonly gapMs: number;
   }
 ): Promise<Ran> {
-  const isLast = followsUp === 'after the last one';
   const { point, parts } = world;
-  const setting = isLast
-    ? {
-        point,
-        parts: {
-          ...parts,
-          connection: (client: SqlClient) =>
-            withoutFollowUps(parts.connection(client)),
-        },
-      }
-    : world;
+  const setting =
+    withheld === null
+      ? world
+      : {
+          point,
+          parts: {
+            ...parts,
+            connection: (client: SqlClient) =>
+              withoutFollowUps(parts.connection(client), withheld),
+          },
+        };
   return elsewhere(world, { image, startMs }, async (stage) => {
     const verdicts: Verdicts[] = [];
     for (const delivery of deliveries) {
@@ -453,7 +473,7 @@ function runInTurn(
       verdicts.push(verdictsIn(present(value, 'an answer')));
       await stage.session.advanceTime(gapMs);
     }
-    if (isLast) {
+    if (come === 'after the last one') {
       await freeDrainRoundHeldByStoppedRound(stage);
       await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
         service.background()
@@ -484,24 +504,23 @@ function differentAnswers(
   });
 }
 
-const isExpired = ({ columns }: Line): boolean =>
-  columns.includes('error_code=OPERATION_EXPIRED');
+export const ranOutOfTime = ({ lines }: Ran): boolean =>
+  lines.some(({ columns }) => columns.includes('error_code=OPERATION_EXPIRED'));
 
 export async function unlikeEveryOrder(
   world: World,
   start: Start,
   { found, orders, catchesUp, tookMs, judgesRooms }: Course
 ): Promise<readonly Trace[]> {
-  if (found.lines.some(isExpired)) return [];
   const tolerated =
     tookMs + (catchesUp ? TOLERATED_AFTER_A_DELAY_MS : TOLERATED_MS);
   const judged = ({ lines }: Ran): readonly Line[] =>
     judgesRooms ? lines : lines.filter(({ table }) => table !== ROOMS);
   let closest: readonly Trace[] | null = null;
-  const courses = FOLLOW_UPS.flatMap((followsUp) =>
+  const courses = FOLLOW_UPS.flatMap((followUps) =>
     orders
-      .filter(({ length }) => length > 1 || followsUp === 'after each one')
-      .map((deliveries) => ({ deliveries, catchesUp, followsUp }))
+      .filter(({ length }) => followUps.isTried(length, catchesUp))
+      .map((deliveries) => ({ deliveries, catchesUp, followUps }))
   );
   for (const course of courses) {
     for (const gapMs of [BETWEEN_SAVES_MS, 0]) {

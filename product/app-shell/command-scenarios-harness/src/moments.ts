@@ -5,7 +5,6 @@ import {
   createPostgresCluster,
   scheduleOn,
 } from '@platform/storage-scenarios-harness/postgres-cluster';
-import { isUnfinished } from './commands';
 import type { Change, Contents, Probe, Trace, Trouble } from './database';
 import { changesBetween, NO_TROUBLE } from './database';
 import { peopleInvolved, peopleLinkedWith, peopleNamedIn } from './people';
@@ -26,8 +25,10 @@ import {
   afterCatchingUp,
   BETWEEN_SAVES_MS,
   linesOf,
+  ranOutOfTime,
   unlikeEveryOrder,
 } from './undisturbed';
+import { finishesOwnOldWork, leavesWork } from './unfinished-work';
 import type { Delivery, NextTrouble, World } from './world';
 import { requestFor, troubleFor } from './world';
 
@@ -52,7 +53,7 @@ export type Moment = {
   readonly goneBefore: ReadonlySet<string>;
   readonly goneAfter: ReadonlySet<string>;
   readonly answeredBefore: Verdicts;
-  readonly unlike: readonly Trace[];
+  readonly unlike: readonly Trace[] | null;
 };
 
 type Reply = Answer | null;
@@ -175,15 +176,6 @@ async function repeatUntilAnswered(
   return { delivery, answer, verdicts: verdictsIn(answer) };
 }
 
-function hasUnfinishedWork(changes: readonly Change[]): boolean {
-  return changes.some(({ table, after }) => {
-    if (after === null) return false;
-    return table === 'sync_engine_operations'
-      ? isUnfinished(after)
-      : table === 'outbox_deliveries' && after['processed_at'] === null;
-  });
-}
-
 export function ordersOf<T>(items: readonly T[]): readonly (readonly T[])[] {
   return items.reduce<readonly (readonly T[])[]>(
     (orders, item) =>
@@ -266,7 +258,8 @@ async function compared(
   const { memory, stage } = world;
   const { before, startMs, known } = start;
   const isRound = kind === 'background';
-  const catchesUp = isRound || hasUnfinishedWork(changes);
+  const isAgain = kind === 'again';
+  const catchesUp = isRound || isAgain || leavesWork(changes);
   const tookMs = nowOn(stage) - startMs;
   const after = snapshotOf(stage.place, memory.contents);
   const found: Ran = {
@@ -278,6 +271,7 @@ async function compared(
       ...verdictOnLeaving(after.contents, reaction),
     ]),
   };
+  if (!isAgain && ranOutOfTime(found)) return [];
   const judgesRooms =
     isRound ||
     (new Set(reactions.flatMap(({ delivery }) => delivery.envelopes)).size ===
@@ -285,7 +279,7 @@ async function compared(
       reactions.some(isAccepted));
   return unlikeEveryOrder(world, start, {
     found,
-    orders: undisturbedOrders(reactions),
+    orders: isAgain ? [[]] : undisturbedOrders(reactions),
     catchesUp,
     tookMs,
     judgesRooms,
@@ -355,9 +349,11 @@ async function remember(
   const changes = changesBetween(before, after);
   const involved = touch(world, { reactions, changes });
   memory.contents = after;
+  const isJudged =
+    happened.kind !== 'again' || finishesOwnOldWork(reactions, changes, before);
   const unlike =
-    start === null
-      ? []
+    start === null || !isJudged
+      ? null
       : await compared(world, start, {
           kind: happened.kind,
           reactions,
@@ -461,6 +457,7 @@ export async function sendAgain(
   deliveries: readonly Delivery[]
 ): Promise<void> {
   const fromMs = nowOn(world.stage);
+  const start = startOf(world, deliveries);
   const reactions: Reaction[] = [];
   for (const delivery of deliveries)
     reactions.push(await repeatUntilAnswered(world, delivery, null));
@@ -470,7 +467,7 @@ export async function sendAgain(
     struck: false,
     fromMs,
     reactions,
-    start: null,
+    start,
   });
 }
 
