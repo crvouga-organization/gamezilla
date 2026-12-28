@@ -1,12 +1,15 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { Checkbox } from '@platform/ui-client/checkbox';
 import { Chip, type ChoiceArtwork, ChoiceMark } from '@platform/ui-client/chip';
-import { ChipGroup } from '@platform/ui-client/chip-group';
+import { ChipGroup, chipRows } from '@platform/ui-client/chip-group';
 import { FieldName } from '@platform/ui-client/field-label';
 import { CheckIcon } from '@platform/ui-client/icons';
 import { Pressable } from '@platform/ui-client/pressable';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
-import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import {
+  SegmentedControl,
+  segmentsFit,
+} from '@platform/ui-client/segmented-control';
 import { Select, SelectDialogTrigger } from '@platform/ui-client/select';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import {
@@ -24,12 +27,12 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import {
   type ChoicePurpose,
+  compareTogether,
   type Named,
   type SelectionPurpose,
   selectionPolicy,
   surfacePolicy,
   type Value,
-  type Viewport,
 } from './interaction-policy';
 import type { Tracking } from './structure-policy';
 
@@ -211,76 +214,21 @@ type SetupAnswersProps<K extends string> = Alternatives<K, JSX.Element> &
     purpose?: 'assignment' | undefined;
   };
 
-const LETTER_WIDTH = 7.5;
-
-function textWidth(label: JSX.Element): number {
-  return typeof label === 'string'
-    ? label.length * LETTER_WIDTH
-    : Number.POSITIVE_INFINITY;
-}
-
-const SEGMENTS = { most: 4, row: 246, gap: 4, padding: 8 } as const;
-
-function compareTogether(
-  purpose: ChoicePurpose,
-  labels: readonly string[]
-): boolean {
-  const count = labels.length;
-  if (purpose !== 'preference' && purpose !== 'sort') return false;
-  if (count === 0 || count > SEGMENTS.most) return false;
-  const room =
-    (SEGMENTS.row - SEGMENTS.gap * (count - 1)) / count - SEGMENTS.padding;
-  return labels.every((label) =>
-    label.split(' ').every((word) => textWidth(word) <= room)
-  );
-}
-
-const CHIPS = {
-  most: 6,
-  rows: 2,
-  row: 288,
-  gap: 8,
-  frame: 26,
-  mark: 34,
-} as const;
-
-function chipRows(
-  options: readonly (Illustrated & { label: JSX.Element })[]
-): number {
-  const frame = CHIPS.frame + (fullyIllustrated(options) ? CHIPS.mark : 0);
-  let rows = 1;
-  let filled = 0;
-  for (const { label } of options) {
-    const width = frame + textWidth(label);
-    if (width > CHIPS.row) return Number.POSITIVE_INFINITY;
-    filled += (filled === 0 ? 0 : CHIPS.gap) + width;
-    if (filled > CHIPS.row) {
-      rows += 1;
-      filled = width;
-    }
-  }
-  return rows;
-}
-
 function setupPlacement<K extends string>(
-  view: Viewport,
+  view: { width: number; height: number },
   { purpose, options }: Pick<SetupAnswersProps<K>, 'purpose' | 'options'>
 ) {
   const count = options.length;
-  const together =
-    count === 2 ||
-    (count > 2 && count <= CHIPS.most && chipRows(options) <= CHIPS.rows);
-  if (together && purpose !== 'assignment') return 'inline';
-  const listHeight = count * 48;
-  if (listHeight <= Math.min(288, view.height * 0.4)) return 'dropdown';
-  const fitsDialog = listHeight + 96 <= view.height * 0.85;
-  return surfacePolicy.panel(view, fitsDialog ? 'grouped' : 'directory');
+  const rows = () =>
+    chipRows(
+      options.map(({ label }) => label),
+      fullyIllustrated(options) ? 'icon' : 'text'
+    );
+  const together = count === 2 || (count > 2 && count <= 6 && rows() <= 2);
+  return together && purpose !== 'assignment'
+    ? 'inline'
+    : surfacePolicy.list(view, count);
 }
-
-export const choicePolicy = {
-  together: compareTogether,
-  setup: setupPlacement,
-};
 
 /**
  * One answer of a setup form. Two answers, and up to six short ones, stand
@@ -352,10 +300,8 @@ export function Choice<K extends string>(
   const mark = useChoiceArtwork(() => props.options);
   const together = () =>
     props.accessibleName !== undefined &&
-    compareTogether(
-      props.purpose,
-      props.options.map(({ label }) => label)
-    );
+    compareTogether(props.purpose, props.options.length) &&
+    segmentsFit(props.options.map(({ label }) => label));
   return (
     <Show
       when={together()}

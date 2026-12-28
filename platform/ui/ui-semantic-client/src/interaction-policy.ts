@@ -69,6 +69,12 @@ export function selectionPolicy(
   } as const;
 }
 
+export function compareTogether(purpose: ChoicePurpose, count: number) {
+  return (
+    count > 0 && count <= 4 && (purpose === 'preference' || purpose === 'sort')
+  );
+}
+
 import type { ResponsiveSurfaceProps } from '@platform/ui-client/responsive-surface';
 
 export type SurfacePurpose =
@@ -109,7 +115,7 @@ const surfacePlan: Readonly<Record<SurfacePurpose, SurfacePlan>> = {
   form: { size: 'medium' },
 };
 
-export type Viewport = { width: number; height: number };
+type Viewport = { width: number; height: number };
 
 function panel(view: Viewport, content: 'help' | 'grouped' | 'directory') {
   if (content === 'help' && view.height >= 320) return 'modal';
@@ -118,7 +124,14 @@ function panel(view: Viewport, content: 'help' | 'grouped' | 'directory') {
   return 'responsive';
 }
 
-export const surfacePolicy = { defaults: surfacePlan, panel };
+function list(view: Viewport, rows: number) {
+  const listHeight = rows * 48;
+  if (listHeight <= Math.min(288, view.height * 0.4)) return 'dropdown';
+  const fitsDialog = listHeight + 96 <= view.height * 0.85;
+  return panel(view, fitsDialog ? 'grouped' : 'directory');
+}
+
+export const surfacePolicy = { defaults: surfacePlan, list, panel };
 
 export type Consequence =
   | 'destructive'

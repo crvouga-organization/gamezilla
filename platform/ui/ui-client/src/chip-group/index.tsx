@@ -70,6 +70,28 @@ function optionDataSet<K extends string>(
   };
 }
 
+const NARROW_ROW = { width: 288, gap: 8 } as const;
+const CHIP_WIDTH = { letter: 7.5, text: 26, icon: 60 } as const;
+
+export function chipRows(
+  labels: readonly JSX.Element[],
+  look: 'text' | 'icon'
+): number {
+  let rows = 1;
+  let filled = 0;
+  for (const label of labels) {
+    if (typeof label !== 'string') return Number.POSITIVE_INFINITY;
+    const width = CHIP_WIDTH[look] + label.length * CHIP_WIDTH.letter;
+    if (width > NARROW_ROW.width) return Number.POSITIVE_INFINITY;
+    filled += (filled === 0 ? 0 : NARROW_ROW.gap) + width;
+    if (filled > NARROW_ROW.width) {
+      rows += 1;
+      filled = width;
+    }
+  }
+  return rows;
+}
+
 const CHIP_FIT = {
   natural: 'max-w-full',
   row: 'max-w-full min-w-0 flex-auto self-stretch min-h-11 px-3',

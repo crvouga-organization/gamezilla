@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { flush } from 'solid-js';
-import { ChoiceOption, SetupChoice } from '../src/semantic-selection';
+import type { ChoicePurpose } from '../src/interaction-policy';
+import {
+  Choice,
+  type ChoiceArtwork,
+  ChoiceOption,
+  SetupChoice,
+} from '../src/semantic-selection';
 import { TaskContext } from './task-context';
 
 function renderFields(width: number) {
@@ -228,3 +234,126 @@ for (const count of [2, 3, 7]) {
     });
   }
 }
+
+const WINDOWS = [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1440, height: 900 },
+] as const;
+const PICTURE = null;
+const ART = { lines: 'M4 4h24', accent: 'M6 6h8v8H6z' };
+
+function standsOnScreen(
+  labels: readonly (string | typeof PICTURE)[],
+  art?: ChoiceArtwork
+) {
+  return WINDOWS.map((viewport) => {
+    const view = renderWithI18n(() => (
+      <TaskContext viewport={viewport}>
+        <SetupChoice
+          label="Setting"
+          options={labels.map((label, index) => ({
+            key: String(index),
+            label: label ?? <i />,
+            art,
+          }))}
+          value="0"
+          change={() => {}}
+        />
+      </TaskContext>
+    ));
+    try {
+      flush();
+      return view.queryByRole('radiogroup') !== null;
+    } finally {
+      view.unmount();
+    }
+  });
+}
+
+const EVERYWHERE = WINDOWS.map(() => true);
+const NOWHERE = WINDOWS.map(() => false);
+
+// regression: few-short-choices-behind-a-list
+test('few short answers stand side by side in every window', () => {
+  for (const labels of [
+    ['Classic', 'King of the Hill with a long name'],
+    ['Easy', 'Medium', 'Hard'],
+    ['Untimed', '3 + 2', '5 min', '10 min', 'Custom'],
+    ['Any clock', 'Untimed', '3 + 2', '5 min', '10 min', 'Custom'],
+    ['7×6 · Connect 4', '8×7 · Connect 4', '9×7 · Connect 5'],
+    [PICTURE, PICTURE],
+  ])
+    expect(standsOnScreen(labels)).toEqual(EVERYWHERE);
+  expect(standsOnScreen(['Round robin', 'Arena', 'Swiss'], ART)).toEqual(
+    EVERYWHERE
+  );
+});
+
+test('many, long or unmeasurable answers wait in a list', () => {
+  for (const labels of [
+    [],
+    ['Only one'],
+    ['1', '2', '3', '4', '5', '6', '7'],
+    ['Reach the far edge', 'Reach the hill', 'Reach the opposite row'],
+    ['Short', 'An answer far too long for one row of a phone', 'Hard'],
+    [PICTURE, PICTURE, PICTURE],
+  ])
+    expect(standsOnScreen(labels)).toEqual(NOWHERE);
+  expect(
+    standsOnScreen(['Classic', 'King of the Hill', 'Chess960'], ART)
+  ).toEqual(NOWHERE);
+});
+
+function sharesOneSwitch(purpose: ChoicePurpose, labels: readonly string[]) {
+  const view = renderWithI18n(() => (
+    <TaskContext viewport={{ width: 320, height: 568 }}>
+      <Choice
+        purpose={purpose}
+        accessibleName="Preference"
+        options={labels.map((label, index) => ({ key: String(index), label }))}
+        value="0"
+        change={() => {}}
+      />
+    </TaskContext>
+  ));
+  try {
+    flush();
+    expect(view.queryAllByRole('radio').map((it) => it.textContent)).toEqual([
+      ...labels,
+    ]);
+    return (
+      view.container.querySelector('[data-component="SegmentedControl"]') !==
+      null
+    );
+  } finally {
+    view.unmount();
+  }
+}
+
+test('only a few answers of a preference or a sort share one switch', () => {
+  for (const count of [0, 1, 2, 4, 5, 9]) {
+    const labels = Array.from({ length: count }, () => 'Newest');
+    for (const purpose of ['preference', 'sort'] as const)
+      expect(sharesOneSwitch(purpose, labels)).toBe(count > 0 && count <= 4);
+    for (const purpose of ['mode', 'classification'] as const)
+      expect(sharesOneSwitch(purpose, labels)).toBe(false);
+  }
+});
+
+// regression: segment-label-broken-inside-a-word
+test('a switch holds only labels whose words stay whole on a phone', () => {
+  for (const labels of [
+    ['Easy', 'Medium', 'Hard'],
+    ['Automatic', 'Regular', 'Large'],
+    ['Never', 'Before passing', 'Words and passing'],
+    ['Newest first', 'Oldest first'],
+  ])
+    expect(sharesOneSwitch('preference', labels)).toBe(true);
+  for (const labels of [
+    ['Paper', 'Tournament green', 'Walnut', 'Ocean'],
+    ['Carved', 'Neo', 'Classic', 'High contrast'],
+  ])
+    expect(sharesOneSwitch('preference', labels)).toBe(false);
+});

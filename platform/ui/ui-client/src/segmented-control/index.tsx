@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -37,6 +38,19 @@ export function segmentIndicatorCss(
   const left = `${CONTAINER_PADDING}px`;
   const transform = `translateX(calc(${index} * (100% + ${SEGMENT_GAP}px)))`;
   return { width, left, transform };
+}
+
+const NARROW_TRACK = 246;
+const SEGMENT_PADDING = 4;
+const LETTER_WIDTH = 7.5;
+
+export function segmentsFit(labels: readonly string[]): boolean {
+  assert.positiveInteger(labels.length, 'segment count must be positive');
+  const gaps = SEGMENT_GAP * (labels.length - 1);
+  const room = (NARROW_TRACK - gaps) / labels.length - SEGMENT_PADDING * 2;
+  return labels.every((label) =>
+    label.split(' ').every((word) => word.length * LETTER_WIDTH <= room)
+  );
 }
 
 function segmentTestId(
