@@ -16,27 +16,48 @@ const names = new Set(
     import.meta.glob('../../../../{platform,product}/**/src/*.actor.ts')
   ).map(actorName)
 );
+const POOLED_ACTORS = new Set([
+  'chess-computation',
+  'study-pgn',
+  'game-replay',
+  'history-index',
+  'attempt-summary',
+  'profile-ranking',
+  'avatar-svg',
+  'feedback-media',
+  'personal-data-export',
+  'sokoban-relay',
+  'sokoban-solver',
+  'numberlink-path-check',
+  'battleship-analysis',
+  'connect-four-analysis',
+  'quoridor-analysis',
+]);
+
+const SHARED_ACTORS = new Set([
+  'sync-decode',
+  'sync-merge-plan',
+  'sync-wire',
+  'sync-post',
+  'hub-decode',
+  'room-decode',
+  'room-replay',
+  'space-room',
+  'match-room',
+  'telemetry-batch',
+  'catalogue-decode',
+  'archive-search',
+]);
+
 export function installBrowserActors(
   timers: Timers,
   clock: Clock,
   frame: Paint
 ) {
-  const pooled = new Set([
-    'chess-computation',
-    'study-pgn',
-    'game-replay',
-    'history-index',
-    'attempt-summary',
-    'profile-ranking',
-    'avatar-svg',
-    'feedback-media',
-    'personal-data-export',
-    'sokoban-relay',
-    'battleship-analysis',
-    'connect-four-analysis',
-    'quoridor-analysis',
-  ]);
-  const host = browserActorHost(workerUrl, names, timers, { pooled });
+  const host = browserActorHost(workerUrl, names, timers, {
+    pooled: POOLED_ACTORS,
+    shared: SHARED_ACTORS,
+  });
   const work = installForegroundWork(clock, timers, host.setPressure);
   const page = webPageLifecycle();
   work.hidden(page.isHidden());
@@ -46,7 +67,7 @@ export function installBrowserActors(
     timers,
     clock,
     setPressure: work.slow,
-    background: pooled,
+    background: POOLED_ACTORS,
   });
   const { open, inspect } = inspectableHost(
     prioritizeSimulation(delivery.pace(host), work.hold),

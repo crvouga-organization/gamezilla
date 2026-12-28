@@ -194,6 +194,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
       class={styles['screen']}
       data-measure={props.measure ?? 'menu'}
       data-wide={String(mode() === 'wide')}
+      data-docked={dock.present() ? 'true' : undefined}
       {...dataAttrs({
         component: 'GameLobbyScreen',
         ...props.dataSet,

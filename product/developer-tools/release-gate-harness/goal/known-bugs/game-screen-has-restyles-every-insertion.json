@@ -1,0 +1,4 @@
+{
+  "summary": "Shared layout rules asked an ancestor :has() question and then styled an unnamed child, so every element added to a game screen restyled the screen around it.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/ancestor-has-subjects.test.ts"
+}

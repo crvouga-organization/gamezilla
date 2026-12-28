@@ -125,58 +125,136 @@ export function createTrailGeometry() {
   };
 }
 
+type SpanBuffers = {
+  readonly colEnd: Int32Array;
+  readonly colBottom: Int32Array;
+  readonly colRider: Int32Array;
+  readonly colSlot: Int32Array;
+  readonly xs: number[][];
+  readonly ys: number[][];
+  readonly ends: number[][];
+  readonly bottoms: number[][];
+};
+
+function createSpanBuffers(width: number): SpanBuffers {
+  const colRider = new Int32Array(width);
+  colRider.fill(-1);
+  return {
+    colEnd: new Int32Array(width),
+    colBottom: new Int32Array(width),
+    colRider,
+    colSlot: new Int32Array(width),
+    xs: [[], [], [], []],
+    ys: [[], [], [], []],
+    ends: [[], [], [], []],
+    bottoms: [[], [], [], []],
+  };
+}
+
+function appendTrailSpan(
+  buffers: SpanBuffers,
+  span: {
+    readonly rider: number;
+    readonly x: number;
+    readonly end: number;
+    readonly y: number;
+  }
+) {
+  const { rider, x, end, y } = span;
+  if (
+    buffers.colRider[x] === rider &&
+    buffers.colBottom[x] === y &&
+    buffers.colEnd[x] === end
+  ) {
+    const slot = buffers.colSlot[x] ?? 0;
+    const riderBottoms = buffers.bottoms[rider];
+    if (riderBottoms) riderBottoms[slot] = y + 1;
+    buffers.colBottom[x] = y + 1;
+    return;
+  }
+  const riderXs = buffers.xs[rider];
+  const riderYs = buffers.ys[rider];
+  const riderEnds = buffers.ends[rider];
+  const riderBottoms = buffers.bottoms[rider];
+  if (!riderXs || !riderYs || !riderEnds || !riderBottoms) return;
+  const slot = riderXs.length;
+  riderXs.push(x);
+  riderYs.push(y);
+  riderEnds.push(end);
+  riderBottoms.push(y + 1);
+  buffers.colEnd[x] = end;
+  buffers.colBottom[x] = y + 1;
+  buffers.colRider[x] = rider;
+  buffers.colSlot[x] = slot;
+}
+
+function isMaskedCell(
+  masked: Int32Array | undefined,
+  rider: number,
+  at: number
+): boolean {
+  return (
+    masked !== undefined &&
+    (masked[2 * rider] === at || masked[2 * rider + 1] === at)
+  );
+}
+
+function riderPathD(buffers: SpanBuffers, rider: number): string {
+  const riderXs = buffers.xs[rider];
+  const riderYs = buffers.ys[rider];
+  const riderEnds = buffers.ends[rider];
+  const riderBottoms = buffers.bottoms[rider];
+  if (!riderXs || !riderYs || !riderEnds || !riderBottoms) return '';
+  let d = '';
+  for (let i = 0; i < riderXs.length; i++) {
+    const rx = riderXs[i] ?? 0;
+    const ry = riderYs[i] ?? 0;
+    const re = riderEnds[i] ?? 0;
+    const rb = riderBottoms[i] ?? 0;
+    d += `M${rx} ${ry}h${re - rx}v${rb - ry}h${rx - re}z`;
+  }
+  return d;
+}
+
+function buildTrailPaths(
+  buffers: SpanBuffers,
+  counts: readonly number[]
+): readonly TrailShape[] {
+  const result: TrailShape[] = [];
+  for (let rider = 0; rider < OWNERS; rider++) {
+    result.push({
+      d: riderPathD(buffers, rider),
+      count: counts[rider] ?? 0,
+    });
+  }
+  return result;
+}
+
 export function trailShapes(
   cells: string,
   width: number,
   height: number,
   masked?: Int32Array
 ): readonly TrailShape[] {
-  type Run = {
-    x: number;
-    y: number;
-    end: number;
-    bottom: number;
-    rider: number;
-  };
-  const parts: Run[][] = [[], [], [], []];
-  const columns: Run[] = [];
-  function appendSpan(rider: number, x: number, end: number, y: number) {
-    const prior = columns[x];
-    if (prior?.bottom === y && prior.end === end && prior.rider === rider) {
-      prior.bottom++;
-      return;
-    }
-    const run = { x, y, end, bottom: y + 1, rider };
-    columns[x] = run;
-    parts[rider]?.push(run);
-  }
-  function hidden(at: number, rider: number) {
-    return masked && (masked[2 * rider] === at || masked[2 * rider + 1] === at);
-  }
+  const buffers = createSpanBuffers(width);
   const counts = [0, 0, 0, 0];
   for (let y = 0; y < height; y++) {
+    const rowOffset = y * width;
     let start = 0;
     let current = -1;
     for (let x = 0; x <= width; x++) {
-      const at = y * width + x;
+      const at = rowOffset + x;
       const rider = x < width ? owner(cells.charCodeAt(at)) : -1;
       if (rider >= 0) counts[rider] = (counts[rider] ?? 0) + 1;
-      const next = rider >= 0 && hidden(at, rider) ? -1 : rider;
+      const next = rider >= 0 && isMaskedCell(masked, rider, at) ? -1 : rider;
       if (next === current) continue;
-      if (current >= 0) appendSpan(current, start, x, y);
+      if (current >= 0)
+        appendTrailSpan(buffers, { rider: current, x: start, end: x, y });
       start = x;
       current = next;
     }
   }
-  return parts.map((part, index) => ({
-    d: part
-      .map(
-        ({ x, y, end, bottom }) =>
-          `M${x} ${y}h${end - x}v${bottom - y}h${x - end}z`
-      )
-      .join(''),
-    count: counts[index] ?? 0,
-  }));
+  return buildTrailPaths(buffers, counts);
 }
 
 const ROTATION: Readonly<Record<TrailHeading, number>> = {

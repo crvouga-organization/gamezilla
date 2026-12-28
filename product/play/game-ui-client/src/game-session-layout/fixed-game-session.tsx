@@ -180,6 +180,7 @@ function HistoryStrip(props: {
       class={styles['strip']}
       data-game-slot="history"
       data-component="GameStageStrip"
+      data-has-all-moves={props.allMoves === undefined ? undefined : 'true'}
     >
       {props.history}
       <Show when={props.allMoves}>

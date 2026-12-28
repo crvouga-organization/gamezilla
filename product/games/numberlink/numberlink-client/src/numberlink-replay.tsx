@@ -5,17 +5,17 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { PathPuzzle } from '@product/game-board-ui-client/paths';
 import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
-import {
-  checkNumberlinkPaths,
-  type PathCheck,
-} from '@product/numberlink-shared/numberlink-path-check';
+import type { PathCheck } from '@product/numberlink-shared/numberlink-path-check';
 import {
   type numberlinkReplay,
   numberlinkReview,
 } from '@product/numberlink-shared/numberlink-replay';
 import { connectedPairs } from '@product/numberlink-shared/numberlink-state';
-import { createMemo, createSignal, For, Show } from 'solid-js';
-import { trappedSpace } from './numberlink-space-check';
+import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import {
+  type NumberlinkPathCheckResult,
+  requestNumberlinkPathCheck,
+} from './numberlink-path-check.actor';
 
 type Replay = NonNullable<ReturnType<typeof numberlinkReplay>>;
 
@@ -116,16 +116,19 @@ function PathFeedback(props: {
 }
 
 function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
-  const result = createMemo(() => {
-    const { definition, state } = props.review;
-    const check = checkNumberlinkPaths(definition, state);
-    if (check.kind !== 'clear' && check.kind !== 'coverage') return check;
-    const cell = trappedSpace(definition, state);
-    return cell ? { kind: 'space' as const, cell } : check;
-  });
+  const [result, setResult] = createSignal<NumberlinkPathCheckResult | null>(
+    null
+  );
+  createEffect(
+    () => [props.review.definition, props.review.state] as const,
+    ([definition, state]) => {
+      setResult(null);
+      return requestNumberlinkPathCheck(definition, state, setResult);
+    }
+  );
   return (
     <Section purpose="sequence">
-      <PathFeedback result={result()} />
+      <Show when={result()}>{(res) => <PathFeedback result={res()} />}</Show>
       <PathPuzzle
         task="inspect"
         definition={props.review.definition}

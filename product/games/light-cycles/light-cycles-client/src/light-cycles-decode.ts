@@ -1,9 +1,19 @@
 import { decodeLightCyclesPosition } from '@product/light-cycles-shared/light-cycles-position';
 import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 
-export function decodeLightCycles(position: string): LightCyclesState | null {
-  return decodeLightCyclesPosition(position);
+function createPositionDecoder() {
+  let cachedPosition: string | undefined;
+  let cachedState: LightCyclesState | null = null;
+  return (position: string): LightCyclesState | null => {
+    if (position === cachedPosition) return cachedState;
+    const decoded = decodeLightCyclesPosition(position);
+    cachedPosition = position;
+    cachedState = decoded;
+    return decoded;
+  };
 }
+
+export const decodeLightCycles = createPositionDecoder();
 
 const ARENA_DETAILS = [
   'riders',

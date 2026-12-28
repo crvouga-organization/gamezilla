@@ -11,10 +11,13 @@ import { hasWorkers, startWorker } from './web-tab-workers';
 
 const STARTUP_TIMEOUT_MS = 15_000;
 const UNRESPONSIVE_MS = 60_000;
+const IDLE_MS = 15_000;
+const PRESSURE_IDLE_MS = 2_000;
 type Resource = ReturnType<typeof startWorker>;
+type Failure = (error: Error) => void;
 type Lease = {
-  readonly resource: Resource;
-  readonly release: (reuse: boolean) => void;
+  readonly connect: (name: string, port: MessagePort, fail: Failure) => void;
+  readonly release: (reuse: boolean, port: MessagePort) => void;
 };
 type Acquire = (signal: AbortSignal) => Promise<Lease>;
 
@@ -39,23 +42,28 @@ function endpoint(port: MessagePort, dispose: () => void): ActorPort {
   };
 }
 
-type Failure = (error: Error) => void;
-function connect(name: string, lease: Lease, port: MessagePort, fail: Failure) {
-  const worker = lease.resource;
-  worker.onerror = () => fail(new Error('Actor worker failed'));
-  worker.onmessageerror = () => fail(new Error('Actor worker startup failed'));
-  try {
-    worker.postMessage({ name, port }, [port]);
-  } catch {
-    fail(new Error('Actor worker startup failed'));
-  }
-}
-
-function returnSlot(current: Lease, port: MessagePort, reuse: boolean) {
-  current.resource.onerror = null;
-  current.resource.onmessageerror = null;
-  if (reuse) port.postMessage(null);
-  current.release(reuse);
+function exclusiveLease(
+  worker: Resource,
+  release: (reuse: boolean) => void
+): Lease {
+  return {
+    connect(name, port, fail) {
+      worker.onerror = () => fail(new Error('Actor worker failed'));
+      worker.onmessageerror = () =>
+        fail(new Error('Actor worker startup failed'));
+      try {
+        worker.postMessage({ name, port }, [port]);
+      } catch {
+        fail(new Error('Actor worker startup failed'));
+      }
+    },
+    release(reuse, port) {
+      worker.onerror = null;
+      worker.onmessageerror = null;
+      if (reuse) port.postMessage(null);
+      release(reuse);
+    },
+  };
 }
 
 function watchdog(timers: Timers) {
@@ -93,7 +101,7 @@ function clientPort(
     controller.abort();
     active.delete(fail);
     clear();
-    if (current) returnSlot(current, port1, state.completed && pending === 0);
+    if (current) current.release(state.completed && pending === 0, port1);
     else port2.close();
   });
   return {
@@ -122,10 +130,10 @@ function clientPort(
       }, fail);
       void acquire(controller.signal)
         .then((lease) => {
-          if (controller.signal.aborted) lease.release(false);
+          if (controller.signal.aborted) lease.release(false, port2);
           else {
             current = lease;
-            connect(name, lease, port2, fail);
+            lease.connect(name, port2, fail);
           }
         })
         .catch(() => fail(new Error('Actor worker unavailable')));
@@ -141,10 +149,156 @@ function computationPool(url: string, timers: Timers) {
     close: (worker) => worker.terminate(),
     limit: cores >= 6 ? 2 : 1,
     backlog: 8,
-    idleMs: 15_000,
-    pressureIdleMs: 2_000,
+    idleMs: IDLE_MS,
+    pressureIdleMs: PRESSURE_IDLE_MS,
     timers,
   });
+}
+
+type SharedWorkerState = {
+  worker: Resource | undefined;
+  idleTimer: unknown;
+  constrained: boolean;
+  readonly failures: Set<Failure>;
+};
+
+function createSharedWorkerRuntime(url: string, timers: Timers) {
+  const state: SharedWorkerState = {
+    worker: undefined,
+    idleTimer: undefined,
+    constrained: false,
+    failures: new Set(),
+  };
+
+  function clearIdle() {
+    if (state.idleTimer === undefined) return;
+    timers.clearTimeout(state.idleTimer);
+    state.idleTimer = undefined;
+  }
+
+  function dropWorker() {
+    clearIdle();
+    const current = state.worker;
+    state.worker = undefined;
+    if (!current) return;
+    current.onerror = null;
+    current.onmessageerror = null;
+    current.terminate();
+  }
+
+  function scheduleIdle() {
+    clearIdle();
+    if (!state.worker || state.failures.size > 0) return;
+    state.idleTimer = timers.setTimeout(
+      dropWorker,
+      state.constrained ? PRESSURE_IDLE_MS : IDLE_MS
+    );
+  }
+
+  function failAll(error: Error) {
+    dropWorker();
+    const pending = [...state.failures];
+    state.failures.clear();
+    for (const notify of pending) notify(error);
+  }
+
+  function ensureWorker(): Resource {
+    clearIdle();
+    if (state.worker) return state.worker;
+    const next = startWorker(url, 'shared');
+    next.onerror = () => failAll(new Error('Actor worker failed'));
+    next.onmessageerror = () =>
+      failAll(new Error('Actor worker startup failed'));
+    state.worker = next;
+    return next;
+  }
+
+  return { state, dropWorker, scheduleIdle, ensureWorker };
+}
+
+function sharedWorkerHost(url: string, timers: Timers) {
+  const { state, dropWorker, scheduleIdle, ensureWorker } =
+    createSharedWorkerRuntime(url, timers);
+
+  function acquire(): Promise<Lease> {
+    let attached: Failure | undefined;
+    return Promise.resolve({
+      connect(name, port, fail) {
+        try {
+          const target = ensureWorker();
+          attached = fail;
+          state.failures.add(fail);
+          target.postMessage({ name, port }, [port]);
+        } catch {
+          if (attached) state.failures.delete(attached);
+          attached = undefined;
+          fail(new Error('Actor worker startup failed'));
+          scheduleIdle();
+        }
+      },
+      release(_reuse, port) {
+        if (attached) {
+          state.failures.delete(attached);
+          attached = undefined;
+          port.postMessage(null);
+        }
+        if (state.failures.size === 0) scheduleIdle();
+      },
+    });
+  }
+
+  return {
+    acquire,
+    warm(name: string) {
+      try {
+        ensureWorker().postMessage({ name, warm: true });
+        if (state.failures.size === 0) scheduleIdle();
+      } catch {
+        return;
+      }
+    },
+    setPressure(value: boolean) {
+      state.constrained = value;
+      if (state.worker && state.failures.size === 0) scheduleIdle();
+    },
+    dispose() {
+      state.failures.clear();
+      dropWorker();
+    },
+  };
+}
+
+function openDedicatedPort(
+  url: string,
+  name: string,
+  timers: Timers,
+  session: Session
+): ActorPort | null {
+  try {
+    const worker = startWorker(url, name);
+    const acquire: Acquire = () =>
+      Promise.resolve(exclusiveLease(worker, () => worker.terminate()));
+    return clientPort(name, acquire, timers, session);
+  } catch {
+    return null;
+  }
+}
+
+type BrowserActorHostOptions = {
+  timeoutMs?: number;
+  pooled?: ReadonlySet<string>;
+  shared?: ReadonlySet<string>;
+};
+
+function warmPooledWorker(
+  pool: ReturnType<typeof computationPool>,
+  name: string
+) {
+  try {
+    pool.warm((worker) => worker.postMessage({ name, warm: true }));
+  } catch {
+    return;
+  }
 }
 
 export function browserActorHost(
@@ -154,7 +308,8 @@ export function browserActorHost(
   {
     timeoutMs = STARTUP_TIMEOUT_MS,
     pooled = new Set(),
-  }: { timeoutMs?: number; pooled?: ReadonlySet<string> } = {}
+    shared = new Set(),
+  }: BrowserActorHostOptions = {}
 ): ActorHost & {
   dispose: () => void;
   warm: (name: string) => void;
@@ -163,6 +318,12 @@ export function browserActorHost(
   let disposed = false;
   const active = new Set<Failure>();
   const pool = computationPool(url, timers);
+  const sharedHost = sharedWorkerHost(url, timers);
+  const pooledAcquire: Acquire = (signal) =>
+    pool
+      .acquire(signal)
+      .then((lease) => exclusiveLease(lease.resource, lease.release));
+  const session: Session = { timeout: timeoutMs, active };
   const host: ActorHost = (name) => {
     if (
       disposed ||
@@ -172,37 +333,26 @@ export function browserActorHost(
     )
       return null;
     if (pooled.has(name))
-      return clientPort(name, pool.acquire, timers, {
-        timeout: timeoutMs,
-        active,
-      });
-    try {
-      const worker = startWorker(url, name);
-      const acquire = () =>
-        Promise.resolve({
-          resource: worker,
-          release: () => worker.terminate(),
-        });
-      return clientPort(name, acquire, timers, { timeout: timeoutMs, active });
-    } catch {
-      return null;
-    }
+      return clientPort(name, pooledAcquire, timers, session);
+    if (shared.has(name))
+      return clientPort(name, sharedHost.acquire, timers, session);
+    return openDedicatedPort(url, name, timers, session);
   };
   return Object.assign(host, {
-    setPressure: (constrained: boolean) => pool.setPressure(constrained),
+    setPressure(constrained: boolean) {
+      pool.setPressure(constrained);
+      sharedHost.setPressure(constrained);
+    },
     warm(name: string) {
-      if (disposed || !names.has(name) || !pooled.has(name) || !hasWorkers())
-        return;
-      try {
-        pool.warm((worker) => worker.postMessage({ name, warm: true }));
-      } catch {
-        return;
-      }
+      if (disposed || !names.has(name) || !hasWorkers()) return;
+      if (pooled.has(name)) warmPooledWorker(pool, name);
+      else if (shared.has(name)) sharedHost.warm(name);
     },
     dispose() {
       disposed = true;
       for (const fail of active) fail(new Error('Actor host disposed'));
       pool.dispose();
+      sharedHost.dispose();
     },
   });
 }
