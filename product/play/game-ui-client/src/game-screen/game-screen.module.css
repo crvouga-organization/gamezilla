@@ -274,14 +274,12 @@
         flex: none;
         inline-size: auto;
         padding-block: 0;
-        & [data-component="ScrollViewContent"] > * {
-          padding: 0;
-        }
+        --status-padding: 0;
       }
     }
     @container game-column (width < 22.5rem) {
       --result-room: 5.75rem;
-      & [data-component="GameShowResult"] p {
+      & [data-component="GameShowResult"] [data-button-label] {
         position: absolute;
         clip-path: inset(50%);
       }
@@ -301,13 +299,16 @@
         padding-block: 0;
       }
       @container game-column (width < 550px) {
-        & [data-component="SpeakingAvatar"] > :first-child > p {
+        &
+          [data-component="SpeakingAvatar"]
+          > :first-child
+          > [data-component="P"] {
           display: none;
         }
         & [data-component="SpeechBubble"] {
           --speech-lines: 3;
           --speech-leading: 1rem;
-          & p {
+          & [role="status"] {
             font-size: var(--ui-font-size-xs);
           }
         }
