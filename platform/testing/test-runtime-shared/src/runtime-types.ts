@@ -52,6 +52,7 @@ export type Session<P extends Ports = Ports> = {
   readonly decisions: () => DecisionLog;
   readonly resumeSampling?: Decisions['resumeSampling'];
   readonly withSeededNetwork?: Decisions['withSeededNetwork'];
+  readonly startRecovery?: Decisions['startRecovery'];
   readonly fork: (name: string) => Session<P>;
   readonly dispose: () => Promise<void>;
   readonly waitForIdle: () => Promise<void>;

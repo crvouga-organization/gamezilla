@@ -162,6 +162,16 @@ function sampleDecision(
   return healed ? { deliveries, partition: 'healed' } : { deliveries };
 }
 
+function allowedBy(
+  faults: NetworkFaults,
+  { deliveries, partition }: NetworkDecision
+): boolean {
+  if (partition === 'cut') return faults.partitionProbability > 0;
+  if (partition === 'healed') return faults.healProbability > 0;
+  if (deliveries.length === 0) return faults.dropProbability > 0;
+  return deliveries.length === 1 || faults.duplicateProbability > 0;
+}
+
 function recordDrop(
   state: NetworkState,
   from: EndpointId,
@@ -217,7 +227,8 @@ export function networkSend(args: {
   const decision = state.decisions.deliver(
     `${from}>${to}`,
     link === 'cut' ? [] : [faults.latencyMeanMs],
-    () => sampleDecision(state.rng, faults, link)
+    () => sampleDecision(state.rng, faults, link),
+    (pinned) => !state.restored || allowedBy(faults, pinned)
   );
   if (decision.partition !== undefined)
     setPartition(state, from, to, decision.partition === 'cut');

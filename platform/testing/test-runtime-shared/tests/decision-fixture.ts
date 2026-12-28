@@ -18,12 +18,17 @@ const ROUNDS = 25;
 export async function gossip(
   seed: number,
   faults: NetworkFaults,
-  plan?: DecisionPlan
+  plan?: DecisionPlan,
+  recovering = false
 ) {
   const session = await virtualTimeRuntime({ network: faults }).open(
     seed,
     plan
   );
+  if (recovering) {
+    session.startRecovery?.();
+    session.network.restore(faults);
+  }
   const heard: string[] = [];
   for (const node of NODES)
     session.network.register(node, (payload) => {

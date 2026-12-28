@@ -48,6 +48,7 @@ export type Network = {
   readonly faults: (key?: FlowKey) => NetworkFaults;
   readonly setFaults: (partial: Partial<NetworkFaults>, key?: FlowKey) => void;
   readonly clearFaults: (key?: FlowKey) => void;
+  readonly restore: (healthy: NetworkFaults) => void;
   readonly inFlight: () => number;
   readonly lostSinceRegistered: (id: EndpointId) => number;
   readonly partitions: () => readonly (readonly [EndpointId, EndpointId])[];
@@ -72,6 +73,7 @@ export type NetworkState = {
   readonly overrides: Map<FlowKey, Partial<NetworkFaults>>;
   readonly lost: Map<EndpointId, number>;
   defaults: NetworkFaults;
+  restored: boolean;
   nextMessageId: number;
   inFlight: number;
 };
