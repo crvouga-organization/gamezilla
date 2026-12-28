@@ -3,10 +3,10 @@ import { present } from '@platform/assert-shared/present';
 import type { BrowserPort } from '@product/feedback-shared/browser';
 import type { BugReportSubject } from '@product/feedback-shared/types';
 import {
+  CONTEXT_MENU,
   type ContextMenuControl,
   installContextMenu,
 } from '../src/context-menu';
-import { CONTEXT_MENU } from '../src/context-menu-items';
 
 async function settle() {
   await Promise.resolve();

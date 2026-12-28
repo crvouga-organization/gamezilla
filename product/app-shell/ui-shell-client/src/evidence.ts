@@ -24,7 +24,7 @@ import type {
   ScreenshotFile,
 } from '@product/feedback-shared/types';
 import { createEffect, createSignal } from 'solid-js';
-import { useCanvasInput, type useStrokeHistory } from './feedback-subject';
+import { useCanvasInput, type useStrokeHistory } from './annotation-input';
 import {
   browserScreenshotPort,
   drawMarkBox,

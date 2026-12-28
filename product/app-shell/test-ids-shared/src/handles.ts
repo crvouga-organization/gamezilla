@@ -2,9 +2,6 @@ import { OpeningHandles } from './opening-handles';
 
 export const Handles = {
   ...OpeningHandles,
-  bootLoading: 'boot-loading',
-  statusWorkOffline: 'status-work-offline',
-  statusConnectionMissing: 'status-connection-missing',
   globalMenuAccount: 'global-menu-account',
   globalMenuSound: 'global-menu-sound',
   globalMenuSettings: 'global-menu-settings',
@@ -14,8 +11,6 @@ export const Handles = {
   refusedChangesElsewhere: 'refused-changes-elsewhere',
   signedOutNotice: 'signed-out-notice',
   signedOutNoticeSignIn: 'signed-out-notice-sign-in',
-  routeNotFound: 'route-not-found',
-  routeNotFoundAction: 'route-not-found-action',
 
   settingsSound: 'settings-sound',
   settingsWorkOffline: 'settings-work-offline',
@@ -97,7 +92,6 @@ export const Handles = {
   spacesHostingLive: 'spaces-hosting-live',
   spacesStopped: 'spaces-stopped',
   spacesNeedConnection: 'spaces-need-connection',
-  spacesHostingLimit: 'spaces-hosting-limit',
   spaceNotFound: 'space-not-found',
   spaceNotFoundBack: 'space-not-found-action',
   spaceUnreachable: 'space-unreachable',
@@ -172,7 +166,6 @@ export const Handles = {
 
   authMethodGoogle: 'auth-method-google',
   authMethodApple: 'auth-method-apple',
-  authMethodEmail: 'auth-method-email',
   authEmailAddress: 'auth-email-address',
   authEmailRequestLink: 'auth-email-request-link',
   authEmailLink: 'auth-email-link',

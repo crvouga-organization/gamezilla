@@ -38,14 +38,10 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { useStrokeHistory } from './annotation-input';
 import { renderPickerCanvas, useCanvasSession } from './evidence';
 import styles from './evidence-studio.module.css';
-import {
-  inspectElementAt,
-  pinName,
-  usePinList,
-  useStrokeHistory,
-} from './feedback-subject';
+import { inspectElementAt, pinName, usePinList } from './feedback-subject';
 import { submissionShortcuts } from './private-content-host';
 
 export type ScreenshotAnnotatorProps = {

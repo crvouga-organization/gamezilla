@@ -6,7 +6,7 @@ import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { SubClient } from '@product/app-module-client/client';
 import { defineSubClient } from '@product/app-module-client/client';
-import { Handles } from '@product/test-ids-shared/handles';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onCleanup, Show } from 'solid-js';
 import { type GameOutline, GameOutlinesContext } from './game-registry-source';

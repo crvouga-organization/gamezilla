@@ -3,7 +3,7 @@ import {
   defineSubClient,
   type SubClient,
 } from '@product/app-module-client/client';
-import { Handles } from '@product/test-ids-shared/handles';
+import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
 
 function searchTabLabel(): string {

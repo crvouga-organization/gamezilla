@@ -10,4 +10,11 @@ export const OpeningHandles = {
   spacesActiveTab: 'spaces-active-tab',
   spacesDiscoverTab: 'spaces-discover-tab',
   spacesStoppedTab: 'spaces-stopped-tab',
+  bootLoading: 'boot-loading',
+  statusWorkOffline: 'status-work-offline',
+  statusConnectionMissing: 'status-connection-missing',
+  routeNotFound: 'route-not-found',
+  routeNotFoundAction: 'route-not-found-action',
+  spacesHostingLimit: 'spaces-hosting-limit',
+  authMethodEmail: 'auth-method-email',
 } as const;
