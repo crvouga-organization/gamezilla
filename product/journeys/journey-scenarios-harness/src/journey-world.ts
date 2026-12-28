@@ -123,7 +123,7 @@ export function isHosting(
   world: Pick<JourneyWorld, 'model' | 'outages'>,
   space: SpaceFacts
 ): boolean {
-  return [...space.hostDevices].some(
+  return [...space.openOn].some(
     (device) =>
       memberHere(world.model, device) === space.host &&
       world.model.devices[device].app === 'open' &&
