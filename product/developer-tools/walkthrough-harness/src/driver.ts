@@ -222,7 +222,7 @@ export function createPlayer(meta: Actor, page: Page, director: Session) {
     },
     async see(id: string, text?: string) {
       await verify(id + (text ? ' contains ' + text : ' visible'), async () => {
-        const el = loc(id);
+        const el = loc(id).filter({ visible: true });
         await expect(el).toBeVisible({ timeout: 15000 });
         if (text) await expect(el).toContainText(text, { timeout: 12000 });
         const value = await el.evaluate((node) =>
