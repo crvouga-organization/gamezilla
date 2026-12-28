@@ -92,6 +92,22 @@ test('opening the table keeps the same settings in the same order', () => {
   expect(settingsShown()).toEqual(SETTINGS);
 });
 
+// regression: friend-setup-buttons-jump-when-the-table-opens
+test('the buttons keep their place when the table opens', () => {
+  const statusRoom = () =>
+    document
+      .querySelector('[data-component="GameLobbyDock"] > [data-lines]')
+      ?.getAttribute('data-lines');
+  const { setPhase } = friendSetup('none');
+  expect(screen.getByTestId('game-session-create')).toBeVisible();
+  const before = statusRoom();
+  setPhase('configuring');
+  flush();
+  expect(screen.queryByTestId('game-session-create')).toBeNull();
+  expect(statusRoom()).toBe('2');
+  expect(before).toBe('2');
+});
+
 test('the same times are in view before and after the table opens', () => {
   friendSetup('none');
   const before = timeOptions();
