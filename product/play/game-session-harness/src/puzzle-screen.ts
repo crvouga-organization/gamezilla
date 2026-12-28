@@ -16,6 +16,7 @@ import {
 } from '@product/test-world-harness/observations';
 import { pressToFirstHint, readPuzzleIdeaShown } from './puzzle-first-hint';
 import {
+  choosePuzzleSetting,
   leavePuzzleBoard,
   requestPuzzleStart,
   showMorePuzzleSettings,
@@ -497,13 +498,12 @@ export const choosePuzzleLineMove = scenarioAction({
 export const advancePuzzlesAfterASecond = scenarioAction({
   name: 'advancePuzzlesAfterASecond',
   act: async (s, actorId: string) => {
-    const ui = await actorUi(s, actorId);
     await showPuzzleSetup(s, actorId);
     await showMorePuzzleSettings(s, actorId);
-    await ui.get('puzzle-advance').tap({ timeoutMs: WAIT_MS });
-    await ui
-      .get(Handles.puzzleFeedAutoAdvanceSegment('after1s'))
-      .tap({ timeoutMs: WAIT_MS });
+    await choosePuzzleSetting(s, actorId, {
+      field: 'puzzle-advance',
+      answer: Handles.puzzleFeedAutoAdvanceSegment('after1s'),
+    });
     await startPuzzles(s, actorId);
     await waitNextPuzzle(s, actorId);
   },

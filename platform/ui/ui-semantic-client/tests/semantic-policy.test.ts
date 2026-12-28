@@ -26,9 +26,25 @@ describe('semantic presentation policies', () => {
         );
         expect(selectionPolicy(purpose, count, true).searchable).toBe(true);
       }
-      expect(compareTogether('sort', count)).toBe(count > 0 && count <= 4);
-      expect(compareTogether('mode', count)).toBe(false);
+      const labels = Array.from({ length: count }, () => 'Newest');
+      expect(compareTogether('sort', labels)).toBe(count > 0 && count <= 4);
+      expect(compareTogether('mode', labels)).toBe(false);
     }
+  });
+  // regression: segment-label-broken-inside-a-word
+  test('segments compare only labels whose words stay whole on a phone', () => {
+    for (const labels of [
+      ['Easy', 'Medium', 'Hard'],
+      ['Automatic', 'Regular', 'Large'],
+      ['Never', 'Before passing', 'Words and passing'],
+      ['Newest first', 'Oldest first'],
+    ])
+      expect(compareTogether('preference', labels)).toBe(true);
+    for (const labels of [
+      ['Paper', 'Tournament green', 'Walnut', 'Ocean'],
+      ['Carved', 'Neo', 'Classic', 'High contrast'],
+    ])
+      expect(compareTogether('preference', labels)).toBe(false);
   });
 });
 for (const mode of ['compact', 'wide'] as const) {
@@ -245,14 +261,62 @@ test('a menu fits beside the field, a longer list takes the available edge', () 
   const phone = { width: 390, height: 844 };
   const desktop = { width: 1280, height: 800 };
   for (const view of [phone, desktop]) {
-    expect(surfacePolicy.choice(view, 2)).toBe('inline');
-    expect(surfacePolicy.choice(view, 3)).toBe('dropdown');
+    expect(surfacePolicy.list(view, 2)).toBe('dropdown');
+    expect(surfacePolicy.list(view, 3)).toBe('dropdown');
     expect(surfacePolicy.panel(view, 'help')).toBe('modal');
-    expect(surfacePolicy.choice(view, 24)).toBe('responsive');
+    expect(surfacePolicy.list(view, 24)).toBe('responsive');
   }
   expect(surfacePolicy.panel(phone, 'grouped')).toBe('responsive');
   expect(surfacePolicy.panel(desktop, 'grouped')).toBe('modal');
-  expect(surfacePolicy.choice(phone, 7)).toBe('responsive');
-  expect(surfacePolicy.choice(desktop, 7)).toBe('modal');
-  expect(surfacePolicy.choice({ ...phone, height: 360 }, 4)).toBe('responsive');
+  expect(surfacePolicy.list(phone, 7)).toBe('responsive');
+  expect(surfacePolicy.list(desktop, 7)).toBe('modal');
+  expect(surfacePolicy.list({ ...phone, height: 360 }, 4)).toBe('responsive');
+});
+
+const VIEWS = [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1440, height: 900 },
+] as const;
+
+const INLINE = VIEWS.map(() => 'inline' as const);
+const PICTURE = {};
+
+function placements(labels: readonly unknown[], marked = false) {
+  return VIEWS.map((view) =>
+    surfacePolicy.choice(
+      view,
+      labels.map((label) => ({ label, marked }))
+    )
+  );
+}
+
+// regression: few-short-choices-behind-a-list
+test('few short answers stand side by side in every window', () => {
+  for (const labels of [
+    ['Classic', 'King of the Hill with a long name'],
+    ['Easy', 'Medium', 'Hard'],
+    ['Untimed', '3 + 2', '5 min', '10 min', 'Custom'],
+    ['Any clock', 'Untimed', '3 + 2', '5 min', '10 min', 'Custom'],
+    ['7×6 · Connect 4', '8×7 · Connect 4', '9×7 · Connect 5'],
+    [PICTURE, PICTURE],
+  ])
+    expect(placements(labels)).toEqual(INLINE);
+  expect(placements(['Round robin', 'Arena', 'Swiss'], true)).toEqual(INLINE);
+});
+
+test('many, long or unmeasurable answers wait in a list', () => {
+  for (const labels of [
+    [],
+    ['Only one'],
+    ['1', '2', '3', '4', '5', '6', '7'],
+    ['Reach the far edge', 'Reach the hill', 'Reach the opposite row'],
+    ['Short', 'An answer far too long for one row of a phone', 'Hard'],
+    [PICTURE, PICTURE, PICTURE],
+  ])
+    expect(placements(labels)).not.toContain('inline');
+  expect(
+    placements(['Classic', 'King of the Hill', 'Chess960'], true)
+  ).not.toContain('inline');
 });

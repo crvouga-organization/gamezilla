@@ -215,7 +215,6 @@ test('the host can fold away a scheduled start without losing the delay', () => 
   const settings = screen.getByTestId('tournament-settings');
   expect(settings).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(settings);
-  fireEvent.click(screen.getByTestId('tournament-delay'));
   fireEvent.click(screen.getByTestId('tournament-delay-60'));
   fireEvent.click(settings);
   expect(settings).toHaveAttribute('aria-expanded', 'false');

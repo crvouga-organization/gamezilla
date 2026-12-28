@@ -152,6 +152,22 @@ export const FindPlayer: Story = {
   },
 };
 
+/** The host opens the empty seat: sitting there moves them off their own. */
+export const MoveToOpenSeat: Story = {
+  args: {
+    setup: setup([
+      HOST_SEAT,
+      setupSeat(OPEN_SEAT, { choices: HOST_CHOICES, canSit: true }),
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'game-session-black-choices');
+    await expect(
+      await pageOf(canvasElement).findByTestId('game-session-black-claim')
+    ).toHaveTextContent('You move from Red circle');
+  },
+};
+
 /** Nobody in the space has the name searched for. */
 export const FindPlayerEmpty: Story = {
   ...FindPlayer,
