@@ -1,14 +1,18 @@
 import { createHash } from 'node:crypto';
 import { present } from '@platform/assert-shared/present';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql from '@platform/sql-shared/sql';
-import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/scheduled-outbox-round';
 import type { Change, Table, Trace } from './database';
-import { changesBetween, NO_TROUBLE, plain, write } from './database';
+import { changesBetween, NO_TROUBLE, plain } from './database';
+import type { Circumstances, FollowUps } from './follow-ups';
+import {
+  catchUp,
+  FOLLOW_UPS,
+  runTheNextRound,
+  withholding,
+} from './follow-ups';
 import type { Verdict, Verdicts } from './product-server';
 import { verdictsIn } from './product-server';
 import type { PlaceImage, Snapshot, Stage } from './stage';
-import { elsewhere, onStage, snapshotOf } from './stage';
+import { elsewhere, nowOn, onStage, snapshotOf } from './stage';
 import type { Files, Room, RoomImage } from './surroundings';
 import type { Delivery, World } from './world';
 import { requestFor } from './world';
@@ -316,7 +320,6 @@ function differencesBetween(
   ];
 }
 
-const CATCHES_UP_AFTER_MS = [30_000, 65_000, 5.5 * 60_000, 60_000] as const;
 const TOLERATED_MS = 3_000;
 export const BETWEEN_SAVES_MS = 1;
 const TOLERATED_AFTER_A_DELAY_MS = 10 * 60_000;
@@ -333,85 +336,29 @@ export type Start = {
   readonly known: readonly string[];
 };
 
-type Course = {
+type Course = Circumstances & {
   readonly found: Ran;
+  readonly image: PlaceImage;
   readonly orders: readonly (readonly Delivery[])[];
-  readonly catchesUp: boolean;
   readonly tookMs: number;
   readonly judgesRooms: boolean;
 };
 
-const RETENTION_CADENCE_MS = PRUNE_EVERY_MINUTES * 60_000;
-
-function advanceToNextRetentionMinute(stage: Stage): Promise<void> {
-  const nowMs = stage.session.ports.clock.now();
-  return stage.session.advanceTime(
-    RETENTION_CADENCE_MS - (nowMs % RETENTION_CADENCE_MS)
-  );
-}
-
-async function catchUp(world: World, stage: Stage): Promise<void> {
-  const runsARound = async (): Promise<void> => {
-    await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
-      service.background()
-    );
-  };
-  for (const passes of CATCHES_UP_AFTER_MS) {
-    await stage.session.advanceTime(passes);
-    await runsARound();
-  }
-  await advanceToNextRetentionMinute(stage);
-  await runsARound();
-}
-
-export function afterCatchingUp(
+export function linesAfter(
   world: World,
   { before, startMs, known }: Start,
-  image: PlaceImage
+  image: PlaceImage,
+  work: (stage: Stage) => Promise<void>
 ): Promise<readonly Line[]> {
   const { contents } = world.memory;
-  const { session } = world.stage;
   return elsewhere(
     world,
-    { image, startMs: session.ports.clock.now() },
+    { image, startMs: nowOn(world.stage) },
     async (stage) => {
-      await catchUp(world, stage);
+      await work(stage);
       const after = snapshotOf(stage.place, contents);
       return linesOf({ before, after, startMs, known });
     }
-  );
-}
-
-const CLAIMS_FOLLOW_UPS = /^\s*UPDATE outbox_deliveries\s+SET claimed_until/;
-
-const claimingNone = (inner: SqlClient): SqlClient => ({
-  connect: () => inner.connect(),
-  disconnect: () => inner.disconnect(),
-  prepare: (query) => inner.prepare(query),
-  run: (query) => inner.run(query),
-  query: (query) =>
-    CLAIMS_FOLLOW_UPS.test(query.strings.join('?'))
-      ? Promise.resolve([])
-      : inner.query(query),
-  transaction: (work, mode) => inner.transaction(work, mode),
-});
-
-const withoutFollowUps = (client: SqlClient): SqlClient => ({
-  ...claimingNone(client),
-  transaction: (work, mode) =>
-    client.transaction((tx) => work(claimingNone(tx)), mode),
-});
-
-const FOLLOW_UPS = ['after each one', 'after the last one'] as const;
-
-function freeDrainRoundHeldByStoppedRound({
-  place,
-  session,
-}: Stage): Promise<void> {
-  const nowIso = new Date(session.ports.clock.now()).toISOString();
-  return write(
-    place.database,
-    sql`UPDATE outbox_drain_rounds SET held_until = ${nowIso} WHERE id = 'scheduled'`
   );
 }
 
@@ -421,27 +368,18 @@ function runInTurn(
   {
     deliveries,
     catchesUp,
-    followsUp,
+    followUps,
+    roundAtMs,
     gapMs,
   }: {
     readonly deliveries: readonly Delivery[];
     readonly catchesUp: boolean;
-    readonly followsUp: (typeof FOLLOW_UPS)[number];
+    readonly followUps: FollowUps;
+    readonly roundAtMs: number;
     readonly gapMs: number;
   }
 ): Promise<Ran> {
-  const isLast = followsUp === 'after the last one';
-  const { point, parts } = world;
-  const setting = isLast
-    ? {
-        point,
-        parts: {
-          ...parts,
-          connection: (client: SqlClient) =>
-            withoutFollowUps(parts.connection(client)),
-        },
-      }
-    : world;
+  const setting = withholding(world, followUps);
   return elsewhere(world, { image, startMs }, async (stage) => {
     const verdicts: Verdicts[] = [];
     for (const delivery of deliveries) {
@@ -453,12 +391,7 @@ function runInTurn(
       verdicts.push(verdictsIn(present(value, 'an answer')));
       await stage.session.advanceTime(gapMs);
     }
-    if (isLast) {
-      await freeDrainRoundHeldByStoppedRound(stage);
-      await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
-        service.background()
-      );
-    }
+    if (followUps.needsARound) await runTheNextRound(world, stage, roundAtMs);
     if (catchesUp) await catchUp(world, stage);
     const after = snapshotOf(stage.place, before.contents);
     return {
@@ -484,31 +417,45 @@ function differentAnswers(
   });
 }
 
-const isExpired = ({ columns }: Line): boolean =>
-  columns.includes('error_code=OPERATION_EXPIRED');
+export const ranOutOfTime = ({ lines }: Ran): boolean =>
+  lines.some(({ columns }) => columns.includes('error_code=OPERATION_EXPIRED'));
 
 export async function unlikeEveryOrder(
   world: World,
   start: Start,
-  { found, orders, catchesUp, tookMs, judgesRooms }: Course
+  { found, image, orders, tookMs, judgesRooms, ...circumstances }: Course
 ): Promise<readonly Trace[]> {
-  if (found.lines.some(isExpired)) return [];
+  const { catchesUp } = circumstances;
   const tolerated =
     tookMs + (catchesUp ? TOLERATED_AFTER_A_DELAY_MS : TOLERATED_MS);
-  const judged = ({ lines }: Ran): readonly Line[] =>
+  const judged = (lines: readonly Line[]): readonly Line[] =>
     judgesRooms ? lines : lines.filter(({ table }) => table !== ROOMS);
+  const mostSaves = Math.max(...orders.map(({ length }) => length));
+  const roundAtMs = start.startMs + tookMs + mostSaves * BETWEEN_SAVES_MS;
   let closest: readonly Trace[] | null = null;
-  const courses = FOLLOW_UPS.flatMap((followsUp) =>
-    orders
-      .filter(({ length }) => length > 1 || followsUp === 'after each one')
-      .map((deliveries) => ({ deliveries, catchesUp, followsUp }))
-  );
-  for (const course of courses) {
-    for (const gapMs of [BETWEEN_SAVES_MS, 0]) {
-      const expected = await runInTurn(world, start, { ...course, gapMs });
+  for (const followUps of FOLLOW_UPS) {
+    const courses = orders
+      .filter(({ length }) => followUps.isTried(length, circumstances))
+      .flatMap((deliveries) =>
+        [BETWEEN_SAVES_MS, 0].map((gapMs) => ({ deliveries, gapMs }))
+      );
+    if (courses.length === 0) continue;
+    const seen =
+      followUps.needsARound && !catchesUp
+        ? await linesAfter(world, start, image, (stage) =>
+            runTheNextRound(world, stage, roundAtMs)
+          )
+        : found.lines;
+    for (const course of courses) {
+      const expected = await runInTurn(world, start, {
+        ...course,
+        catchesUp,
+        followUps,
+        roundAtMs,
+      });
       const differences = [
         ...differentAnswers(found.answers, expected.answers),
-        ...differencesBetween(judged(found), judged(expected), tolerated),
+        ...differencesBetween(judged(seen), judged(expected.lines), tolerated),
       ];
       if (differences.length === 0) return [];
       if (closest === null || differences.length < closest.length)
