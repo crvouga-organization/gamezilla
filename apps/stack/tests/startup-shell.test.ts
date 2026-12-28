@@ -32,22 +32,54 @@ test('the full runtime is prepared across turns before it is painted', async () 
     join(import.meta.dir, '../src/cold-runtime-bridge.ts')
   ).text();
   expect(main).toMatch(
-    /prepare: \(mod\) =>\s*mod\.prepareFullBrowserRuntime\(http, args\.frame, args\.contact\.allowed\)/
+    /prepare: \(mod\) =>\s*mod\.prepareFullBrowserRuntime\(http, args\.frame, contact\.allowed\)/
   );
-  expect(main).toContain(
-    'show: (mod) => args.onLoaded({ component: mod.FullBrowserApp })'
+  expect(main).toMatch(
+    /show: \(mod\) =>\s*new Promise\(\(onComplete\) => \{\s*args\.onLoaded\(\{ component: mod\.FullBrowserApp, onComplete \}\);\s*\}\)/
   );
   expect(main).toMatch(
     /shown: \(acted\) => \{[^}]*if \(prefetchRequested \|\| acted\) dispatchPrefetchNow\(\);/
   );
   const prepared = bridge.indexOf('await ports.prepare(runtime)');
   const painted = bridge.indexOf('ports.show(runtime)');
+  const complete = bridge.indexOf('await complete');
+  const left = bridge.indexOf('ports.leave()');
   const replay = bridge.indexOf('ports.later(() => {');
   expect(prepared).toBeGreaterThan(-1);
   expect(painted).toBeGreaterThan(prepared);
-  expect(replay).toBeGreaterThan(painted);
-  expect(bridge.indexOf('ports.shown(')).toBeGreaterThan(replay);
+  expect(complete).toBeGreaterThan(painted);
+  expect(left).toBeGreaterThan(complete);
+  expect(replay).toBeGreaterThan(left);
   expect(runtime.includes('stageFullRuntime')).toBe(true);
+});
+
+test('the app mounts behind the first screen, which is painted before it', async () => {
+  const main = await Bun.file(join(import.meta.dir, '../src/main.tsx')).text();
+  const boot = main.slice(main.indexOf('function AppBoot('));
+  expect(boot).toMatch(
+    /<OpeningHandover\s+behind=\{coldEntry\}[^>]*onComplete=\{slot\.onComplete\}\s*>\s*<slot\.component/
+  );
+  expect(boot.indexOf('<ColdSpacesShell')).toBeGreaterThan(-1);
+  expect(boot.indexOf('<OpeningHandover')).toBeGreaterThan(
+    boot.indexOf('<ColdSpacesShell')
+  );
+});
+
+test('everything behind the first screen is hidden from before the app mounts until that screen leaves', async () => {
+  const main = await Bun.file(join(import.meta.dir, '../src/main.tsx')).text();
+  expect(main).toMatch(
+    /props\.root\.toggleAttribute\('data-opening-behind', coldEntry\);\s*const bridge = useFullRuntime\(/
+  );
+  expect(main).toMatch(
+    /onLeave: \(\) => \{\s*props\.root\.removeAttribute\('data-opening-behind'\);\s*setFirstScreen\(false\);/
+  );
+});
+
+test('a press on the printed page is watched before the app starts to load', async () => {
+  const root = await Bun.file(join(import.meta.dir, '../src/root.ts')).text();
+  const main = await Bun.file(join(import.meta.dir, '../src/main.tsx')).text();
+  expect(root).toContain("import './page-press';");
+  expect(main).toContain('pressReleased={pagePress.released}');
 });
 
 test('the UI agent waits for product-ready before flushing so it does not collide with app-subs-boot', async () => {
