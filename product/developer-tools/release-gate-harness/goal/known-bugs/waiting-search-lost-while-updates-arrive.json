@@ -1,0 +1,4 @@
+{
+  "summary": "A search for an opponent ended by itself after 30 seconds, without a word, when the app received an update at least every ten seconds: each update started the renewal timer over.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/waiting-search-renewal.test.ts"
+}

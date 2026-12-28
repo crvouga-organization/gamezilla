@@ -50,7 +50,12 @@ import { useSpaceMutationControl } from '@product/spaces-client/use-space-mutati
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createEffect, createSignal } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 import { createMultiplayerRefusals } from './multiplayer-refusals';
 import {
   type OptimisticCommandPort,
@@ -77,49 +82,67 @@ type GameCommandArgs = {
 
 type Refusals = ReturnType<typeof createMultiplayerRefusals>;
 
-function useSearchLease(data: MultiplayerData) {
-  const timers = useTimers();
-  const client = useMutationClient();
-  const session = useSpaceSessionStatus();
-  const sync = useSyncEngine();
-  const capture = useSpaceMutationControl();
-  const current = () => {
-    const row = data.rawSearch();
-    const spaceId = data.spaceId();
-    return row?.standing === 'waiting' &&
-      data.seeksForSpace() &&
-      sync.status().online &&
-      !session?.readOnly &&
-      !session?.checking &&
-      spaceId
-      ? `${spaceId}\0${row.search_id}`
-      : null;
-  };
-  createEffect(current, (key) => {
-    if (!key) return;
-    const separator = key.indexOf('\0');
-    const spaceId = key.slice(0, separator);
-    const searchId = key.slice(separator + 1);
+export function keepSearchAlive(args: {
+  readonly search: Accessor<string | null>;
+  readonly timers: ReturnType<typeof useTimers>;
+  readonly renew: (search: string, wanted: () => boolean) => Promise<void>;
+}): void {
+  const current = createMemo(args.search);
+  let kept: string | null = null;
+  createEffect(current, (search) => {
+    if (search === null) return;
     let active = true;
-    const renew = async () => {
-      const args = await capture({ spaceId, searchId }, true);
-      if (active && current() === key)
-        await client.mutate(renewOpponentSearchMutation, args);
-    };
     let pending = false;
-    const timer = timers.setInterval(() => {
+    const renew = () => {
       if (pending) return;
       pending = true;
-      void renew()
+      void args
+        .renew(search, () => active)
         .catch(() => undefined)
         .finally(() => {
           pending = false;
         });
-    }, SEARCH_LEASE_MS / 3);
+    };
+    if (kept === search) renew();
+    kept = search;
+    const timer = args.timers.setInterval(renew, SEARCH_LEASE_MS / 3);
     return () => {
       active = false;
-      timers.clearInterval(timer);
+      args.timers.clearInterval(timer);
     };
+  });
+}
+
+function useSearchLease(data: MultiplayerData) {
+  const client = useMutationClient();
+  const session = useSpaceSessionStatus();
+  const sync = useSyncEngine();
+  const capture = useSpaceMutationControl();
+  keepSearchAlive({
+    timers: useTimers(),
+    search: () => {
+      const row = data.rawSearch();
+      const spaceId = data.spaceId();
+      return row?.standing === 'waiting' &&
+        data.seeksForSpace() &&
+        sync.status().online &&
+        !session?.readOnly &&
+        !session?.checking &&
+        spaceId
+        ? `${spaceId}\0${row.search_id}`
+        : null;
+    },
+    renew: async (search, wanted) => {
+      const separator = search.indexOf('\0');
+      const args = await capture(
+        {
+          spaceId: search.slice(0, separator),
+          searchId: search.slice(separator + 1),
+        },
+        true
+      );
+      if (wanted()) await client.mutate(renewOpponentSearchMutation, args);
+    },
   });
 }
 
