@@ -8,34 +8,10 @@ import {
 } from '@product/game-session-shared/game-session-state';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
+import { withDraftChange } from './bot-draft-changes';
 import type { BotSettingsMemory } from './use-bot-settings-memory';
 import type { FriendSettings } from './use-game-session-choices';
 import type { GameSessionScreenModel } from './use-game-session-screen';
-
-function updateDraft(
-  previous: readonly GameSessionInput[],
-  input: GameSessionInput
-) {
-  if (input.operation === 'clock' || input.operation === 'untimed') {
-    const rest = previous.filter(
-      (change) => change.operation !== 'clock' && change.operation !== 'untimed'
-    );
-    return input.operation === 'untimed' ? rest : [...rest, input];
-  }
-  if (input.operation === 'difficulty' || input.operation === 'open') {
-    const swap = previous.findLastIndex(
-      (change) => change.operation === 'swap'
-    );
-    const rest = previous.filter(
-      (change, index) =>
-        index < swap ||
-        (change.operation !== 'difficulty' && change.operation !== 'open') ||
-        change.side !== input.side
-    );
-    return input.operation === 'open' && swap < 0 ? rest : [...rest, input];
-  }
-  return [...previous, input];
-}
 
 function previewDraftSession(
   model: GameSessionScreenModel,
@@ -140,7 +116,8 @@ export function useBotDraft(
         return;
       }
       if (!editing()) return model.choose(input);
-      setChanges((previous) => updateDraft(previous, input));
+      const sides = current()?.sides ?? model.sides();
+      setChanges((previous) => withDraftChange(previous, input, sides.length));
     },
     start: async (level?: Parameters<typeof model.startBots>[0]) => {
       const chosen = editing() ? changes() : undefined;

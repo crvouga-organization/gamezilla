@@ -87,6 +87,15 @@ function unsavedTurnTimes(
   return unsaved.length === 0 ? undefined : `${unsaved.join(';')};`;
 }
 
+function publishedStates(
+  game: MultiplayerGame,
+  ended: boolean,
+  announce: MultiplayerGame | undefined
+): readonly MultiplayerGame[] {
+  if (announce === undefined) return [game];
+  return ended ? [announce, game] : [announce];
+}
+
 function updateGameRow(
   game: MultiplayerGame,
   nowMs: number,
@@ -262,7 +271,9 @@ export class MultiplayerGameRepository {
     }
     const followed = Promise.all([
       ...(ratingWrite === undefined ? [] : [ratingWrite]),
-      this.publishSaved(write.announce ?? game, nowMs, publish),
+      ...publishedStates(game, ended, write.announce).map((state) =>
+        this.publishSaved(state, nowMs, publish)
+      ),
       this.afterServerWrite(before, game, nowMs, {
         ended,
         synthetic: publish?.synthetic,

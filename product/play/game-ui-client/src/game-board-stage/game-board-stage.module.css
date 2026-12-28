@@ -1,11 +1,7 @@
-@property --game-board-room {
-  syntax: "*";
-  inherits: false;
-}
-.region,
-.content,
-.players {
-  --game-board-room: inherit;
+[data-game-board-stage] > :not(.region, .players),
+.region > :not(.content),
+:is(.content, .players) > * {
+  --game-board-room: initial;
 }
 
 @container game-column (max-width: 879px) {

@@ -26,10 +26,10 @@ import type {
   SqlClient,
   SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
-import { questionMarkParamsToDollarParams } from '@platform/sql-client-shared/positional-params';
 import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import {
   createPostgresDbScope,
+  questionMarkParamsToDollarParams,
   quotePgIdent,
 } from '@platform/sql-client-shared/postgres-db-scope';
 import { createStatementCache } from '@platform/sql-client-shared/statement-cache';

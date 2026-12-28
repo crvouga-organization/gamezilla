@@ -124,7 +124,6 @@ const signOutHere = defineChoice<[Device]>({
     devicesWithAnAccount(world).map((device): [Device] => [device]),
   act: async (s, world, device) => {
     const { holder } = world.model.devices[device];
-    const person = personOn(world.model, device);
     mayForgetUnsent(world, [device]);
     await carryOut(s, {
       device,
@@ -138,9 +137,7 @@ const signOutHere = defineChoice<[Device]>({
         await perform(backToTabs, s, device);
       },
       done: () => {
-        if (person === null) return;
-        for (const space of world.model.spaces)
-          if (space.host === person) space.hostDevices.delete(device);
+        for (const { openOn } of world.model.spaces) openOn.delete(device);
       },
     });
   },
@@ -167,10 +164,10 @@ const signOutOnEveryDevice = defineChoice<[Device]>({
     const { model } = world;
     const person = personOn(model, device);
     if (person === null) return;
-    mayForgetUnsent(
-      world,
-      DEVICES.filter((other) => could(model.devices[other].holder, person))
+    const theirs = DEVICES.filter((other) =>
+      could(model.devices[other].holder, person)
     );
+    mayForgetUnsent(world, theirs);
     await carryOut(s, {
       device,
       doing: 'signing out everywhere',
@@ -184,8 +181,8 @@ const signOutOnEveryDevice = defineChoice<[Device]>({
         await perform(backToTabs, s, device);
       },
       done: () => {
-        for (const space of model.spaces)
-          if (space.host === person) space.hostDevices.clear();
+        for (const { openOn } of model.spaces)
+          for (const other of theirs) openOn.delete(other);
         bePatient(world, SIGNED_OUT_ELSEWHERE_WITHIN_MS);
       },
     });

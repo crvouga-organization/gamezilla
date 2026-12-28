@@ -13,6 +13,11 @@ import {
   type SqlClient,
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
+import {
+  createWriteOrder,
+  type WriteKind,
+  type WriteOrder,
+} from '@platform/sql-client-shared/write-order';
 import type {
   CreateOwnerRuntimeArgs,
   TransportOwnerRuntimeFactory,
@@ -20,6 +25,7 @@ import type {
 import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import type { WebSqlTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import { createSharedWorkerTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
+import { laneOfSql } from '@platform/sql-client-sqlite-web-shared/owner-queue';
 import type { DbChangedNotify } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   createRpcIdFactory,
@@ -242,22 +248,8 @@ function parseBytes(value: unknown): Uint8Array {
   throw new Error('exportBytes returned no byte image');
 }
 
-function createBackgroundWriteChain(): <T>(fn: () => Promise<T>) => Promise<T> {
-  let tail = Promise.resolve();
-  let pending = 0;
-  return <T>(fn: () => Promise<T>): Promise<T> => {
-    const run = pending === 0 ? fn() : tail.then(fn, fn);
-    pending += 1;
-    tail = run.then(
-      () => {
-        pending -= 1;
-      },
-      () => {
-        pending -= 1;
-      }
-    );
-    return run;
-  };
+function writeKindOf(query: Sql<unknown>): WriteKind {
+  return laneOfSql(query.sql) === undefined ? 'save' : 'bookkeeping';
 }
 
 function buildPrepared<T extends Record<string, unknown>>(args: {
@@ -266,8 +258,9 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
   readonly query: Sql<T>;
   readonly cache: PreparedCache;
   readonly key: string;
+  readonly inOrder: WriteOrder;
 }): PreparedStatement<T> {
-  const { transport, ensureConnected, query, cache, key } = args;
+  const { transport, ensureConnected, query, cache, key, inOrder } = args;
   const ready = (async () => {
     await ensureConnected();
     const stmtId = parseStmtId(
@@ -291,16 +284,17 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
         'stmtQuery'
       );
     },
-    run: async (params?: Value[]) => {
-      const stmtId = await ready;
-      return parseRunResult(
-        await transport.request('stmtRun', {
-          stmtId,
-          params: params ?? [],
-        }),
-        'stmtRun'
-      );
-    },
+    run: (params?: Value[]) =>
+      inOrder(writeKindOf(query), async () => {
+        const stmtId = await ready;
+        return parseRunResult(
+          await transport.request('stmtRun', {
+            stmtId,
+            params: params ?? [],
+          }),
+          'stmtRun'
+        );
+      }),
   };
 }
 
@@ -380,7 +374,6 @@ export function createWebSqlClient(
     onReturned: changes.notifyReturned,
   });
   const nextPreparedKey = createRpcIdFactory('prep');
-  const enqueueBackgroundWrite = createBackgroundWriteChain();
   const client: WebSqlClient = {
     dbName,
     isOwner: () => transport.isOwner(),
@@ -391,7 +384,7 @@ export function createWebSqlClient(
       transport,
       prepared,
       nextPreparedKey,
-      enqueueBackgroundWrite,
+      inOrder: createWriteOrder(),
       logger: options.logger,
     }),
   };
@@ -405,15 +398,14 @@ function createSqlClientOps(args: {
   readonly transport: WebSqlTransport;
   readonly prepared: PreparedCache;
   readonly nextPreparedKey: () => string;
-  readonly enqueueBackgroundWrite: <T>(fn: () => Promise<T>) => Promise<T>;
+  readonly inOrder: WriteOrder;
   readonly logger: Logger;
 }): Pick<
   WebSqlClient,
   'connect' | 'disconnect' | 'query' | 'run' | 'prepare' | 'transaction'
 > {
-  const { gate, transport, prepared, nextPreparedKey, enqueueBackgroundWrite } =
-    args;
-  const ops = {
+  const { gate, transport, prepared, nextPreparedKey, inOrder } = args;
+  return {
     connect: () => gate.use(() => Promise.resolve()),
     disconnect: () => gate.disconnect(),
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
@@ -424,10 +416,12 @@ function createSqlClientOps(args: {
         )
       ),
     run: (query: Sql<unknown>) =>
-      gate.use(async () =>
-        parseRunResult(
-          await transport.request('run', serializeSql(query)),
-          'run'
+      inOrder(writeKindOf(query), () =>
+        gate.use(async () =>
+          parseRunResult(
+            await transport.request('run', serializeSql(query)),
+            'run'
+          )
         )
       ),
     prepare: <T extends Record<string, unknown>>(query: Sql<T>) =>
@@ -437,24 +431,22 @@ function createSqlClientOps(args: {
         query,
         cache: prepared,
         key: nextPreparedKey(),
+        inOrder,
       }),
     transaction: <T>(
       fn: (tx: SqlClient) => Promise<T>,
       mode?: SqlTransactionMode
-    ) => {
-      const run = () =>
-        runWebSqlTransaction({
-          gate,
-          transport,
-          prepare: ops.prepare,
-          logger: args.logger,
-          fn,
-          mode,
-        });
-      return mode === 'foreground-local-write'
-        ? run()
-        : enqueueBackgroundWrite(run);
-    },
+    ) =>
+      inOrder(
+        mode === 'foreground-local-write' ? 'urgent' : 'transaction',
+        () =>
+          runWebSqlTransaction({
+            gate,
+            transport,
+            logger: args.logger,
+            fn,
+            mode,
+          })
+      ),
   };
-  return ops;
 }

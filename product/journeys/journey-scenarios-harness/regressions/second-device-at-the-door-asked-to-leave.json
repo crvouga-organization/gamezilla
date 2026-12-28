@@ -1,0 +1,173 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "second-device-at-the-door-asked-to-leave",
+  "summary": "A second device opened the link of a space while its host was away and waited at the door. The journey model took it for being inside, because its person was there with another device, and expected it to find a way to leave.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 4037,
+  "failedAt": "dd57bb37da9ae117ed3fe97fae1bae241f4d0c35",
+  "minimumSteps": 29,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "4c6c1dd5b0ba6cff",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "in-process",
+      "seed": 1003466702,
+      "input": {
+        "game": 0,
+        "state": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "startGame",
+          "args": ["alice", "bob", 1]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "makeWrongMove",
+                "args": ["bob", 4]
+              },
+              {
+                "action": "signIn",
+                "args": ["carol", "carol"]
+              },
+              {
+                "action": "makeMove",
+                "args": ["alice"]
+              },
+              {
+                "action": "makeMove",
+                "args": ["alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "loseServer",
+          "args": []
+        },
+        {
+          "action": "elapse",
+          "args": [46658]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "carol"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [8068]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["tablet"]
+        },
+        {
+          "action": "elapse",
+          "args": [1298]
+        },
+        {
+          "action": "elapse",
+          "args": [10195]
+        },
+        {
+          "action": "returnToSpace",
+          "args": ["alice", 0]
+        },
+        {
+          "action": "startSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "returnToSpace",
+          "args": ["tablet", 1]
+        },
+        {
+          "action": "loseConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "openPuzzles",
+          "args": ["tablet", 0]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["alice"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 0]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["carol"]
+        },
+        {
+          "action": "loseRoomConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "startAnotherSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "returnToSpace",
+          "args": ["alice", 0]
+        },
+        {
+          "action": "elapse",
+          "args": [29220]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["tablet", 0]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [1708]
+        },
+        {
+          "action": "leaveSpace",
+          "args": ["tablet"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
