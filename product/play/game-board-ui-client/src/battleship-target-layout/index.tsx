@@ -3,6 +3,7 @@ import {
   scheduleFitSettle,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { type UiCuePort, useUiCue } from '@platform/ui-client/theme-context';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -18,10 +19,8 @@ import {
   Show,
 } from 'solid-js';
 import navigatorStyles from './battleship-navigator.module.css';
-import reviewStyles from './battleship-review.module.css';
-import styles from './battleship-target-layout.module.css';
 
-export { BattleshipConfirmationSlot } from './confirmation-slot';
+import styles from './battleship-target-layout.module.css';
 
 function chooseRegion(
   cue: UiCuePort,
@@ -166,7 +165,7 @@ export function BattleshipWholeBoard(props: {
       ref={setBoard}
       class={
         props.finished
-          ? `${styles['whole']} ${reviewStyles['review']}`
+          ? `${styles['whole']} ${navigatorStyles['review']}`
           : styles['whole']
       }
       data-board-fits="itself"
@@ -505,4 +504,27 @@ function watchWholeBoard(
     observer?.disconnect();
     view.removeEventListener('resize', onResize);
   };
+}
+
+/**
+ * Reserves the shot-confirmation row height under a whole board so
+ * switching turns never shifts or resizes the grids. The row lies over the
+ * fleet roster; `quiet` content (a hint read by assistive technology only)
+ * leaves the roster showing through.
+ */
+export function BattleshipConfirmationSlot(props: {
+  children: JSX.Element;
+  quiet?: boolean | undefined;
+}): JSX.Element {
+  const slot = createScreenSlot(() => props.children);
+  return (
+    <div
+      class={styles['confirmationSlot']}
+      data-empty={slot.present() ? undefined : 'true'}
+      data-quiet={props.quiet === true ? 'true' : undefined}
+      {...dataAttrs({ component: 'BattleshipConfirmationSlot' })}
+    >
+      {slot.content()}
+    </div>
+  );
 }

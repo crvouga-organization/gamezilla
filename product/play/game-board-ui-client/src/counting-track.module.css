@@ -32,3 +32,76 @@
   background: var(--ui-color-success-surface);
   border: 2px solid var(--ui-color-success);
 }
+
+.diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-1);
+  inline-size: 100%;
+  max-inline-size: var(--ui-max-width-content);
+}
+
+@container arena-room (height < 430px) {
+  .diagram {
+    --chart-min: calc(250px + var(--ui-space-5) + var(--ui-space-1));
+    --dock-room: 0px;
+    max-inline-size: min(
+      100%,
+      max(var(--chart-min), 100cqb - var(--dock-room))
+    );
+    &:has([data-component="BattleshipShipDock"]) {
+      --dock-room: calc(var(--ui-space-8) + var(--ui-space-1));
+    }
+    & > [data-board-fits="itself"] {
+      max-block-size: calc(100cqb - var(--dock-room));
+      overflow: auto;
+      & > [data-battleship-surface] {
+        flex: none;
+      }
+    }
+    & > [data-component="BattleshipShipDock"] {
+      padding-inline: 0;
+      & > label {
+        flex-direction: row;
+        justify-content: center;
+        gap: var(--ui-space-1);
+        padding-block: var(--ui-space-1);
+      }
+    }
+  }
+}
+
+@container arena-room (height < 308px) and (width >= 336px) {
+  .diagram:has([data-component="BattleshipShipDock"]) {
+    --dock-room: 0px;
+    grid-template-columns: minmax(0, 1fr) clamp(
+        4.25rem,
+        100cqi -
+        var(--chart-min) -
+        var(--ui-space-1),
+        5.5rem
+      );
+    max-inline-size: min(100%, max(var(--chart-min), 100cqb) + 5.75rem);
+    align-items: center;
+    & > [data-component="BattleshipShipDock"] > label {
+      flex-direction: column;
+      padding: var(--ui-space-2) var(--ui-space-1);
+    }
+  }
+}
+
+@container game-column (width < 550px) and (height < 440px) {
+  [data-game-board-stage]:has(.diagram) [data-stage-status] {
+    padding-block: 0;
+  }
+}
+
+@container game-column (width >= 550px) and (height < 308px) {
+  [data-game-column]:has(.diagram)
+    > :is([data-game-fixed], [data-game-heading]) {
+    --game-side-width: min(16rem, 100cqi - 21.5rem);
+    & [data-stage-status] {
+      padding-block: 0;
+    }
+  }
+}

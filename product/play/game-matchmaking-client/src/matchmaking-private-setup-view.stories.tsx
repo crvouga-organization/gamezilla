@@ -15,7 +15,7 @@ const meta = {
   component: MatchmakingScreenView,
   tags: ['autodocs'],
   parameters: { ...STORY_PARAMETERS, ...FLEET_STORY.parameters },
-  render: renderStory({ shown: 0, setup: 'choosing' }),
+  render: (args) => renderStory({ shown: 0, setup: 'choosing' })(args),
   args: {
     ...storyArgs(),
     title: FLEET_STORY.title,
@@ -53,7 +53,7 @@ export const Choosing: Story = {
 
 /** Chosen: waiting for the other player, with nothing left to arrange. */
 export const Waiting: Story = {
-  render: renderStory({ shown: 0, setup: 'waiting' }),
+  render: (args) => renderStory({ shown: 0, setup: 'waiting' })(args),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByLabelText('F5: Destroyer')).toHaveAttribute(
@@ -66,7 +66,7 @@ export const Waiting: Story = {
 
 /** A watcher sees who is ready, never a setup. */
 export const Watching: Story = {
-  render: renderStory({ shown: 0, setup: 'watching' }),
+  render: (args) => renderStory({ shown: 0, setup: 'watching' })(args),
   args: {
     game: { ...STORY_GAME, leave: null, draw: 'none', flip: null, moves: null },
   },

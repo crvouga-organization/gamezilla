@@ -16,7 +16,7 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
-import { ActivityPetals, SpinnerPetals } from '../spinner/petals';
+import { ActivityPetals, SpinnerPetals } from '../spinner/index';
 import { useOptionalReducedMotion } from '../theme-context/index';
 import type { PullToRefreshPhase, ScreenRefreshHandler } from './state';
 import type {

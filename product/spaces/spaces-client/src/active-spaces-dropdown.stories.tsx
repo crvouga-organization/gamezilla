@@ -15,7 +15,7 @@ import {
   LOBBY_SPACES,
   LONG_SPACE,
 } from './spaces-story.example';
-import { useSpaceActionTargets } from './use-space-action-targets';
+import { useSpaceActionTargets } from './use-space-display-title';
 
 type LiveSpaceRow = {
   readonly spaceId: string;

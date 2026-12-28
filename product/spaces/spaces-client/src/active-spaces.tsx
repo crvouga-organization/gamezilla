@@ -6,8 +6,10 @@ import { For, mapArray } from 'solid-js';
 import { ActiveSpaceSheetRow } from './active-space-sheet-row';
 import type { RequestLeaveSpaceOptions } from './leave-space-modal-provider';
 import type { RequestStopSpaceOptions } from './stop-space-modal-provider';
-import { useSpaceActionTargets } from './use-space-action-targets';
-import { useSpaceDisplayTitle } from './use-space-display-title';
+import {
+  useSpaceActionTargets,
+  useSpaceDisplayTitle,
+} from './use-space-display-title';
 
 type ActiveSpacesProps = {
   spaceIds: readonly string[];

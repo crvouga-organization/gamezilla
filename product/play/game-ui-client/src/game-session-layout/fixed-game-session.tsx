@@ -41,7 +41,7 @@ import {
   type GameBoardStageProps,
 } from '../game-board-stage/index';
 import { GameActions } from '../game-section/index';
-import companionStyles from './compact-companion.module.css';
+import companionStyles from './command-bar.module.css';
 import styles from './fixed-stage.module.css';
 import {
   createGameResultDialog,

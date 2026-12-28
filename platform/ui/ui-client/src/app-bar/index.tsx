@@ -9,6 +9,7 @@ import { createMemo, dynamicComponent, For, Show, untrack } from 'solid-js';
 import {
   ApplicationNavigation,
   Bar,
+  scrollActiveTabPaneToTop,
   useActivityLocation,
   useAppFrameBreadcrumbs,
   useAppFrameDockedPill,
@@ -26,7 +27,6 @@ import type { ScreenBaseBreadcrumb } from '../screen-base-types';
 import { BreadcrumbPills } from '../screen-breadcrumb-trail/pills';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 import styles from './bar-surface.module.css';
-import { scrollActiveTabPaneToTop } from './reselect';
 
 export {
   ApplicationNavigation,

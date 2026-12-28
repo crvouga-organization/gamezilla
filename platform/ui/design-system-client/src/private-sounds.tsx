@@ -24,6 +24,7 @@ function CompanionSound(props: ParentProps): JSX.Element {
   );
 }
 
+/** Shares speech controls with companion descendants, reusing the parent sound preferences when available. */
 export function SoundPreferenceLayer(props: ParentProps): JSX.Element {
   const existing = useOptionalSoundsPreference();
   return (

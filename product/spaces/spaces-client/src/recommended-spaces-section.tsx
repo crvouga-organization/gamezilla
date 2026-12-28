@@ -34,7 +34,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { ReportContent } from './report-content';
-import { useSpaceActionTargets } from './use-space-action-targets';
+import { useSpaceActionTargets } from './use-space-display-title';
 
 function useRecommendationReason() {
   const { t } = useLingui();

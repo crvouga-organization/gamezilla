@@ -14,12 +14,12 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
+import { useBottomChrome } from '../app-frame-chrome/index';
 import { CloseIconButton } from '../close-icon-button/index';
 import { useContainedPortalHost } from '../overlay-portal/index';
 import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
 import { useScreenActive } from '../screen-focus/index';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
-import { useBottomChrome } from './bottom-chrome';
 import styles from './toast-stack.module.css';
 
 type AlertDismissalClaims = {

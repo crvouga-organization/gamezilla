@@ -55,7 +55,7 @@ test('wide review steps share one full row and size labels against their own spa
 });
 
 test('a short review shares its move strip with the picker and only hides passive guidance', async () => {
-  const companion = await sheet('compact-companion');
+  const companion = await sheet('command-bar');
   const moves = await sheet('../game-move-list/game-move-list');
   const short = '@container game-column (width >= 550px) and (height < 440px)';
   const prompt = companion.split(short)[1]?.split('\n}')[0];
@@ -75,7 +75,7 @@ test('a short review shares its move strip with the picker and only hides passiv
 });
 
 test('portrait review fits both the history strip and current move under the companion', async () => {
-  const companion = await sheet('compact-companion');
+  const companion = await sheet('command-bar');
   const review = companion
     .split('@container game-column (width < 880px) and (height >= 440px)')[1]
     ?.split('\n}')[0];
