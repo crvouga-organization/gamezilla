@@ -55,6 +55,7 @@ export function StoppedSpacesView(props: {
         fallback={
           <Empty
             scope="page"
+            announce
             read={{ pending: props.loading === true }}
             subject="archive"
             title={<Trans>No stopped spaces</Trans>}

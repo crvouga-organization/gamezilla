@@ -1,6 +1,5 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { queryRegion } from '@platform/sync-engine-client/query-region';
 import {
   Action,
@@ -13,21 +12,24 @@ import {
 import { Heading } from '@platform/ui-semantic-client/semantic-content';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { useCreateId } from '@platform/uuid-client/solid';
 import {
   type FriendRecommendationReason,
   type RecommendedFriend,
   recommendedFriends,
 } from '@product/friends-shared/recommended-friends-query';
-import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameLabel } from '@product/moderation-shared/display';
 import { DeviceAvatar } from '@product/profile-client/device-avatar';
 import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { FriendRequestSentTag } from './friend-action-status-renderers';
+import { useFriendRequestErrorText } from './friend-request-error-label';
+import { FriendRequestListStatus } from './friend-request-list-status';
 import { useOutgoingFriendRequests } from './use-friend-requests';
+import {
+  SendFriendRequestError,
+  useSendFriendRequest,
+} from './use-send-friend-request';
 
 function useReasonLabel(): (reason: FriendRecommendationReason) => string {
   const { t } = useLingui();
@@ -57,6 +59,8 @@ function useReasonLabel(): (reason: FriendRecommendationReason) => string {
 export function RecommendedFriendCard(props: {
   readonly person: RecommendedFriend;
   readonly sent: boolean;
+  readonly requestId?: string | undefined;
+  readonly sending?: boolean;
   readonly onOpen: () => void;
   readonly onAdd: () => void;
 }): JSX.Element {
@@ -65,11 +69,14 @@ export function RecommendedFriendCard(props: {
   const moderation = useModeration();
   const name = () =>
     usernameLabel(moderation(), props.person.username, props.person.userId);
-  const why = (): string | undefined =>
-    props.person.reasons.map(label).find((reason) => reason !== '');
+  const description = (): JSX.Element => {
+    if (props.sent)
+      return <FriendRequestListStatus requestId={props.requestId} />;
+    return props.person.reasons.map(label).find((reason) => reason !== '');
+  };
   return (
     <Entry
-      behavior="perform"
+      behavior="visit"
       identity={
         <DeviceAvatar
           avatarConfig={parseAvatarConfig(props.person.avatarConfig)}
@@ -79,22 +86,31 @@ export function RecommendedFriendCard(props: {
         />
       }
       title={name() || props.person.userId}
-      description={props.sent ? <FriendRequestSentTag /> : why()}
-      run={props.onOpen}
+      description={description()}
+      href={`/profile/user/${props.person.userId}`}
+      navigate={() => props.onOpen()}
       secondaryAction={
-        <Show when={!props.sent}>
+        props.sent ? undefined : (
           <Action
             scope="item"
             purpose="alternative"
-            name={t`Add friend`}
+            name={
+              props.sending
+                ? undefined
+                : name()
+                  ? t`Add friend (${name()})`
+                  : t`Add friend`
+            }
             label={t`Add`}
+            pending={props.sending === true}
+            pendingLabel={t`Sending…`}
             task="invite"
             run={props.onAdd}
             dataSet={{
               testid: `recommended-friend-add-${props.person.userId}`,
             }}
           />
-        </Show>
+        )
       }
     />
   );
@@ -102,12 +118,14 @@ export function RecommendedFriendCard(props: {
 
 /**
  * "People you may know" on the person's own Friends tab, presentational:
- * one row per suggestion with its strongest reason and Add friend (Request
- * sent once sent). Nothing while there is nobody to suggest.
+ * one row per suggestion with its strongest reason and Add friend or
+ * the current request status. Nothing while there is nobody to suggest.
  */
 export function RecommendedFriendsView(props: {
   readonly people: readonly RecommendedFriend[];
   readonly sentIds: ReadonlySet<string>;
+  readonly requestIdFor?: (userId: string) => string | undefined;
+  readonly sendingIds?: ReadonlySet<string>;
   readonly onOpen: (userId: string) => void;
   readonly onAdd: (userId: string) => void;
 }): JSX.Element {
@@ -118,13 +136,15 @@ export function RecommendedFriendsView(props: {
           <Trans>People you may know</Trans>
         </Heading>
         <Collection scope="sequence">
-          <For each={props.people}>
+          <For each={props.people} keyed={(person) => person.userId}>
             {(person) => (
               <RecommendedFriendCard
-                person={person}
-                sent={props.sentIds.has(person.userId)}
-                onOpen={() => props.onOpen(person.userId)}
-                onAdd={() => props.onAdd(person.userId)}
+                person={person()}
+                sent={props.sentIds.has(person().userId)}
+                requestId={props.requestIdFor?.(person().userId)}
+                sending={props.sendingIds?.has(person().userId) === true}
+                onOpen={() => props.onOpen(person().userId)}
+                onAdd={() => props.onAdd(person().userId)}
               />
             )}
           </For>
@@ -139,39 +159,33 @@ export function RecommendedFriendsSection(): JSX.Element {
   const router = useRouter();
   const query = createQuery(recommendedFriends, () => ({ limit: 8 }));
   const region = createMemo(() => queryRegion(query(), (val) => val));
-  const mutations = useMutationClient();
+  const send = useSendFriendRequest();
   const outcome = useOutcome();
-  const { t } = useLingui();
-  const createId = useCreateId();
+  const failureText = useFriendRequestErrorText();
   const outgoing = useOutgoingFriendRequests();
   const [sending, setSending] = createSignal<ReadonlySet<string>>(new Set());
-  const sentIds = createMemo(
-    () => new Set([...sending(), ...outgoing.requests().map((r) => r.toUserId)])
+  const requestIds = createMemo(
+    () => new Map(outgoing.requests().map((r) => [r.toUserId, r.id]))
   );
+  const sentIds = createMemo(() => new Set(requestIds().keys()));
 
   const items = (): readonly RecommendedFriend[] => {
     const r = region();
     return r.kind === 'ready' ? r.values.recommendations : [];
   };
 
-  const showRequestFailure = () => {
-    outcome({
-      result: 'failed',
-      message: t`Couldn't send that friend request. Try again later.`,
-    });
-  };
-
   const onAdd = async (userId: string) => {
-    if (sentIds().has(userId)) return;
+    if (sentIds().has(userId) || sending().has(userId)) return;
     setSending((prev) => new Set([...prev, userId]));
     try {
-      const result = await mutations.mutate(sendFriendRequestMutation, {
-        requestId: createId(),
-        toUserId: userId,
+      await send(userId);
+    } catch (error) {
+      outcome({
+        result: 'failed',
+        message: failureText(
+          error instanceof SendFriendRequestError ? error.code : ''
+        ),
       });
-      if (!result.ok) showRequestFailure();
-    } catch {
-      showRequestFailure();
     } finally {
       setSending((prev) => {
         const next = new Set(prev);
@@ -185,6 +199,8 @@ export function RecommendedFriendsSection(): JSX.Element {
     <RecommendedFriendsView
       people={items()}
       sentIds={sentIds()}
+      requestIdFor={(userId) => requestIds().get(userId)}
+      sendingIds={sending()}
       onOpen={(userId) => router.push(`/profile/user/${userId}`)}
       onAdd={(userId) => void onAdd(userId)}
     />

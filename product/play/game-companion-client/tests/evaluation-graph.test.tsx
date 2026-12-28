@@ -1,9 +1,20 @@
 import { expect, mock, test } from 'bun:test';
+import { join } from 'node:path';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush, untrack } from 'solid-js';
 import { EvaluationGraph } from '../src/evaluation-graph/index';
 import { EXAMPLE_VERDICTS } from '../storybook/fixtures/review-example-data';
+
+test('the plot has its own full-width track below the text label', async () => {
+  const css = await Bun.file(
+    join(import.meta.dir, '../src/evaluation-graph/evaluation-graph.module.css')
+  ).text();
+  const graph = css.split('.graph {')[1]?.split('}')[0];
+  expect(graph).toContain('display: block;');
+  expect(graph).toContain('inline-size: 100%;');
+  expect(graph).toContain('margin-block-start:');
+});
 
 test('the range seeks through starting, reviewed and pending positions', () => {
   const [ply, seek] = createSignal(0);

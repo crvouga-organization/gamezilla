@@ -4,7 +4,6 @@ import {
   decide,
   decideQuota,
   quotaWindowOf,
-  resolveUnlockRef,
   treatmentOf,
 } from '@platform/policy-shared/decision';
 import type { UiTreatment, UnlockEntry } from '@platform/policy-shared/policy';
@@ -29,6 +28,7 @@ import {
   PERMISSION,
 } from '@product/permissions-shared/permission-catalog';
 import type { Accessor } from 'solid-js';
+import { createUnlockResolver } from './use-permission-policy';
 import { usePermissionInputs } from './use-permission-subject';
 import { usePrivacyDecision } from './use-privacy-decision';
 
@@ -207,9 +207,6 @@ export function usePermissions(): Permissions {
     },
     treatment: (action) =>
       treatmentOf(policy(), action, isQuotaAction(action) ? 'quota' : 'grant'),
-    unlock: (decision) =>
-      decision.unlockRef === undefined
-        ? undefined
-        : resolveUnlockRef(policy(), decision.unlockRef),
+    unlock: createUnlockResolver(policy, signedIn),
   };
 }

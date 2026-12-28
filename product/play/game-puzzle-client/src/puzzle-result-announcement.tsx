@@ -29,11 +29,12 @@ function partWords(part: PuzzleResultPart): string {
 }
 
 export function PuzzleResultAnnouncement(props: {
-  readonly attempt: Pick<PuzzleAttempt, 'status' | 'completion'>;
+  readonly attempt: Pick<PuzzleAttempt, 'status' | 'statusKind' | 'completion'>;
 }): JSX.Element {
   const words = createMemo(() =>
     puzzleResultAnnouncement({
       status: props.attempt.status(),
+      failed: props.attempt.statusKind() === 'failed',
       completion: props.attempt.completion(),
     })
       .map(partWords)

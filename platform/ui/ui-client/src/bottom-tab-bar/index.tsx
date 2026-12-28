@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, dynamicComponent, For, Show } from 'solid-js';
 import styles from '../app-bar/bar-surface.module.css';
+import { scrollActiveTabPaneToTop } from '../app-bar/reselect';
 import { Bar } from '../app-frame-chrome/index';
 import { Badge } from '../badge/index';
 import type { IconComponent } from '../create-icon/index';
@@ -99,24 +100,6 @@ function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
   );
 }
 
-function scrollActiveTabPaneToTop(target: HTMLElement, reduced: boolean): void {
-  const frame =
-    target.closest('[data-component="AppFrame"]') ?? target.ownerDocument;
-  const scrollers = frame.querySelectorAll<HTMLElement>(
-    '[data-tab-active="true"]:not([data-tab-pane="__tabs__"]) :is(.scroll, [data-component="VirtualList"])'
-  );
-  for (const scroller of scrollers) {
-    if (
-      scroller.scrollTop <= 0 ||
-      scroller.closest('[hidden], [inert], [data-tab-active="false"]')
-    )
-      continue;
-    if (typeof scroller.scrollTo === 'function')
-      scroller.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
-    else scroller.scrollTop = 0;
-  }
-}
-
 function Destination(props: { item: BottomTabBarItem }): JSX.Element {
   const cue = useUiCue();
   const reduced = useOptionalReducedMotion();
@@ -129,7 +112,10 @@ function Destination(props: { item: BottomTabBarItem }): JSX.Element {
     const link = !!props.item.href;
     if (link && isModifiedClick(event)) return;
     if (props.item.current)
-      scrollActiveTabPaneToTop(event.currentTarget, reduced?.() === true);
+      scrollActiveTabPaneToTop(
+        event.currentTarget,
+        reduced?.() ? 'instant' : 'smooth'
+      );
     else cue('tab');
     const press = props.item.onPress;
     if (press === undefined) return;

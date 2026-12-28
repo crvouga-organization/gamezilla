@@ -387,6 +387,7 @@ function PongUnreadable(props: { readonly retry: () => void }): JSX.Element {
           ? undefined
           : {
               label: t`Back to Spaces`,
+              cue: 'back',
               onClick: () => router.push('/'),
               dataSet: { testid: 'pong-unreadable-back' },
             }

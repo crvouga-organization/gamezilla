@@ -1,6 +1,8 @@
 import { Button } from '@platform/ui-client/button';
 import { FocusTrap } from '@platform/ui-client/focus-trap';
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   ArrowUpRightIcon,
   CheckIcon,
   CompassIcon,
@@ -13,36 +15,38 @@ import {
   UndoIcon,
   XIcon,
 } from '@platform/ui-client/icons';
+import { moveFocus } from '@platform/ui-client/move-focus';
+import { useUiCue } from '@platform/ui-client/theme-context';
 import {
   ANNOTATION_INKS,
   ANNOTATION_TOOLS,
   type AnnotationInk,
-  type AnnotationStroke,
   type AnnotationTool,
 } from '@product/feedback-shared/annotation';
-import { MAX_ANNOTATIONS } from '@product/feedback-shared/bug-report';
 import type {
   BugReportAnnotation,
   BugReportSubject,
   ScreenshotFile,
 } from '@product/feedback-shared/types';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, For, Show } from 'solid-js';
 import {
-  exportAnnotatedCanvas,
-  loadCanvasImage,
-  renderAnnotationCanvas,
-  renderPickerCanvas,
-  resolveAnnotatorPalette,
-} from './evidence';
+  createEffect,
+  createSignal,
+  createUniqueId,
+  For,
+  flush,
+  Show,
+  untrack,
+} from 'solid-js';
+import { renderPickerCanvas, useCanvasSession } from './evidence';
 import styles from './evidence-studio.module.css';
 import {
-  bindCanvasPointer,
-  bindStudioShortcuts,
   inspectElementAt,
-  reindexAnnotations,
-  subjectSummary,
+  pinName,
+  usePinList,
+  useStrokeHistory,
 } from './feedback-subject';
+import { submissionShortcuts } from './private-content-host';
 
 export type ScreenshotAnnotatorProps = {
   readonly imageUrl: string;
@@ -56,8 +60,6 @@ export type ElementPickerOverlayProps = {
   readonly onCancel: () => void;
 };
 
-const MAX_CANVAS_EDGE = 1280;
-
 function ToolIcon(props: { readonly tool: AnnotationTool }): JSX.Element {
   if (props.tool === 'arrow') return <ArrowUpRightIcon size="sm" />;
   if (props.tool === 'pen') return <SquarePenIcon size="sm" />;
@@ -66,47 +68,36 @@ function ToolIcon(props: { readonly tool: AnnotationTool }): JSX.Element {
   return <EyeOffIcon size="sm" />;
 }
 
+const HISTORY_CONTROLS = [
+  { action: 'undo', label: 'Undo annotation', Icon: UndoIcon },
+  { action: 'redo', label: 'Redo annotation', Icon: RedoIcon },
+  { action: 'clear', label: 'Clear annotations', Icon: Trash2Icon },
+] as const;
+
 function HistoryControls(props: {
-  readonly canUndo: boolean;
-  readonly canRedo: boolean;
-  readonly canClear: boolean;
+  readonly history: ReturnType<typeof useStrokeHistory>;
   readonly disabled: boolean;
-  readonly onUndo: () => void;
-  readonly onRedo: () => void;
-  readonly onClear: () => void;
 }): JSX.Element {
+  const { undone, strokes } = props.history;
   return (
     <div class={styles['headerActions']}>
-      <button
-        type="button"
-        class={styles['iconBtn']}
-        aria-label="Undo annotation"
-        disabled={!props.canUndo || props.disabled}
-        onClick={props.onUndo}
-        data-testid="annotator-undo"
-      >
-        <UndoIcon size="sm" />
-      </button>
-      <button
-        type="button"
-        class={styles['iconBtn']}
-        aria-label="Redo annotation"
-        disabled={!props.canRedo || props.disabled}
-        onClick={props.onRedo}
-        data-testid="annotator-redo"
-      >
-        <RedoIcon size="sm" />
-      </button>
-      <button
-        type="button"
-        class={styles['iconBtn']}
-        aria-label="Clear annotations"
-        disabled={!props.canClear || props.disabled}
-        onClick={props.onClear}
-        data-testid="annotator-clear"
-      >
-        <Trash2Icon size="sm" />
-      </button>
+      <For each={HISTORY_CONTROLS}>
+        {({ action, label, Icon }) => (
+          <button
+            type="button"
+            class={styles['iconBtn']}
+            aria-label={label}
+            disabled={
+              props.disabled ||
+              !(action === 'redo' ? undone() : strokes()).length
+            }
+            onClick={props.history[action]}
+            data-testid={`annotator-${action}`}
+          >
+            <Icon size="sm" />
+          </button>
+        )}
+      </For>
     </div>
   );
 }
@@ -146,117 +137,16 @@ function AnnotatorToolbar(props: {
               aria-label={`${entry.label} ink`}
               aria-pressed={props.ink === entry.id ? 'true' : 'false'}
               onClick={() => props.onInk(entry.id)}
-            />
+            >
+              <Show when={props.ink === entry.id}>
+                <CheckIcon size="md" tone="inherit" bold />
+              </Show>
+            </button>
           )}
         </For>
       </div>
     </div>
   );
-}
-
-function useKeyShortcuts(
-  handlers: Parameters<typeof bindStudioShortcuts>[0]
-): void {
-  createEffect(
-    () => undefined,
-    () => bindStudioShortcuts(handlers)
-  );
-}
-
-function useStrokeHistory() {
-  const [strokes, setStrokes] = createSignal<readonly AnnotationStroke[]>([]);
-  const [undone, setUndone] = createSignal<readonly AnnotationStroke[]>([]);
-  const [active, setActive] = createSignal<AnnotationStroke | null>(null);
-  return {
-    strokes,
-    undone,
-    active,
-    setActive,
-    push: (stroke: AnnotationStroke): void => {
-      setStrokes([...strokes(), stroke]);
-      setUndone([]);
-    },
-    undo: (): void => {
-      const last = strokes().at(-1);
-      if (!last) return;
-      setStrokes(strokes().slice(0, -1));
-      setUndone([...undone(), last]);
-    },
-    redo: (): void => {
-      const last = undone().at(-1);
-      if (!last) return;
-      setUndone(undone().slice(0, -1));
-      setStrokes([...strokes(), last]);
-    },
-    clear: (): void => {
-      setStrokes([]);
-      setUndone([]);
-    },
-  };
-}
-
-function paintCanvas(
-  canvas: HTMLCanvasElement | undefined,
-  img: HTMLImageElement | null,
-  strokes: readonly AnnotationStroke[],
-  cur: AnnotationStroke | null
-): void {
-  const view = canvas?.ownerDocument.defaultView;
-  if (!canvas || !img || !view) return;
-  renderAnnotationCanvas({
-    document: canvas.ownerDocument,
-    canvas,
-    image: img,
-    strokes: cur ? [...strokes, cur] : strokes,
-    palette: resolveAnnotatorPalette(view),
-  });
-}
-
-function useCanvasSession(
-  props: ScreenshotAnnotatorProps,
-  tool: () => AnnotationTool,
-  ink: () => AnnotationInk,
-  history: ReturnType<typeof useStrokeHistory>
-) {
-  const [saving, setSaving] = createSignal(false);
-  const [image, setImage] = createSignal<HTMLImageElement | null>(null);
-  let canvas: HTMLCanvasElement | undefined;
-  createEffect(
-    () => props.imageUrl,
-    (url) =>
-      loadCanvasImage(url, MAX_CANVAS_EDGE, (next, dims) => {
-        if (canvas) Object.assign(canvas, dims);
-        setImage(next);
-      })
-  );
-  createEffect(
-    () => [image(), history.strokes(), history.active()] as const,
-    ([img, strokes, cur]) => paintCanvas(canvas, img, strokes, cur)
-  );
-  const save = async (): Promise<void> => {
-    if (!canvas || !image() || saving()) return;
-    setSaving(true);
-    try {
-      paintCanvas(canvas, image(), history.strokes(), history.active());
-      const exported = await exportAnnotatedCanvas(canvas);
-      if (exported) props.onSave(exported);
-    } finally {
-      setSaving(false);
-    }
-  };
-  const setCanvas = (el: HTMLCanvasElement): void => {
-    canvas = el;
-  };
-  const ptr = bindCanvasPointer({
-    getCanvas: () => canvas,
-    isSaving: saving,
-    tool,
-    ink,
-    getActive: history.active,
-    setActive: history.setActive,
-    commit: history.push,
-  });
-  return { ready: () => image() !== null, saving, save, setCanvas, ...ptr };
 }
 
 function AnnotatorTopBar(props: {
@@ -273,18 +163,14 @@ function AnnotatorTopBar(props: {
         size="sm"
         icon={XIcon}
         title="Cancel"
+        cue="cancel"
         disabled={props.saving}
         onClick={props.onCancel}
         dataSet={{ testid: 'annotator-cancel' }}
       />
       <HistoryControls
-        canUndo={props.history.strokes().length > 0}
-        canRedo={props.history.undone().length > 0}
-        canClear={props.history.strokes().length > 0}
-        disabled={props.saving}
-        onUndo={props.history.undo}
-        onRedo={props.history.redo}
-        onClear={props.history.clear}
+        history={props.history}
+        disabled={props.saving || !!props.history.active()}
       />
       <Button
         intent="primary"
@@ -300,17 +186,81 @@ function AnnotatorTopBar(props: {
   );
 }
 
+function AnnotationStage(props: {
+  readonly session: ReturnType<typeof useCanvasSession>;
+}): JSX.Element {
+  const session = props.session;
+  const help = createUniqueId();
+  const instructions = () => session.focused() || session.pending();
+  return (
+    <>
+      <div class={styles['stage']}>
+        <div
+          class={styles['canvasFrame']}
+          style={session.frame()}
+          hidden={!session.ready()}
+        >
+          <canvas
+            ref={session.setCanvas}
+            class={styles['canvas']}
+            data-testid="annotator-canvas"
+            data-ready={String(session.ready())}
+            role="application"
+            tabindex={0}
+            aria-label="Screenshot annotation canvas"
+            aria-describedby={help}
+            onFocus={session.onFocus}
+            onBlur={session.onBlur}
+            onKeyDown={session.onKeyDown}
+            onPointerDown={session.onDown}
+            onPointerMove={session.onMove}
+            onPointerUp={session.onUp}
+            onPointerCancel={session.onUp}
+          />
+          <Show when={session.crosshair()}>
+            {(point) => (
+              <span
+                class={styles['crosshair']}
+                aria-hidden="true"
+                style={{
+                  left: `${point().x * 100}%`,
+                  top: `${point().y * 100}%`,
+                }}
+              />
+            )}
+          </Show>
+        </div>
+      </div>
+      <div class={instructions() ? styles['canvasHelp'] : 'sr-only'}>
+        <span id={help} data-testid="annotator-instructions">
+          {session.supported()
+            ? 'Arrow keys move. Hold Shift for larger steps. Enter sets each end. Escape cancels a mark.'
+            : 'Choose Arrow, Box or Blur to mark with the keyboard.'}
+        </span>
+        <span role="status" aria-atomic="true" data-testid="annotator-status">
+          {session.supported() && instructions() ? session.status() : ''}
+        </span>
+      </div>
+    </>
+  );
+}
+
 /** Full-screen screenshot markup studio with arrows, pen, boxes, highlighter, and privacy blur. */
 export function ScreenshotAnnotator(
   props: ScreenshotAnnotatorProps
 ): JSX.Element {
   const [tool, setTool] = createSignal<AnnotationTool>('arrow');
   const [ink, setInk] = createSignal<AnnotationInk>('red');
-  const history = useStrokeHistory();
+  const cue = useUiCue();
+  const history = useStrokeHistory(cue);
   const session = useCanvasSession(props, tool, ink, history);
-  useKeyShortcuts({
-    onSubmit: () => void session.save(),
-    onUndo: history.undo,
+  const onKeyDown = submissionShortcuts({
+    onSubmit: () => {
+      if (!session.ready() || session.saving() || history.active()) return;
+      cue('press-primary');
+      void session.save();
+    },
+    onUndo: () => (session.pending() ? session.cancel() : history.undo()),
     onRedo: history.redo,
   });
   return (
@@ -318,39 +268,38 @@ export function ScreenshotAnnotator(
       class={styles['backdrop']}
       data-testid="screenshot-annotator"
       data-feedback-root=""
+      onKeyDown={onKeyDown}
     >
       <FocusTrap
         active
         label="Mark up screenshot"
         onEscape={() => {
-          if (!session.saving()) props.onCancel();
+          if (session.saving()) return;
+          cue('cancel');
+          if (session.pending()) session.cancel();
+          else props.onCancel();
         }}
       >
         <AnnotatorTopBar
           history={history}
-          ready={session.ready()}
+          ready={session.ready() && !history.active()}
           saving={session.saving()}
           onCancel={() => props.onCancel()}
           onSave={() => void session.save()}
         />
-        <div class={styles['stage']}>
-          <canvas
-            ref={session.setCanvas}
-            class={styles['canvas']}
-            data-testid="annotator-canvas"
-            data-ready={String(session.ready())}
-            aria-label="Screenshot annotation canvas"
-            onPointerDown={session.onDown}
-            onPointerMove={session.onMove}
-            onPointerUp={session.onUp}
-            onPointerCancel={session.onUp}
-          />
-        </div>
+        <AnnotationStage session={session} />
         <AnnotatorToolbar
           tool={tool()}
           ink={ink()}
-          onTool={setTool}
-          onInk={setInk}
+          onTool={(next) => {
+            if (next !== tool()) cue('choose');
+            session.cancel();
+            setTool(next);
+          }}
+          onInk={(next) => {
+            if (next !== ink()) cue('choose');
+            setInk(next);
+          }}
         />
       </FocusTrap>
     </div>
@@ -372,9 +321,10 @@ function PickerPinChip(props: {
       <button
         type="button"
         class={styles['pinSelect']}
+        aria-pressed={props.selected ? 'true' : 'false'}
         onClick={props.onSelect}
       >
-        {`#${props.pin.index} ${subjectSummary(props.pin.subject)}`}
+        {`#${props.pin.index} ${pinName(props.pin.subject)}`}
       </button>
       <button
         type="button"
@@ -389,49 +339,39 @@ function PickerPinChip(props: {
 }
 
 function PickerTray(props: {
-  readonly pins: readonly BugReportAnnotation[];
-  readonly selectedIndex: number;
-  readonly onSelect: (index: number) => void;
+  readonly list: ReturnType<typeof usePinList>;
   readonly onRemove: (index: number) => void;
-  readonly onNote: (index: number, note: string) => void;
+  readonly noteRef: (input: HTMLInputElement) => void;
 }): JSX.Element {
-  const selected = () =>
-    props.pins.find((p) => p.index === props.selectedIndex) ??
-    props.pins.at(-1);
-  const stop = (e: Event): void => e.stopPropagation();
+  const { pins, selected, select, note } = props.list;
+  const activePin = () =>
+    pins().find((p) => p.index === selected()) ?? pins().at(-1);
   return (
-    <div
-      class={styles['pickerTray']}
-      data-testid="element-picker-tray"
-      onPointerDown={stop}
-      onPointerUp={stop}
-      onClick={stop}
-    >
+    <div class={styles['pickerTray']} data-testid="element-picker-tray">
       <div class={styles['pins']}>
-        <For each={props.pins}>
+        <For each={pins()}>
           {(pin) => (
             <PickerPinChip
               pin={pin}
-              selected={pin.index === selected()?.index}
-              onSelect={() => props.onSelect(pin.index)}
+              selected={pin.index === activePin()?.index}
+              onSelect={() => select(pin)}
               onRemove={() => props.onRemove(pin.index)}
             />
           )}
         </For>
       </div>
-      <Show when={selected()}>
+      <Show when={activePin()}>
         {(active) => (
           <label class="box gap-1 text textLabel">
             Note for pin {active().index}
             <input
+              ref={props.noteRef}
               type="text"
               class={styles['noteInput']}
               data-testid="element-picker-note"
               placeholder="Optional"
               value={active().note ?? ''}
-              onInput={(e) =>
-                props.onNote(active().index, e.currentTarget.value)
-              }
+              onInput={(e) => note(active().index, e.currentTarget.value)}
             />
           </label>
         )}
@@ -440,40 +380,64 @@ function PickerTray(props: {
   );
 }
 
-function PickerHud(props: {
+function PickerInfo(props: {
   readonly hovered: BugReportSubject | null;
+  readonly status: string;
+}): JSX.Element {
+  return (
+    <div class={styles['pickerInfo']}>
+      <CompassIcon size="sm" tone="tint" />
+      <span
+        class={props.hovered ? 'sr-only' : styles['pickerLabel']}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="element-picker-status"
+      >
+        {props.status}
+      </span>
+      <Show when={props.hovered}>
+        {(item) => (
+          <>
+            <span
+              class={styles['pickerLabel']}
+              data-testid="element-picker-label"
+            >
+              {pinName(item())}
+            </span>
+            <span class={styles['pickerMeta']}>
+              {`${item().box.width}×${item().box.height}`}
+            </span>
+          </>
+        )}
+      </Show>
+    </div>
+  );
+}
+
+function PickerActions(props: {
+  readonly atTop: boolean;
+  readonly onMove: () => void;
   readonly pinCount: number;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
 }): JSX.Element {
-  const label = (): string => {
-    if (props.hovered) return subjectSummary(props.hovered);
-    return props.pinCount > 0
-      ? `${props.pinCount} pinned — tap another or Done`
-      : 'Tap an element to pinpoint';
-  };
   return (
-    <div
-      class={styles['pickerHud']}
-      onPointerDown={(e) => e.stopPropagation()}
-      onPointerUp={(e) => e.stopPropagation()}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <CompassIcon size="sm" tone="tint" />
-      <span class={styles['pickerLabel']} data-testid="element-picker-label">
-        {label()}
-      </span>
-      <Show when={props.hovered}>
-        {(item) => (
-          <span class={styles['pickerMeta']}>
-            {`${item().box.width}×${item().box.height}`}
-          </span>
-        )}
-      </Show>
+    <div class={styles['pickerActions']}>
+      <Button
+        variant="outline"
+        size="sm"
+        icon={props.atTop ? ArrowDownIcon : ArrowUpIcon}
+        title={props.atTop ? 'Move to bottom' : 'Move to top'}
+        cue={props.atTop ? 'step-down' : 'step-up'}
+        onClick={props.onMove}
+        dataSet={{ testid: 'element-picker-move' }}
+      />
       <Button
         variant="ghost"
         size="sm"
         title="Cancel"
+        cue="cancel"
         onClick={props.onCancel}
         dataSet={{ testid: 'element-picker-cancel' }}
       />
@@ -482,6 +446,7 @@ function PickerHud(props: {
         size="sm"
         icon={CheckIcon}
         title={props.pinCount > 0 ? `Done (${props.pinCount})` : 'Done'}
+        cue="none"
         onClick={props.onConfirm}
         dataSet={{ testid: 'element-picker-done' }}
       />
@@ -489,65 +454,137 @@ function PickerHud(props: {
   );
 }
 
-function sameSubject(a: BugReportSubject, b: BugReportSubject): boolean {
-  return (
-    a.box.x === b.box.x &&
-    a.box.y === b.box.y &&
-    a.box.width === b.box.width &&
-    a.box.height === b.box.height
-  );
-}
-
-function usePinList(initial: readonly BugReportAnnotation[] | undefined) {
-  const [pins, setPins] = createSignal<readonly BugReportAnnotation[]>(
-    reindexAnnotations(initial ?? [])
-  );
-  const [selected, setSelected] = createSignal((initial ?? []).length);
-  return {
-    pins,
-    selected,
-    setSelected,
-    add: (subject: BugReportSubject): void => {
-      const existing = pins().find((pin) => sameSubject(pin.subject, subject));
-      if (existing) {
-        setSelected(existing.index);
-        return;
-      }
-      if (pins().length >= MAX_ANNOTATIONS) return;
-      const next = pins().length + 1;
-      setPins([...pins(), { index: next, subject }]);
-      setSelected(next);
-    },
-    remove: (index: number): void => {
-      const next = reindexAnnotations(pins().filter((p) => p.index !== index));
-      setPins(next);
-      setSelected(next.at(-1)?.index ?? 0);
-    },
-    note: (index: number, note: string): void => {
-      setPins(pins().map((p) => (p.index === index ? { ...p, note } : p)));
-    },
+function PickerChooser(props: {
+  readonly list: ReturnType<typeof usePinList>;
+  readonly selectRef: (el: HTMLSelectElement) => void;
+  readonly onPreview: (subject: BugReportSubject | null) => void;
+  readonly onAdd: (subject: BugReportSubject | null) => void;
+}): JSX.Element {
+  const cue = useUiCue();
+  type Choices = ReturnType<typeof props.list.choices>;
+  const [choices, setChoices] = createSignal<Choices>([]);
+  const [choice, setChoice] = createSignal<Element | undefined>(undefined);
+  const refresh = (select: HTMLSelectElement) => {
+    setChoices(props.list.choices(select.ownerDocument));
+    setChoice(undefined);
+    select.value = '';
+    props.onPreview(null);
   };
+  const preview = (select: HTMLSelectElement) => {
+    const item = choices()[select.selectedIndex - 1];
+    if (item) cue('picker-select');
+    setChoice(item?.target);
+    props.onPreview(item ? props.list.inspect(item.target) : null);
+  };
+  return (
+    <div class={styles['pickerInfo']}>
+      <select
+        ref={props.selectRef}
+        class={styles['pickerTarget']}
+        aria-label="Choose an item to pin"
+        data-testid="element-picker-target"
+        onFocus={(e) => refresh(e.currentTarget)}
+        onChange={(e) => preview(e.currentTarget)}
+      >
+        <option value="">Choose an item</option>
+        <For each={choices()}>
+          {(item, index) => <option value={index() + 1}>{item.label}</option>}
+        </For>
+      </select>
+      <Button
+        variant="outline"
+        size="sm"
+        title="Add pin"
+        cue="none"
+        disabled={!choice()}
+        onClick={() => {
+          const target = choice();
+          props.onAdd(target ? props.list.inspect(target) : null);
+        }}
+        dataSet={{ testid: 'element-picker-add' }}
+      />
+    </div>
+  );
 }
 
-/** Live element picker overlay that lets people tap/drag on the app to pinpoint UI elements. */
+function PickerHud(props: {
+  readonly hovered: BugReportSubject | null;
+  readonly list: ReturnType<typeof usePinList>;
+  readonly onPreview: (subject: BugReportSubject | null) => void;
+  readonly onCancel: () => void;
+  readonly onConfirm: () => void;
+}): JSX.Element {
+  const [atTop, setAtTop] = createSignal(false);
+  const stop = (e: Event): void => e.stopPropagation();
+  let chooser: HTMLSelectElement | undefined;
+  let note: HTMLInputElement | undefined;
+  const add = (subject: BugReportSubject | null) => {
+    props.onPreview(null);
+    const added = props.list.add(subject);
+    flush();
+    moveFocus(added ? note : chooser);
+  };
+  return (
+    <div
+      class={styles['pickerHud']}
+      data-placement={atTop() ? 'top' : 'bottom'}
+      onPointerDown={stop}
+      onPointerMove={stop}
+      onPointerUp={stop}
+      onClick={stop}
+    >
+      <PickerInfo hovered={props.hovered} status={props.list.status()} />
+      <PickerChooser
+        list={props.list}
+        selectRef={(el) => {
+          chooser = el;
+        }}
+        onPreview={props.onPreview}
+        onAdd={add}
+      />
+      <PickerActions
+        atTop={atTop()}
+        onMove={() => setAtTop((top) => !top)}
+        pinCount={props.list.pins().length}
+        onCancel={props.onCancel}
+        onConfirm={props.onConfirm}
+      />
+      <Show when={props.list.pins().length > 0}>
+        <PickerTray
+          list={props.list}
+          noteRef={(el) => {
+            note = el;
+          }}
+          onRemove={(index) => {
+            props.list.remove(index);
+            moveFocus(chooser);
+          }}
+        />
+      </Show>
+    </div>
+  );
+}
+
+/** Choose an item inside the dialog or tap it on screen. */
 export function ElementPickerOverlay(
   props: ElementPickerOverlayProps
 ): JSX.Element {
   const [hovered, setHovered] = createSignal<BugReportSubject | null>(null);
-  const list = usePinList(props.initialAnnotations);
+  const cue = useUiCue();
+  const initial = untrack(() => props.initialAnnotations);
+  const list = usePinList(initial, cue);
   let canvas: HTMLCanvasElement | undefined;
   createEffect(
     () => [hovered(), list.pins()] as const,
-    ([h, p]) => {
-      if (canvas) renderPickerCanvas(canvas, h, p);
-    }
+    ([target, pins]) => canvas && renderPickerCanvas(canvas, target, pins)
   );
-  useKeyShortcuts({
-    onSubmit: () => props.onConfirm(list.pins()),
-  });
+  const confirm = () => {
+    cue('confirm');
+    props.onConfirm(list.pins());
+  };
   const onTap = (event: PointerEvent): void => {
     const subject = inspectElementAt(document, event.clientX, event.clientY);
-    setHovered(subject);
+    setHovered(null);
     if (subject) list.add(subject);
   };
   return (
@@ -555,6 +592,7 @@ export function ElementPickerOverlay(
       class={styles['pickerOverlay']}
       data-testid="element-picker"
       data-feedback-root=""
+      onKeyDown={submissionShortcuts({ onSubmit: confirm })}
       onPointerMove={(e) =>
         setHovered(inspectElementAt(document, e.clientX, e.clientY))
       }
@@ -563,29 +601,24 @@ export function ElementPickerOverlay(
       <FocusTrap
         active
         label="Pinpoint elements on screen"
-        onEscape={() => props.onCancel()}
+        onEscape={() => {
+          cue('cancel');
+          props.onCancel();
+        }}
       >
         <canvas
+          class={styles['pickerCanvas']}
           ref={(el) => {
             canvas = el;
           }}
-          class={styles['pickerCanvas']}
         />
         <PickerHud
           hovered={hovered()}
-          pinCount={list.pins().length}
+          list={list}
+          onPreview={setHovered}
           onCancel={() => props.onCancel()}
-          onConfirm={() => props.onConfirm(list.pins())}
+          onConfirm={confirm}
         />
-        <Show when={list.pins().length > 0}>
-          <PickerTray
-            pins={list.pins()}
-            selectedIndex={list.selected()}
-            onSelect={list.setSelected}
-            onRemove={list.remove}
-            onNote={list.note}
-          />
-        </Show>
       </FocusTrap>
     </div>
   );

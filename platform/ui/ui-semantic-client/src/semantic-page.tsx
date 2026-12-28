@@ -21,7 +21,13 @@ import { useBreadcrumbNav } from '@platform/ui-client/use-breadcrumb-nav';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { Href } from '@platform/ui-shared/href';
 import type { JSX } from '@solidjs/web';
-import { createContext, createMemo, Show, useContext } from 'solid-js';
+import {
+  createContext,
+  createMemo,
+  onSettled,
+  Show,
+  useContext,
+} from 'solid-js';
 import { Section } from './semantic-section';
 import type { Tracking } from './structure-policy';
 import { directoryPlan, type PagePurpose, pagePlan } from './structure-policy';
@@ -101,7 +107,11 @@ export function Page(props: PageProps): JSX.Element {
               screenId={props.route}
               breadcrumbs={props.trail}
               actions={actions()}
-              dataSet={props.dataSet}
+              dataSet={
+                props.purpose === 'document'
+                  ? { ...props.dataSet, document: 'true' }
+                  : props.dataSet
+              }
               width={plan().measure}
               titlePlacement={plan().title}
               footer={props.decision}
@@ -233,7 +243,7 @@ export function Directory(props: DirectoryProps): JSX.Element {
 }
 
 import { BadgedIcon } from '@platform/ui-client/badged-icon';
-import type { IconComponent, IconProps } from '@platform/ui-client/create-icon';
+import type { IconComponent } from '@platform/ui-client/create-icon';
 import {
   GamesArt,
   NotificationsArt,
@@ -251,31 +261,30 @@ export type Place =
 
 const InboxUnreadContext = createContext<(() => number) | undefined>(undefined);
 
-function NotificationsBadgedArt(props: IconProps): JSX.Element {
-  const unread = useContext(InboxUnreadContext);
-  return (
-    <BadgedIcon
-      intent="destructive"
-      badge={unread === undefined ? undefined : inboxCount.badge(unread())}
-    >
-      <NotificationsArt size={props.size} />
-    </BadgedIcon>
-  );
+function withInboxBadge(Mark: IconComponent): IconComponent {
+  return (props) => {
+    const unread = useContext(InboxUnreadContext);
+    return (
+      <BadgedIcon
+        intent="destructive"
+        badge={unread === undefined ? undefined : inboxCount.badge(unread())}
+      >
+        <Mark size={props.size} />
+      </BadgedIcon>
+    );
+  };
 }
 
-function navigationArt(place: Place): IconComponent {
-  switch (place) {
-    case 'home':
-      return HouseIcon;
-    case 'spaces':
-      return GamesArt;
-    case 'profile':
-      return ProfileArt;
-    case 'search':
-      return SearchArt;
-    default:
-      return NotificationsBadgedArt;
-  }
+const NotificationsBadgedArt = withInboxBadge(NotificationsArt);
+const navigationIcons = {
+  home: HouseIcon,
+  spaces: GamesArt,
+  profile: ProfileArt,
+  search: SearchArt,
+};
+
+function navigationArt(place: Place, inbox = NotificationsBadgedArt) {
+  return typeof place === 'object' ? inbox : navigationIcons[place];
 }
 
 import { useLingui } from '@platform/lingui-solid-client/macro';
@@ -355,11 +364,8 @@ type NavigationProps<T extends Route> = {
 );
 
 function readInboxUnread(routes: readonly Route[]): number {
-  for (const route of routes) {
-    if (typeof route.destination === 'object')
-      return inboxCount.at(route.destination);
-  }
-  return 0;
+  const inbox = routes.find((route) => typeof route.destination === 'object');
+  return inbox ? inboxCount.at(inbox.destination) : 0;
 }
 
 export function Navigation<T extends Route>(
@@ -428,23 +434,7 @@ import { IconButton } from '@platform/ui-client/icon-button';
 import { BellIcon } from '@platform/ui-client/icons';
 import { namedCommand } from './action-policy';
 
-function NotificationsBellIcon(props: IconProps): JSX.Element {
-  const unread = useContext(InboxUnreadContext);
-  return (
-    <BadgedIcon
-      intent="destructive"
-      badge={unread === undefined ? undefined : inboxCount.badge(unread())}
-    >
-      <BellIcon size={props.size} />
-    </BadgedIcon>
-  );
-}
-
-function visitSymbol(place: Place): IconComponent {
-  return typeof place === 'object'
-    ? NotificationsBellIcon
-    : navigationArt(place);
-}
+const InboxBell = withInboxBadge(BellIcon);
 
 export function Visit(props: {
   destination: Place;
@@ -454,7 +444,7 @@ export function Visit(props: {
 }): JSX.Element {
   const mode = useLayoutMode();
   const named = inboxCount.useName();
-  const symbol = createMemo(() => visitSymbol(props.destination));
+  const symbol = createMemo(() => navigationArt(props.destination, InboxBell));
   const inboxUnread = (): number => inboxCount.at(props.destination);
   const name = (): string => named(props.label, inboxUnread());
   return (
@@ -491,7 +481,12 @@ export function Visit(props: {
 import { AppRouterProvider } from '@platform/ui-client/app-router';
 import { OverlayPortalProvider } from '@platform/ui-client/overlay-portal';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
-import { ThemeProvider } from '@platform/ui-client/theme-context';
+import {
+  ThemeProvider,
+  type UiCuePort,
+  UiCueProvider,
+  useUiCue,
+} from '@platform/ui-client/theme-context';
 import { ToastProvider } from '@platform/ui-client/toaster';
 export function Journey(props: {
   readonly history: 'document' | 'local';
@@ -504,36 +499,49 @@ export function Journey(props: {
   );
 }
 
+const reportCues = new WeakMap<Document, UiCuePort>();
+
+function ReportCueBridge(): JSX.Element {
+  const emit = useUiCue();
+  if (typeof document === 'undefined') return null;
+  const application = document.createComment('report cues');
+  const forward: UiCuePort = (cue) => application.isConnected && emit(cue);
+  onSettled(() => {
+    const target = application.ownerDocument;
+    reportCues.set(target, forward);
+    return () => {
+      if (reportCues.get(target) === forward) reportCues.delete(target);
+    };
+  });
+  return application;
+}
+
 type InteractionHostProps = { readonly children: JSX.Element } & (
-  | { readonly scope: 'application' | 'embedded' }
-  | { readonly scope: 'recovery' }
-  | { readonly scope: 'simulation' }
+  | { readonly scope: 'application' | 'embedded' | 'recovery' | 'simulation' }
+  | { readonly scope: 'report'; readonly document: Document }
 );
 
 export function InteractionHost(props: InteractionHostProps): JSX.Element {
-  return (
-    <Show
-      when={props.scope !== 'simulation'}
-      fallback={
-        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-          <SurfaceStackProvider>
-            <ToastProvider>{props.children}</ToastProvider>
-          </SurfaceStackProvider>
-        </ThemeProvider>
-      }
-    >
-      <Show
-        when={props.scope !== 'recovery'}
-        fallback={<ToastProvider>{props.children}</ToastProvider>}
-      >
-        <OverlayPortalProvider containFixedPortals={props.scope === 'embedded'}>
-          <SurfaceStackProvider>
-            <ToastProvider>{props.children}</ToastProvider>
-          </SurfaceStackProvider>
-        </OverlayPortalProvider>
+  const toasts = () => <ToastProvider>{props.children}</ToastProvider>;
+  const stack = () => <SurfaceStackProvider>{toasts()}</SurfaceStackProvider>;
+  if (props.scope === 'recovery') return toasts();
+  if (props.scope === 'simulation')
+    return (
+      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+        {stack()}
+      </ThemeProvider>
+    );
+  const layer = () => (
+    <OverlayPortalProvider containFixedPortals={props.scope === 'embedded'}>
+      <Show when={props.scope === 'application'}>
+        <ReportCueBridge />
       </Show>
-    </Show>
+      {stack()}
+    </OverlayPortalProvider>
   );
+  if (props.scope !== 'report') return layer();
+  const emit: UiCuePort = (cue) => reportCues.get(props.document)?.(cue);
+  return <UiCueProvider value={emit}>{layer()}</UiCueProvider>;
 }
 
 import { CommandRegistryProvider } from '@platform/ui-client/command-registry-context';

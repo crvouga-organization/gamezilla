@@ -24,6 +24,43 @@ function makeStubOffline(initial: boolean): OfflineNetworkController {
   };
 }
 
+describe('bundled game effects', () => {
+  test('game effects keep their playback rate across connectivity changes and player reuse', async () => {
+    const offline = makeStubOffline(false);
+    const inner = createInMemoryAudioPlaybackPort();
+    const wrapped = createOfflineAudioPlayback(offline, inner);
+    const step = wrapped.createPlayer(
+      '/assets/motif-success-step/1.mp3',
+      'effect'
+    );
+    step.playbackRate = 1.5;
+    await step.play();
+    expect(inner.players()[0]?.playbackRate).toBe(1.5);
+    await offline.setOffline(true);
+    expect(step.playbackRate).toBe(1.5);
+    step.playbackRate = 1;
+    await step.play();
+    expect(inner.players()[0]?.playbackRate).toBe(1);
+  });
+
+  test('offline board tags preserve bundled effects and keep remote audio blocked', async () => {
+    const inner = createInMemoryAudioPlaybackPort();
+    const wrapped = createOfflineAudioPlayback(makeStubOffline(true), inner);
+    const tagged = '/assets/tabletop-oak-move/1.mp3#board=move';
+    const move = wrapped.createPlayer(tagged, 'effect');
+    await move.play();
+    expect(inner.playedSources()).toEqual([tagged]);
+    for (const origin of [
+      'https://media.example.invalid',
+      '//media.example.invalid',
+    ]) {
+      move.replace(origin + tagged);
+      await expect(move.play()).rejects.toThrow();
+    }
+    expect(inner.playedSources()).toEqual([tagged]);
+  });
+});
+
 describe('offline audio playback boundary', () => {
   // regression: offline-media-fetch-leak
   test('allows bundled local game audio assets offline, blocks remote network audio, and forwards player kind', async () => {

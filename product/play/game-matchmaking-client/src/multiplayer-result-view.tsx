@@ -32,8 +32,6 @@ type ResultProps = MultiplayerPlaceFrame & {
   readonly commands: MultiplayerGameCommands;
   readonly canCommand: boolean;
   readonly onMoves: () => void;
-  /** The moves sheet is open over the board, with its own list. */
-  readonly movesOpen?: boolean | undefined;
 };
 
 function AcceptRematchButton(props: {

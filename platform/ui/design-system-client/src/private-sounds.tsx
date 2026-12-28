@@ -1,8 +1,42 @@
 import {
   type SoundsPreference,
+  SoundsPreferenceProvider,
+  speechPlaybackGain,
   useOptionalSoundsPreference,
+  useSoundsPreference,
 } from '@platform/sounds-client/contexts';
-import { createSignal } from 'solid-js';
+import { CompanionSoundProvider } from '@platform/ui-client/theme-context';
+import type { JSX } from '@solidjs/web';
+import { createSignal, type ParentProps, Show } from 'solid-js';
+
+function CompanionSound(props: ParentProps): JSX.Element {
+  const prefs = useSoundsPreference();
+  const preference = {
+    muted: prefs.speechMuted,
+    setMuted: prefs.setSpeechMuted,
+    silenced: () => speechPlaybackGain(prefs) === 0,
+    ready: prefs.speechReady,
+  };
+  return (
+    <CompanionSoundProvider value={preference}>
+      {props.children}
+    </CompanionSoundProvider>
+  );
+}
+
+export function SoundPreferenceLayer(props: ParentProps): JSX.Element {
+  const existing = useOptionalSoundsPreference();
+  return (
+    <Show
+      when={existing === undefined}
+      fallback={<CompanionSound>{props.children}</CompanionSound>}
+    >
+      <SoundsPreferenceProvider>
+        <CompanionSound>{props.children}</CompanionSound>
+      </SoundsPreferenceProvider>
+    </Show>
+  );
+}
 
 export function useSoundsControlState(): SoundsPreference {
   const provided = useOptionalSoundsPreference();
@@ -23,6 +57,7 @@ export function useSoundsControlState(): SoundsPreference {
     effectsMuted,
     musicMuted,
     speechMuted,
+    speechReady: () => true,
     masterVolume,
     interfaceVolume,
     effectsVolume,

@@ -17,6 +17,8 @@ import {
   type Setter,
   Show,
 } from 'solid-js';
+import navigatorStyles from './battleship-navigator.module.css';
+import reviewStyles from './battleship-review.module.css';
 import styles from './battleship-target-layout.module.css';
 
 export { BattleshipConfirmationSlot } from './confirmation-slot';
@@ -30,8 +32,7 @@ function chooseRegion(
   onRegion(region);
 }
 
-/** Visible spatial regions over a square ocean; only the enlarged cells commit input. */
-export function BattleshipRegionOverview(props: {
+type RegionOverviewProps = {
   overview: JSX.Element;
   region: number;
   regions: readonly string[];
@@ -42,7 +43,12 @@ export function BattleshipRegionOverview(props: {
   label: string;
   placement?: boolean;
   disabled?: boolean;
-}): JSX.Element {
+};
+
+/** Visible spatial regions over a square ocean; only the enlarged cells commit input. */
+export function BattleshipRegionOverview(
+  props: RegionOverviewProps
+): JSX.Element {
   const cue = useUiCue();
   const descriptionId = createUniqueId();
   return (
@@ -50,19 +56,22 @@ export function BattleshipRegionOverview(props: {
       data-placement={String(props.placement === true)}
       role="group"
       aria-label={props.label}
-      class={styles['navigator']}
+      class={navigatorStyles['navigator']}
       {...dataAttrs({ component: 'BattleshipRegionOverview' })}
     >
-      <div class={styles['map']}>
-        <div class={styles['overview']} inert>
+      <div class={navigatorStyles['map']}>
+        <div class={navigatorStyles['overview']} inert>
           {props.overview}
         </div>
-        <div class={styles['regions']} data-testid={`${props.testId}-region`}>
+        <div
+          class={navigatorStyles['regions']}
+          data-testid={`${props.testId}-region`}
+        >
           <For each={props.regions}>
             {(label, index) => (
               <SdkButton
                 type="button"
-                class={styles['region']}
+                class={navigatorStyles['region']}
                 aria-label={label}
                 aria-describedby={
                   props.descriptions?.[index()]
@@ -75,10 +84,10 @@ export function BattleshipRegionOverview(props: {
                 data-testid={`${props.testId}-area-${index()}`}
                 onClick={() => chooseRegion(cue, props.onRegion, index())}
               >
-                <span class={styles['regionName']}>{label}</span>
+                <span class={navigatorStyles['regionName']}>{label}</span>
                 <span
                   id={`${descriptionId}-${index()}`}
-                  class={styles['regionName']}
+                  class={navigatorStyles['regionName']}
                 >
                   {props.descriptions?.[index()]}
                 </span>
@@ -104,16 +113,16 @@ export function BattleshipTargetLayout(props: {
 }): JSX.Element {
   return (
     <div
-      class={styles['layout']}
+      class={navigatorStyles['layout']}
       {...dataAttrs({ component: 'BattleshipTargetLayout' })}
     >
       <Show when={props.header}>
-        <div class={styles['header']}>{props.header}</div>
+        <div class={navigatorStyles['header']}>{props.header}</div>
       </Show>
       {props.overview}
-      <div class={styles['workspace']}>
-        <div class={styles['working']}>{props.working}</div>
-        <div class={styles['controls']}>{props.controls}</div>
+      <div class={navigatorStyles['workspace']}>
+        <div class={navigatorStyles['working']}>{props.working}</div>
+        <div class={navigatorStyles['controls']}>{props.controls}</div>
       </div>
     </div>
   );
@@ -128,7 +137,7 @@ export function BattleshipTargetHeader(props: {
 }): JSX.Element {
   return (
     <div
-      class={styles['header']}
+      class={navigatorStyles['header']}
       {...dataAttrs({ component: 'BattleshipTargetHeader' })}
     >
       {props.children}
@@ -155,7 +164,11 @@ export function BattleshipWholeBoard(props: {
   return (
     <div
       ref={setBoard}
-      class={styles['whole']}
+      class={
+        props.finished
+          ? `${styles['whole']} ${reviewStyles['review']}`
+          : styles['whole']
+      }
       data-board-fits="itself"
       data-finished={String(props.finished === true)}
       data-scrolls={String(props.scrolls === true)}
@@ -364,17 +377,14 @@ function fitInput(
       room.region.getBoundingClientRect().height
     ),
     stacked: layout.arrangement === 'stacked' ? layout.panels.length : 1,
-    smallest:
-      whole.dataset['finished'] === 'true'
-        ? SMALLEST_WHOLE_BOARD
-        : smallestWholeBoard({
-            compact:
-              room.content.querySelector('[data-battleship-rounds]') !== null,
-            boardWidth: width,
-            cellWidth:
-              whole.querySelector('[data-cell]')?.getBoundingClientRect()
-                .width ?? 0,
-          }),
+    smallest: smallestWholeBoard({
+      compact:
+        whole.dataset['finished'] === 'true' ||
+        room.content.querySelector('[data-battleship-rounds]') !== null,
+      boardWidth: width,
+      cellWidth:
+        whole.querySelector('[data-cell]')?.getBoundingClientRect().width ?? 0,
+    }),
   };
 }
 

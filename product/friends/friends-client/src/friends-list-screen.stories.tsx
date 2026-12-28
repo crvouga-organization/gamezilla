@@ -33,6 +33,15 @@ export const SomeFriendsPlaying: Story = {
       () => expect(canvas.getByText('Hosting Friday game night')).toBeVisible(),
       LOADED
     );
+    for (const name of [
+      'Join @jordan_plays',
+      'Join @morgan',
+      'Join @robin_42',
+    ]) {
+      await expect(canvas.getByRole('button', { name })).toHaveTextContent(
+        /^Join$/
+      );
+    }
   },
 };
 

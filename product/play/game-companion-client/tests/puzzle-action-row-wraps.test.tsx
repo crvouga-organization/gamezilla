@@ -3,8 +3,29 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { PuzzleTasks } from '../src/puzzle-tasks';
+import { StepCommand } from '../src/puzzle-tasks/fitted-row';
 
 afterEach(cleanup);
+
+test('the menu uses the full Previous move label for the back step', () => {
+  renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 757 }}>
+      <StepCommand
+        id="back"
+        placement="menu"
+        nav={{
+          canGoBack: true,
+          canGoForward: false,
+          onNavigate: () => undefined,
+        }}
+        done={() => undefined}
+      />
+    </ThemeProvider>
+  ));
+  expect(
+    screen.getByRole('button', { name: 'Previous move' })
+  ).toHaveTextContent('Previous move');
+});
 
 // regression: puzzle-action-row-clips-the-hint-label
 test('the row of puzzle commands wraps instead of squeezing a label past its button', () => {

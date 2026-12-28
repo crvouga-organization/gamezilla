@@ -88,6 +88,36 @@ export async function expectTerminalVisible(canvasElement: HTMLElement) {
   ).toHaveLength(1);
 }
 
+export async function expectReviewControls(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const view = canvasElement.ownerDocument.defaultView;
+  if (!view) throw new Error('Review needs a browser viewport');
+  await canvasElement.ownerDocument.fonts.ready;
+  for (const id of [
+    'game-session-reviewing',
+    'game-session-go-to-move',
+    'game-session-back-to-live',
+    'game-session-review-first',
+    'game-session-review-back',
+    'game-session-review-forward',
+    'game-session-review-live',
+  ]) {
+    const control = await canvas.findByTestId(id);
+    const slot = control.closest('[data-game-slot], [data-game-information]');
+    if (!slot) throw new Error(`Missing review region for ${id}`);
+    await waitFor(() => {
+      const box = control.getBoundingClientRect();
+      const region = slot.getBoundingClientRect();
+      if (
+        box.height <= 0 ||
+        box.top < Math.max(0, region.top) - 1 ||
+        box.bottom > Math.min(view.innerHeight, region.bottom) + 1
+      )
+        throw new Error(`Review control ${id} needs scrolling`);
+    });
+  }
+}
+
 async function expectLabelsOnOneLine(seat: HTMLElement) {
   const labels = seat.querySelectorAll(
     '.textLabel, [data-component="GameSeatStat"]'

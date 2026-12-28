@@ -4,6 +4,7 @@ import { StudyPosition } from '@product/game-companion-client/review';
 import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';
 import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/puzzle-feed-config';
+import { resolvePuzzleNavTarget } from '@product/game-puzzle-shared/puzzle-nav';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
@@ -295,12 +296,52 @@ export const PUZZLE_PLAY_STORY_ARGS: PuzzleFeedStageScreenViewProps = {
   share: { onShare: fn() },
 };
 
+const LINE_ACTIONS = ['g7g6', 'f3e5', 'g4d1', 'c4f7', 'e8e7', 'c3d5'];
+
+function useStoryReview(scene: () => PuzzleScene) {
+  const [seek, setSeek] = createSignal<number | null>(null);
+  const selected = () => seek() ?? scene().selected ?? scene().plies;
+  function line(awaiting: boolean): PuzzleLineModel {
+    const count = scene().plies;
+    const initial = storyLine({ count, selected: selected(), awaiting });
+    if (count !== STORY_PLIES.length) return initial;
+    return {
+      ...initial,
+      onSeek: setSeek,
+      nav: {
+        ...initial.nav,
+        canGoBack: selected() > 1,
+        onNavigate: (intent) => {
+          const target = resolvePuzzleNavTarget({
+            intent,
+            solveIdx: selected(),
+            firstSolveIdx: 1,
+            furthestSolveIdx: count,
+          });
+          if (target !== null) setSeek(target);
+        },
+      },
+    };
+  }
+  return {
+    line,
+    position: () =>
+      seek() === null
+        ? scene().fen
+        : (STORY_PLIES[selected()]?.before ?? STORY_LINE.mate),
+    lastAction: () =>
+      seek() === null ? scene().lastAction : LINE_ACTIONS[selected() - 1],
+    canGoForward: () => selected() < scene().plies,
+  };
+}
+
 function StoryPuzzlePlay(props: {
   readonly args: PuzzleFeedStageScreenViewProps;
   readonly scene: PuzzleScene;
   readonly Board: (props: StoryPuzzleBoardProps) => JSX.Element;
 }): JSX.Element {
   const Board = props.Board;
+  const review = useStoryReview(() => props.scene);
   return (
     <PuzzleFeedStageScreenView
       supportsMoveBrowsing={props.args.supportsMoveBrowsing}
@@ -319,7 +360,11 @@ function StoryPuzzlePlay(props: {
       hintStage={props.args.hintStage}
       ideaShown={props.args.ideaShown}
       helped={props.args.helped}
-      canGoForward={props.args.canGoForward}
+      canGoForward={
+        props.scene.plies === STORY_PLIES.length
+          ? review.canGoForward()
+          : props.args.canGoForward
+      }
       onHint={props.args.onHint}
       onSolution={props.args.onSolution}
       onRetry={props.args.onRetry}
@@ -330,17 +375,13 @@ function StoryPuzzlePlay(props: {
       share={props.args.share}
       probe={props.args.probe}
       overlay={props.args.overlay}
-      line={storyLine({
-        count: props.scene.plies,
-        selected: props.scene.selected,
-        awaiting: props.args.status === 'solving',
-      })}
+      line={review.line(props.args.status === 'solving')}
       board={() => (
         <Board
-          position={props.scene.fen}
+          position={review.position()}
           testId="puzzle-feed-board"
           marks={props.scene.marks}
-          lastAction={props.scene.lastAction ?? null}
+          lastAction={review.lastAction() ?? null}
         />
       )}
     />

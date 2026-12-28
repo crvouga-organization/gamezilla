@@ -84,7 +84,21 @@ export const ExhaustedWithRecharge: Story = {
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByTestId('usage-watch-ad'));
+    const watch = canvas.getByTestId('usage-watch-ad');
+    const panel = watch.closest('[role="group"]')?.getBoundingClientRect();
+    if (!panel) throw new Error('Missing recharge panel');
+    const ad = watch.getBoundingClientRect();
+    const plans = canvas.getByTestId('usage-see-plans').getBoundingClientRect();
+    const inset = ad.left - panel.left;
+    await expect(inset).toBeGreaterThan(0);
+    await expect(panel.right - ad.right).toBeCloseTo(inset);
+    await expect(ad.top - panel.top).toBeCloseTo(inset);
+    await expect(panel.bottom - plans.bottom).toBeCloseTo(inset);
+    await expect(plans.left).toBeCloseTo(ad.left);
+    await expect(plans.right).toBeCloseTo(ad.right);
+    await expect(plans.top - ad.bottom).toBeGreaterThan(0);
+    await expect(plans.top - ad.bottom).toBeLessThanOrEqual(inset);
+    await userEvent.click(watch);
     await expect(args.recharge?.onWatchAd).toHaveBeenCalledTimes(1);
   },
 };

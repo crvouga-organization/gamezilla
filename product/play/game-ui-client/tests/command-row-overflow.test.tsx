@@ -409,6 +409,37 @@ function redrawnCommandRow() {
   };
 }
 
+test('More refits when icons move beside the labels at the same row width', () => {
+  const env = createManualResizeEnv();
+  try {
+    const { row } = redrawnCommandRow();
+    row.style.setProperty('--action-direction', 'column');
+    let buttonWidth = 44;
+    for (const command of row.querySelectorAll('.btn')) {
+      Object.defineProperty(command, 'offsetWidth', {
+        configurable: true,
+        get: () => buttonWidth,
+      });
+    }
+    env.flushFrames(16);
+    expect(behindMore()).toEqual([]);
+
+    row.style.setProperty('--action-direction', 'row');
+    buttonWidth = 70;
+    env.resize();
+    env.flushFrames(32);
+    expect(behindMore()).toEqual(['Undo', 'Resign']);
+
+    row.style.setProperty('--action-direction', 'column');
+    buttonWidth = 44;
+    env.resize();
+    env.flushFrames(48);
+    expect(behindMore()).toEqual([]);
+  } finally {
+    env.restore();
+  }
+});
+
 // regression: turning-the-phone-remeasures-the-command-row
 test('a turn of the phone that draws the same commands anew measures nothing again', () => {
   const env = createManualResizeEnv();

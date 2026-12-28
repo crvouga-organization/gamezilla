@@ -19,6 +19,17 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  [data-companion-figures] & {
+    & th,
+    & td {
+      padding-block: 0;
+    }
+    & tbody tr,
+    & tbody button {
+      min-block-size: 1.75rem;
+      block-size: 1.75rem;
+    }
+  }
 }
 
 .name,

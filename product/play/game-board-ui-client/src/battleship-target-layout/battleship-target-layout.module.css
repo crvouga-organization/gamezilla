@@ -1,158 +1,3 @@
-.layout {
-  container-type: inline-size;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ui-space-2);
-  width: 100%;
-}
-.header {
-  flex: 1 1 100%;
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-1) var(--ui-space-2);
-  min-width: 0;
-}
-.navigator {
-  flex: 0 0 var(--battleship-chart-size, 15.5rem);
-  width: var(--battleship-chart-size, 15.5rem);
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-}
-.map {
-  --chart-size: var(--battleship-chart-size, 15.5rem);
-  --chart-gutter: var(--ui-space-5);
-  --chart-edge: var(--ui-space-1);
-  position: relative;
-  width: var(--chart-size);
-  height: var(--chart-size);
-}
-.map .overview [data-board-theme="battleship"][data-fill] {
-  --bs-rail: var(--chart-gutter);
-  --bs-rim: var(--chart-edge);
-  width: 100%;
-  max-width: none;
-  height: var(--chart-size);
-  grid-template:
-    repeat(var(--cell-grid-columns), minmax(0, 1fr)) /
-    repeat(var(--cell-grid-columns), minmax(0, 1fr));
-  padding: var(--chart-gutter) var(--chart-edge) var(--chart-edge)
-    var(--chart-gutter);
-  gap: 0;
-}
-.overview [data-corner] {
-  display: grid;
-  place-items: center;
-  font-size: var(--ui-text-label-size);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.map .overview [data-corner="row"] {
-  inset: 0 100% 0 auto;
-  width: var(--chart-gutter);
-}
-.map .overview [data-corner="column"] {
-  inset: auto 0 100% 0;
-  height: var(--chart-gutter);
-}
-.overview [data-cell] span {
-  font-size: var(--ui-text-label-size);
-  line-height: 1;
-}
-.regions {
-  position: absolute;
-  inset: calc(var(--chart-gutter) + var(--ui-space-hairline))
-    calc(var(--chart-edge) + var(--ui-space-hairline))
-    calc(var(--chart-edge) + var(--ui-space-hairline))
-    calc(var(--chart-gutter) + var(--ui-space-hairline));
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  z-index: 6;
-}
-.region {
-  position: relative;
-  min-height: var(--ui-control-size-md);
-  padding: 0;
-  background: transparent;
-  border: var(--ui-space-hairline) solid
-    var(--ui-color-game-battleship-region-border);
-  border-radius: calc(var(--ui-radius-sm) / 2);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.region[aria-pressed="true"] {
-  border-color: var(--ui-color-game-battleship-accent);
-  background: var(--ui-color-game-battleship-crosshair);
-  outline: 2px solid var(--ui-color-game-battleship-accent);
-  outline-offset: -3px;
-}
-.region:focus-visible {
-  outline: var(--ui-space-1) solid var(--ui-color-tint);
-  outline-offset: var(--ui-space-1);
-  z-index: 1;
-}
-.regionName {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.workspace {
-  flex: 0 1 18rem;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--ui-space-1);
-}
-.controls,
-.working {
-  min-width: 0;
-}
-.navigator[data-placement="true"],
-.navigator[data-placement="true"] .map {
-  --chart-size: var(--battleship-chart-size, 14rem);
-  width: var(--chart-size);
-}
-.controls {
-  order: -1;
-}
-.controls:has(
-  > [data-component="BattleshipConfirmationSlot"][data-empty="true"]
-) {
-  margin-block-end: calc(-1 * var(--ui-space-1));
-}
-.layout .working [data-board-theme="battleship"][data-fill="false"] {
-  padding-block-end: var(--ui-space-1);
-}
-.working {
-  width: 100%;
-  min-width: calc(
-    5 *
-    (var(--ui-control-size-md) + var(--ui-space-2)) +
-    var(--ui-space-6) +
-    var(--ui-space-2)
-  );
-}
-.navigator[data-placement="true"] {
-  flex: none;
-}
-@container (min-width: 608px) {
-  .layout .navigator,
-  .layout .map {
-    --chart-size: 20rem;
-    width: var(--chart-size);
-  }
-  .layout .navigator {
-    flex-basis: 20rem;
-  }
-}
 [data-game-fixed="true"]
   [data-game-board-content]:has(.whole[data-scrolls="false"]) {
   margin-block-start: 0;
@@ -263,49 +108,41 @@
   }
 }
 @container (min-width: 48rem) {
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    [data-panel]
-    .whole[data-focus] {
-    animation: none;
+  [data-sizing="content"]:has(> [data-action="analyze-shot"]) {
+    & > button {
+      padding-inline: var(--ui-space-2);
+    }
+    & > p {
+      min-block-size: 1lh;
+    }
+    & > [aria-expanded="false"] + p {
+      min-block-size: calc(2lh + var(--ui-space-2));
+    }
   }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    .whole[data-focus]
-    [data-board-theme="battleship"] {
-    transition: box-shadow var(--ui-duration-normal) var(--ui-easing-standard);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    .whole[data-focus="active"]
-    [data-board-theme="battleship"] {
-    box-shadow: 0 0 0 var(--ui-ring-focus)
-      var(--ui-color-game-battleship-accent);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    .whole[data-focus="resting"]
-    [data-board-theme="battleship"] {
-    box-shadow: 0 0 0 var(--ui-ring-hairline)
-      var(--ui-color-game-battleship-bezel-border);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    [data-panel]:has(.whole[data-focus])
-    > [data-component="PairedPanelsTitle"] {
-    transition: color var(--ui-duration-normal) var(--ui-easing-standard);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    [data-panel]:has(.whole[data-focus="active"])
-    > [data-component="PairedPanelsTitle"] {
-    color: var(--ui-color-text);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    [data-panel]:has(.whole[data-focus="resting"])
-    > [data-component="PairedPanelsTitle"] {
-    color: var(--ui-color-text-secondary);
+  [data-paired-panels] [data-side-by-side="wide"] {
+    & [data-panel] .whole[data-focus] {
+      animation: none;
+    }
+    & .whole[data-focus] [data-board-theme="battleship"] {
+      transition: box-shadow var(--ui-duration-normal) var(--ui-easing-standard);
+    }
+    & .whole[data-focus="active"] [data-board-theme="battleship"] {
+      box-shadow: 0 0 0 var(--ui-ring-focus)
+        var(--ui-color-game-battleship-accent);
+    }
+    & .whole[data-focus="resting"] [data-board-theme="battleship"] {
+      box-shadow: 0 0 0 var(--ui-ring-hairline)
+        var(--ui-color-game-battleship-bezel-border);
+    }
+    & [data-panel]:has(.whole[data-focus]) > :is(h2, h3, h4) {
+      transition: color var(--ui-duration-normal) var(--ui-easing-standard);
+    }
+    & [data-panel]:has(.whole[data-focus="active"]) > :is(h2, h3, h4) {
+      color: var(--ui-color-text);
+    }
+    & [data-panel]:has(.whole[data-focus="resting"]) > :is(h2, h3, h4) {
+      color: var(--ui-color-text-secondary);
+    }
   }
 }
 @container arena-room (min-width: 24rem) and (min-height: 58rem) and (
@@ -318,49 +155,30 @@
       var(--whole-board-fit, calc((100cqb - 12rem) / 2))
     );
   }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    [data-panel]
-    .whole[data-focus] {
-    animation: none;
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    .whole[data-focus]
-    [data-board-theme="battleship"] {
-    transition: box-shadow var(--ui-duration-normal) var(--ui-easing-standard);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    .whole[data-focus="active"]
-    [data-board-theme="battleship"] {
-    box-shadow: 0 0 0 var(--ui-ring-focus)
-      var(--ui-color-game-battleship-accent);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    .whole[data-focus="resting"]
-    [data-board-theme="battleship"] {
-    box-shadow: 0 0 0 var(--ui-ring-hairline)
-      var(--ui-color-game-battleship-bezel-border);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    [data-panel]:has(.whole[data-focus])
-    > [data-component="PairedPanelsTitle"] {
-    transition: color var(--ui-duration-normal) var(--ui-easing-standard);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    [data-panel]:has(.whole[data-focus="active"])
-    > [data-component="PairedPanelsTitle"] {
-    color: var(--ui-color-text);
-  }
-  [data-paired-panels]
-    [data-side-by-side="wide"]
-    [data-panel]:has(.whole[data-focus="resting"])
-    > [data-component="PairedPanelsTitle"] {
-    color: var(--ui-color-text-secondary);
+  [data-paired-panels] [data-side-by-side="wide"] {
+    & [data-panel] .whole[data-focus] {
+      animation: none;
+    }
+    & .whole[data-focus] [data-board-theme="battleship"] {
+      transition: box-shadow var(--ui-duration-normal) var(--ui-easing-standard);
+    }
+    & .whole[data-focus="active"] [data-board-theme="battleship"] {
+      box-shadow: 0 0 0 var(--ui-ring-focus)
+        var(--ui-color-game-battleship-accent);
+    }
+    & .whole[data-focus="resting"] [data-board-theme="battleship"] {
+      box-shadow: 0 0 0 var(--ui-ring-hairline)
+        var(--ui-color-game-battleship-bezel-border);
+    }
+    & [data-panel]:has(.whole[data-focus]) > :is(h2, h3, h4) {
+      transition: color var(--ui-duration-normal) var(--ui-easing-standard);
+    }
+    & [data-panel]:has(.whole[data-focus="active"]) > :is(h2, h3, h4) {
+      color: var(--ui-color-text);
+    }
+    & [data-panel]:has(.whole[data-focus="resting"]) > :is(h2, h3, h4) {
+      color: var(--ui-color-text-secondary);
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -372,7 +190,7 @@
   [data-paired-panels]
     [data-side-by-side="wide"]
     [data-panel]:has(.whole[data-focus])
-    > [data-component="PairedPanelsTitle"] {
+    > :is(h2, h3, h4) {
     animation: none;
     transition: none;
   }
@@ -390,7 +208,7 @@
   [data-paired-panels]
   [data-side-by-side="wide"]
   [data-panel]:has(.whole[data-focus])
-  > [data-component="PairedPanelsTitle"] {
+  > :is(h2, h3, h4) {
   animation: none;
   transition: none;
 }
@@ -427,18 +245,25 @@
   }
 }
 @container game-column (width < 550px) and (height < 650px) {
-  [data-game-fixed]:has([data-paired-panels] .whole) {
+  [data-game-column]
+    > [data-game-fixed]:has(
+      [data-game-board-stage] [data-paired-panels] .whole
+    ) {
     overflow-y: auto;
-    grid-template-rows: max-content max-content max-content minmax(380px, 1fr) var(
-        --controls-room
-      );
+    grid-template-rows: max-content max-content var(--ui-space-10) minmax(
+        380px,
+        1fr
+      ) var(--controls-room);
   }
 }
 @container game-column (width < 550px) and (height < 480px) {
-  [data-game-fixed]:has([data-paired-panels] .whole) {
-    grid-template-rows: max-content minmax(370px, 1fr) max-content max-content var(
-        --controls-room
-      );
+  [data-game-column]
+    > [data-game-fixed]:has(
+      [data-game-board-stage] [data-paired-panels] .whole
+    ) {
+    grid-template-rows: max-content minmax(370px, 1fr) max-content var(
+        --ui-space-10
+      ) var(--controls-room);
     & [data-game-board-stage] > [data-game-players] {
       grid-row: 1;
     }
@@ -454,9 +279,86 @@
   }
 }
 
+@media (368px <= width < 550px) and (height < 37rem) and (orientation: portrait) {
+  [data-space-session][data-layout="compact"]:has(
+    [data-game-board-stage] [data-paired-panels] .whole[data-focus],
+    [data-game-board-stage] [data-fleet-diagram] .whole
+  ) {
+    flex-direction: row;
+    & > [data-bar-frame] {
+      inline-size: var(--ui-control-size-md);
+      padding-inline: 0;
+      & [data-space-row="actions"] {
+        block-size: 100%;
+        flex-flow: column nowrap;
+        & > div {
+          flex-direction: column;
+        }
+      }
+      & [data-space-row="divider"] {
+        block-size: var(--ui-space-hairline);
+        inline-size: var(--ui-space-5);
+      }
+    }
+    & [data-game-heading] {
+      --game-heading-room: var(--ui-control-size-md);
+    }
+    & [data-game-column] > [data-game-fixed]:has([data-paired-panels]) {
+      --fleet-field-min: calc(10 * 32px);
+      --fleet-status-size: var(--ui-space-5);
+      --fleet-switch-size: var(--ui-space-8);
+      grid-template-rows: max-content var(--fleet-status-size) minmax(
+          calc(
+            var(--fleet-field-min) +
+            var(--fleet-status-size) +
+            var(--fleet-switch-size)
+          ),
+          1fr
+        ) max-content var(--controls-room);
+      & [data-game-players] {
+        grid-row: 1;
+        & > [data-paired] {
+          padding-block: 0;
+        }
+        & [data-chip-frame]:not([data-has-trailing]) {
+          grid-template-rows: repeat(2, var(--ui-space-5));
+          align-content: center;
+        }
+      }
+      & [data-game-information] {
+        grid-row: 2;
+        padding-inline: clamp(
+          0px,
+          (100cqi - var(--fleet-field-min)) /
+          2,
+          var(--ui-space-2)
+        );
+        & > [data-stage-status] {
+          min-block-size: var(--fleet-status-size);
+          padding-block: 0;
+        }
+      }
+      & [data-game-board-stage] > [data-game-board] {
+        grid-row: 3;
+      }
+      & > [data-game-slot="companion"] {
+        grid-row: 4;
+      }
+      @container arena-room (height < 380px) {
+        & [data-game-board-content] > :not(:has([data-battleship-rounds])) {
+          --fleet-line: var(--fleet-status-size);
+          --fleet-control: var(--fleet-switch-size);
+          & .confirmationSlot p {
+            line-height: 1.2;
+          }
+        }
+      }
+    }
+  }
+}
+
 @container arena-room (width < 48rem) or (height < 490px) {
-  [data-game-board-content]
-    > [data-component="StackVertical"]:has([data-paired-panels] .whole) {
+  [data-game-board-content] > div:has([data-paired-panels] .whole) {
     max-block-size: 100cqb;
     overflow-y: auto;
     &
@@ -464,15 +366,14 @@
       > div:has([data-component="SegmentedControl"]) {
       position: static;
     }
-    & .whole {
+    & .whole[data-finished="false"] {
       min-inline-size: min(100%, var(--whole-board-min));
     }
   }
 }
 
 @container arena-room (height < 430px) {
-  [data-game-board-content]
-    > [data-component="StackVertical"]:has([data-paired-panels] .whole) {
+  [data-game-board-content] > div:has([data-paired-panels] .whole) {
     --fleet-line: 18px;
     --fleet-control: 26px;
     --fleet-gutter: var(--ui-space-3);
@@ -493,6 +394,18 @@
     &:has([data-battleship-rounds]) {
       --fleet-grid-room: calc(100cqb - 9rem);
       --fleet-cell: 24px;
+    }
+    &:has([data-battleship-rounds="salvo"]) {
+      --fleet-control: var(--ui-space-8);
+      --fleet-cell: 25px;
+      --fleet-grid-room: calc(
+        100cqb -
+        var(--fleet-line) -
+        2 *
+        var(--fleet-control) -
+        var(--fleet-gap) -
+        var(--ui-space-8)
+      );
     }
   }
   [data-paired-panels]:has(.whole) {
@@ -529,7 +442,10 @@
       max-inline-size: min(
         100%,
         var(--whole-board-fit, 100%),
-        max(calc(10 * 32px + var(--ui-space-3)), var(--fleet-grid-room))
+        max(
+          calc(10 * var(--fleet-cell) + var(--ui-space-3)),
+          var(--fleet-grid-room)
+        )
       );
     }
     @container arena-room (height < 380px) {
@@ -553,7 +469,4 @@
       }
     }
   }
-}
-[data-game-board-stage]:has(.whole) {
-  --game-seat-min: 8rem;
 }

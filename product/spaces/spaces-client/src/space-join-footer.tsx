@@ -117,6 +117,7 @@ function SpaceJoinRetryButton(props: {
     <Action
       purpose="primary"
       scope="turn"
+      cue="retry"
       operation={retry}
       dataSet={{ testid: Handles.spaceJoinRetry }}
     />
@@ -124,10 +125,8 @@ function SpaceJoinRetryButton(props: {
 }
 
 /**
- * A state that cannot join: the way back to Spaces, and while offline,
- * Try again beside it, filled on the right as in every recovery pair. Its
- * `SpaceRecoveryState` stands them right under the message they answer,
- * as on Stopped and Unreachable.
+ * Offline invitations offer Try again first. When a retry cannot help,
+ * Back to Spaces is the primary action.
  */
 export function SpaceJoinRecoveryActions(props: {
   readonly joining: Pick<
@@ -138,6 +137,9 @@ export function SpaceJoinRecoveryActions(props: {
   const offline = (): boolean => props.joining.status === 'offline';
   return (
     <>
+      <Show when={offline()}>
+        <SpaceJoinRetryButton onRetry={props.joining.onRetry} />
+      </Show>
       <Action
         scope="turn"
         purpose={offline() ? 'alternative' : 'primary'}
@@ -152,9 +154,6 @@ export function SpaceJoinRecoveryActions(props: {
               : undefined
         }
       />
-      <Show when={offline()}>
-        <SpaceJoinRetryButton onRetry={props.joining.onRetry} />
-      </Show>
     </>
   );
 }

@@ -6,14 +6,18 @@ import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import type { InboxChoiceFailure } from '@product/notifications-client/inbox-choice-failure';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import type {
   Notification,
+  NotificationFilter,
   NotificationSection,
 } from '@product/notifications-shared/notification';
 import { NEEDS_YOU_SECTION_KEY } from '@product/notifications-shared/notifications-sections';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 beforeAll(prefetchDeferred);
 
@@ -71,7 +75,12 @@ const SECTIONS: readonly NotificationSection[] = [
   },
 ];
 
-function renderInbox(size: { width: number; height: number }): HTMLElement {
+function renderInbox(
+  size: { width: number; height: number },
+  filter: NotificationFilter = 'all',
+  failure: () => InboxChoiceFailure | null = () => null,
+  sections: readonly NotificationSection[] = SECTIONS
+): HTMLElement {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
       <TaskContext
@@ -82,10 +91,10 @@ function renderInbox(size: { width: number; height: number }): HTMLElement {
       >
         <ModerationProvider rules={shippedModerationRules()}>
           <NotificationsScreenView
-            sections={SECTIONS}
+            sections={sections}
             isLoading={false}
-            filter="all"
-            failure={null}
+            filter={filter}
+            failure={failure()}
             markingAllRead={false}
             renderCard={(item) => item.title}
             onFilterChange={() => undefined}
@@ -97,6 +106,46 @@ function renderInbox(size: { width: number; height: number }): HTMLElement {
   ));
   return container;
 }
+
+test.each([
+  ['all', "You're all caught up"],
+  ['action_required', 'Nothing needs your attention'],
+  ['archived', 'Nothing archived'],
+] as const)('the empty %s inbox announces its result', (filter, heading) => {
+  renderInbox(PHONE, filter, undefined, []);
+  expect(screen.getByRole('status')).toHaveTextContent(heading);
+});
+
+test.each([PHONE, DESKTOP])(
+  'an inbox error floats without adding a controls row or moving tab focus at %o',
+  (size) => {
+    const [failure, setFailure] = createSignal<InboxChoiceFailure | null>(null);
+    const container = renderInbox(size, 'all', failure);
+    const tab = screen.getByRole('tab', { name: 'All' });
+    tab.focus();
+    setFailure('failed');
+    flush();
+    const notice = screen.getByTestId(Handles.notificationsChoiceFailed);
+    expect(notice.closest('[data-component="ToastStack"]')).not.toBeNull();
+    expect(
+      container.querySelector('[data-component="CollectionControls"]')
+    ).toBeNull();
+    expect(document.activeElement).toBe(tab);
+  }
+);
+
+test.each(['action_required', 'archived'] as const)(
+  'the %s tab cannot mark unseen notifications read',
+  (filter) => {
+    renderInbox(PHONE, filter);
+    expect(screen.queryByRole('button', { name: 'Mark all read' })).toBeNull();
+  }
+);
+
+test('the whole inbox keeps the bulk read action', () => {
+  renderInbox(PHONE);
+  expect(screen.getByRole('button', { name: 'Mark all read' })).toBeTruthy();
+});
 
 const MAX_ANCESTORS = 1000;
 

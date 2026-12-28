@@ -17,6 +17,7 @@ export type PuzzleResultPart =
 
 export type PuzzleResultAnnouncementInput = {
   readonly status: SolveStatus;
+  readonly failed?: boolean;
   readonly completion: PuzzleCompletion | null;
 };
 
@@ -33,11 +34,12 @@ export function puzzleResultAnnouncement(
   const done = FINISHED[input.status];
   if (done === undefined) return [];
   const completion = input.completion;
-  if (completion === null) return [done];
   const heard: PuzzleResultPart[] =
-    input.status === 'solved' && completion.outcome === 'failed'
+    input.status === 'solved' &&
+    (input.failed === true || completion?.outcome === 'failed')
       ? [{ kind: 'finished' }, { kind: 'failed' }]
       : [done];
+  if (completion === null) return heard;
   if (!completion.rated) return [...heard, { kind: 'unrated' }];
   return [
     ...heard,

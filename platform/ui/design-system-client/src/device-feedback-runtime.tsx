@@ -3,10 +3,7 @@ import {
   useOptionalVisibilityPort,
 } from '@platform/clock-client/solid';
 import { useOptionalHaptics } from '@platform/device-client/solid';
-import {
-  createGatedHaptics,
-  type HapticsPort,
-} from '@platform/device-shared/haptics';
+import type { HapticsPort } from '@platform/device-shared/haptics';
 import {
   SoundEngineProvider,
   useOptionalSoundEngine,
@@ -19,10 +16,9 @@ import {
 } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
-import { useOptionalHapticsPreference } from './haptics-preference';
 import { createPolicedCuePort } from './ui-sound-theme';
 
-function useForegroundState(): () => boolean {
+export function useForegroundState(): () => boolean {
   const visibility = useOptionalVisibilityPort();
   const [foreground, setForeground] = createSignal(
     visibility?.isVisible() !== false
@@ -35,45 +31,41 @@ function useForegroundState(): () => boolean {
   return foreground;
 }
 
-function CueBinder(props: {
-  readonly haptics?: HapticsPort | undefined;
-  readonly onCuePort: (port: UiCuePort) => void;
-  readonly onSoundEngine: (engine: SoundEngine | undefined) => void;
-}): JSX.Element {
-  const engine = useOptionalSoundEngine();
+export function useDeviceCues(
+  engine: () => SoundEngine | undefined,
+  haptics: HapticsPort
+): UiCuePort {
   const clock = useClock();
   const colorScheme = useOptionalColorScheme();
-  const inheritedHaptics = useOptionalHaptics();
-  const reducedMotion = useOptionalReducedMotion();
-  const hapticsPref = useOptionalHapticsPreference();
-  const guardedHaptics = createGatedHaptics(
-    () => props.haptics ?? inheritedHaptics,
-    () => reducedMotion?.() !== true && hapticsPref?.enabled() !== false
-  );
-  const port = createPolicedCuePort(
+  return createPolicedCuePort(
     (sound, options, event) => {
-      if (event !== undefined) engine?.().playEvent(event);
-      else engine?.().play(sound, options);
+      if (event !== undefined) engine()?.playEvent(event);
+      else engine()?.play(sound, options);
     },
     clock,
-    guardedHaptics,
+    haptics,
     () => colorScheme?.()
   );
-  createEffect(
-    () => engine?.(),
-    (current) => props.onSoundEngine(current)
-  );
+}
+
+function CueBinder(props: {
+  readonly onCuePort: (port: UiCuePort) => void;
+  readonly onSoundEngine?: (engine: SoundEngine | undefined) => void;
+}): JSX.Element {
+  const attach = untrack(() => props.onSoundEngine);
+  const engine = attach === undefined ? undefined : useOptionalSoundEngine();
+  const port = useDeviceCues(() => engine?.(), useOptionalHaptics());
+  if (attach !== undefined) {
+    createEffect(() => engine?.(), attach);
+    onCleanup(() => attach(undefined));
+  }
   untrack(() => props.onCuePort)(port);
-  onCleanup(() => {
-    props.onSoundEngine(undefined);
-  });
   return null;
 }
 
 /** Wire sound engine and haptic feedback ports for the device feedback runtime. */
 export function DeviceFeedbackEngine(props: {
   readonly audioAvailable: boolean;
-  readonly haptics?: HapticsPort | undefined;
   readonly onCuePort: (port: UiCuePort) => void;
   readonly onSoundEngine: (engine: SoundEngine | undefined) => void;
 }): JSX.Element {
@@ -81,17 +73,10 @@ export function DeviceFeedbackEngine(props: {
   const reducedMotion = useOptionalReducedMotion();
   const colorScheme = useOptionalColorScheme();
   const foreground = useForegroundState();
-  const haptics = untrack(() => props.haptics);
   return (
     <Show
       when={props.audioAvailable}
-      fallback={
-        <CueBinder
-          haptics={haptics}
-          onCuePort={props.onCuePort}
-          onSoundEngine={props.onSoundEngine}
-        />
-      }
+      fallback={<CueBinder onCuePort={props.onCuePort} />}
     >
       <SoundEngineProvider
         reducedMotion={reducedMotion}
@@ -100,7 +85,6 @@ export function DeviceFeedbackEngine(props: {
         now={() => clock.now()}
       >
         <CueBinder
-          haptics={haptics}
           onCuePort={props.onCuePort}
           onSoundEngine={props.onSoundEngine}
         />

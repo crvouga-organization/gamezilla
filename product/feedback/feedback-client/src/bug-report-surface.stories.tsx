@@ -80,6 +80,30 @@ export const ElementPickerActive: Story = {
 /** Full-screen screenshot markup studio with arrows, pen, boxes, highlighter, and blur redaction. */
 export const MarkupStudioActive: Story = {
   render: () => <InteractiveFeedbackStudio initialAnnotating />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const toolbar = await page.findByRole('toolbar', {
+      name: 'Annotation tools',
+    });
+    const buttons = within(toolbar);
+    const tools = buttons.getAllByTestId(/^annotator-tool-/);
+    await expect(tools).toHaveLength(5);
+    const bounds = toolbar.getBoundingClientRect();
+    if (bounds.width >= 320 && bounds.width < 600) {
+      const rows = new Set(
+        tools.map((tool) => tool.getBoundingClientRect().top)
+      );
+      await expect(rows.size).toBe(1);
+      for (const button of buttons.getAllByRole('button')) {
+        const box = button.getBoundingClientRect();
+        await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(
+          44
+        );
+        await expect(box.left).toBeGreaterThanOrEqual(bounds.left);
+        await expect(box.right).toBeLessThanOrEqual(bounds.right);
+      }
+    }
+  },
 };
 
 /** Sending without a description is refused in place. */

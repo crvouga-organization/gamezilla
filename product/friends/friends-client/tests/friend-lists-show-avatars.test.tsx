@@ -1,8 +1,11 @@
-import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
-import { RecommendedFriendCard } from '@product/friends-client/recommended-friends-section';
+import {
+  RecommendedFriendCard,
+  RecommendedFriendsView,
+} from '@product/friends-client/recommended-friends-section';
 import type { RecommendedFriend } from '@product/friends-shared/recommended-friends-query';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -15,8 +18,9 @@ import {
 } from '@product/profile-shared/avatar-config';
 import type { UserFriendEntry } from '@product/profile-shared/social-result-queries';
 
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 beforeAll(prefetchAvatarStyles);
@@ -102,10 +106,91 @@ test('people you may know show their own avatar, or their initials without one',
     </>
   ));
   const [pictured, bare] = avatars(container);
+  expect(pictured?.closest('a')?.getAttribute('href')).toBe(
+    `/profile/user/${PICTURED}`
+  );
+  expect(
+    screen.getByRole('button', { name: 'Add friend (@CleanDove541)' })
+  ).toHaveTextContent('Add');
   expect(pictured?.querySelector('svg')).not.toBeNull();
   expect(pictured?.getAttribute('data-placeholder')).toBeNull();
   expect(bare?.getAttribute('data-placeholder')).toBeNull();
   expect(bare?.textContent).toContain('N');
+});
+
+test('a refreshed suggestion keeps Add focused and follows the same person after reordering', () => {
+  const first = suggestion(PICTURED, 'CleanDove541', STORED_AVATAR);
+  const other = suggestion(NO_PICTURE, 'NakedCrab414', null);
+  const [people, setPeople] = createSignal([first, other]);
+  const add = mock((_userId: string) => {});
+  const open = mock((_userId: string) => {});
+  renderWide(() => (
+    <RecommendedFriendsView
+      people={people()}
+      sentIds={new Set<string>()}
+      onOpen={open}
+      onAdd={add}
+    />
+  ));
+  const button = screen.getByRole('button', {
+    name: 'Add friend (@CleanDove541)',
+  });
+  button.focus();
+  const renamed = suggestion(PICTURED, 'BlueDove541', STORED_AVATAR);
+  setPeople([renamed, other]);
+  flush();
+  expect(document.activeElement === button).toBe(true);
+  const updated = () =>
+    screen.getByRole('button', { name: 'Add friend (@BlueDove541)' });
+  expect(updated()).toBe(button);
+  setPeople([{ ...other }, { ...renamed }]);
+  flush();
+  expect(updated()).toBe(button);
+  button.click();
+  screen.getByRole('link', { name: /BlueDove541/ }).click();
+  expect(add.mock.calls).toEqual([[PICTURED]]);
+  expect(open.mock.calls).toEqual([[PICTURED]]);
+});
+
+test('a suggestion shows sending until the request is stored and restores Add after a failure', () => {
+  const [sending, setSending] = createSignal(new Set<string>());
+  const [sent, setSent] = createSignal(new Set<string>());
+  renderWide(() => (
+    <RecommendedFriendsView
+      people={[
+        suggestion(PICTURED, 'CleanDove541', STORED_AVATAR),
+        suggestion(NO_PICTURE, 'NakedCrab414', null),
+      ]}
+      sendingIds={sending()}
+      sentIds={sent()}
+      onOpen={() => undefined}
+      onAdd={(id) => setSending(new Set([id]))}
+    />
+  ));
+  const add = () =>
+    screen.getByRole('button', { name: 'Add friend (@CleanDove541)' });
+  add().click();
+  flush();
+  expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+  expect(screen.queryByText('Request sent')).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'Add friend (@NakedCrab414)' })
+  ).toBeEnabled();
+  setSending(new Set<string>());
+  flush();
+  expect(add()).toBeEnabled();
+  add().click();
+  setSent(new Set([PICTURED]));
+  setSending(new Set<string>());
+  flush();
+  const link = screen.getByRole('link', {
+    name: /CleanDove541.*Request pending/,
+  });
+  expect(screen.queryByText('Request sent')).toBeNull();
+  expect(link).toHaveAttribute('href', `/profile/user/${PICTURED}`);
+  expect(
+    screen.queryByRole('button', { name: 'Add friend (@CleanDove541)' })
+  ).toBeNull();
 });
 
 // regression: profile-friends-tab-avatars-missing
@@ -119,6 +204,9 @@ test('a profile’s friends tab shows each friend’s own avatar', () => {
     />
   ));
   const [pictured, bare] = avatars(container);
+  expect(pictured?.closest('a')?.getAttribute('href')).toBe(
+    `/profile/user/${PICTURED}`
+  );
   expect(pictured?.querySelector('svg')).not.toBeNull();
   expect(pictured?.getAttribute('data-placeholder')).toBeNull();
   expect(bare?.getAttribute('data-placeholder')).toBeNull();

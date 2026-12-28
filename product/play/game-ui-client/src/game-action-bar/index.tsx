@@ -337,6 +337,7 @@ import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { type Accessor, createContext, useContext } from 'solid-js';
 
 export const CommandSpace = createContext<Accessor<number>>(() => 0);
+export const CommandStageHeight = createContext<Accessor<number>>(() => 0);
 export function actionSlots(width: number) {
   return Math.max(0, Math.floor((width - 12) / 72));
 }

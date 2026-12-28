@@ -5,13 +5,14 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { moderationAlias } from '@product/moderation-shared/alias';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import type { Notification } from '@product/notifications-shared/notification';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
 beforeAll(prefetchDeferred);
@@ -99,6 +100,88 @@ function wordsColumn(): Element | null {
       .parentElement?.closest('[data-component="StackVertical"]') ?? null
   );
 }
+
+function mountFeed(first: Notification, second: Notification) {
+  const opened = mock((_id: string) => undefined);
+  const archive = mock((_id: string) => Promise.resolve());
+  const performAction = mock((_id: string, _action: string) =>
+    Promise.resolve()
+  );
+  mount(DESKTOP, () => (
+    <NotificationsScreenView
+      sections={[
+        { key: 'today', title: 'Today', items: [first] },
+        { key: 'yesterday', title: 'Yesterday', items: [second] },
+      ]}
+      isLoading={false}
+      filter="all"
+      failure={null}
+      markingAllRead={false}
+      renderCard={(interaction) => (
+        <NotificationCardDefault
+          interaction={interaction}
+          actions={{
+            performAction,
+            markRead: () => Promise.resolve(),
+            archive,
+          }}
+          onOpen={() => opened(interaction.id)}
+          testID={interaction.id}
+        />
+      )}
+      onFilterChange={() => undefined}
+      onMarkAllRead={() => undefined}
+    />
+  ));
+  return { opened, archive, performAction };
+}
+
+test('Open and More identify the right inbox item when moderated titles repeat', () => {
+  const title = `Your turn against ${moderationAlias('sender')}`;
+  const { opened, archive } = mountFeed(
+    {
+      ...REQUEST,
+      title: 'Your turn against @support_staff',
+      payload: { fromUsername: 'support_staff', fromUserId: 'sender' },
+      actions: [],
+    },
+    { ...REQUEST, id: 'other', title, actions: [] }
+  );
+  expect(screen.getAllByText(title)).toHaveLength(2);
+  for (const position of [1, 2]) {
+    const target = `${title} (${position} of 2)`;
+    const open = screen.getByRole('button', { name: `Open ${target}` });
+    expect(open.textContent).toBe('Open');
+    const more = screen.getByRole('button', { name: `More for ${target}` });
+    expect(more.textContent).not.toContain(title);
+    if (position === 2) {
+      fireEvent.click(open);
+      fireEvent.click(more);
+    }
+  }
+  expect(opened.mock.calls).toEqual([['other']]);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Archive' }));
+  expect(archive.mock.calls).toEqual([['other']]);
+});
+
+test('repeated answers identify the card while a one-off answer keeps its short name', () => {
+  const other = {
+    ...REQUEST,
+    id: 'other',
+    title: '@riley sent you a friend request',
+    actions: REQUEST.actions.filter((action) => action.id === 'accept'),
+  };
+  const { performAction } = mountFeed(REQUEST, other);
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+  expect(
+    screen.getByRole('button', { name: `Accept — ${REQUEST.title}` })
+      .textContent
+  ).toBe('Accept');
+  fireEvent.click(
+    screen.getByRole('button', { name: `Accept — ${other.title}` })
+  );
+  expect(performAction.mock.calls).toEqual([['other', 'accept']]);
+});
 
 // regression: notifications-desktop-rows-too-wide
 // regression: notifications-column-stops-short

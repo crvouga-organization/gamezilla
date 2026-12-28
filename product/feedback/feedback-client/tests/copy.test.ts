@@ -21,6 +21,7 @@ const NOTICES: readonly BugReportNotice[] = [
   'later',
   'limit',
   'failed',
+  'screenshot-refresh-failed',
   'too-many',
   'too-many-attachments',
   'too-large',

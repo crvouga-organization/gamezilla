@@ -14,6 +14,7 @@ export function NotificationsEmptyState(props: {
       <Match when={props.filter === 'archived'}>
         <Empty
           scope="page"
+          announce
           read={{ pending: props.loading }}
           subject="archive"
           title={<Trans>Nothing archived</Trans>}
@@ -23,6 +24,7 @@ export function NotificationsEmptyState(props: {
       <Match when={props.filter === 'action_required'}>
         <Empty
           scope="page"
+          announce
           read={{ pending: props.loading }}
           subject="notifications"
           title={<Trans>Nothing needs your attention</Trans>}
@@ -34,6 +36,7 @@ export function NotificationsEmptyState(props: {
       <Match when={true}>
         <Empty
           scope="page"
+          announce
           read={{ pending: props.loading }}
           subject="notifications"
           title={<Trans>You're all caught up</Trans>}

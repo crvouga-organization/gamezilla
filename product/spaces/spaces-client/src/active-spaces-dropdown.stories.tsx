@@ -1,4 +1,4 @@
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Identity } from '@platform/ui-semantic-client/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -15,6 +15,7 @@ import {
   LOBBY_SPACES,
   LONG_SPACE,
 } from './spaces-story.example';
+import { useSpaceActionTargets } from './use-space-action-targets';
 
 type LiveSpaceRow = {
   readonly spaceId: string;
@@ -62,6 +63,7 @@ type StoryArgs = {
 };
 
 function LiveSpacesSelection(props: StoryArgs): JSX.Element {
+  const targets = useSpaceActionTargets(() => props.spaces);
   return (
     <LiveSpaces
       count={props.spaces.length}
@@ -75,15 +77,14 @@ function LiveSpacesSelection(props: StoryArgs): JSX.Element {
                 <MiniplayerSpaceSummaryView
                   spaceId={space.spaceId}
                   title={space.title}
-                  host={
-                    <Narrative purpose="byline">{space.hostName}</Narrative>
-                  }
+                  host={<Identity purpose="guest" name={space.hostName} />}
                   peopleCount={space.peopleCount}
                 />
               }
               exit={
                 <SpaceStopOrLeaveButtonView
                   canStop={space.canStop}
+                  target={targets().get(space.spaceId)}
                   onPress={() =>
                     space.canStop
                       ? props.onStop(space.spaceId)
@@ -152,11 +153,16 @@ export const Open: Story = {
     );
     const body = within(canvasElement.ownerDocument.body);
     await expect(
-      await body.findByRole('button', { name: 'Stop space' })
+      await body.findByRole('button', { name: `Stop ${HOSTED_SPACE.title}` })
     ).toBeVisible();
-    await expect(
-      body.getAllByRole('button', { name: 'Leave space' })
-    ).toHaveLength(3);
+    await expect(body.getAllByRole('button', { name: /^Leave / })).toHaveLength(
+      3
+    );
+    for (const space of [JOINED_SPACE, FRIEND_SPACE, LONG_SPACE]) {
+      await expect(
+        body.getByRole('button', { name: `Leave ${space.title}` })
+      ).toHaveTextContent('Leave');
+    }
   },
 };
 
@@ -168,9 +174,11 @@ export const LeaveFromList: Story = {
       await canvas.findByRole('button', { name: 'Show your 4 live spaces' })
     );
     const body = within(canvasElement.ownerDocument.body);
-    const [leave] = await body.findAllByRole('button', { name: 'Leave space' });
-    if (leave === undefined) throw new Error('no Leave on a guest row');
+    const leave = await body.findByRole('button', {
+      name: `Leave ${JOINED_SPACE.title}`,
+    });
     await userEvent.click(leave);
     await expect(args.onLeave).toHaveBeenCalledWith(JOINED_SPACE.spaceId);
+    await expect(args.onStop).not.toHaveBeenCalled();
   },
 };

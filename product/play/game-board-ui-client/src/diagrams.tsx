@@ -5,6 +5,8 @@ import { For, Show } from 'solid-js';
 import { CellGridBoard, type CellGridCell } from './cell-grid-board';
 import styles from './counting-track.module.css';
 
+export { FleetDiagram, type FleetVessel } from './fleet-diagram';
+
 type PuzzleBoardMarks = {
   readonly wrong: string | null;
   readonly hint: string | null;

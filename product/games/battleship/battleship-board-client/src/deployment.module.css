@@ -91,6 +91,9 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   padding-inline-start: var(--ui-space-8);
+  & [data-component="IconButton"]:focus-visible {
+    outline-offset: calc(-1 * var(--ui-space-1));
+  }
 }
 .progress {
   display: block;

@@ -153,8 +153,7 @@ function LowOnTimeWarning(props: {
 
 function MatchBoard(
   props: { readonly match: Pick<ScreenProps, 'data' | 'controls' | 'view'> } & {
-    readonly preparation: JSX.Element;
-    readonly feedback?: JSX.Element;
+    readonly slots: Parameters<MatchmakingScreenViewProps['board']>[0];
     readonly hand: ReturnType<typeof useMultiplayerHand>;
     readonly setup: ReturnType<typeof useMultiplayerPrivateSetup>;
     readonly onBoardLine: (line: string | null) => void;
@@ -177,8 +176,9 @@ function MatchBoard(
           syncKey={props.match.controls.boardSync()}
           arrival={props.arrival}
           view={props.match.view}
-          preparation={props.preparation}
-          feedback={props.feedback}
+          preparation={props.slots.setup}
+          feedback={props.slots.feedback}
+          reviewing={props.slots.reviewing}
           onBoardLine={props.onBoardLine}
           onSimulation={props.onSimulation}
           onMove={props.match.controls.play}
@@ -275,6 +275,9 @@ function setupSlots(
     get pending() {
       return setup.isLoading();
     },
+    get watching() {
+      return setup.side() === null;
+    },
     get board() {
       return (
         <Show when={data.game()}>
@@ -303,18 +306,14 @@ function setupSlots(
 function MatchBoardSlot(props: {
   readonly match: ScreenProps;
   readonly screen: ReturnType<typeof useMultiplayerScreen>;
-  readonly slots: {
-    readonly setup?: JSX.Element;
-    readonly feedback?: JSX.Element;
-  };
+  readonly slots: Parameters<MatchmakingScreenViewProps['board']>[0];
 }): JSX.Element {
   return (
     <MatchBoard
       match={props.match}
       hand={props.screen.hand}
       setup={props.screen.setup}
-      preparation={props.slots.setup}
-      feedback={props.slots.feedback}
+      slots={props.slots}
       onBoardLine={props.screen.boardLine[1]}
       onSimulation={props.screen.simulated[1]}
       arrival={props.screen.arrival()}

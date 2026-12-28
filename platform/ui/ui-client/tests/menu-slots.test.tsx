@@ -11,6 +11,34 @@ import { createSignal, flush, untrack } from 'solid-js';
 
 afterEach(cleanup);
 
+test('unavailable rows keep their explanation readable and lose the navigation cue', () => {
+  const [disabled, setDisabled] = createSignal(true);
+  const view = render(() => (
+    <ThemeProvider fixedLayout={{ width: 320, height: 568 }}>
+      <MenuSection title="Sign-in, devices and account recovery">
+        <MenuRow
+          title="Billing"
+          caption="Connect to manage your subscription"
+          href="/billing"
+          disabled={disabled()}
+        />
+      </MenuSection>
+    </ThemeProvider>
+  ));
+  expect(
+    view.getByText('Sign-in, devices and account recovery').className
+  ).not.toContain('line-clamp');
+  const caption = view.getByText('Connect to manage your subscription');
+  const row = caption.closest('[data-component="MenuRow"]');
+  expect(row?.getAttribute('aria-disabled')).toBe('true');
+  expect(row?.classList.contains('opacity-disabled')).toBe(false);
+  expect(row?.querySelector('svg')).toBeNull();
+  setDisabled(false);
+  flush();
+  expect(view.getByRole('link').getAttribute('href')).toBe('/billing');
+  expect(view.getByRole('link').querySelector('svg')).not.toBeNull();
+});
+
 test('each visible menu slot mounts once when a settings page opens', () => {
   const mounts: string[] = [];
   function Slot(props: { readonly label: string }): JSX.Element {

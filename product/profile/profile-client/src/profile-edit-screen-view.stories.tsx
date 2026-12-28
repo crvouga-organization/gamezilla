@@ -15,11 +15,7 @@ const meta = {
     identity: STORY_IDENTITY,
     status: 'ready',
     onRetry: fn(),
-    onOpenDetails: fn(),
-    onOpenSocialPrivacy: fn(),
-    onOpenPrivacy: fn(),
-    onOpenUsername: fn(),
-    onOpenAvatar: fn(),
+    onNavigate: fn(),
   },
 } satisfies Meta<typeof ProfileEditScreenView>;
 export default meta;
@@ -37,13 +33,13 @@ export const Menu: Story = {
       await canvas.findByRole('heading', { name: 'How you appear' })
     ).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: /Username.*@avery/ })
+      canvas.getByRole('link', { name: /Username.*@avery/ })
     ).toBeVisible();
     await expect(
       canvas.getByRole('heading', { name: 'Privacy and data' })
     ).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: /Account privacy/ })
+      canvas.getByRole('link', { name: /Account privacy/ })
     ).toBeEnabled();
   },
 };
@@ -55,7 +51,7 @@ export const Loading: Story = { args: { status: 'loading', identity: null } };
 export const Failed: Story = {
   args: { status: 'failed', identity: null },
   play: async ({ args, canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
+    const page = within(canvasElement);
     await userEvent.click(
       await page.findByRole('button', { name: 'Try again' })
     );
@@ -68,8 +64,8 @@ export const OpenUsername: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByText('Username'));
-    await expect(args.onOpenUsername).toHaveBeenCalledOnce();
-    await expect(args.onOpenAvatar).not.toHaveBeenCalled();
+    await expect(args.onNavigate).toHaveBeenCalledOnce();
+    await expect(args.onNavigate).toHaveBeenCalledWith('/profile/handle');
   },
 };
 
@@ -78,8 +74,10 @@ export const OpenSocialProfile: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByText('Location & play style'));
-    await expect(args.onOpenDetails).toHaveBeenCalledOnce();
+    await expect(args.onNavigate).toHaveBeenCalledWith('/profile/details');
     await userEvent.click(await canvas.findByText('Social privacy'));
-    await expect(args.onOpenSocialPrivacy).toHaveBeenCalledOnce();
+    await expect(args.onNavigate).toHaveBeenCalledWith(
+      '/profile/social-privacy'
+    );
   },
 };

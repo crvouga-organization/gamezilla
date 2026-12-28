@@ -74,11 +74,12 @@ describe('a screenshot still being taken', () => {
     await device.controller.open();
     expect(device.controller.state().open).toBe(true);
     expect(device.controller.state().screenshots).toHaveLength(0);
-    expect(device.controller.state().adding).toBe(1);
+    expect(device.controller.state().capturing).toBe(true);
+    expect(device.controller.state().adding).toBe(0);
     finish({ contentType: 'image/png', bytes: PNG });
     await device.controller.settled();
     expect(device.controller.state().screenshots).toHaveLength(1);
-    expect(device.controller.state().adding).toBe(0);
+    expect(device.controller.state().capturing).toBe(false);
   });
 
   test('a screenshot that never arrives does not keep the bug report shut', async () => {
@@ -90,7 +91,7 @@ describe('a screenshot still being taken', () => {
     device.clock.advance(SCREENSHOT_DEADLINE_MS);
     await device.controller.settled();
     expect(device.controller.state().screenshots).toHaveLength(0);
-    expect(device.controller.state().adding).toBe(0);
+    expect(device.controller.state().capturing).toBe(false);
   });
 
   test('sending waits for the screenshot still being taken', async () => {
@@ -120,7 +121,7 @@ describe('instant opening and multi-file selection', () => {
     await device.controller.ready;
     const opening = device.controller.open();
     expect(device.controller.state().open).toBe(true);
-    expect(device.controller.state().adding).toBe(1);
+    expect(device.controller.state().capturing).toBe(true);
     expect(device.controller.state().screenshots).toHaveLength(0);
     await opening;
   });
@@ -379,6 +380,9 @@ describe('a bug report about one thing on the screen', () => {
   test('its screenshot marks the thing and the team is told which thing it is', async () => {
     const device = createDevice();
     await device.controller.open(SUBJECT);
+    await device.controller.settled();
+    device.controller.startPicking();
+    device.controller.commitAnnotations([]);
     expect(device.highlights).toEqual([SUBJECT.box]);
     device.controller.describe('Settings does nothing');
     await device.controller.send();

@@ -301,3 +301,134 @@ test('the offline phone board accepts taps on all four corners above its command
     page.getByRole('button', { name: 'e4, White pawn' })
   ).toBeVisible();
 });
+
+test('the compact puzzle history lets a pointer select both ends after scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await openChessStory(page, 'screens-puzzle-feed-result--solved-with-stars');
+  for (const width of [568, 560, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 320 });
+    for (const ply of [0, 5]) {
+      const target = page.getByTestId(`puzzle-feed-move-ply-${ply}`);
+      await target.scrollIntoViewIfNeeded();
+      await expect(target).toBeInViewport({ ratio: 0.98 });
+      const box = await target.boundingBox();
+      if (!box) throw new Error('Missing puzzle move');
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await expect(target).toBeInViewport({ ratio: 0.98 });
+      await page.mouse.up();
+      await expect(target).toHaveAttribute('aria-pressed', 'true');
+    }
+  }
+});
+
+test('the compact puzzle history shows the whole focused move and keyboard outline', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await openChessStory(page, 'screens-puzzle-feed-result--solved-with-stars');
+  const move = (index: number) =>
+    page.getByTestId(`puzzle-feed-move-ply-${index}`);
+  await move(0).focus();
+  for (const [index, ply] of [1, 2, 3, 4, 5, 4, 3, 2, 1, 0].entries()) {
+    await page.keyboard.press(index < 5 ? 'Tab' : 'Shift+Tab');
+    const target = move(ply);
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport({ ratio: 0.98 });
+    expect(
+      await target.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const width = Number.parseFloat(style.outlineWidth);
+        return (
+          element.matches(':focus-visible') &&
+          width > 0 &&
+          Number.parseFloat(style.outlineOffset) <= -width
+        );
+      })
+    ).toBe(true);
+    await expect(move(5)).toHaveAttribute('aria-pressed', 'true');
+  }
+  const history = page.getByTestId('puzzle-feed-move-history');
+  await page.keyboard.press('Shift+Tab');
+  await expect(history.locator('.scrollHorizontal')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(history.locator(':focus')).toHaveCount(0);
+  await expect(move(5)).toBeInViewport({ ratio: 0.98 });
+});
+
+test('a solved puzzle follows every selected move without shifting the phone board', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openChessStory(page, 'screens-puzzle-feed-result--solved-with-stars');
+  const board = page.getByTestId('puzzle-feed-board');
+  await expect(board).toBeVisible();
+  const original = await board.boundingBox();
+  const expectSelected = async (index: number) => {
+    const move = page.getByTestId(`puzzle-feed-move-ply-${index}`);
+    await expect(move).toHaveAttribute('aria-pressed', 'true');
+    await expect(move).toBeInViewport({ ratio: 0.98 });
+    expect(await board.boundingBox()).toEqual(original);
+  };
+  await expectSelected(5);
+  for (const direction of ['back', 'forward']) {
+    for (let step = 1; step <= 5; step++) {
+      await page.getByTestId(`puzzle-feed-move-nav-${direction}`).click();
+      await expectSelected(direction === 'back' ? 5 - step : step);
+    }
+  }
+  for (const [width, height] of [
+    [560, 395],
+    [568, 320],
+    [599, 360],
+    [844, 390],
+    [915, 412],
+    [915, 560],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await checkSolvedRail(page, height === 560);
+  }
+});
+
+async function checkSolvedRail(page: Page, separateMoves: boolean) {
+  const controls = page.locator('[data-game-slot="controls"]');
+  await expect(
+    controls.getByRole('button', { name: 'More', exact: true })
+  ).toHaveCount(separateMoves ? 0 : 1);
+  await expect(page.getByTestId('puzzle-feed-status-label')).toBeInViewport({
+    ratio: 0.98,
+  });
+  const message = page.locator('[data-speech-room] [role="status"]');
+  await expect(message).toBeInViewport({ ratio: 0.98 });
+  await expect
+    .poll(() =>
+      message.evaluate((text) => text.scrollHeight <= text.clientHeight + 1)
+    )
+    .toBe(true);
+  const current = async (index: number) => {
+    const move = page.getByTestId(`puzzle-feed-move-ply-${index}`);
+    await expect(move).toHaveAttribute('aria-pressed', 'true');
+    await expect(move).toBeInViewport({ ratio: 0.98 });
+    await expect
+      .poll(() =>
+        move.evaluate((element) => {
+          const b = element.getBoundingClientRect();
+          return [b.top + 2, b.bottom - 2].every((y) =>
+            element.contains(document.elementFromPoint(b.left + b.width / 2, y))
+          );
+        })
+      )
+      .toBe(true);
+  };
+  await current(5);
+  for (const direction of ['back', 'forward']) {
+    const step = (
+      separateMoves ? page.locator('[data-game-slot="history"]') : controls
+    ).getByTestId(`puzzle-feed-move-nav-${direction}`);
+    await expect(step).toBeInViewport({ ratio: 0.98 });
+    await step.click();
+    await current(direction === 'back' ? 4 : 5);
+  }
+}

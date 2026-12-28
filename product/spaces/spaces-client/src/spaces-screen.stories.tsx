@@ -51,7 +51,7 @@ const meta = {
   id: 'screens-app-spaces',
   title: 'Screens/App/Spaces',
   component: SpacesScreen,
-  parameters: { liveAudio: true },
+  parameters: { liveAudio: true, appViewport: true },
   render: () => spacesApp()(),
 } satisfies Meta<typeof SpacesScreen>;
 export default meta;
@@ -78,12 +78,39 @@ export const Discover: Story = {
     const canvas = within(canvasElement);
     const target = await canvas.findByText('Discover', undefined, LOADED);
     await userEvent.click(target);
-    const shown = await canvas.findByText(
-      'Friday game night',
-      undefined,
+    const shown = await canvas.findByRole(
+      'link',
+      {
+        name: 'F Friday game night 2 joined, including 1 friend · Hosted by your friend jordan_plays View host profile',
+      },
       LOADED
     );
     await expect(shown).toBeVisible();
+    await expect(shown).toHaveAttribute(
+      'href',
+      `/profile/user/${GAME_NIGHT.host.id}`
+    );
+    const robin = canvas.getByRole('link', {
+      name: 'R robin_42’s space 1 joined View host profile',
+    });
+    await expect(robin).toBeVisible();
+    await expect(robin).toHaveAttribute(
+      'href',
+      `/profile/user/${ROBINS_SPACE.host.id}`
+    );
+    const host = canvas.getByText(/Hosted by your friend jordan_plays/);
+    await expect(host.scrollHeight).toBeLessThanOrEqual(host.clientHeight + 1);
+    await expect(
+      canvas.getByTestId(Handles.spaceStart).getBoundingClientRect().bottom
+    ).toBeLessThanOrEqual(
+      canvasElement.ownerDocument.documentElement.clientHeight
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Join robin_42’s space' })
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Report Friday game night' })
+    ).toHaveAttribute('aria-haspopup', 'dialog');
   },
 };
 

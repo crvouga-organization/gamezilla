@@ -76,6 +76,20 @@
   [data-bar-overflow="true"] {
   display: none;
 }
+[data-game-fixed]
+  > [data-game-slot="controls"]:has(
+    .commandBar[data-layout="bar"]
+      [data-command-part="row"][data-expanded="true"]
+  ) {
+  overflow: visible;
+  z-index: 3;
+  & [data-command-part="row"] {
+    display: flex;
+  }
+  & [data-move-steps] {
+    display: contents;
+  }
+}
 [data-command-part="row"][data-expanded="true"] {
   position: relative;
   z-index: 3;
@@ -92,7 +106,7 @@
     border-color: var(--ui-color-border) !important;
     background: var(--ui-finish-surface) var(--ui-color-surface) !important;
   }
-  & :is(:global([data-component="ArrowKeyGroup"]), fieldset) {
+  & :is([data-arrow-key-group], fieldset) {
     display: contents;
   }
 }
@@ -116,7 +130,7 @@
     flex: 1 1 0;
     min-width: 3.75rem;
   }
-  & :global([data-component="ArrowKeyGroup"]) {
+  & [data-arrow-key-group] {
     display: flex;
     flex: 1 1 auto;
     flex-direction: row;
@@ -135,6 +149,12 @@
     [data-game-slot="controls"]
     .commandBar[data-layout="bar"]
     [data-command-part="row"] {
+    --action-icon: var(--ui-space-5);
+    --action-label: var(--ui-text-caption-size);
+    @container game-column (height >= 440px) {
+      --action-direction: column;
+      --action-gap: var(--ui-space-0);
+    }
     &
       :global([data-phase])
       > :global(
@@ -145,10 +165,15 @@
     }
     &:has([data-playback-speed]) {
       gap: 0;
+      --action-direction: column;
+      --action-gap: var(--ui-space-0);
       & :global(.btn) {
         flex: 1 1 0;
         min-width: 44px;
         padding-inline: calc(var(--ui-space-1) / 4);
+      }
+      & [data-slot="button"][aria-haspopup="dialog"] {
+        min-inline-size: 3.5rem;
       }
     }
   }
@@ -165,7 +190,26 @@
   }
 }
 
+@container game-column (width < 550px) {
+  .commandBar
+    [data-command-part="row"]
+    [data-companion-target="resign"]:only-child {
+    --action-direction: row;
+    --action-gap: var(--ui-space-2);
+    --action-icon: var(--ui-space-5);
+  }
+}
+
 @container game-column (width < 380px) {
+  .primary:has(
+    > :is(
+        [data-companion-target="refresh"],
+        [data-companion-target="opponent"],
+        [data-companion-target="accept"]
+      )
+  ) {
+    min-width: 7.25rem;
+  }
   [data-game-fixed]
     [data-game-slot="controls"]
     .commandBar[data-layout="bar"]
@@ -191,6 +235,16 @@
     & .primary :global(.btn) {
       min-height: 3.5rem;
       padding-inline: var(--ui-space-1);
+      @container game-column (width < 32rem) {
+        &:is(
+            [data-companion-target="opponent"],
+            [data-companion-target="accept"]
+          ) {
+          --ui-text-body-strong-size: var(--ui-text-caption-size);
+          --ui-text-body-strong-leading: var(--ui-leading-xs);
+          padding-block: var(--ui-space-0);
+        }
+      }
       @media (max-height: 560px) {
         min-height: var(--ui-control-size-md);
       }
@@ -228,6 +282,27 @@
         flex: 1 1 auto;
         width: auto;
         padding-inline: var(--ui-space-0);
+      }
+    }
+    &
+      [data-command-part="row"]
+      [data-move-steps]:not(:has([data-playback-speed])) {
+      container: action-surface / size;
+      min-block-size: 3.5rem;
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: nowrap;
+      --action-direction: column;
+      --action-gap: var(--ui-space-0);
+      --action-label: var(--ui-text-caption-size);
+      & :global(.btn) {
+        flex: 1 1 0;
+        width: auto;
+        min-height: 3.5rem;
+        &:enabled {
+          background: var(--ui-color-surface-elevated);
+          border-color: var(--ui-color-border);
+        }
       }
     }
   }

@@ -9,16 +9,16 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SpaceHostNameText } from './space-host-name-text';
 import { useOpenSpacePeople } from './use-open-space-presence';
-import { useSpaceDisplayTitle } from './use-space-display-title';
 
 export type MiniplayerSpaceSummaryProps = {
   spaceId: string;
+  title: string;
 };
 
 export type MiniplayerSpaceSummaryViewProps = {
   readonly spaceId: string;
   readonly title: string;
-  /** Who hosts it, as one caption line. */
+  /** The inline host identity, including any automation badge. */
   readonly host: JSX.Element;
   /** How many people are there; `null` while this device cannot tell. */
   readonly peopleCount: number | null;
@@ -37,28 +37,20 @@ export function MiniplayerSpaceSummaryView(
     <Section purpose="sessionTitle">
       <Emblem subject="space" spaceId={props.spaceId} title={props.title} />
       <Section purpose="workspace">
-        <Phrase purpose="item">{props.title}</Phrase>
-        <Section purpose="heading">
-          <Section purpose="name">
-            <Section purpose="attribute">
-              <Narrative purpose="byline">
-                <Trans comment="Followed by the host's name">Hosted by</Trans>
-              </Narrative>
-              {props.host}
-            </Section>
-          </Section>
-          <Show when={props.peopleCount !== null && props.peopleCount > 0}>
-            <Section purpose="unit">
-              <Narrative purpose="byline">
-                <Plural
-                  value={props.peopleCount ?? 0}
-                  one="# person here"
-                  other="# people here"
-                />
-              </Narrative>
-            </Section>
-          </Show>
-        </Section>
+        <Phrase purpose="listing">{props.title}</Phrase>
+        <Narrative purpose="annotation">
+          <Trans comment="Followed by the host's name">Hosted by</Trans>{' '}
+          {props.host}
+        </Narrative>
+        <Show when={props.peopleCount !== null && props.peopleCount > 0}>
+          <Narrative purpose="byline">
+            <Plural
+              value={props.peopleCount ?? 0}
+              one="# person here"
+              other="# people here"
+            />
+          </Narrative>
+        </Show>
       </Section>
     </Section>
   );
@@ -69,11 +61,10 @@ export function MiniplayerSpaceSummary(
   props: MiniplayerSpaceSummaryProps
 ): JSX.Element {
   const presence = useOpenSpacePeople(() => props.spaceId);
-  const title = useSpaceDisplayTitle(() => props.spaceId);
   return (
     <MiniplayerSpaceSummaryView
       spaceId={props.spaceId}
-      title={title()}
+      title={props.title}
       host={<SpaceHostNameText spaceId={props.spaceId} />}
       peopleCount={presence.isLoading() ? null : presence.people().length}
     />

@@ -17,7 +17,6 @@ import {
   signedInAccountOf,
 } from '@product/test-world-harness/identity';
 import { bringToFront } from '@product/test-world-harness/observations';
-import { runScopedUsername } from '@product/test-world-harness/run-scope';
 import { backToTabs } from '@product/test-world-harness/shell-actions';
 
 const ONLINE_MS = 15_000;
@@ -26,38 +25,26 @@ function actorOf(name: string): string {
   return name.toLowerCase();
 }
 
-const usernamesSeen = new WeakMap<ProductHarness, Map<string, string>>();
+const sessionsSeen = new WeakMap<ProductHarness, Map<string, string>>();
 
-async function usernameOf(s: ProductHarness, name: string): Promise<string> {
-  const actor = actorOf(name);
-  const seen = usernamesSeen.get(s) ?? new Map<string, string>();
-  usernamesSeen.set(s, seen);
-  const accountId = s.actors.has(actor)
-    ? await signedInAccountOf(s, actor)
-    : null;
-  if (accountId !== null) {
-    const rows = await s.harness.serverSql.sqlClient.query(
-      sql<{
-        username: string | null;
-      }>`SELECT username FROM profile WHERE id = ${accountId} AND deleted_at IS NULL`
-    );
-    const username = rows[0]?.username;
-    if (typeof username === 'string' && username.length > 0)
-      seen.set(actor, username);
-  }
-  return seen.get(actor) ?? runScopedUsername(s, actor);
-}
-
-async function heartbeatReceived(
+async function liveSessionOf(
   s: ProductHarness,
-  actor: string
-): Promise<boolean> {
+  name: string
+): Promise<string | null> {
+  const actor = actorOf(name);
+  const deviceId = await s.actors.get(actor)?.deviceId();
+  if (!deviceId) return null;
   const accountId = await signedInAccountOf(s, actor);
-  if (accountId === null) return false;
+  if (accountId === null) return null;
   const rows = await s.harness.serverSql.sqlClient.query(sql<{ id: string }>`
     SELECT id FROM population_live_sessions
-    WHERE account_id = ${accountId} AND deleted_at IS NULL`);
-  return rows.length > 0;
+    WHERE account_id = ${accountId} AND device_id = ${deviceId} AND deleted_at IS NULL`);
+  const id = rows[0]?.id;
+  if (id === undefined) return null;
+  const seen = sessionsSeen.get(s) ?? new Map<string, string>();
+  seen.set(actor, id);
+  sessionsSeen.set(s, seen);
+  return id;
 }
 
 const OPEN_MS = 10_000;
@@ -113,20 +100,19 @@ export const openPersonApp = scenarioAction({
     await pollUntil(
       s,
       async () => {
-        if (await heartbeatReceived(s, actor)) return true;
+        if ((await liveSessionOf(s, actor)) !== null) return true;
         finishIdleStartup();
         return null;
       },
       { maxMs: ONLINE_MS, description: `${actor}'s app is online now` }
     );
-    await usernameOf(s, actor);
   },
 });
 
 export const closePersonApp = scenarioAction({
   name: 'closePersonApp',
   act: async (s, actor: string) => {
-    await usernameOf(s, actor);
+    await liveSessionOf(s, actor);
     await s.runtime.restartActor(actor);
     await s.session.waitForIdle();
     const remaining = s.actors.keys().next().value;
@@ -140,21 +126,11 @@ export async function onlineNowRow(
   name: string
 ): Promise<string | null> {
   await bringToFront(s, observer);
-  const row = (await actorUi(s, observer)).get(
-    `online-now-row-${await usernameOf(s, name)}`
-  );
+  const session =
+    (await liveSessionOf(s, name)) ?? sessionsSeen.get(s)?.get(actorOf(name));
+  if (session === undefined) return null;
+  const row = (await actorUi(s, observer)).get(`online-now-row-${session}`);
   return (await row.isVisible()) ? ((await row.text()) ?? '') : null;
-}
-
-async function liveSessionOf(
-  s: ProductHarness,
-  actor: string
-): Promise<string | null> {
-  const accountId = await signedInAccountOf(s, actorOf(actor));
-  const rows = await s.harness.serverSql.sqlClient.query(sql<{ id: string }>`
-    SELECT id FROM population_live_sessions
-    WHERE account_id = ${accountId ?? ''} AND deleted_at IS NULL`);
-  return rows[0]?.id ?? null;
 }
 
 export const watchLive = scenarioAction({
@@ -162,13 +138,15 @@ export const watchLive = scenarioAction({
   act: async (s, watcher: string, target: string) => {
     await Promise.resolve(openUserObservatory.act(s, watcher));
     const ui = await actorUi(s, watcher);
-    const row = ui.get(`online-now-row-${await usernameOf(s, target)}`);
+    const session = await pollUntil(s, () => liveSessionOf(s, target), {
+      maxMs: ONLINE_MS,
+      description: `${target} is online now`,
+    });
+    const row = ui.get(`online-now-row-${session}`);
     await row.wait('visible', { timeoutMs: ONLINE_MS }).catch(() => undefined);
     if (await row.isVisible()) await row.tap();
     await s.session.waitForIdle();
     if (await ui.get('live-watch-place').isVisible()) return;
-    const session = await liveSessionOf(s, target);
-    if (session === null) throw new Error(`${target} is not online now`);
     await present(s.actors.get(watcher), 's.actors.get(watcher)').openLink(
       liveWatchPath(session)
     );

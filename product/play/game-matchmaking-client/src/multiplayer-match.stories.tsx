@@ -1,4 +1,5 @@
 import { TURN_GRACE_MS } from '@product/game-matchmaking-shared/match-turn-limit';
+import { FLEET_STORY } from '@product/game-session-client/game-session-setup-board.example';
 import {
   AVERY,
   CASEY,
@@ -116,6 +117,15 @@ export const EarlierPosition: Story = {
     await expect(
       await canvas.findByTestId('multiplayer-reviewing')
     ).toHaveTextContent('After 1... Column 4');
+    const game = await canvas.findByTestId('multiplayer-game');
+    await expect(game).toHaveAttribute(
+      'data-shown-position',
+      matchAfter(MID_GAME.slice(0, 2)).fen
+    );
+    await expect(game).toHaveAttribute('data-can-move', 'false');
+    await expect(
+      await canvas.findByTestId('multiplayer-announcement')
+    ).toHaveTextContent('Your turn.');
     await expect(
       canvas.getByTestId('multiplayer-return-to-current')
     ).toBeEnabled();
@@ -235,6 +245,7 @@ export const WatchingFourPlayers: Story = {
 
 /** The person's fleet is not placed yet; the opponent is already ready. */
 export const PlacingYourFleet: Story = {
+  parameters: FLEET_STORY.parameters,
   args: { game: setupMatch('black') },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -249,9 +260,29 @@ export const PlacingYourFleet: Story = {
 };
 
 /** The person's fleet is chosen; the opponent is still placing theirs. */
-export const FleetReady: Story = { args: { game: setupMatch('white') } };
+export const FleetReady: Story = {
+  parameters: FLEET_STORY.parameters,
+  args: { game: setupMatch('white') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByLabelText('F5: Destroyer')).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    await expect(canvas.queryByTestId('multiplayer-setup-choose')).toBeNull();
+  },
+};
 
 /** Watching two fleets being placed: who is ready, never where. */
 export const WatchingFleetsPlaced: Story = {
+  parameters: FLEET_STORY.parameters,
   args: { game: setupMatch('white'), me: CASEY.id },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const board = await canvas.findByLabelText('Fleet positions hidden');
+    await expect(within(board).getAllByLabelText(/open water/)).toHaveLength(
+      100
+    );
+    await expect(canvas.queryByTestId('multiplayer-setup')).toBeNull();
+  },
 };

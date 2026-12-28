@@ -41,8 +41,6 @@ type PlayProps = MultiplayerPlaceFrame & {
   readonly commands: MultiplayerGameCommands;
   readonly onMenu: () => void;
   readonly onMoves: () => void;
-  /** The moves sheet is open over the board, with its own list. */
-  readonly movesOpen?: boolean | undefined;
   readonly canCommand: boolean;
 };
 
@@ -69,7 +67,9 @@ export function MultiplayerCommandsControl(props: {
     <Show when={multiplayerHasCommands(props.game, props.stage)}>
       <Action
         purpose="alternative"
-        label={<Trans>Game menu</Trans>}
+        label={props.stage === 'setup' ? t`Menu` : t`Game menu`}
+        name={t`Game menu`}
+        opens="dialog"
         task="more"
         run={() => props.onMenu()}
         dataSet={{ testid: 'multiplayer-open-commands' }}

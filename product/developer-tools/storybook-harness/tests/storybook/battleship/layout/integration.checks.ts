@@ -321,3 +321,44 @@ test('storybook integration: replay analysis leaves the fleet switch clear of th
   await own.press('ArrowRight');
   await expect(grid).toBeVisible();
 });
+
+test('storybook integration: compact replay keeps square shots and a reachable shot record', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [320, 568],
+    [320, 740],
+    [599, 360],
+    [600, 360],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await openBattleStory(
+      page,
+      'screens-games-battleship-review--replay-moves'
+    );
+    const grid = page.getByTestId('game-session-board-target-grid');
+    await expect(grid).toBeInViewport({ ratio: 1 });
+    if (width === 320)
+      await expect(page.locator('[data-game-players]')).toBeInViewport({
+        ratio: 1,
+      });
+    for (const name of ['First shot', 'Final position', 'Hide analysis']) {
+      const button = page.getByRole('button', { name, exact: true });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(24);
+    }
+    const cells = grid.locator('[data-cell]');
+    await expect(cells).toHaveCount(100);
+    const square = await cells.evaluateAll((shots) =>
+      shots.every((shot) => {
+        const { width, height } = shot.getBoundingClientRect();
+        return Math.min(width, height) >= 25 && Math.abs(width - height) < 1;
+      })
+    );
+    expect(square).toBe(true);
+    const review = page.getByTestId('game-session-board-review-shots');
+    await review.scrollIntoViewIfNeeded();
+    await expect(page.getByText(/^Shot 9 of 33/)).toBeInViewport({ ratio: 1 });
+    await expect(review).toBeInViewport({ ratio: 1 });
+  }
+});

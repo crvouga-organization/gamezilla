@@ -1,178 +1,10 @@
-import { afterEach, expect, test } from 'bun:test';
-import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@platform/clock-client/solid';
-import { I18nProvider } from '@platform/lingui-solid-client/runtime';
-import {
-  createSecureStorageStore,
-  SecureStorageStoreProvider,
-} from '@platform/secure-storage-client/solid';
-import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
-import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import type {
-  SyncEngine,
-  WatchSubscription,
-} from '@platform/sync-engine-client/sync-engine-port';
-import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { TaskContext } from '@platform/ui-semantic-client/testing';
-import type { GeolocationPort } from '@product/app-env-client/client-env';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
-import {
-  ProfileDetailsEditor,
-  ProfileDetailsScreen,
-} from '@product/profile-client/profile-details-screen';
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
-import { fakeSyncEngine } from './fake-sync-engine';
+import { blank, mountDetailsScreen, OWNER_ID } from './mount-profile-details';
 
 afterEach(cleanup);
-
-type Row = Readonly<Record<string, unknown>>;
-type StoreArg = Parameters<typeof createSecureStorageStore>[0];
-
-const OWNER_ID = '08ec5255-3ed5-4d8c-9ad9-bd183cb34448';
-const DESKTOP = { width: 1280, height: 800 };
-
-const DETAIL_ROW_KEYS = [
-  'owner_id',
-  'city',
-  'region',
-  'country',
-  'timezone',
-  'latitude_micros',
-  'longitude_micros',
-  'play_style',
-] as const;
-
-const ROUTER: AppRouter = {
-  push: () => undefined,
-  replace: () => undefined,
-  back: () => undefined,
-  canGoBack: () => false,
-};
-
-const STILL_CLOCK = {
-  clock: { now: () => Date.parse('2024-01-01T00:00:00.000Z') },
-  timers: {
-    setTimeout: () => 0,
-    clearTimeout: () => undefined,
-    setInterval: () => 0,
-    clearInterval: () => undefined,
-  },
-};
-
-function isDetailRowsOf<T extends Row>(
-  rows: readonly Row[]
-): rows is readonly T[] {
-  return rows.every((row) => DETAIL_ROW_KEYS.every((key) => key in row));
-}
-
-function memoryStore(initial: Record<string, string>) {
-  const map = new Map<string, string>(Object.entries(initial));
-  const storage: StoreArg = {
-    getItem: async (key) => map.get(key) ?? null,
-    setItem: async (key, value) => {
-      map.set(key, value);
-    },
-    deleteItem: async (key) => {
-      map.delete(key);
-    },
-    peekItem: (key) => map.get(key) ?? null,
-  };
-  return createSecureStorageStore(storage);
-}
-
-function detailsSyncEngine(initial: Row, hydrated: boolean) {
-  let row = initial;
-  const listeners = new Set<() => void>();
-  const watch: SyncEngine['watch'] = <T extends Row>(
-    _query: Parameters<SyncEngine['watch']>[0]
-  ): WatchSubscription<readonly T[]> => ({
-    getSnapshot: () => {
-      const rows = [row];
-      if (!isDetailRowsOf<T>(rows)) {
-        throw new TypeError('expected profile_details row shape');
-      }
-      return rows;
-    },
-    getHydrated: () => hydrated,
-    subscribe: (notify) => {
-      listeners.add(notify);
-      return () => {
-        listeners.delete(notify);
-      };
-    },
-  });
-  return {
-    engine: fakeSyncEngine({ watch }),
-    publish(next: Row) {
-      hydrated = true;
-      row = next;
-      for (const notify of listeners) notify();
-      flush();
-    },
-  };
-}
-
-function captureMutationClient() {
-  const calls: { readonly name: string; readonly args: unknown }[] = [];
-  const client: MutationClient = {
-    query: async () => [],
-    mutate: async (mutation, args) => {
-      calls.push({ name: mutation.name, args });
-      return {
-        ok: true,
-        mutationId: '00000000-0000-0000-0000-000000000001',
-      };
-    },
-    drain: async () => undefined,
-  };
-  return { client, calls };
-}
-
-async function mountDetailsScreen(
-  row: Row,
-  hydrated = true,
-  geolocation?: GeolocationPort
-) {
-  const store = memoryStore({ [LAST_LOCAL_ACCOUNT_ID_KEY]: OWNER_ID });
-  await store.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
-  const { engine, publish } = detailsSyncEngine(row, hydrated);
-  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-  const { client, calls } = captureMutationClient();
-
-  render(() => (
-    <I18nProvider i18n={i18n}>
-      <ClockProvider clock={STILL_CLOCK.clock} timers={STILL_CLOCK.timers}>
-        <TaskContext
-          viewport={DESKTOP}
-          destination={ROUTER}
-          collection={DESKTOP}
-        >
-          <SecureStorageStoreProvider value={store}>
-            <SyncEngineProvider value={engine}>
-              <MutationClientContext value={client}>
-                {geolocation ? (
-                  <ProfileDetailsEditor geolocation={geolocation} />
-                ) : (
-                  <ProfileDetailsScreen />
-                )}
-              </MutationClientContext>
-            </SyncEngineProvider>
-          </SecureStorageStoreProvider>
-        </TaskContext>
-      </ClockProvider>
-    </I18nProvider>
-  ));
-
-  return { calls, publish, i18n, store };
-}
 
 test('rehydrates coordinates-only profile details and preserves them on save', async () => {
   const { calls } = await mountDetailsScreen({
@@ -251,16 +83,38 @@ test('rehydrates region-only profile details and preserves region on save', asyn
   });
 });
 
-const blank = {
-  owner_id: OWNER_ID,
-  city: null,
-  region: null,
-  country: null,
-  timezone: null,
-  latitude_micros: null,
-  longitude_micros: null,
-  play_style: null,
-};
+test('Cancel leaves a directly opened details editor without saving the draft', async () => {
+  const { calls, replace } = await mountDetailsScreen(blank);
+  fireEvent.input(screen.getByRole('textbox', { name: 'City' }), {
+    target: { value: 'Portland' },
+  });
+  flush();
+  screen.getByRole('button', { name: 'Cancel' }).click();
+  expect(calls).toHaveLength(0);
+  expect(replace).toHaveBeenCalledWith('/profile/edit');
+});
+
+test('keyboard submission reports a failed save inline and retries with the same draft', async () => {
+  const { calls, client } = await mountDetailsScreen(blank);
+  const city = screen.getByRole('textbox', { name: 'City' });
+  const form = city.closest('form');
+  if (!form) throw new Error('Profile details must be a form');
+  const save = screen.getByRole('button', { name: 'Save details' });
+  expect(save.getAttribute('type')).toBe('submit');
+  fireEvent.input(city, { target: { value: 'Portland' } });
+  flush();
+  spyOn(client, 'mutate').mockRejectedValueOnce(new Error('offline'));
+  fireEvent.submit(form);
+  const error = await screen.findByRole('alert');
+  expect(form.contains(error)).toBe(true);
+  expect(error.textContent).toContain("Couldn't save your details");
+  expect(screen.getByDisplayValue('Portland')).toBe(city);
+  save.click();
+  await waitFor(() =>
+    expect(calls[0]?.args).toMatchObject({ city: 'Portland' })
+  );
+  expect(screen.queryByRole('alert')).toBeNull();
+});
 
 test('a late profile snapshot fills untouched fields and keeps local edits', async () => {
   const { calls, publish } = await mountDetailsScreen(blank);
@@ -294,6 +148,8 @@ test('changing language updates both profile actions without remounting', async 
 
 test('a partial draft cannot erase unseen values while the profile is loading', async () => {
   const { calls, publish } = await mountDetailsScreen(blank, false);
+  expect(screen.queryByTestId('profile-location-audience')).toBeNull();
+  expect(screen.queryByTestId('profile-nearby-status')).toBeNull();
   screen.getByTestId('profile-details-save').click();
   flush();
   expect(calls).toHaveLength(0);
@@ -303,6 +159,10 @@ test('a partial draft cannot erase unseen values while the profile is loading', 
       screen.getByRole('button', { name: 'Stop using my location' })
     ).toBeTruthy()
   );
+  expect(screen.getByTestId('profile-location-audience')).toBeTruthy();
+  expect(screen.getByTestId('profile-nearby-status').textContent).toContain(
+    'On.'
+  );
   screen.getByTestId('profile-details-save').click();
   await waitFor(() =>
     expect(calls[0]?.args).toMatchObject({
@@ -311,46 +171,6 @@ test('a partial draft cannot erase unseen values while the profile is loading', 
     })
   );
 });
-
-test.each([true, false])(
-  'location completion respects a late timezone and clear=%s',
-  async (clear) => {
-    const position = Promise.withResolvers<{
-      latitude: number;
-      longitude: number;
-    }>();
-    const geo = { getCurrentPosition: () => position.promise };
-    const initial = {
-      ...blank,
-      latitude_micros: 4000000,
-      longitude_micros: 6000000,
-    };
-    const { calls, publish } = await mountDetailsScreen(initial, true, geo);
-    screen.getByTestId('profile-use-geolocation').click();
-    flush();
-    publish({ ...initial, timezone: 'Pacific/Auckland' });
-    if (clear)
-      screen.getByRole('button', { name: 'Stop using my location' }).click();
-    position.resolve({ latitude: 1, longitude: 2 });
-    await position.promise;
-    flush();
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', {
-          name: clear ? 'Use current location' : 'Update location',
-        })
-      ).toBeTruthy()
-    );
-    screen.getByTestId('profile-details-save').click();
-    await waitFor(() =>
-      expect(calls[0]?.args).toMatchObject({
-        timezone: 'Pacific/Auckland',
-        latitudeMicros: clear ? null : 1000000,
-        longitudeMicros: clear ? null : 2000000,
-      })
-    );
-  }
-);
 
 test('an account change retires the previous draft before the next save', async () => {
   const { store, publish, calls } = await mountDetailsScreen(blank);

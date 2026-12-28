@@ -15,6 +15,7 @@ import {
 } from '@product/game-matchmaking-shared/game-state';
 import { standInSides } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerOwner } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { PrivateSetupReadiness } from '@product/game-session-client/game-frame-seat-tags';
 import { Player } from '@product/game-ui-client/participants';
 import { AccountAutomationLabel } from '@product/profile-client/account-automation-label';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
@@ -143,10 +144,9 @@ export function SetupReadiness(props: {
   readonly ready: boolean;
 }): JSX.Element {
   return (
-    <Status
-      dataSet={{ testid: `multiplayer-setup-readiness-${props.side}` }}
-      meaning={props.ready ? 'success' : 'neutral'}
-      label={props.ready ? <Trans>Ready</Trans> : <Trans>Getting ready</Trans>}
+    <PrivateSetupReadiness
+      testId={`multiplayer-setup-readiness-${props.side}`}
+      ready={props.ready}
     />
   );
 }

@@ -173,11 +173,12 @@ export function StoryFriendsPlaying(): JSX.Element {
                 <Narrative purpose="byline">{room.caption}</Narrative>
               </Section>
             }
-            control={
+            secondaryAction={
               <Action
-                scope="item"
+                scope="turn"
                 purpose="alternative"
                 label="Join"
+                name={`Join ${room.title}`}
                 run={() => undefined}
               />
             }

@@ -49,6 +49,7 @@ import type { UnfinishedGame } from './use-unfinished-game';
 import type { WaitingCrowd, WaitingHelp } from './waiting-help-view';
 
 export type MultiplayerBoardSlot = (slots: {
+  reviewing?: boolean;
   setup?: JSX.Element;
   feedback?: JSX.Element;
 }) => JSX.Element;
@@ -109,6 +110,7 @@ export type MatchmakingScreenViewProps = {
   readonly setup?:
     | {
         readonly pending?: boolean;
+        readonly watching?: boolean;
         readonly board?: JSX.Element;
         readonly status?: JSX.Element;
         readonly actions?: JSX.Element;
@@ -352,62 +354,32 @@ function SearchingPlace(props: { readonly match: Props }): JSX.Element {
   );
 }
 
-type Sheet = 'commands' | 'moves' | null;
-
-function GameSheets(props: {
+type BoardPlace = {
   readonly match: Props;
   readonly game: MultiplayerGameView;
-  readonly sheet: Sheet;
-  readonly onSheet: (sheet: Sheet) => void;
-}): JSX.Element {
-  return (
-    <>
-      <MultiplayerCommandsView
-        visible={props.sheet === 'commands'}
-        stage={props.match.stage}
-        game={props.game}
-        commands={props.match.commands}
-        onMoves={() => props.onSheet('moves')}
-        onClose={() => props.onSheet(null)}
-        canCommand={canCommand(props.match) && !props.game.newOpponent}
-      />
-      <MultiplayerMovesView
-        visible={props.sheet === 'moves'}
-        game={props.game}
-        commands={props.match.commands}
-        onClose={() => props.onSheet(null)}
-      />
-    </>
-  );
-}
+  readonly menuOpen: boolean;
+  readonly onMenu: () => void;
+  readonly onMoves: () => void;
+};
 
 function PrivateSetupPlace(
-  props: { readonly match: Props } & { readonly game: MultiplayerGameView }
+  props: Pick<BoardPlace, 'match' | 'game' | 'onMenu'>
 ): JSX.Element {
-  const [sheet, setSheet] = createSignal<Sheet>(null);
   return (
-    <>
-      <MatchmakingPrivateSetupView
-        boardPending={props.match.boardPending || props.match.setup?.pending}
-        stage={props.match.stage}
-        clock={props.match.game?.timeControl}
-        target={props.match.game?.target}
-        stakes={props.match.game?.stakes}
-        notices={<MatchNotices match={props.match} />}
-        title={props.match.title}
-        setup={props.match.setup}
-        board={props.match.board}
-        status={props.match.status}
-        game={props.game}
-        onMenu={() => setSheet('commands')}
-      />
-      <GameSheets
-        match={props.match}
-        game={props.game}
-        sheet={sheet()}
-        onSheet={setSheet}
-      />
-    </>
+    <MatchmakingPrivateSetupView
+      boardPending={props.match.boardPending || props.match.setup?.pending}
+      stage={props.match.stage}
+      clock={props.game.timeControl}
+      target={props.game.target}
+      stakes={props.game.stakes}
+      notices={<MatchNotices match={props.match} />}
+      title={props.match.title}
+      setup={props.match.setup}
+      board={props.match.board}
+      status={props.match.status}
+      game={props.game}
+      onMenu={props.onMenu}
+    />
   );
 }
 
@@ -423,10 +395,23 @@ function MoveFeedback(props: { readonly error: string | null }): JSX.Element {
   );
 }
 
-function PlayPlace(
-  props: { readonly match: Props } & { readonly game: MultiplayerGameView }
-): JSX.Element {
-  const [sheet, setSheet] = createSignal<Sheet>(null);
+function BoardStatus(props: Pick<BoardPlace, 'match' | 'game'>): JSX.Element {
+  return (
+    <Show
+      when={props.match.online || props.match.stage === 'finished'}
+      fallback={
+        <MultiplayerOfflineLine
+          finished={props.game.newOpponent}
+          answering={props.game.draw === 'answer'}
+        />
+      }
+    >
+      {props.match.status}
+    </Show>
+  );
+}
+
+function PlayPlace(props: BoardPlace): JSX.Element {
   const finalPosition = () => props.game.newOpponent;
   const held = createMemo<MultiplayerGameView>((shown) => {
     const game = props.game;
@@ -435,80 +420,110 @@ function PlayPlace(
     return { ...game, leave, draw, drawVotes };
   });
   return (
-    <>
-      <MatchmakingStageView
-        boardPending={props.match.boardPending}
-        goal={props.match.goal}
-        menuOpen={sheet() === 'commands'}
-        movesOpen={sheet() === 'moves'}
-        stage={props.match.stage}
-        clock={props.match.game?.timeControl}
-        target={props.match.game?.target}
-        stakes={props.match.game?.stakes}
-        notices={<MatchNotices match={props.match} />}
-        title={props.match.title}
-        board={props.match.board}
-        actionFeedback={<MoveFeedback error={props.match.error} />}
-        status={
-          <Show
-            when={props.match.online || props.match.stage === 'finished'}
-            fallback={
-              <MultiplayerOfflineLine
-                finished={finalPosition()}
-                answering={props.game.draw === 'answer'}
-              />
-            }
-          >
-            {props.match.status}
-          </Show>
-        }
-        game={held()}
-        commands={props.match.commands}
-        onMenu={() => setSheet('commands')}
-        onMoves={() => setSheet('moves')}
-        canCommand={canCommand(props.match) && !finalPosition()}
-      />
-      <GameSheets
-        match={props.match}
-        game={props.game}
-        sheet={sheet()}
-        onSheet={setSheet}
-      />
-    </>
+    <MatchmakingStageView
+      boardPending={props.match.boardPending}
+      goal={props.match.goal}
+      menuOpen={props.menuOpen}
+      stage={props.match.stage}
+      clock={props.match.game?.timeControl}
+      target={props.match.game?.target}
+      stakes={props.match.game?.stakes}
+      notices={<MatchNotices match={props.match} />}
+      title={props.match.title}
+      board={props.match.board}
+      actionFeedback={<MoveFeedback error={props.match.error} />}
+      status={<BoardStatus match={props.match} game={props.game} />}
+      game={held()}
+      commands={props.match.commands}
+      onMenu={props.onMenu}
+      onMoves={props.onMoves}
+      canCommand={canCommand(props.match) && !finalPosition()}
+    />
   );
 }
 
 function ResultPlace(
-  props: { readonly match: Props } & { readonly game: MultiplayerGameView }
+  props: Pick<BoardPlace, 'match' | 'game' | 'onMoves'>
 ): JSX.Element {
-  const [sheet, setSheet] = createSignal<Sheet>(null);
+  return (
+    <MultiplayerResultView
+      boardPending={props.match.boardPending}
+      stage={props.match.stage}
+      clock={props.game.timeControl}
+      target={props.game.target}
+      stakes={props.game.stakes}
+      notices={<MatchNotices match={props.match} />}
+      title={props.match.title}
+      board={props.match.board}
+      result={props.match.confirming === null ? props.match.result : undefined}
+      game={props.game}
+      commands={props.match.commands}
+      canCommand={canCommand(props.match)}
+      onMoves={props.onMoves}
+    />
+  );
+}
+
+type MatchedPlaceProps = {
+  readonly match: Props;
+  readonly game: MultiplayerGameView;
+  readonly reveal: boolean;
+};
+
+function MatchedPlace(props: MatchedPlaceProps): JSX.Element {
+  const [place, setPlace] = createSignal<'commands' | 'moves' | null>(null);
+  const close = () => setPlace(null);
+  const menuOpen = () =>
+    place() === 'commands' && props.match.stage !== 'finished';
+  const openMenu = () => setPlace('commands');
+  const openMoves = () => setPlace('moves');
+  const playing = () =>
+    props.match.stage === 'playing' ||
+    (props.match.stage === 'finished' && !props.reveal);
   return (
     <>
-      <MultiplayerResultView
-        boardPending={props.match.boardPending}
+      <Switch>
+        <Match when={props.match.stage === 'setup'}>
+          <PrivateSetupPlace
+            match={props.match}
+            game={props.game}
+            onMenu={openMenu}
+          />
+        </Match>
+        <Match when={place() === 'moves'}>
+          <MultiplayerMovesView
+            game={props.game}
+            match={props.match}
+            notices={<MatchNotices match={props.match} />}
+            status={<BoardStatus match={props.match} game={props.game} />}
+            onClose={close}
+          />
+        </Match>
+        <Match when={playing()}>
+          <PlayPlace
+            match={props.match}
+            game={props.game}
+            menuOpen={menuOpen()}
+            onMenu={openMenu}
+            onMoves={openMoves}
+          />
+        </Match>
+        <Match when={props.match.stage === 'finished'}>
+          <ResultPlace
+            match={props.match}
+            game={props.game}
+            onMoves={openMoves}
+          />
+        </Match>
+      </Switch>
+      <MultiplayerCommandsView
+        visible={menuOpen()}
         stage={props.match.stage}
-        clock={props.match.game?.timeControl}
-        target={props.match.game?.target}
-        stakes={props.match.game?.stakes}
-        notices={<MatchNotices match={props.match} />}
-        title={props.match.title}
-        board={props.match.board}
-        result={
-          props.match.confirming === null && sheet() === null
-            ? props.match.result
-            : undefined
-        }
         game={props.game}
         commands={props.match.commands}
-        canCommand={canCommand(props.match)}
-        onMoves={() => setSheet('moves')}
-        movesOpen={sheet() === 'moves'}
-      />
-      <GameSheets
-        match={props.match}
-        game={props.game}
-        sheet={sheet()}
-        onSheet={setSheet}
+        onMoves={openMoves}
+        onClose={close}
+        canCommand={canCommand(props.match) && !props.game.newOpponent}
       />
     </>
   );
@@ -533,11 +548,6 @@ export function MatchmakingSetupView(props: {
   );
 }
 
-/**
- * Playing: the search under way, the matched game's private setup, play,
- * or how it ended. The commands and the moves are sheets over the board,
- * forgotten once closed.
- */
 export function MatchmakingPlayView(props: {
   readonly match: Props;
 }): JSX.Element {
@@ -552,22 +562,7 @@ export function MatchmakingPlayView(props: {
       </Match>
       <Match when={props.match.game}>
         {(game) => (
-          <Switch>
-            <Match when={props.match.stage === 'setup'}>
-              <PrivateSetupPlace match={props.match} game={game()} />
-            </Match>
-            <Match
-              when={
-                props.match.stage === 'playing' ||
-                (props.match.stage === 'finished' && !reveal())
-              }
-            >
-              <PlayPlace match={props.match} game={game()} />
-            </Match>
-            <Match when={props.match.stage === 'finished'}>
-              <ResultPlace match={props.match} game={game()} />
-            </Match>
-          </Switch>
+          <MatchedPlace match={props.match} game={game()} reveal={reveal()} />
         )}
       </Match>
     </Switch>

@@ -8,11 +8,15 @@ import { offlineNetworkError } from './offline-network-http';
 
 const BUNDLED_LOCAL_SCHEME_RE = /^(blob:|data:|file:|capacitor:|ionic:)/i;
 const BUNDLED_ASSET_PATH_RE =
-  /(?:^|\/)assets\/[^?#]+\.(?:mp3|ogg|wav)(?:\?.*)?$/i;
+  /(?:^|\/)assets\/[^?#]+\.(?:mp3|ogg|wav)(?:[?#].*)?$/i;
 
 function isBundledOriginUrl(uri: string): boolean {
   if (!BUNDLED_ASSET_PATH_RE.test(uri)) return false;
-  if (uri.startsWith('/') || uri.startsWith('./') || uri.startsWith('../')) {
+  if (
+    /^\/(?![/\\])/.test(uri) ||
+    uri.startsWith('./') ||
+    uri.startsWith('../')
+  ) {
     return true;
   }
   const currentOrigin =
@@ -63,6 +67,12 @@ function createOfflinePlayer(
     },
     set volume(value) {
       inner.volume = value;
+    },
+    get playbackRate() {
+      return inner.playbackRate;
+    },
+    set playbackRate(value) {
+      inner.playbackRate = value;
     },
     get cue() {
       return inner.cue;

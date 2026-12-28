@@ -1,5 +1,12 @@
+import { useOptionalVisibilityPort } from '@platform/clock-client/solid';
+import { useOptionalHaptics } from '@platform/device-client/solid';
+import {
+  createGatedHaptics,
+  type HapticsPort,
+} from '@platform/device-shared/haptics';
 import { createKvState } from '@platform/kv-client/solid';
 import { booleanKvCodec, kvKeyword } from '@platform/kv-shared/kv-state-codec';
+import { useOptionalReducedMotion } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -38,6 +45,22 @@ export function HapticsPreferenceProvider(props: ParentProps): JSX.Element {
 
 export function useOptionalHapticsPreference(): HapticsPreference | undefined {
   return useContext(HapticsPreferenceContext) ?? undefined;
+}
+
+export function useGuardedHaptics(
+  override: () => HapticsPort | undefined
+): HapticsPort {
+  const inherited = useOptionalHaptics();
+  const preference = useOptionalHapticsPreference();
+  const reducedMotion = useOptionalReducedMotion();
+  const visibility = useOptionalVisibilityPort();
+  return createGatedHaptics(
+    () => override() ?? inherited,
+    () =>
+      visibility?.isVisible() !== false &&
+      reducedMotion?.() !== true &&
+      preference?.enabled() !== false
+  );
 }
 
 export function useHapticsControlState(): HapticsPreference {

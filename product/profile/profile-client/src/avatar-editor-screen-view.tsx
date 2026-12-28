@@ -29,11 +29,13 @@ import {
 import { avatarStyle, avatarStyleSettled } from './avatar-style';
 import { selectedVariantForField } from './option-helpers';
 import { ProfileDiceBearAvatar } from './public-profile-dicebear-avatar';
+import type { AvatarDestination } from './use-leave-profile-editor';
 
 type AvatarEditorStatus = 'loading' | 'ready';
 
 export type AvatarEditorScreenViewProps = {
   readonly status: AvatarEditorStatus;
+  readonly fromProfile?: boolean | undefined;
   /** The look being edited; starts as the saved avatar. */
   readonly draft: AvatarConfig;
   /** The profile (or device) id a blank seed falls back to. */
@@ -48,7 +50,7 @@ export type AvatarEditorScreenViewProps = {
   readonly onRandomizeSeed: () => void;
   readonly onCopySeed: () => void;
   /** Breadcrumb and Cancel: leaves, or asks first when the draft is dirty. */
-  readonly onBack: () => void;
+  readonly onBack: (destination?: AvatarDestination) => void;
   readonly onConfirmDiscard: () => void;
   readonly onKeepEditing: () => void;
   /** Saves the draft; rejects when the change is refused. */
@@ -206,15 +208,24 @@ function EditorContent(props: {
 }
 
 function avatarEditorBreadcrumbs(
-  props: Pick<AvatarEditorScreenViewProps, 'onBack'>
+  fromProfile: AvatarEditorScreenViewProps['fromProfile'],
+  onBack: AvatarEditorScreenViewProps['onBack']
 ): readonly Ancestor[] {
+  const profile = {
+    name: <Trans>Profile</Trans>,
+    href: '/profile',
+    onClick: () => onBack('/profile'),
+  };
+  const avatar = { name: <Trans>Avatar</Trans> };
+  if (fromProfile) return [profile, avatar];
   return [
+    profile,
     {
-      name: <Trans>Profile</Trans>,
-      href: '/profile',
-      onClick: () => props.onBack(),
+      name: <Trans>Edit profile</Trans>,
+      href: '/profile/edit',
+      onClick: () => onBack('/profile/edit'),
     },
-    { name: <Trans>Avatar</Trans> },
+    avatar,
   ];
 }
 
@@ -228,7 +239,9 @@ export function AvatarEditorScreenView(
   props: AvatarEditorScreenViewProps
 ): JSX.Element {
   const { t } = useLingui();
-  const breadcrumbs = () => avatarEditorBreadcrumbs(props);
+  const breadcrumbs = createMemo(() =>
+    avatarEditorBreadcrumbs(props.fromProfile, props.onBack)
+  );
   const opened = createMemo<boolean>(
     (was) =>
       was === true ||

@@ -7,8 +7,11 @@ import { Match, Switch } from 'solid-js';
 import { useFriendRequestErrorText } from './friend-request-error-label';
 
 export type FriendRequestOutcome =
+  | { readonly status: 'confirmed' }
   | { readonly status: 'pending'; readonly online: boolean }
   | { readonly status: 'rejected'; readonly code: string };
+
+export type FriendRequestDelivery = FriendRequestOutcome['status'] | undefined;
 
 /** Presentational: the outcome of a friend request beside the profile. */
 export function FriendRequestFeedbackView(props: {

@@ -1,9 +1,5 @@
-import {
-  Entry,
-  EntryOperation,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Subject } from '@platform/ui-semantic-client/semantic-state';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { AccountDeviceCurrentBadge } from './account-device-current-badge';
@@ -21,7 +17,7 @@ export function AccountDeviceMenuRow(
 ): JSX.Element {
   return (
     <Entry
-      behavior="open"
+      behavior="visit"
       title={
         <Section purpose="identity">
           <AccountDeviceListTitleText
@@ -36,9 +32,11 @@ export function AccountDeviceMenuRow(
           <AccountDeviceListCaptionText device={props.device} />
         </Section>
       }
-      identity={<Subject subject="device" />}
-      control={<EntryOperation operation="visit" />}
-      run={() => props.onOpenDevice(props.device.id)}
+      topic={
+        props.device.platform?.toLowerCase() === 'web' ? 'client' : 'devices'
+      }
+      href={`/more/account/device/${props.device.id}`}
+      navigate={() => props.onOpenDevice(props.device.id)}
       dataSet={{ testid: Handles.accountDevice(props.device.id) }}
     />
   );

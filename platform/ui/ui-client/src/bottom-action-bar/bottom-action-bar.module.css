@@ -86,7 +86,7 @@
   background: transparent;
   box-shadow: none;
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
+    &:enabled:hover {
       background: var(--ui-color-surface-muted);
     }
   }
@@ -98,7 +98,7 @@
   .row :global(.btn[data-slot="button"]) {
     flex: 1 1 0;
     width: 0;
-    min-width: 44px;
+    min-width: var(--ui-control-size-md);
     container: action-item / inline-size;
   }
 }

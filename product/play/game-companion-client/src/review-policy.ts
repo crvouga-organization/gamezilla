@@ -8,6 +8,14 @@ export const PUZZLE_NAV_INTENT = {
 export type PuzzleNavIntent =
   (typeof PUZZLE_NAV_INTENT)[keyof typeof PUZZLE_NAV_INTENT];
 
+export function compactPuzzleStepName(
+  intent: PuzzleNavIntent,
+  short: string,
+  full: string
+): string {
+  return intent === PUZZLE_NAV_INTENT.back ? `${short} · ${full}` : full;
+}
+
 export function puzzleNavIntentFromKey(key: string): PuzzleNavIntent | null {
   switch (key) {
     case 'ArrowLeft':

@@ -254,8 +254,20 @@
   border-radius: var(--ui-radius-sm);
 }
 
+@container arena-room (height < 33rem) {
+  [data-finished="true"]
+    .board[data-board-theme="battleship"][data-fill="true"] {
+    --bs-rail: var(--ui-space-3);
+    --bs-rim: 0px;
+    aspect-ratio: 1;
+    min-block-size: 0;
+    grid-template-rows: repeat(var(--cell-grid-columns), minmax(0, 1fr));
+  }
+}
 @container arena-room (height < 430px) {
-  [data-paired-panels] .board[data-board-theme="battleship"][data-fill="true"] {
+  [data-paired-panels]
+    [data-finished="false"]
+    .board[data-board-theme="battleship"][data-fill="true"] {
     --bs-rail: var(--ui-space-3);
     --bs-rim: 0px;
     block-size: min(
@@ -285,7 +297,9 @@
   }
 }
 @container arena-room (width < 332px) {
-  [data-paired-panels] .board[data-board-theme="battleship"][data-fill="true"] {
+  [data-paired-panels]
+    [data-finished="false"]
+    .board[data-board-theme="battleship"][data-fill="true"] {
     padding-inline: 0;
     & .oceanField {
       inset-inline-start: 0;

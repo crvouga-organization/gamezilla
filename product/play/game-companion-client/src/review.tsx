@@ -16,6 +16,7 @@ import {
   useContext,
 } from 'solid-js';
 import {
+  compactPuzzleStepName,
   PUZZLE_NAV_INTENT,
   type PuzzleNavIntent,
   puzzleNavIntentFromKey,
@@ -47,7 +48,7 @@ function useReviewActions(props: () => PuzzleMoveNavProps) {
     {
       intent: PUZZLE_NAV_INTENT.back,
       label: t`Previous move`,
-      short: t`Previous`,
+      short: t`Back`,
       disabled: !props().canGoBack,
     },
     {
@@ -121,7 +122,7 @@ function ReviewDecisions(props: { nav: PuzzleMoveNavProps }): JSX.Element {
           scope="command"
           purpose="alternative"
           label={slot.short}
-          name={slot.label}
+          name={compactPuzzleStepName(slot.intent, slot.short, slot.label)}
           task={slot.intent}
           disabled={slot.disabled}
           run={() => props.nav.onNavigate(slot.intent)}

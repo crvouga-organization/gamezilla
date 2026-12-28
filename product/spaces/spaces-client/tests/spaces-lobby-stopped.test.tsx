@@ -29,6 +29,8 @@ function mount(
     readonly viewport?: { readonly width: number; readonly height: number };
     readonly onOpenSpace?: (spaceId: string) => void;
     readonly nowMs?: number;
+    readonly showStopped?: boolean;
+    readonly showDiscover?: boolean;
   } = {}
 ) {
   const openSpace = options.onOpenSpace ?? (() => undefined);
@@ -46,6 +48,8 @@ function mount(
           hostedCount={spaces.length}
           spaces={spaces}
           stoppedCount={stopped.length}
+          showStopped={options.showStopped}
+          showDiscover={options.showDiscover}
           stopped={
             <StoppedSpacesView spaces={stopped} onOpenSpace={openSpace} />
           }
@@ -118,6 +122,35 @@ test('with no stopped spaces there is no stopped section or tab', () => {
   expect(screen.queryByTestId(Handles.spacesStopped)).toBeNull();
   expect(screen.queryByRole('tab', { name: /Stopped/ })).toBeNull();
 });
+
+test.each([390, 1440])(
+  'the empty lobby keeps the opening filter order and replay targets at %i px',
+  (width) => {
+    mount([], [], {
+      viewport: { width, height: 844 },
+      showDiscover: true,
+      showStopped: true,
+    });
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0]).toBe(screen.getByRole('tab', { name: /Active/ }));
+    expect(tabs[0]).toBe(screen.getByTestId(Handles.spacesActiveTab));
+    expect(tabs[1]).toBe(screen.getByTestId(Handles.spacesDiscoverTab));
+    expect(tabs[2]).toBe(screen.getByTestId(Handles.spacesStoppedTab));
+    expect(screen.getByRole('status')).toHaveTextContent('No spaces yet');
+    fireEvent.click(screen.getByTestId(Handles.spacesDiscoverTab));
+    expect(screen.getByRole('tab', { name: 'Discover' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    fireEvent.click(screen.getByTestId(Handles.spacesStoppedTab));
+    expect(screen.getByRole('tab', { name: 'Stopped' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('No stopped spaces');
+  }
+);
 
 test('stopped spaces are offered even when nothing is live', () => {
   mount([], STOPPED_SPACES);

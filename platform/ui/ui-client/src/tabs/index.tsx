@@ -58,7 +58,7 @@ function tabClass(selected: boolean, equal: boolean): string {
   return spaced([
     'clickable flex-row items-center justify-center gap-ui-xs min-h-ui-control-lg transition-colors disabled:opacity-disabled disabled:cursor-not-allowed',
     equal ? 'flex-1 min-w-max px-ui-xs' : 'shrink-0 px-ui-lg',
-    selected ? 'text-text' : 'text-text-secondary clickableTint',
+    selected ? 'text-primary-strong' : 'text-text-secondary clickableTint',
   ]);
 }
 
@@ -66,8 +66,8 @@ function SelectedRule(props: { selected: boolean }): JSX.Element {
   return (
     <span
       class={spaced([
-        'absolute inset-x-0 -bottom-px border-b-2 transition-colors',
-        props.selected ? 'border-text' : 'border-transparent',
+        'absolute inset-x-0 bottom-0 border-b-2 transition-colors',
+        props.selected ? 'border-current' : 'border-transparent',
       ])}
       aria-hidden="true"
     />
@@ -82,6 +82,14 @@ function firstTabValue<V extends string>(
 }
 
 function onTabKeyDown(tab: HTMLElement, event: KeyboardEvent): void {
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return;
   const list = tab.closest('[role="tablist"]');
   if (list === null) return;
   const tabs = Array.from(
@@ -207,8 +215,7 @@ function TabsTabItems<V extends string>(props: {
  *   rendered and hides the others.
  *
  * One look everywhere, with no variants: a hairline track under the row and
- * a 2px text-colored rule under the selected tab, whose label goes from
- * secondary to full text color. Compact layouts share the width between the
+ * a 2px rule in the selected tab's accent color. Compact layouts share the width between the
  * tabs; wide layouts line them up from the leading edge. Long labels scroll
  * the row instead of wrapping. This is the only tab list in the design
  * system: a choice of value is a `SegmentedControl`, and primary navigation

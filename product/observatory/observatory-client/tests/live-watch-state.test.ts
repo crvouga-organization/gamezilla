@@ -48,19 +48,25 @@ describe('watching live, what the screen shows', () => {
     ).toEqual({ kind: 'watching', entry: ENTRY });
   });
 
-  test('a refresh failure keeps the last known activity', () => {
-    expect(
-      liveWatchState({
-        read: {
-          value: { online: true, entry: ENTRY },
-          loading: false,
-          failed: true,
-        },
-        attempt: 'refused',
-        lastUsername: null,
-      }).kind
-    ).toBe('watching');
-  });
+  test.each([
+    [true, 'working'],
+    [false, 'refused'],
+  ] as const)(
+    'a failed read (%s) or watch (%s) marks the last known activity as stale',
+    (failed, attempt) => {
+      expect(
+        liveWatchState({
+          read: {
+            value: { online: true, entry: ENTRY },
+            loading: false,
+            failed,
+          },
+          attempt,
+          lastUsername: null,
+        })
+      ).toEqual({ kind: 'watching', entry: ENTRY, stale: true });
+    }
+  );
 
   test('when they leave, the screen names who was watched', () => {
     expect(

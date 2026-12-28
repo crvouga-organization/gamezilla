@@ -31,6 +31,7 @@ type SetupPlaceProps = {
 function setupTable(props: SetupPlaceProps) {
   const player = (seat: typeof AVERY) => ({
     ...seat,
+    privateSetup: true,
     participant: { gameId: props.gameId, side: seat.side },
     sideLabel: props.sideLabel(seat.side),
   });

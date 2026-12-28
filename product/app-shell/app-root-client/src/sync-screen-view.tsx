@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { SyncEngineStatus } from '@platform/sync-engine-client/sync-status';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
@@ -6,11 +6,11 @@ import {
   CollectionContext,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import {
+  CurrentValue,
   Indicator,
   ValueExplanation,
 } from '@platform/ui-semantic-client/semantic-status';
@@ -25,7 +25,7 @@ type SyncSummary =
   | 'neverSynced'
   | 'connecting'
   | 'syncing'
-  | 'upToDate';
+  | 'connected';
 
 const SYNC_SUMMARIES: readonly SyncSummary[] = [
   'problem',
@@ -34,23 +34,21 @@ const SYNC_SUMMARIES: readonly SyncSummary[] = [
   'neverSynced',
   'connecting',
   'syncing',
-  'upToDate',
+  'connected',
 ];
 
-function lastErrorOf(status: SyncEngineStatus): string | null {
-  return status.lastError !== null && status.lastError.length > 0
-    ? status.lastError
-    : null;
+function hasSyncError(status: SyncEngineStatus): boolean {
+  return status.lastError !== null && status.lastError.length > 0;
 }
 
 function summaryOf(status: SyncEngineStatus): SyncSummary {
-  if (lastErrorOf(status) !== null) return 'problem';
+  if (hasSyncError(status)) return 'problem';
   if (!status.online) return 'deviceOffline';
   if (status.connection === 'disconnected')
     return status.hasEverSynced ? 'notSyncing' : 'neverSynced';
   if (status.connection === 'connecting') return 'connecting';
   return status.connection === 'connected' && status.hasSynced
-    ? 'upToDate'
+    ? 'connected'
     : 'syncing';
 }
 
@@ -64,7 +62,7 @@ function stalled(summary: SyncSummary): boolean {
 
 function dotOf(summary: SyncSummary): Availability {
   if (summary === 'problem') return 'warning';
-  if (summary === 'upToDate') return 'online';
+  if (summary === 'connected') return 'online';
   if (summary === 'connecting' || summary === 'syncing') return 'pending';
   return 'offline';
 }
@@ -78,7 +76,7 @@ function useSummaryTitle(): (summary: SyncSummary) => string {
     if (summary === 'neverSynced') return t`Not synced yet`;
     if (summary === 'connecting') return t`Connecting…`;
     if (summary === 'syncing') return t`Syncing…`;
-    return t`Up to date`;
+    return t`Connected`;
   };
 }
 
@@ -86,20 +84,20 @@ function useSummaryExplanation(): (summary: SyncSummary) => string {
   const { t } = useLingui();
   return (summary) => {
     if (summary === 'problem')
-      return t`Your changes are kept on this device. The app keeps trying on its own.`;
+      return t`Pending changes stay on this device. The app will try again.`;
     if (summary === 'deviceOffline')
-      return t`Your changes are kept on this device and sync when you reconnect.`;
+      return t`Pending changes stay on this device until you reconnect.`;
     if (summary === 'notSyncing' || summary === 'neverSynced')
-      return t`Your changes are kept on this device and sync when the connection returns.`;
-    if (summary === 'connecting') return t`Getting ready to sync your changes.`;
-    if (summary === 'syncing')
-      return t`Sending your changes and getting the latest.`;
-    return t`Your changes are saved and shared as you make them.`;
+      return t`Pending changes stay on this device until sync resumes.`;
+    if (summary === 'connecting') return t`Getting ready to sync.`;
+    if (summary === 'syncing') return t`Sending and receiving updates.`;
+    return t`This device syncs automatically.`;
   };
 }
 
 function SummarySection(props: {
   readonly status: SyncEngineStatus;
+  readonly refusedCount: number;
 }): JSX.Element {
   const { t } = useLingui();
   const title = useSummaryTitle();
@@ -113,20 +111,37 @@ function SummarySection(props: {
         topic="synchronize"
         title={title(summary())}
         description={
-          <ValueExplanation
-            possibilities={SYNC_SUMMARIES}
-            current={summary()}
-            describe={explanation}
+          props.refusedCount > 0 ? (
+            <Plural
+              value={props.refusedCount}
+              one="# change wasn’t saved. See the notice for next steps."
+              other="# changes weren’t saved. See the notices for next steps."
+            />
+          ) : (
+            <ValueExplanation
+              possibilities={SYNC_SUMMARIES}
+              current={summary()}
+              describe={explanation}
+            />
+          )
+        }
+        control={
+          <Indicator
+            subject="connection"
+            state={props.refusedCount > 0 ? 'warning' : dotOf(summary())}
           />
         }
-        control={<Indicator subject="connection" state={dotOf(summary())} />}
         dataSet={{ testid: 'sync-summary' }}
       />
       <Entry
         behavior="read"
         title={t`Last synced`}
-        value={lastSynced(props.status.lastSyncedAtMs)}
-        valueKind="timestamp"
+        control={
+          <CurrentValue
+            purpose="detail"
+            value={lastSynced(props.status.lastSyncedAtMs)}
+          />
+        }
       />
     </Collection>
   );
@@ -150,34 +165,47 @@ function DetailsSection(props: {
   const { t } = useLingui();
   const connectionLabel = useConnectionLabel();
   const yesNo = (v: boolean): string => (v ? t`Yes` : t`No`);
-  const lastError = (): string | null => lastErrorOf(props.status);
   return (
     <Collection scope="topic" title={<Trans>Details</Trans>}>
       <Entry
         behavior="read"
         title={t`Server connection`}
-        value={connectionLabel(props.status.connection)}
+        control={
+          <CurrentValue
+            purpose="status"
+            value={connectionLabel(props.status.connection)}
+          />
+        }
       />
       <Entry
         behavior="read"
         title={t`Device online`}
-        value={yesNo(props.status.online)}
+        control={
+          <CurrentValue purpose="status" value={yesNo(props.status.online)} />
+        }
         dataSet={{ testid: 'sync-online' }}
       />
       <Entry
         behavior="read"
         title={t`Synced since opening`}
-        value={yesNo(props.status.hasSynced)}
+        control={
+          <CurrentValue
+            purpose="status"
+            value={yesNo(props.status.hasSynced)}
+          />
+        }
         dataSet={{ testid: 'sync-has-synced' }}
       />
       <Entry
         behavior="read"
-        title={t`Last error`}
-        value={lastError() === null ? t`None` : undefined}
-        description={
-          lastError() === null ? undefined : (
-            <Phrase purpose="cause">{lastError()}</Phrase>
-          )
+        title={t`Last sync error`}
+        control={
+          <CurrentValue
+            purpose="detail"
+            value={
+              hasSyncError(props.status) ? t`Sync couldn’t finish` : t`None`
+            }
+          />
         }
         dataSet={{ testid: 'sync-last-error' }}
       />
@@ -187,15 +215,12 @@ function DetailsSection(props: {
 
 export type SyncScreenViewProps = {
   readonly status: SyncEngineStatus;
+  readonly refusedCount?: number;
   readonly refusedChanges?: JSX.Element;
   readonly onRetry: () => void;
 };
 
-/**
- * Presentational Sync screen: whether the person's changes are saved, in
- * words, with the one action that asks again; the engine's own state sits
- * beneath for whoever is helping them.
- */
+/** A successful sync can still include changes the server refused. */
 export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
   const { t } = useLingui();
   return (
@@ -212,7 +237,10 @@ export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
         { name: <Trans>Sync</Trans> },
       ]}
     >
-      <SummarySection status={props.status} />
+      <SummarySection
+        status={props.status}
+        refusedCount={props.refusedCount ?? 0}
+      />
       <CollectionContext>
         <Section purpose="commands">
           <Action

@@ -3,6 +3,7 @@ import {
   type ClipboardCopy,
   CopyToClipboardField,
 } from '@platform/ui-client/copy-to-clipboard-field';
+import { createFocusTarget } from '@platform/ui-client/focus';
 import { FormField } from '@platform/ui-client/form-field';
 import { MailIcon, SearchIcon } from '@platform/ui-client/icons';
 import { useScreenActive } from '@platform/ui-client/screen-focus';
@@ -10,7 +11,15 @@ import { Text } from '@platform/ui-client/text';
 import { TextInput } from '@platform/ui-client/text-input';
 import { Textarea } from '@platform/ui-client/textarea';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Match, Show, Switch } from 'solid-js';
+import {
+  createMemo,
+  For,
+  Match,
+  onSettled,
+  Show,
+  Switch,
+  untrack,
+} from 'solid-js';
 import {
   type FieldMeaning,
   fieldPlan,
@@ -40,7 +49,8 @@ export type FieldProps = FieldValue &
     errorTestId?: string | undefined;
     error?: LocalizedString | undefined;
     help?: LocalizedString | undefined;
-    initial?: boolean;
+    /** Use 'step' when the field replaces a previous step in an open dialog. */
+    initial?: boolean | 'step';
     onSubmit?: () => void;
     onCommit?: () => void;
     onLeave?: () => void;
@@ -77,9 +87,19 @@ function fieldAutocapitalize(
   return meaning === 'proper-name' ? 'words' : undefined;
 }
 
+function stepFocus(props: FieldProps, active: () => boolean) {
+  if (untrack(() => props.initial !== 'step')) return {};
+  const field = createFocusTarget();
+  onSettled(() => {
+    if (active()) field.focus({ preventScroll: true });
+  });
+  return { focusTarget: field.target };
+}
+
 /** Collect one named value. Its meaning determines keyboard, spelling and completion behavior. */
 export function Field(props: FieldProps): JSX.Element {
   const active = useScreenActive();
+  const target = stepFocus(props, active);
   const plan = () => fieldPlan(props.meaning);
   return (
     <TextInput
@@ -111,6 +131,7 @@ export function Field(props: FieldProps): JSX.Element {
       maxlength={props.limit}
       placeholder={props.placeholder}
       autofocus={props.initial && active()}
+      {...target}
       dataSet={props.dataSet}
     />
   );
@@ -194,10 +215,13 @@ export function Transfer(props: TransferProps): JSX.Element {
 }
 
 import { FormScreen } from '@platform/ui-client/form-screen';
+
+export { FormFeedback } from '@platform/ui-client/form-screen';
+
 import type { Ancestor } from './semantic-page';
 
 type EditProps = {
-  readonly subject: 'username' | 'portrait' | 'population';
+  readonly subject: 'username' | 'portrait' | 'profile-details' | 'population';
   readonly route: string;
   readonly trail: readonly Ancestor[];
   readonly save: {

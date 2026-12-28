@@ -1,9 +1,38 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { Status } from '@platform/ui-semantic-client/semantic-status';
+import {
+  Status,
+  Supplement,
+} from '@platform/ui-semantic-client/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { FramePlaySeat } from './game-frame-view-types';
+
+export function PrivateSetupReadiness(props: {
+  readonly testId: string;
+  readonly ready: boolean;
+}): JSX.Element {
+  return (
+    <Status
+      subject="participant"
+      dataSet={{ testid: props.testId }}
+      meaning={props.ready ? 'success' : 'neutral'}
+      label={
+        props.ready ? (
+          <Trans>Ready</Trans>
+        ) : (
+          <>
+            <Trans>Setup</Trans>
+            <Supplement purpose="description">
+              {' — '}
+              <Trans>Getting ready</Trans>
+            </Supplement>
+          </>
+        )
+      }
+    />
+  );
+}
 
 /**
  * The seat's public facts as tags: the game's own facts first, which stand
@@ -26,7 +55,13 @@ export function PlaySeatTags(props: {
           dataSet={{ testid: `game-session-${props.seat.side}-stand-in` }}
         />
       </Show>
-      <Show when={props.seat.committed}>
+      <Show when={props.seat.privateSetup}>
+        <PrivateSetupReadiness
+          testId={`game-session-${props.seat.side}-${props.seat.committed ? 'committed' : 'setup'}`}
+          ready={props.seat.committed}
+        />
+      </Show>
+      <Show when={!props.seat.privateSetup && props.seat.committed}>
         <Status
           subject="seat-event"
           meaning="success"
@@ -34,7 +69,7 @@ export function PlaySeatTags(props: {
           dataSet={{ testid: `game-session-${props.seat.side}-committed` }}
         />
       </Show>
-      <Show when={props.seat.choosing}>
+      <Show when={!props.seat.privateSetup && props.seat.choosing}>
         <Status meaning="neutral" label={<Trans>Choosing</Trans>} />
       </Show>
     </>

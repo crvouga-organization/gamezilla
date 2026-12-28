@@ -46,7 +46,7 @@ const meta = {
   id: 'screens-app-space-game-choice',
   title: 'Screens/App/Space game choice',
   component: GamesMainMenu,
-  parameters: { liveAudio: true },
+  parameters: { liveAudio: true, appViewport: true },
   render: () => asGuest(),
 } satisfies Meta<typeof GamesMainMenu>;
 export default meta;

@@ -32,6 +32,7 @@ const ride = (page: Page) =>
   page.getByTestId('practice-board-arena').press('ArrowUp');
 const moves: Record<string, Move> = {
   quoridor: pawn,
+  'quoridor-four': pawn,
   'quoridor-hill': pawn,
   'connect-four': tap('practice-board-column-4'),
   chess: async (page) => {
@@ -57,6 +58,25 @@ const moves: Record<string, Move> = {
   'word-tiles-3': openingWord,
   'word-tiles-4': openingWord,
 };
+
+test('storybook integration: Word Tiles lesson actions fit in short landscape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 600, height: 360 });
+  await page.goto(
+    '/iframe.html?id=screens-game-home-how-to-play--game-9-first-lesson&viewMode=story'
+  );
+  await expect(page.getByTestId('practice-prompt')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByTestId('word-tiles-puzzle-submit')).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(page.getByRole('button', { name: /Recall/ })).toBeInViewport({
+    ratio: 1,
+  });
+  await openingWord(page);
+  await expect(page.getByTestId('practice-next')).toBeEnabled();
+});
 
 for (const [id, move] of Object.entries(moves)) {
   test(`storybook integration: guided practice in ${id}`, async ({

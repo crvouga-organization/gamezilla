@@ -67,7 +67,8 @@
     display: none;
   }
 
-  :is(.panelItem, .tabRow) > .clickable:focus-visible {
+  :is(.panelItem, .tabRow) > .clickable:focus-visible,
+  [data-component="ScreenBreadcrumbPills"] .clickable:focus-visible {
     outline-offset: calc(-1 * var(--ui-ring-edge));
   }
 
@@ -316,7 +317,7 @@
     outline: none;
   }
 
-  .clickable:disabled {
+  .clickable:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
   }
 
@@ -354,12 +355,12 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .clickableTint:not(:disabled):hover::after {
+    .clickableTint:not(:disabled, [aria-disabled="true"]):hover::after {
       background: var(--ui-color-interactive-hover);
     }
   }
 
-  .clickableTint:not(:disabled):active::after,
+  .clickableTint:not(:disabled, [aria-disabled="true"]):active::after,
   .clickableTint[data-pressed="true"]::after,
   .clickableTint[aria-busy="true"]::after {
     background: var(--ui-color-interactive-press);
@@ -374,7 +375,7 @@
     transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
   }
 
-  .clickableOpacity:not(:disabled):active {
+  .clickableOpacity:not(:disabled, [aria-disabled="true"]):active {
     opacity: var(--ui-opacity-pressed);
   }
 

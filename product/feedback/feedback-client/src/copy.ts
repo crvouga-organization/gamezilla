@@ -18,6 +18,7 @@ export type BugReportNotice =
   | 'later'
   | 'limit'
   | 'failed'
+  | 'screenshot-refresh-failed'
   | 'too-many'
   | 'too-many-attachments'
   | 'too-large'
@@ -32,6 +33,8 @@ const NOTICE: Record<BugReportNotice, string> = {
     'You have reached today’s feedback limit. Your feedback is kept and will be sent tomorrow.',
   failed:
     'Your feedback could not be sent. Try again, or remove a screenshot or attachment first.',
+  'screenshot-refresh-failed':
+    'We couldn’t update the screenshot after the pins changed, so we removed it. Use Snap to take a new one or send without it.',
   'too-many': `Feedback carries at most ${MAX_SCREENSHOTS} screenshots. Remove one to add another.`,
   'too-many-attachments': `Feedback carries at most ${MAX_ATTACHMENTS} attachments. Remove one to add another.`,
   'too-large': `That picture is too large. Pictures can be up to ${MAX_SCREENSHOT_MB} MB. Choose a smaller one.`,

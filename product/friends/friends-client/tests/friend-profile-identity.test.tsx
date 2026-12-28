@@ -1,14 +1,214 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { MutationStatus } from '@platform/sync-engine-client/mutation-status';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { FriendProfileHeader } from '@product/friends-client/friend-profile-header';
+import { FriendUserPlaceholder } from '@product/friends-client/friend-user-screen-content';
+import { FriendUserScreenView } from '@product/friends-client/friend-user-screen-view';
+import { useFriendRequestFeedback } from '@product/friends-client/use-friend-request-feedback';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { markWritten } from '@product/moderation-shared/user-written';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+import { fakeRowEngine } from './fake-sync-engine';
 
 afterEach(cleanup);
+
+const router = {
+  push: () => undefined,
+  replace: () => undefined,
+  back: () => undefined,
+  canGoBack: () => false,
+};
+
+test('loading a friend names the profile before their identity is available', () => {
+  renderWithI18n(() => (
+    <TaskContext
+      scope="content"
+      viewport={{ width: 390, height: 844 }}
+      destination={router}
+    >
+      <FriendUserPlaceholder presence="loading" onRetry={() => undefined} />
+    </TaskContext>
+  ));
+  expect(screen.getByText('Loading profile…')).toBeVisible();
+});
+
+const MORGAN = '5a1e0000-0000-4000-8000-000000000003';
+
+function requestEngine() {
+  const [delivery, setDelivery] = createSignal<MutationStatus | null>();
+  const [latest, setLatest] = createSignal<MutationStatus>('confirmed');
+  const [online, setOnline] = createSignal(false);
+  const engine = fakeRowEngine(
+    () => {
+      throw new Error('Unexpected row read');
+    },
+    {
+      status: {
+        getSnapshot: () => ({ ...INITIAL_SYNC_STATUS, online: online() }),
+        subscribe: () => () => undefined,
+      },
+      mutationFeedback: (name, scope) => {
+        expect(name).toBe('sendFriendRequest');
+        const request = scope?.['requestId'];
+        expect(scope).toEqual(
+          request ? { requestId: request } : { toUserId: MORGAN }
+        );
+        const read = () => (request === 'current' ? delivery() : latest());
+        return {
+          getHydrated: () => read() !== undefined,
+          getSnapshot: () => {
+            const status = read();
+            if (!status) return [];
+            return [
+              {
+                mutationId: 'send',
+                status,
+                rejectionId: status === 'rejected' ? 'refusal' : null,
+                code: status === 'rejected' ? 'FRIENDS_BLOCKED' : null,
+                message: null,
+              },
+            ];
+          },
+          subscribe: () => () => undefined,
+        };
+      },
+    }
+  );
+  return { engine, setDelivery, setLatest, setOnline };
+}
+
+function renderOutgoingRequest() {
+  const harness = createHarnessClock();
+  const fixture = requestEngine();
+  const [requestId, setRequestId] = createSignal<string | null>('current');
+  const done = () => Promise.resolve();
+  const cancelRequest = mock(done);
+  const noop = () => undefined;
+  function Profile() {
+    const outcome = useFriendRequestFeedback({
+      userId: () => MORGAN,
+      outgoingRequestId: requestId,
+    });
+    return (
+      <FriendUserScreenView
+        presence="shown"
+        profile={{
+          userId: MORGAN,
+          username: markWritten('username', 'morgan'),
+          avatarConfig: null,
+        }}
+        requestOutcome={outcome()}
+        status={requestId() ? 'pending_outgoing' : 'none'}
+        actions={{
+          addFriend: done,
+          confirmRequest: done,
+          deleteRequest: done,
+          cancelRequest,
+          unblock: done,
+        }}
+        addFailureCode={null}
+        confirming={null}
+        onChanged={noop}
+        onRetry={noop}
+        onRequestRemove={noop}
+        onRequestBlock={noop}
+        onRequestReport={noop}
+        onCancelConfirm={noop}
+        onRemove={done}
+        onBlock={done}
+        onReport={done}
+      />
+    );
+  }
+  renderWithI18n(() => (
+    <ClockProvider clock={harness.clock} timers={harness.timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <SyncEngineProvider value={fixture.engine}>
+            <Profile />
+          </SyncEngineProvider>
+        </ModerationProvider>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  return { ...fixture, setRequestId, cancelRequest };
+}
+
+test('a profile keeps Cancel available and only says Request sent after sharing', () => {
+  const { setDelivery, setOnline, cancelRequest } = renderOutgoingRequest();
+  const cancel = screen.getByRole('button', { name: 'Cancel request' });
+  expect(cancel).toBeEnabled();
+  expect(screen.getByText('Request pending')).toBeVisible();
+  expect(screen.queryByText('Request sent')).toBeNull();
+  setDelivery(null);
+  flush();
+  expect(screen.getByText('Request pending')).toBeVisible();
+  expect(screen.queryByText('Request sent')).toBeNull();
+  setDelivery('pending');
+  flush();
+  expect(screen.getByTestId(Handles.friendRequestPending)).toHaveTextContent(
+    'Your friend request will be shared when the connection returns.'
+  );
+  expect(screen.queryByText('Request sent')).toBeNull();
+  setOnline(true);
+  flush();
+  expect(screen.getByTestId(Handles.friendRequestPending)).toHaveTextContent(
+    'Sharing your friend request…'
+  );
+  expect(screen.queryByText('Request sent')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Cancel request' })).toBe(cancel);
+  setDelivery('confirmed');
+  flush();
+  expect(screen.queryByTestId(Handles.friendRequestPending)).toBeNull();
+  expect(screen.getByText('Request sent')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Cancel request' })).toBe(cancel);
+  cancel.click();
+  expect(cancelRequest).toHaveBeenCalledTimes(1);
+});
+
+test('a retained refusal suppresses sent and remains visible by person after rollback', () => {
+  const { setDelivery, setLatest, setRequestId } = renderOutgoingRequest();
+  setDelivery('rejected');
+  flush();
+  const refusal = () => screen.getByTestId(Handles.friendRequestRefusal);
+  expect(refusal()).toHaveTextContent('Friend request not sent.');
+  expect(screen.queryByText('Request sent')).toBeNull();
+  expect(screen.queryByText('Request pending')).toBeNull();
+  setLatest('rejected');
+  setRequestId(null);
+  setDelivery(null);
+  flush();
+  expect(refusal()).toHaveTextContent('the person is unavailable');
+  expect(screen.queryByRole('button', { name: 'Cancel request' })).toBeNull();
+  expect(screen.queryByText('Request sent')).toBeNull();
+  setLatest('confirmed');
+  flush();
+  expect(screen.queryByTestId(Handles.friendRequestRefusal)).toBeNull();
+  expect(screen.queryByText('Request sent')).toBeNull();
+});
+
+test('a new outgoing request does not inherit an older confirmation or refusal', () => {
+  const { setRequestId, setLatest } = renderOutgoingRequest();
+  setRequestId('older');
+  flush();
+  expect(screen.getByText('Request sent')).toBeVisible();
+  setRequestId('current');
+  flush();
+  expect(screen.getByText('Request pending')).toBeVisible();
+  setLatest('rejected');
+  flush();
+  expect(screen.queryByTestId(Handles.friendRequestRefusal)).toBeNull();
+  expect(screen.queryByText('Request sent')).toBeNull();
+});
 
 test('the primary profile identity exposes the complete valid 32-character username', () => {
   // regression: friend-profile-valid-username-clipped

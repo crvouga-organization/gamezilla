@@ -67,11 +67,12 @@ function AccountDangerZone(props: {
       summary={<Trans>Removes your account for good; you confirm first</Trans>}
     >
       <Entry
-        behavior="perform"
+        behavior="visit"
         title={t`Delete account`}
         topic="deleteAccount"
         consequence="destructive"
-        run={() => props.onOpenDeletion()}
+        href="/profile/privacy"
+        navigate={props.onOpenDeletion}
         dataSet={{ testid: 'account-delete' }}
       />
     </Collection>
@@ -91,19 +92,28 @@ function AccountSecuritySection(props: AccountSecurityProps): JSX.Element {
       title={<Trans>Security</Trans>}
       summary={<Trans>Your devices and signing out</Trans>}
     >
-      <Entry
-        behavior="open"
-        title={t`Devices`}
-        description={
-          props.signedIn
-            ? t`Where this account is signed in`
-            : t`Sign in to see where your account is signed in`
+      <Show
+        when={props.signedIn}
+        fallback={
+          <Entry
+            behavior="open"
+            title={t`Devices`}
+            description={t`Sign in to see where your account is signed in`}
+            topic="devices"
+            run={props.onOpenDevices}
+            dataSet={{ testid: Handles.accountDevices }}
+          />
         }
-        topic="devices"
-        run={() => props.onOpenDevices()}
-        dataSet={{ testid: Handles.accountDevices }}
-      />
-      <Show when={props.signedIn}>
+      >
+        <Entry
+          behavior="visit"
+          title={t`Devices`}
+          description={t`Where this account is signed in`}
+          topic="devices"
+          href="/more/account/devices"
+          navigate={props.onOpenDevices}
+          dataSet={{ testid: Handles.accountDevices }}
+        />
         <SignOutRow onOpen={props.onSignOut} />
         <SignOutEverywhereRow onOpen={props.onSignOutEverywhere} />
       </Show>
@@ -141,11 +151,12 @@ function AccountDataSection(props: {
       }
     >
       <Entry
-        behavior="open"
+        behavior="visit"
         title={t`Export your data`}
         description={t`Download a personal-data export`}
         topic="exportData"
-        run={() => props.onOpenPrivacy()}
+        href="/profile/privacy"
+        navigate={props.onOpenPrivacy}
         dataSet={{ testid: 'account-privacy' }}
       />
     </Collection>

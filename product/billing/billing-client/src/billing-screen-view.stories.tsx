@@ -129,6 +129,21 @@ export const PaymentUnconfirmed: Story = {
   args: { view: view({ checkoutReturnedAtMs: NOW - 10 * 60_000 }) },
 };
 
+/** A lost connection keeps the payment warning visible until the person can check again. */
+export const PaymentUnconfirmedOffline: Story = {
+  args: {
+    view: view({ online: false, checkoutReturnedAtMs: NOW - 10 * 60_000 }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId(Handles.billingNotice)
+    ).toHaveTextContent('Reconnect to check before paying again');
+    await expect(canvas.queryByTestId(Handles.billingCheckAgain)).toBeNull();
+    await expect(canvas.getByTestId(Handles.billingSubscribe)).toBeDisabled();
+  },
+};
+
 /** On a free trial: the days left and its end date. */
 export const Trialing: Story = { args: { view: member('trialing') } };
 
@@ -466,6 +481,20 @@ export const BillingPortalUnavailable: Story = {
     await expect(
       await within(canvasElement.ownerDocument.body).findByTestId('toast')
     ).toHaveTextContent('Nothing was charged');
+  },
+};
+
+/** A store purchase must wait for the device's price quote. */
+export const StorePricesLoading: Story = {
+  args: { storePricesLoading: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId(Handles.billingSubscribe)
+    ).toBeDisabled();
+    await expect(
+      canvas.queryByTestId(Handles.billingSubscribeTerms)
+    ).toBeNull();
   },
 };
 

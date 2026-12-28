@@ -16,11 +16,12 @@ export type PublicationStep = 'puzzles' | 'playtest' | 'validate' | 'publish';
 
 export type FixPlace = 'details' | 'board' | 'copies';
 
-export type PackGap = 'empty' | 'unreadable';
+export type PackGap = 'empty' | 'unreadable' | 'withdrawn';
 
 const GAP_PLACE: Readonly<Record<PackGap, FixPlace>> = {
   empty: 'board',
   unreadable: 'copies',
+  withdrawn: 'board',
 };
 
 export type PublicationActionPlace = 'lead' | 'done' | 'locked';
@@ -31,7 +32,7 @@ export type PublicationStepsProps = {
   readonly proven: boolean;
   /** A pack's puzzles that are still drafts, by title. */
   readonly waitingOn: readonly string[];
-  /** Why a pack has nothing to check yet: no puzzle in it, or it does not open. */
+  /** An issue to resolve in the pack before checking it. */
   readonly packGap?: PackGap | null | undefined;
   readonly next: PublicationStep;
   readonly progress:
@@ -115,6 +116,8 @@ function usePuzzlesLine(
       return t`Next: put at least one puzzle in the pack.`;
     if (publication.packGap === 'unreadable')
       return t`Next: go back to a copy of this pack that opens.`;
+    if (publication.packGap === 'withdrawn')
+      return t`A puzzle was withdrawn. Remove it from the pack or wait for it to be published again.`;
     return count === 1
       ? t`1 puzzle is still a draft. Publish it, then the pack.`
       : t`${count} puzzles are still drafts. Publish them, then the pack.`;
@@ -134,7 +137,8 @@ function NextLine(props: {
       return t`Next: finish a playtest to show the puzzle can be solved.`;
     if (
       props.publication.next === 'publish' &&
-      props.publication.refused === true
+      (props.publication.refused === true ||
+        props.publication.publishNote !== undefined)
     )
       return '';
     if (props.publication.next === 'publish')
@@ -185,6 +189,7 @@ function publishState(
   next: PublicationStep
 ): MilestoneTask['state'] {
   if (props.progress?.complete) return 'done';
+  if (props.publishNote !== undefined) return 'upcoming';
   if (next === 'publish' && props.refused === true && fixLead(props) !== null)
     return 'upcoming';
   return stateOf('publish', next);
@@ -280,6 +285,7 @@ function useTrackActions(
       if (
         step === 'validate' &&
         props.validation === 'valid' &&
+        next() !== 'puzzles' &&
         next() !== step
       )
         return 'done';
@@ -370,7 +376,7 @@ function validateStep(
   actions: TrackActions,
   labels: StepLabels
 ): MilestoneTask {
-  const valid = props.validation === 'valid';
+  const valid = props.validation === 'valid' && next !== 'puzzles';
   return {
     key: 'validate',
     label: labels.validate,
@@ -428,6 +434,7 @@ export function PublicationSteps(props: PublicationStepsProps): JSX.Element {
   const actions = useTrackActions(props, next);
   const labels: StepLabels = {
     get puzzles() {
+      if (props.packGap === 'withdrawn') return t`Review puzzles`;
       return props.packGap === 'empty' ? t`Add puzzles` : t`Publish puzzles`;
     },
     get playtest() {

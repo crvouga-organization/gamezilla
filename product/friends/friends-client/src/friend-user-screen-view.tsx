@@ -40,7 +40,7 @@ export type FriendUserScreenViewProps = {
   /** The person as this device knows them (username empty until synced). */
   readonly profile: FriendProfile;
   readonly status: FriendshipStatus;
-  /** The last friend request to them, while shared or after it was refused. */
+  /** Delivery of the current request or the refusal that outlived its local row. */
   readonly requestOutcome: FriendRequestOutcome | null;
   /** The friend pills' mutations, bound to this person. */
   readonly actions: FriendActionMutations;
@@ -122,6 +122,7 @@ function FriendUserActionsRow(props: {
   readonly relationship: Pick<
     FriendUserScreenViewProps,
     | 'status'
+    | 'requestOutcome'
     | 'liveAction'
     | 'profile'
     | 'actions'
@@ -139,6 +140,7 @@ function FriendUserActionsRow(props: {
           <FriendUserIdentityActions
             profile={props.relationship.profile}
             status={props.relationship.status}
+            delivery={props.relationship.requestOutcome?.status}
             mutations={props.relationship.actions}
             addFailureCode={props.relationship.addFailureCode}
             onChanged={() => props.relationship.onChanged()}

@@ -8,19 +8,18 @@ import type { JSX } from '@solidjs/web';
  * this inbox item aside; it stays in the archived inbox). One small
  * ellipsis in the same place on every card, so the card's own answers
  * (Join, Decline, Open) are the only controls that call for attention.
- * The menu is named "More" for assistive technology; Archive keeps the
- * card's archive test id.
  */
 export function InboxCardMenu(props: {
   /** The card's test id; the trigger and Archive are addressed from it. */
   readonly cardTestId: string;
+  readonly target: string | undefined;
   readonly onArchive: () => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <Options
       scope="entry"
-      name={t`More`}
+      name={props.target ? t`More for ${props.target}` : t`More`}
       actions={[
         {
           task: 'archive',

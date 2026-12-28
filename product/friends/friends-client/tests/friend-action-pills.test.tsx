@@ -30,6 +30,7 @@ function renderPills(status: FriendshipStatus, compact: boolean): void {
           }}
           addFailureCode={() => null}
           username={USERNAME}
+          displayName="@jordy"
           compact={compact}
         />
       </TaskContext>
@@ -44,12 +45,14 @@ test('a row with a request out ends in Cancel request, the same pill as Add frie
   expect(cancel.textContent).toContain('Cancel request');
   expect(cancel.getAttribute('data-size')).toBe('sm');
   expect(cancel.getAttribute('data-face')).toBe('neutral-outline');
+  expect(cancel).toHaveAccessibleName('Cancel request to @jordy');
   expect(screen.getAllByRole('button')).toHaveLength(1);
 });
 
-test('on a profile a request that is out says Request sent over Cancel request', () => {
+test('on a profile an unconfirmed request says Request pending over Cancel request', () => {
   renderPills('pending_outgoing', false);
-  expect(screen.getByText('Request sent')).toBeTruthy();
+  expect(screen.getByText('Request pending')).toBeTruthy();
+  expect(screen.queryByText('Request sent')).toBeNull();
   const cancel = screen.getByTestId(Handles.friendCancel(USERNAME));
   expect(cancel.textContent).toContain('Cancel request');
 });
@@ -60,6 +63,7 @@ test('a row ends in the small secondary pill for its main action', () => {
   expect(add.textContent).toContain('Add friend');
   expect(add.getAttribute('data-size')).toBe('sm');
   expect(add.getAttribute('data-face')).toBe('neutral-outline');
+  expect(add).toHaveAccessibleName('Add friend (@jordy)');
 });
 
 test('on a profile the main action keeps its full-size solid pill', () => {
@@ -67,4 +71,16 @@ test('on a profile the main action keeps its full-size solid pill', () => {
   const add = screen.getByTestId(Handles.friendAdd(USERNAME));
   expect(add.getAttribute('data-size')).toBe('md');
   expect(add.getAttribute('data-face')).toBe('primary');
+  expect(add).toHaveAccessibleName('Add friend');
+});
+
+test('request answers in a list identify the person just as the inbox does', () => {
+  renderPills('pending_incoming', true);
+  for (const answer of ['Accept', 'Decline']) {
+    expect(
+      screen.getByRole('button', {
+        name: `${answer} friend request from @jordy`,
+      })
+    ).toHaveTextContent(answer);
+  }
 });

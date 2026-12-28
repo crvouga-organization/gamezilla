@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -14,6 +14,7 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { ActiveSpaces } from '@product/spaces-client/active-spaces';
 import { MiniplayerSpaceSummary } from '@product/spaces-client/miniplayer-space-summary';
 import type { SpaceJoinConnection } from '@product/spaces-client/space-join-screen-view';
 import { SpaceJoinScreenView } from '@product/spaces-client/space-join-screen-view';
@@ -25,8 +26,9 @@ import {
 import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
 import { SpacesList } from '@product/spaces-client/spaces-list';
 import { useSpaceCardData } from '@product/spaces-client/use-space-card-data';
+import { useSpaceDisplayTitle } from '@product/spaces-client/use-space-display-title';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, flush } from 'solid-js';
 import { openSpaceRoom } from './open-space-room';
@@ -43,6 +45,8 @@ const HOST = '5a1e0000-0000-4000-8000-000000000001';
 const FRIEND = '5a1e0000-0000-4000-8000-000000000002';
 const VISITOR = '5a1e0000-0000-4000-8000-000000000003';
 const SPACE = '5bace000-0000-4000-8000-000000000001';
+const OTHER_SPACE = '5bace000-0000-4000-8000-000000000002';
+const MASKED_SPACE = '5bace000-0000-4000-8000-000000000003';
 const NAMES: Readonly<Record<string, string>> = {
   [HOST]: 'jordan_plays',
   [FRIEND]: 'robin_42',
@@ -90,11 +94,16 @@ function roomWith(args: {
 function localRows(query: Sql<unknown>): readonly Record<string, unknown>[] {
   if (/FROM spaces AS s\s+INNER JOIN profile/.test(query.sql))
     return [{ username: NAMES[HOST] }];
-  if (/FROM spaces\b/.test(query.sql))
+  if (/FROM spaces\b/.test(query.sql)) {
+    const id =
+      [SPACE, OTHER_SPACE, MASKED_SPACE].find((value) =>
+        query.values.includes(value)
+      ) ?? SPACE;
     return [
       {
-        id: SPACE,
-        title: 'Friday game night',
+        id,
+        title:
+          id === MASKED_SPACE ? 'free coins at spam.gg' : 'Friday game night',
         host_id: null,
         created_at: '2026-11-29T12:00:00.000Z',
         ended_at: null,
@@ -105,6 +114,7 @@ function localRows(query: Sql<unknown>): readonly Record<string, unknown>[] {
         is_member: 1,
       },
     ];
+  }
   if (/FROM profile\b/.test(query.sql)) {
     const id = query.values.find((value) => typeof value === 'string');
     const username = typeof id === 'string' ? NAMES[id] : undefined;
@@ -167,7 +177,6 @@ async function onDevice(
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext
-        scope="content"
         viewport={{ width: 390, height: 844 }}
         destination={{
           push: () => undefined,
@@ -199,6 +208,11 @@ async function onDevice(
 function LobbyCard(): JSX.Element {
   const space = useSpaceCardData(() => SPACE);
   return <SpacesList spaces={[space()]} onOpenSpace={() => undefined} />;
+}
+
+function Summary(): JSX.Element {
+  const title = useSpaceDisplayTitle(SPACE);
+  return <MiniplayerSpaceSummary spaceId={SPACE} title={title()} />;
 }
 
 function JoinScreen(props: {
@@ -249,6 +263,43 @@ function saysAboutPeople(container: HTMLElement): string[] {
   ].filter((phrase) => text.includes(phrase));
 }
 
+test.each([
+  { viewer: FRIEND, verb: 'Leave' },
+  { viewer: HOST, verb: 'Stop' },
+])(
+  '$verb uses the displayed title and distinguishes matching live spaces',
+  async ({ viewer, verb }) => {
+    const leave = mock((_id: string) => undefined);
+    const stop = mock((_id: string) => undefined);
+    await onDevice(viewer, null, () => (
+      <ActiveSpaces
+        spaceIds={[SPACE, OTHER_SPACE, MASKED_SPACE]}
+        requestLeaveSpace={leave}
+        requestStopSpace={stop}
+      />
+    ));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show your 3 live spaces' })
+    );
+    flush();
+    const first = await screen.findByRole('button', {
+      name: `${verb} Friday game night (1 of 2)`,
+    });
+    const second = screen.getByRole('button', {
+      name: `${verb} Friday game night (2 of 2)`,
+    });
+    expect(first.textContent).toBe(verb);
+    expect(second.textContent).toBe(verb);
+    expect(
+      screen.getByRole('button', { name: `${verb} jordan_plays’s space` })
+        .textContent
+    ).toBe(verb);
+    fireEvent.click(second);
+    expect(leave.mock.calls).toEqual(viewer === FRIEND ? [[OTHER_SPACE]] : []);
+    expect(stop.mock.calls).toEqual(viewer === HOST ? [[OTHER_SPACE]] : []);
+  }
+);
+
 // regression: space-presence-copy-disagrees
 test('a host in the lobby sees the guest who is in their space, on the card and in the miniplayer', async () => {
   const room = await roomWith({
@@ -260,9 +311,7 @@ test('a host in the lobby sees the guest who is in their space, on the card and 
   expect(saysAboutPeople(card)).toEqual([]);
   expect(faces(card)).toBe(1);
   cleanup();
-  const miniplayer = await onDevice(HOST, room, () => (
-    <MiniplayerSpaceSummary spaceId={SPACE} />
-  ));
+  const miniplayer = await onDevice(HOST, room, Summary);
   expect(miniplayer.textContent).toContain('2 people here');
 });
 
@@ -273,9 +322,7 @@ test('once the guest steps out, the card and the miniplayer both say only the ho
   expect(saysAboutPeople(card)).toEqual(['No one else here']);
   expect(faces(card)).toBe(0);
   cleanup();
-  const miniplayer = await onDevice(HOST, room, () => (
-    <MiniplayerSpaceSummary spaceId={SPACE} />
-  ));
+  const miniplayer = await onDevice(HOST, room, Summary);
   expect(miniplayer.textContent).toContain('1 person here');
 });
 
@@ -285,10 +332,13 @@ test('a friend who stepped out of a space they joined is never told nobody is in
   expect(card.textContent).toContain('Hosted by jordan_plays');
   expect(saysAboutPeople(card)).toEqual([]);
   cleanup();
-  const miniplayer = await onDevice(FRIEND, null, () => (
-    <MiniplayerSpaceSummary spaceId={SPACE} />
-  ));
-  expect(miniplayer.textContent).toContain('jordan_plays');
+  const miniplayer = await onDevice(FRIEND, null, Summary);
+  expect(miniplayer.textContent).toContain('Hosted by jordan_plays');
+  const byline = Array.from(miniplayer.querySelectorAll('p')).find((el) =>
+    el.textContent?.includes('Hosted by jordan_plays')
+  );
+  expect(byline).toBeDefined();
+  expect(byline?.className).not.toMatch(/truncate|line-clamp/);
   expect(saysAboutPeople(miniplayer)).toEqual([]);
 });
 

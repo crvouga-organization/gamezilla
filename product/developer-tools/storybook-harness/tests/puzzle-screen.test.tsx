@@ -98,7 +98,7 @@ test('wide, the board takes everything the side panel leaves', () => {
     ),
     'utf8'
   );
-  expect(css).toMatch(
-    /grid-template-columns:\s*minmax\(0, 1fr\) clamp\([^;]*\);/
+  expect(css.replace(/\s+/g, '')).toContain(
+    'grid-template-columns:minmax(0,1fr)var(--game-side-width,clamp(16rem,32cqi,var(--ui-max-width-panel)));'
   );
 });

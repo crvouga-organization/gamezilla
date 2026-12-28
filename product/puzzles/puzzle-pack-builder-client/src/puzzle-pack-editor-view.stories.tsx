@@ -65,6 +65,7 @@ function renderInBuilder(
             onReturnToLibrary={args.onReturnToLibrary}
             count={args.count}
             candidates={args.candidates}
+            loadingCandidates={args.loadingCandidates === true}
             addDisabled={args.addDisabled}
             onAdd={args.onAdd}
             order={
@@ -134,7 +135,7 @@ export const LastPage: Story = { args: { candidates: ONE_CANDIDATE } };
  * do once it is in.
  */
 export const NextPageOnTheWay: Story = {
-  args: { candidates: ONE_CANDIDATE },
+  args: { candidates: ONE_CANDIDATE, loadingCandidates: true },
   render: (args) =>
     renderInBuilder(args, {
       loadMore: (
@@ -145,6 +146,14 @@ export const NextPageOnTheWay: Story = {
         />
       ),
     }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      await canvas.findByLabelText('Find a published puzzle'),
+      'hexagon'
+    );
+    await expect(canvas.queryByText('No matching puzzles.')).toBeNull();
+  },
 };
 
 const MANY_CANDIDATES = [
@@ -194,6 +203,40 @@ export const NoMatch: Story = {
       'hexagon'
     );
     await expect(await canvas.findByText('No matching puzzles.')).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Clear search' })
+    ).toBeEnabled();
+  },
+};
+
+/** Clearing a miss restores the list. Words in any order can narrow it again. */
+export const SearchByDifficulty: Story = {
+  args: { candidates: MANY_CANDIDATES },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = await canvas.findByLabelText('Find a published puzzle');
+    const order = canvas.getByTestId('content-pack-order');
+    await userEvent.type(field, 'hexagon');
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Clear search' })
+    );
+    await expect(field).toHaveValue('');
+    await expect(
+      canvas.getByTestId('content-add-puzzle-revision-fifteen')
+    ).toBeVisible();
+    await userEvent.type(field, '  EASY  elev');
+    await expect(
+      canvas.queryByTestId('content-add-puzzle-revision-fifteen')
+    ).toBeNull();
+    const puzzle = await canvas.findByTestId(
+      'content-add-puzzle-revision-eleven'
+    );
+    await expect(
+      within(puzzle).getByTestId('content-chip-difficulty')
+    ).toHaveTextContent('Easy');
+    await userEvent.click(puzzle);
+    await expect(args.onAdd).toHaveBeenCalledWith('revision-eleven');
+    await expect(canvas.getByTestId('content-pack-order')).toBe(order);
   },
 };
 
@@ -248,8 +291,8 @@ const MIXED_PUZZLES: readonly StoryPackPuzzle[] = [
   {
     id: 'puzzle-unavailable',
     title: 'Unavailable puzzle',
-    caption: '',
-    status: 'draft',
+    caption: 'This copy is unavailable on this device.',
+    status: undefined,
     open: null,
   },
 ];
@@ -293,10 +336,17 @@ export const ConfirmRemove: Story = {
         confirms: () => (
           <PuzzlePackRemoval
             puzzleId="puzzle-count-to-seven"
+            title="Count to seven"
             tools={{ run: fn(async () => undefined) }}
             onClose={fn()}
           />
         ),
       }
     ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(
+      await page.findByText('Remove “Count to seven” from the pack?')
+    ).toBeVisible();
+  },
 };

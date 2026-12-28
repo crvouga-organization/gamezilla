@@ -34,15 +34,23 @@ export function useRefusedChangeCopy(): RefusedChangeCopy {
     return isRefusedChangeToldInContext(name) ? copy[name]() : undefined;
   };
   return {
-    title: (mutationName, code) =>
-      code === 'SPACE_NOT_FOUND'
-        ? t`That space could not be found`
-        : ((mutationName === null
-            ? undefined
-            : whatWasNotSaved(mutationName)) ?? t`A change wasn't saved`),
+    title: (mutationName, code) => {
+      if (code === 'SPACE_NOT_FOUND') return t`That space could not be found`;
+      if (mutationName !== null) {
+        const action = whatWasNotSaved(mutationName);
+        if (action !== undefined) return action;
+      }
+      if (code === 'VALIDATION_FAILED') return t`Some details weren’t accepted`;
+      if (code === 'FORBIDDEN') return t`Permission needed`;
+      return t`A change wasn't saved`;
+    },
     detail: (code, meta) => {
       const publication = publicationDetail(code, meta);
       if (publication !== undefined) return publication;
+      if (code === 'VALIDATION_FAILED')
+        return t`Check what you entered, then try saving again.`;
+      if (code === 'FORBIDDEN')
+        return t`Check that you’re using the right account or ask for access.`;
       if (code === 'SPACE_NOT_FOUND')
         return t`This request could not be applied. Dismiss this notice and choose another space from the lobby.`;
       if (code === 'SPACE_TITLE_NOT_ALLOWED')

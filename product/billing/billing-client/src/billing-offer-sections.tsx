@@ -153,10 +153,18 @@ function PricingNote(props: {
   readonly trialDays: number;
   readonly member: boolean;
   readonly exclusiveTax: boolean;
+  readonly needsChoice: boolean;
+  readonly singleStorePlan: boolean;
 }): JSX.Element {
   return (
     <>
       <Switch>
+        <Match when={props.needsChoice}>
+          <Trans>Choose an available plan to see what you'll pay.</Trans>
+        </Match>
+        <Match when={props.singleStorePlan}>
+          <Trans>Only one plan is available in your store right now.</Trans>
+        </Match>
         <Match when={props.member}>
           <Trans>
             Switch between monthly and yearly or cancel anytime from Manage
@@ -222,13 +230,22 @@ type BillingPricingProps = {
 };
 
 export function BillingPricing(props: BillingPricingProps): JSX.Element {
+  const needsChoice = () =>
+    props.selectedPriceKey !== undefined &&
+    !props.prices.some((price) => price.key === props.selectedPriceKey);
+  const singleStorePlan = () =>
+    props.storePrices !== undefined && props.prices.length === 1;
   const exclusiveTax = (): boolean =>
     !props.storePricesError &&
     props.storePrices === undefined &&
     props.prices.some((price) => price.taxBehavior === 'exclusive');
   const hasNote = (): boolean =>
     !props.storePricesError &&
-    (props.member || props.trialDays > 0 || exclusiveTax());
+    (singleStorePlan() ||
+      needsChoice() ||
+      props.member ||
+      props.trialDays > 0 ||
+      exclusiveTax());
   return (
     <Collection
       scope="topic"
@@ -239,6 +256,8 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
             trialDays={props.trialDays}
             member={props.member}
             exclusiveTax={exclusiveTax()}
+            needsChoice={needsChoice()}
+            singleStorePlan={singleStorePlan()}
           />
         ) : undefined
       }

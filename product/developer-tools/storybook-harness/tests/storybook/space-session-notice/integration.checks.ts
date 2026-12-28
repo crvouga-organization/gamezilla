@@ -92,11 +92,73 @@ for (const [role, story] of [
     const launcher = page.locator('[data-component="SpaceLauncher"]');
     await expect(launcher).toBeVisible();
     await expect(launcher.locator('[data-member]')).toHaveCount(0);
-    const people = page.getByRole('banner').getByRole('button', {
-      name: /^People(?:, \d+)? in this space/,
-    });
+    const people = page
+      .locator('header[data-component="SpaceBar"]')
+      .getByRole('button', {
+        name: /^People(?:, \d+)? in this space/,
+      });
     await expect(people).toBeVisible();
     await people.focus();
     await expect(people).toBeFocused();
+  });
+}
+
+for (const story of [
+  'screens-history-replay--following-device',
+  'screens-game-sessions-turns--following-device',
+  'screens-games-chess-board--spectator-view',
+]) {
+  test(`storybook integration: ${story} keeps the board and controls in view after rotation`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true'
+    );
+    const board = page.locator('[data-game-board]').first();
+    const focus = page.getByRole('button', { name: 'Focus board' });
+    for (const [width, height] of [
+      [480, 320],
+      [533, 320],
+      [540, 320],
+      [549, 360],
+      [550, 360],
+      [568, 320],
+      [599, 360],
+      [667, 375],
+      [915, 412],
+      [390, 480],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(page.getByTestId('space-use-this-device')).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(focus).toBeInViewport({ ratio: 1 });
+      await expect(board).toBeInViewport({ ratio: 0.98 });
+      if (story.includes('chess')) {
+        await expect(
+          page.locator('[data-component="ChessBoard"]')
+        ).toBeInViewport({ ratio: 0.998 });
+        await page
+          .getByRole('button', { name: 'Flip board' })
+          .click({ trial: true });
+      }
+      await focus.click();
+      const restore = page.getByRole('button', { name: 'Show details' });
+      await expect(restore).toHaveAttribute('aria-pressed', 'true');
+      await expect(board).toBeInViewport({ ratio: 0.98 });
+      expect((await board.boundingBox())?.height ?? 0).toBeGreaterThan(
+        height < 360 ? 160 : 200
+      );
+      await expect(page.locator('[data-game-information]')).toBeHidden();
+      const focused = await board.boundingBox();
+      expect(
+        Math.abs((focused?.x ?? 0) * 2 + (focused?.width ?? 0) - width)
+      ).toBeLessThan(2);
+      await restore.click();
+      await expect(focus).toHaveAttribute('aria-pressed', 'false');
+    }
   });
 }

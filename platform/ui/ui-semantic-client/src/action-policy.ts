@@ -339,9 +339,6 @@ const OPTION_TASK_CUES: Readonly<
 > = {
   archive: 'archive',
   'copy-link': 'copy',
-  json: 'copy',
-  csv: 'copy',
-  export: 'copy',
   connectivity: 'forward',
   close: 'cancel',
   up: 'step-up',

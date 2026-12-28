@@ -9,13 +9,13 @@ import { useObjectStore } from '@platform/object-store-client/solid';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { defineContext } from '@platform/solid-context-client/define-context';
 import {
+  speechPlaybackGain,
   useAudioPlaybackPort,
   useOptionalSoundEngine,
   useOptionalSoundsPreference,
 } from '@platform/sounds-client/contexts';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import { SONIC_SPEECH } from '@platform/sounds-shared/sonic-identity';
-import { perceptualVolumeGain } from '@platform/sounds-shared/volume-curve';
 import { normalizeTextForTts } from '@platform/tts-shared/normalize-text-for-tts';
 import type {
   TtsAudioFormat,
@@ -271,13 +271,10 @@ export type TtsProviderProps = ParentProps<{
 function computeSpeechVolume(
   soundsPref: ReturnType<typeof useOptionalSoundsPreference>
 ): number {
-  if (soundsPref?.muted() === true || soundsPref?.speechMuted() === true) {
-    return 0;
-  }
+  if (soundsPref && !soundsPref.speechReady()) return 0;
   return (
     SONIC_SPEECH.playbackGain *
-    perceptualVolumeGain(soundsPref?.masterVolume() ?? 1) *
-    perceptualVolumeGain(soundsPref?.speechVolume() ?? 1)
+    (soundsPref ? speechPlaybackGain(soundsPref) : 1)
   );
 }
 

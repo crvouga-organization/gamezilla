@@ -229,7 +229,7 @@ describe('Compact counts', () => {
 });
 
 describe('Rows and panels', () => {
-  test('the section label is the sectionLabel role above a panel', () => {
+  test('the section label uses sectionLabel and allows the title to wrap above a panel', () => {
     renderUi(() => (
       <MenuSection title="Players">
         <MenuRow title="Jane" />
@@ -237,7 +237,7 @@ describe('Rows and panels', () => {
     ));
     const label = screen.getByRole('heading', { name: 'Players' });
     expect(label.className).toMatch(/\btextSectionLabel\b/);
-    expect(label.className).toMatch(/\bline-clamp-1\b/);
+    expect(label.className).not.toMatch(/\b(?:line-clamp-\d+|truncate)\b/);
   });
 
   test('long row titles wrap and the hairline starts past an avatar', () => {

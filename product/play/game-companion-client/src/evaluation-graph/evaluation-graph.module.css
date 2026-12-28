@@ -1,10 +1,16 @@
 .graph {
+  display: block;
+  inline-size: 100%;
+  margin-block-start: var(--ui-space-2);
   position: relative;
   height: var(--ui-space-20, 80px);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-surface-muted);
   &[data-size="sm"] {
     height: var(--ui-space-9, 36px);
+  }
+  [data-companion-figures] & {
+    height: var(--ui-space-12);
   }
   & svg {
     position: absolute;

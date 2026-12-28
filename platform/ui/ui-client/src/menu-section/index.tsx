@@ -88,7 +88,6 @@ function MenuSectionLabel(props: {
   readonly title: ScreenSlot;
   readonly help: ScreenSlot;
   readonly description: ScreenSlot;
-  readonly class: string;
 }): JSX.Element {
   return (
     <>
@@ -96,7 +95,7 @@ function MenuSectionLabel(props: {
         <Show
           when={props.help.present()}
           fallback={
-            <OutlineHeading class={`text textSectionLabel ${props.class}`}>
+            <OutlineHeading class="text textSectionLabel">
               {props.title.content()}
             </OutlineHeading>
           }
@@ -147,7 +146,6 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
                 title={title}
                 help={help}
                 description={description}
-                class="line-clamp-1"
               />
             </div>
           </Show>
@@ -168,7 +166,6 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
             title={title}
             help={help}
             description={description}
-            class=""
           />
         </div>
         <div class="box gap-2 min-w-0">{rows()}</div>

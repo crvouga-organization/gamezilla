@@ -414,6 +414,10 @@ test('a tapped game shows it is opening before its screen is built', () => {
   fireEvent.click(tile);
 
   expect(tile.getAttribute('aria-busy')).toBe('true');
+  expect(tile.querySelector('[data-activity-indicator]')).toHaveAttribute(
+    'aria-hidden',
+    'true'
+  );
   expect(
     screen
       .getByTestId(Handles.gameMenu('example-board'))
@@ -427,6 +431,7 @@ test('a tapped game shows it is opening before its screen is built', () => {
   expect(onSelectGame).toHaveBeenCalledTimes(1);
   expect(onSelectGame).toHaveBeenCalledWith('example-cards');
   expect(tile.getAttribute('aria-busy')).toBeNull();
+  expect(tile.querySelector('[data-activity-indicator]')).toBeNull();
 });
 
 test('a tapped shortcut shows it is opening before its screen is built', () => {
@@ -448,12 +453,17 @@ test('a tapped shortcut shows it is opening before its screen is built', () => {
   fireEvent.click(shortcut);
 
   expect(shortcut.getAttribute('aria-busy')).toBe('true');
+  expect(shortcut.querySelector('[data-activity-indicator]')).toHaveAttribute(
+    'aria-hidden',
+    'true'
+  );
   expect(onSelectAction).not.toHaveBeenCalled();
 
   painted.paint();
   time.clock.advance(0);
 
   expect(onSelectAction).toHaveBeenCalledTimes(1);
+  expect(shortcut.querySelector('[data-activity-indicator]')).toBeNull();
 });
 
 test.each(['game', 'shortcut'])(

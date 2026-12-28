@@ -43,6 +43,100 @@ async function verifyFocusCycle(page: Page, surface: Locator) {
   }
 }
 
+test('storybook integration: controls follow live changes to the system motion preference', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(
+    '/iframe.html?id=screens-account--signed-in&viewMode=story&globals=motion:system'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const connect = page.getByRole('button', { name: 'Connect', exact: true });
+  const theme = page.locator('[data-component="ThemeProvider"]').first();
+  await expect(connect).toBeVisible();
+  await expect(connect).toHaveCSS('transition-duration', /0\.12s/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(theme).toHaveAttribute('data-reduced-motion', 'true');
+  await expect(connect).toHaveCSS('transition-duration', '0s');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(theme).not.toHaveAttribute('data-reduced-motion', 'true');
+  await expect(connect).toHaveCSS('transition-duration', /0\.12s/);
+});
+
+const profileSizes = [
+  [390, 844],
+  [320, 568],
+  [320, 740],
+  [599, 360],
+  [844, 390],
+  [768, 844],
+  [1280, 844],
+  [1440, 844],
+  [1440, 900],
+] as const;
+
+async function expectClearActions(page: Page, message: Locator) {
+  const save = page.getByRole('button', { name: 'Save details', exact: true });
+  const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
+  await settleMotion(page);
+  await expect(message).toBeInViewport({ ratio: 0.99 });
+  await expect(save).toBeInViewport({ ratio: 0.99 });
+  await expect(cancel).toBeInViewport({ ratio: 0.99 });
+  const bottom = await message.evaluate(
+    (node) => node.getBoundingClientRect().bottom
+  );
+  const top = await save.evaluate((node) => node.getBoundingClientRect().top);
+  expect(top - bottom).toBeGreaterThanOrEqual(8);
+  await save.click({ trial: true });
+  await cancel.click({ trial: true });
+}
+
+for (const outcome of ['location-denied', 'location-captured']) {
+  for (const [width, height] of profileSizes) {
+    test(`storybook integration: profile ${outcome} reveals the result at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(
+        '/iframe.html?id=screens-profile-details--' +
+          outcome +
+          '&viewMode=story'
+      );
+      const message = page
+        .locator('form')
+        .getByTestId('profile-location-feedback');
+      await expect(message).toBeVisible();
+      await expect(
+        page
+          .getByRole('region', { name: 'Alerts' })
+          .filter({ hasText: /location/i })
+      ).toHaveCount(0);
+      await expectClearActions(page, message);
+      await page.getByTestId('profile-play-style-help').click({ trial: true });
+    });
+  }
+}
+
+test('storybook integration: profile saved keeps both form actions clear through resizing', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    '/iframe.html?id=screens-profile-details--saved&viewMode=story'
+  );
+  const message = page
+    .getByRole('region', { name: 'Alerts' })
+    .filter({ hasText: 'Profile details saved' });
+  await expect(message).toBeVisible();
+  for (const [width, height] of [...profileSizes, [390, 844] as const]) {
+    await page.setViewportSize({ width, height });
+    await expectClearActions(page, message);
+  }
+});
+
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   test(
     'storybook integration: email task retains draft and focus across layout changes with ' +

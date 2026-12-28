@@ -46,7 +46,7 @@ function InboxView(props: {
       section.items.some((item) => item.isUnread)
     );
   const markAllRead = createMemo((): MarkAllRead | undefined =>
-    hasUnread()
+    props.notification.filter === 'all' && hasUnread()
       ? {
           pending: props.notification.markingAllRead,
           run: () => props.notification.onMarkAllRead(),
@@ -54,17 +54,12 @@ function InboxView(props: {
       : undefined
   );
   return (
-    <Directory
-      route="notifications"
-      trail={[{ name: t`Notifications` }]}
-      tools={
-        <Alerts scope="page" lifetime="event">
-          <Show when={props.notification.failure} keyed>
-            {(current) => <InboxChoiceFailureNotice failure={current} />}
-          </Show>
-        </Alerts>
-      }
-    >
+    <Directory route="notifications" trail={[{ name: t`Notifications` }]}>
+      <Alerts scope="page" lifetime="event">
+        <Show when={props.notification.failure} keyed>
+          {(current) => <InboxChoiceFailureNotice failure={current} />}
+        </Show>
+      </Alerts>
       <NotificationsFilterBar
         filter={props.notification.filter}
         onFilterChange={props.notification.onFilterChange}
@@ -86,7 +81,7 @@ function InboxView(props: {
 /**
  * `/notifications`, presentational: the inbox under its filter tabs, day
  * sections, Mark all read, a failed choice's notice, and its loading, empty
- * and permission-denied states. Mark all read sits at the end of the list's
+ * and permission-denied states. On All, Mark all read sits at the end of the list's
  * first heading, with the notifications it clears, so the page title keeps
  * its whole width on a phone. On every size the inbox is one list: what needs the person first,
  * then the Activity timeline under it, so the "All" filter shows all of it

@@ -1,3 +1,4 @@
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -44,6 +45,8 @@ export type NoticeProps = {
   action?: NoticeAction | undefined;
   /** Shows a dismiss control; called when it is pressed. */
   onDismiss?: (() => void) | undefined;
+  /** Accessible name when several notices can be dismissed independently. */
+  dismissLabel?: LocalizedString | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
@@ -57,14 +60,17 @@ const TOAST_CUE: Record<NoticeTone, UiCue> = {
   error: 'error',
 };
 
-function NoticeDismiss(props: { readonly onDismiss: () => void }): JSX.Element {
+function NoticeDismiss(props: {
+  readonly onDismiss: () => void;
+  readonly label: LocalizedString | undefined;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <div class="box shrink-0">
       <IconButton
         onClick={() => props.onDismiss()}
         label={t`Dismiss`}
-        aria-label={t`Dismiss`}
+        aria-label={props.label}
         cue="cancel"
         tooltip="none"
         size={DISMISS_SIZE}
@@ -210,7 +216,9 @@ export function Notice(props: NoticeProps): JSX.Element {
         </Show>
       </div>
       <Show when={props.onDismiss}>
-        {(onDismiss) => <NoticeDismiss onDismiss={onDismiss()} />}
+        {(onDismiss) => (
+          <NoticeDismiss onDismiss={onDismiss()} label={props.dismissLabel} />
+        )}
       </Show>
     </div>
   );

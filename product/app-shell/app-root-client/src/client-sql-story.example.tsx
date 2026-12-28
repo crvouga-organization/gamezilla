@@ -1,3 +1,5 @@
+import { ClipboardProvider } from '@platform/device-client/solid';
+import { wallWebClipboard } from '@platform/device-client/wall-web-device';
 import { writeUtf8 } from '@platform/object-store-shared/helpers';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { createInMemorySqlClient } from '@platform/sql-client-shared/impl-in-memory';
@@ -83,16 +85,18 @@ export function StorySqlNotebook(props: {
     );
   return (
     <IdProvider createId={ids.createId} random={ids.random}>
-      <NotebookStoreProvider store={store}>
-        <SqlNotebookPane
-          sqlClient={
-            props.tables === undefined
-              ? createInMemorySqlClient()
-              : createStorySqlClient(props.tables)
-          }
-          nodeId="client"
-        />
-      </NotebookStoreProvider>
+      <ClipboardProvider value={wallWebClipboard()}>
+        <NotebookStoreProvider store={store}>
+          <SqlNotebookPane
+            sqlClient={
+              props.tables === undefined
+                ? createInMemorySqlClient()
+                : createStorySqlClient(props.tables)
+            }
+            nodeId="client"
+          />
+        </NotebookStoreProvider>
+      </ClipboardProvider>
     </IdProvider>
   );
 }

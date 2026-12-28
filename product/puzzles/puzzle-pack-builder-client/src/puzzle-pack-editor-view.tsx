@@ -12,11 +12,13 @@ import {
   Related,
   Section,
 } from '@platform/ui-semantic-client/semantic-section';
-import { Empty, Failure } from '@platform/ui-semantic-client/semantic-state';
+import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import {
+  ContentDifficultyChip,
   ContentRowCaption,
   ContentStatusChip,
 } from '@product/puzzle-publication-client/content-chips';
+import { UnreadablePack } from '@product/puzzle-publication-client/content-unavailable';
 import { Publication } from '@product/ui-records-client/library';
 
 import type { JSX } from '@solidjs/web';
@@ -35,8 +37,8 @@ export type PuzzlePackItemRowProps = {
   readonly title: string;
   /** What the author still has to do with it; empty when nothing. */
   readonly caption: string;
-  /** Published, or still a draft: a status chip under the title. */
-  readonly status?: 'published' | 'draft' | undefined;
+  /** The puzzle's publication status, when known. */
+  readonly status?: 'published' | 'draft' | 'withdrawn' | undefined;
   /** Where it comes in the pack, from 1: the row's number. */
   readonly position: number;
 
@@ -135,6 +137,7 @@ export type PuzzlePackEditorViewProps = {
   /** One `PuzzlePackItemRow` per puzzle, in the pack's order. */
   readonly order: JSX.Element;
   readonly candidates: readonly PuzzlePackCandidate[];
+  readonly loadingCandidates?: boolean;
   readonly addDisabled: boolean;
   readonly onAdd: (revisionId: string) => void;
   /** The game's board preview for a candidate's thumbnail. */
@@ -170,7 +173,11 @@ function CandidateRow(
         />
       }
       title={props.candidate?.title}
-      description={props.candidate?.caption || undefined}
+      description={
+        <Show when={props.candidate?.caption}>
+          {(difficulty) => <ContentDifficultyChip difficulty={difficulty()} />}
+        </Show>
+      }
       name={t`Add ${details()} to the pack`}
       control={<EntryOperation operation="create" />}
       disabled={props.addDisabled}
@@ -179,55 +186,83 @@ function CandidateRow(
   );
 }
 
-function NoCandidates(props: { readonly searching: boolean }): JSX.Element {
+function NoCandidates(props: {
+  readonly searching: boolean;
+  readonly clear: () => void;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <Empty
-      scope="section"
-      subject={props.searching ? 'search' : 'puzzle'}
-      title={
-        props.searching
-          ? t`No matching puzzles.`
-          : t`No published puzzles available to add.`
+    <Show
+      when={props.searching}
+      fallback={
+        <Empty
+          scope="section"
+          subject="puzzle"
+          title={t`No published puzzles available to add.`}
+          body={t`Publish a puzzle, or create one in this pack.`}
+        />
       }
-      body={
-        props.searching
-          ? t`Try another title.`
-          : t`Publish a puzzle, or create one in this pack.`
-      }
-    />
+    >
+      <Empty
+        scope="section"
+        subject="search"
+        announce
+        title={t`No matching puzzles.`}
+        body={t`Try another title or difficulty.`}
+        action={{ label: t`Clear search`, onClick: props.clear }}
+      />
+    </Show>
   );
+}
+
+function matchingCandidates(
+  candidates: readonly PuzzlePackCandidate[],
+  query: string
+) {
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const matches = candidates.filter((entry) => {
+    const text = `${entry.title} ${entry.caption}`.toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+  return new Map(matches.map((entry) => [entry.id, entry]));
 }
 
 function Candidates(props: {
   readonly pack: Pick<
     PuzzlePackEditorViewProps,
-    'candidates' | 'renderPreview' | 'addDisabled' | 'onAdd' | 'loadMore'
+    | 'candidates'
+    | 'loadingCandidates'
+    | 'renderPreview'
+    | 'addDisabled'
+    | 'onAdd'
+    | 'loadMore'
   >;
 }): JSX.Element {
   const { t } = useLingui();
   const [query, setQuery] = createSignal('');
-  const visible = createMemo(() => {
-    const needle = query().trim().toLowerCase();
-    const matches = props.pack.candidates.filter((entry) =>
-      entry.title.toLowerCase().includes(needle)
-    );
-    return new Map(matches.map((entry) => [entry.id, entry]));
-  });
+  const visible = createMemo(() =>
+    matchingCandidates(props.pack.candidates, query())
+  );
   return (
     <Section purpose="preference">
       <Field
         meaning="search"
         label={t`Find a published puzzle`}
-        placeholder={t`Search by title`}
+        placeholder={t`Search by title or difficulty`}
         value={query()}
         onEdit={setQuery}
+        dataSet={{ testid: 'content-pack-search', sensitive: 'true' }}
       />
       <Region purpose="candidates" name={t`Published puzzles`}>
         <Collection scope="topic">
           <Show
-            when={visible().size > 0}
-            fallback={<NoCandidates searching={query().trim() !== ''} />}
+            when={visible().size > 0 || props.pack.loadingCandidates}
+            fallback={
+              <NoCandidates
+                searching={query().trim() !== ''}
+                clear={() => setQuery('')}
+              />
+            }
           >
             <For each={Array.from(visible().keys())}>
               {(id) => {
@@ -275,35 +310,6 @@ export function PuzzlePackEditorView(
   );
 }
 
-function UnreadablePack(
-  props: Pick<PuzzlePackEditorViewProps, 'onChooseCopy' | 'onReturnToLibrary'>
-): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Failure
-      scope="section"
-      title={t`This copy of the pack does not open`}
-      body={
-        props.onChooseCopy === undefined
-          ? t`No earlier copy is kept. Your puzzles themselves are not affected.`
-          : t`Your puzzles are not affected. Go back to an earlier copy to keep building.`
-      }
-      next={
-        props.onChooseCopy === undefined
-          ? {
-              label: t`Return to puzzles`,
-              onClick: () => props.onReturnToLibrary(),
-            }
-          : {
-              label: t`Choose a copy`,
-              onClick: props.onChooseCopy,
-              dataSet: { testid: 'content-pack-choose-copy' },
-            }
-      }
-    />
-  );
-}
-
 function PackOrder(props: {
   readonly pack: Pick<
     PuzzlePackEditorViewProps,
@@ -327,7 +333,7 @@ function PackOrder(props: {
         note={
           <Show when={props.pack.count > 0}>
             <Trans>
-              Solvers play them in this order. Open a puzzle to edit it; use its
+              Solvers see this order. Open a puzzle to view or edit it. Use its
               menu to move or remove it.
             </Trans>
           </Show>

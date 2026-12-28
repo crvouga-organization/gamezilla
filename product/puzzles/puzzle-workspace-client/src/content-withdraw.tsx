@@ -24,8 +24,9 @@ export function ContentWithdrawConfirm(props: {
       }
       message={
         <Trans>
-          People will no longer find it to play. Saved attempts and earlier pack
-          editions keep their content, and you can publish it again later.
+          People will no longer find this edition to play. Your draft, saved
+          attempts and earlier pack editions stay intact. You can publish a new
+          edition later.
         </Trans>
       }
       submitLabel={<Trans>Withdraw</Trans>}

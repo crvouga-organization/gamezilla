@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
+  availableMenuPlace,
   GAME_MENU_PLACES,
   type GameMenuPlace,
   type GameMenuStage,
@@ -24,6 +25,20 @@ type Step =
 const step = fc.oneof(
   place.map((opened): Step => ({ kind: 'open', place: opened })),
   fc.constant<Step>({ kind: 'back' })
+);
+
+test.each([
+  { screen: 'study' },
+  { screen: 'how-to-play' },
+  { screen: 'lesson', id: 'first-move' },
+] as const)(
+  'Back skips missing %p screens and goes straight to Games',
+  (saved) => {
+    const study = saved.screen === 'study';
+    const shown = availableMenuPlace(saved, { study: !study, lessons: study });
+    expect(placeBehind(GAME_MENU_PLACES, 'open', shown)).toBeNull();
+    expect(availableMenuPlace(saved, { study, lessons: !study })).toBe(saved);
+  }
 );
 
 describe("a game's menu places", () => {

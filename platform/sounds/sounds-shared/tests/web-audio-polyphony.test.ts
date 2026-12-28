@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { createSoundEngine } from '../src/sound-engine';
+import { sounds } from '../src/sounds.generated';
 import type {
   AudioBufferLike,
   AudioContextLike,
@@ -39,6 +41,7 @@ function createFakeGainNode(rampCalls: RampCall[]) {
 function createFakeAudioContext() {
   const sources: Array<AudioSourceNodeLike & { stopped: boolean }> = [];
   const rampCalls: RampCall[] = [];
+  const gains: ReturnType<typeof createFakeGainNode>[] = [];
   const stats = { decodeCount: 0, suspended: 0, resumed: 0 };
   let ctxState = 'running';
 
@@ -56,7 +59,11 @@ function createFakeAudioContext() {
       stats.suspended += 1;
       ctxState = 'suspended';
     },
-    createGain: () => createFakeGainNode(rampCalls),
+    createGain() {
+      const node = createFakeGainNode(rampCalls);
+      gains.push(node);
+      return node;
+    },
     createBufferSource() {
       const src: AudioSourceNodeLike & { stopped: boolean } = {
         buffer: null,
@@ -81,10 +88,65 @@ function createFakeAudioContext() {
     },
   };
 
-  return { context, sources, rampCalls, stats };
+  return { context, sources, gains, rampCalls, stats };
 }
 
+test('muting gameplay while a cue loads discards it even when sound returns before decoding', async () => {
+  const fake = createFakeAudioContext();
+  const loading = Promise.withResolvers<Response>();
+  let muted = false;
+  let now = 0;
+  const port = createWebAudioPlaybackPort({
+    context: fake.context,
+    now: () => now,
+    fetch: () => loading.promise,
+  });
+  const engine = createSoundEngine({
+    audio: port,
+    effectsMuted: () => muted,
+    now: () => now,
+  });
+  engine.playEvent('game.move');
+  await settle();
+  muted = true;
+  engine.syncEffects();
+  muted = false;
+  engine.syncEffects();
+  loading.resolve(new Response(new Uint8Array([0])));
+  await settle();
+  expect(fake.sources).toHaveLength(0);
+  now += 1000;
+  engine.playEvent('game.move');
+  await settle();
+  expect(fake.sources).toHaveLength(1);
+  engine.dispose();
+});
+
 describe('responsive polyphonic Web Audio playback', () => {
+  test('a quiet effect starts at its requested gain and restarts only once per press', async () => {
+    const fake = createFakeAudioContext();
+    const port = createWebAudioPlaybackPort({
+      context: fake.context,
+      now: () => 0,
+      fetch: async () => new Response(new Uint8Array([0])),
+    });
+    const engine = createSoundEngine({ audio: port, masterVolume: () => 0.1 });
+    engine.play('ui.switch.soft');
+    await settle();
+    expect(fake.sources).toHaveLength(1);
+    expect(fake.gains[0]?.gain.value).toBeCloseTo(
+      sounds.get('ui.switch.soft').gain * 0.01,
+      6
+    );
+    expect(fake.rampCalls).toEqual([]);
+    engine.play('ui.switch.soft');
+    await settle();
+    expect(fake.sources).toHaveLength(2);
+    expect(fake.sources[0]?.stopped).toBe(true);
+    expect(fake.rampCalls).toEqual([]);
+    engine.dispose();
+  });
+
   test('bounds 6-voice polyphony, reuses LRU decoded buffers, ramps gains, and suspends in background', async () => {
     const fake = createFakeAudioContext();
     let fetchCount = 0;

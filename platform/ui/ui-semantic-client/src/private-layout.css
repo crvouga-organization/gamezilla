@@ -1,3 +1,14 @@
+[data-document="true"] [data-component="ScreenColumn"] :is(h2, p, a) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+[data-document="true"] [data-component="ScreenColumn"] p {
+  line-height: var(--ui-leading-xl);
+  text-wrap: pretty;
+}
+
 [data-related="fit"] > * {
   flex: 1 1 0;
   min-inline-size: fit-content;
@@ -65,7 +76,7 @@
   }
 }
 
-.surfaceScrollShell:has([data-setup-picker])
+.surfaceScrollShell:has([data-setup-picker], [data-activity-switcher])
   > :where(.scroll, [data-component="ResponsiveSurfaceHeaderPad"]) {
   scrollbar-gutter: auto;
 }

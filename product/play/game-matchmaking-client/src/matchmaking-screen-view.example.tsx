@@ -1,4 +1,3 @@
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
   Portrait,
   type PortraitPurpose,
@@ -10,10 +9,7 @@ import {
 import { ConnectFourStoryBoard } from '@product/game-session-client/connect-four-story-board.example';
 import { Playfield } from '@product/game-ui-client/game-activity';
 import { TurnUpdate } from '@product/game-ui-client/game-command';
-import {
-  GameSubject,
-  SetupDecision,
-} from '@product/game-ui-client/game-subject';
+import { GameSubject } from '@product/game-ui-client/game-subject';
 import {
   Player,
   Players,
@@ -38,6 +34,8 @@ import type {
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 import { SetupReadiness } from './multiplayer-seat';
 import { useStoryFind } from './story-find.example';
+import { storyPosition, useStoryReview } from './story-review.example';
+import { type StorySetup, storySetup } from './story-setup.example';
 
 const resolved = () => fn(() => Promise.resolve());
 
@@ -72,11 +70,7 @@ export function storyMoves(
   });
   return {
     moves,
-    shownPly,
-    reviewing:
-      shownPly >= moves.length
-        ? null
-        : { after: moves[shownPly - 1]?.name ?? null },
+    ...storyPosition(moves, shownPly),
     heading: 'Column',
   };
 }
@@ -141,7 +135,10 @@ export function StoryAvatar(props: {
   );
 }
 
-function StoryRelationship(props: { playing: boolean }): JSX.Element {
+function StoryRelationship(props: {
+  playing: boolean;
+  sideName: string;
+}): JSX.Element {
   return (
     <Show when={props.playing}>
       <Status
@@ -149,7 +146,8 @@ function StoryRelationship(props: { playing: boolean }): JSX.Element {
         meaning="current"
         label={
           <>
-            You<Supplement purpose="description"> play Red</Supplement>
+            You
+            <Supplement purpose="description">{` play ${props.sideName}`}</Supplement>
           </>
         }
       />
@@ -173,10 +171,16 @@ function storyClock(opening: boolean, local: boolean, low: boolean) {
     ? { remaining: '0:09', duration: '9 seconds' }
     : { remaining: '3:47', duration: '3 minutes 47 seconds' };
 }
+function sideLabel(setup: boolean, local: boolean) {
+  if (setup) return local ? 'Blue fleet' : 'Red fleet';
+  return local ? 'Red' : 'Yellow';
+}
+
 function StorySeat(props: StorySeatProps): JSX.Element {
   const local = () => props.side === 'white';
   const who = () => (local() ? 'alice' : 'bob');
-  const sideName = () => (local() ? 'Red' : 'Yellow');
+  const setup = () => props.setupWaiting !== undefined;
+  const sideName = () => sideLabel(setup(), local());
   const low = () => local() && props.lowClock === true;
   const clock = () => storyClock(props.opening, local(), low());
   const active = () => props.deciding && !props.offline;
@@ -186,15 +190,23 @@ function StorySeat(props: StorySeatProps): JSX.Element {
       testId={'multiplayer-seat-' + props.side}
       profileId={who()}
       side={props.side}
-      identity={{ gameId: games.connectFour, side: props.side }}
+      identity={{
+        gameId: setup() ? games.battleship : games.connectFour,
+        side: props.side,
+      }}
       sideName={sideName()}
       portrait={<StoryAvatar who={who()} purpose="seat" />}
       name={local() ? `${props.ownName ?? 'River'} (1500)` : 'Bob (1487)'}
       identification={undefined}
-      relationship={<StoryRelationship playing={local() && !props.watching} />}
+      relationship={
+        <StoryRelationship
+          playing={local() && !props.watching}
+          sideName={sideName()}
+        />
+      }
       facts={
         <>
-          <Show when={props.setupWaiting !== undefined}>
+          <Show when={setup()}>
             <SetupReadiness
               side={props.side}
               ready={local() && props.setupWaiting === true}
@@ -229,6 +241,7 @@ type StoryStageProps = {
   readonly onDrop?: ((column: number) => void) | undefined;
   readonly reveal?: boolean | undefined;
   readonly shown?: number | undefined;
+  readonly reviewing?: boolean | undefined;
   readonly active: boolean;
   readonly ownName?: string | undefined;
   readonly watching?: boolean | undefined;
@@ -252,6 +265,7 @@ export function StoryStage(props: StoryStageProps): JSX.Element {
           : undefined
       }
       participants={2}
+      preparation={props.preparation}
       feedback={props.feedback}
       players={
         <Players scope="match">
@@ -274,18 +288,20 @@ export function StoryStage(props: StoryStageProps): JSX.Element {
         </Players>
       }
     >
-      {props.preparation}
-      <ConnectFourStoryBoard
-        onDrop={props.onDrop}
-        moves={drops()}
-        interactive={
-          props.active &&
-          props.theirTurn !== true &&
-          props.watching !== true &&
-          props.offline !== true
-        }
-        drawOffered={props.answering === true}
-      />
+      <Show when={props.setupWaiting === undefined}>
+        <ConnectFourStoryBoard
+          onDrop={props.onDrop}
+          moves={drops()}
+          interactive={
+            !props.reviewing &&
+            props.active &&
+            props.theirTurn !== true &&
+            props.watching !== true &&
+            props.offline !== true
+          }
+          drawOffered={props.answering === true}
+        />
+      </Show>
     </Playfield>
   );
 }
@@ -362,33 +378,6 @@ export function storyArgs(): MatchmakingScreenViewProps {
   };
 }
 
-function storySetup(props: {
-  readonly status: string;
-  readonly choosing?: boolean;
-}): MatchmakingScreenViewProps['setup'] {
-  return {
-    get actions() {
-      return (
-        <Show when={props.choosing === true}>
-          <SetupDecision
-            task="commit"
-            offline={false}
-            complete={false}
-            randomize={() => undefined}
-            choose={() => Promise.resolve()}
-          />
-        </Show>
-      );
-    },
-    get status() {
-      return (
-        <Narrative purpose="instruction" update="event">
-          {props.status}
-        </Narrative>
-      );
-    },
-  };
-}
 type PairingChanges = Pick<
   MatchmakingScreenViewProps,
   'stage' | 'onFind' | 'game' | 'board' | 'status'
@@ -469,53 +458,63 @@ export type StorySlots = {
   };
   readonly lowClock?: boolean;
   readonly result?: MultiplayerResultShown;
-  readonly setup?: { readonly status: string; readonly choosing?: boolean };
+  readonly setup?: StorySetup;
 };
 
 export function renderStory(slots: StorySlots = {}) {
-  return (args: MatchmakingScreenViewProps): JSX.Element => (
-    <GameSubject gameId={slots.gameId ?? games.connectFour}>
-      <StoryPlaces
-        match={args}
-        you={{
-          avatar: <Portrait purpose="player" subject="person" />,
-          name: args.you?.name ?? 'River',
-        }}
-        searchBoard={
-          args.searchBoard ?? {
-            board: <ConnectFourStoryBoard moves={[]} interactive={false} />,
+  return (args: MatchmakingScreenViewProps): JSX.Element => {
+    const match = useStoryReview(args);
+    const offline = () => slots.offline === true || !args.online;
+    const fleet = slots.setup && storySetup(slots.setup, offline);
+    return (
+      <GameSubject
+        gameId={
+          slots.gameId ?? (slots.setup ? games.battleship : games.connectFour)
+        }
+      >
+        <StoryPlaces
+          match={match}
+          you={{
+            avatar: <Portrait purpose="player" subject="person" />,
+            name: args.you?.name ?? 'River',
+          }}
+          searchBoard={
+            args.searchBoard ?? {
+              board: <ConnectFourStoryBoard moves={[]} interactive={false} />,
+            }
           }
-        }
-        board={(stage) => (
-          <StoryStage
-            setupWaiting={slots.setup ? !slots.setup.choosing : undefined}
-            reveal={slots.reveal}
-            shown={slots.shown}
-            ownName={slots.ownName}
-            watching={slots.watching}
-            offline={slots.offline}
-            answering={slots.announcement?.answer === true}
-            theirTurn={slots.announcement?.actor === 'opponent'}
-            lowClock={slots.lowClock}
-            active={slots.announcement !== undefined}
-            preparation={stage.setup}
-            feedback={stage.feedback}
-          />
-        )}
-        status={
-          slots.announcement === undefined ? undefined : (
-            <StoryAnnouncement
-              title={slots.announcement.title}
-              detail={slots.announcement.detail}
-              answer={slots.announcement.answer}
-              actor={slots.announcement.actor}
-              lowTime={slots.lowClock}
+          board={(stage) => (
+            <StoryStage
+              setupWaiting={fleet?.ready()}
+              reveal={slots.reveal}
+              shown={slots.shown ?? match.game?.moves?.shownPly}
+              reviewing={stage.reviewing}
+              ownName={slots.ownName}
+              watching={fleet?.watching ?? slots.watching}
+              offline={offline()}
+              answering={slots.announcement?.answer === true}
+              theirTurn={slots.announcement?.actor === 'opponent'}
+              lowClock={slots.lowClock}
+              active={fleet?.choosing() ?? slots.announcement !== undefined}
+              preparation={stage.setup}
+              feedback={stage.feedback}
             />
-          )
-        }
-        result={slots.result}
-        setup={slots.setup === undefined ? undefined : storySetup(slots.setup)}
-      />
-    </GameSubject>
-  );
+          )}
+          status={
+            slots.announcement === undefined ? undefined : (
+              <StoryAnnouncement
+                title={slots.announcement.title}
+                detail={slots.announcement.detail}
+                answer={slots.announcement.answer}
+                actor={slots.announcement.actor}
+                lowTime={slots.lowClock}
+              />
+            )
+          }
+          result={slots.result}
+          setup={fleet?.setup}
+        />
+      </GameSubject>
+    );
+  };
 }

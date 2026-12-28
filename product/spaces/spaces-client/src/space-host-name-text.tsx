@@ -13,7 +13,7 @@ export function SpaceHostNameText(props: SpaceHostNameTextProps): JSX.Element {
     <UserUsername
       profileId={host()?.profileId ?? null}
       withAt={false}
-      purpose="author"
+      purpose="guest"
     />
   );
 }

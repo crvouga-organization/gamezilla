@@ -166,6 +166,7 @@ test('stand-in username toast offers an action linking to /profile/handle and hi
   ));
 
   const alias = moderationAlias(PROFILE_ID);
+  expect(screen.queryByTestId('profile-share')).toBeNull();
   const notice = screen.getByTestId(Handles.profileStandInNotice);
   expect(notice.textContent).toContain(
     `Other people see you as ${alias} until you choose a new username`

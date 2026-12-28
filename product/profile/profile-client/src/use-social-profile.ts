@@ -191,15 +191,17 @@ export function useOwnProfileDetails() {
 
 export function useOwnPrivacySettings() {
   const myId = useMyId();
-  const { rows, isLoading } = createQuery(() =>
+  const { rows, isLoading: reading } = createQuery(() =>
     privacySettingsByOwnerSql(myId())
   );
+  const isLoading = () => !myId() || reading();
   const mutations = useMutationClient();
   const [isSaving, setIsSaving] = createSignal(false);
   const settings = createMemo(
     (): SocialPrivacySettings => privacyFromRow(rows()[0])
   );
   const savePrivacy = async (input: UpdatePrivacySettingsInput) => {
+    if (isLoading()) throw new Error('Privacy settings have not loaded');
     setIsSaving(true);
     try {
       const result = await mutations.mutate(

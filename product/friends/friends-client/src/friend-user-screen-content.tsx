@@ -15,6 +15,7 @@ import { storedText } from '@product/moderation-shared/user-written';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { FriendActionPillsForStatus } from './friend-action-pills-by-status';
+import type { FriendRequestDelivery } from './friend-request-feedback-view';
 
 export type FriendUserPresence =
   | 'loading'
@@ -33,7 +34,7 @@ export function FriendUserPlaceholder(props: {
   return (
     <Switch>
       <Match when={props.presence === 'loading'}>
-        <Loading scope="page" />
+        <Loading scope="page" caption={<Trans>Loading profile…</Trans>} />
       </Match>
       <Match when={props.presence === 'unreachable'}>
         <Failure
@@ -81,6 +82,7 @@ export function FriendUserPlaceholder(props: {
 export function FriendUserIdentityActions(props: {
   profile: FriendProfile;
   status: FriendshipStatus;
+  delivery?: FriendRequestDelivery;
   mutations: FriendActionMutations;
   addFailureCode: string | null;
   onChanged: () => void;
@@ -89,6 +91,7 @@ export function FriendUserIdentityActions(props: {
     <Section purpose="operation">
       <FriendActionPillsForStatus
         status={props.status}
+        delivery={props.delivery}
         mutations={props.mutations}
         addFailureCode={() => props.addFailureCode}
         onChanged={props.onChanged}

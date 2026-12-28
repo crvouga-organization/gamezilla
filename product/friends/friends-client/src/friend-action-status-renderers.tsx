@@ -7,14 +7,21 @@ import type { FriendshipStatus } from '@product/friends-shared/friends-types';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { type Accessor, Show } from 'solid-js';
+import { type Accessor, Match, Show, Switch } from 'solid-js';
 import {
   AcceptDeclinePills,
   SingleActionPill,
 } from './friend-action-pill-buttons';
 import { useFriendRequestErrorText } from './friend-request-error-label';
+import type { FriendRequestDelivery } from './friend-request-feedback-view';
 
 type WrapMutation = (fn: () => Promise<void>) => () => Promise<void>;
+
+type ActionContext = {
+  readonly username: string | undefined;
+  readonly displayName: string | undefined;
+  readonly compact: boolean;
+};
 
 type RelationshipIntent = 'neutral' | 'success';
 
@@ -47,8 +54,7 @@ function renderBlockedByThem(): JSX.Element {
 function renderBlockedByMe(
   wrap: WrapMutation,
   mutations: FriendActionMutations,
-  username: string | undefined,
-  compact: boolean
+  { username, displayName, compact }: ActionContext
 ): JSX.Element {
   const { t } = useLingui();
   return (
@@ -56,6 +62,7 @@ function renderBlockedByMe(
       compact={compact}
       operation={wrap(mutations.unblock)}
       idle={<Trans>Unblock</Trans>}
+      name={displayName ? t`Unblock ${displayName}` : undefined}
       loading={t`Unblocking…`}
       error={t`Couldn't unblock`}
       testID={
@@ -70,12 +77,12 @@ function renderBlockedByMe(
 function renderPendingIncoming(
   wrap: WrapMutation,
   mutations: FriendActionMutations,
-  username: string | undefined,
-  compact: boolean
+  { username, displayName, compact }: ActionContext
 ): JSX.Element {
   return (
     <AcceptDeclinePills
       compact={compact}
+      requester={displayName}
       onAccept={wrap(mutations.confirmRequest)}
       onDecline={wrap(mutations.deleteRequest)}
       acceptTestID={
@@ -92,14 +99,27 @@ function renderPendingIncoming(
   );
 }
 
-/**
- * "Request sent": a request that is out, as a status tag in the info wash,
- * so it reads as a fact rather than a disabled control. A list row shows it
- * under the person's name ({@link FriendRequestSentTag}); a profile shows
- * it over "Cancel request".
- */
-export function FriendRequestSentTag(): JSX.Element {
-  return <Status label={<Trans>Request sent</Trans>} meaning="info" />;
+/** A saved outgoing request is pending until its own send is confirmed. */
+export function FriendRequestDeliveryTag(props: {
+  readonly delivery?: FriendRequestDelivery;
+}): JSX.Element {
+  return (
+    <Switch
+      fallback={
+        <Status label={<Trans>Request pending</Trans>} meaning="info" />
+      }
+    >
+      <Match when={props.delivery === 'confirmed'}>
+        <Status label={<Trans>Request sent</Trans>} meaning="info" />
+      </Match>
+      <Match when={props.delivery === 'rejected'}>
+        <Status
+          label={<Trans>Friend request not sent.</Trans>}
+          meaning="warning"
+        />
+      </Match>
+    </Switch>
+  );
 }
 
 /**
@@ -114,8 +134,8 @@ export function FriendRequestReceivedTag(): JSX.Element {
 function renderPendingOutgoing(
   wrap: WrapMutation,
   mutations: FriendActionMutations,
-  username: string | undefined,
-  compact: boolean
+  { username, displayName, compact }: ActionContext,
+  delivery: Accessor<FriendRequestDelivery>
 ): JSX.Element {
   const { t } = useLingui();
   const named = username !== undefined && username.length > 0;
@@ -124,6 +144,7 @@ function renderPendingOutgoing(
       compact={compact}
       operation={wrap(mutations.cancelRequest)}
       idle={<Trans>Cancel request</Trans>}
+      name={displayName ? t`Cancel request to ${displayName}` : undefined}
       loading={t`Cancelling…`}
       error={t`Couldn't cancel`}
       alternative
@@ -134,7 +155,9 @@ function renderPendingOutgoing(
     cancel
   ) : (
     <Section purpose="request">
-      <FriendRequestSentTag />
+      <Show when={delivery() === undefined || delivery() === 'confirmed'}>
+        <FriendRequestDeliveryTag delivery={delivery()} />
+      </Show>
       <Section purpose="operation">{cancel}</Section>
     </Section>
   );
@@ -158,9 +181,8 @@ function renderNone(
   wrap: WrapMutation,
   mutations: FriendActionMutations,
   addFailureCode: Accessor<string | null>,
-  row: { readonly username: string | undefined; readonly compact: boolean }
+  { username, displayName, compact }: ActionContext
 ): JSX.Element {
-  const { username, compact } = row;
   const { t } = useLingui();
   const sendFailureText = useFriendRequestErrorText();
   return (
@@ -170,6 +192,7 @@ function renderNone(
         task="invite"
         operation={wrap(mutations.addFriend)}
         idle={<Trans>Add friend</Trans>}
+        name={displayName ? t`Add friend (${displayName})` : undefined}
         loading={t`Sending…`}
         error={sendFailureText(addFailureCode() ?? '')}
         outcome="friend-request-sent"
@@ -185,31 +208,36 @@ function renderNone(
 
 export function renderFriendActionPillsForStatus({
   status,
+  delivery,
   mutations,
   addFailureCode,
   wrap,
   username,
+  displayName,
   compact,
 }: {
   status: FriendshipStatus;
+  delivery: Accessor<FriendRequestDelivery>;
   mutations: FriendActionMutations;
   addFailureCode: Accessor<string | null>;
   wrap: WrapMutation;
   username?: string | undefined;
+  displayName?: string | undefined;
   compact: boolean;
 }): JSX.Element {
+  const context = { username, displayName, compact };
   switch (status) {
     case 'blocked_by_them':
       return renderBlockedByThem();
     case 'blocked_by_me':
-      return renderBlockedByMe(wrap, mutations, username, compact);
+      return renderBlockedByMe(wrap, mutations, context);
     case 'pending_incoming':
-      return renderPendingIncoming(wrap, mutations, username, compact);
+      return renderPendingIncoming(wrap, mutations, context);
     case 'pending_outgoing':
-      return renderPendingOutgoing(wrap, mutations, username, compact);
+      return renderPendingOutgoing(wrap, mutations, context, delivery);
     case 'friends':
       return renderFriends(username);
     default:
-      return renderNone(wrap, mutations, addFailureCode, { username, compact });
+      return renderNone(wrap, mutations, addFailureCode, context);
   }
 }

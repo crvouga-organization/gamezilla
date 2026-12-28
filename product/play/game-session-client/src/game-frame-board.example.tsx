@@ -134,10 +134,14 @@ export function onReview(all: readonly number[]) {
             return reviewedRecord(args, drops(), ply());
           },
           get status() {
-            return reviewedStatus(args, ownTurn());
+            return args.phase === 'active'
+              ? reviewedStatus(args, ownTurn())
+              : args.status;
           },
           get table() {
-            return reviewedTable(args.table, ownTurn());
+            return args.phase === 'active'
+              ? reviewedTable(args.table, ownTurn())
+              : args.table;
           },
           onSeek: (next) => {
             args.onSeek(next);
@@ -153,6 +157,7 @@ export function onReview(all: readonly number[]) {
             return (
               <ConnectFourStoryBoard
                 moves={drops().slice(0, ply())}
+                winning={all === WON_MOVES && live() ? WON_LINE : undefined}
                 interactive={args.phase === 'active' && live() && ownTurn()}
                 onDrop={(column) => {
                   const played = [...drops(), column];

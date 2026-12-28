@@ -5761,6 +5761,7 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/device-client": "workspace:*",
         "@platform/i18n-shared": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",

@@ -1,5 +1,4 @@
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { EntryOperation } from '@platform/ui-semantic-client/semantic-collection';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Friend } from '@product/friends-shared/friends-types';
 import { storedText } from '@product/moderation-shared/user-written';
@@ -7,7 +6,6 @@ import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useFirstSyncError } from '@product/profile-client/use-first-sync-error';
-import { FriendLiveSpaceJoinView } from '@product/spaces-client/friend-live-space';
 import { useLiveSpacesByPerson } from '@product/spaces-client/use-live-spaces-by-person';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -16,6 +14,7 @@ import { FriendRequestsEntry } from './friend-requests-entry';
 import { FriendsListScreenView } from './friends-list-screen-view';
 import {
   type FriendInRoom,
+  FriendRoomJoinView,
   FriendRoomStatusView,
   liveFriendsFirst,
   roomsByFriend,
@@ -50,23 +49,6 @@ function FriendLiveStatusCell(props: {
     <Show when={props.live}>
       {(entry) => (
         <FriendRoomStatusView room={entry().room} hosting={entry().hosting} />
-      )}
-    </Show>
-  );
-}
-
-function FriendLiveTrailing(props: {
-  readonly live: FriendInRoom | undefined;
-  readonly friendUserId: string;
-}): JSX.Element {
-  return (
-    <Show when={props.live} fallback={<EntryOperation operation="visit" />}>
-      {(entry) => (
-        <FriendLiveSpaceJoinView
-          action={entry().room.action}
-          onPress={entry().room.onJoin}
-          hostAccountId={props.friendUserId}
-        />
       )}
     </Show>
   );
@@ -109,9 +91,9 @@ function FriendsListContainer(): JSX.Element {
       )}
       playing={(friend) => live.byPerson().has(friend.userId)}
       friendTrailing={(friend) => (
-        <FriendLiveTrailing
-          live={roomOf().get(friend.userId)}
-          friendUserId={friend.userId}
+        <FriendRoomJoinView
+          friend={friend}
+          room={roomOf().get(friend.userId)?.room}
         />
       )}
       onOpenFriend={navigation.onOpenFriend}

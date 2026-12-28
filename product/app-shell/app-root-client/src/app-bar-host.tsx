@@ -17,7 +17,9 @@ export function AppBarHost(): JSX.Element {
     <AppBarView
       tabs={tabs()}
       pathname={pathname()}
-      onSelect={(tab) => router.push(tab.href)}
+      onSelect={(tab) => {
+        if (pathname() !== tab.href) router.push(tab.href);
+      }}
     />
   );
 }

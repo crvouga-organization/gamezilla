@@ -53,6 +53,15 @@ function rowText(deviceId: string): string {
   return screen.getByTestId(Handles.accountDevice(deviceId)).textContent ?? '';
 }
 
+test('each device links directly to its own details', () => {
+  mountDevices();
+  for (const device of [PHONE, WEB, TABLET]) {
+    expect(
+      screen.getByTestId(Handles.accountDevice(device.id))
+    ).toHaveAttribute('href', `/more/account/device/${device.id}`);
+  }
+});
+
 test('a device with no name is titled by what it is, never by its id', () => {
   mountDevices();
   expect(rowText(WEB.id)).toContain('Web browser on macOS');

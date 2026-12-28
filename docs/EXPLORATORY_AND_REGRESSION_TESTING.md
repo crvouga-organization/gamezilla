@@ -1,6 +1,6 @@
 # Exploratory and regression testing
 
-Examples illustrate rules. Exploration generates new deterministic scenarios and minimizes failures into findings. Regression tests replay recorded counterexamples and block merges when a defect returns.
+Exploration generates deterministic scenarios and minimizes failures. Regressions replay counterexamples and block recurring defects.
 
 ## Architecture
 
@@ -58,7 +58,7 @@ bun run --silent on-stack <command>            # use a real local stack
 bun run --cwd product/app-shell/command-scenarios-harness test:exploratory
 ```
 
-Exit codes are 0 for pass, 1 for failure and 2 for incompatibility or a missing target or stack. Incompatible replays never count as fixed.
+Exit 0 passes, 1 fails, 2 means incompatible or missing target or stack. Incompatible replays never count as fixed.
 
 ## What is explored
 
@@ -86,12 +86,19 @@ Campaigns branch from in-process regressions at early or late cuts. Novel passin
 
 Assert offline, open **Send feedback** and reconnect. Check for one automatic issue. On iOS, queue work after a failed `BEGIN`.
 
+Run `bun run experience:coverage --policy full` for layout. Check these faults too.
+
+- Delay location past 15 s. Save must wait. Deny access and check the message is visible.
+- Fail screenshot refresh during markup. Keep the draft and omit stale images.
+- Hide a game before a cue. Expect silence and no vibration.
+- Reject SQL copy. Expect a cue only after a successful retry.
+
 ### Fidelities
 
 | Fidelity | What is real | Used for |
 |---|---|---|
-| `in-process` | The production code of clients, servers, rooms and storage adapters. Time, order, network and databases are simulated. | All exploration, almost all regression cases |
-| `localhost` | A real browser, real processes, sockets and HTTP on a local stack with emulated cloud services | Comparing the simulation with reality, confirming findings |
+| `in-process` | Production clients, servers, rooms and adapters with simulated time, order, network and databases | All exploration and most regressions |
+| `localhost` | Browser, processes, sockets and HTTP with emulated cloud services | Check simulations and confirm findings |
 
 [SQLite replays](../platform/sql/sql-client-contract-harness/tests/sqlite-replay.test.ts) compare emulated and native SQLite on overlap, delivery takeover and SQL faults during retries. Reopen a file to check durable rows independently. [Generated histories](../platform/sql/sql-client-contract-harness/tests/sqlite-transaction-fidelity.test.ts) compare rollback and retry after each attempt.
 
@@ -175,7 +182,7 @@ Breaching a limit fails the health workflow and opens a factory issue.
 | Judged findings that were noise | 30 % |
 | Conclusive comparisons with the real stack | One in 48 hours, at most 80 % inconclusive |
 
-At most 5 new issues per run, 2 per target and 20 open ones. More findings wait in the state and are reported by the health check.
+Limit issues to 5 per run, 2 per target and 20 open. Health reports queued findings.
 
 ## Measuring it
 
@@ -205,8 +212,8 @@ GITHUB_REPOSITORY=<owner/name> bun product/developer-tools/exploratory-findings-
 
 ## What it cannot show
 
-- It proves nothing about what no target does. The catalog lists what is explored; `participation.json` lists what is not.
-- Simulated databases follow the documented isolation of PostgreSQL and SQLite, not every detail of a real server. Contract tests of the adapters run against the real engines.
-- Order is explored at every `await`, timer and message. Interleavings inside one synchronous function do not exist in JavaScript and are not tried.
-- Layout, real network stacks, operating systems of phones and third-party services are outside. `localhost` covers the browser and the sockets for a few scenarios a day.
-- A bounded search that finds nothing is not a proof. The report shows how much was tried.
+- The catalog lists tested targets. `participation.json` lists exclusions.
+- Database models cover documented PostgreSQL and SQLite isolation. Adapter contracts run on real engines.
+- Order varies at each `await`, timer and message. Synchronous JavaScript runs to completion.
+- Check layout separately. Local browser and socket samples omit phone operating systems and third parties.
+- The report measures a bounded search. Passing cannot prove correctness.

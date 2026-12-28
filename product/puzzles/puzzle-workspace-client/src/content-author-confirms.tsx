@@ -1,3 +1,6 @@
+import type { ContentDocument } from '@product/game-puzzle-shared/content-types';
+import { useContentText } from '@product/moderation-client/use-content-text';
+import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import type { ContentAuthorWorkspace } from '@product/puzzle-draft-client/use-content-author-workspace';
 import type { ContentAuthorPublication } from '@product/puzzle-publication-client/author-publication';
 import type { JSX } from '@solidjs/web';
@@ -10,15 +13,30 @@ import { ContentWithdrawConfirm } from './content-withdraw';
  * continuing from another kept copy.
  */
 export function ContentAuthorConfirms(props: {
+  document: ContentDocument;
   workspace: ContentAuthorWorkspace;
   disabled: boolean;
   publication: ContentAuthorPublication;
 }): JSX.Element {
+  const data = usePuzzlePacksLibraryState();
+  const text = useContentText();
+  const publishedTitle = () => {
+    if (!props.workspace.withdrawing()) return '';
+    const edition = data
+      .content()
+      .revisions.find(
+        (entry) =>
+          entry.id === props.document.published_revision_id &&
+          entry.document_id === props.document.id &&
+          entry.deleted_at === null
+      );
+    return text.title(edition);
+  };
   return (
     <>
       <ContentWithdrawConfirm
         visible={props.workspace.withdrawing()}
-        title={props.workspace.writer.body().title}
+        title={publishedTitle()}
         onClose={() => props.workspace.setWithdrawing(false)}
         onWithdraw={props.publication.withdraw}
       />

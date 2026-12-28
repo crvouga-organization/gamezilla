@@ -10,6 +10,7 @@
 .backdrop > [data-component="FocusTrap"] {
   display: flex;
   flex-direction: column;
+  container-type: inline-size;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
@@ -52,6 +53,7 @@
 .stage {
   flex: 1 1 auto;
   min-height: 0;
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,19 +61,51 @@
   overflow: hidden;
 }
 
+.canvasHelp {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  font:
+    var(--ui-text-caption-weight) var(--ui-text-caption-size) /
+    var(--ui-text-caption-leading) var(--ui-text-caption-family);
+  color: var(--ui-color-text);
+  text-align: center;
+}
+
+.canvasFrame {
+  position: relative;
+  width: min(var(--canvas-width), 100cqw, 100cqh * var(--canvas-ratio));
+}
+
+.crosshair {
+  position: absolute;
+  pointer-events: none;
+}
+
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: var(--ui-space-5);
+  height: 2px;
+  background: var(--ui-color-text);
+  outline: 1px solid var(--ui-color-bg);
+}
+
+.crosshair::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
 .canvas {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: auto;
   display: block;
   border-radius: var(--ui-radius-card);
   box-shadow: var(--ui-elev-overlay);
   touch-action: none;
   cursor: crosshair;
   background: var(--ui-color-bg);
-}
-
-.canvas[data-ready="false"] {
-  visibility: hidden;
 }
 
 .toolbar {
@@ -115,13 +149,22 @@
 }
 
 .iconBtn:focus-visible,
+.canvas:focus-visible,
 .toolButton:focus-visible,
 .swatch:focus-visible,
-.noteInput:focus-visible,
-.thumbButton:focus-visible,
-.categoryButton:focus-visible {
+.pickerTarget:focus-visible,
+.pinSelect:focus-visible,
+.pinRemove:focus-visible,
+.noteInput:focus-visible {
   outline: 2px solid var(--ui-color-focus-ring);
   outline-offset: 2px;
+}
+
+.thumbButton:focus-visible,
+.shotRemove:focus-visible,
+.categoryButton:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: -4px;
 }
 
 .swatchGroup {
@@ -133,6 +176,8 @@
 }
 
 .swatch {
+  display: grid;
+  place-items: center;
   width: 28px;
   height: 28px;
   border-radius: var(--ui-radius-full);
@@ -141,25 +186,61 @@
   padding: 0;
 }
 
-.swatch[aria-pressed="true"] {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
-}
-
 .swatch[data-ink="red"] {
-  background: var(--ui-color-destructive);
+  background-color: var(--ui-color-destructive);
+  color: var(--ui-color-on-destructive);
 }
 
 .swatch[data-ink="amber"] {
-  background: var(--ui-color-amber);
+  background-color: var(--ui-color-amber);
+  color: var(--ui-color-on-amber);
 }
 
 .swatch[data-ink="sky"] {
-  background: var(--ui-color-sky);
+  background-color: var(--ui-color-sky);
+  color: var(--ui-color-on-info);
 }
 
 .swatch[data-ink="green"] {
-  background: var(--ui-color-success);
+  background-color: var(--ui-color-success);
+  color: var(--ui-color-on-success);
+}
+
+@container (width < 40rem) {
+  .toolbar {
+    padding: var(--ui-space-2);
+    gap: var(--ui-space-1) var(--ui-space-3);
+  }
+
+  .toolGroup {
+    flex: 1 1 18rem;
+  }
+
+  .toolButton {
+    flex: 1 0 var(--ui-control-size-md);
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--ui-control-size-lg);
+    padding: 0 var(--ui-space-1);
+  }
+
+  .swatchGroup {
+    padding: 0;
+    border: 0;
+    gap: var(--ui-space-1);
+  }
+
+  .swatch {
+    width: var(--ui-control-size-md);
+    height: var(--ui-control-size-md);
+    border: var(--ui-space-2) solid transparent;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 var(--ui-ring-edge) var(--ui-color-border);
+  }
+
+  .swatch:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 .pickerOverlay {
@@ -180,27 +261,64 @@
 }
 
 .pickerHud {
+  --picker-inset: max(
+    var(--ui-space-3),
+    var(--ui-safe-area-bottom, env(safe-area-inset-bottom, 0px))
+  );
   position: fixed;
-  top: max(var(--ui-space-3), env(safe-area-inset-top, 0px));
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: var(--picker-inset);
+  left: max(var(--ui-space-3), env(safe-area-inset-left, 0px));
+  right: max(var(--ui-space-3), env(safe-area-inset-right, 0px));
+  margin-inline: auto;
+  max-width: var(--ui-max-width-panel);
+  max-height: calc(50dvh - var(--picker-inset));
   z-index: 10051;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--ui-space-2);
-  width: min(460px, calc(100vw - var(--ui-space-6)));
-  padding: var(--ui-space-2) var(--ui-space-3);
+  padding: var(--ui-space-3);
   border-radius: var(--ui-radius-card);
   border: 1px solid var(--ui-color-border);
   background: var(--ui-color-surface-elevated);
   box-shadow: var(--ui-elev-overlay);
-  pointer-events: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  cursor: auto;
+}
+
+.pickerHud[data-placement="top"] {
+  --picker-inset: max(var(--ui-space-3), env(safe-area-inset-top, 0px));
+  top: var(--picker-inset);
+  bottom: auto;
+}
+
+.pickerInfo,
+.pickerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.pickerActions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pickerActions > :first-child {
+  margin-inline-end: auto;
+}
+
+.pickerTarget {
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 .pickerLabel {
-  flex: 1 1 160px;
+  flex: 1;
   min-width: 0;
   font:
     var(--ui-text-label-weight) var(--ui-text-label-size) /
@@ -219,25 +337,22 @@
 }
 
 .pickerTray {
-  position: fixed;
-  bottom: max(var(--ui-space-4), env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10051;
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-2);
-  width: min(460px, calc(100vw - var(--ui-space-6)));
-  padding: var(--ui-space-3);
-  border-radius: var(--ui-radius-card);
-  border: 1px solid var(--ui-color-border);
-  background: var(--ui-color-surface-elevated);
-  box-shadow: var(--ui-elev-overlay);
-  pointer-events: auto;
+  min-height: var(--ui-control-size-lg);
+  padding-inline: var(--ui-space-1);
+  padding-bottom: var(--ui-space-1);
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid var(--ui-color-border);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .pins {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   gap: var(--ui-space-2);
 }
@@ -246,7 +361,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
-  min-height: var(--ui-space-6);
+  max-width: 100%;
   padding: 0 var(--ui-space-1) 0 var(--ui-space-2);
   border-radius: var(--ui-radius-full);
   border: 1px solid var(--ui-color-border);
@@ -263,6 +378,11 @@
 }
 
 .pinSelect {
+  min-width: 0;
+  min-height: var(--ui-control-size-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border: 0;
   background: transparent;
   color: inherit;
@@ -273,8 +393,8 @@
 
 .pinRemove {
   display: inline-flex;
-  min-width: var(--ui-space-6);
-  min-height: var(--ui-space-6);
+  min-width: var(--ui-control-size-md);
+  min-height: var(--ui-control-size-md);
   align-items: center;
   justify-content: center;
   border: 0;
@@ -284,9 +404,10 @@
   padding: 0;
 }
 
+.pickerTarget,
 .noteInput {
   width: 100%;
-  min-height: 36px;
+  min-height: var(--ui-control-size-md);
   padding: var(--ui-space-1) var(--ui-space-3);
   border-radius: var(--ui-radius-control);
   border: 1px solid var(--ui-color-border);
@@ -362,8 +483,13 @@
   height: 100%;
   padding: 0;
   border: 0;
+  border-radius: inherit;
   background: var(--ui-color-bg);
   cursor: pointer;
+}
+
+.thumbButton:focus-visible .thumbImage {
+  clip-path: inset(5px round calc(var(--ui-radius-card) - 5px));
 }
 
 .thumbImage {
@@ -388,11 +514,6 @@
   cursor: pointer;
 }
 
-.shotRemove:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
-}
-
 .shotBadge {
   position: absolute;
   left: var(--ui-space-1);
@@ -413,9 +534,11 @@
 
 .mediaActions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ui-space-2);
-  overflow-x: auto;
-  overflow-y: hidden;
+}
+
+.mediaActions > [data-slot="button"] {
+  flex: 1 0 auto;
 }

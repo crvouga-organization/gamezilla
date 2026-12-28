@@ -1,5 +1,5 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
-import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Page, useReturn } from '@platform/ui-semantic-client/semantic-page';
 
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 
@@ -11,6 +11,8 @@ import type { JSX } from '@solidjs/web';
  * it. It takes no data.
  */
 export function ClientEventsScreenView(): JSX.Element {
+  const { t } = useLingui();
+  const goBack = useReturn('/more');
   return (
     <Page
       purpose="document"
@@ -23,12 +25,14 @@ export function ClientEventsScreenView(): JSX.Element {
     >
       <Empty
         scope="page"
-        title={<Trans>Not available in this app</Trans>}
+        subject="information"
+        title={<Trans>Client events are unavailable here</Trans>}
         body={
           <Trans>
-            Client events are available in the embedded product-harness.
+            Open the embedded product harness to inspect client events.
           </Trans>
         }
+        action={{ label: t`Go back`, onClick: goBack }}
       />
     </Page>
   );

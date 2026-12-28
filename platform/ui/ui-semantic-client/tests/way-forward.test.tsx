@@ -10,7 +10,7 @@ import {
   Loading,
   Restriction,
 } from '../src/semantic-state';
-import { TaskContext } from './task-context';
+import { FeedbackRecorder, TaskContext, type UiCue } from './task-context';
 
 function mount(content: () => JSX.Element, destination?: AppRouter) {
   const view = renderWithI18n(() => (
@@ -25,6 +25,45 @@ function mount(content: () => JSX.Element, destination?: AppRouter) {
   flush();
   return view;
 }
+
+test.each([390, 1440])(
+  'a return from an error has its own cue beside retry at %i px',
+  (width) => {
+    const heard: UiCue[] = [];
+    const view = renderWithI18n(() => (
+      <TaskContext scope="content" viewport={{ width, height: 844 }}>
+        <FeedbackRecorder record={(cue) => heard.push(cue)}>
+          <Failure
+            scope="page"
+            title="Couldn’t open the game"
+            body="Connect to the internet to try again."
+            retry={{ label: 'Try again', onClick: () => undefined }}
+            secondary={{
+              label: 'Back to games',
+              cue: 'back',
+              onClick: () => undefined,
+            }}
+          />
+          <Failure
+            scope="section"
+            title="List unavailable"
+            body="You can also open a saved list."
+            retry={{ onClick: () => undefined }}
+            secondary={{ label: 'Open saved list', onClick: () => undefined }}
+          />
+        </FeedbackRecorder>
+      </TaskContext>
+    ));
+    try {
+      view.getByRole('button', { name: 'Try again' }).click();
+      view.getByRole('button', { name: 'Back to games' }).click();
+      view.getByRole('button', { name: 'Open saved list' }).click();
+      expect(heard).toEqual(['retry', 'back', 'press-secondary']);
+    } finally {
+      view.unmount();
+    }
+  }
+);
 
 test('a dead end with one way out shows it as the primary action', () => {
   let left = 0;

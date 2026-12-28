@@ -30,6 +30,14 @@ export const LongTitle: Story = {
     title:
       'The extremely long and very descriptive name of a space about board games',
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const retry = await canvas.findByTestId(Handles.spaceUnreachableRetry);
+    const back = canvas.getByTestId(Handles.spaceUnreachableBack);
+    await expect(retry.getBoundingClientRect().right).toBeLessThanOrEqual(
+      back.getBoundingClientRect().left
+    );
+  },
 };
 
 /** Try again waits for the space afresh. */

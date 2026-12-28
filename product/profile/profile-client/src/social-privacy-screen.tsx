@@ -2,13 +2,12 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
-  Entry,
   PreferenceToggle,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { PreferenceSelection } from '@platform/ui-semantic-client/semantic-selection';
-import { Subject } from '@platform/ui-semantic-client/semantic-state';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import type {
   FriendRequestPolicy,
   LocationVisibilityLevel,
@@ -17,6 +16,8 @@ import type {
   VisibilityLevel,
 } from '@product/profile-shared/social-types';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
+import { AccountPrivacyEntry } from './account-privacy-entry';
 import { useOwnPrivacySettings } from './use-social-profile';
 
 type VisibilityRowProps = Omit<
@@ -217,10 +218,11 @@ function Interactions(props: {
 }
 
 export type SocialPrivacyScreenViewProps = {
+  readonly loading?: boolean;
   readonly settings: SocialPrivacySettings;
   /** Saves one changed setting; the view tells its outcome in a toast. */
   readonly onPatch: (partial: Partial<SocialPrivacySettings>) => Promise<void>;
-  readonly onOpenAccountPrivacy: () => void;
+  readonly onOpenAccountPrivacy: (href: string) => void;
 };
 
 /**
@@ -251,34 +253,41 @@ export function SocialPrivacyScreenView(
       route="social-privacy"
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
+        { name: <Trans>Edit profile</Trans>, href: '/profile/edit' },
         { name: <Trans>Social privacy</Trans> },
       ]}
     >
-      <AccountDiscoverability settings={props.settings} onPatch={patch} />
-      <ProfileVisibility settings={props.settings} onPatch={patch} />
-      <Interactions settings={props.settings} onPatch={patch} />
-      <Collection scope="topic" title={<Trans>Your data</Trans>}>
-        <Entry
-          behavior="open"
-          title={t`Account privacy`}
-          description={t`Export your data or delete your account`}
-          identity={<Subject subject="archive" />}
-          run={props.onOpenAccountPrivacy}
-        />
-      </Collection>
+      <Show
+        when={!props.loading}
+        fallback={
+          <Loading
+            scope="page"
+            awaiting="list"
+            caption={t`Loading your privacy settings…`}
+          />
+        }
+      >
+        <AccountDiscoverability settings={props.settings} onPatch={patch} />
+        <ProfileVisibility settings={props.settings} onPatch={patch} />
+        <Interactions settings={props.settings} onPatch={patch} />
+        <Collection scope="topic" title={<Trans>Your data</Trans>}>
+          <AccountPrivacyEntry navigate={props.onOpenAccountPrivacy} />
+        </Collection>
+      </Show>
     </Page>
   );
 }
 
 export function SocialPrivacyScreen(): JSX.Element {
   const router = useRouter();
-  const { settings, savePrivacy } = useOwnPrivacySettings();
+  const { settings, isLoading, savePrivacy } = useOwnPrivacySettings();
 
   return (
     <SocialPrivacyScreenView
+      loading={isLoading()}
       settings={settings()}
       onPatch={(partial) => savePrivacy({ ...settings(), ...partial })}
-      onOpenAccountPrivacy={() => router.push('/profile/privacy')}
+      onOpenAccountPrivacy={router.push}
     />
   );
 }

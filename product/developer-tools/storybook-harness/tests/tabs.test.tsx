@@ -54,6 +54,41 @@ function registerTabs10Part1(): void {
   });
 }
 
+function registerTabShortcutTest(): void {
+  test('browser shortcuts and cancelled keys leave the current tab alone', () => {
+    const change = mock(() => undefined);
+    renderUi(() => (
+      <Tabs aria-label="Profile" items={ITEMS} onValueChange={change}>
+        {(value) => value}
+      </Tabs>
+    ));
+    const active = screen.getAllByRole('tab')[0];
+    if (!active) throw new Error('Expected a selected tab');
+    active.focus();
+    for (const shortcut of [
+      { key: 'ArrowLeft', altKey: true },
+      { key: 'End', ctrlKey: true },
+      { key: 'ArrowRight', metaKey: true },
+      { key: 'ArrowRight', shiftKey: true },
+      { key: 'ArrowRight' },
+    ]) {
+      const event = new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        ...shortcut,
+      });
+      if (Object.keys(shortcut).length === 1) event.preventDefault();
+      const cancelled = event.defaultPrevented;
+      active.dispatchEvent(event);
+      flush();
+      expect(event.defaultPrevented).toBe(cancelled);
+      expect(document.activeElement).toBe(active);
+      expect(active).toHaveAttribute('aria-selected', 'true');
+    }
+    expect(change).not.toHaveBeenCalled();
+  });
+}
+
 function registerTabs10Part2(): void {
   test('arrow keys, Home and End move and select, skipping disabled tabs', async () => {
     const user = userEvent.setup();
@@ -210,6 +245,7 @@ describe('Tabs', () => {
   });
 
   registerTabs10Part1();
+  registerTabShortcutTest();
   registerTabs10Part2();
   registerTabs10Part3();
   registerTabs10Part4();

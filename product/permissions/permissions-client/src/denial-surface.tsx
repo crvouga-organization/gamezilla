@@ -1,6 +1,5 @@
 import { useClock } from '@platform/clock-client/solid';
 import type { Decision } from '@platform/policy-shared/decision';
-import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { StateSubject } from '@platform/ui-semantic-client/semantic-state';
 import {
   type DenialView,
@@ -8,16 +7,14 @@ import {
 } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
-import { useUnlock } from './unlock';
 import {
   denialReasonTitle,
   resetsInLabel,
   unlockCopy,
   unlockCtaLabel,
 } from './unlock-copy';
-import { unlockCtaRoute } from './unlock-run';
-import { useCanEarnMatchedGames } from './use-can';
-import { usePermissions } from './use-permissions';
+import { useUnlockRun } from './unlock-run';
+import { useUnlockEntry } from './use-permission-policy';
 
 export type DenialSurfaceProps = {
   readonly decision: Decision;
@@ -37,29 +34,15 @@ type DenialContent = {
   readonly dataSet: () => Record<string, string>;
 };
 
-function usageRechargeAction(
-  decision: Decision,
-  canEarn: boolean,
-  push: (href: string) => void
-): { readonly label: string; readonly run: () => void } | undefined {
-  if (decision.reason !== 'quota_exhausted' || !canEarn) return undefined;
-  const label = unlockCtaLabel('usage');
-  const route = unlockCtaRoute('usage');
-  if (label === undefined || route === undefined) return undefined;
-  return { label, run: () => push(route) };
-}
-
 function useDenialContent(props: {
   readonly decision: Decision;
   readonly subject?: StateSubject | undefined;
   readonly testId?: string | undefined;
 }): DenialContent {
-  const permissions = usePermissions();
-  const unlock = useUnlock();
-  const canEarn = useCanEarnMatchedGames();
-  const router = useRouter();
+  const unlock = useUnlockEntry();
+  const entry = createMemo(() => unlock(props.decision));
+  const run = useUnlockRun(() => entry()?.ctaTarget);
   const clock = useClock();
-  const entry = createMemo(() => permissions.unlock(props.decision));
   const body = createMemo(() => {
     const copy = unlockCopy(entry()?.bodyKey);
     const resetsAt = props.decision.resetsAtMs;
@@ -69,13 +52,9 @@ function useDenialContent(props: {
       : resetsInLabel(resetsAt, clock.now());
   });
   const action = createMemo(() => {
-    const recharge = usageRechargeAction(props.decision, canEarn(), (href) =>
-      router.push(href)
-    );
-    if (recharge !== undefined) return recharge;
-    const label = unlock.label(props.decision);
+    const label = unlockCtaLabel(entry()?.ctaTarget);
     if (label === undefined) return undefined;
-    return { label, run: () => unlock.run(props.decision) };
+    return { label, run: () => run(props.decision) };
   });
   return {
     subject: () =>

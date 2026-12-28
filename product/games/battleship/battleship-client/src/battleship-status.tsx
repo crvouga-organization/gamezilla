@@ -155,13 +155,15 @@ function createReviewTools(
       <Action
         purpose="alternative"
         label={show() ? t`Hide analysis` : t`Analyze shot`}
-        run={() => {
-          setShow(!show());
-        }}
+        dataSet={{ action: 'analyze-shot' }}
+        expanded={show()}
+        run={() => setShow(!show())}
       />
-      <Narrative purpose="setup" update="event" liveValue>
-        {reviewHint(battle(), events()[cursor() - 1])}
-      </Narrative>
+      <Show when={show()}>
+        <Narrative purpose="setup" update="event" liveValue>
+          {reviewHint(battle(), events()[cursor() - 1])}
+        </Narrative>
+      </Show>
     </>
   );
 }

@@ -12,8 +12,11 @@
   align-self: stretch;
   width: 100%;
   min-width: 0;
-  gap: var(--ui-space-5);
+  gap: var(--ui-space-section);
   overflow-wrap: anywhere;
+}
+[data-mode="compact"] .column {
+  gap: var(--ui-space-lg);
 }
 .collection {
   display: flex;
@@ -97,6 +100,7 @@
 @container (max-width: 39.99rem) {
   .profile,
   .profileSections,
+  .profileSummary,
   .profileRail {
     gap: var(--ui-space-lg);
   }
@@ -248,6 +252,19 @@
   gap: var(--ui-space-1);
   min-width: 0;
   padding-top: var(--ui-space-4);
+}
+
+@media (min-height: 32rem) {
+  .sectionAsideLabel {
+    position: sticky;
+    inset-block-start: 0;
+  }
+}
+
+[data-component="MenuScreen"]
+  [data-component="MenuSection"]
+  :global(.textSectionLabel) {
+  text-wrap: balance;
 }
 
 .collectionSplit {

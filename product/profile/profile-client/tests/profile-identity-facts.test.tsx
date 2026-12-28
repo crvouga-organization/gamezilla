@@ -14,6 +14,7 @@ import {
   NO_MATCHES_YET,
   ProfileBioMetaView,
 } from '@product/profile-client/profile-bio-meta-view';
+import { ProfileEditScreenView } from '@product/profile-client/profile-edit-screen-view';
 import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
 import { STORY_IDENTITY } from '@product/profile-client/profile-story.example';
 import { SocialProfileTabs } from '@product/profile-client/social-profile-tabs-view';
@@ -147,6 +148,7 @@ test('the identity reserves both facts while the profile is loading', async () =
   expect(facts.textContent).toContain('Joined –');
   expect(screen.queryByTestId(Handles.profileFriendsCount)).toBeNull();
   expect(screen.queryByTestId(Handles.profileFriendsStats)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Share profile' })).toBeNull();
   setLoading(false);
   await waitFor(() =>
     expect(facts.textContent).toContain('Joined November 2023')
@@ -157,6 +159,7 @@ test('the identity reserves both facts while the profile is loading', async () =
   expect(facts.contains(screen.getByTestId(Handles.profileFriendsCount))).toBe(
     true
   );
+  expect(screen.getByRole('button', { name: 'Share profile' })).toBeTruthy();
 });
 
 // regression: profile-quick-actions-space-navigation
@@ -167,6 +170,59 @@ test('profile quick actions open the avatar editor and omit space browsing', () 
   expect(screen.queryByRole('heading', { name: 'Quick actions' })).toBeNull();
   screen.getByRole('button', { name: 'Change avatar' }).click();
   expect(changeAvatar).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('link', { name: /^Settings/ })).toHaveAttribute(
+    'href',
+    '/more'
+  );
+});
+
+test('Edit profile destinations expose the same URLs to the browser and the router', () => {
+  const navigate = mock((_href: string) => undefined);
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ProfileEditScreenView
+        status="loading"
+        identity={null}
+        onRetry={() => undefined}
+        onNavigate={navigate}
+      />
+    </TaskContext>
+  ));
+  for (const [name, href] of [
+    [/^Username/, '/profile/handle'],
+    [/^Avatar/, '/profile/avatar'],
+    [/^Location & play style/, '/profile/details'],
+    [/^Social privacy/, '/profile/social-privacy'],
+    [/^Account privacy/, '/profile/privacy'],
+  ] as const) {
+    const row = screen.getByRole('link', { name });
+    expect(row).toHaveAttribute('href', href);
+    row.click();
+    expect(navigate).toHaveBeenLastCalledWith(href);
+  }
+  expect(navigate).toHaveBeenCalledTimes(5);
+});
+
+test('a failed profile preview keeps retry in the menu after all five destinations', () => {
+  const retry = mock(() => undefined);
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ProfileEditScreenView
+        status="failed"
+        identity={null}
+        onRetry={retry}
+        onNavigate={() => undefined}
+      />
+    </TaskContext>
+  ));
+  const privacy = screen.getByRole('link', { name: /^Account privacy/ });
+  const action = screen.getByRole('button', { name: 'Try again' });
+  expect(action.closest('[data-component="ToastStack"]')).toBeNull();
+  expect(
+    privacy.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  action.click();
+  expect(retry).toHaveBeenCalledTimes(1);
 });
 
 // regression: profile-identity-holds-no-facts

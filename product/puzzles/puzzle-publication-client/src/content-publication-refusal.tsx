@@ -18,6 +18,12 @@ export function useRefusalReason(): (issue: string | null) => string {
       return t`Publishing did not go ahead: a puzzle in the pack is no longer available. Your draft is kept. Change the pack's puzzles, then publish again.`;
     if (issue === 'PACK_PUZZLE_UNPUBLISHED')
       return t`Publishing did not go ahead: a puzzle in the pack has not been published. Your draft is kept. Publish it first, then publish the pack again.`;
+    if (issue === 'PACK_DETAILS_INVALID')
+      return t`Publishing did not go ahead because this pack could not be read. Your draft is saved.`;
+    if (issue === 'PACK_GAME_MISMATCH')
+      return t`A puzzle belongs to another game. Your draft is saved. Remove that puzzle before publishing again.`;
+    if (issue === 'PACK_DUPLICATE_PUZZLE')
+      return t`A puzzle appears more than once. Your draft is saved. Remove the duplicate before publishing again.`;
     if (issue !== null)
       return t`Publishing did not go ahead: the game cannot finish the puzzle from its board. Your draft is kept. Correct the board and playtest it, then publish again.`;
     return t`Publishing did not go ahead. Your draft is kept. Correct the draft, then publish again.`;

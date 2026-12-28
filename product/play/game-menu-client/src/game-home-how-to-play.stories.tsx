@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type {
   Classroom,
@@ -9,7 +10,7 @@ import type {
 } from '@product/how-to-play-client/lesson';
 import { ClassroomView } from '@product/how-to-play-client/tour';
 import { type LessonAttempt, startLesson } from '@product/spaces-shared/games';
-import { createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -21,10 +22,8 @@ import {
   type StoryGame,
   savedProgress,
   storyGame,
-  storyGameAt,
   storyLesson,
 } from './game-menu-catalog.example';
-import type { GameMenuPlace } from './game-menu-places';
 
 const meta = {
   id: 'screens-game-home-how-to-play',
@@ -34,31 +33,16 @@ const meta = {
   parameters: { appRouter: true, catalogLesson: true },
   args: { gameId: games.quoridor },
   argTypes: { gameId: { type: 'string', control: 'select' } },
-  render: (args, context) => {
-    const [place, setPlace] = createSignal<GameMenuPlace>(
-      (): GameMenuPlace => ({
-        screen: 'lesson',
-        id: storyGame(context.loaded, { id: args.gameId }).lesson?.[0].id ?? '',
-      })
-    );
-    return (
-      <Show when={storyGame(context.loaded, { id: args.gameId })} keyed>
-        {(game) => (
-          <GameHomeScreenView
-            gameId={game.id}
-            title={game.title}
-            subtitle={game.caption}
-            lesson={game.lesson}
-            cues={game.puzzlePacks?.cues ?? game.presentation?.cues}
-            choices={[]}
-            place={place()}
-            onOpen={setPlace}
-            onChoose={() => undefined}
-          />
-        )}
-      </Show>
-    );
-  },
+  render: (args, context) => (
+    <Show when={storyGame(context.loaded, { id: args.gameId })} keyed>
+      {(game) => (
+        <GameHowToPlay
+          game={game}
+          place={{ screen: 'lesson', id: storyLesson(game)[0].id }}
+        />
+      )}
+    </Show>
+  ),
 } satisfies Meta<GameHomeScreenViewProps>;
 export default meta;
 type Story = StoryObj<{ gameId?: string }>;
@@ -362,8 +346,14 @@ export const LessonComplete: Story = {
     classroom((lesson) => finishedOn(lesson, 0, {}))(args, context),
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await expect(await body.findByTestId('practice-next')).toHaveTextContent(
-      'Next lesson'
+    const next = await body.findByTestId('practice-next');
+    await expect(next).toHaveTextContent('Next lesson');
+    const controls = present(
+      next.closest('[data-game-slot="controls"]'),
+      'Lesson commands'
+    );
+    await expect(controls.scrollHeight).toBeLessThanOrEqual(
+      controls.clientHeight + 1
     );
     await expect(body.queryByTestId('practice-complete-dialog')).toBeNull();
   },
@@ -412,18 +402,6 @@ export const SpectatingLessonComplete: Story = {
   },
 };
 
-function catalogFirstLesson(index: number): NonNullable<Story['render']> {
-  return (_args, context) => {
-    const game = storyGameAt(context.loaded, index);
-    return (
-      <GameHowToPlay
-        game={game}
-        place={{ screen: 'lesson', id: storyLesson(game)[0].id }}
-      />
-    );
-  };
-}
-
 function lessonParameters(spaceTitle: string) {
   return {
     controls: { exclude: ['gameId'] },
@@ -436,93 +414,98 @@ function lessonParameters(spaceTitle: string) {
   };
 }
 
-/** The 1st game in the registry: its first lesson's board and companion. */
 export const Game1FirstLesson: Story = {
   name: 'Chess first lesson',
   parameters: lessonParameters('Chess'),
-  render: (args, context) => catalogFirstLesson(0)(args, context),
+  args: { gameId: games.chess },
 };
-/** The 2nd game in the registry: its first lesson's board and companion. */
+
 export const Game2FirstLesson: Story = {
   name: 'Connect Four first lesson',
   parameters: lessonParameters('Connect Four'),
-  render: (args, context) => catalogFirstLesson(1)(args, context),
+  args: { gameId: games.connectFour },
 };
-/** The 3rd game in the registry: its first lesson's board and companion. */
+
 export const Game3FirstLesson: Story = {
   name: 'Battleship first lesson',
   parameters: lessonParameters('Battleship'),
-  render: (args, context) => catalogFirstLesson(2)(args, context),
+  args: { gameId: games.battleship },
 };
-/** The 4th game in the registry: its first lesson's board and companion. */
+
 export const Game4FirstLesson: Story = {
   name: 'Numberlink first lesson',
   parameters: lessonParameters('Numberlink'),
-  render: (args, context) => catalogFirstLesson(3)(args, context),
+  args: { gameId: games.numberlink },
 };
-/** The 5th game in the registry: its first lesson's board and companion. */
+
 export const Game5FirstLesson: Story = {
   name: 'Sokoban first lesson',
   parameters: lessonParameters('Sokoban'),
-  render: (args, context) => catalogFirstLesson(4)(args, context),
+  args: { gameId: games.sokoban },
 };
-/** The 6th game in the registry: its first lesson's board and companion. */
+
 export const Game6FirstLesson: Story = {
-  name: 'Quoridor first lesson',
-  parameters: lessonParameters('Quoridor'),
-  render: (args, context) => catalogFirstLesson(5)(args, context),
+  name: 'Classic Quoridor first lesson',
+  parameters: lessonParameters('Classic Quoridor'),
+  args: { gameId: games.quoridor },
 };
-/** The 7th game in the registry: its first lesson's board and companion. */
+
 export const Game7FirstLesson: Story = {
-  name: 'Quoridor Hill first lesson',
-  parameters: lessonParameters('Quoridor Hill'),
-  render: (args, context) => catalogFirstLesson(6)(args, context),
+  name: 'Four-Player Quoridor first lesson',
+  parameters: lessonParameters('Four-Player Quoridor'),
+  args: { gameId: games.quoridorFour },
 };
-/** The 8th game in the registry: its first lesson's board and companion. */
+
 export const Game8FirstLesson: Story = {
+  name: 'Quoridor: King of the Hill first lesson',
+  parameters: lessonParameters('Quoridor: King of the Hill'),
+  args: { gameId: games.quoridorHill },
+};
+
+export const Game9FirstLesson: Story = {
   name: 'Word Tiles first lesson',
   parameters: lessonParameters('Word Tiles'),
-  render: (args, context) => catalogFirstLesson(7)(args, context),
+  args: { gameId: games.wordTiles },
 };
-/** The 9th game in the registry: its first lesson's board and companion. */
-export const Game9FirstLesson: Story = {
-  name: 'Word Tiles (3 players) first lesson',
-  parameters: lessonParameters('Word Tiles (3 players)'),
-  render: (args, context) => catalogFirstLesson(8)(args, context),
-};
-/** The 10th game in the registry: its first lesson's board and companion. */
+
 export const Game10FirstLesson: Story = {
-  name: 'Word Tiles (4 players) first lesson',
-  parameters: lessonParameters('Word Tiles (4 players)'),
-  render: (args, context) => catalogFirstLesson(9)(args, context),
+  name: 'Word Tiles for three first lesson',
+  parameters: lessonParameters('Word Tiles for three'),
+  args: { gameId: games.wordTilesThree },
 };
-/** The 11th game in the registry: its first lesson's board and companion. */
+
 export const Game11FirstLesson: Story = {
+  name: 'Word Tiles for four first lesson',
+  parameters: lessonParameters('Word Tiles for four'),
+  args: { gameId: games.wordTilesFour },
+};
+
+export const Game12FirstLesson: Story = {
   name: 'Hearts first lesson',
   parameters: lessonParameters('Hearts'),
-  render: (args, context) => catalogFirstLesson(10)(args, context),
+  args: { gameId: games.hearts },
 };
-/** The 12th game in the registry: its first lesson's board and companion. */
-export const Game12FirstLesson: Story = {
+
+export const Game13FirstLesson: Story = {
   name: 'Pong first lesson',
   parameters: lessonParameters('Pong'),
-  render: (args, context) => catalogFirstLesson(11)(args, context),
+  args: { gameId: games.pong },
 };
-/** The 13th game in the registry: its first lesson's board and companion. */
-export const Game13FirstLesson: Story = {
-  name: 'Light Cycles (2 players) first lesson',
-  parameters: lessonParameters('Light Cycles (2 players)'),
-  render: (args, context) => catalogFirstLesson(12)(args, context),
-};
-/** The 14th game in the registry: its first lesson's board and companion. */
+
 export const Game14FirstLesson: Story = {
-  name: 'Light Cycles (3 players) first lesson',
-  parameters: lessonParameters('Light Cycles (3 players)'),
-  render: (args, context) => catalogFirstLesson(13)(args, context),
+  name: 'Light Cycles Duel first lesson',
+  parameters: lessonParameters('Light Cycles Duel'),
+  args: { gameId: games.lightCycles },
 };
-/** The 15th game in the registry: its first lesson's board and companion. */
+
 export const Game15FirstLesson: Story = {
-  name: 'Light Cycles (4 players) first lesson',
-  parameters: lessonParameters('Light Cycles (4 players)'),
-  render: (args, context) => catalogFirstLesson(14)(args, context),
+  name: 'Light Cycles Trio first lesson',
+  parameters: lessonParameters('Light Cycles Trio'),
+  args: { gameId: games.lightCyclesTrio },
+};
+
+export const Game16FirstLesson: Story = {
+  name: 'Light Cycles Quad first lesson',
+  parameters: lessonParameters('Light Cycles Quad'),
+  args: { gameId: games.lightCyclesQuad },
 };

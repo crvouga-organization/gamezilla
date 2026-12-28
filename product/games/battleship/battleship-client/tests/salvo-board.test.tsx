@@ -88,4 +88,7 @@ test('salvo controls sit with the targeting board, not under the own fleet', () 
   const panel = controls.closest('[data-panel]');
   expect(panel?.getAttribute('data-panel')).toBe('target');
   expect(panel?.contains(byTestId('board-salvo-fire'))).toBe(true);
+  expect(controls.querySelector('[data-battleship-rounds]')).toBe(
+    byTestId('board-salvo-status')
+  );
 });

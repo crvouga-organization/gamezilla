@@ -6,12 +6,20 @@
 }
 
 .topBar[data-component="ScreenBaseHeader"][data-scrolled="false"] {
+  background-color: transparent;
   border-bottom-color: var(--ui-color-border);
 }
 
 .topBar[data-scrolled="true"] {
   background-color: var(--ui-color-surface-elevated);
   box-shadow: var(--ui-elev-bar);
+}
+
+@media (width < 22.5rem) {
+  .topBar[data-component="ScreenBaseHeader"] > :first-child {
+    padding-inline: var(--ui-space-2);
+    gap: var(--ui-space-1);
+  }
 }
 
 .bar {
@@ -156,7 +164,7 @@
   align-items: center;
   justify-content: flex-end;
   grid-column: 3;
-  justify-self: end;
+  justify-self: stretch;
   gap: var(--ui-space-sm);
   min-width: 0;
   max-width: 100%;
@@ -174,6 +182,13 @@
   align-items: center;
   gap: var(--ui-space-sm);
   flex: none;
+}
+
+@container app-bar (width > 880px) and (width < 1056px) {
+  .bar:has(.livePill) .appBarItem {
+    gap: var(--ui-space-xs);
+    padding-inline: var(--ui-space-sm);
+  }
 }
 
 @container app-bar (max-width: 880px) {
@@ -415,6 +430,19 @@
   align-items: stretch;
   flex: 1;
   min-width: 0;
+  container: destinations / inline-size;
+}
+
+@container destinations (max-width: 23rem) {
+  .tabBarItem {
+    flex-basis: max-content;
+    min-inline-size: var(--ui-control-size-md);
+  }
+}
+
+.tabBarItem:focus-visible {
+  border-radius: var(--ui-radius-control);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
 }
 
 .tabBarItems [data-slot="label"] {
@@ -445,8 +473,10 @@
     background-color var(--ui-duration-fast) var(--ui-easing-standard);
 }
 
-.tabBarItem:hover .tabBarIndicator[data-current="false"] {
-  background-color: var(--ui-color-interactive-hover);
+@media (hover: hover) and (pointer: fine) {
+  .tabBarItem:hover .tabBarIndicator[data-current="false"] {
+    background-color: var(--ui-color-interactive-hover);
+  }
 }
 
 .tabBarItem:active .tabBarIndicator[data-current="false"] {
@@ -455,6 +485,11 @@
 
 .tabBarIndicator[data-current="true"] {
   background-color: var(--ui-color-banner-accent);
+  box-shadow: var(--ui-elev-inset);
+}
+
+.tabBarItem[aria-current="page"] [data-slot="label"] > span {
+  color: var(--ui-color-primary-strong);
 }
 
 @media (prefers-reduced-motion: no-preference) {

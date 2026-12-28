@@ -252,11 +252,187 @@
   }
 }
 
-.shell:has([data-action="focus-board"][aria-pressed="true"]) [data-game-fixed] {
+.shell:has([data-action="focus-board"][aria-pressed="true"])
+  [data-game-column]
+  > [data-game-fixed] {
+  --rail-room: 0px;
+  --status-room: 0px;
   &::before {
     display: none;
   }
-  & [data-game-board-stage] > [data-game-board] {
+  & [data-game-board-stage] > [data-game-board],
+  &[data-game-replay] [data-game-board-stage] > [data-game-board] {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-height: 440px) {
+  :global(body):has(.shell [data-component="ToastStackReserve"]):has(
+    .shell [data-game-fixed]
+  ) {
+    [data-toast-host="top"]:has([data-component="SpaceSessionNotice"]) {
+      inset: calc(
+          var(--ui-safe-area-top, env(safe-area-inset-top, 0px)) +
+          var(--ui-space-12)
+        )
+        var(--ui-space-2) auto;
+      width: auto;
+      align-items: center;
+    }
+
+    .shell > [data-component="ToastStackReserve"] {
+      display: block;
+    }
+
+    .viewActions {
+      position: static;
+      margin-inline: var(--ui-space-2);
+    }
+
+    @media (min-width: 480px) {
+      [data-component="SpaceSessionNotice"]:has([data-control="following"]) {
+        width: auto;
+        max-width: 100%;
+        & [data-control="following"] + [role="status"] > * {
+          min-width: 0;
+        }
+        & > div > div:has(> [data-control="following"]) {
+          display: grid;
+          grid-template-columns: max-content minmax(0, 1fr);
+          align-items: center;
+          padding-block: var(--ui-space-1);
+          @media (width < 600px) {
+            padding-inline: var(--ui-space-1);
+            gap: var(--ui-space-1);
+          }
+        }
+      }
+      &:has([data-toast-host="top"] [data-control="following"]):has(
+          .viewActions
+        ) {
+        --spectator-actions: 8rem;
+        @media (width < 568px) {
+          --spectator-actions: 3rem;
+        }
+
+        &:has(.shell [data-can-flip="true"]) {
+          --spectator-actions: 11rem;
+          @media (width < 568px) {
+            --spectator-actions: 6rem;
+          }
+        }
+
+        & .viewActions [data-action="flip-board"] {
+          inline-size: var(--ui-control-size-md);
+          flex: 0 0 var(--ui-control-size-md);
+        }
+
+        & .viewActions [data-action="flip-board"] p {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+
+        & [data-toast-host="top"] {
+          inset-inline-end: calc(var(--spectator-actions) + var(--ui-space-4));
+          align-items: flex-end;
+        }
+
+        & .viewActions {
+          position: absolute;
+          inset-block: var(--ui-control-size-lg) auto;
+          inset-inline-start: auto;
+          inline-size: var(--spectator-actions);
+          margin-inline: 0;
+        }
+        @media (width < 568px) {
+          & .viewActions [data-action="focus-board"] {
+            flex: 0 0 var(--ui-control-size-md);
+            inline-size: var(--ui-control-size-md);
+          }
+          & .viewActions [data-action="focus-board"] p {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+        }
+        @media (width < 550px) {
+          &
+            .shell
+            [data-game-column]
+            > :is([data-game-heading], [data-screen-intro]):first-child {
+            position: absolute;
+            z-index: 1;
+            inset-block-start: 0;
+            inset-inline-end: 0;
+            inline-size: 15.5rem;
+            block-size: 3rem;
+            flex-wrap: nowrap;
+            gap: var(--ui-space-1);
+            align-items: center;
+            & [data-screen-intro-actions]:has(fieldset:disabled) {
+              display: none;
+            }
+            padding-inline: var(--ui-space-2);
+          }
+          &
+            .shell
+            [data-game-column]
+            > [data-game-fixed]:has([data-game-players]) {
+            --controls-room: 0px;
+            grid-template-columns: minmax(0, 1fr) 15.5rem;
+            grid-template-rows: 3rem minmax(0, 1fr) auto;
+            & [data-game-board-stage] > [data-game-board] {
+              grid-area: 1 / 1 / -1;
+            }
+            & [data-game-slot="companion"] {
+              display: none;
+            }
+            & [data-game-players] {
+              grid-area: 2 / 2;
+              align-self: center;
+              max-height: 100%;
+              overflow: auto;
+              & [data-component="GamePlayerRail"] {
+                padding-inline: 0;
+                flex-flow: row nowrap;
+                & > [data-seat-item] {
+                  flex: 1 1 0;
+                }
+              }
+            }
+            & [data-game-information] {
+              grid-area: 3 / 2;
+              max-height: 45cqb;
+            }
+            &:not([data-game-replay]) {
+              grid-template-rows: 3rem auto minmax(0, 1fr);
+              & [data-game-players] [data-component="GamePlayerRail"] {
+                flex-flow: row wrap;
+                & > [data-seat-item] {
+                  flex: 1 1 100%;
+                }
+              }
+              & [data-game-information] {
+                max-height: 100%;
+              }
+            }
+          }
+          &
+            .shell:has([data-action="focus-board"][aria-pressed="true"])
+            [data-game-fixed]
+            [data-game-board-stage]
+            > [data-game-board] {
+            grid-column: 1 / -1;
+          }
+        }
+      }
+    }
   }
 }

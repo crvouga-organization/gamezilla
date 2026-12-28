@@ -168,12 +168,6 @@ describe('Visible activity marks', () => {
     for (const css of [spinner, harness, browser, thinking]) {
       expect(css).not.toContain('animation: none');
     }
-    const motion = await readSibling(
-      '../../../../platform/ui/ui-client/src/motion.css'
-    );
-    expect(motion).not.toMatch(
-      /pullRefreshSpinning[\s\S]{0,120}animation:\s*none/
-    );
     const skin = await readSibling(
       '../../../../platform/ui/ui-client/skin.css'
     );

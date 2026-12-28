@@ -20,7 +20,7 @@ describe('screenshot cancellation', () => {
     await device.controller.settled();
     expect(captureSignal?.aborted).toBe(true);
     expect(device.controller.state().screenshots).toHaveLength(0);
-    expect(device.controller.state().adding).toBe(0);
+    expect(device.controller.state().capturing).toBe(false);
   });
 
   test('aborts an in-flight screenshot capture when the draft is discarded', async () => {
@@ -35,6 +35,8 @@ describe('screenshot cancellation', () => {
     expect(captureSignal?.aborted).toBe(false);
     await device.controller.discard();
     expect(captureSignal?.aborted).toBe(true);
+    await device.controller.settled();
+    expect(device.controller.state().capturing).toBe(false);
   });
 });
 

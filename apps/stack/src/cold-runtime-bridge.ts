@@ -3,6 +3,7 @@ export type ColdRuntimeBridgePorts<Intent, Runtime> = {
   readonly prepare: (runtime: Runtime) => Promise<void>;
   readonly finishLoading: (runtime: Runtime) => Promise<void>;
   readonly beginIntent: (intent: Intent) => () => void;
+  readonly beginFocus?: (() => (() => void) | undefined) | undefined;
   readonly pressReleased: () => Promise<void>;
   readonly show: (runtime: Runtime) => void;
   readonly shown: (acted: boolean) => void;
@@ -46,9 +47,10 @@ export function createColdRuntimeBridge<Intent, Runtime>(
     if (disposed) return;
     const held = pending;
     pending = null;
-    const finish = held === null ? null : ports.beginIntent(held.intent);
+    const finish =
+      held === null ? ports.beginFocus?.() : ports.beginIntent(held.intent);
     ports.show(runtime);
-    if (finish !== null) {
+    if (finish !== undefined) {
       ports.later(() => {
         if (!disposed) finish();
       });

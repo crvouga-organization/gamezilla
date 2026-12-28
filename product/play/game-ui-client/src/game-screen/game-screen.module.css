@@ -26,7 +26,7 @@
 }
 .fact + .fact::before {
   content: "·";
-  margin-inline-end: var(--ui-space-2);
+  margin-inline: var(--ui-space-1);
 }
 
 @container game-column (max-width: 879px) {
@@ -152,8 +152,48 @@
     font-size: var(--ui-font-size-sm);
     color: var(--ui-color-text-secondary);
   }
+  &:has(.tools > .moves) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 0;
+    & > .facts {
+      grid-row: 2;
+    }
+    & .tools,
+    & .moves {
+      display: contents;
+    }
+    & .tools > :not(.moves),
+    & .moves > :not(.notice) {
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+  }
+  &:has(.notice[data-announcing]) > .facts {
+    opacity: 0;
+  }
+  & .notice {
+    grid-area: 2 / 1;
+    position: static;
+    transform: none;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    background: transparent;
+    color: var(--ui-color-text);
+    line-height: var(--ui-space-5);
+  }
   &:has([data-game-facts]) {
     min-height: calc(var(--ui-space-10) + var(--ui-space-1));
+  }
+  @container game-column (width >= 550px) and (height < 440px) {
+    &:has([data-board-menu] > [data-companion-target="more"]) {
+      padding-inline: var(--ui-space-2);
+      column-gap: var(--ui-space-1);
+      & [data-companion-target="more"] {
+        min-width: var(--ui-control-size-md);
+        padding-inline: var(--ui-space-2);
+      }
+    }
   }
   &:has([data-board-menu]) {
     min-height: calc(var(--ui-space-10) + var(--ui-space-1));
@@ -167,5 +207,16 @@
       padding-inline: var(--ui-space-3);
       flex-basis: var(--game-heading-room, 3.5rem);
     }
+  }
+}
+
+@container game-column ((width >= 550px) and (height < 440px)) or (
+  (width >= 880px) and (height < 540px)
+) {
+  [data-game-column]:has(
+      > [data-game-heading] [data-board-menu] > [data-companion-target="more"]
+    )
+    > :is([data-game-fixed], [data-game-heading]) {
+    --game-side-head: calc(var(--ui-control-size-md) + var(--ui-space-1));
   }
 }

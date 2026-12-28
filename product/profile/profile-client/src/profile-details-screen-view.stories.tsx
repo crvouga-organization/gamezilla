@@ -1,4 +1,5 @@
 import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -49,6 +50,7 @@ const meta = {
     onPatch: fn(),
     onCaptureLocation: fn(() => Promise.resolve()),
     onSave: fn(() => Promise.resolve()),
+    onCancel: fn(),
   },
 } satisfies Meta<typeof ProfileDetailsScreenView>;
 export default meta;
@@ -75,8 +77,31 @@ export const Filled: Story = {
   },
 };
 
-/** Nothing saved yet (or still loading): every field shows its example placeholder. */
-export const Empty: Story = { args: { draft: EMPTY } };
+/** A person can leave the empty editor without saving. */
+export const Empty: Story = {
+  args: { draft: EMPTY },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Cancel' })
+    );
+    await expect(args.onCancel).toHaveBeenCalledOnce();
+    await expect(args.onSave).not.toHaveBeenCalled();
+  },
+};
+
+/** The device has not read the person's location or sharing settings yet. */
+export const Loading: Story = {
+  args: { draft: EMPTY, loading: true, privacy: undefined },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('profile-details-save')
+    ).toBeDisabled();
+    await expect(canvas.queryByTestId('profile-location-audience')).toBeNull();
+    await expect(canvas.queryByTestId('profile-nearby-status')).toBeNull();
+  },
+};
 
 /** The default privacy hides the location: the screen says only the person sees it. */
 export const LocationHidden: Story = {
@@ -164,8 +189,31 @@ export const DetectingLocation: Story = {
   },
 };
 
-/** The device answered: a toast says the location was added and still needs saving. */
+/** A captured location stays in the draft until the person saves it. */
 export const LocationCaptured: Story = {
+  render: (args) => {
+    const [draft, setDraft] = createSignal(args.draft);
+    const capture = async () => {
+      await args.onCaptureLocation();
+      setDraft((before) => ({
+        ...before,
+        latMicros: 45_517_000,
+        lngMicros: -122_650_000,
+      }));
+    };
+    return (
+      <ProfileDetailsScreenView
+        draft={draft()}
+        geolocationSupported={args.geolocationSupported}
+        privacy={args.privacy}
+        onOpenPrivacy={args.onOpenPrivacy}
+        onCaptureLocation={capture}
+        onSave={args.onSave}
+        onCancel={args.onCancel}
+        onPatch={(patch) => setDraft((before) => ({ ...before, ...patch }))}
+      />
+    );
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -173,14 +221,15 @@ export const LocationCaptured: Story = {
     );
     await expect(args.onCaptureLocation).toHaveBeenCalledOnce();
     await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        'Location added. Save details to keep it.'
-      )
+      await canvas.findByTestId('profile-location-feedback')
+    ).toHaveTextContent('Location added. Save details to keep it.');
+    await expect(
+      canvas.getByRole('button', { name: 'Update location' })
     ).toBeVisible();
   },
 };
 
-/** The device refused the location: the toast points at its permissions. */
+/** A location permission failure stays beside the control that can retry it. */
 export const LocationDenied: Story = {
   args: {
     onCaptureLocation: fn(() => Promise.reject(new Error('denied'))),
@@ -190,11 +239,9 @@ export const LocationDenied: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Use current location' })
     );
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        'Could not access your location. Check location permissions.'
-      )
-    ).toBeVisible();
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'Could not access your location. Check location permissions.'
+    );
   },
 };
 
@@ -243,7 +290,7 @@ export const Saved: Story = {
   },
 };
 
-/** The save failed: an error toast offers to try again, and the draft is kept. */
+/** A failed save leaves the draft and the error in the form for retry. */
 export const SaveFailed: Story = {
   args: { onSave: fn(() => Promise.reject(new Error('offline'))) },
   play: async ({ canvasElement }) => {
@@ -251,10 +298,14 @@ export const SaveFailed: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Save details' })
     );
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      "Couldn't save your details"
+    );
+    await expect(canvas.getByRole('textbox', { name: 'City' })).toHaveValue(
+      'Portland'
+    );
     await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        "Couldn't save your details"
-      )
-    ).toBeVisible();
+      canvas.getByRole('button', { name: 'Save details' })
+    ).toBeEnabled();
   },
 };

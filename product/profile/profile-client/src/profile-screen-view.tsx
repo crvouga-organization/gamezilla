@@ -81,7 +81,7 @@ export type ProfileScreenViewProps = {
   /** Opens the username form (`/profile/handle`). */
   readonly onChooseUsername?: (() => void) | undefined;
   /** Opens Settings (sound, account and the rest). */
-  readonly onOpenSettings: () => void;
+  readonly onOpenSettings: (href: string) => void;
   readonly onRetry: () => void;
 };
 
@@ -330,11 +330,12 @@ function ProfileRail(
         {props.friendsStats}
         {props.friendsActions}
         <Entry
-          behavior="open"
+          behavior="visit"
           title={t`Settings`}
           description={t`Account, sound and more`}
           identity={<Subject subject="settings" />}
-          run={props.onOpenSettings}
+          href="/more"
+          navigate={props.onOpenSettings}
         />
       </Collection>
     </>
@@ -391,7 +392,11 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
       actions={
         <ProfileIdentityActions
           onEditProfile={props.onEditProfile}
-          onShareProfile={props.onShareProfile}
+          onShareProfile={
+            props.status === 'ready' && props.identity !== null
+              ? props.onShareProfile
+              : undefined
+          }
         />
       }
       summary={
@@ -434,7 +439,9 @@ function ProfileBody(props: {
   return (
     <Show
       when={props.profile.status !== 'loading'}
-      fallback={<Loading scope="section" />}
+      fallback={
+        <Loading scope="section" caption={<Trans>Loading profile…</Trans>} />
+      }
     >
       <ProfileNotices
         status={props.profile.status}

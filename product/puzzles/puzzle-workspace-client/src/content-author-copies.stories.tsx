@@ -27,7 +27,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The draft's kept copies, the one being edited marked. */
-export const Copies: Story = {};
+export const Copies: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('content-use-copy-copy-current')
+    ).not.toHaveTextContent('Use copy');
+  },
+};
 
 /**
  * A new draft has one copy, the one being edited: said so, with nothing
@@ -49,7 +56,21 @@ export const OnlyCopy: Story = {
 };
 
 /** Another device kept a different copy: choosing one comes first. */
-export const Conflicted: Story = { args: { conflicted: true } };
+export const Conflicted: Story = {
+  args: { conflicted: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const current = await canvas.findByTestId('content-use-copy-copy-current');
+    await expect(current).toHaveTextContent('Editing now');
+    await expect(current).toHaveTextContent('Use copy');
+    await userEvent.click(current);
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(
+      await page.findByText('Keep working from “Count to seven”?')
+    ).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Cancel' }));
+  },
+};
 
 /** A pack's copies, by the titles they were saved under. */
 export const Pack: Story = {

@@ -182,6 +182,21 @@ describe('the cue policy on a virtual clock', () => {
 });
 
 describe('one gesture, one sound', () => {
+  test('a suppressed cue remains available to the next gesture', async () => {
+    const { heard, haptics, cue, advance, settle } = playedThrough();
+    cue('success');
+    cue('error');
+    await settle();
+    advance(100);
+    cue('success');
+    await settle();
+    expect(heard).toEqual([
+      UI_SOUND_THEME.error ?? '',
+      UI_SOUND_THEME.success ?? '',
+    ]);
+    expect(haptics.calls).toEqual(['error', 'success']);
+  });
+
   test('the heavier cue wins whichever came first', async () => {
     const { heard, cue, settle } = playedThrough();
     cue('success');

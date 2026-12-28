@@ -19,3 +19,11 @@ test('a seat’s running clock reads from arm’s length, and every seat clock k
     /\.chipTrailing \[data-component="GameClock"\]\[data-active="true"\] \{\s*& \[data-component="GameClockValue"\] \{\s*font-size: var\(--ui-font-size-xl\);/
   );
 });
+
+test('a pair of players uses one row above a phone board, including at 320px', () => {
+  const pair = css.slice(0, css.indexOf('var(--game-seat-min'));
+  expect(pair.slice(pair.lastIndexOf('@container game-column'))).toContain(
+    '(width >= 880px)'
+  );
+  expect(css).toMatch(/\.playerRail > \* \{\s*flex: 1 1 0;/);
+});

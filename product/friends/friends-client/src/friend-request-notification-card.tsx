@@ -1,3 +1,5 @@
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { usernameLabel } from '@product/moderation-shared/display';
 import { storedText } from '@product/moderation-shared/user-written';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import type { Notification } from '@product/notifications-shared/notification';
@@ -18,6 +20,7 @@ type FriendRequestNotificationCardProps = {
 };
 
 function InPlaceAnswers(props: {
+  readonly requester: string;
   readonly interaction: Notification;
   readonly actions: NotificationCardActions;
   readonly cardTestID: string | undefined;
@@ -28,6 +31,7 @@ function InPlaceAnswers(props: {
   return (
     <AcceptDeclinePills
       compact
+      requester={props.requester}
       onAccept={() => answer(props.actions, props.interaction.id, 'accept')}
       onDecline={() => answer(props.actions, props.interaction.id, 'decline')}
       acceptTestID={testID('accept')}
@@ -70,6 +74,7 @@ export function FriendRequestNotificationCard(
   props: FriendRequestNotificationCardProps
 ): JSX.Element {
   const request = useRequestLook(props);
+  const moderation = useModeration();
   const profile = createMemo(() =>
     profileFromFriendRequestNotification(props.interaction)
   );
@@ -91,6 +96,11 @@ export function FriendRequestNotificationCard(
         onPress={request.open}
         answers={
           <InPlaceAnswers
+            requester={usernameLabel(
+              moderation(),
+              profile().username,
+              profile().userId
+            )}
             interaction={props.interaction}
             actions={props.actions}
             cardTestID={cardTestID()}

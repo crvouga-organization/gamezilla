@@ -32,6 +32,7 @@ import {
 } from 'solid-js';
 import {
   CommandSpace,
+  CommandStageHeight,
   GameCommandBar,
   useCommandSpace,
 } from '../game-action-bar/index';
@@ -40,6 +41,7 @@ import {
   type GameBoardStageProps,
 } from '../game-board-stage/index';
 import { GameActions } from '../game-section/index';
+import companionStyles from './compact-companion.module.css';
 import styles from './fixed-stage.module.css';
 import {
   createGameResultDialog,
@@ -269,7 +271,7 @@ function StageCompanion(props: {
   return (
     <Show when={companion.present()}>
       <div
-        class={styles['companion']}
+        class={`${styles['companion']} ${companionStyles['compact']}`}
         ref={scroll.ref}
         tabindex={scroll.tabIndex()}
         data-game-slot="companion"
@@ -392,7 +394,9 @@ export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const width = () => stage.width() || (paints() ? layout().width : 0);
   return (
     <CommandSpace value={width}>
-      <SessionContent session={props} target={stage.target} />
+      <CommandStageHeight value={stage.height}>
+        <SessionContent session={props} target={stage.target} />
+      </CommandStageHeight>
     </CommandSpace>
   );
 }
@@ -491,14 +495,19 @@ function SessionContent(content: {
 }
 
 /** Review tools and records can be opened without resizing the playing surface. */
-export function StageDetails(props: {
-  label: string;
-  testId: string;
-  task?: 'history' | 'seek';
-  children: JSX.Element;
-}): JSX.Element {
+export function StageDetails(
+  props: {
+    label: string;
+    testId: string;
+    task?: 'history' | 'seek';
+  } & (
+    | { children: JSX.Element }
+    | { editor: (close: () => void) => JSX.Element }
+  )
+): JSX.Element {
   const [open, setOpen] = createSignal(false);
   const everOpened = createMemo<boolean>((was) => was === true || open());
+  const close = () => setOpen(false);
   return (
     <>
       <Button
@@ -517,9 +526,9 @@ export function StageDetails(props: {
           closeDataSet={{ testid: `${props.testId}-close` }}
           visible={open()}
           title={props.label}
-          onClose={() => setOpen(false)}
+          onClose={close}
         >
-          {props.children}
+          {'editor' in props ? props.editor(close) : props.children}
         </ResponsiveSurface>
       </Show>
     </>

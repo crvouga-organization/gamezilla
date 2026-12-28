@@ -1,7 +1,8 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { LoggerProvider } from '@platform/logger-client/solid';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
@@ -12,15 +13,25 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { AuthModalsProvider } from '@product/auth-client/auth-modals-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
+import {
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+  SESSION_TOKEN_KEY,
+} from '@product/auth-shared/auth-storage-keys';
+import { DenialSurface } from '@product/permissions-client/denial-surface';
 import { Gated } from '@product/permissions-client/gated';
+import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
 import { usePermissions } from '@product/permissions-client/use-permissions';
 import { usePrivacyDecision } from '@product/permissions-client/use-privacy-decision';
+import { useRefusalWords } from '@product/permissions-client/use-refusal-words';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import { ACCOUNT_PROOF_MAX_AGE_MS } from '@product/permissions-shared/privacy-permission';
-import { cleanup, screen, waitFor } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { type Component, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -142,7 +153,7 @@ function Probe() {
   );
 }
 
-function mount(engine: SyncEngine) {
+function mount(engine: SyncEngine, Content: Component = Probe) {
   const time = createHarnessClock();
   const storage = new SecureStorageStore({
     getItem: async () => null,
@@ -156,7 +167,7 @@ function mount(engine: SyncEngine) {
           <IdProvider createId={() => 'id-1'} random={() => 0.5}>
             <MutationClientContext value={fakeMutationClient()}>
               <SyncEngineProvider value={engine}>
-                <Probe />
+                <Content />
               </SyncEngineProvider>
             </MutationClientContext>
           </IdProvider>
@@ -164,6 +175,7 @@ function mount(engine: SyncEngine) {
       </SecureStorageStoreProvider>
     </ClockProvider>
   ));
+  return storage;
 }
 
 test('permissions are deciding, with no allowance counted and no gated control drawn, until the local data answers', async () => {
@@ -177,6 +189,81 @@ test('permissions are deciding, with no allowance counted and no gated control d
   await waitFor(() =>
     expect(screen.getByTestId('loading').textContent).toBe('false')
   );
+});
+
+const quietLogger: Parameters<typeof LoggerProvider>[0]['value'] = {
+  debug: () => undefined,
+  info: () => undefined,
+  warn: () => undefined,
+  error: () => undefined,
+  child: () => quietLogger,
+};
+
+function MatchedLimit() {
+  const allowance = useMatchedGameAllowance(() =>
+    Array.from({ length: 15 }, () => 0)
+  );
+  const words = useRefusalWords();
+  return (
+    <>
+      <DenialSurface decision={allowance.decision()} scope="task" />
+      <Observation testId="limit">
+        {String(allowance.decision().limit)}
+      </Observation>
+      <Observation testId="refusal">
+        {words({ message: 'denied', meta: { decision: allowance.decision() } })}
+      </Observation>
+    </>
+  );
+}
+
+test('a matched game limit offers guests sign-in and signed-in players their usage and reset', async () => {
+  const device = slowLocalDatabase();
+  const push = mock(() => undefined);
+  const storage = mount(device.engine, () => (
+    <TaskContext
+      destination={{
+        push,
+        back: unusedMember,
+        replace: unusedMember,
+        canGoBack: () => true,
+      }}
+    >
+      <LoggerProvider value={quietLogger}>
+        <ConfigServiceProvider value={{ getApiUrl: () => '' }}>
+          <AuthModalsProvider>
+            <MatchedLimit />
+          </AuthModalsProvider>
+        </ConfigServiceProvider>
+      </LoggerProvider>
+    </TaskContext>
+  ));
+  device.answer();
+  await waitFor(() =>
+    expect(screen.getByTestId('limit').textContent).toBe('10')
+  );
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeDefined();
+  expect(screen.getByTestId('refusal').textContent).toContain(
+    'Sign in for 15 daily games'
+  );
+
+  storage.setValue(
+    LAST_LOCAL_ACCOUNT_ID_KEY,
+    '0b8f6c52-6a0b-4d9e-9c3e-2f1f5d0a7c11'
+  );
+  storage.setValue(SESSION_TOKEN_KEY, 'session-token');
+  flush();
+  await waitFor(() =>
+    expect(screen.getByTestId('limit').textContent).toBe('15')
+  );
+  const denial = screen.getByTestId('permission-denial');
+  expect(denial.textContent).not.toMatch(/sign in|recharge/i);
+  expect(denial.textContent).toContain('midnight UTC');
+  expect(screen.getByTestId('refusal').textContent).not.toMatch(
+    /sign in|recharge/i
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'View usage' }));
+  expect(push).toHaveBeenCalledWith('/more/usage');
 });
 
 test('a privacy decision expires while the same screen stays open', () => {

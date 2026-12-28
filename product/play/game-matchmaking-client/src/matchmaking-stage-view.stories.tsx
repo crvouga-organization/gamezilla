@@ -120,6 +120,10 @@ export const OpenMove: Story = {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(await page.findByTestId('multiplayer-move-2'));
     await expect(args.commands.chooseMove).toHaveBeenCalledWith(2);
+    await expect(await canvas.findByTestId('game-session-board')).toBeVisible();
+    await expect(
+      await canvas.findByTestId('multiplayer-move-2')
+    ).toHaveAttribute('aria-current', 'step');
     await expect(
       await canvas.findByTestId('multiplayer-review-back')
     ).toBeVisible();

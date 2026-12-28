@@ -1,3 +1,5 @@
+import { focusedElement, moveFocus } from '@platform/ui-client/move-focus';
+
 export {
   type AppRouter,
   type NavigationState,
@@ -20,11 +22,28 @@ export {
 
 export function commitNavigation(
   scope: 'destination' | 'within-page',
-  commit: () => void
+  commit: () => void,
+  handoff?: {
+    readonly replacement: HTMLElement;
+    readonly restoreTo: HTMLElement | null;
+  }
 ): void {
   if (scope === 'destination') {
     const active = document.activeElement;
     if (active instanceof HTMLElement) active.blur();
+  }
+  if (scope === 'within-page' && handoff) {
+    const page = handoff.replacement.ownerDocument;
+    const lostFocus = () => {
+      const active = focusedElement(page);
+      return !active?.isConnected || active === page.body;
+    };
+    if (!lostFocus()) return;
+    commit();
+    if (lostFocus() || focusedElement(page) === handoff.replacement) {
+      moveFocus(handoff.restoreTo, { preventScroll: true });
+    }
+    return;
   }
   commit();
 }

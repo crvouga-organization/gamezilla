@@ -2,15 +2,16 @@ const GIVE_UP_MS = 30_000;
 
 type Tappable = { click(): void };
 
-export type ReplayPorts = {
-  readonly find: () => Tappable | null;
+export type ReplayPorts<T extends Tappable = Tappable> = {
+  readonly find: () => T | null;
   readonly watch: (changed: () => void) => () => void;
   readonly after: (ms: number, run: () => void) => void;
 };
 
-export function replayOnReplacement(
-  cold: Tappable | null,
-  ports: ReplayPorts
+export function replayOnReplacement<T extends Tappable>(
+  cold: T | null,
+  ports: ReplayPorts<T>,
+  replay: (target: T) => void = (target) => target.click()
 ): void {
   let done = false;
   let unwatch: () => void = () => undefined;
@@ -22,7 +23,7 @@ export function replayOnReplacement(
     const target = ports.find();
     if (done || target === null || target === cold) return;
     finish();
-    target.click();
+    replay(target);
   };
   unwatch = ports.watch(attempt);
   ports.after(GIVE_UP_MS, finish);

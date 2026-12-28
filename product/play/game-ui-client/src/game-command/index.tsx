@@ -3,6 +3,7 @@ import { TestCommandProbe } from '@platform/ui-client/test-command-probe';
 import { SwapText } from '@platform/ui-client/text';
 
 export { GameRule } from '../game-option-field/index';
+export { StageDetails } from '../game-session-layout/fixed-game-session';
 
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { ActionTask } from '@platform/ui-semantic-client/semantic-action';
@@ -240,7 +241,15 @@ function TaskGroup(props: { tasks: Tasks }): JSX.Element {
           ? 'content'
           : 'full'
       }
-      dataSet={props.tasks.dataSet}
+      dataSet={
+        props.tasks.scope === 'review'
+          ? {
+              ...props.tasks.dataSet,
+              'move-steps': '',
+              'action-group': 'steps',
+            }
+          : props.tasks.dataSet
+      }
     >
       {props.tasks.children}
     </GameActionBar>

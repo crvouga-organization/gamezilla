@@ -1,3 +1,4 @@
+import { Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import { moderationAlias } from '@product/moderation-shared/alias';
@@ -94,8 +95,13 @@ export const NoFriends: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    for (const name of [/All friends/, /Find friends/, /^Settings/]) {
-      const row = canvas.getByRole('button', { name });
+    const settings = canvas.getByRole('link', { name: /^Settings/ });
+    await expect(settings).toHaveAttribute('href', '/more');
+    for (const row of [
+      canvas.getByRole('button', { name: /All friends/ }),
+      canvas.getByRole('button', { name: /Find friends/ }),
+      settings,
+    ]) {
       const image = row.querySelector('img');
       if (!image) throw new Error('Missing destination artwork');
       await image.decode();
@@ -162,16 +168,18 @@ export const RefusedAvatarChange: Story = {
     <ProfileExample
       account={args}
       notice={
-        <RefusedChangeCard
-          refusal={{
-            mutationId: '3b9f0c2e-0000-4000-8000-000000000001',
-            mutationName: 'patchAvatar',
-            code: 'FORBIDDEN',
-            message: 'Forbidden',
-            meta: null,
-          }}
-          onDismiss={() => undefined}
-        />
+        <Alerts scope="page" lifetime="event">
+          <RefusedChangeCard
+            refusal={{
+              mutationId: '3b9f0c2e-0000-4000-8000-000000000001',
+              mutationName: 'patchAvatar',
+              code: 'FORBIDDEN',
+              message: 'Forbidden',
+              meta: null,
+            }}
+            onDismiss={() => undefined}
+          />
+        </Alerts>
       }
       friendsPlaying={<StoryFriendsPlaying />}
       friendsStats={<StoryFriendsStats count={STORY_FRIEND_COUNT} />}
@@ -467,6 +475,16 @@ export const SocialFriendsTabOffline: Story = {
   ),
 };
 
+const retryProfileTab: NonNullable<Story['play']> = async ({
+  args,
+  canvasElement,
+}) => {
+  const canvas = within(canvasElement);
+  const tabs = within(canvas.getByTestId('profile-tabs'));
+  await userEvent.click(await tabs.findByRole('button', { name: 'Try again' }));
+  await expect(args.onRetry).toHaveBeenCalledOnce();
+};
+
 /** The Friends tab when sync fails shows a failure notice whose Try again retries. */
 export const SocialFriendsTabFailed: Story = {
   args: { ...SOCIAL_ARGS, onRetry: fn() },
@@ -478,14 +496,7 @@ export const SocialFriendsTabFailed: Story = {
       friends={{ data: null, notDownloaded: 'failed' }}
     />
   ),
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const tabs = within(canvas.getByTestId('profile-tabs'));
-    await userEvent.click(
-      await tabs.findByRole('button', { name: 'Try again' })
-    );
-    await expect(args.onRetry).toHaveBeenCalledOnce();
-  },
+  play: retryProfileTab,
 };
 
 /** The Activity tab when sync fails offers Try again rather than flashing No activity yet. */
@@ -499,14 +510,7 @@ export const SocialActivityTabFailed: Story = {
       feed={{ items: [], notDownloaded: 'failed' }}
     />
   ),
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const tabs = within(canvas.getByTestId('profile-tabs'));
-    await userEvent.click(
-      await tabs.findByRole('button', { name: 'Try again' })
-    );
-    await expect(args.onRetry).toHaveBeenCalledOnce();
-  },
+  play: retryProfileTab,
 };
 
 /** The Friends tab while the list is still being read. */

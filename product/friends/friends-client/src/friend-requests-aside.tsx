@@ -18,13 +18,43 @@ import { useProfileRow } from '@product/profile-client/public-use-profile-row';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { SingleActionPill } from './friend-action-pill-buttons';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { useAcceptFriendRequest } from './use-accept-friend-request';
 import { useFriendRequests } from './use-friend-requests';
 
 export const REQUESTS_SHOWN = 4;
+
+/** The sheet and the desktop list both load requester profiles a few at a time. */
+export function FriendRequestRows(props: {
+  readonly incomingIds: readonly string[];
+  readonly request: (userId: string) => JSX.Element;
+}): JSX.Element {
+  const [limit, setLimit] = createSignal(REQUESTS_SHOWN);
+  const remaining = () => props.incomingIds.length - limit();
+  return (
+    <>
+      <For each={props.incomingIds.slice(0, limit())}>
+        {(userId) => props.request(userId)}
+      </For>
+      <Show when={remaining() > 0}>
+        <Entry
+          behavior="perform"
+          title={<Trans>Show more requests</Trans>}
+          description={
+            <Plural
+              value={remaining()}
+              one="# more request"
+              other="# more requests"
+            />
+          }
+          run={() => setLimit((count) => count + REQUESTS_SHOWN)}
+        />
+      </Show>
+    </>
+  );
+}
 
 /**
  * One person who asked to be friends: the row opens their profile (where
@@ -44,7 +74,7 @@ export function FriendRequestRow(props: {
   );
   return (
     <Entry
-      behavior="open"
+      behavior="visit"
       identity={
         <FriendProfileAvatar
           profile={props.profile}
@@ -55,7 +85,8 @@ export function FriendRequestRow(props: {
       title={name()}
       description={t`Asked you`}
       secondaryAction={props.accept}
-      run={() => props.onOpen()}
+      href={`/profile/user/${props.profile.userId}`}
+      navigate={() => props.onOpen()}
     />
   );
 }
@@ -63,14 +94,24 @@ export function FriendRequestRow(props: {
 /** Accept at a requester row's end, with its own progress and failure. */
 export function AcceptRequestPill(props: {
   readonly username: string;
+  readonly userId?: string;
   readonly onAccept: () => Promise<void>;
 }): JSX.Element {
   const { t } = useLingui();
+  const moderation = useModeration();
+  const requester = createMemo(() =>
+    props.userId
+      ? usernameLabel(moderation(), props.username, props.userId)
+      : ''
+  );
   return (
     <SingleActionPill
       compact
       operation={() => props.onAccept()}
       idle={<Trans>Accept</Trans>}
+      name={
+        requester() ? t`Accept friend request from ${requester()}` : undefined
+      }
       loading={t`Accepting…`}
       error={t`Couldn't accept`}
       outcome="friend-request-accepted"
@@ -86,13 +127,13 @@ export function AcceptRequestPill(props: {
 /**
  * Friend requests in a desktop column, presentational: who asked to be
  * friends (each row accepts in place and opens their profile, where it
- * can be declined), and how many the person sent are still waiting.
+ * can be declined), and how many outgoing requests are pending.
  * Nothing while there are none.
  */
 export function FriendRequestsAsideView(props: {
   /** Who asked to be friends, by account id, newest first. */
   readonly incomingIds: readonly string[];
-  /** How many requests the person sent are still waiting. */
+  /** Outgoing requests, including those still waiting for a connection. */
   readonly outgoingCount: number;
   /** One asker's row ({@link FriendRequestRow}). */
   readonly request: (userId: string) => JSX.Element;
@@ -106,8 +147,8 @@ export function FriendRequestsAsideView(props: {
           <Show when={props.outgoingCount > 0}>
             <Plural
               value={props.outgoingCount}
-              one="You sent # request that is still waiting."
-              other="You sent # requests that are still waiting."
+              one="# outgoing request is pending."
+              other="# outgoing requests are pending."
             />
           </Show>
         }
@@ -121,9 +162,10 @@ export function FriendRequestsAsideView(props: {
             />
           }
         >
-          <For each={props.incomingIds.slice(0, REQUESTS_SHOWN)}>
-            {(userId) => props.request(userId)}
-          </For>
+          <FriendRequestRows
+            incomingIds={props.incomingIds}
+            request={props.request}
+          />
         </Show>
       </Collection>
     </Show>
@@ -152,6 +194,7 @@ function IncomingRequest(props: {
       accept={
         <AcceptRequestPill
           username={storedText(profile().username)}
+          userId={profile().userId}
           onAccept={() => accept(props.request.id)}
         />
       }

@@ -8,7 +8,7 @@ async function drain(): Promise<void> {
   for (let turn = 0; turn < 12; turn += 1) await Promise.resolve();
 }
 
-function firstVisit() {
+function firstVisit(beginFocus?: () => (() => void) | undefined) {
   const loaded = Promise.withResolvers<string>();
   const prepared = Promise.withResolvers<void>();
   const finished = Promise.withResolvers<void>();
@@ -26,6 +26,7 @@ function firstVisit() {
     prepare: () => prepared.promise,
     finishLoading: () => finished.promise,
     beginIntent: (intent) => () => void log.push(`tap ${intent}`),
+    beginFocus,
     pressReleased: press.released,
     show: (runtime) => void log.push(`show ${runtime}`),
     shown: (acted) => void log.push(acted ? 'acted' : 'untouched'),
@@ -69,6 +70,40 @@ test('an untouched visit gets the app only once all of it has loaded', async () 
   expect(visit.log).toEqual(['show app', 'untouched']);
 });
 
+test('the last focused control transfers after replacement without activating anything', async () => {
+  const restored: string[] = [];
+  let focused = 'Active';
+  const visit = firstVisit(() => {
+    const captured = focused;
+    return () => void restored.push(captured);
+  });
+  visit.bridge.prepareAhead();
+  await visit.load();
+  await visit.prepare();
+  focused = 'New space';
+  await visit.finishLoading();
+  expect(visit.log).toEqual(['show app', 'untouched']);
+  expect(restored).toEqual([]);
+  focused = 'body';
+  await visit.turn();
+  await visit.turn();
+  expect(restored).toEqual(['New space']);
+});
+
+test('disposing the application cancels the queued focus transfer', async () => {
+  let resumed = false;
+  const visit = firstVisit(() => () => {
+    resumed = true;
+  });
+  visit.bridge.prepareAhead();
+  await visit.load();
+  await visit.prepare();
+  await visit.finishLoading();
+  visit.bridge.dispose();
+  await visit.turn();
+  expect(resumed).toBe(false);
+});
+
 test('a tap does not wait for the rest of an app that is loading ahead', async () => {
   const visit = firstVisit();
   visit.bridge.prepareAhead();
@@ -89,6 +124,20 @@ test('a tap made while the app is being prepared is carried out once it shows', 
   await visit.prepare();
   await visit.turn();
   expect(visit.log).toEqual(['show app', 'acted', 'tap start-space']);
+});
+
+test('only the last Spaces filter selected before the app is ready is replayed', async () => {
+  const visit = firstVisit(() => {
+    throw new Error('An explicit selection owns the handoff');
+  });
+  visit.bridge.prepareAhead();
+  await visit.load();
+  visit.bridge.setIntent('discover');
+  visit.bridge.setIntent('stopped');
+  await visit.prepare();
+  await visit.turn();
+  await visit.turn();
+  expect(visit.log).toEqual(['show app', 'acted', 'tap stopped']);
 });
 
 // regression: first-tap-lost-while-the-app-is-prepared

@@ -45,7 +45,7 @@ const meta = {
     onSelectTopic: fn(),
     emptyTitle: 'No spaces yet',
     emptyBody:
-      'Spaces you start and spaces friends share with you show up here.',
+      'Choose New space to pick a game. Play solo or invite friends with a link.',
     listReadyTestId: 'spaces-list-ready',
     routes: sampleRoutes,
     currentRoute: (route) => route.name === 'Spaces',

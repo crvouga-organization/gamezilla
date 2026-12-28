@@ -36,6 +36,7 @@ export type BillingActions = {
 
 function useSubscribeButton(props: {
   readonly view: BillingView;
+  readonly price: OfferedPrice | null;
   readonly trialDays: number;
   readonly actions: BillingActions;
   readonly selectedPriceKey?: string | undefined;
@@ -50,7 +51,11 @@ function useSubscribeButton(props: {
         currency: props.selectedCurrency,
       }),
     get disabled() {
-      return props.view.notice === 'offline' || props.storePricesError === true;
+      return (
+        !props.view.online ||
+        props.storePricesError === true ||
+        props.price === null
+      );
     },
     labels: {
       get idle() {
@@ -109,7 +114,7 @@ function useRestoreButton(props: {
   return useOperation({
     operation: () => props.restore(),
     get disabled() {
-      return props.view.notice === 'offline';
+      return !props.view.online;
     },
     labels: {
       get idle() {
@@ -232,7 +237,7 @@ export function BillingManagementDecision(props: {
   );
 }
 
-export function CheckAgainButton(props: {
+function CheckAgainButton(props: {
   readonly actions: BillingActions;
 }): JSX.Element {
   const { t } = useLingui();
@@ -329,7 +334,7 @@ export function BillingPlanActions(props: {
 
 function offersAction(view: BillingView, actions: BillingActions): boolean {
   return (
-    (view.checkAgain && view.notice !== 'unconfirmed') ||
+    view.checkAgain ||
     view.primary !== 'none' ||
     (actions.restore !== undefined && view.tier === 'free') ||
     (view.manage && view.state === 'delinquent')
@@ -345,7 +350,7 @@ function PlanActionList(props: {
 }): JSX.Element {
   return (
     <Section purpose="actions">
-      <Show when={props.view.checkAgain && props.view.notice !== 'unconfirmed'}>
+      <Show when={props.view.checkAgain}>
         <CheckAgainButton actions={props.actions} />
       </Show>
       <SubscribeOffer

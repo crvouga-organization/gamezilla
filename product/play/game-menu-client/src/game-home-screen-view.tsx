@@ -18,7 +18,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
-import type { GameMenuPlace } from './game-menu-places';
+import { availableMenuPlace, type GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
 export const HOW_TO_PLAY_CHOICE = 'how-to-play';
@@ -195,8 +195,10 @@ export function GameHomeScreenView(
   });
   const showingHub = createMemo(
     () =>
-      props.place.screen === 'home' ||
-      (props.place.screen === 'study' && props.Study === undefined)
+      availableMenuPlace(props.place, {
+        study: props.Study !== undefined,
+        lessons: course() !== undefined,
+      }).screen === 'home'
   );
   return (
     <GameHubDeck

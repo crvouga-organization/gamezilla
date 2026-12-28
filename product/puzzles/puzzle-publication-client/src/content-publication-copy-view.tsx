@@ -1,6 +1,9 @@
 import { t as message } from '@lingui/core/macro';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Continuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
@@ -30,6 +33,7 @@ export function PublicationCopyLead(props: {
   state: ContentPublicationCopyState;
   denial: DenialView | undefined;
   onView: () => void;
+  continuation: Continuation;
 }): JSX.Element {
   const { t } = useLingui();
   return (
@@ -63,6 +67,7 @@ export function PublicationCopyLead(props: {
             purpose="primary"
             scope="workflow"
             label={t`View published edition`}
+            continuation={props.continuation}
             run={() => props.onView()}
             dataSet={{ testid: 'content-view-publication' }}
           />

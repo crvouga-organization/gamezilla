@@ -10,6 +10,7 @@ import {
 } from '@product/friends-client/friend-requests-aside';
 import { FriendsListScreenView } from '@product/friends-client/friends-list-screen-view';
 import {
+  FriendRoomJoinView,
   FriendRoomStatusView,
   FriendsPlayingNowView,
   liveFriendsFirst,
@@ -18,14 +19,14 @@ import {
 } from '@product/friends-client/friends-playing-now';
 import type { Friend } from '@product/friends-shared/friends-types';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { moderationAlias } from '@product/moderation-shared/alias';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import {
   markWritten,
   storedText,
 } from '@product/moderation-shared/user-written';
-import { FriendLiveSpaceJoinView } from '@product/spaces-client/friend-live-space';
 
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -106,6 +107,68 @@ function roomTiles(container: HTMLElement): Element[] {
 test('two friends in one room offer one way into it', () => {
   const container = renderWide(() => <FriendsPlayingNowView rooms={ROOMS} />);
   expect(buttonsNamed(container, 'Join')).toBe(ROOMS.length);
+  const panel = within(container);
+  for (const name of ['Join Friday chess', 'Join Quick connect four']) {
+    expect(panel.getByRole('button', { name }).textContent).toBe('Join');
+  }
+});
+
+test('Open uses the moderated host name for an untitled room', () => {
+  const host = friend('07', 'support_staff');
+  const room: PlayingRoom = {
+    spaceId: 'host-space',
+    title: null,
+    friends: [{ friend: host, hosting: true }],
+    action: 'open',
+    onJoin: () => undefined,
+  };
+  const panel = renderWide(() => <FriendsPlayingNowView rooms={[room]} />);
+  const name = `Open ${moderationAlias(host.userId)}’s space`;
+  expect(within(panel).getByRole('button', { name }).textContent).toBe('Open');
+});
+
+test('friends distinguish rooms with the same title or an unknown host', () => {
+  const rooms: PlayingRoom[] = [
+    ...ROOMS.map((room) => ({ ...room, title: 'Game night' })),
+    {
+      spaceId: 'guest-only',
+      title: null,
+      friends: [{ friend: MORGAN, hosting: false }],
+      action: 'join',
+      onJoin: () => undefined,
+    },
+  ];
+  const panel = within(
+    renderWide(() => <FriendsPlayingNowView rooms={rooms} />)
+  );
+  for (const name of ['Join @jordan_plays', 'Join @sam', 'Join @morgan']) {
+    expect(panel.getByRole('button', { name }).textContent).toBe('Join');
+  }
+});
+
+test('Open on a friend row announces the same stand-in name as their profile', () => {
+  const masked = friend('07', 'support_staff');
+  const room: PlayingRoom = {
+    spaceId: 'shared-room',
+    title: 'Game night',
+    friends: [{ friend: masked, hosting: false }],
+    action: 'open',
+    onJoin: () => undefined,
+  };
+  const row = renderWide(() => (
+    <FriendRoomJoinView friend={masked} room={room} />
+  ));
+  const name = `Open space with ${moderationAlias(masked.userId)}`;
+  expect(within(row).getByRole('button', { name }).textContent).toBe('Open');
+});
+
+test('Join keeps its full touch target without competing with the room and host for spare width', () => {
+  const container = renderWide(() => <FriendsPlayingNowView rooms={ROOMS} />);
+  expect(container.textContent).toContain('jordan_plays hosts');
+  expect(container.querySelectorAll('button[data-size="md"]')).toHaveLength(
+    ROOMS.length
+  );
+  expect(container.querySelector('.panelRule > button.flex-auto')).toBeNull();
 });
 
 // regression: playing-now-room-indent-mismatch
@@ -155,15 +218,9 @@ test('on a desktop the friends list column carries no Join: each live friend has
           )}
         </Show>
       )}
-      friendTrailing={(item) =>
-        live.has(item.userId) ? (
-          <FriendLiveSpaceJoinView
-            action="join"
-            onPress={() => undefined}
-            hostAccountId={item.userId}
-          />
-        ) : undefined
-      }
+      friendTrailing={(item) => (
+        <FriendRoomJoinView friend={item} room={live.get(item.userId)?.room} />
+      )}
       aside={
         <FriendRequestsAsideView
           incomingIds={[QUINN.userId]}
@@ -182,6 +239,10 @@ test('on a desktop the friends list column carries no Join: each live friend has
   expect(aside?.textContent).toContain('@quinn');
   expect(buttonsNamed(aside ?? container, 'Join')).toBe(0);
   expect(buttonsNamed(container, 'Join')).toBe(live.size);
+  const list = within(container);
+  for (const name of ['Join @jordan_plays', 'Join @robin_42', 'Join @sam']) {
+    expect(list.getByRole('button', { name }).textContent).toBe('Join');
+  }
 });
 
 // regression: friends-list-playing-and-rest-one-list
@@ -200,15 +261,9 @@ test('the friends list puts who is playing, by room, above everyone else', () =>
       status="ready"
       friends={ordered}
       playing={(item) => live.has(item.userId)}
-      friendTrailing={(item) =>
-        live.has(item.userId) ? (
-          <FriendLiveSpaceJoinView
-            action="join"
-            onPress={() => undefined}
-            hostAccountId={item.userId}
-          />
-        ) : undefined
-      }
+      friendTrailing={(item) => (
+        <FriendRoomJoinView friend={item} room={live.get(item.userId)?.room} />
+      )}
       onOpenFriend={() => undefined}
       onFindFriends={() => undefined}
       onRetry={() => undefined}

@@ -84,11 +84,13 @@ function SpacesEmptyState(): JSX.Element {
   return (
     <Empty
       scope="page"
+      announce
       subject="games"
       title={<Trans>No spaces yet</Trans>}
       body={
         <Trans>
-          Spaces you start and spaces friends share with you show up here.
+          Choose New space to pick a game. Play solo or invite friends with a
+          link.
         </Trans>
       }
     />
@@ -260,6 +262,7 @@ function useSpacesFilterTopics(
       {
         value: 'active',
         label: t`Active`,
+        testId: Handles.spacesActiveTab,
         badge: activeCount(),
       },
     ];
@@ -271,7 +274,11 @@ function useSpacesFilterTopics(
       });
     }
     if (hasStopped()) {
-      items.push({ value: 'stopped', label: t`Stopped` });
+      items.push({
+        value: 'stopped',
+        label: t`Stopped`,
+        testId: Handles.spacesStoppedTab,
+      });
     }
     return items;
   });

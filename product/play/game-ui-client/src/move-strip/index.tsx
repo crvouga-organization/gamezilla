@@ -1,8 +1,9 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { observeElementResize } from '@platform/ui-client/observe-element-resize';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createEffect, createSignal, Show } from 'solid-js';
 import type { PointerHandlers } from '../board-fit/index';
 import styles from './move-strip.module.css';
 
@@ -32,6 +33,68 @@ export type MoveStripProps = {
   testId?: string | undefined;
 };
 
+function revealMove(strip: HTMLElement, move: Element | null) {
+  if (!move) return;
+  const frame = strip.getBoundingClientRect();
+  const box = move.getBoundingClientRect();
+  if (box.right > frame.right)
+    strip.scrollLeft += Math.ceil(box.right - frame.right);
+  else if (box.left < frame.left)
+    strip.scrollLeft -= Math.ceil(frame.left - box.left);
+}
+
+function ScrollableMoves(props: MoveStripProps): JSX.Element {
+  const [view, setView] = createSignal<HTMLDivElement>();
+  createEffect(view, (strip) => {
+    if (!strip) return undefined;
+    const keyboardMove = () =>
+      strip.querySelector('button[aria-pressed]:focus-visible');
+    const revealFocus = () => revealMove(strip, keyboardMove());
+    const reveal = () =>
+      revealMove(
+        strip,
+        keyboardMove() ?? strip.querySelector('button[aria-pressed="true"]')
+      );
+    const restoreSelection = (event: FocusEvent) => {
+      if (
+        event.relatedTarget instanceof Node &&
+        strip.contains(event.relatedTarget)
+      )
+        return;
+      reveal();
+    };
+    strip.addEventListener('focusin', revealFocus);
+    strip.addEventListener('focusout', restoreSelection);
+    const changes = new MutationObserver(reveal);
+    changes.observe(strip, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['aria-pressed'],
+    });
+    const stopResize = observeElementResize(strip, reveal);
+    reveal();
+    return () => {
+      changes.disconnect();
+      stopResize();
+      strip.removeEventListener('focusin', revealFocus);
+      strip.removeEventListener('focusout', restoreSelection);
+    };
+  });
+  return (
+    <ScrollView
+      ref={setView}
+      grow={props.fit !== 'content'}
+      align="center"
+      paddingX="md"
+      gap="sm"
+      horizontal
+      hideScrollbar
+    >
+      {props.children}
+    </ScrollView>
+  );
+}
+
 /**
  * `MoveStrip` -- a game's move list as one control-height (44px) row under
  * the board: `leading` and `trailing` controls (jump, step) at the ends,
@@ -57,6 +120,7 @@ export function MoveStrip(props: MoveStripProps): JSX.Element {
     <div
       class={[
         'box flex-row items-center justify-center self-stretch shrink-0 min-w-0',
+        styles['strip'],
         {
           'h-ui-control-md': props.overflow !== 'wrap',
           'min-h-ui-control-md': props.overflow === 'wrap',
@@ -76,16 +140,7 @@ export function MoveStrip(props: MoveStripProps): JSX.Element {
       <Show
         when={props.overflow === 'wrap'}
         fallback={
-          <ScrollView
-            grow={props.fit !== 'content'}
-            align="center"
-            paddingX="md"
-            gap="sm"
-            horizontal
-            hideScrollbar
-          >
-            {props.children}
-          </ScrollView>
+          <ScrollableMoves fit={props.fit}>{props.children}</ScrollableMoves>
         }
       >
         <div class="box flex-row flex-wrap items-center gap-2 grow shrink min-w-0">

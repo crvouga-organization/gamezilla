@@ -63,6 +63,26 @@ test('a compact turn-layout move strip stays single-row and horizontally scrolla
   );
 });
 
+test('a tall game history uses the move table and only a shallow strip scrolls sideways', () => {
+  expect(moves).toMatch(
+    /\[data-game-slot="history"\]:has\(> \.list\) \{\s*container: stage-strip \/ size;/
+  );
+  const [table, strip] = moves.split('@container stage-strip (height < 7rem)');
+  expect(table).toMatch(
+    /\.list\[data-layout="table"\] \.turns \{[^}]*display: grid;/
+  );
+  expect(table).not.toContain('flex-direction: row-reverse;');
+  expect(strip).toContain('flex-direction: row-reverse;');
+  expect(strip).toContain('container: move-strip / inline-size;');
+});
+
+test('puzzle records keep their intrinsic height in the compact history slot', () => {
+  expect(stage).toMatch(
+    /\.information > \.strip \{[^}]*container: stage-strip \/ inline-size;/
+  );
+  expect(stage).not.toContain('container: stage-strip / size;');
+});
+
 test('the board history marks the current move with text weight and leaves full history styling alone', () => {
   const compact = moves
     .split('[data-game-fixed="true"] [data-game-slot="history"] {')[1]

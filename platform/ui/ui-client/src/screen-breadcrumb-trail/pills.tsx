@@ -19,9 +19,10 @@ function StaticCrumb(props: {
     <Tag
       id={props.current ? props.titleId : undefined}
       class={[
-        'text px-3 h-9 inline-flex items-center rounded-control border',
+        'text px-3 min-h-ui-control-md inline-flex items-center rounded-control border',
         {
-          'textLabel text-text bg-surface border-border': props.current,
+          'textLabel text-text bg-surface-elevated border-border':
+            props.current,
           'textBody text-text-secondary border-transparent': !props.current,
         },
       ]}
@@ -74,7 +75,7 @@ export function BreadcrumbPills(props: {
                         ? 'nav-back'
                         : undefined
                     }
-                    class="clickable clickableTint text textBody text-text-secondary px-3 h-9 inline-flex flex-row items-center justify-center rounded-control border border-transparent"
+                    class="clickable clickableTint text textBody text-text-secondary px-3 min-h-ui-control-md inline-flex flex-row items-center justify-center rounded-control border border-transparent"
                     onClick={() => {
                       cue('back');
                       click()();

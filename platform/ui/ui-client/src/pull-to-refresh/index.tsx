@@ -2,10 +2,8 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useOptionalLingui } from '@platform/lingui-solid-client/runtime';
 import {
-  ACTIVITY_PETAL_SHAPES,
   ACTIVITY_PETALS,
   ACTIVITY_VIEWBOX,
-  petalTransform,
 } from '@platform/ui-shared/activity-indicator';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -14,11 +12,11 @@ import {
   createContext,
   createEffect,
   createSignal,
-  For,
   Show,
   untrack,
   useContext,
 } from 'solid-js';
+import { ActivityPetals, SpinnerPetals } from '../spinner/petals';
 import { useOptionalReducedMotion } from '../theme-context/index';
 import type { PullToRefreshPhase, ScreenRefreshHandler } from './state';
 import type {
@@ -138,16 +136,6 @@ export type PullToRefreshIndicatorProps = {
   readonly armed: boolean;
 };
 
-function pullDialPetalOpacity(
-  index: number,
-  progress: number,
-  baseOpacity: number
-): number {
-  const revealed = Math.ceil(progress * ACTIVITY_PETALS);
-  if (index >= revealed) return 0.14;
-  return baseOpacity;
-}
-
 function PullDial(props: {
   readonly progress: number;
   readonly spinning: boolean;
@@ -155,7 +143,7 @@ function PullDial(props: {
   readonly label?: string | undefined;
 }): JSX.Element {
   const rotation = (): string | undefined =>
-    props.spinning || props.reducedMotion
+    props.reducedMotion
       ? undefined
       : `rotate(${Math.round(props.progress * PULL_ROTATION_DEG)}deg)`;
   return (
@@ -171,32 +159,26 @@ function PullDial(props: {
       data-activity-indicator={props.spinning ? '' : undefined}
       data-spinning={props.spinning ? 'true' : undefined}
     >
-      <svg
-        class={props.spinning ? 'pullRefreshSpinning' : 'pullRefreshPetals'}
-        data-activity-motion={props.spinning ? '' : undefined}
-        viewBox={ACTIVITY_VIEWBOX}
-        fill="currentColor"
-        aria-hidden="true"
-        style={rotation() === undefined ? undefined : { transform: rotation() }}
-      >
-        <For each={ACTIVITY_PETAL_SHAPES}>
-          {(petal, index) => (
-            <rect
-              x={petal.x}
-              y={petal.y}
-              width={petal.width}
-              height={petal.height}
-              rx={petal.radius}
-              transform={petalTransform(petal)}
-              opacity={
-                props.spinning
-                  ? petal.opacity
-                  : pullDialPetalOpacity(index(), props.progress, petal.opacity)
-              }
+      <Show
+        when={props.spinning}
+        fallback={
+          <svg
+            class="block size-full"
+            viewBox={ACTIVITY_VIEWBOX}
+            fill="currentColor"
+            aria-hidden="true"
+            style={
+              rotation() === undefined ? undefined : { transform: rotation() }
+            }
+          >
+            <ActivityPetals
+              revealed={Math.ceil(props.progress * ACTIVITY_PETALS)}
             />
-          )}
-        </For>
-      </svg>
+          </svg>
+        }
+      >
+        <SpinnerPetals />
+      </Show>
     </span>
   );
 }

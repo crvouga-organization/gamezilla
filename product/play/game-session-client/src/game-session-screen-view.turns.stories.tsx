@@ -1,3 +1,4 @@
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory, onBoard, onReview } from './game-frame-board.example';
@@ -20,14 +21,15 @@ import {
   status,
   WATCHED_LINEUP,
 } from './game-frame-story.example';
-import type {
-  FramePlay,
-  FramePlaySetup,
-  FrameTable,
-} from './game-frame-view-types';
+import type { FramePlay, FrameTable } from './game-frame-view-types';
 import { StoryRoundTable } from './game-session-round-table.example';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
-import { StorySetupBoard } from './game-session-setup-board.example';
+import {
+  createStoryFleet,
+  FLEET_STORY,
+  type FleetState,
+  StoryFleetBoard,
+} from './game-session-setup-board.example';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 import { inputWithin } from './story-field.example';
 
@@ -260,103 +262,133 @@ const BOARD_TABLE: FrameTable = {
   ],
 };
 
-const ARRANGING: FramePlaySetup = {
-  showBoard: true,
-  choosing: true,
-  complete: false,
-  ready: false,
-  allReady: false,
-  locked: false,
-  manyPlayers: false,
-};
+function fleetSeat(base: typeof AVERY, ready: boolean) {
+  return playSeat(base, {
+    privateSetup: true,
+    participant: { gameId: games.battleship, side: base.side },
+    sideLabel: base.side === 'white' ? 'Blue fleet' : 'Red fleet',
+    choosing: !ready,
+    committed: ready,
+  });
+}
 
-/** Arranging a private setup before the first move; it is not complete yet. */
+function fleetChanges(
+  args: GameSessionScreenViewProps,
+  state: FleetState,
+  bot: boolean
+): Partial<GameSessionScreenViewProps> {
+  const fleet = createStoryFleet(state, () => args.connection === 'needed');
+  return {
+    get table() {
+      return {
+        shape: 'strip' as const,
+        near: fleetSeat(AVERY, fleet.ready()),
+        others: [fleetSeat(bot ? BOT : JORDAN, bot)],
+      };
+    },
+    get playSetup() {
+      return {
+        showBoard: !fleet.watching,
+        choosing: fleet.choosing(),
+        complete: fleet.complete(),
+        ready: fleet.ready(),
+        allReady: bot && fleet.ready(),
+        locked: fleet.locked(),
+        manyPlayers: false,
+      };
+    },
+    get board() {
+      return (
+        <StoryFleetBoard testId="game-session-board" setup={null} locked />
+      );
+    },
+    get setupBoard() {
+      return (
+        <StoryFleetBoard
+          testId="game-session-setup"
+          setup={fleet.draft()}
+          locked={fleet.locked()}
+          onChange={fleet.arrange}
+        />
+      );
+    },
+    onRandomSetup: async () => {
+      await args.onRandomSetup();
+      fleet.shuffle();
+    },
+    onChooseSetup: async () => {
+      await args.onChooseSetup?.();
+      fleet.confirm();
+    },
+  };
+}
+
+function fleetStory(state: FleetState, bot = false): Story {
+  const watching = state === 'watching';
+  const opponent = bot ? BOT : JORDAN;
+  return {
+    parameters: FLEET_STORY.parameters,
+    args: {
+      title: FLEET_STORY.title,
+      goal: FLEET_STORY.goal,
+      ruleReminder: 'Each ship needs a straight line of open squares.',
+      viewerSide: watching ? null : 'white',
+      play: watching ? FRAME_NO_PLAY : { ...FRAME_NO_PLAY, canCancel: true },
+      record: null,
+      status: status({
+        lineup: `Blue fleet: avery. Red fleet: ${opponent.plainName}.`,
+        description: 'The players are arranging their fleets in private.',
+        actor: 'none',
+        plainTurn: false,
+      }),
+    },
+    render: (args) => (
+      <FrameStory
+        session={args}
+        mode={bot ? 'vs-bot' : 'vs-human'}
+        gameId={games.battleship}
+        changes={fleetChanges(args, state, bot)}
+      />
+    ),
+  };
+}
+
+/** Arranging a private setup before the first move. */
 export const PrivateSetup: Story = {
-  args: { playSetup: ARRANGING, record: record([]) },
-  render: (args) => (
-    <FrameStory
-      session={args}
-      changes={{
-        get setupBoard() {
-          return <StorySetupBoard placed={4} locked={false} />;
-        },
-      }}
-    />
-  ),
+  ...fleetStory('choosing'),
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    await expect(await page.findByLabelText('B2: Carrier')).toBeVisible();
+    const cell = page.getByLabelText('A1: open water').getBoundingClientRect();
+    await expect(Math.min(cell.width, cell.height)).toBeGreaterThanOrEqual(24);
+    await expect(page.getByTestId('game-session-setup-choose')).toBeDisabled();
+  },
 };
 
 /** The private setup is complete and ready to confirm. */
-export const PrivateSetupComplete: Story = {
-  args: { playSetup: { ...ARRANGING, complete: true }, record: record([]) },
-  render: (args) => (
-    <FrameStory
-      session={args}
-      changes={{
-        get setupBoard() {
-          return <StorySetupBoard placed={7} locked={false} />;
-        },
-      }}
-    />
-  ),
-};
+export const PrivateSetupComplete: Story = { ...fleetStory('complete') };
 
 /** The viewer confirmed their setup, which is locked while the other player arranges. */
-export const PrivateSetupWaiting: Story = {
-  args: {
-    playSetup: {
-      ...ARRANGING,
-      choosing: false,
-      complete: true,
-      ready: true,
-      locked: true,
-    },
-    record: record([]),
-  },
-  render: (args) => (
-    <FrameStory
-      session={args}
-      changes={{
-        get setupBoard() {
-          return <StorySetupBoard placed={7} locked={true} />;
-        },
-      }}
-    />
-  ),
-};
+export const PrivateSetupWaiting: Story = { ...fleetStory('waiting') };
 
 /** A person watching while both players arrange their setups in private. */
 export const PrivateSetupWatched: Story = {
-  args: {
-    viewerSide: null,
-    play: FRAME_NO_PLAY,
-    playSetup: { ...ARRANGING, showBoard: false, choosing: false },
-    record: record([]),
+  ...fleetStory('watching'),
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    const board = await page.findByLabelText('Fleet positions hidden');
+    await expect(within(board).getAllByLabelText(/open water/)).toHaveLength(
+      100
+    );
+    await expect(page.queryByTestId('game-session-setup')).toBeNull();
+    await expect(page.queryByTestId('game-session-setup-choose')).toBeNull();
+    await expect(page.queryByTestId('game-session-setup-random')).toBeNull();
   },
-  render: (args) => onBoard([])(args),
 };
 
 /** A private setup in a game with a bot, confirmed with the same two commands. */
 export const PrivateSetupAgainstBot: Story = {
-  args: {
-    playSetup: { ...ARRANGING, complete: true },
-    record: record([]),
-    table: {
-      shape: 'strip',
-      near: playSeat(AVERY),
-      others: [playSeat(BOT)],
-    },
-  },
-  render: (args) => (
-    <FrameStory
-      session={args}
-      mode="vs-bot"
-      changes={{
-        get setupBoard() {
-          return <StorySetupBoard placed={7} locked={false} />;
-        },
-      }}
-    />
-  ),
+  ...fleetStory('complete', true),
 };
 
 /** Nothing can be asked of the table right now; the player can still turn the board. */

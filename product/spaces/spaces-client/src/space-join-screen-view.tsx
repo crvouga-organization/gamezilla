@@ -307,7 +307,18 @@ function SpaceJoinLiveBody(props: {
         />
       }
     >
-      <Show when={props.space}>
+      <Show
+        when={props.space}
+        fallback={
+          <Show when={!props.needsConnection && !props.joinPending}>
+            <Recovery
+              cause="loading"
+              title={<Trans>Loading invitation…</Trans>}
+              testId={Handles.spaceJoinOpening}
+            />
+          </Show>
+        }
+      >
         {(space) => (
           <SpaceJoinInvitation
             space={space()}

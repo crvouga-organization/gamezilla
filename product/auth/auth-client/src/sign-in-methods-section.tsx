@@ -191,7 +191,7 @@ function EmailMethodRow(props: {
       method="email"
       name={providerName(i18n(), 'email')}
       address={
-        <Narrative purpose="recordName">{props.identity.email ?? ''}</Narrative>
+        <Narrative purpose="name">{props.identity.email ?? ''}</Narrative>
       }
       testId={Handles.accountSignInMethod('email')}
       change={

@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
+  useContinuation,
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -27,6 +28,7 @@ import {
   type PublicationActionPlace,
   PublicationSteps,
 } from './content-publication-steps';
+import { UnreadablePack } from './content-unavailable';
 
 export type ContentPublicationPending = 'offline' | 'online' | null;
 
@@ -41,6 +43,8 @@ export type ContentPublicationControlsViewProps = {
   /** A pack's puzzles that are still drafts, by title: published first. */
   readonly waitingOn?: readonly string[] | undefined;
   readonly packGap?: PackGap | null | undefined;
+  /** The way out of an unreadable pack when no other saved copy is available. */
+  readonly onReturnWithoutCopy?: (() => void) | undefined;
   readonly pending: ContentPublicationPending;
   /** Identity-derived state of the exact current working copy. */
   readonly copyState: ContentPublicationCopyState;
@@ -118,7 +122,10 @@ function PublicationPending(props: {
   );
 }
 
-function FixRoutes(props: { onFix: (where: FixPlace) => void }): JSX.Element {
+function FixRoutes(props: {
+  kind: ContentKind;
+  onFix: (where: FixPlace) => void;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Section purpose="commands">
@@ -132,7 +139,7 @@ function FixRoutes(props: { onFix: (where: FixPlace) => void }): JSX.Element {
       <Action
         scope="item"
         purpose="alternative"
-        label={t`Edit board`}
+        label={props.kind === 'pack' ? t`Edit puzzles` : t`Edit board`}
         run={() => props.onFix('board')}
         dataSet={{ testid: 'content-fix-board' }}
       />
@@ -143,7 +150,10 @@ function FixRoutes(props: { onFix: (where: FixPlace) => void }): JSX.Element {
 function Finding(props: {
   readonly publication: Pick<
     ContentPublicationControlsViewProps,
+    | 'kind'
     | 'validation'
+    | 'onReturnWithoutCopy'
+    | 'packGap'
     | 'refused'
     | 'refusalIssue'
     | 'fixTarget'
@@ -153,44 +163,37 @@ function Finding(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const refusalReason = useRefusalReason();
+  const invalid = () =>
+    props.publication.validation === 'invalid' &&
+    !(
+      props.publication.packGap === 'unreadable' &&
+      props.publication.fixTarget === 'copies' &&
+      props.publication.onReturnWithoutCopy
+    );
   return (
-    <Show
-      when={props.publication.validation === 'invalid'}
-      fallback={
-        <Show when={props.publication.refused === true}>
-          <Alert
-            severity="warning"
-            dataSet={{ testid: 'content-refusal-fixes' }}
-          >
-            <Section purpose="actions">
-              {refusalReason(props.publication.refusalIssue ?? null)}
-              <Show
-                when={
-                  props.publication.fixTarget === undefined &&
-                  props.publication.onFix
-                }
-              >
-                {(onFix) => <FixRoutes onFix={onFix()} />}
-              </Show>
-            </Section>
-          </Alert>
-        </Show>
-      }
-    >
+    <Show when={invalid() || props.publication.refused === true}>
       <Alert
-        severity="error"
-        dataSet={{ testid: 'content-validation-finding' }}
+        severity={invalid() ? 'error' : 'warning'}
+        dataSet={{
+          testid: invalid()
+            ? 'content-validation-finding'
+            : 'content-refusal-fixes',
+        }}
       >
         <Section purpose="actions">
-          {props.publication.validationMessage ||
-            t`Complete the required details and validate again.`}
+          {invalid()
+            ? props.publication.validationMessage ||
+              t`Complete the required details and validate again.`
+            : refusalReason(props.publication.refusalIssue ?? null)}
           <Show
             when={
               props.publication.fixTarget === undefined &&
               props.publication.onFix
             }
           >
-            {(onFix) => <FixRoutes onFix={onFix()} />}
+            {(onFix) => (
+              <FixRoutes kind={props.publication.kind} onFix={onFix()} />
+            )}
           </Show>
         </Section>
       </Alert>
@@ -198,10 +201,87 @@ function Finding(props: {
   );
 }
 
+function usePublicationAdvance(
+  run: () => Promise<void>,
+  arrived: () => boolean
+) {
+  const next = useContinuation();
+  let source: HTMLButtonElement | null = null;
+  const operation = async () => {
+    const button = document.activeElement;
+    source = null;
+    if (!(button instanceof HTMLButtonElement)) return run();
+    let stayed = true;
+    const leave = () => {
+      if (button.isConnected && !button.disabled && !arrived()) stayed = false;
+    };
+    button.addEventListener('blur', leave);
+    try {
+      await run();
+      if (stayed) source = button;
+    } finally {
+      button.removeEventListener('blur', leave);
+    }
+  };
+  const onSuccess = () => {
+    const button = source;
+    source = null;
+    if (
+      button &&
+      !button.isConnected &&
+      document.activeElement === document.body &&
+      arrived()
+    )
+      next.resume();
+  };
+  return { operation, onSuccess, next };
+}
+
 function usePublicationActions(props: ContentPublicationControlsViewProps) {
+  const next = () =>
+    contentBuilderNextStep({
+      kind: props.kind,
+      validation: props.validation,
+      proven: props.proven,
+      waitingOn: props.waitingOn ?? [],
+      packGap: props.packGap,
+      copyState: props.copyState,
+    });
+  const checked = usePublicationAdvance(
+    () => props.onValidate(),
+    () =>
+      props.validation === 'valid' &&
+      props.copyState.kind === 'draft' &&
+      next() === 'publish' &&
+      props.publishDenial === undefined &&
+      !props.disabled &&
+      !props.refused
+  );
+  const published = usePublicationAdvance(
+    () => props.onPublish(),
+    () =>
+      props.copyState.kind === 'edition' &&
+      props.copyState.current &&
+      props.publishDenial === undefined &&
+      !props.refused
+  );
+  return {
+    next,
+    validate: useValidate(props, checked),
+    publish: usePublish(props, published),
+    toPublish: checked.next,
+    toEdition: published.next,
+  };
+}
+
+function useValidate(
+  props: ContentPublicationControlsViewProps,
+  checked: ReturnType<typeof usePublicationAdvance>
+) {
   const { t } = useLingui();
-  const validate = useOperation({
-    operation: () => props.onValidate(),
+  return useOperation({
+    operation: checked.operation,
+    onSuccess: checked.onSuccess,
     labels: {
       get idle() {
         return props.validation !== 'invalid' ? t`Validate` : t`Validate again`;
@@ -217,8 +297,16 @@ function usePublicationActions(props: ContentPublicationControlsViewProps) {
       return props.disabled;
     },
   });
-  const publish = useOperation({
-    operation: () => props.onPublish(),
+}
+
+function usePublish(
+  props: ContentPublicationControlsViewProps,
+  published: ReturnType<typeof usePublicationAdvance>
+) {
+  const { t } = useLingui();
+  return useOperation({
+    operation: published.operation,
+    onSuccess: published.onSuccess,
     labels: {
       get idle() {
         if (props.copyState.kind === 'pending') return t`Retry sending`;
@@ -237,16 +325,6 @@ function usePublicationActions(props: ContentPublicationControlsViewProps) {
       return props.disabled || props.copyState.kind === 'reading';
     },
   });
-  const next = () =>
-    contentBuilderNextStep({
-      kind: props.kind,
-      validation: props.validation,
-      proven: props.proven,
-      waitingOn: props.waitingOn ?? [],
-      packGap: props.packGap,
-      copyState: props.copyState,
-    });
-  return { validate, publish, next };
 }
 
 type PublicationActions = ReturnType<typeof usePublicationActions>;
@@ -270,6 +348,9 @@ function PublishButton(props: {
                 : 'alternative'
           }
           operation={props.actions.publish}
+          continuation={
+            props.place === 'lead' ? props.actions.toPublish : undefined
+          }
           dataSet={{ testid: 'content-publish' }}
         />
       }
@@ -364,6 +445,7 @@ function publicationProgress(
             state={props.copyState}
             denial={props.publishDenial}
             onView={props.onViewPublication}
+            continuation={actions.toEdition}
           />
         ),
         action:
@@ -371,6 +453,52 @@ function publicationProgress(
             <PublishButton controls={props} actions={actions} place="done" />
           ),
       };
+}
+
+function publicationWorkflow(
+  props: ContentPublicationControlsViewProps,
+  actions: PublicationActions
+): JSX.Element {
+  return (
+    <PublicationSteps
+      kind={props.kind}
+      validation={props.validation}
+      proven={props.proven}
+      waitingOn={props.waitingOn ?? []}
+      packGap={props.packGap}
+      next={actions.next()}
+      progress={publicationProgress(props, actions)}
+      playtest={(lead) => props.before?.(() => lead)}
+      validate={(place) => (
+        <Action
+          scope={place === 'lead' ? 'workflow' : 'item'}
+          purpose={
+            place === 'locked'
+              ? 'prerequisite'
+              : place === 'lead'
+                ? 'primary'
+                : 'alternative'
+          }
+          operation={actions.validate}
+          dataSet={{ testid: 'content-validate' }}
+        />
+      )}
+      publish={(place) => (
+        <PublishButton controls={props} actions={actions} place={place} />
+      )}
+      onOpenWaiting={props.onOpenWaiting}
+      playable={props.playable}
+      refused={props.refused}
+      onFix={props.onFix}
+      fixTarget={props.fixTarget}
+      publishNote={
+        props.publishDenial === undefined ? undefined : (
+          <Restriction denial={props.publishDenial} scope="task" />
+        )
+      }
+      finding={<Finding publication={props} />}
+    />
+  );
 }
 
 /**
@@ -385,44 +513,21 @@ export function ContentPublicationControlsView(
   const actions = usePublicationActions(props);
   return (
     <Section purpose="workflow">
-      <PublicationSteps
-        kind={props.kind}
-        validation={props.validation}
-        proven={props.proven}
-        waitingOn={props.waitingOn ?? []}
-        packGap={props.packGap}
-        next={actions.next()}
-        progress={publicationProgress(props, actions)}
-        playtest={(lead) => props.before?.(() => lead)}
-        validate={(place) => (
-          <Action
-            scope={place === 'lead' ? 'workflow' : 'item'}
-            purpose={
-              place === 'locked'
-                ? 'prerequisite'
-                : place === 'lead'
-                  ? 'primary'
-                  : 'alternative'
-            }
-            operation={actions.validate}
-            dataSet={{ testid: 'content-validate' }}
-          />
-        )}
-        publish={(place) => (
-          <PublishButton controls={props} actions={actions} place={place} />
-        )}
-        onOpenWaiting={props.onOpenWaiting}
-        playable={props.playable}
-        refused={props.refused}
-        onFix={props.onFix}
-        fixTarget={props.fixTarget}
-        publishNote={
-          props.publishDenial === undefined ? undefined : (
-            <Restriction denial={props.publishDenial} scope="task" />
-          )
+      <Show
+        when={
+          props.packGap === 'unreadable' &&
+          actions.next() === 'puzzles' &&
+          props.onReturnWithoutCopy
         }
-        finding={<Finding publication={props} />}
-      />
+        fallback={publicationWorkflow(props, actions)}
+      >
+        {(back) => (
+          <>
+            <UnreadablePack onReturnToLibrary={back()} />
+            <Finding publication={props} />
+          </>
+        )}
+      </Show>
       <PublishedEdition controls={props} />
       <PublicationPending pending={props.pending} copyState={props.copyState} />
     </Section>

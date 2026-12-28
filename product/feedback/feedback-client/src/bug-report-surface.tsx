@@ -48,6 +48,7 @@ export function BugReportSurfaceView(props: BugReportSurfaceViewProps) {
         screenshots={form.screenshots}
         attachments={form.attachments}
         adding={form.adding}
+        capturing={form.capturing}
         compressing={form.compressing}
         phase={form.phase}
         notice={form.notice}
@@ -121,8 +122,6 @@ function BugReportSurface(props: { controller: BugReportController }) {
   const annotations = createMemo(() => state().annotations);
   const screenshots = createMemo(() => state().screenshots);
   const attachments = createMemo(() => state().attachments);
-  const adding = createMemo(() => state().adding);
-  const compressing = createMemo(() => state().compressing);
   const phase = createMemo(() => state().phase);
   const notice = createMemo(() => state().notice);
   const waiting = createMemo(() => state().waiting);
@@ -148,8 +147,9 @@ function BugReportSurface(props: { controller: BugReportController }) {
         annotations={annotations()}
         screenshots={screenshots()}
         attachments={attachments()}
-        adding={adding()}
-        compressing={compressing()}
+        adding={state().adding}
+        capturing={state().capturing}
+        compressing={state().compressing}
         phase={phase()}
         notice={notice()}
         waiting={waiting()}
@@ -159,7 +159,7 @@ function BugReportSurface(props: { controller: BugReportController }) {
         onRemoveAnnotation={props.controller.removeAnnotation}
         onCaptureScreen={props.controller.captureAnotherScreenshot}
         onAnnotateScreenshot={props.controller.startAnnotating}
-        onRetryWaiting={() => void props.controller.flush()}
+        onRetryWaiting={props.controller.flush}
         onAddFiles={(files) => void props.controller.addFiles(files)}
         onRemoveScreenshot={props.controller.removeScreenshot}
         onRemoveAttachment={props.controller.removeAttachment}

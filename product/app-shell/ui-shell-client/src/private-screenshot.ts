@@ -1,4 +1,10 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  type AnnotationStroke,
+  type CanvasSize,
+  fitCanvasSize,
+  strokePixelRect,
+} from '@product/feedback-shared/annotation';
 import type {
   EvidenceMediaPort,
   ScreenshotAnnotationMark,
@@ -135,7 +141,7 @@ function drawBadge(args: {
   context.restore();
 }
 
-function drawMarkBox(args: {
+export function drawMarkBox(args: {
   readonly context: CanvasRenderingContext2D;
   readonly scale: number;
   readonly palette: MarkPalette;
@@ -159,6 +165,33 @@ function drawMarkBox(args: {
   if (label) {
     drawBadge({ context, x: rx, y: ry, label, scale, palette });
   }
+}
+
+export function paintBlurStroke(args: {
+  readonly document: Document;
+  readonly context: CanvasRenderingContext2D;
+  readonly stroke: AnnotationStroke;
+  readonly size: CanvasSize;
+}): void {
+  const { document, context, stroke, size } = args;
+  const rect = strokePixelRect(stroke, size);
+  if (!rect || rect.width < 4 || rect.height < 4) return;
+  const sx = Math.max(0, Math.floor(rect.x));
+  const sy = Math.max(0, Math.floor(rect.y));
+  const sw = Math.min(size.width - sx, Math.ceil(rect.width));
+  const sh = Math.min(size.height - sy, Math.ceil(rect.height));
+  if (sw < 2 || sh < 2) return;
+  const block = Math.max(6, Math.round(Math.min(size.width, size.height) / 45));
+  const tiny = document.createElement('canvas');
+  tiny.width = Math.max(1, Math.round(sw / block));
+  tiny.height = Math.max(1, Math.round(sh / block));
+  tiny
+    .getContext('2d')
+    ?.drawImage(context.canvas, sx, sy, sw, sh, 0, 0, tiny.width, tiny.height);
+  context.save();
+  context.imageSmoothingEnabled = false;
+  context.drawImage(tiny, 0, 0, tiny.width, tiny.height, sx, sy, sw, sh);
+  context.restore();
 }
 
 function applyMarks(
@@ -389,6 +422,30 @@ function createCaptureOptions(
     onEmbedNode: () => {
       throwIfAborted(signal);
     },
+  };
+}
+
+export function loadCanvasImage(
+  url: string,
+  maxEdge: number,
+  onLoaded: (image: HTMLImageElement, dims: CanvasSize) => void
+): () => void {
+  let cancelled = false;
+  const next = new Image();
+  next.crossOrigin = 'anonymous';
+  next.onload = () => {
+    if (cancelled) return;
+    const dims = fitCanvasSize(
+      next.naturalWidth || next.width || 640,
+      next.naturalHeight || next.height || 480,
+      maxEdge
+    );
+    onLoaded(next, dims);
+  };
+  next.src = url;
+  return () => {
+    cancelled = true;
+    next.onload = null;
   };
 }
 

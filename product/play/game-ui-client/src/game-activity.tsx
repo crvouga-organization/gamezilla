@@ -435,6 +435,7 @@ type Round =
       next: JSX.Element;
     }
   | { task: 'match'; canFlip: boolean }
+  | { task: 'match-review'; next: JSX.Element }
   | { task: 'search' }
   | { task: 'match-result'; outcome: JSX.Element; next: JSX.Element }
   | { task: 'preparation'; phase?: string }

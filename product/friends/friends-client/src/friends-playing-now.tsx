@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
+  EntryOperation,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Emblem, People } from '@platform/ui-semantic-client/semantic-identity';
@@ -90,13 +91,23 @@ function RoomCaption(props: { readonly room: PlayingRoom }): JSX.Element {
           />
         )}
       />
-      <Narrative purpose="byline">{caption()}</Narrative>
+      <Narrative purpose="summary">{caption()}</Narrative>
     </Section>
   );
 }
 
-function PlayingRoomRow(props: { readonly room: PlayingRoom }): JSX.Element {
+function PlayingRoomRow(props: {
+  readonly room: PlayingRoom;
+  readonly repeatedTitle: boolean;
+}): JSX.Element {
   const title = useRoomTitle(() => props.room);
+  const names = useNames(() => props.room.friends, true);
+  const target = () => {
+    const unnamed =
+      props.room.title === null && !props.room.friends[0]?.hosting;
+    const friend = (unnamed || props.repeatedTitle) && names()[0];
+    return friend ? { friend } : { room: title() };
+  };
   return (
     <Entry
       behavior="read"
@@ -110,13 +121,36 @@ function PlayingRoomRow(props: { readonly room: PlayingRoom }): JSX.Element {
       }
       title={title()}
       description={<RoomCaption room={props.room} />}
-      control={
+      secondaryAction={
         <FriendLiveSpaceJoinView
           action={props.room.action}
+          target={target()}
           onPress={() => props.room.onJoin()}
         />
       }
     />
+  );
+}
+
+/** Each friend gets their own action, even when they share a room. */
+export function FriendRoomJoinView(props: {
+  readonly friend: FriendProfile;
+  readonly room: PlayingRoom | undefined;
+}): JSX.Element {
+  const moderation = useModeration();
+  const label = () =>
+    usernameLabel(moderation(), props.friend.username, props.friend.userId);
+  return (
+    <Show when={props.room} fallback={<EntryOperation operation="visit" />}>
+      {(room) => (
+        <FriendLiveSpaceJoinView
+          action={room().action}
+          target={{ friend: label() }}
+          onPress={room().onJoin}
+          hostAccountId={props.friend.userId}
+        />
+      )}
+    </Show>
   );
 }
 
@@ -130,11 +164,17 @@ function PlayingRoomRow(props: { readonly room: PlayingRoom }): JSX.Element {
 export function FriendsPlayingNowView(props: {
   readonly rooms: readonly PlayingRoom[];
 }): JSX.Element {
+  const shown = createMemo(() => props.rooms.slice(0, ROOMS_SHOWN));
+  const repeatedTitle = (room: PlayingRoom) =>
+    room.title !== null &&
+    shown().some((other) => other !== room && other.title === room.title);
   return (
     <Show when={props.rooms.length > 0}>
       <Collection scope="topic" title={<Trans>Playing now</Trans>}>
-        <For each={props.rooms.slice(0, ROOMS_SHOWN)}>
-          {(room) => <PlayingRoomRow room={room} />}
+        <For each={shown()}>
+          {(room) => (
+            <PlayingRoomRow room={room} repeatedTitle={repeatedTitle(room)} />
+          )}
         </For>
       </Collection>
     </Show>

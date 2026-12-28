@@ -217,6 +217,25 @@ function LauncherStatus(props: {
   );
 }
 
+function LauncherArtwork(props: {
+  readonly gameKey: string;
+  readonly artwork: boolean;
+  readonly opening: boolean;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.artwork}>
+        <GameTile motif={gameMotif(props.gameKey)} size="cover" />
+      </Show>
+      <Show when={props.opening}>
+        <span class={styles['opening']}>
+          <Spinner size="sm" dialOnly decorative />
+        </span>
+      </Show>
+    </>
+  );
+}
+
 function ActionCard(props: {
   readonly artwork: boolean;
   readonly action: SpaceLauncherAction;
@@ -241,9 +260,11 @@ function ActionCard(props: {
       }}
     >
       <span class={styles['actionArt']}>
-        <Show when={props.artwork}>
-          <GameTile motif={gameMotif(props.action.gameKey)} size="cover" />
-        </Show>
+        <LauncherArtwork
+          gameKey={props.action.gameKey}
+          artwork={props.artwork}
+          opening={props.opening}
+        />
       </span>
       <span class={styles['actionWords']}>
         <span class={`text textLabel ${styles['actionTitle']}`}>
@@ -544,9 +565,11 @@ function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
       onClick={onClick}
     >
       <span class={styles['art']}>
-        <Show when={props.artwork !== false}>
-          <GameTile motif={gameMotif(props.game.key)} size="cover" />
-        </Show>
+        <LauncherArtwork
+          gameKey={props.game.key}
+          artwork={props.artwork !== false}
+          opening={props.opening}
+        />
       </span>
       <span class={styles['words']}>
         <span class={`text textLabel ${styles['name']}`}>

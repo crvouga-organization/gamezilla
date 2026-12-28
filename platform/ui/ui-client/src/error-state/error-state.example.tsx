@@ -35,7 +35,7 @@ export default function ErrorStateExample(): JSX.Element {
           title="This game didn't load"
           body="Try again, or go back to your games."
           retry={{ label: 'Try again', onClick: noop }}
-          secondary={{ label: 'Back to games', onClick: noop }}
+          secondary={{ label: 'Back to games', cue: 'back', onClick: noop }}
         />
       </div>
 
@@ -79,7 +79,7 @@ function CompactErrorStateExamples(): JSX.Element {
         variant="compact"
         title="Friend request not sent"
         body="This person recently declined your request. Try again later."
-        secondary={{ label: 'Back to profile', onClick: noop }}
+        secondary={{ label: 'Back to profile', cue: 'back', onClick: noop }}
       />
 
       <div class="divider" role="separator" />

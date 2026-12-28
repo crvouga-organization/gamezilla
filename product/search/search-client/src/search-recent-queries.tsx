@@ -23,9 +23,10 @@ export function SearchRecentQueries(props: {
             <Trans>Recent</Trans>
           </Heading>
           <Action
-            scope="item"
+            scope="task"
             purpose="support"
             label={t`Clear`}
+            name={t`Clear recent searches`}
             run={props.onClear}
           />
         </Section>

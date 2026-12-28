@@ -53,7 +53,7 @@ export function FriendLiveSpaceStatusView(
   return (
     <Section purpose="attribute">
       <Indicator subject="person" state="online" />
-      <Narrative purpose="byline">
+      <Narrative purpose="summary">
         <FriendLiveSpaceWhat space={props} />
       </Narrative>
     </Section>
@@ -71,6 +71,8 @@ export type FriendLiveSpaceAction = 'join' | 'open';
 export function FriendLiveSpaceJoinView(props: {
   readonly action: FriendLiveSpaceAction;
   readonly onPress: () => void;
+  /** The moderated label that distinguishes this action in a list. */
+  readonly target?: { readonly room: string } | { readonly friend: string };
   /**
    * The friend's account id, for the control's handle: set on the friends
    * list, the one place a driver looks for it.
@@ -79,9 +81,22 @@ export function FriendLiveSpaceJoinView(props: {
   /** The friend's own page: the solid button its actions lead with. */
   readonly prominent?: boolean | undefined;
 }): JSX.Element {
+  const { t } = useLingui();
+  const name = () => {
+    const target = props.target;
+    if (target === undefined) return undefined;
+    if ('friend' in target)
+      return props.action === 'open'
+        ? t`Open space with ${target.friend}`
+        : t`Join ${target.friend}`;
+    return props.action === 'open'
+      ? t`Open ${target.room}`
+      : t`Join ${target.room}`;
+  };
   return (
     <Action
       scope="turn"
+      name={name()}
       purpose={props.prominent === true ? 'primary' : 'alternative'}
       label={
         <Show when={props.action === 'open'} fallback={<Trans>Join</Trans>}>

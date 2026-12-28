@@ -181,7 +181,6 @@ export const CommandRefused: Story = {
   args: { error: 'Multiplayer game could not accept that command.' },
 };
 
-/** Review a finished game in its moves sheet and copy its record. */
 export const OpenMoves: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -189,11 +188,17 @@ export const OpenMoves: Story = {
     await userEvent.click(
       await within(dialog).findByTestId('multiplayer-open-moves')
     );
-    const copy = await canvas.findByTestId('multiplayer-copy-game-record');
+    await userEvent.click(await canvas.findByTestId('multiplayer-open-record'));
+    const page = within(canvasElement.ownerDocument.body);
+    const copy = await page.findByTestId('multiplayer-copy-game-record');
     await userEvent.click(copy);
     await expect(args.commands.copy).toHaveBeenCalledWith(
       STORY_FINISHED_GAME.record?.record
     );
+    await userEvent.click(
+      await page.findByTestId('multiplayer-open-record-close')
+    );
+    await expect(await canvas.findByTestId('game-session-board')).toBeVisible();
     await expect(
       await canvas.findByRole('button', { name: 'Back one move' })
     ).toBeVisible();

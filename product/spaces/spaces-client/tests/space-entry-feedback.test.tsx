@@ -7,8 +7,10 @@ import {
   Navigation,
 } from '@platform/ui-semantic-client/semantic-page';
 import {
+  FeedbackRecorder,
   LaunchContext,
   TaskContext,
+  type UiCue,
 } from '@platform/ui-semantic-client/testing';
 import type {
   SpaceJoinConnection,
@@ -16,6 +18,7 @@ import type {
 } from '@product/spaces-client/space-join-screen-view';
 import { SpaceJoinScreenView } from '@product/spaces-client/space-join-screen-view';
 import { SpaceStoppedScreenView } from '@product/spaces-client/space-stopped-screen-view';
+import { SpaceUnreachableScreenView } from '@product/spaces-client/space-unreachable-screen-view';
 import { JOINED_SPACE } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
 
@@ -49,8 +52,11 @@ function Join(props: {
   status: SpaceJoinStatus;
   connection: SpaceJoinConnection;
   needsConnection: boolean;
+  waitingForCard?: boolean;
   joinPending?: boolean;
   canLeave?: boolean;
+  onBackToSpaces?: () => void;
+  onRetry?: () => Promise<void>;
 }) {
   return (
     <SpaceJoinScreenView
@@ -58,17 +64,115 @@ function Join(props: {
       status={props.status}
       connection={props.connection}
       needsConnection={props.needsConnection}
-      space={JOINED_SPACE}
+      space={props.waitingForCard ? null : JOINED_SPACE}
       canLeave={props.canLeave === true}
       joinPending={props.joinPending === true}
       joinDisabled={false}
       onJoin={() => Promise.resolve()}
       onLeave={() => undefined}
-      onBackToSpaces={() => undefined}
-      onRetry={() => Promise.resolve()}
+      onBackToSpaces={props.onBackToSpaces ?? (() => undefined)}
+      onRetry={props.onRetry ?? (() => Promise.resolve())}
     />
   );
 }
+
+test.each([
+  ['offline', 390],
+  ['offline', 1440],
+  ['unreachable', 390],
+  ['unreachable', 1440],
+] as const)(
+  '%s space recovery puts retry first at %i px and signals each action',
+  (state, width) => {
+    const cues: UiCue[] = [];
+    const actions: string[] = [];
+    const onRetry = () => {
+      actions.push('retry');
+    };
+    const onBackToSpaces = () => actions.push('back');
+    mount(
+      () => (
+        <FeedbackRecorder record={(cue) => cues.push(cue)}>
+          {state === 'offline' ? (
+            <Join
+              status="offline"
+              connection="offline"
+              needsConnection
+              onRetry={async () => onRetry()}
+              onBackToSpaces={onBackToSpaces}
+            />
+          ) : (
+            <SpaceUnreachableScreenView
+              title={JOINED_SPACE.title}
+              onRetry={onRetry}
+              onBackToSpaces={onBackToSpaces}
+            />
+          )}
+        </FeedbackRecorder>
+      ),
+      width
+    );
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    const back = screen.getByRole('button', { name: 'Back to Spaces' });
+    expect(retry).toHaveAttribute('data-variant', 'solid');
+    expect(back).toHaveAttribute('data-variant', 'outline');
+    expect(retry.tabIndex).toBe(0);
+    expect(back.tabIndex).toBe(0);
+    expect(
+      retry.compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    fireEvent.click(retry);
+    fireEvent.click(back);
+    expect(actions).toEqual(['retry', 'back']);
+    expect(cues).toEqual(['retry', 'back']);
+  }
+);
+
+test.each(['missing', 'unavailable'] as const)(
+  '%s keeps Back to Spaces as the only primary recovery',
+  (status) => {
+    mount(() => (
+      <Join status={status} connection="ready" needsConnection={false} />
+    ));
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Back to Spaces' })
+    ).toHaveAttribute('data-variant', 'solid');
+  }
+);
+
+test('a live link shows progress while the invitation arrives without moving Join', () => {
+  const [waiting, setWaiting] = createSignal(true);
+  mount(() => (
+    <Join
+      status="live"
+      connection="ready"
+      needsConnection={false}
+      waitingForCard={waiting()}
+    />
+  ));
+  expect(screen.getByTestId(Handles.spaceJoinOpening)).toBeVisible();
+  const join = screen.getByTestId(Handles.spaceJoin);
+  expect(join).toBeEnabled();
+  setWaiting(false);
+  flush();
+  expect(screen.queryByTestId(Handles.spaceJoinOpening)).toBeNull();
+  expect(
+    screen.getByRole('heading', { name: JOINED_SPACE.title })
+  ).toBeVisible();
+  expect(screen.getByTestId(Handles.spaceJoin)).toBe(join);
+});
+
+test('an offline invitation keeps recovery available even without a saved card', () => {
+  mount(() => (
+    <Join status="live" connection="offline" needsConnection waitingForCard />
+  ));
+  expect(screen.getByRole('button', { name: 'Back to Spaces' })).toBeVisible();
+  expect(screen.getByTestId(Handles.spaceJoin)).toHaveTextContent(
+    'Reconnect and join'
+  );
+  expect(screen.queryByTestId(Handles.spaceJoinOpening)).toBeNull();
+});
 
 test('checking a host explains the wait, then offers Join when ready (regression: space-host-check-has-no-feedback)', () => {
   const [connection, setConnection] =
@@ -223,16 +327,19 @@ test('an unanswered join floats beside the check action and clears when confirme
 
 test('a stopped space says so like every space that cannot go on, with a way back', () => {
   let returned = false;
+  const cues: UiCue[] = [];
   mount(() => (
-    <SpaceStoppedScreenView
-      items={[]}
-      describe={() => ({ text: '', event: 'stopped' })}
-      title="Friday game night"
-      hostName="Avery"
-      onBackToSpaces={() => {
-        returned = true;
-      }}
-    />
+    <FeedbackRecorder record={(cue) => cues.push(cue)}>
+      <SpaceStoppedScreenView
+        items={[]}
+        describe={() => ({ text: '', event: 'stopped' })}
+        title="Friday game night"
+        hostName="Avery"
+        onBackToSpaces={() => {
+          returned = true;
+        }}
+      />
+    </FeedbackRecorder>
   ));
 
   const recoveryState = screen
@@ -254,6 +361,7 @@ test('a stopped space says so like every space that cannot go on, with a way bac
     true
   );
   fireEvent.click(back);
+  expect(cues).toEqual(['back']);
   expect(returned).toBe(true);
   returned = false;
   fireEvent.click(screen.getByTestId(Handles.spaceBackToSpaces));

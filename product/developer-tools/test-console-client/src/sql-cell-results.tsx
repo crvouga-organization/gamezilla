@@ -1,6 +1,9 @@
 import { asLocalized } from '@platform/i18n-shared/localized-string';
 import { Inspection } from '@platform/ui-devtools-client/inspector';
-import { Options } from '@platform/ui-semantic-client/semantic-collection';
+import {
+  type Option,
+  Options,
+} from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
   Section,
@@ -10,7 +13,7 @@ import { Alert } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
-import { writeClipboard } from './copy-to-clipboard';
+import { useCopyToClipboard } from './copy-to-clipboard';
 import type { SqlStatementResult } from './run-sql-cell';
 import { formatProductHarnessDbCell } from './sql-schema-query';
 
@@ -20,6 +23,13 @@ export function SqlCellResults(props: {
   readonly error: () => string | null;
 }): JSX.Element {
   const [collapsed, setCollapsed] = createSignal(false);
+  const hasDetails = () => {
+    const results = props.results();
+    const first = results[0];
+    return (
+      results.length > 1 || (first?.kind === 'rows' && first.rows.length > 0)
+    );
+  };
   return (
     <Show
       when={props.error() == null}
@@ -34,10 +44,11 @@ export function SqlCellResults(props: {
           <ResultsHeader
             results={props.results}
             elapsedMs={props.elapsedMs}
+            expandable={hasDetails()}
             collapsed={collapsed}
             onToggle={() => setCollapsed((v) => !v)}
           />
-          <Show when={!collapsed()}>
+          <Show when={hasDetails() && !collapsed()}>
             <ResultsList results={props.results} />
           </Show>
         </Supplementary>
@@ -49,10 +60,34 @@ export function SqlCellResults(props: {
 function ResultsHeader(props: {
   readonly results: () => readonly SqlStatementResult[];
   readonly elapsedMs: () => number;
+  readonly expandable: boolean;
   readonly collapsed: () => boolean;
   readonly onToggle: () => void;
 }): JSX.Element {
-  const status = () => summarize(props.results(), props.elapsedMs());
+  const copyJson = useCopyToClipboard('results as JSON', () =>
+    JSON.stringify(props.results(), null, 2)
+  );
+  const copyCsv = useCopyToClipboard('results as CSV', () =>
+    resultsToCsv(props.results())
+  );
+  const status = () => {
+    const results = props.results();
+    const description =
+      results.length > 1 && !props.collapsed()
+        ? `${results.length} statements`
+        : summarize(results);
+    return `${description} · ${props.elapsedMs()} ms`;
+  };
+  const toggle = (): Option[] =>
+    props.expandable
+      ? [
+          {
+            task: 'toggle',
+            label: props.collapsed() ? 'Expand results' : 'Collapse results',
+            run: props.onToggle,
+          },
+        ]
+      : [];
   return (
     <Section purpose="queryActions">
       <Section purpose="propertyName">
@@ -63,25 +98,9 @@ function ResultsHeader(props: {
         subject="Results"
         name={asLocalized('Result actions')}
         actions={[
-          {
-            task: 'toggle',
-            label: props.collapsed() ? 'Expand results' : 'Collapse results',
-            run: props.onToggle,
-          },
-          {
-            task: 'json',
-            label: 'Copy as JSON',
-            run: () => {
-              void writeClipboard(JSON.stringify(props.results(), null, 2));
-            },
-          },
-          {
-            task: 'csv',
-            label: 'Copy as CSV',
-            run: () => {
-              void writeClipboard(resultsToCsv(props.results()));
-            },
-          },
+          ...toggle(),
+          { task: 'json', label: 'Copy as JSON', run: copyJson },
+          { task: 'csv', label: 'Copy as CSV', run: copyCsv },
         ]}
       />
     </Section>
@@ -92,84 +111,58 @@ function ResultsList(props: {
   readonly results: () => readonly SqlStatementResult[];
 }): JSX.Element {
   return (
-    <Show when={props.results().length > 0}>
-      <For each={props.results()}>
-        {(result, index) => <StatementResult result={result} index={index()} />}
-      </For>
-    </Show>
-  );
-}
-
-function StatementResult(props: {
-  readonly result: SqlStatementResult;
-  readonly index: number;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.result.kind === 'rows' ? props.result : null}
-      fallback={
-        <Section purpose="query">
-          <Narrative purpose="measurement" meaning="success">
-            {changesLabel(props.result, props.index)}
-          </Narrative>
+    <For each={props.results()}>
+      {(result, index) => (
+        <Section purpose="queryResult">
+          <Show when={props.results().length > 1}>
+            <Narrative
+              purpose="measurement"
+              meaning={result.kind === 'changes' ? 'success' : undefined}
+            >
+              {`#${index() + 1} · ${summarize([result])}`}
+            </Narrative>
+          </Show>
+          <Show
+            when={
+              result.kind === 'rows' && result.rows.length > 0 ? result : null
+            }
+          >
+            {(rows) => (
+              <Inspection
+                subject="query"
+                fields={rows().columns}
+                records={rows().rows}
+                identify={index()}
+                describe={formatProductHarnessDbCell}
+                empty="No columns"
+              />
+            )}
+          </Show>
         </Section>
-      }
-    >
-      {(rows) => <RowsResult result={rows()} index={props.index} />}
-    </Show>
+      )}
+    </For>
   );
 }
 
-function RowsResult(props: {
-  readonly result: Extract<SqlStatementResult, { kind: 'rows' }>;
-  readonly index: number;
-}): JSX.Element {
-  return (
-    <Section purpose="queryResult">
-      <Narrative purpose="measurement">
-        {rowsLabel(props.result, props.index)}
-      </Narrative>
-      <Inspection
-        subject="query"
-        fields={props.result.columns}
-        records={props.result.rows}
-        identify={props.index}
-        describe={formatProductHarnessDbCell}
-        empty="0 rows"
-      />
-    </Section>
-  );
-}
-
-function changesLabel(result: SqlStatementResult, index: number): string {
-  const changes = result.kind === 'changes' ? result.changes : 0;
-  return `#${index + 1} · ${changes} change${changes === 1 ? '' : 's'}`;
-}
-
-function rowsLabel(
-  result: Extract<SqlStatementResult, { kind: 'rows' }>,
-  index: number
-): string {
-  const count = result.rows.length;
-  const note = result.truncated ? ` (truncated at ${count})` : '';
-  return `#${index + 1} · ${count} row${count === 1 ? '' : 's'}${note}`;
-}
-
-function summarize(
-  results: readonly SqlStatementResult[],
-  elapsedMs: number
-): string {
-  let rows = 0;
-  let changes = 0;
-  for (const r of results) {
-    if (r.kind === 'rows') rows += r.rows.length;
-    else changes += r.changes;
+function summarize(results: readonly SqlStatementResult[]): string {
+  let rows: number | undefined;
+  let changes: number | undefined;
+  let truncated = false;
+  for (const result of results) {
+    if (result.kind === 'rows') {
+      rows = (rows ?? 0) + result.rows.length;
+      truncated ||= result.truncated;
+    } else {
+      changes = (changes ?? 0) + result.changes;
+    }
   }
   const parts: string[] = [];
-  if (rows > 0) parts.push(`${rows} row${rows === 1 ? '' : 's'}`);
-  if (changes > 0) parts.push(`${changes} change${changes === 1 ? '' : 's'}`);
-  if (parts.length === 0) parts.push('ok');
-  parts.push(`${elapsedMs} ms`);
+  if (rows !== undefined)
+    parts.push(
+      `${rows} row${rows === 1 ? '' : 's'}${truncated ? ' (truncated)' : ''}`
+    );
+  if (changes !== undefined)
+    parts.push(`${changes} change${changes === 1 ? '' : 's'}`);
   return parts.join(' · ');
 }
 

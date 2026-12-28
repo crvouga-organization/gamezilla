@@ -2,7 +2,10 @@ import { present } from '@platform/assert-shared/present';
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { RoomActor } from '@platform/room-shared/types';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
@@ -401,9 +404,9 @@ export function SpaceMemberRosterView(
         }
       >
         <Match when={search.query() && rows().length === 0}>
-          <Phrase purpose="metadata">
+          <Narrative purpose="metadata" update="event">
             <Trans>No matching players</Trans>
-          </Phrase>
+          </Narrative>
         </Match>
         <Match when={props.loading === true && rows().length === 0}>
           <Loading scope="item" caption={<Trans>Loading people…</Trans>} />

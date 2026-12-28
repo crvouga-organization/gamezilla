@@ -18,8 +18,10 @@ import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import {
+  FeedbackRecorder,
   NavigationSession,
   TaskContext,
+  type UiCue,
 } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
@@ -359,19 +361,21 @@ export async function mountSpaceGames(options: {
     deleteItem: () => Promise.resolve(),
   });
   const Router = createSpaceRouter(browseState.browse, options.search);
-
+  const cues: UiCue[] = [];
   const view = renderWithI18n(() => (
-    <SpaceTestTree
-      time={time}
-      store={store}
-      origin={origin.availability}
-      engine={sync.engine}
-      room={room}
-      games={games()}
-      outlines={options.outlines ?? []}
-      outerErrors={outerErrors}
-      Router={Router}
-    />
+    <FeedbackRecorder record={(cue) => cues.push(cue)}>
+      <SpaceTestTree
+        time={time}
+        store={store}
+        origin={origin.availability}
+        engine={sync.engine}
+        room={room}
+        games={games()}
+        outlines={options.outlines ?? []}
+        outerErrors={outerErrors}
+        Router={Router}
+      />
+    </FeedbackRecorder>
   ));
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
   flush();
@@ -386,6 +390,7 @@ export async function mountSpaceGames(options: {
 
   return {
     view,
+    cues,
     room,
     outerErrors,
     browse: browseState.current,

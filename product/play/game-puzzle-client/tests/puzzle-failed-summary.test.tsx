@@ -5,6 +5,7 @@ import type { PuzzleFeedStageScreenViewProps } from '@product/game-puzzle-client
 import { PuzzleResultAnnouncement } from '@product/game-puzzle-client/puzzle-result-announcement';
 import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import {
   filledCommands,
   mountPlay,
@@ -93,11 +94,39 @@ test('result: a clean solve that raised the rating keeps the success paint', () 
 test('a listener hears that a line finished after a wrong move counts as failed', () => {
   renderWithI18n(() => (
     <PuzzleResultAnnouncement
-      attempt={{ status: () => 'solved', completion: () => COMPLETION }}
+      attempt={{
+        status: () => 'solved',
+        statusKind: () => 'solved',
+        completion: () => COMPLETION,
+      }}
     />
   ));
   expect(screen.getByTestId('puzzle-result-announcement').textContent).toBe(
     'You finished the line. The attempt already counts as failed. Your puzzle rating stayed at 1500.'
+  );
+});
+
+test('the live region announces the recorded miss before the rating arrives', () => {
+  const [completion, setCompletion] = createSignal<PuzzleCompletion | null>(
+    null
+  );
+  renderWithI18n(() => (
+    <PuzzleResultAnnouncement
+      attempt={{
+        status: () => 'solved',
+        statusKind: () => 'failed',
+        completion,
+      }}
+    />
+  ));
+  const announcement = screen.getByTestId('puzzle-result-announcement');
+  expect(announcement).toHaveAttribute('aria-live', 'polite');
+  const finish = 'You finished the line. The attempt already counts as failed.';
+  expect(announcement.textContent).toBe(finish);
+  setCompletion(COMPLETION);
+  flush();
+  expect(announcement.textContent).toBe(
+    `${finish} Your puzzle rating stayed at 1500.`
   );
 });
 

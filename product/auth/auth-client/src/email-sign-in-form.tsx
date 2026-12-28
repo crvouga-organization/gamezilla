@@ -54,8 +54,12 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
         label={t`Email address`}
         placeholder={t`you@example.com`}
         value={props.form.address()}
-        onEdit={props.form.setAddress}
-        initial
+        onEdit={(next) => {
+          if (props.form.request.phase() === 'error')
+            props.form.request.reset();
+          props.form.setAddress(next);
+        }}
+        initial="step"
         disabled={props.form.request.phase() === 'loading'}
         error={
           checked() && !valid() ? t`Enter a valid email address.` : undefined
@@ -64,6 +68,13 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
         onSubmit={submit}
         dataSet={{ testid: Handles.authEmailAddress, sensitive: 'true' }}
       />
+      <Show when={props.form.request.failureMessage()}>
+        {(failure) => (
+          <Narrative purpose="annotation" meaning="failure" update="urgent">
+            {failure()}
+          </Narrative>
+        )}
+      </Show>
       <Action
         purpose="primary"
         operation={props.form.request}
@@ -100,7 +111,7 @@ function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
         value={props.form.link()}
         onEdit={props.form.setLink}
         onSubmit={props.form.signIn}
-        initial
+        initial="step"
         dataSet={{ testid: Handles.authEmailLink, sensitive: 'true' }}
       />
       <Action

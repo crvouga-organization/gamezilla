@@ -504,14 +504,12 @@ export function Ongoing(props: {
               onOpen={() => setOpen(true)}
             />
             <Surface
-              purpose="activity"
+              purpose="details"
               visible={open()}
               title={props.name}
               onClose={() => setOpen(false)}
             >
-              <Region purpose="switcher">
-                <List>{props.choices(() => setOpen(false))}</List>
-              </Region>
+              <List>{props.choices(() => setOpen(false))}</List>
             </Surface>
           </>
         </Show>

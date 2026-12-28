@@ -9,7 +9,7 @@ export type StoryPackPuzzle = {
   readonly id: string;
   readonly title: string;
   readonly caption: string;
-  readonly status: 'published' | 'draft';
+  readonly status: 'published' | 'draft' | undefined;
   readonly open?: 'edit' | 'view' | null;
 };
 

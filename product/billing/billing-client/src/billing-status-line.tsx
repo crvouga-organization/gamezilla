@@ -40,6 +40,9 @@ function NotRenewingLine(props: LineProps): JSX.Element {
       <Match when={state() === 'canceling' && hasAccess()}>
         <Trans>Canceled · Plus access until {access()}</Trans>
       </Match>
+      <Match when={state() === 'canceling' && !hasDate()}>
+        <Trans>Canceled · end date unavailable</Trans>
+      </Match>
       <Match when={state() === 'canceling'}>
         <Trans>Canceled · ends {date()}</Trans>
       </Match>
@@ -64,7 +67,7 @@ function NotRenewingLine(props: LineProps): JSX.Element {
   );
 }
 
-export function BillingStatusLine(props: LineProps): JSX.Element {
+function RenewalLine(props: LineProps): JSX.Element {
   const date = (): string =>
     props.view.periodEndMs === null
       ? ''
@@ -73,6 +76,35 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
   const state = (): BillingView['state'] => props.view.state;
   const periodEndPassed = (): boolean =>
     props.view.periodEndMs !== null && props.view.daysLeft === null;
+  return (
+    <Switch>
+      <Match when={state() === 'trialing' && props.view.periodEndMs === null}>
+        <Trans>Free trial · end date unavailable</Trans>
+      </Match>
+      <Match when={props.view.periodEndMs === null}>
+        <Trans>Active · renewal date unavailable</Trans>
+      </Match>
+      <Match when={state() === 'trialing' && periodEndPassed()}>
+        <Trans>Free trial ended {date()} · payment not confirmed yet</Trans>
+      </Match>
+      <Match when={periodEndPassed()}>
+        <Trans>Renewal due {date()} · not confirmed yet</Trans>
+      </Match>
+      <Match when={state() === 'trialing'}>
+        <Trans>
+          Free trial · ends {date()} (
+          <Plural value={days()} one="# day left" other="# days left" />)
+        </Trans>
+      </Match>
+      <Match when={true}>
+        <Trans>Active · renews {date()}</Trans>
+      </Match>
+    </Switch>
+  );
+}
+
+export function BillingStatusLine(props: LineProps): JSX.Element {
+  const state = (): BillingView['state'] => props.view.state;
   return (
     <Narrative
       purpose="explanation"
@@ -89,20 +121,8 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
         <Match when={props.view.notice === 'unconfirmed'}>
           <Trans>Payment not confirmed yet</Trans>
         </Match>
-        <Match when={state() === 'trialing' && periodEndPassed()}>
-          <Trans>Free trial ended {date()} · payment not confirmed yet</Trans>
-        </Match>
-        <Match when={state() === 'active' && periodEndPassed()}>
-          <Trans>Renewal due {date()} · not confirmed yet</Trans>
-        </Match>
-        <Match when={state() === 'trialing'}>
-          <Trans>
-            Free trial · ends {date()} (
-            <Plural value={days()} one="# day left" other="# days left" />)
-          </Trans>
-        </Match>
-        <Match when={state() === 'active'}>
-          <Trans>Active · renews {date()}</Trans>
+        <Match when={state() === 'trialing' || state() === 'active'}>
+          <RenewalLine view={props.view} formatDate={props.formatDate} />
         </Match>
         <Match
           when={

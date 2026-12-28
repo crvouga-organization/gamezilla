@@ -1,5 +1,5 @@
 import { StackHorizontal } from '@platform/ui-client/stack';
-import { Text } from '@platform/ui-client/text';
+import { SwapText, Text } from '@platform/ui-client/text';
 import './private-changing-value.css';
 import {
   Badge,
@@ -220,17 +220,23 @@ export function Indicator(props: Indicator): JSX.Element {
 export function CurrentValue(props: {
   readonly value: string;
   readonly trailing?: JSX.Element;
+  /** In an Entry's control slot, reserve a column for a live status or a longer detail. */
+  readonly purpose?: 'status' | 'detail';
 }): JSX.Element {
   return (
-    <StackHorizontal align="center" gap="sm" dataSet={{ 'current-value': '' }}>
+    <StackHorizontal
+      align="center"
+      gap="sm"
+      dataSet={{ 'current-value': props.purpose ?? '' }}
+    >
       <Text
-        variant="inherit"
+        variant={props.purpose ? 'body' : 'inherit'}
         tone="secondary"
-        align="start"
-        lines={1}
+        align={props.purpose ? 'end' : 'start'}
+        lines={props.purpose === 'detail' ? 2 : 1}
         dataSet={{ 'current-value-label': '' }}
       >
-        {props.value}
+        {props.purpose ? <SwapText>{props.value}</SwapText> : props.value}
       </Text>
       {props.trailing}
     </StackHorizontal>

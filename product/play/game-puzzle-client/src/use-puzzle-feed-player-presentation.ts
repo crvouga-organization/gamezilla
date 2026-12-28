@@ -1,5 +1,7 @@
 import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
+import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
 import { puzzleStatusKindFromState } from '@product/game-puzzle-shared/status-kind';
+import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { type Accessor, createMemo } from 'solid-js';
 import type { PuzzleAttempt, PuzzleCompanionLine } from './puzzle-feed-client';
 import { usePuzzleGame } from './puzzle-feed-game-context';
@@ -7,7 +9,12 @@ import { usePuzzleGame } from './puzzle-feed-game-context';
 export function usePuzzleStatusKind(
   status: Accessor<PuzzlePlayStatus | 'loading'>
 ) {
-  return createMemo(() => puzzleStatusKindFromState({ status: status() }));
+  const outcome = useSpaceRoomSelector(PuzzleResultAttr.outcome.from);
+  return createMemo(() =>
+    status() === 'solved' && outcome() === 'failed'
+      ? 'failed'
+      : puzzleStatusKindFromState({ status: status() })
+  );
 }
 
 export function usePuzzleCompanion(

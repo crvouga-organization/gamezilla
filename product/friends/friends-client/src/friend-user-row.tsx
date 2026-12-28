@@ -77,8 +77,9 @@ export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
   };
   return (
     <Entry
-      behavior="open"
-      run={() => props.onPress()}
+      behavior="visit"
+      href={`/profile/user/${props.profile.userId}`}
+      navigate={() => props.onPress()}
       title={title()}
       description={props.subtitle}
       identity={identity()}

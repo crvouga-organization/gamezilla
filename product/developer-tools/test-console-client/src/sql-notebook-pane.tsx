@@ -5,6 +5,7 @@ import type { QueryInsert as CellInsertApi } from '@platform/ui-devtools-client/
 import { Notebook } from '@platform/ui-devtools-client/notebook';
 import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
 import { Failure, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
 import { useCreateId } from '@platform/uuid-client/solid';
 import type { JSX } from '@solidjs/web';
 import {
@@ -18,10 +19,11 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import { writeClipboard } from './copy-to-clipboard';
+import { useCopyToClipboard } from './copy-to-clipboard';
 import type { SqlNotebookCell, SqlNotebookDoc } from './notebook-doc';
 import {
   addCellAfter,
+  createEmptyNotebook,
   duplicateCell,
   encodeNotebookDoc,
   moveCell,
@@ -131,15 +133,44 @@ type NotebookRequest = {
   readonly reloadToken: Accessor<number>;
   readonly subscribeDomainWake: Accessor<SchemaWakeSubscribe | undefined>;
 };
-function ReadyNotebook(props: NotebookRequest): JSX.Element {
-  const createId = useCreateId();
-  const clock = useClock();
-  const [results, setResults] = createSignal<
-    Readonly<Record<string, SqlCellRun>>
-  >({});
-  const [focusId, setFocusId] = createSignal<string | null>(null);
-  const insertApi: { current: CellInsertApi | null } = { current: null };
+type Removal = {
+  readonly cellNumber?: number;
+  readonly run: () => void;
+};
 
+function ConfirmRemoval(props: {
+  readonly removal: Removal | null;
+  readonly close: () => void;
+}): JSX.Element {
+  const cell = () => props.removal?.cellNumber;
+  return (
+    <Confirmation
+      consequence="destructive"
+      visible={props.removal !== null}
+      title={
+        cell() === undefined ? 'Clear notebook?' : `Delete cell ${cell()}?`
+      }
+      message={
+        cell() === undefined
+          ? 'All saved queries and results in this notebook will be removed. The database stays unchanged.'
+          : 'This query and its results will be removed from the notebook. The database stays unchanged.'
+      }
+      confirmLabel={cell() === undefined ? 'Clear notebook' : 'Delete cell'}
+      onCancel={props.close}
+      onConfirm={() => {
+        const removal = props.removal;
+        props.close();
+        removal?.run();
+      }}
+    />
+  );
+}
+
+type ResultsMap = Readonly<Record<string, SqlCellRun>>;
+
+function useNotebookResults(props: NotebookRequest) {
+  const clock = useClock();
+  const [results, setResults] = createSignal<ResultsMap>({});
   useLiveRerun({
     doc: props.doc,
     sqlClient: () => props.sqlClient,
@@ -149,6 +180,15 @@ function ReadyNotebook(props: NotebookRequest): JSX.Element {
     active: props.active,
     subscribeDomainWake: props.subscribeDomainWake,
   });
+  return { clock, results, setResults };
+}
+
+function ReadyNotebook(props: NotebookRequest): JSX.Element {
+  const createId = useCreateId();
+  const { clock, results, setResults } = useNotebookResults(props);
+  const [focusId, setFocusId] = createSignal<string | null>(null);
+  const [removal, setRemoval] = createSignal<Removal | null>(null);
+  const insertApi: { current: CellInsertApi | null } = { current: null };
 
   const actions = useNotebookActions({
     doc: props.doc,
@@ -169,7 +209,9 @@ function ReadyNotebook(props: NotebookRequest): JSX.Element {
       onRunAll={actions.toolbar.onRunAll}
       onAddCell={actions.toolbar.onAddCell}
       onClearResults={actions.toolbar.onClearResults}
-      onClearNotebook={actions.toolbar.onClearNotebook}
+      onClearNotebook={() =>
+        setRemoval({ run: actions.toolbar.onClearNotebook })
+      }
       onExport={actions.toolbar.onExport}
       schema={props.schema}
       onInsertTable={actions.schema.onInsertTable}
@@ -183,16 +225,16 @@ function ReadyNotebook(props: NotebookRequest): JSX.Element {
         schema={props.schema}
         results={results}
         setResults={setResults}
+        requestRemoval={setRemoval}
         focusId={focusId}
         setFocusId={setFocusId}
         createId={createId}
         insertApi={insertApi}
       />
+      <ConfirmRemoval removal={removal()} close={() => setRemoval(null)} />
     </Notebook>
   );
 }
-
-type ResultsMap = Readonly<Record<string, SqlCellRun>>;
 
 type NotebookActionArgs = {
   readonly doc: Accessor<SqlNotebookDoc>;
@@ -229,10 +271,14 @@ function toolbarActions(args: NotebookActionArgs) {
         })
       ),
     onClearResults: () => setResults({}),
-    onClearNotebook: resetDoc,
-    onExport: () => {
-      void writeClipboard(encodeNotebookDoc(doc()));
+    onClearNotebook: () => {
+      args.setFocusId(null);
+      setResults({});
+      resetDoc();
     },
+    onExport: useCopyToClipboard('notebook JSON', () =>
+      encodeNotebookDoc(doc())
+    ),
   };
 }
 
@@ -268,6 +314,7 @@ type NotebookCellsProps = {
   readonly schema: SchemaIndex;
   readonly results: Accessor<ResultsMap>;
   readonly setResults: Setter<ResultsMap>;
+  readonly requestRemoval: (removal: Removal) => void;
   readonly focusId: Accessor<string | null>;
   readonly setFocusId: Setter<string | null>;
   readonly createId: () => string;
@@ -341,7 +388,11 @@ function cellHandlers(props: NotebookCellsProps, id: string) {
           cell: { id: props.createId(), sql: '', live: false },
         })
       ),
-    onRemove: () => removeCellAndResult(props, id),
+    onRemove: () =>
+      props.requestRemoval({
+        cellNumber: props.doc().cells.findIndex((cell) => cell.id === id) + 1,
+        run: () => removeCellAndResult(props, id),
+      }),
     onMove: (dir: -1 | 1) => props.setDoc((prev) => moveCell(prev, id, dir)),
     onDuplicate: () =>
       props.setDoc((prev) =>
@@ -358,7 +409,16 @@ function cellHandlers(props: NotebookCellsProps, id: string) {
 }
 
 function removeCellAndResult(props: NotebookCellsProps, id: string): void {
-  props.setDoc((prev) => removeCell(prev, id));
+  if (props.focusId() === id) props.setFocusId(null);
+  props.setDoc((prev) =>
+    prev.cells.length === 1 && prev.cells[0]?.id === id
+      ? createEmptyNotebook({
+          nodeId: prev.nodeId,
+          cellId: props.createId(),
+          starterSql: '',
+        })
+      : removeCell(prev, id)
+  );
   props.setResults((prev) => {
     const next = { ...prev };
     delete next[id];

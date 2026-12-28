@@ -5,6 +5,7 @@ import {
   isVideoAttachment,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS,
+  MAX_DESCRIPTION_LENGTH,
   MAX_IMAGE_SOURCE_BYTES,
   MAX_SCREENSHOT_BYTES,
   MAX_SCREENSHOTS,
@@ -224,36 +225,74 @@ function annotationNotesSummary(
   const noted = annotations
     .map((pin) => ({ index: pin.index, note: pin.note?.trim() ?? '' }))
     .filter((entry) => entry.note !== '');
-  if (noted.length === 0) return '';
-  if (noted.length === 1) return noted[0]?.note ?? '';
-  return noted.map((entry) => `#${entry.index}: ${entry.note}`).join('\n');
+  const summary =
+    noted.length === 1
+      ? (noted[0]?.note ?? '')
+      : noted.map((entry) => `#${entry.index}: ${entry.note}`).join('\n');
+  return summary.slice(0, MAX_DESCRIPTION_LENGTH);
+}
+
+function automaticScreenshot(draft: Draft) {
+  return draft.screenshots.find((shot) => shot.auto && !shot.annotated);
+}
+
+function marksChanged(
+  previous: readonly BugReportAnnotation[],
+  next: readonly BugReportAnnotation[]
+): boolean {
+  if (next.length !== previous.length) return true;
+  return next.some(({ index, subject }, position) => {
+    const old = previous[position];
+    if (old?.index !== index) return true;
+    const box = old.subject.box;
+    return (
+      box.x !== subject.box.x ||
+      box.y !== subject.box.y ||
+      box.width !== subject.box.width ||
+      box.height !== subject.box.height
+    );
+  });
+}
+
+export type ScreenshotTarget =
+  | { readonly kind: 'initial' | 'snap' }
+  | { readonly kind: 'refresh'; readonly id: string };
+
+function changedMarksTarget(
+  draft: Draft,
+  next: readonly BugReportAnnotation[],
+  startingCapture: boolean
+): ScreenshotTarget | null {
+  if (!marksChanged(draft.annotations ?? [], next)) return null;
+  const retained = automaticScreenshot(draft);
+  if (retained) return { kind: 'refresh', id: retained.id };
+  if (
+    !startingCapture ||
+    draft.screenshotRemoved ||
+    draft.screenshots.some((shot) => shot.annotated)
+  )
+    return null;
+  return { kind: 'initial' };
 }
 
 export function applyDraftAnnotations(
   draft: Draft,
   annotations: readonly BugReportAnnotation[],
-  maxDescription: number
-): void {
+  startingCapture: boolean
+): ScreenshotTarget | null {
+  const previous = draft.annotations ?? [];
+  if (previous.length === 0 && annotations.length === 0) return null;
+  const target = changedMarksTarget(draft, annotations, startingCapture);
+  if (
+    !draft.descriptionEdited &&
+    draft.description === annotationNotesSummary(previous)
+  ) {
+    draft.description = annotationNotesSummary(annotations);
+  }
   draft.annotations = [...annotations];
   if (annotations[0]) draft.subject = annotations[0].subject;
   else delete draft.subject;
-  const summary = annotationNotesSummary(annotations);
-  if (draft.description.trim() === '' && summary !== '') {
-    draft.description = summary.slice(0, maxDescription);
-  }
-}
-
-export function removeDraftAnnotation(
-  draft: Draft,
-  index: number
-): readonly BugReportAnnotation[] {
-  const next = (draft.annotations ?? [])
-    .filter((pin) => pin.index !== index)
-    .map((pin, idx) => ({ ...pin, index: idx + 1 }));
-  draft.annotations = next;
-  if (next[0]) draft.subject = next[0].subject;
-  else delete draft.subject;
-  return next;
+  return target;
 }
 
 export async function replaceDraftPicture(args: {
@@ -281,35 +320,57 @@ export async function replaceDraftPicture(args: {
   await storage.saveDraft(draft);
 }
 
+async function saveCapture(
+  storage: BugReportStorage,
+  id: string,
+  file: ScreenshotFile | null
+): Promise<string | null> {
+  if (!file) return null;
+  const contentType = pictureType(file.bytes);
+  if (contentType === null) return null;
+  try {
+    await storage.putPicture(id, { contentType, bytes: file.bytes });
+    return contentType;
+  } catch {
+    return null;
+  }
+}
+
 export async function storeCapturedScreenshot(args: {
   readonly storage: BugReportStorage;
   readonly urls: Map<string, string | null>;
   readonly draft: Draft;
-  readonly id: string;
-  readonly file: ScreenshotFile;
-  readonly replaceAuto: boolean;
-}): Promise<boolean> {
-  const { storage, urls, draft, id, file, replaceAuto } = args;
-  if (replaceAuto) {
-    const removed = draft.screenshots.filter((s) => s.auto);
-    draft.screenshots = draft.screenshots.filter((s) => !s.auto);
-    for (const old of removed) {
-      urls.delete(old.id);
-      await storage.deletePicture(old.id);
-    }
+  readonly createId: () => string;
+  readonly file: ScreenshotFile | null;
+  readonly target: ScreenshotTarget;
+}): Promise<{
+  readonly screenshots: ReturnType<typeof cachedScreenshotViews>;
+  readonly notice?: 'screenshot-refresh-failed';
+} | null> {
+  const { storage, urls, draft, file, target } = args;
+  const refresh = target.kind === 'refresh';
+  if (refresh && automaticScreenshot(draft)?.id !== target.id) return null;
+  if (!refresh && draft.screenshots.length >= MAX_SCREENSHOTS) return null;
+  const id = refresh ? target.id : args.createId();
+  const contentType = await saveCapture(storage, id, file);
+  if (contentType === null) {
+    if (!refresh || automaticScreenshot(draft)?.id !== id) return null;
+    clearDraftMedia(draft, 'screenshot', id);
+    urls.delete(id);
+    await storage.deletePicture(id);
+    await storage.saveDraft(draft);
+    return {
+      screenshots: cachedScreenshotViews(draft, urls),
+      notice: 'screenshot-refresh-failed',
+    };
   }
-  if (draft.screenshots.length >= MAX_SCREENSHOTS) return false;
-  await storage.putPicture(id, file);
-  draft.screenshots = [
-    {
-      id,
-      contentType: file.contentType,
-      auto: replaceAuto || draft.screenshots.length === 0,
-    },
-    ...draft.screenshots,
-  ];
+  const captured = { id, contentType, auto: target.kind !== 'snap' };
+  urls.delete(id);
+  draft.screenshots = refresh
+    ? draft.screenshots.map((shot) => (shot.id === id ? captured : shot))
+    : [captured, ...draft.screenshots];
   await storage.saveDraft(draft);
-  return true;
+  return { screenshots: await loadScreenshotViews(draft, urls, storage) };
 }
 
 export function draftAttachmentViews(draft: Draft | null): readonly {

@@ -118,7 +118,7 @@ export function StoryUserRow(props: {
       description={
         <Switch>
           <Match when={STORY_RELATIONS[handle()] === 'requested'}>
-            <Status label="Request sent" meaning="info" />
+            <Status label="Request pending" meaning="info" />
           </Match>
           <Match when={STORY_RELATIONS[handle()] === 'incoming'}>
             <Status label="Asked you" meaning="info" />
@@ -219,7 +219,7 @@ export function StoryRequestsAside(): JSX.Element {
     <Collection
       scope="topic"
       title="Friend requests"
-      note="You sent 1 request that is still waiting."
+      note="1 outgoing request is pending."
     >
       <For each={STORY_REQUESTERS}>
         {(person) => <StoryRequesterRow person={person} />}

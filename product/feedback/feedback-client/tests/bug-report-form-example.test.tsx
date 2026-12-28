@@ -6,6 +6,51 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { EditableBugReport } from '@product/feedback-client/bug-report-form.example';
 
 import { flush } from 'solid-js';
+import { renderBugReportSurface } from '../src/bug-report-surface';
+import { createDevice, PNG, settle } from './support';
+
+test('retrying queued feedback shows progress and explains when it stays queued', async () => {
+  const attempt = Promise.withResolvers<void>();
+  const retry = mock(() => attempt.promise);
+  const { clock, timers } = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <EditableBugReport
+          description="Current draft"
+          screenshots={[]}
+          attachments={[]}
+          adding={0}
+          phase="draft"
+          notice={null}
+          waiting={1}
+          onRetryWaiting={retry}
+          onDescribe={() => {}}
+          onSend={() => {}}
+          onAddFiles={() => {}}
+          onRemoveScreenshot={() => {}}
+          onRemoveAttachment={() => {}}
+          onDiscard={() => {}}
+          onClose={() => {}}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const action = view.getByTestId('bug-report-retry-waiting');
+  action.click();
+  flush();
+  expect(action).toBeDisabled();
+  action.click();
+  expect(retry).toHaveBeenCalledTimes(1);
+  attempt.resolve();
+  await attempt.promise;
+  flush();
+  expect(action).toBeEnabled();
+  expect(view.getByText(/try again automatically/)).toBeTruthy();
+  expect(view.getByRole('textbox', { name: 'Your feedback' })).toHaveValue(
+    'Current draft'
+  );
+});
 
 // regression: feedback-story-drops-typed-description
 test('the feedback example retains each keystroke through submission', async () => {
@@ -220,31 +265,61 @@ test('the bug report file input enables multi-select and forwards all chosen fil
   ]);
 });
 
-test('opening while a screenshot is still being captured shows an immediate loading status', () => {
-  const view = renderWithI18n(() => (
-    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
-      <EditableBugReport
-        description=""
-        screenshots={[]}
-        attachments={[]}
-        adding={1}
-        phase="draft"
-        notice={null}
-        waiting={0}
-        onDescribe={() => {}}
-        onSend={() => {}}
-        onAddFiles={() => {}}
-        onRemoveScreenshot={() => {}}
-        onRemoveAttachment={() => {}}
-        onDiscard={() => {}}
-        onClose={() => {}}
-      />
-    </TaskContext>
-  ));
-  expect(view.getByTestId('bug-report-capturing')).toHaveTextContent(
-    'Taking screenshot…'
-  );
-  expect(view.queryByText('No screenshot will be sent.')).toBeNull();
+test('the draft announces capture on open and file progress when adding notes after removal', async () => {
+  const device = createDevice();
+  const { controller } = device;
+  const capture = Promise.withResolvers<Uint8Array>();
+  device.capture = async () => ({
+    contentType: 'image/png',
+    bytes: await capture.promise,
+  });
+  const host = document.createElement('div');
+  document.body.append(host);
+  const unmount = renderBugReportSurface(host, controller, device);
+  try {
+    await controller.open();
+    flush();
+    expect(byTestId('bug-report-capturing')).toHaveTextContent(
+      'Taking screenshot…'
+    );
+    expect(byTestId('bug-report-form')).not.toHaveTextContent(
+      'No screenshot will be sent.'
+    );
+    capture.resolve(PNG);
+    await controller.settled();
+    flush();
+    byTestId('bug-report-remove-screenshot').click();
+    flush();
+    expect(byTestId('bug-report-form')).toHaveTextContent(
+      'No screenshot will be sent.'
+    );
+    const notes = Promise.withResolvers<Uint8Array>();
+    const adding = controller.addFiles([
+      {
+        name: 'notes.txt',
+        size: 4,
+        contentType: 'text/plain',
+        read: () => notes.promise,
+      },
+    ]);
+    await settle();
+    flush();
+    expect(byTestId('bug-report-form')).not.toHaveTextContent(
+      'Taking screenshot…'
+    );
+    expect(byTestId('bug-report-form')).toHaveTextContent('Adding files…');
+    notes.resolve(new TextEncoder().encode('test'));
+    await adding;
+    flush();
+    expect(byTestId('bug-report-form')).toHaveTextContent(
+      'No screenshot will be sent.'
+    );
+    expect(byTestId('bug-report-attachment')).toHaveTextContent('notes.txt');
+  } finally {
+    unmount();
+    controller.dispose();
+    host.remove();
+  }
 });
 
 test('compressing a video shows a compressing status instead of taking screenshot', () => {

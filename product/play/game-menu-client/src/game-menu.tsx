@@ -60,7 +60,11 @@ import {
   sharedScreens,
   startsOnceShown,
 } from './game-menu-choices';
-import { GAME_MENU_PLACES, type GameMenuPlace } from './game-menu-places';
+import {
+  availableMenuPlace,
+  GAME_MENU_PLACES,
+  type GameMenuPlace,
+} from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
 function menuBackLabel(
@@ -106,6 +110,12 @@ function useGameChoiceModel(props: {
     () => 'open' as const,
     useNavigationState('game-menu-place')
   );
+  const place = createMemo(() =>
+    availableMenuPlace(nav.place(), {
+      study: props.game.presentation?.Study !== undefined,
+      lessons: props.game.lesson !== undefined,
+    })
+  );
   const choices = createMemo(() =>
     gameChoices(props.game, props.offers).map((choice) => {
       const Title = choice.title;
@@ -119,16 +129,12 @@ function useGameChoiceModel(props: {
   );
   return {
     progress,
-    nav,
+    place,
+    back: () => place().screen !== 'home' && nav.back(),
     choices,
     Subtitle: dynamicComponent(() => props.game.subtitle),
     backLabel: () =>
-      menuBackLabel(
-        nav.place().screen,
-        props.game.title,
-        t`Games`,
-        t`Syllabus`
-      ),
+      menuBackLabel(place().screen, props.game.title, t`Games`, t`Syllabus`),
     open: (place: GameMenuPlace) =>
       openMenuPlace(
         place,
@@ -165,7 +171,7 @@ function GameChoices(props: {
       <Show when={props.active}>
         <DefineBackButton
           onPress={() => {
-            if (!model.nav.back()) props.onBackToGames();
+            if (!model.back()) props.onBackToGames();
           }}
           label={model.backLabel()}
         />
@@ -182,7 +188,7 @@ function GameChoices(props: {
         choices={model.choices()}
         onChoose={props.onChoose}
         opening={props.opening}
-        place={model.nav.place()}
+        place={model.place()}
         onOpen={onOpen}
       />
     </>

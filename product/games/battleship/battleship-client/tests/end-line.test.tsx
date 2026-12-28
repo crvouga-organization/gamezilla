@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { GameSetups } from '@platform/turn-game-shared/game-rules';
 import { BattleshipBoard } from '@product/battleship-client/battleship-board';
+import { battleshipFrame } from '@product/battleship-client/battleship-frame';
 import { statusText } from '@product/battleship-client/battleship-status';
 import {
   encodeBattleshipPosition,
@@ -75,6 +76,18 @@ test('the end of the game is said to the winner, the loser and a watcher', () =>
   expect(loser).not.toContain('Red fleet destroyed');
 });
 
+test('the seat counts identify the final fleets while the board reviews an earlier shot', () => {
+  const position = blueWins();
+  expect(battleshipFrame.seats.stat(position, 'white')).toEqual({
+    label: 'Final ships',
+    value: '5',
+  });
+  expect(battleshipFrame.seats.stat(position, 'black')).toEqual({
+    label: 'Final ships',
+    value: '0',
+  });
+});
+
 test('the finished board compares both fleets from the public record alone', () => {
   const view = finished('white', null);
   fireEvent.click(view.getByRole('button', { name: 'Review shots' }));
@@ -108,4 +121,21 @@ test('a finished game keeps replay steps ready and the comparison available', ()
   expect(button('Next shot')).toBeDisabled();
   expect(button('Previous shot')).toBeEnabled();
   expect(button('Review shots')).toBeEnabled();
+});
+
+test('shot analysis is opt-in, follows the replay cursor and can be hidden', () => {
+  const view = finished('white', BLUE);
+  const button = (name: string) => view.getByRole('button', { name });
+  const analysis = () => view.queryByText(/Relative density/);
+  expect(analysis()).toBeNull();
+  expect(button('Analyze shot')).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(button('Analyze shot'));
+  expect(analysis()?.textContent).toContain('G10 · Relative density');
+  expect(button('Hide analysis')).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(button('First shot'));
+  expect(analysis()?.textContent).toContain('F2 · Relative density');
+  fireEvent.click(button('Hide analysis'));
+  expect(analysis()).toBeNull();
+  expect(view.getByText(/^Shot 1 of 33/)).toBeVisible();
+  expect(button('Analyze shot')).toHaveAttribute('aria-expanded', 'false');
 });

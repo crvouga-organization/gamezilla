@@ -54,6 +54,7 @@ export type DraftAttachment = {
 export type Draft = {
   readonly reportId: string;
   description: string;
+  descriptionEdited?: boolean;
   screenshots: DraftScreenshot[];
   attachments: DraftAttachment[];
   screenshotRemoved?: boolean;
@@ -98,6 +99,7 @@ function isStoredDraft(value: unknown): value is StoredDraft {
   return hasFields(value, {
     reportId: isText,
     description: isText,
+    descriptionEdited: optional(isBoolean),
     screenshots: listOf(isDraftScreenshot),
     attachments: optional(listOf(isDraftAttachment)),
     screenshotRemoved: optional(isBoolean),

@@ -98,6 +98,7 @@ export function publicationView(state: ContentPublicationControlsViewProps) {
       proven={state.proven}
       waitingOn={state.waitingOn}
       packGap={state.packGap}
+      onReturnWithoutCopy={state.onReturnWithoutCopy}
       pending={state.pending}
       copyState={state.copyState}
       publishDenial={state.publishDenial}

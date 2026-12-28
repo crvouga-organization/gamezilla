@@ -10,7 +10,11 @@ import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
-function mountOwn(deciding: boolean, choosing = false): void {
+function mountOwn(
+  deciding: boolean,
+  choosing = false,
+  privateSetup = false
+): void {
   const time = createHarnessClock();
   const seat: FramePlaySeat = {
     side: 'white',
@@ -22,7 +26,8 @@ function mountOwn(deciding: boolean, choosing = false): void {
     stat: { label: 'Score', value: '12' },
     state: null,
     standIn: false,
-    committed: false,
+    privateSetup,
+    committed: privateSetup && !choosing,
     choosing,
     facts: [],
     deciding,
@@ -56,4 +61,18 @@ test('the own chip says You after its name, and its choice as every seat does', 
   expect(you?.parentElement?.contains(name)).toBe(true);
   expect(screen.getByText('Choosing')).toBeInTheDocument();
   expect(screen.queryByText('You: choosing')).toBeNull();
+});
+
+test('private setups show Setup while arranging and Ready once confirmed', () => {
+  mountOwn(true, true, true);
+  expect(screen.getByTestId('game-session-white-setup')).toHaveTextContent(
+    'Setup — Getting ready'
+  );
+  expect(screen.queryByText('Choosing')).toBeNull();
+  cleanup();
+  mountOwn(false, false, true);
+  expect(screen.getByTestId('game-session-white-committed')).toHaveTextContent(
+    /^Ready$/
+  );
+  expect(screen.queryByText('Chosen')).toBeNull();
 });

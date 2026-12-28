@@ -114,6 +114,22 @@
 .tile[aria-disabled="true"] {
   cursor: default;
 }
+.art,
+.actionArt {
+  position: relative;
+}
+.opening {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-elev-button);
+}
 .art {
   display: flex;
   width: 100%;

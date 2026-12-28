@@ -72,6 +72,7 @@ export function SetupStatusLine(props: {
   readonly setup: MultiplayerPrivateSetup;
 }): JSX.Element {
   const side = () => props.setup.side() ?? 'white';
+  const paired = () => multiplayerSides(props.game).length === 2;
   const allReady = () =>
     multiplayerSides(props.game).every((which) => props.setup.ready(which));
   return (
@@ -82,7 +83,7 @@ export function SetupStatusLine(props: {
     >
       <Show
         when={props.setup.side() !== null}
-        fallback={<Trans>The players are choosing their private setups.</Trans>}
+        fallback={<Trans>Watching players set up.</Trans>}
       >
         <Show
           when={props.setup.ready(side())}
@@ -91,11 +92,16 @@ export function SetupStatusLine(props: {
           <Show
             when={allReady()}
             fallback={
-              <Trans>You are ready. Waiting for the other player.</Trans>
+              <Show
+                when={paired()}
+                fallback={<Trans>Ready. Waiting for other players.</Trans>}
+              >
+                <Trans>Ready. Waiting for your opponent.</Trans>
+              </Show>
             }
           >
             <Show
-              when={multiplayerSides(props.game).length === 2}
+              when={paired()}
               fallback={<Trans>All players are ready.</Trans>}
             >
               <Trans>Both players are ready.</Trans>

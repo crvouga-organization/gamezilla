@@ -9,10 +9,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
-import type {
-  ContentDocument,
-  ContentDraft,
-} from '@product/game-puzzle-shared/content-types';
+import type { ContentDraft } from '@product/game-puzzle-shared/content-types';
 import { useContentText } from '@product/moderation-client/use-content-text';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { byContentId } from '@product/puzzle-draft-client/use-content-pages';
@@ -80,11 +77,13 @@ function CopyCaption(props: {
 function CopyRow(props: {
   copy: ContentAuthorCopy;
   current: boolean;
+  conflicted: boolean;
   disabled: boolean;
   onSelect: (draftId: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const title = () => props.copy.title || t`Untitled draft`;
+  const title = () => props.copy.title.trim() || t`Untitled draft`;
+  const selectable = () => !props.current || props.conflicted;
   return (
     <Entry
       behavior="open"
@@ -93,13 +92,13 @@ function CopyRow(props: {
       description={<CopyCaption copy={props.copy} current={props.current} />}
       selected={props.current}
       control={
-        <Show when={!props.current}>
+        <Show when={selectable() && !props.disabled}>
           <Phrase purpose="navigation">{t`Use copy`}</Phrase>
         </Show>
       }
-      disabled={props.disabled && !props.current}
+      disabled={props.disabled && selectable()}
       whenAvailable={
-        props.current ? undefined : () => props.onSelect(props.copy.id)
+        selectable() ? () => props.onSelect(props.copy.id) : undefined
       }
       dataSet={{ testid: `content-use-copy-${props.copy.id}` }}
     />
@@ -116,6 +115,8 @@ function CopyRow(props: {
 export function ContentAuthorCopiesListView(props: {
   copies: readonly ContentAuthorCopy[];
   currentId: string;
+  /** During a conflict the copy being edited can also become the working draft. */
+  conflicted?: boolean | undefined;
   disabled: boolean;
   /** Asks to keep working from the copy `draftId`. */
   onSelect: (draftId: string) => void;
@@ -126,7 +127,7 @@ export function ContentAuthorCopiesListView(props: {
     <>
       <Narrative purpose="metadata" testId="content-copies-explanation">
         <Show
-          when={props.copies.length > 1}
+          when={props.copies.length > 1 || props.conflicted === true}
           fallback={
             <Trans>
               This is the only copy so far. Every save keeps a copy you can
@@ -134,11 +135,21 @@ export function ContentAuthorCopiesListView(props: {
             </Trans>
           }
         >
-          <Trans>
-            Every save keeps a copy. Choose one to keep working from it. Nothing
-            is deleted: the other copies stay here, and published editions do
-            not change.
-          </Trans>
+          <Show
+            when={props.disabled}
+            fallback={
+              <Trans>
+                Every save keeps a copy. Choose one to keep working from it.
+                Nothing is deleted: the other copies stay here, and published
+                editions do not change.
+              </Trans>
+            }
+          >
+            <Trans>
+              Your changes must be saved before switching copies. All your saved
+              copies stay here.
+            </Trans>
+          </Show>
         </Show>
       </Narrative>
       <Collection scope="topic">
@@ -147,6 +158,7 @@ export function ContentAuthorCopiesListView(props: {
             <CopyRow
               copy={copy}
               current={copy.id === props.currentId}
+              conflicted={props.conflicted === true}
               disabled={props.disabled}
               onSelect={props.onSelect}
             />
@@ -163,46 +175,53 @@ export function ContentAuthorCopiesListView(props: {
  * Choosing another asks first; the builder's shell owns that dialog.
  */
 export function ContentAuthorCopiesList(props: {
-  document: ContentDocument;
+  copies: readonly ContentDraft[];
+  workingId: string | null;
   disabled: boolean;
   currentId: string;
+  conflicted: boolean;
   /** Asks to keep working from the copy `draftId`. */
   onSelect: (draftId: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
   const data = usePuzzlePacksLibraryState();
   const text = useContentText();
-  const copies = createMemo(() =>
-    data
-      .content()
-      .drafts.filter((draft) => draft.document_id === props.document.id)
+  const byId = createMemo(
+    () => new Map(props.copies.map((draft) => [draft.id, draft]))
   );
-  const shown = createMemo((): ContentAuthorCopy[] =>
-    [
-      ...new Set([
-        ...copies()
-          .toSorted(byContentId)
-          .slice(0, data.pages.drafts.limit())
-          .map((draft) => draft.id),
-        props.currentId,
-      ]),
-    ].map((id) => {
-      const draft = copies().find((entry) => entry.id === id);
+  const shown = createMemo((): ContentAuthorCopy[] => {
+    const ids = new Set<string>();
+    const working = props.workingId;
+    if (props.conflicted) {
+      ids.add(props.currentId);
+      if (working !== null && byId().has(working)) ids.add(working);
+    }
+    for (const draft of props.copies
+      .toSorted(byContentId)
+      .slice(0, data.pages.drafts.limit()))
+      ids.add(draft.id);
+    ids.add(props.currentId);
+    return [...ids].map((id) => {
+      const draft = byId().get(id);
       return {
         id,
         title: text.title(draft),
         difficulty: draft?.difficulty ?? '',
         description: text.description(draft),
-        conflicted: draft?.conflicted ?? false,
+        conflicted:
+          props.conflicted && (id === working || id === props.currentId)
+            ? id === working
+            : (draft?.conflicted ?? false),
         validation: draft?.validation_status ?? 'unchecked',
       };
-    })
-  );
+    });
+  });
   return (
     <ContentAuthorCopiesListView
       copies={shown()}
       currentId={props.currentId}
-      disabled={props.disabled}
+      conflicted={props.conflicted && byId().has(props.currentId)}
+      disabled={props.disabled || props.workingId === null}
       onSelect={props.onSelect}
       more={
         <Continuation

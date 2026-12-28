@@ -147,6 +147,9 @@ test('short landscape matches reserve seven touch targets beside the rack', () =
     'grid-template-columns: var(--board-span) minmax(0, 1fr)'
   );
   expect(landscape).toContain('height: calc(100dvh - var(--ui-space-5))');
+  expect(landscape).toContain(
+    '.layout[data-task="match"][data-has-rack="true"]:first-child'
+  );
 });
 
 function resizeEntry(

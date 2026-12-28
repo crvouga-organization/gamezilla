@@ -12,6 +12,8 @@ import {
 } from './example-spaces.example';
 import { spacesApp } from './space-app-story.example';
 import { SpaceDetailScreen } from './space-detail-screen';
+import { GameAreaExample } from './space-story-game-area.example';
+import { LAUNCHER_GAMES, launcherKey } from './spaces-story.example';
 
 const LOADED = { timeout: 15_000 };
 
@@ -28,6 +30,15 @@ function inSpace(space: ExampleSpace, roomAnswers = true) {
       seedOpenSession(space),
     ],
     running: roomAnswers ? [space] : [],
+    games: LAUNCHER_GAMES.map((game) => ({
+      id: game.id,
+      title: game.title,
+      family: game.family ?? game.id,
+      players: game.players ?? 1,
+      bots: game.bots,
+      actions: game.actions ?? [],
+      MainMenu: () => <GameAreaExample title={game.title} />,
+    })),
   });
 }
 
@@ -35,7 +46,7 @@ const meta = {
   id: 'screens-app-space',
   title: 'Screens/App/Space',
   component: SpaceDetailScreen,
-  parameters: { liveAudio: true },
+  parameters: { liveAudio: true, appViewport: true },
   render: () => inSpace(HOSTED)(),
 } satisfies Meta<typeof SpaceDetailScreen>;
 export default meta;
@@ -51,6 +62,14 @@ export const HostPicksAGame: Story = {
       LOADED
     );
     await expect(shown).toBeVisible();
+    const game = await canvas.findByTestId(
+      Handles.gameMenu(launcherKey('Hearts')),
+      undefined,
+      LOADED
+    );
+    await expect(game).toBeVisible();
+    await expect(game).toBeEnabled();
+    await expect(game).not.toHaveAttribute('aria-disabled', 'true');
   },
 };
 

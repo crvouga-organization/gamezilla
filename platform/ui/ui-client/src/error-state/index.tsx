@@ -30,6 +30,7 @@ export type ErrorStateRetry = {
 };
 
 export type ErrorStateSecondary = {
+  cue?: 'back' | undefined;
   label: JSX.Element;
   onClick: () => void;
   dataSet?: ComponentDataSet | undefined;
@@ -195,6 +196,7 @@ function SecondaryRecovery(props: {
   return (
     <Button
       title={props.action.label}
+      cue={props.action.cue}
       intent="neutral"
       variant="outline"
       size={props.size}

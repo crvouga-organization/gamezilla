@@ -1,20 +1,13 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import {
-  ACTIVITY_PETAL_SHAPES,
-  ACTIVITY_VIEWBOX,
-  petalTransform,
-} from '@platform/ui-shared/activity-indicator';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { ColorTone } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { spaced } from '../layout-classes';
-import {
-  quietActivityAtMount,
-  useSharedSpinnerDelay,
-} from '../spinner-context/index';
+import { quietActivityAtMount } from '../spinner-context/index';
 import { toneClass } from '../text-classes';
+import { SpinnerPetals } from './petals';
 import styles from './spinner.module.css';
 
 type SpinnerSize = 'sm' | 'md' | 'lg';
@@ -50,34 +43,6 @@ const SIZE: Readonly<Record<SpinnerSize, string>> = {
 
 function colorClass(color: SpinnerColor): string {
   return color === 'current' ? '' : toneClass(color);
-}
-
-function SpinnerPetals(): JSX.Element {
-  const delay = useSharedSpinnerDelay();
-  return (
-    <svg
-      class={`${styles['petals']} size-full`}
-      data-activity-motion=""
-      viewBox={ACTIVITY_VIEWBOX}
-      fill="currentColor"
-      aria-hidden="true"
-      style={delay === undefined ? undefined : { 'animation-delay': delay }}
-    >
-      <For each={ACTIVITY_PETAL_SHAPES}>
-        {(petal) => (
-          <rect
-            x={petal.x}
-            y={petal.y}
-            width={petal.width}
-            height={petal.height}
-            rx={petal.radius}
-            transform={petalTransform(petal)}
-            opacity={petal.opacity}
-          />
-        )}
-      </For>
-    </svg>
-  );
 }
 
 function spinnerClass(

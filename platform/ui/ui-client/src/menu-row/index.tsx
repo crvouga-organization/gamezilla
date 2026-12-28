@@ -221,6 +221,12 @@ function MenuRowCaption(props: MenuRowProps): JSX.Element {
   );
 }
 
+function titleTone(row: MenuRowProps): string {
+  if (row.disabled) return 'text-text-secondary';
+  if (row.selected) return 'text-tint';
+  return row.tone === 'destructive' ? 'text-destructive' : 'text-text';
+}
+
 function MenuRowBody(
   props: MenuRowProps & { interactive: boolean }
 ): JSX.Element {
@@ -235,7 +241,10 @@ function MenuRowBody(
           data-icon-tone={
             props.iconTone ?? (destructive() ? 'danger' : 'neutral')
           }
-          class={`box items-center justify-center min-w-6 shrink-0 py-3 pr-3 ${styles['leading']}`}
+          class={[
+            `box items-center justify-center min-w-6 shrink-0 py-3 pr-3 ${styles['leading']}`,
+            { 'opacity-disabled': props.disabled === true },
+          ]}
         >
           {leading.content()}
         </div>
@@ -248,11 +257,7 @@ function MenuRowBody(
               props.titleLines === undefined
                 ? 'controlLabel'
                 : textStyleClass({ lines: props.titleLines }),
-              {
-                'text-tint': selected(),
-                'text-destructive': !selected() && destructive(),
-                'text-text': !selected() && !destructive(),
-              },
+              titleTone(props),
             ]}
           >
             {props.title}
@@ -264,7 +269,11 @@ function MenuRowBody(
           valueLines={props.valueLines}
           valueArrives={props.valueArrives === true}
           trailing={props.trailing}
-          hideChevron={props.hideChevron === true || !props.interactive}
+          hideChevron={
+            props.hideChevron === true ||
+            !props.interactive ||
+            (props.disabled === true && props.expanded === undefined)
+          }
           expanded={props.expanded}
           selected={selected()}
           picked={selected() && props.interactive}
@@ -311,9 +320,7 @@ function MenuRowLink(
     <LinkHost
       class={[
         `clickable ${rowClass(props.selected === true)}`,
-        props.disabled === true
-          ? 'opacity-disabled cursor-not-allowed'
-          : 'clickableTint',
+        props.disabled === true ? 'cursor-not-allowed' : 'clickableTint',
       ]}
       {...partAttrs(props.part, props.dataSet, props.pressDataSet)}
       href={props.disabled ? undefined : props.href}
@@ -354,10 +361,7 @@ function MenuRowButton(props: MenuRowProps & MenuRowPart): JSX.Element {
   const cue = useUiCue();
   return (
     <SdkButton
-      class={[
-        `clickable clickableTint ${rowClass(props.selected === true)}`,
-        { 'opacity-disabled': props.disabled === true },
-      ]}
+      class={`clickable clickableTint ${rowClass(props.selected === true)}`}
       {...partAttrs(props.part, props.dataSet, props.pressDataSet)}
       type={props.submit === undefined ? 'button' : 'submit'}
       name={props.submit?.name}
@@ -422,7 +426,8 @@ function MenuRowSplit(
  * whatever holds it, so its value and chevron end at the panel's edge. The hairline above a row starts at its
  * text column, past the leading slot.
  * Hover and press fade a tint in over 150ms, keyboard focus draws the ring
- * inside the panel, and a disabled row fades to the disabled opacity.
+ * inside the panel. An unavailable destination dims its icon and keeps
+ * the explanation at reading contrast.
  *
  * Interactive rows use native buttons and links. Static detail rows and rows
  * whose trailing control owns the interaction use plain boxes. `MenuList`

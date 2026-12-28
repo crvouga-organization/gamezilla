@@ -126,7 +126,7 @@ test('every game cue has a haptic mapping', () => {
   expect(Object.keys(GAME_CUE_HAPTICS).sort()).toEqual([...GAME_CUES].sort());
 });
 
-test('feel emits immediate haptics without sound and respects cooldown independently', () => {
+test('feel is immediate and a matching game sound does not vibrate twice', async () => {
   const { clock } = createHarnessClock();
   const heard: string[] = [];
   const haptics = createRecordingHaptics();
@@ -147,11 +147,19 @@ test('feel emits immediate haptics without sound and respects cooldown independe
   ]);
   port.play('move');
   port.feel?.('move');
+  await Promise.resolve();
+  expect(heard).toEqual([GAME_CUE_SOUNDS.move ?? '']);
   expect(haptics.calls).toEqual([
     GAME_CUE_HAPTICS.check,
     GAME_CUE_HAPTICS.check,
     GAME_CUE_HAPTICS.move,
   ]);
+  clock.advance(GAME_CUE_COOLDOWN_MS);
+  port.play('move');
+  await Promise.resolve();
+  port.feel?.('move');
+  expect(heard).toHaveLength(2);
+  expect(haptics.calls).toHaveLength(4);
 });
 
 test('choreographed multi-beat sequences preserve dramatic events and space beats over timers', async () => {

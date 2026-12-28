@@ -12,15 +12,17 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 
 import { FriendActionPills } from './friend-action-pills';
-import {
-  FriendRequestReceivedTag,
-  FriendRequestSentTag,
-} from './friend-action-status-renderers';
+import { FriendRequestReceivedTag } from './friend-action-status-renderers';
+import { FriendRequestListStatus } from './friend-request-list-status';
 import { FriendUserRow } from './friend-user-row';
 import { useFriendshipRelation } from './use-friendship-status';
 
-function requestTag(status: FriendshipStatus | null): JSX.Element | undefined {
-  if (status === 'pending_outgoing') return <FriendRequestSentTag />;
+function requestTag(
+  status: FriendshipStatus | null,
+  outgoingRequestId: string | null
+): JSX.Element | undefined {
+  if (status === 'pending_outgoing')
+    return <FriendRequestListStatus requestId={outgoingRequestId} />;
   if (status === 'pending_incoming') return <FriendRequestReceivedTag />;
   return undefined;
 }
@@ -63,7 +65,8 @@ export function SearchFriendResultRow(props: {
     return parts.length > 0 ? parts.join(' · ') : undefined;
   });
   const subtitle = (): JSX.Element | undefined =>
-    requestTag(relation.status()) ?? publicSummary();
+    requestTag(relation.status(), relation.outgoingRequestId()) ??
+    publicSummary();
 
   return (
     <FriendUserRow

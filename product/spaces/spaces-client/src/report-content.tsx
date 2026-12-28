@@ -33,6 +33,7 @@ function useReportSubmission() {
 export function ReportContent(props: {
   ownerId: string;
   target: ReportTarget;
+  spaceName?: string;
 }) {
   const allowed = useCan(PERMISSION.friendsUse);
   const { t } = useLingui();
@@ -40,12 +41,15 @@ export function ReportContent(props: {
   return (
     <Show when={allowed() && props.ownerId.length > 0}>
       <Action
-        scope="item"
-        purpose="alternative"
+        scope={props.target.kind === 'space' ? 'task' : 'item'}
+        purpose={props.target.kind === 'space' ? 'support' : 'alternative'}
+        opens="dialog"
         label={t`Report`}
         name={
           props.target.kind === 'space'
-            ? t`Report space`
+            ? props.spaceName
+              ? t`Report ${props.spaceName}`
+              : t`Report space`
             : t`Report puzzle or pack`
         }
         run={() => setSelected({ userId: props.ownerId, target: props.target })}

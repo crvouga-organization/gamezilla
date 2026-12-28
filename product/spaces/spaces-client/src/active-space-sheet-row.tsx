@@ -8,6 +8,8 @@ import type { RequestStopSpaceOptions } from './stop-space-modal-provider';
 
 export type ActiveSpaceSheetRowProps = {
   spaceId: string;
+  title: string;
+  exitTarget: string | undefined;
   onOpen: () => void;
   requestStopSpace: (
     spaceId: string,
@@ -50,10 +52,13 @@ export function ActiveSpaceSheetRow(
     <ActiveSpaceSheetRowView
       spaceId={props.spaceId}
       onOpen={props.onOpen}
-      summary={<MiniplayerSpaceSummary spaceId={props.spaceId} />}
+      summary={
+        <MiniplayerSpaceSummary spaceId={props.spaceId} title={props.title} />
+      }
       exit={
         <SpaceStopOrLeaveButton
           spaceId={props.spaceId}
+          target={props.exitTarget}
           requestStopSpace={props.requestStopSpace}
           requestLeaveSpace={props.requestLeaveSpace}
         />

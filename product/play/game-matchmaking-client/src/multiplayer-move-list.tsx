@@ -74,16 +74,11 @@ export function MatchMoveMenu(props: {
     commands: MultiplayerGameCommands;
     onMoves: () => void;
     boardPending?: boolean | undefined;
-    movesOpen?: boolean | undefined;
   };
 }): JSX.Element {
   const device = useSpaceSessionStatus();
   return (
-    <Show
-      when={
-        !device?.readOnly && !props.match.movesOpen && props.match.game.moves
-      }
-    >
+    <Show when={!device?.readOnly && props.match.game.moves}>
       {(moves) => (
         <GameInformation
           topic="move-history"

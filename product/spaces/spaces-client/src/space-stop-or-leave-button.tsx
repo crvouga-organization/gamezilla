@@ -10,6 +10,7 @@ import { useSpaceCan } from './use-space-can';
 
 export type SpaceEndOrLeaveButtonProps = {
   spaceId: string;
+  target: string | undefined;
   /** Injected so this button can render inside portaled sheets. */
   requestStopSpace: (
     spaceId: string,
@@ -25,15 +26,20 @@ export type SpaceEndOrLeaveButtonProps = {
 /** Miniplayer control, presentational: Stop for the host, Leave for a guest. */
 export function SpaceStopOrLeaveButtonView(props: {
   readonly canStop: boolean;
+  readonly target: string | undefined;
   readonly onPress: () => void;
 }): JSX.Element {
   const { t } = useLingui();
+  const name = () => {
+    if (!props.target) return props.canStop ? t`Stop space` : t`Leave space`;
+    return props.canStop ? t`Stop ${props.target}` : t`Leave ${props.target}`;
+  };
   return (
     <Action
       scope="item"
       purpose="alternative"
       run={() => props.onPress()}
-      name={props.canStop ? t`Stop space` : t`Leave space`}
+      name={name()}
       label={
         <Show when={props.canStop} fallback={<Trans>Leave</Trans>}>
           <Trans>Stop</Trans>
@@ -60,6 +66,10 @@ export function SpaceStopOrLeaveButton(
   };
 
   return (
-    <SpaceStopOrLeaveButtonView canStop={canStopSpace()} onPress={onPress} />
+    <SpaceStopOrLeaveButtonView
+      canStop={canStopSpace()}
+      target={props.target}
+      onPress={onPress}
+    />
   );
 }

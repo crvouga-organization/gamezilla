@@ -5,6 +5,7 @@ import type {
   LivePlace,
 } from '@product/observatory-shared/live-session';
 import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
+import { type Accessor, createMemo } from 'solid-js';
 
 export type LiveDescription = {
   readonly place: LivePlace;
@@ -14,6 +15,7 @@ export type LiveDescription = {
 
 export function useLiveLabels() {
   const { t } = useLingui();
+  const name = (entry: OnlineNowEntry) => entry.username.trim() || t`Unnamed`;
   const places: Record<LivePlace, () => string> = {
     spaces: () => t`Spaces`,
     space: () => t`In a space`,
@@ -36,7 +38,34 @@ export function useLiveLabels() {
       return game === null ? t`Playing a game` : t`Playing ${game}`;
     return t`Browsing`;
   };
-  return { place, activity };
+  return { name, place, activity };
+}
+
+export function useWatchLabel(
+  entries: Accessor<readonly OnlineNowEntry[] | undefined>
+): (entry: OnlineNowEntry) => string {
+  const { t } = useLingui();
+  const labels = useLiveLabels();
+  const targets = createMemo(() => {
+    const result = new Map<string, string>();
+    for (const [name, group] of Map.groupBy(entries() ?? [], labels.name)) {
+      if (group.length === 1) continue;
+      const places = Map.groupBy(group, (entry) => labels.place(entry.place));
+      for (const [place, sessions] of places) {
+        const ids = sessions.map((entry) => entry.sessionId).sort();
+        ids.forEach((id, index) => {
+          const label =
+            ids.length === 1
+              ? t`Watch ${name} live · ${place}`
+              : t`Watch ${name} live · ${place} (${index + 1} of ${ids.length})`;
+          result.set(id, label);
+        });
+      }
+    }
+    return result;
+  });
+  return (entry) =>
+    targets().get(entry.sessionId) ?? t`Watch ${labels.name(entry)} live`;
 }
 
 export type OnlineNowTally = {
@@ -45,15 +74,21 @@ export type OnlineNowTally = {
   readonly looking: number;
 };
 
+export function countOnlinePeople(entries: readonly OnlineNowEntry[]): number {
+  return new Set(entries.map((entry) => entry.accountId)).size;
+}
+
 export function tallyOnlineNow(
   entries: readonly OnlineNowEntry[]
 ): OnlineNowTally {
-  const count = (keep: (entry: OnlineNowEntry) => boolean) =>
-    entries.filter(keep).length;
   return {
-    total: entries.length,
-    playing: count((entry) => entry.activity === 'playing'),
-    looking: count((entry) => entry.activity === 'looking'),
+    total: countOnlinePeople(entries),
+    playing: countOnlinePeople(
+      entries.filter((entry) => entry.activity === 'playing')
+    ),
+    looking: countOnlinePeople(
+      entries.filter((entry) => entry.activity === 'looking')
+    ),
   };
 }
 
@@ -81,9 +116,9 @@ export function useOnlineNowSummary() {
       ? headline(tally)
       : `${headline(tally)} · ${activity(tally)}`;
   const glance = (online: OnlineNowGlance) => {
-    if (online.state === 'loading') return t`Counting who is online now…`;
+    if (online.state === 'loading') return t`Counting people online…`;
     if (online.state === 'failed')
-      return t`Who is online now could not be counted. Open the list to try again.`;
+      return t`Couldn't update the count. Open the list to try again.`;
     return sentence(online.tally);
   };
   return { headline, activity, sentence, glance };

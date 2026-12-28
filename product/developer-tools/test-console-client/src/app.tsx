@@ -1,3 +1,5 @@
+import { ClipboardProvider } from '@platform/device-client/solid';
+import { wallWebClipboard } from '@platform/device-client/wall-web-device';
 import type { HarnessConsolePorts } from '@platform/test-console-shared/ports';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
@@ -16,14 +18,16 @@ export function HarnessConsoleApp(props: {
   );
 
   return (
-    <NotebookStoreProvider store={props.ports.notebookStore}>
-      <Section purpose="application">
-        <ProductHarnessScreen
-          state={session.state}
-          nav={props.nav}
-          onReload={session.reboot}
-        />
-      </Section>
-    </NotebookStoreProvider>
+    <ClipboardProvider value={wallWebClipboard()}>
+      <NotebookStoreProvider store={props.ports.notebookStore}>
+        <Section purpose="application">
+          <ProductHarnessScreen
+            state={session.state}
+            nav={props.nav}
+            onReload={session.reboot}
+          />
+        </Section>
+      </NotebookStoreProvider>
+    </ClipboardProvider>
   );
 }

@@ -167,6 +167,10 @@ export function SoundEngineProvider(
     () => ({
       current: engine(),
       muted: prefs.muted(),
+      interfaceMuted: prefs.interfaceMuted(),
+      effectsMuted: prefs.effectsMuted(),
+      interfaceVolume: prefs.interfaceVolume(),
+      effectsVolume: prefs.effectsVolume(),
       musicMuted: prefs.musicMuted(),
       volume: prefs.masterVolume(),
       ambienceVolume: prefs.ambienceVolume(),
@@ -176,6 +180,7 @@ export function SoundEngineProvider(
     ({ current, foreground }) =>
       untrack(() => {
         current.setForeground(foreground);
+        current.syncEffects();
         current.syncMusic();
       })
   );

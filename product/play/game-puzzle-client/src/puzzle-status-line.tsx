@@ -58,7 +58,9 @@ export function finishedAfterFailing(
   props: PuzzleFeedStageScreenViewProps
 ): boolean {
   return (
-    props.status === 'solved' && props.result.completion?.outcome === 'failed'
+    props.status === 'solved' &&
+    (props.statusKind === 'failed' ||
+      props.result.completion?.outcome === 'failed')
   );
 }
 
@@ -94,8 +96,10 @@ export function PuzzleStatusLine(props: {
       waiting={props.attempt.companionResolving}
       speaker={props.attempt.speaker}
       mood={
-        props.attempt.companion.mood ??
-        statusMood(props.attempt.statusKind, props.attempt.correct)
+        finishedAfterFailing(props.attempt)
+          ? 'kind'
+          : (props.attempt.companion.mood ??
+            statusMood(props.attempt.statusKind, props.attempt.correct))
       }
       purpose="puzzle"
       evidence={props.attempt.companion.handles}
