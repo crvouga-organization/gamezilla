@@ -194,6 +194,60 @@ test('an upload is acknowledged as accepted, executes later through the worker, 
     expect(missing).toEqual({ status: 'denied' });
   }));
 
+function losingFirstCommitAnswer(inner: SqlClient): SqlClient {
+  let isLost = false;
+  return {
+    connect: () => inner.connect(),
+    disconnect: () => inner.disconnect(),
+    prepare: (query) => inner.prepare(query),
+    run: (query) => inner.run(query),
+    query: (query) => inner.query(query),
+    transaction: async (work, mode) => {
+      const value = await inner.transaction(work, mode);
+      if (isLost) return value;
+      isLost = true;
+      throw new Error('connection reset after commit');
+    },
+  };
+}
+
+for (const [name, others] of [
+  ['on its own', []],
+  ['together with another one', [upload('{"to":"eve"}', 'm2').mutations[0]]],
+] as const) {
+  test(`an upload repeated ${name} after a lost commit answer starts the work that waits`, async () =>
+    withHost(true, async ({ db, time, executors, createId }) => {
+      const host = {
+        ...openHost(losingFirstCommitAnswer(db), true),
+        time,
+        executors,
+        createId,
+      };
+      const body = {
+        mutations: [...upload('{"to":"bob"}').mutations, ...others].flatMap(
+          (row, index) =>
+            row === undefined ? [] : [{ ...row, seq: index + 1 }]
+        ),
+      };
+      const lost = await host.app.request('http://test/mutations', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+        },
+        body: JSON.stringify(body),
+      });
+      expect(lost.status).toBe(500);
+      expect(host.accepted).toEqual([]);
+
+      const repeated = await post(host.app, '/mutations', body);
+      expect(repeated.json['verdicts']).toEqual(
+        body.mutations.map(({ id }) => ({ mutationId: id, status: 'applied' }))
+      );
+      expect(host.accepted).toEqual(['accepted']);
+    }));
+}
+
 test('malformed arguments are refused before anything is accepted', async () =>
   withHost(true, async (host) => {
     const uploaded = await post(

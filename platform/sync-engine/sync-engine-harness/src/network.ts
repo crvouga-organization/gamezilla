@@ -24,7 +24,7 @@ export type SyncNetwork = {
   readonly send: (from: EndpointId, to: EndpointId, payload: unknown) => void;
   readonly partition: (a: EndpointId, b: EndpointId) => void;
   readonly restoreNetwork: (a: EndpointId, b: EndpointId) => void;
-  readonly restoreAllNetwork: () => void;
+  readonly restoreAllNetwork: (healthy?: HarnessFaultOptions) => void;
   readonly setDefaultFaults: (faults: HarnessFaultOptions) => void;
   readonly faults: () => HarnessFaultOptions;
   readonly hold: (
@@ -33,7 +33,6 @@ export type SyncNetwork = {
     source?: HoldSource
   ) => void;
   readonly release: (nodeId: string, traffic: HarnessTraffic) => void;
-  readonly releaseAll: () => void;
   readonly setNodeFaults: (
     nodeId: string,
     traffic: HarnessTraffic,
@@ -205,14 +204,18 @@ export function wrapHarnessNetwork(
     ...endpoints(kernel, overrides, monitor),
     partition: (a, b) => kernel.partition(a, b),
     restoreNetwork: (a, b) => kernel.heal(a, b),
-    restoreAllNetwork: () => kernel.healAll(),
+    restoreAllNetwork(healthy) {
+      overrides.clear();
+      kernel.restore(
+        healthy === undefined ? kernel.faults() : toKernelFaults(healthy)
+      );
+    },
     setDefaultFaults(next) {
       kernel.setFaults(toKernelFaults(next));
     },
     faults: () => fromKernelFaults(kernel.faults()),
     hold: monitor.hold,
     release: (nodeId, traffic) => releaseTraffic(kernel, nodeId, traffic),
-    releaseAll: () => kernel.releaseAll(),
     setNodeFaults,
     setProfile(nodeId, traffic, profile) {
       setNodeFaults(nodeId, traffic, monitor.profile(nodeId, traffic, profile));

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { createRoot, flush } from 'solid-js';
+import { compositeScale } from '../src/game-board-stage/composite-scale';
 import {
   boardRoomFit,
   boardRoomLimit,
   createBoardRoomFitter,
   createStageRoomFit,
 } from '../src/game-board-stage/room-fit';
-import { compositeScale } from '../src/game-board-stage/viewport-fit';
 
 // regression: chess-fixed-stage-board-below-playable
 test('a chess board in a 320 x 640 room stays large enough to take moves', () => {

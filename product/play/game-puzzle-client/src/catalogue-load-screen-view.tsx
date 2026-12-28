@@ -22,14 +22,22 @@ import type {
   CatalogueLoadCopy,
   CatalogueLoadJob,
 } from './catalogue-load-client';
-import { CatalogueLoadHubView } from './catalogue-load-hub-view';
+import {
+  CatalogueLoadHubCommand,
+  type CatalogueLoadHubProps,
+  CatalogueLoadHubView,
+} from './catalogue-load-hub-view';
 import {
   CATALOGUE_LOAD_PLACES,
   type CatalogueLoadLink,
   type CatalogueLoadPlace,
   type CatalogueLoadStage,
 } from './catalogue-load-places';
-import { CatalogueLoadSourceView } from './catalogue-load-source-view';
+import {
+  CatalogueLoadSourceCommand,
+  type CatalogueLoadSourceProps,
+  CatalogueLoadSourceView,
+} from './catalogue-load-source-view';
 import { CatalogueLoadStop } from './catalogue-load-stop';
 import type {
   CatalogueLoadFrameView,
@@ -86,6 +94,7 @@ function routedTrail(
 
 function CatalogueLoadFrame(props: {
   readonly attempt: CatalogueLoadScreenViewProps;
+  readonly decision: JSX.Element;
   readonly children: JSX.Element;
 }): JSX.Element {
   const routed = () =>
@@ -103,6 +112,7 @@ function CatalogueLoadFrame(props: {
           description={
             props.attempt.place.screen === 'load' ? <Subtitle /> : undefined
           }
+          decision={props.decision}
         >
           {props.children}
         </Activity>
@@ -113,6 +123,7 @@ function CatalogueLoadFrame(props: {
           purpose="editor"
           route="puzzles-import"
           trail={routedTrail(props.attempt, frame(), Title)}
+          decision={props.decision}
         >
           {props.children}
         </Page>
@@ -143,11 +154,80 @@ function CatalogueConnection(props: {
   );
 }
 
-function CatalogueLoadContent(
-  props: { readonly catalogue: CatalogueLoadScreenViewProps } & {
-    readonly onAsk: (kind: CatalogueLoadStopKind) => void;
-  }
-): JSX.Element {
+type AskStop = (kind: CatalogueLoadStopKind) => void;
+
+function hubOf(
+  catalogue: CatalogueLoadScreenViewProps,
+  ask: AskStop
+): CatalogueLoadHubProps {
+  return {
+    get copy() {
+      return catalogue.copy;
+    },
+    get stage() {
+      return catalogue.stage;
+    },
+    get link() {
+      return catalogue.link;
+    },
+    get pool() {
+      return catalogue.pool;
+    },
+    get job() {
+      return catalogue.job;
+    },
+    get source() {
+      return catalogue.source;
+    },
+    onOpenSource: () => catalogue.onOpen({ screen: 'source' }),
+    onRecheck: () => catalogue.onRecheck(),
+    onStart: () => catalogue.onStart(),
+    onAskStop: () => ask('loading'),
+  };
+}
+
+function sourceOf(
+  catalogue: CatalogueLoadScreenViewProps,
+  ask: AskStop
+): CatalogueLoadSourceProps {
+  return {
+    get copy() {
+      return catalogue.copy;
+    },
+    get link() {
+      return catalogue.link;
+    },
+    get source() {
+      return catalogue.source;
+    },
+    onSelectFile: (file) => catalogue.onSelectFile(file),
+    onSave: () => catalogue.onSave(),
+    onRecheck: () => catalogue.onRecheck(),
+    onAskStop: () => ask('saving'),
+    onDone: () => catalogue.onOpen({ screen: 'load' }),
+  };
+}
+
+type LoadPlaceProps = {
+  readonly catalogue: CatalogueLoadScreenViewProps;
+  readonly hub: CatalogueLoadHubProps;
+  readonly source: CatalogueLoadSourceProps;
+};
+
+function CatalogueLoadDecision(props: LoadPlaceProps): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.catalogue.place.screen === 'load'}>
+        <CatalogueLoadHubCommand hub={props.hub} />
+      </Match>
+      <Match when={props.catalogue.place.screen === 'source'}>
+        <CatalogueLoadSourceCommand catalogue={props.source} />
+      </Match>
+    </Switch>
+  );
+}
+
+function CatalogueLoadContent(props: LoadPlaceProps): JSX.Element {
   return (
     <Section
       purpose="chapter"
@@ -165,30 +245,10 @@ function CatalogueLoadContent(
           </Show>
         </Match>
         <Match when={props.catalogue.place.screen === 'load'}>
-          <CatalogueLoadHubView
-            copy={props.catalogue.copy}
-            stage={props.catalogue.stage}
-            link={props.catalogue.link}
-            pool={props.catalogue.pool}
-            job={props.catalogue.job}
-            source={props.catalogue.source}
-            onOpenSource={() => props.catalogue.onOpen({ screen: 'source' })}
-            onRecheck={props.catalogue.onRecheck}
-            onStart={props.catalogue.onStart}
-            onAskStop={() => props.onAsk('loading')}
-          />
+          <CatalogueLoadHubView hub={props.hub} />
         </Match>
         <Match when={props.catalogue.place.screen === 'source'}>
-          <CatalogueLoadSourceView
-            copy={props.catalogue.copy}
-            link={props.catalogue.link}
-            source={props.catalogue.source}
-            onSelectFile={props.catalogue.onSelectFile}
-            onSave={props.catalogue.onSave}
-            onRecheck={props.catalogue.onRecheck}
-            onAskStop={() => props.onAsk('saving')}
-            onDone={() => props.catalogue.onOpen({ screen: 'load' })}
-          />
+          <CatalogueLoadSourceView catalogue={props.source} />
         </Match>
       </Switch>
     </Section>
@@ -201,19 +261,27 @@ function CatalogueLoadContent(
  * around the place the stage shows: `status` says why the person may not
  * load, `load` is the hub (the pool, the source row, start or stop, and the
  * latest load) and `source` is where the shared file is checked, chosen,
- * uploaded and its upload stopped. `CatalogueLoadScreen` derives the stage
- * from the game's facts and keeps the place.
+ * uploaded and its upload stopped. Each place's command is the screen's
+ * `decision`. `CatalogueLoadScreen` derives the stage from the game's facts
+ * and keeps the place.
  */
 export function CatalogueLoadScreenView(
   props: CatalogueLoadScreenViewProps
 ): JSX.Element {
   const [asked, setAsked] = createSignal<CatalogueLoadStopKind | null>(null);
+  const ask: AskStop = (kind) => {
+    setAsked(kind);
+  };
+  const hub = hubOf(props, ask);
+  const source = sourceOf(props, ask);
   return (
-    <CatalogueLoadFrame attempt={props}>
-      <CatalogueLoadContent
-        catalogue={props}
-        onAsk={(kind) => setAsked(kind)}
-      />
+    <CatalogueLoadFrame
+      attempt={props}
+      decision={
+        <CatalogueLoadDecision catalogue={props} hub={hub} source={source} />
+      }
+    >
+      <CatalogueLoadContent catalogue={props} hub={hub} source={source} />
       <CatalogueLoadStop
         asked={asked()}
         onClose={() => setAsked(null)}

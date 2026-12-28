@@ -1,0 +1,43 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-recorded-loss-fell-on-the-recovery",
+  "summary": "After every fault was lifted, a loss recorded for another message fell on the first message of the new connection. The device heard nothing for half a minute and missed the five seconds it has to agree with the server.",
+  "invariant": "room.recovers-to-agreement",
+  "issue": 4093,
+  "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
+  "minimumSteps": 0,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "3cfd51e537e148b0",
+    "scenario": {
+      "target": "services/room",
+      "fidelity": "in-process",
+      "seed": 1004923684,
+      "input": {
+        "clientCount": 2,
+        "mildFaults": false
+      },
+      "network": null,
+      "steps": [],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": [
+            {
+              "link": "room:server>room:client:c0",
+              "nth": 4,
+              "deliveries": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

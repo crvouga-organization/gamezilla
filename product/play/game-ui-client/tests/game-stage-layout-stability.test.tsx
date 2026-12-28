@@ -81,3 +81,37 @@ test('match heading keeps board help mounted when the game finishes so heading t
   expect(screen.getByTestId('board-help')).toBeTruthy();
   expect(screen.getByTestId('moves-slot')).toBeTruthy();
 });
+
+// regression: health-4043-battleship-review-shrinks-the-heading
+test.each([
+  ['battleship', 'short'],
+  ['chess', null],
+])(
+  'a %s match keeps one heading height from the search to the finished review',
+  (game, room) => {
+    const [stage, setStage] = createSignal('searching');
+    render(() => (
+      <ThemeProvider fixedLayout={{ width: 390, height: 757 }}>
+        <CurrentGame value={() => game}>
+          <GameActivity
+            activity="match"
+            stage={stage()}
+            name="A game"
+            clock="5+0"
+            target={undefined}
+          >
+            {undefined}
+          </GameActivity>
+        </CurrentGame>
+      </ThemeProvider>
+    ));
+    const column = screen
+      .getByTestId('multiplayer-screen')
+      .querySelector('[data-game-column]');
+    for (const next of ['searching', 'setup', 'playing', 'finished']) {
+      setStage(next);
+      flush();
+      expect(column?.getAttribute('data-heading-room')).toBe(room);
+    }
+  }
+);

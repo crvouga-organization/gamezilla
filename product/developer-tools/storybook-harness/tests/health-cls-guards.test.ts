@@ -156,6 +156,21 @@ test('BattleshipConfirmationSlot clips its inner content so lock-on countdown ne
   expect(css).toMatch(/\.confirmationSlot\s*\{[^}]*overflow:\s*clip;/s);
 });
 
+test('a short phone sizes the Battleship heading by the game, never by what its board shows', () => {
+  const screen = readPkgCss(
+    '../../../play/game-ui-client/src/game-screen/game-screen.module.css'
+  );
+  expect(screen).toMatch(
+    /@container game-column \(width < 550px\) and \(height < 47rem\) \{\s*\[data-heading-room="short"\] \{\s*& > \[data-game-heading\] \{\s*--game-heading-room: var\(--ui-control-size-md\);\s*\}\s*& \[data-game-players\] > \[data-paired\] \{\s*padding-block: 0;/
+  );
+  const review = readPkgCss(
+    '../../../play/game-board-ui-client/src/battleship-target-layout/battleship-navigator.module.css'
+  );
+  expect(review).toContain('[data-action="analyze-shot"]');
+  expect(review).not.toContain('[data-game-heading]');
+  expect(review).not.toContain('[data-game-players]');
+});
+
 test('phone puzzle attempt facts line does not depend on dev-only data-component="Text" or "P" attributes', () => {
   const layoutCss = readPkgCss(
     '../../../play/game-ui-client/src/game-session-layout/game-session-layout.module.css'

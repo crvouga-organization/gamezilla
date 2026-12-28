@@ -1,9 +1,7 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { Tooltip } from '@platform/ui-client/tooltip';
-import { fireEvent, screen } from '@solidjs/testing-library';
 import fc from 'fast-check';
-import { renderUi } from './render';
+import { placeTooltip } from './tooltip-place';
 
 function checkTooltip(input: {
   x: number;
@@ -11,34 +9,15 @@ function checkTooltip(input: {
   placement: 'top-start' | 'bottom-end';
 }) {
   const { x, y, placement } = input;
-  const mounted = renderUi(() => (
-    <Tooltip floating placement={placement} label="Attach">
-      <button type="button">Attach</button>
-    </Tooltip>
-  ));
-  try {
-    const button = mounted.getByRole('button', { name: 'Attach' });
-    const anchor = button.parentElement;
-    const layer = screen
-      .getByRole('tooltip', { hidden: true })
-      .closest<HTMLElement>('[data-component="FloatingTooltip"]');
-    if (!anchor || !layer) throw new Error('Tooltip host missing');
-    anchor.getBoundingClientRect = () =>
-      DOMRect.fromRect({ x, y, width: 44, height: 44 });
-    layer.getBoundingClientRect = () =>
-      DOMRect.fromRect({ width: 160, height: 30 });
-    fireEvent.mouseEnter(anchor);
-    const [left = Number.NaN, top = Number.NaN] = layer.style
-      .getPropertyValue('translate')
-      .split(' ')
-      .map((part) => Number.parseFloat(part));
-    expect(left).toBeGreaterThanOrEqual(8);
-    expect(left + 160).toBeLessThanOrEqual(window.innerWidth - 8);
-    expect(top).toBeGreaterThanOrEqual(8);
-    expect(top + 30).toBeLessThanOrEqual(window.innerHeight - 8);
-  } finally {
-    mounted.unmount();
-  }
+  using tip = placeTooltip({
+    control: { x, y, width: 44, height: 44 },
+    bubble: { width: 160, height: 30 },
+    placement,
+  });
+  expect(tip.left).toBeGreaterThanOrEqual(8);
+  expect(tip.left + 160).toBeLessThanOrEqual(window.innerWidth - 8);
+  expect(tip.top).toBeGreaterThanOrEqual(8);
+  expect(tip.top + 30).toBeLessThanOrEqual(window.innerHeight - 8);
 }
 
 test('floating tooltip labels stay within the viewport', () => {

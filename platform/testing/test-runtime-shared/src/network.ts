@@ -39,6 +39,7 @@ function createNetworkState(args: CreateNetworkArgs): NetworkState {
     overrides: new Map(),
     lost: new Map(),
     defaults,
+    restored: false,
     nextMessageId: 0,
     inFlight: 0,
   };
@@ -154,11 +155,21 @@ function faultApi(
 }
 
 function buildNetworkApi(state: NetworkState): Network {
-  return {
+  const network = {
     ...endpointApi(state),
     ...partitionApi(state),
     ...holdApi(state),
     ...faultApi(state),
+  };
+  return {
+    ...network,
+    restore(healthy) {
+      network.releaseAll();
+      network.healAll();
+      network.clearFaults();
+      network.setFaults(healthy);
+      state.restored = true;
+    },
   };
 }
 

@@ -52,15 +52,11 @@ export const failedReconcileLeavesNoTrace = defineProperty({
   check: (s: World) => {
     const o = s.outcome;
     if (o === null || !o.failed || o.committed) return;
-    if (s.engine === 'sqlite' && !sameCatalog(o.before, o.after))
-      throw new Error('a failed sqlite reconcile changed the catalog');
-    if (
-      s.engine === 'postgres' &&
-      !sameColumns(o.before, o.after) &&
-      o.fault.kind !== 'fail' &&
-      o.fault.kind !== 'lose-connection'
-    )
-      throw new Error('a failed postgres reconcile changed tables');
+    const wasInterrupted =
+      o.fault.kind === 'fail' || o.fault.kind === 'lose-connection';
+    if (s.engine === 'postgres' && wasInterrupted) return;
+    if (!sameCatalog(o.before, o.after))
+      throw new Error(`a failed ${s.engine} reconcile changed the catalog`);
   },
 });
 

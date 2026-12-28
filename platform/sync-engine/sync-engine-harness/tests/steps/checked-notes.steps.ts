@@ -13,6 +13,8 @@ import { SETTLE_MS } from './note-writes';
 import type { SyncWorld } from './world';
 import { app, ensureDevice, Given, Then, When } from './world';
 
+const SECOND_MS = 1_000;
+
 async function writeChecked(
   w: SyncWorld,
   actor: string,
@@ -47,6 +49,37 @@ Given(
     await writeChecked(w, actor, title, body);
     await answer(w, actor);
     expect(await w.s.read(lastMutationOk, actor)).toBe(true);
+  }
+);
+
+Given('a minute has passed', (w) => w.s.advanceTime(60 * SECOND_MS));
+
+Given(
+  '{actor} has written the checked note {string} saying {string} and left the app at once',
+  async (w, actor: string, title: string, body: string) => {
+    await writeChecked(w, actor, title, body);
+    await w.s.apply(syncCommands.background, actor);
+    expect(await w.s.read(lastMutationSettled, actor)).toBe(false);
+  }
+);
+
+When(
+  '{actor} comes back to the app after the refusal',
+  async (w, actor: string) => {
+    await answer(w, actor);
+    expect(await w.s.read(lastMutationOk, actor)).toBe(false);
+    await w.s.apply(syncCommands.foreground, actor);
+  }
+);
+
+Then(
+  '{actor} sees the note {string} saying {string} within a second',
+  async (w, actor: string, title: string, body: string) => {
+    const note = await w.s.until((s) => liveNote(s, actor, title), {
+      maxMs: SECOND_MS,
+      pred: (row) => row?.deletedAt === null && row.body === body,
+    });
+    expect(note).toMatchObject({ title, body, deletedAt: null });
   }
 );
 

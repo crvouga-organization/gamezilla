@@ -4,12 +4,16 @@ import {
   returnToLobby,
   returnToOwnSpace,
   startSpace,
+  stopSpace,
 } from '@product/spaces-harness/space-actions';
+import { useThisDevice } from '@product/spaces-harness/space-device-control-ui';
 import {
+  failSpaceAnswers,
   forgetSpace,
   tryReachingSpaceAgain,
 } from '@product/spaces-harness/space-unreachable';
 import {
+  activeSpaceVisible,
   lobbySpaceCardVisible,
   readSpaceLink,
   spaceRetryOffered,
@@ -18,11 +22,15 @@ import {
 import { restartApp } from '@product/test-world-harness/actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
-import { cutConnection } from '@product/test-world-harness/platform';
+import {
+  cutConnection,
+  otherDevice,
+} from '@product/test-world-harness/platform';
 import { focusActor } from '@product/test-world-harness/shell-actions';
 
 const SECOND_MS = 1_000;
 const SETTLES_MS = 20 * SECOND_MS;
+const GIVES_UP_MS = 60 * SECOND_MS;
 
 Given(
   "{actor}'s lobby still lists a space {actor} hosted that no longer exists",
@@ -65,6 +73,23 @@ Given(
   }
 );
 
+Given(
+  "{actor}'s phone has not heard that she stopped the space on her other device",
+  async (w, actor: Actor) => {
+    await w.s.apply(useThisDevice, otherDevice(actor));
+    await w.s.apply(failSpaceAnswers, actor);
+    await w.s.apply(stopSpace, otherDevice(actor));
+    expect(await w.s.read(activeSpaceVisible, actor)).toBe(true);
+  }
+);
+
+When("{actor}'s phone keeps waiting for the space", async (w, actor: Actor) => {
+  await w.s.apply(focusActor, actor);
+  await w.s.until(async (surf) => !(await activeSpaceVisible(surf, actor)), {
+    maxMs: GIVES_UP_MS,
+  });
+});
+
 When('{actor} tries again', async (w, actor: Actor) => {
   await w.s.apply(tryReachingSpaceAgain, actor);
 });
@@ -75,6 +100,13 @@ Then(
     await w.s.until((surf) => spaceUnreachableShown(surf, actor), {
       maxMs: seconds * SECOND_MS,
     });
+  }
+);
+
+Then(
+  "{actor} is not told the space can't be reached",
+  async (w, actor: Actor) => {
+    expect(await w.s.read(spaceUnreachableShown, actor)).toBe(false);
   }
 );
 

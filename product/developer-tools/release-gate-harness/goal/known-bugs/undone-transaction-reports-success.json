@@ -1,0 +1,4 @@
+{
+  "summary": "The iOS client reported a transaction as saved although a failed statement had made the database undo it.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/native-transactions.test.ts"
+}

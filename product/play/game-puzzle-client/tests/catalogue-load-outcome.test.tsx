@@ -33,10 +33,10 @@ test('a load still running has no outcome to sum up', () => {
   expect(screen.queryByTestId('puzzle-load-summary')).toBeNull();
 });
 
-test('with no file saved, choosing one comes before the start it unblocks', () => {
+test('with no file saved, the reason comes first, then choosing one, then the start it unblocks', () => {
   loader({ source: MISSING });
+  expect(before('puzzle-load-blocked', 'puzzle-load-choose')).toBe(true);
   expect(before('puzzle-load-choose', 'puzzle-load-start')).toBe(true);
-  expect(before('puzzle-load-start', 'puzzle-load-blocked')).toBe(true);
 });
 
 test('after a failed check, checking again comes before the start it unblocks', () => {

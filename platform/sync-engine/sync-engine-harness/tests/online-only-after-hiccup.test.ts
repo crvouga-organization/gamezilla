@@ -5,6 +5,7 @@ import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { mutationVerdict } from '@platform/sync-engine-client/mutation-status';
+import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import {
   requiresOnlineNote,
@@ -12,6 +13,7 @@ import {
 } from '@platform/sync-engine-harness/mutations';
 import { exampleMutationRegistry } from '@platform/sync-engine-harness/registries';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { MAX_MUTATIONS_BODY_BYTES } from '@platform/sync-engine-shared/v2';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 async function settle(): Promise<void> {
@@ -19,6 +21,12 @@ async function settle(): Promise<void> {
 }
 
 type Failure = () => Error;
+
+type Server = {
+  reads: 'answered' | 'lost' | 'needs-update';
+  uploads: 'answered' | 'lost';
+  readonly asked: string[];
+};
 
 function deviceSetup(time: ReturnType<typeof createHarnessClock>) {
   const { createId } = createHarnessIds('online-only-after-hiccup');
@@ -41,9 +49,11 @@ async function createDeviceEngine(args: {
   readonly control: ReturnType<typeof createControllableLifecycle>;
   readonly queryFailures: Failure[];
   readonly uploadFailures: Failure[];
+  readonly server: Server;
   readonly setup: DeviceSetup;
 }) {
-  const { db, time, control, queryFailures, uploadFailures, setup } = args;
+  const { db, time, control, queryFailures, uploadFailures, server, setup } =
+    args;
   return createLocalSyncEngine({
     db,
     localSchema: exampleLocalSchema,
@@ -54,11 +64,26 @@ async function createDeviceEngine(args: {
     postQueries: async (batch) => {
       const failure = queryFailures.shift();
       if (failure !== undefined) throw failure();
+      if (server.reads === 'lost') throw new HttpNetworkError('never answered');
+      if (server.reads === 'needs-update')
+        throw new SyncApiAuthError('upgrade_required');
+      server.asked.push(...batch.map((query) => query.name));
       return batch.map(() => ({ status: 'not_modified' as const }));
     },
-    postMutations: async () => {
+    postMutations: async (rows) => {
       const failure = uploadFailures.shift();
-      throw (failure ?? (() => new HttpNetworkError('never answered')))();
+      if (failure !== undefined) throw failure();
+      if (server.uploads === 'lost')
+        throw new HttpNetworkError('never answered');
+      return {
+        ok: true,
+        serverTimeMs: time.clock.now(),
+        ackSeq: 0,
+        verdicts: rows.map((row) => ({
+          mutationId: row.id,
+          status: 'applied' as const,
+        })),
+      };
     },
     isAuthRevoked: () => false,
     deleteDatabase: async () => undefined,
@@ -76,6 +101,7 @@ async function openLiveDevice() {
   const control = createControllableLifecycle({ online: true });
   const queryFailures: Failure[] = [];
   const uploadFailures: Failure[] = [];
+  const server: Server = { reads: 'answered', uploads: 'lost', asked: [] };
   const setup = deviceSetup(time);
   const { env, createId } = setup;
   const engine = await createDeviceEngine({
@@ -84,6 +110,7 @@ async function openLiveDevice() {
     control,
     queryFailures,
     uploadFailures,
+    server,
     setup,
   });
   const client = createMutationClient({
@@ -105,9 +132,14 @@ async function openLiveDevice() {
     clock: time.clock,
     queryFailures,
     uploadFailures,
+    server,
     announce: (id: string) =>
       client.mutate(requiresOnlineNote, { id, body: 'at noon' }),
-    write: (id: string) => client.mutate(setNote, { id, body: 'draft' }),
+    write: (id: string, body = 'draft') => client.mutate(setNote, { id, body }),
+    pass: async (ms: number) => {
+      time.clock.advance(ms);
+      await settle();
+    },
     close: async () => {
       await client.drain();
       await engine.disconnect();
@@ -257,5 +289,74 @@ test('a reachable server again accepts online-only actions after an outage', asy
     expect(device.engine.status.getSnapshot().online).toBe(true);
     expect(device.engine.status.getSnapshot().lastError).toBeNull();
     expect((await device.announce('fire-drill')).ok).toBe(true);
+  });
+});
+
+const NEXT_UPLOAD_MS = 10_000;
+
+// regression: answered-upload-leaves-app-offline
+test('a server that answers a waiting change accepts online-only actions at once', async () => {
+  await withLiveDevice(async (device) => {
+    const taken = await device.write('draft');
+    if (!taken.ok) throw new Error('the draft was refused');
+    await settle();
+    await device.pass(NEXT_UPLOAD_MS);
+    expect(device.engine.status.getSnapshot().online).toBe(false);
+    expect(refusedOffline(await device.announce('fire-drill'))).toBe(true);
+
+    device.server.asked.length = 0;
+    device.server.uploads = 'answered';
+    await device.pass(NEXT_UPLOAD_MS);
+
+    expect(await mutationVerdict(device.engine.db, taken.mutationId)).toEqual({
+      status: 'confirmed',
+    });
+    expect(device.engine.status.getSnapshot().online).toBe(true);
+    expect((await device.announce('fire-drill')).ok).toBe(true);
+    expect(device.server.asked).toEqual(['notes']);
+  });
+});
+
+async function loseTheServer(device: LiveDevice): Promise<void> {
+  device.server.reads = 'lost';
+  await device.engine.refreshQueries();
+  await device.engine.refreshQueries();
+  await settle();
+  expect(device.engine.status.getSnapshot().online).toBe(false);
+}
+
+test('a change that the device refuses by itself does not end an outage', async () => {
+  await withLiveDevice(async (device) => {
+    await loseTheServer(device);
+    const taken = await device.write(
+      'novel',
+      'x'.repeat(MAX_MUTATIONS_BODY_BYTES)
+    );
+    if (!taken.ok) throw new Error('the novel was refused too early');
+    await settle();
+    expect(
+      await mutationVerdict(device.engine.db, taken.mutationId)
+    ).toMatchObject({ status: 'rejected' });
+    expect(device.engine.status.getSnapshot().online).toBe(false);
+    expect(refusedOffline(await device.announce('fire-drill'))).toBe(true);
+  });
+});
+
+test('an app that must be updated stays offline when a change is answered', async () => {
+  await withLiveDevice(async (device) => {
+    await loseTheServer(device);
+    device.server.reads = 'needs-update';
+    await device.engine.refreshQueries();
+    device.server.uploads = 'answered';
+    const taken = await device.write('draft');
+    if (!taken.ok) throw new Error('the draft was refused');
+    await settle();
+    expect(await mutationVerdict(device.engine.db, taken.mutationId)).toEqual({
+      status: 'confirmed',
+    });
+    expect(device.engine.status.getSnapshot()).toMatchObject({
+      online: false,
+      upgradeRequired: true,
+    });
   });
 });

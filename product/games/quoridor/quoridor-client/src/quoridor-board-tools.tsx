@@ -12,6 +12,7 @@ import {
   type Square,
   squareDescription,
 } from '@product/quoridor-board-client/position';
+import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { type QuoridorTool, quoridorBoundary } from './quoridor-board-cells';
@@ -128,18 +129,26 @@ export function playable(board: BoardViewProps): boolean {
   );
 }
 
+function wallsToPlace(board: BoardViewProps): number {
+  const game = board.state.game();
+  const player =
+    board.viewer && !playable(board)
+      ? QUORIDOR_SIDES.indexOf(board.viewer)
+      : game.turn;
+  return game.remaining[player] ?? 0;
+}
+
 /**
  * A turn is spent on the pawn or on a wall: the choice stays in sight under
- * the board, and gives way to the pending wall's decision.
+ * the board, also while a seated player waits for the turn, and gives way to
+ * the pending wall's decision.
  */
 export function TurnChoice(props: {
   readonly game: BoardControls;
 }): JSX.Element {
   const state = () => props.game.board.state;
-  const walls = (): number => {
-    const game = state().game();
-    return game.remaining[game.turn] ?? 0;
-  };
+  const ready = () => playable(props.game.board);
+  const walls = () => wallsToPlace(props.game.board);
   const choose = (tool: 'move' | 'h'): void => {
     props.game.selection.cancel();
     state().setTool(tool);
@@ -147,15 +156,16 @@ export function TurnChoice(props: {
   };
   return (
     <QuoridorInteraction task="turn">
-      <Show when={playable(props.game.board)}>
+      <Show when={ready() || props.game.board.viewer}>
         <Show
-          when={props.game.selection.selected() === null}
+          when={!ready() || props.game.selection.selected() === null}
           fallback={<WallDecision game={props.game} precise={false} />}
         >
           <Action
             scope="item"
             purpose="alternative"
             label={t`Move pawn`}
+            disabled={!ready()}
             selected={state().tool() === 'move'}
             dataSet={{ testid: `${props.game.board.testId}-turn-move` }}
             run={() => choose('move')}
@@ -164,7 +174,7 @@ export function TurnChoice(props: {
             scope="item"
             purpose="alternative"
             label={walls() > 0 ? t`Place wall` : t`No walls left`}
-            disabled={walls() === 0}
+            disabled={!ready() || walls() === 0}
             selected={state().tool() !== 'move'}
             dataSet={{ testid: `${props.game.board.testId}-turn-wall` }}
             run={() => {

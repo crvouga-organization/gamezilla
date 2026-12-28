@@ -46,6 +46,33 @@ test.each([390, 1440] as const)(
   }
 );
 
+test.each([
+  [true, 'Sit hereYou move from First side'],
+  [false, 'Sit here'],
+] as const)(
+  'an open seat says which one is given up for it (has a seat: %p)',
+  (own, text) => {
+    mountFrame(() =>
+      setupProps({
+        setup: hostSetup({
+          seats: [
+            setupSeat('white', { kind: 'person', person: 'a' }, 'avery', {
+              own,
+            }),
+            setupSeat('black', { kind: 'open' }, 'Open seat', {
+              canSit: true,
+            }),
+          ],
+        }),
+      })
+    );
+    fireEvent.click(screen.getByTestId('game-session-black-choices'));
+    expect(screen.getByTestId('game-session-black-claim').textContent).toBe(
+      text
+    );
+  }
+);
+
 test('reopening the editor for another seat only shows its choices', () => {
   mountFrame(() => setupProps(), 1440);
   const white = screen.getByTestId('game-session-white-choices');

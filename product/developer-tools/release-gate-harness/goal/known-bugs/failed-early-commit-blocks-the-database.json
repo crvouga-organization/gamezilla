@@ -1,0 +1,4 @@
+{
+  "summary": "After an early commit that failed, the iOS database stayed inside the lost transaction, so every later transaction failed.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/native-transactions.test.ts"
+}

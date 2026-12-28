@@ -46,6 +46,7 @@ import {
   createOutboundLiveBuffer,
   relayLocalMutationFanout,
 } from './optimistic-fanout';
+import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
 import {
   bindRecoveryScopes,
   type createRecoveryObservation,
@@ -159,10 +160,11 @@ function createUploadQueue(
       const registry = await resolveMutationRegistry(options.mutationRegistry);
       return retainsLocalRowsOnRejection(registry[name]);
     },
-    onRejected: () => readState(stateRef).runtime.wakeAllAndDrain(),
+    onRejected: async () => readState(stateRef).runtime.wakeAll(),
+    onAnswered: () => readState(stateRef).reachability.answered(),
     onCommitted: (ids, requiresRepair) => {
       const state = readState(stateRef);
-      state.reachability.answered();
+      if (requiresRepair) invalidateOptimisticPeerCache(options.db);
       state.recovery.acknowledged(ids, requiresRepair);
       state.blobs
         .release(ids)
@@ -234,7 +236,7 @@ function activeScopes(state: LocalEngineState): readonly string[] {
 }
 
 function catchUpAfterOutage(state: LocalEngineState): void {
-  state.recovery.found();
+  if (!state.recovery.found()) startRecovery(state);
   state.runtime.wakeScopes(
     activeScopes(state).filter(
       (scope) => !state.runtime.activity.get(scope).refreshing

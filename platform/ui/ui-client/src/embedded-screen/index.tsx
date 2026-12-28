@@ -1,11 +1,13 @@
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, Show, untrack } from 'solid-js';
 import type { ScreenRefreshHandler } from '../pull-to-refresh/index';
 import type { ScreenMeasure } from '../screen-base-types';
+import { ScreenFooter } from '../screen-column/index';
 import { useScreenFocus } from '../screen-focus/index';
 import { ScreenIntro } from '../screen-intro/index';
+import { createScreenSlot } from '../screen-slot';
 import { ScrollView } from '../scroll-view/index';
 import { useLayoutMode } from '../use-layout-mode';
 import styles from './embedded-screen.module.css';
@@ -43,6 +45,11 @@ export type EmbeddedScreenProps = {
   fill?: boolean | undefined;
   /** Pull-to-refresh handler when this embedded screen owns its scroller. */
   onRefresh?: ScreenRefreshHandler | undefined;
+  /**
+   * The screen's main command. Phones pin it to the foot of the screen; wide
+   * layouts show it directly after the content.
+   */
+  footer?: JSX.Element | undefined;
   children: JSX.Element;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
@@ -63,7 +70,8 @@ export type EmbeddedScreenProps = {
  * screen's measure (`menu` unless the template asks for `full`), its title
  * block inside it. The capped column is centered in the host, title
  * included, retaining the 16px page inset on narrow screens. A `full`
- * column spans the frame.
+ * column spans the frame. The `footer` follows the same rule as a routed
+ * screen's: under the thumb on phones, after the content on wide layouts.
  *
  * @example
  * ```tsx
@@ -73,99 +81,168 @@ export type EmbeddedScreenProps = {
  * ```
  */
 export function EmbeddedScreen(props: EmbeddedScreenProps): JSX.Element {
-  const mode = useLayoutMode();
-  const inset = (): boolean => mode() !== 'wide';
   const [root, setRoot] = createSignal<HTMLDivElement>();
   useScreenFocus(root, () => props.screenId);
+  const takesFooter = untrack(() => 'footer' in props);
   return (
     <Show
       when={props.nested !== true && props.fill !== true}
-      fallback={
-        <div
-          ref={setRoot}
-          class={[
-            props.fill === true
-              ? 'box flex-1 min-h-0 self-stretch min-w-0 gap-ui-lg pt-ui-sm'
-              : 'box self-stretch min-w-0 gap-4',
-            {
-              'px-ui-lg':
-                props.fill === true &&
-                inset() &&
-                standardInset(props.compactInset),
-              'px-ui-xs':
-                props.fill === true &&
-                inset() &&
-                props.compactInset === 'narrow',
-              [styles['narrowest'] ?? '']:
-                props.fill === true &&
-                inset() &&
-                props.compactInset === 'narrowest',
-            },
-          ]}
-          {...dataAttrs({
-            component: 'EmbeddedScreen',
-            ...props.dataSet,
-            screen: props.screenId,
-          })}
-        >
-          <ScreenIntro
-            title={props.title}
-            subtitle={props.subtitle}
-            actions={props.actions}
-          />
-          {props.children}
-        </div>
-      }
+      fallback={<EmbeddedColumn {...props} setRoot={setRoot} />}
     >
-      <EmbeddedScroller {...props} inset={inset()} setRoot={setRoot} />
+      <Show
+        when={takesFooter}
+        fallback={<EmbeddedScroller {...props} setRoot={setRoot} />}
+      >
+        <FootedScroller {...props} setRoot={setRoot} />
+      </Show>
     </Show>
   );
 }
 
-type ScrolledProps = EmbeddedScreenProps & {
-  inset: boolean;
+type FramedProps = EmbeddedScreenProps & {
   setRoot: (el: HTMLDivElement) => void;
 };
 
-function EmbeddedScroller(props: ScrolledProps): JSX.Element {
+function useInset(): () => boolean {
+  const mode = useLayoutMode();
+  return () => mode() !== 'wide';
+}
+
+function EmbeddedFooter(props: { children: JSX.Element }): JSX.Element {
   return (
-    <ScrollView
-      ref={(el) => {
-        props.setRoot(el);
-      }}
-      grow
-      scrollScope={props.scrollScope}
-      onRefresh={props.onRefresh}
-      self="stretch"
-      width="full"
-      dataSet={{
+    <ScreenFooter measure={undefined} safeBottom>
+      {props.children}
+    </ScreenFooter>
+  );
+}
+
+function EmbeddedColumn(props: FramedProps): JSX.Element {
+  const inset = useInset();
+  const footer = createScreenSlot(() => props.footer);
+  return (
+    <div
+      ref={props.setRoot}
+      class={[
+        props.fill === true
+          ? 'box flex-1 min-h-0 self-stretch min-w-0 gap-ui-lg pt-ui-sm'
+          : 'box self-stretch min-w-0 gap-4',
+        {
+          'px-ui-lg':
+            props.fill === true && inset() && standardInset(props.compactInset),
+          'px-ui-xs':
+            props.fill === true && inset() && props.compactInset === 'narrow',
+          [styles['narrowest'] ?? '']:
+            props.fill === true &&
+            inset() &&
+            props.compactInset === 'narrowest',
+        },
+      ]}
+      {...dataAttrs({
         component: 'EmbeddedScreen',
         ...props.dataSet,
         screen: props.screenId,
-        ...(props.inset && props.compactInset === 'narrowest'
-          ? { 'compact-inset': 'narrowest' }
-          : {}),
-      }}
-      paddingX={
-        props.inset
-          ? props.compactInset === 'narrow'
-            ? 'xs'
-            : standardInset(props.compactInset)
-              ? 'lg'
-              : undefined
-          : undefined
-      }
-      paddingTop="sm"
-      paddingBottom="2xl"
-      gap="lg"
-      measure={props.width ?? 'menu'}
-      measureAlign="center"
+      })}
     >
       <ScreenIntro
         title={props.title}
         subtitle={props.subtitle}
         actions={props.actions}
       />
+      {props.children}
+      <Show when={footer.present()}>{footer.content()}</Show>
+    </div>
+  );
+}
+
+function FootedScroller(props: FramedProps): JSX.Element {
+  const inset = useInset();
+  const footer = createScreenSlot(() => props.footer);
+  const pinned = () => inset() && footer.present();
+  return (
+    <div
+      ref={props.setRoot}
+      class="box flex-1 min-h-0 self-stretch min-w-0"
+      {...dataAttrs({
+        component: 'EmbeddedScreen',
+        ...props.dataSet,
+        screen: props.screenId,
+      })}
+    >
+      <EmbeddedBody
+        screen={props}
+        dataSet={undefined}
+        paddingBottom={pinned() ? 'lg' : '2xl'}
+      >
+        <Show when={!inset() && footer.present()}>
+          <EmbeddedFooter>{footer.content()}</EmbeddedFooter>
+        </Show>
+      </EmbeddedBody>
+      <Show when={pinned()}>
+        <EmbeddedFooter>{footer.content()}</EmbeddedFooter>
+      </Show>
+    </div>
+  );
+}
+
+function EmbeddedScroller(props: FramedProps): JSX.Element {
+  const inset = useInset();
+  return (
+    <EmbeddedBody
+      screen={props}
+      scrollerRef={props.setRoot}
+      paddingBottom="2xl"
+      dataSet={{
+        component: 'EmbeddedScreen',
+        ...props.dataSet,
+        screen: props.screenId,
+        ...(inset() && props.compactInset === 'narrowest'
+          ? { 'compact-inset': 'narrowest' }
+          : {}),
+      }}
+    />
+  );
+}
+
+function EmbeddedBody(props: {
+  screen: EmbeddedScreenProps;
+  scrollerRef?: ((el: HTMLDivElement) => void) | undefined;
+  dataSet: ComponentDataSet | undefined;
+  paddingBottom: 'lg' | '2xl';
+  children?: JSX.Element | undefined;
+}): JSX.Element {
+  const inset = useInset();
+  return (
+    <ScrollView
+      ref={(el) => {
+        props.scrollerRef?.(el);
+      }}
+      grow
+      scrollScope={props.screen.scrollScope}
+      onRefresh={props.screen.onRefresh}
+      self="stretch"
+      width="full"
+      dataSet={props.dataSet}
+      paddingX={
+        inset()
+          ? props.screen.compactInset === 'narrow'
+            ? 'xs'
+            : standardInset(props.screen.compactInset)
+              ? 'lg'
+              : undefined
+          : undefined
+      }
+      paddingTop="sm"
+      paddingBottom={props.paddingBottom}
+      gap="lg"
+      measure={props.screen.width ?? 'menu'}
+      measureAlign="center"
+    >
+      <ScreenIntro
+        title={props.screen.title}
+        subtitle={props.screen.subtitle}
+        actions={props.screen.actions}
+      />
+      {props.screen.children}
       {props.children}
     </ScrollView>
   );

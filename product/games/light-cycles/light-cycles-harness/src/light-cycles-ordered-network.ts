@@ -218,6 +218,14 @@ function setFaultsOf(
   else core.overrides.set(key, { ...core.overrides.get(key), ...partial });
 }
 
+function restore(core: OrderedCore, healthy: NetworkFaults): void {
+  for (const key of [...core.held]) release(core, key);
+  core.partitioned.clear();
+  core.overrides.clear();
+  core.nextDelay.clear();
+  setFaultsOf(core, healthy, undefined);
+}
+
 function partitionPair(pair: string): readonly [string, string] {
   const [a = '', b = ''] = pair.split('\0');
   return [a, b] as const;
@@ -272,6 +280,7 @@ export function orderedNetwork(
         core.nextDelay.delete(key);
       }
     },
+    restore: (healthy) => restore(core, healthy),
     inFlight: () => dueCount(core),
     lostSinceRegistered: () => 0,
     queued: () => queuedCount(core),

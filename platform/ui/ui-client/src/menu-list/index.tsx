@@ -9,6 +9,8 @@ export type MenuListProps = {
   grow?: boolean | undefined;
   /** Hairline separators between rows. Defaults to `true`. */
   separator?: boolean | undefined;
+  /** Keep the rows' room while they are not offered: `visibility: hidden` takes them out of sight, out of reach and out of the accessibility tree. */
+  withheld?: boolean | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
@@ -44,6 +46,7 @@ export function MenuList(props: MenuListProps): JSX.Element {
         {
           panelPlain: props.separator === false,
           'flex-1': props.grow === true,
+          invisible: props.withheld === true,
         },
       ]}
       {...dataAttrs({ component: 'MenuList', ...props.dataSet })}

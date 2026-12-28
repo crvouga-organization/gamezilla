@@ -45,7 +45,6 @@ function ToolbarButton(props: ToolbarButtonProps): JSX.Element {
       size="xs"
       disabled={props.disabled}
       tooltip="default"
-      tooltipFloating
       tooltipPlacement="top"
       dataSet={props.dataSet}
       onClick={props.onClick}

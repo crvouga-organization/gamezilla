@@ -163,7 +163,46 @@ test('someone invited, someone sitting down and someone ready are told while set
   ]);
 });
 
+const OPEN = { kind: 'open', person: '' } as const;
+const alice = { kind: 'person', person: 'alice' } as const;
+const bob = { kind: 'person', person: 'bob' } as const;
+
+test('someone who only changes places is not told as arriving or getting ready', () => {
+  const hostMoves = [
+    changed(session({ ready: ['white'] })),
+    changed(session({ white: OPEN, black: alice, ready: ['black'] })),
+  ];
+  expect(feedOf(...hostMoves).slice(1)).toEqual([]);
+  const guestMoves = [
+    changed(session({ white: OPEN, black: bob, ready: ['black'] })),
+    changed(session({ white: bob, black: OPEN, ready: ['white'] }), 'bob'),
+  ];
+  expect(feedOf(...guestMoves).slice(1)).toEqual([]);
+});
+
+test('people whose sides are swapped are told only as not ready yet', () => {
+  const together = session({ black: bob, ready: ['white', 'black'] });
+  const swapped = session({ white: bob, black: alice });
+  expect(feedOf(changed(together), changed(swapped)).slice(1)).toEqual([
+    { kind: 'game-ready', personId: 'alice', ready: false },
+    { kind: 'game-ready', personId: 'bob', ready: false },
+  ]);
+});
+
 const offered = session({ black: { kind: 'invitation', person: 'bob' } });
+
+test('an invited person who takes another seat has not turned the invitation down', () => {
+  const elsewhere = session({ white: bob, black: OPEN, ready: ['white'] });
+  const told = feedOf(
+    changed({ ...offered, white: OPEN }),
+    changed(elsewhere, 'bob')
+  );
+  expect(told.slice(2)).toEqual([
+    { kind: 'game-seated', personId: 'bob' },
+    { kind: 'game-ready', personId: 'bob', ready: true },
+  ]);
+  expect(declinedGameInvitations(told)).toEqual([]);
+});
 
 test('an invited person turning the invitation down is told, a host taking it back is not', () => {
   const told = feedOf(changed(offered), changed(session(), 'bob'));

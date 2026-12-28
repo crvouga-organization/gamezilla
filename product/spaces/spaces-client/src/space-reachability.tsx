@@ -3,12 +3,16 @@ import type { Timers } from '@platform/clock-shared/types';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { registerFeedbackContext } from '@product/feedback-shared/context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createEffect,
+  createMemo,
   createSignal,
-  Show,
+  Match,
+  onCleanup,
+  Switch,
   untrack,
 } from 'solid-js';
 import { useEnsureGamesLoaded } from './game-registry-source';
@@ -19,6 +23,7 @@ import {
   useSpaceRoomAdmission,
 } from './space-room-admission';
 import { leaveForSpaces } from './space-routes';
+import { SpaceStoppedScreen } from './space-stopped-screen';
 import { SpaceUnreachableScreenView } from './space-unreachable-screen-view';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 import { useSpaceRoomStatusField } from './use-space-room-selector';
@@ -27,8 +32,15 @@ export const SPACE_REACH_WAIT_MS = 10_000;
 
 export const SPACE_REACH_RECHECK_MS = 30_000;
 
+type SpaceRefusal = {
+  readonly reason: string;
+  readonly ended: boolean;
+  readonly asks: number;
+  readonly waitedMs: number;
+};
+
 type SpaceReach = {
-  readonly unreachable: Accessor<boolean>;
+  readonly refusal: Accessor<SpaceRefusal | null>;
   readonly tryAgain: () => void;
 };
 
@@ -39,7 +51,7 @@ type AskChain = {
   timer: ReturnType<Timers['setTimeout']> | null;
 };
 
-type AskOutcome = 'refused' | 'ask-again';
+type AskOutcome = SpaceRefusal | 'ask-again';
 
 type Logger = ReturnType<typeof useLogger>;
 
@@ -52,11 +64,14 @@ function reportAdmission(
     SPACE_REACH_WAIT_MS + (context.asks - 1) * SPACE_REACH_RECHECK_MS;
   const details = { ...context, waitedMs };
   if (admission.verdict === 'refused') {
-    logger.warn('Space declared unreachable', {
-      ...details,
-      reason: admission.reason,
-    });
-    return 'refused';
+    const { reason, ended } = admission;
+    logger.warn(
+      ended
+        ? 'Space ended before this device heard of it'
+        : 'Space declared unreachable',
+      { ...details, reason }
+    );
+    return { reason, ended, asks: context.asks, waitedMs };
   }
   logger.info('Space room not answering yet; not refused', {
     ...details,
@@ -68,7 +83,7 @@ function reportAdmission(
 
 function useAskChain(args: {
   readonly ask: (asks: number) => Promise<AskOutcome>;
-  readonly onRefused: () => void;
+  readonly onRefused: (refusal: SpaceRefusal) => void;
 }): { readonly start: () => void; readonly cancel: () => void } {
   const timers = useTimers();
   const [due, setDue] = createSignal<AskDue | null>(null);
@@ -91,8 +106,8 @@ function useAskChain(args: {
     if (current === null) return;
     void args.ask(current.asks).then((answer) => {
       if (current.run !== chain.run) return;
-      if (answer === 'refused') {
-        args.onRefused();
+      if (answer !== 'ask-again') {
+        args.onRefused(answer);
         return;
       }
       armAsk(current.run, current.asks + 1, SPACE_REACH_RECHECK_MS);
@@ -113,7 +128,7 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
   const ensureGamesLoaded = useEnsureGamesLoaded();
   const synced = useSpaceRoomStatusField('isSynced');
   const entry = useSpaceOpenRoomEntry(spaceId);
-  const [unreachable, setUnreachable] = createSignal(false);
+  const [refusal, setRefusal] = createSignal<SpaceRefusal | null>(null);
   const [attempt, setAttempt] = createSignal(0);
 
   const nudgeRoom = (): void => {
@@ -138,39 +153,62 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
   };
   const asks = useAskChain({
     ask,
-    onRefused: () => setUnreachable(true),
+    onRefused: (next) => {
+      setRefusal(next);
+      void engine.refreshQueries().catch(() => undefined);
+    },
+  });
+
+  const link = createMemo((): 'synced' | 'offline' | 'waiting' => {
+    if (synced()) return 'synced';
+    return engine.status().online ? 'waiting' : 'offline';
   });
 
   createEffect(
-    (): 'synced' | 'offline' | 'waiting' => {
-      attempt();
-      if (synced()) return 'synced';
-      return engine.status().online ? 'waiting' : 'offline';
-    },
-    (state) => {
+    () => ({ state: link(), attempt: attempt() }),
+    ({ state }) => {
       if (state === 'synced') {
-        setUnreachable(false);
+        setRefusal(null);
         return;
       }
-      if (state === 'offline' || untrack(unreachable)) return;
+      if (state === 'offline' || untrack(refusal) !== null) return;
       asks.start();
       return asks.cancel;
     }
   );
   return {
-    unreachable,
+    refusal,
     tryAgain: () => {
-      setUnreachable(false);
+      setRefusal(null);
       nudgeRoom();
       setAttempt((n) => n + 1);
     },
   };
 }
 
+function useRefusalInReports(refusal: Accessor<SpaceRefusal | null>): void {
+  const engine = useSyncEngine();
+  onCleanup(
+    registerFeedbackContext({
+      name: 'space-refused',
+      collect: () => {
+        const { online, hasSynced, lastSyncedAtMs, lastError } =
+          engine.getStatus();
+        return {
+          ...refusal(),
+          sync: { online, hasSynced, lastSyncedAtMs, lastError },
+        };
+      },
+    })
+  );
+}
+
 function UnreachableSpace(props: {
   readonly spaceId: string;
+  readonly refusal: SpaceRefusal | null;
   readonly onRetry: () => void;
 }): JSX.Element {
+  useRefusalInReports(() => props.refusal);
   const router = useRouter();
   const title = useSpaceDisplayTitle(() => props.spaceId);
   return (
@@ -183,8 +221,9 @@ function UnreachableSpace(props: {
 }
 
 /**
- * The space, or — when it can't be reached — word of that with Try again
- * and the way back to Spaces, so nobody waits on a space without end.
+ * The space, or — when its room turns this device away — why: it stopped, or
+ * it can't be reached, with the way back to Spaces, so nobody waits on a
+ * space without end.
  */
 export function ReachableSpace(props: {
   readonly spaceId: string;
@@ -192,8 +231,17 @@ export function ReachableSpace(props: {
 }): JSX.Element {
   const reach = useSpaceReach(() => props.spaceId);
   return (
-    <Show when={reach.unreachable()} fallback={props.children}>
-      <UnreachableSpace spaceId={props.spaceId} onRetry={reach.tryAgain} />
-    </Show>
+    <Switch fallback={props.children}>
+      <Match when={reach.refusal()?.ended === true}>
+        <SpaceStoppedScreen spaceId={props.spaceId} />
+      </Match>
+      <Match when={reach.refusal() !== null}>
+        <UnreachableSpace
+          spaceId={props.spaceId}
+          refusal={reach.refusal()}
+          onRetry={reach.tryAgain}
+        />
+      </Match>
+    </Switch>
   );
 }

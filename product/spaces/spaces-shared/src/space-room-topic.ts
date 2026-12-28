@@ -8,4 +8,7 @@ export function spaceRoomTopic(spaceId: string): string {
   return `space:${spaceId}`;
 }
 
-export { SPACE_ROOM_MODULE_NAME } from '@product/app-module-shared/room-schema';
+export {
+  ROOM_ENDED,
+  SPACE_ROOM_MODULE_NAME,
+} from '@product/app-module-shared/room-schema';

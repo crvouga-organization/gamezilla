@@ -3,7 +3,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import styles from './game-seat-swatch.module.css';
+import styles from '../game-tile/game-tile.module.css';
 
 export type GameSeatColor =
   | AvatarSeatColor

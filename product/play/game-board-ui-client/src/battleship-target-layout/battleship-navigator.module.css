@@ -154,17 +154,6 @@
   }
 }
 
-@container game-column (width < 550px) and (height < 47rem) {
-  [data-game-column]:has([data-action="analyze-shot"]) {
-    & > [data-game-heading] {
-      --game-heading-room: var(--ui-control-size-md);
-    }
-    & [data-game-players] > [data-paired] {
-      padding-block: 0;
-    }
-  }
-}
-
 @container game-column (width < 550px) and (480px <= height < 650px) {
   [data-game-column]
     > [data-game-fixed]:has(

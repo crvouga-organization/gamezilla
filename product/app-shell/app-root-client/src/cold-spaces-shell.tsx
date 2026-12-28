@@ -33,12 +33,18 @@ export { deferredModule } from '@platform/async-shared/deferred';
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }
   | { readonly kind: 'account-menu' }
-  | { readonly kind: 'tab'; readonly href: string }
+  | { readonly kind: 'tab'; readonly href: string; readonly target: string }
   | { readonly kind: 'active' }
   | { readonly kind: 'discover' }
   | { readonly kind: 'stopped' };
 
-export function coldActionTarget(intent: ColdSpacesIntent): string | undefined {
+export const coldSpacesTab: ColdSpacesIntent = {
+  kind: 'tab',
+  href: '/',
+  target: Handles.tabSpaces,
+};
+
+export function coldActionTarget(intent: ColdSpacesIntent): string {
   switch (intent.kind) {
     case 'start-space':
       return Handles.spaceStart;
@@ -51,7 +57,7 @@ export function coldActionTarget(intent: ColdSpacesIntent): string | undefined {
     case 'active':
       return Handles.spacesActiveTab;
     case 'tab':
-      return undefined;
+      return intent.target;
   }
 }
 
@@ -64,7 +70,11 @@ export function prepareColdAction(
   intent: ColdSpacesIntent | null,
   current: HTMLElement | null
 ): (replacement: HTMLElement) => void {
-  if (intent?.kind === 'start-space' || intent?.kind === 'account-menu') {
+  if (
+    intent?.kind === 'start-space' ||
+    intent?.kind === 'account-menu' ||
+    intent?.kind === 'tab'
+  ) {
     return (replacement) => replacement.click();
   }
   const focused = current && coldFocusTarget(current.ownerDocument);
@@ -232,8 +242,8 @@ function ColdSpacesBody(
       listReadyTestId={Handles.spacesListReady}
       routes={tabs()}
       currentRoute={(tab) => isAppTabActive(tab.href, '/', tab.alsoActiveUnder)}
-      onSelectRoute={(tab) => {
-        if (tab.href !== '/') props.onIntent({ kind: 'tab', href: tab.href });
+      onSelectRoute={({ href, testID }) => {
+        if (href !== '/') props.onIntent({ kind: 'tab', href, target: testID });
       }}
       account={
         <ColdAccountButton
@@ -263,7 +273,7 @@ export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
       timers={props.timers}
       frame={props.frame}
     >
-      <AppPreferences kv={kv} motion={motion} location="application">
+      <AppPreferences kv={kv} motion={motion} location="embedded">
         <I18nProvider i18n={i18n}>
           <OpeningStep>
             <ColdSpacesBody

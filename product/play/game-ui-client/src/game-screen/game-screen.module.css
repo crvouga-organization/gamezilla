@@ -220,3 +220,14 @@
     --game-side-head: calc(var(--ui-control-size-md) + var(--ui-space-1));
   }
 }
+
+@container game-column (width < 550px) and (height < 47rem) {
+  [data-heading-room="short"] {
+    & > [data-game-heading] {
+      --game-heading-room: var(--ui-control-size-md);
+    }
+    & [data-game-players] > [data-paired] {
+      padding-block: 0;
+    }
+  }
+}

@@ -29,13 +29,13 @@ Feature: Create a game session
     @regression:back-closes-joined-game-without-asking
     Scenario: The host is asked before closing a game session a friend has joined
       Given Alice is setting up a game session with Bob on the second side
-      When Alice presses Back while setting up the game session
+      When Alice goes back while setting up the game session
       Then Alice is asked whether to close the game session
       And the game session is still being set up with Bob on the second side
 
     Scenario: Closing a game session a friend has joined returns both to the game's choices
       Given Alice is setting up a game session with Bob on the second side
-      When Alice presses Back while setting up the game session
+      When Alice goes back while setting up the game session
       And Alice confirms closing the game session
       Then Alice is shown the game's choices within 15 seconds
       And Bob is shown the game's choices within 15 seconds

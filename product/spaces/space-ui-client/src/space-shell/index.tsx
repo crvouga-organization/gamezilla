@@ -309,7 +309,6 @@ function CompactBarButton(
       size="lg"
       tooltip={props.action === 'people' ? 'none' : 'default'}
       tooltipPlacement="left"
-      tooltipFloating
       cue={
         props.cue ??
         (props.destructive ? 'press-destructive' : 'press-secondary')
@@ -456,7 +455,6 @@ function SpaceTools(
       />
       <Show when={props.onMembers}>
         <Tooltip
-          floating
           placement="bottom"
           label={people()}
           callout={props.peopleChange}
