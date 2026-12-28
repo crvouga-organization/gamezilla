@@ -8,8 +8,8 @@ import {
 } from '@product/spaces-harness/space-actions';
 import { useThisDevice } from '@product/spaces-harness/space-device-control-ui';
 import {
+  failSpaceAnswers,
   forgetSpace,
-  holdSpaceAnswers,
   tryReachingSpaceAgain,
 } from '@product/spaces-harness/space-unreachable';
 import {
@@ -77,7 +77,7 @@ Given(
   "{actor}'s phone has not heard that she stopped the space on her other device",
   async (w, actor: Actor) => {
     await w.s.apply(useThisDevice, otherDevice(actor));
-    await w.s.apply(holdSpaceAnswers, actor);
+    await w.s.apply(failSpaceAnswers, actor);
     await w.s.apply(stopSpace, otherDevice(actor));
     expect(await w.s.read(activeSpaceVisible, actor)).toBe(true);
   }
